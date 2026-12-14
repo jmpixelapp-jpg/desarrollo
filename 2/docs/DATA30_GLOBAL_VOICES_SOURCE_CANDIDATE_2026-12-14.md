@@ -81,3 +81,20 @@ El candidato está en `data/external-training-sources/registry.json` bajo `candi
 - CLARIN resource family: https://www.clarin.eu/resource-families/parallel-global-voices
 - Creative Commons Attribution 3.0: https://creativecommons.org/licenses/by/3.0/
 - Creative Commons Attribution 4.0: https://creativecommons.org/licenses/by/4.0/
+
+
+## Auditoría técnica de un archivo pequeño sin admisión (desde 2026-12-14)
+
+Se incorporó `scripts/audit-global-voices-candidate.mjs`, un sondeo de solo lectura que inspecciona el archivo público hebreo (`heb.zip`) como candidato pequeño. Se activa en el entrenamiento externo completo cuando existe `COMPRENSION30_TATOEBA_PREPARED`, o manualmente con `DATA30_ENABLE_GLOBAL_VOICES_AUDIT=1`; puede desactivarse con `DATA30_DISABLE_GLOBAL_VOICES_AUDIT=1`.
+
+El auditor:
+- descarga solamente desde HTTPS en `nlp.ilsp.gr` y exige que el redirect final conserve el host/ruta oficiales;
+- aplica límites al ZIP comprimido, bytes expandidos, número de entradas y tamaño de XML;
+- rechaza ZIP multi-disco/ZIP64 no soportado, rutas absolutas o con traversal, nombres duplicados, symlinks, archivos especiales, cifrado, métodos de compresión desconocidos y CRC32/tamaños incorrectos;
+- inspecciona XML en memoria, rechaza DTD/ENTITY, exige un único root balanceado y no evalúa ni conserva valores de texto/atribución;
+- agrega presencia de nombres de campos de título, autor, URL de origen y licencia/derechos por documento;
+- devuelve solo hash SHA-256 del archivo, tamaño, conteos y nombres de tags/atributos agregados. No conserva el XML, nombres de miembros, IDs de documentos, URLs de artículos ni valores de autor.
+
+El resultado del sondeo se agrega al recibo del modelo como `globalVoicesCandidateAudit`. **No agrega documentos a train, no modifica el registro de fuentes admitidas y mantiene en cero los contadores de importación/aceptación/optimizador.** Incluso si todos los campos aparecen, el siguiente paso sigue siendo la revisión de la licencia/atribución exacta por obra, deduplicación, privacidad y calidad. Un fallo de red o de archivo queda registrado como `blocked-or-unavailable` y no interrumpe otras fuentes activas.
+
+Las pruebas `tests/audit-global-voices-candidate.test.mjs` usan archivos sintéticos para cubrir metadatos presentes, XML malformado/DTD, ZIP traversal, symlink, CRC incorrecto, fallo HTTP y el límite de código de idioma. No sustituyen la lectura del archivo real: el recibo CI debe confirmar que se descargó e inspeccionó `heb.zip`.

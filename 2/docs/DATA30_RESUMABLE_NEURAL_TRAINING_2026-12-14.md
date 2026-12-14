@@ -41,6 +41,7 @@ En GitHub Actions, las rutas dentro de `RUNNER_TEMP` no sobreviven a la destrucc
 - Prueba de equivalencia determinista del modelo de caracteres: entrenar una época, reanudar hasta dos y comparar todos los tensores y pérdidas con una ejecución continua de dos épocas.
 - Pruebas equivalentes e independientes para BPE-MLP y BPE-Transformer, comparando todos los pesos y pérdidas de la ejecución reanudada con la ejecución continua.
 - Pruebas del caché BPE para reutilización del mismo tokenizador, rechazo de cambios de texto/procedencia/configuración, artefacto manipulado y esquema malformado.
+- Prueba de integración del caché BPE con el almacén privado: guarda el tokenizador, vuelve a leerlo desde el archivo atómico y comprueba que vocabulario, merges y tabla de decodificación son idénticos.
 - Prueba de integración MASSIVE que interrumpe tras una época, reanuda ambas cabezas hasta dos épocas y compara pesos, pérdidas e historial contra una ejecución continua.
 - Pruebas de rechazo de checkpoints cuando cambia el texto, el identificador de documento, la procedencia, el tokenizador, la arquitectura, el candidato o los hiperparámetros. MASSIVE también rechaza la reanudación si cambia el archivo JSONL preparado o el SHA-256 del archivo público.
 - Pruebas del almacén: lectura/escritura y reemplazo, permisos privados, ausencia de estado, IDs de ruta inválidos, symlinks, JSON corrupto, alteración del payload/hash y límites de tamaño.

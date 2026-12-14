@@ -132,6 +132,61 @@ test("groups chapter fragments into one work with ordered continuity and one pri
 });
 
 
+test("uses explicit workTitle and chapterOrder for non-Latin chapter names", () => {
+  const first = record(501);
+  const second = record(502);
+  for (const item of [first, second]) {
+    item.baseLanguage = "bn";
+    item.languageTag = "bn";
+    item.creator = "শরৎচন্দ্র চট্টোপাধ্যায়";
+    item.title = "বড়দিদি (1922)";
+    item.workTitle = "বড়দিদি";
+    item.sourceUrl = "https://bn.wikisource.org/wiki/বড়দিদি";
+    item.wikisource.sourceEdition = "bn";
+  }
+  first.chapterOrder = 1;
+  second.chapterOrder = 2;
+  const manifest = createWikisourceSequenceManifest([first, second], "2026-12-14");
+  assert.equal(manifest.records[0].workId, manifest.records[1].workId);
+  assert.equal(manifest.records[0].workTitle, "বড়দিদি");
+  assert.equal(manifest.records[0].sequenceIndex, 1);
+  assert.equal(manifest.records[1].sequenceIndex, 2);
+  assert.equal(manifest.records[0].sequenceBaseOffset, 1_000_000_000);
+  assert.equal(manifest.records[1].sequenceBaseOffset, 2_000_000_000);
+});
+
+test("preserves a preferred calibration work when new languages add larger held-out works", () => {
+  const languageRecord = (index, language, title, length) => {
+    const item = record(index, "Narrative passage with prior events. ".repeat(Math.ceil(length / 36)).slice(0, length));
+    item.baseLanguage = language;
+    item.languageTag = language;
+    item.creator = "Author " + index;
+    item.title = title;
+    item.sourceUrl = "https://" + language + ".wikisource.org/wiki/" + encodeURIComponent(title);
+    item.wikisource.sourceEdition = language;
+    return item;
+  };
+  const records = [
+    languageRecord(601, "ja", "Japanese long work", 1000),
+    languageRecord(602, "ja", "Japanese preferred work", 100),
+    languageRecord(603, "th", "Thai long work", 700),
+    languageRecord(604, "th", "Thai short work", 200),
+    languageRecord(605, "zh", "Chinese long work", 900),
+    languageRecord(606, "zh", "Chinese short work", 300)
+  ];
+  const preferred = "wikisource-work-" + createHash("sha256")
+    .update("ja|author 602|japanese preferred work", "utf8").digest("hex").slice(0, 24);
+  for (const item of records) item.preferredCalibrationWorkId = preferred;
+  const manifest = createWikisourceSequenceManifest(records, "2026-12-14");
+  assert.equal(manifest.calibrationWorkId, preferred);
+  assert.equal(manifest.splitPolicy.preferredCalibrationWorkId, preferred);
+  assert.equal(manifest.splitPolicy.calibrationLanguage, "ja");
+  assert.deepEqual(manifest.splitPolicy.heldOutLanguages, ["th", "zh"]);
+  const calibration = manifest.records.find(item => item.workId === preferred);
+  assert.equal(calibration.split, "calibration");
+  assert.equal(manifest.privacyReviews.find(item => item.workId === preferred).split, "calibration");
+});
+
 test("reports actual prior-chapter coverage separately for train and test", () => {
   const records = [];
   const addChapter = (index, creator, title, length) => {

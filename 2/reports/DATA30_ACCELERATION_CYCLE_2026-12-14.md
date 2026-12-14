@@ -92,3 +92,46 @@ El manifiesto actualmente integrado en `main` es `2026-12-14-multilingual-wikiso
 El run [49234708231](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49234708231), ya sobre el manifiesto de **46 páginas**, volvió a pasar adquisición/políticas **1.532/1.532**, suite de carpeta 2 **3.066/3.066** e integración **19/19**; confirmó también los dos casos unitarios v7. Es validación de manifiesto/código, no recibo de entrenamiento externo.
 
 **Conclusión provisional:** v1.4 está implementado y sus pruebas pasan. No existe aún evidencia posterior que permita afirmar que se entrenó con el paquete externo de 46 páginas ni que haya mejorado la evaluación independiente de 30 idiomas/97 variantes. Los resultados anteriores descritos en las secciones 3 y 4 siguen siendo la última evidencia final comparable disponible.
+
+
+## 8. Actualización de cierre parcial — 2026-12-14 (manifiesto de 46 páginas y entrenamiento externo completado)
+
+Esta sección **sustituye el estado anterior de 45 páginas** y las referencias anteriores a la ejecución 49229922154 como todavía pendiente. Conserva como históricos los estados de las secciones 1–7.
+
+### 8.1 Manifiesto Wikisource vigente
+
+El manifiesto actual en `main` es `2026-12-14-multilingual-wikisource-46-pages-30-languages-35-works`:
+- **46 páginas**, **30 idiomas base**, **35 obras**.
+- **45 transcripciones CC BY-SA 4.0** y **1 CC BY-SA 3.0**.
+- Incluye diez capítulos bengalíes de বড়দিদি y una página tamil de புதிய ஆத்திச்சூடி.
+- La página tamil se fijó en `pageId 868 / revisionId 1965`. La biografía de Publications Division, Government of India, registra la muerte de Subramania Bharati en 1921; la revisión IA aplica el plazo brasileño del artículo 41 y registra dominio público de la obra subyacente desde el 1-1-1992. La página REST devuelve CC BY-SA 4.0 como licencia predeterminada de sitio, sin override Dublin Core por página. Se conserva esa distinción, se exige atribución/share-alike y se excluye cualquier adición editorial póstuma no revisada.
+- La revisión de derechos es asistida por IA y no representa certificación humana ni dictamen legal. Los once textos promovidos **todavía no se contabilizan como descargados, preparados ni entrenados**.
+- Run [49233432962](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49233432962) resolvió los cuatro candidatos restantes mediante metadata-only con cero discrepancias de licencia. Tras promover tamil, quedan tres candidatos en la cola: árabe, español y hebreo. El run posterior [49234708255](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49234708255) también aprobó la validación metadata-only de la cola vigente; estas ejecuciones no descargan texto ni autorizan por sí solas entrenamiento.
+
+### 8.2 Entrenamiento externo real completado
+
+Run [49229922154](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49229922154) terminó correctamente todos los pasos: adquisición, preparación, feed neuronal, comprobación de consumo, evaluación held-out, publicación agregada y limpieza de artefactos privados. Usa el manifiesto anterior de Wikisource (**35 páginas**), por lo que no incluye los diez capítulos bengalíes ni la nueva página tamil.
+
+| Fuente | Documentos admitidos | Muestras del LM de caracteres |
+|---|---:|---:|
+| Tatoeba CC0 | 86.970 | 497 |
+| Wikisource | 35 páginas | 827 |
+| IndicCorpV2 CC0 | 13.607 | 106 |
+| **Total externo** | **100.612** | **1.430** |
+
+El corpus completo del run reunió 102.134 documentos, incluidos los escritos originales de DATA-30. El conteo de documentos no equivale a muestras del optimizador.
+
+**Consumo efectivo de los modelos BPE:** cada modelo recibió 48.000 muestras y la misma distribución. Por modelo, Tatoeba aportó 10.529, Wikisource 2.240 e IndicCorpV2 2.208; total externo **14.977/48.000 (31,20 %)**. El MLP obtuvo **3,5892 bits/byte** en 3.840 ejemplos reservados; el Transformer **3,2220 bits/byte** en los mismos 3.840. La ventaja de BPB del Transformer frente al MLP es aproximadamente 10,2 % en esta ejecución; no atribuye por sí sola una mejora causal a la nueva adquisición.
+
+**Modelo autoregresivo de caracteres:** 48.000 muestras de entrenamiento, con 497 Tatoeba + 827 Wikisource + 106 IndicCorpV2 = **1.430/48.000 (2,98 %)** de origen externo. En 5.000 muestras held-out: CE 3,6702; perplexity 39,2593; siguiente carácter 20,00 %; **3,1832 bits/byte**. La evaluación agregada registró 30 grupos de idioma base y 97 grupos de variante. El modelo generó 30 comprobaciones (una por idioma base), y el recibo mantiene `productionEligible: false`.
+
+**Bloqueo MOT en ese run:** la fuente opcional se omitió con `unsafe-archive-or-layout`; no se contabiliza MOT como adquirido ni entrenado. Las mejoras posteriores del clasificador y los gates por idioma se validarán en las nuevas ejecuciones.
+
+### 8.3 Nueva adquisición con manifiesto ampliado
+
+- Run [49233427859](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49233427859) usa el manifiesto de **45 páginas** (incluye los diez capítulos bengalíes, no la nueva página tamil). Tatoeba CC0 ya se descargó y preparó; al último sondeo, la etapa `Acquire pinned public Wikisource texts without API keys` seguía activa. Todavía no hay recibo final que pruebe adquisición de todos los textos, muestras consumidas o resultados held-out.
+- Run [49234708249](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49234708249) está en cola con el manifiesto de **46 páginas**, que añade la página tamil. Sus datos y métricas aún no se contabilizan.
+- Run [49235011233](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49235011233) completó integración Área 2–3 sobre la rama que contiene el manifiesto de 46 páginas: adquisición/políticas **1.532/1.532**, suite completa de `2/` **3.066/3.066** e integración **19/19**, con compilación de Área 2 y pruebas de Área 3 correctas.
+- La integración de contratos de las tres áreas [49235011196](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49235011196) seguía ejecutándose en el área 1 al último sondeo; no se presenta como finalizada.
+
+**Estado verificable:** hay ya una ejecución externa terminada que prueba consumo real de Tatoeba, Wikisource e IndicCorpV2 por BPE; la porción externa del LM de caracteres continúa baja (2,98 %). El manifiesto ampliado a 46 páginas está aprobado por metadata y pruebas, pero los once textos nuevos siguen pendientes de adquisición y consumo neuronal. No se declara mejora causal de calidad por la expansión hasta comparar el siguiente modelo con la misma partición held-out y el mismo protocolo.

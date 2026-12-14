@@ -333,6 +333,25 @@ test("keeps multiple unnumbered pages in one work without claiming interchapter 
     "not-evaluable-insufficient-interchapter-coverage");
 });
 
+test("does not count an unnumbered page as prior context for a numbered chapter", () => {
+  const unknown = record(721);
+  const chapterOne = record(722);
+  for (const item of [unknown, chapterOne]) {
+    item.baseLanguage = "ar";
+    item.creator = "Historical Author";
+    item.sourceUrl = "https://ar.wikisource.org/wiki/Mixed_historical_work";
+  }
+  unknown.title = "Mixed historical work";
+  chapterOne.title = "Mixed historical work, chapter 1";
+  const manifest = createWikisourceSequenceManifest([unknown, chapterOne], "2026-12-14");
+  assert.equal(manifest.records[0].workId, manifest.records[1].workId);
+  assert.deepEqual(manifest.records.map(item => item.sequenceIndex), [0, 1]);
+  assert.equal(manifest.continuityEvidence.train.multiChapterWorks, 0);
+  assert.equal(manifest.continuityEvidence.train.recordsWithPriorChapter, 0);
+  assert.equal(manifest.memoryContinuityEvaluation.status,
+    "not-evaluable-insufficient-interchapter-coverage");
+});
+
 test("still rejects duplicate explicit positive chapter indexes within one work", () => {
   const first = record(711);
   const second = record(712);

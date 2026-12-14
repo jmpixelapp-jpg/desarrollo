@@ -123,7 +123,7 @@ export function trainNarrativeNeuralJointMemory(
   baseEncoder:NarrativeNeuralSequenceEngine,
   records:readonly NarrativeNeuralJointMemoryRecord[],
   config:NarrativeNeuralJointMemoryConfig={}
-):Readonly<{encoder:NarrativeNeuralSequenceEngine;retrieval:JointMemoryRetriever;report:Readonly<Record<string,any>>}>{
+):Readonly<{encoder:NarrativeNeuralSequenceEngine;retrieval:NarrativeNeuralJointMemoryRetriever;report:Readonly<Record<string,any>>}>{
   invariant(baseEncoder instanceof NarrativeNeuralSequenceEngine,"El codificador base debe ser un motor secuencial propio.");
   invariant(Array.isArray(records)&&records.length>=3,"Se requieren consultas train, calibration y test.");
   const retrievalConfig=config.retrieval??{},encoderConfig=config.encoder??{};

@@ -206,3 +206,80 @@ export function summarizeTrainingSampleSourceCoverage(documents, training) {
     bySource
   };
 }
+
+
+/**
+ * Publish a per-optimizer, per-base-language receipt for a single training source.
+ * Counts are reconciled against the optimizer's locale/source ledger so that
+ * prepared documents cannot be mistaken for samples actually consumed.
+ */
+export function summarizeRequiredSourceOptimizerConsumption(sourceId, modelReceipts, expectedLanguages = []) {
+  if (typeof sourceId !== "string" || !sourceId.trim() || sourceId.includes("|") ||
+      !modelReceipts || typeof modelReceipts !== "object" || Array.isArray(modelReceipts) ||
+      !Array.isArray(expectedLanguages) ||
+      expectedLanguages.some(language => typeof language !== "string" || !/^[a-z]{2,3}$/u.test(language)) ||
+      new Set(expectedLanguages).size !== expectedLanguages.length) {
+    throw new TypeError("La conciliación de consumo por fuente requiere una identidad, modelos e idiomas válidos.");
+  }
+  const languages = [...expectedLanguages].sort();
+  const modelNames = Object.keys(modelReceipts).sort();
+  if (modelNames.length === 0 || modelNames.some(name => !name.trim())) {
+    throw new TypeError("Se requiere al menos un recibo de optimizador con nombre.");
+  }
+  const byModel = {};
+  const byLanguage = Object.fromEntries(languages.map(language => [language, {}]));
+  for (const modelName of modelNames) {
+    const receipt = modelReceipts[modelName];
+    const samplesBySource = receipt?.samplesBySource;
+    const samplesByLocaleAndSource = receipt?.samplesByLocaleAndSource;
+    if (!receipt || !Number.isSafeInteger(receipt.samples) || receipt.samples < 0 ||
+        !samplesBySource || typeof samplesBySource !== "object" || Array.isArray(samplesBySource) ||
+        !samplesByLocaleAndSource || typeof samplesByLocaleAndSource !== "object" || Array.isArray(samplesByLocaleAndSource)) {
+      throw new TypeError("El recibo de optimizador está incompleto para " + modelName + ".");
+    }
+    const sourceSamples = samplesBySource[sourceId] ?? 0;
+    if (!Number.isSafeInteger(sourceSamples) || sourceSamples < 0) {
+      throw new TypeError("El contador de muestras por fuente no es válido para " + modelName + ".");
+    }
+    const observedByLanguage = Object.fromEntries(languages.map(language => [language, 0]));
+    let localeSampleTotal = 0;
+    for (const [key, count] of Object.entries(samplesByLocaleAndSource)) {
+      const separator = key.lastIndexOf("|");
+      if (separator < 0 || !Number.isSafeInteger(count) || count < 0) {
+        throw new TypeError("El ledger de muestras por locale/fuente no es válido para " + modelName + ".");
+      }
+      if (key.slice(separator + 1) !== sourceId || count === 0) continue;
+      const locale = key.slice(0, separator);
+      const slash = locale.indexOf("/");
+      if (slash <= 0 || slash === locale.length - 1) {
+        throw new TypeError("El locale del recibo de fuente no es válido para " + modelName + ".");
+      }
+      const language = locale.slice(0, slash);
+      if (Object.hasOwn(observedByLanguage, language)) observedByLanguage[language] += count;
+      localeSampleTotal += count;
+    }
+    if (localeSampleTotal !== sourceSamples) {
+      throw new Error("Las muestras por locale no concilian con el total de fuente en " + modelName + ".");
+    }
+    const missingLanguages = languages.filter(language => observedByLanguage[language] <= 0);
+    byModel[modelName] = {
+      samples: sourceSamples,
+      samplesByLanguage: observedByLanguage,
+      missingLanguages,
+      allExpectedLanguagesReached: languages.length > 0 && missingLanguages.length === 0 && sourceSamples > 0
+    };
+    for (const language of languages) byLanguage[language][modelName] = observedByLanguage[language];
+  }
+  const consumedByEveryModel = languages.length > 0 && modelNames.every(name =>
+    byModel[name].allExpectedLanguagesReached
+  );
+  return {
+    sourceId,
+    status: consumedByEveryModel ? "consumed-by-every-reported-optimizer" : "not-consumed-by-every-reported-optimizer",
+    expectedLanguages: languages,
+    modelCount: modelNames.length,
+    models: byModel,
+    byLanguage,
+    consumedByEveryModel
+  };
+}

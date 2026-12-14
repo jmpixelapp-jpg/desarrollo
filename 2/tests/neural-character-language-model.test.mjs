@@ -467,40 +467,40 @@ test("v8 keeps exact locale boundaries and uses each language's available sample
     {
       text: ("English base original context with useful characters. ").repeat(8),
       language: "en", variant: "en", split: "train",
-      sourceId: "AREA2-TEST-V8-ORIGINAL", sampleLimit: 30
+      sourceId: "AREA2-TEST-V8-ORIGINAL", sampleLimit: 40
     },
     {
       text: ("English base CC0 context with useful characters. ").repeat(8),
       language: "en", variant: "en", split: "train",
-      sourceId: "tatoeba-cc0", sampleLimit: 30
+      sourceId: "tatoeba-cc0", sampleLimit: 40
     },
     {
       text: ("English regional original context with useful characters. ").repeat(8),
       language: "en", variant: "en-US", split: "train",
-      sourceId: "AREA2-TEST-V8-ORIGINAL", sampleLimit: 30
+      sourceId: "AREA2-TEST-V8-ORIGINAL", sampleLimit: 40
     },
     {
       text: ("Spanish limited original context with useful characters. ").repeat(8),
       language: "es", variant: "es", split: "train",
-      sourceId: "AREA2-TEST-V8-ORIGINAL", sampleLimit: 10
+      sourceId: "AREA2-TEST-V8-ORIGINAL", sampleLimit: 20
     },
     {
       text: ("Spanish limited CC0 context with useful characters. ").repeat(8),
       language: "es", variant: "es", split: "train",
-      sourceId: "tatoeba-cc0", sampleLimit: 5
+      sourceId: "tatoeba-cc0", sampleLimit: 10
     }
   ];
   const model = trainNeuralCharacterLanguageModel(documents, {
     maxVocabulary: 128, embeddingSize: 4, hiddenSize: 8,
-    maxSamples: 100, perLanguageSampleLimit: 50, perLocaleSampleLimit: 50,
+    maxSamples: 160, perLanguageSampleLimit: 80, perLocaleSampleLimit: 80,
     perDocumentLimit: 32, contextLength: 4, epochs: 1, seed: 30121415,
     samplingStrategy: "round-robin-by-exact-locale-family-available-sample-cap-v8"
   });
-  assert.equal(model.training.samples, 65);
-  assert.deepEqual(model.training.samplesByLanguage, { en: 50, es: 15 });
-  assert.equal(model.training.samplesByLocaleAndSource["en/en|tatoeba-cc0"], 13);
+  assert.equal(model.training.samples, 100);
+  assert.deepEqual(model.training.samplesByLanguage, { en: 80, es: 20 });
+  assert.equal(model.training.samplesByLocaleAndSource["en/en|tatoeba-cc0"], 20);
   assert.equal(model.training.samplesByLocaleAndSource["en/en-US|tatoeba-cc0"] ?? 0, 0);
-  assert.equal(model.training.samplesByLocaleAndSource["es/es|tatoeba-cc0"], 5);
+  assert.equal(model.training.samplesByLocaleAndSource["es/es|tatoeba-cc0"], 10);
   assert.equal(model.training.samplingDiagnostics.languageBudgetMode,
     "per-language-available-sample-cap");
   assert.equal(model.training.sourceFamilyBalancing, true);

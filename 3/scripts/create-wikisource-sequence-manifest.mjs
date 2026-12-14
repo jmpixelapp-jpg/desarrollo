@@ -313,8 +313,11 @@ export function createWikisourceSequenceManifest(records, retrievedAt = new Date
       workId: sequence.workId, workTitle: sequence.workTitle, creator: record.creator,
       baseLanguage: record.baseLanguage, records: [], sequenceIndexes: new Set()
     };
+    // Index 0 is the neutral marker for a page with unknown chapter order.
+    // Such pages may share a work, but must never be interpreted as duplicate
+    // explicit chapters or as evidence of temporal continuity.
     if (group.creator !== record.creator || group.baseLanguage !== record.baseLanguage ||
-        group.sequenceIndexes.has(sequence.sequenceIndex)) {
+        (sequence.sequenceIndex > 0 && group.sequenceIndexes.has(sequence.sequenceIndex))) {
       fail("identidad de obra o índice de capítulo duplicado/inconsistente.");
     }
     group.sequenceIndexes.add(sequence.sequenceIndex);

@@ -648,7 +648,7 @@ indicMetadata = {
     failureErrorCode: errorCode
   };
   process.stderr.write("DATA-30 optional IndicCorpV2 source was omitted after a failed source gate: " +
-    JSON.stringify({ errorName, errorCode }) + "\\n");
+    JSON.stringify({ errorName, errorCode }) + "\n");
 }
 }
 

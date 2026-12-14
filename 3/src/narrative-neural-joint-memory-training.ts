@@ -22,6 +22,7 @@ export interface NarrativeNeuralJointMemoryFragment {
 export interface NarrativeNeuralJointMemoryRecord {
   readonly queryId: string;
   readonly sourceId: string;
+  readonly licenseId?: string;
   readonly workId: string;
   readonly canonicalWorkId?: string;
   readonly language: string;
@@ -98,12 +99,21 @@ function validateRecord(record: NarrativeNeuralJointMemoryRecord, allowSynthetic
     (allowSynthetic&&record.origin==="synthetic-test"),
     "Origen no admitido; fixtures sintéticos requieren autorización explícita de prueba.");
   if(record.origin==="project-original"){
-    invariant(record.annotation.status==="human-adjudicated"&&
-      Array.isArray(record.annotation.reviewerReferences)&&record.annotation.reviewerReferences.length>=2&&
-      record.annotation.reviewerReferences.every(canonical)&&
-      new Set(record.annotation.reviewerReferences).size===record.annotation.reviewerReferences.length&&
-      canonical(record.annotation.adjudicationId),
-      "La memoria real exige dos revisiones humanas independientes y adjudicación registrada.");
+    if(record.annotation.status==="weak-label"){
+      invariant(allowWeakLabels&&record.rightsVerified===true&&
+        record.sourceId==="AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"&&
+        record.licenseId==="project-created-internal"&&canonical(record.annotation.ruleId)&&
+        Array.isArray(record.annotation.reviewerReferences)&&record.annotation.reviewerReferences.length===0&&
+        record.annotation.adjudicationId===undefined,
+        "Las etiquetas débiles internas requieren opt-in explícito, la colección original verificada y una regla trazable; nunca son gold.");
+    }else{
+      invariant(record.annotation.status==="human-adjudicated"&&
+        Array.isArray(record.annotation.reviewerReferences)&&record.annotation.reviewerReferences.length>=2&&
+        record.annotation.reviewerReferences.every(canonical)&&
+        new Set(record.annotation.reviewerReferences).size===record.annotation.reviewerReferences.length&&
+        canonical(record.annotation.adjudicationId),
+        "La memoria gold original exige dos revisiones humanas independientes y adjudicación registrada.");
+    }
   }else if(record.origin==="external-corpus"){
     invariant(record.rightsVerified===true&&canonical(record.rightsEvidenceUrl)&&
       record.rightsEvidenceUrl.startsWith("https://"),
@@ -193,7 +203,8 @@ function encodeRecord(engine:NarrativeNeuralSequenceEngine,record:NarrativeNeura
     querySequenceIndex:record.query.sequenceIndex,queryState:queryState.hiddenState,
     ...(record.answerable===undefined?{}:{answerable:record.answerable}),
     split:record.split,origin:record.origin,annotation:record.annotation,
-    ...(record.origin==="external-corpus"?{rightsVerified:record.rightsVerified,rightsEvidenceUrl:record.rightsEvidenceUrl}:{}),
+    ...(record.rightsVerified===true?{rightsVerified:true}:{}),
+    ...(record.origin==="external-corpus"?{rightsEvidenceUrl:record.rightsEvidenceUrl}:{}),
     candidates:Object.freeze(candidates)
   });
   const gradientExampleBase={
@@ -201,7 +212,10 @@ function encodeRecord(engine:NarrativeNeuralSequenceEngine,record:NarrativeNeura
     annotationStatus:record.annotation.status,
     ...(record.annotation.ruleId?{annotationRuleId:record.annotation.ruleId}:{}),
     encoderModelVersion:engine.encoderModelVersion,
-    ...(record.origin==="external-corpus"?{rightsVerified:record.rightsVerified,rightsEvidenceUrl:record.rightsEvidenceUrl}:{}),
+    sourceId:record.sourceId,
+    ...(record.licenseId?{licenseId:record.licenseId}:{}),
+    ...(record.rightsVerified===true?{rightsVerified:true}:{}),
+    ...(record.rightsEvidenceUrl?{rightsEvidenceUrl:record.rightsEvidenceUrl}:{}),
     language:record.language,variant:record.variant,continuityId:record.continuityId
   };
   return Object.freeze({group,gradientExampleBase,segmentTexts:Object.freeze(segmentTexts)});

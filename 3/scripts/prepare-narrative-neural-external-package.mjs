@@ -430,14 +430,14 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
         const cuePresent = hasNarrativeWeakSignal(task, span.text);
         const hasPriorChapter = task === "memory" && priorText.length > 0;
         const sampledMemoryContext = hasPriorChapter
-          ? sampleNarrativeContextParts(priorText, span.text, 96, record.baseLanguage, "recent-tail-v1")
+          ? sampleNarrativeContextParts(priorText, span.text, 96, record.languageTag, "recent-tail-v1")
           : null;
         const crossChapterAnchorPresent = sampledMemoryContext !== null &&
           sampledMemoryContext.priorTokens.length > 0 &&
           hasCrossChapterLexicalAnchor(
             sampledMemoryContext.priorTokens,
             sampledMemoryContext.currentTokens,
-            record.baseLanguage
+            record.languageTag
           );
         const present = cuePresent || crossChapterAnchorPresent;
         // Every prior-context example shares one rule ID so its positive and

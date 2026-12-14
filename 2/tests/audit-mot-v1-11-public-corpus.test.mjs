@@ -17,7 +17,8 @@ import {
   extractMotTrainingText,
   sha256MotValue,
   buildMotAssetSha256Index,
-  classifyMotAssetFailure
+  classifyMotAssetFailure,
+  selectMotTrainingReadyAssets
 } from "../scripts/audit-mot-v1-11-public-corpus.mjs";
 
 test("MOT SHA-256 helper produces deterministic UTF-8 digests for article selection and integrity", () => {
@@ -78,6 +79,27 @@ test("MOT accepts a per-language subset only when every included asset retains i
   invalid.assets[0].archiveSha256 = "0".repeat(64);
   assert.throws(() => buildMotAssetSha256Index(invalid), /pin de integridad/u);
   assert.throws(() => buildMotAssetSha256Index({assets:[]}), /al menos un asset/u);
+});
+
+test("MOT training keeps languages above the quality floor and excludes only underfilled assets", () => {
+  const assets = MOT_V111_ASSETS.filter(item => ["ben_voabangla.tgz","cmn_voachinese.tgz","tha_voathai.tgz"].includes(item.asset))
+    .map(item => ({
+      asset:item.asset,baseLanguage:item.baseLanguage,languageTag:item.languageTag
+    }));
+  const result = selectMotTrainingReadyAssets(assets,{bn:64,zh:31,th:32},32);
+  assert.deepEqual(result.readyAssets.map(item=>item.baseLanguage),["bn","th"]);
+  assert.deepEqual(result.insufficientAssets.map(item=>({
+    baseLanguage:item.baseLanguage,
+    stage:item.stage,
+    failureClass:item.failureClass,
+    preparedDocuments:item.preparedDocuments,
+    requiredDocuments:item.requiredDocuments
+  })),[{
+    baseLanguage:"zh",stage:"training-sample",
+    failureClass:"insufficient-training-documents",
+    preparedDocuments:31,requiredDocuments:32
+  }]);
+  assert.throws(()=>selectMotTrainingReadyAssets(assets,{bn:-1},32),/recuento preparado/u);
 });
 
 test("MOT asset failures are recorded by sanitized stage class without leaking source paths or text", () => {

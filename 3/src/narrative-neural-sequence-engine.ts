@@ -333,13 +333,19 @@ function sampleGlobalPlusRecentPriorTokens(prior: readonly string[], budget: num
   return selected;
 }
 
-export function sampleNarrativeContextTokens(
+export interface NarrativeNeuralSampledContextParts {
+  readonly priorTokens: readonly string[];
+  readonly currentTokens: readonly string[];
+}
+
+/** Returns the exact ordered prior/current tokens consumed by recurrent inference. */
+export function sampleNarrativeContextParts(
   priorContext: string,
   currentText: string,
   maxTokens: number,
   locale = "und",
   strategy: NarrativeNeuralPriorContextSamplingStrategy = "recent-tail-v1"
-): readonly string[] {
+): NarrativeNeuralSampledContextParts {
   invariant(typeof priorContext === "string" && typeof currentText === "string" &&
     currentText.trim().length > 0 && Number.isSafeInteger(maxTokens) &&
     maxTokens >= 2 && maxTokens <= 256, "Contexto o límite de muestreo inválido.");
@@ -348,14 +354,11 @@ export function sampleNarrativeContextTokens(
   const current = tokenizeComplete(currentText, locale);
   const prior = tokenizeComplete(priorContext, locale);
   if (prior.length === 0) {
-    return Object.freeze(current.length <= maxTokens
+    const selectedCurrent=current.length <= maxTokens
       ? current
-      : tokenize(currentText, maxTokens, locale));
+      : tokenize(currentText, maxTokens, locale);
+    return Object.freeze({priorTokens:Object.freeze([]),currentTokens:Object.freeze(selectedCurrent)});
   }
-
-  // Reserve up to one third of the window for the most recent prior context.
-  // Previously, prior chapters were discarded whenever the current chapter
-  // alone filled the window, silently removing continuity from long examples.
   const priorBudget = Math.min(prior.length, Math.max(1, Math.floor(maxTokens / 3)));
   const currentBudget = maxTokens - priorBudget;
   let selectedCurrent: string[];
@@ -370,12 +373,22 @@ export function sampleNarrativeContextTokens(
       selectedCurrent.push(current[sourceIndex]!);
     }
   }
-  // If the current chapter is short, let its unused budget carry more history.
   const remainingPriorBudget = maxTokens - selectedCurrent.length;
   const selectedPrior=strategy==="recent-tail-v1"
     ? prior.slice(-remainingPriorBudget)
     : sampleGlobalPlusRecentPriorTokens(prior,remainingPriorBudget);
-  return Object.freeze([...selectedPrior, ...selectedCurrent]);
+  return Object.freeze({priorTokens:Object.freeze(selectedPrior),currentTokens:Object.freeze(selectedCurrent)});
+}
+
+export function sampleNarrativeContextTokens(
+  priorContext: string,
+  currentText: string,
+  maxTokens: number,
+  locale = "und",
+  strategy: NarrativeNeuralPriorContextSamplingStrategy = "recent-tail-v1"
+): readonly string[] {
+  const parts=sampleNarrativeContextParts(priorContext,currentText,maxTokens,locale,strategy);
+  return Object.freeze([...parts.priorTokens,...parts.currentTokens]);
 }
 function languageConditionTokens(language: string, variant: string): readonly string[] {
   return Object.freeze(["<language:" + language + ">", "<variant:" + variant + ">"]);

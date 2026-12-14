@@ -26,3 +26,13 @@ Este cambio es una política conservadora de no transferencia, no una mejora de 
 - La diferencia entre calibration y test puede combinar cambio de idioma, obra y distribución de etiquetas.
 
 Siguiente cuello de botella: ampliar obras elegibles con derechos revisados y diseñar particiones de calibración/test multiobra y multilingües sin compartir obra entre splits. No relajar gates de derechos ni introducir corpus sin revisión.
+
+
+## Ejecución de verificación de política — run #49221827700
+
+- La ejecución externa-only completó los 2.906 ejemplos admitidos: 2.495 train, 179 calibration y 232 test, distribuidos en 35 obras (31/1/3 por split). Gate de derechos, adquisición fijada, separación por obra, entrenamiento, publicación del agregado y eliminación de texto/manifiesto/paquete/checkpoint privados: SUCCESS.
+- El test de Memory volvió a mostrar 52 ejemplos, 16 positivos y 36 negativos; ROC-AUC 0,5330, AP 0,3229, recall positivo 0 y F1 positivo 0. La ablación pareada cue-only vs cue+ancla mantuvo recall, F1 y balanced accuracy idénticos (todos los brazos con recall/F1 positivos 0).
+- La calibración siguió limitada a ja/ja; test a zh/zh, th/th y bn/bn. El resultado no acredita transferencia entre idiomas ni comprensión semántica.
+- Auditoría del agregado: el campo `thresholdTransfer` describía todavía el fallback global antiguo, aunque `NarrativeNeuralSequenceEngine` ya usaba 0,5 para pares sin umbral local cuando existe un mapa segmentado. Es una discrepancia de metadatos, no una razón para reinterpretar el test como mejora.
+- Corrección de trazabilidad en el trainer: el informe distinguirá neutral fallback 0,5 cuando existe mapa segmentado, y fallback global solo en checkpoints sin dicho mapa; documentará además si los umbrales globales se aplicaron realmente. El comentario de contrato del checkpoint se alinea con el comportamiento ejecutado.
+- La suite y las integraciones del commit previo pasaron; esta corrección documental/de generación de informe requiere su propia CI. No cambia pesos, datos, etiquetas, splits ni hiperparámetros.

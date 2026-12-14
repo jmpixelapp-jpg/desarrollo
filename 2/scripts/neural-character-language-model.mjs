@@ -590,7 +590,12 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
       language: document.language,
       variant: document.variant,
       split: document.split ?? null,
+      documentId: document.documentId ?? null,
       sourceId: document.sourceId ?? "unspecified",
+      sourceVersion: document.sourceVersion ?? null,
+      sourceLicense: document.sourceLicense ?? null,
+      sourceSha256: document.sourceSha256 ?? null,
+      provenanceId: document.provenanceId ?? null,
       sampleLimit: document.sampleLimit ?? null
     }));
   }

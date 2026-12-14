@@ -21,6 +21,8 @@
 
 La autorización transversal de [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) permite a DATA-30 y a las demás áreas utilizar textos, corpus y recursos lingüísticos externos para desarrollar componentes propios, incluyendo adquisición, preparación, procesamiento, entrenamiento/calibración, pruebas, regresión y evaluación, siempre que los derechos y términos de cada fuente/release cubran el uso previsto. No rige una prohibición general `reference-only` ni `test-only`. La política operativa vigente de Área 2 es [DATA-159 — autorización para utilizar materiales externos licenciados](docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md).
 
+La nueva vía de adquisición Wikipedia CC BY-SA, con reintentos sin claves y consumo exigido en los tres entrenadores, está documentada en [DATA30_WIKIPEDIA_CC_BY_SA_NEURAL_TRAINING.md](docs/DATA30_WIKIPEDIA_CC_BY_SA_NEURAL_TRAINING.md).
+
 Mantener separados los corpus externos y los originales humanos propios: los primeros no incrementan los 194 slots, no prueban autoría interna ni se convierten automáticamente en gold. Los guards heredados `reference-only` son snapshots de una política anterior; los bloqueos técnicos de entrypoints concretos no revocan el permiso general.
 
 La priorización de candidatos CJK está documentada en [DATA-160 — cola de revisión por evidencia](docs/DATA_160_CJK_REVIEW_QUEUE_EVIDENCE_PRIORITY.md).

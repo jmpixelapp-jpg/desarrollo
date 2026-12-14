@@ -7,7 +7,7 @@ function fail(message) {
 
 export function parsePreparedWikisourceJsonl(text) {
   if (typeof text !== "string") fail("el staging preparado debe ser texto JSONL.");
-  return text.split(/\\r?\\n/u).filter(Boolean).map((line, index) => {
+  return text.split(/\r?\n/u).filter(Boolean).map((line, index) => {
     try { return JSON.parse(line); }
     catch { fail("línea JSONL inválida en posición " + (index + 1) + "."); }
   });

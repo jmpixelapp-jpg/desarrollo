@@ -11,3 +11,16 @@ export function isIndicCorpV2TrainingRequested(environment = process.env) {
   }
   return requested !== "0";
 }
+
+/**
+ * Optional mode is reserved for orchestrators that train with whichever
+ * independently licensed sources pass their own current-run gates.
+ * Strict/default training remains unchanged unless this flag is explicitly 1.
+ */
+export function isIndicCorpV2TrainingOptional(environment = process.env) {
+  const optional = environment.DATA30_OPTIONAL_INDICCORP_V2_TRAINING;
+  if (optional !== undefined && optional !== "" && optional !== "0" && optional !== "1") {
+    throw new TypeError("DATA30_OPTIONAL_INDICCORP_V2_TRAINING debe ser 0 o 1.");
+  }
+  return optional === "1";
+}

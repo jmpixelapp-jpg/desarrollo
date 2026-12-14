@@ -120,14 +120,21 @@ const modelEvaluationLanguages=new Set(evaluationSupported.map(x=>x.language));
 const modelEvaluationVariants=new Set(evaluationSupported.map(x=>x.variant));
 const evaluationLanguagesWithoutCalibration=[...modelEvaluationLanguages]
   .filter(language=>!modelCalibrationLanguages.has(language)).sort();
+const modelCalibrationPairs=new Set(calibrationSupported.map(x=>x.language+"/"+x.variant));
+const modelEvaluationPairs=new Set(evaluationSupported.map(x=>x.language+"/"+x.variant));
+const evaluationPairsWithoutCalibration=[...modelEvaluationPairs]
+  .filter(pair=>!modelCalibrationPairs.has(pair)).sort();
 const thresholdTransfer={
-  status:evaluationLanguagesWithoutCalibration.length===0
-    ?"all-evaluation-languages-represented-in-calibration"
-    :"global-thresholds-transferred-to-languages-absent-from-calibration",
+  status:evaluationPairsWithoutCalibration.length===0
+    ?"all-evaluation-language-variant-pairs-represented-in-calibration"
+    :"global-thresholds-transferred-to-language-variant-pairs-absent-from-calibration",
   calibrationLanguages:[...modelCalibrationLanguages].sort(),
   evaluationLanguages:[...modelEvaluationLanguages].sort(),
   evaluationLanguagesWithoutCalibration,
-  interpretation:"Per-task decision thresholds are fitted on calibration only. This field identifies evaluation languages for which no same-language calibration examples exist; it does not authorize threshold adjustment on test."
+  calibrationLanguageVariantPairs:[...modelCalibrationPairs].sort(),
+  evaluationLanguageVariantPairs:[...modelEvaluationPairs].sort(),
+  evaluationPairsWithoutCalibration,
+  interpretation:"Per-task decision thresholds are fitted on calibration only. This field identifies evaluation language/variant pairs absent from calibration; it does not authorize threshold adjustment on test."
 };
 const targetLanguages=Object.keys(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE);
 const targetVariantTags=[...new Set(Object.values(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE).flat())].sort();

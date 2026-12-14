@@ -97,7 +97,7 @@ const externalAdmission=externalPackagePath?await loadRightsReviewedExternalPack
 const externalExamples=externalAdmission.examples;
 if(externalOnly&&projectExamples.length!==0)throw new Error("El modo externo exclusivo no puede consumir ejemplos de DATA-77.");
 const externalAdmissionReport=externalAdmission.report;
-const outputDir=externalExamples.length || process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR
+const outputDir=externalExamples.length || memoryGoldPackagePath || process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR
   ? await preparePrivateNarrativeArtifactDirectory(process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR,root)
   : artifactDir;
 const privateArtifacts=outputDir!==artifactDir;
@@ -365,6 +365,9 @@ let jointMemoryIntegration={
   candidateTrained:false,encoderUpdated:false,goldEvaluation:false,productionEligible:false,
   reason:"Las etiquetas débiles de clasificación no identifican por sí solas qué hecho anterior responde a una pregunta; se requiere un paquete privado de consultas/hechos con adjudicación independiente y derechos verificables."
 };
+let statefulEngineForCheckpoint;
+let jointMemoryEncoder;
+let jointMemoryRetrieval;
 let statefulArchitectureComparison;
 if(!statefulDataSplitsReady){
   statefulArchitectureComparison={
@@ -392,13 +395,15 @@ if(!statefulDataSplitsReady){
   // Joint retrieval→encoder updates are enabled only by a separate private package
   // with per-query human adjudication and explicit source-rights evidence.
   let statefulEngine=statefulUncalibrated;
+  statefulEngineForCheckpoint=statefulEngine;
   if(memoryGoldPackagePath){
     const packageAdmission=await loadHumanAdjudicatedMemoryPackage(memoryGoldPackagePath);
     const joint= trainNarrativeNeuralJointMemory(statefulUncalibrated,packageAdmission.records,{
       retrieval:{epochs:80,learningRate:0.03,seed:301214},
       encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:2048}
     });
-    statefulEngine=joint.encoder;
+    jointMemoryEncoder=joint.encoder;
+    jointMemoryRetrieval=joint.retrieval;
     jointMemoryIntegration={
       status:"completed",
       candidateTrained:true,encoderUpdated:true,
@@ -410,6 +415,9 @@ if(!statefulDataSplitsReady){
       productionEligible:false
     };
   }
+  const weakLabelCalibration=statefulEngine.calibrateWeakLabelDecisionThresholds(calibrationSupported);
+  statefulEngine=weakLabelCalibration.engine;
+  statefulEngineForCheckpoint=statefulEngine;
   const statefulCalibrationMetrics=statefulEngine.evaluateWeakLabels(calibrationSupported,"calibration");
   const statefulTestMetrics=statefulEngine.evaluateWeakLabels(evaluationSupported,"test");
   const statefulArtifact=statefulEngine.exportArtifact();
@@ -424,7 +432,9 @@ if(!statefulDataSplitsReady){
     humanGoldEvaluationEligible:statefulHumanGoldEvaluationEligible,
     promotionEligible:false,
     hypothesis:"El estado recurrente transportado entre spans, la compuerta de retención condicionada por token/contexto y el BPTT truncado entre spans reducirán el desajuste entrenamiento-inferencia y preservarán señal de aprendizaje a través de capítulos.",
-    selectionSplit:"none-weak-label-diagnostic-only",
+    selectionSplit:"calibration-weak-label-only",
+    thresholdCalibrationQuality:"weak-label",
+    thresholdCalibration:weakLabelCalibration.report,
     testUsedForSelection:false,
     sameWorkSeparatedSplits:true,
     sameTrainingExampleIds:true,
@@ -460,7 +470,9 @@ if(!statefulDataSplitsReady){
       config:statefulConfig,
       weakLabelCalibrationByTask:discriminationByTask(statefulCalibrationMetrics),
       calibrationScore:null,
-      calibrationThresholdsFitted:false,
+      calibrationThresholdsFitted:true,
+      calibrationThresholdQuality:"weak-label",
+      calibrationThresholdReport:weakLabelCalibration.report,
       weakLabelEvaluationQuality:statefulTestMetrics.labelQuality,
       weakLabelProductionEligible:statefulTestMetrics.productionEligible,
       testByTask:discriminationByTask(statefulTestMetrics),
@@ -905,8 +917,25 @@ const report={
 await mkdir(outputDir,{recursive:true,mode:privateArtifacts?0o700:0o755});
 const modelPath=join(outputDir,"comprension30-neural-model.json");
 const reportPath=join(outputDir,"comprension30-neural-training-report.json");
-await writeFile(modelPath,JSON.stringify(model,null,2)+"\n",{mode:privateArtifacts?0o600:0o644});
-await writeFile(reportPath,JSON.stringify(report,null,2)+"\n",{mode:externalExamples.length?0o600:0o644});
+await writeFile(modelPath,JSON.stringify(model,null,2)+"\\n",{mode:privateArtifacts?0o600:0o644});
+if(statefulEngineForCheckpoint){
+  const statefulModelPath=join(outputDir,"comprension30-stateful-neural-model.json");
+  await writeFile(statefulModelPath,JSON.stringify(statefulEngineForCheckpoint.exportArtifact(),null,2)+"\\n",
+    {mode:privateArtifacts?0o600:0o644});
+  if(statefulArchitectureComparison?.candidate){
+    statefulArchitectureComparison.candidate.checkpointPersisted:true;
+    statefulArchitectureComparison.candidate.checkpointScope=privateArtifacts?"private-ephemeral":"project-artifact";
+  }
+}
+if(jointMemoryEncoder&&jointMemoryRetrieval){
+  const jointEncoderPath=join(outputDir,"comprension30-joint-memory-encoder.json");
+  const jointRetrievalPath=join(outputDir,"comprension30-joint-memory-retrieval.json");
+  await writeFile(jointEncoderPath,JSON.stringify(jointMemoryEncoder.exportArtifact(),null,2)+"\\n",{mode:0o600});
+  await writeFile(jointRetrievalPath,JSON.stringify(jointMemoryRetrieval.exportArtifact(),null,2)+"\\n",{mode:0o600});
+  jointMemoryIntegration.checkpointPersisted=true;
+  jointMemoryIntegration.checkpointScope="private-ephemeral";
+}
+await writeFile(reportPath,JSON.stringify(report,null,2)+"\\n",{mode:privateArtifacts?0o600:0o644});
 if(privateArtifacts){await chmod(modelPath,0o600);await chmod(reportPath,0o600);await chmod(outputDir,0o700);}
 console.log(JSON.stringify({
   status:"trained-calibrated-and-evaluated",modelVersion:report.modelVersion,architecture:report.model,

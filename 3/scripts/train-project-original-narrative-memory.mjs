@@ -40,8 +40,8 @@ const supportedCalibration=supportedExamples.filter(item=>item.provenance.split=
 const supportedTest=supportedExamples.filter(item=>item.provenance.split==="test");
 const encoderTrainingExamples=[...originalTrainingExamples,...supportedTraining];
 const languages=new Set(originalTrainingExamples.map(item=>item.language));
-if(languages.size!==30||trainingPairs.size!==30){
-  throw new Error("El experimento debe conservar 30 pares base entrenables; no se puede mover el test regional al entrenamiento.");
+if(languages.size!==30||trainingPairs.size<30){
+  throw new Error("El experimento requiere los 30 idiomas base y al menos un par de entrenamiento admitido por idioma; los tags solo-test permanecen aislados.");
 }
 const workCounts=split=>new Set(split.map(item=>item.provenance.workId)).size;
 const labelCoverage=Object.fromEntries(
@@ -96,8 +96,11 @@ const report={
   checkpointPromoted:false,
   trainingCoverage:{
     baseLanguages:languages.size,exactLanguageVariantPairs:trainingPairs.size,
-    regionalVariantPairsTrained:0,
-    note:"Los tags regionales reservados para test no se reciclaron como entrenamiento."
+    regionalVariantPairsTrained:[...trainingPairs].filter(pair=>{
+      const [language,variant]=pair.split("/");
+      return language!==variant;
+    }).length,
+    note:"Solo se entrenan pares idioma-variante que ya pertenecen a la partición train; los tags sin entrenamiento siguen fuera del codificador."
   },
   sequenceExamples:{
     total:allSequenceExamples.length,

@@ -52,6 +52,8 @@ test("joint retrieval training sends train-only fact/query gradients through rec
     encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,allowSyntheticTestData:true}
   });
   assert.equal(result.report.status,"joint-retrieval-to-encoder-bptt-completed");
+  assert.equal(result.report.labelQuality,"synthetic-fixture");
+  assert.equal(result.report.test.labelQuality,"synthetic-fixture");
   assert.equal(result.report.goldEvaluation,false);
   assert.equal(result.report.productionEligible,false);
   assert.equal(result.report.classificationHeads,"invalidated-requires-retraining");

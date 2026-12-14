@@ -12,12 +12,15 @@ import { preparePrivateNarrativeArtifactDirectory, resolvePrivateNarrativeCorpus
 import {
   summarizeTrainingSourceCoverage,
   summarizeTrainingSampleSourceCoverage,
+  summarizeRequiredSourceOptimizerConsumption,
+  summarizeHeldOutSourceAblation,
   resolveMotTrainingPolicy,
   classifyMotTrainingFailure
 } from "./training-source-coverage.mjs";
 import {
   prepareMotV111TrainingCorpus,
-  buildMotAssetSha256Index
+  buildMotAssetSha256Index,
+  selectMotTrainingReadyAssets
 } from "./audit-mot-v1-11-public-corpus.mjs";
 import {
   INDICCORP_V2_COMMIT,
@@ -381,6 +384,22 @@ if (externalPackagePath) {
     });
   }
 }
+const wikisourceTrainingDocuments = externalDocuments.filter(item =>
+  item.sourceId === "wikimedia-wikisource"
+);
+const wikisourceTrainingLanguages = new Set(wikisourceTrainingDocuments.map(item => item.language));
+const wikisourceTrainingDocumentsByLanguage = Object.fromEntries(expectedLanguages.map(language => [
+  language, wikisourceTrainingDocuments.filter(item => item.language === language).length
+]));
+if (wikisourceTrainingDocuments.length > 0 &&
+    (wikisourceTrainingLanguages.size !== 30 ||
+     expectedLanguages.some(language => !wikisourceTrainingLanguages.has(language)) ||
+     wikisourceTrainingDocuments.some(item => item.variant !== item.language))) {
+  throw new Error("Wikisource debe aportar documentos train-only de los 30 idiomas base sin inferir variantes regionales.");
+}
+const tatoebaTrainingDocumentsByLanguage = Object.fromEntries(expectedLanguages.map(language => [
+  language, tatoebaDocuments.filter(item => item.language === language).length
+]));
 // MOT v1.11 requires a sequential SHA-pinned scan of nine archives (~2.8 GB).
 // Do not make every IndicCorp-only smoke repeat that expensive acquisition.
 // Keep the optional path available when a rights-reviewed narrative package is
@@ -399,10 +418,14 @@ let motMetadata = {
   admittedDocuments: 0,
   languageCount: 0,
   validArticleDocuments: 0,
+  verifiedArchiveCount: 0,
+  auditedAssetCount: 0,
+  trainingAssetCount: 0,
   duplicateTrainingTextsRejected: 0,
   calibrationOrTestOverlapRejected: 0,
   assetSha256: {},
-  admittedDocumentsByLanguage: {}
+  admittedDocumentsByLanguage: {},
+  failedAssets: []
 };
 if (includeMotTraining) {
 try {
@@ -426,7 +449,10 @@ if (motReport.status !== "sha-pinned-article-audit-passed-train-only-sample-prep
     motReport.trainingEligibility !== "admitted-train-only-after-current-run-gates" ||
     motReport.articleLanguageAndHttpsGatesPassed !== true ||
     motReport.license !== "CC-BY-4.0" ||
-    motReport.targetLanguages.length !== 9 ||
+    !Array.isArray(motReport.targetLanguages) ||
+    motReport.targetLanguages.length < 1 ||
+    !Array.isArray(motReport.assets) ||
+    motReport.assets.length !== motReport.targetLanguages.length ||
     !motAcquisition.preparedTrainingPath) {
   throw new Error("MOT v1.11 no superó los controles de release, hash, licencia, idioma de sitio y URL HTTPS.");
 }
@@ -476,12 +502,45 @@ for (const item of motRows) {
   motSeenHashes.add(textHash);
   motDocuments.push(item);
 }
-const motTrainingLanguages = new Set(motDocuments.map(item => item.language));
-if (motTrainingLanguages.size !== 9 ||
-    motReport.targetLanguages.some(language => !motTrainingLanguages.has(language)) ||
-    motReport.targetLanguages.some(language =>
-      motDocuments.filter(item => item.language === language).length < 32)) {
-  throw new Error("MOT no aportó al menos 32 documentos únicos train-only en cada uno de sus nueve idiomas.");
+const postDedupDocumentCounts = Object.fromEntries(
+  motReport.targetLanguages.map(language => [
+    language, motDocuments.filter(item => item.language === language).length
+  ])
+);
+const postDedupSelection = selectMotTrainingReadyAssets(
+  motReport.assets, postDedupDocumentCounts, 32
+);
+const postDedupExcludedAssets = postDedupSelection.insufficientAssets;
+const motTrainingLanguages = new Set(
+  postDedupSelection.readyAssets.map(item => item.baseLanguage)
+);
+motDocuments = motDocuments.filter(item => motTrainingLanguages.has(item.language));
+if (motTrainingLanguages.size === 0 ||
+    motTrainingLanguages.size !== postDedupSelection.readyAssets.length ||
+    motDocuments.some(item => !motTrainingLanguages.has(item.language))) {
+  const failedAssets = [
+    ...(motReport.failedAssets ?? []),
+    ...postDedupExcludedAssets
+  ];
+  const error = new Error(
+    "ningún idioma MOT conservó al menos 32 documentos únicos train-only tras deduplicar contra otras fuentes."
+  );
+  error.failedAssets = failedAssets;
+  error.motMetadata = {
+    preparedDocuments: motRows.length,
+    admittedDocuments: 0,
+    languageCount: 0,
+    validArticleDocuments: motReport.totals.validArticleDocuments,
+    verifiedArchiveCount: motReport.verifiedArchiveAssets.length,
+    auditedAssetCount: (motReport.auditedAssets ?? motReport.assets).length,
+    trainingAssetCount: 0,
+    duplicateTrainingTextsRejected: motDuplicateTrainingTextsRejected,
+    calibrationOrTestOverlapRejected: motCalibrationOrTestOverlapRejected,
+    assetSha256: motAssetSha256,
+    admittedDocumentsByLanguage: {},
+    failedAssets
+  };
+  throw error;
 }
 motMetadata = {
   status: "admitted-to-training-input",
@@ -491,17 +550,28 @@ motMetadata = {
   admittedDocuments: motDocuments.length,
   languageCount: motTrainingLanguages.size,
   validArticleDocuments: motReport.totals.validArticleDocuments,
+  verifiedArchiveCount: motReport.verifiedArchiveAssets.length,
+  auditedAssetCount: (motReport.auditedAssets ?? motReport.assets).length,
+  trainingAssetCount: motTrainingLanguages.size,
   duplicateTrainingTextsRejected: motDuplicateTrainingTextsRejected,
   calibrationOrTestOverlapRejected: motCalibrationOrTestOverlapRejected,
   assetSha256: motAssetSha256,
   admittedDocumentsByLanguage: Object.fromEntries([...motTrainingLanguages].sort()
-    .map(language => [language, motDocuments.filter(item => item.language === language).length]))
+    .map(language => [language, motDocuments.filter(item => item.language === language).length])),
+  failedAssets: [
+    ...(motReport.failedAssets ?? []),
+    ...postDedupExcludedAssets
+  ]
 };
 } catch (error) {
   motDocuments = [];
   if (motTrainingPolicy.required) throw error;
+  if (error?.motMetadata && typeof error.motMetadata === "object") {
+    Object.assign(motMetadata, error.motMetadata);
+  }
   motMetadata.status = "skipped-optional-source-gate";
   motMetadata.failureClass = classifyMotTrainingFailure(error);
+  motMetadata.failedAssets = Array.isArray(error?.failedAssets) ? error.failedAssets : [];
   process.stderr.write(
     "MOT opcional no superó sus controles de adquisición; el entrenamiento continúa con las demás fuentes autorizadas.\n"
   );
@@ -1313,6 +1383,24 @@ candidateResults.sort((left, right) =>
 );
 const selectedCandidate = candidateResults[0];
 const model = selectedCandidate.model;
+const characterTrainingSourceCoverage = summarizeTrainingSampleSourceCoverage(
+  trainingDocuments, model.training
+);
+const motOptimizerConsumption = summarizeRequiredSourceOptimizerConsumption(
+  "multilingual-open-text-mot",
+  {
+    characterLm: model.training,
+    subwordMlp: subwordModel.training,
+    transformer: transformerModel.training
+  },
+  [...new Set(motDocuments.map(item => item.language))].sort()
+);
+if (motDocuments.length > 0 &&
+    (motOptimizerConsumption.expectedLanguages.length !== motMetadata.languageCount ||
+     motOptimizerConsumption.modelCount !== 3 ||
+     !motOptimizerConsumption.consumedByEveryModel)) {
+  throw new Error("MOT admitido sin consumo conciliado de todos los idiomas admitidos en los tres optimizadores.");
+}
 const indicCharacterSamples = indicRequested
   ? assertIndicCorpTrainingSamples(model.training, "autoregressive character LM")
   : { samples: 0, byLanguage: emptyIndicLanguageCounts() };
@@ -1372,6 +1460,60 @@ if (supplementHeldOutEvaluation &&
 const evaluation = selectedHeldOut.overall;
 const evaluationByLanguage = selectedHeldOut.byLanguage;
 const evaluationByVariant = selectedHeldOut.byVariant;
+
+let motSourceAblation = null;
+if (motDocuments.length > 0) {
+  // Paired source ablation: remove only MOT, retain the selected hyperparameters
+  // and evaluate on the exact same DATA-77 held-out test used by the full model.
+  const controlTrainingDocuments = trainingDocuments.filter(item =>
+    item.sourceId !== "multilingual-open-text-mot"
+  );
+  const controlLanguages = new Set(controlTrainingDocuments.map(item => item.language));
+  const controlVariants = new Set(controlTrainingDocuments.map(item => item.variant));
+  if (controlLanguages.size !== 30 || controlVariants.size !== 97) {
+    throw new Error("MOT ablation control no conserva cobertura base de 30 idiomas y 97 variantes.");
+  }
+  const controlModel = trainNeuralCharacterLanguageModel(
+    controlTrainingDocuments, selectedCandidate.config
+  );
+  const controlEvaluation = evaluateNeuralCharacterLanguageModel(controlModel, heldOut, {
+    maxSamples: 5000, perDocumentLimit: 96
+  });
+  const controlByLanguage = evaluateGroups(controlModel, heldOut, item => item.language, 128);
+  const controlByVariant = evaluateGroups(controlModel, heldOut, item => item.variant, 64);
+  if (controlEvaluation.samples !== evaluation.samples ||
+      Object.keys(controlByLanguage).length !== 30 ||
+      Object.keys(controlByVariant).length !== 97 ||
+      !Number.isFinite(controlEvaluation.crossEntropy) ||
+      !Number.isFinite(controlEvaluation.bitsPerByte)) {
+    throw new Error("La ablación MOT no produjo una comparación válida sobre el mismo test 30/97.");
+  }
+  const motTargetLanguages = Object.keys(motMetadata.admittedDocumentsByLanguage ?? {}).sort();
+  motSourceAblation = summarizeHeldOutSourceAblation({
+    sourceId: "multilingual-open-text-mot",
+    targetLanguages: motTargetLanguages,
+    excludedTrainingDocuments: motDocuments.length,
+    withSourceTrainingDocuments: model.training.documents,
+    withoutSourceTrainingDocuments: controlModel.training.documents,
+    selectedHyperparameters: selectedCandidate.config,
+    withSource: {
+      overall: evaluation,
+      byLanguage: evaluationByLanguage,
+      byVariant: evaluationByVariant
+    },
+    withoutSource: {
+      overall: controlEvaluation,
+      byLanguage: controlByLanguage,
+      byVariant: controlByVariant
+    }
+  });
+  if (motSourceAblation.targetLanguages.length !== motMetadata.languageCount ||
+      motSourceAblation.variantsEvaluated !== 97 ||
+      motSourceAblation.targetLanguages.length === 0 ||
+      motSourceAblation.testUsedForHyperparameterSelection !== false) {
+    throw new Error("La ablación MOT no conserva la cobertura admitida ni las 97 variantes held-out.");
+  }
+}
 let indicSourceAblation = null;
 if (indicRequested) {
   // Controlled source ablation: identical selected hyperparameters and held-out
@@ -1541,6 +1683,11 @@ const report = {
   externalTrainingExamples: externalExamples.length,
   tatoebaTrainingDocuments: tatoebaDocuments.length,
   tatoebaLanguageCount: tatoebaMetadata?.languageCount ?? 0,
+  tatoebaTrainingDocumentsByLanguage,
+  wikisourceTrainingDocuments: wikisourceTrainingDocuments.length,
+  wikisourceTrainingLanguageCount: wikisourceTrainingLanguages.size,
+  wikisourceTrainingDocumentsByLanguage,
+  characterTrainingSourceCoverage,
   tatoebaDatasetVersion: tatoebaMetadata?.datasetVersion ?? null,
   tatoebaLicense: tatoebaMetadata?.license ?? null,
   tatoebaSourceSha256: tatoebaMetadata?.sourceSha256 ?? null,
@@ -1563,11 +1710,18 @@ const report = {
   motTrainingDocuments: motMetadata.admittedDocuments,
   motPreparedDocuments: motMetadata.preparedDocuments,
   motValidArticleDocumentsAvailable: motMetadata.validArticleDocuments,
+  motVerifiedArchiveCount: motMetadata.verifiedArchiveCount,
+  motAuditedAssetCount: motMetadata.auditedAssetCount,
+  motTrainingAssetCount: motMetadata.trainingAssetCount,
   motLanguageCount: motMetadata.languageCount,
   motDuplicateTrainingTextsRejected: motMetadata.duplicateTrainingTextsRejected,
   motCalibrationOrTestOverlapRejected: motMetadata.calibrationOrTestOverlapRejected,
   motAssetSha256: motMetadata.assetSha256,
   motTrainingDocumentsByLanguage: motMetadata.admittedDocumentsByLanguage,
+  motFailedAssets: motMetadata.failedAssets ?? [],
+  motFailedAssetCount: (motMetadata.failedAssets ?? []).length,
+  motOptimizerConsumption,
+  motSourceAblation,
   indicDatasetVersion: indicMetadata.datasetVersion,
   indicSourceTreeSha: indicMetadata.sourceTreeSha,
   indicIntegrityVerification: indicMetadata.integrityVerification,

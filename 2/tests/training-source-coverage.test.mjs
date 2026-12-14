@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import {
   summarizeTrainingSourceCoverage,
   summarizeTrainingSampleSourceCoverage,
+  summarizeRequiredSourceOptimizerConsumption,
+  summarizeHeldOutSourceAblation,
   resolveMotTrainingPolicy,
   classifyMotTrainingFailure
 } from "../scripts/training-source-coverage.mjs";
@@ -154,4 +156,201 @@ test("MOT is automatically attempted for real external training and fails open u
     enabled: true, required: true, reason: "explicit-opt-in"
   });
   assert.throws(() => resolveMotTrainingPolicy({ requestedValue: "yes" }), /true o false/u);
+});
+
+
+test("reconciles MOT optimizer consumption for every admitted language across all neural models", () => {
+  const receipt = (motByLanguage, projectSamples = 5) => {
+    const samplesByLocaleAndSource = { "es/es|project-original": projectSamples };
+    let motSamples = 0;
+    for (const [language, count] of Object.entries(motByLanguage)) {
+      samplesByLocaleAndSource[language + "/" + language + "|multilingual-open-text-mot"] = count;
+      motSamples += count;
+    }
+    return {
+      samples: projectSamples + motSamples,
+      samplesBySource: {
+        "project-original": projectSamples,
+        "multilingual-open-text-mot": motSamples
+      },
+      samplesByLocaleAndSource
+    };
+  };
+  const report = summarizeRequiredSourceOptimizerConsumption(
+    "multilingual-open-text-mot",
+    {
+      characterLm: receipt({ bn: 4, th: 3 }),
+      subwordMlp: receipt({ bn: 6, th: 5 }),
+      transformer: receipt({ bn: 7, th: 8 })
+    },
+    ["bn", "th"]
+  );
+  assert.equal(report.status, "consumed-by-every-reported-optimizer");
+  assert.equal(report.consumedByEveryModel, true);
+  assert.deepEqual(report.byLanguage.bn, { characterLm: 4, subwordMlp: 6, transformer: 7 });
+  assert.deepEqual(report.byLanguage.th, { characterLm: 3, subwordMlp: 5, transformer: 8 });
+  assert.equal(report.models.transformer.samples, 15);
+});
+
+test("distinguishes MOT documents admitted from optimizer consumption missing in one language", () => {
+  const receipt = (byLanguage) => {
+    const pairs = { "multilingual-open-text-mot": 0 };
+    const samplesByLocaleAndSource = {};
+    for (const [language, count] of Object.entries(byLanguage)) {
+      pairs["multilingual-open-text-mot"] += count;
+      samplesByLocaleAndSource[language + "/" + language + "|multilingual-open-text-mot"] = count;
+    }
+    return {
+      samples: pairs["multilingual-open-text-mot"],
+      samplesBySource: { "multilingual-open-text-mot": pairs["multilingual-open-text-mot"] },
+      samplesByLocaleAndSource
+    };
+  };
+  const report = summarizeRequiredSourceOptimizerConsumption(
+    "multilingual-open-text-mot",
+    {
+      characterLm: receipt({ bn: 4, th: 3 }),
+      subwordMlp: receipt({ bn: 6 }),
+      transformer: receipt({ bn: 7, th: 8 })
+    },
+    ["bn", "th"]
+  );
+  assert.equal(report.consumedByEveryModel, false);
+  assert.deepEqual(report.models.subwordMlp.missingLanguages, ["th"]);
+  assert.equal(report.byLanguage.th.subwordMlp, 0);
+});
+
+test("rejects MOT optimizer receipts whose source and locale counters do not reconcile", () => {
+  assert.throws(() => summarizeRequiredSourceOptimizerConsumption(
+    "multilingual-open-text-mot",
+    { characterLm: {
+      samples: 4,
+      samplesBySource: { "multilingual-open-text-mot": 4 },
+      samplesByLocaleAndSource: { "bn/bn|multilingual-open-text-mot": 3 }
+    } },
+    ["bn"]
+  ), /no concilian/u);
+});
+
+
+test("rejects MOT optimizer receipts that contain samples for a language not admitted by the source audit", () => {
+  assert.throws(() => summarizeRequiredSourceOptimizerConsumption(
+    "multilingual-open-text-mot",
+    { characterLm: {
+      samples: 9,
+      samplesBySource: { "multilingual-open-text-mot": 9 },
+      samplesByLocaleAndSource: {
+        "bn/bn|multilingual-open-text-mot": 4,
+        "en/en|multilingual-open-text-mot": 5
+      }
+    } },
+    ["bn"]
+  ), /idioma no admitido/u);
+});
+
+
+test("reports MOT as not requested when the audit admits no training documents", () => {
+  const report = summarizeRequiredSourceOptimizerConsumption(
+    "multilingual-open-text-mot",
+    {},
+    []
+  );
+  assert.equal(report.status, "not-requested-no-admitted-documents");
+  assert.equal(report.modelCount, 0);
+  assert.equal(report.consumedByEveryModel, null);
+  assert.deepEqual(report.expectedLanguages, []);
+});
+
+test("rejects optimizer receipts when per-source totals do not reconcile with locale ledgers", () => {
+  assert.throws(() => summarizeRequiredSourceOptimizerConsumption(
+    "multilingual-open-text-mot",
+    { characterLm: {
+      samples: 12,
+      samplesBySource: {
+        "project-original": 5,
+        "multilingual-open-text-mot": 7
+      },
+      samplesByLocaleAndSource: {
+        "es/es|project-original": 5,
+        "bn/bn|multilingual-open-text-mot": 6
+      }
+    } },
+    ["bn"]
+  ), /no concilian/u);
+});
+
+
+test("reports controlled held-out source ablation with per-language and per-variant deltas", () => {
+  const included = {
+    overall: { samples: 100, crossEntropy: 1.0, bitsPerByte: 1.44 },
+    byLanguage: {
+      bn: { samples: 40, crossEntropy: 0.8, bitsPerByte: 1.15, nextCharacterAccuracy: 0.6 },
+      th: { samples: 60, crossEntropy: 1.2, bitsPerByte: 1.73, nextCharacterAccuracy: 0.5 }
+    },
+    byVariant: {
+      bn: { samples: 40, crossEntropy: 0.8 },
+      th: { samples: 60, crossEntropy: 1.2 }
+    }
+  };
+  const control = {
+    overall: { samples: 100, crossEntropy: 1.2, bitsPerByte: 1.73 },
+    byLanguage: {
+      bn: { samples: 40, crossEntropy: 1.0, bitsPerByte: 1.44, nextCharacterAccuracy: 0.55 },
+      th: { samples: 60, crossEntropy: 1.4, bitsPerByte: 2.02, nextCharacterAccuracy: 0.45 }
+    },
+    byVariant: {
+      bn: { samples: 40, crossEntropy: 1.0 },
+      th: { samples: 60, crossEntropy: 1.4 }
+    }
+  };
+  const report = summarizeHeldOutSourceAblation({
+    sourceId: "multilingual-open-text-mot",
+    targetLanguages: ["bn", "th"],
+    excludedTrainingDocuments: 64,
+    withSourceTrainingDocuments: 500,
+    withoutSourceTrainingDocuments: 436,
+    selectedHyperparameters: { epochs: 3, learningRate: 0.02 },
+    withSource: included,
+    withoutSource: control
+  });
+  assert.equal(report.status, "same-selected-hyperparameters-same-held-out-test-source-ablation");
+  assert.ok(Math.abs(report.globalCrossEntropyImprovement - 0.2) < 1e-12);
+  assert.ok(Math.abs(report.globalBitsPerByteImprovement - 0.29) < 1e-12);
+  assert.ok(Math.abs(report.macroLanguageCrossEntropyImprovement - 0.2) < 1e-12);
+  assert.deepEqual(report.targetLanguagesImproved, ["bn", "th"]);
+  assert.deepEqual(report.targetLanguagesRegressed, []);
+  assert.equal(report.variantsEvaluated, 2);
+  assert.equal(report.testUsedForHyperparameterSelection, false);
+  assert.equal(report.selectedForProduction, false);
+});
+
+test("rejects source ablation comparisons with different held-out sample counts or locales", () => {
+  const metrics = {
+    overall: { samples: 100, crossEntropy: 1, bitsPerByte: 1.44 },
+    byLanguage: { bn: { samples: 100, crossEntropy: 1 } },
+    byVariant: { bn: { samples: 100, crossEntropy: 1 } }
+  };
+  assert.throws(() => summarizeHeldOutSourceAblation({
+    sourceId: "multilingual-open-text-mot",
+    targetLanguages: ["bn"],
+    excludedTrainingDocuments: 1,
+    withSourceTrainingDocuments: 10,
+    withoutSourceTrainingDocuments: 9,
+    selectedHyperparameters: {},
+    withSource: metrics,
+    withoutSource: { ...metrics, overall: { ...metrics.overall, samples: 99 } }
+  }), /mismas muestras/u);
+  assert.throws(() => summarizeHeldOutSourceAblation({
+    sourceId: "multilingual-open-text-mot",
+    targetLanguages: ["bn"],
+    excludedTrainingDocuments: 1,
+    withSourceTrainingDocuments: 10,
+    withoutSourceTrainingDocuments: 9,
+    selectedHyperparameters: {},
+    withSource: metrics,
+    withoutSource: {
+      ...metrics,
+      byVariant: { "bn-Latn": { samples: 100, crossEntropy: 1 } }
+    }
+  }), /misma cobertura held-out/u);
 });

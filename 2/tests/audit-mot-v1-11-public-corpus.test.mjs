@@ -16,7 +16,9 @@ import {
   summarizeMotParagraphs,
   extractMotTrainingText,
   sha256MotValue,
-  buildMotAssetSha256Index
+  buildMotAssetSha256Index,
+  classifyMotAssetFailure,
+  selectMotTrainingReadyAssets
 } from "../scripts/audit-mot-v1-11-public-corpus.mjs";
 
 test("MOT SHA-256 helper produces deterministic UTF-8 digests for article selection and integrity", () => {
@@ -30,31 +32,120 @@ test("MOT SHA-256 helper produces deterministic UTF-8 digests for article select
   assert.throws(() => sha256MotValue(null), /cadena UTF-8/u);
 });
 
-test("MOT optimizer admission receives a complete verified asset-hash index", () => {
+test("MOT optimizer admission requires all nine global archive pins and allows a verified training subset", () => {
+  const verifiedArchiveAssets = MOT_V111_ASSETS.map(item => ({
+    asset: item.asset,
+    siteLanguageCode: item.siteLanguageCode,
+    baseLanguage: item.baseLanguage,
+    languageTag: item.languageTag,
+    compressedBytes: item.sizeBytes,
+    archiveSha256: item.sha256,
+    license: "CC-BY-4.0"
+  }));
   const receipt = {
-    assets: MOT_V111_ASSETS.map(item => ({
-      asset: item.asset,
-      siteLanguageCode: item.siteLanguageCode,
-      baseLanguage: item.baseLanguage,
-      languageTag: item.languageTag,
-      compressedBytes: item.sizeBytes,
-      archiveSha256: item.sha256,
-      license: "CC-BY-4.0"
-    }))
+    verifiedArchiveAssets,
+    assets: verifiedArchiveAssets.map(item => ({...item}))
   };
   const index = buildMotAssetSha256Index(receipt);
   assert.equal(Object.keys(index).length, 9);
   for (const item of MOT_V111_ASSETS) assert.equal(index[item.asset], item.sha256);
-  assert.throws(() => buildMotAssetSha256Index({ assets: receipt.assets.slice(1) }), /nueve assets/u);
-  const wrongHash = structuredClone(receipt);
-  wrongHash.assets[0].archiveSha256 = "0".repeat(64);
-  assert.throws(() => buildMotAssetSha256Index(wrongHash), /pin de integridad/u);
+
+  const partialIndex = buildMotAssetSha256Index({
+    verifiedArchiveAssets: receipt.verifiedArchiveAssets,
+    assets: receipt.assets.slice(1)
+  });
+  assert.equal(Object.keys(partialIndex).length, MOT_V111_ASSETS.length - 1);
+  assert.ok(Object.values(partialIndex).every(hash => /^[a-f0-9]{64}$/u.test(hash)));
+
+  const wrongGlobalHash = structuredClone(receipt);
+  wrongGlobalHash.verifiedArchiveAssets[0].archiveSha256 = "0".repeat(64);
+  assert.throws(() => buildMotAssetSha256Index(wrongGlobalHash), /nueve pins globales/u);
+  const wrongAdmittedHash = structuredClone(receipt);
+  wrongAdmittedHash.assets[0].archiveSha256 = "0".repeat(64);
+  assert.throws(() => buildMotAssetSha256Index(wrongAdmittedHash), /preflight global/u);
+  const wrongLocale = structuredClone(receipt);
+  wrongLocale.assets[0].languageTag = "xx";
+  assert.throws(() => buildMotAssetSha256Index(wrongLocale), /preflight global/u);
+  const wrongLicense = structuredClone(receipt);
+  wrongLicense.assets[0].license = "CC0-1.0";
+  assert.throws(() => buildMotAssetSha256Index(wrongLicense), /preflight global/u);
   const wrongSize = structuredClone(receipt);
-  wrongSize.assets[0].compressedBytes += 1;
-  assert.throws(() => buildMotAssetSha256Index(wrongSize), /pin de integridad/u);
+  wrongSize.verifiedArchiveAssets[0].compressedBytes += 1;
+  assert.throws(() => buildMotAssetSha256Index(wrongSize), /nueve pins globales/u);
   const duplicate = structuredClone(receipt);
-  duplicate.assets[1].asset = duplicate.assets[0].asset;
+  duplicate.verifiedArchiveAssets[1].asset = duplicate.verifiedArchiveAssets[0].asset;
   assert.throws(() => buildMotAssetSha256Index(duplicate), /duplicado/u);
+  assert.throws(() => buildMotAssetSha256Index({
+    verifiedArchiveAssets: verifiedArchiveAssets.slice(1),
+    assets: receipt.assets
+  }), /nueve hashes globales/u);
+});
+
+test("MOT accepts only a post-preflight subset whose asset hashes match the nine global receipts", () => {
+  const verifiedArchiveAssets = MOT_V111_ASSETS.map(item => ({
+    asset: item.asset,
+    siteLanguageCode: item.siteLanguageCode,
+    baseLanguage: item.baseLanguage,
+    languageTag: item.languageTag,
+    compressedBytes: item.sizeBytes,
+    archiveSha256: item.sha256,
+    license: "CC-BY-4.0"
+  }));
+  const receipt = {
+    verifiedArchiveAssets,
+    assets: verifiedArchiveAssets.filter(item =>
+      ["cmn_voachinese.tgz","tha_voathai.tgz"].includes(item.asset)).map(item => ({...item}))
+  };
+  const hashes = buildMotAssetSha256Index(receipt);
+  assert.deepEqual(Object.keys(hashes).sort(), ["cmn_voachinese.tgz","tha_voathai.tgz"]);
+
+  const tamperedTrainingSubset = structuredClone(receipt);
+  tamperedTrainingSubset.assets[0].archiveSha256 = "0".repeat(64);
+  assert.throws(() => buildMotAssetSha256Index(tamperedTrainingSubset),
+    /preflight global/u);
+  assert.throws(() => buildMotAssetSha256Index({verifiedArchiveAssets:[],assets:[]}),
+    /nueve hashes globales/u);
+  assert.throws(() => buildMotAssetSha256Index({
+    verifiedArchiveAssets:verifiedArchiveAssets.slice(1), assets:receipt.assets
+  }), /nueve hashes globales/u);
+});
+
+test("MOT training keeps languages above the quality floor and excludes only underfilled assets", () => {
+  const assets = MOT_V111_ASSETS.filter(item => ["ben_voabangla.tgz","cmn_voachinese.tgz","tha_voathai.tgz"].includes(item.asset))
+    .map(item => ({
+      asset:item.asset,baseLanguage:item.baseLanguage,languageTag:item.languageTag
+    }));
+  const result = selectMotTrainingReadyAssets(assets,{bn:64,zh:31,th:32},32);
+  assert.deepEqual(result.readyAssets.map(item=>item.baseLanguage),["bn","th"]);
+  assert.deepEqual(result.insufficientAssets.map(item=>({
+    baseLanguage:item.baseLanguage,
+    stage:item.stage,
+    failureClass:item.failureClass,
+    preparedDocuments:item.preparedDocuments,
+    requiredDocuments:item.requiredDocuments
+  })),[{
+    baseLanguage:"zh",stage:"training-sample",
+    failureClass:"insufficient-training-documents",
+    preparedDocuments:31,requiredDocuments:32
+  }]);
+  assert.throws(()=>selectMotTrainingReadyAssets(assets,{bn:-1},32),/recuento preparado/u);
+});
+
+test("MOT asset failures are recorded by sanitized stage class without leaking source paths or text", () => {
+  const stages = {
+    download: "source-download-failed",
+    "private-staging": "private-staging-failed",
+    "archive-listing": "archive-structure-validation-failed",
+    extraction: "archive-extraction-failed",
+    "article-discovery": "article-layout-not-found",
+    "article-validation": "article-content-validation-failed"
+  };
+  for (const [code, expected] of Object.entries(stages)) {
+    const result = classifyMotAssetFailure({code, message:"/private/source/text must not be exposed"});
+    assert.equal(result, expected);
+    assert.equal(result.includes("/private"), false);
+  }
+  assert.equal(classifyMotAssetFailure({code:"unknown"}), "unclassified-asset-failure");
 });
 
 test("MOT v1.11 registers nine public text assets for nine distinct DATA-30 base languages", () => {

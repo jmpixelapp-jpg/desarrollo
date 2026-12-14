@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { hasNarrativeWeakSignal } from "../dist/narrative-neural-corpus-supervision.js";
 import { hasCrossChapterLexicalAnchor } from "../dist/narrative-neural-memory-weak-labels.js";
+import { sampleNarrativeContextParts } from "../dist/narrative-neural-sequence-engine.js";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const RIGHTS_EVIDENCE_CODE_URL = "https://github.com/jmpixelapp-jpg/desarrollo/blob/main/3/scripts/prepare-narrative-neural-external-package.mjs";
@@ -419,7 +420,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
         ownershipAttestation: {
           status: "project-owned", project: "COMPRENSION-30",
           method: "deterministic-cue-plus-cross-chapter-lexical-anchor-weak-label-generation",
-          version: "narrative-memory-weak-supervision-v1", evidenceUrl: RIGHTS_EVIDENCE_CODE_URL
+          version: "narrative-memory-weak-supervision-v2", evidenceUrl: RIGHTS_EVIDENCE_CODE_URL
         },
         permissions: PERMISSIONS, attributionRequired: false
       }
@@ -427,12 +428,20 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
     for (const span of spans) {
       for (const task of TASKS) {
         const cuePresent = hasNarrativeWeakSignal(task, span.text);
-        const crossChapterAnchorPresent = task === "memory" && priorText.length > 0 &&
-          hasCrossChapterLexicalAnchor(priorText, span.text);
+        const sampledMemoryContext = task === "memory" && priorText.length > 0
+          ? sampleNarrativeContextParts(priorText, span.text, 96, record.languageTag, "recent-tail-v1")
+          : null;
+        const crossChapterAnchorPresent = sampledMemoryContext !== null &&
+          sampledMemoryContext.priorTokens.length > 0 &&
+          hasCrossChapterLexicalAnchor(
+            sampledMemoryContext.priorTokens,
+            sampledMemoryContext.currentTokens,
+            record.languageTag
+          );
         const present = cuePresent || crossChapterAnchorPresent;
         const memoryRuleId = task !== "memory" ? "narrative-cue-supervision-v2" :
-          cuePresent && crossChapterAnchorPresent ? "memory-cue-and-cross-chapter-lexical-anchor-v1" :
-          crossChapterAnchorPresent ? "cross-chapter-lexical-anchor-v1" :
+          cuePresent && crossChapterAnchorPresent ? "memory-cue-and-cross-chapter-lexical-anchor-v2" :
+          crossChapterAnchorPresent ? "cross-chapter-lexical-anchor-v2" :
           cuePresent ? "memory-cue-v2" : "memory-negative-v2";
         const example = {
           id: record.sourceRecordId + ":" + span.offset + ":" + task,
@@ -482,7 +491,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
             attributionRequired, ...(attributionRequired ? { attributionText } : {})
           },
           annotationProvenance: {
-            status: "weak", method: "COMPRENSION-30 narrative cue and cross-chapter lexical anchor weak labels v1",
+            status: "weak", method: "COMPRENSION-30 narrative cue and cross-chapter lexical anchor weak labels v2",
             ruleId: memoryRuleId,
             licenseId: "project-owned-internal", rightsVerified: true,
             rightsEvidenceUrl: RIGHTS_EVIDENCE_CODE_URL,
@@ -562,7 +571,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
     annotationQuality: "project-generated-weak-cue-and-cross-chapter-lexical-anchor-labels-not-human-gold",
     memoryWeakLabeling: {
       method: "memory cue OR distinctive lexical anchor repeated from the nearest preceding explicitly ordered chapter",
-      ruleVersion: "memory-cue-plus-cross-chapter-lexical-anchor-v1",
+      ruleVersion: "memory-cue-plus-cross-chapter-lexical-anchor-v2",
       semanticEntityResolution: false,
       humanGold: false,
       sourceTextSynthesized: false,

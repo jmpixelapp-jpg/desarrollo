@@ -7,6 +7,11 @@
  */
 const NO_SPACE_LANGUAGES = new Set(["zh", "ja", "th", "lo", "km", "my"]);
 
+function lexicalLength(token: string): number {
+  // Count Unicode letters/numbers, not UTF-16 code units or combining marks.
+  return [...token.replace(/\p{M}/gu, "")].length;
+}
+
 function normalizeToken(token: string, locale: string): string {
   const normalized = token.normalize("NFKC");
   let folded: string;
@@ -42,12 +47,12 @@ export function hasCrossChapterLexicalAnchor(
 
   for (const rawToken of priorTokens) {
     const token = normalizeToken(rawToken, locale);
-    if (token.length < minimumLength) continue;
+    if (lexicalLength(token) < minimumLength) continue;
     priorCounts.set(token, Math.min(4, (priorCounts.get(token) ?? 0) + 1));
   }
   for (const rawToken of currentTokens) {
     const token = normalizeToken(rawToken, locale);
-    if (token.length < minimumLength) continue;
+    if (lexicalLength(token) < minimumLength) continue;
     currentCounts.set(token, Math.min(4, (currentCounts.get(token) ?? 0) + 1));
   }
 
@@ -56,8 +61,8 @@ export function hasCrossChapterLexicalAnchor(
     const priorCount = priorCounts.get(token) ?? 0;
     if (currentCount > maximumFrequency || priorCount === 0 || priorCount > maximumFrequency) continue;
     sharedDistinctiveTokens += 1;
-    if (noSpaceScript ? token.length >= 4 || sharedDistinctiveTokens >= 2
-      : token.length >= 8 || sharedDistinctiveTokens >= 2) return true;
+    if (noSpaceScript ? lexicalLength(token) >= 4 || sharedDistinctiveTokens >= 2
+      : lexicalLength(token) >= 8 || sharedDistinctiveTokens >= 2) return true;
   }
   return false;
 }

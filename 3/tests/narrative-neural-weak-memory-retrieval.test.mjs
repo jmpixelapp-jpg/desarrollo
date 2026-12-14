@@ -32,7 +32,7 @@ test("weak memory generator emits one traceable lexical-anchor fact and a real d
   for(const record of result.records){
     assert.equal(record.origin,"external-corpus");
     assert.equal(record.annotation.status,"weak-label");
-    assert.equal(record.annotation.ruleId,"prior-context-lexical-anchor-or-unique-entity-reference-v5");
+    assert.equal(record.annotation.ruleId,"ordered-paragraph-idf-anchor-with-split-matched-distractor-v6");
     assert.equal(record.annotation.reviewerReferences.length,0);
     assert.equal(record.answerable,true);
     assert.equal(record.fragments.filter(x=>x.candidate).length,2);
@@ -94,6 +94,25 @@ function projectExample(workId,split,sequenceIndex,text,sequenceOffset=sequenceI
     continuity:{continuityId:workId,sequenceIndex,sequenceOffset}
   };
 }
+test("two-span works use a same-split cross-work distractor without leaking positive evidence",()=>{
+  const examples=[
+    projectExample("cross-work-a","train",0,"Mara guarda la llave de bronce.",0),
+    projectExample("cross-work-a","train",1,"Mara recuerda la llave de bronce al regresar.",128),
+    projectExample("cross-work-b","train",0,"El barco cruza el océano durante la noche.",0),
+    projectExample("cross-work-b","train",1,"El violinista ensaya una melodía nueva.",128)
+  ];
+  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples,{allowProjectOriginalWeakLabels:true});
+  assert.equal(result.records.length,2);
+  const answerable=result.records.find(record=>record.answerable);
+  const unanswerable=result.records.find(record=>!record.answerable);
+  assert.ok(answerable);
+  assert.ok(unanswerable);
+  assert.equal(answerable.fragments.find(fragment=>fragment.answer).sourceWorkId,answerable.workId);
+  assert.ok(answerable.fragments.some(fragment=>fragment.sourceWorkId!==answerable.workId));
+  assert.ok(answerable.fragments.every(fragment=>fragment.sourceSplit==="train"));
+  assert.ok(unanswerable.fragments.every(fragment=>fragment.sourceSplit==="train"));
+  assert.equal(result.report.crossWorkDistractorsBySplit.train,2);
+});
 test("project-original weak retrieval is opt-in, work-separated, rights-scoped and never gold",()=>{
   const examples=[];
   for(const split of ["train","calibration","test"]){

@@ -79,10 +79,16 @@ export function buildMotAssetSha256Index(report) {
   }
   const trainingAssets = new Map();
   for (const item of report.assets) {
+    const expected = MOT_V111_ASSETS.find(candidate => candidate.asset === item?.asset);
     invariant(item && typeof item.asset === "string" && !trainingAssets.has(item.asset) &&
-      verifiedHashes[item.asset] &&
-      item.archiveSha256 === verifiedHashes[item.asset],
-      "el asset MOT seleccionado no forma parte de los nueve archivos cuyo SHA-256 fue verificado.");
+      expected && verifiedHashes[item.asset] &&
+      item.archiveSha256 === verifiedHashes[item.asset] &&
+      item.compressedBytes === expected.sizeBytes &&
+      item.siteLanguageCode === expected.siteLanguageCode &&
+      item.baseLanguage === expected.baseLanguage &&
+      item.languageTag === expected.languageTag &&
+      item.license === "CC-BY-4.0",
+      "el asset MOT seleccionado no coincide con su hash, tamaño, idioma y licencia del preflight global.");
     trainingAssets.set(item.asset, item);
   }
   return Object.fromEntries([...trainingAssets].map(([asset, item]) => [asset, item.archiveSha256]));

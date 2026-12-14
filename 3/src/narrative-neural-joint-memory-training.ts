@@ -49,6 +49,7 @@ export interface NarrativeNeuralJointMemoryReport {
   readonly status: "joint-retrieval-to-encoder-bptt-completed";
   readonly goldEvaluation: boolean;
   readonly productionEligible: false;
+  readonly classificationHeads: "invalidated-requires-retraining";
   readonly trainingQueries: number;
   readonly calibrationQueries: number;
   readonly testQueries: number;
@@ -262,6 +263,7 @@ export function trainNarrativeNeuralJointMemory(
     record.annotation.status==="human-adjudicated");
   const report:NarrativeNeuralJointMemoryReport=Object.freeze({
     status:"joint-retrieval-to-encoder-bptt-completed",goldEvaluation,productionEligible:false,
+    classificationHeads:"invalidated-requires-retraining",
     trainingQueries:trainRecords.length,calibrationQueries:calibrationRecords.length,testQueries:testRecords.length,
     humanAdjudicatedTrainingQueries:trainRecords.filter(record=>record.annotation.status==="human-adjudicated").length,
     syntheticFixtureTrainingQueries:trainRecords.filter(record=>record.origin==="synthetic-test").length,
@@ -280,6 +282,7 @@ export function trainNarrativeNeuralJointMemory(
     limitations:Object.freeze([
       "La cabeza final se vuelve a entrenar después de actualizar el encoder; los estados de la versión anterior nunca se reutilizan.",
       "Calibration y test no producen gradientes ni actualizaciones del encoder.",
+      "La actualización del encoder invalida las ocho cabezas de clasificación; no deben usarse hasta reentrenarlas con ejemplos humanos adjudicados independientes.",
       "La evaluación gold solo se declara cuando todas las preguntas test tienen anotación humana adjudicada; los fixtures siguen siendo sintéticos.",
       "productionEligible permanece false hasta superar evaluación humana independiente, cobertura y controles de despliegue."
     ])

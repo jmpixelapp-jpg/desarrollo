@@ -369,6 +369,7 @@ const evaluationPositiveSupportByTask=Object.fromEntries(tasks.map(task=>[
   task,evaluationDiscriminationByTask[task]?.positiveSupport??0
 ]));
 const evaluationTasksWithoutPositiveSupport=tasks.filter(task=>evaluationPositiveSupportByTask[task]===0);
+const evaluationTasksWithInsufficientPositiveSupport=tasks.filter(task=>evaluationPositiveSupportByTask[task]<5);
 const contextSamplingCandidateTestMetricsIdentical=new Set(
   contextSamplingAblationTestByCandidate.map(candidate=>JSON.stringify(candidate.test))
 ).size<=1;
@@ -457,7 +458,8 @@ const report={
     fitByTaskWeakLabels:thresholdFitCalibrationMetrics.byTask,fitMetricsAreInSample:true},
   evaluationAccuracyWeakLabels:metrics.accuracy,evaluationByTaskWeakLabels:metrics.byTask,
   evaluationPositiveSupportByTask,evaluationTasksWithPositiveSupport:tasks.length-evaluationTasksWithoutPositiveSupport.length,
-  evaluationTasksWithoutPositiveSupport,
+  evaluationTasksWithoutPositiveSupport,evaluationTasksWithInsufficientPositiveSupport,
+  evaluationTasksWithAdequatePositiveSupport:tasks.length-evaluationTasksWithInsufficientPositiveSupport.length,
   evaluationByTaskLanguageVariantWeakLabels:metrics.byTaskLanguageVariant,
   evaluationByLanguageWeakLabels:metrics.byLanguage,evaluationByVariantWeakLabels:metrics.byVariant,
   evaluationByLanguageVariantWeakLabels:metrics.byLanguageVariant,
@@ -519,8 +521,8 @@ const report={
     "Test permanece aislado por obra; ambos candidatos predefinidos se evalúan después de seleccionar con calibration y sus métricas no cambian la selección.",
     "El entrenamiento cubre "+trainingVariants.size+"/"+targetVariantTags.length+" tags objetivo; los tags ausentes se abstienen aunque aparezcan en calibration/test.",
     "La comparación de contexto previo solo es efectiva si las estrategias producen secuencias de tokens distintas; el informe registra esa diversidad real.",
-    ...(evaluationTasksWithoutPositiveSupport.length
-      ? ["El test weak-label carece de positivos para: "+evaluationTasksWithoutPositiveSupport.join(", ")+". Estas tareas no tienen recall evaluable y no deben contarse como validadas."]
+    ...(evaluationTasksWithInsufficientPositiveSupport.length
+      ? ["El test weak-label tiene menos de cinco positivos para: "+evaluationTasksWithInsufficientPositiveSupport.join(", ")+". El recall de esas tareas es inestable o no evaluable y no debe contarse como validación suficiente."]
       : []),
     externalOnly
       ?"El entrenamiento externo cubre 30 idiomas base y 30 tags exactos; no acredita cobertura de 97 variantes regionales."

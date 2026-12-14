@@ -355,9 +355,21 @@ const statefulArchitectureComparison={
     config:selected.config,
     calibrationScore:selected.calibrationScore,
     testByTask:discriminationByTask(metrics),
+    testByTaskLanguageVariant:Object.fromEntries(Object.entries(metrics.byTaskLanguageVariant??{}).map(([key,value])=>{
+      const positive=value.byLabel["signal-present"]??{support:0,predicted:0,precision:0,recall:0,f1:0};
+      return [key,{examples:value.examples,macroF1:value.macroF1,balancedAccuracy:value.balancedAccuracy,
+        positiveSupport:positive.support,positivePredicted:positive.predicted,
+        positivePrecision:positive.precision,positiveRecall:positive.recall,positiveF1:positive.f1}];
+    })),
     testByLanguageVariant:Object.fromEntries(Object.entries(metrics.byLanguageVariant??{}).map(([key,value])=>[
       key,{examples:value.examples,accuracy:value.accuracy}
-    ]))
+    ])),
+    optimizer:{
+      gradientClipNorm:selected.engine.exportArtifact().training.gradientClipNorm,
+      meanGradientNorm:selected.engine.exportArtifact().training.meanGradientNorm,
+      maximumGradientNorm:selected.engine.exportArtifact().training.maximumGradientNorm,
+      temporalGradientNormByLag:selected.engine.exportArtifact().training.temporalGradientNormByLag
+    }
   },
   candidate:{
     modelVersion:statefulArtifact.version,

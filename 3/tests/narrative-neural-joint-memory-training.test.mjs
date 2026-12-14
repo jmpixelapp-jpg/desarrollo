@@ -4,7 +4,7 @@ import {
   NarrativeNeuralSequenceEngine,
   NARRATIVE_NEURAL_SEQUENCE_TASKS
 } from "../dist/narrative-neural-stateful-sequence-engine.js";
-import { trainNarrativeNeuralJointMemory } from "../dist/narrative-neural-joint-memory-training.js";
+import { trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory } from "../dist/narrative-neural-joint-memory-training.js";
 
 function baseEncoder(){
   const examples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap((task,taskIndex)=>
@@ -76,6 +76,13 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.ok(retrieved.ranked.every(item=>Number.isFinite(item.score)&&item.score>=0&&item.score<=1));
   assert.equal(retrieved.ranked[0].id,"key");
   assert.equal(retrieved.abstained,!retrieved.answerable);
+  const loaded=loadNarrativeNeuralJointMemory(result.encoder.exportArtifact(),result.retrieval.exportArtifact());
+  assert.equal(loaded.encoder.encoderModelVersion,result.encoder.encoderModelVersion);
+  assert.equal(loaded.encoder.classificationHeadsCompatible,false);
+  assert.equal(loaded.retrieval.exportArtifact().encoderModelVersion,result.encoder.encoderModelVersion);
+  assert.throws(()=>loadNarrativeNeuralJointMemory(result.encoder.exportArtifact(),{
+    ...result.retrieval.exportArtifact(),encoderModelVersion:"mismatched-memory-encoder"
+  }),/versiones neuronales distintas/u);
   assert.ok(Number.isFinite(result.report.initialRetrievalTrainingLoss));
   assert.ok(Number.isFinite(result.report.finalRetrievalTrainingLoss));
   assert.ok(result.report.finalRetrievalTrainingLoss < result.report.initialRetrievalTrainingLoss,

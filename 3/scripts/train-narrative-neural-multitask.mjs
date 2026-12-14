@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS, NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/narrative-neural-sequence-engine.js";
 import { NarrativeNeuralSequenceEngine as StatefulNarrativeNeuralSequenceEngine } from "../dist/narrative-neural-stateful-sequence-engine.js";
 import { scoreNarrativeNeuralCalibration, compareNarrativeNeuralCalibrationScores } from "../dist/narrative-neural-calibration-scoring.js";
-import { annotateArea2OriginalWriting, rebalanceArea2OriginalWritingSplits } from "../dist/narrative-neural-corpus-supervision.js";
+import { annotateArea2OriginalWriting, annotateArea2OriginalWritingSequences, rebalanceArea2OriginalWritingSplits } from "../dist/narrative-neural-corpus-supervision.js";
 import { hasNarrativeWeakSignal } from "../dist/narrative-neural-corpus-supervision.js";
 import { buildNarrativeMemoryCueOnlyAblation } from "../dist/narrative-neural-memory-ablation.js";
 import { trainNarrativeNeuralJointMemory } from "../dist/narrative-neural-joint-memory-training.js";
@@ -94,6 +94,7 @@ if(!externalOnly){
 const originalPartitionCounts=docs.reduce((counts,doc)=>{counts[doc.partition]=(counts[doc.partition]??0)+1;return counts;},{});
 const splitDocs=externalOnly?[]:rebalanceArea2OriginalWritingSplits(docs);
 const projectExamples=externalOnly?[]:splitDocs.flatMap(annotateArea2OriginalWriting);
+const projectMemorySequenceExamples=externalOnly?[]:splitDocs.flatMap(annotateArea2OriginalWritingSequences);
 const externalAdmission=externalPackagePath?await loadRightsReviewedExternalPackage(externalPackagePath):{examples:[],report:null};
 const externalExamples=externalAdmission.examples;
 if(externalOnly&&projectExamples.length!==0)throw new Error("El modo externo exclusivo no puede consumir ejemplos de DATA-77.");
@@ -409,9 +410,11 @@ if(!statefulDataSplitsReady){
     memoryLabelQuality="human-adjudicated";
   }else{
     const generated=buildNarrativeNeuralWeakMemoryRetrievalRecords(
-      [...trainingForModel,...calibrationSupported,...evaluationSupported],
+      [...trainingForModel,...calibrationSupported,...evaluationSupported,
+        ...projectMemorySequenceExamples.filter(example=>trainingPairs.has(example.language+"/"+example.variant))],
       {maxPriorFragments:12,maxTokensPerSpan:safeMaxTokens,
-        maxQueriesPerSplit:{train:128,calibration:32,test:32}}
+        maxQueriesPerSplit:{train:128,calibration:32,test:32},
+        allowProjectOriginalWeakLabels:!externalOnly}
     );
     memoryRecords=generated.records;
     weakMemoryGeneration=generated.report;

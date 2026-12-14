@@ -127,11 +127,25 @@ function resolvePageAttribution(language, page, revisionId) {
   };
 }
 
+export function classifyWikipediaPageLanguage(baseLanguage, wikiPageLanguage) {
+  if (wikiPageLanguage === baseLanguage) {
+    return { accepted: true, mapping: "exact-wiki-language-code" };
+  }
+  // no.wikipedia.org reports its content language as nb (Bokmål). Keep that
+  // distinction in provenance while mapping only the base-language slot "no".
+  if (baseLanguage === "no" && wikiPageLanguage === "nb") {
+    return { accepted: true, mapping: "no-base-to-nb-wikipedia-content-language" };
+  }
+  return { accepted: false, mapping: null };
+}
+
 export function prepareWikipediaApiPage(language, page, rightsInfo, retrievedAt) {
   const license = classifyWikipediaSiteLicense(rightsInfo);
   if (license.status !== "approved") return { accepted: false, reason: license.reason };
+  const languageMatch = classifyWikipediaPageLanguage(language, page?.pagelanguage);
+  if (!languageMatch.accepted) return { accepted: false, reason: "page-language-code-mismatch" };
   if (!page || page.ns !== 0 || page.missing !== undefined ||
-      page.pagelanguage !== language || page.contentmodel !== "wikitext" || page.redirect === true ||
+      page.contentmodel !== "wikitext" || page.redirect === true ||
       page.pageprops?.disambiguation !== undefined ||
       typeof page.pageid !== "number" || !Number.isSafeInteger(page.pageid) ||
       typeof page.title !== "string" || page.title.length === 0 ||
@@ -164,6 +178,8 @@ export function prepareWikipediaApiPage(language, page, rightsInfo, retrievedAt)
       baseLanguage: language,
       languageTag: language,
       languageTagWasExplicit: false,
+      sourceWikiLanguageCode: page.pagelanguage,
+      sourceLanguageMapping: languageMatch.mapping,
       pageTitle: page.title,
       split: "train",
       textType: "article-introduction",

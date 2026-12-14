@@ -930,3 +930,30 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - No se ejecuta ese workflow sin paquete DATA-30 revisado. La custodia de `2/` sigue pendiente; no se extraen ni alteran datos privados de esa área.
 - Próximo paso bloqueante: recibir el handoff DATA-148/DATA-30 privado y comprobar que contiene obras separadas entre train/calibration/test, privacidad por obra, derechos por capa, checksums, idioma explícito y revisión regional cuando corresponda. Después activar el workflow privado y exigir ejemplos externos reales en train y test de al menos dos obras distintas.
 - La cobertura declarada de 30 idiomas y 97 variantes en catálogos/pruebas no implica entrenamiento independiente de cada variante ni validación gold humana.
+
+
+## 2026-12-14 — diagnóstico de memoria intercapítulo y corrección de locale
+
+### Baseline externo-only reproducible (antes de las nuevas etiquetas)
+
+- Run GitHub Actions 49206614313; artefacto agregado 16715576375, esquema 2.7.0, motor RNN 0.8.0.
+- 61 páginas / 35 obras: 31 train, 1 calibration y 3 test; 2.324 ejemplos train, 174 calibration y 198 test. DATA-77 no se leyó (documentsRead=0); solo se consumió el paquete externo admitido.
+- Cobertura real: 30/30 idiomas base, pero solo 30/97 tags exactos (30,93 %). El test puntuado contiene 198 ejemplos de tres pares idioma/variante, no representa las 97 variantes.
+- Memory train: 30 positivos y 117 negativos. Test Memory: 18 ejemplos, 4 positivos, todos en th/th; el modelo predijo 0 positivos y obtuvo recall positivo 0/4. Soporte insuficiente para validar Memory y cinco tareas más.
+- Accuracy micro test weak-label: 49,49 %; no es gold humano ni evidencia de comprensión narrativa. Solo tres tareas alcanzaron el soporte positivo mínimo establecido. Las estrategias de muestreo de contexto evaluadas empataron; no se demostró ventaja del contexto global.
+- El run entrenó y eliminó el checkpoint al finalizar; el informe agregado permanece como artefacto. Este es el baseline previo a las nuevas etiquetas de continuidad léxica.
+
+### Hipótesis y corrección funcional en curso
+
+- El adaptador ya usa sampleNarrativeContextParts para construir el contexto débil. Se detectó que pasaba baseLanguage aunque el motor segmenta/codifica con el tag exacto de variante. Ahora el sampler y hasCrossChapterLexicalAnchor reciben record.languageTag.
+- El normalizador de anclas ahora canonicaliza el tag BCP-47, aplica toLocaleLowerCase por variante y conserva marcas combinantes; los tags inválidos usan fallback determinista.
+- El tokenizador recurrente aplica el mismo casing por locale antes de Intl.Segmenter, cachea segmentadores por locale canonicalizado y conserva el fallback Unicode para tags inválidos. Se incrementó la versión de checkpoint 0.8.0 → 0.8.1 para no cargar pesos entrenados con semántica de entrada anterior.
+- Regresiones añadidas para casing turco (I/İ/ı/i), canonicalización de tags, lituano y fallback inválido. La supervisión continúa siendo débil y léxica; no se convierte en resolución semántica ni gold.
+
+### Validación y límites del HEAD actual
+
+- El primer type-check detectó dos errores de integración en el helper de anclas; se corrigieron.
+- Una ejecución posterior detectó un caso de prueba azerí fallido. Se retiró ese fixture de esta tanda; la compatibilidad azerí queda explícitamente sin validar y no debe inferirse a partir de las pruebas turcas.
+- Último workflow observado para HEAD 9a8eecdf6cf4071f4d6a7d0cd2f884cfcd297f7d: Área 3 run 49211396630; type-check SUCCESS, suite de pruebas aún en ejecución al registrar esta nota. Integraciones 2→3 y transversal siguen pendientes.
+- No se ha ejecutado todavía el entrenamiento externo-only con la nueva regla ni una comparación baseline vs. candidato bajo el mismo seed/configuración. No declarar mejora neuronal; el resultado actual es una corrección de coherencia de representación y supervisión.
+- Próximo paso: cerrar CI del HEAD, repetir el run externo-only sobre las mismas 61 páginas, splits, semilla y configuración; comparar soporte/métricas Memory por obra, idioma y variante, y revisar regresiones en las ocho tareas. Mantener el PR en draft hasta completar esa comparación.

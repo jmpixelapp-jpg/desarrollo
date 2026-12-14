@@ -266,7 +266,7 @@ export function trainNarrativeNeuralJointMemory(
   const initialLoss=initialHead.exportArtifact().training.finalLoss;
   const initialCalibration=initial.filter(item=>item.group.split==="calibration").map(item=>item.group);
   const initialTest=initial.filter(item=>item.group.split==="test").map(item=>item.group);
-  const calibratedInitialHead=initialHead.calibrate(initialCalibration);
+  const calibratedInitialHead=initialHead.withCalibrationWorks(initialCalibration);
   const baselineCalibrationMetrics=calibratedInitialHead.evaluate(initialCalibration,"calibration");
   const baselineTestMetrics=calibratedInitialHead.evaluate(initialTest,"test");
   const gradients=initial.filter(item=>item.group.split==="train").map(item=>{
@@ -290,7 +290,7 @@ export function trainNarrativeNeuralJointMemory(
   const finalHead=NarrativeMemoryRetrievalEngine.train(finalTrain,{
     ...config.retrieval,hiddenSize:updated.engine.exportArtifact().hiddenSize,
     allowSyntheticTestData:allowSynthetic,allowWeakLabels:allowWeak
-  }).calibrate(finalCalibration);
+  }).withCalibrationWorks(finalCalibration);
   const calibrationMetrics=finalHead.evaluate(finalCalibration,"calibration");
   const testMetrics=finalHead.evaluate(finalTest,"test");
   const goldEvaluation=testRecords.every(record=>(record.origin==="project-original"||record.origin==="external-corpus")&&

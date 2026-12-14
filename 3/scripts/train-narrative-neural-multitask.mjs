@@ -195,10 +195,10 @@ const candidateContextSamplingProfiles=[{name:"recent-tail-v1",priorContextSampl
 // Retain two epochs: the controlled three-epoch run increased calibration fit but
 // reduced held-out test accuracy and did not improve positive memory recall.
 const candidateEpochs=candidateContextSamplingProfiles.map(()=>2);
-const statefulCandidateEpochs=2;
+const statefulCandidateEpochs=1;
 const memoryAblationBaselineEpochs=memoryCueOnlyAblation.eligibleExamples>0?2:0;
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0)+statefulCandidateEpochs+memoryAblationBaselineEpochs;
-const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
+const safeMaxTokens=Math.min(96,calculateNarrativeNeuralTrainingMaxTokens({
   trainingExamples:trainingForModel.length,
   tokenSize:24,
   hiddenSize:16,
@@ -206,7 +206,7 @@ const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
   targetMaxTokens:96,
   minimumMaxTokens:32
-});
+}));
 const configs=candidateContextSamplingProfiles.map((profile,index)=>({
   tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:0.025,
   seed:3012026,gradientClipNorm:1000,classLossWeightExponent:0.5,
@@ -411,6 +411,7 @@ const statefulArchitectureComparison={
   limitations:[
     "Todas las métricas de esta comparación siguen siendo weak-label, no gold humano.",
     "La calibración cubre únicamente las obras y pares idioma-variante presentes en su partición.",
+    "El candidato stateful usa una época frente a dos del baseline para respetar el presupuesto de 1.5B operaciones.",
     "La comparación cambia conjuntamente a flujo stateful, compuerta selectiva y BPTT entre spans; no aísla cada subcomponente."
   ]
 };

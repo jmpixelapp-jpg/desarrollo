@@ -851,9 +851,15 @@ export class NarrativeNeuralSequenceEngine {
         previousState.chaptersSeen<Number.MAX_SAFE_INTEGER&&processedChunks>=previousState.chaptersSeen,
         "El estado de memoria no corresponde a este modelo/idioma/variante.");
     }
-    // La inferencia de memoria debe recorrer el documento completo: el muestreo uniforme
-    // solo se permite al construir ejemplos de entrenamiento, nunca al leer capítulos.
-    const tokens=[...languageConditionTokens(language,variant),...tokenizeComplete(text,variant)];
+    // El entrenamiento concatena la condición lingüística una sola vez al inicio
+    // de cada secuencia de obra. Repetirla en cada capítulo durante inferencia cambia
+    // la distribución de entrada y puede sobrescribir parte del estado narrativo.
+    // Solo se añade al iniciar una memoria nueva; los capítulos posteriores continúan
+    // exactamente la secuencia recurrente anterior.
+    const languagePrefix=processedChunks===0?languageConditionTokens(language,variant):[];
+    // La inferencia recorre el documento completo: el muestreo uniforme solo se
+    // permite al construir ejemplos de entrenamiento, nunca al leer capítulos.
+    const tokens=[...languagePrefix,...tokenizeComplete(text,variant)];
     const operations=tokens.length*this.#artifact.hiddenSize*(this.#artifact.tokenSize+this.#artifact.hiddenSize);
     invariant(Number.isSafeInteger(operations)&&operations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
       "El documento excede el presupuesto de inferencia secuencial; dividirlo en capítulos o fragmentos menores.");

@@ -18,7 +18,9 @@ concurrency:
 
 jobs:
   train-private-external:
-    if: ${{ inputs.run_external_training == true && vars.COMPRENSION30_PRIVATE_TRAINING_ENABLED == 'true' }}
+    # Current operational restriction: do not acquire, import, process or train on external corpus.
+    # This manual pipeline remains disabled until the repository policy is explicitly revised.
+    if: ${{ false }}
     runs-on: [self-hosted, linux, comprension30-private]
     timeout-minutes: 240
     env:

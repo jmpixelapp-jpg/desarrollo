@@ -286,7 +286,7 @@ test("optional Wikipedia acquisition skips a wiki without CC BY-SA while retaini
     assert.equal(result.report.blockedLanguages.ar.status, "blocked");
     assert.equal(result.report.representedLanguages.includes("ar"), false);
     const jsonl = await readFile(result.preparedPath, "utf8");
-    const rows = jsonl.split(/\\r?\\n/u).filter(line => line.length > 0).map(line => JSON.parse(line));
+    const rows = jsonl.split(/\r?\n/u).filter(line => line.length > 0).map(line => JSON.parse(line));
     assert.equal(rows.length, 29);
     assert.equal(assertArea2WikipediaPreparedRecords(rows, { requireAllBaseLanguages: false }), true);
     assert.throws(() => assertArea2WikipediaPreparedRecords(rows), /30 base languages/u);

@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-12-14  
 **Ámbito:** exclusivamente `2/`  
-**Estado:** cambio implementado en rama de trabajo; validación CI pendiente.
+**Estado:** la resiliencia inicial fue integrada en `main` mediante PR #831 (commit `b345a3c`). La suite de Área 2 y las integraciones 2→3 / 1→2→3 aprobaron en las ejecuciones `49274860423` y `49274860448`. La validación adicional de límites estrictos de `Retry-After` está en el PR #833; no se considera aprobada hasta terminar esa CI.
 
 ## Problema observado
 
@@ -13,13 +13,15 @@ La adquisición fijada de Wikisource usa páginas y revisiones exactas. El diagn
 - El descargador fijado reutiliza `fetchWikisourceResponse` y mantiene el HTTPS de origen, las redirecciones limitadas al mismo host, los pins exactos de página/revisión, la validación de licencia y los límites de bytes.
 - Las respuestas 429, 500, 502, 503 y 504 respetan `Retry-After` tanto en segundos como en fecha HTTP.
 - Cuando el servidor no publica `Retry-After`, se usa backoff exponencial.
-- La espera indicada por el servidor queda limitada a 180 segundos por intento; la descarga aplica un timeout nuevo de 90 segundos a cada solicitud y permite cinco intentos.
+- La espera indicada por el servidor debe caber en el presupuesto de 180 segundos; las esperas mayores detienen esa solicitud en lugar de repetirla anticipadamente. La descarga aplica un timeout nuevo de 90 segundos a cada solicitud y permite cinco intentos.
 - Los errores temporales de red y timeout son reintentables. Un desajuste de pageId, revisionId, título o licencia no se transforma en un éxito ni se omite.
 - El runner admite ahora un cliente de descarga asíncrono, conservando los clientes síncronos usados por pruebas existentes.
 
 ## Pruebas incorporadas
 
-- Retry-After numérico, con tope de espera.
+- Retry-After numérico, dentro del límite de espera configurado.
+- Si el servidor solicita una espera superior al límite, no se trunca ni se reintenta antes: se devuelve el error HTTP al llamador.
+- La misma regla se aplica a Retry-After en segundos y en fecha HTTP.
 - Backoff exponencial cuando una respuesta 503 no incluye Retry-After.
 - Retry-After en formato HTTP-date, usando reloj inyectado.
 - La prueba de adquisición fijada ejecuta su cliente HTTP de prueba de forma asíncrona.

@@ -234,7 +234,7 @@ test("reports the exact pinned-language stage of a Wikisource request failure wi
 test("honors Retry-After seconds and falls back to bounded exponential backoff", async () => {
   const delays = [];
   const responses = [
-    { status: 429, retryAfter: "12" },
+    { status: 429, retryAfter: "4" },
     { status: 503, retryAfter: null },
     { status: 200, retryAfter: null }
   ];
@@ -262,7 +262,7 @@ test("honors Retry-After seconds and falls back to bounded exponential backoff",
   );
   assert.equal(result.status, 200);
   assert.equal(attempts, 3);
-  assert.deepEqual(delays, [5_000, 2_000]);
+  assert.deepEqual(delays, [4_000, 2_000]);
 });
 
 test("honors an HTTP-date Retry-After header using the injected clock", async () => {
@@ -299,4 +299,68 @@ test("honors an HTTP-date Retry-After header using the injected clock", async ()
   );
   assert.equal(result.status, 200);
   assert.deepEqual(delays, [7_000]);
+});
+
+test("does not retry early when numeric Retry-After exceeds the configured wait budget", async () => {
+  const delays = [];
+  let attempts = 0;
+  const result = await fetchWikisourceResponse(
+    async () => {
+      attempts += 1;
+      return {
+        status: 429,
+        ok: false,
+        headers: { get(name) { return name.toLowerCase() === "retry-after" ? "300" : null; } },
+        body: { async cancel() {} },
+        url: "https://cs.wikisource.org/test"
+      };
+    },
+    "https://cs.wikisource.org/w/rest.php/v1/page/test/bare",
+    {},
+    "metadata",
+    {
+      maxAttempts: 4,
+      retryDelayMs: 1_000,
+      maxRetryDelayMs: 180_000,
+      sleepImpl: async ms => { delays.push(ms); }
+    }
+  );
+  assert.equal(result.status, 429);
+  assert.equal(attempts, 1);
+  assert.deepEqual(delays, []);
+});
+
+test("does not retry early when an HTTP-date Retry-After exceeds the configured wait budget", async () => {
+  const now = Date.parse("2026-12-14T00:00:00.000Z");
+  const delays = [];
+  let attempts = 0;
+  const result = await fetchWikisourceResponse(
+    async () => {
+      attempts += 1;
+      return {
+        status: 503,
+        ok: false,
+        headers: { get(name) {
+          return name.toLowerCase() === "retry-after"
+            ? new Date(now + 300_000).toUTCString()
+            : null;
+        } },
+        body: { async cancel() {} },
+        url: "https://cs.wikisource.org/test"
+      };
+    },
+    "https://cs.wikisource.org/w/rest.php/v1/page/test/bare",
+    {},
+    "metadata",
+    {
+      maxAttempts: 4,
+      retryDelayMs: 1_000,
+      maxRetryDelayMs: 180_000,
+      nowImpl: () => now,
+      sleepImpl: async ms => { delays.push(ms); }
+    }
+  );
+  assert.equal(result.status, 503);
+  assert.equal(attempts, 1);
+  assert.deepEqual(delays, []);
 });

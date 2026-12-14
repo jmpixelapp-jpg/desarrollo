@@ -31,7 +31,8 @@ La estimación preliminar del plazo patrimonial se usa únicamente para prioriza
 
 ## Salvaguardas
 
-- Los diez capítulos bengalíes y la página tamil permanecen en `candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review`.
+- Actualización 2026-12-14: los diez capítulos bengalíes de বড়দিদি fueron resueltos por metadata-only (run 49232886533), revisados por IA para la obra subyacente y promovidos al manifiesto de adquisición con sus pageId/revisionId y licencia de transcripción CC BY-SA 4.0; siguen sin descarga hasta la ejecución del workflow de seed.
+- La página tamil permanece en `candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review`; no se incorpora ni se cuenta.
 - No se han descargado textos ni se han creado ejemplos de entrenamiento.
 - No se cuentan como cobertura externa ni como cobertura lingüística demostrada.
 - No se infieren variantes regionales; ambos candidatos corresponden únicamente a `bn` y `ta`.
@@ -39,4 +40,4 @@ La estimación preliminar del plazo patrimonial se usa únicamente para prioriza
 
 ## Validación
 
-Se añadió una regresión que comprueba los diez títulos de capítulo bengalíes exactos, el orden, el workId compartido y el estado pendiente; también verifica el título tamil exacto. Ningún candidato adquiere autorización de descarga/entrenamiento por estar en el catálogo.
+La metadata-only run 49232886533 resolvió 14 candidatos, con 0 discrepancias de licencia. Los diez capítulos bengalíes exactos quedaron aprobados para adquisición después de revisar la obra y su licencia de transcripción; el candidato tamil continúa pendiente. Las pruebas comprueban los diez pins y derechos de los capítulos promovidos, la exclusión de esos registros de la cola pendiente y la permanencia del tamil como candidato no autorizado. La resolución metadata-only por sí sola no descargó texto ni entrenó.

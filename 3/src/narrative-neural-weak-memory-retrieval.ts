@@ -10,7 +10,7 @@ import type { NarrativeNeuralJointMemoryRecord } from "./narrative-neural-joint-
 
 export interface NarrativeNeuralWeakMemoryRetrievalReport {
   readonly labelQuality:"weak-label";
-  readonly ruleId:"prior-context-unique-lexical-or-entity-continuity-v7";
+  readonly ruleId:"prior-context-unique-lexical-entity-recency-memory-cue-v8";
   readonly sourceExamples:number;
   readonly orderedWorkSequences:number;
   readonly uniqueSpans:number;
@@ -64,7 +64,7 @@ interface WorkSequence {
   readonly spans:Map<string,{text:string;sequenceIndex:number;sequenceOffset?:number;order:number}>;
   ambiguous:boolean;
 }
-const RULE_ID="prior-context-unique-lexical-or-entity-continuity-v7" as const;
+const RULE_ID="prior-context-unique-lexical-entity-recency-memory-cue-v8" as const;
 const SPLITS=["train","calibration","test"] as const;
 
 const ENTITY_REFERENCE_STOPWORDS=new Set([
@@ -109,8 +109,11 @@ function uniqueNamedEntityReferenceCandidates(
   prior:readonly Span[],
   queryText:string
 ):Span[]{
-  if(!hasNarrativeWeakSignal("reference",queryText))return [];
-  return prior.filter(span=>namedEntityMentions(span.text).size>0);
+  const hasReferenceCue=hasNarrativeWeakSignal("reference",queryText);
+  const hasMemoryCue=hasNarrativeWeakSignal("memory",queryText);
+  if(!hasReferenceCue&&!hasMemoryCue)return [];
+  const nearest=[...prior].reverse().find(span=>namedEntityMentions(span.text).size>0);
+  return nearest?[nearest]:[];
 }
 function invariant(condition:unknown,message:string):asserts condition{
   if(!condition)throw new TypeError(message);

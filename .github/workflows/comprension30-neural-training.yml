@@ -100,8 +100,19 @@ jobs:
               !report.memoryWeakSupervision ||
               report.memoryWeakSupervision.status !== "project-original-memory-weak-supervision-applied" ||
               report.memoryWeakSupervision.labelQuality !== "weak-label" ||
-              report.memoryWeakSupervision.ruleId !== "explicit-memory-cue-or-ordered-paragraph-idf-anchor-with-split-matched-distractor-v1" ||
-              report.memoryWeakSupervision.anchorRuleId !== "ordered-paragraph-idf-anchor-with-split-matched-distractor-v6" ||
+              report.memoryWeakSupervision.ruleId !== "explicit-memory-cue-or-context-visible-ordered-paragraph-idf-anchor-v2" ||
+              report.memoryWeakSupervision.anchorRuleId !== "ordered-paragraph-idf-anchor-visible-in-exact-sampled-context-v7" ||
+              report.memoryWeakSupervision.contextWindow?.maxTokens !== report.memoryContextVisibilityPreflight?.maxTokens ||
+              report.memoryWeakSupervision.contextWindow?.maxTokens !== report.modelTrainingConfig?.maxTokens ||
+              report.memoryContextVisibilityPreflight?.budgetWasConservative !== true ||
+              report.memoryContextVisibilityPreflight?.finalTrainingExamples > report.memoryContextVisibilityPreflight?.fullHistoryTrainingExamples ||
+              !Array.isArray(report.memoryWeakSupervision.contextWindow?.strategies) ||
+              report.memoryWeakSupervision.contextWindow?.strategies.join(",") !==
+                report.contextSamplingAblationTestByCandidate?.map(candidate=>candidate.priorContextSamplingStrategy).join(",") ||
+              ["train","calibration","test"].some(split=>
+                report.memoryWeakSupervision.visibleAnswerableAnchorsBySplit?.[split] +
+                report.memoryWeakSupervision.unobservableAnswerableAnchorsBySplit?.[split] !==
+                report.memoryWeakSupervision.answerableAnchorsBySplit?.[split]) ||
               report.memoryWeakSupervision.goldEvaluation !== false ||
               report.memoryWeakSupervision.productionEligible !== false ||
               report.memoryWeakSupervision.rawTextPublished !== false ||

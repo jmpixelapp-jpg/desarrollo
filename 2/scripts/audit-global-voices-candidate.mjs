@@ -285,8 +285,8 @@ function scanXml(xml) {
 }
 
 const TITLE_NAMES = new Set(["title", "headline"]);
-const AUTHOR_NAMES = new Set(["author", "creator", "byline", "publisher"]);
-const SOURCE_URL_NAMES = new Set(["url", "uri", "href", "sourceurl", "originalurl"]);
+const AUTHOR_NAMES = new Set(["author", "creator", "byline"]);
+const SOURCE_URL_NAMES = new Set(["url", "uri", "sourceurl", "originalurl"]);
 const LICENSE_NAMES = new Set(["license", "licence", "rights", "copyright"]);
 
 export function inspectGlobalVoicesXmlArchive(entries) {
@@ -296,7 +296,7 @@ export function inspectGlobalVoicesXmlArchive(entries) {
     documentsWithTitle: 0,
     documentsWithAuthor: 0,
     documentsWithSourceUrl: 0,
-    documentsWithLicenseMetadata: 0
+    documentsWithRightsMetadata: 0
   };
   const tags = Object.create(null);
   const attributes = Object.create(null);

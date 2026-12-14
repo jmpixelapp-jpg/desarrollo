@@ -305,6 +305,7 @@ jobs:
               report.memoryWeakLabeling?.sourceTextSynthesized !== false ||
               report.memoryWeakLabeling?.contextSampler?.maxTokens !== 96 ||
               report.memoryWeakLabeling?.contextSampler?.strategy !== "recent-tail-v1" ||
+              report.memoryWeakLabeling?.contextSampler?.mirrorsEngineContinuityContext !== true ||
               !report.memoryWeakLabeling?.sourcesBySplit ||
               !report.memoryWeakLabeling?.sourcesBySplitLanguageVariant) {
             throw new Error("Cross-chapter memory labels must disclose weak-label status, exact inference context sampler and privacy-safe source breakdown");

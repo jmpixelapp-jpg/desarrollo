@@ -697,6 +697,31 @@ test("reports per-task macro-F1, balanced accuracy and per-label confusion count
 });
 
 
+test("reports weak-label metrics separately by annotation rule and exact language variant", () => {
+  const engine = NarrativeNeuralSequenceEngine.train(train, {
+    allowSyntheticTestData: true, tokenSize: 16, hiddenSize: 8, maxTokens: 16, epochs: 1, seed: 4491
+  });
+  const cue = {
+    ...example("test-memory-cue-rule", "memory", "signal-absent", "test", "memory-cue-work"),
+    annotationProvenance: { status: "weak", method: "fixture memory cue", ruleId: "memory-cue-v2" }
+  };
+  const lexicalAnchor = {
+    ...example("test-memory-anchor-rule", "memory", "signal-present", "test", "memory-anchor-work"),
+    annotationProvenance: {
+      status: "weak", method: "fixture cross-chapter lexical anchor",
+      ruleId: "cross-chapter-lexical-anchor-v1"
+    }
+  };
+  const metrics = engine.evaluate([cue, lexicalAnchor], "test");
+  assert.equal(metrics.byTask.memory.examples, 2);
+  assert.equal(metrics.byTaskAnnotationRule["memory/memory-cue-v2"].examples, 1);
+  assert.equal(metrics.byTaskAnnotationRule["memory/cross-chapter-lexical-anchor-v1"].examples, 1);
+  assert.equal(
+    metrics.byTaskAnnotationRuleLanguageVariant["memory/cross-chapter-lexical-anchor-v1/es/es-ES"].examples,
+    1
+  );
+});
+
 test("includes predicted-only classes in macro-F1 while balancing recall over gold classes",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:7308

@@ -7,6 +7,7 @@ import { scoreNarrativeNeuralCalibration, compareNarrativeNeuralCalibrationScore
 import { annotateArea2OriginalWriting, rebalanceArea2OriginalWritingSplits } from "../dist/narrative-neural-corpus-supervision.js";
 import { hasNarrativeWeakSignal } from "../dist/narrative-neural-corpus-supervision.js";
 import { buildNarrativeMemoryCueOnlyAblation } from "../dist/narrative-neural-memory-ablation.js";
+import { trainNarrativeNeuralJointMemory } from "../dist/narrative-neural-joint-memory-training.js";
 import { augmentTrainingExamplesWithWeakEvidenceWindows } from "./narrative-neural-weak-evidence-windows.mjs";
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "../dist/multilingual-corpus-target-variants.js";
 import { validateNarrativeNeuralRightsReviewedExternalPackage } from "../dist/narrative-neural-external-package.js";
@@ -16,6 +17,30 @@ import { resolvePrivateNarrativeCorpusFile, preparePrivateNarrativeArtifactDirec
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"../..");
 const corpusDir=join(root,"2/data/original-written-corpus-30");
 const artifactDir=join(root,"3/artifacts");
+async function loadHumanAdjudicatedMemoryPackage(filename){
+  const privatePath=await resolvePrivateNarrativeCorpusFile(filename,root);
+  const bytes=await readFile(privatePath);
+  const source=new TextDecoder("utf-8",{fatal:true}).decode(bytes);
+  const lines=source.split(/\\r\\n|[\\n\\r]/u);
+  if(lines.at(-1)==="")lines.pop();
+  if(lines.length<10||lines.some(line=>!line.trim()))throw new TypeError("El paquete privado de memoria adjudicada debe contener al menos diez registros JSONL no vacíos.");
+  const records=lines.map((line,index)=>{
+    try{return JSON.parse(line);}catch{throw new SyntaxError("JSONL privado de memoria inválido en la línea "+(index+1)+".");}
+  });
+  return {
+    records,
+    report:{
+      status:"private-human-adjudicated-memory-package-loaded",
+      records:records.length,
+      recordsBySplit:records.reduce((counts,item)=>{const key=String(item?.split??"invalid");counts[key]=(counts[key]??0)+1;return counts;},{}),
+      sourceCount:new Set(records.map(item=>String(item?.sourceId??"invalid"))).size,
+      workCount:new Set(records.map(item=>String(item?.sourceId??"invalid")+"\\u0000"+String(item?.workId??"invalid"))).size,
+      rawTextPublished:false,
+      storage:"private-runner-workspace"
+    }
+  };
+}
+
 async function loadRightsReviewedExternalPackage(filename){
   const privatePath=await resolvePrivateNarrativeCorpusFile(filename,root);
   const bytes=await readFile(privatePath);
@@ -53,6 +78,7 @@ async function loadRightsReviewedExternalPackage(filename){
 
 const externalOnly=process.env.COMPRENSION30_EXTERNAL_ONLY==="true";
 const externalPackagePath=process.env.COMPRENSION30_EXTERNAL_PACKAGE;
+const memoryGoldPackagePath=process.env.COMPRENSION30_MEMORY_GOLD_PACKAGE;
 if(externalOnly&&!externalPackagePath)throw new Error("El modo externo exclusivo requiere un paquete narrativo privado admitido.");
 const shards=externalOnly?[]:(await readdir(corpusDir)).filter(name=>/^written-corpus-30(?:-data\d+)?\.jsonl$/u.test(name)).sort();
 if(!externalOnly&&shards.length!==15)throw new Error("Se requieren los 15 shards versionados del corpus original DATA-77.");
@@ -358,9 +384,31 @@ if(!statefulDataSplitsReady){
   };
   const statefulUncalibrated=StatefulNarrativeNeuralSequenceEngine.train(trainingForModel,statefulConfig);
   // External source annotations are weak labels, not adjudicated human gold.
-  // Use the engine's explicit diagnostic path: it does not fit thresholds,
-  // alter weights, or authorize production. Calibration is diagnostic only.
-  const statefulEngine=statefulUncalibrated;
+  // Joint retrieval→encoder updates are enabled only by a separate private package
+  // with per-query human adjudication and explicit source-rights evidence.
+  let statefulEngine=statefulUncalibrated;
+  let jointMemoryIntegration={
+    status:"blocked-no-human-adjudicated-memory-package",
+    candidateTrained:false,encoderUpdated:false,goldEvaluation:false,productionEligible:false,
+    reason:"Las etiquetas débiles de clasificación no identifican por sí solas qué hecho anterior responde a una pregunta; se requiere un paquete privado de consultas/hechos con adjudicación independiente y derechos verificables."
+  };
+  if(memoryGoldPackagePath){
+    const packageAdmission=await loadHumanAdjudicatedMemoryPackage(memoryGoldPackagePath);
+    const joint= trainNarrativeNeuralJointMemory(statefulUncalibrated,packageAdmission.records,{
+      retrieval:{epochs:80,learningRate:0.03,seed:301214},
+      encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:2048}
+    });
+    statefulEngine=joint.encoder;
+    jointMemoryIntegration={
+      status:"completed",
+      candidateTrained:true,encoderUpdated:true,
+      package:packageAdmission.report,
+      report:joint.report,
+      retrievalArtifact:joint.retrieval.exportArtifact(),
+      goldEvaluation:joint.report.goldEvaluation,
+      productionEligible:false
+    };
+  }
   const statefulCalibrationMetrics=statefulEngine.evaluateWeakLabels(calibrationSupported,"calibration");
   const statefulTestMetrics=statefulEngine.evaluateWeakLabels(evaluationSupported,"test");
   const statefulArtifact=statefulEngine.exportArtifact();

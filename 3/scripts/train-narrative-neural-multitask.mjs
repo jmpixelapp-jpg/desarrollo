@@ -8,6 +8,7 @@ import { annotateArea2OriginalWriting, rebalanceArea2OriginalWritingSplits } fro
 import { hasNarrativeWeakSignal } from "../dist/narrative-neural-corpus-supervision.js";
 import { buildNarrativeMemoryCueOnlyAblation } from "../dist/narrative-neural-memory-ablation.js";
 import { trainNarrativeNeuralJointMemory } from "../dist/narrative-neural-joint-memory-training.js";
+import { buildNarrativeNeuralWeakMemoryRetrievalRecords } from "../dist/narrative-neural-weak-memory-retrieval.js";
 import { augmentTrainingExamplesWithWeakEvidenceWindows } from "./narrative-neural-weak-evidence-windows.mjs";
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "../dist/multilingual-corpus-target-variants.js";
 import { validateNarrativeNeuralRightsReviewedExternalPackage } from "../dist/narrative-neural-external-package.js";
@@ -361,9 +362,10 @@ const statefulHumanGoldEvaluationEligible=Object.values(statefulGoldGate).every(
   split=>split.total>0&&split.humanAdjudicated===split.total
 );
 let jointMemoryIntegration={
-  status:"blocked-no-human-adjudicated-memory-package",
+  status:"pending-weak-retrieval-group-generation",
   candidateTrained:false,encoderUpdated:false,goldEvaluation:false,productionEligible:false,
-  reason:"Las etiquetas débiles de clasificación no identifican por sí solas qué hecho anterior responde a una pregunta; se requiere un paquete privado de consultas/hechos con adjudicación independiente y derechos verificables."
+  labelQuality:"weak-label",
+  reason:"La recuperación narrativa requiere grupos consulta-hecho con evidencia anterior y un distractor; se generarán con una regla débil trazable, sin presentarlos como gold."
 };
 let statefulEngineForCheckpoint;
 let jointMemoryEncoder;
@@ -391,28 +393,71 @@ if(!statefulDataSplitsReady){
     gradientClipNorm:100,classLossWeightExponent:0.5
   };
   const statefulUncalibrated=StatefulNarrativeNeuralSequenceEngine.train(trainingForModel,statefulConfig);
-  // External source annotations are weak labels, not adjudicated human gold.
-  // Joint retrieval→encoder updates are enabled only by a separate private package
-  // with per-query human adjudication and explicit source-rights evidence.
+  // The classifier and retrieval encoder remain separate: retrieval BPTT invalidates
+  // task heads, so its updated encoder is never reused for classification without
+  // independent adjudicated head retraining.
   let statefulEngine=statefulUncalibrated;
   statefulEngineForCheckpoint=statefulEngine;
+  let memoryRecords;
+  let memoryPackageReport;
+  let memoryLabelQuality;
+  let weakMemoryGeneration;
   if(memoryGoldPackagePath){
     const packageAdmission=await loadHumanAdjudicatedMemoryPackage(memoryGoldPackagePath);
-    const joint= trainNarrativeNeuralJointMemory(statefulUncalibrated,packageAdmission.records,{
-      retrieval:{epochs:80,learningRate:0.03,seed:301214},
-      encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:2048}
-    });
-    jointMemoryEncoder=joint.encoder;
-    jointMemoryRetrieval=joint.retrieval;
+    memoryRecords=packageAdmission.records;
+    memoryPackageReport=packageAdmission.report;
+    memoryLabelQuality="human-adjudicated";
+  }else{
+    const generated=buildNarrativeNeuralWeakMemoryRetrievalRecords(
+      [...trainingForModel,...calibrationSupported,...evaluationSupported],
+      {maxPriorFragments:12,maxTokensPerSpan:safeMaxTokens,
+        maxQueriesPerSplit:{train:128,calibration:32,test:32}}
+    );
+    memoryRecords=generated.records;
+    weakMemoryGeneration=generated.report;
+    memoryPackageReport=generated.report;
+    memoryLabelQuality="weak-label";
+  }
+  const memoryCounts={
+    train:memoryRecords.filter(record=>record.split==="train").length,
+    calibration:memoryRecords.filter(record=>record.split==="calibration").length,
+    test:memoryRecords.filter(record=>record.split==="test").length
+  };
+  if(memoryRecords.length>=10&&memoryCounts.train>=8&&memoryCounts.calibration>0&&memoryCounts.test>0){
+    const weakMode=memoryLabelQuality==="weak-label";
+    try{
+      const joint=trainNarrativeNeuralJointMemory(statefulUncalibrated,memoryRecords,{
+        allowWeakLabels:weakMode,
+        retrieval:{epochs:80,learningRate:0.03,seed:301214,allowWeakLabels:weakMode},
+        encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:2048,allowWeakLabels:weakMode}
+      });
+      jointMemoryEncoder=joint.encoder;
+      jointMemoryRetrieval=joint.retrieval;
+      jointMemoryIntegration={
+        status:weakMode?"weak-label-retrieval-trained":"human-adjudicated-retrieval-trained",
+        labelQuality:memoryLabelQuality,candidateTrained:true,encoderUpdated:true,
+        candidateTrainedQueries:memoryCounts.train,memoryCounts,
+        package:memoryPackageReport,
+        report:joint.report,
+        retrievalArtifact:{version:joint.retrieval.exportArtifact().version,architecture:joint.retrieval.exportArtifact().architecture,
+          encoderModelVersion:joint.retrieval.exportArtifact().encoderModelVersion,training:joint.retrieval.exportArtifact().training},
+        classificationHeads:joint.report.classificationHeads,
+        goldEvaluation:joint.report.goldEvaluation,productionEligible:false
+      };
+    }catch(error){
+      jointMemoryIntegration={
+        status:"failed-memory-retrieval-training",labelQuality:memoryLabelQuality,
+        candidateTrained:false,encoderUpdated:false,memoryCounts,package:memoryPackageReport,
+        goldEvaluation:false,productionEligible:false,
+        reason:String(error?.message??error).slice(0,500)
+      };
+    }
+  }else{
     jointMemoryIntegration={
-      status:"completed",
-      candidateTrained:true,encoderUpdated:true,
-      package:packageAdmission.report,
-      report:joint.report,
-      retrievalArtifact:{version:joint.retrieval.exportArtifact().version,architecture:joint.retrieval.exportArtifact().architecture,
-        encoderModelVersion:joint.retrieval.exportArtifact().encoderModelVersion,training:joint.retrieval.exportArtifact().training},
-      goldEvaluation:joint.report.goldEvaluation,
-      productionEligible:false
+      status:"blocked-insufficient-memory-retrieval-groups",labelQuality:memoryLabelQuality,
+      candidateTrained:false,encoderUpdated:false,memoryCounts,package:memoryPackageReport,
+      goldEvaluation:false,productionEligible:false,
+      reason:"Se requieren al menos 8 consultas train y conjuntos calibration/test no vacíos; no se relajan los límites de separación por obra."
     };
   }
   const weakLabelCalibration=statefulEngine.calibrateWeakLabelDecisionThresholds(calibrationSupported);

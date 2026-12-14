@@ -119,5 +119,7 @@ test("derives privacy-safe pinned split lock from the original 35-page release",
   assert.equal(report.rawTextIncluded, false);
   assert.equal(Object.keys(report.pinnedWorkSplits).length, 33);
   assert.equal(report.pageAssignments.length, 35);
+  assert.equal(new Set(report.pageAssignments.map(item => item.pageId)).size, 35);
+  assert.ok(report.pageAssignments.every(item => Number.isSafeInteger(item.pageId)));
   assert.equal("text" in report, false);
 });

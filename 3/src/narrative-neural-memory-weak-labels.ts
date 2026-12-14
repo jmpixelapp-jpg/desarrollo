@@ -17,7 +17,7 @@ function normalizeToken(token: string, locale: string): string {
     // Invalid locale tags fall back deterministically without blocking the package.
     folded = normalized.toLowerCase();
   }
-  return folded.replace(/[^\p{L}\p{N}]/gu, "");
+  return folded.replace(/[^\p{L}\p{M}\p{N}]/gu, "");
 }
 
 /**

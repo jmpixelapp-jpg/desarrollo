@@ -150,7 +150,9 @@ export function trainNarrativeNeuralJointMemory(
   invariant(pairs.some(x=>x.answer)&&pairs.some(x=>!x.answer),"El entrenamiento necesita evidencia positiva y distractores negativos.");
   const initialEncoderModelVersion=baseEncoder.encoderModelVersion;
   const trained=baseEncoder.trainMemoryPairAdapter(pairs,{
-    epochs:retrievalConfig.epochs??8,learningRate:encoderConfig.learningRate??0.001,
+    epochs:retrievalConfig.epochs??8,
+    encoderLearningRate:encoderConfig.learningRate??0.001,
+    retrievalLearningRate:retrievalConfig.learningRate??0.05,
     gradientClipNorm:encoderConfig.gradientClipNorm??5,seed:retrievalConfig.seed??301214
   });
   const encoder=trained.engine;

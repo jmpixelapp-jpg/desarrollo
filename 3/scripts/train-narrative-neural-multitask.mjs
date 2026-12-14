@@ -404,6 +404,7 @@ const contextSamplingAblationTestByCandidate=candidateTestMetrics.map(candidate=
     gradientClippedSteps:candidate.engine.exportArtifact().training.gradientClippedSteps,
     meanGradientNorm:candidate.engine.exportArtifact().training.meanGradientNorm,
     maximumGradientNorm:candidate.engine.exportArtifact().training.maximumGradientNorm,
+    temporalGradientNormByLag:candidate.engine.exportArtifact().training.temporalGradientNormByLag,
     trainingSteps:candidate.engine.exportArtifact().training.examplesSeen*candidate.engine.exportArtifact().training.epochs
   },
   test:discriminationByTask(candidate.testMetrics),
@@ -522,7 +523,7 @@ const contextSamplingCandidateOptimizerMetricsIdentical=new Set(
   contextSamplingAblationTestByCandidate.map(candidate=>JSON.stringify(candidate.optimizer))
 ).size<=1;
 const report={
-  schemaVersion:"2.8.0",model:model.architecture,modelVersion:model.version,
+  schemaVersion:"2.9.0",model:model.architecture,modelVersion:model.version,
   sourceDataset:externalOnly?"AREA2-ADMITTED-EXTERNAL-NARRATIVE-ONLY":(externalExamples.length?"DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"),
   sourceRelease:externalOnly?"external-manifest-pinned":(externalExamples.length?"DATA-77-1940 + external-manifest-pinned":"DATA-77-1940"),
   externalExamples:externalExamples.length,
@@ -636,6 +637,7 @@ const report={
     gradientClippedSteps:model.training.gradientClippedSteps,
     meanGradientNorm:model.training.meanGradientNorm,
     maximumGradientNorm:model.training.maximumGradientNorm,
+    temporalGradientNormByLag:model.training.temporalGradientNormByLag,
     trainingSteps:model.training.examplesSeen*model.training.epochs},
   continuityTrainingExamples,
   continuityGroups,
@@ -665,6 +667,7 @@ const report={
   sequence:{maxTokens:model.maxTokens,sampling:"uniform-ordered-document-wide",samplingVersion:"uniform-stride-v1",
     priorContextSamplingStrategy:model.training.priorContextSamplingStrategy,
     sampledTrainingExamples:model.training.sampledExamples,averageTokenCoverage:model.training.averageTokenCoverage,
+    trainingInferenceContextAlignment:model.training.trainingInferenceContextAlignment,
     trainingWorkHashes:model.trainingWorkHashes.length},
   provenance:externalOnly
     ?"Solo obras narrativas Wikisource revisadas por derechos; DATA-77 excluido; weak labels generadas por reglas propias."

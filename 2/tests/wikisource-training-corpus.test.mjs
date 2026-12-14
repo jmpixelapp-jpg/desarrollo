@@ -136,10 +136,10 @@ test("DATA-206 pins the Arabic medieval work and its CC BY-SA transcription", as
 
 test("DATA-206 source snapshot contains all 30 base languages without inferred regional tags", async () => {
   const manifest = JSON.parse(await readFile(new URL("../data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json", import.meta.url), "utf8"));
-  assert.equal(manifest.datasetVersion, "2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works");
-  assert.equal(manifest.pages.length, 35);
+  assert.equal(manifest.datasetVersion, "2026-12-14-multilingual-wikisource-45-pages-30-languages-34-works");
+  assert.equal(manifest.pages.length, 45);
   assert.equal(new Set(manifest.pages.map(page => page.baseLanguage)).size, 30);
-  assert.equal(manifest.pages.filter(page => page.expectedTranscriptionLicenseId === "cc-by-sa-4.0").length, 34);
+  assert.equal(manifest.pages.filter(page => page.expectedTranscriptionLicenseId === "cc-by-sa-4.0").length, 44);
   assert.equal(manifest.pages.filter(page => page.expectedTranscriptionLicenseId === "cc-by-sa-3.0").length, 1);
   assert.equal(manifest.pages.some(page => page.languageTag !== page.baseLanguage), false);
 });
@@ -166,8 +166,8 @@ test("DATA-216 pins three additional works and retains Hebrew text coverage with
     assert.ok(page.rightsReview.evidenceReference.includes("https://"), item.page);
     assert.match(page.rightsReview.reviewBasis, /no es certificación jurídica|no es certificación jurídica|not legal certification/iu, item.page);
   }
-  assert.equal(manifest.pages.length, 35);
-  assert.equal(new Set(manifest.pages.map(page => page.sourceEdition + "|" + page.creator + "|" + page.pageTitle.split("/")[0])).size, 33);
+  assert.equal(manifest.pages.length, 45);
+  assert.equal(new Set(manifest.pages.map(page => page.sourceEdition + "|" + page.creator + "|" + page.pageTitle.split("/")[0])).size, 34);
   assert.equal(manifest.pages.some(page => page.baseLanguage === "he" && page.pageTitle === "אל הציפור"), false);
   assert.equal(manifest.pages.some(page => page.baseLanguage === "he" && page.pageTitle === "המתמיד"), true);
 });
@@ -750,4 +750,39 @@ test("DATA-151 admite revisión regional asistida por IA y la marca sin certific
   assert.equal(result.method, "assistant-ai-locale-evidence-review");
   assert.equal(result.assurance, "assistant-ai-locale-reviewed-not-human-native-speaker-certification");
   assert.equal(result.confidence, "high");
+});
+
+test("DATA-218 admits ten exact-pinned Bengali BoroDidi chapters with separate work and transcription rights", async () => {
+  const manifest = JSON.parse(await readFile(new URL("../data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json", import.meta.url), "utf8"));
+  const expected = [
+    ["প্রথম", 14822, 1924207],
+    ["দ্বিতীয়", 14915, 1924204],
+    ["তৃতীয়", 14916, 1924202],
+    ["চতুর্থ", 14825, 1924201],
+    ["পঞ্চম", 14917, 1924206],
+    ["ষষ্ঠ", 14918, 1924208],
+    ["সপ্তম", 14919, 1924209],
+    ["অষ্টম", 14920, 1924200],
+    ["নবম", 14921, 1924205],
+    ["দশম", 14823, 1924203]
+  ];
+  for (const [chapter, pageId, revisionId] of expected) {
+    const pageTitle = "বড়দিদি (শরৎচন্দ্র চট্টোপাধ্যায়)/" + chapter + " পরিচ্ছেদ";
+    const matches = manifest.pages.filter(page => page.baseLanguage === "bn" && page.pageTitle === pageTitle);
+    assert.equal(matches.length, 1, pageTitle);
+    const page = matches[0];
+    assert.equal(page.languageTag, "bn");
+    assert.equal(page.expectedPageId, pageId);
+    assert.equal(page.expectedRevisionId, revisionId);
+    assert.equal(page.workLicense, "public-domain");
+    assert.equal(page.expectedTranscriptionLicenseId, "cc-by-sa-4.0");
+    assert.equal(page.rightsReview.status, "approved");
+    assert.equal(page.rightsReview.reviewMethod, "assistant-ai-evidence-review");
+    assert.equal(page.rightsReview.jurisdiction, "Brazil");
+    assert.equal(page.rightsReview.confidence, "high");
+    assert.match(page.rightsReview.reviewBasis, /1938/u);
+    assert.match(page.rightsReview.reviewBasis, /1 January 2009/u);
+    assert.match(page.rightsReview.reviewBasis, /site-default metadata/u);
+    assert.match(page.rightsReview.reviewBasis, /not human independent review or legal certification/u);
+  }
 });

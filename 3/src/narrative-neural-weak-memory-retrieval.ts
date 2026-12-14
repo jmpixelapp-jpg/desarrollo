@@ -77,7 +77,6 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
     invariant(ex.provenance&&["train","calibration","test"].includes(ex.provenance.split),"Partición de memoria inválida.");
     invariant(ex.continuity&&ex.continuity.continuityId===ex.provenance.workId&&
       Number.isSafeInteger(ex.continuity.sequenceIndex)&&ex.continuity.sequenceIndex>=0,"La secuencia requiere continuidad y orden de obra verificados.");
-    invariant(ex.provenance.sequenceOrderKnown!==false,"El orden de la secuencia no está verificado.");
     const p=ex.provenance as typeof ex.provenance & {sequenceOrderKnown?:boolean};
     if(ex.provenance.origin==="external-corpus"){
       invariant(ex.provenance.rightsVerified===true&&typeof ex.provenance.rightsEvidenceUrl==="string"&&

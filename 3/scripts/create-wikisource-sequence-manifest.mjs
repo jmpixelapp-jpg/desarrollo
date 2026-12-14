@@ -167,6 +167,7 @@ function assignWorkLevelSplits(workGroups, preferredCalibrationWorkId = null) {
     }));
   let preferredCalibrationWork = null;
   if (preferredCalibrationWorkId) {
+    if (eligible.length < 2) fail("preferredCalibrationWorkId requiere al menos otro idioma con obra independiente para test.");
     preferredCalibrationWork = workGroups.get(preferredCalibrationWorkId) ?? null;
     if (!preferredCalibrationWork) fail("preferredCalibrationWorkId no existe en el release adquirido.");
     const sameLanguageWorks = byLanguage.get(preferredCalibrationWork.baseLanguage) ?? [];
@@ -400,6 +401,7 @@ export async function runCreateWikisourceSequenceManifest({ inputPath, outputPat
   }, { train: 0, calibration: 0, test: 0 });
   const reportData = {
     status: "sequence-manifest-ready-for-rights-reviewed-adapter",
+    schemaVersion: manifest.schemaVersion,
     datasetId: manifest.datasetId,
     datasetVersion: manifest.datasetVersion,
     sourceRecords: records.length,

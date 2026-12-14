@@ -18,6 +18,17 @@ test("creates all eight weakly supervised tasks from verified project-original w
   assert.equal(examples.find(x => x.task === "causal").label, "signal-present");
   assert.equal(examples.find(x => x.task === "reference").label, "signal-present");
 });
+test("splits multi-paragraph original narratives into ordered recurrent spans without document leakage",()=>{
+  const document={...valid,text:"Mara entered the archive and remembered the brass key.\\n\\nThe next morning, she opened the locked cabinet because the note explained the delay.\\n\\nHowever, she returned the key before sunset."};
+  const examples=annotateArea2OriginalWriting(document);
+  assert.equal(examples.length,24);
+  const memory=examples.filter(example=>example.task==="memory");
+  assert.deepEqual(memory.map(example=>example.continuity.sequenceIndex),[0,1,2]);
+  assert.ok(memory[0].continuity.sequenceOffset<memory[1].continuity.sequenceOffset);
+  assert.ok(memory[1].continuity.sequenceOffset<memory[2].continuity.sequenceOffset);
+  assert.ok(examples.every(example=>example.provenance.workId===document.documentId));
+  assert.ok(examples.every(example=>example.provenance.split==="train"));
+});
 test("keeps source test partition out of training", () => {
   const examples = annotateArea2OriginalWriting({ ...valid, partition: "test" });
   assert.ok(examples.every(x => x.provenance.split === "test" && x.provenance.purpose === "evaluation"));

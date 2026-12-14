@@ -16,11 +16,11 @@ El selector conserva la calibración independiente de los **30 idiomas y 97 vari
 
 ## Ablaciones completas
 
-Las variantes históricas v1.0, v1.1, v1.2, v1.3, v1.4, v0.7, v0.9 y el muestreador v0.8 continúan disponibles como investigación explícita. Para ejecutar la batería ampliada se define:
+Las variantes históricas v1.0, v1.1, v1.2, v1.3, v1.4, v0.7 y v0.9 continúan disponibles como investigación explícita. Para ejecutar esa batería ampliada se define:
 
 `DATA30_RUN_FULL_EXTERNAL_ABLATIONS=1`
 
-Por defecto esas pruebas no se entrenan repetidamente en cada workflow ordinario, porque varias ya han mostrado regresiones regionales o son pares de capacidad/tasa de aprendizaje. No se eliminan del código ni se presentan como candidatas ganadoras.
+El muestreador v0.8 se controla por separado mediante `DATA30_RUN_EQUAL_BASE_LANGUAGE_ABLATION=1`. Por defecto esas pruebas no se entrenan repetidamente en cada workflow ordinario, porque varias ya han mostrado regresiones regionales o son pares de capacidad/tasa de aprendizaje. No se eliminan del código ni se presentan como candidatas ganadoras.
 
 ## Trazabilidad
 

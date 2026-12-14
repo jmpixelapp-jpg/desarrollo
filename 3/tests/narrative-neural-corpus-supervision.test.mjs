@@ -19,7 +19,7 @@ test("creates all eight weakly supervised tasks from verified project-original w
   assert.equal(examples.find(x => x.task === "reference").label, "signal-present");
 });
 test("splits multi-paragraph original narratives into ordered recurrent spans without document leakage",()=>{
-  const document={...valid,text:"Mara entered the archive and remembered the brass key.\\n\\nThe next morning, she opened the locked cabinet because the note explained the delay.\\n\\nHowever, she returned the key before sunset."};
+  const document={...valid,text:"Mara entered the archive and remembered the brass key.\n\nThe next morning, she opened the locked cabinet because the note explained the delay.\n\nHowever, she returned the key before sunset."};
   const examples=annotateArea2OriginalWriting(document);
   assert.equal(examples.length,24);
   const memory=examples.filter(example=>example.task==="memory");
@@ -48,10 +48,10 @@ test("does not leak genre metadata into character or dialogue weak labels", () =
   const plain = "The lantern stood beside the empty road. No one entered the garden.";
   assert.equal(hasNarrativeWeakSignal("character", plain, "original-dialogue"), false);
   assert.equal(hasNarrativeWeakSignal("dialogue", plain, "original-dialogue"), false);
-  const exchange = "—Did you leave the lantern on? asked Mara.\\n—No. I put it out before sunset.";
+  const exchange = "—Did you leave the lantern on? asked Mara.\n—No. I put it out before sunset.";
   assert.equal(hasNarrativeWeakSignal("dialogue", exchange, "original-short-prose"), true);
   assert.equal(hasNarrativeWeakSignal("character", exchange, "original-short-prose"), true);
-  const cjkExchange = "「你听见楼上有脚步声了吗？」林问。\\n「听见了。」阿青回答。";
+  const cjkExchange = "「你听见楼上有脚步声了吗？」林问。\n「听见了。」阿青回答。";
   assert.equal(hasNarrativeWeakSignal("dialogue", cjkExchange), true);
   assert.equal(hasNarrativeWeakSignal("character", cjkExchange), true);
 });

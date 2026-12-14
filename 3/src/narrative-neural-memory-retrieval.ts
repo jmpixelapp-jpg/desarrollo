@@ -262,8 +262,11 @@ function validateGroup(group: NarrativeMemoryRetrievalGroup, hiddenSize: number,
   invariant(group.sourceSequenceHash===undefined||
     (typeof group.sourceSequenceHash==="string"&&/^[0-9a-f]{64}$/u.test(group.sourceSequenceHash)),
     "Huella de secuencia fuente inválida.");
-  invariant(group.origin === "project-original" || (allowSynthetic && group.origin === "synthetic-test"),
-    "Origen no admitido; los datos sintéticos requieren autorización explícita y el corpus externo requiere un adaptador de derechos revisados.");
+  invariant(group.origin === "project-original" ||
+    (group.origin === "external-corpus" && group.rightsVerified === true &&
+      typeof group.rightsEvidenceUrl === "string" && group.rightsEvidenceUrl.startsWith("https://")) ||
+    (allowSynthetic && group.origin === "synthetic-test"),
+    "Origen no admitido; corpus externo requiere derechos verificados y evidencia HTTPS, y fixtures sintéticos requieren autorización explícita.");
   invariant(group.annotation && typeof group.annotation.queryEvidenceId === "string" &&
     group.annotation.queryEvidenceId.trim() === group.annotation.queryEvidenceId &&
     group.annotation.queryEvidenceId.length > 0 && Array.isArray(group.annotation.reviewerReferences),

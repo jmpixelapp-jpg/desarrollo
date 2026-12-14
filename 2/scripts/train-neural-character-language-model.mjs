@@ -1233,7 +1233,7 @@ for (const config of candidateConfigs) {
     if (Object.keys(candidateModel.training.samplesByLanguage ?? {}).length !== 30 ||
         new Set(languageCounts).size !== 1 ||
         languageCounts.reduce((sum, count) => sum + count, 0) !== candidateModel.training.samples) {
-      throw new Error("El candidato v3/v5 debe consumir el mismo número de muestras por cada uno de los 30 idiomas base.");
+      throw new Error("El candidato v3/v4/v5 debe consumir el mismo número de muestras por cada uno de los 30 idiomas base.");
     }
   }
   if (candidateModel.training.samplingStrategy === "round-robin-by-base-language-family-with-available-sample-cap-v6" ||

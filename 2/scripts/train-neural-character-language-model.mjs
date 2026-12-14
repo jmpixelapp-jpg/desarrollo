@@ -648,6 +648,9 @@ let wikipediaAutoAcquisition = {
   failureClass: null,
   failureReason: null
 };
+if (wikipediaPreparedPath && wikipediaReportPath) {
+  wikipediaAutoAcquisition.status = "prepared-private-corpus-provided";
+}
 const shouldAutoAcquireWikipedia = process.env.GITHUB_ACTIONS === "true" &&
   !wikipediaPreparedPath && !wikipediaReportPath &&
   !["0", "false", "off"].includes(String(process.env.DATA30_WIKIPEDIA_AUTO_ACQUIRE ?? "true").toLowerCase());

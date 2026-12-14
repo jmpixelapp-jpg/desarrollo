@@ -207,6 +207,24 @@ test("labels repeated lexical anchors as weak memory evidence only with explicit
   assert.equal(JSON.stringify(prepared.report).includes("Elizabeth"), false);
 });
 
+test("uses the complete ordered prior narrative context, not only the immediately previous page", () => {
+  const first = makeRecord("memory-long-history-chapter-1", 140, 240, narrative);
+  const second = makeRecord("memory-long-history-chapter-2", 141, 241, narrative);
+  const third = makeRecord("memory-long-history-chapter-3", 142, 242, narrative);
+  first.text = "Elizabeth discovered the hidden observatory beneath the northern mountains.";
+  second.text = "The harvest failed after the long winter. Villagers repaired the bridge near the river.";
+  third.text = "Elizabeth returned to the observatory before dawn.";
+  for (const item of [first, second, third]) item.textSha256 = createHash("sha256").update(item.text).digest("hex");
+  const prepared = buildNarrativeExternalExamplesFromArea2Wikisource(
+    [first, second, third],
+    manifestFor([first, second, third])
+  );
+  const memory = prepared.examples.find(item => item.id.startsWith(third.sourceRecordId + ":") && item.task === "memory");
+  assert.ok(memory);
+  assert.equal(memory.label, "signal-present");
+  assert.equal(memory.annotationProvenance.ruleId, "memory-prior-context-lexical-anchor-v3");
+});
+
 test("does not infer lexical memory from repeated text when chapter order is unknown", () => {
   const first = makeRecord("unknown-memory-page-1", 132, 232, narrative);
   const second = makeRecord("unknown-memory-page-2", 133, 233, narrative);

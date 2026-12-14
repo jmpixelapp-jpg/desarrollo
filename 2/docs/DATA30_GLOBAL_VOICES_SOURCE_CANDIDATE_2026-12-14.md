@@ -92,7 +92,7 @@ El auditor:
 - aplica límites al ZIP comprimido, bytes expandidos, número de entradas y tamaño de XML;
 - rechaza ZIP multi-disco/ZIP64 no soportado, rutas absolutas o con traversal, nombres duplicados, symlinks, archivos especiales, cifrado, métodos de compresión desconocidos y CRC32/tamaños incorrectos;
 - inspecciona XML en memoria, rechaza DTD/ENTITY, exige un único root balanceado y no evalúa ni conserva valores de texto/atribución;
-- agrega presencia de nombres de campos de título, autor, URL de origen y licencia/derechos por documento;
+- agrega presencia de nombres de campos de título, autor, URL de origen y metadatos de derechos por documento;
 - devuelve solo hash SHA-256 del archivo, tamaño, conteos y nombres de tags/atributos agregados. No conserva el XML, nombres de miembros, IDs de documentos, URLs de artículos ni valores de autor.
 
 El resultado del sondeo se agrega al recibo del modelo como `globalVoicesCandidateAudit`. **No agrega documentos a train, no modifica el registro de fuentes admitidas y mantiene en cero los contadores de importación/aceptación/optimizador.** Incluso si todos los campos aparecen, el siguiente paso sigue siendo la revisión de la licencia/atribución exacta por obra, deduplicación, privacidad y calidad. Un fallo de red o de archivo queda registrado como `blocked-or-unavailable` y no interrumpe otras fuentes activas.

@@ -482,7 +482,7 @@ test("v8 keeps exact locale boundaries and uses each language's available sample
     {
       text: ("Spanish limited original context with useful characters. ").repeat(8),
       language: "es", variant: "es", split: "train",
-      sourceId: "AREA2-TEST-V8-ORIGINAL", sampleLimit: 20
+      sourceId: "AREA2-TEST-V8-ORIGINAL", sampleLimit: 10
     },
     {
       text: ("Spanish limited CC0 context with useful characters. ").repeat(8),

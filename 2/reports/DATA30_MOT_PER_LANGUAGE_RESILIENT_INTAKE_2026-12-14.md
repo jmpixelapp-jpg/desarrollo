@@ -64,3 +64,10 @@ node --test 2/tests/audit-mot-v1-11-public-corpus.test.mjs
 - No se infieren variantes regionales a partir del idioma base MOT.
 - No se declara mejora de bits/byte, pérdida ni generación hasta tener un recibo de optimizador y una evaluación retenida comparable.
 - No se modifica el corpus propio, los conjuntos de evaluación ni la política de licencias.
+
+
+## Recibo de consumo efectivo por optimizador
+
+El entrenador emite ahora `motOptimizerConsumption`: concilia los contadores de fuente y los contadores por locale de los tres optimizadores (LM autoregresivo de caracteres, BPE-MLP y BPE-Transformer). El recibo separa muestras por modelo y por cada idioma MOT admitido, informa idiomas sin muestras y solo marca `consumedByEveryModel=true` cuando todos los idiomas admitidos llegaron a los tres optimizadores. Si hay documentos MOT admitidos pero falta consumo en cualquier par idioma/modelo, el entrenamiento falla en cerrado. Un recuento de documentos preparados nunca se interpreta como muestra entrenada.
+
+La política de adquisición MOT sigue siendo tolerante a fallos cuando es automática: una fuente externa opcional puede quedar excluida y el resto del corpus autorizado puede entrenarse. En ese caso el nuevo recibo lo muestra explícitamente como no consumido; no se eleva el estado a entrenamiento MOT exitoso.

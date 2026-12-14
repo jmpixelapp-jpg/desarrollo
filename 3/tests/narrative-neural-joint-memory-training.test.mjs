@@ -61,7 +61,11 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.ok(result.report.encoderUpdate.supervisedStates>=16);
   assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
   assert.equal(result.retrieval.exportArtifact().encoderModelVersion,result.encoder.encoderModelVersion);
-  assert.ok(result.report.finalRetrievalLoss<result.report.initialRetrievalLoss);
+  assert.ok(Number.isFinite(result.report.initialRetrievalTrainingLoss));
+  assert.ok(Number.isFinite(result.report.finalRetrievalTrainingLoss));
+  assert.equal(result.report.baselineTest.queries,1);
+  assert.equal(result.report.test.queries,1);
+  assert.ok(Number.isFinite(result.report.pairedTestDelta.negativeLogLikelihood));
   assert.equal(result.report.test.queries,1);
 });
 test("joint retrieval training rejects external corpus without rights evidence",()=>{

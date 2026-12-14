@@ -285,7 +285,8 @@ export interface NarrativeNeuralSequenceStateGradientSegment {
 export interface NarrativeNeuralSequenceStateGradientExample {
   readonly split: "train";
   readonly origin: "project-original" | "external-corpus" | "synthetic-test";
-  readonly annotationStatus: "human-adjudicated" | "synthetic-fixture";
+  readonly annotationStatus: "human-adjudicated" | "weak-label" | "synthetic-fixture";
+  readonly annotationRuleId?: string;
   readonly rightsVerified?: boolean;
   readonly rightsEvidenceUrl?: string;
   readonly encoderModelVersion: string;
@@ -1743,8 +1744,11 @@ export class NarrativeNeuralSequenceEngine {
         (example.origin==="synthetic-test"&&config.allowSyntheticTestData===true),
         "El ajuste neuronal real solo admite datos originales o corpus externo con derechos verificados y evidencia HTTPS; fixtures sintéticos requieren autorización explícita de pruebas.");
       invariant(((example.origin==="project-original"||example.origin==="external-corpus")&&example.annotationStatus==="human-adjudicated")||
+        (example.origin==="external-corpus"&&example.annotationStatus==="weak-label"&&config.allowWeakLabels===true&&
+          typeof example.annotationRuleId==="string"&&example.annotationRuleId.length>0&&
+          example.annotationRuleId.trim()===example.annotationRuleId)||
         (example.origin==="synthetic-test"&&example.annotationStatus==="synthetic-fixture"),
-        "La procedencia y el estado de adjudicación no coinciden.");
+        "La procedencia y el estado de adjudicación/etiqueta débil no coinciden.");
       invariant(example.encoderModelVersion===sourceEncoderModelVersion,
         "Los gradientes pertenecen a otro checkpoint recurrente; hay que recodificar los estados.");
       invariant(this.supportsLanguageVariant(example.language,example.variant),

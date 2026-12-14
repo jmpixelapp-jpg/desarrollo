@@ -100,7 +100,7 @@ function weakRecord(index,split){
     queryId:"joint-weak-query-"+split+"-"+index,sourceId:"joint-weak-external-fixture",
     workId,language:"es",variant:"es-ES",continuityId:workId,split,
     origin:"external-corpus",rightsVerified:true,rightsEvidenceUrl:"https://example.invalid/rights-fixture",
-    annotation:{status:"weak-label",ruleId:"prior-context-unique-lexical-or-entity-continuity-v7",
+    annotation:{status:"weak-label",ruleId:"prior-context-unique-lexical-entity-recency-memory-cue-v8",
       queryEvidenceId:"weak-query-evidence-"+split+"-"+index,reviewerReferences:[]},
     fragments:[
       {fragmentId:"weak-fact-key-"+split+"-"+index,text:"Mara guarda la llave de bronce en el cajón cerrado.",

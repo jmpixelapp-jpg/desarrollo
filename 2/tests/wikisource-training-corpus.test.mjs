@@ -135,6 +135,30 @@ test("DATA-206 pins the Arabic medieval work and its CC BY-SA transcription", as
   assert.match(page.rightsReview.reviewBasis, /no revisión humana independiente/u);
 });
 
+test("DATA-206 pins the ten Bengali Borodidi chapters with work-level order and separate rights evidence", async () => {
+  const manifest = JSON.parse(await readFile(new URL("../data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json", import.meta.url), "utf8"));
+  const pages = manifest.pages.filter(page => page.workTitle === "বড়দিদি");
+  assert.equal(pages.length, 10);
+  assert.deepEqual(pages.map(page => page.chapterOrder).sort((a,b) => a-b), [1,2,3,4,5,6,7,8,9,10]);
+  assert.deepEqual(pages.map(page => page.expectedPageId).sort((a,b) => a-b), [14822,14823,14825,14915,14916,14917,14918,14919,14920,14921]);
+  assert.deepEqual(pages.map(page => page.expectedRevisionId).sort((a,b) => a-b), [1924200,1924201,1924202,1924203,1924204,1924205,1924206,1924207,1924208,1924209]);
+  for (const page of pages) {
+    assert.equal(page.baseLanguage, "bn");
+    assert.equal(page.languageTag, "bn");
+    assert.equal(page.sourceEdition, "bn");
+    assert.equal(page.creator, "শরৎচন্দ্র চট্টোপাধ্যায়");
+    assert.equal(page.workLicense, "public-domain");
+    assert.equal(page.expectedTranscriptionLicenseId, "cc-by-sa-4.0");
+    assert.equal(page.rightsReview.status, "approved");
+    assert.equal(page.rightsReview.reviewMethod, "assistant-ai-evidence-review");
+    assert.equal(page.rightsReview.jurisdiction, "Brazil");
+    assert.match(page.rightsReview.reviewBasis, /1876–1938/u);
+    assert.match(page.rightsReview.reviewBasis, /CC BY-SA 4\.0/u);
+    assert.match(page.rightsReview.reviewBasis, /no independent human or legal certification/u);
+    assert.equal(page.declaredTranscriptionLicenseId, undefined);
+  }
+});
+
 test("DATA-206 source snapshot contains all 30 base languages without inferred regional tags", async () => {
   const manifest = JSON.parse(await readFile(new URL("../data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json", import.meta.url), "utf8"));
   assert.equal(manifest.schemaVersion, "1.1.0");

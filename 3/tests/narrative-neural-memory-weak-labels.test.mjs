@@ -32,6 +32,18 @@ test("detects repeated segmented anchors in Chinese and Thai", () => {
   );
 });
 
+test("accepts one rare six-character lexical anchor when it identifies a unique prior fact",()=>{
+  assert.equal(hasPriorContextLexicalAnchor(
+    ["The","lantern","hangs","beside","the","river"],
+    ["lantern","returned","before","sunrise"],
+    "en"
+  ),true);
+  assert.equal(hasPriorContextLexicalAnchor(
+    ["Mara","waits","beside","the","gate"],
+    ["Mara","returned","before","sunrise"],
+    "en"
+  ),false);
+});
 test("does not label unrelated chapters as lexical continuity", () => {
   assert.equal(
     hasPriorContextLexicalAnchor(

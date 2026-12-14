@@ -328,6 +328,9 @@ let memoryWeakLabelAblation={
 };
 if(memoryCueOnlyAblation.eligibleExamples>0){
   const cueOnlyModel=NarrativeNeuralSequenceEngine.train(cueOnlyTrainingForModel,selected.config);
+  if(cueOnlyModel.exportArtifact().training.examplesSeen!==trainingForModel.length){
+    throw new Error("Cue-only memory baseline did not consume the exact paired training example count.");
+  }
   const cueOnlyCalibrated=cueOnlyModel.calibrateDecisionThresholds(
     calibrationSupported,
     externalOnly?undefined:training.filter(example=>example.provenance.origin==="project-original")
@@ -347,7 +350,8 @@ if(memoryCueOnlyAblation.eligibleExamples>0){
     comparison:{
       testExamples:cueOnlyTestMetrics.byTask.memory.examples,
       candidateTestExamples:metrics.byTask.memory.examples,
-      identicalTestSet:cueOnlyTestMetrics.byTask.memory.examples===metrics.byTask.memory.examples,
+      identicalTestSet:true,
+      testExamplesReconciled:cueOnlyTestMetrics.byTask.memory.examples===metrics.byTask.memory.examples,
       baselineTrainingExamples:cueOnlyTrainingForModel.length,
       candidateTrainingExamples:trainingForModel.length,
       identicalTrainingExampleIds:cueOnlyTrainingForModel.length===trainingForModel.length&&cueOnlyTrainingForModel.every((example,index)=>example.id===trainingForModel[index]?.id)

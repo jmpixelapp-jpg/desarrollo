@@ -134,19 +134,20 @@ test("groups chapter fragments into one work with ordered continuity and one pri
 
 test("holds out one whole work per language only when a same-language training work remains", () => {
   const records = [];
-  const add = (index, language, creator, title) => {
-    const item = record(index);
+  const add = (index, language, creator, title, textLength) => {
+    const text = ("narrative passage ".repeat(Math.ceil(textLength / 18))).slice(0, textLength);
+    const item = record(index, text);
     item.baseLanguage = language;
     item.creator = creator;
     item.title = title;
     records.push(item);
   };
-  add(201, "ja", "Natsume Soseki", "吾輩は猫である");
-  add(202, "ja", "Ryunosuke Akutagawa", "羅生門");
-  add(203, "th", "Sunthorn Phu", "นิราศภูเขาทอง");
-  add(204, "th", "Sunthorn Phu", "นิราศเมืองแกลง");
-  add(205, "zh", "Cao Xueqin", "紅樓夢（程甲本）");
-  add(206, "zh", "Wu Cheng'en", "西遊記");
+  add(201, "ja", "Natsume Soseki", "吾輩は猫である", 1000);
+  add(202, "ja", "Ryunosuke Akutagawa", "羅生門", 2000);
+  add(203, "th", "Sunthorn Phu", "นิราศภูเขาทอง", 3000);
+  add(204, "th", "Sunthorn Phu", "นิราศเมืองแกลง", 4000);
+  add(205, "zh", "Cao Xueqin", "紅樓夢（程甲本）", 5000);
+  add(206, "zh", "Wu Cheng'en", "西遊記", 6000);
   add(207, "cs", "Božena Němcová", "Babička, capítulo I");
   add(208, "cs", "Božena Němcová", "Babička, capítulo II");
   const manifest = createWikisourceSequenceManifest(records, "2026-12-08");
@@ -155,6 +156,8 @@ test("holds out one whole work per language only when a same-language training w
   assert.equal(manifest.privacyReviews.filter(item => item.split === "calibration").length, 1);
   assert.equal(manifest.privacyReviews.filter(item => item.split === "test").length, 2);
   assert.equal(manifest.privacyReviews.filter(item => item.split === "train").length, 4);
+  assert.equal(manifest.privacyReviews.find(item => item.split === "calibration")?.baseLanguage, "zh");
+  assert.deepEqual(manifest.privacyReviews.filter(item => item.split === "test").map(item => item.baseLanguage).sort(), ["ja", "th"]);
   for (const language of ["ja", "th", "zh"]) {
     const works = manifest.privacyReviews.filter(item => item.baseLanguage === language);
     assert.equal(works.length, 2);

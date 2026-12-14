@@ -258,7 +258,7 @@ export function trainNarrativeNeuralJointMemory(
   }).withCalibrationWorks(finalCalibration);
   const calibrationMetrics=finalHead.evaluate(finalCalibration,"calibration");
   const testMetrics=finalHead.evaluate(finalTest,"test");
-  const goldEvaluation=testRecords.every(record=>record.origin==="project-original"&&
+  const goldEvaluation=testRecords.every(record=>(record.origin==="project-original"||record.origin==="external-corpus")&&
     record.annotation.status==="human-adjudicated");
   const report:NarrativeNeuralJointMemoryReport=Object.freeze({
     status:"joint-retrieval-to-encoder-bptt-completed",goldEvaluation,productionEligible:false,

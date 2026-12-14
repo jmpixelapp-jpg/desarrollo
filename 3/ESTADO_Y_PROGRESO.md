@@ -1022,3 +1022,11 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Se amplió además la cobertura unitaria a las reglas turcas compartidas con azerí (`az-Latn`); el nuevo commit debe completar su propia CI.
 - Las integraciones Área 2→3 y transversal del mismo intento se cancelaron por concurrencia; no se cuentan como PASS. PR #816 sigue draft y no se integra hasta disponer de gates aplicables concluidos.
 - No se entrenó checkpoint ni se ejecutó evaluación narrativa: la validación es de software/representación de entrada.
+
+
+### Revalidación tras ampliar locales — 2026-12-14
+
+- HEAD de pruebas c7d4ad1250f3e06e5eb7e738e85ad0daf633d760: workflow Área 3 49210192727 (run 9376) **SUCCESS**; type-check SUCCESS; suite **3.151 aprobadas, 0 fallidas, 4 omitidas** de 3.155.
+- La prueba adicional de azerí `az-Latn` pasó junto con los casos turcos, fallback inválido y fallback sin `Intl.Segmenter`.
+- Los workflows de integración 2→3 y transversal de este intento volvieron a quedar cancelados por concurrencia; no se registran como aprobados.
+- El código y la suite de Área 3 están validados. PR #816 permanece draft/apilado; no se integra mientras los gates de integración aplicables no tengan resultado válido.

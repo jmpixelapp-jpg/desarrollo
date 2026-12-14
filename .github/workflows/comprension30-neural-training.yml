@@ -68,7 +68,9 @@ jobs:
               report.calibrationExamples <= 0 || report.evaluationExamples <= 0 ||
               report.externalExamples !== 0 || report.goldEvaluation !== false ||
               report.productionEligible !== false ||
-              report.classLossWeighting?.selectionBasis !== "calibration-only-positive-recall-shortfall" ||
+              report.testMetricsReviewedForEngineeringDiagnostics !== true ||
+              report.evaluationStatus !== "development-diagnostic-not-final-independent-holdout" ||
+              report.classLossWeighting?.selectionBasis !== "manual-per-task-positive-recall-rebalance-hypothesis; checkpoint-selection-uses-calibration" ||
               report.classLossWeighting?.exponentByTask?.memory !== 1 ||
               report.classLossWeighting?.exponentByTask?.event !== 1 ||
               report.classLossWeighting?.exponentByTask?.temporal !== 1.2 ||

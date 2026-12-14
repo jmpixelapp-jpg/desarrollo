@@ -208,6 +208,7 @@ test("a Wikisource failure does not block Tatoeba acquisition or neural training
     assert.equal(trainerEnvironment.COMPRENSION30_TATOEBA_PREPARED, "/private/tatoeba/prepared-training.jsonl");
     assert.equal(trainerEnvironment.COMPRENSION30_EXTERNAL_PACKAGE, undefined);
     assert.equal(trainerEnvironment.DATA30_OPTIONAL_INDICCORP_V2_TRAINING, "1");
+    assert.equal(trainerEnvironment.DATA30_INCLUDE_MOT_TRAINING, "optional");
     assert.equal(result.report.sourceAcquisition.tatoeba.status, "acquired-and-prepared");
     assert.equal(result.report.sourceAcquisition.wikimediaWikisource.status, "omitted-after-source-failure");
     assert.equal(result.report.sourceAcquisition.wikimediaWikisource.errorCode, "ETIMEDOUT");
@@ -262,6 +263,7 @@ test("a Tatoeba failure does not block independently prepared Wikisource trainin
     assert.equal(trainerEnvironment.COMPRENSION30_TATOEBA_PREPARED, undefined);
     assert.equal(trainerEnvironment.COMPRENSION30_EXTERNAL_PACKAGE, "/private/wikisource/neural-package.jsonl");
     assert.equal(trainerEnvironment.DATA30_ENABLE_INDICCORP_V2_TRAINING, "0");
+    assert.equal(trainerEnvironment.DATA30_INCLUDE_MOT_TRAINING, "optional");
     assert.equal(result.report.sourceAcquisition.tatoeba.status, "omitted-after-source-failure");
     assert.equal(result.report.sourceAcquisition.wikimediaWikisource.status, "acquired-and-prepared");
     assert.equal(result.report.neuralTraining.trainingSamplesBySource["wikimedia-wikisource"], 800);
@@ -298,6 +300,62 @@ test("when all external acquisitions fail, the project-original baseline still t
     assert.equal(result.report.sourceAcquisition.wikimediaWikisource.status, "omitted-after-source-failure");
     assert.equal(result.report.neuralTraining.trainingSamples, 96000);
     assert.equal(result.report.humanGold, false);
+  } finally {
+    await rm(privateRoot, { recursive: true, force: true });
+  }
+});
+
+test("independent coordinator admits MOT only after its train-only receipt proves optimizer consumption", async () => {
+  const privateRoot = await mkdtemp(join(tmpdir(), "data30-independent-mot-"));
+  try {
+    let trainerEnvironment;
+    const motSamplesByLanguage = Object.fromEntries(
+      ["bn", "el", "fa", "ko", "pt", "th", "ur", "vi", "zh"].map(language => [language, {
+        bpeMlp: 20, transformer: 24
+      }])
+    );
+    const report = neuralReport({ "multilingual-open-text-mot": 450 });
+    Object.assign(report, {
+      motTrainingPolicy: "explicit-optional-opt-in",
+      motTrainingStatus: "admitted-to-training-input",
+      motDatasetVersion: "v1.11",
+      motLicense: "CC-BY-4.0",
+      motPreparedDocuments: 460,
+      motTrainingDocuments: 450,
+      motValidArticleDocumentsAvailable: 9000,
+      motLanguageCount: 9,
+      motTrainingDocumentsByLanguage: Object.fromEntries(
+        ["bn", "el", "fa", "ko", "pt", "th", "ur", "vi", "zh"].map(language => [language, 50])
+      ),
+      motModelSamplesByLanguage: motSamplesByLanguage,
+      motCharacterSamplesTotal: 300,
+      motAssetSha256: Object.fromEntries(
+        ["bn", "zh", "el", "fa", "ko", "pt", "th", "ur", "vi"].map(asset => [asset, "a".repeat(64)])
+      )
+    });
+    const result = await runIndependentNeuralTraining({
+      privateRoot,
+      datasetVersion: "2026-12-14",
+      runId: "test-mot-only-001",
+      includeTatoeba: false,
+      includeWikisource: false,
+      includeIndicCorpV2: false,
+      includeMotV111: true,
+      runTrainerImpl: async ({ trainerEnvironment: env }) => {
+        trainerEnvironment = env;
+        return { report, reportPath: "/private/model/report.json", artifactSizes: {} };
+      },
+      runCommand: async () => ({ exitCode: 0 }),
+      ensurePrerequisites: async () => ({ area2DependenciesReady: true, area3ContractsBuilt: true }),
+      environment: { PATH: "/usr/bin" }
+    });
+    assert.equal(trainerEnvironment.DATA30_INCLUDE_MOT_TRAINING, "optional");
+    assert.equal(result.report.sourceAcquisition.motV111.status, "admitted-to-training-input");
+    assert.equal(result.report.sourceAcquisition.motV111.documentsAdmitted, 450);
+    assert.equal(result.report.sourceAcquisition.motV111.languageCount, 9);
+    assert.equal(result.report.neuralTraining.trainingSamplesBySource["multilingual-open-text-mot"], 450);
+    assert.equal(result.report.productionEligible, false);
+    assert.equal(result.report.rawTextPublished, false);
   } finally {
     await rm(privateRoot, { recursive: true, force: true });
   }

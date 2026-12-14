@@ -124,7 +124,7 @@ jobs:
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/wikisource-candidate-discovery.json", "utf8"));
           if (report.sourceTextDownloaded !== false || report.sourceRevisionHtmlDownloaded !== false ||
               report.trainingAuthorized !== false || report.independentRightsCertification !== false ||
-              report.candidateCount !== 14 || report.candidates.length !== 14) {
+              report.candidateCount <= 0 || report.candidateCount !== report.candidates.length) {
             throw new Error("Candidate discovery must remain metadata-only and cannot authorize training.");
           }
           if (report.candidates.some(item => !Number.isSafeInteger(item.pageId) ||

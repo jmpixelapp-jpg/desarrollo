@@ -86,6 +86,29 @@ function roundRobin(records:readonly NarrativeNeuralJointMemoryRecord[],limit:nu
   }
   return selected;
 }
+
+function selectBalancedQueries(
+  records:readonly NarrativeNeuralJointMemoryRecord[],
+  limit:number
+):NarrativeNeuralJointMemoryRecord[]{
+  const positives=records.filter(record=>record.answerable===true);
+  const negatives=records.filter(record=>record.answerable===false);
+  const positiveTarget=Math.min(positives.length,Math.ceil(limit/2));
+  const negativeTarget=Math.min(negatives.length,limit-positiveTarget);
+  const selectedPositives=roundRobin(positives,positiveTarget);
+  const selectedNegatives=roundRobin(negatives,negativeTarget);
+  const selectedIds=new Set([...selectedPositives,...selectedNegatives].map(record=>record.queryId));
+  const remaining=limit-selectedIds.size;
+  const extras=remaining>0
+    ?roundRobin(records.filter(record=>!selectedIds.has(record.queryId)),remaining):[];
+  const selected:NarrativeNeuralJointMemoryRecord[]=[];
+  for(let index=0;index<Math.max(selectedPositives.length,selectedNegatives.length);index++){
+    if(selectedPositives[index])selected.push(selectedPositives[index]!);
+    if(selectedNegatives[index])selected.push(selectedNegatives[index]!);
+  }
+  selected.push(...extras);
+  return selected;
+}
 export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
   examples:readonly NarrativeNeuralExample[],
   config:NarrativeNeuralWeakMemoryRetrievalConfig={}
@@ -208,11 +231,7 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
   };
   for(const split of SPLITS){
     const candidates=rawRecords.filter(record=>record.split===split);
-    const positives=candidates.filter(record=>record.answerable===true);
-    const negatives=candidates.filter(record=>record.answerable===false);
-    const negativeLimit=Math.min(negatives.length,Math.max(1,positives.length));
-    const balanced=[...positives,...roundRobin(negatives,negativeLimit)];
-    selected[split]=roundRobin(balanced,limits[split]);
+    selected[split]=selectBalancedQueries(candidates,limits[split]);
     generatedBySplit[split]=selected[split].length;
     answerableBySplit[split]=selected[split].filter(record=>record.answerable===true).length;
     unanswerableBySplit[split]=selected[split].filter(record=>record.answerable===false).length;

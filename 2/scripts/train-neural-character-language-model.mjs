@@ -496,6 +496,8 @@ motMetadata = {
   status: "admitted-to-training-input",
   datasetVersion: motReport.datasetVersion,
   license: motReport.license,
+  downloadConcurrency: motReport.downloadConcurrency,
+  downloadStrategy: motReport.downloadStrategy,
   preparedDocuments: motRows.length,
   admittedDocuments: motDocuments.length,
   languageCount: motTrainingLanguages.size,

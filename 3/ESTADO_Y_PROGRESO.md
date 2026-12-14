@@ -993,3 +993,14 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Auditoría adicional de frescura: el ajuste retrieval→RNN cambia las matrices de compuerta; por ello ahora elimina los diagnósticos train-only asociados al encoder anterior. Se añadió una prueba para impedir que el checkpoint conserve histogramas obsoletos tras modificar pesos.
 - Validación final PR #787: Área 3 SUCCESS — 3.125 tests, 3.121 PASS, 0 FAIL, 4 omitidas; Área 2→3 SUCCESS — Área 2 1.489/1.489, Área 3 3.121/3.121, integración 19/19; transversal SUCCESS — Área 1 2.445/2.445, Área 2 1.489/1.489, Área 3 3.121/3.121, contratos compartidos 34/34.
 - La prueba confirma que el total global de gate rates concilia con todos los token steps train; histogramas, tareas y locale exacto concilian; el validador rechaza histogramas alterados y retrieval→RNN invalida métricas obsoletas.
+
+
+## 2026-12-13 — tokenización relacional sensible al locale
+
+- **Problema:** el encoder de pares relacionales segmentaba con el locale solicitado, pero aplicaba minúsculas con `und`; el fallback Unicode usaba escapes dobles y no conservaba correctamente grupos de letras/marcas/números no latinos.
+- **Hipótesis:** canonicalizar el locale y aplicar su casing real antes de segmentar reduce colisiones en los rasgos léxicos hashed; un fallback Unicode correcto conserva palabras y marcas combinantes cuando `Intl.Segmenter` no está disponible.
+- **Cambio:** `segmentNarrativeRelationWords` en `src/narrative-neural-relation-pair-engine.ts`; casing local, canonicalización BCP-47 y fallback `\\p{L}/\\p{M}/\\p{N}` corregido.
+- **Pruebas:** casos para turco `I İ → ı i` y fallback bengalí/dígitos índicos. La comprobación aislada con Node.js pasó; la suite del repositorio y CI aún no han producido un resultado para esta rama.
+- **Datos/entrenamiento:** solo fixtures de software; sin corpus, sin entrenamiento, sin calibración/test narrativo y sin checkpoint.
+- **Interpretación:** corrección de representación de entrada multilingüe; no demuestra mejora neuronal ni comprensión. No modifica arquitectura, pesos ni versión de checkpoint.
+- **Decisión:** mantener en PR draft #814, apilada sobre #788, hasta CI completa. Siguiente paso: ejecutar type-check y suite Área 3; después medir la diferencia de tokenización por locale sobre casos lingüísticos admisibles y comprobar paridad de predicciones antes/después con un mismo checkpoint.

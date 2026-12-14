@@ -114,18 +114,41 @@ function softmax(logits: readonly number[]): number[] {
   return values.map(value => value / total);
 }
 const segmenters = new Map<string, Intl.Segmenter>();
-function words(text: string, locale: string): string[] {
+
+/**
+ * Tokenize relation-event text using the actual locale's casing and word rules.
+ * The fallback keeps Unicode letters, combining marks and numbers together
+ * when Intl.Segmenter is unavailable or rejects the requested locale.
+ */
+export function segmentNarrativeRelationWords(text: string, locale: string): string[] {
+  const normalized = text.normalize("NFKC");
+  let canonicalLocale = "und";
   try {
-    let segmenter = segmenters.get(locale);
+    canonicalLocale = Intl.getCanonicalLocales(locale)[0] ?? "und";
+  } catch {
+    // Invalid locale tags use Unicode-default casing and the Unicode fallback.
+  }
+  let folded: string;
+  try {
+    folded = normalized.toLocaleLowerCase(canonicalLocale);
+  } catch {
+    folded = normalized.toLocaleLowerCase("und");
+  }
+  try {
+    let segmenter = segmenters.get(canonicalLocale);
     if (!segmenter) {
-      segmenter = new Intl.Segmenter(locale, { granularity: "word" });
-      segmenters.set(locale, segmenter);
+      segmenter = new Intl.Segmenter(canonicalLocale, { granularity: "word" });
+      segmenters.set(canonicalLocale, segmenter);
     }
-    return Array.from(segmenter.segment(text.normalize("NFKC").toLocaleLowerCase("und")),
+    return Array.from(segmenter.segment(folded),
       item => item.segment).filter(item => item.trim().length > 0);
   } catch {
-    return text.normalize("NFKC").toLocaleLowerCase("und").match(/[\\p{L}\\p{M}\\p{N}]+|[^\\s]/gu) ?? [];
+    return folded.match(/[\p{L}\p{M}\p{N}]+|[^\s]/gu) ?? [];
   }
+}
+
+function words(text: string, locale: string): string[] {
+  return segmentNarrativeRelationWords(text, locale);
 }
 function encodeEvent(text: string, locale: string, size: number, seed: number): number[] {
   const output = new Array<number>(size).fill(0);

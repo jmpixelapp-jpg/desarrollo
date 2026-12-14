@@ -147,3 +147,22 @@ test("rejects canonical-work overlap at model evaluation across source IDs",()=>
   };
   assert.throws(()=>engine.evaluate([leaked],"evaluation"),/Fuga de obra/u);
 });
+
+test("uses locale-specific casing for Turkish dotted and dotless I", async () => {
+  const { segmentNarrativeRelationWords } = await import("../dist/narrative-neural-relation-pair-engine.js");
+  assert.deepEqual(segmentNarrativeRelationWords("I İ", "tr-TR"), ["ı", "i"]);
+});
+
+test("Unicode fallback keeps combining marks and non-Latin words intact", async () => {
+  const { segmentNarrativeRelationWords } = await import("../dist/narrative-neural-relation-pair-engine.js");
+  const originalSegmenter = Intl.Segmenter;
+  try {
+    Intl.Segmenter = class {
+      constructor() { throw new RangeError("segmenter unavailable"); }
+    };
+    assert.deepEqual(segmentNarrativeRelationWords("বাংলা ভাষা १२३", "bn-BD-x-fallback"),
+      ["বাংলা", "ভাষা", "१२३"]);
+  } finally {
+    Intl.Segmenter = originalSegmenter;
+  }
+});

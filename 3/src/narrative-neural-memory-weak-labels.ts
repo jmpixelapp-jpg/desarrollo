@@ -1,68 +1,53 @@
 /**
- * Project-owned weak supervision for lexical continuity across explicit chapters.
+ * Project-owned weak supervision for lexical continuity across explicitly
+ * ordered chapters. Inputs are the exact tokens selected by the model sampler.
  *
  * This is a lexical-recurrence proxy, not semantic entity resolution or human gold.
  * It operates only on source text already admitted by the repository rights gate.
  */
 const NO_SPACE_SCRIPTS = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
-const LETTER_OR_NUMBER = /[\p{L}\p{N}]/u;
 
-function normalizedCharacters(text: string): string[] {
-  return [...text.normalize("NFKC").toLowerCase()].filter(character => LETTER_OR_NUMBER.test(character));
-}
-
-function countNgrams(characters: string[], size: number): Map<string, number> {
-  const counts = new Map();
-  for (let index = 0; index + size <= characters.length; index += 1) {
-    const gram = characters.slice(index, index + size).join("");
-    counts.set(gram, Math.min(4, (counts.get(gram) ?? 0) + 1));
-  }
-  return counts;
-}
-
-function countWords(text: string): Map<string, number> {
-  const counts = new Map();
-  for (const word of text.normalize("NFKC").toLowerCase().match(/[\p{L}\p{N}]{5,}/gu) ?? []) {
-    counts.set(word, Math.min(4, (counts.get(word) ?? 0) + 1));
-  }
-  return counts;
+function normalizeToken(token: string): string {
+  return token.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 }
 
 /**
- * Returns true only when the current span repeats a distinctive lexical anchor
- * from an explicitly ordered prior chapter. The thresholds are fixed in code
- * and are not fitted against calibration or test outcomes.
+ * Returns true only when sampled current tokens repeat a distinctive token
+ * from sampled prior context. Word boundaries come from the engine's own
+ * Intl.Segmenter tokenizer, so CJK/Thai do not need whitespace assumptions.
  */
-export function hasCrossChapterLexicalAnchor(priorText: string | null | undefined, currentText: string | null | undefined): boolean {
-  if (typeof priorText !== "string" || typeof currentText !== "string" ||
-      priorText.trim().length === 0 || currentText.trim().length === 0) return false;
+export function hasCrossChapterLexicalAnchor(
+  priorTokens: readonly string[],
+  currentTokens: readonly string[],
+  language: string
+): boolean {
+  if (!Array.isArray(priorTokens) || !Array.isArray(currentTokens) ||
+      priorTokens.length === 0 || currentTokens.length === 0) return false;
 
-  const prior = priorText.slice(-50000);
-  const current = currentText.slice(0, 20000);
-  const priorWords = countWords(prior);
-  const currentWords = countWords(current);
-  let sharedLongWords = 0;
-  for (const [word, currentCount] of currentWords) {
-    const priorCount = priorWords.get(word) ?? 0;
-    if (currentCount <= 2 && priorCount > 0 && priorCount <= 2) {
-      sharedLongWords += 1;
-      if (word.length >= 8 || sharedLongWords >= 2) return true;
-    }
+  const noSpaceScript = NO_SPACE_SCRIPTS.test(language);
+  const minimumLength = noSpaceScript ? 2 : 5;
+  const maximumFrequency = noSpaceScript ? 1 : 2;
+  const priorCounts = new Map<string, number>();
+  const currentCounts = new Map<string, number>();
+
+  for (const rawToken of priorTokens) {
+    const token = normalizeToken(rawToken);
+    if (token.length < minimumLength) continue;
+    priorCounts.set(token, Math.min(4, (priorCounts.get(token) ?? 0) + 1));
+  }
+  for (const rawToken of currentTokens) {
+    const token = normalizeToken(rawToken);
+    if (token.length < minimumLength) continue;
+    currentCounts.set(token, Math.min(4, (currentCounts.get(token) ?? 0) + 1));
   }
 
-  const noSpaceScript = NO_SPACE_SCRIPTS.test(current);
-  const ngramSize = noSpaceScript ? 2 : 3;
-  const maximumFrequency = noSpaceScript ? 1 : 2;
-  const minimumSharedNgrams = noSpaceScript ? 2 : 4;
-  const priorNgrams = countNgrams(normalizedCharacters(prior), ngramSize);
-  const currentNgrams = countNgrams(normalizedCharacters(current), ngramSize);
-  let sharedNgrams = 0;
-  for (const [gram, currentCount] of currentNgrams) {
-    const priorCount = priorNgrams.get(gram) ?? 0;
-    if (currentCount <= maximumFrequency && priorCount > 0 && priorCount <= maximumFrequency) {
-      sharedNgrams += 1;
-      if (sharedNgrams >= minimumSharedNgrams) return true;
-    }
+  let sharedDistinctiveTokens = 0;
+  for (const [token, currentCount] of currentCounts) {
+    const priorCount = priorCounts.get(token) ?? 0;
+    if (currentCount > maximumFrequency || priorCount === 0 || priorCount > maximumFrequency) continue;
+    sharedDistinctiveTokens += 1;
+    if (noSpaceScript ? token.length >= 4 || sharedDistinctiveTokens >= 2
+      : token.length >= 8 || sharedDistinctiveTokens >= 2) return true;
   }
   return false;
 }

@@ -71,3 +71,21 @@ La ejecución de smoke más reciente [49231921544](https://github.com/jmpixelapp
 - **No demostrado:** comprensión semántica/narrativa general, traducción, razonamiento, competencia humana, calidad gold o aptitud de producción. Los modelos siguen siendo experimentales; los textos fuente no se publican.
 
 Los artefactos privados se limpian al finalizar los workflows; este informe conserva solo agregados y métricas.
+
+
+## 6. Experimento de muestreo externo v1.4 (commit `c35d5c1eadb577d18aed0f9a77e284676c9e80a5`)
+
+Se añadió en `2/scripts/neural-character-language-model.mjs` la estrategia experimental `round-robin-by-base-language-family-weighted-1-to-9-v7`. Mantiene el límite de 96.000 muestras globales y 3.200 por idioma del candidato v1.1, pero cambia únicamente la cadencia entre familias: una muestra `licensed-external` por nueve `project-original` cuando ambas tienen disponibilidad suficiente. Usa cursores independientes por familia y rellena el presupuesto con muestras originales si se agota la fuente externa. El candidato del entrenador se llama `family-balanced-external-weighted-dose-v1.4`; no está promovido ni se considera ganador.
+
+La suite de carpeta 2 del run [49234232095](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49234232095), que ya incluía ese commit, pasó **3.066/3.066** pruebas. Los dos nuevos casos v7 quedaron aprobados como pruebas 817 y 818: reparto 10/90 con disponibilidad suficiente y relleno 2/98 cuando solo quedan dos muestras externas. El mismo run completó build de las carpetas 2 y 3 e integración 2→3 (**19/19**). Esto valida el muestreador y sus invariantes, no una mejora de perplexity/bits-per-byte.
+
+## 7. Estado de la ejecución externa posterior
+
+El manifiesto actualmente integrado en `main` es `2026-12-14-multilingual-wikisource-46-pages-30-languages-35-works`: **46 páginas en 30 idiomas**; sus capas de transcripción registran 45 licencias CC BY-SA 4.0 y una CC BY-SA 3.0. La ampliación de fuentes no se cuenta como entrenamiento hasta que la preparación y los informes del optimizador acrediten muestras consumidas.
+
+- [49234232157 — smoke autoregresivo](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49234232157) usa DATA-77 sin el paquete externo nuevo. Su entrenamiento de control no prueba el resultado del candidato v1.4 ni el uso de los capítulos bengalíes.
+- [49233427859 — entrenamiento externo DATA-30](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49233427859) había descargado/preparado Tatoeba CC0, pero seguía en el paso de adquisición Wikisource en la última inspección. No hay recibo final de entrenamiento atribuible a ese run.
+- [49234708249 — reintento externo en el manifiesto más reciente](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49234708249) quedó en cola al último sondeo; incluye en su commit la estrategia v1.4 y el manifiesto de 46 páginas. Todavía no se cuentan sus datos ni sus métricas.
+- [49234232055 — workflow heredado de adquisición/entrenamiento](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49234232055) falló antes de entrenar. Fijaba Tatoeba en la versión `2026-12-08` y exigía un archivo de 41.873.598 bytes con SHA-256 `93b98ffd37a3cf122fc7737831bea294c0f0bcee0339ad202a9fb5f43634596f`; el export oficial observado tenía 41.873.449 bytes y SHA-256 `85a64e75fca7faf28a28d45d8846c029650d3b5d6950b27808626d3aa832e1ba`. Después, el mismo workflow invocó la adquisición de Wikisource con versión y límite fijos de 35 páginas, incompatibles con el manifiesto vigente de 46. El workflow terminó con fallo y omitió todos los pasos de entrenamiento; su paso de limpieza sí se ejecutó. No se contabiliza como adquisición ni entrenamiento satisfactorios.
+
+**Conclusión provisional:** v1.4 está implementado y sus pruebas pasan. No existe aún evidencia posterior que permita afirmar que se entrenó con el paquete externo de 46 páginas ni que haya mejorado la evaluación independiente de 30 idiomas/97 variantes. Los resultados anteriores descritos en las secciones 3 y 4 siguen siendo la última evidencia final comparable disponible.

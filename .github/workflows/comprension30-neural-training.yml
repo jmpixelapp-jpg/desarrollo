@@ -1,32 +1,16 @@
 name: COMPRENSIÓN-30 neural multitask training — DATA-77 baseline
 
+# Legacy DATA-77 baseline only. DATA-77 contains AI-assisted/synthetic writing and
+# is excluded from current COMPRENSIÓN-30 training and evidence. Automated runs
+# are disabled; a manual run requires explicit acknowledgement.
 on:
-  push:
-    branches: [main]
-    paths:
-      - "2/data/original-written-corpus-30/**"
-      - "3/src/narrative-neural-engine.ts"
-      - "3/src/narrative-neural-sequence-engine.ts"
-      - "3/src/narrative-neural-external-package.ts"
-      - "3/src/narrative-neural-calibration-scoring.ts"
-      - "3/src/narrative-neural-corpus-supervision.ts"
-      - "3/tests/narrative-neural-sequence-engine.test.mjs"
-      - "3/tests/narrative-neural-calibration-scoring.test.mjs"
-      - "3/tests/narrative-neural-corpus-supervision.test.mjs"
-      - "3/tests/narrative-neural-private-storage.test.mjs"
-      - "3/tests/narrative-neural-human-gold-evaluation.test.mjs"
-      - "3/tests/prepare-litbank-neural-package.test.mjs"
-      - "3/tests/litbank-external-evaluation.test.mjs"
-      - "3/src/narrative-neural-human-gold-evaluation.ts"
-      - "3/tests/narrative-neural-external-package.test.mjs"
-      - "3/scripts/narrative-neural-weak-evidence-windows.mjs"
-      - "3/tests/narrative-neural-weak-evidence-windows.test.mjs"
-      - "3/scripts/train-narrative-neural-multitask.mjs"
-      - "3/scripts/narrative-neural-private-storage.mjs"
-      - ".github/workflows/comprension30-neural-training.yml"
-  pull_request:
-    branches: [main]
   workflow_dispatch:
+    inputs:
+      confirm_legacy_data:
+        description: "I acknowledge this legacy run uses DATA-77 AI-assisted/synthetic writing and is not evidence of human comprehension."
+        type: boolean
+        required: true
+        default: false
 
 permissions:
   contents: read
@@ -37,7 +21,8 @@ concurrency:
 
 jobs:
   train-and-evaluate:
-    name: Train eight narrative heads with DATA-77 project-original supervision
+    if: ${{ inputs.confirm_legacy_data == true }}
+    name: Legacy DATA-77 baseline (manual acknowledgement required)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

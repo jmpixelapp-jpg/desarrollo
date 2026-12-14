@@ -120,6 +120,23 @@ test("project-original weak retrieval is opt-in, work-separated, rights-scoped a
   assert.equal(result.report.productionEligible,false);
   assert.equal(result.report.rawTextPublished,false);
 });
+test("deduplicates task-labeled paragraphs before generating one ordered memory query",()=>{
+  const workId="multi-task-paragraph-work";
+  const paragraphs=[
+    "Mara guarda la llave de bronce en el cajón cerrado.",
+    "El barco cruza el océano durante la noche.",
+    "Mara recuerda la llave de bronce al volver a casa."
+  ];
+  const examples=paragraphs.flatMap((text,sequenceIndex)=>["character","memory","event","dialogue","reference","temporal","causal","coherence"].map(task=>({
+    ...projectExample(workId,"train",sequenceIndex,text,sequenceIndex*128),
+    id:"multi-task-"+task+"-"+sequenceIndex,task
+  })));
+  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples,{allowProjectOriginalWeakLabels:true});
+  assert.equal(result.records.length,1);
+  assert.equal(result.records[0].answerable,true);
+  assert.equal(result.records[0].fragments.length,2);
+  assert.equal(result.report.generatedBySplit.train,1);
+});
 test("project-original weak retrieval rejects any noncanonical or unverified internal source",()=>{
   const bad=projectExample("bad-project-memory","train",0,"Mara guarda la llave de bronce.");
   bad.provenance.licenseId="CC-BY-SA";

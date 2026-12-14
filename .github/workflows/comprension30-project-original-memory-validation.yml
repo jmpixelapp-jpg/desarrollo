@@ -7,6 +7,7 @@ on:
     paths:
       - "3/src/**"
       - "3/scripts/train-narrative-neural-multitask.mjs"
+      - "3/scripts/train-project-original-narrative-memory.mjs"
       - "3/tests/narrative-neural-corpus-supervision.test.mjs"
       - "3/tests/narrative-neural-weak-memory-retrieval.test.mjs"
       - "3/tests/narrative-neural-joint-memory-training.test.mjs"
@@ -39,3 +40,15 @@ jobs:
         run: npm run typecheck --prefix 3
       - name: Build and run complete Area 3 suite
         run: npm test --prefix 3
+      - name: Train and evaluate project-original recurrent memory
+        env:
+          COMPRENSION30_MEMORY_EXPERIMENT_OUTPUT_DIR: ${{ runner.temp }}/comprension30-project-original-memory
+        run: node 3/scripts/train-project-original-narrative-memory.mjs
+      - name: Preserve privacy-safe experimental checkpoints and report
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: comprension30-project-original-memory-experiment
+          path: ${{ runner.temp }}/comprension30-project-original-memory/
+          retention-days: 7
+          if-no-files-found: error

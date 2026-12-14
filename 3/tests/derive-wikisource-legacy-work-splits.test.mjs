@@ -72,9 +72,13 @@ function preparedRecord(pageId, language, title, creator, text) {
   };
 }
 
-test("parses one JSON record per prepared JSONL line", () => {
-  const expected = [{ pageId: 1 }, { pageId: 2 }];
-  assert.deepEqual(parsePreparedWikisourceJsonl(expected.map(item => JSON.stringify(item)).join("\n")), expected);
+test("parses one JSON record per prepared JSONL line with LF, CRLF, or bare CR separators", () => {
+  const expected = [{ pageId: 1 }, { pageId: 2 }, { pageId: 3 }];
+  const records = expected.map(item => JSON.stringify(item));
+  for (const separator of ["\n", "\r\n", "\r"]) {
+    assert.deepEqual(parsePreparedWikisourceJsonl(records.join(separator)), expected);
+  }
+  assert.deepEqual(parsePreparedWikisourceJsonl("\r\n" + records.join("\r") + "\r\n"), expected);
 });
 
 test("derives privacy-safe pinned split lock from the original 35-page release", () => {

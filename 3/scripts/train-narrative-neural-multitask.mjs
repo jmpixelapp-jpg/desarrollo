@@ -336,6 +336,7 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
   finalMarginThreshold:memoryTraining.report.finalMarginThreshold,
   queryDecisionHead:memoryTraining.report.queryDecisionHead,
   thresholdSelection:memoryTraining.report.thresholdSelection,
+  queryDecisionHead:memoryTraining.report.queryDecisionHead,
   baselineCalibration:memoryTraining.report.baselineCalibration,
   calibration:memoryTraining.report.calibration,
   baselineTest:memoryTraining.report.baselineTest,

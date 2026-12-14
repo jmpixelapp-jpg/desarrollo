@@ -102,7 +102,7 @@ test("MOT accepts only a post-preflight subset whose asset hashes match the nine
   const tamperedTrainingSubset = structuredClone(receipt);
   tamperedTrainingSubset.assets[0].archiveSha256 = "0".repeat(64);
   assert.throws(() => buildMotAssetSha256Index(tamperedTrainingSubset),
-    /nueve archivos cuyo SHA-256/u);
+    /preflight global/u);
   assert.throws(() => buildMotAssetSha256Index({verifiedArchiveAssets:[],assets:[]}),
     /nueve hashes globales/u);
   assert.throws(() => buildMotAssetSha256Index({

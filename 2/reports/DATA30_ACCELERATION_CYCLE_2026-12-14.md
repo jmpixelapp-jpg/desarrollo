@@ -254,3 +254,21 @@ Esta nueva versión aún no tiene métricas de entrenamiento reales. El run mult
 ### Separación del coordinador nuevo
 
 La ejecución 49241061400 fue el workflow heredado de adquisición conjunta. El nuevo `run-independent-neural-training.mjs` y su comando `npm run train:independent-neural-sources` siguen con siete pruebas de orquestación, pero **no** se afirma que ese nuevo coordinador ya haya ejecutado una adquisición real. Tampoco se cambió ningún archivo de `.github/workflows/`; el alcance de código sigue dentro de `2/`.
+
+## 16. Corrección de redistribución CJK y validación integral — 2026-12-14
+
+La primera prueba de la política CJK detectó un defecto que los porcentajes solos no corregían: cuando un grupo tenía menos caracteres únicos que su cuota, el relleno global por frecuencia podía anular la reserva por sistema de escritura. Se sustituyó por redistribución ponderada: primero se completa Han/Kana/Hangul según sus shares, y solo cuando esas listas se agotan se usa la capacidad restante de los demás sistemas. Los shares vigentes son Han 28 %, Kana 7 %, Hangul 18 %, otros sistemas 22 %, latín 15 % y comunes/heredados 10 %. Las cuotas vacantes no vuelven a reasignarse por una ordenación global que favorezca un único idioma.
+
+La prueba A/B usa el mismo presupuesto de caracteres directos, los mismos textos sintéticos y los shares previos frente a los nuevos; exige más IDs directos Han y Hangul, menos fallback UTF-8 y round-trip Unicode exacto. Es una prueba del asignador/tokenizador, no de calidad lingüística del modelo.
+
+La ejecución [49252788315](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49252788315), commit `f855599a5dd9b2e8e05b8c52d586c5fc034cdbf5`, terminó con éxito:
+- typecheck/build independiente de carpetas 2 y 3;
+- auditoría de unión de corpus con los 30 idiomas;
+- auditorías de integridad/duplicados del intake original;
+- suite completa de carpeta 2: **3.066/3.066**, cero fallos;
+- suite completa complementaria: **1.550/1.550**, cero fallos;
+- integración real 2→3: **19/19**, cero fallos.
+
+La nueva rama continuó luego con commits solo de documentación; el código probado en `f855599` es el mismo asignador/tokenizador y prueba que siguen en HEAD `8de7951dc8b4013ed9aa6ed0032f47c82f8a2109`.
+
+**Pendiente:** el smoke de entrenamiento de DATA-30 sobre HEAD actualizado está encolado en [49253127894](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49253127894). El workflow de adquisición y entrenamiento multifuente [49251311570](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49251311570) sigue en el paso de adquisición Wikisource y se ejecuta sobre el commit anterior `3b93704`, que aún no contiene la redistribución ponderada final. No se cuentan sus futuras métricas como validación del asignador actual. La ejecución real del coordinador independiente sigue pendiente; no se han relajado gates ni afirmado producción/gold.

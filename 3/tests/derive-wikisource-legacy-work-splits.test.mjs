@@ -43,6 +43,7 @@ function preparedRecord(pageId, language, title, creator, text) {
       rightsReview: {
         status: "approved",
         reviewMethod: "assistant-ai-evidence-review",
+        jurisdiction: "Brazil",
         assurance: "assistant-ai-evidence-review-not-human-legal-certification",
         reviewerReference: "assistant-ai",
         confidence: "high",

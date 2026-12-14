@@ -354,10 +354,20 @@ if(memoryCueOnlyAblation.eligibleExamples>0){
   );
   const cueOnlyCalibrationMetrics=cueOnlyCalibrated.evaluate(calibrationSupported,"calibration");
   const cueOnlyTestMetrics=cueOnlyCalibrated.evaluate(evaluationSupported,"test");
+  const baselineMemoryMetrics=discriminationByTask(cueOnlyTestMetrics).memory;
+  const candidateMemoryMetrics=memoryWeakLabelAblation.candidate.memory;
+  const deltaCandidateMinusBaseline={
+    positiveRecall:Number.isFinite(candidateMemoryMetrics.positiveRecall)&&Number.isFinite(baselineMemoryMetrics.positiveRecall)
+      ?candidateMemoryMetrics.positiveRecall-baselineMemoryMetrics.positiveRecall:null,
+    positiveF1:Number.isFinite(candidateMemoryMetrics.positiveF1)&&Number.isFinite(baselineMemoryMetrics.positiveF1)
+      ?candidateMemoryMetrics.positiveF1-baselineMemoryMetrics.positiveF1:null,
+    balancedAccuracy:Number.isFinite(candidateMemoryMetrics.balancedAccuracy)&&Number.isFinite(baselineMemoryMetrics.balancedAccuracy)
+      ?candidateMemoryMetrics.balancedAccuracy-baselineMemoryMetrics.balancedAccuracy:null
+  };
   memoryWeakLabelAblation={
     ...memoryWeakLabelAblation,
     baseline:{
-      memory:discriminationByTask(cueOnlyTestMetrics).memory,
+      memory:baselineMemoryMetrics,
       calibrationMemory:discriminationByTask(cueOnlyCalibrationMetrics).memory,
       testByAnnotationRule:Object.fromEntries(Object.entries(cueOnlyTestMetrics.byTaskAnnotationRule)
         .filter(([key])=>key.startsWith("memory/")).map(([key,value])=>[key,value])),
@@ -372,14 +382,7 @@ if(memoryCueOnlyAblation.eligibleExamples>0){
       baselineTrainingExamples:cueOnlyTrainingForModel.length,
       candidateTrainingExamples:trainingForModel.length,
       identicalTrainingExampleIds:cueOnlyTrainingForModel.length===trainingForModel.length&&cueOnlyTrainingForModel.every((example,index)=>example.id===trainingForModel[index]?.id),
-      deltaCandidateMinusBaseline:{
-        positiveRecall:Number.isFinite(memoryWeakLabelAblation.candidate.memory.positiveRecall)&&Number.isFinite(memoryWeakLabelAblation.baseline.memory.positiveRecall)
-          ?memoryWeakLabelAblation.candidate.memory.positiveRecall-memoryWeakLabelAblation.baseline.memory.positiveRecall:null,
-        positiveF1:Number.isFinite(memoryWeakLabelAblation.candidate.memory.positiveF1)&&Number.isFinite(memoryWeakLabelAblation.baseline.memory.positiveF1)
-          ?memoryWeakLabelAblation.candidate.memory.positiveF1-memoryWeakLabelAblation.baseline.memory.positiveF1:null,
-        balancedAccuracy:Number.isFinite(memoryWeakLabelAblation.candidate.memory.balancedAccuracy)&&Number.isFinite(memoryWeakLabelAblation.baseline.memory.balancedAccuracy)
-          ?memoryWeakLabelAblation.candidate.memory.balancedAccuracy-memoryWeakLabelAblation.baseline.memory.balancedAccuracy:null
-      }
+      deltaCandidateMinusBaseline
     }
   };
 }

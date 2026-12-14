@@ -37,7 +37,7 @@ const initialSupportedSequences=initialSequenceExamples.filter(item=>
   initialTrainingPairs.has(item.language+"/"+item.variant));
 const initialMemory=buildNarrativeNeuralWeakMemoryRetrievalRecords(initialSupportedSequences,{
   maxPriorFragments:12,maxTokensPerSpan:96,
-  maxQueriesPerSplit:{train:128,calibration:32,test:256},
+  maxQueriesPerSplit:{train:256,calibration:64,test:256},
   allowProjectOriginalWeakLabels:true
 });
 const existingCalibrationPositives=initialMemory.records.filter(record=>
@@ -87,7 +87,7 @@ const config={
 const initialEncoder=NarrativeNeuralSequenceEngine.train(encoderTrainingExamples,config);
 const generated=buildNarrativeNeuralWeakMemoryRetrievalRecords(supportedExamples,{
   maxPriorFragments:12,maxTokensPerSpan:96,
-  maxQueriesPerSplit:{train:128,calibration:32,test:256},
+  maxQueriesPerSplit:{train:256,calibration:64,test:256},
   allowProjectOriginalWeakLabels:true
 });
 const memoryRecords=generated.records;

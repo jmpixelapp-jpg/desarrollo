@@ -655,13 +655,37 @@ if (wikipediaPreparedPath || wikipediaReportPath) {
   const reportPath = await resolvePrivateNarrativeCorpusFile(wikipediaReportPath, root);
   const receipt = JSON.parse(await readFile(reportPath, "utf8"));
   const rows = parseJsonl(await readFile(preparedPath, "utf8"), "Wikipedia CC BY-SA preparado");
-  const licenseTotal = Object.values(receipt.licenseCounts ?? {})
-    .reduce((sum, count) => sum + (Number.isSafeInteger(count) ? count : 0), 0);
+  const actualLicenseCounts = {};
+  const actualDocumentsByLanguage = {};
+  for (const row of rows) {
+    actualLicenseCounts[row.license] = (actualLicenseCounts[row.license] ?? 0) + 1;
+    actualDocumentsByLanguage[row.baseLanguage] =
+      (actualDocumentsByLanguage[row.baseLanguage] ?? 0) + 1;
+  }
+  const canonicalJson = value => JSON.stringify(Object.fromEntries(
+    Object.entries(value ?? {}).sort(([left], [right]) => left.localeCompare(right))
+  ));
+  const receiptApiRequests = Object.values(receipt.apiRequestsByLanguage ?? {});
+  const apiRequestCountIsValid = Number.isSafeInteger(receipt.apiRequestCount) &&
+    receipt.apiRequestCount >= 30 && receipt.apiRequestCount <= 120 &&
+    receipt.apiBatchSize === 10 && receiptApiRequests.length === 30 &&
+    receiptApiRequests.every(count => Number.isSafeInteger(count) && count >= 1 && count <= 4) &&
+    receiptApiRequests.reduce((sum, count) => sum + count, 0) === receipt.apiRequestCount;
   if (receipt.datasetId !== WIKIPEDIA_SOURCE_ID ||
       typeof receipt.datasetVersion !== "string" ||
       !/^\d{4}-\d{2}-\d{2}$/u.test(receipt.datasetVersion) ||
       !Number.isSafeInteger(receipt.acceptedDocuments) || receipt.acceptedDocuments <= 0 ||
+      receipt.maxDocumentsPerLanguage < 1 || receipt.maxDocumentsPerLanguage > 30 ||
       receipt.preparedDocuments !== receipt.acceptedDocuments ||
+      rows.length !== receipt.acceptedDocuments ||
+      canonicalJson(actualLicenseCounts) !== canonicalJson(receipt.licenseCounts) ||
+      canonicalJson(actualDocumentsByLanguage) !== canonicalJson(receipt.documentsByLanguage) ||
+      !apiRequestCountIsValid ||
+      receipt.licenseScope !== "per-wiki-site-rightsinfo-cc-by-sa-3.0-or-4.0" ||
+      receipt.attributionRequired !== true ||
+      receipt.attributionMethod !== "article-history-url-retained-per-private-record" ||
+      receipt.revisionIdsPinned !== true || receipt.sourceRevisionSha1Retained !== true ||
+      receipt.textSha256Retained !== true ||
       receipt.languageCount !== 30 ||
       !Array.isArray(receipt.representedLanguages) || receipt.representedLanguages.length !== 30 ||
       expectedLanguages.some(language => !receipt.representedLanguages.includes(language)) ||

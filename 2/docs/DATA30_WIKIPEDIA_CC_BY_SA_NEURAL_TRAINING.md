@@ -8,6 +8,8 @@
 
 Se añadió una vía adicional de adquisición sin credenciales: la API pública de MediaWiki de las 30 Wikipedias correspondientes a los idiomas base de DATA-30. El objetivo predeterminado es de **30 extractos por idioma** (hasta 900 en total), consultados en tres lotes secuenciales de un máximo de 10 páginas por petición para respetar el límite anónimo. El importador solicita introducciones de artículos de texto, no archivos multimedia, y conserva únicamente páginas de namespace principal cuyo idioma declarado coincide exactamente con la wiki consultada.
 
+La mayoría de las wikis debe coincidir con el código base esperado. Se conserva una única excepción de código de contenido documentada: `no.wikipedia.org` puede devolver `pagelanguage=nb`; se registra `sourceWikiLanguageCode=nb` y `sourceLanguageMapping=no-base-to-nb-wikipedia-content-language`, pero el paquete se mantiene en el idioma base `no`. No se acepta `nn` ni se afirma que `nb` sea un tag regional DATA-30. Referencias técnicas: [MediaWiki API:Info](https://www.mediawiki.org/wiki/API:Info), [API:Siteinfo](https://www.mediawiki.org/wiki/API:Siteinfo) y [Wikimedia language-code tracking](https://phabricator.wikimedia.org/T145535).
+
 Cada registro privado conserva:
 
 - código de idioma base, título y URL exacta del artículo;

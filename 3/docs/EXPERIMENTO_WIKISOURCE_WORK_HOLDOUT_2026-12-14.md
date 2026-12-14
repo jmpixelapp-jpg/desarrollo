@@ -52,7 +52,7 @@ Las etiquetas son débiles y se derivan de reglas propias sobre texto real. El t
 - Obras: 30 train, 1 calibration y 2 test. Ejemplos: 2.190 train, 171 calibration y 111 test (2.472 en total).
 - Continuidad: 30 grupos de obra; 2.004 ejemplos de entrenamiento con contexto anterior. No se añadieron ventanas débiles adicionales (`weakEvidenceWindowsAdded=0`).
 - Cobertura: 30 idiomas base y 30 tags exactos (30,93 % de los 97 tags objetivo). Calibration cubrió 1 idioma; test 2 idiomas (zh y th). No se afirma cobertura de variantes regionales.
-- Pérdida final: 0,6630. Accuracy weak-label: train 0,7155; calibration 0,4386; test 0,5135.
+- Pérdida final: 0,6630. Accuracy weak-label: train 0,7155; calibration pre-umbral 0,4386; calibration tras ajuste de umbrales 0,7719 (in-sample, no independiente); test 0,5135. El score de selección de calibration fue macro-task positive F2 = 0,8411; tampoco es una evaluación independiente porque se usa para selección y ajuste de umbrales.
 
 ### Soporte positivo del test por tarea
 

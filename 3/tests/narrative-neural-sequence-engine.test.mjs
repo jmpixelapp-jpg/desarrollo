@@ -926,6 +926,26 @@ test("restores DATA-77 original class priors when calibrating on enriched positi
 });
 
 
+test("reports BPTT gradient attenuation by temporal lag without claiming semantic retention",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:9117
+  });
+  const diagnostic=model.exportArtifact().training.temporalGradientNormByLag;
+  assert.deepEqual(Object.keys(diagnostic),["lag-0","lag-1","lag-2-3","lag-4-7","lag-8-15","lag-16-plus"]);
+  assert.equal(diagnostic["lag-0"].tokens,train.length*2);
+  assert.ok(diagnostic["lag-0"].meanNorm>0);
+  assert.equal(diagnostic["lag-0"].relativeToLagZero,1);
+  assert.ok(diagnostic["lag-1"].tokens>0);
+  assert.ok(diagnostic["lag-1"].relativeToLagZero!==null);
+  assert.ok(Object.values(diagnostic).every(row=>
+    Number.isSafeInteger(row.tokens)&&row.tokens>=0&&
+    Number.isFinite(row.meanNorm)&&row.meanNorm>=0&&
+    (row.relativeToLagZero===null||Number.isFinite(row.relativeToLagZero)&&row.relativeToLagZero>=0)
+  ));
+  assert.equal(Object.values(diagnostic).reduce((sum,row)=>sum+row.tokens,0),
+    train.reduce((sum,item)=>sum+Math.min(sampleNarrativeSequenceTokens(item.text,30,item.variant).length,30),0)*2);
+});
+
 test("clips the complete BPTT gradient by one global norm and reports unclipped magnitudes",()=>{
   const clipped=NarrativeNeuralSequenceEngine.train(train,{
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:3,seed:44991,

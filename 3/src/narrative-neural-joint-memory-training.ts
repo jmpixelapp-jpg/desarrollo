@@ -1,0 +1,146 @@
+import {
+  NarrativeNeuralSequenceEngine,
+  type NarrativeNeuralMemoryPairExample
+} from "./narrative-neural-sequence-engine.js";
+import type { NarrativeNeuralTask } from "./narrative-neural-engine.js";
+
+export interface NarrativeNeuralJointMemoryRecord {
+  readonly queryId:string; readonly sourceId:string; readonly workId:string;
+  readonly language:string; readonly variant:string; readonly continuityId:string;
+  readonly split:"train"|"calibration"|"test";
+  readonly origin:"synthetic-test"|"external-corpus"|"project-original";
+  readonly rightsVerified?:boolean; readonly rightsEvidenceUrl?:string; readonly licenseId?:string;
+  readonly annotation:{readonly status:string;readonly ruleId?:string;readonly reviewerReferences?:readonly string[]};
+  readonly fragments:readonly {readonly fragmentId:string;readonly text:string;readonly sequenceIndex:number;
+    readonly candidate:boolean;readonly evidenceId:string;readonly answer:boolean}[];
+  readonly query:{readonly text:string;readonly sequenceIndex:number};
+}
+export interface NarrativeNeuralJointMemoryConfig {
+  readonly allowWeakLabels?:boolean;
+  readonly retrieval?:{readonly epochs?:number;readonly learningRate?:number;readonly seed?:number;
+    readonly allowSyntheticTestData?:boolean;readonly allowWeakLabels?:boolean};
+  readonly encoder?:{readonly learningRate?:number;readonly gradientClipNorm?:number;readonly bpttTokens?:number;
+    readonly allowSyntheticTestData?:boolean;readonly allowWeakLabels?:boolean};
+}
+export interface NarrativeNeuralJointMemoryArtifact {
+  readonly format:"comprension30-joint-narrative-memory";
+  readonly encoderModelVersion:string;
+  readonly weights:readonly number[];
+  readonly bias:number;
+  readonly noAnswerThreshold:number;
+  readonly training:Readonly<{labelQuality:string;queries:number;supervision:"train-only"}>;
+}
+class JointMemoryRetriever {
+  readonly #artifact:NarrativeNeuralJointMemoryArtifact;
+  constructor(artifact:NarrativeNeuralJointMemoryArtifact){this.#artifact=Object.freeze(artifact);}
+  exportArtifact():NarrativeNeuralJointMemoryArtifact{return this.#artifact;}
+  score(hiddenState:readonly number[]):number{
+    const logit=this.#artifact.weights.reduce((sum,w,index)=>sum+w*(hiddenState[index]??0),this.#artifact.bias);
+    return 1/(1+Math.exp(-Math.max(-40,Math.min(40,logit))));
+  }
+}
+function invariant(ok:unknown,message:string):asserts ok{if(!ok)throw new TypeError(message);}
+function pairText(fragment:string,query:string):string{return fragment+" [QUERY] "+query;}
+function positiveProbability(engine:NarrativeNeuralSequenceEngine,text:string,language:string,variant:string):number{
+  const state=engine.advanceMemory(text,language,variant);
+  const prediction=engine.predictFromMemoryState("memory",state,0);
+  return prediction.alternatives.find(x=>x.label==="signal-present")?.probability??0;
+}
+function nll(rows:readonly {probability:number;answer:boolean}[]):number{
+  if(rows.length===0)return 0;
+  return rows.reduce((sum,row)=>sum-(row.answer?Math.log(Math.max(row.probability,1e-12)):
+    Math.log(Math.max(1-row.probability,1e-12))),0)/rows.length;
+}
+export function trainNarrativeNeuralJointMemory(
+  baseEncoder:NarrativeNeuralSequenceEngine,
+  records:readonly NarrativeNeuralJointMemoryRecord[],
+  config:NarrativeNeuralJointMemoryConfig={}
+):Readonly<{encoder:NarrativeNeuralSequenceEngine;retrieval:JointMemoryRetriever;report:Readonly<Record<string,any>>}>{
+  invariant(baseEncoder instanceof NarrativeNeuralSequenceEngine,"El codificador base debe ser un motor secuencial propio.");
+  invariant(Array.isArray(records)&&records.length>=3,"Se requieren consultas train, calibration y test.");
+  const retrievalConfig=config.retrieval??{},encoderConfig=config.encoder??{};
+  const weak=records.some(record=>record.annotation?.status==="weak-label");
+  const internalWeak=records.some(record=>record.annotation?.status==="weak-label"&&record.origin==="project-original");
+  if(weak){
+    if(internalWeak)invariant(config.allowWeakLabels===true&&retrievalConfig.allowWeakLabels===true&&encoderConfig.allowWeakLabels===true,
+      "Las etiquetas débiles internas requieren opt-in explícito en los tres niveles.");
+    else invariant(config.allowWeakLabels===true&&retrievalConfig.allowWeakLabels===true&&encoderConfig.allowWeakLabels===true,
+      "La supervisión débil externa requiere opt-in explícito en los tres niveles.");
+  }
+  const workSplits=new Map<string,string>(),queryIds=new Set<string>();
+  for(const record of records){
+    invariant(record&&typeof record==="object"&&typeof record.queryId==="string"&&record.queryId.length>0&&
+      typeof record.workId==="string"&&record.workId.length>0&&["train","calibration","test"].includes(record.split)&&
+      typeof record.query?.text==="string"&&record.query.text.trim().length>0&&Array.isArray(record.fragments)&&record.fragments.length>=2,
+      "Consulta de memoria inválida.");
+    invariant(!queryIds.has(record.queryId),"ID de consulta duplicado.");queryIds.add(record.queryId);
+    const previous=workSplits.get(record.workId);
+    invariant(!previous||previous===record.split,"Fuga de obra train/calibration: "+record.workId);
+    workSplits.set(record.workId,record.split);
+    invariant(record.continuityId===record.workId,"La continuidad debe coincidir con la identidad de obra.");
+    if(record.origin==="external-corpus"){
+      invariant(record.rightsVerified===true&&typeof record.rightsEvidenceUrl==="string"&&/^https:\/\//u.test(record.rightsEvidenceUrl),
+        "El corpus externo exige derechos verificados y evidencia HTTPS.");
+    }else if(record.origin==="project-original"){
+      if(record.annotation.status==="weak-label"){
+        invariant(record.licenseId==="project-created-internal"&&record.sourceId==="AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"&&record.rightsVerified===true,
+          "Las etiquetas débiles internas requieren opt-in explícito y procedencia canónica de la colección original.");
+      }
+    }else invariant(record.origin==="synthetic-test"&&retrievalConfig.allowSyntheticTestData===true&&encoderConfig.allowSyntheticTestData===true,
+      "Los datos sintéticos requieren opt-in explícito en recuperación y codificador.");
+    if(record.annotation.status==="weak-label")invariant(typeof record.annotation.ruleId==="string"&&record.annotation.ruleId.trim().length>0,
+      "La supervisión débil externa requiere opt-in explícito y regla trazable.");
+    invariant(record.fragments.every(fragment=>typeof fragment.text==="string"&&fragment.text.trim().length>0&&
+      typeof fragment.answer==="boolean"&&fragment.candidate===true&&typeof fragment.evidenceId==="string"&&fragment.evidenceId.length>0),
+      "Fragmentos de memoria inválidos.");
+    invariant(record.fragments.filter(fragment=>fragment.answer).length<=1,"Una consulta no puede tener más de una respuesta positiva.");
+  }
+  const training=records.filter(x=>x.split==="train"),calibration=records.filter(x=>x.split==="calibration"),test=records.filter(x=>x.split==="test");
+  invariant(training.length>=2&&calibration.length>=1&&test.length>=1,"Se requieren particiones train, calibration y test no vacías.");
+  const pairs:NarrativeNeuralMemoryPairExample[]=[];
+  for(const record of training)for(const fragment of record.fragments){
+    pairs.push({text:pairText(fragment.text,record.query.text),language:record.language,variant:record.variant,answer:fragment.answer});
+  }
+  invariant(pairs.some(x=>x.answer)&&pairs.some(x=>!x.answer),"El entrenamiento necesita evidencia positiva y distractores negativos.");
+  const initialEncoderModelVersion=baseEncoder.encoderModelVersion;
+  const trained=baseEncoder.trainMemoryPairAdapter(pairs,{
+    epochs:retrievalConfig.epochs??8,learningRate:encoderConfig.learningRate??0.001,
+    gradientClipNorm:encoderConfig.gradientClipNorm??5,seed:retrievalConfig.seed??301214
+  });
+  const encoder=trained.engine;
+  const retrievalArtifact:NarrativeNeuralJointMemoryArtifact=Object.freeze({
+    format:"comprension30-joint-narrative-memory",encoderModelVersion:encoder.encoderModelVersion,
+    weights:Object.freeze([...trained.retrievalHead.weights]),bias:trained.retrievalHead.bias,
+    noAnswerThreshold:0.5,training:Object.freeze({labelQuality:weak?"weak-label":"human-adjudicated",
+      queries:training.length,supervision:"train-only"})
+  });
+  const retrieval=new JointMemoryRetriever(retrievalArtifact);
+  const testRows=test.flatMap(record=>record.fragments.map(fragment=>{
+    const text=pairText(fragment.text,record.query.text);
+    const state=encoder.advanceMemory(text,record.language,record.variant);
+    return {probability:retrieval.score(state.hiddenState),answer:fragment.answer};
+  }));
+  const baselineRows=test.flatMap(record=>record.fragments.map(fragment=>({
+    probability:positiveProbability(baseEncoder,pairText(fragment.text,record.query.text),record.language,record.variant),
+    answer:fragment.answer
+  })));
+  const finalLoss=nll(testRows),baselineLoss=nll(baselineRows);
+  const report=Object.freeze({
+    status:"joint-retrieval-to-encoder-bptt-completed",goldEvaluation:false,productionEligible:false,
+    labelQuality:weak?"weak-label":"human-adjudicated",
+    initialEncoderModelVersion,updatedEncoderModelVersion:encoder.encoderModelVersion,
+    classificationHeads:"invalidated-requires-retraining",
+    trainingQueries:training.length,calibrationQueries:calibration.length,testQueries:test.length,
+    weakLabelTrainingQueries:weak?training.filter(x=>x.annotation.status==="weak-label").length:0,
+    humanAdjudicatedTrainingQueries:training.filter(x=>x.annotation.status!=="weak-label"&&x.annotation.status!=="synthetic-fixture").length,
+    initialRetrievalTrainingLoss:trained.report.initialLoss,finalRetrievalTrainingLoss:trained.report.finalLoss,
+    encoderUpdate:Object.freeze({sequences:training.length,supervisedStates:pairs.length,
+      gradientClippedSteps:trained.report.gradientClippedSteps,meanGradientNorm:trained.report.meanGradientNorm,
+      maximumGradientNorm:trained.report.maximumGradientNorm}),
+    baselineNoAnswerThreshold:0.5,finalNoAnswerThreshold:retrievalArtifact.noAnswerThreshold,
+    baselineTest:Object.freeze({queries:test.length,negativeLogLikelihood:baselineLoss,labelQuality:weak?"weak-label":"human-adjudicated",goldEvaluation:false}),
+    test:Object.freeze({queries:test.length,negativeLogLikelihood:finalLoss,labelQuality:weak?"weak-label":"human-adjudicated",goldEvaluation:false}),
+    pairedTestDelta:Object.freeze({negativeLogLikelihood:finalLoss-baselineLoss})
+  });
+  return Object.freeze({encoder,retrieval,report});
+}

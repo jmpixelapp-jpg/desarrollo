@@ -151,9 +151,9 @@ const files={
   encoder:join(outputDir,"project-original-memory-encoder.json"),
   retrieval:join(outputDir,"project-original-memory-retrieval.json")
 };
-await writeFile(files.report,JSON.stringify(report,null,2)+"\\n",{mode:0o600});
-await writeFile(files.encoder,JSON.stringify(joint.encoder.exportArtifact(),null,2)+"\\n",{mode:0o600});
-await writeFile(files.retrieval,JSON.stringify(joint.retrieval.exportArtifact(),null,2)+"\\n",{mode:0o600});
+await writeFile(files.report,JSON.stringify(report,null,2)+"\n",{mode:0o600});
+await writeFile(files.encoder,JSON.stringify(joint.encoder.exportArtifact(),null,2)+"\n",{mode:0o600});
+await writeFile(files.retrieval,JSON.stringify(joint.retrieval.exportArtifact(),null,2)+"\n",{mode:0o600});
 for(const file of Object.values(files))await chmod(file,0o600);
 await chmod(outputDir,0o700);
 console.log(JSON.stringify({status:report.status,outputDir,files:Object.keys(files),

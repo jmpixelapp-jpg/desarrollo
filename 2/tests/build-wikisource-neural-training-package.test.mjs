@@ -1,7 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { buildWikisourceNeuralTrainingPackage } from "../scripts/build-wikisource-neural-training-package.mjs";
+import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { buildWikisourceNeuralTrainingPackage, resolveWikisourcePreparedInput } from "../scripts/build-wikisource-neural-training-package.mjs";
 import { validateNarrativeNeuralRightsReviewedExternalPackage } from "../../3/dist/narrative-neural-external-package.js";
 
 const sourceText = "El viajero recordó el camino porque había llegado tarde. Después abrió la puerta y dijo: «Volveré mañana».";
@@ -58,4 +61,61 @@ test("rejects text hash drift and regional tags without exact variant review", (
   assert.throws(() => buildWikisourceNeuralTrainingPackage([record], {
     datasetVersion: record.datasetVersion
   }), /idioma base exacto/u);
+});
+
+test("accepts the stale workflow label but preserves the exact prepared Wikisource release", () => {
+  const record = fixture();
+  record.textSha256 = createHash("sha256").update(record.text, "utf8").digest("hex");
+  const examples = buildWikisourceNeuralTrainingPackage([record], {
+    datasetVersion: "2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works",
+    retrievedAt: "2026-12-14T00:00:00.000Z"
+  });
+  assert.ok(examples.every(item => item.provenance.release === record.datasetVersion));
+  assert.ok(examples.every(item => item.rightsManifest.release === record.datasetVersion));
+});
+
+test("rejects arbitrary or mixed prepared dataset versions even with the legacy workflow label", () => {
+  const first = fixture();
+  first.textSha256 = createHash("sha256").update(first.text, "utf8").digest("hex");
+  assert.throws(() => buildWikisourceNeuralTrainingPackage([first], {
+    datasetVersion: "2026-12-01-unapproved-release"
+  }), /no coincide/u);
+  const second = fixture({ documentId: "wikimedia-wikisource-second", datasetVersion: "2026-12-15-other-release" });
+  second.textSha256 = createHash("sha256").update(second.text, "utf8").digest("hex");
+  assert.throws(() => buildWikisourceNeuralTrainingPackage([first, second], {
+    datasetVersion: "2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works"
+  }), /mezclan versiones/u);
+});
+
+test("resolves the legacy 35-page input path only when one current acquisition exists", async () => {
+  const root = await mkdtemp(join(tmpdir(), "data30-wikisource-path-"));
+  try {
+    const releases = join(root, "wikimedia-wikisource");
+    const current = join(releases, "2026-12-14-multilingual-wikisource-46-pages-30-languages-35-works");
+    await mkdir(current, { recursive: true });
+    const prepared = join(current, "prepared-training.jsonl");
+    await writeFile(prepared, "{}\\n", "utf8");
+    const legacy = join(releases,
+      "2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works", "prepared-training.jsonl");
+    assert.equal(await resolveWikisourcePreparedInput(legacy), prepared);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("refuses the legacy input fallback when multiple prepared releases exist", async () => {
+  const root = await mkdtemp(join(tmpdir(), "data30-wikisource-ambiguous-"));
+  try {
+    const releases = join(root, "wikimedia-wikisource");
+    for (const version of ["2026-12-14-release-a", "2026-12-15-release-b"]) {
+      const directory = join(releases, version);
+      await mkdir(directory, { recursive: true });
+      await writeFile(join(directory, "prepared-training.jsonl"), "{}\\n", "utf8");
+    }
+    const legacy = join(releases,
+      "2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works", "prepared-training.jsonl");
+    await assert.rejects(resolveWikisourcePreparedInput(legacy), /exactamente una adquisición preparada/u);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });

@@ -5,8 +5,8 @@
  * Labels are deterministic weak signals from project code, never human gold.
  */
 import { createHash } from "node:crypto";
-import { readFile, writeFile, mkdir } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
+import { access, readFile, writeFile, mkdir, readdir } from "node:fs/promises";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { hasNarrativeWeakSignal, NARRATIVE_NEURAL_WEAK_SUPERVISION_TASKS } from "../../3/dist/narrative-neural-corpus-supervision.js";
 import { validateNarrativeNeuralRightsReviewedExternalPackage } from "../../3/dist/narrative-neural-external-package.js";
@@ -14,6 +14,7 @@ import { validateNarrativeNeuralRightsReviewedExternalPackage } from "../../3/di
 const HERE = dirname(fileURLToPath(import.meta.url));
 const TASKS = NARRATIVE_NEURAL_WEAK_SUPERVISION_TASKS;
 const SOURCE_ID = "wikimedia-wikisource";
+const LEGACY_WORKFLOW_DATASET_VERSION = "2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works";
 const ANNOTATION_EVIDENCE = "https://github.com/jmpixelapp-jpg/desarrollo/blob/main/2/scripts/build-wikisource-neural-training-package.mjs";
 const PERMISSIONS = Object.freeze({
   download: true, storage: true, processing: true, training: true,
@@ -58,6 +59,17 @@ export function buildWikisourceNeuralTrainingPackage(records, {
   invariant(Array.isArray(records) && records.length > 0, "no hay páginas preparadas.");
   invariant(typeof datasetVersion === "string" && /^[a-z0-9][a-z0-9._-]{7,99}$/iu.test(datasetVersion),
     "datasetVersion inválida.");
+  const versions = new Set(records.map(record => record?.datasetVersion));
+  invariant(versions.size === 1, "los registros preparados mezclan versiones del dataset.");
+  const preparedDatasetVersion = versions.values().next().value;
+  invariant(typeof preparedDatasetVersion === "string" && /^[a-z0-9][a-z0-9._-]{7,99}$/iu.test(preparedDatasetVersion),
+    "los registros no declaran una versión de adquisición válida.");
+  invariant(datasetVersion === preparedDatasetVersion || datasetVersion === LEGACY_WORKFLOW_DATASET_VERSION,
+    "la versión solicitada no coincide con la adquisición preparada ni con el alias heredado permitido.");
+  // An obsolete workflow passes a fixed 35-page label. The private prepared
+  // records are authoritative: preserve their exact current release in every
+  // package provenance field rather than relabeling the data as the old release.
+  datasetVersion = preparedDatasetVersion;
   invariant(Number.isFinite(Date.parse(retrievedAt)), "retrievedAt inválido.");
   const seen = new Set();
   const examples = [];
@@ -172,16 +184,54 @@ export function buildWikisourceNeuralTrainingPackage(records, {
   return examples;
 }
 
+export async function resolveWikisourcePreparedInput(inputPath) {
+  const absoluteInput = resolve(inputPath);
+  try {
+    await access(absoluteInput);
+    return absoluteInput;
+  } catch (error) {
+    if (error?.code !== "ENOENT") throw error;
+  }
+
+  // Compatibility with the repository workflow that still names the original
+  // 35-page release path. Never guess between versions: allow fallback only
+  // from that exact stale path and only when one prepared acquisition exists.
+  invariant(basename(absoluteInput) === "prepared-training.jsonl" &&
+    basename(dirname(absoluteInput)) === LEGACY_WORKFLOW_DATASET_VERSION &&
+    basename(dirname(dirname(absoluteInput))) === "wikimedia-wikisource",
+    "no existe el archivo de entrada y la ruta no es el alias heredado admitido.");
+  const releasesRoot = dirname(dirname(absoluteInput));
+  const entries = await readdir(releasesRoot, { withFileTypes: true });
+  const candidates = [];
+  for (const entry of entries) {
+    if (!entry.isDirectory()) continue;
+    const candidate = join(releasesRoot, entry.name, "prepared-training.jsonl");
+    try {
+      await access(candidate);
+      candidates.push(resolve(candidate));
+    } catch (error) {
+      if (error?.code !== "ENOENT") throw error;
+    }
+  }
+  invariant(candidates.length === 1,
+    "la ruta heredada solo puede resolverse cuando existe exactamente una adquisición preparada.");
+  return candidates[0];
+}
+
 async function main(argv) {
   const value = flag => { const i = argv.indexOf(flag); return i < 0 ? null : argv[i + 1]; };
   const input = value("--input"), output = value("--output"), version = value("--dataset-version");
   invariant(input && output && version, "uso: --input prepared-training.jsonl --output package.jsonl --dataset-version VERSION");
-  const raw = await readFile(resolve(input), "utf8");
+  const resolvedInput = await resolveWikisourcePreparedInput(input);
+  const raw = await readFile(resolvedInput, "utf8");
   const lines = raw.split(/\r?\n/u);
   if (lines.at(-1) === "") lines.pop();
   const records = lines.map((line, index) => {
     try { return JSON.parse(line); } catch { throw new Error("JSONL inválido en línea " + (index + 1) + "."); }
   });
+  const preparedVersions = new Set(records.map(record => record?.datasetVersion));
+  invariant(preparedVersions.size === 1, "la entrada contiene versiones de adquisición mezcladas.");
+  const effectiveVersion = preparedVersions.values().next().value;
   const examples = buildWikisourceNeuralTrainingPackage(records, { datasetVersion: version });
   const target = resolve(output);
   await mkdir(dirname(target), { recursive: true, mode: 0o700 });
@@ -191,7 +241,9 @@ async function main(argv) {
   process.stdout.write(JSON.stringify({
     status: "validated-private-train-only-neural-package",
     sourceDocuments: records.length, neuralExamples: examples.length,
-    sourceId: SOURCE_ID, languages: [...new Set(examples.map(item => item.language))].sort(),
+    sourceId: SOURCE_ID, requestedDatasetVersion: version, datasetVersion: effectiveVersion,
+    legacyAliasUsed: version !== effectiveVersion, resolvedInputPathAliasUsed: resolvedInput !== resolve(input),
+    languages: [...new Set(examples.map(item => item.language))].sort(),
     variants: [...new Set(examples.map(item => item.variant))].sort(),
     rawTextPublished: false, humanGold: false, productionEligible: false
   }) + "\n");

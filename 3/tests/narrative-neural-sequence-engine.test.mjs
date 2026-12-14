@@ -77,7 +77,7 @@ test("calibrates per-task decision thresholds from calibration only and stores t
   assert.throws(()=>model.calibrateDecisionThresholds(holdout),/calibration|Calibración|Fuga|Finalidad sintética|Partición/u);
 });
 
-test("calibrates thresholds per language-variant and uses neutral fallback outside calibration coverage",()=>{
+test("uses scoped thresholds when available and global task fallback when pair calibration is underpowered",()=>{
   const languages=[["es","es-ES"],["pt","pt-BR"],["fr","fr-FR"]];
   const pairedTrain=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>languages.flatMap(([language,variant])=>
     ["signal-absent","signal-present"].map((label,index)=>{
@@ -103,8 +103,8 @@ test("calibrates thresholds per language-variant and uses neutral fallback outsi
       )
     ),
     // The French pair is represented in calibration but has only four
-    // positives. It must still fall back to 0.5 rather than fit an unstable
-    // threshold from a small positive sample.
+    // positives. It must fall back to the global task threshold rather than
+    // fit an unstable pair threshold from a small positive sample.
     ...NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>
       ["signal-absent","signal-present"].flatMap(label=>
         Array.from({length:label==="signal-present"?4:6},(_,index)=>{
@@ -133,7 +133,8 @@ test("calibrates thresholds per language-variant and uses neutral fallback outsi
   const uncalibratedPrediction=scoped.predictFromMemoryState("memory",uncalibratedState,0);
   const uncalibratedPositive=uncalibratedPrediction.alternatives.find(item=>item.label==="signal-present");
   assert.equal(uncalibratedPrediction.label,
-    uncalibratedPositive.probability>=0.5?"signal-present":"signal-absent");
+    uncalibratedPositive.probability>=deliberatelyConflictingGlobal.decisionThresholds.memory
+      ?"signal-present":"signal-absent");
   const calibratedState=scoped.advanceMemory("La narración recuerda una carta.", "es","es-ES");
   const calibratedPrediction=scoped.predictFromMemoryState("memory",calibratedState,0);
   const calibratedPositive=calibratedPrediction.alternatives.find(item=>item.label==="signal-present");

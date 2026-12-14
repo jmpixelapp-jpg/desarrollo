@@ -1,6 +1,7 @@
 const BOS = 0;
 const UNK = 1;
 const EOS = 2;
+const UTF8_ENCODER = new TextEncoder();
 
 function assert(condition, message) {
   if (!condition) throw new TypeError(message);
@@ -134,7 +135,7 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
       });
       const target = position === chars.length ? EOS : (ids.get(chars[position]) ?? UNK);
       bucket.push([context, target, locale, sourceId,
-        position === chars.length ? 0 : new TextEncoder().encode(chars[position]).length]);
+        position === chars.length ? 0 : UTF8_ENCODER.encode(chars[position]).length]);
     }
   }
 

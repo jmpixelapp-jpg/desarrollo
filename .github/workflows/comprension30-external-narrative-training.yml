@@ -192,7 +192,7 @@ jobs:
               report.worksBySplit.test < 2 ||
               report.rawTextIncluded !== false || report.privacyScreen.directIdentifiersDetected !== 0 ||
               !Number.isSafeInteger(report.privacyScreen.redactions?.totalMatches)) {
-            throw new Error("Sequence manifest must provide complete-work train/test isolation, at least two works per split and privacy accounting.");
+            throw new Error("Sequence manifest must provide complete-work train/calibration/test isolation, at least one calibration work, two test works and privacy accounting.");
           }
           console.log(JSON.stringify(report));
           NODE
@@ -234,6 +234,7 @@ jobs:
         id: train
         if: ${{ always() && steps.external_package.outcome == 'success' }}
         env:
+          COMPRENSION30_EXTERNAL_ONLY: "true"
           COMPRENSION30_EXTERNAL_PACKAGE: ${{ runner.temp }}/comprension30-wikisource-external-package.jsonl
           COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-private-artifacts
         run: node 3/scripts/train-narrative-neural-multitask.mjs

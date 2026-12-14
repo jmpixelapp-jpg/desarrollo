@@ -71,3 +71,10 @@ node --test 2/tests/audit-mot-v1-11-public-corpus.test.mjs
 El entrenador emite ahora `motOptimizerConsumption`: concilia los contadores de fuente y los contadores por locale de los tres optimizadores (LM autoregresivo de caracteres, BPE-MLP y BPE-Transformer). El recibo separa muestras por modelo y por cada idioma MOT admitido, informa idiomas sin muestras y solo marca `consumedByEveryModel=true` cuando todos los idiomas admitidos llegaron a los tres optimizadores. Si hay documentos MOT admitidos pero falta consumo en cualquier par idioma/modelo, el entrenamiento falla en cerrado. El recibo también rechaza cualquier muestra atribuida a un idioma no incluido en la lista de assets admitidos, y comprueba que el número de idiomas del ledger coincide con el número de idiomas admitidos por la auditoría. Un recuento de documentos preparados nunca se interpreta como muestra entrenada.
 
 La política de adquisición MOT sigue siendo tolerante a fallos cuando es automática: una fuente externa opcional puede quedar excluida y el resto del corpus autorizado puede entrenarse. En ese caso el nuevo recibo lo muestra explícitamente como no consumido; no se eleva el estado a entrenamiento MOT exitoso.
+
+
+## Reconciliación integral de muestras del optimizador
+
+El recibo MOT valida además que la suma de muestras de todas las fuentes declaradas coincida con `training.samples`, y que cada contador de fuente coincida con la suma de su ledger `samplesByLocaleAndSource`. No basta con que el total MOT sea positivo: cada idioma admitido debe tener muestras positivas en cada uno de los tres optimizadores, ningún idioma no admitido puede aportar muestras MOT y el número de idiomas conciliados debe coincidir con el número de idiomas admitidos. Cuando MOT no se solicita o no admite ningún documento, el recibo registra `not-requested-no-admitted-documents` en lugar de clasificarlo como un fallo de consumo.
+
+Se añadieron regresiones para la fuente opcional no solicitada y para discrepancias entre totales por fuente y ledgers por locale.

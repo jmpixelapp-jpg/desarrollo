@@ -67,6 +67,41 @@
       }
     },
     {
+      "datasetId": "wikimedia-wikipedia",
+      "datasetUrl": "https://www.wikipedia.org/",
+      "use": "auxiliary multilingual article-introduction text training only; never original DATA-30 corpus, evaluation gold or product runtime",
+      "status": "approved-per-wiki-cc-by-sa-3.0-or-4.0-text-only",
+      "supportedLicenses": [
+        "cc-by-sa-3.0",
+        "cc-by-sa-4.0"
+      ],
+      "trainingEligibility": "train-only-after-site-license-and-revision-hash-gates",
+      "requires": [
+        "MediaWiki siteinfo rightsinfo URL and text must declare CC BY-SA 3.0 or CC BY-SA 4.0 on each language wiki",
+        "exact Wikipedia language subdomain and page pagelanguage must match one of the 30 base-language codes",
+        "only namespace-0 wikitext page introductions are imported; no media, audio, user or demographic fields",
+        "pin pageId, revisionId, revision timestamp and MediaWiki revision SHA-1 per private row",
+        "retain exact article URL, stable revision URL and page-history attribution URL per private row",
+        "retain SHA-256 of the extracted plain-text introduction and reject duplicates",
+        "each article is tagged only with its exact base-language wiki code; no regional variant is inferred",
+        "prepared documents are train-only and are revalidated at the neural-training boundary"
+      ],
+      "restrictions": [
+        "do not include file/media payloads, audio, speaker identities or demographic metadata",
+        "do not infer any of the 97 regional tags from a base-language Wikipedia edition",
+        "never merge these records into the project's original-written corpus or human-gold inventory",
+        "do not use the imported documents as calibration, validation or held-out evaluation examples",
+        "the source license statement is a per-wiki site declaration, not independent legal certification of every quoted or imported passage",
+        "preserve the article-history URL and CC BY-SA license notice for attribution"
+      ],
+      "rightsReviewPolicy": "per-wiki-site-rightsinfo-with-exact-page-revision-and-history-attribution",
+      "privacyPolicy": "plain-text article introductions only; no account, speaker, audio or demographic metadata",
+      "evaluationUse": false,
+      "productRuntimeIntake": false,
+      "data30InventoryEffect": "none",
+      "attributionRequired": true
+    },
+    {
       "datasetId": "pleias-common-corpus",
       "datasetUrl": "https://huggingface.co/datasets/PleIAs/common_corpus",
       "use": "long-form model training only",

@@ -544,6 +544,9 @@ export class NarrativeNeuralSequenceEngine {
     const random=rng(seed);
     const retrievalWeights=Array.from({length:hiddenSize},()=>((random()*2)-1)*0.04);
     let retrievalBias=0;
+    let inputWeights=artifact.inputWeights.map(row=>[...row]);
+    let recurrentWeights=artifact.recurrentWeights.map(row=>[...row]);
+    let recurrentBias=[...artifact.recurrentBias];
     const sequences=examples.map(example=>{
       invariant(example&&typeof example.text==="string"&&example.text.trim().length>0&&example.text.length<=NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS&&
         typeof example.answer==="boolean"&&this.supportsLanguageVariant(example.language,example.variant),
@@ -553,8 +556,6 @@ export class NarrativeNeuralSequenceEngine {
       return {vectors:tokens.map(token=>tokenVector(token,tokenSize,artifact.seed)),target:example.answer?1:0};
     });
     let initialLoss=0,finalLoss=0,clipped=0,normSum=0,maxNorm=0,steps=0;
-    const forward=(vectors:number[])=>vectors;
-    void forward;
     const lossOnCurrent=():number=>{
       let loss=0;
       for(const sequence of sequences){
@@ -562,9 +563,9 @@ export class NarrativeNeuralSequenceEngine {
         for(const x of sequence.vectors){
           const next=new Array<number>(hiddenSize);
           for(let h=0;h<hiddenSize;h++){
-            let z=artifact.recurrentBias[h]!;
-            for(let i=0;i<tokenSize;i++)z+=artifact.inputWeights[h]![i]!*x[i]!;
-            for(let j=0;j<hiddenSize;j++)z+=artifact.recurrentWeights[h]![j]!*state[j]!;
+            let z=recurrentBias[h]!;
+            for(let i=0;i<tokenSize;i++)z+=inputWeights[h]![i]!*x[i]!;
+            for(let j=0;j<hiddenSize;j++)z+=recurrentWeights[h]![j]!*state[j]!;
             next[h]=Math.tanh(z);
           }
           state=next;
@@ -576,9 +577,6 @@ export class NarrativeNeuralSequenceEngine {
       return loss/sequences.length;
     };
     initialLoss=lossOnCurrent();
-    let inputWeights=artifact.inputWeights.map(row=>[...row]);
-    let recurrentWeights=artifact.recurrentWeights.map(row=>[...row]);
-    let recurrentBias=[...artifact.recurrentBias];
     for(let epoch=0;epoch<epochs;epoch++){
       let epochLoss=0;
       const order=sequences.map((_,i)=>i);

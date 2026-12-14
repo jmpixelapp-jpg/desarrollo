@@ -49,6 +49,30 @@ function nll(rows:readonly {probability:number;answer:boolean}[]):number{
   return rows.reduce((sum,row)=>sum-(row.answer?Math.log(Math.max(row.probability,1e-12)):
     Math.log(Math.max(1-row.probability,1e-12))),0)/rows.length;
 }
+function selectCalibrationThreshold(rows:readonly {probability:number;answer:boolean}[]):number{
+  if(rows.length===0||!rows.some(x=>x.answer)||!rows.some(x=>!x.answer))return 0.5;
+  const thresholds=[...new Set([0,0.5,1,...rows.map(x=>x.probability)])].sort((a,b)=>a-b);
+  let best=0.5,bestScore=-1;
+  for(const threshold of thresholds){
+    let tp=0,fp=0,tn=0,fn=0;
+    for(const row of rows){
+      const predicted=row.probability>=threshold;
+      if(row.answer&&predicted)tp++;
+      else if(row.answer)fn++;
+      else if(predicted)fp++;
+      else tn++;
+    }
+    const precision=tp+fp?tp/(tp+fp):0,recall=tp+fn?tp/(tp+fn):0;
+    const negativePrecision=tn+fn?tn/(tn+fn):0,negativeRecall=tn+fp?tn/(tn+fp):0;
+    const positiveF1=precision+recall?2*precision*recall/(precision+recall):0;
+    const negativeF1=negativePrecision+negativeRecall?2*negativePrecision*negativeRecall/(negativePrecision+negativeRecall):0;
+    const score=(positiveF1+negativeF1)/2;
+    if(score>bestScore+1e-12||(Math.abs(score-bestScore)<=1e-12&&Math.abs(threshold-0.5)<Math.abs(best-0.5))){
+      best=threshold;bestScore=score;
+    }
+  }
+  return best;
+}
 export function trainNarrativeNeuralJointMemory(
   baseEncoder:NarrativeNeuralSequenceEngine,
   records:readonly NarrativeNeuralJointMemoryRecord[],
@@ -106,10 +130,24 @@ export function trainNarrativeNeuralJointMemory(
     gradientClipNorm:encoderConfig.gradientClipNorm??5,seed:retrievalConfig.seed??301214
   });
   const encoder=trained.engine;
+  const scoreWithUpdatedEncoder=(record:NarrativeNeuralJointMemoryRecord,fragment:NarrativeNeuralMemoryFragment):number=>{
+    const state=encoder.advanceMemory(pairText(fragment.text,record.query.text),record.language,record.variant);
+    const logit=trained.retrievalHead.weights.reduce((sum,weight,index)=>sum+weight*state.hiddenState[index]!,trained.retrievalHead.bias);
+    return 1/(1+Math.exp(-Math.max(-40,Math.min(40,logit))));
+  };
+  const calibrationRows=calibration.flatMap(record=>record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>({
+    probability:scoreWithUpdatedEncoder(record,fragment),answer:fragment.answer
+  })));
+  const baselineCalibrationRows=calibration.flatMap(record=>record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>({
+    probability:positiveProbability(baseEncoder,pairText(fragment.text,record.query.text),record.language,record.variant),
+    answer:fragment.answer
+  })));
+  const finalNoAnswerThreshold=selectCalibrationThreshold(calibrationRows);
+  const baselineNoAnswerThreshold=selectCalibrationThreshold(baselineCalibrationRows);
   const retrievalArtifact:NarrativeNeuralJointMemoryArtifact=Object.freeze({
     format:"comprension30-joint-narrative-memory",encoderModelVersion:encoder.encoderModelVersion,
     weights:Object.freeze([...trained.retrievalHead.weights]),bias:trained.retrievalHead.bias,
-    noAnswerThreshold:0.5,training:Object.freeze({labelQuality:weak?"weak-label":"human-adjudicated",
+    noAnswerThreshold:finalNoAnswerThreshold,training:Object.freeze({labelQuality:weak?"weak-label":"human-adjudicated",
       queries:training.length,supervision:"train-only"})
   });
   const retrieval=new JointMemoryRetriever(retrievalArtifact);
@@ -135,7 +173,7 @@ export function trainNarrativeNeuralJointMemory(
     encoderUpdate:Object.freeze({sequences:training.length,supervisedStates:pairs.length,
       gradientClippedSteps:trained.report.gradientClippedSteps,meanGradientNorm:trained.report.meanGradientNorm,
       maximumGradientNorm:trained.report.maximumGradientNorm}),
-    baselineNoAnswerThreshold:0.5,finalNoAnswerThreshold:retrievalArtifact.noAnswerThreshold,
+    baselineNoAnswerThreshold,finalNoAnswerThreshold:retrievalArtifact.noAnswerThreshold,
     baselineTest:Object.freeze({queries:test.length,negativeLogLikelihood:baselineLoss,labelQuality:weak?"weak-label":"human-adjudicated",goldEvaluation:false}),
     test:Object.freeze({queries:test.length,negativeLogLikelihood:finalLoss,labelQuality:weak?"weak-label":"human-adjudicated",goldEvaluation:false}),
     pairedTestDelta:Object.freeze({negativeLogLikelihood:finalLoss-baselineLoss})

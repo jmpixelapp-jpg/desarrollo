@@ -124,17 +124,26 @@ const modelCalibrationPairs=new Set(calibrationSupported.map(x=>x.language+"/"+x
 const modelEvaluationPairs=new Set(evaluationSupported.map(x=>x.language+"/"+x.variant));
 const evaluationPairsWithoutCalibration=[...modelEvaluationPairs]
   .filter(pair=>!modelCalibrationPairs.has(pair)).sort();
+const scopedThresholds=engine.exportArtifact().decisionThresholdsByLanguageVariant??{};
+const evaluationPairsWithoutScopedThresholdByTask=tasks.flatMap(task=>
+  [...modelEvaluationPairs].filter(pair=>scopedThresholds[pair]?.[task]===undefined)
+    .map(pair=>({task,pair,fallbackThreshold:0.5}))
+);
 const thresholdTransfer={
-  status:evaluationPairsWithoutCalibration.length===0
-    ?"all-evaluation-language-variant-pairs-represented-in-calibration"
-    :"global-thresholds-transferred-to-language-variant-pairs-absent-from-calibration",
+  status:evaluationPairsWithoutScopedThresholdByTask.length===0
+    ?"all-evaluation-task-pairs-have-scoped-calibration"
+    :"neutral-0.5-fallback-for-task-pairs-without-sufficient-scoped-calibration",
   calibrationLanguages:[...modelCalibrationLanguages].sort(),
   evaluationLanguages:[...modelEvaluationLanguages].sort(),
   evaluationLanguagesWithoutCalibration,
   calibrationLanguageVariantPairs:[...modelCalibrationPairs].sort(),
   evaluationLanguageVariantPairs:[...modelEvaluationPairs].sort(),
   evaluationPairsWithoutCalibration,
-  interpretation:"Per-task decision thresholds are fitted on calibration only. This field identifies evaluation language/variant pairs absent from calibration; it does not authorize threshold adjustment on test."
+  scopedThresholdPairs:Object.keys(scopedThresholds).sort(),
+  evaluationPairsWithoutScopedThresholdByTask,
+  minimumScopedCalibrationSupport:{positive:5,negative:5},
+  fallbackThreshold:0.5,
+  interpretation:"Decision thresholds are fitted per task and exact language/variant pair using calibration only when that pair/task has at least five positives and five negatives. Otherwise inference uses the predeclared neutral 0.5 threshold. No test labels or scores select thresholds."
 };
 const targetLanguages=Object.keys(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE);
 const targetVariantTags=[...new Set(Object.values(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE).flat())].sort();
@@ -474,8 +483,11 @@ const report={
   calibrationAccuracyWeakLabels:thresholdFitCalibrationMetrics.accuracy,
   calibrationByTaskWeakLabels:thresholdFitCalibrationMetrics.byTask,
   calibrationByTaskLanguageVariantWeakLabels:thresholdFitCalibrationMetrics.byTaskLanguageVariant,
-  decisionThresholdCalibration:{method:"per-task 0.55 macro-F1 + 0.35 balanced accuracy + 0.10 positive F2; macro-F1, balanced accuracy, F2 and precision tie-breakers",positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",
-    thresholds:model.decisionThresholds,fitAccuracyWeakLabels:thresholdFitCalibrationMetrics.accuracy,
+  decisionThresholdCalibration:{method:"per-task, exact language-variant; 0.55 macro-F1 + 0.35 balanced accuracy + 0.10 positive F2; macro-F1, balanced accuracy, F2 and precision tie-breakers",positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",
+    minimumScopedSupport:{positive:5,negative:5},fallbackThreshold:0.5,
+    thresholds:model.decisionThresholds,
+    thresholdsByLanguageVariant:engine.exportArtifact().decisionThresholdsByLanguageVariant??{},
+    fitAccuracyWeakLabels:thresholdFitCalibrationMetrics.accuracy,
     fitByTaskWeakLabels:thresholdFitCalibrationMetrics.byTask,fitMetricsAreInSample:true},
   evaluationAccuracyWeakLabels:metrics.accuracy,evaluationByTaskWeakLabels:metrics.byTask,
   evaluationPositiveSupportByTask,evaluationTasksWithPositiveSupport:tasks.length-evaluationTasksWithoutPositiveSupport.length,

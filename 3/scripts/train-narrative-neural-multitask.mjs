@@ -118,6 +118,17 @@ const modelCalibrationLanguages=new Set(calibrationSupported.map(x=>x.language))
 const modelCalibrationVariants=new Set(calibrationSupported.map(x=>x.variant));
 const modelEvaluationLanguages=new Set(evaluationSupported.map(x=>x.language));
 const modelEvaluationVariants=new Set(evaluationSupported.map(x=>x.variant));
+const evaluationLanguagesWithoutCalibration=[...modelEvaluationLanguages]
+  .filter(language=>!modelCalibrationLanguages.has(language)).sort();
+const thresholdTransfer={
+  status:evaluationLanguagesWithoutCalibration.length===0
+    ?"all-evaluation-languages-represented-in-calibration"
+    :"global-thresholds-transferred-to-languages-absent-from-calibration",
+  calibrationLanguages:[...modelCalibrationLanguages].sort(),
+  evaluationLanguages:[...modelEvaluationLanguages].sort(),
+  evaluationLanguagesWithoutCalibration,
+  interpretation:"Per-task decision thresholds are fitted on calibration only. This field identifies evaluation languages for which no same-language calibration examples exist; it does not authorize threshold adjustment on test."
+};
 const targetLanguages=Object.keys(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE);
 const targetVariantTags=[...new Set(Object.values(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE).flat())].sort();
 const externalLanguageVariantCounts=externalExamples.reduce((counts,example)=>{
@@ -468,6 +479,7 @@ const report={
   evaluationCoverage:{languages:evaluationLanguages.size,variants:evaluationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:evaluationVariants.size/targetVariantTags.length*100},
   modelCalibrationCoverage:{languages:modelCalibrationLanguages.size,variants:modelCalibrationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:modelCalibrationVariants.size/targetVariantTags.length*100},
   modelEvaluationCoverage:{languages:modelEvaluationLanguages.size,variants:modelEvaluationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:modelEvaluationVariants.size/targetVariantTags.length*100},
+  thresholdTransfer,
   evaluationScope:"accuracy is scored only on exact language/variant pairs present in the training checkpoint; other variants are not scored",
   untrainedVariantAbstention:{unsupportedVariantTags:unsupportedEvaluationPairs.length,evaluationExamples:evaluationUnsupported.length,pairs:unsupportedEvaluationPairs,policy:"selectNarrativeNeuralSequenceEngineForDocument returns undefined; inference abstains"},
   optimizer:{algorithm:"online-sgd-global-l2-gradient-clipping-v1",

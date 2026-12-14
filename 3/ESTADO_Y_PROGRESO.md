@@ -972,3 +972,6 @@ No hay evidencia de mejora neuronal por la nueva regla hasta completar la ablaci
 - Regresiones añadidas: ancla presente dos páginas atrás pero ausente en la página inmediatamente anterior; ancla en un span previo de la primera página; y control de páginas sin orden explícito.
 - La ablación pareada fija ambos brazos a recent-tail-v1, exactamente el sampler usado por las etiquetas v3; la selección independiente entre estrategias de contexto se informa por separado y no cambia esa comparación.
 - El head v3 aún no tiene CI terminada ni entrenamiento externo-only. Los PASS de v2 anteriores no se atribuyen al código v3. No se declara mejora neuronal.
+
+
+- Para no esperar a la integración de la base #799 ni alterar sus gates, el PR #822 se retargeteó a main como PR combinado de validación, permaneciendo draft. Esto permite que el workflow externo-only escuche el head v3; no se hizo merge ni se omitió ninguna revisión de derechos.

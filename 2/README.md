@@ -286,3 +286,7 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 ## Incremento DATA-185 — evaluación neuronal por locale (2026-12-08)
 
 El entrenador auxiliar MASSIVE ahora informa F1 macro y número de clases activas por cada locale, además de exactitud. Se añadió una función validada para resumir matrices de confusión y pruebas de regresión para clases ausentes y matrices inválidas. La modificación no equivale a una ejecución de entrenamiento ni a comprensión narrativa. Ficha: [DATA-185](docs/DATA_185_MASSIVE_NEURAL_HEAD_PER_LOCALE_METRICS.md).
+
+## Evidencia reciente de entrenamiento neuronal DATA-30
+
+El workflow real [49241061400](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49241061400) terminó con adquisición y consumo de Tatoeba CC0, Wikisource e IndicCorpV2: 102.146 documentos preparados; el BPE-Transformer consumió 14.977 muestras externas dentro de 48.000 muestras totales y se evaluó con 30 idiomas/97 variantes. La evaluación mostró debilidad marcada en zh/ja/ko; por eso el tokenizador fue actualizado para priorizar caracteres Han/Kana/Hangul, elevar su vocabulario a 6.144 y reducir el fallback UTF-8. La nueva configuración requiere su propia ejecución CI antes de atribuirle mejoras. Ver [diagnóstico y evidencia](reports/DATA30_ACCELERATION_CYCLE_2026-12-14.md) y [runbook del entrenamiento independiente](reports/DATA30_INDEPENDENT_SOURCE_NEURAL_TRAINING_2026-12-14.md). El resultado previo es experimental, no human-gold ni apto para producción.

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { annotateArea2OriginalWriting, hasNarrativeWeakSignal, rebalanceArea2OriginalWritingSplits } from "../dist/narrative-neural-corpus-supervision.js";
+import { annotateArea2OriginalWriting, annotateArea2OriginalWritingSequences, hasNarrativeWeakSignal, rebalanceArea2OriginalWritingSplits } from "../dist/narrative-neural-corpus-supervision.js";
 const valid = {
   documentId: "A2-DATA77-en-NOTICE-001", sourceId: "A2-DATA77-en-SOURCE-NOTICE-001",
   baseLanguage: "en", variantTag: "en", partition: "development", genre: "original-public-notice",
@@ -192,4 +192,24 @@ test("calibrates available sparse memory positives without consuming the five tr
   const countMemory=rows=>rows.filter(x=>hasNarrativeWeakSignal("memory",x.text)).length;
   assert.equal(countMemory(calibration),3);
   assert.equal(countMemory(training),5);
+});
+
+test("creates ordered weak memory spans from project-original long-form text without changing its split",()=>{
+  const document={...valid,documentId:"A2-DATA77-en-LONG-001",genre:"original-long-form",
+    text:"Mara found the brass key. She remembered the promise made beside the river. Because the gate was locked, she returned at dawn."};
+  const rows=annotateArea2OriginalWritingSequences(document);
+  assert.equal(rows.length,24);
+  assert.deepEqual([...new Set(rows.map(x=>x.continuity.sequenceIndex))],[0,1,2]);
+  assert.ok(rows.every(x=>x.continuity.continuityId===document.documentId));
+  assert.ok(rows.every(x=>x.provenance.origin==="project-original"&&x.provenance.split==="train"));
+  assert.ok(rows.every(x=>x.annotation.status==="weak-label"&&x.annotation.reviewerReferences.length===0));
+  assert.ok(rows.every(x=>x.provenance.rightsVerified===true&&x.provenance.licenseId==="project-created-internal"));
+  const testRows=annotateArea2OriginalWritingSequences({...document,partition:"test"});
+  assert.ok(testRows.every(x=>x.provenance.split==="test"&&x.provenance.purpose==="evaluation"));
+});
+test("does not invent a memory sequence from fewer than three ordered sentences or non-literary records",()=>{
+  assert.deepEqual(annotateArea2OriginalWritingSequences({...valid,genre:"original-long-form",
+    text:"Mara found the key. She returned at dawn."}),[]);
+  assert.throws(()=>annotateArea2OriginalWritingSequences({...valid,genre:"original-public-notice",
+    text:"Mara found the key. She remembered it. She returned."}),/memoria secuencial solo admite/u);
 });

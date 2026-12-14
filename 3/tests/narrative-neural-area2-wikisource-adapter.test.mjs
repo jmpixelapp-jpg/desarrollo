@@ -10,6 +10,7 @@ import {
   runArea2WikisourceNarrativePackagePreparation
 } from "../scripts/prepare-narrative-neural-external-package.mjs";
 import { validateNarrativeNeuralRightsReviewedExternalPackage } from "../dist/index.js";
+import { hasNarrativeWeakSignal } from "../dist/narrative-neural-corpus-supervision.js";
 
 const rightsUrl = "https://en.wikisource.org/wiki/Help:Public_domain";
 function makeRecord(sourceRecordId, pageId, revisionId, text) {
@@ -215,6 +216,7 @@ test("uses the complete ordered prior narrative context, not only the immediatel
   second.text = "The harvest failed after the long winter. Villagers repaired the bridge near the river.";
   third.text = "Elizabeth returned to the observatory before dawn.";
   for (const item of [first, second, third]) item.textSha256 = createHash("sha256").update(item.text).digest("hex");
+  assert.equal(hasNarrativeWeakSignal("memory", third.text), false);
   const prepared = buildNarrativeExternalExamplesFromArea2Wikisource(
     [first, second, third],
     manifestFor([first, second, third])

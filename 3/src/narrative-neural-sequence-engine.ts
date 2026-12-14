@@ -1119,6 +1119,8 @@ export class NarrativeNeuralSequenceEngine {
     examples:number;correct:number;accuracy:number;
     byTask:Readonly<Record<string,NarrativeNeuralSequenceTaskMetrics>>;
     byTaskLanguageVariant:Readonly<Record<string,NarrativeNeuralSequenceTaskMetrics>>;
+    byTaskAnnotationRule:Readonly<Record<string,NarrativeNeuralSequenceTaskMetrics>>;
+    byTaskAnnotationRuleLanguageVariant:Readonly<Record<string,NarrativeNeuralSequenceTaskMetrics>>;
     byLanguage:Readonly<Record<string,Metrics>>;byVariant:Readonly<Record<string,Metrics>>;
     byLanguageVariant:Readonly<Record<string,Metrics>>;
   }>{
@@ -1128,8 +1130,11 @@ export class NarrativeNeuralSequenceEngine {
     for (const ex of examples) validate(ex, split === "calibration" ? "calibration" : "evaluation");
     const continuityContext=buildContinuityContexts(examples);
     const byTask:Record<string,Metrics>={},byLanguage:Record<string,Metrics>={},byVariant:Record<string,Metrics>={},byLanguageVariant:Record<string,Metrics>={},byTaskLanguageVariant:Record<string,Metrics>={};
+    const byTaskAnnotationRule:Record<string,Metrics>={},byTaskAnnotationRuleLanguageVariant:Record<string,Metrics>={};
     const taskConfusions=new Map<string,Map<string,Map<string,number>>>();
     const taskLanguageVariantConfusions=new Map<string,Map<string,Map<string,number>>>();
+    const taskAnnotationRuleConfusions=new Map<string,Map<string,Map<string,number>>>();
+    const taskAnnotationRuleLanguageVariantConfusions=new Map<string,Map<string,Map<string,number>>>();
     let correct=0;
     const add=(target:Record<string,Metrics>,key:string,matched:boolean)=>{
       const item=target[key]??{examples:0,correct:0,accuracy:0};item.examples+=1;if(matched)item.correct+=1;item.accuracy=item.correct/item.examples;target[key]=item;
@@ -1152,6 +1157,20 @@ export class NarrativeNeuralSequenceEngine {
       const groupGoldRow=groupMatrix.get(ex.label)??new Map<string,number>();
       groupGoldRow.set(predicted,(groupGoldRow.get(predicted)??0)+1);
       groupMatrix.set(ex.label,groupGoldRow);taskLanguageVariantConfusions.set(groupKey,groupMatrix);
+      const ruleId=ex.annotationProvenance?.ruleId??"unspecified";
+      const taskRuleKey=ex.task+"/"+ruleId;
+      const taskRuleLanguageVariantKey=taskRuleKey+"/"+ex.language+"/"+ex.variant;
+      add(byTaskAnnotationRule,taskRuleKey,matched);
+      add(byTaskAnnotationRuleLanguageVariant,taskRuleLanguageVariantKey,matched);
+      const taskRuleMatrix=taskAnnotationRuleConfusions.get(taskRuleKey)??new Map<string,Map<string,number>>();
+      const taskRuleGoldRow=taskRuleMatrix.get(ex.label)??new Map<string,number>();
+      taskRuleGoldRow.set(predicted,(taskRuleGoldRow.get(predicted)??0)+1);
+      taskRuleMatrix.set(ex.label,taskRuleGoldRow);taskAnnotationRuleConfusions.set(taskRuleKey,taskRuleMatrix);
+      const taskRuleLanguageVariantMatrix=taskAnnotationRuleLanguageVariantConfusions.get(taskRuleLanguageVariantKey)??new Map<string,Map<string,number>>();
+      const taskRuleLanguageVariantGoldRow=taskRuleLanguageVariantMatrix.get(ex.label)??new Map<string,number>();
+      taskRuleLanguageVariantGoldRow.set(predicted,(taskRuleLanguageVariantGoldRow.get(predicted)??0)+1);
+      taskRuleLanguageVariantMatrix.set(ex.label,taskRuleLanguageVariantGoldRow);
+      taskAnnotationRuleLanguageVariantConfusions.set(taskRuleLanguageVariantKey,taskRuleLanguageVariantMatrix);
       const taskMatrix=taskConfusions.get(ex.task)??new Map<string,Map<string,number>>();
       const goldRow=taskMatrix.get(ex.label)??new Map<string,number>();
       goldRow.set(predicted,(goldRow.get(predicted)??0)+1);
@@ -1181,8 +1200,18 @@ export class NarrativeNeuralSequenceEngine {
     for(const [key,base] of Object.entries(byTaskLanguageVariant)){
       detailedByTaskLanguageVariant[key]=detail(base,taskLanguageVariantConfusions.get(key)!);
     }
+    const detailedByTaskAnnotationRule:Record<string,NarrativeNeuralSequenceTaskMetrics>={};
+    for(const [key,base] of Object.entries(byTaskAnnotationRule)){
+      detailedByTaskAnnotationRule[key]=detail(base,taskAnnotationRuleConfusions.get(key)!);
+    }
+    const detailedByTaskAnnotationRuleLanguageVariant:Record<string,NarrativeNeuralSequenceTaskMetrics>={};
+    for(const [key,base] of Object.entries(byTaskAnnotationRuleLanguageVariant)){
+      detailedByTaskAnnotationRuleLanguageVariant[key]=detail(base,taskAnnotationRuleLanguageVariantConfusions.get(key)!);
+    }
     return freeze({examples:examples.length,correct,accuracy:correct/examples.length,
       byTask:detailedByTask,byTaskLanguageVariant:detailedByTaskLanguageVariant,
+      byTaskAnnotationRule:detailedByTaskAnnotationRule,
+      byTaskAnnotationRuleLanguageVariant:detailedByTaskAnnotationRuleLanguageVariant,
       byLanguage,byVariant,byLanguageVariant});
   }
 

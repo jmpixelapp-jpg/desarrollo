@@ -5,10 +5,10 @@
  * candidatos mediante una transformación bilineal query×fact. No extrae hechos,
  * no resuelve entidades y no convierte fixtures sintéticos en evidencia lingüística.
  */
-export const NARRATIVE_MEMORY_RETRIEVAL_VERSION = "1.0.0" as const;
+export const NARRATIVE_MEMORY_RETRIEVAL_VERSION = "1.1.0" as const;
 export const NARRATIVE_MEMORY_RETRIEVAL_TEMPORAL_DISTANCE_BUCKETS = 9 as const;
 export const NARRATIVE_MEMORY_RETRIEVAL_ARCHITECTURE =
-  "query-conditioned-bilinear-fact-transition-retrieval-v10-query-conditioned-temporal-distance-embedding-explicit-unanswerable-null-class" as const;
+  "query-conditioned-bilinear-fact-transition-retrieval-v11-query-conditioned-temporal-distance-embedding-calibrated-unanswerable-decision-threshold" as const;
 
 export interface NarrativeMemoryRetrievalGroup {
   readonly queryId: string;
@@ -66,6 +66,8 @@ export interface NarrativeMemoryRetrievalArtifact {
   readonly encoderModelVersion: string;
   readonly candidateRepresentation: "prefix-state" | "transition-delta";
   readonly temperature: number;
+  /** Calibration-fitted null-decision threshold; absent only on uncalibrated legacy artifacts. */
+  readonly noAnswerThreshold?: number;
   readonly trainingWorkHashes: readonly string[];
   /** SHA-256 identities reserved for calibration and excluded from test. */
   readonly calibrationWorkHashes: readonly string[];
@@ -408,6 +410,50 @@ function fitCalibrationTemperature(groups: readonly NarrativeMemoryRetrievalGrou
     calibrationNll(groups, weights, temporalDistanceWeights, noAnswerWeights, value) < calibrationNll(groups, weights, temporalDistanceWeights, noAnswerWeights, best) ? value : best, candidates[0]!);
 }
 
+
+function fitNoAnswerDecisionThreshold(
+  groups:readonly NarrativeMemoryRetrievalGroup[],
+  weights:readonly (readonly number[])[],
+  temporalDistanceWeights:readonly (readonly number[])[],
+  noAnswerWeights:readonly number[],
+  temperature:number
+):number{
+  const rows=groups.map(group=>{
+    const probabilities=softmax(allLogits(group,weights,temporalDistanceWeights,noAnswerWeights)
+      .map(value=>value/temperature));
+    return {score:probabilities[group.candidates.length]!,answerable:group.answerable!==false};
+  });
+  const answerableCount=rows.filter(row=>row.answerable).length;
+  const unanswerableCount=rows.length-answerableCount;
+  if(answerableCount===0||unanswerableCount===0)return 0.5;
+  const unique=[...new Set(rows.map(row=>row.score))].sort((a,b)=>a-b);
+  const thresholds=new Set<number>([0,0.5,1]);
+  for(const score of unique){
+    thresholds.add(score);
+    thresholds.add(Math.min(1,score+1e-7));
+  }
+  for(let index=1;index<unique.length;index++){
+    thresholds.add((unique[index-1]!+unique[index]!)/2);
+  }
+  let bestThreshold=0.5,bestBalancedAccuracy=-1;
+  for(const threshold of thresholds){
+    let trueNegative=0,truePositive=0;
+    for(const row of rows){
+      const predictedNoAnswer=row.score>=threshold;
+      if(row.answerable&&!predictedNoAnswer)trueNegative+=1;
+      if(!row.answerable&&predictedNoAnswer)truePositive+=1;
+    }
+    const balancedAccuracy=(trueNegative/answerableCount+truePositive/unanswerableCount)/2;
+    if(balancedAccuracy>bestBalancedAccuracy+1e-12||
+      (Math.abs(balancedAccuracy-bestBalancedAccuracy)<=1e-12&&
+        (Math.abs(threshold-0.5)<Math.abs(bestThreshold-0.5)-1e-12||
+          (Math.abs(Math.abs(threshold-0.5)-Math.abs(bestThreshold-0.5))<=1e-12&&threshold>bestThreshold)))){
+      bestBalancedAccuracy=balancedAccuracy;
+      bestThreshold=threshold;
+    }
+  }
+  return bestThreshold;
+}
 export class NarrativeMemoryRetrievalEngine {
   readonly #artifact: NarrativeMemoryRetrievalArtifact;
   private constructor(artifact: NarrativeMemoryRetrievalArtifact) { this.#artifact = Object.freeze(artifact); }
@@ -515,7 +561,9 @@ export class NarrativeMemoryRetrievalEngine {
       typeof artifact.encoderModelVersion === "string" && artifact.encoderModelVersion.length > 0 &&
       artifact.encoderModelVersion.trim() === artifact.encoderModelVersion &&
       Number.isSafeInteger(artifact.hiddenSize) && artifact.hiddenSize >= 2 && artifact.hiddenSize <= 256 &&
-      Number.isFinite(artifact.temperature) && artifact.temperature > 0 && artifact.temperature <= 100,
+      Number.isFinite(artifact.temperature) && artifact.temperature > 0 && artifact.temperature <= 100 &&
+      (artifact.noAnswerThreshold===undefined||
+        (Number.isFinite(artifact.noAnswerThreshold)&&artifact.noAnswerThreshold>=0&&artifact.noAnswerThreshold<=1)),
       "Dimensiones o temperatura del artefacto inválidas.");
     invariant(Array.isArray(artifact.weights) && artifact.weights.length === artifact.hiddenSize &&
       artifact.weights.every(row => Array.isArray(row) && row.length === artifact.hiddenSize &&
@@ -563,9 +611,12 @@ export class NarrativeMemoryRetrievalEngine {
       for(const identity of identities)calibrationWorks.add(identity);
     }
     const temperature = fitCalibrationTemperature(groups, this.#artifact.weights,this.#artifact.temporalDistanceWeights,this.#artifact.noAnswerWeights);
+    const noAnswerThreshold=fitNoAnswerDecisionThreshold(groups,this.#artifact.weights,
+      this.#artifact.temporalDistanceWeights,this.#artifact.noAnswerWeights,temperature);
     return new NarrativeMemoryRetrievalEngine({
       ...this.#artifact,
       temperature,
+      noAnswerThreshold,
       calibrationWorkHashes: [...calibrationWorks].sort()
     });
   }
@@ -598,7 +649,9 @@ export class NarrativeMemoryRetrievalEngine {
     })).sort((a, b) => b.probability - a.probability || (a.factId < b.factId ? -1 : a.factId > b.factId ? 1 : 0));
     const best = ranked[0]!;
     const confidence=Math.max(best.probability,noAnswerProbability);
-    const noAnswerCandidate=noAnswerProbability>=best.probability;
+    const noAnswerCandidate=this.#artifact.noAnswerThreshold===undefined
+      ?noAnswerProbability>=best.probability
+      :noAnswerProbability>=this.#artifact.noAnswerThreshold;
     const abstained = confidence <= minimumConfidence;
     const noAnswer=noAnswerCandidate&&!abstained;
     return Object.freeze({ queryId: group.queryId, ranked: Object.freeze(ranked),
@@ -647,7 +700,9 @@ export class NarrativeMemoryRetrievalEngine {
       bin.count += 1; bin.confidence += confidence;
       // Calibration measures the raw argmax class, independently of the later
       // confidence-threshold abstention policy.
-      const predictedNoAnswer=probabilities[group.candidates.length]!>=Math.max(...probabilities.slice(0,group.candidates.length));
+      const predictedNoAnswer=this.#artifact.noAnswerThreshold===undefined
+        ?probabilities[group.candidates.length]!>=Math.max(...probabilities.slice(0,group.candidates.length))
+        :probabilities[group.candidates.length]!>=this.#artifact.noAnswerThreshold;
       const rawClassCorrect=answerable?(!predictedNoAnswer&&result.ranked[0]!.factId===gold):predictedNoAnswer;
       const decisionCorrect=answerable?(!result.noAnswer&&result.ranked[0]!.factId===gold):result.noAnswer;
       bin.accuracy += rawClassCorrect ? 1 : 0;

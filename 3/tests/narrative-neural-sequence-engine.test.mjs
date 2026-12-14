@@ -77,6 +77,63 @@ test("calibrates per-task decision thresholds from calibration only and stores t
   assert.throws(()=>model.calibrateDecisionThresholds(holdout),/calibration|Calibración|Fuga|Finalidad sintética|Partición/u);
 });
 
+test("calibrates thresholds per language-variant and uses neutral fallback outside calibration coverage",()=>{
+  const languages=[["es","es-ES"],["pt","pt-BR"],["fr","fr-FR"]];
+  const pairedTrain=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>languages.flatMap(([language,variant])=>
+    ["signal-absent","signal-present"].map((label,index)=>{
+      const item=example("pair-train-"+task+"-"+language+"-"+label,task,label,"train",
+        "pair-train-work-"+task+"-"+language+"-"+label);
+      return {...item,language,variant,text:"Narrative evidence "+language+" "+task+" "+label};
+    })
+  ));
+  const model=NarrativeNeuralSequenceEngine.train(pairedTrain,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:4481
+  });
+  const calibration=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>
+    languages.slice(0,2).flatMap(([language,variant])=>
+      ["signal-absent","signal-present"].flatMap(label=>
+        Array.from({length:6},(_,index)=>{
+          const item=example("pair-cal-"+task+"-"+language+"-"+label+"-"+index,task,label,
+            "calibration","pair-cal-work-"+task+"-"+language+"-"+label+"-"+index);
+          return {...item,language,variant,
+            provenance:{...item.provenance,origin:"project-original",licenseId:"project-created-internal"}};
+        })
+      )
+    )
+  );
+  const calibrated=model.calibrateDecisionThresholds(calibration);
+  const artifact=calibrated.exportArtifact();
+  assert.equal(Object.keys(artifact.decisionThresholds).length,8);
+  assert.deepEqual(Object.keys(artifact.decisionThresholdsByLanguageVariant).sort(),
+    ["es/es-ES","pt/pt-BR"]);
+  for(const pair of ["es/es-ES","pt/pt-BR"]){
+    assert.equal(Object.keys(artifact.decisionThresholdsByLanguageVariant[pair]).length,8);
+  }
+  const deliberatelyConflictingGlobal=JSON.parse(JSON.stringify(artifact));
+  deliberatelyConflictingGlobal.decisionThresholds=Object.fromEntries(
+    NARRATIVE_NEURAL_SEQUENCE_TASKS.map(task=>[task,0.99])
+  );
+  const scoped=NarrativeNeuralSequenceEngine.fromArtifact(deliberatelyConflictingGlobal);
+  const uncalibratedState=scoped.advanceMemory("La narración recuerda una carta.", "fr","fr-FR");
+  const uncalibratedPrediction=scoped.predictFromMemoryState("memory",uncalibratedState,0);
+  const uncalibratedPositive=uncalibratedPrediction.alternatives.find(item=>item.label==="signal-present");
+  assert.equal(uncalibratedPrediction.label,
+    uncalibratedPositive.probability>=0.5?"signal-present":"signal-absent");
+  const calibratedState=scoped.advanceMemory("La narración recuerda una carta.", "es","es-ES");
+  const calibratedPrediction=scoped.predictFromMemoryState("memory",calibratedState,0);
+  const calibratedPositive=calibratedPrediction.alternatives.find(item=>item.label==="signal-present");
+  assert.equal(calibratedPrediction.label,
+    calibratedPositive.probability>=artifact.decisionThresholdsByLanguageVariant["es/es-ES"].memory
+      ?"signal-present":"signal-absent");
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact({
+    ...artifact,decisionThresholdsByLanguageVariant:{"de/de-DE":{memory:0.5}}
+  }),/Umbrales de decisión por idioma\/variante inválidos/u);
+  const unlocalized=scoped.predict("memory","La narración recuerda una carta.",0);
+  const unlocalizedPositive=unlocalized.alternatives.find(item=>item.label==="signal-present");
+  assert.equal(unlocalized.label,
+    unlocalizedPositive.probability>=0.5?"signal-present":"signal-absent");
+});
+
 test("measures whether alternative prior-context sampling changes actual training token sequences",()=>{
   const longPrior="El capítulo anterior conserva la memoria de los personajes y sus decisiones. ".repeat(24).trim();
   const examples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[

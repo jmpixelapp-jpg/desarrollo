@@ -1,3 +1,11 @@
+> **ADENDA OPERATIVA VIGENTE — 2026-12-12**
+>
+> Esta instrucción posterior del propietario limita el alcance operativo de las autorizaciones generales históricas de este documento. Se permite consultar referencias externas lícitas para investigar y desarrollar componentes originales e independientes. La consulta de referencia no autoriza descargar, importar, copiar, almacenar, procesar como corpus, adaptar ni reutilizar contenido externo en corpus, fixtures, datasets, calibración, evaluación o entrenamiento. No utilizar extractos ni derivados textuales externos como datos del proyecto.
+>
+> Para todas las áreas, continuar el desarrollo con implementaciones propias y datos originales del proyecto que estén admitidos, además de fixtures sintéticos claramente identificados. Los pipelines de adquisición, preparación o entrenamiento con corpus externos quedan deshabilitados. Las autorizaciones generales anteriores se conservan como historial, pero no prevalecen sobre esta restricción operativa posterior. Solo una revisión explícita y documentada del propietario puede modificarla.
+>
+> Se mantienen los controles de licencias, privacidad, procedencia, seguridad, cuarentenas y separación de particiones; la consulta externa como referencia no debe copiar código, modelos, pesos ni implementaciones de terceros.
+
 # Autorización transversal del propietario — textos y corpus externos
 
 **Vigencia:** 2026-12-06 · **Ámbito:** repositorio completo, áreas 1 (RUNTIME-30), 2 (DATA-30), 3 (COMPRENSIÓN-30) y componentes compartidos.

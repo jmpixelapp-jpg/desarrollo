@@ -59,7 +59,15 @@ La prueba automatizada incorporada en `tests/train-massive-intent-neural-head.te
 
 ## Reducción de asignaciones temporales del entrenamiento
 
-En los commits posteriores se reutilizan los buffers de características por fila en ambas cabezas; la cabeza de intención también reutiliza los buffers `deltaH` y `deltaX` de gradiente. Con el volumen de esta ejecución (333.906 ejemplos por cabeza) y diez épocas, el conteo calculado es de hasta 3.339.060 arrays de características evitados por cabeza y 6.678.120 arrays de gradiente evitados en la cabeza de intención. Es un conteo de asignaciones evitadas derivado de ejemplos × épocas, no una medición de tiempo ni una afirmación de aceleración porcentual. La equivalencia numérica y la suite completa deben continuar pasando.
+En los commits posteriores se reutilizan los buffers de características por fila y los cuatro buffers del pase hacia delante (`x`, `h`, `pre`, probabilidades) en ambas cabezas; la cabeza de intención reutiliza además `deltaH` y `deltaX`. Los objetos de salida del pase hacia delante también se reutilizan. Con 333.906 ejemplos por cabeza y diez épocas, el conteo calculado es de 40.068.720 arrays tipados/feature arrays y 6.678.120 objetos de salida evitados en ambos bucles de entrenamiento (12 arrays por ejemplo en intención y 5 en slots, más un objeto por cabeza/ejemplo). Son conteos de asignaciones evitadas a partir de ejemplos × épocas, no una medición de tiempo ni una afirmación de aceleración porcentual.
+
+### Comparación observada de tiempo de pared (no controlada)
+
+- Ejecución previa `49269766028`: fase de entrenamiento de intención/slots de 10:54:46Z a 10:58:13Z (**207 s**).
+- Ejecución posterior `49271603118`, con buffers de características y gradiente reutilizados: 11:06:19Z a 11:10:16Z (**237 s**).
+- En ambas ejecuciones, las métricas de test fueron exactamente iguales: intención exactitud 0,4343853627994342 y macro-F1 0,3930172331122692; presencia de slots macro-F1 0,17283549662002842 y micro-F1 0,2414554726388359.
+
+Esta comparación procede de dos runners distintos y con distinta carga concurrente, por lo que no demuestra que los buffers hayan ralentizado ni acelerado el entrenamiento. **No se ha demostrado una mejora de tiempo de pared.** El nuevo reuse de los buffers internos de `forward` se incorporó después de esas ejecuciones y requiere un nuevo recibo de CI; no se atribuye a los tiempos medidos arriba.
 
 ## Privacidad, derechos y límites
 

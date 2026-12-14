@@ -1,0 +1,43 @@
+name: COMPRENSIÓN-30 project-original memory validation
+
+on:
+  push:
+    branches:
+      - research/comprension30-project-original-memory-sequences-20261214
+    paths:
+      - "3/src/**"
+      - "3/scripts/train-narrative-neural-multitask.mjs"
+      - "3/tests/narrative-neural-corpus-supervision.test.mjs"
+      - "3/tests/narrative-neural-weak-memory-retrieval.test.mjs"
+      - "3/tests/narrative-neural-joint-memory-training.test.mjs"
+      - "3/package.json"
+      - "3/package-lock.json"
+      - ".github/workflows/comprension30-project-original-memory-validation.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: comprension30-project-original-memory-validation
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Build, typecheck and full Area 3 regression suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: 3/package-lock.json
+      - name: Install Area 3 dependencies
+        run: npm ci --prefix 3 --no-audit --no-fund
+      - name: Typecheck
+        run: npm run typecheck --prefix 3
+      - name: Build and run complete Area 3 suite
+        run: npm test --prefix 3

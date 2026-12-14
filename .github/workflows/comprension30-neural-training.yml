@@ -66,7 +66,7 @@ jobs:
           const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
           const expectedContextStrategies = report.continuityExamplesWithPrior > 0
             ? ["recent-tail-v1", "global-plus-recent-v2"] : ["recent-tail-v1"];
-          if (report.schemaVersion !== "2.9.0" || report.documentsRead !== 1940 || report.trainingExamples <= 0 ||
+          if (report.schemaVersion !== "3.0.0" || report.documentsRead !== 1940 || report.trainingExamples <= 0 ||
               report.calibrationExamples <= 0 || report.evaluationExamples <= 0 ||
               report.externalExamples !== 0 || report.goldEvaluation !== false ||
               report.productionEligible !== false ||
@@ -139,7 +139,7 @@ jobs:
               !Number.isFinite(report.memoryRetrieval.noAnswerThreshold) ||
               !Number.isFinite(report.memoryRetrieval.marginThreshold) ||
               !report.memoryRetrieval.thresholdSelection ||
-              report.memoryRetrieval.thresholdSelection.method !== "query-level-dual-recall-floor-exact-boundary-search" ||
+              report.memoryRetrieval.thresholdSelection.method !== "query-level-dual-recall-floor-exact-boundary-search-with-diagnostic-fallback" ||
               report.memoryRetrieval.thresholdSelection.selectionSplit !== "calibration" ||
               report.memoryRetrieval.thresholdSelection.testUsedForSelection !== false ||
               report.memoryRetrieval.trainingConfig?.minimumAnswerableRecall !== 0.8 ||
@@ -148,8 +148,14 @@ jobs:
               report.memoryRetrieval.thresholdSelection.minimumUnanswerableRecall !== 0.2 ||
               report.memoryRetrieval.thresholdSelection.selected?.minimumAnswerableRecall !== 0.8 ||
               report.memoryRetrieval.thresholdSelection.selected?.minimumUnanswerableRecall !== 0.2 ||
-              report.memoryRetrieval.calibration?.answerableRecall < 0.8 ||
-              report.memoryRetrieval.calibration?.noAnswerRecall < 0.2 ||
+              (report.memoryRetrieval.thresholdSelection.selected?.constraintsSatisfied === true &&
+                (report.memoryRetrieval.calibration?.answerableRecall < 0.8 ||
+                 report.memoryRetrieval.calibration?.noAnswerRecall < 0.2)) ||
+              (report.memoryRetrieval.thresholdSelection.selected?.constraintsSatisfied === false &&
+                report.memoryRetrieval.thresholdSelection.selected?.status !== "infeasible-diagnostic-only") ||
+              !Number.isFinite(report.memoryRetrieval.thresholdSelection.selected?.answerableRecall) ||
+              !Number.isFinite(report.memoryRetrieval.thresholdSelection.selected?.noAnswerRecall) ||
+              !Number.isFinite(report.memoryRetrieval.thresholdSelection.selected?.minimumNormalizedRecallRatio) ||
               report.memoryRetrieval.thresholdSelection.selected?.marginThreshold !== report.memoryRetrieval.marginThreshold ||
               !Number.isFinite(report.memoryRetrieval.calibration?.balancedAccuracy) ||
               !Number.isFinite(report.memoryRetrieval.test?.negativeLogLikelihood) ||

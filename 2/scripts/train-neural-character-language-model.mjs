@@ -17,7 +17,8 @@ import {
 } from "./training-source-coverage.mjs";
 import {
   prepareMotV111TrainingCorpus,
-  buildMotAssetSha256Index
+  buildMotAssetSha256Index,
+  selectMotTrainingReadyAssets
 } from "./audit-mot-v1-11-public-corpus.mjs";
 import {
   INDICCORP_V2_COMMIT,
@@ -483,12 +484,30 @@ for (const item of motRows) {
   motSeenHashes.add(textHash);
   motDocuments.push(item);
 }
-const motTrainingLanguages = new Set(motDocuments.map(item => item.language));
-if (motTrainingLanguages.size !== motReport.targetLanguages.length ||
-    motReport.targetLanguages.some(language => !motTrainingLanguages.has(language)) ||
-    motReport.targetLanguages.some(language =>
-      motDocuments.filter(item => item.language === language).length < 32)) {
-  throw new Error("MOT no aportó al menos 32 documentos únicos train-only en cada idioma cuyo asset superó todos los controles.");
+const postDedupDocumentCounts = Object.fromEntries(
+  motReport.targetLanguages.map(language => [
+    language, motDocuments.filter(item => item.language === language).length
+  ])
+);
+const postDedupSelection = selectMotTrainingReadyAssets(
+  motReport.assets, postDedupDocumentCounts, 32
+);
+const postDedupExcludedAssets = postDedupSelection.insufficientAssets;
+const motTrainingLanguages = new Set(
+  postDedupSelection.readyAssets.map(item => item.baseLanguage)
+);
+motDocuments = motDocuments.filter(item => motTrainingLanguages.has(item.language));
+if (motTrainingLanguages.size === 0 ||
+    motTrainingLanguages.size !== postDedupSelection.readyAssets.length ||
+    motDocuments.some(item => !motTrainingLanguages.has(item.language))) {
+  const error = new Error(
+    "ningún idioma MOT conservó al menos 32 documentos únicos train-only tras deduplicar contra otras fuentes."
+  );
+  error.failedAssets = [
+    ...(motReport.failedAssets ?? []),
+    ...postDedupExcludedAssets
+  ];
+  throw error;
 }
 motMetadata = {
   status: "admitted-to-training-input",
@@ -500,13 +519,16 @@ motMetadata = {
   validArticleDocuments: motReport.totals.validArticleDocuments,
   verifiedArchiveCount: motReport.verifiedArchiveAssets.length,
   auditedAssetCount: (motReport.auditedAssets ?? motReport.assets).length,
-  trainingAssetCount: motReport.assets.length,
+  trainingAssetCount: motTrainingLanguages.size,
   duplicateTrainingTextsRejected: motDuplicateTrainingTextsRejected,
   calibrationOrTestOverlapRejected: motCalibrationOrTestOverlapRejected,
   assetSha256: motAssetSha256,
   admittedDocumentsByLanguage: Object.fromEntries([...motTrainingLanguages].sort()
     .map(language => [language, motDocuments.filter(item => item.language === language).length])),
-  failedAssets: motReport.failedAssets ?? []
+  failedAssets: [
+    ...(motReport.failedAssets ?? []),
+    ...postDedupExcludedAssets
+  ]
 };
 } catch (error) {
   motDocuments = [];

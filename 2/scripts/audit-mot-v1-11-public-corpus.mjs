@@ -216,6 +216,11 @@ export function validateMotArticleMetadata(data, expectedSiteLanguageCode) {
   }
 }
 
+/** A non-article JSON payload is excluded, never admitted to article training. */
+export function isMotNonArticleRecord(metadata) {
+  return metadata?.valid === false && metadata.reason === "not-an-article";
+}
+
 export function parseMotTarVerboseListingLine(line) {
   invariant(typeof line === "string", "el listado verbose contiene una línea inválida.");
   const match = line.match(/^(\S+)\s+\S+\s+(\d+)\s+\S+\s+\S+\s+(.+)$/u);
@@ -495,7 +500,10 @@ async function auditArticleDirectory(articleDirectory, expectedSiteLanguageCode,
         if (!metadata.valid) {
           counts.metadataReasonCounts[metadata.reason] =
             (counts.metadataReasonCounts[metadata.reason] ?? 0) + 1;
-          if (metadata.reason === "not-an-article") counts.nonArticleJsonDocuments += 1;
+          if (isMotNonArticleRecord(metadata)) {
+            counts.nonArticleJsonDocuments += 1;
+            continue;
+          }
           if (metadata.reason === "site-language-mismatch") counts.siteLanguageMismatches += 1;
           if (metadata.reason === "missing-source-url") counts.missingSourceUrls += 1;
           if (metadata.reason === "invalid-source-url") counts.invalidSourceUrls += 1;
@@ -609,6 +617,8 @@ async function auditAsset(spec, releaseAsset, privateRoot, onValidArticle, downl
     articleFiles: 0,
     validArticleDocuments: 0,
     invalidArticleDocuments: 0,
+    invalidJsonDocuments: 0,
+    nonArticleJsonDocuments: 0,
     shortOrEmptyArticles: 0,
     siteLanguageMismatches: 0,
     missingSourceUrls: 0,
@@ -625,8 +635,9 @@ async function auditAsset(spec, releaseAsset, privateRoot, onValidArticle, downl
   }
   invariant(aggregate.validArticleDocuments > 0,
     "el asset no aporta textos article útiles.");
-  invariant(aggregate.validHttpsSourceUrls === aggregate.articleFiles - aggregate.invalidArticleDocuments,
-    "el recuento de URL HTTPS no concilia con los artículos inspeccionados.");
+  invariant(aggregate.validHttpsSourceUrls ===
+    aggregate.articleFiles - aggregate.invalidArticleDocuments - aggregate.nonArticleJsonDocuments,
+    "el recuento de URL HTTPS no concilia con los artículos inspeccionados y JSON excluidos.");
   await rm(archivePath, { force: true });
   await rm(extractionPath, { recursive: true, force: true });
   return {
@@ -696,6 +707,8 @@ async function executeMotV111({
       articleFiles: sum.articleFiles + item.articleFiles,
       validArticleDocuments: sum.validArticleDocuments + item.validArticleDocuments,
       invalidArticleDocuments: sum.invalidArticleDocuments + item.invalidArticleDocuments,
+      invalidJsonDocuments: sum.invalidJsonDocuments + item.invalidJsonDocuments,
+      nonArticleJsonDocuments: sum.nonArticleJsonDocuments + item.nonArticleJsonDocuments,
       shortOrEmptyArticles: sum.shortOrEmptyArticles + item.shortOrEmptyArticles,
       siteLanguageMismatches: sum.siteLanguageMismatches + item.siteLanguageMismatches,
       missingSourceUrls: sum.missingSourceUrls + item.missingSourceUrls,
@@ -706,7 +719,8 @@ async function executeMotV111({
       unicodeCodePoints: sum.unicodeCodePoints + item.unicodeCodePoints
     }), {
       compressedBytes:0,uncompressedBytes:0,articleFiles:0,validArticleDocuments:0,
-      invalidArticleDocuments:0,shortOrEmptyArticles:0,siteLanguageMismatches:0,
+      invalidArticleDocuments:0,invalidJsonDocuments:0,nonArticleJsonDocuments:0,
+      shortOrEmptyArticles:0,siteLanguageMismatches:0,
       missingSourceUrls:0,invalidSourceUrls:0,validHttpsSourceUrls:0,
       publishedDatesPresent:0,paragraphs:0,unicodeCodePoints:0
     });

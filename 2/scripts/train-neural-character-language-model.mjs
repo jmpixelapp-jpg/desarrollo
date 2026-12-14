@@ -62,6 +62,28 @@ const artifactDirectory = process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR;
 const externalPackagePath = process.env.COMPRENSION30_EXTERNAL_PACKAGE;
 
 function sha256(value) { return createHash("sha256").update(value, "utf8").digest("hex"); }
+function summarizeMotValidationFailure(error) {
+  const prefix = "se detectaron metadatos MOT no admitidos: ";
+  if (typeof error?.message !== "string" || !error.message.startsWith(prefix)) return null;
+  try {
+    const raw = JSON.parse(error.message.slice(prefix.length));
+    const numericKeys = [
+      "invalidJsonDocuments", "nonArticleJsonDocuments",
+      "siteLanguageMismatches", "missingSourceUrls", "invalidSourceUrls"
+    ];
+    const summary = Object.fromEntries(numericKeys.map(key => [
+      key, Number.isSafeInteger(raw[key]) && raw[key] >= 0 ? raw[key] : 0
+    ]));
+    summary.metadataReasonCounts = raw.metadataReasonCounts &&
+      typeof raw.metadataReasonCounts === "object" && !Array.isArray(raw.metadataReasonCounts)
+      ? Object.fromEntries(Object.entries(raw.metadataReasonCounts).filter(([key, value]) =>
+          /^[a-z-]{1,40}$/u.test(key) && Number.isSafeInteger(value) && value >= 0))
+      : {};
+    return summary;
+  } catch {
+    return null;
+  }
+}
 function parseJsonl(source, label) {
   const lines = source.split(/\r?\n/u);
   if (lines.at(-1) === "") lines.pop();
@@ -405,7 +427,8 @@ let motMetadata = {
   assetSha256: {},
   admittedDocumentsByLanguage: {},
   downloadConcurrency: null,
-  downloadStrategy: null
+  downloadStrategy: null,
+  failureValidationCounts: null
 };
 if (includeMotTraining) {
 try {
@@ -524,12 +547,14 @@ motMetadata = {
     ? error.name : "Error";
   motMetadata.failureErrorCode = typeof error?.code === "string" && /^[A-Z0-9_]{1,24}$/u.test(error.code)
     ? error.code : null;
+  motMetadata.failureValidationCounts = summarizeMotValidationFailure(error);
   process.stderr.write("MOT optional-source diagnostic: " + JSON.stringify({
     failureClass: motMetadata.failureClass,
     failureStage: motMetadata.failureStage,
     failureAsset: motMetadata.failureAsset,
     failureErrorName: motMetadata.failureErrorName,
-    failureErrorCode: motMetadata.failureErrorCode
+    failureErrorCode: motMetadata.failureErrorCode,
+    failureValidationCounts: motMetadata.failureValidationCounts
   }) + "\n");
 }
 }
@@ -1646,6 +1671,7 @@ const report = {
   motTrainingFailureAsset: motMetadata.failureAsset ?? null,
   motTrainingFailureErrorName: motMetadata.failureErrorName ?? null,
   motTrainingFailureErrorCode: motMetadata.failureErrorCode ?? null,
+  motTrainingFailureValidationCounts: motMetadata.failureValidationCounts ?? null,
   motDatasetVersion: motMetadata.datasetVersion,
   motLicense: motMetadata.license,
   motTrainingDocuments: motMetadata.admittedDocuments,

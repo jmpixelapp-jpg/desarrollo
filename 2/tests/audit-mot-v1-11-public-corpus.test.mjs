@@ -13,6 +13,7 @@ import {
   parseMotTarVerboseListingLine,
   validateMotTarArchiveListing,
   validateMotArticleMetadata,
+  isMotNonArticleRecord,
   validateMotDeclaredContentLength,
   summarizeMotParagraphs,
   extractMotTrainingText,
@@ -168,7 +169,11 @@ test("MOT article admission requires exact article type, exact ISO-639-3 and HTT
     publishedDatePresent: true
   });
   assert.equal(validateMotArticleMetadata(valid, "kor").reason, "site-language-mismatch");
-  assert.equal(validateMotArticleMetadata({ ...valid, content_type: "video" }, "cmn").reason, "not-an-article");
+  const nonArticle = validateMotArticleMetadata({ ...valid, content_type: "video" }, "cmn");
+  assert.equal(nonArticle.reason, "not-an-article");
+  assert.equal(isMotNonArticleRecord(nonArticle), true);
+  assert.equal(isMotNonArticleRecord(validateMotArticleMetadata(valid, "kor")), false);
+  assert.equal(isMotNonArticleRecord(validateMotArticleMetadata({ ...valid, url: "" }, "cmn")), false);
   assert.equal(validateMotArticleMetadata({ ...valid, url: "http://www.voachinese.com/a/1" }, "cmn").reason, "invalid-source-url");
   assert.equal(validateMotArticleMetadata({ ...valid, url: "https://user:pass@www.voachinese.com/a/1" }, "cmn").reason, "invalid-source-url");
   assert.equal(validateMotArticleMetadata({ ...valid, url: "" }, "cmn").reason, "missing-source-url");

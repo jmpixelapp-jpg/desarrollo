@@ -308,9 +308,15 @@ const memoryAblationCandidate=candidateTestMetrics.find(candidate=>
   candidate.config.priorContextSamplingStrategy==="recent-tail-v1"
 );
 if(!memoryAblationCandidate)throw new Error("Memory weak labels require the recent-tail-v1 candidate used to construct their prior-context anchors.");
+const memoryLabelContextBudget=externalAdmissionReport?.memoryWeakLabeling?.contextSampler;
+if(memoryLabelContextBudget?.maxTokens!==memoryAblationCandidate.config.maxTokens-2||
+   memoryLabelContextBudget?.modelMaxTokens!==memoryAblationCandidate.config.maxTokens||
+   memoryLabelContextBudget?.languageConditionTokens!==2){
+  throw new Error("Memory weak labels must use exactly the prior/current token budget left after the two language-conditioning tokens.");
+}
 const memoryAblationCandidateTestMetrics=memoryAblationCandidate.testMetrics;
 let memoryWeakLabelAblation={
-  status:memoryCueOnlyAblation.eligibleExamples>0?"paired-ablation-ready":"not-applicable-no-v3-prior-context-memory-labels",
+  status:memoryCueOnlyAblation.eligibleExamples>0?"paired-ablation-ready":"not-applicable-no-v4-prior-context-memory-labels",
   method:"same training examples, seed and hyperparameters; cue-only labels versus cue-or-prior-context-anchor labels under the label-compatible recent-tail-v1 sampler",
   selectionSplit:"calibration-threshold-fit-only",testUsedForSelection:false,baselineCheckpointExported:false,
   training:{
@@ -322,6 +328,9 @@ let memoryWeakLabelAblation={
     baselineMemoryPositiveTrainingExamples:cueOnlyTrainingForModel.filter(example=>example.task==="memory"&&example.label==="signal-present").length,
     sameExampleIds:true,sameSeed:memoryAblationCandidate.config.seed,sameHyperparameters:true,
     contextSamplingStrategy:memoryAblationCandidate.config.priorContextSamplingStrategy,
+    contextTokenBudget:memoryLabelContextBudget.maxTokens,
+    modelMaxTokens:memoryLabelContextBudget.modelMaxTokens,
+    languageConditionTokens:memoryLabelContextBudget.languageConditionTokens,
     candidateSelectedByCalibration:memoryAblationCandidate.engine===engine
   },
   baseline:null,
@@ -558,7 +567,7 @@ const report={
   evaluationDocuments:new Set(evaluation.map(x=>x.provenance.workId)).size,
   trainingExamples:trainingForModel.length,trainingExamplesOriginal:training.length,weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,modelConsumedTrainingExamples:model.training.examplesSeen,augmentedLabelExampleCount,weakEvidenceWindowsByTask:weakEvidenceAugmentation.byTask,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
   calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
-  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,memoryAblationBaselineOperations:memoryAblationBaselineEpochs>0?cueOnlyTrainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*memoryAblationBaselineEpochs:0,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateCount:candidateEpochs.length+(memoryAblationBaselineEpochs>0?1:0),candidateEpochs,memoryAblationBaselineEpochs,candidateContextSamplingProfiles,contextSamplingAblation:"recent-tail-v1-vs-global-plus-recent-v2",windowPolicy:"preserve-96-token-current-context-and-cover-distant-plus-recent-history"},
+  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,memoryAblationBaselineOperations:memoryAblationBaselineEpochs>0?cueOnlyTrainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*memoryAblationBaselineEpochs:0,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateCount:candidateEpochs.length+(memoryAblationBaselineEpochs>0?1:0),candidateEpochs,memoryAblationBaselineEpochs,candidateContextSamplingProfiles,contextSamplingAblation:"recent-tail-v1-vs-global-plus-recent-v2",windowPolicy:"preserve-94-prior-current-tokens-plus-2-language-conditioning-tokens"},
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,
   positiveClassSupportByTask,positiveClassSupportByTaskLanguageVariant,calibrationPositiveSupportReadyByTask,calibrationMinimumPositiveSupport:5,
   calibrationDiscriminationByTask,evaluationDiscriminationByTask,trainingLoss:model.training.finalTrainingLoss,

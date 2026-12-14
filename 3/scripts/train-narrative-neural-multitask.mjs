@@ -193,8 +193,11 @@ const candidateContextSamplingProfiles=contextSamplingExperimentEligible
       {name:"global-plus-recent-v2",priorContextSamplingStrategy:"global-plus-recent-v2"}
     ]
   : [{name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"}];
-const candidateEpochs=candidateContextSamplingProfiles.map(()=>2);
-const memoryAblationBaselineEpochs=memoryCueOnlyAblation.eligibleExamples>0?2:0;
+// The preceding paired run showed identical cue-only/cue+anchor test predictions at two epochs.
+// Extend optimization to three epochs for every sampler candidate; the paired cue-only arm
+// uses the selected candidate's exact config, so the label ablation remains compute-matched.
+const candidateEpochs=candidateContextSamplingProfiles.map(()=>3);
+const memoryAblationBaselineEpochs=memoryCueOnlyAblation.eligibleExamples>0?3:0;
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0)+memoryAblationBaselineEpochs;
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   trainingExamples:trainingForModel.length,

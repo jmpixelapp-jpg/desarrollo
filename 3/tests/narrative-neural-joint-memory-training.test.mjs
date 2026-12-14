@@ -63,6 +63,14 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.ok(result.report.encoderUpdate.supervisedStates>=16);
   assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
   assert.equal(result.retrieval.exportArtifact().encoderModelVersion,result.encoder.encoderModelVersion);
+  const retrieved=result.retrieval.retrieve(result.encoder,"¿Dónde guarda Mara la llave de bronce?",[
+    {id:"key",text:"Mara guarda la llave de bronce en el cajón cerrado."},
+    {id:"road",text:"Luis camina por el sendero junto al río."}
+  ],"es","es-ES");
+  assert.equal(retrieved.ranked.length,2);
+  assert.ok(retrieved.ranked.every(item=>Number.isFinite(item.score)&&item.score>=0&&item.score<=1));
+  assert.equal(retrieved.ranked[0].id,"key");
+  assert.equal(retrieved.abstained,!retrieved.answerable);
   assert.ok(Number.isFinite(result.report.initialRetrievalTrainingLoss));
   assert.ok(Number.isFinite(result.report.finalRetrievalTrainingLoss));
   assert.ok(result.report.finalRetrievalTrainingLoss < result.report.initialRetrievalTrainingLoss,

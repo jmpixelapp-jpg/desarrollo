@@ -917,25 +917,28 @@ const report={
 await mkdir(outputDir,{recursive:true,mode:privateArtifacts?0o700:0o755});
 const modelPath=join(outputDir,"comprension30-neural-model.json");
 const reportPath=join(outputDir,"comprension30-neural-training-report.json");
-await writeFile(modelPath,JSON.stringify(model,null,2)+"\\n",{mode:privateArtifacts?0o600:0o644});
+await writeFile(modelPath,JSON.stringify(model,null,2)+"\n",{mode:privateArtifacts?0o600:0o644});
 if(statefulEngineForCheckpoint){
   const statefulModelPath=join(outputDir,"comprension30-stateful-neural-model.json");
   await writeFile(statefulModelPath,JSON.stringify(statefulEngineForCheckpoint.exportArtifact(),null,2)+"\\n",
     {mode:privateArtifacts?0o600:0o644});
+  if(privateArtifacts)await chmod(statefulModelPath,0o600);
   if(statefulArchitectureComparison?.candidate){
-    statefulArchitectureComparison.candidate.checkpointPersisted:true;
+    statefulArchitectureComparison.candidate.checkpointPersisted=true;
     statefulArchitectureComparison.candidate.checkpointScope=privateArtifacts?"private-ephemeral":"project-artifact";
   }
 }
 if(jointMemoryEncoder&&jointMemoryRetrieval){
   const jointEncoderPath=join(outputDir,"comprension30-joint-memory-encoder.json");
   const jointRetrievalPath=join(outputDir,"comprension30-joint-memory-retrieval.json");
-  await writeFile(jointEncoderPath,JSON.stringify(jointMemoryEncoder.exportArtifact(),null,2)+"\\n",{mode:0o600});
+  await writeFile(jointEncoderPath,JSON.stringify(jointMemoryEncoder.exportArtifact(),null,2)+"\n",{mode:0o600});
   await writeFile(jointRetrievalPath,JSON.stringify(jointMemoryRetrieval.exportArtifact(),null,2)+"\\n",{mode:0o600});
+  await chmod(jointEncoderPath,0o600);
+  await chmod(jointRetrievalPath,0o600);
   jointMemoryIntegration.checkpointPersisted=true;
   jointMemoryIntegration.checkpointScope="private-ephemeral";
 }
-await writeFile(reportPath,JSON.stringify(report,null,2)+"\\n",{mode:privateArtifacts?0o600:0o644});
+await writeFile(reportPath,JSON.stringify(report,null,2)+"\n",{mode:privateArtifacts?0o600:0o644});
 if(privateArtifacts){await chmod(modelPath,0o600);await chmod(reportPath,0o600);await chmod(outputDir,0o700);}
 console.log(JSON.stringify({
   status:"trained-calibrated-and-evaluated",modelVersion:report.modelVersion,architecture:report.model,

@@ -402,7 +402,8 @@ let motMetadata = {
   duplicateTrainingTextsRejected: 0,
   calibrationOrTestOverlapRejected: 0,
   assetSha256: {},
-  admittedDocumentsByLanguage: {}
+  admittedDocumentsByLanguage: {},
+  failedAssets: []
 };
 if (includeMotTraining) {
 try {
@@ -426,7 +427,10 @@ if (motReport.status !== "sha-pinned-article-audit-passed-train-only-sample-prep
     motReport.trainingEligibility !== "admitted-train-only-after-current-run-gates" ||
     motReport.articleLanguageAndHttpsGatesPassed !== true ||
     motReport.license !== "CC-BY-4.0" ||
-    motReport.targetLanguages.length !== 9 ||
+    !Array.isArray(motReport.targetLanguages) ||
+    motReport.targetLanguages.length < 1 ||
+    !Array.isArray(motReport.assets) ||
+    motReport.assets.length !== motReport.targetLanguages.length ||
     !motAcquisition.preparedTrainingPath) {
   throw new Error("MOT v1.11 no superó los controles de release, hash, licencia, idioma de sitio y URL HTTPS.");
 }
@@ -477,11 +481,11 @@ for (const item of motRows) {
   motDocuments.push(item);
 }
 const motTrainingLanguages = new Set(motDocuments.map(item => item.language));
-if (motTrainingLanguages.size !== 9 ||
+if (motTrainingLanguages.size !== motReport.targetLanguages.length ||
     motReport.targetLanguages.some(language => !motTrainingLanguages.has(language)) ||
     motReport.targetLanguages.some(language =>
       motDocuments.filter(item => item.language === language).length < 32)) {
-  throw new Error("MOT no aportó al menos 32 documentos únicos train-only en cada uno de sus nueve idiomas.");
+  throw new Error("MOT no aportó al menos 32 documentos únicos train-only en cada idioma cuyo asset superó todos los controles.");
 }
 motMetadata = {
   status: "admitted-to-training-input",
@@ -495,7 +499,8 @@ motMetadata = {
   calibrationOrTestOverlapRejected: motCalibrationOrTestOverlapRejected,
   assetSha256: motAssetSha256,
   admittedDocumentsByLanguage: Object.fromEntries([...motTrainingLanguages].sort()
-    .map(language => [language, motDocuments.filter(item => item.language === language).length]))
+    .map(language => [language, motDocuments.filter(item => item.language === language).length])),
+  failedAssets: motReport.failedAssets ?? []
 };
 } catch (error) {
   motDocuments = [];
@@ -1568,6 +1573,8 @@ const report = {
   motCalibrationOrTestOverlapRejected: motMetadata.calibrationOrTestOverlapRejected,
   motAssetSha256: motMetadata.assetSha256,
   motTrainingDocumentsByLanguage: motMetadata.admittedDocumentsByLanguage,
+  motFailedAssets: motMetadata.failedAssets ?? [],
+  motFailedAssetCount: (motMetadata.failedAssets ?? []).length,
   indicDatasetVersion: indicMetadata.datasetVersion,
   indicSourceTreeSha: indicMetadata.sourceTreeSha,
   indicIntegrityVerification: indicMetadata.integrityVerification,

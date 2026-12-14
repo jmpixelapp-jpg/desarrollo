@@ -304,10 +304,15 @@ const discriminationByTask = evaluation => Object.fromEntries(tasks.map(task => 
 }));
 const calibrationDiscriminationByTask=discriminationByTask(thresholdFitCalibrationMetrics);
 const evaluationDiscriminationByTask=discriminationByTask(metrics);
+const memoryAblationCandidate=candidateTestMetrics.find(candidate=>
+  candidate.config.priorContextSamplingStrategy==="recent-tail-v1"
+);
+if(!memoryAblationCandidate)throw new Error("Memory weak labels require the recent-tail-v1 candidate used to construct their prior-context anchors.");
+const memoryAblationCandidateTestMetrics=memoryAblationCandidate.testMetrics;
 let memoryWeakLabelAblation={
-  status:memoryCueOnlyAblation.eligibleExamples>0?"paired-ablation-ready":"not-applicable-no-v2-prior-context-memory-labels",
-  method:"same training examples, seed, selected context sampler and hyperparameters; cue-only labels versus cue-or-distinctive-lexical-anchor labels",
-  selectionSplit:"calibration",testUsedForSelection:false,baselineCheckpointExported:false,
+  status:memoryCueOnlyAblation.eligibleExamples>0?"paired-ablation-ready":"not-applicable-no-v3-prior-context-memory-labels",
+  method:"same training examples, seed and hyperparameters; cue-only labels versus cue-or-prior-context-anchor labels under the label-compatible recent-tail-v1 sampler",
+  selectionSplit:"calibration-threshold-fit-only",testUsedForSelection:false,baselineCheckpointExported:false,
   training:{
     eligiblePriorContextMemoryExamples:memoryCueOnlyAblation.eligibleExamples,
     examplesWithChangedLabels:memoryCueOnlyAblation.changedExamples,
@@ -315,21 +320,22 @@ let memoryWeakLabelAblation={
     cueOnlyPositiveExamples:memoryCueOnlyAblation.cueOnlyPositiveExamples,
     candidateMemoryPositiveTrainingExamples:trainingForModel.filter(example=>example.task==="memory"&&example.label==="signal-present").length,
     baselineMemoryPositiveTrainingExamples:cueOnlyTrainingForModel.filter(example=>example.task==="memory"&&example.label==="signal-present").length,
-    sameExampleIds:true,sameSeed:selected.config.seed,sameHyperparameters:true,
-    contextSamplingStrategy:selected.config.priorContextSamplingStrategy
+    sameExampleIds:true,sameSeed:memoryAblationCandidate.config.seed,sameHyperparameters:true,
+    contextSamplingStrategy:memoryAblationCandidate.config.priorContextSamplingStrategy,
+    candidateSelectedByCalibration:memoryAblationCandidate.engine===engine
   },
   baseline:null,
   candidate:{
-    memory:discriminationByTask(metrics).memory,
-    calibrationMemory:discriminationByTask(thresholdFitCalibrationMetrics).memory,
-    testByAnnotationRule:Object.fromEntries(Object.entries(metrics.byTaskAnnotationRule)
+    memory:discriminationByTask(memoryAblationCandidateTestMetrics).memory,
+    calibrationMemory:discriminationByTask(memoryAblationCandidate.metrics).memory,
+    testByAnnotationRule:Object.fromEntries(Object.entries(memoryAblationCandidateTestMetrics.byTaskAnnotationRule)
       .filter(([key])=>key.startsWith("memory/")).map(([key,value])=>[key,value])),
-    testByLanguageVariant:Object.fromEntries(Object.entries(metrics.byTaskLanguageVariant)
+    testByLanguageVariant:Object.fromEntries(Object.entries(memoryAblationCandidateTestMetrics.byTaskLanguageVariant)
       .filter(([key])=>key.startsWith("memory/")).map(([key,value])=>[key,value]))
   }
 };
 if(memoryCueOnlyAblation.eligibleExamples>0){
-  const cueOnlyModel=NarrativeNeuralSequenceEngine.train(cueOnlyTrainingForModel,selected.config);
+  const cueOnlyModel=NarrativeNeuralSequenceEngine.train(cueOnlyTrainingForModel,memoryAblationCandidate.config);
   if(cueOnlyModel.exportArtifact().training.examplesSeen!==trainingForModel.length){
     throw new Error("Cue-only memory baseline did not consume the exact paired training example count.");
   }
@@ -351,9 +357,9 @@ if(memoryCueOnlyAblation.eligibleExamples>0){
     },
     comparison:{
       testExamples:cueOnlyTestMetrics.byTask.memory.examples,
-      candidateTestExamples:metrics.byTask.memory.examples,
+      candidateTestExamples:memoryAblationCandidateTestMetrics.byTask.memory.examples,
       identicalTestSet:true,
-      testExamplesReconciled:cueOnlyTestMetrics.byTask.memory.examples===metrics.byTask.memory.examples,
+      testExamplesReconciled:cueOnlyTestMetrics.byTask.memory.examples===memoryAblationCandidateTestMetrics.byTask.memory.examples,
       baselineTrainingExamples:cueOnlyTrainingForModel.length,
       candidateTrainingExamples:trainingForModel.length,
       identicalTrainingExampleIds:cueOnlyTrainingForModel.length===trainingForModel.length&&cueOnlyTrainingForModel.every((example,index)=>example.id===trainingForModel[index]?.id),

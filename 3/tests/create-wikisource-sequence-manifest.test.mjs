@@ -340,3 +340,38 @@ test("writes sequence manifests inside an explicitly configured private runner w
     await rm(privateRoot, { recursive: true, force: true });
   }
 });
+
+test("still rejects duplicate explicit positive chapter indexes within a work", () => {
+  const first = record(711);
+  const second = record(712);
+  for (const item of [first, second]) {
+    item.baseLanguage = "bn";
+    item.creator = "Historical Author";
+    item.title = "Ordered historical work";
+    item.workTitle = "Ordered historical work";
+    item.chapterOrder = 2;
+    item.sourceUrl = "https://bn.wikisource.org/wiki/Ordered_historical_work";
+  }
+  assert.throws(() => createWikisourceSequenceManifest([first, second], "2026-12-14"),
+    /índice de capítulo duplicado/u);
+});
+
+test("keeps multiple unnumbered source pages in one work without inventing chapter order", () => {
+  const first = record(701);
+  const second = record(702);
+  for (const item of [first, second]) {
+    item.baseLanguage = "ar";
+    item.creator = "Historical Author";
+    item.title = "Unnumbered historical work";
+    item.workTitle = "Unnumbered historical work";
+    item.sourceUrl = "https://ar.wikisource.org/wiki/Unnumbered_historical_work";
+  }
+  const manifest = createWikisourceSequenceManifest([first, second], "2026-12-14");
+  assert.equal(manifest.privacyReviews.length, 1);
+  assert.equal(manifest.records[0].workId, manifest.records[1].workId);
+  assert.deepEqual(manifest.records.map(item => item.sequenceIndex), [0, 0]);
+  assert.equal(manifest.continuityEvidence.train.multiChapterWorks, 0);
+  assert.equal(manifest.continuityEvidence.train.recordsWithPriorChapter, 0);
+  assert.equal(manifest.memoryContinuityEvaluation.status,
+    "not-evaluable-insufficient-interchapter-coverage");
+});

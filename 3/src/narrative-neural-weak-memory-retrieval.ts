@@ -1,0 +1,168 @@
+import type { NarrativeNeuralExample } from "./narrative-neural-engine.js";
+
+export interface NarrativeNeuralWeakMemoryFragment {
+  readonly fragmentId: string;
+  readonly text: string;
+  readonly sequenceIndex: number;
+  readonly candidate: boolean;
+  readonly evidenceId: string;
+  readonly answer: boolean;
+}
+export interface NarrativeNeuralWeakMemoryRecord {
+  readonly queryId: string;
+  readonly sourceId: string;
+  readonly workId: string;
+  readonly language: string;
+  readonly variant: string;
+  readonly continuityId: string;
+  readonly split: "train" | "calibration" | "test";
+  readonly origin: "external-corpus" | "project-original";
+  readonly rightsVerified: true;
+  readonly rightsEvidenceUrl?: string;
+  readonly licenseId?: string;
+  readonly annotation: {
+    readonly status: "weak-label";
+    readonly ruleId: string;
+    readonly queryEvidenceId: string;
+    readonly reviewerReferences: readonly string[];
+  };
+  readonly fragments: readonly NarrativeNeuralWeakMemoryFragment[];
+  readonly query: { readonly text: string; readonly sequenceIndex: number };
+  readonly answerable: boolean;
+}
+export interface NarrativeNeuralWeakMemoryRetrievalReport {
+  readonly generatedBySplit: Readonly<Record<"train"|"calibration"|"test",number>>;
+  readonly answerableBySplit: Readonly<Record<"train"|"calibration"|"test",number>>;
+  readonly unanswerableBySplit: Readonly<Record<"train"|"calibration"|"test",number>>;
+  readonly ambiguousQueries: number;
+  readonly goldEvaluation: false;
+  readonly productionEligible: false;
+  readonly rawTextPublished: false;
+}
+export interface NarrativeNeuralWeakMemoryRetrievalOptions {
+  readonly allowProjectOriginalWeakLabels?: boolean;
+  readonly maxQueriesPerSplit?: Partial<Record<"train"|"calibration"|"test",number>>;
+}
+const RULE="prior-context-lexical-anchor-or-unique-entity-reference-v5";
+const STOP=new Set(["a","al","de","del","el","la","las","los","un","una","unos","unas","y","o","en","por","para","con","sin","que","se","su","sus","the","a","an","and","or","of","to","in","on","at","is","was","were","be","as","it","he","she","they","his","her","their","this","that","from","by"]);
+function tokens(text:string,locale:string):string[]{
+  const normalized=text.normalize("NFKC").toLocaleLowerCase("und");
+  try{
+    return Array.from(new Intl.Segmenter(locale,{granularity:"word"}).segment(normalized))
+      .filter(part=>part.isWordLike).map(part=>part.segment).filter(token=>Array.from(token).length>1&&!STOP.has(token));
+  }catch{return normalized.match(/[\p{L}\p{M}\p{N}]{2,}/gu)??[];}
+}
+function invariant(ok:unknown,message:string):asserts ok{if(!ok)throw new TypeError(message);}
+type Split="train"|"calibration"|"test";
+type WorkGroup={first:NarrativeNeuralExample;items:Array<{example:NarrativeNeuralExample;inputOrder:number}>};
+function stableSample<T extends {answerable:boolean}>(items:T[],limit:number):T[]{
+  if(items.length<=limit)return items;
+  const positives=items.filter(x=>x.answerable),negatives=items.filter(x=>!x.answerable);
+  const each=Math.min(positives.length,negatives.length,Math.floor(limit/2));
+  if(each>0)return [...positives.slice(0,each),...negatives.slice(0,each)].slice(0,limit);
+  return items.slice(0,limit);
+}
+export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
+  examples:readonly NarrativeNeuralExample[],
+  options:NarrativeNeuralWeakMemoryRetrievalOptions={}
+):Readonly<{records:readonly NarrativeNeuralWeakMemoryRecord[];report:NarrativeNeuralWeakMemoryRetrievalReport}>{
+  invariant(Array.isArray(examples),"Los ejemplos de memoria deben ser una lista.");
+  invariant(options&&typeof options==="object"&&!Array.isArray(options),"Opciones de memoria inválidas.");
+  const groups=new Map<string,WorkGroup>();
+  const seen=new Set<string>();
+  for(let index=0;index<examples.length;index++){
+    const ex=examples[index]!;
+    invariant(ex&&typeof ex==="object"&&typeof ex.text==="string"&&ex.text.trim().length>0&&ex.text.length<=16384,
+      "Ejemplo de memoria vacío o inválido.");
+    invariant(ex.provenance&&["train","calibration","test"].includes(ex.provenance.split),"Partición de memoria inválida.");
+    invariant(ex.continuity&&ex.continuity.continuityId===ex.provenance.workId&&
+      Number.isSafeInteger(ex.continuity.sequenceIndex)&&ex.continuity.sequenceIndex>=0,"La secuencia requiere continuidad y orden de obra verificados.");
+    invariant(ex.provenance.sequenceOrderKnown!==false,"El orden de la secuencia no está verificado.");
+    const p=ex.provenance as typeof ex.provenance & {sequenceOrderKnown?:boolean};
+    if(ex.provenance.origin==="external-corpus"){
+      invariant(ex.provenance.rightsVerified===true&&typeof ex.provenance.rightsEvidenceUrl==="string"&&
+        /^https:\/\//u.test(ex.provenance.rightsEvidenceUrl),"Los fragmentos externos requieren derechos revisados y evidencia HTTPS.");
+    }else if(ex.provenance.origin==="project-original"){
+      if(options.allowProjectOriginalWeakLabels!==true)continue;
+      invariant(ex.provenance.sourceId==="AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"&&
+        ex.provenance.licenseId==="project-created-internal"&&ex.provenance.rightsVerified===true,
+        "La supervisión interna requiere la colección original del proyecto y derechos verificados.");
+    }else throw new TypeError("El generador de memoria no admite datos sintéticos ni orígenes desconocidos.");
+    invariant(p.sequenceOrderKnown!==false,"El orden de la secuencia no está verificado.");
+    invariant(typeof ex.provenance.sourceId==="string"&&ex.provenance.sourceId.trim().length>0&&
+      typeof ex.provenance.workId==="string"&&ex.provenance.workId.trim().length>0,
+      "La procedencia de la obra es incompleta.");
+    const id=ex.id;
+    invariant(typeof id==="string"&&id.length>0&&!seen.has(id),"ID de ejemplo de memoria duplicado.");
+    seen.add(id);
+    const key=[ex.provenance.sourceId,ex.provenance.workId,ex.provenance.split,ex.language,ex.variant].join("\u0000");
+    let group=groups.get(key);
+    if(!group){group={first:ex,items:[]};groups.set(key,group);}
+    group.items.push({example:ex,inputOrder:index});
+  }
+  const candidates:Array<NarrativeNeuralWeakMemoryRecord>=[];
+  let ambiguousQueries=0;
+  for(const group of groups.values()){
+    const ordered=[...group.items].sort((a,b)=>{
+      const x=a.example.continuity!,y=b.example.continuity!;
+      if(x.sequenceIndex!==y.sequenceIndex)return x.sequenceIndex-y.sequenceIndex;
+      if(x.sequenceOffset!==undefined&&y.sequenceOffset!==undefined)return x.sequenceOffset-y.sequenceOffset;
+      if(x.sequenceOffset!==undefined)return -1;
+      if(y.sequenceOffset!==undefined)return 1;
+      return a.inputOrder-b.inputOrder;
+    });
+    const queryItem=ordered[ordered.length-1]!;
+    const prior=ordered.slice(0,-1);
+    if(prior.length<2)continue;
+    const queryTokens=new Set(tokens(queryItem.example.text,queryItem.example.variant));
+    if(queryTokens.size===0)continue;
+    const scored=prior.map(item=>{
+      const ts=new Set(tokens(item.example.text,item.example.variant));
+      const overlap=[...queryTokens].filter(token=>ts.has(token));
+      return {item,overlap};
+    }).filter(x=>x.overlap.length>0);
+    if(scored.length>1){ambiguousQueries+=1;continue;}
+    const answerable=scored.length===1;
+    const answerItem=answerable?scored[0]!.item:undefined;
+    const distractor=prior.find(item=>item!==answerItem);
+    if(!distractor)continue;
+    const selected=answerable?[answerItem!,distractor]:[prior[0]!,prior[1]!];
+    const first=group.first;
+    const p=first.provenance;
+    const sourceKey=p.sourceId+"-"+p.workId+"-"+p.split+"-"+queryItem.example.id;
+    candidates.push(Object.freeze({
+      queryId:"weak-memory-query-"+sourceKey,sourceId:p.sourceId,workId:p.workId,
+      language:first.language,variant:first.variant,continuityId:first.continuity!.continuityId,
+      split:p.split as Split,origin:p.origin as "external-corpus"|"project-original",rightsVerified:true,
+      ...(p.origin==="external-corpus"&&p.rightsEvidenceUrl?{rightsEvidenceUrl:p.rightsEvidenceUrl}:{}),
+      ...(p.origin==="project-original"?{licenseId:p.licenseId}:{}),
+      annotation:Object.freeze({status:"weak-label",ruleId:RULE,
+        queryEvidenceId:"query-evidence-"+sourceKey,reviewerReferences:Object.freeze([])}),
+      fragments:Object.freeze(selected.map((item,index)=>Object.freeze({
+        fragmentId:"memory-fragment-"+sourceKey+"-"+index,text:item.example.text,
+        sequenceIndex:item.example.continuity!.sequenceIndex,candidate:true,
+        evidenceId:"memory-evidence-"+sourceKey+"-"+index,answer:answerable&&item===answerItem
+      }))),
+      query:Object.freeze({text:queryItem.example.text,sequenceIndex:queryItem.example.continuity!.sequenceIndex+1}),
+      answerable
+    }));
+  }
+  const records:Array<NarrativeNeuralWeakMemoryRecord>=[];
+  const generatedBySplit={train:0,calibration:0,test:0};
+  const answerableBySplit={train:0,calibration:0,test:0};
+  const unanswerableBySplit={train:0,calibration:0,test:0};
+  for(const split of ["train","calibration","test"] as const){
+    const splitItems=candidates.filter(x=>x.split===split);
+    const limit=options.maxQueriesPerSplit?.[split]??Number.MAX_SAFE_INTEGER;
+    invariant(Number.isSafeInteger(limit)&&limit>=0&&limit<=100_000,"Límite de consultas por partición inválido.");
+    for(const record of stableSample(splitItems,limit)){
+      records.push(record);generatedBySplit[split]+=1;
+      if(record.answerable)answerableBySplit[split]+=1;else unanswerableBySplit[split]+=1;
+    }
+  }
+  return Object.freeze({records:Object.freeze(records),report:Object.freeze({
+    generatedBySplit:Object.freeze(generatedBySplit),answerableBySplit:Object.freeze(answerableBySplit),
+    unanswerableBySplit:Object.freeze(unanswerableBySplit),ambiguousQueries,
+    goldEvaluation:false as const,productionEligible:false as const,rawTextPublished:false as const
+  })});
+}

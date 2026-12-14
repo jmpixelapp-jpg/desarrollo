@@ -47,6 +47,10 @@ concurrency:
 
 jobs:
   acquire-admit-train:
+    # Current operational restriction: external sources may be consulted as references
+    # for original implementations, but no external corpus may be acquired or reused.
+    # Re-enable only after an explicit policy revision is recorded in the repository.
+    if: ${{ false }}
     name: Verify PD/CC0 works and reviewed transcription licenses; acquire and train
     runs-on: ubuntu-latest
     timeout-minutes: 45

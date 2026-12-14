@@ -57,6 +57,10 @@ El recibo agregado de ambas cabezas incluye `trainingCheckpoint.enabled=true`, `
 
 La prueba automatizada incorporada en `tests/train-massive-intent-neural-head.test.mjs` cubre la interrupción realista: ejecuta una época, reanuda hasta dos, hace un control continuo de dos épocas y compara los pesos de ambas cabezas, el historial de validación y las pérdidas. También comprueba que cambiar el contenido preparado invalida el checkpoint.
 
+## Reducción de asignaciones temporales del entrenamiento
+
+En los commits posteriores se reutilizan los buffers de características por fila en ambas cabezas; la cabeza de intención también reutiliza los buffers `deltaH` y `deltaX` de gradiente. Con el volumen de esta ejecución (333.906 ejemplos por cabeza) y diez épocas, el conteo calculado es de hasta 3.339.060 arrays de características evitados por cabeza y 6.678.120 arrays de gradiente evitados en la cabeza de intención. Es un conteo de asignaciones evitadas derivado de ejemplos × épocas, no una medición de tiempo ni una afirmación de aceleración porcentual. La equivalencia numérica y la suite completa deben continuar pasando.
+
 ## Privacidad, derechos y límites
 
 - Fuente: Amazon MASSIVE 1.1, CC BY 4.0; la atribución se conserva en el artefacto del modelo.

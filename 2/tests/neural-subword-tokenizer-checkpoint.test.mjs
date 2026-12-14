@@ -71,7 +71,8 @@ test("BPE tokenizer cache rejects tampered vocabulary/merges with a stale SHA-25
   const tokenizer = trainMultilingualSubwordTokenizer(documents, config);
   const checkpoint = createMultilingualTokenizerCheckpoint(tokenizer, documents, config);
   const tampered = structuredClone(checkpoint);
-  tampered.tokenizer.merges[0].token = "m:tampered";
+  const token = Object.keys(tampered.tokenizer.tokenText)[0];
+  tampered.tokenizer.tokenText[token] += "tampered";
   assert.throws(() => restoreMultilingualTokenizerCheckpoint(tampered, documents, config),
     /SHA-256/u);
 });

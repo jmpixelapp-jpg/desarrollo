@@ -9,7 +9,7 @@ import { hashNarrativeNeuralIdentity } from "./narrative-neural-memory-retrieval
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralProvenance, NarrativeNeuralSupervisionAnnotation, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.16.1" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.16.2" as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 50 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
@@ -104,9 +104,13 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   return bestThreshold;
 }
 
-export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-conditioned-input-conditioned-retention-gate-stateful-work-stream-elman-rnn-explicit-span-boundary-tokens-cross-span-truncated-bptt-multitask-global-gradient-clipping-sha256-source-scoped-canonical-work-and-adjudication-ledger-v15" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-conditioned-input-conditioned-retention-gate-stateful-work-stream-elman-rnn-explicit-span-boundary-tokens-cross-span-truncated-bptt-multitask-global-gradient-clipping-sha256-source-scoped-canonical-work-and-adjudication-ledger-v16" as const;
 /** Initial retention prior; v0.16.1 tests a less saturated gate to strengthen learning of token/context-specific retention. */
 export const NARRATIVE_NEURAL_STATE_CARRY_RATE_INITIAL = 0.8 as const;
+/** Small independent token projection initialization for a learnable retention gate. */
+export const NARRATIVE_NEURAL_STATE_CARRY_INPUT_INITIAL_SCALE = 0.04 as const;
+/** Smaller independent prior-state projection initialization for the retention gate. */
+export const NARRATIVE_NEURAL_STATE_CARRY_RECURRENT_INITIAL_SCALE = 0.0125 as const;
 /** Reserved structural token inserted before every span after the first in a work stream. */
 export const NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN = "<narrative-span-boundary>" as const;
 export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([
@@ -162,6 +166,8 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly architecture: typeof NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE;
   /** Ordered source-work streams processed with recurrent state carried between spans. */
   readonly stateCarryRateInitialization: typeof NARRATIVE_NEURAL_STATE_CARRY_RATE_INITIAL;
+  readonly stateCarryGateInputInitializationScale: typeof NARRATIVE_NEURAL_STATE_CARRY_INPUT_INITIAL_SCALE;
+  readonly stateCarryGateRecurrentInitializationScale: typeof NARRATIVE_NEURAL_STATE_CARRY_RECURRENT_INITIAL_SCALE;
   /** Mean sigmoid of the learned gate bias before token/prior conditioning (initial prior, not observed gate mean). */
   readonly stateCarryRateMean: number;
   readonly stateCarryGateInputWeightL2: number;
@@ -1116,10 +1122,14 @@ export class NarrativeNeuralSequenceEngine {
     const initialCarryBias=Math.log(NARRATIVE_NEURAL_STATE_CARRY_RATE_INITIAL/
       (1-NARRATIVE_NEURAL_STATE_CARRY_RATE_INITIAL));
     const recurrentCarryBias=new Array<number>(hiddenSize).fill(initialCarryBias);
-    // Zero projections preserve the former 0.9 retention prior at initialization;
-    // BPTT can then learn token- and context-specific retention without a jump in state dynamics.
-    const recurrentCarryInputWeights=Array.from({length:hiddenSize},()=>new Array<number>(tokenSize).fill(0));
-    const recurrentCarryRecurrentWeights=Array.from({length:hiddenSize},()=>new Array<number>(hiddenSize).fill(0));
+    // A separate deterministic stream prevents gate initialization from changing
+    // the legacy encoder/head initialization. Small projections break the zero-gate
+    // symmetry while keeping the 0.8 retention prior as the dominant initial term.
+    const gateRandom=rng(seed ^ 0x6d2b79f5);
+    const recurrentCarryInputWeights=Array.from({length:hiddenSize},()=>
+      Array.from({length:tokenSize},()=>(gateRandom()*2-1)*NARRATIVE_NEURAL_STATE_CARRY_INPUT_INITIAL_SCALE));
+    const recurrentCarryRecurrentWeights=Array.from({length:hiddenSize},()=>
+      Array.from({length:hiddenSize},()=>(gateRandom()*2-1)*NARRATIVE_NEURAL_STATE_CARRY_RECURRENT_INITIAL_SCALE));
     const heads:Record<string,SequenceHead>={};
     for (const [task,set] of labels) {
       const sorted=[...set].sort();
@@ -1461,6 +1471,8 @@ export class NarrativeNeuralSequenceEngine {
     const report:NarrativeNeuralSequenceTrainingReport={
       architecture:NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE,version:NARRATIVE_NEURAL_SEQUENCE_VERSION,
       stateCarryRateInitialization:NARRATIVE_NEURAL_STATE_CARRY_RATE_INITIAL,
+      stateCarryGateInputInitializationScale:NARRATIVE_NEURAL_STATE_CARRY_INPUT_INITIAL_SCALE,
+      stateCarryGateRecurrentInitializationScale:NARRATIVE_NEURAL_STATE_CARRY_RECURRENT_INITIAL_SCALE,
       stateCarryRateMean:recurrentCarryBias.reduce((sum,value)=>sum+logistic(value),0)/hiddenSize,
       stateCarryGateInputWeightL2:Math.sqrt(recurrentCarryInputWeights.flat().reduce((sum,value)=>sum+value*value,0)),
       stateCarryGateRecurrentWeightL2:Math.sqrt(recurrentCarryRecurrentWeights.flat().reduce((sum,value)=>sum+value*value,0)),

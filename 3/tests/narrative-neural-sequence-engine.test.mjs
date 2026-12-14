@@ -264,6 +264,22 @@ test("rejects corrupted recurrent memory counters before prediction",()=>{
   assert.throws(()=>model.predictFromMemoryState("memory",{...state,processedChunks:0.5}),/Estado de memoria incompatible/u);
   assert.throws(()=>model.predictFromMemoryState("memory",{...state,chaptersSeen:-1}),/Estado de memoria incompatible/u);
 });
+test("matches one-pass narrative encoding when memory is advanced chapter by chapter",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:2,seed:5102
+  });
+  const firstChapter="Mara encontró la carta y recordó la promesa hecha junto al río.";
+  const secondChapter="Al día siguiente regresó a la casa y entregó la carta a Elena.";
+  const initial=model.createInitialMemoryState("es","es-ES");
+  const afterFirst=model.advanceMemory(firstChapter,"es","es-ES",initial);
+  const sequential=model.advanceMemory(secondChapter,"es","es-ES",afterFirst);
+  const onePass=model.advanceMemory(firstChapter+" "+secondChapter,"es","es-ES");
+  assert.deepEqual(sequential.hiddenState,onePass.hiddenState);
+  assert.equal(sequential.chaptersSeen,2);
+  assert.equal(onePass.chaptersSeen,1);
+  assert.equal(afterFirst.processedChunks,model.advanceMemory(firstChapter,"es","es-ES").processedChunks);
+});
+
 test("carries recurrent memory state across chapters and rejects incompatible state",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:2,seed:51});
   const first=model.advanceMemory("Mara encontró la carta y recordó la promesa.","es","es-ES");

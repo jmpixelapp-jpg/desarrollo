@@ -175,3 +175,19 @@ Se sustituyó ese único slot tamil por el poema `பட்டினி உப�
 - La transcripción Wikisource conserva por separado su licencia de sitio CC BY-SA 4.0, con atribución y compartir-igual. Solo se admite el poema atribuido a Bharati; se excluyen introducciones, notas o material editorial independiente de la antología. La revisión es asistida por IA, no certificación humana ni jurídica.
 
 Se conservan **47 páginas, 30 idiomas y 36 obras**; el recuento de licencias sigue en 46 CC BY-SA 4.0 y una CC BY-SA 3.0. El nuevo texto aún no se cuenta como adquirido ni entrenado: el workflow tendrá que validar el pin/licencia actuales, UTF-8, contenido mínimo, ausencia de duplicados/solapamiento con held-out y consumo del optimizador. Tampoco se declara resuelto el 429; la instrumentación de progreso añadida en [3abcd206](https://github.com/jmpixelapp-jpg/desarrollo/commit/3abcd20655a35e2d1cce9e094c4bfe01ea13f355) mostrará el idioma y la etapa sin exponer título, URL o texto fuente en el siguiente intento.
+
+
+## 12. Adquisición reanudable y recuperación por página — 2026-12-14
+
+Se implementó en `2/scripts/run-wikisource-pinned-public-seed.mjs` un checkpoint privado por cada revisión HTML exacta de Wikisource. La metadata de cada página se vuelve a consultar y validar en cada intento; solo se reutiliza el HTML cuando coinciden versión, idioma, pageId, revisionId, licencia, longitud y SHA-256. Un checkpoint parcial o manipulado provoca una descarga nueva. El HTML y su recibo se guardan con permisos privados y escritura temporal/renombrado; el staging sigue excluido del repositorio.
+
+Se añadieron pruebas para:
+- reanudar después de una interrupción transitoria sin volver a bajar una revisión verificada;
+- detectar una alteración del HTML frente al SHA-256 del recibo y descargarlo de nuevo;
+- conservar la salida agregada sin texto fuente.
+
+**Causa raíz confirmada del run 49238890439:** el workflow heredado intentó reconstruir Tatoeba `2026-12-08` con un archivo que no coincidía con el pin histórico (41.873.598 bytes esperados frente a 41.873.449 observados, SHA-256 distinto) y limitó Wikisource a 35 páginas frente a las 47 del manifiesto actual. No se relajó el pin, no se reclasificó una descarga fresca como histórica y no se redujeron las páginas del manifiesto.
+
+El informe detallado queda en `2/reports/DATA30_RESUMABLE_WIKISOURCE_ACQUISITION_2026-12-14.md`.
+
+**Estado de esta tanda:** código y pruebas añadidos en la rama `data30-urgent-wikisource-resume-2026-12-14`; falta la ejecución CI de esta revisión. Este cambio solo hace recuperable la adquisición: no añade por sí mismo documentos al corpus, no acredita consumo por el optimizador ni mejora de métricas. Se contabilizarán nuevas páginas y entrenamiento únicamente con recibos de preparación, muestras por fuente/idioma y evaluación held-out verificables.

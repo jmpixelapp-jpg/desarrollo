@@ -729,15 +729,15 @@ test("reports weak-label metrics separately by annotation rule and exact languag
     ...example("test-memory-anchor-rule", "memory", "signal-present", "test", "memory-anchor-work"),
     annotationProvenance: {
       status: "weak", method: "fixture cross-chapter lexical anchor",
-      ruleId: "prior-context-lexical-anchor-v3"
+      ruleId: "prior-context-lexical-anchor-v4"
     }
   };
   const metrics = engine.evaluate([cue, lexicalAnchor], "test");
   assert.equal(metrics.byTask.memory.examples, 2);
   assert.equal(metrics.byTaskAnnotationRule["memory/memory-cue-v2"].examples, 1);
-  assert.equal(metrics.byTaskAnnotationRule["memory/prior-context-lexical-anchor-v3"].examples, 1);
+  assert.equal(metrics.byTaskAnnotationRule["memory/prior-context-lexical-anchor-v4"].examples, 1);
   assert.equal(
-    metrics.byTaskAnnotationRuleLanguageVariant["memory/prior-context-lexical-anchor-v3/es/es-ES"].examples,
+    metrics.byTaskAnnotationRuleLanguageVariant["memory/prior-context-lexical-anchor-v4/es/es-ES"].examples,
     1
   );
 });

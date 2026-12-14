@@ -7,6 +7,7 @@ import { join } from "node:path";
 import {
   acquireWikipediaTrainingCorpus,
   buildWikipediaApiUrl,
+  MAX_DOCUMENTS_PER_LANGUAGE,
   classifyWikipediaSiteLicense,
   classifyWikipediaPageLanguage,
   prepareWikipediaApiPage
@@ -46,6 +47,7 @@ function pageFor(language, index = 1) {
 }
 
 test("Wikipedia API query is public, exact-language, namespace-zero and metadata-pinned", () => {
+  assert.equal(MAX_DOCUMENTS_PER_LANGUAGE, 30);
   const url = new URL(buildWikipediaApiUrl("ja", 10));
   assert.equal(url.origin, "https://ja.wikipedia.org");
   assert.equal(url.pathname, "/w/api.php");

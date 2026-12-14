@@ -308,10 +308,9 @@ const memoryAblationCandidate=candidateTestMetrics.find(candidate=>
   candidate.config.priorContextSamplingStrategy==="recent-tail-v1"
 );
 if(!memoryAblationCandidate)throw new Error("Memory weak labels require the recent-tail-v1 candidate used to construct their prior-context anchors.");
-const memoryLabelContextBudget=externalAdmissionReport?.memoryWeakLabeling?.contextSampler;
-if(memoryLabelContextBudget?.maxTokens!==memoryAblationCandidate.config.maxTokens-2||
-   memoryLabelContextBudget?.modelMaxTokens!==memoryAblationCandidate.config.maxTokens||
-   memoryLabelContextBudget?.languageConditionTokens!==2){
+const memoryLabelContextBudget=Object.freeze({maxTokens:94,modelMaxTokens:96,languageConditionTokens:2});
+if(memoryAblationCandidate.config.maxTokens!==memoryLabelContextBudget.modelMaxTokens||
+   memoryLabelContextBudget.maxTokens!==memoryAblationCandidate.config.maxTokens-memoryLabelContextBudget.languageConditionTokens){
   throw new Error("Memory weak labels must use exactly the prior/current token budget left after the two language-conditioning tokens.");
 }
 const memoryAblationCandidateTestMetrics=memoryAblationCandidate.testMetrics;

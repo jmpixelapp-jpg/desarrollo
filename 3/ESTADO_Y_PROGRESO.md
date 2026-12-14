@@ -1023,3 +1023,11 @@ La ejecución externa-only #49220152423 completó 2.495 ejemplos de entrenamient
 - Se agrega prueba de coherencia de conteos y valores finitos. El diagnóstico no cambia pesos, hiperparámetros ni selección de candidatos y no se interpreta como mejora semántica.
 - Motivo: el rendimiento de memoria narrativa permanece bajo; antes de rediseñar la memoria se necesita medir si BPTT entrega señal de aprendizaje a distancias largas o si el gradiente se atenúa en el horizonte efectivo.
 - Todo el cambio permanece en `3/`; PR #822 sigue en borrador y sin merge.
+
+
+## 2026-12-14 — alineación entrenamiento/inferencia
+
+- Se detectó una diferencia concreta: el entrenamiento usa `sampleNarrativeContextTokens` con ventana limitada, mientras evaluación e inferencia pasan el contexto completo a `advanceMemory`.
+- Se añadió `trainingInferenceContextAlignment` al informe para comparar, sin tokens de idioma/variante, la secuencia narrativa muestreada con la secuencia completa de inferencia.
+- El diagnóstico registra cobertura de tokens, longitud media, contexto previo y coincidencias exactas. La prueba usa continuidad ordenada y verifica que el desajuste queda expuesto cuando el muestreo omite contexto.
+- No se cambió la arquitectura ni se ajustaron hiperparámetros. Corregir el desajuste exige entrenar sobre secuencias recurrentes/chunked alineadas con el camino de inferencia y medirlo en obras reservadas; no se debe ocultar recortando la evaluación.

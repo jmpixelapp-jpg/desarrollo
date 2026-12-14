@@ -117,6 +117,7 @@ jobs:
       - name: Discover next narrative candidates using metadata only (no source text)
         id: candidate_metadata
         if: ${{ steps.policy_gate.outputs.admitted == 'true' }}
+        continue-on-error: true
         run: |
           node 2/scripts/discover-wikisource-candidate-pins.mjs --output "$RUNNER_TEMP/wikisource-candidate-discovery.json"
           node --input-type=module <<'NODE'

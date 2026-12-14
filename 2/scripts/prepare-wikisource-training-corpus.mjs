@@ -175,18 +175,21 @@ export async function fetchWikisourceResponse(fetchImpl, url, options, label, {
   retryDelayMs = 2_000,
   maxRedirects = 4,
   maxRetryDelayMs = MAX_RETRY_DELAY_MS,
+  timeoutMs = 30_000,
   sleepImpl = ms => new Promise(resolvePromise => setTimeout(resolvePromise, ms)),
   nowMs = () => Date.now()
 } = {}) {
   const transientCodes = new Set([
     "ECONNRESET", "ETIMEDOUT", "EAI_AGAIN", "ENOTFOUND",
-    "UND_ERR_CONNECT_TIMEOUT", "UND_ERR_SOCKET", "UND_ERR_HEADERS_TIMEOUT"
+    "UND_ERR_CONNECT_TIMEOUT", "UND_ERR_SOCKET", "UND_ERR_HEADERS_TIMEOUT",
+    "UND_ERR_ABORTED", "ABORT_ERR", "ECONNABORTED"
   ]);
   const transientStatuses = new Set([408, 429, 500, 502, 503, 504]);
   if (!Number.isSafeInteger(maxAttempts) || maxAttempts < 1 ||
       !Number.isSafeInteger(retryDelayMs) || retryDelayMs < 0 ||
       !Number.isSafeInteger(maxRedirects) || maxRedirects < 0 ||
       !Number.isSafeInteger(maxRetryDelayMs) || maxRetryDelayMs < 0 ||
+      !Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 600_000 ||
       typeof sleepImpl !== "function" || typeof nowMs !== "function") {
     throw new RangeError("Wikisource retry options are invalid.");
   }
@@ -214,7 +217,11 @@ export async function fetchWikisourceResponse(fetchImpl, url, options, label, {
       let current = new URL(source);
       let response;
       for (let hop = 0; hop <= maxRedirects; hop += 1) {
-        response = await fetchImpl(current.toString(), { ...options, redirect: "manual" });
+        response = await fetchImpl(current.toString(), {
+          ...options,
+          redirect: "manual",
+          ...(options?.signal ? {} : { signal: AbortSignal.timeout(timeoutMs) })
+        });
         if (![301, 302, 303, 307, 308].includes(response?.status)) break;
         const location = response.headers?.get?.("location");
         if (!location) throw Object.assign(new Error("redirect without Location header"), { code: "ERR_FR_REDIRECTION_FAILURE" });
@@ -729,7 +736,6 @@ export async function prepareWikisourceTrainingCorpus({
       method: "GET",
       headers: { accept: "application/json", "api-user-agent": WIKISOURCE_USER_AGENT, "user-agent": WIKISOURCE_USER_AGENT },
       redirect: "error",
-      signal: AbortSignal.timeout(30_000)
     }, "metadata");
     assertResponseOrigin(metadataResponse, origin, "metadatos Wikisource");
     const metadataText = await readResponseText(metadataResponse, MAX_METADATA_BYTES, "metadatos Wikisource");

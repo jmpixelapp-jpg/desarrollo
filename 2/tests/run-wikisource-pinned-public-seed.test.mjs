@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fetchWikisourceResponse } from "../scripts/prepare-wikisource-training-corpus.mjs";
 import {
   buildWikisourceBareUrl,
   buildWikisourceRevisionHtmlUrl,
@@ -202,6 +203,70 @@ test("downloads every pinned page, prepares all languages and writes aggregate r
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
+});
+
+test("pinned seed runner permits only same-origin redirects while streaming into the preparer", async t => {
+  const directory = await mkdtemp(join(tmpdir(), "data148-wikisource-stream-redirect-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const manifestPath = join(directory, "manifest.json");
+  const reportPath = join(directory, "report.json");
+  await writeFile(manifestPath, JSON.stringify(manifest), "utf8");
+  const calls = [];
+  const redirectUrl = buildWikisourceBareUrl(pages[0]) + "?redirected=1";
+  const progressEvents = [];
+  const result = await runWikisourcePinnedPublicSeed({
+    manifestPath, reportPath, delayMs: 0,
+    progress: event => progressEvents.push(event),
+    curlImpl: async (url) => {
+      calls.push(url);
+      if (url === buildWikisourceBareUrl(pages[0])) {
+        return new Response(null, { status: 302, headers: { location: redirectUrl } });
+      }
+      const page = pages.find(item =>
+        url === buildWikisourceBareUrl(item) || url === redirectUrl ||
+        url === buildWikisourceRevisionHtmlUrl(item));
+      assert.ok(page, "unexpected redirected URL");
+      if (url.endsWith("/bare") || url === redirectUrl) {
+        return new Response(JSON.stringify(metadata(page)), {
+          status: 200, headers: { "content-type": "application/json" }
+        });
+      }
+      return new Response("<html><body><p>private source text for redirect test</p></body></html>", {
+        status: 200, headers: { "content-type": "text/html; charset=utf-8" }
+      });
+    },
+    catalogLoader: async () => ({ fixture: true }),
+    prepareImpl: async options => {
+      for (const page of pages) {
+        const bareResponse = await fetchWikisourceResponse(
+          options.fetchImpl, buildWikisourceBareUrl(page), {}, "metadata",
+          { maxAttempts: 2, retryDelayMs: 0, sleepImpl: async () => {} }
+        );
+        const htmlResponse = await fetchWikisourceResponse(
+          options.fetchImpl, buildWikisourceRevisionHtmlUrl(page), {}, "HTML",
+          { maxAttempts: 2, retryDelayMs: 0, sleepImpl: async () => {} }
+        );
+        assert.equal(bareResponse.status, 200);
+        assert.equal(htmlResponse.status, 200);
+        assert.ok((await htmlResponse.text()).includes("redirect test"));
+      }
+      return {
+        status: "prepared-external-candidates-not-independent-rights-certification",
+        pagesPrepared: 2,
+        languageCount: 2,
+        byLanguage: { cs: 1, uk: 1 },
+        licenseCounts: { "cc-by-sa-4.0": 2 },
+        privacy: {
+          sourceTextIncluded: false,
+          individualDocumentIdsIncluded: false,
+          individualHashesIncluded: false
+        }
+      };
+    }
+  });
+  assert.ok(calls.includes(redirectUrl));
+  assert.equal(result.metadataSummary.length, 2);
+  assert.ok(progressEvents.some(event => event.event === "metadata-verified"));
 });
 
 test("reports the exact pinned-language stage of a Wikisource request failure without source text", async () => {

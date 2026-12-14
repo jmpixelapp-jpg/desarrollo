@@ -213,6 +213,25 @@ test("Wikisource honors bounded Retry-After before retrying a rate-limited reque
   assert.deepEqual(delays, [3000]);
 });
 
+test("Wikisource retries use a fresh request timeout after Retry-After", async () => {
+  const signals = [];
+  let attempts = 0;
+  await fetchWikisourceResponse(async (_url, options) => {
+    signals.push(options.signal);
+    attempts += 1;
+    return attempts === 1
+      ? { status: 503, headers: { get() { return null; } }, body: { async cancel() {} } }
+      : { status: 200, ok: true, headers: { get() { return null; } }, body: null };
+  }, "https://ta.wikisource.org/w/rest.php/v1/page/Test/bare", {}, "metadata", {
+    maxAttempts: 2,
+    retryDelayMs: 0,
+    sleepImpl: async () => {}
+  });
+  assert.equal(attempts, 2);
+  assert.notEqual(signals[0], signals[1]);
+  assert.equal(signals.every(signal => signal instanceof AbortSignal), true);
+});
+
 test("Wikisource transport fails fast for non-transient errors with the source host", async () => {
   await assert.rejects(
     () => fetchWikisourceResponse(async () => {

@@ -1559,3 +1559,22 @@ test("preflights cumulative inference cost across ordered narrative spans",()=>{
     longFirst,longSecond
   ],128,128,"es-ES"),/presupuesto acumulado de inferencia/u);
 });
+
+
+test("applies locale-sensitive Unicode case folding before recurrent tokenization", () => {
+  assert.deepEqual(
+    sampleNarrativeSequenceTokens("IĞDIR İZMİR", 16, "tr-TR"),
+    ["ığdır", "izmir"]
+  );
+});
+
+test("canonicalizes locale tags and keeps deterministic fallback for invalid locales", () => {
+  assert.deepEqual(
+    sampleNarrativeSequenceTokens("IĞDIR İZMİR", 16, "TR-tr"),
+    ["ığdır", "izmir"]
+  );
+  assert.deepEqual(
+    sampleNarrativeSequenceTokens("مرحبا بالعالم 你好世界", 16, "not_a_valid_locale"),
+    ["مرحبا", "بالعالم", "你好世界"]
+  );
+});

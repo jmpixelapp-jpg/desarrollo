@@ -503,3 +503,59 @@ test("equal-base-language sampling gives each language the same budget across it
   assert.equal(model.training.samplingDiagnostics.commonLanguageSampleQuota, 50);
   assert.equal(Object.keys(model.training.samplesByLocale).length, 5);
 });
+
+
+test("autoregressive training resumes exactly from a fingerprinted epoch checkpoint", () => {
+  const options = {
+    maxVocabulary: 128, embeddingSize: 8, hiddenSize: 12, contextLength: 8,
+    learningRate: 0.035, maxSamples: 1200, perDocumentLimit: 96, seed: 9182
+  };
+  let checkpoint = null;
+  const firstEpoch = trainNeuralCharacterLanguageModel(training, {
+    ...options, epochs: 1, checkpointId: "resume-equivalence",
+    onEpochCheckpoint: value => { checkpoint = value; }
+  });
+  assert.ok(checkpoint, "the completed epoch must publish a resumable checkpoint");
+  assert.equal(checkpoint.nextEpoch, 1);
+  assert.equal(checkpoint.schemaVersion, "data30-neural-character-epoch-checkpoint/1.0.0");
+  assert.equal(firstEpoch.training.completedEpochs, 1);
+  assert.equal(firstEpoch.training.checkpointingEnabled, true);
+
+  const uninterrupted = trainNeuralCharacterLanguageModel(training, { ...options, epochs: 2 });
+  const resumed = trainNeuralCharacterLanguageModel(training, {
+    ...options, epochs: 2, checkpointId: "resume-equivalence", resumeCheckpoint: checkpoint
+  });
+  for (const key of ["embeddings", "inputWeights", "inputBias", "outputWeights", "outputBias"]) {
+    assert.deepEqual(Array.from(resumed[key]), Array.from(uninterrupted[key]), key + " must be bit-identical after resume");
+  }
+  assert.deepEqual(resumed.training.lossByEpoch, uninterrupted.training.lossByEpoch);
+  assert.equal(resumed.training.resumedFromEpoch, 1);
+  assert.equal(resumed.training.completedEpochs, 2);
+  assert.equal(resumed.training.checkpointingEnabled, true);
+});
+
+test("autoregressive training refuses checkpoints from changed data, candidate IDs or hyperparameters", () => {
+  const options = {
+    maxVocabulary: 128, embeddingSize: 8, hiddenSize: 8, contextLength: 4,
+    learningRate: 0.02, maxSamples: 500, epochs: 1, seed: 318
+  };
+  let checkpoint = null;
+  trainNeuralCharacterLanguageModel(training, {
+    ...options, checkpointId: "strict-fingerprint",
+    onEpochCheckpoint: value => { checkpoint = value; }
+  });
+  assert.ok(checkpoint);
+
+  const changedDocuments = training.map((item, index) => index === 0
+    ? { ...item, text: item.text + " changed source content" }
+    : item);
+  assert.throws(() => trainNeuralCharacterLanguageModel(changedDocuments, {
+    ...options, checkpointId: "strict-fingerprint", resumeCheckpoint: checkpoint
+  }), /no coincide/u);
+  assert.throws(() => trainNeuralCharacterLanguageModel(training, {
+    ...options, checkpointId: "another-candidate", resumeCheckpoint: checkpoint
+  }), /no coincide/u);
+  assert.throws(() => trainNeuralCharacterLanguageModel(training, {
+    ...options, learningRate: 0.03, checkpointId: "strict-fingerprint", resumeCheckpoint: checkpoint
+  }), /no coincide/u);
+});

@@ -75,7 +75,7 @@ jobs:
               report.classLossWeighting?.exponentByTask?.event !== 1 ||
               report.classLossWeighting?.exponentByTask?.temporal !== 1.2 ||
               report.classLossWeighting?.exponentByTask?.coherence !== 1 ||
-              report.classLossWeighting?.maxRatio !== 20 ||
+              report.classLossWeighting?.maxRatio !== 50 ||
               !report.memoryRetrieval || report.memoryRetrieval.status !== "joint-retrieval-to-encoder-bptt-completed" ||
               report.memoryRetrieval.runtimeArtifactCompatibility !== true ||
               report.memoryRetrieval.labelQuality !== "weak-label" ||

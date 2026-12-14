@@ -245,7 +245,7 @@ Persisten debilidades grandes: held-out chino `zh` CE **7,4146** / PPL **1.660,1
 A partir de la evidencia held-out anterior se modificó el tokenizador BPE de DATA-30 en este mismo PR:
 
 - vocabulario máximo de **4.096 a 6.144 tokens** y reserva de merges de **256 a 384**;
-- reparto de caracteres directos: Han 24 %, Kana 9 %, Hangul 12 %, otros sistemas 30 %, latín 15 % y comunes/heredados 10 %;
+- reparto de caracteres directos: Han 28 %, Kana 7 %, Hangul 18 %, otros sistemas 22 %, latín 15 % y comunes/heredados 10 %;
 - el límite total de muestras BPE (48.000), el reparto equitativo por idioma y los gates calibration 30/97 permanecen sin reducción;
 - nuevo identificador de política `per-language-normalized-bpe-pairs-with-cjk-priority-script-budget-v4` y prueba A/B del fallback UTF-8 frente al reparto anterior.
 

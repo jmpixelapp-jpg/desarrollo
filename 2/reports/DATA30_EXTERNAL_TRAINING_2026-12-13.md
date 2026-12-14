@@ -76,3 +76,52 @@ Idiomas con menor precisión de siguiente carácter en este conjunto: japonés 2
 ## 6. Límites del resultado
 
 El propio recibo declara `humanGold=false`, `productionEligible=false` y `rawTextPublished=false`. No se han demostrado comprensión semántica, traducción, razonamiento ni calidad humana. Las cifras aquí consignadas proceden del reporte agregado y los logs del run; el checkpoint no sustituye una evaluación lingüística independiente.
+
+## 7. Optimización experimental de memoria temporal del BPE-MLP
+
+**Rama:** `data30/reuse-bpe-training-buffers-20261213`  
+**Commits:** `402f56045e5a7749540e108890c0b1af7da0e0fc` (reutilización de buffers); `140726d5a743edebd397a60bbc3742ac000e11ee` (prueba de determinismo); `e39dff8ac8fb4010ad88d9f9cbe16e5e7c39aca3` (benchmark); `ab844e55ceaa84ca0308029387547b277a6b1f13` (comando npm); `d03d4df56590094229b4a85975441ae0b2a9a77d` (integración CI).
+
+- El BPE-MLP reutiliza buffers de activación, logits, probabilidades y gradientes durante entrenamiento y evaluación, en vez de reservarlos en cada muestra.
+- El modelo serializado no almacena los buffers temporales.
+- Se añadió una prueba que repite el entrenamiento con los mismos datos y semilla, exige igualdad exacta del modelo y verifica que no se filtren buffers al objeto serializado.
+- Se añadió `2/scripts/benchmark-neural-subword-training.mjs` y el comando `npm run benchmark:neural-subword`. El benchmark usa una fixture determinista de cuatro idiomas (inglés, español, chino y coreano), un calentamiento y siete ejecuciones medidas por brazo, alternando el orden. Informa mediana, p10/p90, muestras/segundo, pérdida, evaluación held-out de fixture y delta de heap observado.
+- El workflow `.github/workflows/area-2-3-integration.yml` ejecuta el benchmark después de la suite de DATA-30.
+- Si el benchmark termina correctamente, CI conserva su salida JSON como artefacto `data30-bpe-training-benchmark` durante 30 días, sin publicar textos del corpus.
+
+**Estado de medición inicial:** CI detectó que el identificador de la fixture sintética no estaba admitido por la política de procedencia; el benchmark falló cerrado. Se corrigió con `sourceId: unspecified` y metadatos explícitos de fixture sintética, sin promoverla a fuente original ni externa. La ejecución posterior completó la comparación A/B; sus resultados se documentan al final de esta sección. La fixture sólo mide el comportamiento del código y no sustituye un perfil con corpus real. El PR #790 permanece en borrador y no está integrado en `main`.
+
+
+### Comparación A/B reproducible añadida
+
+El benchmark se amplió para comparar el código optimizado contra el entrenador exacto del commit base `824d36dc9ebc2d0576f94722057d14e334473b9d`. CI descarga ese commit de forma superficial y el script importa su módulo temporalmente, sin modificar la fuente ni incorporarla al paquete.
+
+- Ambos brazos usan el mismo tokenizador, 16 documentos sintéticos, cuatro idiomas (EN/ES/ZH/KO), la misma configuración, semilla y presupuesto de muestras.
+- Cada brazo recibe un calentamiento y siete mediciones, alternando el orden para reducir sesgo por calentamiento/JIT.
+- El benchmark exige igualdad exacta de huella del modelo, cantidad de muestras y métricas held-out antes de informar tiempos.
+- Informa mediana, p10/p90, muestras/segundo y delta de heap observado por brazo. El delta de heap es una observación ruidosa, no un perfil de asignaciones ni memoria máxima.
+- La comparación sigue siendo una microprueba sintética; no sustituye el perfil con corpus real ni prueba competencia lingüística.
+
+**Commit de ampliación A/B:** `05d08c4d6e58c543c1419b6cd19dac901d4951da`.  
+**Commit de CI para obtener el baseline fijado:** `8c75bcf2559328a1cde02dfe7179b4da6d7e817f`.  
+La ejecución CI `49120034766` confirmó la descarga del baseline fijado, la importación del módulo anterior, la equivalencia exacta y la generación del artefacto. Los resultados medidos se consignan a continuación.
+
+
+### Resultado A/B verificado en CI — 2026-12-13
+
+**Workflow:** [run 49120034766](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49120034766)  
+**Artefacto:** `data30-bpe-training-benchmark` (ID `16678861861`, 1.299 bytes; retención de 30 días).  
+**Entorno:** Node v22.23.5, Linux x64. Fixture sintética de 16 documentos, cuatro idiomas (EN/ES/ZH/KO), cuatro variantes, vocabulario tokenizer 394. Cada brazo ejecutó un calentamiento y siete mediciones; 3.072 actualizaciones del optimizador por ejecución.
+
+| Medida | Baseline | Optimizado |
+|---|---:|---:|
+| Mediana de entrenamiento | 114,612 ms | 103,964 ms |
+| p10–p90 | 110,602–116,948 ms | 101,722–109,481 ms |
+| Muestras/segundo | 26.803,55 | 29.548,72 |
+| Pérdida por época | 5,37309 → 4,28673 | 5,37309 → 4,28673 |
+| Held-out cross entropy | 5,14631 | 5,14631 |
+| Held-out perplexity | 171,7971 | 171,7971 |
+
+La huella exacta del modelo, el número de muestras y las métricas held-out fueron idénticos en ambos brazos. La mediana del optimizado fue 0,9071× la del baseline (**9,29 % menos tiempo** en esta fixture). Esto es una mejora de rendimiento observada en una microprueba sintética, no evidencia de mayor aprendizaje, calidad lingüística o aceleración equivalente en corpus reales. El delta de heap observado fue −5.460.080 bytes en baseline y +7.214.640 bytes en optimizado; por ser una lectura ruidosa del heap, no se interpreta como memoria máxima ni como prueba de ahorro.
+
+**Suite Folder 2:** 1.518 pruebas aprobadas, 0 fallos. **Auditoría AI-assisted QA:** 3.066 pruebas aprobadas, 0 fallos. **Pruebas de integración Folder 2 → Folder 3:** 19 aprobadas, 0 fallos. La ejecución de integración entre áreas 1–2–3 continuaba en curso al registrar esta actualización.

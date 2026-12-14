@@ -349,3 +349,28 @@ test("DATA-30 shares one validated BPE encoding cache across MLP and Transformer
     ...shared, encodedDocuments: mismatched
   }), /no corresponde/u);
 });
+
+test("DATA-30 BPE MLP reutiliza buffers sin filtrar estado temporal ni perder determinismo", () => {
+  const train = [
+    { language: "en", variant: "en", text: "A careful reader opens the archive and records each finding. ".repeat(48), split: "train", sourceId: "fixture-en" },
+    { language: "es", variant: "es", text: "Una lectora cuidadosa abre el archivo y registra cada hallazgo. ".repeat(48), split: "train", sourceId: "fixture-es" },
+    { language: "zh", variant: "zh", text: "细心的读者打开档案并记录每一项发现。".repeat(48), split: "train", sourceId: "fixture-zh" }
+  ];
+  const tokenizer = trainMultilingualSubwordTokenizer(train, {
+    maxVocabulary: 400, maxMergeOperations: 8, minPairFrequency: 2
+  });
+  const options = {
+    embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 2,
+    learningRate: 0.02, maxSamples: 256, perDocumentLimit: 64,
+    perLocaleSampleLimit: 64, seed: 30121313
+  };
+  const first = trainNeuralSubwordLanguageModel(tokenizer, train, options);
+  const second = trainNeuralSubwordLanguageModel(tokenizer, train, options);
+  assert.deepEqual(second, first, "same data and seed must produce identical model weights and receipts");
+  assert.deepEqual(Object.keys(first).sort(), [
+    "architecture", "config", "contextLength", "embeddingSize", "embeddings",
+    "format", "hiddenSize", "inputBias", "inputWeights", "outputBias",
+    "outputWeights", "tokenizerVersion", "training", "version", "vocabularySize"
+  ].sort(), "temporary forward and gradient workspaces must remain outside the serialized model");
+  assert.ok(first.training.lossByEpoch.every(Number.isFinite));
+});

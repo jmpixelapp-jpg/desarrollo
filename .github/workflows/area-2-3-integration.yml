@@ -137,6 +137,26 @@ jobs:
         if: ${{ always() && steps.build_area2.outcome == 'success' }}
         run: npm test --prefix 2
 
+      - name: Fetch pinned pre-optimization DATA-30 baseline for A/B benchmark
+        if: ${{ always() && steps.build_area2.outcome == 'success' }}
+        run: git fetch --no-tags --depth=1 origin 824d36dc9ebc2d0576f94722057d14e334473b9d
+
+      - name: Benchmark DATA-30 BPE MLP with deterministic multilingual fixture
+        id: bpe_benchmark
+        if: ${{ always() && steps.build_area2.outcome == 'success' }}
+        run: |
+          node 2/scripts/benchmark-neural-subword-training.mjs | tee "$RUNNER_TEMP/data30-bpe-training-benchmark.json"
+
+      - name: Preserve privacy-safe DATA-30 BPE benchmark evidence
+        if: ${{ always() && steps.bpe_benchmark.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: data30-bpe-training-benchmark
+          path: ${{ runner.temp }}/data30-bpe-training-benchmark.json
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 6
+
       - name: Audit original AI-assisted QA corpus (30 languages / 97 variants)
         if: ${{ always() && steps.build_area2.outcome == 'success' }}
         run: npm run audit:assistant-corpus --prefix 2

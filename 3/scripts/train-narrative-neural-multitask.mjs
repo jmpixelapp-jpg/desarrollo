@@ -263,14 +263,24 @@ const contextSamplingAblationTestByCandidate=candidateTestMetrics.map(candidate=
 const memoryDataset=buildNarrativeNeuralWeakMemoryRetrievalRecords(projectExamples,{
   allowProjectOriginalWeakLabels:true
 });
+const memoryTrainRecords=memoryDataset.records.filter(record=>record.split==="train");
+const memoryTrainingPositiveQueries=memoryTrainRecords.filter(record=>record.answerable).length;
+const memoryTrainingUnanswerableQueries=memoryTrainRecords.filter(record=>!record.answerable).length;
+const memoryTrainingPairExamples=memoryTrainRecords.reduce((sum,record)=>sum+record.fragments.length,0);
+const memoryTrainingConfig=Object.freeze({
+  epochs:8,learningRate:0.001,gradientClipNorm:5,maxTokens:256,seed:301214,
+  labelSource:"project-original-weak-lexical-anchor",trainingSplitOnly:true,
+  calibrationUsedOnlyForThreshold:true,testUsedForGradientUpdates:false
+});
 let memoryTraining=null;
-if(memoryDataset.records.some(record=>record.split==="train")&&
+if(memoryTrainRecords.length>=2&&memoryTrainingPositiveQueries>0&&
    memoryDataset.records.some(record=>record.split==="calibration")&&
    memoryDataset.records.some(record=>record.split==="test")){
   memoryTraining=trainNarrativeNeuralJointMemory(engine,memoryDataset.records,{
     allowWeakLabels:true,
-    retrieval:{epochs:8,learningRate:0.05,seed:301214,allowWeakLabels:true},
-    encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,allowWeakLabels:true}
+    retrieval:{epochs:memoryTrainingConfig.epochs,learningRate:0.05,seed:memoryTrainingConfig.seed,allowWeakLabels:true},
+    encoder:{learningRate:memoryTrainingConfig.learningRate,gradientClipNorm:memoryTrainingConfig.gradientClipNorm,
+      bpttTokens:memoryTrainingConfig.maxTokens,allowWeakLabels:true}
   });
 }
 const memoryEncoderArtifact=memoryTraining?.encoder.exportArtifact()??null;
@@ -278,6 +288,10 @@ const memoryRetrievalArtifact=memoryTraining?.retrieval.exportArtifact()??null;
 const memoryTrainingReport=memoryTraining?Object.freeze({
   ...memoryDataset.report,
   status:memoryTraining.report.status,
+  trainingPositiveQueries:memoryTrainingPositiveQueries,
+  trainingUnanswerableQueries:memoryTrainingUnanswerableQueries,
+  trainingPairExamples:memoryTrainingPairExamples,
+  trainingConfig:memoryTrainingConfig,
   labelQuality:memoryTraining.report.labelQuality,
   goldEvaluation:memoryTraining.report.goldEvaluation,
   productionEligible:memoryTraining.report.productionEligible,
@@ -295,7 +309,11 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
   test:memoryTraining.report.test,
   pairedTestDelta:memoryTraining.report.pairedTestDelta
 }):Object.freeze({
-  ...memoryDataset.report,status:"not-applicable-insufficient-ordered-memory-queries",
+  ...memoryDataset.report,status:"not-applicable-insufficient-positive-train-memory-queries",
+  trainingPositiveQueries:memoryTrainingPositiveQueries,
+  trainingUnanswerableQueries:memoryTrainingUnanswerableQueries,
+  trainingPairExamples:memoryTrainingPairExamples,
+  trainingConfig:memoryTrainingConfig,
   labelQuality:"weak-label",goldEvaluation:false,productionEligible:false
 });
 const model=engine.exportArtifact();

@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-12-14  
 **Ámbito:** exclusivamente `2/`  
-**Estado:** implementación en rama aislada; pendiente de que CI ejecute la adquisición MOT y confirme muestras efectivas del optimizador.
+**Estado:** implementación y suites de código/integración aprobadas en CI; adquisición MOT con la nueva ruta y consumo por el optimizador todavía pendientes.
 
 ## Evidencia que motivó el cambio
 
@@ -24,6 +24,22 @@ La ejecución continuó correctamente con las demás fuentes; por tanto, los dat
 6. El índice para el optimizador exige simultáneamente los nueve recibos globales verificados y un subconjunto de assets cuya SHA-256 vuelve a coincidir con su recibo global, tamaño, tag y licencia. No se debilita ningún control de derechos o integridad.
 7. El recibo distingue `verifiedArchiveAssets` (los nueve archivos cuya integridad global se verificó), `auditedAssets` (los assets cuya inspección de estructura y contenido terminó) y `assets` (los idiomas que alcanzaron el mínimo y pueden entrar al entrenamiento). Publica `failedAssets` con etapa, idioma y clase de fallo. El entrenador registra los tres recuentos y verifica que los documentos y el índice de hashes correspondan exactamente a los idiomas admitidos.
 
+## Validación CI completada
+
+Workflow [Area 2-3 narrative integration — run #49224376890](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49224376890), ejecutado sobre el código de esta rama:
+
+| Comprobación | Resultado |
+|---|---:|
+| Type-check/build de Carpeta 2 | Correcto |
+| Auditoría de unión de corpus | Correcta |
+| Type-check/build de Carpeta 3 | Correcto |
+| Suite de Carpeta 2 | **1.531/1.531**, 0 fallos |
+| Suite de Carpeta 3 | **3.066/3.066**, 0 fallos |
+| Integración real 2→3 | **19/19**, 0 fallos |
+| Resultado del workflow | `success` |
+
+Esta ejecución valida la implementación, la selección por idioma, la integridad de recibos y la compatibilidad de integración. No ejecutó la descarga de los nueve archivos MOT ni demuestra todavía que sus documentos hayan llegado al optimizador.
+
 ## Pruebas añadidas
 
 - Verificación obligatoria de los nueve SHA-256 globales antes de admitir cualquier subconjunto de idioma.
@@ -39,7 +55,7 @@ Comando local previsto:
 node --test 2/tests/audit-mot-v1-11-public-corpus.test.mjs
 ```
 
-**Límite de validación:** estas pruebas están añadidas, pero todavía no se ha obtenido una ejecución de Node sobre esta rama. El smoke DATA-77 por sí solo no ejercita la adquisición MOT. Hace falta una nueva ejecución del flujo externo con Tatoeba/IndicCorp activados para demostrar que los assets MOT admitidos llegaron al optimizador y medir su impacto en el test reservado.
+**Límite de validación:** la suite automatizada de código e integración ya pasó. La ejecución externa nueva del flujo Tatoeba/Wikisource/IndicCorpV2/MOT sigue pendiente en GitHub Actions. El smoke DATA-77 por sí solo no ejercita la adquisición MOT. Solo se contabilizarán documentos MOT y se medirá impacto cuando el recibo del flujo externo confirme los nueve SHA-256 globales, los documentos admitidos por idioma, muestras MOT positivas en el optimizador y resultados held-out comparables.
 
 ## Qué no se declara
 

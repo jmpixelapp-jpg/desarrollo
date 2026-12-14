@@ -240,7 +240,7 @@ test("source-family labels require explicit approved external training provenanc
   assert.equal(getNeuralCharacterSourceFamily("AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"), "project-original");
   assert.equal(getNeuralCharacterSourceFamily("AREA2-DATA136-ORIGINAL-COMMUNITY-ARCHIVE-RESTORATION-NOTES-30"), "project-original");
   for (const sourceId of ["ai4bharat-indiccorp-v2-5k", "mozilla-common-voice",
-    "tatoeba-cc0", "wikimedia-wikisource", "multilingual-open-text-mot"]) {
+    "tatoeba-cc0", "wikimedia-wikipedia", "wikimedia-wikisource", "multilingual-open-text-mot"]) {
     assert.equal(getNeuralCharacterSourceFamily(sourceId), "licensed-external");
   }
   assert.throws(() => getNeuralCharacterSourceFamily(""), /sourceId requerido/u);

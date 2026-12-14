@@ -366,7 +366,7 @@ test("DATA-148 preserves explicit chapter order and pinned calibration policy in
     pageSpec({ workTitle: "A Sample Work", chapterOrder: 1 })
   ], {
     schemaVersion: "1.1.0",
-    splitPolicy: { preferredCalibrationWorkId }
+    splitPolicy: { strategy: "pinned-work-splits-v1", preferredCalibrationWorkId }
   });
   const { fetchImpl } = createFetch();
   await prepareWikisourceTrainingCorpus({

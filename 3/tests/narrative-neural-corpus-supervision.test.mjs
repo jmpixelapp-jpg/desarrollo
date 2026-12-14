@@ -30,7 +30,7 @@ test("splits multi-paragraph original narratives into ordered recurrent spans wi
   assert.ok(examples.every(example=>example.provenance.split==="train"));
 });
 test("preserves ordered speaker turns as recurrent dialogue spans",()=>{
-  const document={...valid,genre:"original-dialogue",text:"Mara: Did you find the brass key?\\nLuis: I left it beside the archive.\\nMara: I remember the promise.\\nLuis: Then we should return it before sunset."};
+  const document={...valid,genre:"original-dialogue",text:"Mara: Did you find the brass key?\nLuis: I left it beside the archive.\nMara: I remember the promise.\nLuis: Then we should return it before sunset."};
   const examples=annotateArea2OriginalWriting(document);
   assert.equal(examples.length,32);
   const dialogue=examples.filter(example=>example.task==="dialogue");

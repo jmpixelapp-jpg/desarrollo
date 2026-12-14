@@ -1,8 +1,10 @@
 import type { NarrativeNeuralExample } from "./narrative-neural-engine.js";
-import type {
-  NarrativeNeuralWeakMemoryRecord,
-  NarrativeNeuralWeakMemoryRetrievalReport
+import {
+  tokenizeNarrativeWeakMemoryAnchorTokens,
+  type NarrativeNeuralWeakMemoryRecord,
+  type NarrativeNeuralWeakMemoryRetrievalReport
 } from "./narrative-neural-weak-memory-retrieval.js";
+import { sampleNarrativeContextParts, type NarrativeNeuralPriorContextSamplingStrategy } from "./narrative-neural-sequence-engine.js";
 
 /**
  * This is deliberately weak supervision: an explicit memory cue OR one
@@ -10,9 +12,11 @@ import type {
  * semantic entity resolution, coreference adjudication, or human gold.
  */
 export const NARRATIVE_NEURAL_MEMORY_CLASSIFICATION_RULE_ID =
-  "explicit-memory-cue-or-ordered-paragraph-idf-anchor-with-split-matched-distractor-v1" as const;
+  "explicit-memory-cue-or-context-visible-ordered-paragraph-idf-anchor-v2" as const;
 export const NARRATIVE_NEURAL_MEMORY_ANCHOR_RULE_ID =
   "ordered-paragraph-idf-anchor-with-split-matched-distractor-v6" as const;
+export const NARRATIVE_NEURAL_MEMORY_VISIBLE_ANCHOR_RULE_ID =
+  "ordered-paragraph-idf-anchor-visible-in-exact-sampled-context-v7" as const;
 
 type Split = "train" | "calibration" | "test";
 type SplitCounts = Readonly<Record<Split, number>>;
@@ -22,9 +26,13 @@ export interface NarrativeNeuralMemoryClassificationSupervisionReport {
   readonly labelQuality: "weak-label";
   readonly ruleId: typeof NARRATIVE_NEURAL_MEMORY_CLASSIFICATION_RULE_ID;
   readonly anchorRuleId: typeof NARRATIVE_NEURAL_MEMORY_ANCHOR_RULE_ID;
-  readonly labelCombination: "explicit-cue-or-unique-prior-context-anchor";
+  readonly labelCombination: "explicit-cue-or-context-visible-unique-prior-context-anchor";
+  readonly contextWindow: Readonly<{maxTokens:number;strategies:readonly NarrativeNeuralPriorContextSamplingStrategy[]}>;
   readonly generatedBySplit: SplitCounts;
   readonly answerableAnchorsBySplit: SplitCounts;
+  readonly visibleAnswerableAnchorsBySplit: SplitCounts;
+  readonly unobservableAnswerableAnchorsBySplit: SplitCounts;
+  readonly visibleAnswerableAnchorsByStrategyAndSplit: Readonly<Record<string,SplitCounts>>;
   readonly unanswerableQueriesBySplit: SplitCounts;
   readonly appliedBySplit: SplitCounts;
   readonly explicitCuePositiveBySplit: SplitCounts;
@@ -43,6 +51,12 @@ export interface NarrativeNeuralMemoryClassificationSupervisionReport {
 export interface NarrativeNeuralMemoryClassificationSupervisionResult {
   readonly examples: readonly NarrativeNeuralExample[];
   readonly report: NarrativeNeuralMemoryClassificationSupervisionReport;
+}
+export interface NarrativeNeuralMemoryContextWindow {
+  /** Includes the two language/variant prefix tokens used by the RNN. */
+  readonly maxTokens:number;
+  /** All context-sampling strategies compared by calibration must be covered. */
+  readonly strategies:readonly NarrativeNeuralPriorContextSamplingStrategy[];
 }
 
 function key(
@@ -73,7 +87,8 @@ function invariant(ok: unknown, message: string): asserts ok {
 export function applyNarrativeNeuralMemoryClassificationWeakLabels(
   examples: readonly NarrativeNeuralExample[],
   records: readonly NarrativeNeuralWeakMemoryRecord[],
-  retrievalReport: NarrativeNeuralWeakMemoryRetrievalReport
+  retrievalReport: NarrativeNeuralWeakMemoryRetrievalReport,
+  contextWindow?:NarrativeNeuralMemoryContextWindow
 ): NarrativeNeuralMemoryClassificationSupervisionResult {
   invariant(Array.isArray(examples) && Array.isArray(records),
     "Los ejemplos y registros de supervisión de memoria deben ser listas.");
@@ -81,6 +96,14 @@ export function applyNarrativeNeuralMemoryClassificationWeakLabels(
     retrievalReport.productionEligible === false && retrievalReport.rawTextPublished === false,
     "La supervisión de memoria debe conservar su estado weak-label y no publicable.");
 
+  if(contextWindow){
+    invariant(Number.isSafeInteger(contextWindow.maxTokens)&&contextWindow.maxTokens>=8&&contextWindow.maxTokens<=256&&
+      Array.isArray(contextWindow.strategies)&&contextWindow.strategies.length>0&&
+      contextWindow.strategies.every(strategy=>strategy==="recent-tail-v1"||strategy==="global-plus-recent-v2"),
+      "Ventana de visibilidad weak-label inválida.");
+    invariant(new Set(contextWindow.strategies).size===contextWindow.strategies.length,
+      "La lista de estrategias de contexto contiene duplicados.");
+  }
   const memoryBySpan = new Map<string, NarrativeNeuralExample>();
   for (const example of examples) {
     if (example.task !== "memory") continue;
@@ -96,6 +119,10 @@ export function applyNarrativeNeuralMemoryClassificationWeakLabels(
   }
 
   const anchorBySpan = new Map<string, boolean>();
+  const visibleAnswerableAnchorsBySplit=counts();
+  const unobservableAnswerableAnchorsBySplit=counts();
+  const visibleAnswerableAnchorsByStrategyAndSplit:Record<string,Record<Split,number>>={};
+  for(const strategy of contextWindow?.strategies??[])visibleAnswerableAnchorsByStrategyAndSplit[strategy]=counts();
   for (const record of records) {
     invariant(record.origin === "project-original" &&
       record.sourceId === "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS" &&
@@ -114,7 +141,34 @@ export function applyNarrativeNeuralMemoryClassificationWeakLabels(
       "La consulta de memoria no coincide con un span de origen del mismo trabajo y partición.");
     invariant(!anchorBySpan.has(spanKey),
       "Hay más de un juicio de anclaje para el mismo span de memoria.");
-    anchorBySpan.set(spanKey, record.answerable);
+    let contextVisible=record.answerable;
+    if(record.answerable&&contextWindow){
+      const priorSpans=[...memoryBySpan.values()].filter(candidate=>
+        candidate.provenance.sourceId===record.sourceId&&candidate.provenance.workId===record.workId&&
+        candidate.provenance.split===record.split&&candidate.language===record.language&&candidate.variant===record.variant&&
+        candidate.continuity!==undefined&&candidate.continuity.continuityId===record.continuityId&&
+        candidate.continuity.sequenceIndex<sourceSequenceIndex
+      ).sort((a,b)=>a.continuity!.sequenceIndex-b.continuity!.sequenceIndex||
+        (a.continuity!.sequenceOffset??0)-(b.continuity!.sequenceOffset??0));
+      const priorText=priorSpans.map(candidate=>candidate.text).join(" ");
+      const positiveFragment=record.fragments.find(fragment=>fragment.answer);
+      invariant(positiveFragment,"Consulta answerable sin fragmento positivo.");
+      const queryTokens=new Set(tokenizeNarrativeWeakMemoryAnchorTokens(record.query.text,record.variant));
+      const anchorTokens=tokenizeNarrativeWeakMemoryAnchorTokens(positiveFragment.text,record.variant)
+        .filter(token=>queryTokens.has(token));
+      invariant(anchorTokens.length>0,"La evidencia positiva no comparte tokens con la consulta.");
+      contextVisible=true;
+      for(const strategy of contextWindow.strategies){
+        const sampled=sampleNarrativeContextParts(priorText,source.text,contextWindow.maxTokens-2,record.variant,strategy);
+        const visiblePriorTokens=new Set(tokenizeNarrativeWeakMemoryAnchorTokens(sampled.priorTokens.join(" "),record.variant));
+        const strategyVisible=anchorTokens.some(token=>visiblePriorTokens.has(token));
+        if(strategyVisible)visibleAnswerableAnchorsByStrategyAndSplit[strategy]![record.split]+=1;
+        else contextVisible=false;
+      }
+      if(contextVisible)visibleAnswerableAnchorsBySplit[record.split]+=1;
+      else unobservableAnswerableAnchorsBySplit[record.split]+=1;
+    }
+    anchorBySpan.set(spanKey,record.answerable&&(!contextWindow||contextVisible));
   }
 
   const appliedBySplit = counts();
@@ -164,10 +218,19 @@ export function applyNarrativeNeuralMemoryClassificationWeakLabels(
       status: "project-original-memory-weak-supervision-applied",
       labelQuality: "weak-label",
       ruleId: NARRATIVE_NEURAL_MEMORY_CLASSIFICATION_RULE_ID,
-      anchorRuleId: NARRATIVE_NEURAL_MEMORY_ANCHOR_RULE_ID,
-      labelCombination: "explicit-cue-or-unique-prior-context-anchor",
+      anchorRuleId: contextWindow?NARRATIVE_NEURAL_MEMORY_VISIBLE_ANCHOR_RULE_ID:NARRATIVE_NEURAL_MEMORY_ANCHOR_RULE_ID,
+      labelCombination: "explicit-cue-or-context-visible-unique-prior-context-anchor",
+      contextWindow:Object.freeze({
+        maxTokens:contextWindow?.maxTokens??0,
+        strategies:Object.freeze([...(contextWindow?.strategies??[])])
+      }),
       generatedBySplit: Object.freeze(generatedBySplit),
       answerableAnchorsBySplit: Object.freeze(answerableAnchorsBySplit),
+      visibleAnswerableAnchorsBySplit:Object.freeze(visibleAnswerableAnchorsBySplit),
+      unobservableAnswerableAnchorsBySplit:Object.freeze(unobservableAnswerableAnchorsBySplit),
+      visibleAnswerableAnchorsByStrategyAndSplit:Object.freeze(Object.fromEntries(
+        Object.entries(visibleAnswerableAnchorsByStrategyAndSplit).map(([strategy,values])=>[strategy,Object.freeze(values)])
+      )),
       unanswerableQueriesBySplit: Object.freeze(unanswerableQueriesBySplit),
       appliedBySplit: Object.freeze(appliedBySplit),
       explicitCuePositiveBySplit: Object.freeze(explicitCuePositiveBySplit),
@@ -181,7 +244,9 @@ export function applyNarrativeNeuralMemoryClassificationWeakLabels(
       testUsedForGradientUpdates: false,
       splitIsolation: "source-work-and-split-preserved",
       limitations: Object.freeze([
-        "La ancla es una coincidencia léxica única en contexto previo ordenado; no demuestra resolución semántica de entidades ni memoria humana.",
+        "Las anclas se originan en coincidencias léxicas únicas del historial, no en resolución semántica de entidades ni memoria humana.",
+        "Solo se añaden como positivas las anclas presentes en la ventana exacta de todos los samplers candidatos.",
+        "Las anclas del historial completo ausentes del contexto muestreado quedan sin señal nueva y se contabilizan como no observables.",
         "Las consultas ambiguas se excluyen de la nueva señal y conservan únicamente la etiqueta explícita previa.",
         "Las particiones calibration y test reciben etiquetas weak-label solo para medir concordancia; nunca actualizan gradientes."
       ])

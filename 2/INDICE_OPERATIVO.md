@@ -419,3 +419,10 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Implementación y suites de código/integración aprobadas: 1.531 pruebas de Carpeta 2, 3.066 de Carpeta 3 y 19 de integración 2→3; ver [PR #823](https://github.com/jmpixelapp-jpg/desarrollo/pull/823) y [workflow #49224376890](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49224376890). La adquisición MOT y su consumo efectivo por el optimizador siguen pendientes. Informe: [MOT v1.11 — admisión por idioma](reports/DATA30_MOT_PER_LANGUAGE_RESILIENT_INTAKE_2026-12-14.md).
 - No se cuenta MOT como corpus entrenado ni se declara mejora de aprendizaje hasta obtener muestras positivas del optimizador y métricas held-out comparables.
 
+
+
+## DATA-30 — recibo de consumo real MOT por optimizador (2026-12-14)
+
+- El entrenador calcula `motOptimizerConsumption` reconciliando muestras de fuente y locale para el LM de caracteres, BPE-MLP y BPE-Transformer, con detalle por idioma MOT admitido.
+- La admisión documental no equivale a consumo: el recibo informa idiomas/modelos ausentes y solo marca consumo completo cuando cada idioma admitido llega a los tres optimizadores. Si se admitieron documentos MOT pero el ledger del optimizador no los confirma, el entrenamiento falla en cerrado.
+- Se añaden pruebas para consumo completo, ausencia de un idioma en un optimizador y contadores de muestra no conciliados. Informe: [MOT v1.11 — recibo de consumo por optimizador](reports/DATA30_MOT_PER_LANGUAGE_RESILIENT_INTAKE_2026-12-14.md).

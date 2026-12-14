@@ -21,7 +21,7 @@ async function loadHumanAdjudicatedMemoryPackage(filename){
   const privatePath=await resolvePrivateNarrativeCorpusFile(filename,root);
   const bytes=await readFile(privatePath);
   const source=new TextDecoder("utf-8",{fatal:true}).decode(bytes);
-  const lines=source.split(/\\r\\n|[\\n\\r]/u);
+  const lines=source.split(/\r\n|[\n\r]/u);
   if(lines.at(-1)==="")lines.pop();
   if(lines.length<10||lines.some(line=>!line.trim()))throw new TypeError("El paquete privado de memoria adjudicada debe contener al menos diez registros JSONL no vacíos.");
   const records=lines.map((line,index)=>{
@@ -34,7 +34,7 @@ async function loadHumanAdjudicatedMemoryPackage(filename){
       records:records.length,
       recordsBySplit:records.reduce((counts,item)=>{const key=String(item?.split??"invalid");counts[key]=(counts[key]??0)+1;return counts;},{}),
       sourceCount:new Set(records.map(item=>String(item?.sourceId??"invalid"))).size,
-      workCount:new Set(records.map(item=>String(item?.sourceId??"invalid")+"\\u0000"+String(item?.workId??"invalid"))).size,
+      workCount:new Set(records.map(item=>String(item?.sourceId??"invalid")+"\u0000"+String(item?.workId??"invalid"))).size,
       rawTextPublished:false,
       storage:"private-runner-workspace"
     }
@@ -360,6 +360,11 @@ const statefulDataSplitsReady=Object.values(statefulGoldGate).every(split=>split
 const statefulHumanGoldEvaluationEligible=Object.values(statefulGoldGate).every(
   split=>split.total>0&&split.humanAdjudicated===split.total
 );
+let jointMemoryIntegration={
+  status:"blocked-no-human-adjudicated-memory-package",
+  candidateTrained:false,encoderUpdated:false,goldEvaluation:false,productionEligible:false,
+  reason:"Las etiquetas débiles de clasificación no identifican por sí solas qué hecho anterior responde a una pregunta; se requiere un paquete privado de consultas/hechos con adjudicación independiente y derechos verificables."
+};
 let statefulArchitectureComparison;
 if(!statefulDataSplitsReady){
   statefulArchitectureComparison={
@@ -387,11 +392,6 @@ if(!statefulDataSplitsReady){
   // Joint retrieval→encoder updates are enabled only by a separate private package
   // with per-query human adjudication and explicit source-rights evidence.
   let statefulEngine=statefulUncalibrated;
-  let jointMemoryIntegration={
-    status:"blocked-no-human-adjudicated-memory-package",
-    candidateTrained:false,encoderUpdated:false,goldEvaluation:false,productionEligible:false,
-    reason:"Las etiquetas débiles de clasificación no identifican por sí solas qué hecho anterior responde a una pregunta; se requiere un paquete privado de consultas/hechos con adjudicación independiente y derechos verificables."
-  };
   if(memoryGoldPackagePath){
     const packageAdmission=await loadHumanAdjudicatedMemoryPackage(memoryGoldPackagePath);
     const joint= trainNarrativeNeuralJointMemory(statefulUncalibrated,packageAdmission.records,{

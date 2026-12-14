@@ -4,7 +4,8 @@ import {
   NarrativeNeuralSequenceEngine,
   NARRATIVE_NEURAL_SEQUENCE_TASKS,
   calculateNarrativeNeuralWeakLabelRankingMetrics,
-  sampleNarrativeSequenceTokens
+  sampleNarrativeSequenceTokens,
+  NARRATIVE_NEURAL_STATE_CARRY_RATE_INITIAL
 } from "../dist/narrative-neural-stateful-sequence-engine.js";
 
 function continuityExamples() {
@@ -62,6 +63,7 @@ test("stateful work-stream training carries recurrent state and BPTT across orde
   assert.ok(report.crossChunkBpttTokenStepsPerEpoch > 0);
   assert.ok(report.trainingOperations > 0);
   assert.ok(report.stateCarryGateInputWeightL2 >= 0);
+  assert.equal(report.stateCarryRateInitialization, NARRATIVE_NEURAL_STATE_CARRY_RATE_INITIAL);
   assert.ok(report.stateCarryGateRecurrentWeightL2 >= 0);
   assert.equal(report.gradientClippingNormalization, "mean-per-supervised-example-v1");
 });

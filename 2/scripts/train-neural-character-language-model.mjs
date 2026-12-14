@@ -25,7 +25,7 @@ import {
   INDICCORP_V2_SOURCE_ID,
   prepareIndicCorpV2TrainingCorpus
 } from "./prepare-indiccorp-v2-training-corpus.mjs";
-import { isIndicCorpV2TrainingRequested } from "./indiccorp-v2-training-mode.mjs";
+import { isIndicCorpV2TrainingOptional, isIndicCorpV2TrainingRequested } from "./indiccorp-v2-training-mode.mjs";
 import { hasSameNeuralTrainingSampleDistribution, shouldRunNeuralCapacityCandidate, verifyIntermediateExternalDose } from "./neural-training-candidate-policy.mjs";
 import {
   assertArea2ExternalDatasetAllowed,
@@ -319,12 +319,7 @@ let tatoebaMetadata = null;
 const tatoebaPreparedPath = process.env.COMPRENSION30_TATOEBA_PREPARED;
 const tatoebaReportPath = process.env.COMPRENSION30_TATOEBA_REPORT;
 let indicRequested = isIndicCorpV2TrainingRequested(process.env);
-const optionalIndicValue = process.env.DATA30_OPTIONAL_INDICCORP_V2_TRAINING;
-if (optionalIndicValue !== undefined && optionalIndicValue !== "" &&
-    optionalIndicValue !== "0" && optionalIndicValue !== "1") {
-  throw new TypeError("DATA30_OPTIONAL_INDICCORP_V2_TRAINING debe ser 0 o 1.");
-}
-const optionalIndicRequested = optionalIndicValue === "1";
+const optionalIndicRequested = isIndicCorpV2TrainingOptional(process.env);
 if (tatoebaPreparedPath || tatoebaReportPath) {
   if (!tatoebaPreparedPath || !tatoebaReportPath) throw new Error("Tatoeba requiere el preparado y su recibo agregado.");
   const preparedPath = await resolvePrivateNarrativeCorpusFile(tatoebaPreparedPath, root);

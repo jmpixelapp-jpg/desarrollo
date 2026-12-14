@@ -32,7 +32,7 @@ test("weak memory generator emits one traceable lexical-anchor fact and a real d
   for(const record of result.records){
     assert.equal(record.origin,"external-corpus");
     assert.equal(record.annotation.status,"weak-label");
-    assert.equal(record.annotation.ruleId,"prior-context-lexical-anchor-or-unique-entity-reference-v5");
+    assert.equal(record.annotation.ruleId,"prior-context-lexical-or-unique-entity-continuity-v6");
     assert.equal(record.annotation.reviewerReferences.length,0);
     assert.equal(record.answerable,true);
     assert.equal(record.fragments.filter(x=>x.candidate).length,2);
@@ -55,7 +55,7 @@ test("weak memory generator resolves one named-entity candidate for a later pron
   assert.equal(result.records[0].answerable,true);
   assert.equal(result.records[0].fragments.find(fragment=>fragment.answer===true)?.text,
     "Mara esconde la llave bajo el puente antiguo.");
-  assert.equal(result.records[0].annotation.ruleId,"prior-context-lexical-anchor-or-unique-entity-reference-v5");
+  assert.equal(result.records[0].annotation.ruleId,"prior-context-lexical-or-unique-entity-continuity-v6");
 });
 test("weak memory generator rejects ambiguous pronoun references to multiple named entities",()=>{
   const rows=[

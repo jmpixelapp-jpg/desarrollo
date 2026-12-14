@@ -10,7 +10,7 @@ import type { NarrativeNeuralJointMemoryRecord } from "./narrative-neural-joint-
 
 export interface NarrativeNeuralWeakMemoryRetrievalReport {
   readonly labelQuality:"weak-label";
-  readonly ruleId:"prior-context-lexical-or-unique-entity-continuity-v6";
+  readonly ruleId:"prior-context-unique-lexical-or-entity-continuity-v7";
   readonly sourceExamples:number;
   readonly orderedWorkSequences:number;
   readonly uniqueSpans:number;
@@ -62,7 +62,7 @@ interface WorkSequence {
   readonly spans:Map<string,{text:string;sequenceIndex:number;sequenceOffset?:number;order:number}>;
   ambiguous:boolean;
 }
-const RULE_ID="prior-context-lexical-or-unique-entity-continuity-v6" as const;
+const RULE_ID="prior-context-unique-lexical-or-entity-continuity-v7" as const;
 const SPLITS=["train","calibration","test"] as const;
 
 const ENTITY_REFERENCE_STOPWORDS=new Set([

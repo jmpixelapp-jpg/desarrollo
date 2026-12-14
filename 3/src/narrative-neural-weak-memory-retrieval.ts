@@ -98,7 +98,7 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
   const candidates:Array<NarrativeNeuralWeakMemoryRecord>=[];
   let ambiguousQueries=0;
   for(const group of groups.values()){
-    const ordered=[...group.items].sort((a,b)=>{
+    const sorted=[...group.items].sort((a,b)=>{
       const x=a.example.continuity!,y=b.example.continuity!;
       if(x.sequenceIndex!==y.sequenceIndex)return x.sequenceIndex-y.sequenceIndex;
       if(x.sequenceOffset!==undefined&&y.sequenceOffset!==undefined)return x.sequenceOffset-y.sequenceOffset;
@@ -106,41 +106,54 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
       if(y.sequenceOffset!==undefined)return 1;
       return a.inputOrder-b.inputOrder;
     });
-    const queryItem=ordered[ordered.length-1]!;
-    const prior=ordered.slice(0,-1);
-    if(prior.length<2)continue;
-    const queryTokens=new Set(tokens(queryItem.example.text,queryItem.example.variant));
-    if(queryTokens.size===0)continue;
-    const scored=prior.map(item=>{
-      const ts=new Set(tokens(item.example.text,item.example.variant));
-      const overlap=[...queryTokens].filter(token=>ts.has(token));
-      return {item,overlap};
-    }).filter(x=>x.overlap.length>0);
-    if(scored.length>1){ambiguousQueries+=1;continue;}
-    const answerable=scored.length===1;
-    const answerItem=answerable?scored[0]!.item:undefined;
-    const distractor=prior.find(item=>item!==answerItem);
-    if(!distractor)continue;
-    const selected=answerable?[answerItem!,distractor]:[prior[0]!,prior[1]!];
-    const first=group.first;
-    const p=first.provenance;
-    const sourceKey=p.sourceId+"-"+p.workId+"-"+p.split+"-"+queryItem.example.id;
-    candidates.push(Object.freeze({
-      queryId:"weak-memory-query-"+sourceKey,sourceId:p.sourceId,workId:p.workId,
-      language:first.language,variant:first.variant,continuityId:first.continuity!.continuityId,
-      split:p.split as Split,origin:p.origin as "external-corpus"|"project-original",rightsVerified:true,
-      ...(p.origin==="external-corpus"&&p.rightsEvidenceUrl?{rightsEvidenceUrl:p.rightsEvidenceUrl}:{}),
-      ...(p.origin==="project-original"?{licenseId:p.licenseId}:{}),
-      annotation:Object.freeze({status:"weak-label",ruleId:RULE,
-        queryEvidenceId:"query-evidence-"+sourceKey,reviewerReferences:Object.freeze([])}),
-      fragments:Object.freeze(selected.map((item,index)=>Object.freeze({
-        fragmentId:"memory-fragment-"+sourceKey+"-"+index,text:item.example.text,
-        sequenceIndex:item.example.continuity!.sequenceIndex,candidate:true,
-        evidenceId:"memory-evidence-"+sourceKey+"-"+index,answer:answerable&&item===answerItem
-      }))),
-      query:Object.freeze({text:queryItem.example.text,sequenceIndex:queryItem.example.continuity!.sequenceIndex+1}),
-      answerable
-    }));
+    // The eight task labels repeat the same paragraph. Deduplicate source spans
+    // before candidate generation so task multiplicity cannot create ambiguity.
+    const ordered=sorted.filter((item,index)=>{
+      const c=item.example.continuity!;
+      const key=c.sequenceIndex+":"+(c.sequenceOffset??"none")+":"+item.example.text;
+      if(sorted.slice(0,index).some(previous=>{
+        const p=previous.example.continuity!;
+        return p.sequenceIndex+":"+(p.sequenceOffset??"none")+":"+previous.example.text===key;
+      }))return false;
+      return true;
+    });
+    for(let queryIndex=2;queryIndex<ordered.length;queryIndex++){
+      const queryItem=ordered[queryIndex]!;
+      const prior=ordered.slice(0,queryIndex);
+      const queryTokens=new Set(tokens(queryItem.example.text,queryItem.example.variant));
+      if(queryTokens.size===0)continue;
+      const scored=prior.map(item=>{
+        const ts=new Set(tokens(item.example.text,item.example.variant));
+        const overlap=[...queryTokens].filter(token=>ts.has(token));
+        return {item,overlap};
+      }).filter(x=>x.overlap.length>0);
+      if(scored.length>1){ambiguousQueries+=1;continue;}
+      const answerable=scored.length===1;
+      const answerItem=answerable?scored[0]!.item:undefined;
+      const distractor=prior.find(item=>item!==answerItem);
+      if(!distractor)continue;
+      const selected=answerable?[answerItem!,distractor]:[prior[0]!,prior[1]!];
+      const first=group.first;
+      const p=first.provenance;
+      const sequence=queryItem.example.continuity!.sequenceIndex;
+      const sourceKey=p.sourceId+"-"+p.workId+"-"+p.split+"-"+sequence;
+      candidates.push(Object.freeze({
+        queryId:"weak-memory-query-"+sourceKey,sourceId:p.sourceId,workId:p.workId,
+        language:first.language,variant:first.variant,continuityId:first.continuity!.continuityId,
+        split:p.split as Split,origin:p.origin as "external-corpus"|"project-original",rightsVerified:true,
+        ...(p.origin==="external-corpus"&&p.rightsEvidenceUrl?{rightsEvidenceUrl:p.rightsEvidenceUrl}:{}),
+        ...(p.origin==="project-original"?{licenseId:p.licenseId}:{}),
+        annotation:Object.freeze({status:"weak-label",ruleId:RULE,
+          queryEvidenceId:"query-evidence-"+sourceKey,reviewerReferences:Object.freeze([])}),
+        fragments:Object.freeze(selected.map((item,index)=>Object.freeze({
+          fragmentId:"memory-fragment-"+sourceKey+"-"+index,text:item.example.text,
+          sequenceIndex:item.example.continuity!.sequenceIndex,candidate:true,
+          evidenceId:"memory-evidence-"+sourceKey+"-"+index,answer:answerable&&item===answerItem
+        }))),
+        query:Object.freeze({text:queryItem.example.text,sequenceIndex:sequence+1}),
+        answerable
+      }));
+    }
   }
   const records:Array<NarrativeNeuralWeakMemoryRecord>=[];
   const generatedBySplit={train:0,calibration:0,test:0};

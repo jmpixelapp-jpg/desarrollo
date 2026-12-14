@@ -169,7 +169,8 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
   }
   const limits={train:config.maxQueriesPerSplit?.train??128,
     calibration:config.maxQueriesPerSplit?.calibration??32,test:config.maxQueriesPerSplit?.test??32};
-  const selected:SPLITS extends readonly (infer T)[]?Record<T & string,NarrativeNeuralJointMemoryRecord[]>:never={
+  for(const split of SPLITS)invariant(Number.isSafeInteger(limits[split])&&limits[split]>=0&&limits[split]<=2048,"Límite de consultas por partición fuera de rango.");
+  const selected:Record<"train"|"calibration"|"test",NarrativeNeuralJointMemoryRecord[]>={
     train:[],calibration:[],test:[]
   };
   for(const split of SPLITS){

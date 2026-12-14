@@ -352,10 +352,20 @@ function logits(group: NarrativeMemoryRetrievalGroup, weights: readonly (readonl
     return score * scale;
   });
 }
+export function calculateNarrativeMemoryNoAnswerLogit(
+  queryState:readonly number[],
+  noAnswerWeights:readonly number[],
+  candidateLogits:readonly number[]
+):number{
+  invariant(queryState.length===noAnswerWeights.length&&queryState.length>=2&&
+    candidateLogits.length>=2&&[...queryState,...noAnswerWeights,...candidateLogits].every(Number.isFinite),
+    "La clase nula requiere estados y logits finitos y dimensionalmente compatibles.");
+  const queryBias=queryState.reduce((score,value,index)=>score+value*noAnswerWeights[index]!,0);
+  return queryBias-Math.max(...candidateLogits);
+}
 function noAnswerLogit(group: NarrativeMemoryRetrievalGroup, weights: readonly number[],
   candidateLogits:readonly number[]): number {
-  const queryBias=group.queryState.reduce((score,value,index)=>score+value*weights[index]!,0);
-  return queryBias-Math.max(...candidateLogits);
+  return calculateNarrativeMemoryNoAnswerLogit(group.queryState,weights,candidateLogits);
 }
 function allLogits(group: NarrativeMemoryRetrievalGroup, weights: readonly (readonly number[])[],
   temporalDistanceWeights: readonly (readonly number[])[], noAnswerWeights: readonly number[]): number[] {

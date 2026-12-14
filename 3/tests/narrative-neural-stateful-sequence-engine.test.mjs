@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   NarrativeNeuralSequenceEngine,
   NARRATIVE_NEURAL_SEQUENCE_TASKS,
+  calculateNarrativeNeuralWeakLabelRankingMetrics,
   sampleNarrativeSequenceTokens
 } from "../dist/narrative-neural-stateful-sequence-engine.js";
 
@@ -151,4 +152,44 @@ test("stateful work-stream training rejects synthetic fixtures without explicit 
     gradientClipNorm: 100,
     classLossWeightExponent: 0.5
   }), /Datos sintéticos/u);
+});
+
+
+test("weak-label ranking diagnostics are threshold-free, tie-aware and reject one-class claims", () => {
+  const perfect = calculateNarrativeNeuralWeakLabelRankingMetrics([
+    { probability: 0.9, positive: true },
+    { probability: 0.8, positive: true },
+    { probability: 0.2, positive: false },
+    { probability: 0.1, positive: false }
+  ]);
+  assert.equal(perfect.status, "evaluable-weak-label-ranking");
+  assert.equal(perfect.rocAuc, 1);
+  assert.equal(perfect.averagePrecision, 1);
+
+  const reversed = calculateNarrativeNeuralWeakLabelRankingMetrics([
+    { probability: 0.1, positive: true },
+    { probability: 0.2, positive: true },
+    { probability: 0.8, positive: false },
+    { probability: 0.9, positive: false }
+  ]);
+  assert.equal(reversed.rocAuc, 0);
+  assert.equal(reversed.averagePrecision, 0.5);
+
+  const tied = calculateNarrativeNeuralWeakLabelRankingMetrics([
+    { probability: 0.5, positive: true },
+    { probability: 0.5, positive: false }
+  ]);
+  assert.equal(tied.rocAuc, 0.5);
+  assert.equal(tied.averagePrecision, 0.5);
+
+  const noPositive = calculateNarrativeNeuralWeakLabelRankingMetrics([
+    { probability: 0.8, positive: false },
+    { probability: 0.2, positive: false }
+  ]);
+  assert.equal(noPositive.status, "not-evaluable-no-positive-support");
+  assert.equal(noPositive.rocAuc, null);
+  assert.equal(noPositive.averagePrecision, null);
+  assert.throws(() => calculateNarrativeNeuralWeakLabelRankingMetrics([
+    { probability: 1.1, positive: true }
+  ]), /ranking weak-label/u);
 });

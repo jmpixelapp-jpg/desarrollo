@@ -144,17 +144,34 @@ function assignWorkLevelSplits(workGroups) {
     groups.push(group);
     byLanguage.set(group.baseLanguage, groups);
   }
-  const splitByWork = new Map();
-  for (const groups of byLanguage.values()) {
-    const ordered = [...groups].sort((left, right) =>
-      sha256(left.workId).localeCompare(sha256(right.workId)) ||
-      left.workId.localeCompare(right.workId)
+  const eligible = [...byLanguage.entries()]
+    .filter(([, groups]) => groups.length > 1)
+    .map(([language, groups]) => ({
+      language,
+      heldOut: [...groups].sort((left, right) => {
+        const leftLength = left.records.reduce((sum, item) => sum + [...item.text].length, 0);
+        const rightLength = right.records.reduce((sum, item) => sum + [...item.text].length, 0);
+        return rightLength - leftLength ||
+          sha256(left.workId).localeCompare(sha256(right.workId)) ||
+          left.workId.localeCompare(right.workId);
+      })[0]
+    }))
+    .sort((left, right) =>
+      sha256(left.language).localeCompare(sha256(right.language)) ||
+      left.language.localeCompare(right.language)
     );
-    // Hold out one complete work only when another work in the same base
-    // language remains in training, preserving a supported language pair.
-    const heldOutWorkId = ordered.length > 1 ? ordered[0].workId : null;
-    for (const group of ordered) {
-      splitByWork.set(group.workId, group.workId === heldOutWorkId ? "test" : "train");
+  // The largest eligible held-out work supplies calibration. Remaining
+  // held-out works supply test; every held-out language retains a train work.
+  const calibrationLanguage = eligible.length > 1 ? eligible[0].language : null;
+  const heldOutByLanguage = new Map(eligible.map(item => [item.language, item.heldOut]));
+  const splitByWork = new Map();
+  for (const [language, groups] of byLanguage) {
+    const heldOut = heldOutByLanguage.get(language);
+    const heldOutSplit = heldOut
+      ? (language === calibrationLanguage ? "calibration" : "test")
+      : null;
+    for (const group of groups) {
+      splitByWork.set(group.workId, group.workId === heldOut?.workId ? heldOutSplit : "train");
     }
   }
   return splitByWork;
@@ -304,7 +321,8 @@ export async function runCreateWikisourceSequenceManifest({ inputPath, outputPat
     languages: [...new Set(records.map(record => record.baseLanguage))].sort(),
     assignmentsBySplit: splitCounts(manifest.records, "split"),
     worksBySplit: splitCounts(manifest.privacyReviews, "split"),
-    splitPolicy: "deterministic-one-held-out-work-per-multi-work-language; complete-work-isolation",
+    splitPolicy: "deterministic-largest-held-out-work-for-calibration; remaining-held-out-works-for-test; complete-work-isolation",
+    calibrationLanguage: manifest.privacyReviews.find(work => work.split === "calibration")?.baseLanguage ?? null,
     heldOutLanguages: [...new Set(manifest.privacyReviews.filter(work => work.split === "test").map(work => work.baseLanguage))].sort(),
     privacyScreen: { method: "email-and-direct-phone-pattern-screen-v1", recordsScreened: records.length, directIdentifiersDetected: 0, redactions: contactRedactions },
     annotationStatus: manifest.annotationStatus,

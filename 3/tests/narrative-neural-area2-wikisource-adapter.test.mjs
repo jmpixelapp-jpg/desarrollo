@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
@@ -72,6 +73,30 @@ function manifestFor(records) {
     }]
   };
 }
+test("reads private Area2 JSONL records separated by bare CR", async () => {
+  const privateRoot = await mkdtemp(path.join(tmpdir(), "comprension30-area2-cr-jsonl-"));
+  try {
+    const records = [
+      makeRecord("cr-page-1", 120, 220, narrative),
+      makeRecord("cr-page-2", 121, 221, narrative)
+    ];
+    const inputPath = path.join(privateRoot, "prepared-training.jsonl");
+    const sequenceManifestPath = path.join(privateRoot, "sequence-manifest.json");
+    const outputPath = path.join(privateRoot, "narrative-package.jsonl");
+    const reportPath = path.join(privateRoot, "narrative-report.json");
+    await writeFile(inputPath, records.map(item => JSON.stringify(item)).join("\r") + "\r", "utf8");
+    await writeFile(sequenceManifestPath, JSON.stringify(manifestFor(records)), "utf8");
+    const result = await runArea2WikisourceNarrativePackagePreparation({
+      inputPath, sequenceManifestPath, outputPath, reportPath
+    });
+    assert.equal(result.status, "area2-wikisource-narrative-package-prepared");
+    assert.equal(result.sourceRecords, 2);
+    assert.equal(result.examples, 2 * 2 * 8);
+  } finally {
+    await rm(privateRoot, { recursive: true, force: true });
+  }
+});
+
 test("rejects corpus inputs from ordinary repository paths while keeping private outputs outside",async()=>{
   const repositoryFile=fileURLToPath(import.meta.url);
   const outputRoot=path.join(tmpdir(),"comprension30-path-guard-"+process.pid);

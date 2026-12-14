@@ -175,6 +175,29 @@ export function assertArea2ExternalDatasetAllowed(datasetId, operation = "traini
       evaluationAllowed: false
     });
   }
+  if (datasetId === "wikimedia-wikipedia") {
+    if (source.status !== "approved-per-wiki-cc-by-sa-3.0-or-4.0-text-only" ||
+        source.datasetUrl !== "https://www.wikipedia.org/" ||
+        source.trainingEligibility !== "train-only-after-site-license-and-revision-hash-gates" ||
+        source.evaluationUse !== false || source.productRuntimeIntake !== false ||
+        source.data30InventoryEffect !== "none" ||
+        !Array.isArray(source.supportedLicenses) ||
+        JSON.stringify([...source.supportedLicenses].sort()) !== JSON.stringify(["cc-by-sa-3.0", "cc-by-sa-4.0"])) {
+      throw new Error("Wikipedia source-specific CC BY-SA approval is incomplete or has changed.");
+    }
+    if (!["metadata-review", "text-import", "training"].includes(operation)) {
+      throw new Error("Wikipedia is train-only and does not allow this operation.");
+    }
+    return Object.freeze({
+      policyId: AREA2_EXTERNAL_DATA_POLICY_ID,
+      datasetId,
+      supportedLicenses: [...source.supportedLicenses],
+      operation,
+      trainingOnly: true,
+      evaluationAllowed: false,
+      attributionRequired: true
+    });
+  }
   // PleIAs full-text access remains blocked by the verified row-group limit.
   throw new Error("DATA-30 source is not currently admitted for full-text acquisition/training: " + datasetId);
 }
@@ -295,6 +318,115 @@ export function assertArea2IndicCorpV2PreparedRecords(records, { minDocumentsPer
   }
   if (byLanguage.size !== 4) {
     throw new Error("IndicCorpV2 must contribute exactly bn, hi, ta and ur, with no inferred regional tags.");
+  }
+  return true;
+}
+
+
+const WIKIPEDIA_BASE_LANGUAGES = Object.freeze([
+  "ar", "bn", "cs", "da", "de", "el", "en", "es", "fa", "fr",
+  "he", "hi", "id", "it", "ja", "ko", "nl", "no", "pl", "pt",
+  "ro", "ru", "sv", "ta", "th", "tr", "uk", "ur", "vi", "zh"
+]);
+
+function isWikipediaCalendarDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/u.test(value)) return false;
+  const date = new Date(value + "T00:00:00.000Z");
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+/** Revalidate every private Wikipedia record at the actual neural-training boundary. */
+export function assertArea2WikipediaPreparedRecords(records) {
+  assertArea2ExternalDatasetAllowed("wikimedia-wikipedia", "training");
+  if (!Array.isArray(records) || records.length < 30) {
+    throw new Error("Wikipedia training requires at least one private article introduction for each of the 30 base languages.");
+  }
+  const seenDocuments = new Set();
+  const seenTexts = new Set();
+  const languages = new Set();
+  for (const record of records) {
+    const language = record?.baseLanguage;
+    const revisionId = record?.revisionId;
+    const version = record?.license === "cc-by-sa-3.0" ? "3.0" :
+      record?.license === "cc-by-sa-4.0" ? "4.0" : null;
+    const expectedLicenseUrl = version
+      ? "https://creativecommons.org/licenses/by-sa/" + version + "/"
+      : "";
+    const expectedDocumentId = Number.isSafeInteger(record?.pageId) && Number.isSafeInteger(revisionId)
+      ? "wikipedia-" + language + "-" + record.pageId + "-" + revisionId
+      : "";
+    const expectedTextSha256 = typeof record?.text === "string"
+      ? createHash("sha256").update(record.text, "utf8").digest("hex")
+      : "";
+    const expectedSourceRecordId = expectedTextSha256 && expectedDocumentId
+      ? createHash("sha256").update("wikimedia-wikipedia|" + language + "|" +
+        record.pageId + "|" + revisionId + "|" + expectedTextSha256).digest("hex")
+      : "";
+    let sourceUrl, revisionUrl, attributionUrl;
+    try {
+      sourceUrl = new URL(record?.sourceUrl);
+      revisionUrl = new URL(record?.revisionUrl);
+      attributionUrl = new URL(record?.attributionUrl);
+    } catch {
+      throw new Error("Wikipedia prepared record has an invalid source or attribution URL.");
+    }
+    const textPoints = typeof record?.text === "string" ? Array.from(record.text) : [];
+    const letterCount = textPoints.filter(character => /\p{L}/u.test(character)).length;
+    const validText = typeof record?.text === "string" &&
+      record.text === record.text.trim() && textPoints.length >= 120 &&
+      textPoints.length <= 20_000 && letterCount >= 60 &&
+      letterCount / Math.max(1, textPoints.length) >= 0.25 &&
+      !/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/u.test(record.text) &&
+      !/(?:\+\d{1,3}[\s().-]*)?(?:\d[\s().-]*){9,}/u.test(record.text);
+    const validRights = version !== null &&
+      record.licenseUrl === expectedLicenseUrl &&
+      typeof record.siteRightsText === "string" &&
+      /attribution[\s-]*sharealike/iu.test(record.siteRightsText) &&
+      new URL(record.licenseUrl).hostname === "creativecommons.org";
+    const validRevision = Number.isSafeInteger(record.pageId) && record.pageId > 0 &&
+      Number.isSafeInteger(revisionId) && revisionId > 0 &&
+      typeof record.revisionTimestamp === "string" &&
+      Number.isFinite(Date.parse(record.revisionTimestamp)) &&
+      /^[a-f0-9]{40}$/u.test(record.sourceRevisionSha1 ?? "");
+    const validLanguage = WIKIPEDIA_BASE_LANGUAGES.includes(language) &&
+      record.languageTag === language && record.languageTagWasExplicit === false;
+    const validAttribution = sourceUrl.protocol === "https:" &&
+      sourceUrl.hostname === language + ".wikipedia.org" &&
+      sourceUrl.pathname.startsWith("/wiki/") && !sourceUrl.hash &&
+      revisionUrl.protocol === "https:" &&
+      revisionUrl.hostname === sourceUrl.hostname &&
+      revisionUrl.pathname === sourceUrl.pathname &&
+      revisionUrl.searchParams.get("oldid") === String(revisionId) &&
+      attributionUrl.protocol === "https:" &&
+      attributionUrl.hostname === sourceUrl.hostname &&
+      attributionUrl.pathname === "/w/index.php" &&
+      attributionUrl.searchParams.get("action") === "history" &&
+      typeof attributionUrl.searchParams.get("title") === "string" &&
+      attributionUrl.searchParams.get("title").length > 0;
+    if (!record || record.datasetId !== "wikimedia-wikipedia" ||
+        record.sourceId !== "wikimedia-wikipedia" ||
+        !isWikipediaCalendarDate(record.datasetVersion) ||
+        typeof record.retrievedAt !== "string" ||
+        !Number.isFinite(Date.parse(record.retrievedAt)) ||
+        record.retrievedAt.slice(0, 10) !== record.datasetVersion ||
+        record.split !== "train" || record.textType !== "article-introduction" ||
+        record.sampleLimit !== 8 || record.attributionMethod !== "wikipedia-page-history-link" ||
+        !validLanguage || !validText || !validRights || !validRevision || !validAttribution ||
+        record.documentId !== expectedDocumentId ||
+        record.sourceRecordId !== expectedSourceRecordId ||
+        record.textSha256 !== expectedTextSha256) {
+      throw new Error("Wikipedia prepared record violates its CC BY-SA, language, revision, attribution, integrity or train-only schema.");
+    }
+    if (seenDocuments.has(record.documentId) || seenTexts.has(record.textSha256)) {
+      throw new Error("Wikipedia prepared corpus contains duplicate page revisions or text.");
+    }
+    seenDocuments.add(record.documentId);
+    seenTexts.add(record.textSha256);
+    languages.add(language);
+  }
+  const missing = WIKIPEDIA_BASE_LANGUAGES.filter(language => !languages.has(language));
+  if (languages.size !== 30 || missing.length > 0) {
+    throw new Error("Wikipedia prepared corpus must contain exact base-language coverage 30/30: " + missing.join(", "));
   }
   return true;
 }

@@ -40,8 +40,8 @@ export function hasPriorContextLexicalAnchor(
 
   const baseLanguage = locale.toLowerCase().split("-")[0] ?? locale.toLowerCase();
   const noSpaceScript = NO_SPACE_LANGUAGES.has(baseLanguage);
-  const minimumLength = noSpaceScript ? 2 : 5;
-  const maximumFrequency = noSpaceScript ? 1 : 2;
+  const minimumLength = noSpaceScript ? 2 : 4;
+  const maximumFrequency = 1;
   const priorCounts = new Map<string, number>();
   const currentCounts = new Map<string, number>();
 
@@ -62,7 +62,7 @@ export function hasPriorContextLexicalAnchor(
     if (currentCount > maximumFrequency || priorCount === 0 || priorCount > maximumFrequency) continue;
     sharedDistinctiveTokens += 1;
     if (noSpaceScript ? lexicalLength(token) >= 4 || sharedDistinctiveTokens >= 2
-      : lexicalLength(token) >= 8 || sharedDistinctiveTokens >= 2) return true;
+      : lexicalLength(token) >= 6 || sharedDistinctiveTokens >= 2) return true;
   }
   return false;
 }

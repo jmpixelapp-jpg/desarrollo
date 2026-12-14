@@ -410,3 +410,12 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Se documentó una investigación de fuentes oficiales: NBdigital, Aozora Bunko, Wikisource, PleIAs Common Corpus y Project Gutenberg.
 - La ficha distingue catálogo/metadata de adquisición efectiva, fija las verificaciones por obra y anota el conflicto entre permisos históricos DATA-159/163 y la política raíz vigente.
 - No se descargó ni procesó material externo; los adaptadores bloqueados no se eludieron. Ficha: [DATA-187](docs/DATA_187_INTERNET_SOURCE_DISCOVERY_AND_LICENSE_BOUNDARIES_2026-12-05.md).
+
+
+## DATA-30 — admisión MOT v1.11 por idioma y preflight global (2026-12-14)
+
+- Se requiere verificar tamaño y SHA-256 de los nueve archivos MOT antes de extraer cualquiera; después se auditan contenido y calidad por idioma, y se admite únicamente cada lengua que conserva al menos 32 documentos train-only tras los filtros y la deduplicación.
+- El recibo separa archivos con integridad verificada, assets auditados y assets realmente consumidos; los fallos se registran por etapa sin publicar texto privado.
+- Implementación y validación CI pendientes en [PR #823](https://github.com/jmpixelapp-jpg/desarrollo/pull/823). Informe: [MOT v1.11 — admisión por idioma](reports/DATA30_MOT_PER_LANGUAGE_RESILIENT_INTAKE_2026-12-14.md).
+- No se cuenta MOT como corpus entrenado ni se declara mejora de aprendizaje hasta obtener muestras positivas del optimizador y métricas held-out comparables.
+

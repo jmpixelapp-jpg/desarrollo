@@ -57,6 +57,26 @@ test("trains a query-conditioned bilinear head to select the matching earlier fa
   assert.throws(()=>NarrativeMemoryRetrievalEngine.fromArtifact({...artifact,trainingWorkHashes:["12345678"]}),/Hashes de obras/u);
 });
 
+test("retrieval-to-encoder gradients ignore post-training calibration temperature",()=>{
+  const model=NarrativeMemoryRetrievalEngine.train(train,{
+    allowSyntheticTestData:true,hiddenSize:4,epochs:120,seed:7786
+  });
+  const sample=train[0];
+  const rawGradient=model.differentiateTrainingGroup(sample);
+  const registered=model.withCalibrationWorks(calibrationGroups);
+  // A non-unit calibration temperature is a downstream confidence transform,
+  // not part of the objective that is allowed to update recurrent parameters.
+  const calibrated=NarrativeMemoryRetrievalEngine.fromArtifact({
+    ...registered.exportArtifact(),
+    temperature:3.5
+  });
+  assert.equal(calibrated.exportArtifact().calibrationWorkHashes.length,calibrationGroups.length);
+  assert.notEqual(calibrated.exportArtifact().temperature,1);
+  assert.deepEqual(calibrated.differentiateTrainingGroup(sample),rawGradient,
+    "calibration must not rescale query/fact gradients or the retrieval training loss");
+});
+
+
 test("stratifies retrieval quality by gold-evidence distance without mixing unanswerable queries",()=>{
   const model=NarrativeMemoryRetrievalEngine.train(train,{
     allowSyntheticTestData:true,hiddenSize:4,epochs:120,seed:7789

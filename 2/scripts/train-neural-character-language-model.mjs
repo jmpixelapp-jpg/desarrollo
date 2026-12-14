@@ -1084,6 +1084,7 @@ const candidateConfigs = [
     learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96, perLocaleSampleLimit: 1024, seed: 30120826
   }
 ];
+const fullExternalAblationsEnabled = process.env.DATA30_RUN_FULL_EXTERNAL_ABLATIONS === "1";
 // Keep the equal-base-language sampler available as an explicit research ablation.
 // On the current corpus it failed the exact-variant robustness gate (47/97 regressions),
 // so it must not displace the measured robust candidate in every routine training run.
@@ -1099,6 +1100,7 @@ if (process.env.DATA30_RUN_EQUAL_BASE_LANGUAGE_ABLATION === "1") {
 }
 if (tatoebaDocuments.length > 0 || externalDocuments.length > 0 ||
     motDocuments.length > 0 || indicDocuments.length > 0) {
+  if (fullExternalAblationsEnabled) {
   candidateConfigs.push({
     // Same model capacity, sample ceiling, seed and learning schedule as v0.5.
     // Only quota allocation changes: all AREA2 originals share one family;
@@ -1144,6 +1146,7 @@ if (tatoebaDocuments.length > 0 || externalDocuments.length > 0 ||
     samplingStrategy: "round-robin-by-base-language-family-weighted-1-to-9-v7",
     seed: 30120826
   });
+  }
   candidateConfigs.push({
     // v1.5 keeps v0.3's 48k sample budget and model capacity, but applies
     // the 1:9 family dose inside each exact locale rather than pooling across
@@ -1156,6 +1159,7 @@ if (tatoebaDocuments.length > 0 || externalDocuments.length > 0 ||
     samplingStrategy: "round-robin-by-exact-locale-and-source-family-weighted-1-to-9-v8",
     seed: 30120826
   });
+  if (fullExternalAblationsEnabled) {
   candidateConfigs.push({
     // Paired architecture probe: exactly v1.1's family-balanced sample
     // distribution and schedule, with v0.7's doubled embedding/hidden widths.
@@ -1178,8 +1182,10 @@ if (tatoebaDocuments.length > 0 || externalDocuments.length > 0 ||
     samplingStrategy: "round-robin-by-base-language-family-with-available-sample-cap-v6",
     seed: 30120826
   });
+  }
 }
-if (shouldRunNeuralCapacityCandidate({ tatoebaDocuments, externalDocuments, motDocuments, indicDocuments })) {
+if (fullExternalAblationsEnabled &&
+    shouldRunNeuralCapacityCandidate({ tatoebaDocuments, externalDocuments, motDocuments, indicDocuments })) {
   candidateConfigs.push({
     // Architectural capacity probe paired with v0.5: same documents, tokenizer,
     // exact sample limits, seed, epochs, learning rate and sampling strategy.
@@ -1593,6 +1599,14 @@ const baseCandidateIds = new Set([
 ]);
 const report = {
   status: "trained-and-evaluated-experimental-autoregressive-model",
+  candidateEvaluationMode: fullExternalAblationsEnabled
+    ? "full-external-ablation-research"
+    : (candidateResults.some(item => item.candidateId === "family-balanced-exact-locale-external-dose-v1.5")
+      ? "core-3-candidate-external"
+      : "core-2-candidate"),
+  candidateCount: candidateResults.length,
+  candidateIds: candidateResults.map(item => item.candidateId),
+  fullExternalAblationsEnabled,
   trainingSourceCoverage,
   tokenizerTrainingDocuments: tokenizerTrainingDocuments.length,
   tokenizerTrainingDocumentsBySourceFamily: Object.fromEntries(

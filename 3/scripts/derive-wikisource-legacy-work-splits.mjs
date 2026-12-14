@@ -5,6 +5,14 @@ function fail(message) {
   throw new Error("Legacy Wikisource split lock: " + message);
 }
 
+export function parsePreparedWikisourceJsonl(text) {
+  if (typeof text !== "string") fail("el staging preparado debe ser texto JSONL.");
+  return text.split(/\\r?\\n/u).filter(Boolean).map((line, index) => {
+    try { return JSON.parse(line); }
+    catch { fail("línea JSONL inválida en posición " + (index + 1) + "."); }
+  });
+}
+
 export function deriveLegacyWikisourceWorkSplitLock(preparedRecords, legacyManifest, currentManifest, retrievedAt = "2026-12-14") {
   if (!Array.isArray(preparedRecords) || !legacyManifest || !Array.isArray(legacyManifest.pages) ||
       legacyManifest.schemaVersion !== "1.0.0" ||
@@ -88,11 +96,11 @@ async function main() {
     readFile(args.get("--legacy-manifest"), "utf8"),
     readFile(args.get("--current-manifest"), "utf8")
   ]);
-  const preparedRecords = preparedText.split(/\\r?\\n/u).filter(Boolean).map(line => JSON.parse(line));
+  const preparedRecords = parsePreparedWikisourceJsonl(preparedText);
   const report = deriveLegacyWikisourceWorkSplitLock(
     preparedRecords, JSON.parse(legacyText), JSON.parse(currentText)
   );
-  await writeFile(args.get("--output"), JSON.stringify(report, null, 2) + "\\n", { mode: 0o600 });
+  await writeFile(args.get("--output"), JSON.stringify(report, null, 2) + "\n", { mode: 0o600 });
   console.log(JSON.stringify({
     status: report.status,
     sourceRecords: report.sourceRecords,

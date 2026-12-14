@@ -191,3 +191,12 @@ Se añadieron pruebas para:
 El informe detallado queda en `2/reports/DATA30_RESUMABLE_WIKISOURCE_ACQUISITION_2026-12-14.md`.
 
 **Estado de esta tanda:** código y pruebas añadidos en la rama `data30-urgent-wikisource-resume-2026-12-14`; falta la ejecución CI de esta revisión. Este cambio solo hace recuperable la adquisición: no añade por sí mismo documentos al corpus, no acredita consumo por el optimizador ni mejora de métricas. Se contabilizarán nuevas páginas y entrenamiento únicamente con recibos de preparación, muestras por fuente/idioma y evaluación held-out verificables.
+
+
+## 13. Límites operativos confirmados de la reanudación — 2026-12-14
+
+El checkpoint SHA-256 está validado por pruebas para reanudar una segunda invocación **en el mismo workspace privado**. No proporciona persistencia entre runners nuevos de GitHub Actions: la workflow actual no guarda el directorio de checkpoints en un cache/artefacto, y no se publican los textos fuente para fingir esa persistencia.
+
+También se confirmó que `.github/workflows/area2-external-corpus-intake.yml`, que está fuera de `2/`, encadena las tres fuentes dentro de un mismo job y exige consumo real de Tatoeba, Wikisource e IndicCorpV2 en el verificador final. Un fallo terminal de Wikisource puede, por tanto, impedir el entrenamiento aunque Tatoeba ya esté descargado. No se modificó ese archivo externo, de acuerdo con el límite de trabajo de esta tanda. La independencia de fuentes no está cerrada.
+
+En el run [49241061400](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49241061400), tras corregir el import de `realpath`, la instalación y las pruebas de política/importación terminaron correctamente y la descarga/preparación fresca de Tatoeba CC0 terminó correctamente. En el último estado consultado, la adquisición de las 47 revisiones Wikisource seguía en ejecución; el entrenamiento y la evaluación todavía no habían comenzado. No se contabiliza aún ninguna muestra nueva del optimizador.

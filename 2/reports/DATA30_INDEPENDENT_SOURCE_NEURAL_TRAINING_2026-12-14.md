@@ -75,3 +75,15 @@ Si una fuente queda omitida, no se le asignan documentos ni muestras de entrenam
 - fallback al baseline original cuando fallan las dos adquisiciones externas.
 
 La ejecución real aún requiere el comando anterior en un entorno con salida HTTPS a los orígenes oficiales. Las pruebas con dependencias inyectadas validan la orquestación, no sustituyen un recibo de entrenamiento real.
+
+## Resultado real de entrenamiento multifuente (workflow anterior)
+
+El workflow [49241061400](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49241061400), job 151487427279, terminó correctamente en el commit `e490cef2123dda12a7d504fc8e568c2bcb5c2392`. Es una ejecución real del entrenador principal heredado con las tres fuentes, no una ejecución del nuevo coordinador descrito en este runbook.
+
+El informe del entrenamiento registró 86.970 documentos Tatoeba CC0-1.0 (20 idiomas), 47 páginas Wikisource (30 idiomas) y 13.607 documentos IndicCorpV2 CC0-1.0 (bn/hi/ta/ur), además del corpus original del proyecto. El optimizador BPE-Transformer consumió 10.364, 2.570 y 2.043 muestras de esas tres fuentes, respectivamente. La distribución fue 14.977 muestras externas y 33.023 originales, total 48.000.
+
+En held-out BPE-Transformer: 3.840 muestras, CE 4,5591, PPL 95,50, accuracy de siguiente token 8,46 % y 3,2224 bits/byte. El modelo cubrió los informes 30/30 y 97/97, pero la calidad CJK sigue muy baja: chino CE 7,4146 / PPL 1.660,1; japonés CE 6,0494 / PPL 423,8; coreano CE 5,5672 / PPL 261,7. El informe mantuvo `humanGold=false`, `productionEligible=false` y `rawTextPublished=false`.
+
+Tatoeba, pese a su volumen, no cubrió todos los idiomas: llegó a 20/30. Wikisource aportó las páginas de los 30 idiomas y IndicCorpV2 añadió cuatro lenguas indias. Esta unión permite afirmar consumo multifuente en ejecución, no cobertura suficiente ni calidad equilibrada.
+
+**Diferencia importante:** este workflow no ejecutó `run-independent-neural-training.mjs`; dicho coordinador continúa pendiente de un recibo real. Además, sus métricas pertenecen al commit anterior al cambio actual del tokenizador CJK. La modificación nueva sube el vocabulario a 6.144 tokens y prioriza Han/Kana/Hangul; necesita una nueva ejecución para demostrar el efecto real en CE/PPL por idioma y variante.

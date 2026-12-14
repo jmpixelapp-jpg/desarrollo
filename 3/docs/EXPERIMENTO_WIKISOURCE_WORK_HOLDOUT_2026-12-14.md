@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-12-14  
 **PR:** #799 — separar evaluación narrativa externa por obra  
-**Estado:** primera ejecución completada; pipeline de software correcto, pero no se demuestra mejora neuronal. PR permanece draft.
+**Estado:** primera ejecución externa completada sobre la release inicial de 35 páginas; release ampliada a 45 páginas admitida en revisión, pero su nuevo entrenamiento/evaluación sigue pendiente. No se demuestra mejora neuronal. PR permanece draft.
 
 ## Problema
 
@@ -15,8 +15,9 @@ Entrenar el RNN propio con narraciones reales y licenciadas, divididas por obra 
 ## Datos y admisibilidad
 
 - Fuente: manifiesto Wikisource fijado por página/revisión.
-- Inventario esperado: 35 páginas, 30 idiomas base, 33 obras.
-- Derechos declarados: obra subyacente PD; transcripciones CC BY-SA 3.0/4.0 con atribución y share-alike preservados.
+- Inventario inicial evaluado: 35 páginas, 30 idiomas base, 33 obras.
+- Release ampliada en el manifiesto actual: 45 páginas, 30 idiomas base y 34 obras; 44 transcripciones CC BY-SA 4.0 y una CC BY-SA 3.0, con atribución y share-alike preservados.
+- La ampliación bengalí añade diez capítulos ordenados de una misma obra (`বড়দিদি`) y una página independiente de otra obra (`দুর্গেশনন্দিনী`): son dos obras bengalíes, no once. Esto aporta secuencia multicapítulo al train/test según el split por obra, pero todavía no alcanza tres obras independientes en bengalí para train/calibration/test dentro de ese idioma.
 - Revisión: evidencia asistida por IA por obra/jurisdicción; no es certificación legal ni revisión humana independiente.
 - Privacidad: staging privado, pin/checksum por página, filtro de correo/teléfono y eliminación del texto fuente al terminar.
 - No se añaden textos al repositorio. Las anotaciones son weak labels propias, nunca gold humano.
@@ -27,7 +28,7 @@ Entrenar el RNN propio con narraciones reales y licenciadas, divididas por obra 
 - Para idiomas con más de una obra, mantener al menos una obra completa en train.
 - Retener la obra elegible de mayor longitud para calibration; retener las demás obras elegibles para test.
 - No permitir que una obra aparezca en más de un split.
-- Se espera 30 obras train, 1 calibration y 2 test si el manifiesto conserva las 33 identidades de obra previstas; los recuentos efectivos deben venir del informe del workflow.
+- Los recuentos de la ejecución inicial (30 train, 1 calibration, 2 test) corresponden exclusivamente a la release de 33 obras. Para la release ampliada de 34 obras, usar solo los recuentos del siguiente informe de workflow; no extrapolar los splits anteriores.
 - El experimento externo cubre 30 idiomas base y 30 tags exactos disponibles; no se afirma cobertura de 97 variantes regionales.
 
 ## Modelo y condiciones
@@ -84,3 +85,10 @@ Siguiente paso técnico:
 2. Ampliar obras reales licenciadas para obtener positivos de test en las ocho tareas y más idiomas, sin seleccionar datos usando el test actual.
 3. Investigar Memory: recall 0/4 en la prueba externa; priorizar recuperación de personajes/hechos y cambios de estado a través de fragmentos.
 4. Repetir comparación con particiones fijas, calibración independiente y el mismo test, reportando weak-label por separado de gold humano.
+
+
+## Release ampliada pendiente de evaluación — 2026-12-14
+
+El manifiesto actual fija la release `2026-12-14-bn-borodidi-45-pages-30-languages-34-works` (schema 1.1.0). La revisión de derechos por obra está registrada como asistida por IA; no equivale a certificación jurídica independiente. La ampliación contiene diez capítulos consecutivos de `বড়দিদি` (una sola obra) y una página de `দুর্গেশনন্দিনী` (segunda obra bengalí). No se deben contar capítulos como obras independientes ni repartir capítulos de una misma obra entre train/calibration/test.
+
+La ejecución de entrenamiento activa durante la actualización de esta nota utiliza una revisión anterior del manifiesto y no constituye evaluación de esta release ampliada. El nuevo workflow sobre el HEAD actual quedó cancelado/pendiente por concurrencia con esa ejecución anterior; se necesita una ejecución completa sobre la release 45/34 antes de publicar métricas nuevas. La suite Area 3 del HEAD `7d2c9f1` sí completó 3.073 pruebas con cero fallos. El test integral de Área 2 también reportó una inconsistencia ajena a este motor: diez capítulos bengalíes ya admitidos siguen apareciendo en la cola metadata-only de candidatos pendientes. No se ha relajado esa salvaguarda ni se ha alterado la carpeta 2 desde Área 3.

@@ -33,7 +33,7 @@ function hasDirectContactDetails(text) {
   return candidates.some(value => (value.match(/[0-9]/gu) ?? []).length >= 10);
 }
 function parseJsonl(source) {
-  const lines = source.split(/\r?\n/u);
+  const lines = source.split(/\r\n|[\n\r]/u);
   if (lines.at(-1) === "") lines.pop();
   if (!lines.length) fail("JSONL de Area2 vacío.");
   return lines.map((line, index) => {

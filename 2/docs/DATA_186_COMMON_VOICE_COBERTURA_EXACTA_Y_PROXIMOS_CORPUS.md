@@ -77,3 +77,21 @@ El workflow COMPRENSIÓN-30 se actualizó para aceptar únicamente obras PD/CC0 
 - Dataset version advanced to `2026-12-08-multilingual-wikisource-10-pages`: 10 exact pinned pages, 8 base languages, 8 distinct works. COMPRENSIÓN-30 workflow gates were updated to require 10 pages/records and 8 languages/works.
 - The Wikisource transport correction now follows only bounded same-origin HTTPS redirects; cross-origin and HTTP downgrade redirects are rejected. It uses manual redirect handling and validates the final response origin.
 - Sources: [Vietnamese Wikisource edition](https://vi.wikisource.org/wiki/Truy%E1%BB%87n_Ki%E1%BB%81u_(b%E1%BA%A3n_Duy_Minh_Th%E1%BB%8B_1872)), [Nguyễn Du author page](https://vi.wikisource.org/wiki/T%C3%A1c_gia:Nguy%E1%BB%85n_Du), [Brazil Law 9.610/1998](https://www.planalto.gov.br/ccivil_03/leis/l9610.htm).
+
+
+## 2026-12-14 — verificación pública del límite de descarga sin secretos
+
+Se verificó la documentación oficial vigente de Mozilla Data Collective:
+
+- Desde Common Voice 23.0, la distribución de todos los datasets se realiza exclusivamente a través de Mozilla Data Collective; los datasets de idioma se publican como CC0, salvo un dataset de dominio específico con licencia distinta.
+- El catálogo público `GET /api/datasets` y los detalles públicos `GET /api/datasets/{datasetId}` no requieren autenticación.
+- Crear una descarga `POST /api/datasets/{datasetId}/download` sí exige autenticación. La documentación lista `401 Missing or invalid API key`; además, el acceso puede depender de perfil completo, aceptación de términos, aprobación de solicitud y pago cuando un dataset sea de pago.
+- Por tanto, la cobertura de catálogo sigue siendo evidencia de disponibilidad publicada, no acceso de descarga. Con la regla del proyecto de no requerir secretos, Common Voice v27 permanece fuera del corpus entrenado mientras no exista un endpoint público de descarga verificable sin credenciales. No se intentará saltar el control de acceso ni inferir acceso a partir de la página del dataset.
+- Si más adelante se descarga mediante un flujo autenticado permitido, solo se admitirán los campos de texto aprobados, se excluirán identificadores/metadatos personales, se comprobará CC0 por dataset, y se conservarán hashes, release, locale exacto y recibo de consumo por optimizador.
+
+Fuentes oficiales consultadas el 14 de diciembre de 2026:
+- [Documentación de datasets Common Voice](https://common-voice.github.io/common-voice-docs/en/datasets/) — distribución exclusiva por Mozilla Data Collective y licencia CC0 para datasets de idioma.
+- [Documentación API de Mozilla Data Collective](https://mozilladatacollective.com/api-reference/docs) — autenticación requerida para crear una descarga; catálogo y consulta de detalles públicos sin autenticación.
+- [Anuncio de Common Voice v27.0 / v5.0](https://discourse.mozilla.org/t/common-voice-scripted-speech-v27-0-and-spontaneous-speech-v5-0-released/149490) — release publicada el 18 de septiembre de 2026 y catálogo de 295 lenguas para Scripted Speech.
+
+**Contabilidad:** Common Voice puede sumar cobertura de catálogo, pero sus registros permanecen en cero documentos descargados/admitidos/consumidos hasta demostrar el recibo correspondiente. No se contabiliza el número de idiomas del catálogo externo como cobertura de entrenamiento DATA-30.

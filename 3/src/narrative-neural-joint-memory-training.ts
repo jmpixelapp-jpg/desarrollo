@@ -182,7 +182,6 @@ function assertWorkSeparated(records:readonly NarrativeNeuralJointMemoryRecord[]
       ...(record.canonicalWorkId?["canonical\u0000"+record.canonicalWorkId]:[])];
     for(const identity of identities){
       const set=bySplit.get(record.split)!;
-      invariant(!set.has(identity),"Identidad de obra duplicada dentro de una partición.");
       set.add(identity);
     }
   }

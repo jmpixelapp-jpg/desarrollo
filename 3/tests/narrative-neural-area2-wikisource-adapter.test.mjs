@@ -196,7 +196,9 @@ test("labels repeated lexical anchors as weak memory evidence only with explicit
   assert.equal(prepared.report.memoryWeakLabeling.humanGold, false);
   assert.equal(prepared.report.memoryWeakLabeling.sourceTextSynthesized, false);
   assert.equal(prepared.report.memoryWeakLabeling.ruleVersion, "memory-cue-plus-sampled-prior-context-lexical-anchor-v4");
-  assert.equal(prepared.report.memoryWeakLabeling.contextSampler.maxTokens, 96);
+  assert.equal(prepared.report.memoryWeakLabeling.contextSampler.maxTokens, 94);
+  assert.equal(prepared.report.memoryWeakLabeling.contextSampler.modelMaxTokens, 96);
+  assert.equal(prepared.report.memoryWeakLabeling.contextSampler.languageConditionTokens, 2);
   assert.equal(prepared.report.memoryWeakLabeling.contextSampler.strategy, "recent-tail-v1");
   assert.equal(prepared.report.memoryWeakLabeling.contextSampler.mirrorsEngineContinuityContext, true);
   assert.deepEqual(prepared.report.memoryWeakLabeling.contextSampler.ordering, ["sequenceIndex", "sequenceBaseOffset"]);

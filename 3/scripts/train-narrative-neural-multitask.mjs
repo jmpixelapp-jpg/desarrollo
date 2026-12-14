@@ -9,7 +9,7 @@ import { augmentTrainingExamplesWithWeakEvidenceWindows } from "./narrative-neur
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "../dist/multilingual-corpus-target-variants.js";
 import { validateNarrativeNeuralRightsReviewedExternalPackage } from "../dist/narrative-neural-external-package.js";
 import { buildNarrativeNeuralWeakMemoryRetrievalRecords } from "../dist/narrative-neural-weak-memory-retrieval.js";
-import { trainNarrativeNeuralJointMemory } from "../dist/narrative-neural-joint-memory-training.js";
+import { trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory } from "../dist/narrative-neural-joint-memory-training.js";
 import { calculateNarrativeNeuralTrainingMaxTokens } from "../dist/narrative-neural-training-budget.js";
 import { resolvePrivateNarrativeCorpusFile, preparePrivateNarrativeArtifactDirectory } from "./narrative-neural-private-storage.mjs";
 
@@ -289,7 +289,13 @@ if(memoryTrainRecords.length>=2&&memoryTrainingPositiveQueries>0&&
 }
 const memoryEncoderArtifact=memoryTraining?.encoder.exportArtifact()??null;
 const memoryRetrievalArtifact=memoryTraining?.retrieval.exportArtifact()??null;
+let memoryRuntimeArtifactCompatible=false;
+if(memoryEncoderArtifact&&memoryRetrievalArtifact){
+  const loadedMemoryRuntime=loadNarrativeNeuralJointMemory(memoryEncoderArtifact,memoryRetrievalArtifact);
+  memoryRuntimeArtifactCompatible=loadedMemoryRuntime.encoder.encoderModelVersion===memoryRetrievalArtifact.encoderModelVersion;
+}
 const memoryTrainingReport=memoryTraining?Object.freeze({
+  runtimeArtifactCompatibility:memoryRuntimeArtifactCompatible,
   ...memoryDataset.report,
   status:memoryTraining.report.status,
   trainingPositiveQueries:memoryTrainingPositiveQueries,
@@ -313,7 +319,7 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
   test:memoryTraining.report.test,
   pairedTestDelta:memoryTraining.report.pairedTestDelta
 }):Object.freeze({
-  ...memoryDataset.report,status:"not-applicable-insufficient-positive-train-memory-queries",
+  ...memoryDataset.report,status:"not-applicable-insufficient-positive-train-memory-queries",runtimeArtifactCompatibility:false,
   trainingPositiveQueries:memoryTrainingPositiveQueries,
   trainingUnanswerableQueries:memoryTrainingUnanswerableQueries,
   trainingPairExamples:memoryTrainingPairExamples,

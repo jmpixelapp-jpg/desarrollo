@@ -701,10 +701,11 @@ for (const [language, availableFamilies] of Object.entries(tokenizerAvailableFam
   }
 }
 const subwordTokenizer = trainMultilingualSubwordTokenizer(tokenizerTrainingDocuments, {
-  // Expand direct Unicode coverage for CJK and other high-cardinality scripts.
-  // Keep merge capacity fixed so the added budget primarily buys character IDs,
-  // reducing UTF-8 byte fallback rather than simply growing longer merged tokens.
-  maxVocabulary: 4096, maxMergeOperations: 256, minPairFrequency: 2
+  // The latest real held-out evaluation showed the largest residual errors in
+  // zh/ja/ko. Expand the shared vocabulary and give those scripts more direct
+  // character slots; preserve a substantial quota for the other 27 languages.
+  // This reduces byte fallback without changing the 30/97 optimizer sample budget.
+  maxVocabulary: 6144, maxMergeOperations: 384, minPairFrequency: 2
 });
 if (subwordTokenizer.training.documents !== tokenizerTrainingDocuments.length) {
   throw new Error("El tokenizador BPE no conservó todos los documentos de entrenamiento seleccionados.");

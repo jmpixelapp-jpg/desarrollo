@@ -48,7 +48,7 @@ test("joint retrieval training sends train-only fact/query gradients through rec
     record(8,"calibration"),record(9,"test")
   ];
   const result=trainNarrativeNeuralJointMemory(baseEncoder(),records,{
-    retrieval:{epochs:8,learningRate:0.05,seed:301214,allowSyntheticTestData:true},
+    retrieval:{epochs:8,learningRate:0.005,seed:301214,allowSyntheticTestData:true},
     encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,allowSyntheticTestData:true}
   });
   assert.equal(result.report.status,"joint-retrieval-to-encoder-bptt-completed");

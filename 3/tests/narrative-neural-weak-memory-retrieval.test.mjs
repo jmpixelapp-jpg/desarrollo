@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { buildNarrativeNeuralWeakMemoryRetrievalRecords } from "../dist/narrative-neural-weak-memory-retrieval.js";
 
-function example(workId,split,sequenceIndex,text){
+function example(workId,split,sequenceIndex,text,sequenceOffset=sequenceIndex*128){
   const purpose=split==="train"?"training":split==="calibration"?"calibration":"evaluation";
   return {
     id:"weak-memory-example-"+workId+"-"+sequenceIndex,task:"memory",text,label:"signal-absent",
@@ -11,7 +11,7 @@ function example(workId,split,sequenceIndex,text){
       canonicalWorkId:"canonical-"+workId,release:"fixture-release",licenseId:"CC0",
       rightsVerified:true,rightsEvidenceUrl:"https://example.invalid/rights",sequenceOrderKnown:true,
       purpose,split},
-    continuity:{continuityId:workId,sequenceIndex,sequenceOffset:sequenceIndex*128}
+    continuity:{continuityId:workId,sequenceIndex,sequenceOffset}
   };
 }
 test("weak memory generator emits one traceable lexical-anchor fact and a real distractor per split",()=>{
@@ -19,9 +19,9 @@ test("weak memory generator emits one traceable lexical-anchor fact and a real d
   for(const split of ["train","calibration","test"]){
     const workId="weak-memory-"+split+"-work";
     examples.push(
-      example(workId,split,0,"Mara guarda la llave de bronce en el cajón cerrado."),
-      example(workId,split,1,"El barco cruza el océano durante la noche."),
-      example(workId,split,2,"Mara recuerda la llave de bronce al volver a casa.")
+      example(workId,split,0,"Mara guarda la llave de bronce en el cajón cerrado.",0),
+      example(workId,split,0,"El barco cruza el océano durante la noche.",128),
+      example(workId,split,1,"Mara recuerda la llave de bronce al volver a casa.",0)
     );
   }
   const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples);
@@ -46,14 +46,14 @@ test("weak memory generator emits one traceable lexical-anchor fact and a real d
 });
 test("weak memory generator marks no-answer queries and skips ambiguous lexical matches",()=>{
   const noAnswer=[
-    example("no-answer-work","train",0,"El barco cruza el océano durante la noche."),
-    example("no-answer-work","train",1,"La tormenta termina al amanecer."),
-    example("no-answer-work","train",2,"El violinista ensaya una melodía nueva.")
+    example("no-answer-work","train",0,"El barco cruza el océano durante la noche.",0),
+    example("no-answer-work","train",0,"La tormenta termina al amanecer.",128),
+    example("no-answer-work","train",1,"El violinista ensaya una melodía nueva.",0)
   ];
   const ambiguous=[
-    example("ambiguous-work","calibration",0,"Mara guarda la llave de bronce en su caja antigua."),
-    example("ambiguous-work","calibration",1,"Mara esconde la llave de plata en su caja antigua."),
-    example("ambiguous-work","calibration",2,"Mara recuerda la llave y la caja antigua cuando regresa.")
+    example("ambiguous-work","calibration",0,"Mara guarda la llave de bronce en su caja antigua.",0),
+    example("ambiguous-work","calibration",0,"Mara esconde la llave de plata en su caja antigua.",128),
+    example("ambiguous-work","calibration",1,"Mara recuerda la llave y la caja antigua cuando regresa.",0)
   ];
   const result=buildNarrativeNeuralWeakMemoryRetrievalRecords([...noAnswer,...ambiguous]);
   assert.equal(result.records.length,1);

@@ -280,7 +280,13 @@ test("reports the exact pinned-language stage of a Wikisource request failure wi
       manifestPath, reportPath, delayMs: 0,
       progress: event => events.push(event),
       curlImpl: () => { throw Object.assign(new Error("private transport detail must not be copied into progress"), { code: "EPERM" }); },
-      catalogLoader: async () => ({ fixture: true })
+      catalogLoader: async () => ({ fixture: true }),
+      prepareImpl: async options => {
+        await fetchWikisourceResponse(
+          options.fetchImpl, buildWikisourceBareUrl(pages[0]), {}, "metadata",
+          { maxAttempts: 1, retryDelayMs: 0 }
+        );
+      }
     }), /private transport detail/u);
     assert.deepEqual(events.map(event => event.event), ["page-started", "page-failed"]);
     assert.equal(events[1].stage, "metadata");

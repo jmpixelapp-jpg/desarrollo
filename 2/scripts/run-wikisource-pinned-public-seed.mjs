@@ -4,11 +4,13 @@
  * Downloads only exact approved revisions into the ephemeral runner, validates
  * page/revision/license pins, and publishes an aggregate-only report.
  */
-import { execFileSync } from "node:child_process";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { prepareWikisourceTrainingCorpus } from "./prepare-wikisource-training-corpus.mjs";
+import {
+  fetchWikisourceResponse,
+  prepareWikisourceTrainingCorpus
+} from "./prepare-wikisource-training-corpus.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -144,15 +146,39 @@ export function validateWikisourcePinnedMetadata(page, rawMetadata) {
   };
 }
 
-function defaultCurl(url, maxBytes) {
-  return execFileSync("curl", [
-    "--fail", "--silent", "--show-error", "--location",
-    "--retry", "3", "--retry-all-errors", "--retry-delay", "8",
-    "--retry-max-time", "180",
-    "--connect-timeout", "15", "--max-time", "90",
-    "--user-agent", "DATA-30-Wikisource-Pinned-Seed/1.0",
-    url
-  ], { encoding: "utf8", maxBuffer: maxBytes });
+async function defaultCurl(url, maxBytes) {
+  const source = new URL(url);
+  const metadataRequest = source.pathname.endsWith("/bare");
+  const retryingFetch = (requestUrl, requestOptions) => globalThis.fetch(requestUrl, {
+    ...requestOptions,
+    signal: AbortSignal.timeout(90_000)
+  });
+  const response = await fetchWikisourceResponse(retryingFetch, url, {
+    method: "GET",
+    headers: {
+      accept: metadataRequest ? "application/json" : "text/html",
+      "api-user-agent": "DATA-30-Wikisource-Pinned-Seed/1.0",
+      "user-agent": "DATA-30-Wikisource-Pinned-Seed/1.0"
+    },
+    redirect: "manual"
+  }, "pinned " + (metadataRequest ? "metadata" : "revision HTML"), {
+    maxAttempts: 5,
+    retryDelayMs: 2_000,
+    maxRetryDelayMs: 180_000
+  });
+  if (!response || response.ok !== true) {
+    throw Object.assign(new Error("Wikisource returned HTTP " + String(response?.status ?? "unknown") + "."), {
+      status: Number.isSafeInteger(response?.status) ? response.status : null
+    });
+  }
+  if (new URL(response.url || url).origin !== source.origin) {
+    throw new Error("Wikisource response escaped the pinned HTTPS source origin.");
+  }
+  const body = await response.text();
+  if (Buffer.byteLength(body, "utf8") > maxBytes) {
+    throw new Error("Wikisource response exceeds the configured byte limit.");
+  }
+  return body;
 }
 
 export function createPinnedSnapshotFetch(snapshotEntries) {
@@ -218,7 +244,7 @@ export async function runWikisourcePinnedPublicSeed({
     emitProgress({ event: "page-started", stage: "metadata", ...context });
     let metadataText, metadata;
     try {
-      metadataText = curlImpl(bareUrl, MAX_METADATA_BYTES);
+      metadataText = await curlImpl(bareUrl, MAX_METADATA_BYTES);
       metadata = validateWikisourcePinnedMetadata(page, metadataText);
     } catch (error) {
       emitProgress({ event: "page-failed", stage: "metadata", ...context, ...failureMetadata(error) });
@@ -230,7 +256,7 @@ export async function runWikisourcePinnedPublicSeed({
     const htmlUrl = buildWikisourceRevisionHtmlUrl(page);
     let html;
     try {
-      html = curlImpl(htmlUrl, MAX_HTML_BYTES);
+      html = await curlImpl(htmlUrl, MAX_HTML_BYTES);
       invariant(typeof html === "string" && html.length > 0, "HTML vacío para " + page.pageTitle);
     } catch (error) {
       emitProgress({ event: "page-failed", stage: "revision-html", ...context, ...failureMetadata(error) });

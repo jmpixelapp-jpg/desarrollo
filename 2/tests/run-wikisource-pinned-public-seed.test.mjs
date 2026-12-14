@@ -12,6 +12,7 @@ import {
   validateWikisourcePinnedMetadata,
   validateWikisourceSeedManifest
 } from "../scripts/run-wikisource-pinned-public-seed.mjs";
+import { fetchWikisourceResponse } from "../scripts/prepare-wikisource-training-corpus.mjs";
 
 const rightsReview = {
   status: "approved",
@@ -150,7 +151,7 @@ test("downloads every pinned page, prepares all languages and writes aggregate r
       progress: event => progressEvents.push(event),
       manifestPath,
       reportPath,
-      curlImpl: url => {
+      curlImpl: async url => {
         curlCalls.push(url);
         const page = pages.find(item => url === buildWikisourceBareUrl(item) || url === buildWikisourceRevisionHtmlUrl(item));
         assert.ok(page, "unexpected URL");
@@ -228,4 +229,74 @@ test("reports the exact pinned-language stage of a Wikisource request failure wi
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
+});
+  
+test("honors Retry-After seconds and falls back to bounded exponential backoff", async () => {
+  const delays = [];
+  const responses = [
+    { status: 429, retryAfter: "12" },
+    { status: 503, retryAfter: null },
+    { status: 200, retryAfter: null }
+  ];
+  let attempts = 0;
+  const result = await fetchWikisourceResponse(
+    async () => {
+      const item = responses[attempts++];
+      return {
+        status: item.status,
+        ok: item.status >= 200 && item.status < 300,
+        headers: { get(name) { return name.toLowerCase() === "retry-after" ? item.retryAfter : null; } },
+        body: { async cancel() {} },
+        url: "https://cs.wikisource.org/test"
+      };
+    },
+    "https://cs.wikisource.org/w/rest.php/v1/page/test/bare",
+    {},
+    "metadata",
+    {
+      maxAttempts: 3,
+      retryDelayMs: 1_000,
+      maxRetryDelayMs: 5_000,
+      sleepImpl: async ms => { delays.push(ms); }
+    }
+  );
+  assert.equal(result.status, 200);
+  assert.equal(attempts, 3);
+  assert.deepEqual(delays, [5_000, 2_000]);
+});
+
+test("honors an HTTP-date Retry-After header using the injected clock", async () => {
+  const now = Date.parse("2026-12-14T00:00:00.000Z");
+  const delays = [];
+  let attempts = 0;
+  const result = await fetchWikisourceResponse(
+    async () => {
+      attempts += 1;
+      return attempts === 1
+        ? {
+            status: 429, ok: false,
+            headers: { get(name) { return name.toLowerCase() === "retry-after" ? new Date(now + 7_000).toUTCString() : null; } },
+            body: { async cancel() {} },
+            url: "https://cs.wikisource.org/test"
+          }
+        : {
+            status: 200, ok: true,
+            headers: { get() { return null; } },
+            body: { async cancel() {} },
+            url: "https://cs.wikisource.org/test"
+          };
+    },
+    "https://cs.wikisource.org/w/rest.php/v1/page/test/bare",
+    {},
+    "metadata",
+    {
+      maxAttempts: 2,
+      retryDelayMs: 1_000,
+      maxRetryDelayMs: 10_000,
+      nowImpl: () => now,
+      sleepImpl: async ms => { delays.push(ms); }
+    }
+  );
+  assert.equal(result.status, 200);
+  assert.deepEqual(delays, [7_000]);
 });

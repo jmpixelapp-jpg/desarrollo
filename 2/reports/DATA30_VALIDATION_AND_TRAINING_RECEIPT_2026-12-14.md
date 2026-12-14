@@ -109,3 +109,35 @@ Workflow [Area 2-3 narrative integration — run 49205086986](https://github.com
 ### Puerta pendiente de aprendizaje real
 
 El smoke autoregresivo de la revisión `24647d1` [run 49205087040](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49205087040) estaba en cola por la concurrencia de entrenamientos anteriores. El entrenamiento fresco Tatoeba/Wikisource/IndicCorpV2 y la adquisición Wikipedia requieren recibos propios en una revisión actual; no se contabilizan como consumidos por el optimizador hasta observar los contadores por fuente en el checkpoint y sus métricas held-out. La corrección del conector Wikipedia está en el código, pero su consumo de artículos en el entrenamiento de esta revisión sigue pendiente de demostración.
+
+## 8. Entrenamiento fresco con Tatoeba CC0, Wikisource e IndicCorpV2
+
+**Workflow:** [DATA-30 fresh Tatoeba CC0 neural training — run 49202472332](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49202472332)  
+**Commit ejecutado:** `e16177b5bf3b3e8de54dafac742b718ae4e8fabb` (anterior a la corrección del endpoint Wikipedia).  
+**Resultado del workflow:** `success`; adquirió los corpus, entrenó los candidatos, evaluó el test reservado y eliminó el staging privado.
+
+El recibo de ese entrenamiento registra **102.134 documentos train**, 6.295.748 puntos de código Unicode, los **30 idiomas base** y los **97 tags regionales**. La unión de fuentes incluía documentos de Tatoeba CC0, Wikisource y AI4Bharat IndicCorpV2. Los registros externos se mantuvieron train-only y fueron excluidos de calibración/test.
+
+### Consumo observado por candidato
+
+| Candidato | Muestras train | Tatoeba CC0 | Wikisource | IndicCorpV2 | Familias externas |
+|---|---:|---:|---:|---:|---:|
+| `expanded-sample-budget-v0.3` (referencia seleccionada) | 48.000 | 497 | 827 | 106 | **1.430 (2,98 %)** |
+| `expanded-external-feed-v0.5` | 94.175 | 931 | 1.675 | 214 | **2.820 (3,00 %)** |
+| `family-balanced-external-feed-capacity-v0.9` | 86.239 | 7.870 | 3.360 | 2.792 | **14.022 (16,26 %)** |
+
+El candidato v0.5 bajó la entropía cruzada macro de calibración a **3,44844** frente a 3,62372 de la referencia, pero 28/97 variantes excedieron el umbral de regresión. El candidato de familia equilibrada v0.9 bajó la entropía macro a **3,34499** y elevó el consumo externo a 14.022 muestras, pero **25/97 variantes** empeoraron más de 0,02; su peor regresión individual fue 0,38303. Ambos incumplieron la puerta de robustez.
+
+Por esa razón el selector mantuvo `expanded-sample-budget-v0.3`, cuyo recibo de test reservado fue: 5.000 muestras, cross-entropy **3,67019**, perplexity **39,25932**, next-character accuracy **20,00 %**, 51 objetivos desconocidos y **3,18322 bits/byte**. No se declara mejora del modelo seleccionado en este run; sí queda probado que las tres fuentes externas se adquirieron y que varios candidatos las consumieron realmente.
+
+### Hallazgo y cambio siguiente
+
+La mayor cantidad de corpus no equivale automáticamente a mejor cobertura regional. Tatoeba concentra muchas muestras en unas pocas lenguas (por ejemplo inglés, francés y ruso), mientras que algunas fuentes externas solo aportan registros en la etiqueta base. El muestreo exact-locale anterior daba poco peso al feed externo; el balance familiar v0.9 elevó la dosis, pero produjo regresiones en un conjunto de variantes, en particular en inglés y alemán.
+
+Para probar un punto intermedio se añadió el candidato experimental **`family-weighted-external-feed-v1.4`** en el commit `7be7f8206f272a13c19df64634969a5d00afc33b`. Su nueva estrategia v7 pondera una muestra externa por cada tres muestras originales del proyecto dentro de cada presupuesto de idioma, conserva todos los IDs/licencias de fuente y no cambia las cuotas globales de 30 lenguas. La prueba unitaria exige exactamente la relación 25/75 en una fixture determinista.
+
+Este candidato todavía no tiene resultado de calibración ni test en corpus real. Solo se considerará avance de aprendizaje cuando el smoke lo ejecute y publique muestras por fuente más los resultados por 30 lenguas/97 variantes. La puerta de robustez existente permanece intacta.
+
+## 9. Estado de la adquisición Wikipedia tras la corrección
+
+El run 49202472332 anterior utilizó la consulta MediaWiki defectuosa y su recibo declaró `invalidparammix`: **0 documentos y 0 muestras Wikipedia**. El arreglo de separar `siteinfo.rightsinfo` de la consulta de páginas está implementado y cubierto por pruebas, pero no forma parte del código ejecutado por ese run. El smoke actual debe mostrar consultas siteinfo, 30 idiomas representados y muestras mayores que cero en cada optimizador antes de que Wikipedia se contabilice como entrenada.

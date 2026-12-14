@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "datasetId": "wikimedia-wikisource",
-  "datasetVersion": "2026-12-14-multilingual-wikisource-45-pages-30-languages-34-works",
+  "datasetVersion": "2026-12-14-multilingual-wikisource-46-pages-30-languages-35-works",
   "reviewPolicy": "assistant-ai-evidence-review",
   "reviewAssurance": "assistant-ai-reviewed-not-human-or-legal-certification",
   "pages": [
@@ -1089,6 +1089,30 @@
       },
       "expectedPageId": 14823,
       "expectedRevisionId": 1924203,
+      "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
+    },
+    {
+      "baseLanguage": "ta",
+      "languageTag": "ta",
+      "sourceEdition": "ta",
+      "pageTitle": "புதிய ஆத்திச்சூடி",
+      "title": "புதிய ஆத்திசூடி (edición de 1946)",
+      "creator": "சுப்பிரமணிய பாரதி",
+      "workLicense": "public-domain",
+      "workLicenseEvidenceUrl": "https://ta.wikisource.org/wiki/புதிய_ஆத்திச்சூடி",
+      "rightsReview": {
+        "status": "approved",
+        "reviewMethod": "assistant-ai-evidence-review",
+        "jurisdiction": "Brazil",
+        "reviewerReference": "assistant-ai",
+        "reviewedAt": "2026-12-14",
+        "evidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+        "evidenceReference": "The Wikisource 1946 edition index identifies Subramania Bharati as author; the Government of India's Publications Division biographical account records his death in 1921. MediaWiki metadata run 49233432962 pins the exact work page as pageId 868/revisionId 1965 and returns the site-default CC BY-SA 4.0 transcription license, with no page-specific Dublin Core override.",
+        "reviewBasis": "The exact Tamil Wikisource page புதிய ஆத்திச்சூடி is the 1946 edition/indexed text of புதிய ஆத்திசூடி by Subramania Bharati (1882–1921). The Wikisource edition index records Bharati as author, and the Government of India's Publications Division biography records his death in 1921. Under Brazil Law 9.610/1998 Article 41, the 70-year economic-rights term expired on 31 December 1991 and the underlying authored work entered the Brazilian public domain on 1 January 1992. Metadata-only run 49233432962 pinned the exact pageId 868 and revisionId 1965 and returned the wiki's site-default CC BY-SA 4.0 transcription license; no page-specific Dublin Core license override was exposed, so this is not represented as a per-page declaration. Attribution and share-alike obligations must be retained. Any posthumous editorial additions, introductions or separately authored material must be excluded unless independently reviewed. The acquisition workflow must revalidate the exact page/revision/license, Unicode text integrity and content before examples are counted. This is assistant-AI evidence review, not human independent review or legal certification.",
+        "confidence": "high"
+      },
+      "expectedPageId": 868,
+      "expectedRevisionId": 1965,
       "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
     }
   ]

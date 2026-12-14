@@ -46,26 +46,6 @@
       "trainingDecisionReason": "Don Quijote ya está representado en el manifiesto mediante la edición mexicana de 1842; no duplicar el mismo trabajo literario con otra edición en este lote."
     },
     {
-      "candidateId": "ta-puthiya-aathichudi-1946",
-      "workId": "ta-puthiya-aathichudi-1946",
-      "baseLanguage": "ta",
-      "languageTag": "ta",
-      "sourceEdition": "ta",
-      "pageTitle": "புதிய ஆத்திச்சூடி",
-      "workTitle": "புதிய ஆத்திசூடி",
-      "creator": "சுப்பிரமணிய பாரதி",
-      "publicationYear": 1946,
-      "authorDeathYear": 1921,
-      "sourceWorkEvidenceUrl": "https://ta.wikisource.org/wiki/புதிய_ஆத்திச்சூடி",
-      "authorEvidenceUrl": "https://www.publicationsdivision.nic.in/journals/Journalarchives/Yojana/Yojana-English/1981/January/Yojana_1981_January_pdf.pdf#page=162",
-      "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
-      "rightsBasisSummary": "Candidate only. The exact Tamil Wikisource work page title is புதிய ஆத்திச்சூடி (the work text is titled புதிய ஆத்திசூடி) and the validated 1946 edition index page (https://ta.wikisource.org/wiki/அட்டவணை:புதிய_ஆத்திசூடி.pdf) records Subramania Bharati as author. The Government of India's Publications Division biographical account records Bharati's death in 1921. Applying Brazil Law 9.610/1998 Article 41, the economic-rights term expired 31 December 1991 and the underlying work entered the Brazilian public domain on 1 January 1992. Exact MediaWiki page/revision pins and the separate transcription license must be confirmed before any acquisition or training.",
-      "chapterOrder": 1,
-      "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review",
-      "trainingDecision": "hold-until-exact-page-metadata-and-transcription-license-confirmed",
-      "trainingDecisionReason": "Candidate discovery only; do not acquire until the page ID, revision ID, exact transcription license and per-work rights evidence are verified."
-    },
-    {
       "candidateId": "he-bialik-al-hatzipor-1892",
       "workId": "he-bialik-al-hatzipor-1892",
       "baseLanguage": "he",
@@ -88,15 +68,41 @@
   ],
   "lastMetadataDiscoveryRequest": {
     "requestedAt": "2026-12-14",
-    "purpose": "Resolve exact public page/revision pins and the actual transcription license for the 14 pending candidates; metadata-only, no text acquisition, no rights approval, no training authorization."
+    "purpose": "Resolve exact public page/revision pins and site transcription-license metadata for the remaining low-coverage candidates; metadata-only, no text acquisition, no rights approval or training authorization."
   },
   "completedMetadataDiscovery": {
-    "workflowRunId": 49232886533,
-    "artifactId": 16725277518,
+    "workflowRunId": 49233432962,
+    "artifactId": 16726171934,
     "completedAt": "2026-12-14",
-    "candidatesResolved": 14,
-    "bengaliChaptersPromotedToReviewedManifest": 10,
+    "candidatesResolved": 4,
+    "bengaliChaptersAlreadyPromoted": 10,
+    "tamilWorkPromotedToReviewedManifest": 1,
+    "remainingCandidates": 3,
     "sourceTextDownloaded": false,
-    "trainingAuthorizedByDiscovery": false
-  }
+    "trainingAuthorizedByDiscovery": false,
+    "licenseMismatchCount": 0
+  },
+  "metadataDiscoveryHistory": [
+    {
+      "workflowRunId": 49232886533,
+      "artifactId": 16725277518,
+      "completedAt": "2026-12-14",
+      "candidatesResolved": 14,
+      "bengaliChaptersPromotedToReviewedManifest": 10,
+      "sourceTextDownloaded": false,
+      "trainingAuthorizedByDiscovery": false
+    },
+    {
+      "workflowRunId": 49233432962,
+      "artifactId": 16726171934,
+      "completedAt": "2026-12-14",
+      "candidatesResolved": 4,
+      "bengaliChaptersAlreadyPromoted": 10,
+      "tamilWorkPromotedToReviewedManifest": 1,
+      "remainingCandidates": 3,
+      "sourceTextDownloaded": false,
+      "trainingAuthorizedByDiscovery": false,
+      "licenseMismatchCount": 0
+    }
+  ]
 }

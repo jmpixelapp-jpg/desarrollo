@@ -136,10 +136,10 @@ test("DATA-206 pins the Arabic medieval work and its CC BY-SA transcription", as
 
 test("DATA-206 source snapshot contains all 30 base languages without inferred regional tags", async () => {
   const manifest = JSON.parse(await readFile(new URL("../data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json", import.meta.url), "utf8"));
-  assert.equal(manifest.datasetVersion, "2026-12-14-multilingual-wikisource-45-pages-30-languages-34-works");
-  assert.equal(manifest.pages.length, 45);
+  assert.equal(manifest.datasetVersion, "2026-12-14-multilingual-wikisource-46-pages-30-languages-35-works");
+  assert.equal(manifest.pages.length, 46);
   assert.equal(new Set(manifest.pages.map(page => page.baseLanguage)).size, 30);
-  assert.equal(manifest.pages.filter(page => page.expectedTranscriptionLicenseId === "cc-by-sa-4.0").length, 44);
+  assert.equal(manifest.pages.filter(page => page.expectedTranscriptionLicenseId === "cc-by-sa-4.0").length, 45);
   assert.equal(manifest.pages.filter(page => page.expectedTranscriptionLicenseId === "cc-by-sa-3.0").length, 1);
   assert.equal(manifest.pages.some(page => page.languageTag !== page.baseLanguage), false);
 });
@@ -166,8 +166,8 @@ test("DATA-216 pins three additional works and retains Hebrew text coverage with
     assert.ok(page.rightsReview.evidenceReference.includes("https://"), item.page);
     assert.match(page.rightsReview.reviewBasis, /no es certificación jurídica|no es certificación jurídica|not legal certification/iu, item.page);
   }
-  assert.equal(manifest.pages.length, 45);
-  assert.equal(new Set(manifest.pages.map(page => page.sourceEdition + "|" + page.creator + "|" + page.pageTitle.split("/")[0])).size, 34);
+  assert.equal(manifest.pages.length, 46);
+  assert.equal(new Set(manifest.pages.map(page => page.sourceEdition + "|" + page.creator + "|" + page.pageTitle.split("/")[0])).size, 35);
   assert.equal(manifest.pages.some(page => page.baseLanguage === "he" && page.pageTitle === "אל הציפור"), false);
   assert.equal(manifest.pages.some(page => page.baseLanguage === "he" && page.pageTitle === "המתמיד"), true);
 });
@@ -785,4 +785,25 @@ test("DATA-218 admits ten exact-pinned Bengali BoroDidi chapters with separate w
     assert.match(page.rightsReview.reviewBasis, /site-default metadata/u);
     assert.match(page.rightsReview.reviewBasis, /not human independent review or legal certification/u);
   }
+});
+
+test("DATA-218 admits the exact Tamil Puthiya Aathichudi page with separate work and transcription rights", async () => {
+  const manifest = JSON.parse(await readFile(new URL("../data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json", import.meta.url), "utf8"));
+  const matches = manifest.pages.filter(page => page.baseLanguage === "ta" && page.pageTitle === "புதிய ஆத்திச்சூடி");
+  assert.equal(matches.length, 1);
+  const page = matches[0];
+  assert.equal(page.languageTag, "ta");
+  assert.equal(page.expectedPageId, 868);
+  assert.equal(page.expectedRevisionId, 1965);
+  assert.equal(page.workLicense, "public-domain");
+  assert.equal(page.expectedTranscriptionLicenseId, "cc-by-sa-4.0");
+  assert.equal(page.rightsReview.status, "approved");
+  assert.equal(page.rightsReview.reviewMethod, "assistant-ai-evidence-review");
+  assert.equal(page.rightsReview.jurisdiction, "Brazil");
+  assert.equal(page.rightsReview.confidence, "high");
+  assert.match(page.rightsReview.reviewBasis, /1921/u);
+  assert.match(page.rightsReview.reviewBasis, /1 January 1992/u);
+  assert.match(page.rightsReview.reviewBasis, /site-default CC BY-SA 4.0 transcription license/u);
+  assert.match(page.rightsReview.reviewBasis, /posthumous editorial additions/u);
+  assert.match(page.rightsReview.reviewBasis, /not human independent review or legal certification/u);
 });

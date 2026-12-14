@@ -9,7 +9,7 @@ const sourceText = "El viajero recordó el camino porque había llegado tarde. D
 function fixture(overrides = {}) {
   return {
     schemaVersion: "1.0.0", documentId: "wikimedia-wikisource-2026-12-09-ws-es-101-202",
-    datasetId: "wikimedia-wikisource", datasetVersion: "2026-12-14-multilingual-wikisource-45-pages-30-languages-34-works",
+    datasetId: "wikimedia-wikisource", datasetVersion: "2026-12-14-multilingual-wikisource-46-pages-30-languages-35-works",
     baseLanguage: "es", languageTag: "es", languageTagWasExplicit: true,
     title: "Obra de prueba", creator: "Autor de prueba",
     sourceUrl: "https://es.wikisource.org/wiki/Obra", license: "cc-by-sa-4.0",

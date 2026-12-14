@@ -78,9 +78,14 @@ test("DATA-218 promotes ten Bengali chapters only after exact metadata and AI ri
     assert.equal(matches[0].rightsReview.status, "approved");
   }
   const tamil = catalog.candidates.filter(candidate => candidate.candidateId === "ta-puthiya-aathichudi-1946");
-  assert.equal(tamil.length, 1);
-  assert.equal(tamil[0].reviewStatus, "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review");
-  assert.equal(manifest.pages.some(page => page.baseLanguage === "ta" && page.pageTitle === "புதிய ஆத்திச்சூடி"), false);
+  assert.equal(tamil.length, 0);
+  const tamilPages = manifest.pages.filter(page => page.baseLanguage === "ta" && page.pageTitle === "புதிய ஆத்திச்சூடி");
+  assert.equal(tamilPages.length, 1);
+  assert.equal(tamilPages[0].expectedPageId, 868);
+  assert.equal(tamilPages[0].expectedRevisionId, 1965);
+  assert.equal(tamilPages[0].expectedTranscriptionLicenseId, "cc-by-sa-4.0");
+  assert.equal(tamilPages[0].rightsReview.status, "approved");
+  assert.equal(catalog.candidates.length, 3);
 });
 
 test("builds a constrained bare metadata URL without downloading source text", () => {

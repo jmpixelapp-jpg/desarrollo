@@ -433,8 +433,8 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
       const precedingSpanText = spans.slice(0, spanIndex).map(item => item.text).join(" ");
       for (const task of TASKS) {
         const cuePresent = hasNarrativeWeakSignal(task, span.text);
-        const hasPriorChapter = task === "memory" && priorText.length > 0;
-        const sampledMemoryContext = hasPriorChapter
+        const hasPriorContext = task === "memory" && priorText.length > 0;
+        const sampledMemoryContext = hasPriorContext
           ? sampleNarrativeContextParts(
               [priorText, precedingSpanText].filter(Boolean).join(" "),
               span.text,
@@ -451,10 +451,10 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
             record.languageTag
           );
         const present = cuePresent || crossChapterAnchorPresent;
-        // Every prior-context example shares one rule ID so its positive and
+        // Every example with ordered prior context shares one rule ID so its positive and
         // negative metrics remain comparable; first/unknown-order pages use cue-only.
         const memoryRuleId = task !== "memory" ? "narrative-cue-supervision-v2" :
-          hasPriorChapter ? "memory-prior-context-lexical-anchor-v3" : "memory-cue-v2";
+          hasPriorContext ? "memory-prior-context-lexical-anchor-v3" : "memory-cue-v2";
         const example = {
           id: record.sourceRecordId + ":" + span.offset + ":" + task,
           task, text: span.text, label: present ? "signal-present" : "signal-absent",
@@ -580,7 +580,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
     ])),
     languages: languageCounts,
     variants: variantCounts,
-    annotationQuality: "project-generated-weak-cue-and-cross-chapter-lexical-anchor-labels-not-human-gold",
+    annotationQuality: "project-generated-weak-cue-and-prior-context-lexical-anchor-labels-not-human-gold",
     memoryWeakLabeling: {
       method: "for explicit ordered prior narrative context, memory cue OR distinctive lexical anchor shared by the exact sampled prior/current context; cue-only when no prior order is known",
       ruleVersion: "memory-cue-plus-sampled-prior-context-lexical-anchor-v3",

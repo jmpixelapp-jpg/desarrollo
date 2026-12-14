@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { NarrativeNeuralSequenceEngine } from "../dist/narrative-neural-stateful-sequence-engine.js";
 import {
+  annotateArea2OriginalWriting,
   annotateArea2OriginalWritingSequences,
   rebalanceArea2OriginalWritingSplits
 } from "../dist/narrative-neural-corpus-supervision.js";
@@ -29,24 +30,23 @@ if(documents.some(item=>item.origin!=="project-created"||
   throw new Error("El experimento solo admite escritura original del proyecto; no admite fuentes externas, terceros ni gold simulado.");
 }
 const splitDocuments=rebalanceArea2OriginalWritingSplits(documents);
+const originalExamples=splitDocuments.flatMap(annotateArea2OriginalWriting);
 const allSequenceExamples=splitDocuments.flatMap(annotateArea2OriginalWritingSequences);
-const trainingExamples=allSequenceExamples.filter(item=>item.provenance.split==="train");
-const calibrationExamples=allSequenceExamples.filter(item=>item.provenance.split==="calibration");
-const testExamples=allSequenceExamples.filter(item=>item.provenance.split==="test");
-const trainingPairs=new Set(trainingExamples.map(item=>item.language+"/"+item.variant));
-const supportedExamples=[...trainingExamples,...calibrationExamples,...testExamples]
-  .filter(item=>trainingPairs.has(item.language+"/"+item.variant));
+const originalTrainingExamples=originalExamples.filter(item=>item.provenance.split==="train");
+const trainingPairs=new Set(originalTrainingExamples.map(item=>item.language+"/"+item.variant));
+const supportedExamples=allSequenceExamples.filter(item=>trainingPairs.has(item.language+"/"+item.variant));
 const supportedTraining=supportedExamples.filter(item=>item.provenance.split==="train");
 const supportedCalibration=supportedExamples.filter(item=>item.provenance.split==="calibration");
 const supportedTest=supportedExamples.filter(item=>item.provenance.split==="test");
-const languages=new Set(supportedTraining.map(item=>item.language));
+const encoderTrainingExamples=[...originalTrainingExamples,...supportedTraining];
+const languages=new Set(originalTrainingExamples.map(item=>item.language));
 if(languages.size!==30||trainingPairs.size!==30){
   throw new Error("El experimento debe conservar 30 pares base entrenables; no se puede mover el test regional al entrenamiento.");
 }
 const workCounts=split=>new Set(split.map(item=>item.provenance.workId)).size;
 const labelCoverage=Object.fromEntries(
   ["character","memory","event","dialogue","reference","temporal","causal","coherence"].map(task=>{
-    const rows=supportedTraining.filter(item=>item.task===task);
+    const rows=encoderTrainingExamples.filter(item=>item.task===task);
     return [task,{examples:rows.length,positive:rows.filter(item=>item.label==="signal-present").length,
       negative:rows.filter(item=>item.label==="signal-absent").length}];
   })
@@ -59,7 +59,7 @@ const config={
   epochs:1,learningRate:0.025,seed:301214,gradientClipNorm:100,
   classLossWeightExponent:0.5
 };
-const initialEncoder=NarrativeNeuralSequenceEngine.train(supportedTraining,config);
+const initialEncoder=NarrativeNeuralSequenceEngine.train(encoderTrainingExamples,config);
 const generated=buildNarrativeNeuralWeakMemoryRetrievalRecords(supportedExamples,{
   maxPriorFragments:12,maxTokensPerSpan:96,
   maxQueriesPerSplit:{train:128,calibration:32,test:32},
@@ -102,6 +102,9 @@ const report={
   sequenceExamples:{
     total:allSequenceExamples.length,
     supported: supportedExamples.length,
+    encoderTrainingExamples:encoderTrainingExamples.length,
+    originalDocumentTrainingExamples:originalTrainingExamples.length,
+    sequenceTrainingExamples:supportedTraining.length,
     train:supportedTraining.length,calibration:supportedCalibration.length,test:supportedTest.length,
     works:{train:workCounts(supportedTraining),calibration:workCounts(supportedCalibration),test:workCounts(supportedTest)}
   },

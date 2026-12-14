@@ -631,7 +631,8 @@ export async function trainMassiveIntentHead({
       Number.isSafeInteger(priorCheckpoint.staleEpochs) && priorCheckpoint.staleEpochs>=0 &&
       priorCheckpoint.staleEpochs<=2 && priorCheckpoint.bestValidation,
     "historial/selección del checkpoint MASSIVE inválido.");
-    trainIndices.splice(0,trainIndices.length,...priorCheckpoint.trainIndices);
+    trainIndices.length = 0;
+    for (const index of priorCheckpoint.trainIndices) trainIndices.push(index);
     model=restoreIntentHead(priorCheckpoint.model,"current");
     model.locales=meta.locales; model.intentLabels=meta.intentLabels;
     bestModel=restoreIntentHead(priorCheckpoint.bestModel,"best");

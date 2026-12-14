@@ -92,3 +92,61 @@ test("joint retrieval training rejects work leakage between train, calibration a
     encoder:{bpttTokens:256,allowSyntheticTestData:true}
   }),/Fuga de obra train\/calibration/u);
 });
+
+
+function weakRecord(index,split){
+  const workId="joint-weak-memory-"+split+"-work";
+  return {
+    queryId:"joint-weak-query-"+split+"-"+index,sourceId:"joint-weak-external-fixture",
+    workId,language:"es",variant:"es-ES",continuityId:workId,split,
+    origin:"external-corpus",rightsVerified:true,rightsEvidenceUrl:"https://example.invalid/rights-fixture",
+    annotation:{status:"weak-label",ruleId:"prior-context-lexical-anchor-v4",
+      queryEvidenceId:"weak-query-evidence-"+split+"-"+index,reviewerReferences:[]},
+    fragments:[
+      {fragmentId:"weak-fact-key-"+split+"-"+index,text:"Mara guarda la llave de bronce en el cajón cerrado.",
+        sequenceIndex:0,candidate:true,evidenceId:"weak-evidence-key-"+split+"-"+index,answer:true},
+      {fragmentId:"weak-fact-road-"+split+"-"+index,text:"Luis camina por el sendero junto al río.",
+        sequenceIndex:1,candidate:true,evidenceId:"weak-evidence-road-"+split+"-"+index,answer:false}
+    ],
+    query:{text:"Mara recuerda la llave de bronce.",sequenceIndex:2}
+  };
+}
+test("weak-label retrieval jointly trains the encoder but never reports gold or production eligibility",()=>{
+  const records=[
+    ...Array.from({length:8},(_,index)=>weakRecord(index,"train")),
+    weakRecord(8,"calibration"),weakRecord(9,"test")
+  ];
+  const result=trainNarrativeNeuralJointMemory(baseEncoder(),records,{
+    allowWeakLabels:true,
+    retrieval:{epochs:8,learningRate:0.05,seed:301215,allowWeakLabels:true},
+    encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,allowWeakLabels:true}
+  });
+  assert.equal(result.report.labelQuality,"weak-label");
+  assert.equal(result.report.goldEvaluation,false);
+  assert.equal(result.report.productionEligible,false);
+  assert.equal(result.report.weakLabelTrainingQueries,8);
+  assert.equal(result.report.humanAdjudicatedTrainingQueries,0);
+  assert.equal(result.retrieval.exportArtifact().training.labelQuality,"weak-label");
+  assert.equal(result.report.test.labelQuality,"weak-label");
+  assert.equal(result.report.test.goldEvaluation,false);
+  assert.equal(result.report.classificationHeads,"invalidated-requires-retraining");
+  assert.equal(result.encoder.exportArtifact().headCompatibility,"requires-retraining");
+  assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
+  assert.ok(Number.isFinite(result.report.pairedTestDelta.negativeLogLikelihood));
+});
+test("weak-label retrieval requires all explicit opt-ins and traceable rules",()=>{
+  const records=[
+    ...Array.from({length:8},(_,index)=>weakRecord(index,"train")),
+    weakRecord(8,"calibration"),weakRecord(9,"test")
+  ];
+  assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),records,{
+    retrieval:{epochs:2,allowWeakLabels:true},
+    encoder:{bpttTokens:256,allowWeakLabels:true}
+  }),/etiquetas débiles requieren opt-in explícito/u);
+  records[0].annotation.ruleId="";
+  assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),records,{
+    allowWeakLabels:true,
+    retrieval:{epochs:2,allowWeakLabels:true},
+    encoder:{bpttTokens:256,allowWeakLabels:true}
+  }),/etiqueta débil externa requiere opt-in explícito y regla trazable/u);
+});

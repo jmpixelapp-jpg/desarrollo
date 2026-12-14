@@ -73,6 +73,10 @@ const memoryClasses=Object.fromEntries(["train","calibration","test"].map(split=
   answerable:memoryRecords.filter(item=>item.split===split&&item.answerable===true).length,
   unanswerable:memoryRecords.filter(item=>item.split===split&&item.answerable===false).length
 }]));
+const memoryPreflight={memoryQueries:memoryCounts,memoryClasses,weakMemoryGeneration:generated.report};
+console.log(JSON.stringify({stage:"project-original-memory-preflight",sequenceExamples:{
+  train:supportedTraining.length,calibration:supportedCalibration.length,test:supportedTest.length
+},...memoryPreflight},null,2));
 if(memoryRecords.length<10||memoryCounts.train<8||
   ["train","calibration","test"].some(split=>memoryClasses[split].answerable===0||memoryClasses[split].unanswerable===0)){
   throw new Error("La memoria débil no produjo ambas clases y consultas suficientes en train/calibration/test.");

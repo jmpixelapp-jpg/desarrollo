@@ -16,7 +16,8 @@ import {
   summarizeMotParagraphs,
   extractMotTrainingText,
   sha256MotValue,
-  buildMotAssetSha256Index
+  buildMotAssetSha256Index,
+  classifyMotAssetFailure
 } from "../scripts/audit-mot-v1-11-public-corpus.mjs";
 
 test("MOT SHA-256 helper produces deterministic UTF-8 digests for article selection and integrity", () => {
@@ -55,6 +56,44 @@ test("MOT optimizer admission receives a complete verified asset-hash index", ()
   const duplicate = structuredClone(receipt);
   duplicate.assets[1].asset = duplicate.assets[0].asset;
   assert.throws(() => buildMotAssetSha256Index(duplicate), /duplicado/u);
+});
+
+
+test("MOT accepts a per-language subset only when every included asset retains its immutable release pins", () => {
+  const receipt = {
+    assets: MOT_V111_ASSETS.filter(item => ["cmn_voachinese.tgz","tha_voathai.tgz"].includes(item.asset))
+      .map(item => ({
+        asset: item.asset,
+        siteLanguageCode: item.siteLanguageCode,
+        baseLanguage: item.baseLanguage,
+        languageTag: item.languageTag,
+        compressedBytes: item.sizeBytes,
+        archiveSha256: item.sha256,
+        license: "CC-BY-4.0"
+      }))
+  };
+  const hashes = buildMotAssetSha256Index(receipt);
+  assert.deepEqual(Object.keys(hashes).sort(), ["cmn_voachinese.tgz","tha_voathai.tgz"]);
+  const invalid = structuredClone(receipt);
+  invalid.assets[0].archiveSha256 = "0".repeat(64);
+  assert.throws(() => buildMotAssetSha256Index(invalid), /pin de integridad/u);
+  assert.throws(() => buildMotAssetSha256Index({assets:[]}), /al menos un asset/u);
+});
+
+test("MOT asset failures are recorded by sanitized stage class without leaking source paths or text", () => {
+  const stages = {
+    download: "source-download-failed",
+    "archive-listing": "archive-structure-validation-failed",
+    extraction: "archive-extraction-failed",
+    "article-discovery": "article-layout-not-found",
+    "article-validation": "article-content-validation-failed"
+  };
+  for (const [code, expected] of Object.entries(stages)) {
+    const result = classifyMotAssetFailure({code, message:"/private/source/text must not be exposed"});
+    assert.equal(result, expected);
+    assert.equal(result.includes("/private"), false);
+  }
+  assert.equal(classifyMotAssetFailure({code:"unknown"}), "unclassified-asset-failure");
 });
 
 test("MOT v1.11 registers nine public text assets for nine distinct DATA-30 base languages", () => {

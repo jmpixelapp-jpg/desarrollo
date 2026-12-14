@@ -283,8 +283,10 @@ export interface NarrativeNeuralSequenceStateGradientSegment {
 }
 export interface NarrativeNeuralSequenceStateGradientExample {
   readonly split: "train";
-  readonly origin: "project-original" | "synthetic-test";
+  readonly origin: "project-original" | "external-corpus" | "synthetic-test";
   readonly annotationStatus: "human-adjudicated" | "synthetic-fixture";
+  readonly rightsVerified?: boolean;
+  readonly rightsEvidenceUrl?: string;
   readonly encoderModelVersion: string;
   readonly language: string;
   readonly variant: string;
@@ -1729,9 +1731,11 @@ export class NarrativeNeuralSequenceEngine {
       invariant(example&&example.split==="train",
         "Solo los grupos del split train pueden producir actualizaciones del encoder.");
       invariant(example.origin==="project-original"||
+        (example.origin==="external-corpus"&&example.rightsVerified===true&&
+          typeof example.rightsEvidenceUrl==="string"&&example.rightsEvidenceUrl.startsWith("https://"))||
         (example.origin==="synthetic-test"&&config.allowSyntheticTestData===true),
-        "El ajuste neuronal real solo admite datos originales; fixtures sintéticos requieren autorización explícita de pruebas.");
-      invariant((example.origin==="project-original"&&example.annotationStatus==="human-adjudicated")||
+        "El ajuste neuronal real solo admite datos originales o corpus externo con derechos verificados y evidencia HTTPS; fixtures sintéticos requieren autorización explícita de pruebas.");
+      invariant(((example.origin==="project-original"||example.origin==="external-corpus")&&example.annotationStatus==="human-adjudicated")||
         (example.origin==="synthetic-test"&&example.annotationStatus==="synthetic-fixture"),
         "La procedencia y el estado de adjudicación no coinciden.");
       invariant(example.encoderModelVersion===sourceEncoderModelVersion,

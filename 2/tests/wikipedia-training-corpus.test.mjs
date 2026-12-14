@@ -55,7 +55,7 @@ test("Wikipedia API query is public, exact-language, namespace-zero and metadata
   assert.equal(url.searchParams.get("explaintext"), "1");
   assert.equal(url.searchParams.get("exintro"), "1");
   assert.throws(() => buildWikipediaApiUrl("ja-JP", 10), /base-language code/u);
-  assert.throws(() => buildWikipediaApiUrl("en", 11), /between 1 and 10/u);
+  assert.throws(() => buildWikipediaApiUrl("en", 11), /capped at 10/u);
 });
 
 test("site rightsinfo accepts only explicit CC BY-SA 3.0 or 4.0", () => {
@@ -87,7 +87,7 @@ test("maps only the no-to-nb Wikipedia content-language alias while preserving p
   assert.equal(classifyWikipediaPageLanguage("no", "nn").accepted, false);
   assert.equal(classifyWikipediaPageLanguage("zh", "zh-hant").accepted, false);
   const prepared = prepareWikipediaApiPage("no", pageFor("no"), rights40, "2026-12-13T12:00:00.000Z");
-  assert.equal(prepared.accepted, true);
+  assert.equal(prepared.accepted, true, JSON.stringify(prepared));
   assert.equal(prepared.record.baseLanguage, "no");
   assert.equal(prepared.record.languageTag, "no");
   assert.equal(prepared.record.sourceWikiLanguageCode, "nb");
@@ -160,7 +160,7 @@ test("acquires private article introductions across all 30 languages and recheck
     });
     assert.equal(result.report.languageCount, 30);
     assert.equal(result.report.representedLanguages.length, 30);
-    assert.equal(result.report.acceptedDocuments, 30);
+    assert.equal(result.report.acceptedDocuments, 30, JSON.stringify(result.report));
     assert.equal(calls.length, 30);
     assert.equal(delays.length, 0);
     assert.equal(result.report.trainingOnly, true);

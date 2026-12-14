@@ -167,16 +167,23 @@ function scanXml(xml) {
   const stack = [];
   let cursor = 0;
   let rootCount = 0;
+  let rootClosed = false;
   let textCodeUnits = 0;
 
   while (cursor < xml.length) {
     const lt = xml.indexOf("<", cursor);
     if (lt < 0) {
+      const trailingText = xml.slice(cursor);
+      validateXmlEntityReferences(trailingText);
+      invariant(!rootClosed || trailingText.trim().length === 0,
+        "non-whitespace text appears after the XML root element.");
       textCodeUnits += xml.length - cursor;
       break;
     }
     const textNode = xml.slice(cursor, lt);
     validateXmlEntityReferences(textNode);
+    invariant(!rootClosed || textNode.trim().length === 0,
+      "non-whitespace text appears after the XML root element.");
     textCodeUnits += lt - cursor;
     if (xml.startsWith("<!--", lt)) {
       const end = xml.indexOf("-->", lt + 4);
@@ -210,12 +217,16 @@ function scanXml(xml) {
       invariant(xml[i] === ">" && stack.length > 0 && stack.at(-1) === name,
         "mismatched XML closing tag.");
       stack.pop();
+      if (stack.length === 0) rootClosed = true;
       cursor = i + 1;
       continue;
     }
 
     addCount(tagCounts, name.toLowerCase());
-    if (stack.length === 0) rootCount += 1;
+    if (stack.length === 0) {
+      invariant(!rootClosed, "multiple top-level XML root elements are not allowed.");
+      rootCount += 1;
+    }
     let selfClosing = false;
     let startTagClosed = false;
     const attributesSeen = new Set();
@@ -257,10 +268,12 @@ function scanXml(xml) {
     }
     invariant(startTagClosed, "unterminated XML start tag.");
     if (!selfClosing) stack.push(name);
+    else if (stack.length === 0) rootClosed = true;
     invariant(stack.length <= 128, "XML element nesting is too deep.");
     cursor = i;
   }
-  invariant(rootCount === 1 && stack.length === 0, "XML must contain exactly one balanced document root.");
+  invariant(rootCount === 1 && stack.length === 0 && rootClosed,
+    "XML must contain exactly one balanced document root.");
   return { tagCounts, attributeCounts, textCodeUnits };
 }
 
@@ -268,10 +281,6 @@ const TITLE_NAMES = new Set(["title", "headline"]);
 const AUTHOR_NAMES = new Set(["author", "creator", "byline", "publisher"]);
 const SOURCE_URL_NAMES = new Set(["url", "uri", "href", "sourceurl", "originalurl"]);
 const LICENSE_NAMES = new Set(["license", "licence", "rights", "copyright"]);
-
-function hasAnyCount(map, names) {
-  return [...names].some(name => (map[name] ?? 0) > 0);
-}
 
 export function inspectGlobalVoicesXmlArchive(entries) {
   invariant(Array.isArray(entries) && entries.length > 0, "no XML documents were found in the archive.");
@@ -284,7 +293,6 @@ export function inspectGlobalVoicesXmlArchive(entries) {
   };
   const tags = Object.create(null);
   const attributes = Object.create(null);
-  const roots = Object.create(null);
 
   for (const entry of entries) {
     const bytes = Buffer.isBuffer(entry.bytes) ? entry.bytes : Buffer.from(entry.bytes);
@@ -304,9 +312,6 @@ export function inspectGlobalVoicesXmlArchive(entries) {
         attrNames.some(name => LICENSE_NAMES.has(name))) totals.documentsWithLicenseMetadata += 1;
     for (const [name, count] of Object.entries(inspected.tagCounts)) addCount(tags, name);
     for (const [name, count] of Object.entries(inspected.attributeCounts)) addCount(attributes, name);
-    for (const [name, count] of Object.entries(inspected.tagCounts)) {
-      if (count && !Object.keys(roots).length) addCount(roots, name);
-    }
   }
   const top = map => Object.fromEntries(Object.entries(map)
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 40));

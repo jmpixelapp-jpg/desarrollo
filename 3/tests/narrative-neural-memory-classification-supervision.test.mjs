@@ -32,15 +32,24 @@ function splitExamples(split){
     example("cue-only-work-"+split,split,1,"Mara recuerda el secreto al amanecer.")
   ];
 }
+const visibleContextWindow=Object.freeze({
+  maxTokens:80,
+  strategies:Object.freeze(["recent-tail-v1","global-plus-recent-v2"])
+});
 test("combines unique ordered lexical anchors with explicit memory cues in each isolated split",()=>{
   const source=["train","calibration","test"].flatMap(splitExamples);
   const retrieval=buildNarrativeNeuralWeakMemoryRetrievalRecords(source,{allowProjectOriginalWeakLabels:true});
-  const result=applyNarrativeNeuralMemoryClassificationWeakLabels(source,retrieval.records,retrieval.report);
+  const result=applyNarrativeNeuralMemoryClassificationWeakLabels(source,retrieval.records,retrieval.report,visibleContextWindow);
   assert.deepEqual(retrieval.report.generatedBySplit,{train:3,calibration:3,test:3});
   assert.deepEqual(retrieval.report.answerableBySplit,{train:1,calibration:1,test:1});
   assert.deepEqual(retrieval.report.unanswerableBySplit,{train:2,calibration:2,test:2});
   assert.deepEqual(result.report.appliedBySplit,{train:3,calibration:3,test:3});
   assert.deepEqual(result.report.addedPositiveBySplit,{train:1,calibration:1,test:1});
+  assert.deepEqual(result.report.visibleAnswerableAnchorsBySplit,{train:1,calibration:1,test:1});
+  assert.deepEqual(result.report.unobservableAnswerableAnchorsBySplit,{train:0,calibration:0,test:0});
+  assert.equal(result.report.anchorRuleId,"ordered-paragraph-idf-anchor-visible-in-exact-sampled-context-v7");
+  assert.equal(result.report.contextWindow.maxTokens,80);
+  assert.deepEqual(result.report.contextWindow.strategies,["recent-tail-v1","global-plus-recent-v2"]);
   assert.deepEqual(result.report.explicitCuePositiveBySplit,{train:1,calibration:1,test:1});
   assert.deepEqual(result.report.combinedPositiveBySplit,{train:2,calibration:2,test:2});
   assert.deepEqual(result.report.combinedNegativeBySplit,{train:1,calibration:1,test:1});
@@ -69,13 +78,43 @@ test("ambiguous anchors are excluded and retain only the original explicit-cue l
     example("ambiguous-distractor","calibration",1,"La tormenta termina al amanecer.")
   ];
   const retrieval=buildNarrativeNeuralWeakMemoryRetrievalRecords(source,{allowProjectOriginalWeakLabels:true});
-  const result=applyNarrativeNeuralMemoryClassificationWeakLabels(source,retrieval.records,retrieval.report);
+  const result=applyNarrativeNeuralMemoryClassificationWeakLabels(source,retrieval.records,retrieval.report,visibleContextWindow);
   assert.equal(retrieval.report.ambiguousQueries,1);
   const ambiguous=result.examples.find(x=>x.provenance.workId==="ambiguous-work"&&x.continuity.sequenceIndex===2);
   assert.equal(ambiguous.label,"signal-absent");
   assert.equal(ambiguous.provenance.weakLabelRuleId,undefined);
   assert.equal(result.report.appliedBySplit.calibration,2);
   assert.equal(result.report.ambiguousQueries,1);
+});
+
+
+test("rejects full-history anchors that are not present in the exact recent-tail window",()=>{
+  const source=[
+    example("distant-work","train",0,"Mara guarda la llave de bronce dentro del archivo antiguo."),
+    example("distant-work","train",1,"El barco cruza el océano durante la noche."),
+    example("distant-work","train",2,"La tormenta termina al amanecer."),
+    example("distant-work","train",3,"Mara lleva la llave de bronce hasta la estación."),
+    ...splitExamples("train")
+  ];
+  const retrieval=buildNarrativeNeuralWeakMemoryRetrievalRecords(source,{allowProjectOriginalWeakLabels:true});
+  const target=retrieval.records.find(record=>record.workId==="distant-work"&&record.query.sequenceIndex===4);
+  assert.ok(target,"Debe existir una consulta tardía con ancla previa única.");
+  assert.equal(target.answerable,true);
+  const narrow=applyNarrativeNeuralMemoryClassificationWeakLabels(source,retrieval.records,retrieval.report,{
+    maxTokens:12,strategies:["recent-tail-v1"]
+  });
+  const narrowExample=narrow.examples.find(item=>item.provenance.workId==="distant-work"&&item.continuity.sequenceIndex===3);
+  assert.equal(narrowExample.label,"signal-absent");
+  assert.equal(narrow.report.visibleAnswerableAnchorsBySplit.train,0);
+  assert.equal(narrow.report.unobservableAnswerableAnchorsBySplit.train,1);
+
+  const wide=applyNarrativeNeuralMemoryClassificationWeakLabels(source,retrieval.records,retrieval.report,{
+    maxTokens:80,strategies:["recent-tail-v1","global-plus-recent-v2"]
+  });
+  const wideExample=wide.examples.find(item=>item.provenance.workId==="distant-work"&&item.continuity.sequenceIndex===3);
+  assert.equal(wideExample.label,"signal-present");
+  assert.equal(wide.report.visibleAnswerableAnchorsBySplit.train,1);
+  assert.equal(wide.report.unobservableAnswerableAnchorsBySplit.train,0);
 });
 
 test("rejects retrieval annotations that are not project-original or use an unknown rule",()=>{

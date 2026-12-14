@@ -353,7 +353,8 @@ export function createWikisourceSequenceManifest(records, retrievedAt = new Date
     let recordsWithPriorChapter = 0;
     let worksWithPriorChapter = 0;
     for (const group of groups) {
-      const indexes = [...group.sequenceIndexes].sort((left, right) => left - right);
+      // Unknown-order pages use index 0 and cannot count as prior chapters.
+      const indexes = [...group.sequenceIndexes].filter(index => index > 0).sort((left, right) => left - right);
       if (indexes.length > 1) multiChapterWorks += 1;
       const priorRecords = Math.max(0, indexes.length - 1);
       recordsWithPriorChapter += priorRecords;

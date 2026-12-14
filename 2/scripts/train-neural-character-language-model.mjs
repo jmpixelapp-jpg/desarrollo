@@ -1184,7 +1184,7 @@ if (process.env.DATA30_RUN_EQUAL_BASE_LANGUAGE_ABLATION === "1") {
   });
 }
 if (tatoebaDocuments.length > 0 || externalDocuments.length > 0 ||
-    motDocuments.length > 0 || indicDocuments.length > 0) {
+    motDocuments.length > 0 || indicDocuments.length > 0 || wikipediaDocuments.length > 0) {
   candidateConfigs.push({
     // Same model capacity, sample ceiling, seed and learning schedule as v0.5.
     // Only quota allocation changes: all AREA2 originals share one family;

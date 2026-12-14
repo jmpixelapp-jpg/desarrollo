@@ -7,11 +7,11 @@
 const NO_SPACE_SCRIPTS = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
 const LETTER_OR_NUMBER = /[\p{L}\p{N}]/u;
 
-function normalizedCharacters(text) {
+function normalizedCharacters(text: string): string[] {
   return [...text.normalize("NFKC").toLowerCase()].filter(character => LETTER_OR_NUMBER.test(character));
 }
 
-function countNgrams(characters, size) {
+function countNgrams(characters: string[], size: number): Map<string, number> {
   const counts = new Map();
   for (let index = 0; index + size <= characters.length; index += 1) {
     const gram = characters.slice(index, index + size).join("");
@@ -20,7 +20,7 @@ function countNgrams(characters, size) {
   return counts;
 }
 
-function countWords(text) {
+function countWords(text: string): Map<string, number> {
   const counts = new Map();
   for (const word of text.normalize("NFKC").toLowerCase().match(/[\p{L}\p{N}]{5,}/gu) ?? []) {
     counts.set(word, Math.min(4, (counts.get(word) ?? 0) + 1));
@@ -33,7 +33,7 @@ function countWords(text) {
  * from an explicitly ordered prior chapter. The thresholds are fixed in code
  * and are not fitted against calibration or test outcomes.
  */
-export function hasCrossChapterLexicalAnchor(priorText, currentText) {
+export function hasCrossChapterLexicalAnchor(priorText: string | null | undefined, currentText: string | null | undefined): boolean {
   if (typeof priorText !== "string" || typeof currentText !== "string" ||
       priorText.trim().length === 0 || currentText.trim().length === 0) return false;
 

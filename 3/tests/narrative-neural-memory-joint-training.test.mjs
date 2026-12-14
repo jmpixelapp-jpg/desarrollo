@@ -199,7 +199,44 @@ test("BPTT rejects a first-fragment start seed because the adapter subtracts the
 test("joint retrieval BPTT routes transition-delta negative gradients to both exact pre-fragment states", () => {
   const encoder = makeEncoder();
   const requests = Array.from({ length: 8 }, (_, index) => {
-    const workId = "transition-work-" + index;
+    const workIndex = Math.floor(index / 2);
+    const asksForKey = index % 2 === 0;
+    const workId = "transition-work-" + workIndex;
+    const keyText = "Mara guardó la llave en el cajón número " + workIndex + ".";
+    const boxText = "Luis dejó la caja junto a la ventana número " + workIndex + ".";
+    const precedingFragments = [
+      {
+        fragmentId: "opening-" + workIndex,
+        text: "La casa permaneció cerrada durante toda la mañana.",
+        sequenceIndex: 0
+      },
+      {
+        fragmentId: "key-" + workIndex,
+        text: keyText,
+        sequenceIndex: 1,
+        evidenceId: "key-evidence-" + workIndex,
+        candidate: true,
+        answer: asksForKey
+      },
+      ...Array.from({ length: 3 }, (_, contextIndex) => ({
+        fragmentId: "middle-context-" + workIndex + "-" + contextIndex,
+        text: "La narradora describió el pasillo y sus ventanas, sección " + contextIndex + ".",
+        sequenceIndex: contextIndex + 2
+      })),
+      {
+        fragmentId: "box-" + workIndex,
+        text: boxText,
+        sequenceIndex: 5,
+        evidenceId: "box-evidence-" + workIndex,
+        candidate: true,
+        answer: !asksForKey
+      },
+      ...Array.from({ length: 4 }, (_, contextIndex) => ({
+        fragmentId: "closing-context-" + workIndex + "-" + contextIndex,
+        text: "Más tarde cambió la luz del corredor, observación " + contextIndex + ".",
+        sequenceIndex: contextIndex + 6
+      }))
+    ];
     return {
       queryId: "transition-query-" + index,
       workId,
@@ -207,8 +244,8 @@ test("joint retrieval BPTT routes transition-delta negative gradients to both ex
       language: "es",
       variant: "es-ES",
       continuityId: workId,
-      querySequenceIndex: 2,
-      queryText: "¿Quién guardó la llave?",
+      querySequenceIndex: 10,
+      queryText: asksForKey ? "¿Quién guardó la llave?" : "¿Quién dejó la caja?",
       queryEvidenceId: "transition-query-evidence-" + index,
       split: "train",
       origin: "synthetic-test",
@@ -218,24 +255,7 @@ test("joint retrieval BPTT routes transition-delta negative gradients to both ex
         queryEvidenceId: "transition-query-evidence-" + index,
         reviewerReferences: []
       },
-      precedingFragments: [
-        {
-          fragmentId: "key-" + index,
-          text: "Mara guardó la llave en el cajón número " + index + ".",
-          sequenceIndex: 0,
-          evidenceId: "key-evidence-" + index,
-          candidate: true,
-          answer: true
-        },
-        {
-          fragmentId: "box-" + index,
-          text: "Luis dejó la caja junto a la ventana número " + index + ".",
-          sequenceIndex: 1,
-          evidenceId: "box-evidence-" + index,
-          candidate: true,
-          answer: false
-        }
-      ]
+      precedingFragments
     };
   });
   for (let workIndex = 0; workIndex < 4; workIndex++) {
@@ -260,32 +280,30 @@ test("joint retrieval BPTT routes transition-delta negative gradients to both ex
     learningRate: 0.02,
     seed: 20261214
   });
-  const sequences = requests.map((request, index) => ({
+  const sequences = requests.map(request => ({
     queryId: request.queryId,
     continuityId: request.continuityId,
     segments: [
-      {
-        role: "candidate",
-        text: request.precedingFragments[0].text,
-        sequenceIndex: 0,
-        fragmentId: "key-" + index,
-        factId: "key-" + index,
-        evidenceId: "key-evidence-" + index,
-        answer: true
-      },
-      {
-        role: "candidate",
-        text: request.precedingFragments[1].text,
-        sequenceIndex: 1,
-        fragmentId: "box-" + index,
-        factId: "box-" + index,
-        evidenceId: "box-evidence-" + index,
-        answer: false
-      },
+      ...request.precedingFragments.map(fragment => fragment.candidate
+        ? {
+            role: "candidate",
+            text: fragment.text,
+            sequenceIndex: fragment.sequenceIndex,
+            fragmentId: fragment.fragmentId,
+            factId: fragment.fragmentId,
+            evidenceId: fragment.evidenceId,
+            answer: fragment.answer
+          }
+        : {
+            role: "context",
+            text: fragment.text,
+            sequenceIndex: fragment.sequenceIndex,
+            fragmentId: fragment.fragmentId
+          }),
       {
         role: "query",
         text: request.queryText,
-        sequenceIndex: 2
+        sequenceIndex: request.querySequenceIndex
       }
     ]
   }));

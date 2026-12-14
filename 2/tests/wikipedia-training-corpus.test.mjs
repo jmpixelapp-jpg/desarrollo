@@ -235,6 +235,49 @@ test("acquires more than one anonymous API batch per language without exceeding 
   }
 });
 
+test("Wikipedia API acquisition retries transient network failures within the configured attempt budget", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "data30-wikipedia-network-retry-"));
+  try {
+    const catalog = await loadArea2SourceCorpusTargetCatalog();
+    const datasetVersion = new Date().toISOString().slice(0, 10);
+    const delays = [];
+    let arabicAttempts = 0;
+    const result = await acquireWikipediaTrainingCorpus({
+      privateRoot: join(directory, "private"),
+      datasetVersion,
+      maxDocumentsPerLanguage: 1,
+      delayMs: 0,
+      catalog,
+      sleepImpl: async ms => { delays.push(ms); },
+      fetchImpl: async url => {
+        const language = new URL(url).hostname.split(".")[0];
+        if (language === "ar") {
+          arabicAttempts += 1;
+          if (arabicAttempts === 1) throw new TypeError("temporary DNS failure");
+        }
+        return {
+          ok: true,
+          status: 200,
+          headers: { get: () => null },
+          async json() {
+            return {
+              query: {
+                rightsinfo: rights40,
+                pages: [pageFor(language, catalog.packages.size + language.length + 20)]
+              }
+            };
+          }
+        };
+      }
+    });
+    assert.equal(result.report.acceptedDocuments, 30);
+    assert.equal(arabicAttempts, 2);
+    assert.ok(delays.includes(2000));
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 test("Wikipedia API acquisition retries HTTP 429 and honors Retry-After", async () => {
   const directory = await mkdtemp(join(tmpdir(), "data30-wikipedia-retry-"));
   try {

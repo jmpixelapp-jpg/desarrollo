@@ -20,7 +20,7 @@ Los checkpoints contienen pesos, vocabulario y metadatos de entrenamiento. No co
 
 ## Ejecución local en Windows PowerShell
 
-Desde la raíz del repositorio:
+Desde la raíz del repositorio (en Windows, `%LOCALAPPDATA%` debe pertenecer a la cuenta que ejecuta el entrenamiento y conservar sus ACL privadas):
 
 ```powershell
 $env:DATA30_NEURAL_CHECKPOINT_DIR = "$env:LOCALAPPDATA\DATA-30\neural-checkpoints"

@@ -130,7 +130,7 @@ test("stratifies retrieval metrics by exact language and regional variant",()=>{
     multilingual[0],duplicateAcrossLocales
   ],"test"),/queryId vacío o duplicado/u);
   assert.throws(()=>model.evaluateByLanguageVariant([],"test"),
-    /evaluación de recuperación por idioma\/variante vacía/u);
+    /evaluación de recuperación por idioma\/variante vacía/iu);
 });
 
 

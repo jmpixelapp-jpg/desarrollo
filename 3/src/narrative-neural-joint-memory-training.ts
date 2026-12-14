@@ -118,7 +118,7 @@ export function trainNarrativeNeuralJointMemory(
     const state=encoder.advanceMemory(text,record.language,record.variant);
     return {probability:retrieval.score(state.hiddenState),answer:fragment.answer};
   }));
-  const baselineRows=test.flatMap(record=>record.fragments.map(fragment=>({
+  const baselineRows=test.flatMap(record=>record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>({
     probability:positiveProbability(baseEncoder,pairText(fragment.text,record.query.text),record.language,record.variant),
     answer:fragment.answer
   })));

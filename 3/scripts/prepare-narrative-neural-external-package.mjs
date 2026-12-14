@@ -3,6 +3,7 @@ import { readFile, writeFile, mkdir, realpath, chmod, lstat } from "node:fs/prom
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { hasNarrativeWeakSignal } from "../dist/narrative-neural-corpus-supervision.js";
+import { hasCrossChapterLexicalAnchor } from "../dist/narrative-neural-memory-weak-labels.js";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const RIGHTS_EVIDENCE_CODE_URL = "https://github.com/jmpixelapp-jpg/desarrollo/blob/main/3/scripts/prepare-narrative-neural-external-package.mjs";
@@ -321,12 +322,36 @@ function mapWorkEntries(records, manifest) {
   return assignments;
 }
 
+function buildPriorTextBySourceRecordId(records, assignments) {
+  const byWork = new Map();
+  for (const record of records) {
+    const assignment = assignments.get(record.sourceRecordId);
+    if (!assignment || assignment.sequenceIndex <= 0) continue;
+    const entries = byWork.get(assignment.workId) ?? [];
+    entries.push({ record, assignment });
+    byWork.set(assignment.workId, entries);
+  }
+  const priorTextBySourceRecordId = new Map();
+  for (const entries of byWork.values()) {
+    entries.sort((left, right) => left.assignment.sequenceIndex - right.assignment.sequenceIndex);
+    let previousExplicitChapterText = "";
+    for (const entry of entries) {
+      // Use only the nearest preceding explicit chapter, bounded to keep the
+      // weak label aligned with the finite prior-context budget at inference.
+      priorTextBySourceRecordId.set(entry.record.sourceRecordId, previousExplicitChapterText.slice(-4000));
+      previousExplicitChapterText = entry.record.text;
+    }
+  }
+  return priorTextBySourceRecordId;
+}
+
 export function buildNarrativeExternalExamplesFromArea2Wikisource(records, sequenceManifest) {
   if (!Array.isArray(records) || records.length === 0 || records.length > 10000) {
     throw new RangeError("Se requieren entre 1 y 10.000 registros Wikisource privados.");
   }
   const retrievedAt = sequenceManifest?.retrievedAt;
   const assignments = mapWorkEntries(records, sequenceManifest);
+  const priorTextBySourceRecordId = buildPriorTextBySourceRecordId(records, assignments);
   const privacyReviews = mapPrivacyReviews(sequenceManifest, assignments);
   const examples = [];
   const taskCounts = Object.fromEntries(TASKS.map(task => [task, 0]));
@@ -341,6 +366,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
     languageCounts[record.baseLanguage] = (languageCounts[record.baseLanguage] ?? 0) + 1;
     variantCounts[record.languageTag] = (variantCounts[record.languageTag] ?? 0) + 1;
     const spans = extractNarrativeSpans(record.text);
+    const priorText = priorTextBySourceRecordId.get(record.sourceRecordId) ?? "";
     if (spans.length === 0) fail("un documento no contiene fragmentos narrativos de longitud útil.");
     const reviewDate = dateOnly(retrievedAt);
     const source = record.wikisource;
@@ -392,15 +418,22 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
         layer: "annotation", licenseId: "project-owned-internal", evidenceUrl: RIGHTS_EVIDENCE_CODE_URL,
         ownershipAttestation: {
           status: "project-owned", project: "COMPRENSION-30",
-          method: "deterministic-project-weak-label-generation",
-          version: "narrative-cue-supervision-v2", evidenceUrl: RIGHTS_EVIDENCE_CODE_URL
+          method: "deterministic-cue-plus-cross-chapter-lexical-anchor-weak-label-generation",
+          version: "narrative-memory-weak-supervision-v1", evidenceUrl: RIGHTS_EVIDENCE_CODE_URL
         },
         permissions: PERMISSIONS, attributionRequired: false
       }
     ];
     for (const span of spans) {
       for (const task of TASKS) {
-        const present = hasNarrativeWeakSignal(task, span.text);
+        const cuePresent = hasNarrativeWeakSignal(task, span.text);
+        const crossChapterAnchorPresent = task === "memory" && priorText.length > 0 &&
+          hasCrossChapterLexicalAnchor(priorText, span.text);
+        const present = cuePresent || crossChapterAnchorPresent;
+        const memoryRuleId = task !== "memory" ? "narrative-cue-supervision-v2" :
+          cuePresent && crossChapterAnchorPresent ? "memory-cue-and-cross-chapter-lexical-anchor-v1" :
+          crossChapterAnchorPresent ? "cross-chapter-lexical-anchor-v1" :
+          cuePresent ? "memory-cue-v2" : "memory-negative-v2";
         const example = {
           id: record.sourceRecordId + ":" + span.offset + ":" + task,
           task, text: span.text, label: present ? "signal-present" : "signal-absent",
@@ -449,10 +482,11 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
             attributionRequired, ...(attributionRequired ? { attributionText } : {})
           },
           annotationProvenance: {
-            status: "weak", method: "COMPRENSION-30 multilingual narrative cue weak labels v1",
+            status: "weak", method: "COMPRENSION-30 narrative cue and cross-chapter lexical anchor weak labels v1",
+            ruleId: memoryRuleId,
             licenseId: "project-owned-internal", rightsVerified: true,
             rightsEvidenceUrl: RIGHTS_EVIDENCE_CODE_URL,
-            reviewerReference: "COMPRENSION30-project-owned-weak-label-generator-v1",
+            reviewerReference: "COMPRENSION30-project-owned-memory-weak-label-generator-v1",
             reviewedAt: reviewDate
           },
           ...(record.languageTag !== record.baseLanguage ? { variantReview: source.variantReview } : {})
@@ -470,6 +504,21 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
   for (const example of cappedExamples) {
     cappedTaskCounts[example.task] += 1;
     cappedLabelCounts[example.task][example.label === "signal-present" ? "present" : "absent"] += 1;
+  }
+  const memoryWeakLabelSourcesBySplit = Object.create(null);
+  const memoryWeakLabelSourcesByLanguageVariant = Object.create(null);
+  for (const example of cappedExamples.filter(item => item.task === "memory")) {
+    const split = example.provenance.split;
+    const ruleId = example.annotationProvenance.ruleId ?? "unspecified";
+    const pairKey = split + "/" + example.language + "/" + example.variant;
+    const increment = (container, key) => {
+      const entry = container[key] ??= Object.create(null);
+      const counts = entry[ruleId] ??= { examples: 0, positive: 0, negative: 0 };
+      counts.examples += 1;
+      counts[example.label === "signal-present" ? "positive" : "negative"] += 1;
+    };
+    increment(memoryWeakLabelSourcesBySplit, split);
+    increment(memoryWeakLabelSourcesByLanguageVariant, pairKey);
   }
   const contactRedactions = records.reduce((summary, record) => {
     const item = record.contactRedactions ?? {};
@@ -510,7 +559,16 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
     ])),
     languages: languageCounts,
     variants: variantCounts,
-    annotationQuality: "project-generated-weak-cue-labels-not-human-gold",
+    annotationQuality: "project-generated-weak-cue-and-cross-chapter-lexical-anchor-labels-not-human-gold",
+    memoryWeakLabeling: {
+      method: "memory cue OR distinctive lexical anchor repeated from the nearest preceding explicitly ordered chapter",
+      ruleVersion: "memory-cue-plus-cross-chapter-lexical-anchor-v1",
+      semanticEntityResolution: false,
+      humanGold: false,
+      sourceTextSynthesized: false,
+      sourcesBySplit: memoryWeakLabelSourcesBySplit,
+      sourcesBySplitLanguageVariant: memoryWeakLabelSourcesByLanguageVariant
+    },
     privacy: {
       rawTextInReport: false,
       humanReview: "not-required",

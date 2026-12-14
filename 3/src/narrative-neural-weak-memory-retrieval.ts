@@ -135,6 +135,10 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
     const pool=spanPools.get(poolKey)??[];
     for(let queryIndex=1;queryIndex<ordered.length;queryIndex++){
       const queryItem=ordered[queryIndex]!;
+      const previousItem=ordered[queryIndex-1]!;
+      // A query is a new ordered paragraph/turn, not merely another chunk
+      // from the same source paragraph.
+      if(queryItem.example.continuity!.sequenceIndex<=previousItem.example.continuity!.sequenceIndex)continue;
       const prior=ordered.slice(0,queryIndex);
       const queryTokens=new Set(tokens(queryItem.example.text,queryItem.example.variant));
       if(queryTokens.size===0)continue;

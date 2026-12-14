@@ -587,7 +587,7 @@ export class NarrativeMemoryRetrievalEngine {
     return new NarrativeMemoryRetrievalEngine(artifact);
   }
 
-  /** Registers the exact calibration work set; returns a new immutable artifact. */
+  /** Fits temperature and null-decision threshold on held-out works, then registers that immutable calibration set. */
   withCalibrationWorks(groups: readonly NarrativeMemoryRetrievalGroup[]): NarrativeMemoryRetrievalEngine {
     invariant(this.#artifact.calibrationWorkHashes.length === 0,
       "El conjunto de calibración ya está fijado y no puede sustituirse.");

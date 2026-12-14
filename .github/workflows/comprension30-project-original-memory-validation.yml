@@ -8,6 +8,8 @@ on:
       - "3/src/**"
       - "3/scripts/train-narrative-neural-multitask.mjs"
       - "3/scripts/train-project-original-narrative-memory.mjs"
+      - "3/scripts/prepare-narrative-neural-external-package.mjs"
+      - "3/tests/**"
       - "3/tests/narrative-neural-corpus-supervision.test.mjs"
       - "3/tests/narrative-neural-weak-memory-retrieval.test.mjs"
       - "3/tests/narrative-neural-joint-memory-training.test.mjs"

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import {
   encodeMultilingualSubwordText,
   decodeMultilingualSubwordTokens
@@ -12,10 +13,17 @@ function assert(condition, message) {
 }
 function randomGenerator(seed) {
   let state = (seed >>> 0) || 1;
-  return () => {
+  const random = () => {
     state ^= state << 13; state ^= state >>> 17; state ^= state << 5;
     return (state >>> 0) / 4294967296;
   };
+  random.getState = () => state >>> 0;
+  random.setState = value => {
+    assert(Number.isSafeInteger(value) && value > 0 && value <= 0xffffffff,
+      "Estado aleatorio BPE inválido para reanudar.");
+    state = value >>> 0;
+  };
+  return random;
 }
 function softmax(logits) {
   let max = -Infinity;
@@ -359,6 +367,77 @@ function score(model, samples) {
     bitsPerByte: targetUtf8Bytes > 0 ? loss / Math.LN2 / targetUtf8Bytes : null
   };
 }
+function createSubwordTrainingFingerprint(modelType, tokenizer, documents, config, checkpointId) {
+  const { epochs: _ignoredEpochs, ...fingerprintConfig } = config;
+  const hash = createHash("sha256");
+  hash.update(JSON.stringify({
+    modelType,
+    checkpointId,
+    tokenizerVersion: tokenizer.version,
+    vocabulary: tokenizer.vocabulary,
+    tokenText: tokenizer.tokenText ?? null,
+    config: fingerprintConfig
+  }));
+  for (const document of documents) {
+    hash.update("\n").update(JSON.stringify({
+      text: document.text.normalize("NFC"),
+      language: document.language,
+      variant: document.variant,
+      split: document.split ?? null,
+      sourceId: document.sourceId ?? "unspecified",
+      sampleLimit: document.sampleLimit ?? null
+    }));
+  }
+  return hash.digest("hex");
+}
+
+function assertCheckpointOptions(options, modelType) {
+  const checkpointId = options.checkpointId ?? modelType;
+  assert(typeof checkpointId === "string" && /^[a-z0-9][a-z0-9._-]{0,127}$/iu.test(checkpointId),
+    "checkpointId BPE inválido.");
+  assert(options.onEpochCheckpoint === undefined || typeof options.onEpochCheckpoint === "function",
+    "onEpochCheckpoint BPE debe ser una función síncrona.");
+  return { checkpointId, resumeCheckpoint: options.resumeCheckpoint ?? null, onEpochCheckpoint: options.onEpochCheckpoint };
+}
+
+function restoreCheckpointWeights(saved, entries, label) {
+  const restored = {};
+  for (const [key, expectedLength] of Object.entries(entries)) {
+    const values = saved[key];
+    assert(Array.isArray(values) && values.length === expectedLength && values.every(Number.isFinite),
+      "Pesos incompatibles en checkpoint BPE: " + label + "." + key);
+    restored[key] = Float64Array.from(values);
+  }
+  return restored;
+}
+
+function validateSubwordResumeCheckpoint(checkpoint, { modelType, checkpointId, trainingFingerprint,
+  tokenizer, config, expectedNextEpoch }) {
+  assert(checkpoint && typeof checkpoint === "object" &&
+    checkpoint.schemaVersion === "data30-neural-subword-epoch-checkpoint/1.0.0" &&
+    checkpoint.modelType === modelType && checkpoint.checkpointId === checkpointId &&
+    checkpoint.trainingFingerprint === trainingFingerprint &&
+    checkpoint.tokenizerVersion === tokenizer.version,
+  "El checkpoint BPE no coincide con el corpus, tokenizador, candidato o configuración.");
+  assert(Number.isSafeInteger(checkpoint.nextEpoch) && checkpoint.nextEpoch >= 1 &&
+    checkpoint.nextEpoch <= expectedNextEpoch &&
+    Number.isSafeInteger(checkpoint.randomState) && checkpoint.randomState > 0 &&
+    checkpoint.randomState <= 0xffffffff,
+  "Estado de época o generador aleatorio del checkpoint BPE inválido.");
+  const saved = checkpoint.model;
+  assert(saved && saved.format === modelType &&
+    saved.tokenizerVersion === tokenizer.version &&
+    saved.vocabularySize === tokenizer.vocabulary.length &&
+    Array.isArray(saved.training?.lossByEpoch) &&
+    saved.training.lossByEpoch.length === checkpoint.nextEpoch &&
+    saved.training.lossByEpoch.every(Number.isFinite),
+  "Modelo o historial del checkpoint BPE inválido.");
+  const { epochs: _savedEpochs, ...savedConfig } = saved.config ?? {};
+  const { epochs: _currentEpochs, ...currentConfig } = config;
+  assert(JSON.stringify(savedConfig) === JSON.stringify(currentConfig),
+    "Los hiperparámetros del checkpoint BPE no coinciden.");
+  return saved;
+}
 function samplesForDocuments(tokenizer, model, documents, options = {}) {
   const encoded = encodeDocuments(tokenizer, documents);
   const maxSamples = options.maxSamples ?? 5000;
@@ -391,12 +470,16 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
   assert(Number.isFinite(config.learningRate) && config.learningRate > 0 && config.learningRate <= 0.1, "learningRate inválido.");
   assert(Number.isSafeInteger(config.perLanguageSampleLimit) && config.perLanguageSampleLimit >= 1 &&
     config.perLanguageSampleLimit <= 100000, "perLanguageSampleLimit inválido.");
+  const checkpointOptions = assertCheckpointOptions(options, "data30-neural-subword-language-model");
   const encodedDocuments = resolveEncodedDocuments(tokenizer, trainingDocuments, options.encodedDocuments);
   const sampleSelection = makeSamples(encodedDocuments, config.contextLength,
     config.perDocumentLimit, config.maxSamples, config.perLocaleSampleLimit, config.perLanguageSampleLimit,
     config.balanceSourceFamilies);
   const samples = sampleSelection.samples;
   assert(samples.length >= 100, "Muestras insuficientes para el modelo subléxico.");
+  const trainingFingerprint = createSubwordTrainingFingerprint(
+    "data30-neural-subword-language-model", tokenizer, trainingDocuments, config, checkpointOptions.checkpointId
+  );
   const inputDocumentsByLanguage = Object.fromEntries([...trainingDocuments.reduce((counts, item) => {
     counts.set(item.language, (counts.get(item.language) ?? 0) + 1); return counts;
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
@@ -404,7 +487,7 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
     counts.set(item.language, (counts.get(item.language) ?? 0) + item.tokenIds.length); return counts;
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
   const random = randomGenerator(config.seed);
-  const model = {
+  const createInitialModel = () => ({
     format: "data30-neural-subword-language-model",
     version: "0.1.0-experimental",
     architecture: "bpe-token-embedding-context-tanh-softmax-autoregressive",
@@ -434,8 +517,28 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
       epochs: config.epochs,
       lossByEpoch: []
     }
-  };
-  for (let epoch = 0; epoch < config.epochs; epoch += 1) {
+  });
+  let model = createInitialModel(), startEpoch = 0;
+  if (checkpointOptions.resumeCheckpoint !== null) {
+    const saved = validateSubwordResumeCheckpoint(checkpointOptions.resumeCheckpoint, {
+      modelType: "data30-neural-subword-language-model", checkpointId: checkpointOptions.checkpointId,
+      trainingFingerprint, tokenizer, config, expectedNextEpoch: config.epochs
+    });
+    model = {
+      ...saved, config,
+      ...restoreCheckpointWeights(saved, {
+        embeddings: tokenizer.vocabulary.length * config.embeddingSize,
+        inputWeights: config.hiddenSize * config.embeddingSize * config.contextLength,
+        inputBias: config.hiddenSize,
+        outputWeights: tokenizer.vocabulary.length * config.hiddenSize,
+        outputBias: tokenizer.vocabulary.length
+      }, "mlp"),
+      training: { ...saved.training, epochs: config.epochs, lossByEpoch: [...saved.training.lossByEpoch] }
+    };
+    random.setState(checkpointOptions.resumeCheckpoint.randomState);
+    startEpoch = checkpointOptions.resumeCheckpoint.nextEpoch;
+  }
+  for (let epoch = startEpoch; epoch < config.epochs; epoch += 1) {
     const order = samples.map((_, index) => index);
     for (let i = order.length - 1; i > 0; i -= 1) {
       const j = Math.floor(random() * (i + 1));
@@ -444,7 +547,23 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
     let loss = 0;
     for (const index of order) loss += trainStep(model, samples[index], config.learningRate);
     model.training.lossByEpoch.push(loss / samples.length);
+    if (checkpointOptions.onEpochCheckpoint) {
+      checkpointOptions.onEpochCheckpoint({
+        schemaVersion: "data30-neural-subword-epoch-checkpoint/1.0.0",
+        modelType: "data30-neural-subword-language-model",
+        checkpointId: checkpointOptions.checkpointId,
+        tokenizerVersion: tokenizer.version,
+        trainingFingerprint,
+        nextEpoch: epoch + 1,
+        randomState: random.getState(),
+        model: JSON.parse(serializeNeuralSubwordLanguageModel(model))
+      });
+    }
   }
+  model.training.checkpointingEnabled = Boolean(checkpointOptions.onEpochCheckpoint || checkpointOptions.resumeCheckpoint);
+  model.training.resumedFromEpoch = startEpoch;
+  model.training.completedEpochs = model.training.lossByEpoch.length;
+  model.training.checkpointFingerprint = trainingFingerprint;
   model.training.languages = [...new Set(trainingDocuments.map(item => item.language))].sort();
   model.training.variants = [...new Set(trainingDocuments.map(item => item.variant))].sort();
   model.training.samplesBySource = Object.fromEntries([...samples.reduce((counts, sample) => {
@@ -732,12 +851,16 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
   assert(Number.isSafeInteger(config.epochs) && config.epochs >= 1 && config.epochs <= 4, "epochs inválidos.");
   assert(Number.isSafeInteger(config.perLanguageSampleLimit) && config.perLanguageSampleLimit >= 1 &&
     config.perLanguageSampleLimit <= 100000, "perLanguageSampleLimit inválido.");
+  const checkpointOptions = assertCheckpointOptions(options, "data30-neural-subword-transformer");
   const encodedDocuments = resolveEncodedDocuments(tokenizer, trainingDocuments, options.encodedDocuments);
   const sampleSelection = makeSamples(encodedDocuments, config.contextLength,
     config.perDocumentLimit, config.maxSamples, config.perLocaleSampleLimit, config.perLanguageSampleLimit,
     config.balanceSourceFamilies);
   const samples = sampleSelection.samples;
   assert(samples.length >= 100, "Muestras insuficientes para el Transformer.");
+  const trainingFingerprint = createSubwordTrainingFingerprint(
+    "data30-neural-subword-transformer", tokenizer, trainingDocuments, config, checkpointOptions.checkpointId
+  );
   const inputDocumentsByLanguage = Object.fromEntries([...trainingDocuments.reduce((counts, item) => {
     counts.set(item.language, (counts.get(item.language) ?? 0) + 1); return counts;
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
@@ -746,7 +869,7 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
   const random = randomGenerator(config.seed);
   const d = config.embeddingSize, v = tokenizer.vocabulary.length;
-  const model = {
+  const createInitialModel = () => ({
     format: "data30-neural-subword-transformer",
     version: "0.1.0-experimental",
     architecture: "one-block-one-head-causal-self-attention-residual-tanh-feedforward-bpe-autoregressive",
@@ -778,8 +901,34 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
       epochs: config.epochs,
       lossByEpoch: []
     }
-  };
-  for (let epoch = 0; epoch < config.epochs; epoch += 1) {
+  });
+  let model = createInitialModel(), startEpoch = 0;
+  if (checkpointOptions.resumeCheckpoint !== null) {
+    const saved = validateSubwordResumeCheckpoint(checkpointOptions.resumeCheckpoint, {
+      modelType: "data30-neural-subword-transformer", checkpointId: checkpointOptions.checkpointId,
+      trainingFingerprint, tokenizer, config, expectedNextEpoch: config.epochs
+    });
+    model = {
+      ...saved, config,
+      ...restoreCheckpointWeights(saved, {
+        embeddings: v * d,
+        positionEmbeddings: config.contextLength * d,
+        queryWeights: d * d,
+        keyWeights: d * d,
+        valueWeights: d * d,
+        feedForwardIn: d * config.hiddenSize,
+        feedForwardBias: config.hiddenSize,
+        feedForwardOut: config.hiddenSize * d,
+        feedForwardOutBias: d,
+        outputWeights: v * d,
+        outputBias: v
+      }, "transformer"),
+      training: { ...saved.training, epochs: config.epochs, lossByEpoch: [...saved.training.lossByEpoch] }
+    };
+    random.setState(checkpointOptions.resumeCheckpoint.randomState);
+    startEpoch = checkpointOptions.resumeCheckpoint.nextEpoch;
+  }
+  for (let epoch = startEpoch; epoch < config.epochs; epoch += 1) {
     const order = samples.map((_, index) => index);
     for (let i = order.length - 1; i > 0; i -= 1) {
       const j = Math.floor(random() * (i + 1));
@@ -788,8 +937,24 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
     let loss = 0;
     for (const index of order) loss += transformerTrainStep(model, samples[index], config.learningRate);
     model.training.lossByEpoch.push(loss / samples.length);
+    if (checkpointOptions.onEpochCheckpoint) {
+      checkpointOptions.onEpochCheckpoint({
+        schemaVersion: "data30-neural-subword-epoch-checkpoint/1.0.0",
+        modelType: "data30-neural-subword-transformer",
+        checkpointId: checkpointOptions.checkpointId,
+        tokenizerVersion: tokenizer.version,
+        trainingFingerprint,
+        nextEpoch: epoch + 1,
+        randomState: random.getState(),
+        model: JSON.parse(serializeNeuralSubwordTransformer(model))
+      });
+    }
   }
-  model.training.languages = [...new Set(trainingDocuments.map(item => item.language))].sort();
+  model.training.checkpointingEnabled = Boolean(checkpointOptions.onEpochCheckpoint || checkpointOptions.resumeCheckpoint);
+  model.training.resumedFromEpoch = startEpoch;
+  model.training.completedEpochs = model.training.lossByEpoch.length;
+  model.training.checkpointFingerprint = trainingFingerprint;
+  model.training.languages = [...new Set(trainingDocuments.map(item => item.language)).sort()];
   model.training.variants = [...new Set(trainingDocuments.map(item => item.variant))].sort();
   model.training.samplesBySource = Object.fromEntries([...samples.reduce((counts, sample) => {
     counts.set(sample.source, (counts.get(sample.source) ?? 0) + 1); return counts;

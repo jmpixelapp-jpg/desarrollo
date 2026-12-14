@@ -41,3 +41,8 @@ Siguiente cuello de botella: ampliar obras elegibles con derechos revisados y di
 ## Diagnóstico de horizonte temporal de BPTT — siguiente experimento
 
 Se añade al informe de entrenamiento `temporalGradientNormByLag`: norma media de la señal de gradiente local por distancia de token a la posición de predicción (lag 0, 1, 2–3, 4–7, 8–15 y 16+), número de posiciones observadas y razón respecto a lag 0. El valor se mide durante la retropropagación real, antes de actualizar parámetros. Es diagnóstico, no mecanismo de memoria ni métrica de comprensión: no permite inferir por sí solo retención semántica. Sirve para comprobar si la señal de aprendizaje se extingue con la distancia y para justificar —o descartar— cambios posteriores en el horizonte de BPTT. La prueba verifica cobertura, finitud y consistencia de conteos.
+
+
+## Alineación entre secuencias de entrenamiento e inferencia
+
+La revisión detectó que el entrenamiento construye una ventana muestreada de contexto previo + fragmento actual, mientras que `evaluate()` y la inferencia recurrente procesan el flujo completo mediante `advanceMemory()`. El reporte ahora incorpora `trainingInferenceContextAlignment`: ejemplos comparados, ejemplos con contexto previo, coincidencias exactas de secuencia, longitudes medias y cobertura de tokens de entrenamiento respecto del flujo completo de inferencia. La comparación excluye los dos tokens de condicionamiento idioma/variante en ambos lados. Esta métrica hace visible el desajuste de distribución, pero no lo corrige todavía ni demuestra comprensión. La siguiente decisión debe apoyarse en los resultados del entrenamiento reproducible y en una evaluación de secuencias largas reservadas.

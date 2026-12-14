@@ -269,7 +269,10 @@ const memoryTrainingUnanswerableQueries=memoryTrainRecords.filter(record=>!recor
 const memoryTrainingPairExamples=memoryTrainRecords.reduce((sum,record)=>sum+record.fragments.length,0);
 const memoryTrainingConfig=Object.freeze({
   epochs:8,retrievalLearningRate:0.005,encoderLearningRate:0.001,gradientClipNorm:5,maxTokens:256,seed:301214,
-  labelSource:"project-original-weak-lexical-anchor",trainingSplitOnly:true,
+  labelSource:"project-original-weak-lexical-anchor",
+  queryUnit:"ordered-paragraph-or-dialogue-turn",
+  candidatePolicy:"positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant",
+  trainingSplitOnly:true,
   calibrationUsedOnlyForThreshold:true,testUsedForGradientUpdates:false
 });
 let memoryTraining=null;
@@ -506,6 +509,7 @@ const report={
   continuityTrainingExamples,
   continuityGroups,
   continuityExamplesWithPrior,
+  continuityUnit:"ordered-paragraph-or-dialogue-turn-within-one-original-document",
   memoryRetrieval:memoryTrainingReport,
   contextSamplingAblationProtocol:{
     status:contextSamplingExperimentEligible?"compared":"not-applicable-no-prior-context",

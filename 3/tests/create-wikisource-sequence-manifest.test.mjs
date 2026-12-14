@@ -152,12 +152,14 @@ test("holds out one whole work per language only when a same-language training w
   const manifest = createWikisourceSequenceManifest(records, "2026-12-08");
   const workSplits = new Map(manifest.privacyReviews.map(item => [item.workId, item.split]));
   assert.equal(manifest.privacyReviews.length, 7);
-  assert.equal(manifest.privacyReviews.filter(item => item.split === "test").length, 3);
+  assert.equal(manifest.privacyReviews.filter(item => item.split === "calibration").length, 1);
+  assert.equal(manifest.privacyReviews.filter(item => item.split === "test").length, 2);
   assert.equal(manifest.privacyReviews.filter(item => item.split === "train").length, 4);
   for (const language of ["ja", "th", "zh"]) {
     const works = manifest.privacyReviews.filter(item => item.baseLanguage === language);
     assert.equal(works.length, 2);
-    assert.deepEqual(works.map(item => item.split).sort(), ["test", "train"]);
+    assert.equal(works.filter(item => item.split === "train").length, 1);
+    assert.equal(works.filter(item => item.split === "calibration" || item.split === "test").length, 1);
   }
   const czechWorkId = manifest.records.find(item => item.sourceRecordId === "ws-en-page-207-revision-207").workId;
   const czech = manifest.records.filter(item => item.workId === czechWorkId);
@@ -218,9 +220,9 @@ test("writes sequence manifests inside an explicitly configured private runner w
     assert.equal(report.sourceRecords, 2);
     assert.equal(report.works, 2);
     assert.equal(report.worksBySplit.train, 1);
-    assert.equal(report.worksBySplit.test, 1);
+    assert.equal(report.worksBySplit.test + report.worksBySplit.calibration, 1);
     assert.equal(report.assignmentsBySplit.train, 1);
-    assert.equal(report.assignmentsBySplit.test, 1);
+    assert.equal(report.assignmentsBySplit.test + report.assignmentsBySplit.calibration, 1);
     const manifest = JSON.parse(await readFile(outputPath, "utf8"));
     assert.equal(manifest.records.length, 2);
     assert.equal(JSON.stringify(manifest).includes(first.text), false);

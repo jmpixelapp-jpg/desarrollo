@@ -24,7 +24,7 @@ test("neural checkpoint store writes private, atomic, replaceable JSON checkpoin
   };
   const created = store.save("candidate-v1", first);
   assert.equal(created.replaced, false);
-  assert.equal(created.bytes, Buffer.byteLength(JSON.stringify(first) + "\n"));
+  assert.equal(created.bytes, Buffer.byteLength(readFileSync(join(store.directory, "candidate-v1.json"))));
   assert.match(created.sha256, /^[a-f0-9]{64}$/u);
   assert.deepEqual(store.load("candidate-v1"), first);
 
@@ -34,6 +34,13 @@ test("neural checkpoint store writes private, atomic, replaceable JSON checkpoin
   const replaced = store.save("candidate-v1", second);
   assert.equal(replaced.replaced, true);
   assert.deepEqual(store.load("candidate-v1"), second);
+
+  store.save("tampered", first);
+  const tamperedPath = join(store.directory, "tampered.json");
+  const envelope = JSON.parse(readFileSync(tamperedPath, "utf8"));
+  envelope.payload.model.weights[0] = 999;
+  writeFileSync(tamperedPath, JSON.stringify(envelope) + "\n", { mode: 0o600 });
+  assert.throws(() => store.load("tampered"), /payload integrity verification failed/u);
 
   const info = lstatSync(join(store.directory, "candidate-v1.json"));
   if (process.platform !== "win32") {

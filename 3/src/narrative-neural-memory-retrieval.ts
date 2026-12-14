@@ -44,7 +44,7 @@ export interface NarrativeMemoryRetrievalGroup {
     readonly factState: readonly number[];
     readonly answer: boolean;
   }[];
-  /** Required for externally sourced annotations; this version still blocks external training pending package-level review. */
+  /** Required for all external annotations; weak labels additionally require explicit allowWeakLabels. */
   readonly rightsVerified?: boolean;
   readonly rightsEvidenceUrl?: string;
 }
@@ -505,6 +505,9 @@ export class NarrativeMemoryRetrievalEngine {
       artifact.version === NARRATIVE_MEMORY_RETRIEVAL_VERSION &&
       artifact.architecture === NARRATIVE_MEMORY_RETRIEVAL_ARCHITECTURE,
       "Artefacto de recuperación incompatible.");
+    invariant(artifact.training?.labelQuality===undefined||
+      ["human-adjudicated","weak-label","synthetic-fixture"].includes(artifact.training.labelQuality),
+      "Calidad de supervisión del artefacto inválida.");
     invariant((artifact.candidateRepresentation === "prefix-state" || artifact.candidateRepresentation === "transition-delta") &&
       typeof artifact.encoderModelVersion === "string" && artifact.encoderModelVersion.length > 0 &&
       artifact.encoderModelVersion.trim() === artifact.encoderModelVersion &&

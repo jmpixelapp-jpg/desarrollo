@@ -33,7 +33,7 @@ export function hasCrossChapterLexicalAnchor(
   if (!Array.isArray(priorTokens) || !Array.isArray(currentTokens) ||
       priorTokens.length === 0 || currentTokens.length === 0) return false;
 
-  const baseLanguage = language.toLowerCase().split("-")[0] ?? language.toLowerCase();
+  const baseLanguage = locale.toLowerCase().split("-")[0] ?? locale.toLowerCase();
   const noSpaceScript = NO_SPACE_LANGUAGES.has(baseLanguage);
   const minimumLength = noSpaceScript ? 2 : 5;
   const maximumFrequency = noSpaceScript ? 1 : 2;
@@ -46,7 +46,7 @@ export function hasCrossChapterLexicalAnchor(
     priorCounts.set(token, Math.min(4, (priorCounts.get(token) ?? 0) + 1));
   }
   for (const rawToken of currentTokens) {
-    const token = normalizeToken(rawToken);
+    const token = normalizeToken(rawToken, locale);
     if (token.length < minimumLength) continue;
     currentCounts.set(token, Math.min(4, (currentCounts.get(token) ?? 0) + 1));
   }

@@ -102,6 +102,38 @@ test("stratifies retrieval quality by gold-evidence distance without mixing unan
     /queryId vacío o duplicado/u);
 });
 
+test("stratifies retrieval metrics by exact language and regional variant",()=>{
+  const model=NarrativeMemoryRetrievalEngine.train(train,{
+    allowSyntheticTestData:true,hiddenSize:4,epochs:120,seed:7794
+  }).withCalibrationWorks(calibrationGroups);
+  const multilingual=testGroups.slice(0,6).map((row,index)=>({
+    ...row,
+    language:index<3?"es":"pt",
+    variant:index<3?"es-ES":"pt-BR"
+  }));
+  const rows=model.evaluateByLanguageVariant(multilingual,"test");
+  assert.deepEqual(rows.map(row=>({
+    language:row.language,variant:row.variant,queries:row.queries
+  })),[
+    {language:"es",variant:"es-ES",queries:3},
+    {language:"pt",variant:"pt-BR",queries:3}
+  ]);
+  assert.ok(rows.every(row=>row.metrics.queries===row.queries));
+  assert.ok(rows.every(row=>Number.isFinite(row.metrics.negativeLogLikelihood)));
+  const duplicateAcrossLocales={
+    ...multilingual[1],
+    queryId:multilingual[0].queryId,
+    language:"pt",
+    variant:"pt-BR"
+  };
+  assert.throws(()=>model.evaluateByLanguageVariant([
+    multilingual[0],duplicateAcrossLocales
+  ],"test"),/queryId vacío o duplicado/u);
+  assert.throws(()=>model.evaluateByLanguageVariant([],"test"),
+    /evaluación de recuperación por idioma\/variante vacía/u);
+});
+
+
 test("rejects future facts, missing hard negatives, multiple gold answers and duplicate candidate IDs",()=>{
   const future={...train[0],candidates:train[0].candidates.map((candidate,index)=>
     index===0?{...candidate,sequenceIndex:5}:candidate)};
@@ -479,6 +511,9 @@ test("rebuilds retrieval vectors and the retrieval head strictly train→calibra
   assert.equal(result.report.testMetricsByEvidenceDistance[0].bucket,"1-4");
   assert.equal(result.report.testMetricsByEvidenceDistance[0].queries,4);
   assert.equal(result.report.testMetricsByEvidenceDistance[0].meanSequenceGap,2);
+  assert.deepEqual(result.report.testMetricsByLanguageVariant.map(row=>({
+    language:row.language,variant:row.variant,queries:row.queries
+  })),[{language:"es",variant:"es-ES",queries:4}]);
   assert.ok(result.report.calibrationTemperature>0);
   const badSplits={
     train:[{...requests("train",1,"wrong")[0],split:"calibration"},...requests("train",7,"other")],

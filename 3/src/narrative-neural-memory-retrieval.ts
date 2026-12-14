@@ -281,11 +281,14 @@ function validateGroup(group: NarrativeMemoryRetrievalGroup, hiddenSize: number,
       group.annotation.adjudicationId===undefined&&group.annotation.ruleId===undefined,
       "Un fixture sintético no puede presentarse como anotación humana o débil.");
   } else if(group.annotation.status==="weak-label"){
-    invariant(group.origin==="external-corpus"&&allowWeakLabels&&
+    invariant(allowWeakLabels&&
+      (group.origin==="external-corpus"||
+        (group.origin==="project-original"&&group.rightsVerified===true&&
+          group.sourceId==="AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"))&&
       typeof group.annotation.ruleId==="string"&&group.annotation.ruleId.length>0&&
       group.annotation.ruleId.trim()===group.annotation.ruleId&&
       group.annotation.reviewerReferences.length===0&&group.annotation.adjudicationId===undefined,
-      "Las etiquetas débiles requieren autorización explícita, corpus externo con derechos y regla trazable; nunca se presentan como gold.");
+      "Las etiquetas débiles requieren opt-in explícito, origen externo con derechos o colección original interna verificada, y regla trazable; nunca se presentan como gold.");
   } else {
     invariant(group.annotation.status === "human-adjudicated" &&
       group.annotation.reviewerReferences.length >= 2 &&

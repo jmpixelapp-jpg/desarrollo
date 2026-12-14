@@ -95,10 +95,10 @@ test("prioritizes positive-class F2 and recall over raw accuracy when selecting 
 
 test("positive evidence recall outranks a higher balanced-F1 score when the objectives conflict",()=>{
   const recallFirst=scoreNarrativeNeuralCalibration(metrics(
-    Array(8).fill(0.7),0.7,Array(8).fill(0.6),Array(8).fill(0.4)
+    Array(8).fill(0.7),0.7,Array(8).fill(0.9),Array(8).fill(0.4)
   ));
   const balancedF1First=scoreNarrativeNeuralCalibration(metrics(
-    Array(8).fill(0.7),0.7,Array(8).fill(0.8),Array(8).fill(0.8)
+    Array(8).fill(0.7),0.7,Array(8).fill(0.7),Array(8).fill(0.7)
   ));
   assert.ok(recallFirst.macroTaskPositiveF2>balancedF1First.macroTaskPositiveF2);
   assert.ok(balancedF1First.macroTaskBalancedF1>recallFirst.macroTaskBalancedF1);

@@ -54,8 +54,8 @@ export function sha256MotValue(value) {
  */
 export function buildMotAssetSha256Index(report) {
   invariant(report && Array.isArray(report.assets) &&
-    report.assets.length === MOT_V111_ASSETS.length,
-    "el recibo MOT no contiene exactamente los nueve assets auditados.");
+    report.assets.length >= 1 && report.assets.length <= MOT_V111_ASSETS.length,
+    "el recibo MOT debe contener al menos un asset auditado y no superar los nueve registrados.");
   const byAsset = new Map();
   for (const item of report.assets) {
     invariant(item && typeof item.asset === "string" && !byAsset.has(item.asset),
@@ -63,17 +63,17 @@ export function buildMotAssetSha256Index(report) {
     byAsset.set(item.asset, item);
   }
   const hashes = {};
-  for (const expected of MOT_V111_ASSETS) {
-    const item = byAsset.get(expected.asset);
-    invariant(item &&
+  for (const [asset, item] of byAsset) {
+    const expected = MOT_V111_ASSETS.find(candidate => candidate.asset === asset);
+    invariant(expected &&
       item.archiveSha256 === expected.sha256 &&
       item.compressedBytes === expected.sizeBytes &&
       item.siteLanguageCode === expected.siteLanguageCode &&
       item.baseLanguage === expected.baseLanguage &&
       item.languageTag === expected.languageTag &&
       item.license === "CC-BY-4.0",
-      "el recibo del asset MOT no coincide con el pin de integridad/licencia de " + expected.asset + ".");
-    hashes[expected.asset] = item.archiveSha256;
+      "el recibo del asset MOT no coincide con el pin de integridad/licencia de " + asset + ".");
+    hashes[asset] = item.archiveSha256;
   }
   return hashes;
 }
@@ -529,59 +529,85 @@ function addDeterministicMotCandidate(selectedByLanguage, spec, data, source, ma
   selectedByLanguage.set(language, state);
 }
 
+export function classifyMotAssetFailure(error) {
+  switch (error?.code) {
+    case "download": return "source-download-failed";
+    case "archive-listing": return "archive-structure-validation-failed";
+    case "extraction": return "archive-extraction-failed";
+    case "article-discovery": return "article-layout-not-found";
+    case "article-validation": return "article-content-validation-failed";
+    default: return "unclassified-asset-failure";
+  }
+}
+
 async function auditAsset(spec, releaseAsset, privateRoot, onValidArticle) {
   const archivePath = join(privateRoot, spec.asset);
   const extractionPath = join(privateRoot, spec.asset.replace(/\.tgz$/u, ""));
-  await mkdir(extractionPath, { recursive: true, mode: 0o700 });
-  const receipt = await downloadAsset(releaseAsset, archivePath, spec.sha256);
-  // Stream the verbose listing: full tar paths for millions of files can exceed
-  // spawnSync's 256 MiB output buffer even when the archive itself is valid.
-  const tar = await validateMotTarArchiveListing(archivePath);
-  invariant(tar.uncompressedBytes <= MAX_TOTAL_UNCOMPRESSED_BYTES,
-    "asset excede límite de descompresión.");
-  runTar([
-    "-xzf", archivePath, "-C", extractionPath,
-    "--no-same-owner", "--no-same-permissions", "--no-overwrite-dir"
-  ], "extracción de " + spec.asset);
-  const articleDirectories = await walkArticleDirectories(extractionPath);
-  invariant(articleDirectories.length > 0,
-    "no se encontró directorio article en " + spec.asset + ".");
-  const aggregate = {
-    articleFiles: 0,
-    validArticleDocuments: 0,
-    invalidArticleDocuments: 0,
-    shortOrEmptyArticles: 0,
-    siteLanguageMismatches: 0,
-    missingSourceUrls: 0,
-    invalidSourceUrls: 0,
-    validHttpsSourceUrls: 0,
-    publishedDatesPresent: 0,
-    paragraphs: 0,
-    unicodeCodePoints: 0
-  };
-  for (const directory of articleDirectories) {
-    const result = await auditArticleDirectory(directory, spec.siteLanguageCode,
-      data => onValidArticle?.(spec, data));
-    for (const key of Object.keys(aggregate)) aggregate[key] += result[key];
+  let stage = "download";
+  try {
+    await mkdir(extractionPath, { recursive: true, mode: 0o700 });
+    const receipt = await downloadAsset(releaseAsset, archivePath, spec.sha256);
+    stage = "archive-listing";
+    // Stream the verbose listing: full tar paths for millions of files can exceed
+    // spawnSync's 256 MiB output buffer even when the archive itself is valid.
+    const tar = await validateMotTarArchiveListing(archivePath);
+    invariant(tar.uncompressedBytes <= MAX_TOTAL_UNCOMPRESSED_BYTES,
+      "asset excede límite de descompresión.");
+    stage = "extraction";
+    runTar([
+      "-xzf", archivePath, "-C", extractionPath,
+      "--no-same-owner", "--no-same-permissions", "--no-overwrite-dir"
+    ], "extracción de " + spec.asset);
+    stage = "article-discovery";
+    const articleDirectories = await walkArticleDirectories(extractionPath);
+    invariant(articleDirectories.length > 0,
+      "no se encontró directorio article en " + spec.asset + ".");
+    stage = "article-validation";
+    const aggregate = {
+      articleFiles: 0,
+      validArticleDocuments: 0,
+      invalidArticleDocuments: 0,
+      shortOrEmptyArticles: 0,
+      siteLanguageMismatches: 0,
+      missingSourceUrls: 0,
+      invalidSourceUrls: 0,
+      validHttpsSourceUrls: 0,
+      publishedDatesPresent: 0,
+      paragraphs: 0,
+      unicodeCodePoints: 0
+    };
+    for (const directory of articleDirectories) {
+      const result = await auditArticleDirectory(directory, spec.siteLanguageCode,
+        data => onValidArticle?.(spec, data));
+      for (const key of Object.keys(aggregate)) aggregate[key] += result[key];
+    }
+    invariant(aggregate.validArticleDocuments > 0,
+      "el asset no aporta textos article útiles.");
+    invariant(aggregate.validHttpsSourceUrls === aggregate.articleFiles - aggregate.invalidArticleDocuments,
+      "el recuento de URL HTTPS no concilia con los artículos inspeccionados.");
+    await rm(archivePath, { force: true });
+    await rm(extractionPath, { recursive: true, force: true });
+    return {
+      asset: spec.asset,
+      siteLanguageCode: spec.siteLanguageCode,
+      baseLanguage: spec.baseLanguage,
+      languageTag: spec.languageTag,
+      license: "CC-BY-4.0",
+      compressedBytes: receipt.bytes,
+      archiveSha256: receipt.sha256,
+      downloadHost: receipt.finalHost,
+      ...tar,
+      ...aggregate
+    };
+  } catch (error) {
+    // The original exception remains available to internal debugging, while
+    // public receipts expose only a stage code, never paths or source content.
+    const wrapped = new Error("MOT asset failed during " + stage + ".");
+    wrapped.name = "MotAssetStageError";
+    wrapped.code = stage;
+    wrapped.cause = error;
+    throw wrapped;
   }
-  invariant(aggregate.validArticleDocuments > 0,
-    "el asset no aporta textos article útiles.");
-  invariant(aggregate.validHttpsSourceUrls === aggregate.articleFiles - aggregate.invalidArticleDocuments,
-    "el recuento de URL HTTPS no concilia con los artículos inspeccionados.");
-  await rm(archivePath, { force: true });
-  await rm(extractionPath, { recursive: true, force: true });
-  return {
-    asset: spec.asset,
-    siteLanguageCode: spec.siteLanguageCode,
-    baseLanguage: spec.baseLanguage,
-    languageTag: spec.languageTag,
-    license: "CC-BY-4.0",
-    compressedBytes: receipt.bytes,
-    archiveSha256: receipt.sha256,
-    downloadHost: receipt.finalHost,
-    ...tar,
-    ...aggregate
-  };
 }
 
 async function executeMotV111({
@@ -612,9 +638,22 @@ async function executeMotV111({
           selectedByLanguage, spec, data, source, maxDocumentsPerLanguage)
       : undefined;
     const results = [];
+    const failedAssets = [];
     for (const spec of MOT_V111_ASSETS) {
-      results.push(await auditAsset(spec, apiAssets.get(spec.asset), privateRoot, collect));
+      try {
+        results.push(await auditAsset(spec, apiAssets.get(spec.asset), privateRoot, collect));
+      } catch (error) {
+        failedAssets.push({
+          asset: spec.asset,
+          baseLanguage: spec.baseLanguage,
+          languageTag: spec.languageTag,
+          stage: typeof error?.code === "string" ? error.code : "unknown",
+          failureClass: classifyMotAssetFailure(error)
+        });
+      }
     }
+    invariant(results.length > 0,
+      "ninguno de los nueve assets MOT superó descarga, integridad, estructura y validación lingüística.");
     const total = results.reduce((sum, item) => ({
       compressedBytes: sum.compressedBytes + item.compressedBytes,
       uncompressedBytes: sum.uncompressedBytes + item.uncompressedBytes,
@@ -636,13 +675,13 @@ async function executeMotV111({
       publishedDatesPresent:0,paragraphs:0,unicodeCodePoints:0
     });
     const languages = [...new Set(results.map(item => item.baseLanguage))].sort();
-    invariant(languages.length === 9 &&
+    invariant(languages.length === results.length && languages.length >= 1 &&
       results.every(item => item.validArticleDocuments > 0 &&
         item.invalidArticleDocuments === 0 &&
         item.siteLanguageMismatches === 0 &&
         item.invalidSourceUrls === 0 &&
         item.archiveSha256 === MOT_V111_ASSETS.find(pin => pin.asset === item.asset).sha256),
-      "la cobertura, la procedencia o la integridad de alguno de los nueve assets MOT está incompleta.");
+      "la cobertura, la procedencia o la integridad de los assets MOT admitidos está incompleta.");
     let preparedTrainingPath = null;
     let preparedDocuments = 0;
     let preparedByLanguage = {};
@@ -652,9 +691,9 @@ async function executeMotV111({
         .map(([language, state]) => [language, state.documents.map(item => item.document)]));
       preparedByLanguage = Object.fromEntries(Object.entries(languageRows)
         .map(([language, documents]) => [language, documents.length]));
-      invariant(Object.keys(languageRows).length === 9 &&
-        Object.values(languageRows).every(documents => documents.length >= 32),
-        "el muestreo train-only no produjo al menos 32 artículos verificables por idioma.");
+      invariant(Object.keys(languageRows).length === languages.length &&
+        languages.every(language => (languageRows[language]?.length ?? 0) >= 32),
+        "un asset MOT admitido no produjo al menos 32 artículos verificables para su idioma exacto.");
       const documents = Object.values(languageRows).flat();
       const seenTextHashes = new Set();
       for (const document of documents) {
@@ -688,7 +727,9 @@ async function executeMotV111({
       contentTypesExcluded: ["audio","photo","video"],
       targetLanguages: languages,
       targetLanguageTags: results.map(item => item.languageTag),
+      expectedLanguageCount: MOT_V111_ASSETS.length,
       assets: results,
+      failedAssets,
       totals: total,
       trainingDocumentsPrepared: preparedDocuments,
       trainingDocumentsPreparedByLanguage: preparedByLanguage,
@@ -698,7 +739,7 @@ async function executeMotV111({
       sourceUrlsIncluded: false,
       individualDocumentIdsIncluded: false,
       individualTextHashesIncluded: false,
-      sha256PinsRequiredBeforeTraining: false,
+      sha256PinsRequiredBeforeTraining: true,
       articleLanguageAndHttpsGatesPassed: true
     };
     return { report, preparedTrainingPath };

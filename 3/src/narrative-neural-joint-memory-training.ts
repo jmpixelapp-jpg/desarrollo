@@ -41,10 +41,13 @@ export class NarrativeNeuralJointMemoryRetriever {
       Number.isFinite(artifact.bias)&&Number.isFinite(artifact.noAnswerThreshold)&&artifact.noAnswerThreshold>=0&&artifact.noAnswerThreshold<=1&&
       (artifact.marginThreshold===undefined||(Number.isFinite(artifact.marginThreshold)&&artifact.marginThreshold>=0&&artifact.marginThreshold<=1))&&
       (!artifact.queryDecisionHead||(artifact.queryDecisionHead.format==="comprension30-memory-query-decision-head-v2"&&
-        Array.isArray(artifact.queryDecisionHead.featureNames)&&artifact.queryDecisionHead.featureNames.length===NARRATIVE_NEURAL_MEMORY_QUERY_FEATURE_NAMES.length&&
-        Array.isArray(artifact.queryDecisionHead.means)&&artifact.queryDecisionHead.means.length===NARRATIVE_NEURAL_MEMORY_QUERY_FEATURE_NAMES.length&&
-        Array.isArray(artifact.queryDecisionHead.scales)&&artifact.queryDecisionHead.scales.length===NARRATIVE_NEURAL_MEMORY_QUERY_FEATURE_NAMES.length&&
-        Array.isArray(artifact.queryDecisionHead.weights)&&artifact.queryDecisionHead.weights.length===NARRATIVE_NEURAL_MEMORY_QUERY_FEATURE_NAMES.length&&
+        Array.isArray(artifact.queryDecisionHead.featureNames)&&
+        artifact.queryDecisionHead.featureNames.length>=NARRATIVE_NEURAL_MEMORY_QUERY_FEATURE_NAMES.length&&
+        (artifact.queryDecisionHead.featureNames.length-NARRATIVE_NEURAL_MEMORY_QUERY_FEATURE_NAMES.length)%2===0&&
+        artifact.queryDecisionHead.featureNames.every((name:string)=>typeof name==="string"&&name.length>0)&&
+        artifact.queryDecisionHead.means.length===artifact.queryDecisionHead.featureNames.length&&
+        artifact.queryDecisionHead.scales.length===artifact.queryDecisionHead.featureNames.length&&
+        artifact.queryDecisionHead.weights.length===artifact.queryDecisionHead.featureNames.length&&
         artifact.queryDecisionHead.means.every(Number.isFinite)&&
         artifact.queryDecisionHead.scales.every(value=>Number.isFinite(value)&&value>0)&&
         artifact.queryDecisionHead.weights.every(Number.isFinite)&&Number.isFinite(artifact.queryDecisionHead.bias)&&
@@ -148,9 +151,9 @@ export function buildNarrativeNeuralMemoryQueryFeatures(
     Math.log1p(ordered.length),ordered.filter(value=>value>=0.5).length/ordered.length];
   if(hiddenStates===undefined)return Object.freeze(features);
   invariant(Array.isArray(hiddenStates)&&hiddenStates.length===scores.length&&hiddenStates.length>0&&
-    hiddenStates.every(state=>Array.isArray(state)&&state.length>0&&
-      state.every(value=>Number.isFinite(value)))&&
-    hiddenStates.every(state=>state.length===hiddenStates[0]!.length),
+    hiddenStates.every((state:readonly number[])=>Array.isArray(state)&&state.length>0&&
+      state.every((value:number)=>Number.isFinite(value)))&&
+    hiddenStates.every((state:readonly number[])=>state.length===hiddenStates[0]!.length),
     "Estados ocultos incompatibles con las puntuaciones de candidatos.");
   const topIndex=scores.reduce((best,value,index)=>value>scores[best]!?index:best,0);
   const hiddenSize=hiddenStates[0]!.length;
@@ -173,7 +176,8 @@ export function trainNarrativeNeuralMemoryQueryDecisionHead(
     typeof row.answer==="boolean"&&Array.isArray(row.scores)&&row.scores.length>0&&
     row.scores.every((value:number)=>Number.isFinite(value)&&value>=0&&value<=1)&&
     (row.hiddenStates===undefined||(Array.isArray(row.hiddenStates)&&row.hiddenStates.length===row.scores.length&&
-      row.hiddenStates.every(state=>Array.isArray(state)&&state.length>0&&state.every(value=>Number.isFinite(value)))))),
+      row.hiddenStates.every((state:readonly number[])=>Array.isArray(state)&&state.length>0&&
+        state.every((value:number)=>Number.isFinite(value)))))),
     "La cabeza de decisión solo admite consultas y puntuaciones/estados de la partición train.");
   const positives=rows.filter(row=>row.answer).length,negatives=rows.length-positives;
   const matrix=rows.map(row=>buildNarrativeNeuralMemoryQueryFeatures(row.scores,row.hiddenStates));

@@ -370,6 +370,32 @@ export function aggregateLocaleConfusionsByBaseLanguage(localeConfusions, locale
   }));
 }
 
+/**
+ * Equal-weight macro-F1 across locales. A large locale must not dominate
+ * checkpoint selection merely because its validation split has more rows.
+ * Empty validation groups are excluded; malformed metrics fail closed.
+ */
+export function summarizeMacroLocaleF1(byLocale) {
+  invariant(byLocale && typeof byLocale === "object" && !Array.isArray(byLocale),
+    "métricas por locale inválidas.");
+  const rows = Object.entries(byLocale);
+  invariant(rows.length > 0, "no hay locales para resumir.");
+  let total = 0;
+  let evaluatedLocales = 0;
+  for (const [locale, metric] of rows) {
+    invariant(locale.length > 0 && metric && typeof metric === "object" &&
+      Number.isSafeInteger(metric.examples) && metric.examples >= 0,
+      "métrica por locale inválida: " + locale);
+    if (metric.examples === 0) continue;
+    invariant(Number.isFinite(metric.macroF1) && metric.macroF1 >= 0 && metric.macroF1 <= 1,
+      "macro-F1 por locale inválido: " + locale);
+    total += metric.macroF1;
+    evaluatedLocales += 1;
+  }
+  invariant(evaluatedLocales > 0, "ningún locale tiene ejemplos evaluables.");
+  return { macroF1: total / evaluatedLocales, evaluatedLocales };
+}
+
 function evaluate(data, model, splitCode, localeCount, classWeights = null, correctionExponent = 0) {
   const classes = model.classCount;
   const confusion = Array.from({length:classes},()=>new Uint32Array(classes));
@@ -407,18 +433,20 @@ function evaluate(data, model, splitCode, localeCount, classWeights = null, corr
     if(support>0){macroF1+=f1;activeClasses+=1;}
     return {label,support,predicted,truePositive:tp,precision,recall,f1};
   });
+  const byLocale = Object.fromEntries(model.locales.map((locale,index)=>{
+    const metrics = summarizeConfusionMatrix(localeConfusions[index]);
+    return [locale,{
+      examples:localeStats[index].total,
+      accuracy:localeStats[index].total?localeStats[index].correct/localeStats[index].total:0,
+      macroF1:metrics.macroF1,
+      evaluatedClasses:metrics.activeClasses
+    }];
+  }));
+  const localeMacro = summarizeMacroLocaleF1(byLocale);
   return {
     examples:total, accuracy:total?correct/total:0, macroF1:activeClasses?macroF1/activeClasses:0,
-    crossEntropy:total?loss/total:0, perClass,
-    byLocale:Object.fromEntries(model.locales.map((locale,index)=>{
-      const metrics = summarizeConfusionMatrix(localeConfusions[index]);
-      return [locale,{
-        examples:localeStats[index].total,
-        accuracy:localeStats[index].total?localeStats[index].correct/localeStats[index].total:0,
-        macroF1:metrics.macroF1,
-        evaluatedClasses:metrics.activeClasses
-      }];
-    })),
+    macroLocaleF1:localeMacro.macroF1, evaluatedLocales:localeMacro.evaluatedLocales,
+    crossEntropy:total?loss/total:0, perClass, byLocale,
     byBaseLanguage: aggregateLocaleConfusionsByBaseLanguage(localeConfusions, model.locales)
   };
 }
@@ -573,9 +601,11 @@ export async function trainMassiveIntentHead({
     }
     epochsCompleted=epoch+1;
     const validationAtEpoch=evaluate(data,model,1,meta.locales.length);
-    validationHistory.push({epoch:epoch+1,accuracy:validationAtEpoch.accuracy,macroF1:validationAtEpoch.macroF1,crossEntropy:validationAtEpoch.crossEntropy});
-    const improved=!bestValidation || validationAtEpoch.macroF1>bestValidation.macroF1 ||
-      (validationAtEpoch.macroF1===bestValidation.macroF1 && validationAtEpoch.crossEntropy<bestValidation.crossEntropy);
+    validationHistory.push({epoch:epoch+1,accuracy:validationAtEpoch.accuracy,macroF1:validationAtEpoch.macroF1,macroLocaleF1:validationAtEpoch.macroLocaleF1,crossEntropy:validationAtEpoch.crossEntropy});
+    const improved=!bestValidation || validationAtEpoch.macroLocaleF1>bestValidation.macroLocaleF1 ||
+      (validationAtEpoch.macroLocaleF1===bestValidation.macroLocaleF1 &&
+        (validationAtEpoch.macroF1>bestValidation.macroF1 ||
+          (validationAtEpoch.macroF1===bestValidation.macroF1 && validationAtEpoch.crossEntropy<bestValidation.crossEntropy)));
     if(improved){
       bestValidation=validationAtEpoch;
       bestEpoch=epoch+1;
@@ -591,9 +621,9 @@ export async function trainMassiveIntentHead({
   const calibrationCandidates=[0,0.25,0.5,0.75,1];
   const posteriorCorrectionCalibration=calibrationCandidates.map(exponent=>{
     const metrics=evaluate(data,model,1,meta.locales.length,classWeightsByLabel,exponent);
-    return {exponent,accuracy:metrics.accuracy,macroF1:metrics.macroF1,crossEntropy:metrics.crossEntropy};
+    return {exponent,accuracy:metrics.accuracy,macroF1:metrics.macroF1,macroLocaleF1:metrics.macroLocaleF1,crossEntropy:metrics.crossEntropy};
   });
-  posteriorCorrectionCalibration.sort((a,b)=>b.macroF1-a.macroF1||b.accuracy-a.accuracy||a.crossEntropy-b.crossEntropy||a.exponent-b.exponent);
+  posteriorCorrectionCalibration.sort((a,b)=>b.macroLocaleF1-a.macroLocaleF1||b.macroF1-a.macroF1||b.accuracy-a.accuracy||a.crossEntropy-b.crossEntropy||a.exponent-b.exponent);
   const posteriorCorrectionExponent=posteriorCorrectionCalibration[0].exponent;
   const validation=evaluate(data,model,1,meta.locales.length,classWeightsByLabel,posteriorCorrectionExponent);
   const test=evaluate(data,model,2,meta.locales.length,classWeightsByLabel,posteriorCorrectionExponent);
@@ -628,6 +658,7 @@ export async function trainMassiveIntentHead({
   const report={
     schemaVersion:"1.0.0",modelId:modelArtifact.modelId,modelType:modelArtifact.modelType,
     status:"trained-from-real-public-supervised-data",
+    checkpointSelectionMetric:"equal-weight-macro-f1-over-evaluated-locales",
     sourceDataset:"amazon-massive",sourceVersion:"1.1",sourceLicense:SOURCE_LICENSE,
     attribution:SOURCE_ATTRIBUTION,sourceArchiveSha256:await hashFileFromReport(root),
     trainingExamples:trainIndices.length,trainingEpochs:epochsCompleted,bestEpoch,validationHistory,validation,test,intentClassCount:meta.intentLabels.length,

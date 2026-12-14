@@ -35,8 +35,9 @@ function isCalendarDate(value) {
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 function isInside(parent, candidate) {
-  const relative = resolve(candidate).slice(resolve(parent).length);
-  return relative === "" || (relative.startsWith(sep) && !relative.startsWith(sep + ".." + sep));
+  const relation = relative(resolve(parent), resolve(candidate));
+  return relation === "" ||
+    (relation !== ".." && !relation.startsWith(".." + sep) && !isAbsolute(relation));
 }
 function hasLikelyDirectPersonalData(text) {
   return /[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/u.test(text) ||
@@ -129,7 +130,7 @@ export function prepareWikipediaApiPage(language, page, rightsInfo, retrievedAt)
   const license = classifyWikipediaSiteLicense(rightsInfo);
   if (license.status !== "approved") return { accepted: false, reason: license.reason };
   if (!page || page.ns !== 0 || page.missing !== undefined ||
-      page.pagelanguagecode !== language || page.pageprops?.disambiguation !== undefined ||
+      page.pagelanguage !== language || page.contentmodel !== "wikitext" || page.redirect === true ||\n      page.pageprops?.disambiguation !== undefined ||
       typeof page.pageid !== "number" || !Number.isSafeInteger(page.pageid) ||
       typeof page.title !== "string" || page.title.length === 0 ||
       typeof page.extract !== "string" || !hasUsableText(page.extract) ||
@@ -255,7 +256,7 @@ export async function acquireWikipediaTrainingCorpus({
   assertArea2ExternalDatasetAllowed(WIKIPEDIA_SOURCE_ID, "text-import");
   const targetCatalog = catalog ?? await loadArea2SourceCorpusTargetCatalog();
   const languages = validateCatalog(targetCatalog);
-  const retrievedAt = datasetVersion + "T" + new Date().toISOString().slice(11);
+  const retrievedAt = new Date().toISOString();\n  if (retrievedAt.slice(0, 10) !== datasetVersion) fail("datasetVersion debe coincidir con el día UTC real de adquisición.");
   const accepted = [];
   const rejectedByReason = {};
   const seenPageRevisions = new Set();

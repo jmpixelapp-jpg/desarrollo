@@ -402,10 +402,11 @@ export function createWikisourceSequenceManifest(records, retrievedAt = new Date
     };
   });
   const splitPolicy = Object.freeze({
-    strategy: preferredCalibrationWorkId
-      ? "preserve-preferred-calibration-work; largest-held-out-work-per-other-language-for-test; complete-work-isolation"
+    strategy: splitAssignment.pinnedWorkCount > 0
+      ? "pinned-work-splits-v1"
       : "globally-largest-held-out-work-for-calibration; remaining-largest-held-out-works-for-test; complete-work-isolation",
     preferredCalibrationWorkId,
+    pinnedWorkCount: splitAssignment.pinnedWorkCount,
     calibrationWorkId: splitAssignment.calibrationWorkId,
     calibrationLanguage: splitAssignment.calibrationLanguage,
     heldOutLanguages: Object.freeze(splitAssignment.heldOutLanguages),
@@ -464,6 +465,7 @@ export async function runCreateWikisourceSequenceManifest({ inputPath, outputPat
     splitPolicy: manifest.splitPolicy.strategy,
     preferredCalibrationWorkId: manifest.splitPolicy.preferredCalibrationWorkId,
     calibrationWorkId: manifest.calibrationWorkId,
+    pinnedWorkCount: manifest.splitPolicy.pinnedWorkCount,
     calibrationLanguage: manifest.splitPolicy.calibrationLanguage,
     heldOutLanguages: manifest.splitPolicy.heldOutLanguages,
     privacyScreen: { method: "email-and-direct-phone-pattern-screen-v1", recordsScreened: records.length, directIdentifiersDetected: 0, redactions: contactRedactions },

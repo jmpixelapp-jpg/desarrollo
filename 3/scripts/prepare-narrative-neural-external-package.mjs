@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { hasNarrativeWeakSignal } from "../dist/narrative-neural-corpus-supervision.js";
 import { hasCrossChapterLexicalAnchor } from "../dist/narrative-neural-memory-weak-labels.js";
+import { sampleNarrativeContextParts } from "../dist/narrative-neural-sequence-engine.js";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const RIGHTS_EVIDENCE_CODE_URL = "https://github.com/jmpixelapp-jpg/desarrollo/blob/main/3/scripts/prepare-narrative-neural-external-package.mjs";
@@ -338,7 +339,7 @@ function buildPriorTextBySourceRecordId(records, assignments) {
     for (const entry of entries) {
       // Use only the nearest preceding explicit chapter, bounded to keep the
       // weak label aligned with the finite prior-context budget at inference.
-      priorTextBySourceRecordId.set(entry.record.sourceRecordId, previousExplicitChapterText.slice(-4000));
+      priorTextBySourceRecordId.set(entry.record.sourceRecordId, previousExplicitChapterText.slice(-50000));
       previousExplicitChapterText = entry.record.text;
     }
   }
@@ -428,8 +429,15 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
       for (const task of TASKS) {
         const cuePresent = hasNarrativeWeakSignal(task, span.text);
         const hasPriorChapter = task === "memory" && priorText.length > 0;
-        const crossChapterAnchorPresent = hasPriorChapter &&
-          hasCrossChapterLexicalAnchor(priorText, span.text);
+        const sampledMemoryContext = hasPriorChapter
+          ? sampleNarrativeContextParts(priorText, span.text, 96, record.baseLanguage, "recent-tail-v1")
+          : null;
+        const crossChapterAnchorPresent = sampledMemoryContext !== null &&
+          sampledMemoryContext.priorTokens.length > 0 &&
+          hasCrossChapterLexicalAnchor(
+            sampledMemoryContext.priorTokens.join(" "),
+            sampledMemoryContext.currentTokens.join(" ")
+          );
         const present = cuePresent || crossChapterAnchorPresent;
         // Every prior-context example shares one rule ID so its positive and
         // negative metrics remain comparable; first/unknown-order pages use cue-only.
@@ -562,8 +570,9 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
     variants: variantCounts,
     annotationQuality: "project-generated-weak-cue-and-cross-chapter-lexical-anchor-labels-not-human-gold",
     memoryWeakLabeling: {
-      method: "for explicit prior chapters, memory cue OR distinctive lexical anchor repeated from the nearest preceding chapter; cue-only when no prior chapter is known",
-      ruleVersion: "memory-cue-plus-prior-chapter-lexical-anchor-v1",
+      method: "for explicit prior chapters, memory cue OR distinctive lexical anchor shared by the exact sampled prior/current context; cue-only when no prior chapter is known",
+      ruleVersion: "memory-cue-plus-sampled-prior-context-lexical-anchor-v1",
+      contextSampler: { maxTokens: 96, strategy: "recent-tail-v1", source: "sampleNarrativeContextParts" },
       semanticEntityResolution: false,
       humanGold: false,
       sourceTextSynthesized: false,

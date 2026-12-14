@@ -49,11 +49,19 @@ export function deriveLegacyWikisourceWorkSplitLock(preparedRecords, legacyManif
     split: work.split,
     pageCount: work.pageCount
   }));
-  const pageAssignments = sequenceManifest.records.map(record => ({
-    pageId: record.pageId,
-    workId: record.workId,
-    split: record.split
-  }));
+  const sourceRecordById = new Map(oldRecords.map(record => [record.sourceRecordId, record]));
+  const pageAssignments = sequenceManifest.records.map(record => {
+    const sourceRecord = sourceRecordById.get(record.sourceRecordId);
+    if (!sourceRecord || !Number.isSafeInteger(sourceRecord.wikisource?.pageId)) {
+      fail("no se pudo resolver el pageId fijado desde sourceRecordId.");
+    }
+    return {
+      pageId: sourceRecord.wikisource.pageId,
+      sourceRecordId: record.sourceRecordId,
+      workId: record.workId,
+      split: record.split
+    };
+  });
   const worksBySplit = Object.fromEntries(["train","calibration","test"].map(split => [
     split, workAssignments.filter(work => work.split === split).length
   ]));

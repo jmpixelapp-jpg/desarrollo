@@ -326,6 +326,7 @@ export function createWikisourceSequenceManifest(records, retrievedAt = new Date
     languages.add(record.baseLanguage);
     assignments.push({
       sourceRecordId: record.sourceRecordId,
+      title: record.title,
       workId: sequence.workId,
       workTitle: sequence.workTitle,
       sequenceIndex: sequence.sequenceIndex,

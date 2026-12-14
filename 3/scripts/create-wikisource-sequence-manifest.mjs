@@ -33,7 +33,7 @@ function hasDirectContactDetails(text) {
   return candidates.some(value => (value.match(/[0-9]/gu) ?? []).length >= 10);
 }
 function parseJsonl(source) {
-  const lines = source.split(/\r?\n/u);
+  const lines = source.split(/\r\n|[\n\r]/u);
   if (lines.at(-1) === "") lines.pop();
   if (!lines.length) fail("JSONL de Area2 vacío.");
   return lines.map((line, index) => {
@@ -313,8 +313,11 @@ export function createWikisourceSequenceManifest(records, retrievedAt = new Date
       workId: sequence.workId, workTitle: sequence.workTitle, creator: record.creator,
       baseLanguage: record.baseLanguage, records: [], sequenceIndexes: new Set()
     };
+    // Index 0 is the neutral marker for a page with unknown chapter order.
+    // Such pages may share a work, but must never be interpreted as duplicate
+    // explicit chapters or as evidence of temporal continuity.
     if (group.creator !== record.creator || group.baseLanguage !== record.baseLanguage ||
-        group.sequenceIndexes.has(sequence.sequenceIndex)) {
+        (sequence.sequenceIndex > 0 && group.sequenceIndexes.has(sequence.sequenceIndex))) {
       fail("identidad de obra o índice de capítulo duplicado/inconsistente.");
     }
     group.sequenceIndexes.add(sequence.sequenceIndex);
@@ -350,7 +353,8 @@ export function createWikisourceSequenceManifest(records, retrievedAt = new Date
     let recordsWithPriorChapter = 0;
     let worksWithPriorChapter = 0;
     for (const group of groups) {
-      const indexes = [...group.sequenceIndexes].sort((left, right) => left - right);
+      // Unknown-order pages use index 0 and cannot count as prior chapters.
+      const indexes = [...group.sequenceIndexes].filter(index => index > 0).sort((left, right) => left - right);
       if (indexes.length > 1) multiChapterWorks += 1;
       const priorRecords = Math.max(0, indexes.length - 1);
       recordsWithPriorChapter += priorRecords;

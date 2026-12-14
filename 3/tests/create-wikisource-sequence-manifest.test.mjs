@@ -314,6 +314,57 @@ test("groups Turkish, Indonesian, Arabic and CJK chapter titles into stable work
   }
 });
 
+test("keeps multiple unnumbered pages in one work without claiming interchapter continuity", () => {
+  const first = record(701);
+  const second = record(702);
+  for (const item of [first, second]) {
+    item.baseLanguage = "ar";
+    item.creator = "Historical Author";
+    item.title = "Unnumbered historical work";
+    item.sourceUrl = "https://ar.wikisource.org/wiki/Unnumbered_historical_work";
+  }
+  const manifest = createWikisourceSequenceManifest([first, second], "2026-12-14");
+  assert.equal(manifest.privacyReviews.length, 1);
+  assert.equal(manifest.records[0].workId, manifest.records[1].workId);
+  assert.deepEqual(manifest.records.map(item => item.sequenceIndex), [0, 0]);
+  assert.equal(manifest.continuityEvidence.train.multiChapterWorks, 0);
+  assert.equal(manifest.continuityEvidence.train.recordsWithPriorChapter, 0);
+  assert.equal(manifest.memoryContinuityEvaluation.status,
+    "not-evaluable-insufficient-interchapter-coverage");
+});
+
+test("does not count an unnumbered page as prior context for a numbered chapter", () => {
+  const unknown = record(721);
+  const chapterOne = record(722);
+  for (const item of [unknown, chapterOne]) {
+    item.baseLanguage = "ar";
+    item.creator = "Historical Author";
+    item.sourceUrl = "https://ar.wikisource.org/wiki/Mixed_historical_work";
+  }
+  unknown.title = "Mixed historical work";
+  chapterOne.title = "Mixed historical work, chapter 1";
+  const manifest = createWikisourceSequenceManifest([unknown, chapterOne], "2026-12-14");
+  assert.equal(manifest.records[0].workId, manifest.records[1].workId);
+  assert.deepEqual(manifest.records.map(item => item.sequenceIndex), [0, 1]);
+  assert.equal(manifest.continuityEvidence.train.multiChapterWorks, 0);
+  assert.equal(manifest.continuityEvidence.train.recordsWithPriorChapter, 0);
+  assert.equal(manifest.memoryContinuityEvaluation.status,
+    "not-evaluable-insufficient-interchapter-coverage");
+});
+
+test("still rejects duplicate explicit positive chapter indexes within one work", () => {
+  const first = record(711);
+  const second = record(712);
+  for (const item of [first, second]) {
+    item.baseLanguage = "bn";
+    item.creator = "Historical Author";
+    item.title = "Ordered historical work, chapter 2";
+    item.sourceUrl = "https://bn.wikisource.org/wiki/Ordered_historical_work";
+  }
+  assert.throws(() => createWikisourceSequenceManifest([first, second], "2026-12-14"),
+    /índice de capítulo duplicado/u);
+});
+
 test("writes sequence manifests inside an explicitly configured private runner workspace", async () => {
   const privateRoot = await mkdtemp(join(tmpdir(), "comprension30-wikisource-private-"));
   try {
@@ -322,7 +373,7 @@ test("writes sequence manifests inside an explicitly configured private runner w
     const inputPath = join(privateRoot, "prepared-training.jsonl");
     const outputPath = join(privateRoot, "sequence-manifest.json");
     const reportPath = join(privateRoot, "sequence-report.json");
-    await writeFile(inputPath, [JSON.stringify(first), JSON.stringify(second)].join("\n") + "\n", "utf8");
+    await writeFile(inputPath, [JSON.stringify(first), JSON.stringify(second)].join("\r") + "\r", "utf8");
     const report = await runCreateWikisourceSequenceManifest({
       inputPath, outputPath, reportPath, privateRoot, retrievedAt: "2026-12-08"
     });

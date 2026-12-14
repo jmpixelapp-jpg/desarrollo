@@ -7,7 +7,10 @@ function fail(message) {
 
 export function parsePreparedWikisourceJsonl(text) {
   if (typeof text !== "string") fail("el staging preparado debe ser texto JSONL.");
-  return text.split(/\r?\n/u).filter(Boolean).map((line, index) => {
+  // JSONL records may be separated by LF, CRLF, or a bare CR. Treat all three
+  // as record boundaries so a second valid object is never parsed as trailing
+  // content after the first one.
+  return text.split(/\r\n|[\n\r]/u).filter(line => line.trim().length > 0).map((line, index) => {
     try { return JSON.parse(line); }
     catch { fail("línea JSONL inválida en posición " + (index + 1) + "."); }
   });

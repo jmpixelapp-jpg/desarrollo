@@ -143,7 +143,7 @@ export function segmentNarrativeRelationWords(text: string, locale: string): str
     return Array.from(segmenter.segment(folded),
       item => item.segment).filter(item => item.trim().length > 0);
   } catch {
-    return folded.match(/[\\p{L}\\p{M}\\p{N}]+|[^\\s]/gu) ?? [];
+    return folded.match(/[\p{L}\p{M}\p{N}]+|[^\s]/gu) ?? [];
   }
 }
 

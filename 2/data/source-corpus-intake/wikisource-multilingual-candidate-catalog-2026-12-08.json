@@ -285,5 +285,9 @@
       "trainingDecision": "hold-until-exact-page-metadata-and-transcription-license-confirmed",
       "trainingDecisionReason": "The former pinned page did not pass the minimum extracted-text threshold. This title is a candidate only; verify exact pageId, revisionId, content and transcription license before replacing the approved intake record."
     }
-  ]
+  ],
+  "lastMetadataDiscoveryRequest": {
+    "requestedAt": "2026-12-14",
+    "purpose": "Resolve exact public page/revision pins and the actual transcription license for the 14 pending candidates; metadata-only, no text acquisition, no rights approval, no training authorization."
+  }
 }

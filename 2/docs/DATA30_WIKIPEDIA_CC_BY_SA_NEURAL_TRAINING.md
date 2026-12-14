@@ -32,7 +32,9 @@ npm --prefix 2 run train:wikipedia-neural
 
 El comando adquiere el corpus privado, valida el recibo y las filas en la frontera de entrenamiento, entrena el modelo autoregresivo de caracteres, el tokenizador BPE, BPE-MLP y BPE-Transformer, y exige evidencia de consumo real de Wikipedia por los tres modelos neuronales en los 30 idiomas base.
 
-No requiere `MDC_API_KEY`, tokens privados ni secretos. La API pública puede aplicar límites de tráfico; el cliente respeta `Retry-After` y reintenta respuestas 429/5xx y `maxlag` con pausas acotadas.
+No requiere `MDC_API_KEY`, tokens privados ni secretos. La API pública puede aplicar límites de tráfico; el cliente respeta `Retry-After`, reintenta respuestas 429/5xx, `maxlag` y fallos temporales de red, con timeout por solicitud y presupuesto de reintentos acotado.
+
+En GitHub Actions, el entrenador autoregresivo intenta automáticamente adquirir una tanda reducida de 10 extractos por idioma base cuando no recibe rutas de corpus preparadas. Se puede desactivar con `DATA30_WIKIPEDIA_AUTO_ACQUIRE=false`; ajustar el lote con `DATA30_WIKIPEDIA_AUTO_MAX_DOCUMENTS_PER_LANGUAGE` y la pausa con `DATA30_WIKIPEDIA_AUTO_DELAY_MS`. El recibo del modelo distingue `acquired-private-train-only-text` de `unavailable-not-ingested`; en el segundo caso el entrenamiento continúa con las fuentes que sí fueron admitidas y no se contabilizan documentos Wikipedia.
 
 Parámetros opcionales:
 

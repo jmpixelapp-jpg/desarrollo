@@ -53,6 +53,7 @@ interface WorkSequence {
   readonly split:"train"|"calibration"|"test";
   readonly origin:"project-original"|"external-corpus";
   readonly rightsVerified:true;
+  readonly licenseId:string;
   readonly rightsEvidenceUrl?:string;
   readonly spans:Map<string,{text:string;sequenceIndex:number;sequenceOffset?:number;order:number}>;
   ambiguous:boolean;
@@ -123,7 +124,7 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
         ...(example.provenance.canonicalWorkId?{canonicalWorkId:example.provenance.canonicalWorkId}:{}),
         language:example.language,variant:example.variant,continuityId:example.continuity.continuityId,
         split:example.provenance.split,origin:example.provenance.origin as "project-original"|"external-corpus",
-        rightsVerified:true,
+        rightsVerified:true,licenseId:example.provenance.licenseId,
         ...(example.provenance.rightsEvidenceUrl?{rightsEvidenceUrl:example.provenance.rightsEvidenceUrl}:{}),
         spans:new Map(),ambiguous:false};
       groups.set(key,group);
@@ -185,7 +186,7 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
       }));
       const record:NarrativeNeuralJointMemoryRecord=Object.freeze({
         queryId:"weak-memory-query:"+group.sourceId+":"+group.workId+":"+group.variant+":"+query.sourceSequenceIndex+":"+(query.sequenceOffset===undefined?"order-"+query.sourceOrder:"offset-"+query.sequenceOffset),
-        sourceId:group.sourceId,workId:group.workId,
+        sourceId:group.sourceId,licenseId:group.licenseId,workId:group.workId,
         ...(group.canonicalWorkId?{canonicalWorkId:group.canonicalWorkId}:{}),
         language:group.language,variant:group.variant,continuityId:group.continuityId,
         split:group.split,origin:group.origin,rightsVerified:group.rightsVerified,

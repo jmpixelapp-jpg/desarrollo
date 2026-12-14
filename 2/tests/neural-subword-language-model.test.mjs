@@ -349,3 +349,95 @@ test("DATA-30 shares one validated BPE encoding cache across MLP and Transformer
     ...shared, encodedDocuments: mismatched
   }), /no corresponde/u);
 });
+
+
+test("DATA-30 BPE MLP and Transformer resume exactly from fingerprinted epoch checkpoints", () => {
+  const train = [
+    { language: "en", variant: "en-US", text: "The archivist opened the box and found a letter describing the old bridge. ".repeat(80), split: "train", sourceId: "AREA2-DATA30-TEST-OWNED" },
+    { language: "es", variant: "es-ES", text: "La archivista abrió la caja y encontró una carta sobre el puente antiguo. ".repeat(80), split: "train", sourceId: "AREA2-DATA30-TEST-OWNED" },
+    { language: "zh", variant: "zh", text: "档案员打开盒子，发现一封描述古桥的信。".repeat(80), split: "train", sourceId: "AREA2-DATA30-TEST-OWNED" }
+  ];
+  const tokenizer = trainMultilingualSubwordTokenizer(train, {
+    maxVocabulary: 400, maxMergeOperations: 8, minPairFrequency: 2
+  });
+  const shared = {
+    embeddingSize: 4, hiddenSize: 8, contextLength: 3,
+    learningRate: 0.02, maxSamples: 256, perDocumentLimit: 64,
+    perLocaleSampleLimit: 64, seed: 7812, balanceSourceFamilies: false
+  };
+  const candidates = [
+    {
+      id: "bpe-mlp-resume-test",
+      trainModel: trainNeuralSubwordLanguageModel,
+      learningRate: 0.02,
+      weightKeys: ["embeddings", "inputWeights", "inputBias", "outputWeights", "outputBias"]
+    },
+    {
+      id: "bpe-transformer-resume-test",
+      trainModel: trainNeuralSubwordTransformer,
+      learningRate: 0.015,
+      weightKeys: ["embeddings", "positionEmbeddings", "queryWeights", "keyWeights", "valueWeights",
+        "feedForwardIn", "feedForwardBias", "feedForwardOut", "feedForwardOutBias", "outputWeights", "outputBias"]
+    }
+  ];
+
+  for (const candidate of candidates) {
+    let checkpoint = null;
+    const options = { ...shared, learningRate: candidate.learningRate };
+    const firstEpoch = candidate.trainModel(tokenizer, train, {
+      ...options, epochs: 1, checkpointId: candidate.id,
+      onEpochCheckpoint: value => { checkpoint = value; }
+    });
+    assert.ok(checkpoint, candidate.id + " must emit an epoch checkpoint");
+    assert.equal(checkpoint.nextEpoch, 1);
+    assert.equal(firstEpoch.training.completedEpochs, 1);
+    assert.equal(firstEpoch.training.checkpointingEnabled, true);
+
+    const uninterrupted = candidate.trainModel(tokenizer, train, { ...options, epochs: 2 });
+    const resumed = candidate.trainModel(tokenizer, train, {
+      ...options, epochs: 2, checkpointId: candidate.id, resumeCheckpoint: checkpoint
+    });
+    for (const key of candidate.weightKeys) {
+      assert.deepEqual(Array.from(resumed[key]), Array.from(uninterrupted[key]),
+        candidate.id + " must reproduce " + key + " exactly after resume");
+    }
+    assert.deepEqual(resumed.training.lossByEpoch, uninterrupted.training.lossByEpoch);
+    assert.equal(resumed.training.resumedFromEpoch, 1);
+    assert.equal(resumed.training.completedEpochs, 2);
+    assert.equal(resumed.training.checkpointingEnabled, true);
+  }
+});
+
+test("DATA-30 BPE checkpoints reject changed source text, tokenizer or optimizer configuration", () => {
+  const train = [
+    { language: "en", variant: "en-US", text: "The archivist found a letter in the old wooden box. ".repeat(90), split: "train", sourceId: "AREA2-DATA30-TEST-OWNED" },
+    { language: "es", variant: "es-ES", text: "La archivista encontró una carta en la caja antigua de madera. ".repeat(90), split: "train", sourceId: "AREA2-DATA30-TEST-OWNED" }
+  ];
+  const tokenizer = trainMultilingualSubwordTokenizer(train, {
+    maxVocabulary: 400, maxMergeOperations: 8, minPairFrequency: 2
+  });
+  const options = {
+    embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 1,
+    learningRate: 0.02, maxSamples: 256, perDocumentLimit: 64,
+    perLocaleSampleLimit: 64, seed: 7813
+  };
+  let checkpoint = null;
+  trainNeuralSubwordLanguageModel(tokenizer, train, {
+    ...options, checkpointId: "bpe-mlp-fingerprint-test",
+    onEpochCheckpoint: value => { checkpoint = value; }
+  });
+  assert.ok(checkpoint);
+
+  const changedText = train.map((item, index) => index === 0
+    ? { ...item, text: item.text + " changed source material" } : item);
+  assert.throws(() => trainNeuralSubwordLanguageModel(tokenizer, changedText, {
+    ...options, checkpointId: "bpe-mlp-fingerprint-test", resumeCheckpoint: checkpoint
+  }), /no coincide/u);
+  assert.throws(() => trainNeuralSubwordLanguageModel(tokenizer, train, {
+    ...options, learningRate: 0.03,
+    checkpointId: "bpe-mlp-fingerprint-test", resumeCheckpoint: checkpoint
+  }), /no coincide/u);
+  assert.throws(() => trainNeuralSubwordTransformer(tokenizer, train, {
+    ...options, checkpointId: "bpe-mlp-fingerprint-test", resumeCheckpoint: checkpoint
+  }), /no coincide/u);
+});

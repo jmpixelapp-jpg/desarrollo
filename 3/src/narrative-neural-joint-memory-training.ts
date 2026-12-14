@@ -65,6 +65,8 @@ export interface NarrativeNeuralJointMemoryReport {
   readonly updatedEncoderModelVersion: string;
   readonly initialRetrievalTrainingLoss: number;
   readonly finalRetrievalTrainingLoss: number;
+  readonly baselineNoAnswerThreshold:number;
+  readonly finalNoAnswerThreshold:number;
   readonly baselineCalibration: ReturnType<NarrativeMemoryRetrievalEngine["evaluate"]>;
   readonly baselineTest: ReturnType<NarrativeMemoryRetrievalEngine["evaluate"]>;
   readonly pairedTestDelta: Readonly<{accuracy:number;meanReciprocalRank:number;negativeLogLikelihood:number;recallAt1:number;coverage:number}>;
@@ -264,7 +266,7 @@ export function trainNarrativeNeuralJointMemory(
   const initialLoss=initialHead.exportArtifact().training.finalLoss;
   const initialCalibration=initial.filter(item=>item.group.split==="calibration").map(item=>item.group);
   const initialTest=initial.filter(item=>item.group.split==="test").map(item=>item.group);
-  const calibratedInitialHead=initialHead.withCalibrationWorks(initialCalibration);
+  const calibratedInitialHead=initialHead.calibrate(initialCalibration);
   const baselineCalibrationMetrics=calibratedInitialHead.evaluate(initialCalibration,"calibration");
   const baselineTestMetrics=calibratedInitialHead.evaluate(initialTest,"test");
   const gradients=initial.filter(item=>item.group.split==="train").map(item=>{
@@ -288,7 +290,7 @@ export function trainNarrativeNeuralJointMemory(
   const finalHead=NarrativeMemoryRetrievalEngine.train(finalTrain,{
     ...config.retrieval,hiddenSize:updated.engine.exportArtifact().hiddenSize,
     allowSyntheticTestData:allowSynthetic,allowWeakLabels:allowWeak
-  }).withCalibrationWorks(finalCalibration);
+  }).calibrate(finalCalibration);
   const calibrationMetrics=finalHead.evaluate(finalCalibration,"calibration");
   const testMetrics=finalHead.evaluate(finalTest,"test");
   const goldEvaluation=testRecords.every(record=>(record.origin==="project-original"||record.origin==="external-corpus")&&
@@ -314,6 +316,8 @@ export function trainNarrativeNeuralJointMemory(
     initialEncoderModelVersion:initialEncoder.encoderModelVersion,
     updatedEncoderModelVersion:updated.engine.encoderModelVersion,
     initialRetrievalTrainingLoss:initialLoss,finalRetrievalTrainingLoss:finalHead.exportArtifact().training.finalLoss,
+    baselineNoAnswerThreshold:calibratedInitialHead.exportArtifact().noAnswerThreshold!,
+    finalNoAnswerThreshold:finalHead.exportArtifact().noAnswerThreshold!,
     encoderUpdate:updated.report,baselineCalibration:baselineCalibrationMetrics,baselineTest:baselineTestMetrics,
     calibration:calibrationMetrics,test:testMetrics,
     pairedTestDelta:Object.freeze({

@@ -126,3 +126,31 @@ test("project-original weak retrieval rejects any noncanonical or unverified int
   assert.throws(()=>buildNarrativeNeuralWeakMemoryRetrievalRecords([bad],{allowProjectOriginalWeakLabels:true}),
     /colección original del proyecto/u);
 });
+
+test("class-stratified sampling does not let early no-answer works crowd out later answerable works",()=>{
+  const examples=[];
+  for(let index=0;index<40;index++){
+    const workId="a-no-answer-work-"+String(index).padStart(2,"0");
+    examples.push(
+      example(workId,"test",0,"El barco cruza el océano durante la noche.",0),
+      example(workId,"test",1,"La tormenta termina al amanecer.",128),
+      example(workId,"test",2,"El violinista ensaya una melodía nueva.",256)
+    );
+  }
+  for(let index=0;index<10;index++){
+    const workId="z-answerable-work-"+String(index).padStart(2,"0");
+    examples.push(
+      example(workId,"test",0,"Mara guarda la llave de bronce en el cajón cerrado.",0),
+      example(workId,"test",1,"El barco cruza el océano durante la noche.",128),
+      example(workId,"test",2,"Mara recuerda la llave de bronce al volver a casa.",256)
+    );
+  }
+  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples,{
+    maxQueriesPerSplit:{train:0,calibration:0,test:32}
+  });
+  assert.equal(result.records.length,32);
+  assert.ok(result.records.some(record=>record.answerable===true));
+  assert.ok(result.records.some(record=>record.answerable===false));
+  assert.equal(result.report.answerableBySplit.test,10);
+  assert.equal(result.report.unanswerableBySplit.test,22);
+});

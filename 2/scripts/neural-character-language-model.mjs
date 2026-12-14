@@ -82,6 +82,7 @@ const LICENSED_EXTERNAL_TRAINING_SOURCE_IDS = new Set([
   "mozilla-common-voice",
   "multilingual-open-text-mot",
   "tatoeba-cc0",
+  "wikimedia-wikipedia",
   "wikimedia-wikisource"
 ]);
 

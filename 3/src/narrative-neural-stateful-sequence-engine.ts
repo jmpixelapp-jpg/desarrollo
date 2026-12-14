@@ -1124,7 +1124,12 @@ export class NarrativeNeuralSequenceEngine {
       statefulTokensPerEpoch+bpttWindowTokenStepsPerEpoch,tokenSize,hiddenSize)*epochs;
     invariant(Number.isSafeInteger(trainingOperations)&&
       trainingOperations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
-      "El presupuesto de forward+BPTT excede el máximo; reducir epochs/tamaño o preparar spans más pequeños.");
+      "El presupuesto de forward+BPTT excede el máximo: operations="+trainingOperations+
+      ", limit="+NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS+
+      ", statefulTokensPerEpoch="+statefulTokensPerEpoch+
+      ", bpttWindowTokenStepsPerEpoch="+bpttWindowTokenStepsPerEpoch+
+      ", tokenSize="+tokenSize+", hiddenSize="+hiddenSize+", epochs="+epochs+
+      "; reducir epochs/tamaño o preparar spans más pequeños.");
     let finalLoss=0;
     let gradientNormSum=0,gradientNormMax=0,gradientWindows=0,gradientClippedWindows=0;
     let crossChunkBpttTokenStepsPerEpoch=0;

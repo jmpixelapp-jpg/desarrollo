@@ -56,8 +56,11 @@ export interface NarrativeNeuralJointMemoryReport {
   readonly syntheticFixtureTrainingQueries: number;
   readonly initialEncoderModelVersion: string;
   readonly updatedEncoderModelVersion: string;
-  readonly initialRetrievalLoss: number;
-  readonly finalRetrievalLoss: number;
+  readonly initialRetrievalTrainingLoss: number;
+  readonly finalRetrievalTrainingLoss: number;
+  readonly baselineCalibration: ReturnType<NarrativeMemoryRetrievalEngine["evaluate"]>;
+  readonly baselineTest: ReturnType<NarrativeMemoryRetrievalEngine["evaluate"]>;
+  readonly pairedTestDelta: Readonly<{accuracy:number;meanReciprocalRank:number;negativeLogLikelihood:number;recallAt1:number;coverage:number}>;
   readonly encoderUpdate: ReturnType<NarrativeNeuralSequenceEngine["applyTrainingStateGradients"]>["report"];
   readonly calibration: ReturnType<NarrativeMemoryRetrievalEngine["evaluate"]>;
   readonly test: ReturnType<NarrativeMemoryRetrievalEngine["evaluate"]>;
@@ -226,6 +229,11 @@ export function trainNarrativeNeuralJointMemory(
     allowSyntheticTestData:allowSynthetic
   });
   const initialLoss=initialHead.exportArtifact().training.finalLoss;
+  const initialCalibration=initial.filter(item=>item.group.split==="calibration").map(item=>item.group);
+  const initialTest=initial.filter(item=>item.group.split==="test").map(item=>item.group);
+  const calibratedInitialHead=initialHead.withCalibrationWorks(initialCalibration);
+  const baselineCalibrationMetrics=calibratedInitialHead.evaluate(initialCalibration,"calibration");
+  const baselineTestMetrics=calibratedInitialHead.evaluate(initialTest,"test");
   const gradients=initial.filter(item=>item.group.split==="train").map(item=>{
     const differentiated=initialHead.differentiateTrainingGroup(item.group);
     const byFact=new Map(differentiated.factStateGradients.map(entry=>[entry.factId,entry.gradient]));
@@ -259,8 +267,16 @@ export function trainNarrativeNeuralJointMemory(
     syntheticFixtureTrainingQueries:trainRecords.filter(record=>record.origin==="synthetic-test").length,
     initialEncoderModelVersion:initialEncoder.encoderModelVersion,
     updatedEncoderModelVersion:updated.engine.encoderModelVersion,
-    initialRetrievalLoss:initialLoss,finalRetrievalLoss:finalHead.exportArtifact().training.finalLoss,
-    encoderUpdate:updated.report,calibration:calibrationMetrics,test:testMetrics,
+    initialRetrievalTrainingLoss:initialLoss,finalRetrievalTrainingLoss:finalHead.exportArtifact().training.finalLoss,
+    encoderUpdate:updated.report,baselineCalibration:baselineCalibrationMetrics,baselineTest:baselineTestMetrics,
+    calibration:calibrationMetrics,test:testMetrics,
+    pairedTestDelta:Object.freeze({
+      accuracy:testMetrics.accuracy-baselineTestMetrics.accuracy,
+      meanReciprocalRank:testMetrics.meanReciprocalRank-baselineTestMetrics.meanReciprocalRank,
+      negativeLogLikelihood:testMetrics.negativeLogLikelihood-baselineTestMetrics.negativeLogLikelihood,
+      recallAt1:testMetrics.recallAtK["1"]-baselineTestMetrics.recallAtK["1"],
+      coverage:testMetrics.coverage-baselineTestMetrics.coverage
+    }),
     limitations:Object.freeze([
       "La cabeza final se vuelve a entrenar después de actualizar el encoder; los estados de la versión anterior nunca se reutilizan.",
       "Calibration y test no producen gradientes ni actualizaciones del encoder.",

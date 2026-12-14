@@ -358,6 +358,13 @@ export function assertArea2WikipediaPreparedRecords(records) {
     const expectedTextSha256 = typeof record?.text === "string"
       ? createHash("sha256").update(record.text, "utf8").digest("hex")
       : "";
+    const validRawExtractIntegrity = /^[a-f0-9]{64}$/u.test(record?.rawExtractSha256 ?? "") &&
+      Array.isArray(record?.textTransformations) &&
+      (record.textTransformations.length === 0
+        ? record.rawExtractSha256 === expectedTextSha256
+        : record.textTransformations.length === 1 &&
+          record.textTransformations[0] === "trim-boundary-whitespace" &&
+          record.rawExtractSha256 !== expectedTextSha256);
     const expectedSourceRecordId = expectedTextSha256 && expectedDocumentId
       ? createHash("sha256").update("wikimedia-wikipedia|" + language + "|" +
         record.pageId + "|" + revisionId + "|" + expectedTextSha256).digest("hex")
@@ -422,7 +429,8 @@ export function assertArea2WikipediaPreparedRecords(records) {
         !validLanguage || !validText || !validRights || !validRevision || !validAttribution ||
         record.documentId !== expectedDocumentId ||
         record.sourceRecordId !== expectedSourceRecordId ||
-        record.textSha256 !== expectedTextSha256) {
+        record.textSha256 !== expectedTextSha256 ||
+        !validRawExtractIntegrity) {
       throw new Error("Wikipedia prepared record violates its CC BY-SA, language, revision, attribution, integrity or train-only schema.");
     }
     if (seenDocuments.has(record.documentId) || seenTexts.has(record.textSha256)) {

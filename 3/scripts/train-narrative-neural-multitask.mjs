@@ -234,19 +234,23 @@ const preThresholdCalibrationMetrics=selected.preThresholdMetrics;
 const engine=selected.engine;
 const thresholdArtifact=engine.exportArtifact();
 const scopedThresholds=thresholdArtifact.decisionThresholdsByLanguageVariant??{};
+const hasScopedCalibrationMap=thresholdArtifact.decisionThresholdsByLanguageVariant!==undefined;
 const globalTaskThresholds=thresholdArtifact.decisionThresholds??{};
 const evaluationPairsWithoutScopedThresholdByTask=tasks.flatMap(task=>
   [...modelEvaluationPairs].filter(pair=>scopedThresholds[pair]?.[task]===undefined)
     .map(pair=>({
       task,pair,
-      fallbackThreshold:globalTaskThresholds[task]??0.5,
-      fallbackSource:globalTaskThresholds[task]===undefined?"neutral-0.5":"global-task-calibration"
+      fallbackThreshold:hasScopedCalibrationMap?0.5:(globalTaskThresholds[task]??0.5),
+      fallbackSource:hasScopedCalibrationMap?"neutral-0.5-no-cross-language-transfer":
+        globalTaskThresholds[task]===undefined?"neutral-0.5-no-global-calibration":"global-task-calibration-no-scoped-map"
     }))
 );
 const thresholdTransfer={
   status:evaluationPairsWithoutScopedThresholdByTask.length===0
     ?"all-evaluation-task-pairs-have-scoped-calibration"
-    :"global-task-calibration-threshold-fallback-for-unsupported-pairs",
+    :hasScopedCalibrationMap
+      ?"neutral-threshold-fallback-no-cross-language-transfer"
+      :"global-task-calibration-fallback-no-scoped-map",
   calibrationLanguages:[...modelCalibrationLanguages].sort(),
   evaluationLanguages:[...modelEvaluationLanguages].sort(),
   evaluationLanguagesWithoutCalibration,
@@ -256,10 +260,13 @@ const thresholdTransfer={
   scopedThresholdPairs:Object.keys(scopedThresholds).sort(),
   evaluationPairsWithoutScopedThresholdByTask,
   minimumScopedCalibrationSupport:{positive:5,negative:5},
-  fallbackPolicy:"use the task-level threshold fitted on calibration when the exact pair/task lacks five positives and five negatives; use 0.5 only if no task-level threshold exists",
-  fallbackThresholdByTask:globalTaskThresholds,
+  fallbackPolicy:hasScopedCalibrationMap
+    ?"when a scoped threshold map exists, pairs/tasks without local support use neutral 0.5; task-global thresholds are not transferred across language variants"
+    :"when no scoped threshold map exists, use the task-global calibration threshold, or neutral 0.5 if absent",
+  globalTaskThresholdsAppliedToFallback:!hasScopedCalibrationMap,
+  globalTaskThresholdsNotApplied:hasScopedCalibrationMap?globalTaskThresholds:{},
   neutralFallbackThreshold:0.5,
-  interpretation:"Decision thresholds are fitted per task and exact language/variant pair using calibration only when that pair/task has at least five positives and five negatives. Unsupported pairs use the global task threshold fitted on the calibration split, explicitly marked as cross-language fallback; 0.5 is used only if no task-level calibration exists. No test labels or scores select thresholds."
+  interpretation:"Thresholds are fitted per task and exact language/variant pair using calibration only when that pair/task has at least five positives and five negatives. When a scoped map exists, unsupported pairs use neutral 0.5 and do not inherit a threshold calibrated on another language. A task-global threshold is used only by checkpoints with no scoped map. No test labels or scores select thresholds."
 };
 const thresholdFitCalibrationMetrics=selected.metrics;
 const candidateTestMetrics=candidates.map(candidate=>({

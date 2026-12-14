@@ -147,7 +147,8 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
     const interleaved = [];
     if (strategy === "round-robin-by-exact-locale-and-source-family-v4" ||
         strategy === "round-robin-by-base-language-and-source-family-across-variants-v5" ||
-        strategy === "round-robin-by-base-language-family-with-available-sample-cap-v6") {
+        strategy === "round-robin-by-base-language-family-with-available-sample-cap-v6" ||
+        strategy === "round-robin-by-base-language-weighted-source-family-v7") {
       const families = new Map();
       for (const sourceId of [...sourceBuckets.keys()].sort()) {
         const family = getNeuralCharacterSourceFamily(sourceId);
@@ -199,7 +200,8 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
   if (strategy === "round-robin-by-base-language-exact-locale-and-source-v3" ||
       strategy === "round-robin-by-exact-locale-and-source-family-v4" ||
       strategy === "round-robin-by-base-language-and-source-family-across-variants-v5" ||
-      strategy === "round-robin-by-base-language-family-with-available-sample-cap-v6") {
+      strategy === "round-robin-by-base-language-family-with-available-sample-cap-v6" ||
+          strategy === "round-robin-by-base-language-weighted-source-family-v7") {
     // A locale-level ceiling alone gives languages with many registered variants
     // more optimizer updates. Split one shared base-language budget over that
     // language's exact variants, then interleave the variants before moving on.
@@ -263,16 +265,44 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
         }
 
         const families = [...familySamples.keys()].sort();
-        for (let cursor = 0; interleaved.length < desiredLanguageQuota; cursor += 1) {
-          let added = false;
-          for (const family of families) {
-            const sample = familySamples.get(family)[cursor];
-            if (!sample) continue;
-            interleaved.push(sample);
-            added = true;
-            if (interleaved.length >= desiredLanguageQuota) break;
+        if (strategy === "round-robin-by-base-language-weighted-source-family-v7") {
+          // v7 reduces source-style shift from sentence-heavy external feeds:
+          // one licensed-external sample is interleaved for every three
+          // project-original samples, while retaining both families and all
+          // source IDs. The language and locale ceilings remain unchanged.
+          const familyWeights = new Map(families.map(family => [
+            family, family === "licensed-external" ? 1 :
+              family === "project-original" ? 3 : 1
+          ]));
+          const familyCursors = new Map(families.map(family => [family, 0]));
+          while (interleaved.length < desiredLanguageQuota) {
+            let added = false;
+            for (const family of families) {
+              const weight = familyWeights.get(family) ?? 1;
+              for (let slot = 0; slot < weight; slot += 1) {
+                if (interleaved.length >= desiredLanguageQuota) break;
+                const cursor = familyCursors.get(family) ?? 0;
+                const sample = familySamples.get(family)[cursor];
+                if (!sample) break;
+                interleaved.push(sample);
+                familyCursors.set(family, cursor + 1);
+                added = true;
+              }
+            }
+            if (!added) break;
           }
-          if (!added) break;
+        } else {
+          for (let cursor = 0; interleaved.length < desiredLanguageQuota; cursor += 1) {
+            let added = false;
+            for (const family of families) {
+              const sample = familySamples.get(family)[cursor];
+              if (!sample) continue;
+              interleaved.push(sample);
+              added = true;
+              if (interleaved.length >= desiredLanguageQuota) break;
+            }
+            if (!added) break;
+          }
         }
       } else {
         // v3/v4 retain their historical variant-first allocation for
@@ -302,7 +332,8 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
     const commonLanguageSampleQuota = Math.min(desiredLanguageQuota, minimumAvailableByLanguage);
     const selected = [];
     const selectedSamplesByLanguage = Object.fromEntries(languages.map(language => [language, 0]));
-    if (strategy === "round-robin-by-base-language-family-with-available-sample-cap-v6") {
+    if (strategy === "round-robin-by-base-language-family-with-available-sample-cap-v6" ||
+        strategy === "round-robin-by-base-language-weighted-source-family-v7") {
       // v6 keeps the same hard per-language ceiling, but no longer truncates
       // every language to the smallest language's available sample count.
       // Languages with more admitted train data can use their own remaining
@@ -335,7 +366,9 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
         samplingStrategy: strategy,
         sourceFamilyBalancing: strategy === "round-robin-by-exact-locale-and-source-family-v4" ||
           strategy === "round-robin-by-base-language-and-source-family-across-variants-v5" ||
-          strategy === "round-robin-by-base-language-family-with-available-sample-cap-v6",
+          strategy === "round-robin-by-base-language-family-with-available-sample-cap-v6" ||
+          strategy === "round-robin-by-base-language-weighted-source-family-v7",
+    "round-robin-by-base-language-weighted-source-family-v7",
         baseLanguages: languages.length,
         globalLanguageSampleBudget: globalLanguageBudget,
         configuredPerLanguageSampleLimit: perLanguageSampleLimit,
@@ -343,7 +376,10 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
         selectedSamplesByLanguage,
         availableSamplesByLanguage,
         perLocaleSampleQuotasByLanguage,
-        configuredPerLocaleSampleLimit: perLocaleSampleLimit
+        configuredPerLocaleSampleLimit: perLocaleSampleLimit,
+        sourceFamilyWeights: strategy === "round-robin-by-base-language-weighted-source-family-v7"
+          ? { "licensed-external": 1, "project-original": 3 }
+          : null
       }
     };
   }

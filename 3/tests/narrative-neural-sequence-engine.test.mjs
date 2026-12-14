@@ -78,7 +78,7 @@ test("calibrates per-task decision thresholds from calibration only and stores t
 });
 
 test("measures whether alternative prior-context sampling changes actual training token sequences",()=>{
-  const longPrior="El capítulo anterior conserva la memoria de los personajes y sus decisiones. ".repeat(24);
+  const longPrior="El capítulo anterior conserva la memoria de los personajes y sus decisiones. ".repeat(24).trim();
   const examples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
     {...example(task+"-past",task,"signal-absent"),text:longPrior,
       continuity:{continuityId:"continuity-"+task,sequenceIndex:0,sequenceOffset:0}},

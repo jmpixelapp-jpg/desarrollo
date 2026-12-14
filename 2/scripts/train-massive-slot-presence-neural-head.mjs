@@ -575,7 +575,8 @@ export async function trainMassiveSlotPresenceHead({
       Number.isSafeInteger(priorCheckpoint.staleEpochs) && priorCheckpoint.staleEpochs >= 0 &&
       priorCheckpoint.staleEpochs <= 2 && priorCheckpoint.bestValidation,
     "historial/selección del checkpoint slot-presence inválido.");
-    trainIndices.splice(0, trainIndices.length, ...priorCheckpoint.trainIndices);
+    trainIndices.length = 0;
+    for (const index of priorCheckpoint.trainIndices) trainIndices.push(index);
     Object.assign(model, restoreSlotModel(priorCheckpoint.model, "current"));
     bestModel = restoreSlotModel(priorCheckpoint.bestModel, "best");
     bestValidation = priorCheckpoint.bestValidation;

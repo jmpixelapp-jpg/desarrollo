@@ -954,7 +954,8 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 
 - PR draft #822, head research/comprension30-cross-chapter-memory-weak-supervision-20261214-r4, commit 4e4e8df7abedf09fa186836703e33763b94b9938.
 - Área 3 workflow 49213595268 (run 9435): SUCCESS, TypeScript aprobado y 3.099/3.099 pruebas, 0 fallos.
-- Integración Área 2→3 49213595328 y transversal 49213595326 estaban todavía ejecutándose al registrar esta nota; no se cuentan como PASS.
+- Integración Área 2→3 workflow 49213595328 (run 15181): SUCCESS; Área 2 1.520/1.520, Área 3 3.099/3.099 e integración real 19/19, con auditorías de corpus/intake/near-duplicates/overlap SUCCESS. DATA-101, DATA-110 y queue DATA-149 permanecieron omitidos.
+- Integración transversal 49213595326 (run 20316): SUCCESS; Área 1 9/9, Área 2 1.520/1.520, Área 3 3.099/3.099 y contratos cross-area 34/34.
 - La nueva ablación aún no se ha ejecutado sobre el paquete externo. El baseline del run 49212781015 es cue-only 0.8.0, pero no se debe comparar directamente como si fuera una pareja experimental con v2 hasta repetir exactamente el run bajo el mismo head/splits/configuración.
 
 ### Interpretación

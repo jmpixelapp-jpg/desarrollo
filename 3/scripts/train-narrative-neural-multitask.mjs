@@ -320,6 +320,8 @@ let memoryWeakLabelAblation={
   candidate:{
     memory:discriminationByTask(metrics).memory,
     calibrationMemory:discriminationByTask(thresholdFitCalibrationMetrics).memory,
+    testByAnnotationRule:Object.fromEntries(Object.entries(metrics.byTaskAnnotationRule)
+      .filter(([key])=>key.startsWith("memory/")).map(([key,value])=>[key,value])),
     testByLanguageVariant:Object.fromEntries(Object.entries(metrics.byTaskLanguageVariant)
       .filter(([key])=>key.startsWith("memory/")).map(([key,value])=>[key,value]))
   }
@@ -337,6 +339,8 @@ if(memoryCueOnlyAblation.eligibleExamples>0){
     baseline:{
       memory:discriminationByTask(cueOnlyTestMetrics).memory,
       calibrationMemory:discriminationByTask(cueOnlyCalibrationMetrics).memory,
+      testByAnnotationRule:Object.fromEntries(Object.entries(cueOnlyTestMetrics.byTaskAnnotationRule)
+        .filter(([key])=>key.startsWith("memory/")).map(([key,value])=>[key,value])),
       testByLanguageVariant:Object.fromEntries(Object.entries(cueOnlyTestMetrics.byTaskLanguageVariant)
         .filter(([key])=>key.startsWith("memory/")).map(([key,value])=>[key,value]))
     },
@@ -346,7 +350,7 @@ if(memoryCueOnlyAblation.eligibleExamples>0){
       identicalTestSet:cueOnlyTestMetrics.byTask.memory.examples===metrics.byTask.memory.examples,
       baselineTrainingExamples:cueOnlyTrainingForModel.length,
       candidateTrainingExamples:trainingForModel.length,
-      identicalTrainingExampleIds:cueOnlyTrainingForModel.length===trainingForModel.length
+      identicalTrainingExampleIds:cueOnlyTrainingForModel.length===trainingForModel.length&&cueOnlyTrainingForModel.every((example,index)=>example.id===trainingForModel[index]?.id)
     }
   };
 }

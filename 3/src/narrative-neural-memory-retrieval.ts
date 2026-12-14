@@ -727,9 +727,13 @@ export class NarrativeMemoryRetrievalEngine {
       "La representación de candidatos no coincide con la cabeza de recuperación entrenada.");
     invariant(group.encoderModelVersion === this.#artifact.encoderModelVersion,
       "Los estados no pertenecen al checkpoint recurrente de la cabeza de recuperación.");
-    const probabilities = softmax(allLogits(group,this.#artifact.weights,this.#artifact.temporalDistanceWeights,this.#artifact.noAnswerWeights).map(value => value / this.#artifact.temperature));
+    // Retrieval→encoder BPTT must differentiate the raw train objective.
+    // Calibration temperature is fitted on a disjoint partition and is only
+    // an inference/evaluation transform; allowing it to scale this gradient
+    // would let calibration labels change encoder updates.
+    const probabilities = softmax(allLogits(group,this.#artifact.weights,this.#artifact.temporalDistanceWeights,this.#artifact.noAnswerWeights));
     const dimension = this.#artifact.hiddenSize;
-    const scale = 1 / Math.sqrt(dimension) / this.#artifact.temperature;
+    const scale = 1 / Math.sqrt(dimension);
     const queryGradient = new Array<number>(dimension).fill(0);
     const factGradients = group.candidates.map((candidate, index) => {
       const delta = probabilities[index]! - (candidate.answer ? 1 : 0);
@@ -748,7 +752,7 @@ export class NarrativeMemoryRetrievalEngine {
     });
     const nullDelta=probabilities[group.candidates.length]!-(group.answerable===false?1:0);
     for(let i=0;i<dimension;i+=1)queryGradient[i]=queryGradient[i]!+
-      nullDelta*this.#artifact.noAnswerWeights[i]!/this.#artifact.temperature;
+      nullDelta*this.#artifact.noAnswerWeights[i]!;
     const goldIndex=targetIndex(group);
     const loss = -Math.log(Math.max(probabilities[goldIndex]!, 1e-12));
     invariant(Number.isFinite(loss) && queryGradient.every(Number.isFinite) &&

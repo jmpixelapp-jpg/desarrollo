@@ -9,7 +9,7 @@ import { hashNarrativeNeuralIdentity } from "./narrative-neural-memory-retrieval
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralProvenance, NarrativeNeuralSupervisionAnnotation, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.16.2" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.16.3" as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 50 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
@@ -104,13 +104,13 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   return bestThreshold;
 }
 
-export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-conditioned-input-conditioned-retention-gate-stateful-work-stream-elman-rnn-explicit-span-boundary-tokens-cross-span-truncated-bptt-multitask-global-gradient-clipping-sha256-source-scoped-canonical-work-and-adjudication-ledger-v16" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-conditioned-input-conditioned-retention-gate-stateful-work-stream-elman-rnn-explicit-span-boundary-tokens-cross-span-truncated-bptt-multitask-global-gradient-clipping-sha256-source-scoped-canonical-work-and-adjudication-ledger-v17" as const;
 /** Initial retention prior; v0.16.1 tests a less saturated gate to strengthen learning of token/context-specific retention. */
 export const NARRATIVE_NEURAL_STATE_CARRY_RATE_INITIAL = 0.8 as const;
-/** Small independent token projection initialization for a learnable retention gate. */
-export const NARRATIVE_NEURAL_STATE_CARRY_INPUT_INITIAL_SCALE = 0.04 as const;
-/** Smaller independent prior-state projection initialization for the retention gate. */
-export const NARRATIVE_NEURAL_STATE_CARRY_RECURRENT_INITIAL_SCALE = 0.0125 as const;
+/** Larger isolated token projection initialization to test useful retention selectivity. */
+export const NARRATIVE_NEURAL_STATE_CARRY_INPUT_INITIAL_SCALE = 0.16 as const;
+/** Larger isolated prior-state projection initialization to test context-dependent retention. */
+export const NARRATIVE_NEURAL_STATE_CARRY_RECURRENT_INITIAL_SCALE = 0.05 as const;
 /** Reserved structural token inserted before every span after the first in a work stream. */
 export const NARRATIVE_NEURAL_SPAN_BOUNDARY_TOKEN = "<narrative-span-boundary>" as const;
 export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([

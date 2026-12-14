@@ -28,7 +28,7 @@ function continuityExamples() {
           split: "train"
         },
         continuity: {
-          continuityId: "stateful-continuity-1",
+          continuityId: "stateful-work-1",
           sequenceIndex,
           sequenceOffset: sequenceIndex * 64
         }

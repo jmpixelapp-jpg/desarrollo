@@ -246,3 +246,34 @@ test("rejects MOT optimizer receipts that contain samples for a language not adm
     ["bn"]
   ), /idioma no admitido/u);
 });
+
+
+test("reports MOT as not requested when the audit admits no training documents", () => {
+  const report = summarizeRequiredSourceOptimizerConsumption(
+    "multilingual-open-text-mot",
+    {},
+    []
+  );
+  assert.equal(report.status, "not-requested-no-admitted-documents");
+  assert.equal(report.modelCount, 0);
+  assert.equal(report.consumedByEveryModel, null);
+  assert.deepEqual(report.expectedLanguages, []);
+});
+
+test("rejects optimizer receipts when per-source totals do not reconcile with locale ledgers", () => {
+  assert.throws(() => summarizeRequiredSourceOptimizerConsumption(
+    "multilingual-open-text-mot",
+    { characterLm: {
+      samples: 12,
+      samplesBySource: {
+        "project-original": 5,
+        "multilingual-open-text-mot": 7
+      },
+      samplesByLocaleAndSource: {
+        "es/es|project-original": 5,
+        "bn/bn|multilingual-open-text-mot": 6
+      }
+    } },
+    ["bn"]
+  ), /no concilian/u);
+});

@@ -1006,3 +1006,10 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - **Datos y experimento:** solo fixtures de software; no se usó corpus, no se entrenó checkpoint ni se ejecutó evaluación narrativa. La prueba demuestra normalización/tokenización correcta, no mejora de comprensión.
 - **Estado de validación:** cambios publicados en rama experimental apilada sobre PR #795; CI aún no disponible para el nuevo HEAD. Mantener draft hasta que pasen type-check, suite Área 3 e integraciones aplicables.
 - **Siguiente paso:** validar CI; luego, cuando exista evaluación independiente admisible para turco y otros locales con casing especial, comparar mismo checkpoint/datos/semilla antes y después, además de comprobar ausencia de regresiones en los 30 idiomas y 97 variantes.
+
+
+### Incidencia de CI y corrección de expectativas de versión — 2026-12-14
+
+- La primera ejecución del nuevo HEAD completó type-check correctamente, pero falló la suite en cuatro aserciones heredadas que fijaban literalmente `0.16.0` (tres pruebas del motor y una prueba de identidad encoder/memoria). Las cuatro fallas correspondían a la actualización intencional del contrato a `0.16.1`, no a errores de BPTT ni a la nueva tokenización.
+- Se actualizaron las aserciones para importar y comparar contra `NARRATIVE_NEURAL_SEQUENCE_VERSION`, conservando las verificaciones de SHA-256 de 64 dígitos y de invalidación de identidad por cambio de pesos.
+- La ejecución inicial reportó 3.154 pruebas: 3.146 aprobadas, 4 fallidas y 4 omitidas. El type-check fue SUCCESS. La repetición de la suite completa y las integraciones del HEAD corregido están pendientes; no declarar CI verde hasta observarlas.

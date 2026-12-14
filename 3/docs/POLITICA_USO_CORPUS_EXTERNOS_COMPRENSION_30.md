@@ -1,3 +1,11 @@
+> **ADENDA OPERATIVA VIGENTE — 2026-12-12**
+>
+> Esta adenda posterior limita el uso operativo de fuentes externas en COMPRENSIÓN-30 y prevalece sobre la autorización general más amplia documentada el 2026-12-06. Se permite consultar referencias externas lícitas para diseñar e implementar componentes originales e independientes. Esa consulta **no autoriza** descargar, importar, copiar, almacenar, procesar como corpus, adaptar, ni reutilizar contenido externo en corpus, fixtures, datasets, calibración, evaluación o entrenamiento. No usar extractos ni derivados textuales externos como datos del proyecto.
+>
+> El desarrollo neuronal continúa con código propio, datos originales del proyecto que estén admitidos y fixtures sintéticos claramente identificados, sin presentarlos como corpus humano. Los workflows de adquisición/entrenamiento con corpus externos permanecen deshabilitados. Para cambiar esta restricción se requiere una revisión explícita y documentada de la política vigente; una autorización anterior o una licencia pública por sí sola no la revoca.
+>
+> El resto de controles de derechos, privacidad, cuarentena histórica, separación de particiones y desarrollo propio sigue vigente.
+
 # Política de uso de corpus externos — COMPRENSIÓN-30
 
 **Identificador:** OWNER-CORPUS-USE-COMPRENSION-30-2026-12-06  

@@ -44,6 +44,23 @@ test("weak memory generator emits one traceable lexical-anchor fact and a real d
   assert.equal(result.report.rawTextPublished,false);
   assert.equal(JSON.stringify(result.report).includes("Mara"),false);
 });
+test("retrieval candidates include every ordered prior fragment, not only one distractor",()=>{
+  const rows=[
+    example("full-prior-candidate-set","train",0,"Mara esconde la llave bajo el puente antiguo.",0),
+    example("full-prior-candidate-set","train",1,"La tormenta cubre el valle al amanecer.",128),
+    example("full-prior-candidate-set","train",2,"Un carro cruza el camino junto al río.",256),
+    example("full-prior-candidate-set","train",3,"Mara regresa al pueblo cuando cae la tarde.",384)
+  ];
+  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(rows);
+  assert.equal(result.records.length,2);
+  const answerable=result.records.find(record=>record.query.sequenceIndex===3);
+  assert.ok(answerable);
+  assert.equal(answerable.fragments.filter(fragment=>fragment.candidate).length,3);
+  assert.equal(answerable.fragments.filter(fragment=>fragment.answer===true).length,1);
+  assert.deepEqual(answerable.fragments.filter(fragment=>fragment.candidate).map(fragment=>fragment.sequenceIndex),[0,1,2]);
+  assert.equal(result.report.meanCandidatesPerQuery,2.5);
+  assert.deepEqual(result.report.candidateCountDistribution,{"2":1,"3":1});
+});
 test("weak memory generator resolves one named-entity candidate for a later pronoun reference",()=>{
   const rows=[
     example("entity-reference-work","train",0,"Mara esconde la llave bajo el puente antiguo.",0),

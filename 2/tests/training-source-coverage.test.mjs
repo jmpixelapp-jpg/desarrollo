@@ -196,7 +196,6 @@ test("distinguishes MOT documents admitted from optimizer consumption missing in
     const pairs = { "multilingual-open-text-mot": 0 };
     const samplesByLocaleAndSource = {};
     for (const [language, count] of Object.entries(byLanguage)) {
-      pairs.multilingualOpenTextMot = undefined;
       pairs["multilingual-open-text-mot"] += count;
       samplesByLocaleAndSource[language + "/" + language + "|multilingual-open-text-mot"] = count;
     }

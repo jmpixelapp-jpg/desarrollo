@@ -529,6 +529,37 @@ function addDeterministicMotCandidate(selectedByLanguage, spec, data, source, ma
   selectedByLanguage.set(language, state);
 }
 
+export function selectMotTrainingReadyAssets(assets, preparedByLanguage, minimumDocuments = 32) {
+  invariant(Array.isArray(assets) && assets.length > 0 &&
+    preparedByLanguage && typeof preparedByLanguage === "object" &&
+    Number.isSafeInteger(minimumDocuments) && minimumDocuments >= 1,
+    "la selección de idiomas MOT requiere assets y recuentos válidos.");
+  const readyAssets = [];
+  const insufficientAssets = [];
+  for (const item of assets) {
+    invariant(item && typeof item.asset === "string" &&
+      typeof item.baseLanguage === "string" && typeof item.languageTag === "string",
+      "el inventario de assets MOT contiene una identidad de idioma inválida.");
+    const preparedDocuments = preparedByLanguage[item.baseLanguage] ?? 0;
+    invariant(Number.isSafeInteger(preparedDocuments) && preparedDocuments >= 0,
+      "el recuento preparado MOT no es válido para " + item.baseLanguage + ".");
+    if (preparedDocuments >= minimumDocuments) {
+      readyAssets.push(item);
+    } else {
+      insufficientAssets.push({
+        asset: item.asset,
+        baseLanguage: item.baseLanguage,
+        languageTag: item.languageTag,
+        stage: "training-sample",
+        failureClass: "insufficient-training-documents",
+        preparedDocuments,
+        requiredDocuments: minimumDocuments
+      });
+    }
+  }
+  return { readyAssets, insufficientAssets };
+}
+
 export function classifyMotAssetFailure(error) {
   switch (error?.code) {
     case "download": return "source-download-failed";
@@ -693,22 +724,36 @@ async function executeMotV111({
     let preparedTrainingPath = null;
     let preparedDocuments = 0;
     let preparedByLanguage = {};
+    let trainingAssets = results;
+    let trainingLanguages = languages;
     if (prepareTraining) {
-      const languageRows = Object.fromEntries([...selectedByLanguage.entries()]
+      const allLanguageRows = Object.fromEntries([...selectedByLanguage.entries()]
         .sort(([left], [right]) => left.localeCompare(right))
         .map(([language, state]) => [language, state.documents.map(item => item.document)]));
-      preparedByLanguage = Object.fromEntries(Object.entries(languageRows)
+      const allPreparedByLanguage = Object.fromEntries(Object.entries(allLanguageRows)
         .map(([language, documents]) => [language, documents.length]));
-      invariant(Object.keys(languageRows).length === languages.length &&
-        languages.every(language => (languageRows[language]?.length ?? 0) >= 32),
-        "un asset MOT admitido no produjo al menos 32 artículos verificables para su idioma exacto.");
-      const documents = Object.values(languageRows).flat();
+      const selection = selectMotTrainingReadyAssets(results, allPreparedByLanguage, 32);
+      failedAssets.push(...selection.insufficientAssets);
+      trainingAssets = selection.readyAssets;
+      trainingLanguages = trainingAssets.map(item => item.baseLanguage).sort();
+      if (trainingAssets.length === 0) {
+        const error = new Error(
+          "ningún idioma MOT alcanzó el mínimo de 32 documentos únicos train-only después de la validación."
+        );
+        error.failedAssets = failedAssets;
+        throw error;
+      }
+      const admittedLanguages = new Set(trainingLanguages);
+      const documents = trainingAssets.flatMap(item => allLanguageRows[item.baseLanguage] ?? []);
+      preparedByLanguage = Object.fromEntries(trainingLanguages.map(language =>
+        [language, allPreparedByLanguage[language]]));
       const seenTextHashes = new Set();
       for (const document of documents) {
         invariant(document.split === "train" && document.sourceId === SOURCE_ID &&
           document.datasetVersion === "v1.11" && document.license === "CC-BY-4.0" &&
           document.textSha256 === sha256MotValue(document.text) &&
           document.language === document.variant &&
+          admittedLanguages.has(document.language) &&
           typeof document.sourceUrl === "string" && document.sourceUrl.startsWith("https://"),
           "un documento MOT preparado no cumple train-only, licencia, locale o integridad.");
         invariant(!seenTextHashes.has(document.textSha256),
@@ -733,10 +778,11 @@ async function executeMotV111({
       rightsEvidence: source.rightsEvidence,
       contentTypesIncluded: ["article"],
       contentTypesExcluded: ["audio","photo","video"],
-      targetLanguages: languages,
-      targetLanguageTags: results.map(item => item.languageTag),
+      targetLanguages: trainingLanguages,
+      targetLanguageTags: trainingAssets.map(item => item.languageTag),
       expectedLanguageCount: MOT_V111_ASSETS.length,
-      assets: results,
+      auditedAssets: results,
+      assets: trainingAssets,
       failedAssets,
       totals: total,
       trainingDocumentsPrepared: preparedDocuments,

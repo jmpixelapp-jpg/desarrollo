@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-12-14  
 **Ámbito:** exclusivamente `2/`  
-**Estado:** implementación en rama aislada; pendiente de ejecutar la adquisición MOT y el entrenamiento externos con el cambio.
+**Estado:** implementación en rama aislada; pendiente de que CI ejecute la adquisición MOT y confirme muestras efectivas del optimizador.
 
 ## Evidencia que motivó el cambio
 
@@ -16,16 +16,18 @@ La ejecución continuó correctamente con las demás fuentes; por tanto, los dat
 
 ## Cambio implementado
 
-1. Cada uno de los nueve assets fijados de MOT v1.11 se procesa de forma independiente. Un asset fallido deja un diagnóstico agregado para su idioma, sin detener los otros assets que aún pueden superar todas las compuertas.
-2. La etapa queda clasificada mediante códigos constantes: descarga, listado/estructura TAR, extracción, descubrimiento de artículos o validación de artículos. Los errores originales se conservan solo como causa interna; los recibos no exponen rutas privadas, nombres internos de miembros, URL de artículos ni texto fuente.
-3. Si una inspección falla después de haber leído algunos artículos, se descartan todos los candidatos parciales de ese idioma. No se permite que texto de un asset fallido llegue al alimentador.
-4. La selección train-only exige al menos 32 documentos únicos preparados por idioma. Si un idioma no alcanza el mínimo, solo ese asset se excluye; los demás idiomas válidos pueden continuar.
-5. El índice SHA-256 acepta únicamente el subconjunto de assets que pasó la auditoría, pero vuelve a comprobar cada asset contra su tamaño, tag, licencia y hash inmutables registrados. No se debilita ningún control de derechos o integridad.
-6. El recibo distingue `auditedAssets` (assets cuya inspección terminó) de `assets` (assets que alcanzaron el mínimo y pueden entrar al entrenamiento), y publica `failedAssets` con etapa, idioma y clase de fallo. El entrenador verifica que los documentos y el índice de hashes correspondan exactamente a los idiomas admitidos.
+1. Primero se descargan secuencialmente los nueve archivos y se comprueba el tamaño y SHA-256 contra los pins inmutables del registro. No se extrae ningún archivo hasta que los nueve recibos de integridad hayan pasado; si falla uno, se bloquea la fuente MOT completa y se conserva el diagnóstico saneado. Esta compuerta global mantiene la regla de derechos del registro.
+2. Solo después del preflight global de hashes, cada uno de los nueve assets se audita estructural y lingüísticamente por separado. Un fallo de TAR, extracción, estructura o contenido deja un diagnóstico agregado para ese idioma, sin detener los otros idiomas que superen las compuertas posteriores.
+3. La etapa queda clasificada mediante códigos constantes: descarga, listado/estructura TAR, extracción, descubrimiento de artículos o validación de artículos. Los errores originales se conservan solo como causa interna; los recibos no exponen rutas privadas, nombres internos de miembros, URL de artículos ni texto fuente.
+4. Si una inspección falla después de haber leído algunos artículos, se descartan todos los candidatos parciales de ese idioma. No se permite que texto de un asset fallido llegue al alimentador.
+5. La selección train-only exige al menos 32 documentos únicos preparados por idioma. Si un idioma no alcanza el mínimo, solo ese asset se excluye; los demás idiomas válidos pueden continuar.
+6. El índice para el optimizador exige simultáneamente los nueve recibos globales verificados y un subconjunto de assets cuya SHA-256 vuelve a coincidir con su recibo global, tamaño, tag y licencia. No se debilita ningún control de derechos o integridad.
+7. El recibo distingue `verifiedArchiveAssets` (los nueve archivos cuya integridad global se verificó), `auditedAssets` (los assets cuya inspección de estructura y contenido terminó) y `assets` (los idiomas que alcanzaron el mínimo y pueden entrar al entrenamiento). Publica `failedAssets` con etapa, idioma y clase de fallo. El entrenador registra los tres recuentos y verifica que los documentos y el índice de hashes correspondan exactamente a los idiomas admitidos.
 
 ## Pruebas añadidas
 
-- Admisión de subconjuntos de assets solo con coincidencia exacta de los pins inmutables.
+- Verificación obligatoria de los nueve SHA-256 globales antes de admitir cualquier subconjunto de idioma.
+- Admisión de subconjuntos de assets solo cuando sus hashes coinciden con el preflight completo e inmutable.
 - Clasificación de fallos de adquisición sin filtrar rutas o texto privado.
 - Selección por idioma con mínimo de 32 documentos; un idioma con 31 queda excluido sin eliminar los idiomas con 32 o más.
 - Rechazo de recuentos de documentos inválidos.

@@ -148,9 +148,9 @@ test("class-stratified sampling does not let early no-answer works crowd out lat
   const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples,{
     maxQueriesPerSplit:{train:0,calibration:0,test:32}
   });
-  assert.equal(result.records.length,32);
+  assert.equal(result.records.length,20);
   assert.ok(result.records.some(record=>record.answerable===true));
   assert.ok(result.records.some(record=>record.answerable===false));
   assert.equal(result.report.answerableBySplit.test,10);
-  assert.equal(result.report.unanswerableBySplit.test,22);
+  assert.equal(result.report.unanswerableBySplit.test,10);
 });

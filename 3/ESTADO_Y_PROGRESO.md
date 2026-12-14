@@ -930,3 +930,35 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - No se ejecuta ese workflow sin paquete DATA-30 revisado. La custodia de `2/` sigue pendiente; no se extraen ni alteran datos privados de esa área.
 - Próximo paso bloqueante: recibir el handoff DATA-148/DATA-30 privado y comprobar que contiene obras separadas entre train/calibration/test, privacidad por obra, derechos por capa, checksums, idioma explícito y revisión regional cuando corresponda. Después activar el workflow privado y exigir ejemplos externos reales en train y test de al menos dos obras distintas.
 - La cobertura declarada de 30 idiomas y 97 variantes en catálogos/pruebas no implica entrenamiento independiente de cada variante ni validación gold humana.
+
+
+## 2026-12-14 — memoria intercapítulo, weak labels v2 y tokenización por locale
+
+### Baseline medido
+
+- Run externo-only 49206614313; artefacto agregado 16715576375; RNN 0.8.0; 61 páginas / 35 obras; 31 train, 1 calibration y 3 test.
+- 2.324 ejemplos train, 174 calibration y 198 test. DATA-77 excluido (documentsRead=0).
+- Cobertura: 30/30 idiomas base, pero solo 30/97 tags exactos; test puntuado limitado a tres pares idioma/variante.
+- Memory train: 30 positivos y 117 negativos. Memory test: 18 ejemplos, 4 positivos (todos th/th); el modelo predijo cero positivos (recall 0/4).
+- Accuracy micro test weak-label: 49,49 %. Cinco tareas tienen soporte positivo insuficiente. Estas cifras miden concordancia con etiquetas débiles, no comprensión humana.
+
+### Cambios del head
+
+- Las etiquetas de continuidad comparan los tokens exactos del contexto anterior y fragmento actual que selecciona el sampler del motor (96 tokens, recent-tail-v1), no ventanas arbitrarias de texto.
+- El sampler y la regla de anclas reciben el tag BCP-47 exacto de la variante.
+- Normalización de anclas: casing por locale canonicalizado; marcas combinantes preservadas; longitud calculada por puntos Unicode excluyendo marcas, no unidades UTF-16.
+- Tokenizador recurrente: case-folding por locale antes de Intl.Segmenter, caché por locale canonicalizado y fallback Unicode determinista para tags inválidos.
+- Checkpoint version 0.8.0 → 0.8.1. Weak-label method/ruleVersion y ruleId de memoria: v1 → v2 para impedir mezclar etiquetas con semánticas distintas.
+- No-space script thresholds siguen siendo fijos y explícitos; se añadió prueba contra falsos anclajes causados por caracteres Han suplementarios.
+- Las etiquetas siguen siendo recurrencia léxica débil, no resolución semántica de entidades ni gold humano.
+
+### Validación del head
+
+- PR #820 head r3, commit be0473fdaf715485221da00b16ba16be18585bbb.
+- Área 3 workflow 49212168471 (run 9423): **SUCCESS**, type-check SUCCESS, **3.096/3.096 pruebas aprobadas, 0 fallidas**.
+- Integración Área 2→3 49212168513 y transversal 49212168556: pendientes/en cola; no se cuentan como PASS.
+- No se ejecutó aún el workflow externo-only con weak labels v2; tampoco existe comparación de checkpoint baseline vs. candidato con idénticos splits, seed y configuración.
+
+### Decisión y siguiente paso
+
+Conservar el cambio como candidato experimental: corrige coherencia entre tokenización, contexto de inferencia y etiquetas, y supera CI de Área 3. No declararlo mejora neuronal. Cuando la base apilada permita ejecutar el entrenamiento externo-only, repetir exactamente la release de 61 páginas y los splits; comparar soporte y métricas Memory por obra/idioma/variante, además de las otras siete tareas. Mantener PR #820 en draft hasta esa comparación y los gates de integración.

@@ -278,3 +278,15 @@ test("requires explicit share-alike tracking for CC BY-SA text layers",()=>{
  delete missing.rightsManifest.rightsLayers[0].shareAlikeRequired;
  assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([missing]),/Derechos por capa incompletos/u);
 });
+test("permits missing continuity only when the source explicitly marks chapter order unknown",()=>{
+ const unknownOrder=item("unknown-order");
+ delete unknownOrder.continuity;
+ unknownOrder.provenance.sequenceOrderKnown=false;
+ assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([unknownOrder]).length,1);
+ const unmarked=item("unmarked-unknown-order");
+ delete unmarked.continuity;
+ assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([unmarked]),/Falta continuidad narrativa/u);
+ const contradictory=item("contradictory-order");
+ contradictory.provenance.sequenceOrderKnown=false;
+ assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([contradictory]),/Falta continuidad narrativa/u);
+});

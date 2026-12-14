@@ -8,7 +8,7 @@ import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrativ
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.7.0" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.8.1" as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 50 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
@@ -136,6 +136,24 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly architecture: typeof NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE;
   readonly version: typeof NARRATIVE_NEURAL_SEQUENCE_VERSION;
   readonly priorContextSamplingStrategy: NarrativeNeuralPriorContextSamplingStrategy;
+  readonly priorContextSamplingDiversity: {
+    readonly comparisonStrategy: NarrativeNeuralPriorContextSamplingStrategy;
+    readonly examplesCompared: number;
+    readonly examplesWithPrior: number;
+    readonly examplesWithDifferentTokenSequences: number;
+    readonly differingTokenPositions: number;
+    readonly maximumPriorTokenCount: number;
+    readonly meanPriorTokenCount: number;
+  };
+  /** Compares sampled training inputs with the full token stream consumed by runtime inference. */
+  readonly trainingInferenceContextAlignment: {
+    readonly examplesCompared: number;
+    readonly examplesWithPriorContext: number;
+    readonly exactSequenceMatches: number;
+    readonly meanTrainingTokens: number;
+    readonly meanInferenceTokens: number;
+    readonly trainingTokenCoverageOfInference: number;
+  };
   readonly continuityGroups: number;
   readonly continuityExamples: number;
   readonly maximumContinuityDepth: number;
@@ -148,6 +166,12 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly gradientClippedSteps: number;
   readonly meanGradientNorm: number;
   readonly maximumGradientNorm: number;
+  /** BPTT signal magnitude by distance from the prediction position; diagnostic only. */
+  readonly temporalGradientNormByLag: Readonly<Record<"lag-0"|"lag-1"|"lag-2-3"|"lag-4-7"|"lag-8-15"|"lag-16-plus", {
+    readonly tokens: number;
+    readonly meanNorm: number;
+    readonly relativeToLagZero: number | null;
+  }>>;
   readonly trainingAccuracy: number;
   readonly trainingAccuracyByTask: Readonly<Record<string, { readonly examples: number; readonly correct: number; readonly accuracy: number }>>;
   readonly taskCounts: Readonly<Record<string, number>>;
@@ -165,6 +189,7 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly languageVariants: readonly string[];
   readonly provenanceCounts: Readonly<Record<string, number>>;
   readonly sampledExamples: number;
+  /** Retained fraction of current-fragment tokens only; prior-context coverage is reported separately. */
   readonly averageTokenCoverage: number;
   readonly limitations: readonly string[];
 }
@@ -182,6 +207,8 @@ export interface NarrativeNeuralSequenceArtifact {
   readonly recurrentBias: number[];
   readonly heads: Readonly<Record<string, SequenceHead>>;
   readonly decisionThresholds?: Readonly<Partial<Record<NarrativeNeuralTask, number>>>;
+  /** Pair-specific thresholds; with a scoped map, unsupported pairs use neutral 0.5 instead of cross-language task-threshold transfer. */
+  readonly decisionThresholdsByLanguageVariant?: Readonly<Record<string, Readonly<Partial<Record<NarrativeNeuralTask, number>>>>>;
   readonly training: NarrativeNeuralSequenceTrainingReport;
 }
 export interface NarrativeNeuralSequenceMemoryState {
@@ -216,8 +243,90 @@ export interface NarrativeNeuralSequenceTaskMetrics extends Metrics {
   readonly balancedAccuracy: number;
   readonly byLabel: Readonly<Record<string, NarrativeNeuralSequenceClassMetrics>>;
 }
+export interface NarrativeNeuralSequenceRankingRow {
+  readonly score: number;
+  readonly positive: boolean;
+}
+export interface NarrativeNeuralSequenceRankingMetrics {
+  readonly examples: number;
+  readonly positiveSupport: number;
+  readonly negativeSupport: number;
+  readonly positivePrevalence: number | null;
+  readonly positiveLabel: string;
+  readonly rocAuc: number | null;
+  readonly averagePrecision: number | null;
+  readonly status: "evaluable-weak-label-ranking" | "not-evaluable-no-positive-support" | "not-evaluable-no-negative-support";
+}
 function invariant(condition: unknown, message: string): asserts condition {
   if (!condition) throw new TypeError(message);
+}
+
+/**
+ * Threshold-independent ranking diagnostics for the positive class.
+ * ROC-AUC uses average ranks for ties; average precision groups tied scores
+ * before updating precision, so arbitrary item order cannot change the result.
+ */
+export function calculateNarrativeNeuralSequenceRankingMetrics(
+  rows: readonly NarrativeNeuralSequenceRankingRow[],
+  positiveLabel = "signal-present"
+): NarrativeNeuralSequenceRankingMetrics {
+  invariant(Array.isArray(rows) && rows.length > 0 &&
+    typeof positiveLabel === "string" && positiveLabel.trim() === positiveLabel && positiveLabel.length > 0,
+    "Se requieren puntuaciones y una etiqueta positiva canónica.");
+  for (const row of rows) {
+    invariant(row !== null && typeof row === "object" &&
+      Number.isFinite(row.score) && row.score >= 0 && row.score <= 1 &&
+      typeof row.positive === "boolean",
+      "Puntuación de ranking inválida.");
+  }
+  const positives = rows.filter(row => row.positive).length;
+  const negatives = rows.length - positives;
+  const base = {
+    examples: rows.length,
+    positiveSupport: positives,
+    negativeSupport: negatives,
+    positivePrevalence: positives / rows.length,
+    positiveLabel
+  };
+  if (positives === 0) {
+    return Object.freeze({...base, rocAuc:null, averagePrecision:null,
+      status:"not-evaluable-no-positive-support" as const});
+  }
+  if (negatives === 0) {
+    return Object.freeze({...base, rocAuc:null, averagePrecision:null,
+      status:"not-evaluable-no-negative-support" as const});
+  }
+
+  const ascending = [...rows].sort((a,b)=>a.score-b.score);
+  let positiveRankSum=0, rank=1;
+  for(let start=0;start<ascending.length;){
+    let end=start+1;
+    while(end<ascending.length&&ascending[end]!.score===ascending[start]!.score)end+=1;
+    const averageRank=(rank+(rank+(end-start)-1))/2;
+    for(let index=start;index<end;index+=1){
+      if(ascending[index]!.positive)positiveRankSum+=averageRank;
+    }
+    rank+=end-start;
+    start=end;
+  }
+  const rocAuc=(positiveRankSum-positives*(positives+1)/2)/(positives*negatives);
+
+  const descending=[...rows].sort((a,b)=>b.score-a.score);
+  let seenPositive=0,seenNegative=0,averagePrecision=0;
+  for(let start=0;start<descending.length;){
+    let end=start+1;
+    while(end<descending.length&&descending[end]!.score===descending[start]!.score)end+=1;
+    let groupPositive=0;
+    for(let index=start;index<end;index+=1)if(descending[index]!.positive)groupPositive+=1;
+    seenPositive+=groupPositive;
+    seenNegative+=(end-start)-groupPositive;
+    if(groupPositive>0){
+      averagePrecision+=(groupPositive/positives)*(seenPositive/(seenPositive+seenNegative));
+    }
+    start=end;
+  }
+  return Object.freeze({...base,rocAuc,averagePrecision,
+    status:"evaluable-weak-label-ranking" as const});
 }
 function hash(value: string): number {
   let h = 2166136261;
@@ -267,19 +376,33 @@ function validate(example: NarrativeNeuralExample, split: "train" | "calibration
 const localeSegmenters = new Map<string, Intl.Segmenter>();
 
 function tokenizeComplete(text: string, locale = "und"): string[] {
-  const normalized = text.normalize("NFKC").toLocaleLowerCase("und");
+  let canonicalLocale: string | null = null;
   try {
-    let segmenter = localeSegmenters.get(locale);
+    canonicalLocale = Intl.getCanonicalLocales(locale)[0] ?? null;
+  } catch {
+    canonicalLocale = null;
+  }
+  const normalizedText = text.normalize("NFKC");
+  const normalized = canonicalLocale
+    ? normalizedText.toLocaleLowerCase(canonicalLocale)
+    : normalizedText.toLowerCase();
+  if (!canonicalLocale) {
+    // Invalid BCP-47 tags keep the deterministic Unicode fallback rather than
+    // silently switching to generic Intl segmentation under "und".
+    return normalized.match(/[\p{L}\p{M}\p{N}]+|[^\s]/gu) ?? [];
+  }
+  try {
+    let segmenter = localeSegmenters.get(canonicalLocale);
     if (!segmenter) {
-      segmenter = new Intl.Segmenter(locale, { granularity: "word" });
-      localeSegmenters.set(locale, segmenter);
+      segmenter = new Intl.Segmenter(canonicalLocale, { granularity: "word" });
+      localeSegmenters.set(canonicalLocale, segmenter);
     }
     // Native Unicode word boundaries support scripts without whitespace word
     // separators (CJK, Thai, Lao, Khmer, Myanmar, and others).
     return Array.from(segmenter.segment(normalized), part => part.segment)
       .filter(part => part.trim().length > 0);
   } catch {
-    // Deterministic fallback when a BCP-47 locale is unavailable.
+    // Deterministic fallback when a valid locale's native segmenter is unavailable.
     return normalized.match(/[\p{L}\p{M}\p{N}]+|[^\s]/gu) ?? [];
   }
 }
@@ -313,13 +436,17 @@ function sampleGlobalPlusRecentPriorTokens(prior: readonly string[], budget: num
   return selected;
 }
 
-export function sampleNarrativeContextTokens(
+export interface NarrativeNeuralSampledContextParts {
+  readonly priorTokens: readonly string[];
+  readonly currentTokens: readonly string[];
+}
+export function sampleNarrativeContextParts(
   priorContext: string,
   currentText: string,
   maxTokens: number,
   locale = "und",
   strategy: NarrativeNeuralPriorContextSamplingStrategy = "recent-tail-v1"
-): readonly string[] {
+): NarrativeNeuralSampledContextParts {
   invariant(typeof priorContext === "string" && typeof currentText === "string" &&
     currentText.trim().length > 0 && Number.isSafeInteger(maxTokens) &&
     maxTokens >= 2 && maxTokens <= 256, "Contexto o límite de muestreo inválido.");
@@ -328,9 +455,10 @@ export function sampleNarrativeContextTokens(
   const current = tokenizeComplete(currentText, locale);
   const prior = tokenizeComplete(priorContext, locale);
   if (prior.length === 0) {
-    return Object.freeze(current.length <= maxTokens
+    const selectedCurrent = current.length <= maxTokens
       ? current
-      : tokenize(currentText, maxTokens, locale));
+      : tokenize(currentText, maxTokens, locale);
+    return Object.freeze({ priorTokens: Object.freeze([]), currentTokens: Object.freeze(selectedCurrent) });
   }
 
   // Reserve up to one third of the window for the most recent prior context.
@@ -355,7 +483,20 @@ export function sampleNarrativeContextTokens(
   const selectedPrior=strategy==="recent-tail-v1"
     ? prior.slice(-remainingPriorBudget)
     : sampleGlobalPlusRecentPriorTokens(prior,remainingPriorBudget);
-  return Object.freeze([...selectedPrior, ...selectedCurrent]);
+  return Object.freeze({
+    priorTokens: Object.freeze(selectedPrior),
+    currentTokens: Object.freeze(selectedCurrent)
+  });
+}
+export function sampleNarrativeContextTokens(
+  priorContext: string,
+  currentText: string,
+  maxTokens: number,
+  locale = "und",
+  strategy: NarrativeNeuralPriorContextSamplingStrategy = "recent-tail-v1"
+): readonly string[] {
+  const parts = sampleNarrativeContextParts(priorContext, currentText, maxTokens, locale, strategy);
+  return Object.freeze([...parts.priorTokens, ...parts.currentTokens]);
 }
 function languageConditionTokens(language: string, variant: string): readonly string[] {
   return Object.freeze(["<language:" + language + ">", "<variant:" + variant + ">"]);
@@ -497,7 +638,8 @@ export class NarrativeNeuralSequenceEngine {
       version: artifact.version, architecture: artifact.architecture, tokenSize: artifact.tokenSize,
       hiddenSize: artifact.hiddenSize, maxTokens: artifact.maxTokens, seed: artifact.seed,
       inputWeights: artifact.inputWeights, recurrentWeights: artifact.recurrentWeights,
-      recurrentBias: artifact.recurrentBias, heads: artifact.heads, decisionThresholds: artifact.decisionThresholds
+      recurrentBias: artifact.recurrentBias, heads: artifact.heads, decisionThresholds: artifact.decisionThresholds,
+      decisionThresholdsByLanguageVariant: artifact.decisionThresholdsByLanguageVariant
     });
     const forward = hash(identity).toString(16).padStart(8, "0");
     const reverse = hash(identity.split("").reverse().join("") + ":" + identity.length).toString(16).padStart(8, "0");
@@ -595,11 +737,67 @@ export class NarrativeNeuralSequenceEngine {
       heads[task]={labels:sorted,weights:sorted.map(()=>Array.from({length:hiddenSize},()=> (random()*2-1)*0.04)),bias:new Array<number>(sorted.length).fill(0)};
     }
     const continuityContext=buildContinuityContexts(examples);
-    const vectors=examples.map(ex=>[
-      ...languageConditionTokens(ex.language,ex.variant),
-      ...sampleNarrativeContextTokens(continuityContext.priorTextsById.get(ex.id) ?? "",ex.text,maxTokens-2,ex.variant,priorContextSamplingStrategy)
-    ].map(token=>tokenVector(token,tokenSize,seed)));
+    const comparisonStrategy: NarrativeNeuralPriorContextSamplingStrategy =
+      priorContextSamplingStrategy==="recent-tail-v1"?"global-plus-recent-v2":"recent-tail-v1";
+    let examplesWithPrior=0,examplesWithDifferentTokenSequences=0,differingTokenPositions=0;
+    let maximumPriorTokenCount=0,totalPriorTokenCount=0;
+    let exactTrainingInferenceSequenceMatches=0,totalSelectedNarrativeTokens=0,totalRuntimeNarrativeTokens=0;
+    const vectors=examples.map(ex=>{
+      const priorText=continuityContext.priorTextsById.get(ex.id) ?? "";
+      const priorTokenCount=tokenizeComplete(priorText,ex.variant).length;
+      if(priorTokenCount>0){
+        examplesWithPrior+=1;
+        totalPriorTokenCount+=priorTokenCount;
+        maximumPriorTokenCount=Math.max(maximumPriorTokenCount,priorTokenCount);
+      }
+      const selectedTokens=sampleNarrativeContextTokens(priorText,ex.text,maxTokens-2,ex.variant,priorContextSamplingStrategy);
+      const inferenceText=continuityContext.textsById.get(ex.id) ?? ex.text;
+      const inferenceTokens=tokenizeComplete(inferenceText,ex.variant);
+      totalSelectedNarrativeTokens+=selectedTokens.length;
+      totalRuntimeNarrativeTokens+=inferenceTokens.length;
+      if(selectedTokens.length===inferenceTokens.length&&
+        selectedTokens.every((token,index)=>token===inferenceTokens[index])){
+        exactTrainingInferenceSequenceMatches+=1;
+      }
+      const comparisonTokens=sampleNarrativeContextTokens(priorText,ex.text,maxTokens-2,ex.variant,comparisonStrategy);
+      const length=Math.max(selectedTokens.length,comparisonTokens.length);
+      let sampleDifferences=0;
+      for(let index=0;index<length;index+=1){
+        if(selectedTokens[index]!==comparisonTokens[index])sampleDifferences+=1;
+      }
+      if(sampleDifferences>0){
+        examplesWithDifferentTokenSequences+=1;
+        differingTokenPositions+=sampleDifferences;
+      }
+      return [
+        ...languageConditionTokens(ex.language,ex.variant),
+        ...selectedTokens
+      ].map(token=>tokenVector(token,tokenSize,seed));
+    });
+    const priorContextSamplingDiversity={
+      comparisonStrategy,examplesCompared:examples.length,examplesWithPrior,
+      examplesWithDifferentTokenSequences,differingTokenPositions,
+      maximumPriorTokenCount,
+      meanPriorTokenCount:examplesWithPrior?totalPriorTokenCount/examplesWithPrior:0
+    };
+    const trainingInferenceContextAlignment={
+      examplesCompared:examples.length,
+      examplesWithPriorContext:examplesWithPrior,
+      exactSequenceMatches:exactTrainingInferenceSequenceMatches,
+      meanTrainingTokens:examples.length?totalSelectedNarrativeTokens/examples.length:0,
+      meanInferenceTokens:examples.length?totalRuntimeNarrativeTokens/examples.length:0,
+      trainingTokenCoverageOfInference:totalRuntimeNarrativeTokens
+        ?totalSelectedNarrativeTokens/totalRuntimeNarrativeTokens:1
+    };
     let finalLoss=0,gradientNormSum=0,maximumGradientNorm=0,gradientClippedSteps=0,gradientSteps=0;
+    const temporalGradientBuckets={
+      "lag-0":{tokens:0,sumNorm:0},
+      "lag-1":{tokens:0,sumNorm:0},
+      "lag-2-3":{tokens:0,sumNorm:0},
+      "lag-4-7":{tokens:0,sumNorm:0},
+      "lag-8-15":{tokens:0,sumNorm:0},
+      "lag-16-plus":{tokens:0,sumNorm:0}
+    };
     for(let epoch=0;epoch<epochs;epoch+=1){
       const order=examples.map((_,i)=>i);
       for(let i=order.length-1;i>0;i-=1){const j=Math.floor(random()*(i+1));[order[i],order[j]]=[order[j]!,order[i]!];}
@@ -645,6 +843,12 @@ export class NarrativeNeuralSequenceEngine {
         for(let t=states.length-1;t>=0;t-=1){
           const state=states[t]!, prior=t===0?new Array<number>(hiddenSize).fill(0):states[t-1]!, x=sequence[t]!;
           const delta=hiddenDelta.map((value,h)=>value*(1-state[h]!*state[h]!));
+          const lag=states.length-1-t;
+          const bucket=lag===0?"lag-0":lag===1?"lag-1":lag<=3?"lag-2-3":
+            lag<=7?"lag-4-7":lag<=15?"lag-8-15":"lag-16-plus";
+          const bucketStats=temporalGradientBuckets[bucket];
+          bucketStats.tokens+=1;
+          bucketStats.sumNorm+=Math.sqrt(delta.reduce((sum,value)=>sum+value*value,0));
           for(let h=0;h<hiddenSize;h+=1){
             gradBias[h]=gradBias[h]!+delta[h]!;
             for(let i=0;i<tokenSize;i+=1) gradInput[h]![i]=gradInput[h]![i]!+delta[h]!*x[i]!;
@@ -697,15 +901,27 @@ export class NarrativeNeuralSequenceEngine {
       stats.examples+=1;if(matched)stats.correct+=1;stats.accuracy=stats.correct/stats.examples;
       trainingAccuracyByTask[ex.task]=stats;
     }
+    const lagZeroMean=temporalGradientBuckets["lag-0"].tokens
+      ?temporalGradientBuckets["lag-0"].sumNorm/temporalGradientBuckets["lag-0"].tokens:0;
+    const temporalGradientNormByLag=Object.fromEntries(
+      Object.entries(temporalGradientBuckets).map(([bucket,stats])=>[
+        bucket,{
+          tokens:stats.tokens,
+          meanNorm:stats.tokens?stats.sumNorm/stats.tokens:0,
+          relativeToLagZero:stats.tokens&&lagZeroMean>0
+            ?(stats.sumNorm/stats.tokens)/lagZeroMean:null
+        }
+      ])
+    ) as NarrativeNeuralSequenceTrainingReport["temporalGradientNormByLag"];
     const report:NarrativeNeuralSequenceTrainingReport={
       architecture:NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE,version:NARRATIVE_NEURAL_SEQUENCE_VERSION,
-      priorContextSamplingStrategy,
+      priorContextSamplingStrategy,priorContextSamplingDiversity,trainingInferenceContextAlignment,
       continuityGroups:continuityContext.groups,continuityExamples:continuityContext.examples,
       maximumContinuityDepth:continuityContext.maximumDepth,
       meanContinuityDepth:continuityContext.meanDepth,
       examplesSeen:examples.length,epochs,finalTrainingLoss:finalLoss,
       gradientClipNorm,gradientClippedSteps,meanGradientNorm:gradientSteps?gradientNormSum/gradientSteps:0,
-      maximumGradientNorm,trainingAccuracy:correct/examples.length,
+      maximumGradientNorm,temporalGradientNormByLag,trainingAccuracy:correct/examples.length,
       trainingAccuracyByTask,taskCounts,taskLossWeights,classLossWeights,
       classLossWeightExponent,
       classLossWeightExponentByTask,
@@ -722,7 +938,10 @@ export class NarrativeNeuralSequenceEngine {
         "Las etiquetas débiles no equivalen a anotación narrativa gold ni a comprensión humana.",
         "La pérdida y los gradientes usan ponderación inversa a la frecuencia por tarea y por clase (raíz cuadrada, normalizada a media 1) para reducir el dominio de tareas y clases sobrerrepresentadas.",
         "Cada paso aplica clipping por norma L2 global al gradiente conjunto de las ocho cabezas y del RNN; el informe registra frecuencia y magnitud previa al clipping.",
-        "La cobertura real corresponde solo a idiomas y variantes presentes en los ejemplos."
+        "La cobertura real corresponde solo a idiomas y variantes presentes en los ejemplos.",
+        ...(priorContextSamplingDiversity.examplesWithDifferentTokenSequences===0
+          ? ["La estrategia alternativa de contexto previo produjo las mismas secuencias de tokens en todos los ejemplos; la ablación no demuestra un efecto de muestreo."]
+          : [])
       ]
     };
     return new NarrativeNeuralSequenceEngine({format:"comprension30-sequence-neural-model",version:NARRATIVE_NEURAL_SEQUENCE_VERSION,
@@ -750,6 +969,17 @@ export class NarrativeNeuralSequenceEngine {
       invariant(Array.isArray(allowed)&&allowed.includes(variant)&&artifact.training.languages.includes(language)&&
         artifact.training.variants.includes(variant), "Par idioma/variante no admitido en checkpoint: "+pair);
     }
+    invariant(artifact.decisionThresholdsByLanguageVariant===undefined ||
+      (artifact.decisionThresholdsByLanguageVariant!==null &&
+       typeof artifact.decisionThresholdsByLanguageVariant==="object" &&
+       !Array.isArray(artifact.decisionThresholdsByLanguageVariant) &&
+       Object.entries(artifact.decisionThresholdsByLanguageVariant).every(([pair,thresholds])=>
+         artifact.training.languageVariants.includes(pair) && thresholds!==null &&
+         typeof thresholds==="object" && !Array.isArray(thresholds) &&
+         Object.entries(thresholds).every(([task,value])=>
+           NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task as NarrativeNeuralTask) &&
+           Number.isFinite(value) && value>=0 && value<=1))),
+      "Umbrales de decisión por idioma/variante inválidos.");
     const h=artifact.hiddenSize,t=artifact.tokenSize;
     // Reject finite-but-extreme checkpoint values too: they can overflow dot products
     // and turn softmax probabilities into NaN during inference.
@@ -809,9 +1039,15 @@ export class NarrativeNeuralSequenceEngine {
         previousState.chaptersSeen<Number.MAX_SAFE_INTEGER&&processedChunks>=previousState.chaptersSeen,
         "El estado de memoria no corresponde a este modelo/idioma/variante.");
     }
-    // La inferencia de memoria debe recorrer el documento completo: el muestreo uniforme
-    // solo se permite al construir ejemplos de entrenamiento, nunca al leer capítulos.
-    const tokens=[...languageConditionTokens(language,variant),...tokenizeComplete(text,variant)];
+    // El entrenamiento concatena la condición lingüística una sola vez al inicio
+    // de cada secuencia de obra. Repetirla en cada capítulo durante inferencia cambia
+    // la distribución de entrada y puede sobrescribir parte del estado narrativo.
+    // Solo se añade al iniciar una memoria nueva; los capítulos posteriores continúan
+    // exactamente la secuencia recurrente anterior.
+    const languagePrefix=processedChunks===0?languageConditionTokens(language,variant):[];
+    // La inferencia recorre el documento completo: el muestreo uniforme solo se
+    // permite al construir ejemplos de entrenamiento, nunca al leer capítulos.
+    const tokens=[...languagePrefix,...tokenizeComplete(text,variant)];
     const operations=tokens.length*this.#artifact.hiddenSize*(this.#artifact.tokenSize+this.#artifact.hiddenSize);
     invariant(Number.isSafeInteger(operations)&&operations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
       "El documento excede el presupuesto de inferencia secuencial; dividirlo en capítulos o fragmentos menores.");
@@ -843,7 +1079,15 @@ export class NarrativeNeuralSequenceEngine {
     const alternatives=head.labels.map((label,i)=>({label,probability:probabilities[i]!}))
       .sort((a,b)=>b.probability-a.probability||(a.label<b.label?-1:a.label>b.label?1:0));
     const best=alternatives[0]!;
-    const decisionThreshold=this.#artifact.decisionThresholds?.[task] ?? 0.5;
+    const pairKey=state.language+"/"+state.variant;
+    const pairThresholds=this.#artifact.decisionThresholdsByLanguageVariant;
+    // A task-global threshold calibrated on another language/variant is not
+    // evidence of calibration transfer. When pair-scoped calibration exists,
+    // unsupported pairs use the predeclared neutral 0.5 threshold rather than
+    // borrowing a potentially shifted threshold from the calibration language.
+    const decisionThreshold=pairThresholds!==undefined
+      ? pairThresholds[pairKey]?.[task] ?? 0.5
+      : this.#artifact.decisionThresholds?.[task] ?? 0.5;
     const positiveIndex=head.labels.indexOf("signal-present");
     const negativeIndex=head.labels.indexOf("signal-absent");
     const selected=positiveIndex>=0&&negativeIndex>=0
@@ -914,7 +1158,11 @@ export class NarrativeNeuralSequenceEngine {
       task,this.#artifact.training.classLossWeights);
     const alternatives=head.labels.map((label,i)=>({label,probability:probabilities[i]!})).sort((a,b)=>b.probability-a.probability||(a.label<b.label?-1:a.label>b.label?1:0));
     const best=alternatives[0]!;
-    const decisionThreshold=this.#artifact.decisionThresholds?.[task] ?? 0.5;
+    // Without an explicit language/variant pair, do not transfer a global
+    // calibration threshold learned from a different linguistic distribution.
+    const decisionThreshold=this.#artifact.decisionThresholdsByLanguageVariant!==undefined
+      ? 0.5
+      : this.#artifact.decisionThresholds?.[task] ?? 0.5;
     const positiveIndex=head.labels.indexOf("signal-present");
     const negativeIndex=head.labels.indexOf("signal-absent");
     const selected=positiveIndex>=0&&negativeIndex>=0
@@ -953,6 +1201,7 @@ export class NarrativeNeuralSequenceEngine {
     const ids = new Set<string>();
     const context = buildContinuityContexts(examples);
     const scores = new Map<NarrativeNeuralTask, Array<{ probability: number; positive: boolean; weight?: number }>>();
+    const scoresByLanguageVariant = new Map<string, Map<NarrativeNeuralTask, Array<{ probability: number; positive: boolean; weight?: number }>>>();
     for (const example of examples) {
       validate(example, "calibration");
       invariant(this.supportsLanguageVariant(example.language, example.variant),
@@ -974,6 +1223,12 @@ export class NarrativeNeuralSequenceEngine {
       const taskScores = scores.get(example.task) ?? [];
       taskScores.push({ probability: probabilities[positiveIndex]!, positive: example.label === positiveLabel });
       scores.set(example.task, taskScores);
+      const pairKey=example.language+"/"+example.variant;
+      const pairScores=scoresByLanguageVariant.get(pairKey)??new Map<NarrativeNeuralTask,Array<{probability:number;positive:boolean;weight?:number}>>();
+      const pairTaskScores=pairScores.get(example.task)??[];
+      pairTaskScores.push({probability:probabilities[positiveIndex]!,positive:example.label===positiveLabel});
+      pairScores.set(example.task,pairTaskScores);
+      scoresByLanguageVariant.set(pairKey,pairScores);
     }
     // Calibration is enriched with rare positives by the split rebalance.
     // Restore the original DATA-77 development prior so thresholds are not
@@ -994,15 +1249,47 @@ export class NarrativeNeuralSequenceEngine {
         })));
       }
     }
+    if(referenceExamples!==undefined){
+      for(const pairScores of scoresByLanguageVariant.values()){
+        for(const [task,rows] of pairScores){
+          const reference=referenceByTask.get(task);
+          const positives=rows.filter(row=>row.positive).length;
+          const negatives=rows.length-positives;
+          if(!reference||reference.total===0||reference.positive===0||
+             reference.positive===reference.total||positives===0||negatives===0)continue;
+          const targetPrior=reference.positive/reference.total;
+          const calibrationPrior=positives/rows.length;
+          const positiveWeight=targetPrior/calibrationPrior;
+          const negativeWeight=(1-targetPrior)/(1-calibrationPrior);
+          pairScores.set(task,rows.map(row=>({...row,weight:row.positive?positiveWeight:negativeWeight})));
+        }
+      }
+    }
     const thresholds: Partial<Record<NarrativeNeuralTask, number>> = {};
     for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
       const rows = scores.get(task) ?? [];
       thresholds[task] = selectNarrativeNeuralRecallAwareThreshold(rows);
 
     }
+    const thresholdsByLanguageVariant:Record<string,Partial<Record<NarrativeNeuralTask,number>>>={};
+    for(const [pairKey,pairScores] of scoresByLanguageVariant){
+      const pairThresholds:Partial<Record<NarrativeNeuralTask,number>>={};
+      for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
+        const rows=pairScores.get(task)??[];
+        const positives=rows.filter(row=>row.positive).length;
+        const negatives=rows.length-positives;
+        // Avoid fitting unstable thresholds from tiny per-language samples.
+        // Unsupported pairs/tasks use a fixed, predeclared neutral threshold.
+        if(positives>=5&&negatives>=5){
+          pairThresholds[task]=selectNarrativeNeuralRecallAwareThreshold(rows);
+        }
+      }
+      if(Object.keys(pairThresholds).length>0)thresholdsByLanguageVariant[pairKey]=Object.freeze(pairThresholds);
+    }
     return new NarrativeNeuralSequenceEngine({
       ...this.#artifact,
-      decisionThresholds: Object.freeze(thresholds)
+      decisionThresholds: Object.freeze(thresholds),
+      decisionThresholdsByLanguageVariant: Object.freeze(thresholdsByLanguageVariant)
     });
   }
 
@@ -1010,6 +1297,10 @@ export class NarrativeNeuralSequenceEngine {
     examples:number;correct:number;accuracy:number;
     byTask:Readonly<Record<string,NarrativeNeuralSequenceTaskMetrics>>;
     byTaskLanguageVariant:Readonly<Record<string,NarrativeNeuralSequenceTaskMetrics>>;
+    byTaskScoreDiscrimination:Readonly<Record<string,NarrativeNeuralSequenceRankingMetrics>>;
+    byTaskLanguageVariantScoreDiscrimination:Readonly<Record<string,NarrativeNeuralSequenceRankingMetrics>>;
+    byTaskAnnotationRule:Readonly<Record<string,NarrativeNeuralSequenceTaskMetrics>>;
+    byTaskAnnotationRuleLanguageVariant:Readonly<Record<string,NarrativeNeuralSequenceTaskMetrics>>;
     byLanguage:Readonly<Record<string,Metrics>>;byVariant:Readonly<Record<string,Metrics>>;
     byLanguageVariant:Readonly<Record<string,Metrics>>;
   }>{
@@ -1019,8 +1310,13 @@ export class NarrativeNeuralSequenceEngine {
     for (const ex of examples) validate(ex, split === "calibration" ? "calibration" : "evaluation");
     const continuityContext=buildContinuityContexts(examples);
     const byTask:Record<string,Metrics>={},byLanguage:Record<string,Metrics>={},byVariant:Record<string,Metrics>={},byLanguageVariant:Record<string,Metrics>={},byTaskLanguageVariant:Record<string,Metrics>={};
+    const byTaskAnnotationRule:Record<string,Metrics>={},byTaskAnnotationRuleLanguageVariant:Record<string,Metrics>={};
     const taskConfusions=new Map<string,Map<string,Map<string,number>>>();
     const taskLanguageVariantConfusions=new Map<string,Map<string,Map<string,number>>>();
+    const taskRankingRows=new Map<string,NarrativeNeuralSequenceRankingRow[]>();
+    const taskLanguageVariantRankingRows=new Map<string,NarrativeNeuralSequenceRankingRow[]>();
+    const taskAnnotationRuleConfusions=new Map<string,Map<string,Map<string,number>>>();
+    const taskAnnotationRuleLanguageVariantConfusions=new Map<string,Map<string,Map<string,number>>>();
     let correct=0;
     const add=(target:Record<string,Metrics>,key:string,matched:boolean)=>{
       const item=target[key]??{examples:0,correct:0,accuracy:0};item.examples+=1;if(matched)item.correct+=1;item.accuracy=item.correct/item.examples;target[key]=item;
@@ -1034,6 +1330,20 @@ export class NarrativeNeuralSequenceEngine {
       const memoryText=continuityContext.textsById.get(ex.id) ?? ex.text;
       const memoryState=this.advanceMemory(memoryText,ex.language,ex.variant);
       const predicted=this.predictFromMemoryState(ex.task,memoryState,0).label;
+      const head=this.#artifact.heads[ex.task]!;
+      const positiveIndex=head.labels.indexOf("signal-present");
+      const resolvedPositiveIndex=positiveIndex>=0?positiveIndex:head.labels.length-1;
+      const positiveLabel=head.labels[resolvedPositiveIndex]!;
+      const probabilities=correctClassWeightedProbabilities(head.labels,
+        head.weights.map((row,index)=>row.reduce((sum,weight,hiddenIndex)=>
+          sum+weight*memoryState.hiddenState[hiddenIndex]!,head.bias[index]!)),
+        ex.task,this.#artifact.training.classLossWeights);
+      const rankingRow={score:probabilities[resolvedPositiveIndex]!,positive:ex.label===positiveLabel};
+      const taskRows=taskRankingRows.get(ex.task)??[];
+      taskRows.push(rankingRow);taskRankingRows.set(ex.task,taskRows);
+      const taskLanguageVariantKey=ex.task+"/"+ex.language+"/"+ex.variant;
+      const pairRows=taskLanguageVariantRankingRows.get(taskLanguageVariantKey)??[];
+      pairRows.push(rankingRow);taskLanguageVariantRankingRows.set(taskLanguageVariantKey,pairRows);
       const matched=predicted===ex.label;if(matched)correct+=1;
       add(byTask,ex.task,matched);add(byLanguage,ex.language,matched);add(byVariant,ex.variant,matched);
       add(byLanguageVariant,ex.language+"/"+ex.variant,matched);
@@ -1043,6 +1353,20 @@ export class NarrativeNeuralSequenceEngine {
       const groupGoldRow=groupMatrix.get(ex.label)??new Map<string,number>();
       groupGoldRow.set(predicted,(groupGoldRow.get(predicted)??0)+1);
       groupMatrix.set(ex.label,groupGoldRow);taskLanguageVariantConfusions.set(groupKey,groupMatrix);
+      const ruleId=ex.annotationProvenance?.ruleId??"unspecified";
+      const taskRuleKey=ex.task+"/"+ruleId;
+      const taskRuleLanguageVariantKey=taskRuleKey+"/"+ex.language+"/"+ex.variant;
+      add(byTaskAnnotationRule,taskRuleKey,matched);
+      add(byTaskAnnotationRuleLanguageVariant,taskRuleLanguageVariantKey,matched);
+      const taskRuleMatrix=taskAnnotationRuleConfusions.get(taskRuleKey)??new Map<string,Map<string,number>>();
+      const taskRuleGoldRow=taskRuleMatrix.get(ex.label)??new Map<string,number>();
+      taskRuleGoldRow.set(predicted,(taskRuleGoldRow.get(predicted)??0)+1);
+      taskRuleMatrix.set(ex.label,taskRuleGoldRow);taskAnnotationRuleConfusions.set(taskRuleKey,taskRuleMatrix);
+      const taskRuleLanguageVariantMatrix=taskAnnotationRuleLanguageVariantConfusions.get(taskRuleLanguageVariantKey)??new Map<string,Map<string,number>>();
+      const taskRuleLanguageVariantGoldRow=taskRuleLanguageVariantMatrix.get(ex.label)??new Map<string,number>();
+      taskRuleLanguageVariantGoldRow.set(predicted,(taskRuleLanguageVariantGoldRow.get(predicted)??0)+1);
+      taskRuleLanguageVariantMatrix.set(ex.label,taskRuleLanguageVariantGoldRow);
+      taskAnnotationRuleLanguageVariantConfusions.set(taskRuleLanguageVariantKey,taskRuleLanguageVariantMatrix);
       const taskMatrix=taskConfusions.get(ex.task)??new Map<string,Map<string,number>>();
       const goldRow=taskMatrix.get(ex.label)??new Map<string,number>();
       goldRow.set(predicted,(goldRow.get(predicted)??0)+1);
@@ -1072,8 +1396,30 @@ export class NarrativeNeuralSequenceEngine {
     for(const [key,base] of Object.entries(byTaskLanguageVariant)){
       detailedByTaskLanguageVariant[key]=detail(base,taskLanguageVariantConfusions.get(key)!);
     }
+    const detailedByTaskAnnotationRule:Record<string,NarrativeNeuralSequenceTaskMetrics>={};
+    for(const [key,base] of Object.entries(byTaskAnnotationRule)){
+      detailedByTaskAnnotationRule[key]=detail(base,taskAnnotationRuleConfusions.get(key)!);
+    }
+    const detailedByTaskAnnotationRuleLanguageVariant:Record<string,NarrativeNeuralSequenceTaskMetrics>={};
+    for(const [key,base] of Object.entries(byTaskAnnotationRuleLanguageVariant)){
+      detailedByTaskAnnotationRuleLanguageVariant[key]=detail(base,taskAnnotationRuleLanguageVariantConfusions.get(key)!);
+    }
+    const byTaskScoreDiscrimination=Object.fromEntries([...taskRankingRows].map(([task,rows])=>{
+      const head=this.#artifact.heads[task]!;
+      const positiveLabel=head.labels.includes("signal-present")?"signal-present":head.labels[head.labels.length-1]!;
+      return [task,calculateNarrativeNeuralSequenceRankingMetrics(rows,positiveLabel)];
+    }));
+    const byTaskLanguageVariantScoreDiscrimination=Object.fromEntries([...taskLanguageVariantRankingRows].map(([key,rows])=>{
+      const task=key.slice(0,key.indexOf("/"));
+      const head=this.#artifact.heads[task]!;
+      const positiveLabel=head.labels.includes("signal-present")?"signal-present":head.labels[head.labels.length-1]!;
+      return [key,calculateNarrativeNeuralSequenceRankingMetrics(rows,positiveLabel)];
+    }));
     return freeze({examples:examples.length,correct,accuracy:correct/examples.length,
       byTask:detailedByTask,byTaskLanguageVariant:detailedByTaskLanguageVariant,
+      byTaskScoreDiscrimination,byTaskLanguageVariantScoreDiscrimination,
+      byTaskAnnotationRule:detailedByTaskAnnotationRule,
+      byTaskAnnotationRuleLanguageVariant:detailedByTaskAnnotationRuleLanguageVariant,
       byLanguage,byVariant,byLanguageVariant});
   }
 

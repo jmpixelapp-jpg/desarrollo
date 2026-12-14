@@ -32,6 +32,7 @@ export interface NarrativeNeuralExternalExample extends NarrativeNeuralExample {
   readonly annotationProvenance: {
     readonly status: "weak" | "source-annotation";
     readonly method: string;
+    readonly ruleId?: string;
     readonly licenseId: string;
     readonly rightsVerified: boolean;
     readonly rightsEvidenceUrl: string;
@@ -227,18 +228,27 @@ export function validateNarrativeNeuralRightsReviewedExternalPackage(
     const item = accepted[index]!;
     const manifest = item.rightsManifest;
     const layers = manifest.rightsLayers;
-    if (!item.continuity || item.continuity.continuityId !== item.provenance.workId ||
-        !Number.isSafeInteger(item.continuity.sequenceIndex) || item.continuity.sequenceIndex < 0 ||
-        (item.continuity.sequenceOffset !== undefined &&
-          (!Number.isSafeInteger(item.continuity.sequenceOffset) || item.continuity.sequenceOffset < 0))) {
-      throw new TypeError("Falta continuidad narrativa por obra, índice y offset secuencial válido en línea " + (index + 1) + ".");
+    if (!item.continuity) {
+      if (item.provenance.sequenceOrderKnown !== false) {
+        throw new TypeError("Falta continuidad narrativa por obra, índice y offset secuencial válido en línea " + (index + 1) + ".");
+      }
+      // The source did not establish chapter order. Keep the example usable for
+      // non-continuity tasks, but do not manufacture a chapter key or memory context.
+    } else {
+      if (item.provenance.sequenceOrderKnown === false ||
+          item.continuity.continuityId !== item.provenance.workId ||
+          !Number.isSafeInteger(item.continuity.sequenceIndex) || item.continuity.sequenceIndex < 0 ||
+          (item.continuity.sequenceOffset !== undefined &&
+            (!Number.isSafeInteger(item.continuity.sequenceOffset) || item.continuity.sequenceOffset < 0))) {
+        throw new TypeError("Falta continuidad narrativa por obra, índice y offset secuencial válido en línea " + (index + 1) + ".");
+      }
+      const chapterKey = JSON.stringify([item.provenance.workId, item.continuity.sequenceIndex]);
+      const spans = chapterSpans.get(chapterKey) ?? new Map<string, Set<number | undefined>>();
+      const offsets = spans.get(item.text) ?? new Set<number | undefined>();
+      offsets.add(item.continuity.sequenceOffset);
+      spans.set(item.text, offsets);
+      chapterSpans.set(chapterKey, spans);
     }
-    const chapterKey = JSON.stringify([item.provenance.workId, item.continuity.sequenceIndex]);
-    const spans = chapterSpans.get(chapterKey) ?? new Map<string, Set<number | undefined>>();
-    const offsets = spans.get(item.text) ?? new Set<number | undefined>();
-    offsets.add(item.continuity.sequenceOffset);
-    spans.set(item.text, offsets);
-    chapterSpans.set(chapterKey, spans);
     if (!allowed(manifest.textLicenseId) || !allowedAnnotation(manifest.annotationLicenseId) ||
         !allowedAnnotation(item.annotationProvenance.licenseId) || manifest.permissions.commercialUse !== true ||
         !Array.isArray(layers) || layers.length === 0) {

@@ -59,12 +59,11 @@ test("the committed discovery queue contains only pending candidates, never appr
   assert.equal(committed.candidates.some(item => ["tr-ask-i-memnu-1900", "id-azab-sengsara-1920", "ar-hayy-ibn-yaqzan-medieval"].includes(item.candidateId)), false);
 });
 
-test("queues Bengali and Tamil low-coverage works without granting acquisition or training approval", async () => {
-  const source = await readFile(new URL("../data/source-corpus-intake/wikisource-multilingual-candidate-catalog-2026-12-08.json", import.meta.url), "utf8");
-  const committed = JSON.parse(source);
+test("keeps admitted Bengali novels out of the pending candidate queue", async () => {
+  const catalogText = await readFile(new URL("../data/source-corpus-intake/wikisource-multilingual-candidate-catalog-2026-12-08.json", import.meta.url), "utf8");
+  const committed = JSON.parse(catalogText);
   const expected = [
-    { candidateId: "bn-borodidi-1922-chapter-one", baseLanguage: "bn", pageTitle: "বড়দিদি (শরৎচন্দ্র চট্টোপাধ্যায়)/প্রথম পরিচ্ছেদ" },
-    { candidateId: "ta-puthiya-aathichudi-1946", baseLanguage: "ta", pageTitle: "புதிய ஆத்திச்சூடி" }
+    { candidateId: "ta-puthiya-aathichudi-1946", baseLanguage: "ta", pageTitle: "புதிய ஆத்திச்சூடி", trainingDecision: "hold-until-exact-page-metadata-and-transcription-license-confirmed" }
   ];
   for (const item of expected) {
     const matches = committed.candidates.filter(candidate => candidate.candidateId === item.candidateId);
@@ -73,22 +72,19 @@ test("queues Bengali and Tamil low-coverage works without granting acquisition o
     assert.equal(matches[0].languageTag, item.baseLanguage);
     assert.equal(matches[0].pageTitle, item.pageTitle);
     assert.equal(matches[0].reviewStatus, "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review");
-    assert.equal(matches[0].trainingDecision, "hold-until-exact-page-metadata-and-transcription-license-confirmed");
+    assert.equal(matches[0].trainingDecision, item.trainingDecision);
     assert.match(matches[0].sourceWorkEvidenceUrl, /^https:\/\//u);
     assert.match(matches[0].rightsEvidenceUrl, /^https:\/\//u);
   }
-  const chapterNames = ["প্রথম","দ্বিতীয়","তৃতীয়","চতুর্থ","পঞ্চম","ষষ্ঠ","সপ্তম","অষ্টম","নবম","দশম"];
-  const chapterIds = ["one","two","three","four","five","six","seven","eight","nine","ten"];
-  for (let index = 0; index < chapterNames.length; index += 1) {
-    const candidateId = "bn-borodidi-1922-chapter-" + chapterIds[index];
-    const matches = committed.candidates.filter(candidate => candidate.candidateId === candidateId);
-    assert.equal(matches.length, 1);
-    assert.equal(matches[0].workId, "bn-borodidi-1922");
-    assert.equal(matches[0].chapterOrder, index + 1);
-    assert.equal(matches[0].pageTitle, "বড়দিদি (শরৎচন্দ্র চট্টোপাধ্যায়)/" + chapterNames[index] + " পরিচ্ছেদ");
-    assert.equal(matches[0].trainingDecision, "hold-until-exact-page-metadata-and-transcription-license-confirmed");
-  }
+  assert.equal(committed.candidates.some(candidate => candidate.workId === "bn-borodidi-1922"), false);
+  assert.equal(committed.candidates.some(candidate => candidate.workId === "bn-devdas-1947"), false);
+  const manifest = JSON.parse(await readFile(new URL("../data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json", import.meta.url), "utf8"));
+  const devdasPages = manifest.pages.filter(page => page.workTitle === "দেবদাস");
+  assert.equal(devdasPages.length, 16);
+  assert.deepEqual(devdasPages.map(page => page.chapterOrder).sort((a,b) => a-b), Array.from({length:16}, (_,i) => i+1));
+  assert.equal(devdasPages.every(page => page.rightsReview.status === "approved" && page.expectedTranscriptionLicenseId === "cc-by-sa-4.0"), true);
 });
+
 
 test("builds a constrained bare metadata URL without downloading source text", () => {
   assert.equal(

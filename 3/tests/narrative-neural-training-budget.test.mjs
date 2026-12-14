@@ -30,6 +30,20 @@ test("detects why a three-candidate six-epoch sweep silently shrinks context to 
   assert.equal(maxTokens, 66);
 });
 
+test("preserves 96 tokens for the 2,495-example external-only three-block experiment", () => {
+  const externalOnlyTrainingExamples = 2495;
+  const maxTokens = calculateNarrativeNeuralTrainingMaxTokens({
+    ...common,
+    trainingExamples: externalOnlyTrainingExamples,
+    candidateEpochs: [3, 3, 3]
+  });
+  assert.equal(maxTokens, 96);
+  const operations = externalOnlyTrainingExamples * 96 * common.hiddenSize *
+    (common.tokenSize + common.hiddenSize) * 9;
+  assert.equal(operations, 1_379_635_200);
+  assert.ok(operations <= common.maxOperations);
+});
+
 test("rejects invalid and over-budget training plans instead of silently shrinking below minimum context", () => {
   assert.throws(() => calculateNarrativeNeuralTrainingMaxTokens({
     ...common,

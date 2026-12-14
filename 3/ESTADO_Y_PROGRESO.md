@@ -930,3 +930,107 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - No se ejecuta ese workflow sin paquete DATA-30 revisado. La custodia de `2/` sigue pendiente; no se extraen ni alteran datos privados de esa área.
 - Próximo paso bloqueante: recibir el handoff DATA-148/DATA-30 privado y comprobar que contiene obras separadas entre train/calibration/test, privacidad por obra, derechos por capa, checksums, idioma explícito y revisión regional cuando corresponda. Después activar el workflow privado y exigir ejemplos externos reales en train y test de al menos dos obras distintas.
 - La cobertura declarada de 30 idiomas y 97 variantes en catálogos/pruebas no implica entrenamiento independiente de cada variante ni validación gold humana.
+
+
+## 2026-12-14 — supervisión de memoria intercapítulo y ablación pareada
+
+### Baseline externo-only reproducido
+
+- Run 49212781015 sobre el head de la rama base research/comprension30-wikisource-heldout-work-splits-20261213, commit fe2428a89ef5cc89b547c2aae20c42c67e638d44; entrenamiento RNN 0.8.0.
+- Paquete: 61 páginas / 35 obras; 2.696 ejemplos totales: 2.324 train, 174 calibration y 198 test. 30 idiomas base, 30 tags exactos (de 97 objetivo).
+- Test Memory: 18 ejemplos, 4 positivos, 14 negativos; recall positivo 0/4, el modelo predijo 1 positivo. Accuracy 72,22 %, pero macro-F1 41,94 % y balanced accuracy 46,43 %. No debe resumirse como buen rendimiento de memoria.
+- Test total: sin positivos en Character, Event y Temporal; cinco tareas con soporte positivo, y cinco tareas con menos de cinco positivos. Solo Dialogue, Causal y Coherence alcanzan soporte mínimo de cinco positivos; siguen siendo weak labels, no gold humano.
+- El workflow externo-only #49212781015 terminó SUCCESS, incluyendo gate de derechos, partición por obra, entrenamiento, verificación de métricas, publicación de informe agregado y eliminación de texto/manifiesto/checkpoint privados.
+
+### Cambio experimental nuevo
+
+- Añadido narrative-neural-memory-ablation.ts: reconstruye etiquetas cue-only solo para ejemplos de entrenamiento Memory marcados con regla v2. No toca calibración/test, otras tareas ni IDs de ejemplos.
+- El trainer crea un brazo baseline cue-only y lo entrena con los mismos ejemplos, seed, configuración y estrategia de contexto del candidato cue + ancla. Ambos se calibran independientemente con la misma partición y se evalúan sobre el mismo test reservado.
+- El reporte desglosa Memory por regla de anotación y par idioma/variante, registra diferencias de etiquetas y deja explícito que test no participa en selección.
+- El presupuesto de cómputo incluye las épocas adicionales del baseline. El workflow exige que la comparación esté completa y que coincidan ejemplos, seed, hiperparámetros y test.
+- Pruebas nuevas para reconstrucción determinista de labels, alcance exclusivo a Memory/v2 y rechazo de IDs duplicados.
+
+### Validación del head actual
+
+- PR draft #822, head research/comprension30-cross-chapter-memory-weak-supervision-20261214-r4, commit 4e4e8df7abedf09fa186836703e33763b94b9938.
+- Área 3 workflow 49213595268 (run 9435): SUCCESS, TypeScript aprobado y 3.099/3.099 pruebas, 0 fallos.
+- Integración Área 2→3 workflow 49213595328 (run 15181): SUCCESS; Área 2 1.520/1.520, Área 3 3.099/3.099 e integración real 19/19, con auditorías de corpus/intake/near-duplicates/overlap SUCCESS. DATA-101, DATA-110 y queue DATA-149 permanecieron omitidos.
+- Integración transversal 49213595326 (run 20316): SUCCESS; Área 1 9/9, Área 2 1.520/1.520, Área 3 3.099/3.099 y contratos cross-area 34/34.
+- La nueva ablación aún no se ha ejecutado sobre el paquete externo. El baseline del run 49212781015 es cue-only 0.8.0, pero no se debe comparar directamente como si fuera una pareja experimental con v2 hasta repetir exactamente el run bajo el mismo head/splits/configuración.
+
+### Interpretación
+
+No hay evidencia de mejora neuronal por la nueva regla hasta completar la ablación pareada. Incluso si el candidato supera al baseline, el objetivo medido seguirá siendo concordancia con weak labels léxicas; se necesitará gold humano independiente para afirmar comprensión semántica de memoria narrativa.
+
+
+## Corrección v3 — alineación exacta del historial causal (2026-12-14)
+
+- Auditoría del flujo encontró que v2 etiquetaba usando solo la página anterior, mientras el encoder RNN construye contexto con todas las páginas ordenadas anteriores y los spans anteriores de la página actual mediante buildContinuityContexts. Compartir el sampler no bastaba: el texto de entrada al sampler era distinto.
+- El adaptador ahora acumula todas las páginas anteriores por obra, ordenadas por sequenceIndex y sequenceBaseOffset, y añade los spans anteriores de la página actual antes de llamar al mismo sampleNarrativeContextParts(…, 96, locale, "recent-tail-v1") del encoder.
+- Los spans anteriores dentro de la primera página ordenada también cuentan como contexto causal; registros con orden desconocido (sequenceIndex=0) siguen sin recibir contexto inventado y usan cue-only.
+- La función de ancla se renombró a hasPriorContextLexicalAnchor; ruleId y método pasan a v3 para impedir mezclar etiquetas v2/v3.
+- Regresiones añadidas: ancla presente dos páginas atrás pero ausente en la página inmediatamente anterior; ancla en un span previo de la primera página; y control de páginas sin orden explícito.
+- La ablación pareada fija ambos brazos a recent-tail-v1, exactamente el sampler usado por las etiquetas v3; la selección independiente entre estrategias de contexto se informa por separado y no cambia esa comparación.
+- El head v3 aún no tiene CI terminada ni entrenamiento externo-only. Los PASS de v2 anteriores no se atribuyen al código v3. No se declara mejora neuronal.
+
+
+- Para no esperar a la integración de la base #799 ni alterar sus gates, el PR #822 se retargeteó a main como PR combinado de validación, permaneciendo draft. Esto permite que el workflow externo-only escuche el head v3; no se hizo merge ni se omitió ninguna revisión de derechos.
+
+
+## Corrección v4 — presupuesto exacto del encoder (2026-12-14)
+
+- El encoder reserva dos posiciones de su ventana de 96 tokens para los tokens de condicionamiento de idioma/variante y llama al sampler de texto previo/actual con 94.
+- El generador de weak labels pasa ahora 94 a sampleNarrativeContextParts y reporta también modelMaxTokens=96 y languageConditionTokens=2.
+- El trainer rechaza la ablación si el presupuesto reportado no coincide con maxTokens-2 del candidato recent-tail-v1. Así no se comparan etiquetas creadas con una ventana mayor que la que realmente ve el RNN.
+- RuleId, method y ablation helper pasan a v4 para impedir mezclar etiquetas v3 (96 tokens de texto) con v4 (94 + 2 tokens de idioma).
+- El run externo v3 iniciado antes de esta corrección no debe tratarse como resultado definitivo de v4; el workflow serializado volverá a ejecutar la versión actual cuando termine.
+
+
+## 2026-12-14 — ablación externa de tres épocas rechazada
+
+- Workflow #49218798279: SUCCESS. Rights gate, adquisición fijada, work split lock, paquete privado, entrenamiento externo-only, evaluación, publicación agregada y eliminación de corpus/checkpoint privados completados. Área 3 (#49218798268), integración Área 2→3 (#49218798358) e integración transversal (#49218798226): SUCCESS.
+- Mismos 2.495 train, 179 calibration, 232 test, 35 obras, mismos work splits, seed 3012026 y parámetros; única variable experimental: epochs 2→3. La ejecución de tres épocas consumió 1.379.635.200/1.500.000.000 operaciones y conservó maxTokens=96.
+- Train loss mejoró 0,66232→0,65712 y accuracy train weak-label 0,70982→0,72385; accuracy test weak-label empeoró 0,53879→0,50000. Macro-task balanced F1 de calibration subió 0,67226→0,68694, pero no transfirió al test.
+- Memoria siguió sin aprender positivos: recall/F1 0 en ambos modelos, balanced accuracy 0,47222. La ablación de etiquetas (71 positivos combinados frente a 14 cue-only) tampoco cambió las predicciones en los mismos 52 ejemplos de test.
+- La comparación recent-tail-v1/global-plus-recent-v2 modificó secuencias en 652/664 ejemplos con historial y 13.324 posiciones, pero produjo métricas de test y optimizador idénticas.
+- Decisión: revertir la configuración a dos épocas; no promover ni declarar mejora neuronal. Informe reproducible: `docs/EXPERIMENTO_EPOCH3_EXTERNAL_HOLDOUT_2026-12-14.md`.
+- Se añade prueba del presupuesto real externo: 2.495 ejemplos, tres bloques de tres épocas y ventana 96 equivalen a 1.379.635.200 operaciones, dentro del máximo 1.500.000.000.
+- Siguiente cuello de botella: la representación recurrente de memoria no generaliza a obras no vistas; calibration solo cubre ja/ja mientras test cubre bn/bn, th/th y zh/zh. Próximo experimento propuesto: ROC-AUC y average precision por tarea/idioma para distinguir mala representación de mala calibración; después probar recuperación neuronal explícita. No ajustar con test. Falta gold humano y cobertura de 97 variantes.
+
+## 2026-12-14 — Umbral neutral cuando falta calibración por variante
+
+La ejecución externa-only #49220152423 completó 2.495 ejemplos de entrenamiento, 179 de calibración y 232 de test, separados por obra (31/1/3 obras). La calibración contiene una sola variante (ja); el test contiene zh, th y bn. El ranking de Memory fue ROC-AUC 0,583 en calibration y 0,533 en test; el modelo no detectó positivos en test con el umbral transferido. La cobertura de variantes exactas fue 30/97, no 97/97.
+
+**Cambio de política:** cuando el checkpoint contiene calibración por par idioma/variante, una variante sin umbral local ya no hereda el umbral global aprendido en otra variante. Usa 0,5 neutral. Los pares con soporte local suficiente siguen usando su umbral calibrado; el umbral global solo se usa en checkpoints sin calibración segmentada. Esto evita fingir transferencia de calibración entre idiomas. No garantiza recall ni comprensión; el próximo run debe medir su efecto sin seleccionar con test.
+
+**Límite experimental:** el test sigue siendo weak-label y cubre solo tres variantes. La diferencia entre calibration y test puede reflejar desplazamiento de idioma, obra, etiqueta débil o dominio. No se atribuye causalidad exclusiva al umbral ni se declara mejora semántica.
+
+
+## 2026-12-14 — verificación de entrenamiento externo y corrección de trazabilidad de umbrales
+
+- Run externo-only #49221827700 terminó SUCCESS en sus 20 pasos: revisión de derechos por obra, adquisición de 61 páginas fijadas, work-split lock, paquete privado, entrenamiento RNN, verificación, publicación de informe agregado y borrado de los artefactos privados. El paquete contenía 2.906 ejemplos: 2.495 train, 179 calibration, 232 test; 35 obras (31/1/3).
+- Cross-area integration #49221827637, Area 2–3 integration #49221827646 y Area 3 quality #49221827654 terminaron SUCCESS. La suite de Área 3 del commit 7675a4ce reportó 3.105/3.105 pruebas aprobadas.
+- Resultado real: Memory test 52 ejemplos, 16 positivos, ROC-AUC 0,53299, AP 0,32293, recall/F1 positivos 0. La ablación pareada cue-only vs cue+ancla léxica no cambió recall, F1 ni balanced accuracy. No se demuestra mejora de comprensión narrativa.
+- Cobertura: 30/30 idiomas base representados, pero solo 30/97 tags exactos. Calibration: una obra/variante ja/ja; test: tres obras/variantes zh/zh, th/th y bn/bn. La evaluación sigue siendo weak-label, no gold humano.
+- Auditoría del reporte encontró que `thresholdTransfer` aún describía el fallback global antiguo, en contradicción con la inferencia del motor (neutral 0,5 para pares sin umbral local cuando existe mapa segmentado). Se corrigen los metadatos para reflejar la política real y declarar si el umbral global se aplicó o no. No se alteran pesos ni resultados de entrenamiento.
+- PR #822 sigue draft y sin merge. Todas las modificaciones nuevas permanecen dentro de `3/`; no se altera `1/` ni `2/`.
+
+
+## 2026-12-14 — instrumentación del horizonte temporal de BPTT
+
+- Se instrumenta la retropropagación recurrente real para medir norma L2 del gradiente local por distancia temporal a la predicción: 0, 1, 2–3, 4–7, 8–15 y 16+ tokens.
+- El informe expone número de posiciones, norma media y razón respecto al lag 0. Los valores se acumulan antes de clipping/actualización y se calculan desde los deltas usados para actualizar la RNN.
+- Se agrega prueba de coherencia de conteos y valores finitos. El diagnóstico no cambia pesos, hiperparámetros ni selección de candidatos y no se interpreta como mejora semántica.
+- Motivo: el rendimiento de memoria narrativa permanece bajo; antes de rediseñar la memoria se necesita medir si BPTT entrega señal de aprendizaje a distancias largas o si el gradiente se atenúa en el horizonte efectivo.
+- Todo el cambio permanece en `3/`; PR #822 sigue en borrador y sin merge.
+
+
+## 2026-12-14 — alineación entrenamiento/inferencia
+
+- Se detectó una diferencia concreta: el entrenamiento usa `sampleNarrativeContextTokens` con ventana limitada, mientras evaluación e inferencia pasan el contexto completo a `advanceMemory`.
+- Se añadió `trainingInferenceContextAlignment` al informe para comparar, sin tokens de idioma/variante, la secuencia narrativa muestreada con la secuencia completa de inferencia.
+- El diagnóstico registra cobertura de tokens, longitud media, contexto previo y coincidencias exactas. La prueba usa continuidad ordenada y verifica que el desajuste queda expuesto cuando el muestreo omite contexto.
+- No se cambió la arquitectura ni se ajustaron hiperparámetros. Corregir el desajuste exige entrenar sobre secuencias recurrentes/chunked alineadas con el camino de inferencia y medirlo en obras reservadas; no se debe ocultar recortando la evaluación.
+
+
+- Aclaración del informe: `averageTokenCoverage` conserva su semántica histórica (solo fragmento actual); la nueva métrica `trainingInferenceContextAlignment` mide por separado el contexto previo + actual frente a inferencia.

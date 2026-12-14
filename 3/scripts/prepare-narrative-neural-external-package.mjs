@@ -3,6 +3,8 @@ import { readFile, writeFile, mkdir, realpath, chmod, lstat } from "node:fs/prom
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { hasNarrativeWeakSignal } from "../dist/narrative-neural-corpus-supervision.js";
+import { hasPriorContextLexicalAnchor } from "../dist/narrative-neural-memory-weak-labels.js";
+import { sampleNarrativeContextParts } from "../dist/narrative-neural-sequence-engine.js";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const RIGHTS_EVIDENCE_CODE_URL = "https://github.com/jmpixelapp-jpg/desarrollo/blob/main/3/scripts/prepare-narrative-neural-external-package.mjs";
@@ -294,7 +296,7 @@ function mapPrivacyReviews(manifest, assignments) {
 }
 
 function mapWorkEntries(records, manifest) {
-  if (!manifest || manifest.schemaVersion !== "1.0.0" ||
+  if (!manifest || !["1.0.0","1.1.0"].includes(manifest.schemaVersion) ||
       manifest.datasetId !== "wikimedia-wikisource" ||
       typeof manifest.datasetVersion !== "string" || !manifest.datasetVersion.trim() ||
       !Array.isArray(manifest.records) || manifest.records.length !== records.length) {
@@ -321,12 +323,39 @@ function mapWorkEntries(records, manifest) {
   return assignments;
 }
 
+function buildPriorTextBySourceRecordId(records, assignments) {
+  const byWork = new Map();
+  for (const record of records) {
+    const assignment = assignments.get(record.sourceRecordId);
+    if (!assignment || assignment.sequenceIndex <= 0) continue;
+    const entries = byWork.get(assignment.workId) ?? [];
+    entries.push({ record, assignment });
+    byWork.set(assignment.workId, entries);
+  }
+  const priorTextBySourceRecordId = new Map();
+  for (const entries of byWork.values()) {
+    entries.sort((left, right) =>
+      left.assignment.sequenceIndex - right.assignment.sequenceIndex ||
+      left.assignment.sequenceBaseOffset - right.assignment.sequenceBaseOffset
+    );
+    const precedingPageTexts = [];
+    for (const entry of entries) {
+      // Mirror buildContinuityContexts(): retain every explicitly ordered page
+      // before this record, not just the immediately preceding page.
+      priorTextBySourceRecordId.set(entry.record.sourceRecordId, precedingPageTexts.join(" "));
+      precedingPageTexts.push(entry.record.text);
+    }
+  }
+  return priorTextBySourceRecordId;
+}
+
 export function buildNarrativeExternalExamplesFromArea2Wikisource(records, sequenceManifest) {
   if (!Array.isArray(records) || records.length === 0 || records.length > 10000) {
     throw new RangeError("Se requieren entre 1 y 10.000 registros Wikisource privados.");
   }
   const retrievedAt = sequenceManifest?.retrievedAt;
   const assignments = mapWorkEntries(records, sequenceManifest);
+  const priorTextBySourceRecordId = buildPriorTextBySourceRecordId(records, assignments);
   const privacyReviews = mapPrivacyReviews(sequenceManifest, assignments);
   const examples = [];
   const taskCounts = Object.fromEntries(TASKS.map(task => [task, 0]));
@@ -341,6 +370,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
     languageCounts[record.baseLanguage] = (languageCounts[record.baseLanguage] ?? 0) + 1;
     variantCounts[record.languageTag] = (variantCounts[record.languageTag] ?? 0) + 1;
     const spans = extractNarrativeSpans(record.text);
+    const priorText = priorTextBySourceRecordId.get(record.sourceRecordId) ?? "";
     if (spans.length === 0) fail("un documento no contiene fragmentos narrativos de longitud útil.");
     const reviewDate = dateOnly(retrievedAt);
     const source = record.wikisource;
@@ -392,24 +422,52 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
         layer: "annotation", licenseId: "project-owned-internal", evidenceUrl: RIGHTS_EVIDENCE_CODE_URL,
         ownershipAttestation: {
           status: "project-owned", project: "COMPRENSION-30",
-          method: "deterministic-project-weak-label-generation",
-          version: "narrative-cue-supervision-v2", evidenceUrl: RIGHTS_EVIDENCE_CODE_URL
+          method: "deterministic-cue-plus-prior-context-lexical-anchor-weak-label-generation",
+          version: "narrative-memory-weak-supervision-v4", evidenceUrl: RIGHTS_EVIDENCE_CODE_URL
         },
         permissions: PERMISSIONS, attributionRequired: false
       }
     ];
-    for (const span of spans) {
+    for (let spanIndex = 0; spanIndex < spans.length; spanIndex += 1) {
+      const span = spans[spanIndex];
+      const precedingSpanText = spans.slice(0, spanIndex).map(item => item.text).join(" ");
       for (const task of TASKS) {
-        const present = hasNarrativeWeakSignal(task, span.text);
+        const cuePresent = hasNarrativeWeakSignal(task, span.text);
+        const hasPriorContext = task === "memory" && assignment.sequenceIndex > 0 &&
+          (priorText.length > 0 || precedingSpanText.length > 0);
+        const sampledMemoryContext = hasPriorContext
+          ? sampleNarrativeContextParts(
+              [priorText, precedingSpanText].filter(Boolean).join(" "),
+              span.text,
+              94,
+              record.languageTag,
+              "recent-tail-v1"
+            )
+          : null;
+        const priorContextAnchorPresent = sampledMemoryContext !== null &&
+          sampledMemoryContext.priorTokens.length > 0 &&
+          hasPriorContextLexicalAnchor(
+            sampledMemoryContext.priorTokens,
+            sampledMemoryContext.currentTokens,
+            record.languageTag
+          );
+        const present = cuePresent || priorContextAnchorPresent;
+        // Every example with ordered prior context shares one rule ID so its positive and
+        // negative metrics remain comparable; examples without ordered prior tokens use cue-only.
+        const memoryRuleId = task !== "memory" ? "narrative-cue-supervision-v2" :
+          hasPriorContext ? "memory-prior-context-lexical-anchor-v4" : "memory-cue-v2";
         const example = {
           id: record.sourceRecordId + ":" + span.offset + ":" + task,
           task, text: span.text, label: present ? "signal-present" : "signal-absent",
           language: record.baseLanguage, variant: record.languageTag,
-          continuity: {
+          // sequenceIndex=0 means the source supplied no chapter order.
+          // Preserve work-level split isolation, but do not fabricate prior-page
+          // context or offsets from an unknown ordering.
+          ...(assignment.sequenceIndex > 0 ? { continuity: {
             continuityId: assignment.workId,
             sequenceIndex: assignment.sequenceIndex,
             sequenceOffset: assignment.sequenceBaseOffset + span.offset
-          },
+          } } : {}),
           provenance: {
             origin: "external-corpus", sourceId: "wikimedia-wikisource",
             workId: assignment.workId, release: record.datasetVersion,
@@ -418,6 +476,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
             jurisdiction: source.rightsReview.jurisdiction,
             purpose: assignment.split === "train" ? "training" :
               assignment.split === "calibration" ? "calibration" : "evaluation",
+            sequenceOrderKnown: assignment.sequenceIndex > 0,
             split: assignment.split
           },
           rightsManifest: {
@@ -445,10 +504,11 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
             attributionRequired, ...(attributionRequired ? { attributionText } : {})
           },
           annotationProvenance: {
-            status: "weak", method: "COMPRENSION-30 multilingual narrative cue weak labels v1",
+            status: "weak", method: "COMPRENSION-30 narrative cue and prior-context lexical anchor weak labels v4",
+            ruleId: memoryRuleId,
             licenseId: "project-owned-internal", rightsVerified: true,
             rightsEvidenceUrl: RIGHTS_EVIDENCE_CODE_URL,
-            reviewerReference: "COMPRENSION30-project-owned-weak-label-generator-v1",
+            reviewerReference: "COMPRENSION30-project-owned-memory-weak-label-generator-v3",
             reviewedAt: reviewDate
           },
           ...(record.languageTag !== record.baseLanguage ? { variantReview: source.variantReview } : {})
@@ -467,6 +527,21 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
     cappedTaskCounts[example.task] += 1;
     cappedLabelCounts[example.task][example.label === "signal-present" ? "present" : "absent"] += 1;
   }
+  const memoryWeakLabelSourcesBySplit = Object.create(null);
+  const memoryWeakLabelSourcesByLanguageVariant = Object.create(null);
+  for (const example of cappedExamples.filter(item => item.task === "memory")) {
+    const split = example.provenance.split;
+    const ruleId = example.annotationProvenance.ruleId ?? "unspecified";
+    const pairKey = split + "/" + example.language + "/" + example.variant;
+    const increment = (container, key) => {
+      const entry = container[key] ??= Object.create(null);
+      const counts = entry[ruleId] ??= { examples: 0, positive: 0, negative: 0 };
+      counts.examples += 1;
+      counts[example.label === "signal-present" ? "positive" : "negative"] += 1;
+    };
+    increment(memoryWeakLabelSourcesBySplit, split);
+    increment(memoryWeakLabelSourcesByLanguageVariant, pairKey);
+  }
   const contactRedactions = records.reduce((summary, record) => {
     const item = record.contactRedactions ?? {};
     summary.emailMatches += Number.isSafeInteger(item.emailMatches) ? item.emailMatches : 0;
@@ -482,6 +557,11 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
     datasetVersion: sequenceManifest.datasetVersion,
     sourceRecords: records.length,
     works: workIds.size,
+    continuityEvidence: sequenceManifest.continuityEvidence ?? null,
+    memoryContinuityEvaluation: sequenceManifest.memoryContinuityEvaluation ?? {
+      status: "not-evaluable-missing-structural-continuity-evidence",
+      evidenceType: "structural-sequence-availability-not-semantic-memory-or-human-gold"
+    },
     examplesBeforeCap: examples.length,
     examples: cappedExamples.length,
     sampling: {
@@ -501,7 +581,17 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
     ])),
     languages: languageCounts,
     variants: variantCounts,
-    annotationQuality: "project-generated-weak-cue-labels-not-human-gold",
+    annotationQuality: "project-generated-weak-cue-and-prior-context-lexical-anchor-labels-not-human-gold",
+    memoryWeakLabeling: {
+      method: "for explicit ordered prior narrative context, memory cue OR distinctive lexical anchor shared by the exact sampled prior/current context; cue-only when no prior order is known",
+      ruleVersion: "memory-cue-plus-sampled-prior-context-lexical-anchor-v4",
+      contextSampler: { maxTokens: 94, modelMaxTokens: 96, languageConditionTokens: 2, strategy: "recent-tail-v1", source: "sampleNarrativeContextParts", priorContextSource: "all-explicit-prior-pages-plus-earlier-current-page-spans", ordering: ["sequenceIndex", "sequenceBaseOffset"], mirrorsEngineContinuityContext: true },
+      semanticEntityResolution: false,
+      humanGold: false,
+      sourceTextSynthesized: false,
+      sourcesBySplit: memoryWeakLabelSourcesBySplit,
+      sourcesBySplitLanguageVariant: memoryWeakLabelSourcesByLanguageVariant
+    },
     privacy: {
       rawTextInReport: false,
       humanReview: "not-required",
@@ -607,7 +697,7 @@ async function assertOutsideRepository(filename, label) {
   return absolute;
 }
 function parseJsonl(source) {
-  const lines = source.split(/\r?\n/u);
+  const lines = source.split(/\r\n|[\n\r]/u);
   if (lines.at(-1) === "") lines.pop();
   if (!lines.length) fail("JSONL de Area2 vacío.");
   return lines.map((line, index) => {

@@ -36,6 +36,8 @@ export interface NarrativeNeuralProvenance {
   readonly rightsVerified: boolean;
   readonly rightsEvidenceUrl?: string;
   readonly jurisdiction?: string;
+  /** False only when the source does not establish chapter order; such examples carry no continuity state. */
+  readonly sequenceOrderKnown?: boolean;
   readonly purpose: "training" | "calibration" | "evaluation";
   readonly split: "train" | "calibration" | "test";
 }
@@ -49,6 +51,7 @@ export interface NarrativeNeuralExample {
   readonly variant: string;
   /** Ordered chapter/span identity for cross-document recurrent training. */
   readonly continuity?: { readonly continuityId: string; readonly sequenceIndex: number; readonly sequenceOffset?: number };
+  readonly annotationProvenance?: { readonly method?: string; readonly ruleId?: string };
   readonly provenance: NarrativeNeuralProvenance;
 }
 

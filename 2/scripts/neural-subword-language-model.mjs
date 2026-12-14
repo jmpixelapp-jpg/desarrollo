@@ -556,10 +556,45 @@ export function serializeNeuralSubwordLanguageModel(model) {
   });
 }
 
-function transformerForward(model, context) {
+function createTransformerWorkspace(model) {
+  const d = model.embeddingSize, t = model.contextLength, ff = model.hiddenSize, v = model.vocabularySize;
+  return {
+    x: new Float64Array(t * d),
+    q: new Float64Array(d),
+    k: new Float64Array(t * d),
+    value: new Float64Array(t * d),
+    scores: new Float64Array(t),
+    attention: new Float64Array(t),
+    attended: new Float64Array(d),
+    residual: new Float64Array(d),
+    ffHidden: new Float64Array(ff),
+    ffOutput: new Float64Array(d),
+    state: new Float64Array(d),
+    logits: new Float64Array(v),
+    probabilities: new Float64Array(v),
+    dState: new Float64Array(d),
+    dOutputWeights: new Float64Array(model.outputWeights.length),
+    dFeedForwardOut: new Float64Array(model.feedForwardOut.length),
+    dFeedForwardOutBias: new Float64Array(d),
+    dFeedForwardHidden: new Float64Array(ff),
+    dResidual: new Float64Array(d),
+    dFeedForwardIn: new Float64Array(model.feedForwardIn.length),
+    dFeedForwardBias: new Float64Array(ff),
+    dAttentionWeights: new Float64Array(t),
+    dScores: new Float64Array(t),
+    dQuery: new Float64Array(d),
+    dKey: new Float64Array(t * d),
+    dValue: new Float64Array(t * d),
+    dQueryWeights: new Float64Array(model.queryWeights.length),
+    dKeyWeights: new Float64Array(model.keyWeights.length),
+    dValueWeights: new Float64Array(model.valueWeights.length),
+    dX: new Float64Array(t * d)
+  };
+}
+function transformerForward(model, context, workspace = createTransformerWorkspace(model)) {
   const { embeddingSize: d, contextLength: t, hiddenSize: ff, vocabularySize: v } = model;
-  const x = new Float64Array(t * d);
-  const q = new Float64Array(d), k = new Float64Array(t * d), value = new Float64Array(t * d);
+  const { x, q, k, value, scores, attention, attended, residual, ffHidden,
+    ffOutput, state, logits, probabilities } = workspace;
   for (let p = 0; p < t; p += 1) {
     const tokenOffset = context[p] * d;
     for (let j = 0; j < d; j += 1) {
@@ -586,69 +621,63 @@ function transformerForward(model, context) {
       value[p * d + out] = vSum;
     }
   }
-  const scores = new Float64Array(t);
-  const scale = 1 / Math.sqrt(d);
+  const scoresScale = 1 / Math.sqrt(d);
   for (let p = 0; p < t; p += 1) {
     let dot = 0;
     for (let j = 0; j < d; j += 1) dot += q[j] * k[p * d + j];
-    scores[p] = dot * scale;
+    scores[p] = dot * scoresScale;
   }
   let maxScore = -Infinity;
   for (const score of scores) maxScore = Math.max(maxScore, score);
-  const attention = new Float64Array(t);
   let attentionTotal = 0;
   for (let p = 0; p < t; p += 1) {
     attention[p] = Math.exp(Math.max(-40, scores[p] - maxScore));
     attentionTotal += attention[p];
   }
   for (let p = 0; p < t; p += 1) attention[p] /= attentionTotal;
-  const attended = new Float64Array(d);
+  attended.fill(0);
   for (let p = 0; p < t; p += 1) {
     for (let j = 0; j < d; j += 1) attended[j] += attention[p] * value[p * d + j];
   }
-  const residual = new Float64Array(d);
   for (let j = 0; j < d; j += 1) residual[j] = x[qOffset + j] + attended[j];
-  const ffHidden = new Float64Array(ff);
   for (let h = 0; h < ff; h += 1) {
     let sum = model.feedForwardBias[h];
     for (let j = 0; j < d; j += 1) sum += residual[j] * model.feedForwardIn[j * ff + h];
     ffHidden[h] = Math.tanh(sum);
   }
-  const ffOutput = new Float64Array(d);
   for (let j = 0; j < d; j += 1) {
     let sum = model.feedForwardOutBias[j];
     for (let h = 0; h < ff; h += 1) sum += ffHidden[h] * model.feedForwardOut[h * d + j];
     ffOutput[j] = sum;
   }
-  const state = new Float64Array(d);
   for (let j = 0; j < d; j += 1) state[j] = residual[j] + ffOutput[j];
-  const logits = new Float64Array(v);
   for (let token = 0; token < v; token += 1) {
     let sum = model.outputBias[token];
     for (let j = 0; j < d; j += 1) sum += state[j] * model.outputWeights[token * d + j];
     logits[token] = sum;
   }
-  return { x, q, k, value, attention, attended, residual, ffHidden, ffOutput, state, probabilities: softmax(logits) };
+  softmax(logits, probabilities);
+  return workspace;
 }
-function transformerTrainStep(model, sample, learningRate) {
+function transformerTrainStep(model, sample, learningRate, workspace) {
   const { context, target } = sample;
-  const cache = transformerForward(model, context);
+  const cache = transformerForward(model, context, workspace);
   const d = model.embeddingSize, t = model.contextLength, ff = model.hiddenSize, v = model.vocabularySize;
   const dLogits = cache.probabilities;
   const loss = -Math.log(Math.max(1e-12, dLogits[target]));
   dLogits[target] -= 1;
-  const dState = new Float64Array(d);
-  const dOutputWeights = new Float64Array(model.outputWeights.length);
+  const { dState, dOutputWeights, dFeedForwardOut, dFeedForwardOutBias,
+    dFeedForwardHidden, dResidual, dFeedForwardIn, dFeedForwardBias,
+    dAttentionWeights, dScores, dQuery, dKey, dValue, dQueryWeights,
+    dKeyWeights, dValueWeights, dX } = workspace;
+  dState.fill(0);
   for (let token = 0; token < v; token += 1) {
     for (let j = 0; j < d; j += 1) {
       dOutputWeights[token * d + j] = dLogits[token] * cache.state[j];
       dState[j] += model.outputWeights[token * d + j] * dLogits[token];
     }
   }
-  const dFeedForwardOut = new Float64Array(model.feedForwardOut.length);
-  const dFeedForwardOutBias = new Float64Array(d);
-  const dFeedForwardHidden = new Float64Array(ff);
-  const dResidual = new Float64Array(d);
+  dFeedForwardHidden.fill(0);
   for (let j = 0; j < d; j += 1) {
     dFeedForwardOutBias[j] = dState[j];
     dResidual[j] = dState[j];
@@ -657,8 +686,6 @@ function transformerTrainStep(model, sample, learningRate) {
       dFeedForwardHidden[h] += model.feedForwardOut[h * d + j] * dState[j];
     }
   }
-  const dFeedForwardIn = new Float64Array(model.feedForwardIn.length);
-  const dFeedForwardBias = new Float64Array(ff);
   for (let h = 0; h < ff; h += 1) {
     const dz = dFeedForwardHidden[h] * (1 - cache.ffHidden[h] ** 2);
     dFeedForwardBias[h] = dz;
@@ -667,19 +694,15 @@ function transformerTrainStep(model, sample, learningRate) {
       dResidual[j] += model.feedForwardIn[j * ff + h] * dz;
     }
   }
-  const dAttention = new Float64Array(d);
-  const dAttentionWeights = new Float64Array(t);
+  dAttentionWeights.fill(0);
   for (let p = 0; p < t; p += 1) {
     for (let j = 0; j < d; j += 1) dAttentionWeights[p] += dResidual[j] * cache.value[p * d + j];
   }
   let weightedAttentionGradient = 0;
   for (let p = 0; p < t; p += 1) weightedAttentionGradient += cache.attention[p] * dAttentionWeights[p];
-  const dScores = new Float64Array(t);
   for (let p = 0; p < t; p += 1) dScores[p] = cache.attention[p] * (dAttentionWeights[p] - weightedAttentionGradient);
-  const dQuery = new Float64Array(d);
-  const dKey = new Float64Array(t * d);
-  const dValue = new Float64Array(t * d);
   const scale = 1 / Math.sqrt(d);
+  dQuery.fill(0);
   for (let p = 0; p < t; p += 1) {
     for (let j = 0; j < d; j += 1) {
       dQuery[j] += dScores[p] * cache.k[p * d + j] * scale;
@@ -687,10 +710,9 @@ function transformerTrainStep(model, sample, learningRate) {
       dValue[p * d + j] = cache.attention[p] * dResidual[j];
     }
   }
-  const dQueryWeights = new Float64Array(model.queryWeights.length);
-  const dKeyWeights = new Float64Array(model.keyWeights.length);
-  const dValueWeights = new Float64Array(model.valueWeights.length);
-  const dX = new Float64Array(t * d);
+  dKeyWeights.fill(0);
+  dValueWeights.fill(0);
+  dX.fill(0);
   const lastOffset = (t - 1) * d;
   for (let j = 0; j < d; j += 1) dX[lastOffset + j] += dResidual[j];
   for (let input = 0; input < d; input += 1) {
@@ -795,6 +817,7 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
       lossByEpoch: []
     }
   };
+  const trainingWorkspace = createTransformerWorkspace(model);
   for (let epoch = 0; epoch < config.epochs; epoch += 1) {
     const order = samples.map((_, index) => index);
     for (let i = order.length - 1; i > 0; i -= 1) {
@@ -802,7 +825,7 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
       [order[i], order[j]] = [order[j], order[i]];
     }
     let loss = 0;
-    for (const index of order) loss += transformerTrainStep(model, samples[index], config.learningRate);
+    for (const index of order) loss += transformerTrainStep(model, samples[index], config.learningRate, trainingWorkspace);
     model.training.lossByEpoch.push(loss / samples.length);
   }
   model.training.languages = [...new Set(trainingDocuments.map(item => item.language))].sort();
@@ -843,8 +866,9 @@ export function evaluateNeuralSubwordTransformer(tokenizer, model, documents, op
     "Transformer o versión de tokenizador incompatible.");
   const samples = samplesForDocuments(tokenizer, model, documents, options);
   let loss = 0, correct = 0, targetUtf8Bytes = 0;
+  const workspace = createTransformerWorkspace(model);
   for (const sample of samples) {
-    const probabilities = transformerForward(model, sample.context).probabilities;
+    const probabilities = transformerForward(model, sample.context, workspace).probabilities;
     let best = 0;
     for (let i = 1; i < probabilities.length; i += 1) if (probabilities[i] > probabilities[best]) best = i;
     if (best === sample.target) correct += 1;
@@ -880,8 +904,9 @@ export function generateNeuralSubwordTransformerText(tokenizer, model, prompt, o
     encoded[encoded.length - model.contextLength + i] ?? BOS);
   const random = randomGenerator(options.seed ?? 30121027);
   const generated = [];
+  const workspace = createTransformerWorkspace(model);
   for (let step = 0; step < maxTokens; step += 1) {
-    const probabilities = transformerForward(model, context).probabilities;
+    const probabilities = transformerForward(model, context, workspace).probabilities;
     const scaled = new Float64Array(probabilities.length);
     let total = 0;
     for (let i = 0; i < probabilities.length; i += 1) {

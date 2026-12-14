@@ -745,11 +745,16 @@ if (subwordTrainingLanguages.size !== 30 || subwordTrainingVariants.size !== 97)
 const encodedSubwordTrainingDocuments = encodeNeuralSubwordTrainingDocuments(
   subwordTokenizer, subwordTrainingDocuments
 );
+const subwordCheckpointId = "bpe-mlp-selected";
+const priorSubwordCheckpoint = neuralCheckpointStore.load(subwordCheckpointId);
 const subwordModel = trainNeuralSubwordLanguageModel(subwordTokenizer, subwordTrainingDocuments, {
   embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 3,
   learningRate: 0.025, maxSamples: 48000, perDocumentLimit: 64,
   perLocaleSampleLimit: 1600, perLanguageSampleLimit: 1600, seed: 30121026,
-  balanceSourceFamilies: true, encodedDocuments: encodedSubwordTrainingDocuments
+  balanceSourceFamilies: true, encodedDocuments: encodedSubwordTrainingDocuments,
+  checkpointId: subwordCheckpointId,
+  resumeCheckpoint: priorSubwordCheckpoint,
+  onEpochCheckpoint: checkpoint => neuralCheckpointStore.save(subwordCheckpointId, checkpoint)
 });
 const subwordTrainingSourceCoverage = summarizeTrainingSampleSourceCoverage(
   subwordTrainingDocuments, subwordModel.training
@@ -824,11 +829,16 @@ function subwordMacro(groups) {
     groupsWithByteMetrics: values.filter(item => Number.isFinite(item.bitsPerByte) && item.targetUtf8Bytes > 0).length
   };
 }
+const transformerCheckpointId = "bpe-transformer-selected";
+const priorTransformerCheckpoint = neuralCheckpointStore.load(transformerCheckpointId);
 const transformerModel = trainNeuralSubwordTransformer(subwordTokenizer, subwordTrainingDocuments, {
   embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 3,
   learningRate: 0.015, maxSamples: 48000, perDocumentLimit: 64,
   perLocaleSampleLimit: 1600, perLanguageSampleLimit: 1600, seed: 30121026,
-  balanceSourceFamilies: true, encodedDocuments: encodedSubwordTrainingDocuments
+  balanceSourceFamilies: true, encodedDocuments: encodedSubwordTrainingDocuments,
+  checkpointId: transformerCheckpointId,
+  resumeCheckpoint: priorTransformerCheckpoint,
+  onEpochCheckpoint: checkpoint => neuralCheckpointStore.save(transformerCheckpointId, checkpoint)
 });
 const transformerTrainingSourceCoverage = summarizeTrainingSampleSourceCoverage(
   subwordTrainingDocuments, transformerModel.training

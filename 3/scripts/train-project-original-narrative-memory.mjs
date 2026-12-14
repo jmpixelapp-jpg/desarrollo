@@ -30,8 +30,33 @@ if(documents.some(item=>item.origin!=="project-created"||
   throw new Error("El experimento solo admite escritura original del proyecto; no admite fuentes externas, terceros ni gold simulado.");
 }
 const splitDocuments=rebalanceArea2OriginalWritingSplits(documents);
-const originalExamples=splitDocuments.flatMap(annotateArea2OriginalWriting);
-const allSequenceExamples=splitDocuments.flatMap(annotateArea2OriginalWritingSequences);
+const initialSequenceExamples=splitDocuments.flatMap(annotateArea2OriginalWritingSequences);
+const initialTrainingPairs=new Set(splitDocuments.filter(item=>item.partition==="development")
+  .map(item=>item.baseLanguage+"/"+item.variantTag));
+const initialSupportedSequences=initialSequenceExamples.filter(item=>
+  initialTrainingPairs.has(item.language+"/"+item.variant));
+const initialMemory=buildNarrativeNeuralWeakMemoryRetrievalRecords(initialSupportedSequences,{
+  maxPriorFragments:12,maxTokensPerSpan:96,
+  maxQueriesPerSplit:{train:128,calibration:32,test:32},
+  allowProjectOriginalWeakLabels:true
+});
+const existingCalibrationPositives=initialMemory.records.filter(record=>
+  record.split==="calibration"&&record.answerable===true).length;
+const trainingDocumentsByPair=new Map();
+for(const item of splitDocuments.filter(item=>item.partition==="development")){
+  const key=item.baseLanguage+"/"+item.variantTag;
+  trainingDocumentsByPair.set(key,(trainingDocumentsByPair.get(key)??0)+1);
+}
+const targetCalibrationPositives=8;
+const neededCalibrationPositives=Math.max(0,targetCalibrationPositives-existingCalibrationPositives);
+const reservedCalibrationWorkIds=new Set(initialMemory.records
+  .filter(record=>record.split==="train"&&record.answerable===true&&
+    (trainingDocumentsByPair.get(record.language+"/"+record.variant)??0)>1)
+  .slice(0,neededCalibrationPositives).map(record=>record.workId));
+const memorySplitDocuments=splitDocuments.map(item=>
+  reservedCalibrationWorkIds.has(item.documentId)?{...item,partition:"validation"}:item);
+const originalExamples=memorySplitDocuments.flatMap(annotateArea2OriginalWriting);
+const allSequenceExamples=memorySplitDocuments.flatMap(annotateArea2OriginalWritingSequences);
 const originalTrainingExamples=originalExamples.filter(item=>item.provenance.split==="train");
 const trainingPairs=new Set(originalTrainingExamples.map(item=>item.language+"/"+item.variant));
 const supportedExamples=allSequenceExamples.filter(item=>trainingPairs.has(item.language+"/"+item.variant));
@@ -105,6 +130,13 @@ const report={
       return language!==variant;
     }).length,
     note:"Solo se entrenan pares idioma-variante que ya pertenecen a la partición train; los tags sin entrenamiento siguen fuera del codificador."
+  },
+  memoryCalibrationSelection:{
+    strategy:"reserve-train-only-positive-works-for-heldout-memory-calibration-v1",
+    requestedAnswerableQueries:targetCalibrationPositives,
+    preexistingAnswerableCalibrationQueries:existingCalibrationPositives,
+    movedWorks:reservedCalibrationWorkIds.size,
+    testWorksMoved:0
   },
   sequenceExamples:{
     total:allSequenceExamples.length,

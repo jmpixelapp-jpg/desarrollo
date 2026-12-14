@@ -155,38 +155,49 @@ test("uses explicit workTitle and chapterOrder for non-Latin chapter names", () 
   assert.equal(manifest.records[1].sequenceBaseOffset, 2_000_000_000);
 });
 
-test("preserves a preferred calibration work when new languages add larger held-out works", () => {
-  const languageRecord = (index, language, title, length) => {
+test("preserves prior work splits and assigns only new Bengali works to the new holdout", () => {
+  const languageRecord = (index, language, title, length, split = null, creator = "Author " + index) => {
     const item = record(index, "Narrative passage with prior events. ".repeat(Math.ceil(length / 36)).slice(0, length));
     item.baseLanguage = language;
     item.languageTag = language;
-    item.creator = "Author " + index;
+    item.creator = creator;
     item.title = title;
     item.sourceUrl = "https://" + language + ".wikisource.org/wiki/" + encodeURIComponent(title);
     item.wikisource.sourceEdition = language;
+    item.preassignedSplit = split;
     return item;
   };
   const records = [
-    languageRecord(601, "ja", "Japanese long work", 1000),
-    languageRecord(602, "ja", "Japanese preferred work", 100),
-    languageRecord(603, "th", "Thai long work", 700),
-    languageRecord(604, "th", "Thai short work", 200),
-    languageRecord(605, "zh", "Chinese long work", 900),
-    languageRecord(606, "zh", "Chinese short work", 300)
+    languageRecord(601, "ja", "Japanese long work", 1000, "train"),
+    languageRecord(602, "ja", "Japanese preferred work", 100, "calibration"),
+    languageRecord(603, "th", "Thai held-out work", 700, "test"),
+    languageRecord(604, "th", "Thai train work", 200, "train"),
+    languageRecord(605, "zh", "Chinese held-out work", 900, "test"),
+    languageRecord(606, "zh", "Chinese train work", 300, "train"),
+    languageRecord(607, "bn", "Durgeshnandini", 400, "train", "Bankim Chandra Chattopadhyay"),
+    languageRecord(608, "bn", "Borodidi", 500, null, "Sharat Chandra Chattopadhyay"),
+    languageRecord(609, "bn", "Devdas", 200, null, "Sharat Chandra Chattopadhyay")
   ];
   const preferred = "wikisource-work-" + createHash("sha256")
     .update("ja|author 602|japanese preferred work", "utf8").digest("hex").slice(0, 24);
   for (const item of records) item.preferredCalibrationWorkId = preferred;
   const manifest = createWikisourceSequenceManifest(records, "2026-12-14");
   assert.equal(manifest.calibrationWorkId, preferred);
+  assert.equal(manifest.splitPolicy.strategy, "pinned-work-splits-v1");
   assert.equal(manifest.splitPolicy.preferredCalibrationWorkId, preferred);
+  assert.equal(manifest.splitPolicy.pinnedWorkCount, 7);
   assert.equal(manifest.splitPolicy.calibrationLanguage, "ja");
-  assert.deepEqual(manifest.splitPolicy.heldOutLanguages, ["th", "zh"]);
-  const calibration = manifest.records.find(item => item.workId === preferred);
-  assert.equal(calibration.split, "calibration");
-  assert.equal(manifest.privacyReviews.find(item => item.workId === preferred).split, "calibration");
+  assert.deepEqual(manifest.splitPolicy.heldOutLanguages, ["bn","th","zh"]);
+  const byTitle = new Map(manifest.records.map(item => [item.title, item.split]));
+  assert.equal(byTitle.get("Japanese preferred work"), "calibration");
+  assert.equal(byTitle.get("Thai held-out work"), "test");
+  assert.equal(byTitle.get("Chinese held-out work"), "test");
+  assert.equal(byTitle.get("Durgeshnandini"), "train");
+  assert.equal(byTitle.get("Borodidi"), "test");
+  assert.equal(byTitle.get("Devdas"), "train");
+  assert.deepEqual(manifest.privacyReviews.find(item => item.workId === preferred).split, "calibration");
+  assert.equal(manifest.privacyReviews.filter(item => item.split === "test").length, 3);
 });
-
 test("reports actual prior-chapter coverage separately for train and test", () => {
   const records = [];
   const addChapter = (index, creator, title, length) => {

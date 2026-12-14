@@ -561,7 +561,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
     variants: variantCounts,
     annotationQuality: "project-generated-weak-cue-and-cross-chapter-lexical-anchor-labels-not-human-gold",
     memoryWeakLabeling: {
-      method: "memory cue OR distinctive lexical anchor repeated from an explicitly ordered prior chapter",
+      method: "memory cue OR distinctive lexical anchor repeated from the nearest preceding explicitly ordered chapter",
       ruleVersion: "memory-cue-plus-cross-chapter-lexical-anchor-v1",
       semanticEntityResolution: false,
       humanGold: false,

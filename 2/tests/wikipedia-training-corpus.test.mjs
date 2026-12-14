@@ -7,6 +7,7 @@ import {
   acquireWikipediaTrainingCorpus,
   buildWikipediaApiUrl,
   classifyWikipediaSiteLicense,
+  classifyWikipediaPageLanguage,
   prepareWikipediaApiPage
 } from "../scripts/acquire-wikipedia-training-corpus.mjs";
 import { assertArea2WikipediaPreparedRecords } from "../scripts/external-training-source-policy.mjs";
@@ -29,7 +30,7 @@ function pageFor(language, index = 1) {
     ns: 0,
     pageid: 1000 + index,
     title,
-    pagelanguage: language,
+    pagelanguage: language === "no" ? "nb" : language,
     contentmodel: "wikitext",
     fullurl: "https://" + language + ".wikipedia.org/wiki/" + encodeURIComponent(title).replaceAll("%20", "_"),
     extract: bodyFor(language),
@@ -74,6 +75,23 @@ test("site rightsinfo accepts only explicit CC BY-SA 3.0 or 4.0", () => {
     url: "https://example.org/licenses/by-sa/4.0/"
   }).status, "blocked");
   assert.equal(classifyWikipediaSiteLicense(null).status, "blocked");
+});
+
+test("maps only the no-to-nb Wikipedia content-language alias while preserving provenance", () => {
+  assert.deepEqual(classifyWikipediaPageLanguage("en", "en"), {
+    accepted: true, mapping: "exact-wiki-language-code"
+  });
+  assert.deepEqual(classifyWikipediaPageLanguage("no", "nb"), {
+    accepted: true, mapping: "no-base-to-nb-wikipedia-content-language"
+  });
+  assert.equal(classifyWikipediaPageLanguage("no", "nn").accepted, false);
+  assert.equal(classifyWikipediaPageLanguage("zh", "zh-hant").accepted, false);
+  const prepared = prepareWikipediaApiPage("no", pageFor("no"), rights40, "2026-12-13T12:00:00.000Z");
+  assert.equal(prepared.accepted, true);
+  assert.equal(prepared.record.baseLanguage, "no");
+  assert.equal(prepared.record.languageTag, "no");
+  assert.equal(prepared.record.sourceWikiLanguageCode, "nb");
+  assert.equal(prepared.record.sourceLanguageMapping, "no-base-to-nb-wikipedia-content-language");
 });
 
 test("page preparation pins language, revision, license, source and history attribution", () => {

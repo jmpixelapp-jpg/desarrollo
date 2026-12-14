@@ -227,7 +227,7 @@ jobs:
             throw new Error("Legacy work split lock is not valid or does not preserve the pinned calibration work.");
           }
           const pageSplits = new Map(lock.pageAssignments.map(item => [item.pageId, item.split]));
-          const lines = (await readFile(rawPath, "utf8")).split(/\\r?\\n/u).filter(Boolean);
+          const lines = (await readFile(rawPath, "utf8")).split(/\r?\n/u).filter(Boolean);
           let applied = 0;
           const records = lines.map(line => {
             const record = JSON.parse(line);
@@ -243,7 +243,7 @@ jobs:
           if (applied !== 35 || records.length !== 61) {
             throw new Error("Expected to pin all 35 legacy pages while leaving exactly 26 new pages unassigned.");
           }
-          await writeFile(rawPath, records.join("\\n") + "\\n", { mode: 0o600 });
+          await writeFile(rawPath, records.join("\n") + "\n", { mode: 0o600 });
           console.log(JSON.stringify({ status: "legacy-splits-applied", applied, newUnassigned: records.length - applied }));
           NODE
 

@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { sampleNarrativeContextParts } from "../dist/narrative-neural-sequence-engine.js";
 import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
 
 function example(id,task,label,split="train",workId=id){
@@ -702,6 +703,21 @@ test("threads the exact locale through recurrent memory chunking",()=>{
   });
   const state=model.advanceMemory("他走进房间然后关上门".repeat(8),"zh","zh-Hans");
   assert.ok(state.processedChunks>1,"locale-aware segmentation must retain recurrent chunk boundaries");
+});
+
+
+test("exposes exact prior/current token parts without changing the flattened sequence",()=>{
+  const prior=Array.from({length:30},(_,index)=>"memory"+index).join(" ");
+  const current=Array.from({length:20},(_,index)=>"chapter"+index).join(" ");
+  for(const strategy of ["recent-tail-v1","global-plus-recent-v2"]){
+    const parts=sampleNarrativeContextParts(prior,current,12,"en",strategy);
+    const flattened=sampleNarrativeContextTokens(prior,current,12,"en",strategy);
+    assert.deepEqual([...parts.priorTokens,...parts.currentTokens],flattened);
+    assert.equal(parts.priorTokens.length+parts.currentTokens.length,12);
+    assert.ok(parts.priorTokens.length>0);
+    assert.ok(parts.currentTokens.length>0);
+    assert.equal(parts.currentTokens.at(-1),sampleNarrativeSequenceTokens(current,parts.currentTokens.length,"en").at(-1));
+  }
 });
 
 test("uses Unicode property escapes in the deterministic fallback when Intl.Segmenter rejects a locale",()=>{

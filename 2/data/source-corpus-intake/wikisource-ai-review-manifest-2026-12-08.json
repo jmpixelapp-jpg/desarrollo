@@ -1123,7 +1123,7 @@
     }
   ],
   "splitPolicy": {
-    "strategy": "preserve-calibration-work-across-dataset-extensions",
+    "strategy": "pinned-work-splits-v1",
     "preferredCalibrationWorkId": "wikisource-work-fa79f3e705c79c74412cc0c4"
   }
 }

@@ -68,6 +68,18 @@ jobs:
               report.calibrationExamples <= 0 || report.evaluationExamples <= 0 ||
               report.externalExamples !== 0 || report.goldEvaluation !== false ||
               report.productionEligible !== false ||
+              !report.memoryRetrieval || report.memoryRetrieval.status !== "joint-retrieval-to-encoder-bptt-completed" ||
+              report.memoryRetrieval.labelQuality !== "weak-label" ||
+              report.memoryRetrieval.goldEvaluation !== false || report.memoryRetrieval.productionEligible !== false ||
+              report.memoryRetrieval.generatedBySplit?.train < 2 ||
+              report.memoryRetrieval.generatedBySplit?.calibration < 1 ||
+              report.memoryRetrieval.generatedBySplit?.test < 1 ||
+              report.memoryRetrieval.trainingPositiveQueries < 1 ||
+              report.memoryRetrieval.trainingPairExamples < 4 ||
+              report.memoryRetrieval.encoderUpdate?.supervisedStates !== report.memoryRetrieval.trainingPairExamples ||
+              !Number.isFinite(report.memoryRetrieval.noAnswerThreshold) ||
+              !Number.isFinite(report.memoryRetrieval.test?.negativeLogLikelihood) ||
+              !Number.isFinite(report.memoryRetrieval.test?.queryAccuracy) ||
               !report.optimizer || report.optimizer.algorithm !== "online-sgd-global-l2-gradient-clipping-v1" ||
               !Number.isFinite(report.optimizer.gradientClipNorm) ||
               !Number.isFinite(report.optimizer.meanGradientNorm) ||

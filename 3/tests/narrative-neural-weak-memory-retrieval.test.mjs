@@ -11,7 +11,7 @@ function example(workId,split,sequenceIndex,text,sequenceOffset=sequenceIndex*12
       canonicalWorkId:"canonical-"+workId,release:"fixture-release",licenseId:"CC0",
       rightsVerified:true,rightsEvidenceUrl:"https://example.invalid/rights",sequenceOrderKnown:true,
       purpose,split},
-    continuity:{continuityId:workId,sequenceIndex,sequenceOffset}
+    continuity:{continuityId:workId,sequenceIndex,...(sequenceOffset===null?{}:{sequenceOffset})}
   };
 }
 test("weak memory generator emits one traceable lexical-anchor fact and a real distractor per split",()=>{
@@ -67,4 +67,18 @@ test("weak memory generator refuses ordered spans without per-work rights eviden
   bad.provenance.rightsVerified=false;
   assert.throws(()=>buildNarrativeNeuralWeakMemoryRetrievalRecords([bad]),
     /derechos revisados y evidencia HTTPS/u);
+});
+
+
+test("weak memory generator preserves verified source order when intra-chapter offsets are absent",()=>{
+  const workId="weak-memory-no-offset-work";
+  const examples=[
+    example(workId,"train",0,"Mara guarda la llave de bronce.",null),
+    example(workId,"train",0,"El barco cruza el océano.",null),
+    example(workId,"train",1,"Mara recuerda la llave de bronce.",null)
+  ];
+  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples);
+  assert.equal(result.records.length,1);
+  assert.equal(result.records[0].answerable,true);
+  assert.equal(result.records[0].query.sequenceIndex,2);
 });

@@ -117,8 +117,9 @@ export interface NarrativeNeuralMemoryQueryDecisionHead {
   readonly format:"comprension30-memory-query-decision-head-v1";
   readonly featureNames:readonly string[]; readonly means:readonly number[]; readonly scales:readonly number[];
   readonly weights:readonly number[]; readonly bias:number;
-  readonly training:Readonly<{fitSplit:"train";queries:number;answerableQueries:number;unanswerableQueries:number;
-    iterations:number;learningRate:number;l2:number;initialLoss:number;finalLoss:number}>;
+  readonly training:Readonly<{fitSplit:"train";mode:"optimized"|"single-class-prior";queries:number;
+    answerableQueries:number;unanswerableQueries:number;iterations:number;learningRate:number;l2:number;
+    initialLoss:number;finalLoss:number}>;
 }
 export interface NarrativeNeuralMemoryQueryTrainingRow {
   readonly scores:readonly number[]; readonly answer:boolean; readonly split:"train"|"calibration"|"test";
@@ -148,7 +149,6 @@ export function trainNarrativeNeuralMemoryQueryDecisionHead(
     row.scores.every((value:number)=>Number.isFinite(value)&&value>=0&&value<=1)),
     "La cabeza de decisión solo admite consultas y puntuaciones de la partición train.");
   const positives=rows.filter(row=>row.answer).length,negatives=rows.length-positives;
-  invariant(positives>0&&negatives>0,"La cabeza de decisión requiere consultas train contestables y no contestables.");
   const matrix=rows.map(row=>buildNarrativeNeuralMemoryQueryFeatures(row.scores));
   const dimensions=NARRATIVE_NEURAL_MEMORY_QUERY_FEATURE_NAMES.length;
   const means=Array.from({length:dimensions},(_,column)=>matrix.reduce((sum,row)=>sum+row[column]!,0)/matrix.length);
@@ -161,6 +161,16 @@ export function trainNarrativeNeuralMemoryQueryDecisionHead(
   invariant(Number.isSafeInteger(iterations)&&iterations>=50&&iterations<=2000&&
     Number.isFinite(learningRate)&&learningRate>0&&learningRate<=0.5&&
     Number.isFinite(l2)&&l2>=0&&l2<=10,"Hiperparámetros de la cabeza de decisión inválidos.");
+  if(positives===0||negatives===0){
+    const prior=positives>0?1-1e-6:1e-6;
+    const priorLoss=-(positives>0?Math.log(prior):Math.log(1-prior));
+    return Object.freeze({format:"comprension30-memory-query-decision-head-v1",
+      featureNames:NARRATIVE_NEURAL_MEMORY_QUERY_FEATURE_NAMES,means:Object.freeze(means),scales:Object.freeze(scales),
+      weights:Object.freeze(Array.from({length:dimensions},()=>0)),bias:Math.log(prior/(1-prior)),
+      training:Object.freeze({fitSplit:"train",mode:"single-class-prior",queries:rows.length,
+        answerableQueries:positives,unanswerableQueries:negatives,iterations:0,learningRate,l2,
+        initialLoss:priorLoss,finalLoss:priorLoss})});
+  }
   const classWeights=rows.map(row=>row.answer?rows.length/(2*positives):rows.length/(2*negatives));
   const weights=Array.from({length:dimensions},()=>0);let bias=0;
   const loss=()=>{
@@ -191,7 +201,7 @@ export function trainNarrativeNeuralMemoryQueryDecisionHead(
   return Object.freeze({format:"comprension30-memory-query-decision-head-v1",
     featureNames:NARRATIVE_NEURAL_MEMORY_QUERY_FEATURE_NAMES,means:Object.freeze(means),scales:Object.freeze(scales),
     weights:Object.freeze(weights),bias,
-    training:Object.freeze({fitSplit:"train",queries:rows.length,answerableQueries:positives,
+    training:Object.freeze({fitSplit:"train",mode:"optimized",queries:rows.length,answerableQueries:positives,
       unanswerableQueries:negatives,iterations,learningRate,l2,initialLoss,finalLoss})});
 }
 export function scoreNarrativeNeuralMemoryQueryDecisionHead(

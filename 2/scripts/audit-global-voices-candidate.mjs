@@ -167,6 +167,7 @@ function scanXml(xml) {
   const stack = [];
   let cursor = 0;
   let rootCount = 0;
+  let rootStarted = false;
   let rootClosed = false;
   let textCodeUnits = 0;
 
@@ -175,6 +176,8 @@ function scanXml(xml) {
     if (lt < 0) {
       const trailingText = xml.slice(cursor);
       validateXmlEntityReferences(trailingText);
+      invariant(rootStarted || trailingText.trim().length === 0,
+        "non-whitespace text appears before the XML root element.");
       invariant(!rootClosed || trailingText.trim().length === 0,
         "non-whitespace text appears after the XML root element.");
       textCodeUnits += xml.length - cursor;
@@ -182,6 +185,8 @@ function scanXml(xml) {
     }
     const textNode = xml.slice(cursor, lt);
     validateXmlEntityReferences(textNode);
+    invariant(rootStarted || textNode.trim().length === 0,
+      "non-whitespace text appears before the XML root element.");
     invariant(!rootClosed || textNode.trim().length === 0,
       "non-whitespace text appears after the XML root element.");
     textCodeUnits += lt - cursor;
@@ -192,6 +197,7 @@ function scanXml(xml) {
       continue;
     }
     if (xml.startsWith("<![CDATA[", lt)) {
+      invariant(stack.length > 0, "CDATA sections are only allowed inside the XML root.");
       const end = xml.indexOf("]]>", lt + 9);
       invariant(end >= 0, "unterminated CDATA section.");
       textCodeUnits += end - (lt + 9);
@@ -226,6 +232,7 @@ function scanXml(xml) {
     if (stack.length === 0) {
       invariant(!rootClosed, "multiple top-level XML root elements are not allowed.");
       rootCount += 1;
+      rootStarted = true;
     }
     let selfClosing = false;
     let startTagClosed = false;

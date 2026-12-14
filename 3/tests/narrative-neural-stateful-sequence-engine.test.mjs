@@ -5,7 +5,9 @@ import {
   NARRATIVE_NEURAL_SEQUENCE_TASKS,
   calculateNarrativeNeuralWeakLabelRankingMetrics,
   sampleNarrativeSequenceTokens,
-  NARRATIVE_NEURAL_STATE_CARRY_RATE_INITIAL
+  NARRATIVE_NEURAL_STATE_CARRY_RATE_INITIAL,
+  NARRATIVE_NEURAL_STATE_CARRY_INPUT_INITIAL_SCALE,
+  NARRATIVE_NEURAL_STATE_CARRY_RECURRENT_INITIAL_SCALE
 } from "../dist/narrative-neural-stateful-sequence-engine.js";
 
 function continuityExamples() {
@@ -64,7 +66,10 @@ test("stateful work-stream training carries recurrent state and BPTT across orde
   assert.ok(report.trainingOperations > 0);
   assert.ok(report.stateCarryGateInputWeightL2 >= 0);
   assert.equal(report.stateCarryRateInitialization, NARRATIVE_NEURAL_STATE_CARRY_RATE_INITIAL);
-  assert.ok(report.stateCarryGateRecurrentWeightL2 >= 0);
+  assert.equal(report.stateCarryGateInputInitializationScale, NARRATIVE_NEURAL_STATE_CARRY_INPUT_INITIAL_SCALE);
+  assert.equal(report.stateCarryGateRecurrentInitializationScale, NARRATIVE_NEURAL_STATE_CARRY_RECURRENT_INITIAL_SCALE);
+  assert.ok(report.stateCarryGateInputWeightL2 > 0);
+  assert.ok(report.stateCarryGateRecurrentWeightL2 > 0);
   assert.equal(report.gradientClippingNormalization, "mean-per-supervised-example-v1");
 });
 
@@ -137,6 +142,7 @@ test("state-carry gate diagnostics are finite, bounded and cover observed train 
   assert.ok(Number.isFinite(overall.mean) && overall.mean >= 0 && overall.mean <= 1);
   assert.ok(Number.isFinite(overall.min) && overall.min >= 0 && overall.min <= 1);
   assert.ok(Number.isFinite(overall.max) && overall.max >= 0 && overall.max <= 1);
+  assert.ok(overall.max > overall.min, "La compuerta inicializada por token/contexto debe mostrar variación observada.");
   assert.equal(overall.histogram.reduce((sum, count) => sum + count, 0), overall.hiddenValues);
   assert.ok(report.stateCarryRateMin >= 0 && report.stateCarryRateMin <= 1);
   assert.ok(report.stateCarryRateMax >= report.stateCarryRateMin && report.stateCarryRateMax <= 1);

@@ -267,7 +267,7 @@ jobs:
         if: ${{ always() && steps.train.outcome == 'success' }}
         run: |
           node --input-type=module <<'NODE'
-          import { readFile } from "node:fs/promises";
+          import { appendFile, readFile } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-private-artifacts/comprension30-neural-training-report.json", "utf8"));
           const sumCounts = counts => Object.values(counts ?? {}).reduce((sum,count) => sum + count, 0);
           if (!Number.isSafeInteger(report.trainingExamplesOriginal) ||

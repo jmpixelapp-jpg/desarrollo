@@ -1030,3 +1030,10 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - La prueba adicional de azerí `az-Latn` pasó junto con los casos turcos, fallback inválido y fallback sin `Intl.Segmenter`.
 - Los workflows de integración 2→3 y transversal de este intento volvieron a quedar cancelados por concurrencia; no se registran como aprobados.
 - El código y la suite de Área 3 están validados. PR #816 permanece draft/apilado; no se integra mientras los gates de integración aplicables no tengan resultado válido.
+
+
+### Cobertura adicional de casing lituano — 2026-12-14
+
+- Se añadió una regresión para la regla lituana de punto sobre i al minúsculizar una I mayúscula acentuada: `I\u0301` → `i\u0307\u0301` bajo `lt-LT`.
+- Área 3 workflow 49210360022 (run 9384) **SUCCESS**: type-check SUCCESS; suite **3.152 aprobadas, 0 fallidas, 4 omitidas** de 3.156.
+- Integraciones Área 2→3 (49210360092) y transversal (49210360019) están pendientes/en cola en la última consulta; no se declaran aprobadas hasta completarse.

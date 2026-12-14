@@ -73,6 +73,7 @@ function resolveEncodedDocuments(tokenizer, documents, supplied) {
     assert(encoded && encoded.text === source.text &&
       encoded.language === source.language && encoded.variant === source.variant &&
       encoded.split === source.split && encoded.sourceId === source.sourceId &&
+      encoded.sampleLimit === source.sampleLimit &&
       Array.isArray(encoded.tokenIds) && Array.isArray(encoded.tokenByteLengths) &&
       encoded.tokenIds.length === encoded.tokenByteLengths.length,
     "El cache BPE no corresponde al documento train original.");
@@ -89,7 +90,10 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
     const source = document.sourceId ?? "unspecified";
     if (!sources.has(source)) sources.set(source, []);
     const bucket = sources.get(source);
-    const count = Math.min(perDocumentLimit, document.tokenIds.length + 1);
+    const documentSampleLimit = Number.isSafeInteger(document.sampleLimit) && document.sampleLimit > 0
+      ? Math.min(perDocumentLimit, document.sampleLimit)
+      : perDocumentLimit;
+    const count = Math.min(documentSampleLimit, document.tokenIds.length + 1);
     for (let i = 0; i < count; i += 1) {
       const position = (count === 1 ? document.tokenIds.length : Math.round(i * document.tokenIds.length / (count - 1)));
       const context = Array.from({ length: contextLength }, (_, offset) => {

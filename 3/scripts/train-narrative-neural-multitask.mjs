@@ -268,7 +268,7 @@ const memoryTrainingPositiveQueries=memoryTrainRecords.filter(record=>record.ans
 const memoryTrainingUnanswerableQueries=memoryTrainRecords.filter(record=>!record.answerable).length;
 const memoryTrainingPairExamples=memoryTrainRecords.reduce((sum,record)=>sum+record.fragments.length,0);
 const memoryTrainingConfig=Object.freeze({
-  epochs:8,retrievalLearningRate:0.05,encoderLearningRate:0.001,gradientClipNorm:5,maxTokens:256,seed:301214,
+  epochs:8,retrievalLearningRate:0.005,encoderLearningRate:0.001,gradientClipNorm:5,maxTokens:256,seed:301214,
   labelSource:"project-original-weak-lexical-anchor",trainingSplitOnly:true,
   calibrationUsedOnlyForThreshold:true,testUsedForGradientUpdates:false
 });

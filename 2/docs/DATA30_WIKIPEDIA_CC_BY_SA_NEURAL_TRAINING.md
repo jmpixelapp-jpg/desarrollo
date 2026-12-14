@@ -2,7 +2,7 @@
 
 **Ámbito:** exclusivamente Carpeta 2 — DATA-30.  
 **Estado:** implementación en rama; pendiente de validación CI y primera ejecución de adquisición real.  
-**Uso:** corpus externo auxiliar, privado y \`train-only\`; no es corpus original del proyecto.
+**Uso:** corpus externo auxiliar, privado y `train-only`; no es corpus original del proyecto.
 
 ## Qué se incorpora
 
@@ -11,60 +11,60 @@ Se añadió una vía adicional de adquisición sin credenciales: la API pública
 Cada registro privado conserva:
 
 - código de idioma base, título y URL exacta del artículo;
-- \`pageId\`, \`revisionId\`, timestamp y SHA-1 de la revisión devuelta por MediaWiki;
-- licencia declarada por \`siteinfo.rightsinfo\`, URL de licencia y texto de la declaración del sitio;
-- URL estable de revisión (\`oldid\`) y URL del historial de la página para atribución;
-- SHA-256 del texto extraído, ID derivado del registro y partición \`train\`.
+- `pageId`, `revisionId`, timestamp y SHA-1 de la revisión devuelta por MediaWiki;
+- licencia declarada por `siteinfo.rightsinfo`, URL de licencia y texto de la declaración del sitio;
+- URL estable de revisión (`oldid`) y URL del historial de la página para atribución;
+- SHA-256 del texto extraído, ID derivado del registro y partición `train`.
 
 Solo se admiten declaraciones de sitio CC BY-SA 3.0 o 4.0. Los textos conservan atribución y enlace al historial. La licencia declarada por el sitio es una compuerta técnica de adquisición, no una certificación jurídica independiente de cada pasaje o de cualquier material de terceros que pudiera aparecer en una página. No se importan imágenes, audio, nombres de usuario ni metadatos demográficos.
 
 ## Ejecución sin claves
 
-Tras preparar las dependencias compiladas del paquete integrado (el entrenador existente importa \`3/dist\`), se puede ejecutar el ciclo completo:
+Tras preparar las dependencias compiladas del paquete integrado (el entrenador existente importa `3/dist`), se puede ejecutar el ciclo completo:
 
-\`\`\`bash
+```bash
 npm --prefix 2 run train:wikipedia-neural
-\`\`\`
+```
 
 El comando adquiere el corpus privado, valida el recibo y las filas en la frontera de entrenamiento, entrena el modelo autoregresivo de caracteres, el tokenizador BPE, BPE-MLP y BPE-Transformer, y exige evidencia de consumo real de Wikipedia por los tres modelos neuronales en los 30 idiomas base.
 
-No requiere \`MDC_API_KEY\`, tokens privados ni secretos. La API pública puede aplicar límites de tráfico; el cliente respeta \`Retry-After\` y reintenta respuestas 429/5xx y \`maxlag\` con pausas acotadas.
+No requiere `MDC_API_KEY`, tokens privados ni secretos. La API pública puede aplicar límites de tráfico; el cliente respeta `Retry-After` y reintenta respuestas 429/5xx y `maxlag` con pausas acotadas.
 
 Parámetros opcionales:
 
-- \`DATA30_WIKIPEDIA_MAX_DOCUMENTS_PER_LANGUAGE\`: entre 1 y 10, por defecto 10.
-- \`DATA30_WIKIPEDIA_DELAY_MS\`: pausa entre wikis, por defecto 2500 ms.
-- \`COMPRENSION30_PRIVATE_ARTIFACT_DIR\`: directorio privado para checkpoints e informes agregados. Si se omite, se crea un directorio privado temporal de resultados.
+- `DATA30_WIKIPEDIA_MAX_DOCUMENTS_PER_LANGUAGE`: entre 1 y 30, por defecto 30. Cada petición individual continúa limitada a 10 páginas.
+- `DATA30_WIKIPEDIA_DELAY_MS`: pausa entre wikis, por defecto 2500 ms.
+- `COMPRENSION30_PRIVATE_ARTIFACT_DIR`: directorio privado para checkpoints e informes agregados. Si se omite, se crea un directorio privado temporal de resultados.
 
 Ejemplo de captura más pequeña para probar la conectividad, sin cambiar el límite máximo permitido:
 
-\`\`\`bash
+```bash
 DATA30_WIKIPEDIA_MAX_DOCUMENTS_PER_LANGUAGE=1 \
 DATA30_WIKIPEDIA_DELAY_MS=2500 \
 npm --prefix 2 run train:wikipedia-neural
-\`\`\`
+```
 
 El ciclo elimina el staging privado con los textos fuente al finalizar, incluso cuando el entrenamiento falla. Los checkpoints y recibos agregados permanecen en el directorio privado de artefactos, no en Git.
 
 ## Fronteras de datos y validación
 
-- La fuente se registra como \`wikimedia-wikipedia\` en \`data/external-training-sources/registry.json\`.
-- La política \`external-training-source-policy.mjs\` vuelve a comprobar la declaración CC BY-SA, idioma base exacto, release/fecha, revisión, URLs de atribución, integridad, privacidad y \`train-only\`.
+- La fuente se registra como `wikimedia-wikipedia` en `data/external-training-sources/registry.json`.
+- La política `external-training-source-policy.mjs` vuelve a comprobar la declaración CC BY-SA, idioma base exacto, release/fecha, revisión, URLs de atribución, integridad, privacidad y `train-only`.
 - Se deduplican los textos entre sí y contra los conjuntos de entrenamiento, calibración y test propios. Cualquier coincidencia con validation/test se excluye.
 - Cada idioma base debe conservar al menos un documento único después de deduplicar; si un idioma queda vacío, el ciclo falla y no declara cobertura 30/30.
 - La suite comprueba que el modelo de caracteres, BPE-MLP y BPE-Transformer consuman realmente muestras Wikipedia de cada uno de los 30 idiomas.
 - El recibo distingue documentos preparados, documentos admitidos y muestras efectivamente consumidas. No se usa el catálogo de wikis como prueba de entrenamiento.
-- Los registros se etiquetan únicamente con su idioma base (\`languageTag\` igual al código base). No se infiere ninguna de las 67 variantes regionales: esta fuente no aporta evidencia 97/97.
+- Los registros se etiquetan únicamente con su idioma base (`languageTag` igual al código base). No se infiere ninguna de las 67 variantes regionales: esta fuente no aporta evidencia 97/97.
 - Los textos Wikipedia no incrementan los 194 slots originales, el corpus DATA-30 propio, los datos humanos, los ejemplos gold ni el corpus de producto. No se utilizan para calibración ni test.
 
 ## Comandos de verificación
 
-\`\`\`bash
+```bash
 node --test 2/tests/wikipedia-training-corpus.test.mjs
 npm --prefix 2 test
-\`\`\`
+```
 
-La primera suite usa respuestas MediaWiki simuladas para verificar licencia, metadatos/revisión, atribución, hash, privacidad, cobertura 30/30 y reintentos HTTP 429. Esa prueba no reemplaza una adquisición real ni demuestra por sí sola que un modelo haya consumido textos externos. La evidencia de entrenamiento real solo se emite después de ejecutar \`train:wikipedia-neural\` con una respuesta válida de las 30 wikis.
+La primera suite usa respuestas MediaWiki simuladas para verificar licencia, metadatos/revisión, atribución, hash, privacidad, cobertura 30/30 y reintentos HTTP 429. Esa prueba no reemplaza una adquisición real ni demuestra por sí sola que un modelo haya consumido textos externos. La evidencia de entrenamiento real solo se emite después de ejecutar `train:wikipedia-neural` con una respuesta válida de las 30 wikis.
 
 ## Límites
 

@@ -171,6 +171,12 @@ jobs:
           console.log("| Memory: anclajes calibration / test (weak-label) | " +
             report.memoryWeakSupervision.generatedBySplit.calibration + " / " +
             report.memoryWeakSupervision.generatedBySplit.test + " |");
+          console.log("| Umbral de respuesta / margen (calibración) | " +
+            report.memoryRetrieval.noAnswerThreshold.toFixed(3) + " / " +
+            report.memoryRetrieval.marginThreshold.toFixed(3) + " |");
+          console.log("| Balanced accuracy de memoria (calibration / test, weak-label) | " +
+            report.memoryRetrieval.calibration.balancedAccuracy.toFixed(3) + " / " +
+            report.memoryRetrieval.test.balancedAccuracy.toFixed(3) + " |");
           console.log("| Recall positivo medio (etiquetas débiles) | " +
             (100 * Object.values(report.evaluationByTaskWeakLabels ?? {}).reduce((sum, task) =>
               sum + (task.byLabel?.["signal-present"]?.recall ?? 0), 0) /

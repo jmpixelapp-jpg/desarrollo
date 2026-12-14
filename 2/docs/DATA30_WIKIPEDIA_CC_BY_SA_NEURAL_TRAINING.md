@@ -6,7 +6,7 @@
 
 ## Qué se incorpora
 
-Se añadió una vía adicional de adquisición sin credenciales: la API pública de MediaWiki de las 30 Wikipedias correspondientes a los idiomas base de DATA-30. El importador solicita introducciones de artículos de texto, no archivos multimedia, y conserva únicamente páginas de namespace principal cuyo idioma declarado coincide exactamente con la wiki consultada.
+Se añadió una vía adicional de adquisición sin credenciales: la API pública de MediaWiki de las 30 Wikipedias correspondientes a los idiomas base de DATA-30. El objetivo predeterminado es de **30 extractos por idioma** (hasta 900 en total), consultados en tres lotes secuenciales de un máximo de 10 páginas por petición para respetar el límite anónimo. El importador solicita introducciones de artículos de texto, no archivos multimedia, y conserva únicamente páginas de namespace principal cuyo idioma declarado coincide exactamente con la wiki consultada.
 
 Cada registro privado conserva:
 

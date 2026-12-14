@@ -248,8 +248,12 @@ test("DATA-30 CJK-priority script allocation reduces held-out Han and Hangul byt
   const zhOnly = Array.from({ length: 600 }, (_, index) => String.fromCodePoint(0x5400 + index)).join("");
   const jaOnly = Array.from({ length: 600 }, (_, index) => String.fromCodePoint(0x6000 + index)).join("");
   const hangul = Array.from({ length: 1200 }, (_, index) => String.fromCodePoint(0xAC00 + index)).join("");
-  const kana = Array.from({ length: 220 }, (_, index) =>
-    String.fromCodePoint(index < 110 ? 0x3041 + index : 0x30A1 + index - 110)).join("");
+  const kana = [
+    Array.from({ length: 86 }, (_, index) => String.fromCodePoint(0x3041 + index)).join(""),
+    Array.from({ length: 90 }, (_, index) => String.fromCodePoint(0x30A1 + index)).join(""),
+    Array.from({ length: 16 }, (_, index) => String.fromCodePoint(0x31F0 + index)).join(""),
+    Array.from({ length: 56 }, (_, index) => String.fromCodePoint(0xFF66 + index)).join("")
+  ].join("");
   const otherScripts = [
     Array.from({ length: 420 }, (_, index) => String.fromCodePoint(0x0600 + index)).join(""),
     Array.from({ length: 420 }, (_, index) => String.fromCodePoint(0x0900 + index)).join(""),
@@ -268,7 +272,7 @@ test("DATA-30 CJK-priority script allocation reduces held-out Han and Hangul byt
     han: 0.16, kana: 0.06, hangul: 0.10,
     "other-script": 0.30, latin: 0.28, "common-inherited": 0.10
   };
-  const options = { maxVocabulary: 6144, maxMergeOperations: 384, minPairFrequency: 2 };
+  const options = { maxVocabulary: 4096, maxMergeOperations: 384, minPairFrequency: 2 };
   const legacy = trainMultilingualSubwordTokenizer(training, {
     ...options, characterAllocationShares: legacyShares
   });

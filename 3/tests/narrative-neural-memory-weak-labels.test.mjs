@@ -66,8 +66,9 @@ test("normalizes cross-chapter anchors with Turkish locale casing", () => {
     true
   );
   assert.equal(
+    hasCrossChapterLexicalAnchor(["İSTANBUL"], ["istanbul"], "tr-TR"),
+    true
   );
-  assert.equal(
 });
 
 test("normalizes Lithuanian dotted-i anchors and falls back for invalid locale tags", () => {

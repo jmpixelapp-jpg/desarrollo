@@ -67,6 +67,43 @@ test("DATA-30 BPE model optimizes tokenizer IDs and evaluates multilingual held-
 });
 
 
+test("BPE-MLP and Transformer respect source-specific per-document sample limits", () => {
+  const train = Array.from({ length: 16 }, (_, index) => ({
+    language: "en",
+    variant: "en",
+    text: ("Wikipedia source sample " + index +
+      " contains a distinct article introduction with enough words for subword training. ").repeat(24),
+    split: "train",
+    sourceId: "wikimedia-wikipedia",
+    sampleLimit: 8
+  }));
+  const tokenizer = trainMultilingualSubwordTokenizer(train, {
+    maxVocabulary: 512, maxMergeOperations: 16, minPairFrequency: 2
+  });
+  const encoded = encodeNeuralSubwordTrainingDocuments(tokenizer, train);
+  assert.ok(encoded.every(item => item.sampleLimit === 8));
+  const options = {
+    embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 1,
+    learningRate: 0.02, maxSamples: 256, perDocumentLimit: 64,
+    perLocaleSampleLimit: 256, perLanguageSampleLimit: 256, seed: 30121401
+  };
+  const mlp = trainNeuralSubwordLanguageModel(tokenizer, train, {
+    ...options, encodedDocuments: encoded
+  });
+  const transformer = trainNeuralSubwordTransformer(tokenizer, train, {
+    ...options, encodedDocuments: encoded
+  });
+  assert.equal(mlp.training.samples, 128);
+  assert.equal(transformer.training.samples, 128);
+  assert.equal(mlp.training.samplesBySource["wikimedia-wikipedia"], 128);
+  assert.equal(transformer.training.samplesBySource["wikimedia-wikipedia"], 128);
+  const mismatched = encoded.map(item => ({ ...item }));
+  mismatched[0].sampleLimit = 64;
+  assert.throws(() => trainNeuralSubwordLanguageModel(tokenizer, train, {
+    ...options, encodedDocuments: mismatched
+  }), /no corresponde/u);
+});
+
 test("DATA-30 tiny causal self-attention Transformer trains BPE IDs and generates held-out text", () => {
   const train = [];
   const heldOut = [];

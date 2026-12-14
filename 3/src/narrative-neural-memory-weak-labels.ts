@@ -7,8 +7,17 @@
  */
 const NO_SPACE_LANGUAGES = new Set(["zh", "ja", "th", "lo", "km", "my"]);
 
-function normalizeToken(token: string): string {
-  return token.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+function normalizeToken(token: string, locale: string): string {
+  const normalized = token.normalize("NFKC");
+  let folded: string;
+  try {
+    const canonicalLocale = Intl.getCanonicalLocales(locale)[0];
+    folded = canonicalLocale ? normalized.toLocaleLowerCase(canonicalLocale) : normalized.toLowerCase();
+  } catch {
+    // Invalid locale tags fall back deterministically without blocking the package.
+    folded = normalized.toLowerCase();
+  }
+  return folded.replace(/[^\p{L}\p{N}]/gu, "");
 }
 
 /**
@@ -32,7 +41,7 @@ export function hasCrossChapterLexicalAnchor(
   const currentCounts = new Map<string, number>();
 
   for (const rawToken of priorTokens) {
-    const token = normalizeToken(rawToken);
+    const token = normalizeToken(rawToken, locale);
     if (token.length < minimumLength) continue;
     priorCounts.set(token, Math.min(4, (priorCounts.get(token) ?? 0) + 1));
   }

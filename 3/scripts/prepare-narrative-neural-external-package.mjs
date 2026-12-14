@@ -435,8 +435,9 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
         const crossChapterAnchorPresent = sampledMemoryContext !== null &&
           sampledMemoryContext.priorTokens.length > 0 &&
           hasCrossChapterLexicalAnchor(
-            sampledMemoryContext.priorTokens.join(" "),
-            sampledMemoryContext.currentTokens.join(" ")
+            sampledMemoryContext.priorTokens,
+            sampledMemoryContext.currentTokens,
+            record.baseLanguage
           );
         const present = cuePresent || crossChapterAnchorPresent;
         // Every prior-context example shares one rule ID so its positive and

@@ -64,6 +64,34 @@ test("stateful work-stream training carries recurrent state and BPTT across orde
   assert.equal(report.gradientClippingNormalization, "mean-per-supervised-example-v1");
 });
 
+test("state-carry gate diagnostics are finite, bounded and cover observed train tokens", () => {
+  const model = NarrativeNeuralSequenceEngine.train(continuityExamples(), {
+    tokenSize: 16,
+    hiddenSize: 8,
+    maxTokens: 16,
+    bpttTokens: 32,
+    epochs: 1,
+    learningRate: 0.01,
+    seed: 3012026,
+    gradientClipNorm: 100,
+    classLossWeightExponent: 0.5,
+    allowSyntheticTestData: true
+  });
+  const report = model.exportArtifact().training;
+  const diagnostics = report.stateCarryGateDiagnostics;
+  assert.ok(diagnostics);
+  assert.equal(diagnostics.scope, "train-only-post-update");
+  const overall = diagnostics.overall;
+  assert.ok(overall.tokenSteps > 0);
+  assert.ok(overall.hiddenValues > 0);
+  assert.ok(Number.isFinite(overall.mean) && overall.mean >= 0 && overall.mean <= 1);
+  assert.ok(Number.isFinite(overall.min) && overall.min >= 0 && overall.min <= 1);
+  assert.ok(Number.isFinite(overall.max) && overall.max >= 0 && overall.max <= 1);
+  assert.equal(overall.histogram.reduce((sum, count) => sum + count, 0), overall.hiddenValues);
+  assert.ok(report.stateCarryRateMin >= 0 && report.stateCarryRateMin <= 1);
+  assert.ok(report.stateCarryRateMax >= report.stateCarryRateMin && report.stateCarryRateMax <= 1);
+});
+
 test("stateful work-stream training rejects synthetic fixtures without explicit software-test permission", () => {
   assert.throws(() => NarrativeNeuralSequenceEngine.train(continuityExamples(), {
     tokenSize: 16,

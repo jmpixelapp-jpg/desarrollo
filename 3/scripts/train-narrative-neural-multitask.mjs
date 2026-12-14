@@ -371,7 +371,7 @@ if(!statefulGoldGatePassed){
      statefulTrainingReport.crossChunkBpttTokenStepsPerEpoch<1){
     throw new Error("El candidato stateful no propagó gradientes entre fragmentos narrativos reales.");
   }
-  const statefulArchitectureComparison={
+  statefulArchitectureComparison={
     status:"paired-stateful-cross-span-bptt-vs-legacy-elman",
     hypothesis:"El estado recurrente transportado entre spans, la compuerta de retención condicionada por token/contexto y el BPTT truncado entre spans reducirán el desajuste entrenamiento-inferencia y preservarán señal de aprendizaje a través de capítulos.",
     selectionSplit:"calibration-only",

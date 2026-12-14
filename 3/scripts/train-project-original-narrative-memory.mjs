@@ -47,7 +47,7 @@ for(const item of splitDocuments.filter(item=>item.partition==="development")){
   const key=item.baseLanguage+"/"+item.variantTag;
   trainingDocumentsByPair.set(key,(trainingDocumentsByPair.get(key)??0)+1);
 }
-const targetCalibrationPositives=8;
+const targetCalibrationPositives=6;
 const neededCalibrationPositives=Math.max(0,targetCalibrationPositives-existingCalibrationPositives);
 const reservedCalibrationWorkIds=new Set(initialMemory.records
   .filter(record=>record.split==="train"&&record.answerable===true&&

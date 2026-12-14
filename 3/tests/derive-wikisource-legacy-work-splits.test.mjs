@@ -77,7 +77,8 @@ test("derives privacy-safe pinned split lock from the original 35-page release",
   let pageId = 1;
   const add = (language, title, creator, length, pages = 1) => {
     for (let page = 0; page < pages; page++) {
-      records.push(preparedRecord(pageId++, language, title, creator,
+      const pageTitle = pages > 1 ? title + ", chapter " + (page === 0 ? "I" : "II") : title;
+      records.push(preparedRecord(pageId++, language, pageTitle, creator,
         ("Narrative text with events and character continuity. ").repeat(Math.ceil(length / 55)).slice(0, length)));
     }
   };

@@ -84,6 +84,26 @@ test("rejects corpus inputs from ordinary repository paths while keeping private
     /solo puede estar dentro de 2\x2f\.private-training-corpus o fuera del repositorio/u
   );
 });
+test("accepts pinned work split sequence manifest schema 1.1",()=>{
+  const records=[makeRecord("page-pinned-1",100,200,narrative),makeRecord("page-pinned-2",101,201,narrative)];
+  const manifest=manifestFor(records);
+  manifest.schemaVersion="1.1.0";
+  manifest.records.forEach(entry=>{entry.split="calibration";});
+  manifest.calibrationWorkId="the-old-bridge";
+  manifest.splitPolicy={
+    strategy:"pinned-work-splits-v1",
+    preferredCalibrationWorkId:"the-old-bridge",
+    pinnedWorkCount:1,
+    calibrationWorkId:"the-old-bridge",
+    calibrationLanguage:"es",
+    heldOutLanguages:[],
+    testWorkIds:[]
+  };
+  const prepared=buildNarrativeExternalExamplesFromArea2Wikisource(records,manifest);
+  assert.equal(prepared.examples.length,records.length*2*8);
+  assert.ok(prepared.examples.every(item=>item.provenance.split==="calibration"));
+});
+
 test("converts private Area2 Wikisource pages into eight weakly labelled narrative tasks",()=>{
   const records=[makeRecord("page-1",100,200,narrative),makeRecord("page-2",101,201,narrative)];
   const prepared=buildNarrativeExternalExamplesFromArea2Wikisource(records,manifestFor(records));

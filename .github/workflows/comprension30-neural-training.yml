@@ -68,6 +68,12 @@ jobs:
               report.calibrationExamples <= 0 || report.evaluationExamples <= 0 ||
               report.externalExamples !== 0 || report.goldEvaluation !== false ||
               report.productionEligible !== false ||
+              report.classLossWeighting?.selectionBasis !== "calibration-only-positive-recall-shortfall" ||
+              report.classLossWeighting?.exponentByTask?.memory !== 1 ||
+              report.classLossWeighting?.exponentByTask?.event !== 1 ||
+              report.classLossWeighting?.exponentByTask?.temporal !== 1.2 ||
+              report.classLossWeighting?.exponentByTask?.coherence !== 1 ||
+              report.classLossWeighting?.maxRatio !== 20 ||
               !report.memoryRetrieval || report.memoryRetrieval.status !== "joint-retrieval-to-encoder-bptt-completed" ||
               report.memoryRetrieval.runtimeArtifactCompatibility !== true ||
               report.memoryRetrieval.labelQuality !== "weak-label" ||

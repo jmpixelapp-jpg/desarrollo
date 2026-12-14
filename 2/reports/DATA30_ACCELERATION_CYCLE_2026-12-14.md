@@ -134,4 +134,21 @@ El corpus completo del run reunió 102.134 documentos, incluidos los escritos or
 - Run [49235011233](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49235011233) completó integración Área 2–3 sobre la rama que contiene el manifiesto de 46 páginas: adquisición/políticas **1.532/1.532**, suite completa de `2/` **3.066/3.066** e integración **19/19**, con compilación de Área 2 y pruebas de Área 3 correctas.
 - La integración de contratos de las tres áreas [49235011196](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49235011196) seguía ejecutándose en el área 1 al último sondeo; no se presenta como finalizada.
 
+
+
+## 9. Compatibilidad del adaptador Wikisource y CI — 2026-12-14
+
+Se corrigió dentro de `2/` la incompatibilidad con el parámetro de versión heredado del workflow:
+
+- `2/scripts/build-wikisource-neural-training-package.mjs` ya no confunde el alias histórico de 35 páginas con la versión real de los registros preparados. La versión efectiva se deriva de los registros; todos deben compartir exactamente una versión válida y la procedencia del paquete conserva esa versión real.
+- El alias aceptado es únicamente `2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works`. Cualquier otro desacuerdo de versión o mezcla de versiones se rechaza.
+- Cuando no existe el path heredado, el adaptador busca la adquisición preparada únicamente en `2/.private-training-corpus/wikimedia-wikisource/`. Solo resuelve la ruta si encuentra exactamente una carpeta con `prepared-training.jsonl` y verifica que el nombre de esa carpeta coincida con la versión de los registros. Si hay cero o varias adquisiciones, falla cerrado.
+- No se duplican los textos privados, no se alteran sus licencias y no se cambia la versión declarada para que coincida artificialmente con la etiqueta antigua.
+
+Commit de código: [c33bedf](https://github.com/jmpixelapp-jpg/desarrollo/commit/c33bedf72755c1712574f6f33d75bfe618cf47fb).
+
+Validación de GitHub Actions [49236306618](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49236306618): build de carpeta 2 y carpeta 3 aprobado; suite de adquisición/políticas **1.536/1.536**; suite de carpeta 2 **3.066/3.066**; integración 2→3 **19/19**. Los cuatro nuevos tests del adaptador pasaron (pruebas 145–148).
+
+La ejecución DATA-30 nueva [49236306850](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49236306850) quedó en cola al último sondeo detrás de la adquisición anterior [49234708249](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49234708249), que aún estaba descargando/paginando Wikisource. Por tanto, esta corrección está implementada y validada por tests, pero todavía no se atribuye a ella adquisición ni entrenamiento completados. Se comprobará el recibo posterior por `datasetVersion`, documentos admitidos, muestras del optimizador por fuente, evaluación held-out y limpieza privada.
+
 **Estado verificable:** hay ya una ejecución externa terminada que prueba consumo real de Tatoeba, Wikisource e IndicCorpV2 por BPE; la porción externa del LM de caracteres continúa baja (2,98 %). El manifiesto ampliado a 46 páginas está aprobado por metadata y pruebas, pero los once textos nuevos siguen pendientes de adquisición y consumo neuronal. No se declara mejora causal de calidad por la expansión hasta comparar el siguiente modelo con la misma partición held-out y el mismo protocolo.

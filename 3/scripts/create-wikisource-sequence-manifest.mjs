@@ -156,12 +156,15 @@ function assignWorkLevelSplits(workGroups) {
           left.workId.localeCompare(right.workId);
       })[0]
     }))
-    .sort((left, right) =>
-      sha256(left.language).localeCompare(sha256(right.language)) ||
-      left.language.localeCompare(right.language)
-    );
-  // The largest eligible held-out work supplies calibration. Remaining
-  // held-out works supply test; every held-out language retains a train work.
+    .sort((left, right) => {
+      const leftLength = left.heldOut.records.reduce((sum, item) => sum + [...item.text].length, 0);
+      const rightLength = right.heldOut.records.reduce((sum, item) => sum + [...item.text].length, 0);
+      return rightLength - leftLength ||
+        sha256(left.language).localeCompare(sha256(right.language)) ||
+        left.language.localeCompare(right.language);
+    });
+  // The globally largest eligible held-out work supplies calibration.
+  // Remaining held-out works supply test; every held-out language retains a train work.
   const calibrationLanguage = eligible.length > 1 ? eligible[0].language : null;
   const heldOutByLanguage = new Map(eligible.map(item => [item.language, item.heldOut]));
   const splitByWork = new Map();
@@ -321,7 +324,7 @@ export async function runCreateWikisourceSequenceManifest({ inputPath, outputPat
     languages: [...new Set(records.map(record => record.baseLanguage))].sort(),
     assignmentsBySplit: splitCounts(manifest.records, "split"),
     worksBySplit: splitCounts(manifest.privacyReviews, "split"),
-    splitPolicy: "deterministic-largest-held-out-work-for-calibration; remaining-held-out-works-for-test; complete-work-isolation",
+    splitPolicy: "globally-largest-held-out-work-for-calibration; remaining-largest-held-out-works-for-test; complete-work-isolation",
     calibrationLanguage: manifest.privacyReviews.find(work => work.split === "calibration")?.baseLanguage ?? null,
     heldOutLanguages: [...new Set(manifest.privacyReviews.filter(work => work.split === "test").map(work => work.baseLanguage))].sort(),
     privacyScreen: { method: "email-and-direct-phone-pattern-screen-v1", recordsScreened: records.length, directIdentifiersDetected: 0, redactions: contactRedactions },

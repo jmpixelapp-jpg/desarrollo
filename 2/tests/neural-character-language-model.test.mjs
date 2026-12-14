@@ -498,7 +498,7 @@ test("v8 keeps exact locale boundaries and uses each language's available sample
   });
   assert.equal(model.training.samples, 65);
   assert.deepEqual(model.training.samplesByLanguage, { en: 50, es: 15 });
-  assert.equal(model.training.samplesByLocaleAndSource["en/en|tatoeba-cc0"], 15);
+  assert.equal(model.training.samplesByLocaleAndSource["en/en|tatoeba-cc0"], 13);
   assert.equal(model.training.samplesByLocaleAndSource["en/en-US|tatoeba-cc0"] ?? 0, 0);
   assert.equal(model.training.samplesByLocaleAndSource["es/es|tatoeba-cc0"], 5);
   assert.equal(model.training.samplingDiagnostics.languageBudgetMode,

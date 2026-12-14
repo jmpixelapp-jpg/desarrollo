@@ -101,10 +101,11 @@
       "authorEvidenceUrl": "https://en.banglapedia.org/index.php/Chattopadhyay,_Sharat_Chandra",
       "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
       "expectedTranscriptionLicenseId": "CC-BY-SA-4.0",
-      "rightsBasisSummary": "Candidate only. The underlying Bengali novel was first published in 1917; the exact Wikisource source is the 1947 printing. Banglapedia records author Sharat Chandra Chattopadhyay (1876–1938); under Brazilian Law 9.610/1998 Article 41 the underlying work entered the public domain on 2009-01-01. The 1947 edition's 16 original chapter pages are listed separately; the added page “পরিচ্ছেদ (মূল গ্রন্থে নেই)”, cover, and front matter are excluded. The transcription is identified as CC BY-SA 4.0; attribution and share-alike must be preserved. Exact page/revision pins and site-default/page-level license metadata remain pending discovery; no acquisition or training is authorized by this candidate entry.",
+      "rightsBasisSummary": "Candidate only. The underlying Bengali novel was first published in 1917 (bibliographic evidence: https://ravn.press/books/devdas); the exact Wikisource source is the 1947 printing. Banglapedia records author Sharat Chandra Chattopadhyay (1876–1938); under Brazilian Law 9.610/1998 Article 41 the underlying work entered the public domain on 2009-01-01. The 1947 edition's 16 original chapter pages are listed separately; the added page “পরিচ্ছেদ (মূল গ্রন্থে নেই)”, cover, and front matter are excluded. The transcription is identified as CC BY-SA 4.0; attribution and share-alike must be preserved. Exact page/revision pins and site-default/page-level license metadata remain pending discovery; no acquisition or training is authorized by this candidate entry.",
       "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review",
       "trainingDecision": "hold-until-exact-page-metadata-and-final-rights-review",
-      "trainingDecisionReason": "Narrative candidate with 16 original chapters. Keep the posthumous 1947 edition's extra editorial/contents page and cover outside the training set; admit only the 16 original chapters after exact revision pins, transcription-license confirmation, and per-work Brazil rights review."
+      "trainingDecisionReason": "Narrative candidate with 16 original chapters. Keep the posthumous 1947 edition's extra editorial/contents page and cover outside the training set; admit only the 16 original chapters after exact revision pins, transcription-license confirmation, and per-work Brazil rights review.",
+      "firstPublicationEvidenceUrl": "https://ravn.press/books/devdas"
     },
     {
       "candidateId": "bn-devdas-1947-chapter-02",
@@ -122,10 +123,11 @@
       "authorEvidenceUrl": "https://en.banglapedia.org/index.php/Chattopadhyay,_Sharat_Chandra",
       "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
       "expectedTranscriptionLicenseId": "CC-BY-SA-4.0",
-      "rightsBasisSummary": "Candidate only. The underlying Bengali novel was first published in 1917; the exact Wikisource source is the 1947 printing. Banglapedia records author Sharat Chandra Chattopadhyay (1876–1938); under Brazilian Law 9.610/1998 Article 41 the underlying work entered the public domain on 2009-01-01. The 1947 edition's 16 original chapter pages are listed separately; the added page “পরিচ্ছেদ (মূল গ্রন্থে নেই)”, cover, and front matter are excluded. The transcription is identified as CC BY-SA 4.0; attribution and share-alike must be preserved. Exact page/revision pins and site-default/page-level license metadata remain pending discovery; no acquisition or training is authorized by this candidate entry.",
+      "rightsBasisSummary": "Candidate only. The underlying Bengali novel was first published in 1917 (bibliographic evidence: https://ravn.press/books/devdas); the exact Wikisource source is the 1947 printing. Banglapedia records author Sharat Chandra Chattopadhyay (1876–1938); under Brazilian Law 9.610/1998 Article 41 the underlying work entered the public domain on 2009-01-01. The 1947 edition's 16 original chapter pages are listed separately; the added page “পরিচ্ছেদ (মূল গ্রন্থে নেই)”, cover, and front matter are excluded. The transcription is identified as CC BY-SA 4.0; attribution and share-alike must be preserved. Exact page/revision pins and site-default/page-level license metadata remain pending discovery; no acquisition or training is authorized by this candidate entry.",
       "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review",
       "trainingDecision": "hold-until-exact-page-metadata-and-final-rights-review",
-      "trainingDecisionReason": "Narrative candidate with 16 original chapters. Keep the posthumous 1947 edition's extra editorial/contents page and cover outside the training set; admit only the 16 original chapters after exact revision pins, transcription-license confirmation, and per-work Brazil rights review."
+      "trainingDecisionReason": "Narrative candidate with 16 original chapters. Keep the posthumous 1947 edition's extra editorial/contents page and cover outside the training set; admit only the 16 original chapters after exact revision pins, transcription-license confirmation, and per-work Brazil rights review.",
+      "firstPublicationEvidenceUrl": "https://ravn.press/books/devdas"
     },
     {
       "candidateId": "bn-devdas-1947-chapter-03",
@@ -143,10 +145,11 @@
       "authorEvidenceUrl": "https://en.banglapedia.org/index.php/Chattopadhyay,_Sharat_Chandra",
       "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
       "expectedTranscriptionLicenseId": "CC-BY-SA-4.0",
-      "rightsBasisSummary": "Candidate only. The underlying Bengali novel was first published in 1917; the exact Wikisource source is the 1947 printing. Banglapedia records author Sharat Chandra Chattopadhyay (1876–1938); under Brazilian Law 9.610/1998 Article 41 the underlying work entered the public domain on 2009-01-01. The 1947 edition's 16 original chapter pages are listed separately; the added page “পরিচ্ছেদ (মূল গ্রন্থে নেই)”, cover, and front matter are excluded. The transcription is identified as CC BY-SA 4.0; attribution and share-alike must be preserved. Exact page/revision pins and site-default/page-level license metadata remain pending discovery; no acquisition or training is authorized by this candidate entry.",
+      "rightsBasisSummary": "Candidate only. The underlying Bengali novel was first published in 1917 (bibliographic evidence: https://ravn.press/books/devdas); the exact Wikisource source is the 1947 printing. Banglapedia records author Sharat Chandra Chattopadhyay (1876–1938); under Brazilian Law 9.610/1998 Article 41 the underlying work entered the public domain on 2009-01-01. The 1947 edition's 16 original chapter pages are listed separately; the added page “পরিচ্ছেদ (মূল গ্রন্থে নেই)”, cover, and front matter are excluded. The transcription is identified as CC BY-SA 4.0; attribution and share-alike must be preserved. Exact page/revision pins and site-default/page-level license metadata remain pending discovery; no acquisition or training is authorized by this candidate entry.",
       "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review",
       "trainingDecision": "hold-until-exact-page-metadata-and-final-rights-review",
-      "trainingDecisionReason": "Narrative candidate with 16 original chapters. Keep the posthumous 1947 edition's extra editorial/contents page and cover outside the training set; admit only the 16 original chapters after exact revision pins, transcription-license confirmation, and per-work Brazil rights review."
+      "trainingDecisionReason": "Narrative candidate with 16 original chapters. Keep the posthumous 1947 edition's extra editorial/contents page and cover outside the training set; admit only the 16 original chapters after exact revision pins, transcription-license confirmation, and per-work Brazil rights review.",
+      "firstPublicationEvidenceUrl": "https://ravn.press/books/devdas"
     },
     {
       "candidateId": "bn-devdas-1947-chapter-04",
@@ -164,10 +167,11 @@
       "authorEvidenceUrl": "https://en.banglapedia.org/index.php/Chattopadhyay,_Sharat_Chandra",
       "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
       "expectedTranscriptionLicenseId": "CC-BY-SA-4.0",
-      "rightsBasisSummary": "Candidate only. The underlying Bengali novel was first published in 1917; the exact Wikisource source is the 1947 printing. Banglapedia records author Sharat Chandra Chattopadhyay (1876–1938); under Brazilian Law 9.610/1998 Article 41 the underlying work entered the public domain on 2009-01-01. The 1947 edition's 16 original chapter pages are listed separately; the added page “পরিচ্ছেদ (মূল গ্রন্থে নেই)”, cover, and front matter are excluded. The transcription is identified as CC BY-SA 4.0; attribution and share-alike must be preserved. Exact page/revision pins and site-default/page-level license metadata remain pending discovery; no acquisition or training is authorized by this candidate entry.",
+      "rightsBasisSummary": "Candidate only. The underlying Bengali novel was first published in 1917 (bibliographic evidence: https://ravn.press/books/devdas); the exact Wikisource source is the 1947 printing. Banglapedia records author Sharat Chandra Chattopadhyay (1876–1938); under Brazilian Law 9.610/1998 Article 41 the underlying work entered the public domain on 2009-01-01. The 1947 edition's 16 original chapter pages are listed separately; the added page “পরিচ্ছেদ (মূল গ্রন্থে নেই)”, cover, and front matter are excluded. The transcription is identified as CC BY-SA 4.0; attribution and share-alike must be preserved. Exact page/revision pins and site-default/page-level license metadata remain pending discovery; no acquisition or training is authorized by this candidate entry.",
       "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review",
       "trainingDecision": "hold-until-exact-page-metadata-and-final-rights-review",
-      "trainingDecisionReason": "Narrative candidate with 16 original chapters. Keep the posthumous 1947 edition's extra editorial/contents page and cover outside the training set; admit only the 16 original chapters after exact revision pins, transcription-license confirmation, and per-work Brazil rights review."
+      "trainingDecisionReason": "Narrative candidate with 16 original chapters. Keep the posthumous 1947 edition's extra editorial/contents page and cover outside the training set; admit only the 16 original chapters after exact revision pins, transcription-license confirmation, and per-work Brazil rights review.",
+      "firstPublicationEvidenceUrl": "https://ravn.press/books/devdas"
     },
     {
       "candidateId": "bn-devdas-1947-chapter-05",
@@ -185,10 +189,11 @@
       "authorEvidenceUrl": "https://en.banglapedia.org/index.php/Chattopadhyay,_Sharat_Chandra",
       "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
       "expectedTranscriptionLicenseId": "CC-BY-SA-4.0",
-      "rightsBasisSummary": "Candidate only. The underlying Bengali novel was first published in 1917; the exact Wikisource source is the 1947 printing. Banglapedia records author Sharat Chandra Chattopadhyay (1876–1938); under Brazilian Law 9.610/1998 Article 41 the underlying work entered the public domain on 2009-01-01. The 1947 edition's 16 original chapter pages are listed separately; the added page “পরিচ্ছেদ (মূল গ্রন্থে নেই)”, cover, and front matter are excluded. The transcription is identified as CC BY-SA 4.0; attribution and share-alike must be preserved. Exact page/revision pins and site-default/page-level license metadata remain pending discovery; no acquisition or training is authorized by this candidate entry.",
+      "rightsBasisSummary": "Candidate only. The underlying Bengali novel was first published in 1917 (bibliographic evidence: https://ravn.press/books/devdas); the exact Wikisource source is the 1947 printing. Banglapedia records author Sharat Chandra Chattopadhyay (1876–1938); under Brazilian Law 9.610/1998 Article 41 the underlying work entered the public domain on 2009-01-01. The 1947 edition's 16 original chapter pages are listed separately; the added page “পরিচ্ছেদ (মূল গ্রন্থে নেই)”, cover, and front matter are excluded. The transcription is identified as CC BY-SA 4.0; attribution and share-alike must be preserved. Exact page/revision pins and site-default/page-level license metadata remain pending discovery; no acquisition or training is authorized by this candidate entry.",
       "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review",
       "trainingDecision": "hold-until-exact-page-metadata-and-final-rights-review",
-      "trainingDecisionReason": "Narrative candidate with 16 original chapters. Keep the posthumous 1947 edition's extra editorial/contents page and cover outside the training set; admit only the 16 original chapters after exact revision pins, transcription-license confirmation, and per-work Brazil rights review."
+      "trainingDecisionReason": "Narrative candidate with 16 original chapters. Keep the posthumous 1947 edition's extra editorial/contents page and cover outside the training set; admit only the 16 original chapters after exact revision pins, transcription-license confirmation, and per-work Brazil rights review.",
+      "firstPublicationEvidenceUrl": "https://ravn.press/books/devdas"
     },
     {
       "candidateId": "bn-devdas-1947-chapter-06",
@@ -206,10 +211,11 @@
       "authorEvidenceUrl": "https://en.banglapedia.org/index.php/Chattopadhyay,_Sharat_Chandra",
       "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
       "expectedTranscriptionLicenseId": "CC-BY-SA-4.0",
-      "rightsBasisSummary": "Candidate only. The underlying Bengali novel was first published in 1917; the exact Wikisource source is the 1947 printing. Banglapedia records author Sharat Chandra Chattopadhyay (1876–1938); under Brazilian Law 9.610/1998 Article 41 the underlying work entered the public domain on 2009-01-01. The 1947 edition's 16 original chapter pages are listed separately; the added page “পরিচ্ছেদ (মূল গ্রন্থে নেই)”, cover, and front matter are excluded. The transcription is identified as CC BY-SA 4.0; attribution and share-alike must be preserved. Exact page/revision pins and site-default/page-level license metadata remain pending discovery; no acquisition or training is authorized by this candidate entry.",
+      "rightsBasisSummary": "Candidate only. The underlying Bengali novel was first published in 1917 (bibliographic evidence: https://ravn.press/books/devdas); the exact Wikisource source is the 1947 printing. Banglapedia records author Sharat Chandra Chattopadhyay (1876–1938); under Brazilian Law 9.610/1998 Article 41 the underlying work entered the public domain on 2009-01-01. The 1947 edition's 16 original chapter pages are listed separately; the added page “পরিচ্ছেদ (মূল গ্রন্থে নেই)”, cover, and front matter are excluded. The transcription is identified as CC BY-SA 4.0; attribution and share-alike must be preserved. Exact page/revision pins and site-default/page-level license metadata remain pending discovery; no acquisition or training is authorized by this candidate entry.",
       "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review",
       "trainingDecision": "hold-until-exact-page-metadata-and-final-rights-review",
-      "trainingDecisionReason": "Narrative candidate with 16 original chapters. Keep the posthumous 1947 edition's extra editorial/contents page and cover outside the training set; admit only the 16 original chapters after exact revision pins, transcription-license confirmation, and per-work Brazil rights review."
+      "trainingDecisionReason": "Narrative candidate with 16 original chapters. Keep the posthumous 1947 edition's extra editorial/contents page and cover outside the training set; admit only the 16 original chapters after exact revision pins, transcription-license confirmation, and per-work Brazil rights review.",
+      "firstPublicationEvidenceUrl": "https://ravn.press/books/devdas"
     },
     {
       "candidateId": "bn-devdas-1947-chapter-07",
@@ -227,10 +233,11 @@
       "authorEvidenceUrl": "https://en.banglapedia.org/index.php/Chattopadhyay,_Sharat_Chandra",
       "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
       "expectedTranscriptionLicenseId": "CC-BY-SA-4.0",
-      "rightsBasisSummary": "Candidate only. The underlying Bengali novel was first published in 1917; the exact Wikisource source is the 1947 printing. Banglapedia records author Sharat Chandra Chattopadhyay (1876–1938); under Brazilian Law 9.610/1998 Article 41 the underlying work entered the public domain on 2009-01-01. The 1947 edition's 16 original chapter pages are listed separately; the added page “পরিচ্ছেদ (মূল গ্রন্থে নেই)”, cover, and front matter are excluded. The transcription is identified as CC BY-SA 4.0; attribution and share-alike must be preserved. Exact page/revision pins and site-default/page-level license metadata remain pending discovery; no acquisition or training is authorized by this candidate entry.",
+      "rightsBasisSummary": "Candidate only. The underlying Bengali novel was first published in 1917 (bibliographic evidence: https://ravn.press/books/devdas); the exact Wikisource source is the 1947 printing. Banglapedia records author Sharat Chandra Chattopadhyay (1876–1938); under Brazilian Law 9.610/1998 Article 41 the underlying work entered the public domain on 2009-01-01. The 1947 edition's 16 original chapter pages are listed separately; the added page “পরিচ্ছেদ (মূল গ্রন্থে নেই)”, cover, and front matter are excluded. The transcription is identified as CC BY-SA 4.0; attribution and share-alike must be preserved. Exact page/revision pins and site-default/page-level license metadata remain pending discovery; no acquisition or training is authorized by this candidate entry.",
       "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review",
       "trainingDecision": "hold-until-exact-page-metadata-and-final-rights-review",
-      "trainingDecisionReason": "Narrative candidate with 16 original chapters. Keep the posthumous 1947 edition's extra editorial/contents page and cover outside the training set; admit only the 16 original chapters after exact revision pins, transcription-license confirmation, and per-work Brazil rights review."
+      "trainingDecisionReason": "Narrative candidate with 16 original chapters. Keep the posthumous 1947 edition's extra editorial/contents page and cover outside the training set; admit only the 16 original chapters after exact revision pins, transcription-license confirmation, and per-work Brazil rights review.",
+      "firstPublicationEvidenceUrl": "https://ravn.press/books/devdas"
     },
     {
       "candidateId": "bn-devdas-1947-chapter-08",
@@ -248,10 +255,11 @@
       "authorEvidenceUrl": "https://en.banglapedia.org/index.php/Chattopadhyay,_Sharat_Chandra",
       "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
       "expectedTranscriptionLicenseId": "CC-BY-SA-4.0",
-      "rightsBasisSummary": "Candidate only. The underlying Bengali novel was first published in 1917; the exact Wikisource source is the 1947 printing. Banglapedia records author Sharat Chandra Chattopadhyay (1876–1938); under Brazilian Law 9.610/1998 Article 41 the underlying work entered the public domain on 2009-01-01. The 1947 edition's 16 original chapter pages are listed separately; the added page “পরিচ্ছেদ (মূল গ্রন্থে নেই)”, cover, and front matter are excluded. The transcription is identified as CC BY-SA 4.0; attribution and share-alike must be preserved. Exact page/revision pins and site-default/page-level license metadata remain pending discovery; no acquisition or training is authorized by this candidate entry.",
+      "rightsBasisSummary": "Candidate only. The underlying Bengali novel was first published in 1917 (bibliographic evidence: https://ravn.press/books/devdas); the exact Wikisource source is the 1947 printing. Banglapedia records author Sharat Chandra Chattopadhyay (1876–1938); under Brazilian Law 9.610/1998 Article 41 the underlying work entered the public domain on 2009-01-01. The 1947 edition's 16 original chapter pages are listed separately; the added page “পরিচ্ছেদ (মূল গ্রন্থে নেই)”, cover, and front matter are excluded. The transcription is identified as CC BY-SA 4.0; attribution and share-alike must be preserved. Exact page/revision pins and site-default/page-level license metadata remain pending discovery; no acquisition or training is authorized by this candidate entry.",
       "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review",
       "trainingDecision": "hold-until-exact-page-metadata-and-final-rights-review",
-      "trainingDecisionReason": "Narrative candidate with 16 original chapters. Keep the posthumous 1947 edition's extra editorial/contents page and cover outside the training set; admit only the 16 original chapters after exact revision pins, transcription-license confirmation, and per-work Brazil rights review."
+      "trainingDecisionReason": "Narrative candidate with 16 original chapters. Keep the posthumous 1947 edition's extra editorial/contents page and cover outside the training set; admit only the 16 original chapters after exact revision pins, transcription-license confirmation, and per-work Brazil rights review.",
+      "firstPublicationEvidenceUrl": "https://ravn.press/books/devdas"
     },
     {
       "candidateId": "bn-devdas-1947-chapter-09",
@@ -269,10 +277,11 @@
       "authorEvidenceUrl": "https://en.banglapedia.org/index.php/Chattopadhyay,_Sharat_Chandra",
       "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
       "expectedTranscriptionLicenseId": "CC-BY-SA-4.0",
-      "rightsBasisSummary": "Candidate only. The underlying Bengali novel was first published in 1917; the exact Wikisource source is the 1947 printing. Banglapedia records author Sharat Chandra Chattopadhyay (1876–1938); under Brazilian Law 9.610/1998 Article 41 the underlying work entered the public domain on 2009-01-01. The 1947 edition's 16 original chapter pages are listed separately; the added page “পরিচ্ছেদ (মূল গ্রন্থে নেই)”, cover, and front matter are excluded. The transcription is identified as CC BY-SA 4.0; attribution and share-alike must be preserved. Exact page/revision pins and site-default/page-level license metadata remain pending discovery; no acquisition or training is authorized by this candidate entry.",
+      "rightsBasisSummary": "Candidate only. The underlying Bengali novel was first published in 1917 (bibliographic evidence: https://ravn.press/books/devdas); the exact Wikisource source is the 1947 printing. Banglapedia records author Sharat Chandra Chattopadhyay (1876–1938); under Brazilian Law 9.610/1998 Article 41 the underlying work entered the public domain on 2009-01-01. The 1947 edition's 16 original chapter pages are listed separately; the added page “পরিচ্ছেদ (মূল গ্রন্থে নেই)”, cover, and front matter are excluded. The transcription is identified as CC BY-SA 4.0; attribution and share-alike must be preserved. Exact page/revision pins and site-default/page-level license metadata remain pending discovery; no acquisition or training is authorized by this candidate entry.",
       "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review",
       "trainingDecision": "hold-until-exact-page-metadata-and-final-rights-review",
-      "trainingDecisionReason": "Narrative candidate with 16 original chapters. Keep the posthumous 1947 edition's extra editorial/contents page and cover outside the training set; admit only the 16 original chapters after exact revision pins, transcription-license confirmation, and per-work Brazil rights review."
+      "trainingDecisionReason": "Narrative candidate with 16 original chapters. Keep the posthumous 1947 edition's extra editorial/contents page and cover outside the training set; admit only the 16 original chapters after exact revision pins, transcription-license confirmation, and per-work Brazil rights review.",
+      "firstPublicationEvidenceUrl": "https://ravn.press/books/devdas"
     },
     {
       "candidateId": "bn-devdas-1947-chapter-10",
@@ -290,10 +299,11 @@
       "authorEvidenceUrl": "https://en.banglapedia.org/index.php/Chattopadhyay,_Sharat_Chandra",
       "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
       "expectedTranscriptionLicenseId": "CC-BY-SA-4.0",
-      "rightsBasisSummary": "Candidate only. The underlying Bengali novel was first published in 1917; the exact Wikisource source is the 1947 printing. Banglapedia records author Sharat Chandra Chattopadhyay (1876–1938); under Brazilian Law 9.610/1998 Article 41 the underlying work entered the public domain on 2009-01-01. The 1947 edition's 16 original chapter pages are listed separately; the added page “পরিচ্ছেদ (মূল গ্রন্থে নেই)”, cover, and front matter are excluded. The transcription is identified as CC BY-SA 4.0; attribution and share-alike must be preserved. Exact page/revision pins and site-default/page-level license metadata remain pending discovery; no acquisition or training is authorized by this candidate entry.",
+      "rightsBasisSummary": "Candidate only. The underlying Bengali novel was first published in 1917 (bibliographic evidence: https://ravn.press/books/devdas); the exact Wikisource source is the 1947 printing. Banglapedia records author Sharat Chandra Chattopadhyay (1876–1938); under Brazilian Law 9.610/1998 Article 41 the underlying work entered the public domain on 2009-01-01. The 1947 edition's 16 original chapter pages are listed separately; the added page “পরিচ্ছেদ (মূল গ্রন্থে নেই)”, cover, and front matter are excluded. The transcription is identified as CC BY-SA 4.0; attribution and share-alike must be preserved. Exact page/revision pins and site-default/page-level license metadata remain pending discovery; no acquisition or training is authorized by this candidate entry.",
       "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review",
       "trainingDecision": "hold-until-exact-page-metadata-and-final-rights-review",
-      "trainingDecisionReason": "Narrative candidate with 16 original chapters. Keep the posthumous 1947 edition's extra editorial/contents page and cover outside the training set; admit only the 16 original chapters after exact revision pins, transcription-license confirmation, and per-work Brazil rights review."
+      "trainingDecisionReason": "Narrative candidate with 16 original chapters. Keep the posthumous 1947 edition's extra editorial/contents page and cover outside the training set; admit only the 16 original chapters after exact revision pins, transcription-license confirmation, and per-work Brazil rights review.",
+      "firstPublicationEvidenceUrl": "https://ravn.press/books/devdas"
     },
     {
       "candidateId": "bn-devdas-1947-chapter-11",
@@ -311,10 +321,11 @@
       "authorEvidenceUrl": "https://en.banglapedia.org/index.php/Chattopadhyay,_Sharat_Chandra",
       "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
       "expectedTranscriptionLicenseId": "CC-BY-SA-4.0",
-      "rightsBasisSummary": "Candidate only. The underlying Bengali novel was first published in 1917; the exact Wikisource source is the 1947 printing. Banglapedia records author Sharat Chandra Chattopadhyay (1876–1938); under Brazilian Law 9.610/1998 Article 41 the underlying work entered the public domain on 2009-01-01. The 1947 edition's 16 original chapter pages are listed separately; the added page “পরিচ্ছেদ (মূল গ্রন্থে নেই)”, cover, and front matter are excluded. The transcription is identified as CC BY-SA 4.0; attribution and share-alike must be preserved. Exact page/revision pins and site-default/page-level license metadata remain pending discovery; no acquisition or training is authorized by this candidate entry.",
+      "rightsBasisSummary": "Candidate only. The underlying Bengali novel was first published in 1917 (bibliographic evidence: https://ravn.press/books/devdas); the exact Wikisource source is the 1947 printing. Banglapedia records author Sharat Chandra Chattopadhyay (1876–1938); under Brazilian Law 9.610/1998 Article 41 the underlying work entered the public domain on 2009-01-01. The 1947 edition's 16 original chapter pages are listed separately; the added page “পরিচ্ছেদ (মূল গ্রন্থে নেই)”, cover, and front matter are excluded. The transcription is identified as CC BY-SA 4.0; attribution and share-alike must be preserved. Exact page/revision pins and site-default/page-level license metadata remain pending discovery; no acquisition or training is authorized by this candidate entry.",
       "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review",
       "trainingDecision": "hold-until-exact-page-metadata-and-final-rights-review",
-      "trainingDecisionReason": "Narrative candidate with 16 original chapters. Keep the posthumous 1947 edition's extra editorial/contents page and cover outside the training set; admit only the 16 original chapters after exact revision pins, transcription-license confirmation, and per-work Brazil rights review."
+      "trainingDecisionReason": "Narrative candidate with 16 original chapters. Keep the posthumous 1947 edition's extra editorial/contents page and cover outside the training set; admit only the 16 original chapters after exact revision pins, transcription-license confirmation, and per-work Brazil rights review.",
+      "firstPublicationEvidenceUrl": "https://ravn.press/books/devdas"
     },
     {
       "candidateId": "bn-devdas-1947-chapter-12",
@@ -332,10 +343,11 @@
       "authorEvidenceUrl": "https://en.banglapedia.org/index.php/Chattopadhyay,_Sharat_Chandra",
       "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
       "expectedTranscriptionLicenseId": "CC-BY-SA-4.0",
-      "rightsBasisSummary": "Candidate only. The underlying Bengali novel was first published in 1917; the exact Wikisource source is the 1947 printing. Banglapedia records author Sharat Chandra Chattopadhyay (1876–1938); under Brazilian Law 9.610/1998 Article 41 the underlying work entered the public domain on 2009-01-01. The 1947 edition's 16 original chapter pages are listed separately; the added page “পরিচ্ছেদ (মূল গ্রন্থে নেই)”, cover, and front matter are excluded. The transcription is identified as CC BY-SA 4.0; attribution and share-alike must be preserved. Exact page/revision pins and site-default/page-level license metadata remain pending discovery; no acquisition or training is authorized by this candidate entry.",
+      "rightsBasisSummary": "Candidate only. The underlying Bengali novel was first published in 1917 (bibliographic evidence: https://ravn.press/books/devdas); the exact Wikisource source is the 1947 printing. Banglapedia records author Sharat Chandra Chattopadhyay (1876–1938); under Brazilian Law 9.610/1998 Article 41 the underlying work entered the public domain on 2009-01-01. The 1947 edition's 16 original chapter pages are listed separately; the added page “পরিচ্ছেদ (মূল গ্রন্থে নেই)”, cover, and front matter are excluded. The transcription is identified as CC BY-SA 4.0; attribution and share-alike must be preserved. Exact page/revision pins and site-default/page-level license metadata remain pending discovery; no acquisition or training is authorized by this candidate entry.",
       "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review",
       "trainingDecision": "hold-until-exact-page-metadata-and-final-rights-review",
-      "trainingDecisionReason": "Narrative candidate with 16 original chapters. Keep the posthumous 1947 edition's extra editorial/contents page and cover outside the training set; admit only the 16 original chapters after exact revision pins, transcription-license confirmation, and per-work Brazil rights review."
+      "trainingDecisionReason": "Narrative candidate with 16 original chapters. Keep the posthumous 1947 edition's extra editorial/contents page and cover outside the training set; admit only the 16 original chapters after exact revision pins, transcription-license confirmation, and per-work Brazil rights review.",
+      "firstPublicationEvidenceUrl": "https://ravn.press/books/devdas"
     },
     {
       "candidateId": "bn-devdas-1947-chapter-13",
@@ -353,10 +365,11 @@
       "authorEvidenceUrl": "https://en.banglapedia.org/index.php/Chattopadhyay,_Sharat_Chandra",
       "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
       "expectedTranscriptionLicenseId": "CC-BY-SA-4.0",
-      "rightsBasisSummary": "Candidate only. The underlying Bengali novel was first published in 1917; the exact Wikisource source is the 1947 printing. Banglapedia records author Sharat Chandra Chattopadhyay (1876–1938); under Brazilian Law 9.610/1998 Article 41 the underlying work entered the public domain on 2009-01-01. The 1947 edition's 16 original chapter pages are listed separately; the added page “পরিচ্ছেদ (মূল গ্রন্থে নেই)”, cover, and front matter are excluded. The transcription is identified as CC BY-SA 4.0; attribution and share-alike must be preserved. Exact page/revision pins and site-default/page-level license metadata remain pending discovery; no acquisition or training is authorized by this candidate entry.",
+      "rightsBasisSummary": "Candidate only. The underlying Bengali novel was first published in 1917 (bibliographic evidence: https://ravn.press/books/devdas); the exact Wikisource source is the 1947 printing. Banglapedia records author Sharat Chandra Chattopadhyay (1876–1938); under Brazilian Law 9.610/1998 Article 41 the underlying work entered the public domain on 2009-01-01. The 1947 edition's 16 original chapter pages are listed separately; the added page “পরিচ্ছেদ (মূল গ্রন্থে নেই)”, cover, and front matter are excluded. The transcription is identified as CC BY-SA 4.0; attribution and share-alike must be preserved. Exact page/revision pins and site-default/page-level license metadata remain pending discovery; no acquisition or training is authorized by this candidate entry.",
       "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review",
       "trainingDecision": "hold-until-exact-page-metadata-and-final-rights-review",
-      "trainingDecisionReason": "Narrative candidate with 16 original chapters. Keep the posthumous 1947 edition's extra editorial/contents page and cover outside the training set; admit only the 16 original chapters after exact revision pins, transcription-license confirmation, and per-work Brazil rights review."
+      "trainingDecisionReason": "Narrative candidate with 16 original chapters. Keep the posthumous 1947 edition's extra editorial/contents page and cover outside the training set; admit only the 16 original chapters after exact revision pins, transcription-license confirmation, and per-work Brazil rights review.",
+      "firstPublicationEvidenceUrl": "https://ravn.press/books/devdas"
     },
     {
       "candidateId": "bn-devdas-1947-chapter-14",
@@ -374,10 +387,11 @@
       "authorEvidenceUrl": "https://en.banglapedia.org/index.php/Chattopadhyay,_Sharat_Chandra",
       "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
       "expectedTranscriptionLicenseId": "CC-BY-SA-4.0",
-      "rightsBasisSummary": "Candidate only. The underlying Bengali novel was first published in 1917; the exact Wikisource source is the 1947 printing. Banglapedia records author Sharat Chandra Chattopadhyay (1876–1938); under Brazilian Law 9.610/1998 Article 41 the underlying work entered the public domain on 2009-01-01. The 1947 edition's 16 original chapter pages are listed separately; the added page “পরিচ্ছেদ (মূল গ্রন্থে নেই)”, cover, and front matter are excluded. The transcription is identified as CC BY-SA 4.0; attribution and share-alike must be preserved. Exact page/revision pins and site-default/page-level license metadata remain pending discovery; no acquisition or training is authorized by this candidate entry.",
+      "rightsBasisSummary": "Candidate only. The underlying Bengali novel was first published in 1917 (bibliographic evidence: https://ravn.press/books/devdas); the exact Wikisource source is the 1947 printing. Banglapedia records author Sharat Chandra Chattopadhyay (1876–1938); under Brazilian Law 9.610/1998 Article 41 the underlying work entered the public domain on 2009-01-01. The 1947 edition's 16 original chapter pages are listed separately; the added page “পরিচ্ছেদ (মূল গ্রন্থে নেই)”, cover, and front matter are excluded. The transcription is identified as CC BY-SA 4.0; attribution and share-alike must be preserved. Exact page/revision pins and site-default/page-level license metadata remain pending discovery; no acquisition or training is authorized by this candidate entry.",
       "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review",
       "trainingDecision": "hold-until-exact-page-metadata-and-final-rights-review",
-      "trainingDecisionReason": "Narrative candidate with 16 original chapters. Keep the posthumous 1947 edition's extra editorial/contents page and cover outside the training set; admit only the 16 original chapters after exact revision pins, transcription-license confirmation, and per-work Brazil rights review."
+      "trainingDecisionReason": "Narrative candidate with 16 original chapters. Keep the posthumous 1947 edition's extra editorial/contents page and cover outside the training set; admit only the 16 original chapters after exact revision pins, transcription-license confirmation, and per-work Brazil rights review.",
+      "firstPublicationEvidenceUrl": "https://ravn.press/books/devdas"
     },
     {
       "candidateId": "bn-devdas-1947-chapter-15",
@@ -395,10 +409,11 @@
       "authorEvidenceUrl": "https://en.banglapedia.org/index.php/Chattopadhyay,_Sharat_Chandra",
       "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
       "expectedTranscriptionLicenseId": "CC-BY-SA-4.0",
-      "rightsBasisSummary": "Candidate only. The underlying Bengali novel was first published in 1917; the exact Wikisource source is the 1947 printing. Banglapedia records author Sharat Chandra Chattopadhyay (1876–1938); under Brazilian Law 9.610/1998 Article 41 the underlying work entered the public domain on 2009-01-01. The 1947 edition's 16 original chapter pages are listed separately; the added page “পরিচ্ছেদ (মূল গ্রন্থে নেই)”, cover, and front matter are excluded. The transcription is identified as CC BY-SA 4.0; attribution and share-alike must be preserved. Exact page/revision pins and site-default/page-level license metadata remain pending discovery; no acquisition or training is authorized by this candidate entry.",
+      "rightsBasisSummary": "Candidate only. The underlying Bengali novel was first published in 1917 (bibliographic evidence: https://ravn.press/books/devdas); the exact Wikisource source is the 1947 printing. Banglapedia records author Sharat Chandra Chattopadhyay (1876–1938); under Brazilian Law 9.610/1998 Article 41 the underlying work entered the public domain on 2009-01-01. The 1947 edition's 16 original chapter pages are listed separately; the added page “পরিচ্ছেদ (মূল গ্রন্থে নেই)”, cover, and front matter are excluded. The transcription is identified as CC BY-SA 4.0; attribution and share-alike must be preserved. Exact page/revision pins and site-default/page-level license metadata remain pending discovery; no acquisition or training is authorized by this candidate entry.",
       "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review",
       "trainingDecision": "hold-until-exact-page-metadata-and-final-rights-review",
-      "trainingDecisionReason": "Narrative candidate with 16 original chapters. Keep the posthumous 1947 edition's extra editorial/contents page and cover outside the training set; admit only the 16 original chapters after exact revision pins, transcription-license confirmation, and per-work Brazil rights review."
+      "trainingDecisionReason": "Narrative candidate with 16 original chapters. Keep the posthumous 1947 edition's extra editorial/contents page and cover outside the training set; admit only the 16 original chapters after exact revision pins, transcription-license confirmation, and per-work Brazil rights review.",
+      "firstPublicationEvidenceUrl": "https://ravn.press/books/devdas"
     },
     {
       "candidateId": "bn-devdas-1947-chapter-16",
@@ -416,10 +431,11 @@
       "authorEvidenceUrl": "https://en.banglapedia.org/index.php/Chattopadhyay,_Sharat_Chandra",
       "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
       "expectedTranscriptionLicenseId": "CC-BY-SA-4.0",
-      "rightsBasisSummary": "Candidate only. The underlying Bengali novel was first published in 1917; the exact Wikisource source is the 1947 printing. Banglapedia records author Sharat Chandra Chattopadhyay (1876–1938); under Brazilian Law 9.610/1998 Article 41 the underlying work entered the public domain on 2009-01-01. The 1947 edition's 16 original chapter pages are listed separately; the added page “পরিচ্ছেদ (মূল গ্রন্থে নেই)”, cover, and front matter are excluded. The transcription is identified as CC BY-SA 4.0; attribution and share-alike must be preserved. Exact page/revision pins and site-default/page-level license metadata remain pending discovery; no acquisition or training is authorized by this candidate entry.",
+      "rightsBasisSummary": "Candidate only. The underlying Bengali novel was first published in 1917 (bibliographic evidence: https://ravn.press/books/devdas); the exact Wikisource source is the 1947 printing. Banglapedia records author Sharat Chandra Chattopadhyay (1876–1938); under Brazilian Law 9.610/1998 Article 41 the underlying work entered the public domain on 2009-01-01. The 1947 edition's 16 original chapter pages are listed separately; the added page “পরিচ্ছেদ (মূল গ্রন্থে নেই)”, cover, and front matter are excluded. The transcription is identified as CC BY-SA 4.0; attribution and share-alike must be preserved. Exact page/revision pins and site-default/page-level license metadata remain pending discovery; no acquisition or training is authorized by this candidate entry.",
       "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review",
       "trainingDecision": "hold-until-exact-page-metadata-and-final-rights-review",
-      "trainingDecisionReason": "Narrative candidate with 16 original chapters. Keep the posthumous 1947 edition's extra editorial/contents page and cover outside the training set; admit only the 16 original chapters after exact revision pins, transcription-license confirmation, and per-work Brazil rights review."
+      "trainingDecisionReason": "Narrative candidate with 16 original chapters. Keep the posthumous 1947 edition's extra editorial/contents page and cover outside the training set; admit only the 16 original chapters after exact revision pins, transcription-license confirmation, and per-work Brazil rights review.",
+      "firstPublicationEvidenceUrl": "https://ravn.press/books/devdas"
     }
   ]
 }

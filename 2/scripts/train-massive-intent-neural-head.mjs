@@ -569,7 +569,10 @@ export async function trainMassiveIntentHead({
   const preparedDataSha256 = await sha256File(inputPath);
   const checkpointId = "massive-intent-classification";
   const trainingFingerprint = headCheckpointFingerprint("intent-classification",
-    sourceArchiveSha256, preparedDataSha256, { learningRate, seed, epochsSchedule: "sqrt-decay-v1" }, meta);
+    sourceArchiveSha256, preparedDataSha256, {
+      architecture: "one-hidden-layer-character-ngram-embedding-mlp-v4",
+      learningRate, seed, epochsSchedule: "sqrt-decay-v1"
+    }, meta);
   const priorCheckpoint = checkpointStore.load(checkpointId);
   let model=initializeModel(meta.intentLabels.length,seed);
   model.locales=meta.locales;

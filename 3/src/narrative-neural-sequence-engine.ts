@@ -136,6 +136,15 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly architecture: typeof NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE;
   readonly version: typeof NARRATIVE_NEURAL_SEQUENCE_VERSION;
   readonly priorContextSamplingStrategy: NarrativeNeuralPriorContextSamplingStrategy;
+  readonly priorContextSamplingDiversity: {
+    readonly comparisonStrategy: NarrativeNeuralPriorContextSamplingStrategy;
+    readonly examplesCompared: number;
+    readonly examplesWithPrior: number;
+    readonly examplesWithDifferentTokenSequences: number;
+    readonly differingTokenPositions: number;
+    readonly maximumPriorTokenCount: number;
+    readonly meanPriorTokenCount: number;
+  };
   readonly continuityGroups: number;
   readonly continuityExamples: number;
   readonly maximumContinuityDepth: number;
@@ -595,10 +604,40 @@ export class NarrativeNeuralSequenceEngine {
       heads[task]={labels:sorted,weights:sorted.map(()=>Array.from({length:hiddenSize},()=> (random()*2-1)*0.04)),bias:new Array<number>(sorted.length).fill(0)};
     }
     const continuityContext=buildContinuityContexts(examples);
-    const vectors=examples.map(ex=>[
-      ...languageConditionTokens(ex.language,ex.variant),
-      ...sampleNarrativeContextTokens(continuityContext.priorTextsById.get(ex.id) ?? "",ex.text,maxTokens-2,ex.variant,priorContextSamplingStrategy)
-    ].map(token=>tokenVector(token,tokenSize,seed)));
+    const comparisonStrategy: NarrativeNeuralPriorContextSamplingStrategy =
+      priorContextSamplingStrategy==="recent-tail-v1"?"global-plus-recent-v2":"recent-tail-v1";
+    let examplesWithPrior=0,examplesWithDifferentTokenSequences=0,differingTokenPositions=0;
+    let maximumPriorTokenCount=0,totalPriorTokenCount=0;
+    const vectors=examples.map(ex=>{
+      const priorText=continuityContext.priorTextsById.get(ex.id) ?? "";
+      const priorTokenCount=tokenizeComplete(priorText,ex.variant).length;
+      if(priorTokenCount>0){
+        examplesWithPrior+=1;
+        totalPriorTokenCount+=priorTokenCount;
+        maximumPriorTokenCount=Math.max(maximumPriorTokenCount,priorTokenCount);
+      }
+      const selectedTokens=sampleNarrativeContextTokens(priorText,ex.text,maxTokens-2,ex.variant,priorContextSamplingStrategy);
+      const comparisonTokens=sampleNarrativeContextTokens(priorText,ex.text,maxTokens-2,ex.variant,comparisonStrategy);
+      const length=Math.max(selectedTokens.length,comparisonTokens.length);
+      let sampleDifferences=0;
+      for(let index=0;index<length;index+=1){
+        if(selectedTokens[index]!==comparisonTokens[index])sampleDifferences+=1;
+      }
+      if(sampleDifferences>0){
+        examplesWithDifferentTokenSequences+=1;
+        differingTokenPositions+=sampleDifferences;
+      }
+      return [
+        ...languageConditionTokens(ex.language,ex.variant),
+        ...selectedTokens
+      ].map(token=>tokenVector(token,tokenSize,seed));
+    });
+    const priorContextSamplingDiversity={
+      comparisonStrategy,examplesCompared:examples.length,examplesWithPrior,
+      examplesWithDifferentTokenSequences,differingTokenPositions,
+      maximumPriorTokenCount,
+      meanPriorTokenCount:examplesWithPrior?totalPriorTokenCount/examplesWithPrior:0
+    };
     let finalLoss=0,gradientNormSum=0,maximumGradientNorm=0,gradientClippedSteps=0,gradientSteps=0;
     for(let epoch=0;epoch<epochs;epoch+=1){
       const order=examples.map((_,i)=>i);
@@ -699,7 +738,7 @@ export class NarrativeNeuralSequenceEngine {
     }
     const report:NarrativeNeuralSequenceTrainingReport={
       architecture:NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE,version:NARRATIVE_NEURAL_SEQUENCE_VERSION,
-      priorContextSamplingStrategy,
+      priorContextSamplingStrategy,priorContextSamplingDiversity,
       continuityGroups:continuityContext.groups,continuityExamples:continuityContext.examples,
       maximumContinuityDepth:continuityContext.maximumDepth,
       meanContinuityDepth:continuityContext.meanDepth,
@@ -722,7 +761,10 @@ export class NarrativeNeuralSequenceEngine {
         "Las etiquetas débiles no equivalen a anotación narrativa gold ni a comprensión humana.",
         "La pérdida y los gradientes usan ponderación inversa a la frecuencia por tarea y por clase (raíz cuadrada, normalizada a media 1) para reducir el dominio de tareas y clases sobrerrepresentadas.",
         "Cada paso aplica clipping por norma L2 global al gradiente conjunto de las ocho cabezas y del RNN; el informe registra frecuencia y magnitud previa al clipping.",
-        "La cobertura real corresponde solo a idiomas y variantes presentes en los ejemplos."
+        "La cobertura real corresponde solo a idiomas y variantes presentes en los ejemplos.",
+        ...(priorContextSamplingDiversity.examplesWithDifferentTokenSequences===0
+          ? ["La estrategia alternativa de contexto previo produjo las mismas secuencias de tokens en todos los ejemplos; la ablación no demuestra un efecto de muestreo."]
+          : [])
       ]
     };
     return new NarrativeNeuralSequenceEngine({format:"comprension30-sequence-neural-model",version:NARRATIVE_NEURAL_SEQUENCE_VERSION,

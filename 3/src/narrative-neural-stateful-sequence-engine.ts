@@ -390,8 +390,64 @@ export interface NarrativeNeuralWeakLabelEvaluationReport {
   readonly byLanguage: Readonly<Record<string, Metrics>>;
   readonly byVariant: Readonly<Record<string, Metrics>>;
   readonly byLanguageVariant: Readonly<Record<string, Metrics>>;
+  /** Threshold-free ranking from raw positive-class probabilities; still weak-label only. */
+  readonly rankingByTask: Readonly<Record<string, NarrativeNeuralWeakLabelRankingMetrics>>;
+  readonly rankingByTaskLanguageVariant: Readonly<Record<string, NarrativeNeuralWeakLabelRankingMetrics>>;
   readonly limitations: readonly string[];
 }
+
+export interface NarrativeNeuralWeakLabelRankingMetrics {
+  readonly examples: number;
+  readonly positiveSupport: number;
+  readonly negativeSupport: number;
+  readonly positivePrevalence: number;
+  readonly rocAuc: number | null;
+  readonly averagePrecision: number | null;
+  readonly status: "evaluable-weak-label-ranking" | "not-evaluable-no-positive-support" | "not-evaluable-no-negative-support";
+}
+
+/** Computes threshold-free ranking diagnostics without fitting a decision threshold. */
+export function calculateNarrativeNeuralWeakLabelRankingMetrics(rows: readonly {
+  readonly probability: number;
+  readonly positive: boolean;
+}[]): NarrativeNeuralWeakLabelRankingMetrics {
+  invariant(Array.isArray(rows) && rows.every(row => row !== null && typeof row === "object" &&
+    Number.isFinite(row.probability) && row.probability >= 0 && row.probability <= 1 &&
+    typeof row.positive === "boolean"), "Filas de ranking weak-label inválidas.");
+  const positiveSupport = rows.filter(row => row.positive).length;
+  const negativeSupport = rows.length - positiveSupport;
+  const status = positiveSupport === 0 ? "not-evaluable-no-positive-support" as const :
+    negativeSupport === 0 ? "not-evaluable-no-negative-support" as const :
+    "evaluable-weak-label-ranking" as const;
+  if (status !== "evaluable-weak-label-ranking") {
+    return Object.freeze({ examples: rows.length, positiveSupport, negativeSupport,
+      positivePrevalence: rows.length ? positiveSupport / rows.length : 0,
+      rocAuc: null, averagePrecision: null, status });
+  }
+  let wins = 0;
+  for (const positive of rows) if (positive.positive) {
+    for (const negative of rows) if (!negative.positive) {
+      wins += positive.probability > negative.probability ? 1 :
+        positive.probability === negative.probability ? 0.5 : 0;
+    }
+  }
+  const sorted = [...rows].sort((a, b) => b.probability - a.probability);
+  let seen = 0, found = 0, averagePrecision = 0;
+  for (let start = 0; start < sorted.length;) {
+    let end = start + 1;
+    while (end < sorted.length && sorted[end]!.probability === sorted[start]!.probability) end += 1;
+    let groupPositive = 0;
+    for (let index = start; index < end; index += 1) if (sorted[index]!.positive) groupPositive += 1;
+    seen += end - start;
+    found += groupPositive;
+    if (groupPositive > 0) averagePrecision += (groupPositive / positiveSupport) * (found / seen);
+    start = end;
+  }
+  return Object.freeze({ examples: rows.length, positiveSupport, negativeSupport,
+    positivePrevalence: positiveSupport / rows.length, rocAuc: wins / (positiveSupport * negativeSupport),
+    averagePrecision, status });
+}
+
 function invariant(condition: unknown, message: string): asserts condition {
   if (!condition) throw new TypeError(message);
 }
@@ -2346,6 +2402,8 @@ export class NarrativeNeuralSequenceEngine {
     const taskLocaleConfusions=new Map<string,Confusion>();
     const byLanguage:Record<string,Metrics>={},byVariant:Record<string,Metrics>={},
       byLanguageVariant:Record<string,Metrics>={};
+    const rankingRowsByTask=new Map<string,{probability:number;positive:boolean}[]>();
+    const rankingRowsByTaskLocale=new Map<string,{probability:number;positive:boolean}[]>();
     let correct=0,abstained=0,supportedExamples=0;
     const unsupportedLanguageVariants=new Set<string>();
     const addSimple=(target:Record<string,Metrics>,key:string,matched:boolean,wasAbstained:boolean)=>{
@@ -2387,6 +2445,15 @@ export class NarrativeNeuralSequenceEngine {
         const prediction=this.predictFromMemoryState(example.task,state,0);
         predicted=prediction.abstained?"__abstain__":prediction.label;
         wasAbstained=prediction.abstained;
+        const positiveProbability=prediction.alternatives.find(item=>item.label==="signal-present")?.probability;
+        if(positiveProbability!==undefined){
+          const row={probability:positiveProbability,positive:example.label==="signal-present"};
+          const taskRows=rankingRowsByTask.get(example.task)??[];
+          taskRows.push(row);rankingRowsByTask.set(example.task,taskRows);
+          const localeKey=example.task+"/"+example.language+"/"+example.variant;
+          const localeRows=rankingRowsByTaskLocale.get(localeKey)??[];
+          localeRows.push(row);rankingRowsByTaskLocale.set(localeKey,localeRows);
+        }
       }
       const matched=!wasAbstained&&predicted===example.label;
       if(matched)correct+=1;
@@ -2435,6 +2502,10 @@ export class NarrativeNeuralSequenceEngine {
       byTask:Object.freeze(byTask),byTaskLanguageVariant:Object.freeze(byTaskLanguageVariant),
       byLanguage:Object.freeze(byLanguage),byVariant:Object.freeze(byVariant),
       byLanguageVariant:Object.freeze(byLanguageVariant),
+      rankingByTask:Object.freeze(Object.fromEntries([...rankingRowsByTask.entries()].sort(([a],[b])=>a<b?-1:a>b?1:0)
+        .map(([key,rows])=>[key,calculateNarrativeNeuralWeakLabelRankingMetrics(rows)]))),
+      rankingByTaskLanguageVariant:Object.freeze(Object.fromEntries([...rankingRowsByTaskLocale.entries()].sort(([a],[b])=>a<b?-1:a>b?1:0)
+        .map(([key,rows])=>[key,calculateNarrativeNeuralWeakLabelRankingMetrics(rows)]))),
       limitations:Object.freeze([
         "Las métricas comparan el modelo con etiquetas proporcionadas por la fuente; no son human-gold.",
         "No se ajustan umbrales ni se modifica el checkpoint durante esta evaluación.",

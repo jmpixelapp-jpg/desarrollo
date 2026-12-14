@@ -283,7 +283,7 @@ const memoryTrainingConfig=Object.freeze({
   minimumAnswerableRecall:0.8,minimumUnanswerableRecall:0.2,
   labelSource:"project-original-weak-lexical-anchor",
   queryUnit:"ordered-paragraph-or-dialogue-turn",
-  thresholdCalibration:"train-only-query-feature-logistic-head-calibration-dual-recall-v1",
+  thresholdCalibration:"train-only-rnn-hidden-state-query-head-calibration-dual-recall-v2",
   candidatePolicy:"positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant",
   trainingSplitOnly:true,
   calibrationUsedOnlyForThreshold:true,testUsedForGradientUpdates:false
@@ -444,7 +444,7 @@ const calibrationPositiveSupportReadyByTask=Object.fromEntries(tasks.map(task=>[
   task,calibrationSupported.filter(example=>example.task===task&&example.label==="signal-present").length>=5
 ]));
 const report={
-  schemaVersion:"3.0.0",model:model.architecture,modelVersion:model.version,
+  schemaVersion:"3.1.0",model:model.architecture,modelVersion:model.version,
   sourceDataset:externalExamples.length?"DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
   sourceRelease:externalExamples.length?"DATA-77-1940 + external-manifest-pinned":"DATA-77-1940",
   externalExamples:externalExamples.length,

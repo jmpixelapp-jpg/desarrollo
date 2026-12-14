@@ -40,7 +40,7 @@ export class NarrativeNeuralJointMemoryRetriever {
       Array.isArray(artifact.weights)&&artifact.weights.length>0&&artifact.weights.every(value=>Number.isFinite(value))&&
       Number.isFinite(artifact.bias)&&Number.isFinite(artifact.noAnswerThreshold)&&artifact.noAnswerThreshold>=0&&artifact.noAnswerThreshold<=1&&
       (artifact.marginThreshold===undefined||(Number.isFinite(artifact.marginThreshold)&&artifact.marginThreshold>=0&&artifact.marginThreshold<=1))&&
-      (!artifact.queryDecisionHead||(artifact.queryDecisionHead.format==="comprension30-memory-query-decision-head-v1"&&
+      (!artifact.queryDecisionHead||(artifact.queryDecisionHead.format==="comprension30-memory-query-decision-head-v2"&&
         Array.isArray(artifact.queryDecisionHead.featureNames)&&artifact.queryDecisionHead.featureNames.length===NARRATIVE_NEURAL_MEMORY_QUERY_FEATURE_NAMES.length&&
         Array.isArray(artifact.queryDecisionHead.means)&&artifact.queryDecisionHead.means.length===NARRATIVE_NEURAL_MEMORY_QUERY_FEATURE_NAMES.length&&
         Array.isArray(artifact.queryDecisionHead.scales)&&artifact.queryDecisionHead.scales.length===NARRATIVE_NEURAL_MEMORY_QUERY_FEATURE_NAMES.length&&
@@ -73,21 +73,23 @@ export class NarrativeNeuralJointMemoryRetriever {
     language:string,
     variant:string
   ):Readonly<{ranked:readonly {id:string;score:number}[];topScore:number;margin:number;
-    noAnswerThreshold:number;marginThreshold:number;answerable:boolean;abstained:boolean;selectedId:string|null}>{
+    noAnswerThreshold:number;marginThreshold:number;answerabilityProbability:number;answerable:boolean;abstained:boolean;selectedId:string|null}>{
     invariant(encoder.encoderModelVersion===this.#artifact.encoderModelVersion,
       "El recuperador y el codificador deben compartir la misma versión neuronal.");
     invariant(typeof query==="string"&&query.trim().length>0&&Array.isArray(candidates)&&candidates.length>0&&
       candidates.every(item=>typeof item.id==="string"&&item.id.length>0&&typeof item.text==="string"&&item.text.trim().length>0)&&
       new Set(candidates.map(item=>item.id)).size===candidates.length,
       "Consulta o candidatos de memoria inválidos.");
-    const ranked=candidates.map(candidate=>{
+    const scoredCandidates=candidates.map(candidate=>{
       const state=encoder.advanceMemory(pairText(candidate.text,query),language,variant);
-      return Object.freeze({id:candidate.id,score:this.score(state.hiddenState)});
+      return Object.freeze({id:candidate.id,score:this.score(state.hiddenState),hiddenState:state.hiddenState});
     }).sort((a,b)=>b.score-a.score||(a.id<b.id?-1:a.id>b.id?1:0));
+    const ranked=scoredCandidates.map(({id,score})=>Object.freeze({id,score}));
     const best=ranked[0]!,margin=best.score-(ranked[1]?.score??0);
     const marginThreshold=this.#artifact.marginThreshold??0;
     const answerabilityProbability=this.#artifact.queryDecisionHead
-      ?queryHeadProbability(this.#artifact.queryDecisionHead,buildNarrativeNeuralMemoryQueryFeatures(ranked.map(item=>item.score)))
+      ?queryHeadProbability(this.#artifact.queryDecisionHead,buildNarrativeNeuralMemoryQueryFeatures(
+        scoredCandidates.map(item=>item.score),scoredCandidates.map(item=>item.hiddenState)))
       :best.score;
     const answerable=answerabilityProbability>=this.#artifact.noAnswerThreshold&&
       (this.#artifact.queryDecisionHead!==undefined||margin>=marginThreshold);
@@ -113,8 +115,17 @@ export const NARRATIVE_NEURAL_MEMORY_QUERY_FEATURE_NAMES=Object.freeze([
   "top1-score","top2-score","top3-score","mean-score","score-standard-deviation",
   "top1-top2-gap","top1-mean-gap","log1p-candidate-count","fraction-score-at-least-0.5"
 ] as const);
+function narrativeNeuralMemoryQueryFeatureNames(hiddenSize:number):readonly string[]{
+  invariant(Number.isSafeInteger(hiddenSize)&&hiddenSize>=0&&hiddenSize<=512,
+    "Dimensión de estado neuronal inválida para memoria.");
+  return Object.freeze([
+    ...NARRATIVE_NEURAL_MEMORY_QUERY_FEATURE_NAMES,
+    ...Array.from({length:hiddenSize},(_,index)=>`top1-hidden-${index}`),
+    ...Array.from({length:hiddenSize},(_,index)=>`mean-hidden-${index}`)
+  ]);
+}
 export interface NarrativeNeuralMemoryQueryDecisionHead {
-  readonly format:"comprension30-memory-query-decision-head-v1";
+  readonly format:"comprension30-memory-query-decision-head-v2";
   readonly featureNames:readonly string[]; readonly means:readonly number[]; readonly scales:readonly number[];
   readonly weights:readonly number[]; readonly bias:number;
   readonly training:Readonly<{fitSplit:"train";mode:"optimized"|"single-class-prior";queries:number;
@@ -122,16 +133,30 @@ export interface NarrativeNeuralMemoryQueryDecisionHead {
     initialLoss:number;finalLoss:number}>;
 }
 export interface NarrativeNeuralMemoryQueryTrainingRow {
-  readonly scores:readonly number[]; readonly answer:boolean; readonly split:"train"|"calibration"|"test";
+  readonly scores:readonly number[]; readonly hiddenStates?:readonly (readonly number[])[];
+  readonly answer:boolean; readonly split:"train"|"calibration"|"test";
 }
-export function buildNarrativeNeuralMemoryQueryFeatures(scores:readonly number[]):readonly number[]{
+export function buildNarrativeNeuralMemoryQueryFeatures(
+  scores:readonly number[],hiddenStates?:readonly (readonly number[])[]
+):readonly number[]{
   invariant(Array.isArray(scores)&&scores.length>0&&scores.every(value=>Number.isFinite(value)&&value>=0&&value<=1),
     "Puntuaciones de candidatos inválidas para la decisión de memoria.");
   const ordered=[...scores].sort((a,b)=>b-a),mean=ordered.reduce((sum,value)=>sum+value,0)/ordered.length;
   const variance=ordered.reduce((sum,value)=>sum+(value-mean)**2,0)/ordered.length;
   const top1=ordered[0]??0,top2=ordered[1]??0,top3=ordered[2]??0;
-  return Object.freeze([top1,top2,top3,mean,Math.sqrt(variance),top1-top2,top1-mean,
-    Math.log1p(ordered.length),ordered.filter(value=>value>=0.5).length/ordered.length]);
+  const features=[top1,top2,top3,mean,Math.sqrt(variance),top1-top2,top1-mean,
+    Math.log1p(ordered.length),ordered.filter(value=>value>=0.5).length/ordered.length];
+  if(hiddenStates===undefined)return Object.freeze(features);
+  invariant(Array.isArray(hiddenStates)&&hiddenStates.length===scores.length&&hiddenStates.length>0&&
+    hiddenStates.every(state=>Array.isArray(state)&&state.length>0&&
+      state.every(value=>Number.isFinite(value)))&&
+    hiddenStates.every(state=>state.length===hiddenStates[0]!.length),
+    "Estados ocultos incompatibles con las puntuaciones de candidatos.");
+  const topIndex=scores.reduce((best,value,index)=>value>scores[best]!?index:best,0);
+  const hiddenSize=hiddenStates[0]!.length;
+  const meanState=Array.from({length:hiddenSize},(_,dimension)=>
+    hiddenStates.reduce((sum,state)=>sum+state[dimension]!,0)/hiddenStates.length);
+  return Object.freeze([...features,...hiddenStates[topIndex]!,...meanState]);
 }
 function sigmoid(value:number):number{return 1/(1+Math.exp(-Math.max(-30,Math.min(30,value))));}
 function queryHeadProbability(head:NarrativeNeuralMemoryQueryDecisionHead,features:readonly number[]):number{
@@ -146,11 +171,18 @@ export function trainNarrativeNeuralMemoryQueryDecisionHead(
 ):NarrativeNeuralMemoryQueryDecisionHead{
   invariant(Array.isArray(rows)&&rows.length>=4&&rows.every(row=>row.split==="train"&&
     typeof row.answer==="boolean"&&Array.isArray(row.scores)&&row.scores.length>0&&
-    row.scores.every((value:number)=>Number.isFinite(value)&&value>=0&&value<=1)),
-    "La cabeza de decisión solo admite consultas y puntuaciones de la partición train.");
+    row.scores.every((value:number)=>Number.isFinite(value)&&value>=0&&value<=1)&&
+    (row.hiddenStates===undefined||(Array.isArray(row.hiddenStates)&&row.hiddenStates.length===row.scores.length&&
+      row.hiddenStates.every(state=>Array.isArray(state)&&state.length>0&&state.every(value=>Number.isFinite(value)))))),
+    "La cabeza de decisión solo admite consultas y puntuaciones/estados de la partición train.");
   const positives=rows.filter(row=>row.answer).length,negatives=rows.length-positives;
-  const matrix=rows.map(row=>buildNarrativeNeuralMemoryQueryFeatures(row.scores));
-  const dimensions=NARRATIVE_NEURAL_MEMORY_QUERY_FEATURE_NAMES.length;
+  const matrix=rows.map(row=>buildNarrativeNeuralMemoryQueryFeatures(row.scores,row.hiddenStates));
+  const dimensions=matrix[0]!.length;
+  invariant(matrix.every(row=>row.length===dimensions),"Las características de consulta tienen dimensiones inconsistentes.");
+  const hiddenSize=rows[0]!.hiddenStates?.[0]?.length??0;
+  invariant(rows.every(row=>(row.hiddenStates?.[0]?.length??0)===hiddenSize),
+    "Los estados ocultos de las consultas train deben tener la misma dimensión.");
+  const featureNames=narrativeNeuralMemoryQueryFeatureNames(hiddenSize);
   const means=Array.from({length:dimensions},(_,column)=>matrix.reduce((sum,row)=>sum+row[column]!,0)/matrix.length);
   const scales=Array.from({length:dimensions},(_,column)=>{
     const variance=matrix.reduce((sum,row)=>sum+(row[column]!-means[column]!)**2,0)/matrix.length;
@@ -164,8 +196,8 @@ export function trainNarrativeNeuralMemoryQueryDecisionHead(
   if(positives===0||negatives===0){
     const prior=positives>0?1-1e-6:1e-6;
     const priorLoss=-(positives>0?Math.log(prior):Math.log(1-prior));
-    return Object.freeze({format:"comprension30-memory-query-decision-head-v1",
-      featureNames:NARRATIVE_NEURAL_MEMORY_QUERY_FEATURE_NAMES,means:Object.freeze(means),scales:Object.freeze(scales),
+    return Object.freeze({format:"comprension30-memory-query-decision-head-v2",
+      featureNames,means:Object.freeze(means),scales:Object.freeze(scales),
       weights:Object.freeze(Array.from({length:dimensions},()=>0)),bias:Math.log(prior/(1-prior)),
       training:Object.freeze({fitSplit:"train",mode:"single-class-prior",queries:rows.length,
         answerableQueries:positives,unanswerableQueries:negatives,iterations:0,learningRate,l2,
@@ -198,15 +230,15 @@ export function trainNarrativeNeuralMemoryQueryDecisionHead(
   const finalLoss=loss();
   invariant(weights.every(Number.isFinite)&&Number.isFinite(bias)&&Number.isFinite(finalLoss),
     "La optimización de la cabeza de decisión produjo valores no finitos.");
-  return Object.freeze({format:"comprension30-memory-query-decision-head-v1",
-    featureNames:NARRATIVE_NEURAL_MEMORY_QUERY_FEATURE_NAMES,means:Object.freeze(means),scales:Object.freeze(scales),
+  return Object.freeze({format:"comprension30-memory-query-decision-head-v2",
+    featureNames,means:Object.freeze(means),scales:Object.freeze(scales),
     weights:Object.freeze(weights),bias,
     training:Object.freeze({fitSplit:"train",mode:"optimized",queries:rows.length,answerableQueries:positives,
       unanswerableQueries:negatives,iterations,learningRate,l2,initialLoss,finalLoss})});
 }
 export function scoreNarrativeNeuralMemoryQueryDecisionHead(
-  head:NarrativeNeuralMemoryQueryDecisionHead,scores:readonly number[]
-):number{return queryHeadProbability(head,buildNarrativeNeuralMemoryQueryFeatures(scores));}
+  head:NarrativeNeuralMemoryQueryDecisionHead,scores:readonly number[],hiddenStates?:readonly (readonly number[])[]
+):number{return queryHeadProbability(head,buildNarrativeNeuralMemoryQueryFeatures(scores,hiddenStates));}
 export interface NarrativeNeuralMemoryQueryDecisionCalibration {
   readonly status:"feasible"|"infeasible-diagnostic-only";
   readonly constraintsSatisfied:boolean;
@@ -437,19 +469,24 @@ export function trainNarrativeNeuralJointMemory(
     bpttTokens:encoderConfig.bpttTokens??256,seed:retrievalConfig.seed??301214
   });
   const encoder=trained.engine;
-  const scoreWithUpdatedEncoder=(record:NarrativeNeuralJointMemoryRecord,fragment:NarrativeNeuralMemoryFragment):number=>{
+  const scoreWithUpdatedEncoder=(record:NarrativeNeuralJointMemoryRecord,fragment:NarrativeNeuralMemoryFragment)=>{
     const state=encoder.advanceMemory(pairText(fragment.text,record.query.text),record.language,record.variant);
     const logit=trained.retrievalHead.weights.reduce((sum,weight,index)=>sum+weight*state.hiddenState[index]!,trained.retrievalHead.bias);
-    return 1/(1+Math.exp(-Math.max(-40,Math.min(40,logit))));
+    return {score:1/(1+Math.exp(-Math.max(-40,Math.min(40,logit)))),hiddenState:state.hiddenState};
   };
   const queryDecisionRows=(source:NarrativeNeuralSequenceEngine,final:boolean,recordsToScore:readonly NarrativeNeuralJointMemoryRecord[]) =>
     recordsToScore.map(record=>{
-      const scores=record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>{
+      const scored=record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>{
         if(final)return scoreWithUpdatedEncoder(record,fragment);
-        return positiveProbability(source,pairText(fragment.text,record.query.text),record.language,record.variant);
+        const state=source.advanceMemory(pairText(fragment.text,record.query.text),record.language,record.variant);
+        const prediction=source.predictFromMemoryState("memory",state,0);
+        return {score:prediction.alternatives.find(item=>item.label==="signal-present")?.probability??0,
+          hiddenState:state.hiddenState};
       });
+      const scores=scored.map(item=>item.score),hiddenStates=scored.map(item=>item.hiddenState);
       const ordered=[...scores].sort((a,b)=>b-a);
-      return {scores:Object.freeze(scores),features:buildNarrativeNeuralMemoryQueryFeatures(scores),
+      return {scores:Object.freeze(scores),hiddenStates:Object.freeze(hiddenStates),
+        features:buildNarrativeNeuralMemoryQueryFeatures(scores,hiddenStates),
         probability:ordered[0]!,margin:ordered[0]!-(ordered[1]??0),
         answer:record.fragments.some((fragment:NarrativeNeuralMemoryFragment)=>fragment.answer),split:record.split};
     });
@@ -495,18 +532,23 @@ export function trainNarrativeNeuralJointMemory(
     let correct=0,answerableTotal=0,answerableFound=0,noAnswerTotal=0,noAnswerCorrect=0;
     let answerableTop1Correct=0,reciprocalRankSum=0;
     for(const record of recordsToEvaluate){
-      const ranked:Array<{id:string;probability:number;answer:boolean}>=record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>{
+      const ranked:Array<{id:string;probability:number;answer:boolean;hiddenState:readonly number[]}>=record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>{
         const text=pairText(fragment.text,record.query.text);
+        const state=source.advanceMemory(text,record.language,record.variant);
         let probability:number;
         if(final){
-          const state=source.advanceMemory(text,record.language,record.variant);
           const logit=trained.retrievalHead.weights.reduce((sum,weight,index)=>sum+weight*state.hiddenState[index]!,trained.retrievalHead.bias);
           probability=1/(1+Math.exp(-Math.max(-40,Math.min(40,logit))));
-        }else probability=positiveProbability(source,text,record.language,record.variant);
-        return {id:fragment.fragmentId,probability,answer:fragment.answer};
-      }).sort((a:{id:string;probability:number;answer:boolean},b:{id:string;probability:number;answer:boolean})=>b.probability-a.probability);
-      const gold=ranked.find((item:{id:string;probability:number;answer:boolean})=>item.answer);
-      const decisionProbability=queryHeadProbability(head,buildNarrativeNeuralMemoryQueryFeatures(ranked.map(item=>item.probability)));
+        }else{
+          const prediction=source.predictFromMemoryState("memory",state,0);
+          probability=prediction.alternatives.find(item=>item.label==="signal-present")?.probability??0;
+        }
+        return {id:fragment.fragmentId,probability,answer:fragment.answer,hiddenState:state.hiddenState};
+      }).sort((a:{id:string;probability:number;answer:boolean;hiddenState:readonly number[]},
+        b:{id:string;probability:number;answer:boolean;hiddenState:readonly number[]})=>b.probability-a.probability);
+      const gold=ranked.find((item:{id:string;probability:number;answer:boolean;hiddenState:readonly number[]})=>item.answer);
+      const decisionProbability=queryHeadProbability(head,buildNarrativeNeuralMemoryQueryFeatures(
+        ranked.map(item=>item.probability),ranked.map(item=>item.hiddenState)));
       const predicted=decisionProbability>=thresholds.noAnswerThreshold;
       if(gold){
         answerableTotal++;
@@ -543,7 +585,7 @@ export function trainNarrativeNeuralJointMemory(
       sequenceTokenSteps:trained.report.sequenceTokenSteps,maximumSequenceTokens:trained.report.maximumSequenceTokens,
       truncatedSequences:trained.report.truncatedSequences,estimatedOperations:trained.report.estimatedOperations}),
     thresholdSelection:Object.freeze({
-      method:"train-only-query-feature-logistic-head-calibration-dual-recall-v1",
+      method:"train-only-rnn-hidden-state-query-head-calibration-dual-recall-v2",
       objective:"train-only-regularized-logistic-query-head; calibration-only-threshold-selection; minimum-answerable-recall-0.80; minimum-unanswerable-recall-0.20; diagnostic-fallback-remains-ineligible",
       selectionSplit:"calibration",testUsedForSelection:false,minimumAnswerableRecall,minimumUnanswerableRecall,
       baseline:Object.freeze(baselineDecisionCalibration),

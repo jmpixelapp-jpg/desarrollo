@@ -66,7 +66,7 @@ jobs:
           const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
           const expectedContextStrategies = report.continuityExamplesWithPrior > 0
             ? ["recent-tail-v1", "global-plus-recent-v2"] : ["recent-tail-v1"];
-          if (report.schemaVersion !== "3.0.0" || report.documentsRead !== 1940 || report.trainingExamples <= 0 ||
+          if (report.schemaVersion !== "3.1.0" || report.documentsRead !== 1940 || report.trainingExamples <= 0 ||
               report.calibrationExamples <= 0 || report.evaluationExamples <= 0 ||
               report.externalExamples !== 0 || report.goldEvaluation !== false ||
               report.productionEligible !== false ||
@@ -182,7 +182,7 @@ jobs:
                  report.memoryRetrieval.queryDecisionHead?.baselineTraining?.iterations !== 0 ||
                  report.memoryRetrieval.queryDecisionHead?.baselineTraining?.finalLoss !==
                    report.memoryRetrieval.queryDecisionHead?.baselineTraining?.initialLoss)) ||
-              report.memoryRetrieval.queryDecisionHead?.features?.length !== 9 ||
+              (report.memoryRetrieval.queryDecisionHead?.features?.length < 25 || (report.memoryRetrieval.queryDecisionHead?.features?.length - 9) % 2 !== 0) ||
               report.memoryRetrieval.queryDecisionHead?.baselineTraining?.fitSplit !== "train" ||
               !Number.isFinite(report.memoryRetrieval.thresholdSelection.selected?.answerableRecall) ||
               !Number.isFinite(report.memoryRetrieval.thresholdSelection.selected?.noAnswerRecall) ||

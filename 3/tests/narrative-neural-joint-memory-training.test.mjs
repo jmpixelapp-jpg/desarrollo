@@ -25,6 +25,9 @@ test("learns a train-only query head from candidate score distributions and coun
   const unanswerable=scoreNarrativeNeuralMemoryQueryDecisionHead(head,[0.56,0.49,0.46,0.40,0.32,0.21]);
   assert.ok(answerable>unanswerable);
   assert.equal(buildNarrativeNeuralMemoryQueryFeatures([0.9,0.5]).length,9);
+  const neuralFeatures=buildNarrativeNeuralMemoryQueryFeatures([0.8,0.9],[[1,2],[3,4]]);
+  assert.equal(neuralFeatures.length,13);
+  assert.deepEqual(neuralFeatures.slice(9),[3,4,2,3]);
   assert.throws(()=>trainNarrativeNeuralMemoryQueryDecisionHead([
     {split:"test",answer:true,scores:[0.9,0.2]},{split:"test",answer:false,scores:[0.4,0.3]},
     {split:"test",answer:true,scores:[0.8,0.1]},{split:"test",answer:false,scores:[0.5,0.4]}
@@ -175,6 +178,8 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.ok(result.report.encoderUpdate.estimatedOperations>0);
   assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
   assert.equal(result.report.queryDecisionHead.fitSplit,"train");
+  assert.equal(retrievalArtifact.queryDecisionHead.format,"comprension30-memory-query-decision-head-v2");
+  assert.equal(retrievalArtifact.queryDecisionHead.featureNames.length,25);
   assert.equal(result.report.queryDecisionHead.training.queries,8);
   const retrievalArtifact=result.retrieval.exportArtifact();
   assert.equal(result.report.queryDecisionHead.training.mode,"single-class-prior");

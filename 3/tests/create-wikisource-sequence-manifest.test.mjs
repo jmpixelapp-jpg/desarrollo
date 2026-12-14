@@ -45,14 +45,16 @@ function record(index, text = "A historical narrative passage with characters, d
   };
 }
 
-test("creates a train-only sequence manifest with per-work privacy reviews and no raw text", () => {
+test("creates deterministic work-separated train/test assignments with per-work privacy reviews and no raw text", () => {
   const records = [record(1), record(2)];
   const manifest = createWikisourceSequenceManifest(records, "2026-12-08T12:00:00.000Z");
   assert.equal(manifest.datasetId, "wikimedia-wikisource");
   assert.equal(manifest.datasetVersion, records[0].datasetVersion);
   assert.equal(manifest.records.length, 2);
-  assert.ok(manifest.records.every(item => item.split === "train" && item.sequenceIndex === 0));
+  assert.deepEqual(manifest.records.map(item => item.split).sort(), ["test", "train"]);
+  assert.ok(manifest.records.every(item => item.sequenceIndex === 0));
   assert.equal(manifest.privacyReviews.length, 2);
+  assert.deepEqual(manifest.privacyReviews.map(item => item.split).sort(), ["test", "train"]);
   assert.ok(manifest.privacyReviews.every(item =>
     item.status === "approved" &&
     item.method === "assistant-ai-privacy-evidence-review" &&
@@ -130,6 +132,44 @@ test("groups chapter fragments into one work with ordered continuity and one pri
 });
 
 
+test("holds out one whole work per language only when a same-language training work remains", () => {
+  const records = [];
+  const add = (index, language, creator, title) => {
+    const item = record(index);
+    item.baseLanguage = language;
+    item.creator = creator;
+    item.title = title;
+    records.push(item);
+  };
+  add(201, "ja", "Natsume Soseki", "吾輩は猫である");
+  add(202, "ja", "Ryunosuke Akutagawa", "羅生門");
+  add(203, "th", "Sunthorn Phu", "นิราศภูเขาทอง");
+  add(204, "th", "Sunthorn Phu", "นิราศเมืองแกลง");
+  add(205, "zh", "Cao Xueqin", "紅樓夢（程甲本）");
+  add(206, "zh", "Wu Cheng'en", "西遊記");
+  add(207, "cs", "Božena Němcová", "Babička, capítulo I");
+  add(208, "cs", "Božena Němcová", "Babička, capítulo II");
+  const manifest = createWikisourceSequenceManifest(records, "2026-12-08");
+  const workSplits = new Map(manifest.privacyReviews.map(item => [item.workId, item.split]));
+  assert.equal(manifest.privacyReviews.length, 7);
+  assert.equal(manifest.privacyReviews.filter(item => item.split === "test").length, 3);
+  assert.equal(manifest.privacyReviews.filter(item => item.split === "train").length, 4);
+  for (const language of ["ja", "th", "zh"]) {
+    const works = manifest.privacyReviews.filter(item => item.baseLanguage === language);
+    assert.equal(works.length, 2);
+    assert.deepEqual(works.map(item => item.split).sort(), ["test", "train"]);
+  }
+  const czechWorkId = manifest.records.find(item => item.sourceRecordId === "ws-en-page-207-revision-207").workId;
+  const czech = manifest.records.filter(item => item.workId === czechWorkId);
+  assert.equal(czech.length, 2);
+  assert.ok(czech.every(item => item.split === "train"));
+  for (const item of manifest.records) assert.equal(item.split, workSplits.get(item.workId));
+  const shuffled = createWikisourceSequenceManifest([...records].reverse(), "2026-12-08");
+  const originalAssignments = Object.fromEntries(manifest.records.map(item => [item.sourceRecordId, item.split]));
+  const shuffledAssignments = Object.fromEntries(shuffled.records.map(item => [item.sourceRecordId, item.split]));
+  assert.deepEqual(shuffledAssignments, originalAssignments);
+});
+
 test("groups Turkish, Indonesian, Arabic and CJK chapter titles into stable work sequences", () => {
   const cases = [
     { language: "tr", creator: "Halid Ziya Uşaklıgil", titles: ["Aşk-ı Memnu, Bölüm 1", "Aşk-ı Memnu, Bölüm 2"] },
@@ -177,6 +217,10 @@ test("writes sequence manifests inside an explicitly configured private runner w
     assert.equal(report.status, "sequence-manifest-ready-for-rights-reviewed-adapter");
     assert.equal(report.sourceRecords, 2);
     assert.equal(report.works, 2);
+    assert.equal(report.worksBySplit.train, 1);
+    assert.equal(report.worksBySplit.test, 1);
+    assert.equal(report.assignmentsBySplit.train, 1);
+    assert.equal(report.assignmentsBySplit.test, 1);
     const manifest = JSON.parse(await readFile(outputPath, "utf8"));
     assert.equal(manifest.records.length, 2);
     assert.equal(JSON.stringify(manifest).includes(first.text), false);

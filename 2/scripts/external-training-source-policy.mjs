@@ -401,8 +401,9 @@ export function assertArea2WikipediaPreparedRecords(records) {
       attributionUrl.hostname === sourceUrl.hostname &&
       attributionUrl.pathname === "/w/index.php" &&
       attributionUrl.searchParams.get("action") === "history" &&
-      typeof attributionUrl.searchParams.get("title") === "string" &&
-      attributionUrl.searchParams.get("title").length > 0;
+      typeof record.pageTitle === "string" && record.pageTitle.trim().length > 0 &&
+      record.pageTitle.trim() === record.pageTitle &&
+      attributionUrl.searchParams.get("title") === record.pageTitle;
     if (!record || record.datasetId !== "wikimedia-wikipedia" ||
         record.sourceId !== "wikimedia-wikipedia" ||
         !isWikipediaCalendarDate(record.datasetVersion) ||

@@ -4,6 +4,7 @@ import {
   summarizeTrainingSourceCoverage,
   summarizeTrainingSampleSourceCoverage,
   summarizeRequiredSourceOptimizerConsumption,
+  summarizeHeldOutSourceAblation,
   resolveMotTrainingPolicy,
   classifyMotTrainingFailure
 } from "../scripts/training-source-coverage.mjs";
@@ -276,4 +277,80 @@ test("rejects optimizer receipts when per-source totals do not reconcile with lo
     } },
     ["bn"]
   ), /no concilian/u);
+});
+
+
+test("reports controlled held-out source ablation with per-language and per-variant deltas", () => {
+  const included = {
+    overall: { samples: 100, crossEntropy: 1.0, bitsPerByte: 1.44 },
+    byLanguage: {
+      bn: { samples: 40, crossEntropy: 0.8, bitsPerByte: 1.15, nextCharacterAccuracy: 0.6 },
+      th: { samples: 60, crossEntropy: 1.2, bitsPerByte: 1.73, nextCharacterAccuracy: 0.5 }
+    },
+    byVariant: {
+      bn: { samples: 40, crossEntropy: 0.8 },
+      th: { samples: 60, crossEntropy: 1.2 }
+    }
+  };
+  const control = {
+    overall: { samples: 100, crossEntropy: 1.2, bitsPerByte: 1.73 },
+    byLanguage: {
+      bn: { samples: 40, crossEntropy: 1.0, bitsPerByte: 1.44, nextCharacterAccuracy: 0.55 },
+      th: { samples: 60, crossEntropy: 1.4, bitsPerByte: 2.02, nextCharacterAccuracy: 0.45 }
+    },
+    byVariant: {
+      bn: { samples: 40, crossEntropy: 1.0 },
+      th: { samples: 60, crossEntropy: 1.4 }
+    }
+  };
+  const report = summarizeHeldOutSourceAblation({
+    sourceId: "multilingual-open-text-mot",
+    targetLanguages: ["bn", "th"],
+    excludedTrainingDocuments: 64,
+    withSourceTrainingDocuments: 500,
+    withoutSourceTrainingDocuments: 436,
+    selectedHyperparameters: { epochs: 3, learningRate: 0.02 },
+    withSource: included,
+    withoutSource: control
+  });
+  assert.equal(report.status, "same-selected-hyperparameters-same-held-out-test-source-ablation");
+  assert.equal(report.globalCrossEntropyImprovement, 0.2);
+  assert.equal(report.globalBitsPerByteImprovement, 0.29);
+  assert.equal(report.macroLanguageCrossEntropyImprovement, 0.2);
+  assert.deepEqual(report.targetLanguagesImproved, ["bn", "th"]);
+  assert.deepEqual(report.targetLanguagesRegressed, []);
+  assert.equal(report.variantsEvaluated, 2);
+  assert.equal(report.testUsedForHyperparameterSelection, false);
+  assert.equal(report.selectedForProduction, false);
+});
+
+test("rejects source ablation comparisons with different held-out sample counts or locales", () => {
+  const metrics = {
+    overall: { samples: 100, crossEntropy: 1, bitsPerByte: 1.44 },
+    byLanguage: { bn: { samples: 100, crossEntropy: 1 } },
+    byVariant: { bn: { samples: 100, crossEntropy: 1 } }
+  };
+  assert.throws(() => summarizeHeldOutSourceAblation({
+    sourceId: "multilingual-open-text-mot",
+    targetLanguages: ["bn"],
+    excludedTrainingDocuments: 1,
+    withSourceTrainingDocuments: 10,
+    withoutSourceTrainingDocuments: 9,
+    selectedHyperparameters: {},
+    withSource: metrics,
+    withoutSource: { ...metrics, overall: { ...metrics.overall, samples: 99 } }
+  }), /mismas muestras/u);
+  assert.throws(() => summarizeHeldOutSourceAblation({
+    sourceId: "multilingual-open-text-mot",
+    targetLanguages: ["bn"],
+    excludedTrainingDocuments: 1,
+    withSourceTrainingDocuments: 10,
+    withoutSourceTrainingDocuments: 9,
+    selectedHyperparameters: {},
+    withSource: metrics,
+    withoutSource: {
+      ...metrics,
+      byVariant: { "bn-Latn": { samples: 100, crossEntropy: 1 } }
+    }
+  }), /misma cobertura held-out/u);
 });

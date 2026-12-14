@@ -190,7 +190,7 @@ jobs:
           await import("node:fs/promises").then(({appendFile})=>appendFile(process.env.GITHUB_ENV,"COMPRENSION30_AREA2_RAW="+rawPath+"\n"));
           NODE
 
-      - name: Create train-only sequence manifest and per-work contact privacy screens
+      - name: Create work-separated train/test sequence manifest and per-work contact privacy screens
         id: sequence_manifest
         if: ${{ steps.verify_acquisition.outcome == 'success' }}
         env:
@@ -203,7 +203,19 @@ jobs:
           node --input-type=module <<'NODE'
           import { readFile } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-wikisource-sequence-report.json", "utf8"));
-          if (report.status !== "sequence-manifest-ready-for-rights-reviewed-adapter" || report.sourceRecords !== 35 || report.works !== 33 || report.assignmentsBySplit.train !== 35 || report.worksBySplit.train !== 33 || report.rawTextIncluded !== false || report.privacyScreen.directIdentifiersDetected !== 0 || !Number.isSafeInteger(report.privacyScreen.redactions?.totalMatches)) throw new Error("Sequence manifest did not pass per-work checks or lacks redaction accounting");
+          const assignmentTotal = Object.values(report.assignmentsBySplit ?? {}).reduce((sum, count) => sum + count, 0);
+          const workTotal = Object.values(report.worksBySplit ?? {}).reduce((sum, count) => sum + count, 0);
+          if (report.status !== "sequence-manifest-ready-for-rights-reviewed-adapter" ||
+              report.sourceRecords !== 35 || report.works !== 33 ||
+              assignmentTotal !== report.sourceRecords || workTotal !== report.works ||
+              report.assignmentsBySplit.train <= 0 || report.assignmentsBySplit.test <= 0 ||
+              report.worksBySplit.train < 2 || report.worksBySplit.test < 2 ||
+              (report.assignmentsBySplit.calibration ?? 0) !== 0 ||
+              (report.worksBySplit.calibration ?? 0) !== 0 ||
+              report.rawTextIncluded !== false || report.privacyScreen.directIdentifiersDetected !== 0 ||
+              !Number.isSafeInteger(report.privacyScreen.redactions?.totalMatches)) {
+            throw new Error("Sequence manifest must provide complete-work train/test isolation, at least two works per split and privacy accounting.");
+          }
           console.log(JSON.stringify(report));
           NODE
 
@@ -296,7 +308,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Train the integrated own RNN with DATA-77 plus rights-reviewed external train-only text
+      - name: Train the integrated own RNN with DATA-77, external train works and held-out external test works
         id: train
         if: ${{ always() && steps.external_package.outcome == 'success' }}
         env:
@@ -321,8 +333,14 @@ jobs:
               sumCounts(report.taskLabelCounts) !== report.trainingExamples) {
             throw new Error("Training examples, added weak-evidence windows, label totals and RNN-consumed examples do not reconcile");
           }
-          if (report.externalExamples <= 0 || report.externalSourceCount !== 1 || report.externalWorkCount < 1 || report.externalEvaluationExamples !== 0) throw new Error("Expected at least one admitted CC0/PD source and train-only work");
-          if (report.externalExamplesBySplit?.train !== report.externalExamples || (report.externalExamplesBySplit?.calibration ?? 0) !== 0 || (report.externalExamplesBySplit?.test ?? 0) !== 0) throw new Error("External examples must remain train-only");
+          const externalSplits = report.externalExamplesBySplit ?? {};
+          if (report.externalExamples <= 0 || report.externalSourceCount !== 1 ||
+              report.externalWorkCount < 4 || externalSplits.train <= 0 ||
+              externalSplits.test <= 0 || (externalSplits.calibration ?? 0) !== 0 ||
+              externalSplits.train + externalSplits.test !== report.externalExamples ||
+              report.externalEvaluationExamples !== externalSplits.test) {
+            throw new Error("External narrative data must include train and held-out test examples from distinct works; external calibration remains unclaimed.");
+          }
           if (report.goldEvaluation !== false || report.productionEligible !== false) throw new Error("Weak-label external training cannot claim human gold or production readiness");
           const sources = report.externalSourceManifests ?? [];
           if (sources.length !== report.externalWorkCount || sources.some(source => source.sourceId !== "wikimedia-wikisource")) throw new Error("Only per-work Wikisource manifests admitted by the PD/CC0 and explicit assistant-AI evidence gate may enter this run");

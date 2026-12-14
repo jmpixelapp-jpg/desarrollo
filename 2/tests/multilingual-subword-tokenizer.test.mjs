@@ -285,8 +285,8 @@ test("DATA-30 CJK-priority script allocation reduces held-out Han and Hangul byt
   const cjkFallback = probes.reduce((sum, value) => sum + fallbackTokens(cjkPriority, value), 0);
 
   assert.deepEqual(cjkPriority.training.characterAllocationShares, {
-    han: 0.24, kana: 0.09, hangul: 0.12,
-    "other-script": 0.30, latin: 0.15, "common-inherited": 0.10
+    han: 0.28, kana: 0.07, hangul: 0.18,
+    "other-script": 0.22, latin: 0.15, "common-inherited": 0.10
   });
   assert.ok(cjkPriority.training.characterAllocationByScript.han >
     legacy.training.characterAllocationByScript.han);

@@ -96,6 +96,12 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(result.report.baselineTest.queries,1);
   assert.equal(result.report.test.queries,1);
   assert.ok(Number.isFinite(result.report.pairedTestDelta.negativeLogLikelihood));
+  assert.ok(Number.isFinite(result.report.baselineNoAnswerThreshold));
+  assert.ok(Number.isFinite(result.report.finalNoAnswerThreshold));
+  for(const metric of ["queryAccuracy","balancedAccuracy","answerableRecall","answerableTop1Accuracy","meanReciprocalRank","noAnswerRecall"]){
+    assert.equal(result.report.pairedTestDelta[metric],result.report.test[metric]-result.report.baselineTest[metric],
+      "El delta pareado debe coincidir con el mismo holdout y la misma métrica: "+metric);
+  }
   assert.equal(result.report.test.queries,1);
 });
 test("joint memory retrieval resolves tied scores deterministically by candidate ID",()=>{

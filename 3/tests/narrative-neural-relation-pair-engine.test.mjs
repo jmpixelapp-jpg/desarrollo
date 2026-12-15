@@ -360,3 +360,13 @@ test("versions locale-aware tokenization and rejects checkpoints from the prior 
   previous.version="0.1.5";
   assert.throws(()=>NarrativeNeuralRelationPairEngine.fromArtifact(previous),/versión de checkpoint/u);
 });
+
+
+test("relation training blocks external and synthetic corpora under the current project data policy",()=>{
+  const external=trainingRows();
+  external[0]={...external[0],provenance:{...external[0].provenance,origin:"external-corpus"}};
+  assert.throws(()=>NarrativeNeuralRelationPairEngine.train(external),/bloquea corpus externos y datos sintéticos/u);
+  const synthetic=trainingRows();
+  synthetic[0]={...synthetic[0],provenance:{...synthetic[0].provenance,origin:"synthetic-test"}};
+  assert.throws(()=>NarrativeNeuralRelationPairEngine.train(synthetic),/bloquea corpus externos y datos sintéticos/u);
+});

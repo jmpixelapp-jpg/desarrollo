@@ -239,6 +239,7 @@ export function assertNarrativeNeuralGoldReviewUsage(
     item.usage===usageForSplit(item.split)&&item.reviewerDecisions.length===2,
     "Las etiquetas weak-label pendientes o alteradas no son gold utilizable.");
   const [reviewerA,reviewerB]=item.reviewerDecisions;
+  invariant(reviewerA!==undefined&&reviewerB!==undefined,"Faltan las dos revisiones independientes.");
   validateDecision(reviewerA,item.sourceTextLength);validateDecision(reviewerB,item.sourceTextLength);
   invariant(reviewerA.reviewerId!==reviewerB.reviewerId,
     "La revisión gold debe conservar dos revisores independientes.");

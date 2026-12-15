@@ -167,8 +167,10 @@ const contextSamplingExperimentEligible=continuityExamplesWithPrior>0;
 // changes in this iteration, and those decisions use calibration data only.
 const candidateContextSamplingProfiles=contextSamplingExperimentEligible
   ? [
-      {name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"},
-      {name:"global-plus-recent-v2",priorContextSamplingStrategy:"global-plus-recent-v2"}
+      {name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1",
+        classLossWeightExponentByTask:{memory:1.0}},
+      {name:"global-plus-recent-v2",priorContextSamplingStrategy:"global-plus-recent-v2",
+        classLossWeightExponentByTask:{memory:1.0}}
     ]
   : [{name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"}];
 const candidateEpochs=candidateContextSamplingProfiles.map(()=>2);
@@ -246,6 +248,9 @@ const contextSamplingAblationTestByCandidate=candidateTestMetrics.map(candidate=
   calibrationScore:candidate.calibrationScore,
   optimizer:{
     gradientClipNorm:candidate.engine.exportArtifact().training.gradientClipNorm,
+    recurrentCarryRate:candidate.engine.exportArtifact().training.recurrentCarryRate,
+    temporalGradientNormByLag:candidate.engine.exportArtifact().training.temporalGradientNormByLag,
+    temporalStateGradientNormByLag:candidate.engine.exportArtifact().training.temporalStateGradientNormByLag,
     gradientClippedSteps:candidate.engine.exportArtifact().training.gradientClippedSteps,
     meanGradientNorm:candidate.engine.exportArtifact().training.meanGradientNorm,
     maximumGradientNorm:candidate.engine.exportArtifact().training.maximumGradientNorm,
@@ -485,8 +490,8 @@ const report={
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,
   hyperparameterSelectionObjective:"macro positive-class F2 and positive recall primary; macro balanced accuracy, balanced F1, macro F1, task accuracy and micro accuracy safeguards; calibration-only",
-  classLossWeighting:{selectionBasis:"global-baseline-exponent-0.5; per-task-overrides-reverted-after-diagnostic-regression",
-    overrideStatus:"disabled-after-lower-macro-f1-and-balanced-accuracy",exponent:model.training.classLossWeightExponent,
+  classLossWeighting:{selectionBasis:"global-baseline-exponent-0.5; memory-specific-exponent-1.0-calibration-experiment",
+    overrideStatus:"memory-only-upweight-experiment",exponent:model.training.classLossWeightExponent,
     exponentByTask:model.training.classLossWeightExponentByTask,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
   selectedCalibrationScore:selected.calibrationScore,
   hyperparameterCandidates:candidates.map(x=>({config:x.config,calibrationAccuracyWeakLabels:x.metrics.accuracy,

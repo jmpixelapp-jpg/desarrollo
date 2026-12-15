@@ -63,9 +63,8 @@ type Split="train"|"calibration"|"test";
 type WorkGroup={first:NarrativeNeuralExample;items:Array<{example:NarrativeNeuralExample;inputOrder:number}>};
 /**
  * Deterministically samples both retrieval classes across their full input order.
- * It preserves balance while both classes have capacity, reallocates exhausted
- * quotas without replacement, and uses evenly spaced indices to avoid favoring
- * only the earliest works in a sorted manifest.
+ * Equal class quotas prevent prevalence skew; evenly spaced indices avoid
+ * systematically selecting only the earliest works in a sorted manifest.
  */
 export function sampleNarrativeWeakMemoryRecords<T extends {readonly answerable:boolean}>(
   items:readonly T[],limit:number
@@ -87,22 +86,12 @@ export function sampleNarrativeWeakMemoryRecords<T extends {readonly answerable:
   if(perClass===0)return Object.freeze(evenly(items,limit));
   let positiveCount=perClass;
   let negativeCount=perClass;
-  // Redistribute every unused quota when one class is exhausted. Preserve
-  // near-balance while both classes have capacity; never oversample either.
-  let remaining=limit-positiveCount-negativeCount;
-  while(remaining>0){
-    const positiveCapacity=positives.length-positiveCount;
-    const negativeCapacity=negatives.length-negativeCount;
-    if(positiveCapacity===0&&negativeCapacity===0)break;
-    if(positiveCapacity>negativeCapacity){
-      positiveCount+=1;
-    }else if(negativeCapacity>positiveCapacity){
-      negativeCount+=1;
-    }else if(positiveCapacity>0){
-      // Deterministic tie-break for odd limits.
-      positiveCount+=1;
-    }
-    remaining-=1;
+  // Use one odd slot only when both classes still have unsampled records.
+  // If either class is exhausted, preserve balanced underfill rather than
+  // flooding the sample with the majority class.
+  if(limit%2===1&&positives.length>perClass&&negatives.length>perClass){
+    if(positives.length-positiveCount>=negatives.length-negativeCount)positiveCount+=1;
+    else negativeCount+=1;
   }
   return Object.freeze([...evenly(positives,positiveCount),...evenly(negatives,negativeCount)]);
 }

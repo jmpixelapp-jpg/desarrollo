@@ -9,7 +9,8 @@ import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
 export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.10.0" as const;
-export const NARRATIVE_NEURAL_RECURRENT_CARRY_RATE = 0.9 as const;
+export const NARRATIVE_NEURAL_RECURRENT_CARRY_RATE = 0.7 as const;
+export const NARRATIVE_NEURAL_RECURRENT_GATE_LEARNING_RATE_SCALE = 3 as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 50 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
@@ -150,6 +151,7 @@ export interface NarrativeNeuralSequenceTrainingReport {
   /** Global-norm clipping telemetry, measured before clipping on every train step. */
   readonly gradientClipNorm: number;
   readonly recurrentCarryRate: number;
+  readonly recurrentGateLearningRateScale: typeof NARRATIVE_NEURAL_RECURRENT_GATE_LEARNING_RATE_SCALE;
   readonly gradientClippedSteps: number;
   readonly meanGradientNorm: number;
   readonly maximumGradientNorm: number;
@@ -674,19 +676,19 @@ export class NarrativeNeuralSequenceEngine {
         let normSquared=gradRetrieval.reduce((sum,value)=>sum+value*value,outputDelta*outputDelta);
         for(const row of gradInput)for(const value of row)normSquared+=value*value;
         for(const row of gradRecurrent)for(const value of row)normSquared+=value*value;
-        for(const row of gradCarryInput)for(const value of row)normSquared+=value*value;
+        for(const row of gradCarryInput)for(const value of row)normSquared+=value*value*NARRATIVE_NEURAL_RECURRENT_GATE_LEARNING_RATE_SCALE**2;
         for(const value of gradBias)normSquared+=value*value;
-        for(const value of gradCarryBias)normSquared+=value*value;
+        for(const value of gradCarryBias)normSquared+=value*value*NARRATIVE_NEURAL_RECURRENT_GATE_LEARNING_RATE_SCALE**2;
         const norm=Math.sqrt(normSquared);invariant(Number.isFinite(norm),"Gradiente de memoria no finito.");
         normSum+=norm;steps++;maxNorm=Math.max(maxNorm,norm);
         const scale=norm>gradientClipNorm?gradientClipNorm/norm:1;if(scale<1)clipped++;
         for(let h=0;h<hiddenSize;h++){
           retrievalWeights[h]=retrievalWeights[h]!-retrievalLearningRate*scale*gradRetrieval[h]!
           recurrentBias[h]=recurrentBias[h]!-encoderLearningRate*scale*gradBias[h]!
-          recurrentCarryBias[h]=Math.max(-10,Math.min(10,recurrentCarryBias[h]!-encoderLearningRate*scale*gradCarryBias[h]!))
+          recurrentCarryBias[h]=Math.max(-10,Math.min(10,recurrentCarryBias[h]!-encoderLearningRate*scale*NARRATIVE_NEURAL_RECURRENT_GATE_LEARNING_RATE_SCALE*gradCarryBias[h]!))
           for(let i=0;i<tokenSize;i++){
             inputWeights[h]![i]=inputWeights[h]![i]!-encoderLearningRate*scale*gradInput[h]![i]!
-            recurrentCarryInputWeights[h]![i]=Math.max(-10,Math.min(10,recurrentCarryInputWeights[h]![i]!-encoderLearningRate*scale*gradCarryInput[h]![i]!))
+            recurrentCarryInputWeights[h]![i]=Math.max(-10,Math.min(10,recurrentCarryInputWeights[h]![i]!-encoderLearningRate*scale*NARRATIVE_NEURAL_RECURRENT_GATE_LEARNING_RATE_SCALE*gradCarryInput[h]![i]!))
           }
           for(let j=0;j<hiddenSize;j++)recurrentWeights[h]![j]=recurrentWeights[h]![j]!-encoderLearningRate*scale*gradRecurrent[h]![j]!
         }
@@ -714,7 +716,8 @@ export class NarrativeNeuralSequenceEngine {
     }
     const updatedCarryRate=updatedCarryCount?updatedCarrySum/updatedCarryCount:0;
     const updated=new NarrativeNeuralSequenceEngine({...artifact,inputWeights,recurrentWeights,recurrentBias,recurrentCarryBias,recurrentCarryInputWeights,
-      training:{...artifact.training,recurrentCarryRate:updatedCarryRate},headCompatibility:"requires-retraining"});
+      training:{...artifact.training,recurrentCarryRate:updatedCarryRate,
+        recurrentGateLearningRateScale:NARRATIVE_NEURAL_RECURRENT_GATE_LEARNING_RATE_SCALE},headCompatibility:"requires-retraining"});
     return Object.freeze({engine:updated,retrievalHead:Object.freeze({weights:Object.freeze([...retrievalWeights]),bias:retrievalBias}),
       report:Object.freeze({initialLoss,finalLoss:lossOnCurrent(),supervisedStates:examples.length,
         positivePairs,negativePairs,positiveLossWeight,negativeLossWeight,
@@ -804,7 +807,7 @@ export class NarrativeNeuralSequenceEngine {
     }
     const random=rng(seed);
     const inputWeights=Array.from({length:hiddenSize},()=>Array.from({length:tokenSize},()=> (random()*2-1)*0.08));
-    const recurrentWeights=Array.from({length:hiddenSize},()=>Array.from({length:hiddenSize},()=> (random()*2-1)*0.025));
+    const recurrentWeights=Array.from({length:hiddenSize},()=>Array.from({length:hiddenSize},()=> (random()*2-1)*0.1));
     const recurrentBias=new Array<number>(hiddenSize).fill(0);
     const initialCarryBias=Math.log(NARRATIVE_NEURAL_RECURRENT_CARRY_RATE/(1-NARRATIVE_NEURAL_RECURRENT_CARRY_RATE));
     const recurrentCarryBias=new Array<number>(hiddenSize).fill(initialCarryBias);
@@ -927,9 +930,9 @@ export class NarrativeNeuralSequenceEngine {
         accumulateNorm(gradHeadBias);
         for(const row of gradInput)accumulateNorm(row);
         for(const row of gradRecurrent)accumulateNorm(row);
-        for(const row of gradCarryInput)accumulateNorm(row);
+        for(const row of gradCarryInput)accumulateNorm(row.map(value=>value*NARRATIVE_NEURAL_RECURRENT_GATE_LEARNING_RATE_SCALE));
         accumulateNorm(gradBias);
-        accumulateNorm(gradCarryBias);
+        accumulateNorm(gradCarryBias.map(value=>value*NARRATIVE_NEURAL_RECURRENT_GATE_LEARNING_RATE_SCALE));
         const gradientNorm=Math.sqrt(squaredGradientNorm);
         invariant(Number.isFinite(gradientNorm),"Norma global de gradiente no finita.");
         gradientNormSum+=gradientNorm;
@@ -945,10 +948,10 @@ export class NarrativeNeuralSequenceEngine {
         }
         for(let h=0;h<hiddenSize;h+=1){
           recurrentBias[h]=recurrentBias[h]!-learningRate*gradientScale*gradBias[h]!;
-          recurrentCarryBias[h]=Math.max(-10,Math.min(10,recurrentCarryBias[h]!-learningRate*gradientScale*gradCarryBias[h]!));
+          recurrentCarryBias[h]=Math.max(-10,Math.min(10,recurrentCarryBias[h]!-learningRate*gradientScale*NARRATIVE_NEURAL_RECURRENT_GATE_LEARNING_RATE_SCALE*gradCarryBias[h]!));
           for(let i=0;i<tokenSize;i+=1){
             inputWeights[h]![i]=inputWeights[h]![i]!-learningRate*gradientScale*gradInput[h]![i]!;
-            recurrentCarryInputWeights[h]![i]=Math.max(-10,Math.min(10,recurrentCarryInputWeights[h]![i]!-learningRate*gradientScale*gradCarryInput[h]![i]!));
+            recurrentCarryInputWeights[h]![i]=Math.max(-10,Math.min(10,recurrentCarryInputWeights[h]![i]!-learningRate*gradientScale*NARRATIVE_NEURAL_RECURRENT_GATE_LEARNING_RATE_SCALE*gradCarryInput[h]![i]!));
           }
           for(let j=0;j<hiddenSize;j+=1) recurrentWeights[h]![j]=recurrentWeights[h]![j]!-learningRate*gradientScale*gradRecurrent[h]![j]!;
         }
@@ -986,6 +989,7 @@ export class NarrativeNeuralSequenceEngine {
       examplesSeen:examples.length,tokenVectorCacheHits,tokenVectorCacheEntries:tokenVectorCache.size,
       epochs,finalTrainingLoss:finalLoss,
       gradientClipNorm,recurrentCarryRate:recurrentCarryRateCount?recurrentCarryRateSum/recurrentCarryRateCount:0,
+      recurrentGateLearningRateScale:NARRATIVE_NEURAL_RECURRENT_GATE_LEARNING_RATE_SCALE,
       gradientClippedSteps,meanGradientNorm:gradientSteps?gradientNormSum/gradientSteps:0,
       maximumGradientNorm,temporalGradientNormByLag,temporalStateGradientNormByLag,
       trainingAccuracy:correct/examples.length,

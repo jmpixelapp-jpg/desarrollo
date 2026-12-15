@@ -1,5 +1,3 @@
-import type { NarrativeNeuralTask } from "./narrative-neural-engine.js";
-
 export interface NarrativeNeuralTaskDiagnosticMetrics {
   readonly examples:number;
   readonly positiveSupport:number;
@@ -45,6 +43,7 @@ export function diagnoseNarrativeNeuralTask(
     !unitInterval(metrics.positiveRecall)||
     !unitInterval(metrics.positiveF1)||
     !Number.isFinite(metrics.precisionLift)||metrics.precisionLift < -1||metrics.precisionLift>1||
+    Math.abs(metrics.precisionLift-(metrics.positivePrecision-metrics.positivePrevalence))>1e-9||
     !unitInterval(metrics.balancedAccuracy)){
     throw new TypeError("Las métricas de diagnóstico neuronal deben ser finitas y estar dentro de sus rangos.");
   }

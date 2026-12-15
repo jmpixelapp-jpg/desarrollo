@@ -13,14 +13,14 @@ Variables disponibles:
 
 | Variable | Predeterminado | Rango admitido |
 |---|---:|---:|
-| `DATA30_TRAINING_EPOCHS` | 3 | 1–100 |
+| `DATA30_TRAINING_EPOCHS` | 3 | 1–4 |
 | `DATA30_MAX_TRAINING_SAMPLES` | 2.400 | 100–100.000 |
 | `DATA30_PER_DOCUMENT_LIMIT` | 20 | 1–1.000 |
 | `DATA30_PER_LOCALE_SAMPLE_LIMIT` | 32 | 1–1.000 |
 | `DATA30_PER_LANGUAGE_SAMPLE_LIMIT` | 120 | 1–10.000 |
-| `DATA30_EMBEDDING_SIZE` | 8 | 2–512 |
-| `DATA30_HIDDEN_SIZE` | 16 | 2–2.048 |
-| `DATA30_CONTEXT_LENGTH` | 4 | 1–256 |
+| `DATA30_EMBEDDING_SIZE` | 8 | 4–32 |
+| `DATA30_HIDDEN_SIZE` | 16 | 8–64 |
+| `DATA30_CONTEXT_LENGTH` | 4 | 2–8 |
 
 Si una variable está mal formada o fuera de rango, el proceso falla de forma explícita antes de iniciar el entrenamiento. Las opciones pasadas por `trainingOptions` desde una integración programática prevalecen sobre los valores del entorno.
 

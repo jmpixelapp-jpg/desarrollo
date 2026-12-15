@@ -157,7 +157,7 @@ jobs:
               report.memoryRetrieval.generatedBySplit?.test < 1 ||
               report.memoryRetrieval.trainingPositiveQueries < 1 ||
               report.memoryRetrieval.trainingPairExamples < 4 ||
-              report.memoryRetrieval.retrievalPairLossObjective !== "class-balanced-binary-cross-entropy-v1" ||
+              report.memoryRetrieval.encoderUpdate?.lossObjective !== "class-balanced-binary-cross-entropy-v1" ||
               report.memoryRetrieval.encoderUpdate?.positivePairs + report.memoryRetrieval.encoderUpdate?.negativePairs !== report.memoryRetrieval.trainingPairExamples ||
               !Number.isFinite(report.memoryRetrieval.encoderUpdate?.positiveLossWeight) ||
               !Number.isFinite(report.memoryRetrieval.encoderUpdate?.negativeLossWeight) ||

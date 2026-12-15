@@ -64,7 +64,7 @@ El informe del entrenador incorpora `trainingBalance` para MLP y Transformer, de
 - Disponibilidad de muestras elegibles por cada uno de los 30 idiomas base.
 - Cuota común por idioma, presupuesto global y muestras efectivamente seleccionadas.
 - Idiomas con disponibilidad mínima y máxima.
-- Indicador `quotaLimitedByCorpus`, que distingue una limitación por falta de datos elegibles de una limitación impuesta por los hiperparámetros.
+- Indicador `quotaLimitedByCorpus`, verdadero solo cuando la disponibilidad mínima es estrictamente menor que el límite configurado por idioma y el presupuesto global; así distingue falta de datos elegibles de un límite impuesto por hiperparámetros.
 - Límites configurados por documento, variante y lengua.
 
 El recibo contiene solo conteos y etiquetas de idioma; no publica textos, muestras ni identificadores. Una menor disponibilidad se convierte en señal concreta para priorizar adquisición, sin sobremuestrear artificialmente el idioma con menos datos. La prueba del motor verifica que ambos modelos reporten los 30 idiomas y que las cuotas declaradas sean coherentes con el entrenamiento.

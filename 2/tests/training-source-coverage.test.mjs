@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   summarizeTrainingSourceCoverage,
   summarizeTrainingSampleSourceCoverage,
+  assertRequiredTrainingSources,
   resolveMotTrainingPolicy,
   classifyMotTrainingFailure
 } from "../scripts/training-source-coverage.mjs";
@@ -168,4 +169,31 @@ test("MOT is automatically attempted for real external training and fails open u
     enabled: true, required: true, reason: "explicit-opt-in"
   });
   assert.throws(() => resolveMotTrainingPolicy({ requestedValue: "yes" }), /true o false/u);
+});
+
+
+test("required external sources must reach each neural optimizer", () => {
+  const training = { samplesBySource: { "tatoeba-cc0": 120, "wikimedia-wikisource": 85 } };
+  assert.deepEqual(
+    assertRequiredTrainingSources(training, ["tatoeba-cc0", "wikimedia-wikisource"], {
+      modelName: "BPE Transformer"
+    }),
+    { "tatoeba-cc0": 120, "wikimedia-wikisource": 85 }
+  );
+  assert.throws(
+    () => assertRequiredTrainingSources(training, ["tatoeba-cc0", "wikimedia-wikisource", "indiccorp-v2"]),
+    /indiccorp-v2/u
+  );
+  assert.throws(
+    () => assertRequiredTrainingSources({ samplesBySource: { "tatoeba-cc0": 0 } }, ["tatoeba-cc0"]),
+    /tatoeba-cc0/u
+  );
+  assert.throws(
+    () => assertRequiredTrainingSources(training, ["tatoeba-cc0", "tatoeba-cc0"]),
+    /duplicados/u
+  );
+  assert.throws(
+    () => assertRequiredTrainingSources(training, ["tatoeba-cc0"], { minimumSamples: 0 }),
+    /umbral inválidos/u
+  );
 });

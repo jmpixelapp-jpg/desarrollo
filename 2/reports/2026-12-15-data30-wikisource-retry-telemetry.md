@@ -23,3 +23,7 @@ La ejecución de adquisición `49490945931` quedó registrada durante un periodo
 - No se declara que la adquisición actual haya terminado ni que el optimizador haya consumido Wikisource.
 - La prueba nueva y las suites de Área 2 deben aprobar en CI antes de integrar.
 - No se modifica ningún archivo fuera de `2/`.
+
+## Seguimiento operativo — 2026-12-15 08:02 UTC
+
+La ejecución `49490945931` avanzó posteriormente: el job ya superó la adquisición de Tatoeba y el paso de adquisición de Wikisource y está ejecutando el paso de entrenamiento autoregresivo con Tatoeba, Wikisource e IndicCorpV2. Esto confirma avance del pipeline, pero todavía no demuestra consumo efectivo por fuente ni métricas de entrenamiento. La verificación explícita de consumo y métricas held-out está en el paso siguiente; en esta consulta aún no había artefactos publicados. La nueva telemetría de esta PR no está presente en el commit antiguo de esa ejecución, por lo que no debe atribuirse a ella el avance observado.

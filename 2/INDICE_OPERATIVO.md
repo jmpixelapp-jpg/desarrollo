@@ -5,17 +5,18 @@
 - La prueba de entrenamiento verifica conteos de documentos y tokens por partición y los consumidores 30/97. La aceleración estructural está implementada; no publicar porcentaje de tiempo ahorrado sin benchmark ejecutado.
 - [DATA-185 — detalle técnico y límites de evidencia](docs/DATA_185_TOKENIZATION_REUSE_TRAINING_EVALUATION.md).
 - Commits: `a8a99726` (evaluadores/cache), `3597ac9c` (integración en entrenador), `3f345c6d` (regresión); documentación en `9b8904f2`.
-- CI actual debe consultarse antes de declarar pruebas aprobadas.
+- Validación confirmada en [Área 2→3 #49601511958](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49601511958) y [transversal #49601511954](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49601511954): ambos `success` sobre `1682349f`, incluyendo test del motor y cache de tokens. No cubren el commit posterior de limpieza de ruta `9799fb9d`; su CI más reciente sigue ejecutándose.
+- La auditoría de unión externa informó presencia de 30/30 idiomas base, pero `variantCoverage97Proven=false` y `narrativeTrainingCoverageProven=false`; consultar el recibo vigente antes de elevar esos estados.
 
 ---
 
-## DATA-185 — correcciones de ejecutabilidad y límites del entrenador (2026-12-15)
+## DATA-185 — correcciones de configuración y ruta privada del entrenador (2026-12-15)
 
-- Corregida la importación de `tmpdir` desde `node:os` en el ejecutor neuronal.
-- Detectada y corregida una incompatibilidad entre los rangos publicados en DATA-184 y los límites reales del entrenador subléxico: épocas 1–4, embedding 4–32, hidden size 8–64 y contexto 2–8. El perfil de ejemplo se ajustó a cuatro épocas; ya no recomienda valores que el modelo rechazaría.
-- Los límites de muestras y cuotas siguen siendo configurables, con validación previa y reporte de configuración efectiva.
-- Commits: `af6cd66d` (importación), `05404c9a` (límites del ejecutor), `2fc0c7d9` (documentación).
-- La prueba de entrenamiento completo sigue pendiente de ejecución en CI; no se declara entrenamiento ampliado ni competencia multilingüe demostrada.
+- Los rangos efectivos del entrenador se documentan y validan antes de ejecutar: épocas 1–4, embedding 4–32, hidden size 8–64 y contexto 2–8. Los presupuestos de muestras y cuotas siguen siendo ampliables mediante variables validadas.
+- El directorio de artefactos/checkpoints por defecto es persistente y privado en `~/.data30-neural-artifacts`; `DATA30_NEURAL_ARTIFACT_DIR` permite indicar una ruta privada alternativa fuera del repositorio.
+- Corrección de precisión: la ruta temporal `mkdtemp(tmpdir())` no era alcanzable desde la llamada actual, que siempre suministra una ruta por defecto explícita. Se retiró esa rama y su importación no necesaria en `9799fb9d`; el cambio no se contabiliza como corrección de un fallo de ejecución.
+- Commits: `05404c9a` (límites del ejecutor), `2fc0c7d9` (documentación), `9799fb9d` (ruta persistente explícita).
+- La ejecución de entrenamiento del corpus propio ya se había validado en CI con 1.940 documentos, 1.164 train, 194 validation y 582 test; métricas y límites de esa ejecución se mantienen experimentales.
 
 ---
 

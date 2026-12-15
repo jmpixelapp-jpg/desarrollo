@@ -16,7 +16,7 @@ Se añade `scripts/audit-wikisource-manifest-balance.mjs` para medir el reparto 
 
 ## Línea base comprobada en el manifiesto actual
 
-El manifiesto `2026-12-14-multilingual-wikisource-47-pages-30-languages-36-works` contiene 47 páginas y representa los 30 idiomas base. Sin embargo, la distribución es desigual: bengalí tiene 11 páginas; checo, hebreo, japonés, tamil, tailandés, ucraniano y chino tienen 2 cada uno; los otros 22 idiomas tienen una página cada uno. Por tanto, 29 de 30 idiomas quedan por debajo del mínimo operativo de dos páginas (la excepción es bengalí). Esta medición es de páginas del manifiesto, no de obras independientes ni de muestras consumidas.
+El manifiesto `2026-12-14-multilingual-wikisource-47-pages-30-languages-36-works` contiene 47 páginas y representa los 30 idiomas base. La distribución es desigual: bengalí tiene 11 páginas; checo, hebreo, japonés, tamil, tailandés, ucraniano y chino tienen 2 cada uno; los otros 22 idiomas tienen una página cada uno. Por tanto, **22 de 30 idiomas** quedan por debajo del mínimo operativo de dos páginas. Esta medición es de páginas del manifiesto, no de obras independientes ni de muestras consumidas.
 
 ## Ejecución
 
@@ -59,3 +59,8 @@ Se amplió el auditor para separar páginas/capítulos de obras distintas:
 - Commit test: `0eb7a8b03b03ff75bcf20fad48215a01b4157977`.
 - Prueba añadida: capítulos `Babička/I` y `Babička/II` cuentan como dos páginas, pero una sola obra.
 - Validación automatizada de esta rama: pendiente; no se presenta como aprobada hasta ejecutar la suite correspondiente.
+
+
+## Corrección de conteo de páginas — 2026-12-15
+
+Se corrigió el resumen histórico de la línea base: siete idiomas tienen dos páginas cada uno y uno (bengalí) tiene once; por tanto, son 22 idiomas con una página y por debajo del mínimo de dos, no 29. El conteo de obras independientes es otra métrica: seis idiomas alcanzan dos obras y 24 siguen por debajo. No deben mezclarse ambas métricas.

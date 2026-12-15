@@ -175,6 +175,12 @@ export interface NarrativeNeuralSequenceTrainingReport {
     readonly meanNorm: number;
     readonly relativeToLagZero: number | null;
   }>>;
+  /** Total gradient reaching each recurrent hidden state, including residual carry. */
+  readonly temporalStateGradientNormByLag: Readonly<Record<"lag-0"|"lag-1"|"lag-2-3"|"lag-4-7"|"lag-8-15"|"lag-16-plus", {
+    readonly tokens: number;
+    readonly meanNorm: number;
+    readonly relativeToLagZero: number | null;
+  }>>;
   readonly trainingAccuracy: number;
   readonly trainingAccuracyByTask: Readonly<Record<string, { readonly examples: number; readonly correct: number; readonly accuracy: number }>>;
   readonly taskCounts: Readonly<Record<string, number>>;
@@ -801,6 +807,14 @@ export class NarrativeNeuralSequenceEngine {
       "lag-8-15":{tokens:0,sumNorm:0},
       "lag-16-plus":{tokens:0,sumNorm:0}
     };
+    const temporalStateGradientBuckets={
+      "lag-0":{tokens:0,sumNorm:0},
+      "lag-1":{tokens:0,sumNorm:0},
+      "lag-2-3":{tokens:0,sumNorm:0},
+      "lag-4-7":{tokens:0,sumNorm:0},
+      "lag-8-15":{tokens:0,sumNorm:0},
+      "lag-16-plus":{tokens:0,sumNorm:0}
+    };
     for(let epoch=0;epoch<epochs;epoch+=1){
       const order=examples.map((_,i)=>i);
       for(let i=order.length-1;i>0;i-=1){const j=Math.floor(random()*(i+1));[order[i],order[j]]=[order[j]!,order[i]!];}
@@ -857,6 +871,9 @@ export class NarrativeNeuralSequenceEngine {
           const bucketStats=temporalGradientBuckets[bucket];
           bucketStats.tokens+=1;
           bucketStats.sumNorm+=Math.sqrt(delta.reduce((sum,value)=>sum+value*value,0));
+          const stateBucketStats=temporalStateGradientBuckets[bucket];
+          stateBucketStats.tokens+=1;
+          stateBucketStats.sumNorm+=Math.sqrt(hiddenDelta.reduce((sum,value)=>sum+value*value,0));
           for(let h=0;h<hiddenSize;h+=1){
             gradBias[h]=gradBias[h]!+delta[h]!;
             for(let i=0;i<tokenSize;i+=1) gradInput[h]![i]=gradInput[h]![i]!+delta[h]!*x[i]!;
@@ -924,6 +941,18 @@ export class NarrativeNeuralSequenceEngine {
         }
       ])
     ) as NarrativeNeuralSequenceTrainingReport["temporalGradientNormByLag"];
+    const stateLagZeroMean=temporalStateGradientBuckets["lag-0"].tokens
+      ?temporalStateGradientBuckets["lag-0"].sumNorm/temporalStateGradientBuckets["lag-0"].tokens:0;
+    const temporalStateGradientNormByLag=Object.fromEntries(
+      Object.entries(temporalStateGradientBuckets).map(([bucket,stats])=>[
+        bucket,{
+          tokens:stats.tokens,
+          meanNorm:stats.tokens?stats.sumNorm/stats.tokens:0,
+          relativeToLagZero:stats.tokens&&stateLagZeroMean>0
+            ?(stats.sumNorm/stats.tokens)/stateLagZeroMean:null
+        }
+      ])
+    ) as NarrativeNeuralSequenceTrainingReport["temporalStateGradientNormByLag"];
     const report:NarrativeNeuralSequenceTrainingReport={
       architecture:NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE,version:NARRATIVE_NEURAL_SEQUENCE_VERSION,
       priorContextSamplingStrategy,priorContextSamplingDiversity,trainingInferenceContextAlignment,
@@ -933,7 +962,8 @@ export class NarrativeNeuralSequenceEngine {
       examplesSeen:examples.length,epochs,finalTrainingLoss:finalLoss,
       gradientClipNorm,recurrentCarryRate:NARRATIVE_NEURAL_RECURRENT_CARRY_RATE,
       gradientClippedSteps,meanGradientNorm:gradientSteps?gradientNormSum/gradientSteps:0,
-      maximumGradientNorm,temporalGradientNormByLag,trainingAccuracy:correct/examples.length,
+      maximumGradientNorm,temporalGradientNormByLag,temporalStateGradientNormByLag,
+      trainingAccuracy:correct/examples.length,
       trainingAccuracyByTask,taskCounts,taskLossWeights,classLossWeights,
       classLossWeightExponent,
       classLossWeightExponentByTask,

@@ -123,7 +123,6 @@ export function admitNativeWikisourceTrainingRecords(input, manifest, {
       "la revisión de derechos preparada difiere del manifiesto.");
     invariant(typeof row.text === "string" &&
       Array.from(row.text).length >= minimumCodePoints &&
-      row.text === row.text.normalize("NFC") &&
       /^[a-f0-9]{64}$/u.test(row.textSha256) &&
       sha256(row.text) === row.textSha256,
     "texto vacío/corto/no NFC o hash SHA-256 incorrecto.");

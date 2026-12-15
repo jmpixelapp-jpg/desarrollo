@@ -101,8 +101,13 @@ test("DATA-218 promotes Bengali; DATA-30 holds the short Tamil text, replaces it
   assert.equal(hebrew[0].sourceTextQualityStatus, "unproofread-transcription");
   assert.equal(hebrew[0].sourceTextValidationStatus, "pending-acquisition-validation");
   assert.equal(hebrew[0].rightsReview.status, "approved");
-  assert.equal(catalog.candidates.length, 1);
-  assert.ok(catalog.candidates.some(candidate => candidate.candidateId === "ar-bukhala-1905"));
+  assert.deepEqual(catalog.candidates.map(candidate => candidate.candidateId).sort(), [
+    "ar-bukhala-1905",
+    "bn-kopalkundala-1870",
+    "fr-notre-dame-de-paris-1831",
+    "it-pinocchio-1881",
+    "ur-bagh-o-bahar-1802"
+  ]);
   assert.ok(catalog.excludedCandidates.some(candidate =>
     candidate.candidateId === "es-don-quixote-1608" &&
     candidate.exclusionReason === "exclude-duplicate-underlying-work"
@@ -231,8 +236,13 @@ test("keeps the promoted Hebrew Bialik page in reviewed intake and out of the pe
   assert.equal(page.sourceTextValidationStatus, "pending-acquisition-validation");
   assert.equal(page.rightsReview.status, "approved");
   assert.equal(page.rightsReview.reviewMethod, "assistant-ai-evidence-review");
-  assert.equal(catalog.candidates.length, 1);
-  assert.equal(catalog.candidates[0].candidateId, "ar-bukhala-1905");
+  assert.deepEqual(catalog.candidates.map(candidate => candidate.candidateId).sort(), [
+    "ar-bukhala-1905",
+    "bn-kopalkundala-1870",
+    "fr-notre-dame-de-paris-1831",
+    "it-pinocchio-1881",
+    "ur-bagh-o-bahar-1802"
+  ]);
   assert.ok(catalog.excludedCandidates.some(candidate =>
     candidate.candidateId === "es-don-quixote-1608" &&
     candidate.exclusionReason === "exclude-duplicate-underlying-work"

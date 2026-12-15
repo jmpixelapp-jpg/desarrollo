@@ -528,12 +528,17 @@ export async function prepareWikisourceTrainingCorpus({
     fail("el manifiesto debe declarar schemaVersion 1.0.0/1.1.0, datasetId wikimedia-wikisource y páginas acotadas.");
   }
   const preferredCalibrationWorkId = manifest.splitPolicy?.preferredCalibrationWorkId ?? null;
+  const additionalCalibrationWorkIds = manifest.splitPolicy?.additionalCalibrationWorkIds ?? [];
   if (manifest.schemaVersion === "1.1.0" &&
       (!isPlainRecord(manifest.splitPolicy) ||
        manifest.splitPolicy.strategy !== "pinned-work-splits-v1" ||
        typeof preferredCalibrationWorkId !== "string" ||
-       !/^wikisource-work-[a-f0-9]{24}$/u.test(preferredCalibrationWorkId))) {
-    fail("schemaVersion 1.1.0 requiere splitPolicy pinned-work-splits-v1 y preferredCalibrationWorkId fijado.");
+       !/^wikisource-work-[a-f0-9]{24}$/u.test(preferredCalibrationWorkId) ||
+       !Array.isArray(additionalCalibrationWorkIds) ||
+       new Set(additionalCalibrationWorkIds).size !== additionalCalibrationWorkIds.length ||
+       additionalCalibrationWorkIds.some(id => typeof id !== "string" ||
+         !/^wikisource-work-[a-f0-9]{24}$/u.test(id) || id === preferredCalibrationWorkId))) {
+    fail("schemaVersion 1.1.0 requiere split principal fijado y una lista válida de obras adicionales de calibración.");
   }
   const specs = manifest.pages.map((page, index) => validatePageSpec(page, index + 1, catalog));
   const ids = new Set();
@@ -615,6 +620,7 @@ export async function prepareWikisourceTrainingCorpus({
       chapterOrder: spec.chapterOrder,
       preassignedSplit: spec.preassignedSplit,
       preferredCalibrationWorkId: manifest.splitPolicy?.preferredCalibrationWorkId ?? null,
+      additionalCalibrationWorkIds: manifest.splitPolicy?.additionalCalibrationWorkIds ?? [],
       sourceRecordId,
       sourceUrl: sourcePageUrl(spec.sourceEdition, spec.pageTitle),
       license: transcriptionLicense,

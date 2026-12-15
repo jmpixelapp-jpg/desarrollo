@@ -75,3 +75,19 @@ La tabla muestra una prioridad doble: bajo consumo externo en ja/ko/zh y bajo de
 3. El informe agregado confirma páginas preparadas y cobertura lingüística, sin publicar texto privado.
 4. El recibo del optimizador confirma muestras reales de Wikisource; documentos adquiridos o preparados no se cuentan como entrenamiento por sí solos.
 5. Se comparan bits por byte y perplexity en evaluación independiente para los 30 idiomas y 97 variantes. No se declara mejora si las métricas no la demuestran.
+
+
+## Recuperación de adquisición por página
+
+La adquisición fijada ahora mantiene checkpoints privados independientes para metadatos y HTML de cada par `pageId/revisionId`, bajo `.private-training-corpus/.checkpoints/<datasetVersion>/`. Cada archivo conserva el cuerpo únicamente en el área privada, junto con SHA-256, etapa y pins exactos; los archivos se escriben de forma atómica con permisos restrictivos. Una etapa solo se reutiliza si coinciden versión de esquema, página/revisión esperadas y hash. Si el checkpoint está ausente, corrupto o no coincide, se vuelve a descargar únicamente esa etapa; las demás etapas verificadas se conservan.
+
+La prueba automatizada `resumes pinned pages from private hash-verified checkpoints and refetches only a corrupt stage` confirma que, al corromper el HTML de una página, se reutilizan los dos metadatos y el HTML sano, y solo se vuelve a descargar el HTML dañado. No se incluyen textos ni identificadores individuales en el informe agregado.
+
+## Estado de validación de esta revisión
+
+- Carpeta 2: 2.445 pruebas aprobadas, 0 fallos.
+- Auditoría de fuentes externas: 9 pruebas aprobadas, 0 fallos.
+- Suite adicional de integración lingüística: 1.580 pruebas aprobadas, 0 fallos.
+- Integración narrativa áreas 2–3: aprobada.
+- Integración contractual áreas 1–2–3: aprobada.
+- Entrenamiento con la versión de 51 páginas: pendiente de completar adquisición y recibo del optimizador. No se declara consumo real de Wikisource ni mejora de métricas hasta validar el recibo y la evaluación independiente de 30 idiomas/97 variantes.

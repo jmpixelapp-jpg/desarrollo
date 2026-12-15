@@ -118,6 +118,34 @@ function assertMatchingClasses(training, rows, split) {
       "La partición " + split + " no cubre exactamente las clases de " + task + ".");
   }
 }
+function assertTaskLocaleCoverage(training, rows, split) {
+  const groups = input => {
+    const result = new Map();
+    for (const row of input) {
+      const key = row.task + "/" + row.language + "/" + row.variant;
+      const labels = result.get(key) ?? new Set();
+      labels.add(row.relationLabel);
+      result.set(key, labels);
+    }
+    return result;
+  };
+  const expected = groups(training);
+  const actual = groups(rows);
+  for (const [key, labels] of expected) {
+    const observed = actual.get(key);
+    invariant(observed,
+      "La partición " + split + " no contiene la tarea/idioma/variante entrenada: " + key + ".");
+    const expectedLabels = [...labels].sort();
+    const actualLabels = [...observed].sort();
+    invariant(JSON.stringify(actualLabels) === JSON.stringify(expectedLabels),
+      "La partición " + split + " no cubre exactamente las clases de " + key + ".");
+  }
+  for (const key of actual.keys()) {
+    invariant(expected.has(key),
+      "La partición " + split + " contiene una tarea/idioma/variante no entrenada: " + key + ".");
+  }
+}
+
 function qualityGate(metrics, byLanguageVariant, workSupportByLanguageVariant) {
   const failures = [];
   const scopes = [["global", metrics, workSupportByLanguageVariant.global ?? {}],
@@ -181,6 +209,11 @@ export async function trainNarrativeRelationsFromPrivatePackage({
   assertNoRelationCoverage(evaluation, "test");
   assertMatchingClasses(training, calibration, "calibration");
   assertMatchingClasses(training, evaluation, "test");
+  // Global task coverage can hide a missing locale or a missing class in one
+  // locale. Every trained task/variant must be represented identically in both
+  // held-out splits before any locale-specific quality score is reported.
+  assertTaskLocaleCoverage(training, calibration, "calibration");
+  assertTaskLocaleCoverage(training, evaluation, "test");
   const output = await preparePrivateNarrativeArtifactDirectory(outputDirectory, root);
   const engine = NarrativeNeuralRelationPairEngine.train(training, config);
   const calibrationMetrics = engine.evaluate(calibration, "calibration");

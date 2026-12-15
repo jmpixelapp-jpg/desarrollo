@@ -203,11 +203,11 @@ function validatePairs(
   for (const pair of pairs) {
     invariant(pair.provenance.origin === "project-original" &&
       pair.provenance.rightsVerified === true &&
-      pair.provenance.licenseId === "project-created-internal" &&
+      typeof pair.provenance.licenseId === "string" && pair.provenance.licenseId.trim().length > 0 &&
       typeof pair.provenance.sourceId === "string" && pair.provenance.sourceId.trim().length > 0 &&
       typeof pair.provenance.workId === "string" && pair.provenance.workId.trim().length > 0 &&
       typeof pair.provenance.release === "string" && pair.provenance.release.trim().length > 0,
-      "La política vigente de COMPRENSIÓN-30 solo admite material original interno con licencia project-created-internal y derechos verificados; corpus externos y sintéticos quedan bloqueados.");
+      "La política vigente de COMPRENSIÓN-30 solo admite material original del proyecto con licencia identificable y derechos verificados; corpus externos y sintéticos quedan bloqueados.");
     const tags = TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[pair.language as keyof typeof TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE];
     invariant(Array.isArray(tags) && tags.includes(pair.variant),
       "El par idioma/variante no pertenece al catálogo exacto 30/97.");

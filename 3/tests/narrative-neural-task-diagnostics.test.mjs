@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { diagnoseNarrativeNeuralTask } from "../dist/index.js";
 
 const metrics = overrides => ({
-  examples: 100, positiveSupport: 20, positivePrevalence: 0.2,
+  examples: 1000, positiveSupport: 200, positivePrevalence: 0.2,
   positivePrecision: 0.3, positiveRecall: 0.4, positiveF1: 0.342857,
   precisionLift: 0.1, balancedAccuracy: 0.6, ...overrides
 });
@@ -41,4 +41,20 @@ test("rejects impossible or non-finite metric inputs",()=>{
 
 test("rejects a precision lift inconsistent with precision and prevalence",()=>{
   assert.throws(()=>diagnoseNarrativeNeuralTask(metrics({precisionLift:0.25})),/métricas de diagnóstico/u);
+});
+
+test("does not call a small-sample point estimate above chance statistically reliable",()=>{
+  const result=diagnoseNarrativeNeuralTask(metrics({
+    examples:100,positiveSupport:20,positivePrevalence:0.2,
+    positivePrecision:0.3,positiveRecall:0.4,positiveF1:0.342857,
+    precisionLift:0.1,balancedAccuracy:0.6
+  }));
+  assert.equal(result.positiveSignalDetected,true);
+  assert.equal(result.balancedAccuracyAboveChance,false);
+  assert.equal(result.status,"weak-label-positive-lift-only");
+  assert.ok(result.balancedAccuracyLower95Approx<0.5);
+});
+test("rejects an impossible balanced-accuracy and class-recall combination",()=>{
+  assert.throws(()=>diagnoseNarrativeNeuralTask(metrics({positiveRecall:0.9,balancedAccuracy:0.2})),
+    /exactitud balanceada/u);
 });

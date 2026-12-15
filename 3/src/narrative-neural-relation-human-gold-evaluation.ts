@@ -119,9 +119,10 @@ export function evaluateNarrativeNeuralRelationsAgainstIndependentHumanGold(
     const pair = record.pair;
     const provenance = pair.provenance;
     invariant(provenance.origin === "project-original" && provenance.rightsVerified === true &&
+      provenance.licenseId === "project-created-internal" &&
       canonical(provenance.sourceId) && canonical(provenance.workId) &&
       canonical(provenance.release) && canonical(provenance.licenseId),
-      "El gold relacional debe proceder de originales del proyecto con derechos verificados.");
+      "El gold relacional debe proceder de originales internos con licencia project-created-internal y derechos verificados.");
     invariant(canonical(pair.language) && canonical(pair.variant) &&
       TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[pair.language as keyof typeof TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE]
         ?.includes(pair.variant),

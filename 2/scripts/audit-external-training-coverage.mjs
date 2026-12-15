@@ -899,7 +899,8 @@ function buildExternalSourceCoverageMatrix(targetCatalog,tatoeba,commonVoice,com
    tatoebaCountsAreBaseLanguageOnly:true,
    commonVoiceCatalogueEvidenceDoesNotMeanDownloadedOrImported:true,
    pleiasTagCountsRequireAnAttestedPrivatePreparationReport:true,
-   wikisourceRegionalTagsRequirePerWorkHumanVariantReview:true,
+   wikisourceRegionalTagsRequirePerWorkHumanOrAiEvidenceReview:true,
+   assistantAiLocaleReviewIsNotHumanNativeSpeakerCertification:true,
    absentMeansAbsentFromThisSourceSnapshotOnly:true
   },
   summary:{

@@ -9,6 +9,13 @@ import {
   isTatoebaFreshRetrievalDate
 } from "../scripts/external-training-source-policy.mjs";
 
+test("DATA-30 keeps the new Global Voices candidate held until per-document attribution is proven", () => {
+  assert.throws(() => assertArea2ExternalDatasetAllowed("parallel-global-voices-2016", "training"),
+    /not registered/u);
+  assert.throws(() => assertArea2ExternalDatasetAllowed("parallel-global-voices-2016", "text-import"),
+    /not registered/u);
+});
+
 test("DATA-30 admits Common Voice v27 text-only CC0 training under its current source registry", () => {
   const approval = assertArea2ExternalDatasetAllowed("mozilla-common-voice", "training");
   assert.equal(approval.policyId, AREA2_EXTERNAL_DATA_POLICY_ID);

@@ -26,6 +26,9 @@ import {
   prepareIndicCorpV2TrainingCorpus
 } from "./prepare-indiccorp-v2-training-corpus.mjs";
 import { isIndicCorpV2TrainingRequested } from "./indiccorp-v2-training-mode.mjs";
+import { createNeuralTrainingCheckpointStore } from "./neural-training-checkpoint-store.mjs";
+import { auditGlobalVoicesCandidate } from "./audit-global-voices-candidate.mjs";
+import { createMultilingualTokenizerCheckpoint, restoreMultilingualTokenizerCheckpoint } from "./neural-subword-tokenizer-checkpoint.mjs";
 import { hasSameNeuralTrainingSampleDistribution, shouldRunNeuralCapacityCandidate, verifyIntermediateExternalDose } from "./neural-training-candidate-policy.mjs";
 import {
   assertArea2ExternalDatasetAllowed,
@@ -673,6 +676,21 @@ const trainingDocuments = [
 
 const outputDirectory = await preparePrivateNarrativeArtifactDirectory(artifactDirectory, root);
 
+const checkpointDirectory = resolve(process.env.DATA30_NEURAL_CHECKPOINT_DIR ||
+  join(root, "2/.private-neural-checkpoints"));
+const neuralCheckpointStore = createNeuralTrainingCheckpointStore(checkpointDirectory);
+
+// Inspect one small, publicly listed Global Voices archive only in the full
+// external-source training run (or when explicitly requested). This audit is
+// diagnostic: it never contributes documents to the optimizer and failures
+// never block Tatoeba/Wikisource/IndicCorpV2 training.
+const shouldAuditGlobalVoices = process.env.DATA30_ENABLE_GLOBAL_VOICES_AUDIT === "1" ||
+  (Boolean(process.env.COMPRENSION30_TATOEBA_PREPARED) &&
+    process.env.DATA30_DISABLE_GLOBAL_VOICES_AUDIT !== "1");
+const globalVoicesCandidateAudit = shouldAuditGlobalVoices
+  ? await auditGlobalVoicesCandidate({ languageTag: "he", languageCode: "heb" })
+  : null;
+
 // Train the tokenizer only on training partitions and cap every exact locale equally.
 const tokenizerTrainingDocuments = selectBalancedTokenizerDocuments(trainingDocuments, {
   // Reuse the full per-language budget already admitted for BPE training.
@@ -699,12 +717,22 @@ for (const [language, availableFamilies] of Object.entries(tokenizerAvailableFam
     throw new Error("El muestreo del tokenizador omitió una familia disponible en " + language + ".");
   }
 }
-const subwordTokenizer = trainMultilingualSubwordTokenizer(tokenizerTrainingDocuments, {
+const tokenizerConfig = {
   // Expand direct Unicode coverage for CJK and other high-cardinality scripts.
   // Keep merge capacity fixed so the added budget primarily buys character IDs,
   // reducing UTF-8 byte fallback rather than simply growing longer merged tokens.
   maxVocabulary: 4096, maxMergeOperations: 256, minPairFrequency: 2
-});
+};
+const tokenizerCheckpointId = "multilingual-bpe-tokenizer-v0-3";
+let subwordTokenizer = restoreMultilingualTokenizerCheckpoint(
+  neuralCheckpointStore.load(tokenizerCheckpointId), tokenizerTrainingDocuments, tokenizerConfig
+);
+const tokenizerCacheStatus = subwordTokenizer ? "reused-fingerprint-match" : "trained-fresh";
+if (!subwordTokenizer) {
+  subwordTokenizer = trainMultilingualSubwordTokenizer(tokenizerTrainingDocuments, tokenizerConfig);
+  neuralCheckpointStore.save(tokenizerCheckpointId,
+    createMultilingualTokenizerCheckpoint(subwordTokenizer, tokenizerTrainingDocuments, tokenizerConfig));
+}
 if (subwordTokenizer.training.documents !== tokenizerTrainingDocuments.length) {
   throw new Error("El tokenizador BPE no conservó todos los documentos de entrenamiento seleccionados.");
 }
@@ -775,11 +803,16 @@ if (subwordTrainingLanguages.size !== 30 || subwordTrainingVariants.size !== 97)
 const encodedSubwordTrainingDocuments = encodeNeuralSubwordTrainingDocuments(
   subwordTokenizer, subwordTrainingDocuments
 );
+const subwordCheckpointId = "bpe-mlp-selected";
+const priorSubwordCheckpoint = neuralCheckpointStore.load(subwordCheckpointId);
 const subwordModel = trainNeuralSubwordLanguageModel(subwordTokenizer, subwordTrainingDocuments, {
   embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 3,
   learningRate: 0.025, maxSamples: 48000, perDocumentLimit: 64,
   perLocaleSampleLimit: 1600, perLanguageSampleLimit: 1600, seed: 30121026,
-  balanceSourceFamilies: true, encodedDocuments: encodedSubwordTrainingDocuments
+  balanceSourceFamilies: true, encodedDocuments: encodedSubwordTrainingDocuments,
+  checkpointId: subwordCheckpointId,
+  resumeCheckpoint: priorSubwordCheckpoint,
+  onEpochCheckpoint: checkpoint => neuralCheckpointStore.save(subwordCheckpointId, checkpoint)
 });
 const subwordTrainingSourceCoverage = summarizeTrainingSampleSourceCoverage(
   subwordTrainingDocuments, subwordModel.training
@@ -854,11 +887,16 @@ function subwordMacro(groups) {
     groupsWithByteMetrics: values.filter(item => Number.isFinite(item.bitsPerByte) && item.targetUtf8Bytes > 0).length
   };
 }
+const transformerCheckpointId = "bpe-transformer-selected";
+const priorTransformerCheckpoint = neuralCheckpointStore.load(transformerCheckpointId);
 const transformerModel = trainNeuralSubwordTransformer(subwordTokenizer, subwordTrainingDocuments, {
   embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 3,
   learningRate: 0.015, maxSamples: 48000, perDocumentLimit: 64,
   perLocaleSampleLimit: 1600, perLanguageSampleLimit: 1600, seed: 30121026,
-  balanceSourceFamilies: true, encodedDocuments: encodedSubwordTrainingDocuments
+  balanceSourceFamilies: true, encodedDocuments: encodedSubwordTrainingDocuments,
+  checkpointId: transformerCheckpointId,
+  resumeCheckpoint: priorTransformerCheckpoint,
+  onEpochCheckpoint: checkpoint => neuralCheckpointStore.save(transformerCheckpointId, checkpoint)
 });
 const transformerTrainingSourceCoverage = summarizeTrainingSampleSourceCoverage(
   subwordTrainingDocuments, transformerModel.training
@@ -957,6 +995,10 @@ const transformerTrainingEvidence = {
   trainingLanguages: transformerModel.training.languages.length,
   trainingVariants: transformerModel.training.variants.length,
   config: transformerModel.config,
+  checkpointingEnabled: transformerModel.training.checkpointingEnabled === true,
+  resumedFromEpoch: transformerModel.training.resumedFromEpoch ?? 0,
+  completedEpochs: transformerModel.training.completedEpochs ?? transformerModel.training.epochs,
+  checkpointFingerprint: transformerModel.training.checkpointFingerprint ?? null,
   lossByEpoch: transformerModel.training.lossByEpoch,
   evaluation: transformerEvaluation,
   calibrationByLanguage: transformerCalibrationByLanguage,
@@ -988,6 +1030,10 @@ const subwordTrainingEvidence = {
   trainingLanguages: subwordModel.training.languages.length,
   trainingVariants: subwordModel.training.variants.length,
   config: subwordModel.config,
+  checkpointingEnabled: subwordModel.training.checkpointingEnabled === true,
+  resumedFromEpoch: subwordModel.training.resumedFromEpoch ?? 0,
+  completedEpochs: subwordModel.training.completedEpochs ?? subwordModel.training.epochs,
+  checkpointFingerprint: subwordModel.training.checkpointFingerprint ?? null,
   lossByEpoch: subwordModel.training.lossByEpoch,
   evaluation: subwordEvaluation,
   calibrationByLanguage: subwordCalibrationByLanguage,
@@ -1214,7 +1260,13 @@ if (shouldRunNeuralCapacityCandidate({ tatoebaDocuments, externalDocuments, motD
 const candidateResults = [];
 for (const config of candidateConfigs) {
   const { candidateId, ...trainingConfig } = config;
-  const candidateModel = trainNeuralCharacterLanguageModel(trainingDocuments, trainingConfig);
+  const priorCheckpoint = neuralCheckpointStore.load(candidateId);
+  const candidateModel = trainNeuralCharacterLanguageModel(trainingDocuments, {
+    ...trainingConfig,
+    checkpointId: candidateId,
+    resumeCheckpoint: priorCheckpoint,
+    onEpochCheckpoint: checkpoint => neuralCheckpointStore.save(candidateId, checkpoint)
+  });
   if (candidateModel.training.samplingStrategy === "round-robin-by-base-language-exact-locale-and-source-v3" ||
       candidateModel.training.samplingStrategy === "round-robin-by-base-language-and-source-family-across-variants-v5") {
     const languageCounts = Object.values(candidateModel.training.samplesByLanguage ?? {});
@@ -1494,8 +1546,15 @@ if (indicRequested) {
   if (controlLanguages.size !== 30 || controlVariants.size !== 97) {
     throw new Error("IndicCorp ablation control no conserva cobertura base de 30 idiomas y 97 variantes.");
   }
+  const controlCheckpointId = "indiccorp-v2-ablation-without-source";
+  const priorControlCheckpoint = neuralCheckpointStore.load(controlCheckpointId);
   const controlModel = trainNeuralCharacterLanguageModel(
-    controlTrainingDocuments, selectedCandidate.config
+    controlTrainingDocuments, {
+      ...selectedCandidate.config,
+      checkpointId: controlCheckpointId,
+      resumeCheckpoint: priorControlCheckpoint,
+      onEpochCheckpoint: checkpoint => neuralCheckpointStore.save(controlCheckpointId, checkpoint)
+    }
   );
   const controlEvaluation = evaluateNeuralCharacterLanguageModel(controlModel, heldOut, {
     maxSamples: 5000, perDocumentLimit: 96
@@ -1601,6 +1660,9 @@ const serializeCandidateResult = item => ({
   candidateId:item.candidateId,
   config:item.config,
   trainingSamples:item.model.training.samples,
+  checkpointingEnabled:item.model.training.checkpointingEnabled === true,
+  resumedFromEpoch:item.model.training.resumedFromEpoch ?? 0,
+  completedEpochs:item.model.training.completedEpochs ?? item.model.training.epochs,
   trainingSamplesBySource:item.model.training.samplesBySource,
   trainingSamplesBySourceFamily:item.model.training.samplesBySourceFamily,
   sourceFamilyCoverage:item.model.training.sourceFamilyCoverage ?? null,
@@ -1619,6 +1681,32 @@ const baseCandidateIds = new Set([
 ]);
 const report = {
   status: "trained-and-evaluated-experimental-autoregressive-model",
+  trainingCheckpointing: {
+    enabled: true,
+    storage: "private-atomic-epoch-checkpoints",
+    directoryMode: process.env.DATA30_NEURAL_CHECKPOINT_DIR
+      ? "configured-private-directory"
+      : "project-private-default",
+    autoregressiveCandidates: candidateResults.map(item => ({
+      candidateId: item.candidateId,
+      resumedFromEpoch: item.model.training.resumedFromEpoch ?? 0,
+      completedEpochs: item.model.training.completedEpochs ?? item.model.training.epochs
+    })),
+    bpeModels: [
+      {
+        model: "bpe-mlp-selected",
+        resumedFromEpoch: subwordModel.training.resumedFromEpoch ?? 0,
+        completedEpochs: subwordModel.training.completedEpochs ?? subwordModel.training.epochs,
+        fingerprint: subwordModel.training.checkpointFingerprint ?? null
+      },
+      {
+        model: "bpe-transformer-selected",
+        resumedFromEpoch: transformerModel.training.resumedFromEpoch ?? 0,
+        completedEpochs: transformerModel.training.completedEpochs ?? transformerModel.training.epochs,
+        fingerprint: transformerModel.training.checkpointFingerprint ?? null
+      }
+    ]
+  },
   trainingSourceCoverage,
   tokenizerTrainingDocuments: tokenizerTrainingDocuments.length,
   tokenizerTrainingDocumentsBySourceFamily: Object.fromEntries(
@@ -1721,6 +1809,13 @@ const report = {
   calibrationLocalePairs,
   selectedHyperparameters: selectedCandidate.config,
   tokenizerVersion: subwordTokenizer.version,
+  tokenizerCache: {
+    status: tokenizerCacheStatus,
+    checkpointId: tokenizerCheckpointId,
+    documents: tokenizerTrainingDocuments.length,
+    vocabularySize: subwordTokenizer.vocabulary.length,
+    mergeOperations: subwordTokenizer.merges.length
+  },
   subwordNeuralModel: subwordTrainingEvidence,
   subwordTransformer: transformerTrainingEvidence,
   subwordCandidateSelection,
@@ -1786,6 +1881,21 @@ const report = {
   macroEvaluationByLanguage: macroEvaluation(evaluationByLanguage),
   macroEvaluationByVariant: macroEvaluation(evaluationByVariant),
   generationChecks,
+  globalVoicesCandidateAudit,
+  globalVoicesCandidateAuditPolicy: {
+    requested: shouldAuditGlobalVoices,
+    languageTag: "he",
+    languageCode: "heb",
+    mode: "metadata-only-diagnostic",
+    sourceRegistryAdmitted: false,
+    sourceDocumentsAddedToTrainingFeed: false,
+    sourceDocumentsAddedToCalibration: false,
+    sourceDocumentsAddedToHeldOutTest: false,
+    licenseEligibilityInferred: false,
+    rawTextRetained: false,
+    perDocumentMetadataRetained: false,
+    failureBlocksOtherAuthorizedSources: false
+  },
   trainOnlyExternalSources,
   dataSplit: "DATA-77 development=train; DATA-77 validation=calibration-only hyperparameter selection; DATA-77 test=held-out evaluation; " +
     trainOnlyExternalSources.join(", ") + " train-only; exact text overlap with calibration/test is excluded",

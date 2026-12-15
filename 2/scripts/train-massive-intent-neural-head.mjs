@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 import { createInterface } from "node:readline";
 import { LOCALE_TO_TARGET } from "./acquire-massive-1.1-auxiliary.mjs";
 import { trainMassiveSlotPresenceHead } from "./train-massive-slot-presence-neural-head.mjs";
+import { createNeuralTrainingCheckpointStore } from "./neural-training-checkpoint-store.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PRIVATE_ROOT = resolve(process.env.AREA2_MASSIVE_PRIVATE_ROOT || resolve(HERE, "../.private-training-corpus/massive-1.1"));
@@ -32,6 +33,23 @@ const within = (root, path) => {
   return rel === "" || (rel !== ".." && !rel.startsWith(".." + sep) && !isAbsolute(rel));
 };
 const sha256 = value => createHash("sha256").update(value).digest("hex");
+async function sha256File(path) {
+  const hash = createHash("sha256");
+  for await (const chunk of createReadStream(path)) hash.update(chunk);
+  return hash.digest("hex");
+}
+function headCheckpointFingerprint(task, sourceArchiveSha256, preparedDataSha256, config, meta) {
+  return sha256(JSON.stringify({
+    task, sourceArchiveSha256, preparedDataSha256, config,
+    intentLabels: meta.intentLabels, slotLabels: meta.slotLabels ?? null,
+    locales: meta.locales, splitCounts: meta.counts
+  }));
+}
+function restoreFloat32(values, expectedLength, label) {
+  invariant(Array.isArray(values) && values.length === expectedLength &&
+    values.every(Number.isFinite), "checkpoint MASSIVE tiene pesos inválidos: " + label);
+  return Float32Array.from(values);
+}
 
 function fnv1a(value) {
   let hash = 0x811c9dc5;
@@ -116,23 +134,24 @@ function initializeModel(classCount, seed = 30082026) {
   return { embed, w1, b1, w2, b2, classCount };
 }
 
-function forward(features, model) {
+function forward(features, model, scratch = null) {
   const { embed, w1, b1, w2, b2, classCount } = model;
-  const x = new Float32Array(EMBEDDING_DIM);
+  const x = scratch?.x ?? new Float32Array(EMBEDDING_DIM);
+  x.fill(0);
   const count = features.length;
   for (const id of features) {
     const offset = id * EMBEDDING_DIM;
     for (let d = 0; d < EMBEDDING_DIM; d += 1) x[d] += embed[offset + d] / count;
   }
-  const h = new Float32Array(HIDDEN_DIM);
-  const pre = new Float32Array(HIDDEN_DIM);
+  const h = scratch?.h ?? new Float32Array(HIDDEN_DIM);
+  const pre = scratch?.pre ?? new Float32Array(HIDDEN_DIM);
   for (let j = 0; j < HIDDEN_DIM; j += 1) {
     let sum = b1[j];
     for (let d = 0; d < EMBEDDING_DIM; d += 1) sum += x[d] * w1[d * HIDDEN_DIM + j];
     pre[j] = sum;
     h[j] = sum > 0 ? sum : 0;
   }
-  const logits = new Float32Array(classCount);
+  const logits = scratch?.probabilities ?? new Float32Array(classCount);
   let max = -Infinity;
   for (let c = 0; c < classCount; c += 1) {
     let sum = b2[c];
@@ -146,7 +165,9 @@ function forward(features, model) {
     denom += logits[c];
   }
   for (let c = 0; c < classCount; c += 1) logits[c] /= denom;
-  return { x, h, pre, probabilities: logits };
+  const result = scratch?.output ?? {};
+  result.x = x; result.h = h; result.pre = pre; result.probabilities = logits;
+  return result;
 }
 
 export function correctClassWeightedProbabilities(intentLabels, probabilities, classWeights, exponent = 1) {
@@ -182,17 +203,17 @@ export function predictIntent(text, model) {
   return { intent: model.intentLabels[best], confidence: probabilities[best] };
 }
 
-function trainOne(features, target, model, learningRate, sampleWeight = 1) {
-  const out = forward(features, model);
+function trainOne(features, target, model, learningRate, sampleWeight = 1, scratch = null) {
+  const out = forward(features, model, scratch);
   const { embed, w1, b1, w2, b2, classCount } = model;
   const delta2 = applySampleWeightToSoftmaxGradient(out.probabilities, target, sampleWeight);
-  const deltaH = new Float32Array(HIDDEN_DIM);
+  const deltaH = scratch?.deltaH ?? new Float32Array(HIDDEN_DIM);
   for (let j = 0; j < HIDDEN_DIM; j += 1) {
     let sum = 0;
     for (let c = 0; c < classCount; c += 1) sum += w2[j * classCount + c] * delta2[c];
     deltaH[j] = out.pre[j] > 0 ? sum : 0;
   }
-  const deltaX = new Float32Array(EMBEDDING_DIM);
+  const deltaX = scratch?.deltaX ?? new Float32Array(EMBEDDING_DIM);
   for (let d = 0; d < EMBEDDING_DIM; d += 1) {
     let sum = 0;
     for (let j = 0; j < HIDDEN_DIM; j += 1) sum += w1[d * HIDDEN_DIM + j] * deltaH[j];
@@ -269,11 +290,12 @@ async function loadTypedDataset(inputPath, meta) {
   return { ids, featureCounts, labels, splits, locales, labelMap, localeMap };
 }
 
-function rowFeatures(data, index) {
+function rowFeatures(data, index, reusableBuffer = null) {
   const count = data.featureCounts[index];
   const offset = index * FEATURE_LIMIT;
-  const features = new Array(count);
-  for (let j = 0; j < count; j += 1) features[j] = data.ids[offset+j];
+  const features = reusableBuffer ?? new Array(count);
+  features.length = count;
+  for (let j = 0; j < count; j += 1) features[j] = data.ids[offset + j];
   return features;
 }
 
@@ -537,12 +559,25 @@ export function validateSlotPresenceTrainingReceipt(report, model, expectedSplit
 }
 
 export async function trainMassiveIntentHead({
-  inputPath=DEFAULT_INPUT, outputRoot=DEFAULT_OUTPUT, learningRate=0.02, epochs=10, seed=30082026
+  inputPath=DEFAULT_INPUT, outputRoot=DEFAULT_OUTPUT, learningRate=0.02, epochs=10, seed=30082026,
+  checkpointStore: suppliedCheckpointStore = null
 }={}) {
   invariant(Number.isFinite(learningRate)&&learningRate>0&&learningRate<=0.2,"learningRate fuera de rango.");
   invariant(Number.isInteger(epochs)&&epochs>=1&&epochs<=10,"epochs debe estar entre 1 y 10.");
   const meta=await scanDataset(inputPath);
   const data=await loadTypedDataset(inputPath,meta);
+  const checkpointStore = suppliedCheckpointStore || createNeuralTrainingCheckpointStore(
+    process.env.DATA30_NEURAL_CHECKPOINT_DIR || resolve(outputRoot, "neural-checkpoints")
+  );
+  const sourceArchiveSha256 = await hashFileFromReport(resolve(outputRoot));
+  const preparedDataSha256 = await sha256File(inputPath);
+  const checkpointId = "massive-intent-classification";
+  const trainingFingerprint = headCheckpointFingerprint("intent-classification",
+    sourceArchiveSha256, preparedDataSha256, {
+      architecture: "one-hidden-layer-character-ngram-embedding-mlp-v4",
+      learningRate, seed, epochsSchedule: "sqrt-decay-v1"
+    }, meta);
+  const priorCheckpoint = checkpointStore.load(checkpointId);
   let model=initializeModel(meta.intentLabels.length,seed);
   model.locales=meta.locales;
   model.intentLabels=meta.intentLabels;
@@ -559,9 +594,74 @@ export async function trainMassiveIntentHead({
   const localeSampleWeightsByTag=Object.fromEntries(meta.locales.map((locale,index)=>[locale,localeSampleWeights[index]]));
   const classWeightsByLabel=Object.fromEntries(meta.intentLabels.map((label,index)=>[label,classWeights[index]]));
   let bestModel=null, bestValidation=null, bestEpoch=0, staleEpochs=0;
-  const validationHistory=[];
-  let epochsCompleted=0;
-  for(let epoch=0;epoch<epochs;epoch+=1){
+  let validationHistory=[];
+  let epochsCompleted=0, startEpoch=0;
+  const serializeIntentHead = value => ({
+    classCount:value.classCount,
+    locales:value.locales,
+    intentLabels:value.intentLabels,
+    embed:Array.from(value.embed), w1:Array.from(value.w1), b1:Array.from(value.b1),
+    w2:Array.from(value.w2), b2:Array.from(value.b2)
+  });
+  const restoreIntentHead = (value, label) => {
+    invariant(value && value.classCount===meta.intentLabels.length &&
+      JSON.stringify(value.locales)===JSON.stringify(meta.locales) &&
+      JSON.stringify(value.intentLabels)===JSON.stringify(meta.intentLabels),
+    "checkpoint MASSIVE no coincide en clases o locales: "+label);
+    return {
+      classCount:value.classCount, locales:value.locales, intentLabels:value.intentLabels,
+      embed:restoreFloat32(value.embed,VOCAB_SIZE*EMBEDDING_DIM,label+".embed"),
+      w1:restoreFloat32(value.w1,EMBEDDING_DIM*HIDDEN_DIM,label+".w1"),
+      b1:restoreFloat32(value.b1,HIDDEN_DIM,label+".b1"),
+      w2:restoreFloat32(value.w2,HIDDEN_DIM*meta.intentLabels.length,label+".w2"),
+      b2:restoreFloat32(value.b2,meta.intentLabels.length,label+".b2")
+    };
+  };
+  if(priorCheckpoint!==null){
+    invariant(priorCheckpoint.schemaVersion==="data30-massive-intent-epoch-checkpoint/1.0.0" &&
+      priorCheckpoint.checkpointId===checkpointId &&
+      priorCheckpoint.trainingFingerprint===trainingFingerprint &&
+      Number.isSafeInteger(priorCheckpoint.nextEpoch) && priorCheckpoint.nextEpoch>=1 &&
+      priorCheckpoint.nextEpoch<=epochs,
+    "checkpoint MASSIVE incompatible con el conjunto, seed, tarea o configuración actuales.");
+    invariant(Array.isArray(priorCheckpoint.trainIndices) &&
+      priorCheckpoint.trainIndices.length===trainIndices.length &&
+      new Set(priorCheckpoint.trainIndices).size===trainIndices.length &&
+      priorCheckpoint.trainIndices.every(index=>Number.isSafeInteger(index)&&index>=0&&index<meta.total&&data.splits[index]===0),
+    "orden de índices train del checkpoint MASSIVE inválido.");
+    invariant(Array.isArray(priorCheckpoint.validationHistory) &&
+      priorCheckpoint.validationHistory.length===priorCheckpoint.nextEpoch &&
+      Number.isSafeInteger(priorCheckpoint.epochsCompleted) &&
+      priorCheckpoint.epochsCompleted===priorCheckpoint.nextEpoch &&
+      Number.isSafeInteger(priorCheckpoint.bestEpoch) && priorCheckpoint.bestEpoch>=1 &&
+      priorCheckpoint.bestEpoch<=priorCheckpoint.nextEpoch &&
+      Number.isSafeInteger(priorCheckpoint.staleEpochs) && priorCheckpoint.staleEpochs>=0 &&
+      priorCheckpoint.staleEpochs<=2 && priorCheckpoint.bestValidation,
+    "historial/selección del checkpoint MASSIVE inválido.");
+    trainIndices.length = 0;
+    for (const index of priorCheckpoint.trainIndices) trainIndices.push(index);
+    model=restoreIntentHead(priorCheckpoint.model,"current");
+    model.locales=meta.locales; model.intentLabels=meta.intentLabels;
+    bestModel=restoreIntentHead(priorCheckpoint.bestModel,"best");
+    bestValidation=priorCheckpoint.bestValidation;
+    bestEpoch=priorCheckpoint.bestEpoch;
+    staleEpochs=priorCheckpoint.staleEpochs;
+    validationHistory=[...priorCheckpoint.validationHistory];
+    epochsCompleted=priorCheckpoint.epochsCompleted;
+    startEpoch=priorCheckpoint.nextEpoch;
+  }
+  // Reuse per-example feature/gradient buffers to avoid millions of temporary allocations.
+  const trainingFeatureBuffer = [];
+  const trainingGradientScratch = {
+    x: new Float32Array(EMBEDDING_DIM),
+    h: new Float32Array(HIDDEN_DIM),
+    pre: new Float32Array(HIDDEN_DIM),
+    probabilities: new Float32Array(meta.intentLabels.length),
+    output: {},
+    deltaH: new Float32Array(HIDDEN_DIM),
+    deltaX: new Float32Array(EMBEDDING_DIM)
+  };
+  for(let epoch=startEpoch;epoch<epochs && staleEpochs<2;epoch+=1){
     const rand=seededRandom(seed+1+epoch);
     for(let i=trainIndices.length-1;i>0;i-=1){
       const j=Math.floor(rand()*(i+1));
@@ -569,7 +669,7 @@ export async function trainMassiveIntentHead({
     }
     const epochRate=learningRate/Math.sqrt(epoch+1);
     for(const index of trainIndices){
-      trainOne(rowFeatures(data,index),data.labels[index],model,epochRate,classWeights[data.labels[index]]*localeSampleWeights[data.locales[index]]);
+      trainOne(rowFeatures(data,index,trainingFeatureBuffer),data.labels[index],model,epochRate,classWeights[data.labels[index]]*localeSampleWeights[data.locales[index]],trainingGradientScratch);
     }
     epochsCompleted=epoch+1;
     const validationAtEpoch=evaluate(data,model,1,meta.locales.length);
@@ -583,8 +683,13 @@ export async function trainMassiveIntentHead({
       staleEpochs=0;
     }else{
       staleEpochs+=1;
-      if(staleEpochs>=2) break;
     }
+    checkpointStore.save(checkpointId,{
+      schemaVersion:"data30-massive-intent-epoch-checkpoint/1.0.0",
+      checkpointId,trainingFingerprint,nextEpoch:epoch+1,trainIndices,
+      model:serializeIntentHead(model),bestModel:serializeIntentHead(bestModel),
+      bestValidation,bestEpoch,staleEpochs,validationHistory,epochsCompleted
+    });
   }
   invariant(bestModel!==null&&bestValidation!==null,"no se produjo checkpoint de validación.");
   model=bestModel;
@@ -601,9 +706,11 @@ export async function trainMassiveIntentHead({
   const majorityBaseline=evaluateConstantClass(data,2,model.classCount,model.locales,model.intentLabels,majorityClass);
   const slotTypePresence = await trainMassiveSlotPresenceHead({
     inputPath, learningRate: Math.min(0.01, learningRate * 0.5), epochs, seed: seed + 1_000_003,
-    featureExtractor: extractCharacterFeatures
+    featureExtractor: extractCharacterFeatures,
+    checkpointStore,
+    checkpointFingerprint: trainingFingerprint
   });
-  const acquiredSourceSha256 = await hashFileFromReport(resolve(outputRoot));
+  const acquiredSourceSha256 = sourceArchiveSha256;
   invariant(slotTypePresence.report.sourceArchiveSha256 === acquiredSourceSha256,
     "la cabeza auxiliar de slots no está vinculada al hash de adquisición actual.");
   validateSlotPresenceTrainingReceipt(slotTypePresence.report, slotTypePresence.model, meta.counts);
@@ -634,6 +741,8 @@ export async function trainMassiveIntentHead({
     localeCount:meta.locales.length,localeTags:meta.locales,baseLanguageCount:new Set(meta.locales.map(locale => LOCALE_TO_TARGET[locale]?.[0]).filter(Boolean)).size,
     sourceSplits:meta.counts,trainingClassCounts:Object.fromEntries(meta.intentLabels.map((label,index)=>[label,trainClassCounts[index]])),classWeights:Object.fromEntries(meta.intentLabels.map((label,index)=>[label,classWeights[index]])),localeSampleWeights:localeSampleWeightsByTag,posteriorCorrectionExponent,posteriorCorrectionCalibration,majorityBaseline,rawUtterancesStoredInModel:false,workerIdentifiersUsed:false,
     testSetUsedForOptimization:false,learningRate,seed,modelSha256:sha256(modelBytes),
+    trainingCheckpoint:{enabled:true,resumedFromEpoch:startEpoch,completedEpochs:epochsCompleted,fingerprint:trainingFingerprint},
+    trainingAllocationOptimization:{reusedFeatureBuffer:true,reusedForwardBuffers:true,reusedGradientBuffers:true,reusedForwardResultObject:true,perExampleFeatureArrayAllocationsAvoided:true,perExampleForwardTypedArrayAllocationsAvoided:true,perExampleGradientArrayAllocationsAvoided:true},
     modelBytes:Buffer.byteLength(modelBytes,"utf8"),
     slotTypePresence: slotTypePresence.report,
     limitations:[

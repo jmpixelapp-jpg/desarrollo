@@ -88,6 +88,11 @@ jobs:
               Object.keys(report.memoryRetrieval.test?.byLanguageVariant ?? {}).length !== 97 ||
               report.memoryRetrieval.labelQuality !== "weak-label" ||
               report.memoryRetrieval.goldEvaluation !== false || report.memoryRetrieval.productionEligible !== false ||
+              !report.memoryRetrieval.availableBySplit ||
+              ["train","calibration","test"].some(split =>
+                !Number.isSafeInteger(report.memoryRetrieval.availableBySplit[split]) ||
+                !Number.isSafeInteger(report.memoryRetrieval.generatedBySplit?.[split]) ||
+                report.memoryRetrieval.generatedBySplit[split] > report.memoryRetrieval.availableBySplit[split]) ||
               report.memoryRetrieval.generatedBySplit?.train < 2 ||
               report.memoryRetrieval.generatedBySplit?.calibration < 1 ||
               report.memoryRetrieval.generatedBySplit?.test < 1 ||

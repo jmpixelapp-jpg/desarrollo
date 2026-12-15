@@ -27,11 +27,15 @@ export async function loadData30CommonVoiceTrainingFeed({feedPath,root=DEFAULT_P
  const requested=resolve(repoRoot,feedPath),info=await lstat(requested);
  invariant(!info.isSymbolicLink()&&info.isFile()&&info.size>0&&info.size<=MAX_COMMON_VOICE_FEED_BYTES,
   "Common Voice feed must be a non-empty regular private JSONL file below 512 MiB.");
- const actual=await realpath(requested),parent=resolve(actual,".."),parentInfo=await lstat(parent);
+ const requestedParent=resolve(requested,"..");
+ invariant(await realpath(requestedParent)===requestedParent,
+  "Common Voice feed path must not traverse a symbolic-link parent.");
+ const actual=await realpath(requested),parent=resolve(actual,".."),parentInfo=await lstat(parent),actualInfo=await lstat(actual);
  invariant(parentInfo.isDirectory()&&!parentInfo.isSymbolicLink()&&
   (process.platform==="win32"||(parentInfo.mode&0o077)===0),
   "Common Voice feed parent must be a private non-symlink directory.");
- invariant(process.platform==="win32"||(info.mode&0o077)===0,
+ invariant(!actualInfo.isSymbolicLink()&&actualInfo.isFile()&&
+  (process.platform==="win32"||(actualInfo.mode&0o077)===0),
   "Common Voice feed file permissions must exclude group and other access.");
  const inRepo=within(repoRoot,actual),privateRoot=resolve(repoRoot,"2/.private-training-corpus");
  invariant(!inRepo||within(privateRoot,actual),
@@ -257,7 +261,7 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
  const testSplitFingerprint=sha256(JSON.stringify(testDocs.map(d=>({documentId:d.documentId,language:d.language,variant:d.variant,textSha256:sha256(d.text)})).sort((a,b)=>a.documentId.localeCompare(b.documentId))));
  const report={schemaVersion:"1.0.0",runId:"DATA30-OWNED-CORPUS-NEURAL-MOTOR-BASELINE",createdAt:new Date().toISOString(),
   evaluationIdentity:{testSplitFingerprint,method:"sha256 of sorted held-out document IDs, exact locale tags and normalized text hashes",testDocuments:testDocs.length},
-  status:externalFeed.documents.length?"experimental-trained-owned-original-plus-approved-external-training":"experimental-trained-owned-original-corpus-only",architectureScope:"DATA-30 standalone; no Area 3 runtime or external text bridge",
+  status:externalFeed.documents.length?"experimental-trained-owned-original-plus-approved-external-training":"experimental-trained-owned-original-corpus-only",architectureScope:"DATA-30 standalone; no Area 3 runtime integration; optional policy-validated external training feed",
   sourceData:{datasetId:DATASET_ID,documentCount:source.length,authorshipClass:AUTHORSHIP_CLASS,humanAuthored:false,thirdPartyContentUsed:false,translationSourceCount:0,goldStatus:"not-gold"},
   trainingPolicy:{trainingSources:[DATASET_ID,...(externalFeed.documents.length?["mozilla-common-voice@v27.0"]:[])],externalSourcesUsed:externalFeed.documents.length?["mozilla-common-voice@v27.0"]:[],rawTextPublished:false,humanGold:false,productionEligible:false,
    data30OwnedCorpusEffect:"none; this run trains an experimental model checkpoint only"},

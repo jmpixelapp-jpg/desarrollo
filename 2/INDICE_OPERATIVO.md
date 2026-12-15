@@ -1,3 +1,12 @@
+## DATA-193 — evaluación emparejada del motor neuronal (2026-12-15)
+
+- Cada informe del entrenador incluye fingerprint SHA-256 privado del conjunto held-out (IDs ordenados, tags exactos y hashes del texto NFC), sin publicar contenido.
+- Nuevo comparador `scripts/compare-data30-neural-runs.mjs` / `npm --prefix 2 run compare:data30-neural-runs -- BASELINE_REPORT CANDIDATE_REPORT`: rechaza test distinto, exige cobertura 30/97 y calcula deltas bits/byte general, por idioma y variante.
+- Pruebas añadidas para mejora, test distinto y cobertura incompleta. [DATA-193 — detalle, uso y límites](docs/DATA_193_PAIRED_NEURAL_RUN_COMPARISON.md).
+- Estado: implementación guardada; CI y comparación de dos ejecuciones privadas aún pendientes. No afirmar mejora hasta obtener esos resultados.
+
+---
+
 ## DATA-192 — primera ejecución neuronal medida (2026-12-15)
 
 - CI [Folder 2 producers and Folder 3 consumers #49589491707](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49589491707), commit probado `f5d0c53c81cc37ea79d803ab05826d4922d82a87`: el test integrado ejecutó entrenamiento MLP y Transformer real sobre 1.940 documentos propios asistidos por IA.

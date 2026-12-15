@@ -156,3 +156,14 @@ Antes de entrenar, el límite de entrada vuelve a validar la política CC0, rele
 Los textos externos se añaden exclusivamente al conjunto train; nunca se recalculan ni modifican validation/test. Se eliminan solapamientos exactos por locale contra el corpus original y duplicados de identidad. Cuando hay texto externo, MLP y Transformer activan el balanceo por familia de procedencia. El informe distingue el corpus original del volumen externo aceptado y solo declara Common Voice en `externalSourcesUsed` cuando se incorporaron registros únicos.
 
 No se fusiona Common Voice con DATA-30 original, no se publica texto y no se afirma cobertura global: el feed puede cubrir solo algunos idiomas/tags. Esta vía no elimina la necesidad de obtener fuentes adicionales para las lenguas de menor cobertura.
+
+
+## DATA-199 — IndicCorpV2 CC0 para cuatro idiomas de menor volumen
+
+**Fecha:** 15 de diciembre de 2026
+
+Se añade una segunda fuente externa opcional al entrenador DATA-30: IndicCorpV2-5K para bengalí (`bn`), hindi (`hi`), tamil (`ta`) y urdu (`ur`). Se activa con `DATA30_EXTERNAL_INDICCORP_V2=1`. La preparación descarga archivos desde un commit Git inmutable y verifica SHA-1 Git blob, tamaño y SHA-256; no necesita API key. El límite de entrenamiento vuelve a exigir la política CC0, commit, archivo, hash, línea de origen, idioma exacto y partición `train`.
+
+Los registros se mantienen en memoria, se agregan solo a train, se deduplican contra todos los documentos originales y contra otras fuentes externas activadas. No se infieren variantes regionales. El informe identifica por separado los registros aceptados de IndicCorpV2 y Common Voice, y el optimizador balancea las familias cuando hay datos externos.
+
+La activación es explícita: no se descargan datos remotos en ejecuciones que no soliciten esta fuente. La fuente cubre cuatro idiomas base, no 30/97, y no sustituye la adquisición de material autorizado para los otros idiomas.

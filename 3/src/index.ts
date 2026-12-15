@@ -301,6 +301,8 @@ export * from "./narrative-character-evolution-integration.js";
 
 export * from "./narrative-neural-engine.js";
 export * from "./narrative-neural-training-budget.js";
+export * from "./narrative-neural-corpus-supervision.js";
+export * from "./narrative-neural-training-quality-gate.js";
 
 export * from "./narrative-neural-evidence-adapter.js";
 

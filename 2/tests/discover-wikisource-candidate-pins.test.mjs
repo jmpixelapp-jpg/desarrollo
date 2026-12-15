@@ -102,8 +102,12 @@ test("DATA-218 promotes Bengali; DATA-30 holds the short Tamil text, replaces it
   assert.equal(hebrew[0].sourceTextValidationStatus, "pending-acquisition-validation");
   assert.equal(hebrew[0].rightsReview.status, "approved");
   assert.deepEqual(catalog.candidates.map(candidate => candidate.candidateId), [
-    "ar-bukhala-1905"
+    "ar-bukhala-1905",
+    "ur-fasana-e-ajaib"
   ]);
+  const urduFasana = catalog.candidates.find(candidate => candidate.candidateId === "ur-fasana-e-ajaib");
+  assert.equal(urduFasana.trainingDecision, "hold-source-edition-and-author-date-review");
+  assert.match(urduFasana.rightsBasisSummary, /No source text is downloaded/u);
   assert.ok(catalog.excludedCandidates.some(candidate =>
     candidate.candidateId === "es-don-quixote-1608" &&
     candidate.exclusionReason === "exclude-duplicate-underlying-work"
@@ -233,8 +237,12 @@ test("keeps the promoted Hebrew Bialik page in reviewed intake and out of the pe
   assert.equal(page.rightsReview.status, "approved");
   assert.equal(page.rightsReview.reviewMethod, "assistant-ai-evidence-review");
   assert.deepEqual(catalog.candidates.map(candidate => candidate.candidateId), [
-    "ar-bukhala-1905"
+    "ar-bukhala-1905",
+    "ur-fasana-e-ajaib"
   ]);
+  const urduFasana = catalog.candidates.find(candidate => candidate.candidateId === "ur-fasana-e-ajaib");
+  assert.equal(urduFasana.trainingDecision, "hold-source-edition-and-author-date-review");
+  assert.match(urduFasana.rightsBasisSummary, /No source text is downloaded/u);
   assert.ok(catalog.excludedCandidates.some(candidate =>
     candidate.candidateId === "es-don-quixote-1608" &&
     candidate.exclusionReason === "exclude-duplicate-underlying-work"

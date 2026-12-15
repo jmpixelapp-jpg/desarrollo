@@ -217,6 +217,23 @@ test("stratified memory sampling handles empty, one-class and tiny limits",()=>{
 });
 
 
+test("stratified memory sampling reallocates exhausted class quota without oversampling",()=>{
+  const minority=[{answerable:true,id:"p0"},...Array.from({length:9},(_,i)=>({answerable:false,id:"n"+i}))];
+  const sampled=sampleNarrativeWeakMemoryRecords(minority,5);
+  assert.equal(sampled.length,5);
+  assert.equal(sampled.filter(item=>item.answerable).length,1);
+  assert.equal(sampled.filter(item=>!item.answerable).length,4);
+  assert.equal(new Set(sampled.map(item=>item.id)).size,5);
+  const nearlyBalanced=[
+    {answerable:true,id:"p0"},{answerable:true,id:"p1"},
+    {answerable:false,id:"n0"},{answerable:false,id:"n1"},{answerable:false,id:"n2"}
+  ];
+  const all=sampleNarrativeWeakMemoryRecords(nearlyBalanced,5);
+  assert.equal(all.length,5);
+  assert.equal(all.filter(item=>item.answerable).length,2);
+  assert.equal(all.filter(item=>!item.answerable).length,3);
+});
+
 test("stratified sampler uses an odd slot only when both classes retain coverage",()=>{
   const sampled=sampleNarrativeWeakMemoryRecords([
     {answerable:true,id:"p0"},{answerable:false,id:"n0"},

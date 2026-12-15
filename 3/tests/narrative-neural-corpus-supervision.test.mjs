@@ -202,6 +202,19 @@ test("reserves six rare memory positives for calibration and prioritizes nine fo
   assert.equal(countMemory(training),9);
 });
 
+
+test("preserves ten calibration positives for tasks with sufficient training support",()=>{
+  const docs=Array.from({length:80},(_,i)=>({
+    documentId:"dense-memory-cal-"+i,sourceId:"dense-memory-cal-source-"+i,baseLanguage:"en",variantTag:"en-US",
+    partition:"development",text:i<40?"She remembered the promise.":"The road was quiet."
+  }));
+  const split=rebalanceArea2OriginalWritingSplits(docs);
+  const calibration=split.filter(x=>x.partition==="validation");
+  const training=split.filter(x=>x.partition==="development");
+  const countMemory=rows=>rows.filter(x=>hasNarrativeWeakSignal("memory",x.text)).length;
+  assert.equal(countMemory(calibration),10);
+  assert.equal(countMemory(training),30);
+});
 test("calibrates available sparse memory positives without consuming the five training examples",()=>{
   const docs=Array.from({length:60},(_,i)=>({
     documentId:"sparse-memory-cal-"+i,sourceId:"sparse-memory-cal-source-"+i,baseLanguage:"en",variantTag:"en-US",

@@ -82,3 +82,15 @@ Se actualizó únicamente ese fixture a `maxVocabulary: 300`, manteniendo el cas
 **Evidencia previa:** en el workflow Área 2→3 `49614033274`, 3.074 pruebas pasaron y falló una prueba por el parámetro obsoleto. La corrección requiere nueva CI sobre esta rama; hasta que termine, el arreglo queda **pendiente de validación**.
 
 **Alcance:** no cambia corpus, pesos, entrenamiento, licencias, gates ni admisión a producto. No se declara mejora neuronal por corregir una fixture.
+
+
+## DATA-193 — verificación de continuación generativa efectiva
+
+**Fecha:** 15 de diciembre de 2026  
+**Rama de trabajo:** `data30/repair-neural-subword-ci-20261215`
+
+Se endurece el smoke test del Transformer: preservar el prompt ya no basta para registrar una generación satisfactoria. Cada uno de los 30 idiomas debe producir al menos un punto de código nuevo después del prompt. El informe conserva únicamente conteos agregados por idioma; no publica texto generado.
+
+La prueba automatizada verifica los 30 registros y exige `generatedSuffixCodepoints > 0` en todos. Esto distingue una inferencia que realmente continúa el texto de una respuesta que simplemente devuelve el prefijo. No acredita fluidez, comprensión ni calidad nativa; esas siguen requiriendo métricas y evaluación específicas.
+
+La CI de la rama determinará si el modelo experimental actual supera este gate. Si algún idioma no genera continuación, debe tratarse como un fallo real de generación, no rebajarse la comprobación.

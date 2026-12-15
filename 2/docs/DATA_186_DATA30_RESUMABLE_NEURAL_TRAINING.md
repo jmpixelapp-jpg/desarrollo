@@ -224,3 +224,16 @@ La suite de Área 2 encontró una incompatibilidad real en la prueba de reanudac
 Se corrigió la prueba para repetir la misma configuración de IndicCorpV2 y el mismo preparador determinista en la segunda invocación. Así se verifica que una reanudación legítima conserva el fingerprint exacto del corpus, el tokenizer, los modelos y la configuración, mientras que cambiar las fuentes de entrenamiento continúa siendo una incompatibilidad explícita.
 
 **Validación:** el cambio requiere una nueva ejecución de CI sobre este commit. No se considera aprobado hasta que la suite completa de Área 2 y las integraciones terminen correctamente.
+
+
+## DATA-204 — comparación pareada de ejecuciones con fuentes externas autorizadas
+
+**Fecha:** 15 de diciembre de 2026
+
+La suite completa encontró que el entrenador generaba correctamente un informe cuando IndicCorpV2 estaba habilitado, pero el comparador de experimentos solo aceptaba el estado de ejecución sin fuentes externas. Esto bloqueaba la comparación pareada aunque ambos informes compartieran exactamente el mismo fingerprint de test, idioma/variante y documentos retenidos.
+
+Se amplió la validación de entrada para aceptar los dos estados explícitos del entrenador: corpus original solamente y corpus original más fuentes externas autorizadas exclusivamente para train. El comparador sigue exigiendo el mismo fingerprint y número de documentos de evaluación, arquitectura idéntica, métricas válidas y cobertura de 30 idiomas/97 variantes. No mezcla datos externos en validation/test ni permite comparar particiones distintas.
+
+Se añadió una prueba específica para el caso externo y se conserva la prueba de rechazo cuando cambia el conjunto retenido. La comparación informa diferencias de bits-per-byte; no prueba comprensión, fluidez ni calidad nativa.
+
+**Validación:** pendiente de CI sobre el nuevo HEAD.

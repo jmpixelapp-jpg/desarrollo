@@ -53,3 +53,11 @@ Para el commit `4a6e19c59335a73ed332d6a5ada25dd2e4e05afb` se observó:
 - Run `49548121826` — **Cross-area contract integration**: seguía en ejecución al actualizar este informe. La compilación de `2/` ya había pasado; la suite de `2/` estaba ejecutándose y las suites posteriores estaban pendientes.
 
 Esta ejecución acredita las pruebas automatizadas de Folder 2 e integración narrativa para el commit indicado, pero no sustituye la validación específica de reanudación MLP/Transformer y de los 30 idiomas/97 variantes que exige la prueba nueva. El segundo workflow aún no tenía conclusión final. Por tanto, el estado del cambio de reanudación permanece **pendiente de validación integral**.
+
+## Resultado posterior de integración cruzada — 2026-12-15
+
+La ejecución posterior del workflow `Cross-area contract integration` (run `49548121826`) terminó finalmente con **success**. Sus pasos de compilación de Folder 2 y Folder 3, suite unitaria de Folder 2, suite unitaria de Folder 3 e integración cruzada terminaron todos correctamente. Esto confirma la validación de los contratos compartidos para el commit que originó ese run.
+
+Para el HEAD actualizado de la rama, commit `9e9662b0a83b2111e933bb41f0aef242d11c90b7`, el workflow `Area 2-3 narrative integration` (run `49549656834`) también terminó con **success**. El workflow cruzado más reciente (run `49549657030`) ya había pasado las compilaciones de Folder 2/3 y la suite de Folder 2; la suite de Folder 3 seguía ejecutándose al último sondeo. No se atribuye a estos workflows la validación específica de reanudación: el job de entrenamiento COMPRENSIÓN-30 pertenece a otro flujo y falló.
+
+**Conclusión DATA-30:** las suites de Folder 2 e integración narrativa están aprobadas para el HEAD indicado; la validación cruzada de ese mismo HEAD permanece en curso y la prueba de reanudación MLP/Transformer aún no tiene resultado final confirmado.

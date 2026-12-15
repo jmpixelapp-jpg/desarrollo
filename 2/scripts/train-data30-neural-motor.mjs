@@ -89,14 +89,14 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
   documentId:d.documentId,sourceId:DATASET_ID,sourceVersion:"1.0.0",sourceLicense:"project-original-no-third-party",provenanceId:d.sourceId});
  const train=trainRows.map(mapDoc),validation=validationRows.map(mapDoc),testDocs=testRows.map(mapDoc);
  const out=await privateOutput(outputDirectory??process.env.DATA30_NEURAL_ARTIFACT_DIR??join(homedir(),".data30-neural-artifacts"),root);
- const epochs=positiveIntegerOption("DATA30_TRAINING_EPOCHS",3,{min:1,max:100});
+ const epochs=positiveIntegerOption("DATA30_TRAINING_EPOCHS",3,{min:1,max:4});
  const maxSamples=positiveIntegerOption("DATA30_MAX_TRAINING_SAMPLES",2400,{min:100,max:100000});
  const perDocumentLimit=positiveIntegerOption("DATA30_PER_DOCUMENT_LIMIT",20,{min:1,max:1000});
  const perLocaleSampleLimit=positiveIntegerOption("DATA30_PER_LOCALE_SAMPLE_LIMIT",32,{min:1,max:1000});
  const perLanguageSampleLimit=positiveIntegerOption("DATA30_PER_LANGUAGE_SAMPLE_LIMIT",120,{min:1,max:10000});
- const embeddingSize=positiveIntegerOption("DATA30_EMBEDDING_SIZE",8,{min:2,max:512});
- const hiddenSize=positiveIntegerOption("DATA30_HIDDEN_SIZE",16,{min:2,max:2048});
- const contextLength=positiveIntegerOption("DATA30_CONTEXT_LENGTH",4,{min:1,max:256});
+ const embeddingSize=positiveIntegerOption("DATA30_EMBEDDING_SIZE",8,{min:4,max:32});
+ const hiddenSize=positiveIntegerOption("DATA30_HIDDEN_SIZE",16,{min:8,max:64});
+ const contextLength=positiveIntegerOption("DATA30_CONTEXT_LENGTH",4,{min:2,max:8});
  const opts={
   tokenizer:{maxVocabulary:768,maxMergeOperations:128,minPairFrequency:2,...(trainingOptions.tokenizer??{})},
   mlp:{embeddingSize,hiddenSize,contextLength,epochs,learningRate:0.025,maxSamples,

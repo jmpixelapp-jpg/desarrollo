@@ -83,5 +83,5 @@ test("requires independent adjudication for disagreements and keeps test gold ev
   assert.equal(completed.independentEvaluationEligible,true);
   assert.equal(completed.trainingEligibleAfterAdjudication,false);
   assert.doesNotThrow(()=>assertNarrativeNeuralGoldReviewUsage(completed,"evaluation"));
-  assert.throws(()=>assertNarrativeNeuralGoldReviewUsage(completed,"training"),/split calibration\/test/u);
+  assert.throws(()=>assertNarrativeNeuralGoldReviewUsage(completed,"training"),/split test/u);
 });

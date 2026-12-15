@@ -625,9 +625,9 @@ export function trainNarrativeNeuralJointMemory(
     }),
     baselineNoAnswerThreshold,finalNoAnswerThreshold:retrievalArtifact.noAnswerThreshold,
     baselineMarginThreshold,finalMarginThreshold:retrievalArtifact.marginThreshold,
-    baselineCalibration:Object.freeze({queries:calibration.length,...baselineCalibrationQueryMetrics,labelQuality,goldEvaluation:false}),
+    baselineCalibration:Object.freeze({...baselineCalibrationQueryMetrics,labelQuality,goldEvaluation:false}),
     calibration:Object.freeze({queries:calibration.length,...finalCalibrationQueryMetrics,labelQuality,goldEvaluation:false}),
-    baselineTest:Object.freeze({queries:test.length,negativeLogLikelihood:baselineLoss,...baselineQueryMetrics,labelQuality,goldEvaluation:false}),
+    baselineTest:Object.freeze({negativeLogLikelihood:baselineLoss,...baselineQueryMetrics,labelQuality,goldEvaluation:false}),
     test:Object.freeze({queries:test.length,negativeLogLikelihood:finalLoss,...finalQueryMetrics,labelQuality,goldEvaluation:false}),
     pairedTestDelta:Object.freeze({negativeLogLikelihood:finalLoss-baselineLoss})
   });

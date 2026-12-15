@@ -619,7 +619,7 @@ export function trainNarrativeNeuralJointMemory(
       return {scores:Object.freeze(scores),hiddenStates:Object.freeze(hiddenStates),
         features:buildNarrativeNeuralMemoryQueryFeatures(scores,hiddenStates),
         probability:ordered[0]!,margin:ordered[0]!-(ordered[1]??0),
-        answer:record.fragments.some((fragment:NarrativeNeuralMemoryFragment)=>fragment.answer),split:record.split,workId:record.workId};
+        answer:record.fragments.some((fragment:NarrativeNeuralMemoryFragment)=>fragment.answer),split:record.split,workId:record.sourceId+"\u0000"+record.workId};
     });
   const finalTrainingQueryRows=queryDecisionRows(encoder,true,training);
   const baselineTrainingQueryRows=queryDecisionRows(baseEncoder,false,training);

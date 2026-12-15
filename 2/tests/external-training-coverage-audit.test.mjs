@@ -8,17 +8,19 @@ import { tmpdir } from "node:os";
 import { dirname, resolve } from "node:path";
 
 
-function createWikisourceRecord({datasetVersion,languageTag,sourceRecordId,pageId,revisionId,text,variant=false}){
+function createWikisourceRecord({datasetVersion,languageTag,sourceRecordId,pageId,revisionId,text,variant=false,reviewMethod="human-native-language-review"}){
   const baseLanguage=languageTag.split("-")[0]==="nb"||languageTag.split("-")[0]==="nn"
     ?"no":languageTag.split("-")[0];
   const sourceEdition=baseLanguage==="no"&&languageTag.startsWith("nb")?"nb":baseLanguage;
   const sourceUrl="https://"+sourceEdition+".wikisource.org/wiki/"+sourceRecordId.replaceAll("-","_");
   const workLicenseEvidenceUrl=sourceUrl;
   const textSha256=createHash("sha256").update(text,"utf8").digest("hex");
+  const assistantAiReview=reviewMethod==="assistant-ai-locale-evidence-review";
   const variantReview=variant?{
-    status:"approved",languageTag,method:"human-native-language-review",
-    reviewerReference:"native-reviewer-001",reviewedAt:"2026-12-04",
-    evidenceUrl:sourceUrl,evidenceReference:"variant-review-001"
+    status:"approved",languageTag,method:reviewMethod,
+    reviewerReference:assistantAiReview?"assistant-ai":"native-reviewer-001",reviewedAt:"2026-12-04",
+    evidenceUrl:sourceUrl,evidenceReference:"variant-review-001",
+    ...(assistantAiReview?{sourceEdition,sourceEditionLanguageTag:languageTag,confidence:"high"}:{})
   }:null;
   return {
     schemaVersion:"1.0.0",
@@ -41,7 +43,8 @@ function createWikisourceRecord({datasetVersion,languageTag,sourceRecordId,pageI
         reviewedAt:"2026-12-04",evidenceUrl:sourceUrl,evidenceReference:"rights-evidence-001"
       },
       sourceEdition,variantReview,
-      variantReviewAssurance:variant?"operator-attested-not-authenticated":"not-applicable-base-tag",
+      variantReviewAssurance:variant?(assistantAiReview?
+        "assistant-ai-locale-reviewed-not-human-speaker-certification":"operator-attested-not-authenticated"):"not-applicable-base-tag",
       extractionMethod:"mediawiki-rest-html-to-plain-text",
       extractorVersion:"0.2.0",codePointCount:Array.from(text).length
     }
@@ -252,7 +255,7 @@ test("Wikisource exact-tag receipts enter the private 30/97 matrix only after pe
     assert.equal(wikisource.sourceRecordIdsIncluded,false);
     assert.equal(wikisource.sourceHashesIncluded,false);
     const matrix=report.sourceCoverageMatrix;
-    assert.equal(matrix.semantics.wikisourceRegionalTagsRequirePerWorkHumanVariantReview,true);
+    assert.equal(matrix.semantics.wikisourceRegionalTagsRequirePerWorkHumanOrAiEvidenceReview,true);
     assert.equal(matrix.summary.wikisourceExactTagDocumentCount,2);
     assert.equal(matrix.summary.wikisourceRegionalVariantAttestedDocuments,1);
     const englishUS=matrix.byTargetTag.find(item=>item.languageTag==="en-US");
@@ -270,7 +273,7 @@ test("Wikisource exact-tag receipts enter the private 30/97 matrix only after pe
   }
 });
 
-test("Wikisource external coverage auditor rejects regional records without exact-tag human attestation", async () => {
+test("Wikisource external coverage auditor rejects regional records without exact-tag review evidence", async () => {
   const folder=await mkdtemp(resolve(tmpdir(),"area2-wikisource-no-variant-review-"));
   try{
     const privateRoot=resolve(folder,".private-training-corpus");
@@ -284,8 +287,36 @@ test("Wikisource external coverage auditor rejects regional records without exac
     await writeWikisourcePreparedCorpus(privateRoot,[record],version);
     await assert.rejects(
       auditExternalTrainingCoverage({privateTrainingRoot:privateRoot,writeReport:false}),
-      /revisión humana independiente del tag regional exacto/
+      /revisión humana o revisión IA de evidencia regional exacta/
     );
+  }finally{
+    await rm(folder,{recursive:true,force:true});
+  }
+});
+
+
+test("Wikisource accepts high-confidence assistant-AI locale evidence without mislabeling it as human review", async () => {
+  const folder=await mkdtemp(resolve(tmpdir(),"area2-wikisource-ai-locale-review-"));
+  try{
+    const privateRoot=resolve(folder,".private-training-corpus");
+    const version="2026-12-04";
+    const record=createWikisourceRecord({
+      datasetVersion:version,languageTag:"en-US",sourceRecordId:"ws-en-102-202",
+      pageId:102,revisionId:202,
+      text:"A distinct United States English work with exact locale evidence and a recorded high-confidence AI review.",
+      variant:true,reviewMethod:"assistant-ai-locale-evidence-review"
+    });
+    await writeWikisourcePreparedCorpus(privateRoot,[record],version);
+    const report=await auditExternalTrainingCoverage({privateTrainingRoot:privateRoot,writeReport:false});
+    const wikisource=report.sources.find(item=>item.datasetId==="wikimedia-wikisource");
+    assert.equal(wikisource.acceptedDocuments,1);
+    assert.equal(wikisource.regionalVariantAttestedDocuments,1);
+    assert.deepEqual(wikisource.regionalVariantReviewMethods,{human:0,assistantAi:1});
+    assert.deepEqual(wikisource.documentsByTargetTagReviewMethod["en-US"],{human:0,assistantAi:1});
+    const tag=report.sourceCoverageMatrix.byTargetTag.find(item=>item.languageTag==="en-US");
+    assert.equal(tag.wikimediaWikisource.tagReviewStatus,"assistant-ai-locale-evidence-reviewed-not-human-certified");
+    assert.deepEqual(tag.wikimediaWikisource.tagReviewMethods,{human:0,assistantAi:1});
+    assert.equal(report.sourceCoverageMatrix.semantics.wikisourceRegionalTagsRequirePerWorkHumanOrAiEvidenceReview,true);
   }finally{
     await rm(folder,{recursive:true,force:true});
   }

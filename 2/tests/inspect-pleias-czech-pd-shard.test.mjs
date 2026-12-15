@@ -33,6 +33,23 @@ test("Czech-PD metadata summary reports missing provenance and the publication c
   assert.equal(report.sampledCharacterCountTotal, 12000);
 });
 
+test("Czech-PD publication year parser accepts numeric and ISO-like dates but quarantines ambiguous values", () => {
+  const report = summarizeCzechPdMetadataRows([
+    { publication_date: 1883 },
+    { publication_date: "1882" },
+    { publication_date: "1879-04-12" },
+    { publication_date: "1884-01-01T00:00:00Z" },
+    { publication_date: null },
+    { publication_date: "unknown" },
+    { publication_date: "" }
+  ]);
+  assert.equal(report.rowsBefore1884, 3);
+  assert.equal(report.rowsAtOrAfter1884, 1);
+  assert.equal(report.invalidOrMissingPublicationDate, 3);
+  assert.equal(report.publicationYearMin, 1879);
+  assert.equal(report.publicationYearMax, 1884);
+});
+
 test("Czech-PD integrity verifier pins both byte length and SHA-256", () => {
   const bytes = Buffer.from("small deterministic parquet fixture");
   const sha256 = createHash("sha256").update(bytes).digest("hex");

@@ -31,6 +31,8 @@ export function auditWikisourceManifestBalance(manifest, {
   const expected = new Set(expectedBaseLanguages);
   const pagesByLanguage = Object.fromEntries(expectedBaseLanguages.map(code => [code, 0]));
   const pagesByEdition = {};
+  const pinnedPages = new Set();
+  const pinnedRevisions = new Set();
   for (const [index, page] of manifest.pages.entries()) {
     invariant(page && expected.has(page.baseLanguage), "idioma no esperado o ausente en página " + (index + 1) + ".");
     invariant(page.languageTag === page.baseLanguage,
@@ -40,6 +42,12 @@ export function auditWikisourceManifestBalance(manifest, {
     invariant(Number.isSafeInteger(page.expectedPageId) && page.expectedPageId > 0 &&
       Number.isSafeInteger(page.expectedRevisionId) && page.expectedRevisionId > 0,
       "faltan pins de página/revisión en página " + (index + 1) + ".");
+    const pagePin = page.sourceEdition + "/" + page.expectedPageId;
+    const revisionPin = page.sourceEdition + "/" + page.expectedRevisionId;
+    invariant(!pinnedPages.has(pagePin), "pin de página duplicado en página " + (index + 1) + ".");
+    invariant(!pinnedRevisions.has(revisionPin), "pin de revisión duplicado en página " + (index + 1) + ".");
+    pinnedPages.add(pagePin);
+    pinnedRevisions.add(revisionPin);
     invariant(page.rightsReview?.status === "approved" &&
       page.rightsReview?.reviewMethod === "assistant-ai-evidence-review",
       "la página no tiene revisión IA declarada en página " + (index + 1) + ".");
@@ -64,6 +72,8 @@ export function auditWikisourceManifestBalance(manifest, {
     status: missingLanguages.length ? "language-coverage-incomplete"
       : belowMinimumLanguages.length ? "language-coverage-present-but-imbalanced" : "minimum-page-floor-met",
     pageCount: manifest.pages.length,
+    uniquePinnedPageCount: pinnedPages.size,
+    uniquePinnedRevisionCount: pinnedRevisions.size,
     expectedBaseLanguageCount: expectedBaseLanguages.length,
     representedBaseLanguageCount: representedLanguages.length,
     missingBaseLanguages: missingLanguages,

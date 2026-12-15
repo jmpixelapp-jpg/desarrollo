@@ -104,6 +104,8 @@ test("joint retrieval training rejects external corpus even when rights evidence
     record(8,"calibration"),record(9,"test")
   ];
   records[0].origin="external-corpus";
+  records[0].rightsVerified=true;
+  records[0].rightsEvidenceUrl="https://example.invalid/rights-fixture";
   assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),records,{
     retrieval:{epochs:2,allowSyntheticTestData:true},
     encoder:{bpttTokens:256,allowSyntheticTestData:true}
@@ -125,7 +127,7 @@ test("joint retrieval training rejects work leakage between train, calibration a
 function weakRecord(index,split){
   const workId="joint-weak-memory-"+split+"-work";
   return {
-    queryId:"joint-weak-query-"+split+"-"+index,sourceId:"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
+    queryId:"joint-weak-query-"+split+"-"+index,
     workId,language:"es",variant:"es-ES",continuityId:workId,split,
     origin:"project-original",sourceId:"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",licenseId:"project-created-internal",rightsVerified:true,
     annotation:{status:"weak-label",ruleId:"prior-context-lexical-anchor-or-unique-entity-reference-v5",

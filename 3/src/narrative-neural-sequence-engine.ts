@@ -7,7 +7,7 @@ import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-ta
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.7.0" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.7.1" as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 50 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
@@ -436,7 +436,14 @@ function freeze<T>(value: T): T {
   }
   return value;
 }
-function workHash(workId: string): string { return hash(workId).toString(16).padStart(8,"0"); }
+function workIdentity(example: Pick<NarrativeNeuralExample,"provenance">): string {
+  return JSON.stringify([example.provenance.sourceId,example.provenance.workId,example.provenance.release]);
+}
+function workHash(identity: string): string { return hash(identity).toString(16).padStart(8,"0"); }
+function continuityIdentity(example: NarrativeNeuralExample): string {
+  return JSON.stringify([example.provenance.sourceId,example.provenance.workId,
+    example.provenance.release,example.continuity?.continuityId ?? example.provenance.workId]);
+}
 
 function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
   readonly textsById: ReadonlyMap<string, string>;
@@ -450,8 +457,9 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
   const groups = new Map<string, Map<number, Map<string, Chunk>>>();
   for (const example of examples) {
     if (!example.continuity) continue;
-    let chapters = groups.get(example.continuity.continuityId);
-    if (!chapters) { chapters = new Map(); groups.set(example.continuity.continuityId, chapters); }
+    const identity=continuityIdentity(example);
+    let chapters = groups.get(identity);
+    if (!chapters) { chapters = new Map(); groups.set(identity, chapters); }
     let chunks = chapters.get(example.continuity.sequenceIndex);
     if (!chunks) { chunks = new Map(); chapters.set(example.continuity.sequenceIndex, chunks); }
     const chunkKey = example.continuity.sequenceOffset === undefined
@@ -481,7 +489,7 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
       priorTextsById.set(example.id, "");
       continue;
     }
-    const chapters = groups.get(example.continuity.continuityId)!;
+    const chapters = groups.get(continuityIdentity(example))!;
     const priorChapters = [...chapters.entries()]
       .filter(([index]) => index < example.continuity!.sequenceIndex)
       .sort(([a], [b]) => a - b)
@@ -707,7 +715,7 @@ export class NarrativeNeuralSequenceEngine {
     for (const ex of examples) {
       validate(ex,"train");
       invariant(!ids.has(ex.id),"ID de entrenamiento duplicado: "+ex.id); ids.add(ex.id);
-      workHashes.add(workHash(ex.provenance.workId));
+      workHashes.add(workHash(workIdentity(ex)));
       const set=labels.get(ex.task) ?? new Set<string>(); set.add(ex.label); labels.set(ex.task,set);
       taskCounts[ex.task]=(taskCounts[ex.task] ?? 0)+1;
       labelCounts[ex.task+":"+ex.label]=(labelCounts[ex.task+":"+ex.label] ?? 0)+1;
@@ -1152,7 +1160,7 @@ export class NarrativeNeuralSequenceEngine {
       validate(example, "calibration");
       invariant(this.supportsLanguageVariant(example.language, example.variant),
         "Calibración incluye variante no entrenada: " + example.language + "/" + example.variant);
-      invariant(!trainWorks.has(workHash(example.provenance.workId)),
+      invariant(!trainWorks.has(workHash(workIdentity(example))),
         "Fuga train/calibration por obra: " + example.provenance.workId);
       invariant(!ids.has(example.id), "ID de calibración duplicado: " + example.id);
       ids.add(example.id);
@@ -1225,7 +1233,7 @@ export class NarrativeNeuralSequenceEngine {
       validate(ex,split==="calibration"?"calibration":"evaluation");
       invariant(this.supportsLanguageVariant(ex.language,ex.variant),
         "Holdout incluye una variante no entrenada: "+ex.language+"/"+ex.variant);
-      invariant(!trainWorks.has(workHash(ex.provenance.workId)),"Fuga train/"+split+" por obra: "+ex.provenance.workId);
+      invariant(!trainWorks.has(workHash(workIdentity(ex))),"Fuga train/"+split+" por obra: "+ex.provenance.workId);
       invariant(!ids.has(ex.id),"ID holdout duplicado: "+ex.id);ids.add(ex.id);
       const memoryText=continuityContext.textsById.get(ex.id) ?? ex.text;
       const memoryState=this.advanceMemory(memoryText,ex.language,ex.variant);

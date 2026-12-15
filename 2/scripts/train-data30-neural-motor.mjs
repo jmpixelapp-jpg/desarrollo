@@ -146,7 +146,9 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
  const transformerSaved=store.save("data30-subword-transformer",JSON.parse(serializeNeuralSubwordTransformer(transformer)));
  const tokenizerText=JSON.stringify(tokenizer),tokenizerHash=sha256(tokenizerText);
  await writeFile(join(out.path,"data30-tokenizer.json"),tokenizerText+"\n",{encoding:"utf8",mode:0o600});
+ const testSplitFingerprint=sha256(JSON.stringify(testDocs.map(d=>({documentId:d.documentId,language:d.language,variant:d.variant,textSha256:sha256(d.text)})).sort((a,b)=>a.documentId.localeCompare(b.documentId))));
  const report={schemaVersion:"1.0.0",runId:"DATA30-OWNED-CORPUS-NEURAL-MOTOR-BASELINE",createdAt:new Date().toISOString(),
+  evaluationIdentity:{testSplitFingerprint,method:"sha256 of sorted held-out document IDs, exact locale tags and normalized text hashes",testDocuments:testDocs.length},
   status:"experimental-trained-owned-original-corpus-only",architectureScope:"DATA-30 standalone; no Area 3 runtime or external text bridge",
   sourceData:{datasetId:DATASET_ID,documentCount:source.length,authorshipClass:AUTHORSHIP_CLASS,humanAuthored:false,thirdPartyContentUsed:false,translationSourceCount:0,goldStatus:"not-gold"},
   trainingPolicy:{trainingSources:[DATASET_ID],externalSourcesUsed:[],rawTextPublished:false,humanGold:false,productionEligible:false,

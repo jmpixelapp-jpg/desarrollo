@@ -28,7 +28,7 @@ test("Romanian ELTeC source preserves release pins, 95 released files and five h
 test("Danish ADL remains a dataset-level public-domain lead, not an inferred CC0 or da-DK corpus",async()=>{
  const ctx=await context(),r=auditRegionalLiterarySourceLeads(ctx);
  const d=ctx.regional.sourceLeads.find(x=>x.sourceId==="royal-danish-library-adl");
- assert.equal(d.workCount,156);assert.equal(d.authorCount,78);assert.equal(d.licenseId,null);assert.equal(d.languageTag,"da");
+ assert.equal(d.workCount,156);assert.equal(d.authorCount,78);assert.equal(d.licenseId,null);assert.equal(d.rightsMark,"PDM-1.0");assert.equal(d.languageTag,"da");
  assert.equal(r.coveredExactTargetTags.includes("da-DK"),false);
  const changed=structuredClone(ctx);changed.regional.sourceLeads.find(x=>x.sourceId==="royal-danish-library-adl").licenseId="CC0-1.0";
  assert.throws(()=>auditRegionalLiterarySourceLeads(changed),/do not infer CC0/u);

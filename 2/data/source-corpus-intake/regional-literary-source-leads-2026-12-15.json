@@ -62,7 +62,16 @@
       "sourceTextDownloaded": false,
       "trainingAuthorized": false,
       "reviewStatus": "dataset-lead-awaiting-file-level-manifest-and-Brazil-per-work-review",
-      "note": "No CC0 or CC BY license is inferred. Check each author and edition in Brazil. This lead covers da, not da-DK."
+      "note": "No CC0 or CC BY license is inferred. Check each author and edition in Brazil. This lead covers da, not da-DK.",
+      "itemUrl": "https://loar.kb.dk/items/4eccf49e-ba91-43f0-bb39-81f7b1069d1e",
+      "handleUrl": "https://loar.kb.dk/handle/1902/49121",
+      "accessionedAt": "2025-12-10",
+      "rightsMark": "PDM-1.0",
+      "rightsMarkUrl": "http://creativecommons.org/publicdomain/mark/1.0/",
+      "datasetArchiveFile": "public_domain_adl_dataset.zip",
+      "datasetArchiveSizeMB": 34.59,
+      "licenseBundleFile": "license.txt",
+      "licenseBundleNote": "Item-specific license bundle supplied with the repository record; not interpreted as CC0."
     }
   ],
   "discoveryCoverage": {

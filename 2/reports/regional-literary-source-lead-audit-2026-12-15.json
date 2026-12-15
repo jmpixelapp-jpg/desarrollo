@@ -93,5 +93,8 @@
   ],
   "sourceTextDownloaded": false,
   "trainingAuthorized": false,
-  "ownedCorpusEffect": "none"
+  "ownedCorpusEffect": "none",
+  "danishAdlRightsMark": "PDM-1.0",
+  "danishAdlArchive": "public_domain_adl_dataset.zip",
+  "commonVoiceV27Candidates": 0
 }

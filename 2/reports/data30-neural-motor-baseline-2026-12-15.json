@@ -1,0 +1,71 @@
+{
+  "schemaVersion": "1.0.0",
+  "reportId": "DATA30-OWNED-CORPUS-NEURAL-MOTOR-BASELINE",
+  "workflowRunId": 49537374595,
+  "workflowUrl": "https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49537374595",
+  "testName": "DATA-30 standalone neural motor trains the owned original corpus across all 30 languages and 97 variants",
+  "testIndex": 1473,
+  "testDurationMs": 8745.822506,
+  "unitSuite": {
+    "tests": 1604,
+    "passed": 1604,
+    "failed": 0,
+    "skipped": 0,
+    "durationMs": 29867.213404
+  },
+  "buildFolder2": "success",
+  "externalCorpusUnionAudit": "success",
+  "folder2ToFolder3Integration": "success",
+  "sourceData": {
+    "datasetId": "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
+    "documents": 1940,
+    "authorshipClass": "assistant-generated-original-project-writing",
+    "humanAuthored": false,
+    "thirdPartyContentUsed": false,
+    "externalSourcesUsed": [],
+    "humanGold": false
+  },
+  "split": {
+    "trainDocuments": 1164,
+    "validationDocuments": 194,
+    "testDocuments": 582,
+    "trainBaseLanguages": 30,
+    "trainVariantTags": 97,
+    "validationVariantTags": 97,
+    "testVariantTags": 97
+  },
+  "training": {
+    "tokenizer": "multilingual BPE",
+    "vocabularySize": 768,
+    "mergeOperations": 128,
+    "epochs": 1,
+    "subwordMlpSamples": 1440,
+    "subwordTransformerSamples": 1200
+  },
+  "heldOutTransformer": {
+    "bitsPerByte": 6.422531555845816,
+    "perplexity": 623.2556137685956
+  },
+  "evaluation": {
+    "languages": 30,
+    "exactVariantTags": 97,
+    "generationPromptSmokeLanguages": 30
+  },
+  "artifactRetention": {
+    "checkpointFilesCreated": true,
+    "storage": "private temporary directory",
+    "removedByTestCleanup": true,
+    "persistentCheckpointCommitted": false,
+    "rawTextPublished": false
+  },
+  "quality": {
+    "status": "experimental-baseline-not-production",
+    "productionEligible": false,
+    "notes": [
+      "The test proves the independent DATA-30 tokenizer/training/evaluation/inference path executes on all 30/97 targets.",
+      "The high held-out perplexity is a weak baseline, not evidence of comprehension or production quality.",
+      "The training source is assistant-generated project writing, not human-authored gold data.",
+      "No external public-domain texts were used in this standalone baseline."
+    ]
+  }
+}

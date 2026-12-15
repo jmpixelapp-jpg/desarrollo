@@ -8,7 +8,7 @@ La unión del catálogo multilingüe de 96 candidatos con tres fuentes regionale
 |---|---|---|---|
 | Indonesio (id) | Azab dan Sengsara, capítulo 1 | pageId 6930, revisionId 26589; Merari Siregar (1896–1941); primera edición 1920; transcripción CC BY-SA 4.0 | Aprobado para adquisición, todavía no descargado |
 | Rumano (ro) | ELTeC-rom | 95 archivos en release formal v0.9.0; 5 archivos adicionales sólo en master; 5.617.353 palabras declaradas en los 95 formales | 100 candidatos metadata-only; 8 autores con fecha de muerte en metadatos y 92 sin ella; derechos brasileños pendientes |
-| Danés (da) | Royal Danish Library — ADL | 156 obras, 78 autores, 1851–1945, TEI P5; fuente institucional describe el subconjunto como dominio público | Lead de dataset; falta manifiesto por archivo y revisión por obra; no se infiere CC0 ni da-DK |
+| Danés (da) | Royal Danish Library — ADL | 156 obras, 78 autores, 1851–1945, TEI P5; LOAR marca el dataset Public Domain Mark 1.0 y ofrece un ZIP de 34,59 MB | Lead de dataset; falta manifiesto por archivo y revisión por obra; PDM 1.0 no es CC0; no se infiere da-DK |
 
 ## ELTeC-rom: discrepancia de versión conservada
 

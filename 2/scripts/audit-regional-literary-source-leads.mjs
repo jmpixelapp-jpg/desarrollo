@@ -56,7 +56,7 @@ export function auditRegionalLiterarySourceLeads({regional,eltec,multilingualCla
  invariant(ids.size===100&&formal===95&&masterOnly===5&&known===8&&words===5617353,"ELTeC-Rom file inventory, release split, author dates or word count do not reconcile.");
  invariant(da.baseLanguage==="da"&&da.languageTag==="da"&&allowed.has("da")&&da.workCount===156&&da.authorCount===78&&
   JSON.stringify(da.publicationYearRange)==="[1851,1945]"&&da.format==="TEI P5"&&da.perWorkMetadataPinned===false&&
-  da.licenseId===null&&da.sourceTextDownloaded===false&&da.trainingAuthorized===false&&
+  da.licenseId===null&&da.rightsMark==="PDM-1.0"&&da.rightsMarkUrl==="http://creativecommons.org/publicdomain/mark/1.0/"&&da.sourceTextDownloaded===false&&da.trainingAuthorized===false&&
   da.reviewStatus==="dataset-lead-awaiting-file-level-manifest-and-Brazil-per-work-review",
   "Danish ADL lead must remain dataset-level only; do not infer CC0 or regional tags.");
  invariant(multilingualClassics.discovery?.candidateCount===96&&multilingualClassics.discovery?.exactTargetLocaleCandidateCount===35&&

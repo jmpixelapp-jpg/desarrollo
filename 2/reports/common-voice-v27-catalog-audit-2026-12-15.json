@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "1.0.0",
+  "reportId": "DATA30-COMMON-VOICE-V27-CATALOG-AUDIT",
+  "workflowRunId": 49537374881,
+  "artifactId": 16877084518,
+  "artifactSha256": "b596e63413d42bafd303bd520af7204b2565cde40fa5a3ed2f37b64b6292e422",
+  "requestedRelease": "v27.0",
+  "catalogRowCount": 524,
+  "candidateDatasetCount": 0,
+  "candidateLanguageCount": 0,
+  "candidateTargetTagCount": 0,
+  "wrongReleaseOrTitleCount": 524,
+  "wrongLicenseCount": 0,
+  "wrongTaskOrFormatCount": 0,
+  "invalidDatasetIdentityCount": 0,
+  "observedNameExamples": [
+    "Common Voice Scripted Speech 28.0 - French",
+    "Common Voice Scripted Speech 28.0 - Kinyarwanda",
+    "Common Voice Scripted Speech 28.0 - German",
+    "Common Voice Scripted Speech 28.0 - Belarusian",
+    "Common Voice Scripted Speech 28.0 - Esperanto"
+  ],
+  "requiredBaseLanguages": 30,
+  "missingBaseLanguages": 30,
+  "requiredVariantTags": 97,
+  "missingVariantTags": 97,
+  "metadataOnly": true,
+  "downloadPerformed": false,
+  "textOrAudioRead": false,
+  "trainingAuthorized": false,
+  "blocker": "The public catalog response contained only v28.0-named datasets while intake required v27.0. Download requires an account API key and acceptance of dataset terms in the web interface; no key or secret was used.",
+  "decision": "reject-this-response-as-a-v27-source; retain as a version-mismatch audit, not a corpus candidate."
+}

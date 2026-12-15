@@ -86,6 +86,9 @@ function splitCalibrationQueries<T extends {queryId:string;workId:string;fragmen
   minimumQueriesPerClassPerFold:number;minimumWorksPerClassPerFold:number;
   thresholdFitWorks:number;promotionEvaluationWorks:number;overlappingWorks:number
 }>{
+  // Query-level shuffling can put two queries from the same source work in both folds,
+  // overstating independent evidence. Keep each complete work in exactly one fold and
+  // require two distinct works per answerability class on both sides before promotion.
   const minimumQueriesPerClassPerFold=2;
   const minimumWorksPerClassPerFold=2;
   const hash=(value:string):number=>{

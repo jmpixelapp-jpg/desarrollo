@@ -59,3 +59,11 @@ test("rejects a report for a different language catalog", () => {
     worksByBaseLanguage: {}
   }), /no coincide/u);
 });
+
+test("rejects a malformed expected language catalog", () => {
+  const duplicateCatalog = [...languages];
+  duplicateCatalog[29] = duplicateCatalog[28];
+  assert.throws(() => buildWikisourceAcquisitionPriorityQueue(report(), {
+    expectedBaseLanguages: duplicateCatalog
+  }), /30 códigos base únicos/u);
+});

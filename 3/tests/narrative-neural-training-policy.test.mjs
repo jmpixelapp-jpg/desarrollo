@@ -4,7 +4,7 @@ import { assertComprehension30TrainingDataPolicy } from "../scripts/train-narrat
 
 test("allows only admitted project-original rows into neural training", () => {
   assert.doesNotThrow(() => assertComprehension30TrainingDataPolicy([
-    { provenance: { origin: "project-original" } },
+    { provenance: { origin: "project-original", rightsVerified:true, licenseId:"project-owned-original", sourceId:"project-test-source", workId:"project-work-1", release:"1" } },
     { provenance: { origin: "project-original" } }
   ]));
 });
@@ -13,7 +13,7 @@ test("blocks external corpus rows under the current Area 3 policy", () => {
   assert.throws(
     () => assertComprehension30TrainingDataPolicy([
       { provenance: { origin: "project-original" } },
-      { provenance: { origin: "external-corpus" } }
+      { provenance: { origin: "external-corpus", rightsVerified:true, licenseId:"external-license", sourceId:"external-source", workId:"external-work", release:"1" } }
     ]),
     /bloquea entrenamiento con corpus externo/u
   );
@@ -22,7 +22,7 @@ test("blocks external corpus rows under the current Area 3 policy", () => {
 test("blocks synthetic fixtures from production neural training", () => {
   assert.throws(
     () => assertComprehension30TrainingDataPolicy([
-      { provenance: { origin: "synthetic-test" } }
+      { provenance: { origin: "synthetic-test", rightsVerified:true, licenseId:"fixture", sourceId:"fixture-source", workId:"fixture-work", release:"1" } }
     ]),
     /fixtures sintéticos/u
   );

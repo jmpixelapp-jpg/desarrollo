@@ -109,3 +109,30 @@ test("rejects mismatched encoder artifacts and unsupported locale variants",()=>
     ...base,variant:"en-GB-x-unreviewed"
   }]),/pareja exacta idioma\/variante/u);
 });
+
+test("fails closed when every gold query is unresolved",()=>{
+  const model=engine(),head=retriever(model);
+  const unresolved=record("query-only-unresolved","work-only-unresolved",["a-evidence","no-answer"]);
+  assert.throws(()=>evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(model,head,[unresolved]),
+    /No hay consultas gold evaluables/u);
+});
+
+test("rejects duplicate candidate positions and duplicate normalized evidence",()=>{
+  const model=engine(),head=retriever(model);
+  const base=record("query-duplicate-candidate","work-duplicate-candidate",["a-evidence","a-evidence"]);
+  assert.throws(()=>evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(model,head,[{
+    ...base,candidates:base.candidates.map(candidate=>({...candidate,sequenceIndex:0}))
+  }]),/fragmentos previos, únicos y de la misma obra/u);
+  assert.throws(()=>evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(model,head,[{
+    ...base,candidates:base.candidates.map((candidate,index)=>index===2?{...candidate,text:"  MARA PUTS THE BRASS KEY INSIDE THE DESK DRAWER.  "}:candidate)
+  }]),/fragmentos previos, únicos y de la misma obra/u);
+});
+
+test("requires a substantive human rationale for adjudication",()=>{
+  const model=engine(),head=retriever(model);
+  const base=record("query-short-rationale","work-short-rationale",["a-evidence","no-answer"],{
+    adjudicatorId:"reviewer-c",adjudicatorType:"human",decision:"a-evidence",rationale:"because"
+  });
+  assert.throws(()=>evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(model,head,[base]),
+    /tercera persona y una decisión/u);
+});

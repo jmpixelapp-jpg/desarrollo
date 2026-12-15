@@ -772,9 +772,10 @@ export class NarrativeNeuralSequenceEngine {
         if(scale<1)gradientClippedSteps+=1;
         for(let labelIndex=0;labelIndex<head.labels.length;labelIndex+=1){
           for(let hiddenIndex=0;hiddenIndex<artifact.hiddenSize;hiddenIndex+=1){
-            head.weights[labelIndex]![hiddenIndex]-=learningRate*scale*gradWeights[labelIndex]![hiddenIndex]!;
+            const row=head.weights[labelIndex]!;
+            row[hiddenIndex]=row[hiddenIndex]!-learningRate*scale*gradWeights[labelIndex]![hiddenIndex]!;
           }
-          head.bias[labelIndex]-=learningRate*scale*outputDelta[labelIndex]!;
+          head.bias[labelIndex]=head.bias[labelIndex]!-learningRate*scale*outputDelta[labelIndex]!;
         }
       }
       finalLoss=loss/examples.length;
@@ -795,7 +796,9 @@ export class NarrativeNeuralSequenceEngine {
     const report=Object.freeze({examples:examples.length,epochs,finalLoss,trainingAccuracy:correct/examples.length,
       trainingAccuracyByTask:Object.freeze(byTask),gradientClipNorm,gradientClippedSteps,
       meanGradientNorm:gradientSteps?gradientNormSum/gradientSteps:0,maximumGradientNorm,encoderFrozen:true as const});
-    const updated=new NarrativeNeuralSequenceEngine({...artifact,heads,decisionThresholds:undefined,
+    const {decisionThresholds:discardedThresholds,...artifactWithoutOldThresholds}=artifact;
+    void discardedThresholds;
+    const updated=new NarrativeNeuralSequenceEngine({...artifactWithoutOldThresholds,heads,
       headCompatibility:"compatible"});
     return Object.freeze({engine:updated,report});
   }

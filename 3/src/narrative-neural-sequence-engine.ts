@@ -8,7 +8,7 @@ import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrativ
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.8.0" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.9.0" as const;
 export const NARRATIVE_NEURAL_RECURRENT_CARRY_RATE = 0.9 as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 50 as const;
@@ -104,7 +104,7 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   return bestThreshold;
 }
 
-export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-leaky-elman-rnn-bptt-multitask-v3" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-gated-elman-rnn-bptt-multitask-v4" as const;
 export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([
   "character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"
 ]);
@@ -149,7 +149,7 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly finalTrainingLoss: number;
   /** Global-norm clipping telemetry, measured before clipping on every train step. */
   readonly gradientClipNorm: number;
-  readonly recurrentCarryRate: typeof NARRATIVE_NEURAL_RECURRENT_CARRY_RATE;
+  readonly recurrentCarryRate: number;
   readonly gradientClippedSteps: number;
   readonly meanGradientNorm: number;
   readonly maximumGradientNorm: number;
@@ -191,6 +191,7 @@ export interface NarrativeNeuralSequenceArtifact {
   readonly inputWeights: number[][];
   readonly recurrentWeights: number[][];
   readonly recurrentBias: number[];
+  readonly recurrentCarryBias: number[];
   readonly heads: Readonly<Record<string, SequenceHead>>;
   readonly decisionThresholds?: Readonly<Partial<Record<NarrativeNeuralTask, number>>>;
   readonly training: NarrativeNeuralSequenceTrainingReport;

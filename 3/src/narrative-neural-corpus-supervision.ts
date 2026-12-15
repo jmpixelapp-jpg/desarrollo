@@ -171,7 +171,10 @@ export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument
   while (plans.some(plan => plan.remaining > 0)) {
     let bestPlan: GroupPlan | undefined;
     let bestDocument: T | undefined;
-    let bestScore = -1;
+    // Scores are marginal reductions in prevalence error and may be negative
+    // when every remaining candidate is imperfect; still choose the least-bad
+    // candidate so exact per-variant calibration quotas can always be filled.
+    let bestScore = Number.NEGATIVE_INFINITY;
     let bestTie = Number.MAX_SAFE_INTEGER;
     for (const plan of plans) {
       if (plan.remaining <= 0) continue;

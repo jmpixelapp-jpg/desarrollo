@@ -30,3 +30,13 @@ Se alinearon las rutas ejecutables del entrenamiento neuronal con la política v
 ## Límite de capacidad
 
 Este cambio es una corrección de gobernanza técnica, no una mejora demostrada de comprensión narrativa. El motor de relaciones existente sigue siendo un modelo de pares de eventos; no acredita comprensión de documentos completos, ni competencia lingüística 30/97. La disponibilidad de datos originales del proyecto admitidos y la evaluación controlada siguen siendo dependencias para el entrenamiento de producción.
+
+## Actualización de verificación — 2026-12-15
+
+Después de la primera consulta sin ejecución asociada, el commit de indexación disparó GitHub Actions y se completó la validación del código anterior:
+
+- Área 3 Literary Analysis Quality #49532961107: **SUCCESS**. Type-check aprobado; build y suite automatizada completados con success. El job #152501783870 terminó success.
+- Área 2→3 narrative integration #49532961136: **cancelled**; no se declara integración aprobada para este HEAD.
+- Cross-area contract integration #49532961378: **cancelled**; no se declara integración transversal aprobada para este HEAD.
+
+Por tanto, las pruebas nuevas de Área 3 sí quedaron ejecutadas dentro de la suite global y pasaron. Los gates de integración entre áreas permanecen sin verificación en esta tanda.

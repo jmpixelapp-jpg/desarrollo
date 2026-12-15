@@ -152,7 +152,7 @@ export function evaluateNarrativeNeuralRelationsAgainstIndependentHumanGold(
     ] ?? [];
     invariant(localeLabels.includes(left.label) && localeLabels.includes(right.label),
       "El gold contiene una clase ausente de la cabeza entrenada para la variante exacta.");
-    const reviewerPair = [left.annotatorId, right.annotatorId].sort().join("\u0000");
+    const reviewerPair = [left.annotatorId, right.annotatorId].sort().join("\\u0000");
     const localeKey = pair.task + "/" + pair.language + "/" + pair.variant;
     const priorPair = reviewerPairs.get(localeKey);
     invariant(priorPair === undefined || priorPair === reviewerPair,
@@ -177,9 +177,10 @@ export function evaluateNarrativeNeuralRelationsAgainstIndependentHumanGold(
     invariant(canonical(decision.adjudicatorId) && decision.adjudicatorType === "human" &&
       decision.adjudicatorId !== left.annotatorId && decision.adjudicatorId !== right.annotatorId &&
       canonical(decision.decision) && canonical(decision.rationale) &&
-      labelSet.includes(decision.decision) &&
-      (decision.decision === left.label || decision.decision === right.label),
-      "La adjudicación requiere una tercera persona y debe justificar una de las dos etiquetas.");
+      localeLabels.includes(decision.decision),
+      "La adjudicación requiere una tercera persona y una clase admitida para la variante exacta.");
+    // A genuine adjudicator may select a third, independently justified class;
+    // constraining the decision to the two disputed labels biases the gold set.
     accepted.push(Object.freeze({ ...pair, relationLabel: decision.decision }));
     adjudicatedDisagreements += 1;
   }

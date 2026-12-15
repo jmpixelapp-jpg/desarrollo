@@ -5,9 +5,9 @@ export interface NarrativeNeuralJointMemoryRecord {
   readonly queryId:string; readonly sourceId:string; readonly workId:string;
   readonly language:string; readonly variant:string; readonly continuityId:string;
   readonly split:"train"|"calibration"|"test";
-  readonly origin:"synthetic-test"|"external-corpus"|"project-original";
+  readonly origin:"synthetic-test"|"project-original";
   readonly rightsVerified?:boolean; readonly rightsEvidenceUrl?:string; readonly licenseId?:string;
-  readonly annotation:{readonly status:string;readonly ruleId?:string;readonly reviewerReferences?:readonly string[]};
+  readonly annotation:{readonly status:"weak-label"|"synthetic-fixture"|"human-adjudicated";readonly ruleId?:string;readonly reviewerReferences?:readonly string[]};
   readonly fragments:readonly {readonly fragmentId:string;readonly text:string;readonly sequenceIndex:number;
     readonly candidate:boolean;readonly evidenceId:string;readonly answer:boolean;readonly sourceWorkId?:string;readonly sourceSplit?:"train"|"calibration"|"test"}[];
   readonly query:{readonly text:string;readonly sequenceIndex:number};
@@ -129,10 +129,13 @@ export function trainNarrativeNeuralJointMemory(
   invariant(baseEncoder instanceof NarrativeNeuralSequenceEngine,"El codificador base debe ser un motor secuencial propio.");
   invariant(Array.isArray(records)&&records.length>=3,"Se requieren consultas train, calibration y test.");
   const retrievalConfig=config.retrieval??{},encoderConfig=config.encoder??{};
-  const weak=records.some(record=>record.annotation?.status==="weak-label");
-  const synthetic=records.some(record=>record.origin==="synthetic-test"||record.annotation?.status==="synthetic-fixture");
-  const labelQuality=weak?"weak-label":synthetic?"synthetic-fixture":"human-adjudicated";
-  const internalWeak=records.some(record=>record.annotation?.status==="weak-label"&&record.origin==="project-original");
+  const annotationKinds=new Set(records.map(record=>record.annotation?.status));
+  invariant(annotationKinds.size===1&&["weak-label","synthetic-fixture","human-adjudicated"].includes(String([...annotationKinds][0])),
+    "La supervisión de memoria debe tener una única calidad explícita y reconocida en todo el conjunto.");
+  const weak=annotationKinds.has("weak-label");
+  const synthetic=annotationKinds.has("synthetic-fixture");
+  const labelQuality=[...annotationKinds][0] as "weak-label"|"synthetic-fixture"|"human-adjudicated";
+  const internalWeak=weak&&records.some(record=>record.origin==="project-original");
   if(weak){
     if(internalWeak)invariant(config.allowWeakLabels===true&&retrievalConfig.allowWeakLabels===true&&encoderConfig.allowWeakLabels===true,
       "Las etiquetas débiles internas requieren opt-in explícito en los tres niveles.");
@@ -150,18 +153,25 @@ export function trainNarrativeNeuralJointMemory(
     invariant(!previous||previous===record.split,"Fuga de obra train/calibration: "+record.workId);
     workSplits.set(record.workId,record.split);
     invariant(record.continuityId===record.workId,"La continuidad debe coincidir con la identidad de obra.");
-    if(record.origin==="external-corpus"){
-      invariant(record.rightsVerified===true&&typeof record.rightsEvidenceUrl==="string"&&/^https:\/\//u.test(record.rightsEvidenceUrl),
-        "El corpus externo exige derechos verificados y evidencia HTTPS.");
-    }else if(record.origin==="project-original"){
+    invariant(record.origin!==("external-corpus" as NarrativeNeuralJointMemoryRecord["origin"]),
+      "El corpus externo está prohibido para entrenamiento y evaluación neuronal del Área 3.");
+    if(record.origin==="project-original"){
       if(record.annotation.status==="weak-label"){
         invariant(record.licenseId==="project-created-internal"&&record.sourceId==="AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"&&record.rightsVerified===true,
           "Las etiquetas débiles internas requieren opt-in explícito y procedencia canónica de la colección original.");
       }
-    }else invariant(record.origin==="synthetic-test"&&retrievalConfig.allowSyntheticTestData===true&&encoderConfig.allowSyntheticTestData===true,
-      "Los datos sintéticos requieren opt-in explícito en recuperación y codificador.");
-    if(record.annotation.status==="weak-label")invariant(typeof record.annotation.ruleId==="string"&&record.annotation.ruleId.trim().length>0,
-      "La supervisión débil externa requiere opt-in explícito y regla trazable.");
+    }else invariant(record.origin==="synthetic-test"&&labelQuality==="synthetic-fixture"&&retrievalConfig.allowSyntheticTestData===true&&encoderConfig.allowSyntheticTestData===true,
+      "Los datos sintéticos requieren etiqueta synthetic-fixture y opt-in explícito en recuperación y codificador.");
+    invariant(record.annotation.status===labelQuality,
+      "La calidad de supervisión debe coincidir en todos los registros.");
+    if(labelQuality==="human-adjudicated"){
+      const reviewers=record.annotation.reviewerReferences;
+      invariant(record.origin==="project-original"&&Array.isArray(reviewers)&&reviewers.length>=2&&
+        reviewers.every(reference=>typeof reference==="string"&&reference.trim().length>0)&&new Set(reviewers).size===reviewers.length,
+        "La supervisión humana requiere dos referencias independientes y distintas por consulta original.");
+    }
+    if(record.annotation.status==="weak-label")invariant(record.origin==="project-original"&&typeof record.annotation.ruleId==="string"&&record.annotation.ruleId.trim().length>0,
+      "La supervisión débil interna requiere procedencia original y regla trazable.");
     invariant(record.fragments.every((fragment:NarrativeNeuralMemoryFragment)=>typeof fragment.text==="string"&&fragment.text.trim().length>0&&
       typeof fragment.answer==="boolean"&&fragment.candidate===true&&typeof fragment.evidenceId==="string"&&fragment.evidenceId.length>0&&
       (fragment.sourceWorkId===undefined||(typeof fragment.sourceWorkId==="string"&&fragment.sourceWorkId.length>0))&&

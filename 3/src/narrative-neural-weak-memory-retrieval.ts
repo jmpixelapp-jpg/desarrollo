@@ -84,7 +84,16 @@ export function sampleNarrativeWeakMemoryRecords<T extends {readonly answerable:
   if(positives.length===0||negatives.length===0)return Object.freeze(evenly(items,limit));
   const perClass=Math.min(positives.length,negatives.length,Math.floor(limit/2));
   if(perClass===0)return Object.freeze(evenly(items,limit));
-  return Object.freeze([...evenly(positives,perClass),...evenly(negatives,perClass)]);
+  let positiveCount=perClass;
+  let negativeCount=perClass;
+  // Use one odd slot only when both classes still have unsampled records.
+  // If either class is exhausted, preserve balanced underfill rather than
+  // flooding the sample with the majority class.
+  if(limit%2===1&&positives.length>perClass&&negatives.length>perClass){
+    if(positives.length-positiveCount>=negatives.length-negativeCount)positiveCount+=1;
+    else negativeCount+=1;
+  }
+  return Object.freeze([...evenly(positives,positiveCount),...evenly(negatives,negativeCount)]);
 }
 export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
   examples:readonly NarrativeNeuralExample[],

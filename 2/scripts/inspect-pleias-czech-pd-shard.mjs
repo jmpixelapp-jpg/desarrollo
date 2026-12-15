@@ -40,6 +40,19 @@ function safeText(value) {
   return typeof value === "string" ? value.trim() : "";
 }
 
+function publicationYear(value) {
+  if (typeof value === "number") {
+    return Number.isInteger(value) && value > 0 && value < 3000 ? value : null;
+  }
+  if (typeof value !== "string") return null;
+  const normalized = value.trim();
+  if (!normalized) return null;
+  const match = /^(\\d{4})(?:$|[-/T])/u.exec(normalized);
+  if (!match) return null;
+  const year = Number(match[1]);
+  return year > 0 && year < 3000 ? year : null;
+}
+
 async function readResponseBodyBounded(response, maxBytes) {
   const reader = response.body?.getReader?.();
   if (!reader) fail("la respuesta no expone un stream legible; se rechaza para evitar una lectura sin límite.");
@@ -93,8 +106,8 @@ export function summarizeCzechPdMetadataRows(rows) {
   let characterCountKnown = 0;
   for (const row of rows) {
     if (!row || typeof row !== "object" || Array.isArray(row)) continue;
-    const year = Number(row.publication_date);
-    if (Number.isInteger(year) && year > 0 && year < 3000) {
+    const year = publicationYear(row.publication_date);
+    if (year !== null) {
       years.push(year);
       if (year < 1884) rowsBefore1884 += 1;
       else rowsAtOrAfter1884 += 1;

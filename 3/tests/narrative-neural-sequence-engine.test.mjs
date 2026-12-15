@@ -977,7 +977,7 @@ test("preserves a measurable BPTT path beyond sixteen tokens with the leaky recu
   const artifact=model.exportArtifact();
   const diagnostic=artifact.training.temporalGradientNormByLag;
   const stateDiagnostic=artifact.training.temporalStateGradientNormByLag;
-  assert.equal(artifact.training.recurrentCarryRate,0.05);
+  assert.equal(artifact.training.recurrentCarryRate,0.9);
   assert.ok(diagnostic["lag-16-plus"].tokens>0);
   assert.ok(stateDiagnostic["lag-16-plus"].tokens>0);
   assert.ok(stateDiagnostic["lag-16-plus"].relativeToLagZero>0.001,

@@ -91,9 +91,11 @@ jobs:
       - name: Verify training provenance and publish only aggregate metrics
         shell: bash
         run: |
-          node --input-type=module - "$RUNNER_TEMP/comprension30-private/comprension30-neural-training-report.json" <<'NODE' >> "$GITHUB_STEP_SUMMARY"
+          node --input-type=module - "$RUNNER_TEMP/comprension30-private/comprension30-neural-training-report.json" "$RUNNER_TEMP/comprension30-private/comprension30-data77-human-gold-review-queue.json" <<'NODE' >> "$GITHUB_STEP_SUMMARY"
           import { readFileSync } from "node:fs";
           const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
+          const goldQueue = JSON.parse(readFileSync(process.argv[3], "utf8"));
+          const goldQueueHasRawText = Array.isArray(goldQueue.items) && goldQueue.items.some(item => Object.hasOwn(item, "text"));
           const contextInputComparisons = report.contextSamplingAblationProtocol?.inputComparisonByCandidate ?? [];
           const hasTwoContextStrategies = contextInputComparisons.length === 2;
           const expectedContextStrategies = hasTwoContextStrategies
@@ -113,6 +115,20 @@ jobs:
               report.productionEligible !== false ||
               report.testMetricsReviewedForEngineeringDiagnostics !== true ||
               report.evaluationStatus !== "development-diagnostic-not-final-independent-holdout" ||
+              !report.humanGoldReviewQueue || report.humanGoldReviewQueue.schemaVersion !== "1.0.0" ||
+              report.humanGoldReviewQueue.itemCount !== goldQueue.items?.length ||
+              report.humanGoldReviewQueue.rawTextIncluded !== false ||
+              report.humanGoldReviewQueue.testSplitTrainingAllowed !== false ||
+              goldQueue.schemaVersion !== "1.0.0" || goldQueue.datasetId !== "DATA-77" ||
+              goldQueue.labelQuality !== "human-gold-pending-review" || goldQueue.rawTextIncluded !== false ||
+              goldQueue.testSplitTrainingAllowed !== false || !Array.isArray(goldQueue.items) ||
+              goldQueue.items.length <= 0 || goldQueueHasRawText ||
+              goldQueue.items.some(item => item.reviewStatus !== "pending" || item.adjudicatedLabel !== null ||
+                item.trainingEligibleAfterAdjudication !== false || item.calibrationEligibleAfterAdjudication !== false ||
+                item.independentEvaluationEligible !== false || !/^[a-f0-9]{64}$/u.test(item.sourceTextHash) ||
+                (item.split === "train" && item.usage !== "training-gold-candidate") ||
+                (item.split === "calibration" && item.usage !== "calibration-gold-only") ||
+                (item.split === "test" && item.usage !== "independent-evaluation-only")) ||
               !report.partitionWeakLabelSupport || report.partitionWeakLabelSupport.schemaVersion !== "1.0.0" ||
               report.partitionWeakLabelSupport.labelQuality !== "project-original-weak-label-not-human-gold" ||
               report.partitionWeakLabelSupport.selectionUsage !== "diagnostic-only; excluded from gradients, calibration, threshold fitting, and candidate selection" ||
@@ -282,6 +298,14 @@ jobs:
           console.log("");
           console.log("Las métricas son concordancia con supervisión débil del proyecto; no son gold humano ni comprensión certificada.");
           NODE
+      - name: Publish DATA-77 human gold review queue (references and hashes only)
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: comprension30-data77-human-gold-review-queue
+          path: ${{ runner.temp }}/comprension30-private/comprension30-data77-human-gold-review-queue.json
+          if-no-files-found: warn
+          retention-days: 14
       - name: Publish aggregate report only
         if: ${{ always() }}
         uses: actions/upload-artifact@v4

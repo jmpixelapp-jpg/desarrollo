@@ -28,9 +28,9 @@
 
 - [Auditoría técnica y de permisos](docs/AUDITORIA_CONTINUIDAD_TECNICA_Y_PERMISOS_2026-12-04.md): registro histórico de la interpretación reference-only que fue corregida el 2026-12-06. Sus conclusiones sobre prohibición general de corpus externos en Área 3 están supersedidas; conservarlo solo para trazabilidad.
 
-## Permiso vigente para material externo
+## Política operativa vigente para material externo — adenda 2026-12-12
 
-Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md](docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md): el propietario autoriza a COMPRENSIÓN-30 a usar datos externos para desarrollo, entrenamiento, calibración y evaluación cuando los derechos y términos de cada fuente cubran la operación. Cada fuente requiere auditoría, manifiesto, procedencia y atribución; lo no autorizado permanece bloqueado.
+Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md](docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md): en COMPRENSIÓN-30 solo se permite consultar referencias externas lícitas para desarrollar componentes originales. No se permite descargar, importar, copiar, almacenar ni procesar contenido externo como corpus, ni usarlo en fixtures, datasets, calibración, evaluación o entrenamiento. Los pipelines externos permanecen deshabilitados hasta revisión explícita y documentada del propietario. Las autorizaciones anteriores y admisiones históricas quedan supersedidas para operaciones de Área 3; se conserva la cuarentena específica de 29 archivos históricos.
 
 ## Auditoría documental y política de corpus externos — 2026-12-06
 
@@ -39,7 +39,7 @@ Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [POLITICA_USO_CO
 
 ## Continuidad entre conversaciones y registro maestro
 
-- [Registro maestro de continuidad y referencias externas](docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md): autorización vigente para uso de corpus externos como datos, límites por fuente, inventario de candidatos, estado de evidencia y cuarentena histórica.
+- [Registro maestro de continuidad y referencias externas](docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md): registro histórico de autorizaciones y referencias; aplicar siempre la adenda operativa 2026-12-12, que prevalece y deshabilita el uso de texto externo como datos de Área 3.
 
 ## Corpus humano de terceros — cuarentena histórica
 

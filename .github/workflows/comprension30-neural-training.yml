@@ -83,8 +83,11 @@ jobs:
           node --input-type=module - "$RUNNER_TEMP/comprension30-private/comprension30-neural-training-report.json" <<'NODE' >> "$GITHUB_STEP_SUMMARY"
           import { readFileSync } from "node:fs";
           const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
-          const expectedContextStrategies = report.continuityExamplesWithPrior > 0
+          const expectedContextStrategies = report.contextSamplingAblationProtocol?.status === "compared"
             ? ["recent-tail-v1", "global-plus-recent-v2"] : ["recent-tail-v1"];
+          const expectedContextStatus = expectedContextStrategies.length > 1
+            ? "compared" : report.continuityExamplesWithPrior > 0
+              ? "not-applicable-no-prior-context-truncation" : "not-applicable-no-prior-context";
           if (report.schemaVersion !== "2.5.0" || report.documentsRead !== 1940 || report.trainingExamples <= 0 ||
               report.calibrationExamples <= 0 || report.evaluationExamples <= 0 ||
               report.externalExamples !== 0 || report.goldEvaluation !== false ||
@@ -128,12 +131,13 @@ jobs:
               report.contextSamplingAblationTestByCandidate.some((candidate,index) =>
                 candidate.priorContextSamplingStrategy !== expectedContextStrategies[index] ||
                 candidate.optimizer.gradientClipNorm !== 1000 ||
+                !candidate.trainingSampling ||
+                (expectedContextStrategies.length > 1 && candidate.trainingSampling.sampledPriorContextExamples <= 0) ||
                 !candidate.testByTaskLanguageVariant ||
                 Object.keys(candidate.testByTaskLanguageVariant).length === 0 ||
                 !candidate.testByLanguageVariant ||
                 Object.keys(candidate.testByLanguageVariant).length === 0) ||
-              report.contextSamplingAblationProtocol?.status !==
-                (report.continuityExamplesWithPrior > 0 ? "compared" : "not-applicable-no-prior-context") ||
+              report.contextSamplingAblationProtocol?.status !== expectedContextStatus ||
               report.contextSamplingAblationProtocol?.parameter !== "priorContextSamplingStrategy" ||
               report.contextSamplingAblationProtocol?.selectionSplit !== "calibration" ||
               report.contextSamplingAblationProtocol?.testUsedForSelection !== false ||
@@ -168,7 +172,9 @@ jobs:
           console.log("");
           console.log("## Cobertura de memoria de contexto previo");
           if (report.contextSamplingAblationProtocol.status === "not-applicable-no-prior-context") {
-            console.log("Ablación no aplicable: DATA-77 no contiene ejemplos train con historial previo; no se compara global-plus-recent.");
+            console.log("Ablación no aplicable: DATA-77 no contiene ejemplos train con historial previo.");
+          } else if (report.contextSamplingAblationProtocol.status === "not-applicable-no-prior-context-truncation") {
+            console.log("Ablación no aplicable: el contexto previo cabe completo; ambas estrategias seleccionarían los mismos tokens.");
           } else {
             console.log("Ablación controlada; selección por " + report.contextSamplingAblationProtocol.selectionSplit +
               "; test usado para seleccionar: " + report.contextSamplingAblationProtocol.testUsedForSelection);
@@ -177,6 +183,10 @@ jobs:
             report.continuityTrainingExamples + " / " + report.continuityExamplesWithPrior);
           for (const candidate of report.contextSamplingAblationTestByCandidate) {
             console.log("### " + candidate.name + (candidate.selectedByCalibration ? " — seleccionado por calibration" : ""));
+            console.log("Contexto previo truncado: " + candidate.trainingSampling.sampledPriorContextExamples +
+              " ejemplos; tokens previos retenidos: " + candidate.trainingSampling.retainedPriorContextTokens +
+              " / " + candidate.trainingSampling.totalPriorContextTokens +
+              "; cobertura total: " + candidate.trainingSampling.averageTokenCoverage.toFixed(4));
             console.log("Celdas tarea/idioma/variante: " + Object.keys(candidate.testByTaskLanguageVariant).length +
               "; pares idioma/variante: " + Object.keys(candidate.testByLanguageVariant).length);
             console.log("| Tarea | F1 positivo test | Precisión | Recall | Lift precisión |");

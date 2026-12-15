@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import {
   buildNarrativeNeuralGoldReviewQueue,
   adjudicateNarrativeNeuralGoldReviewItem,
-  assertNarrativeNeuralGoldReviewUsage
+  assertNarrativeNeuralGoldReviewUsage,
+  applyNarrativeNeuralGoldReviewsToExamples
 } from "../dist/narrative-neural-gold-review-queue.js";
 
 function example({id,split="train",task="memory",label="signal-present",language="es",variant="es-ES",
@@ -84,4 +85,32 @@ test("requires independent adjudication for disagreements and keeps test gold ev
   assert.equal(completed.trainingEligibleAfterAdjudication,false);
   assert.doesNotThrow(()=>assertNarrativeNeuralGoldReviewUsage(completed,"evaluation"));
   assert.throws(()=>assertNarrativeNeuralGoldReviewUsage(completed,"training"),/split test/u);
+});
+
+test("applies adjudicated gold only to its original train/calibration/test partition",()=>{
+  const examples=sampleExamples();
+  const queue=buildNarrativeNeuralGoldReviewQueue(examples);
+  const reviewed={...queue,items:queue.items.map(item=>adjudicateNarrativeNeuralGoldReviewItem(item,
+    decision("reviewer-a-"+item.exampleId,item.weakLabel),
+    decision("reviewer-b-"+item.exampleId,item.weakLabel)))};
+  const applied=applyNarrativeNeuralGoldReviewsToExamples(examples,reviewed);
+  assert.equal(applied.appliedItems,6);
+  assert.equal(applied.pendingReviewItems,0);
+  assert.equal(applied.training.length,2);
+  assert.equal(applied.calibration.length,2);
+  assert.equal(applied.evaluation.length,2);
+  assert.ok(applied.training.every(item=>item.provenance.split==="train"&&item.goldReview));
+  assert.ok(applied.calibration.every(item=>item.provenance.split==="calibration"));
+  assert.ok(applied.evaluation.every(item=>item.provenance.split==="test"));
+});
+
+test("rejects gold application when source text or original provenance changed",()=>{
+  const examples=sampleExamples();
+  const queue=buildNarrativeNeuralGoldReviewQueue(examples);
+  const reviewed={...queue,items:queue.items.map(item=>adjudicateNarrativeNeuralGoldReviewItem(item,
+    decision("reviewer-a-"+item.exampleId,item.weakLabel),
+    decision("reviewer-b-"+item.exampleId,item.weakLabel)))};
+  const tampered=examples.map(item=>item.id===reviewed.items[0].exampleId
+    ? {...item,text:item.text+" texto alterado"}:item);
+  assert.throws(()=>applyNarrativeNeuralGoldReviewsToExamples(tampered,reviewed),/texto original cambió/u);
 });

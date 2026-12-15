@@ -77,6 +77,22 @@ test("calibrates per-task decision thresholds from calibration only and stores t
   assert.throws(()=>model.calibrateDecisionThresholds(holdout),/calibration|Calibración|Fuga|Finalidad sintética|Partición/u);
 });
 
+test("reports prior-context truncation separately from current-span truncation",()=>{
+  const ordered=train.map((item,index)=>({...item,
+    provenance:{...item.provenance,workId:"ordered-test-story"},
+    continuity:{continuityId:"ordered-test-story",sequenceIndex:0,sequenceOffset:index*100}
+  }));
+  const model=NarrativeNeuralSequenceEngine.train(ordered,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:441
+  });
+  const report=model.exportArtifact().training;
+  assert.ok(report.totalPriorContextTokens>0);
+  assert.ok(report.sampledPriorContextExamples>0);
+  assert.ok(report.retainedPriorContextTokens<report.totalPriorContextTokens);
+  assert.ok(report.sampledExamples>=report.sampledPriorContextExamples);
+  assert.ok(report.averageTokenCoverage<1);
+});
+
 test("trains one original recurrent neural model with eight simultaneous task heads",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:3,seed:44});
   const artifact=model.exportArtifact();

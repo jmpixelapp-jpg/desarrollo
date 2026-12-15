@@ -36,6 +36,25 @@ function hasSignal(task: NarrativeNeuralTask, text: string): boolean {
   return SIGNALS[task].test(text) || (SCRIPT_SIGNALS[task]?.test(text) ?? false);
 }
 
+/** Uses exactly the same span boundaries as annotation so split balancing
+ * measures the paragraph-level examples consumed by the model, not a
+ * document-level any-match proxy. */
+function area2WeakLabelSpans(document: Pick<Area2SplitDocument, "text" | "genre">): readonly string[] {
+  if (typeof document.text !== "string" || !document.text.trim()) return [];
+  const chunks = /dialogue|scene/iu.test(document.genre ?? "")
+    ? document.text.split(/\r?\n+/u)
+    : document.text.split(/\r?\n\s*\r?\n/u);
+  const spans = chunks.map(chunk => chunk.trim()).filter(Boolean);
+  return spans.length ? spans : [document.text];
+}
+
+function countArea2PositiveSpans(document: Area2SplitDocument): Readonly<Record<NarrativeNeuralTask, number>> {
+  const spans = area2WeakLabelSpans(document);
+  return Object.fromEntries(TASKS.map(task => [
+    task, spans.filter(span => hasSignal(task, span)).length
+  ])) as Record<NarrativeNeuralTask, number>;
+}
+
 /** Exposes the deterministic weak-label signal without claiming human annotation. */
 export function hasNarrativeWeakSignal(task: NarrativeNeuralTask, text: string, genre = ""): boolean {
   if (!TASKS.includes(task) || typeof text !== "string" || typeof genre !== "string") {
@@ -52,6 +71,7 @@ export interface Area2SplitDocument {
   readonly partition: string;
   /** Original project text is inspected only for deterministic weak-label stratification. */
   readonly text?: string;
+  readonly genre?: string;
 }
 function stableSplitRank(value: string): number {
   let hash = 2166136261;
@@ -125,21 +145,26 @@ export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument
   if (pool.length === 0 || totalCalibration === 0) {
     throw new RangeError("Se requieren documentos de desarrollo/calibración para estratificar.");
   }
+  const spanCounts = new Map(pool.map(document => [document.documentId, countArea2PositiveSpans(document)]));
   const totalPositive = Object.fromEntries(TASKS.map(task => [
-    task, pool.filter(document => typeof document.text === "string" && hasSignal(task, document.text)).length
+    task, pool.reduce((sum, document) => sum + spanCounts.get(document.documentId)![task], 0)
+  ])) as Record<NarrativeNeuralTask, number>;
+  const totalPositiveWorks = Object.fromEntries(TASKS.map(task => [
+    task, pool.filter(document => spanCounts.get(document.documentId)![task] > 0).length
   ])) as Record<NarrativeNeuralTask, number>;
   const targetPositive = Object.fromEntries(TASKS.map(task => {
-    const total = totalPositive[task];
-    if (total < 7) return [task, 0]; // Keep very sparse signals in training.
-    const proportional = Math.round(total * totalCalibration / pool.length);
-    // Reallocate only genuinely sparse tasks (15–24 positive works):
-    // retain six for calibration and move the remainder toward training.
-    // Better-supported tasks keep the established ten-work calibration target.
-    const calibrationTarget = Math.min(total <= 24 ? 6 : 10, total - 5);
-    const minimumCalibrationSupport = Math.min(calibrationTarget, total >= 15 ? calibrationTarget : 4);
-    return [task, Math.min(calibrationTarget, Math.max(minimumCalibrationSupport, proportional))];
+    const positiveWorks = totalPositiveWorks[task];
+    const totalSpans = totalPositive[task];
+    if (positiveWorks < 7) return [task, 0]; // Keep very sparse signals in training.
+    const proportional = Math.round(totalSpans * totalCalibration / pool.length);
+    // Keep the established sparse/dense calibration floors, but express the
+    // target in paragraph examples. This aligns balancing with annotation.
+    const calibrationWorkTarget = Math.min(positiveWorks <= 24 ? 6 : 10, positiveWorks - 5);
+    const minimumCalibrationSupport = Math.min(calibrationWorkTarget, positiveWorks >= 15 ? calibrationWorkTarget : 4);
+    return [task, Math.min(totalSpans - 5, Math.max(minimumCalibrationSupport, proportional, calibrationWorkTarget))];
   })) as Record<NarrativeNeuralTask, number>;
   const selectedPositive = Object.fromEntries(TASKS.map(task => [task, 0])) as Record<NarrativeNeuralTask, number>;
+  const selectedPositiveWorks = Object.fromEntries(TASKS.map(task => [task, 0])) as Record<NarrativeNeuralTask, number>;
   const assigned = new Map<string, "development" | "validation">();
   const selected = new Set<string>();
 
@@ -156,19 +181,18 @@ export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument
       for (const document of plan.candidates) {
         if (selected.has(document.documentId)) continue;
         let score = 0;
-        const text = document.text;
-        if (typeof text === "string") {
-          // Never move the last rare positives out of the learning partition:
-          // tasks with fewer than seven positives stay train-only; supported
-          // tasks retain at least five positive training works.
-          const wouldStarveTraining = TASKS.some(task => hasSignal(task, text) &&
-            (totalPositive[task] < 7 || totalPositive[task] - selectedPositive[task] - 1 < 5));
-          if (wouldStarveTraining) continue;
-          for (const task of TASKS) {
-            const target = targetPositive[task];
-            if (target > selectedPositive[task] && hasSignal(task, text)) {
-              score += (target - selectedPositive[task]) / target / Math.sqrt(totalPositive[task]);
-            }
+        const counts = spanCounts.get(document.documentId)!;
+        // Keep at least five independent positive works in train; the score
+        // itself counts paragraph spans, matching the actual model examples.
+        const wouldStarveTraining = TASKS.some(task => counts[task] > 0 &&
+          (totalPositiveWorks[task] < 7 || totalPositiveWorks[task] - selectedPositiveWorks[task] - 1 < 5));
+        if (wouldStarveTraining) continue;
+        for (const task of TASKS) {
+          const target = targetPositive[task];
+          const contribution = counts[task];
+          if (target > selectedPositive[task] && contribution > 0) {
+            score += Math.min(contribution, target - selectedPositive[task]) /
+              target / Math.sqrt(totalPositive[task]);
           }
         }
         const tie = stableSplitRank(plan.key + ":calibration:" + document.sourceId);
@@ -184,8 +208,10 @@ export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument
     selected.add(bestDocument.documentId);
     assigned.set(bestDocument.documentId, "validation");
     bestPlan.remaining -= 1;
-    if (typeof bestDocument.text === "string") {
-      for (const task of TASKS) if (hasSignal(task, bestDocument.text)) selectedPositive[task] += 1;
+    const selectedCounts = spanCounts.get(bestDocument.documentId)!;
+    for (const task of TASKS) {
+      selectedPositive[task] += selectedCounts[task];
+      if (selectedCounts[task] > 0) selectedPositiveWorks[task] += 1;
     }
   }
 

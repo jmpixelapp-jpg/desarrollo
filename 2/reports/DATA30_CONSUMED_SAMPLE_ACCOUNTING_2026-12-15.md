@@ -35,7 +35,7 @@ El ejecutor autónomo de `train-data30-neural-motor.mjs` ahora conecta el almac�
 
 Para reanudar una ejecución con el mismo directorio privado, se puede habilitar `DATA30_NEURAL_RESUME=1` o pasar `trainingOptions.resume: true`. El motor valida huella, tokenizador, arquitectura, hiperparámetros y estado antes de restaurar; si cambió el corpus o la configuración incompatible, rechaza el checkpoint en vez de mezclar ejecuciones. El número de épocas puede aumentarse hasta el límite admitido por el motor.
 
-La prueba de integración amplía una ejecución de una época a dos y exige que MLP y Transformer reanuden desde la época guardada, terminen la segunda época y publiquen esos datos en el recibo. Los checkpoints permanecen en el directorio privado y se eliminan al finalizar las pruebas.
+La prueba de integración amplía una ejecución de una época a dos y exige que MLP y Transformer reanuden desde la época guardada, terminen la segunda época y publiquen esos datos en el recibo. Los checkpoints permanecen en el directorio privado y se eliminan al finalizar las pruebas. También intenta reanudar con una tasa de aprendizaje MLP modificada y exige el rechazo por incompatibilidad de la huella de entrenamiento; así se evita continuar silenciosamente un estado con hiperparámetros distintos.
 
 ## Interpretación
 
@@ -43,4 +43,4 @@ Estos cambios hacen auditable el consumo real por locale y permiten continuar un
 
 ## Validación pendiente
 
-Ejecutar la prueba integrada del motor y revisar los workflows de CI disparados por el pull request. No se declara aprobado hasta obtener conclusión `success` y comprobar que ambos modelos publican la contabilidad 30/97. No se publican texto fuente ni checkpoints privados en el repositorio.
+Ejecutar la prueba integrada ampliada del motor y revisar los workflows de CI disparados por el pull request. No se declara aprobado hasta obtener conclusión `success` y comprobar que ambos modelos publican la contabilidad 30/97. No se publican texto fuente ni checkpoints privados en el repositorio.

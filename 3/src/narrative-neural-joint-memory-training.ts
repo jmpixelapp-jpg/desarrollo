@@ -1,4 +1,5 @@
 import { NarrativeNeuralSequenceEngine } from "./narrative-neural-sequence-engine.js";
+import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
 type NarrativeNeuralMemoryPairExample={readonly text:string;readonly language:string;readonly variant:string;readonly answer:boolean};
 
 export interface NarrativeNeuralJointMemoryRecord {
@@ -143,9 +144,16 @@ export function trainNarrativeNeuralJointMemory(
   const workSplits=new Map<string,string>(),queryIds=new Set<string>();
   for(const record of records){
     invariant(record&&typeof record==="object"&&typeof record.queryId==="string"&&record.queryId.length>0&&
+      typeof record.sourceId==="string"&&record.sourceId.trim().length>0&&
       typeof record.workId==="string"&&record.workId.length>0&&["train","calibration","test"].includes(record.split)&&
-      typeof record.query?.text==="string"&&record.query.text.trim().length>0&&Array.isArray(record.fragments)&&record.fragments.length>=2,
+      typeof record.language==="string"&&typeof record.variant==="string"&&
+      typeof record.query?.text==="string"&&record.query.text.trim().length>0&&
+      Number.isSafeInteger(record.query.sequenceIndex)&&record.query.sequenceIndex>0&&
+      Array.isArray(record.fragments)&&record.fragments.length>=2,
       "Consulta de memoria inválida.");
+    const allowedVariants=TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[record.language as keyof typeof TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE];
+    invariant(Array.isArray(allowedVariants)&&allowedVariants.includes(record.variant),
+      "La consulta de memoria debe usar una pareja exacta idioma/variante del catálogo 30/97.");
     invariant(!queryIds.has(record.queryId),"ID de consulta duplicado.");queryIds.add(record.queryId);
     const previous=workSplits.get(record.workId);
     invariant(!previous||previous===record.split,"Fuga de obra train/calibration: "+record.workId);
@@ -170,11 +178,14 @@ export function trainNarrativeNeuralJointMemory(
     }
     if(record.annotation.status==="weak-label")invariant(record.origin==="project-original"&&typeof record.annotation.ruleId==="string"&&record.annotation.ruleId.trim().length>0,
       "La supervisión débil interna requiere procedencia original y regla trazable.");
-    invariant(record.fragments.every((fragment:NarrativeNeuralMemoryFragment)=>typeof fragment.text==="string"&&fragment.text.trim().length>0&&
+    invariant(record.fragments.every((fragment:NarrativeNeuralMemoryFragment)=>typeof fragment.fragmentId==="string"&&fragment.fragmentId.length>0&&
+      typeof fragment.text==="string"&&fragment.text.trim().length>0&&typeof fragment.sequenceIndex==="number"&&
+      Number.isSafeInteger(fragment.sequenceIndex)&&fragment.sequenceIndex>=0&&fragment.sequenceIndex<record.query.sequenceIndex&&
       typeof fragment.answer==="boolean"&&fragment.candidate===true&&typeof fragment.evidenceId==="string"&&fragment.evidenceId.length>0&&
       (fragment.sourceWorkId===undefined||(typeof fragment.sourceWorkId==="string"&&fragment.sourceWorkId.length>0))&&
-      (fragment.sourceSplit===undefined||fragment.sourceSplit===record.split)),
-      "Fragmentos de memoria inválidos o distractor fuera de su partición.");
+      (fragment.sourceSplit===undefined||fragment.sourceSplit===record.split))&&
+      new Set(record.fragments.map(fragment=>fragment.fragmentId)).size===record.fragments.length,
+      "Los fragmentos de memoria deben ser únicos, anteriores a la consulta y pertenecer a su partición.");
     invariant(record.fragments.filter((fragment:NarrativeNeuralMemoryFragment)=>fragment.answer).length<=1,"Una consulta no puede tener más de una respuesta positiva.");
     for(const fragment of record.fragments){
       const sourceWorkId=fragment.sourceWorkId??record.workId;

@@ -49,3 +49,19 @@ Consulta posterior de GitHub Actions:
 **Pendiente real:** demostrar que Tatoeba + Wikisource (y otras fuentes elegibles) llegan al optimizador BPE/Transformer, que sus contadores por fuente/idioma/variante concilian y que hay mejora en el mismo test reservado. El código del entrenador ya admite Tatoeba mediante `COMPRENSION30_TATOEBA_PREPARED` + recibo y Wikisource mediante `COMPRENSION30_EXTERNAL_PACKAGE`; la ejecución de esa combinación no está acreditada todavía.
 
 **Restricción de colaboración:** las ejecuciones de adquisición/entrenamiento señaladas pertenecen a la rama colaborativa `data30/cjk-wikisource-expansion-20261215`. No se reescribió ni se canceló esa rama o sus ejecuciones.
+
+
+## Seguimiento operativo — 2026-12-15 09:00 UTC
+
+Nueva consulta de ejecuciones, posterior a la fotografía anterior:
+
+- [Area 2-3 narrative integration #49502092441](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49502092441), en `main` sobre el commit `e91b1bd6d9359f8e4635c4c4f00dfbbecd63ad8f`: **success**. El job completó la suite de Folder 3 y las pruebas reales de integración Folder 2 → Folder 3.
+- [Cross-area contract integration #49502092421](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49502092421), mismo commit de `main`: **success**. Completó la suite de Folder 3 y las pruebas reales de contrato entre áreas.
+- [DATA-30 autoregressive neural LM smoke #49500911900](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49500911900), rama colaborativa `data30/cjk-wikisource-expansion-20261215`: **in_progress** en la consulta. El job `train-and-evaluate-data77-only` seguía ejecutándose; los pasos de entrenamiento de candidatos autoregresivos y evaluación reservada aún no tenían conclusión. No se informa número de muestras ni mejora de métricas hasta que el job publique su recibo.
+- [Area 2-3 narrative integration #49500911998](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49500911998), misma rama colaborativa: **success** para compilación e integración; esto no equivale a éxito del entrenamiento autoregresivo.
+- [COMPRENSIÓN-30 neural multitask training — DATA-77 baseline #49500911778](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49500911778): **success** en su propio workflow y rama colaborativa. Se registra como evidencia de otra área, no como prueba de adquisición/entrenamiento externo DATA-30.
+- El workflow de derechos/entrenamiento Wikisource volvió a quedar **skipped** en una ejecución reciente (#49502451504). La causa previamente identificada permanece fuera de `2/`; no se tocó.
+
+### Lectura de estado
+
+La integración y las pruebas automatizadas de Folder 2 están estables en `main` en las dos ejecuciones más recientes consultadas. El cuello de botella que aún impide cerrar DATA-30 no es la integración: es terminar la ejecución de entrenamiento, validar los recibos privados y acreditar muestras realmente consumidas por fuente, idioma y variante, junto con comparación held-out. La rama colaborativa permanece intacta.

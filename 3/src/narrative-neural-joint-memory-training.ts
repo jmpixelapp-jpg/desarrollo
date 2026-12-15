@@ -81,6 +81,26 @@ function nll(rows:readonly {probability:number;answer:boolean}[]):number{
   return rows.reduce((sum,row)=>sum-(row.answer?Math.log(Math.max(row.probability,1e-12)):
     Math.log(Math.max(1-row.probability,1e-12))),0)/rows.length;
 }
+function splitCalibrationQueries<T extends {queryId:string;fragments:readonly {answer:boolean}[]}>(records:readonly T[]):Readonly<{thresholdFit:readonly T[];promotionEvaluation:readonly T[];independent:boolean;method:string}>{
+  const positive=records.filter(record=>record.fragments.some(fragment=>fragment.answer));
+  const negative=records.filter(record=>!record.fragments.some(fragment=>fragment.answer));
+  if(positive.length<2||negative.length<2)return Object.freeze({
+    thresholdFit:Object.freeze([...records]),promotionEvaluation:Object.freeze([]),independent:false,
+    method:"insufficient-class-support-fail-closed"
+  });
+  const hash=(value:string):number=>{
+    let result=2166136261;
+    for(let index=0;index<value.length;index++)result=Math.imul(result^value.charCodeAt(index),16777619);
+    return result>>>0;
+  };
+  const fit:T[]=[],holdout:T[]=[];
+  for(const group of [positive,negative]){
+    const ordered=[...group].sort((a,b)=>hash(a.queryId)-hash(b.queryId)||(a.queryId<b.queryId?-1:a.queryId>b.queryId?1:0));
+    ordered.forEach((record,index)=>(index%2===0?fit:holdout).push(record));
+  }
+  return Object.freeze({thresholdFit:Object.freeze(fit),promotionEvaluation:Object.freeze(holdout),
+    independent:true,method:"deterministic-query-hash-stratified-half-split-v1"});
+}
 function selectCalibrationThreshold(rows:readonly {probability:number;answer:boolean}[]):number{
   if(rows.length===0||!rows.some(x=>x.answer)||!rows.some(x=>!x.answer))return 0.5;
   const thresholds=[...new Set([0,0.5,1,...rows.map(x=>x.probability)])].sort((a,b)=>a-b);
@@ -239,17 +259,21 @@ export function trainNarrativeNeuralJointMemory(
     const logit=trained.retrievalHead.weights.reduce((sum,weight,index)=>sum+weight*state.hiddenState[index]!,trained.retrievalHead.bias);
     return 1/(1+Math.exp(-Math.max(-40,Math.min(40,logit))));
   };
-  const calibrationQueryRows=calibration.map(record=>{
+  const calibrationPartition=splitCalibrationQueries(calibration);
+  const thresholdFitRecords=calibrationPartition.thresholdFit;
+  const promotionEvaluationRecords=calibrationPartition.promotionEvaluation;
+  const calibrationQueryRows=thresholdFitRecords.map(record=>{
     const probabilities=record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>scoreWithUpdatedEncoder(record,fragment));
     return {probability:Math.max(...probabilities),answer:record.fragments.some((fragment:NarrativeNeuralMemoryFragment)=>fragment.answer)};
   });
-  const baselineCalibrationQueryRows=calibration.map(record=>{
+  const baselineCalibrationQueryRows=thresholdFitRecords.map(record=>{
     const probabilities=record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>
       positiveProbability(baseEncoder,pairText(fragment.text,record.query.text),record.language,record.variant));
     return {probability:Math.max(...probabilities),answer:record.fragments.some((fragment:NarrativeNeuralMemoryFragment)=>fragment.answer)};
   });
-  // No-answer is a query-level decision: calibrate on each query's best candidate,
-  // not on individual candidate pairs, otherwise two-candidate queries skew recall.
+  // Fit both thresholds only on the calibration fit fold. A disjoint, class-stratified
+  // query fold screens promotion; tiny calibration sets fail closed instead of reusing
+  // the threshold-fit observations as if they were independent evidence.
   const finalNoAnswerThreshold=selectCalibrationThreshold(calibrationQueryRows);
   const baselineNoAnswerThreshold=selectCalibrationThreshold(baselineCalibrationQueryRows);
   const retrievalArtifact:NarrativeNeuralJointMemoryArtifact=Object.freeze({
@@ -307,11 +331,18 @@ export function trainNarrativeNeuralJointMemory(
   };
   const finalQueryMetrics=evaluateQueries(encoder,true,finalNoAnswerThreshold);
   const baselineQueryMetrics=evaluateQueries(baseEncoder,false,baselineNoAnswerThreshold);
-  // Calibration metrics are explicitly marked in-sample: these same queries
-  // selected the thresholds and must never be presented as independent gold.
-  const finalCalibrationMetrics=evaluateQueries(encoder,true,finalNoAnswerThreshold,calibration);
-  const baselineCalibrationMetrics=evaluateQueries(baseEncoder,false,baselineNoAnswerThreshold,calibration);
-  const candidatePromotion=assessNarrativeMemoryCandidatePromotion(baselineCalibrationMetrics,finalCalibrationMetrics);
+  // Promotion is screened only on calibration queries not used to fit either threshold.
+  // If support is too small for a two-class split, retain descriptive in-sample metrics
+  // but block promotion explicitly.
+  const promotionRecords=calibrationPartition.independent?promotionEvaluationRecords:calibration;
+  const finalCalibrationMetrics=evaluateQueries(encoder,true,finalNoAnswerThreshold,promotionRecords);
+  const baselineCalibrationMetrics=evaluateQueries(baseEncoder,false,baselineNoAnswerThreshold,promotionRecords);
+  const candidatePromotion=calibrationPartition.independent
+    ?assessNarrativeMemoryCandidatePromotion(baselineCalibrationMetrics,finalCalibrationMetrics)
+    :Object.freeze({passed:false,source:"calibration-only" as const,
+      checks:Object.freeze({queryAccuracy:false,balancedAccuracy:false,answerableRecall:false,
+        answerableTop1Accuracy:false,meanReciprocalRank:false,noAnswerRecall:false}),
+      reasons:Object.freeze(["Calibración insuficiente para separar ajuste de umbral y evaluación independiente de promoción; candidato bloqueado."])});
   const report=Object.freeze({
     status:"joint-retrieval-to-encoder-bptt-completed",goldEvaluation:false,productionEligible:false,
     labelQuality,
@@ -325,10 +356,14 @@ export function trainNarrativeNeuralJointMemory(
       gradientClippedSteps:trained.report.gradientClippedSteps,meanGradientNorm:trained.report.meanGradientNorm,
       maximumGradientNorm:trained.report.maximumGradientNorm}),
     baselineNoAnswerThreshold,finalNoAnswerThreshold:retrievalArtifact.noAnswerThreshold,
-    calibrationThresholdFit:true,calibrationMetricsAreInSample:true,
+    calibrationThresholdFit:true,calibrationThresholdFitQueries:thresholdFitRecords.length,
+    calibrationPromotionQueries:calibrationPartition.independent?promotionEvaluationRecords.length:0,
+    calibrationPromotionIndependent:calibrationPartition.independent,
+    calibrationPartitionMethod:calibrationPartition.method,
+    calibrationMetricsAreInSample:!calibrationPartition.independent,
     candidatePromotion,
-    baselineCalibration:Object.freeze({queries:calibration.length,...baselineCalibrationMetrics,labelQuality,goldEvaluation:false}),
-    calibration:Object.freeze({queries:calibration.length,...finalCalibrationMetrics,labelQuality,goldEvaluation:false}),
+    baselineCalibration:Object.freeze({queries:promotionRecords.length,...baselineCalibrationMetrics,labelQuality,goldEvaluation:false}),
+    calibration:Object.freeze({queries:promotionRecords.length,...finalCalibrationMetrics,labelQuality,goldEvaluation:false}),
     baselineTest:Object.freeze({queries:test.length,negativeLogLikelihood:baselineLoss,...baselineQueryMetrics,labelQuality,goldEvaluation:false}),
     test:Object.freeze({queries:test.length,negativeLogLikelihood:finalLoss,...finalQueryMetrics,labelQuality,goldEvaluation:false}),
     pairedTestDelta:Object.freeze({

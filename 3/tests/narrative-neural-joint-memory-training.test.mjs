@@ -98,7 +98,7 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.ok(Number.isFinite(result.report.pairedTestDelta.negativeLogLikelihood));
   assert.equal(result.report.test.queries,1);
 });
-test("joint retrieval training rejects external corpus without rights evidence",()=>{
+test("joint retrieval training rejects external corpus even when rights evidence is supplied",()=>{
   const records=[
     ...Array.from({length:8},(_,index)=>record(index,"train")),
     record(8,"calibration"),record(9,"test")
@@ -107,7 +107,7 @@ test("joint retrieval training rejects external corpus without rights evidence",
   assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),records,{
     retrieval:{epochs:2,allowSyntheticTestData:true},
     encoder:{bpttTokens:256,allowSyntheticTestData:true}
-  }),/El corpus externo exige derechos verificados/u);
+  }),/El corpus externo está prohibido/u);
 });
 test("joint retrieval training rejects work leakage between train, calibration and test",()=>{
   const records=[
@@ -125,9 +125,9 @@ test("joint retrieval training rejects work leakage between train, calibration a
 function weakRecord(index,split){
   const workId="joint-weak-memory-"+split+"-work";
   return {
-    queryId:"joint-weak-query-"+split+"-"+index,sourceId:"joint-weak-external-fixture",
+    queryId:"joint-weak-query-"+split+"-"+index,sourceId:"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
     workId,language:"es",variant:"es-ES",continuityId:workId,split,
-    origin:"external-corpus",rightsVerified:true,rightsEvidenceUrl:"https://example.invalid/rights-fixture",
+    origin:"project-original",sourceId:"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",licenseId:"project-created-internal",rightsVerified:true,
     annotation:{status:"weak-label",ruleId:"prior-context-lexical-anchor-or-unique-entity-reference-v5",
       queryEvidenceId:"weak-query-evidence-"+split+"-"+index,reviewerReferences:[]},
     fragments:[
@@ -170,13 +170,13 @@ test("weak-label retrieval requires all explicit opt-ins and traceable rules",()
   assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),records,{
     retrieval:{epochs:2,allowWeakLabels:true},
     encoder:{bpttTokens:256,allowWeakLabels:true}
-  }),/supervisión débil externa requiere opt-in explícito/u);
+  }),/etiquetas débiles internas requieren opt-in explícito/u);
   records[0].annotation.ruleId="";
   assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),records,{
     allowWeakLabels:true,
     retrieval:{epochs:2,allowWeakLabels:true},
     encoder:{bpttTokens:256,allowWeakLabels:true}
-  }),/supervisión débil externa requiere opt-in explícito y regla trazable/u);
+  }),/etiquetas débiles internas requieren opt-in explícito en los tres niveles/u);
 });
 
 function projectWeakRecord(index,split){
@@ -236,4 +236,21 @@ test("project-original weak memory cannot escape the DATA-77 internal provenance
     retrieval:{epochs:2,allowWeakLabels:true},
     encoder:{bpttTokens:256,allowWeakLabels:true}
   }),/etiquetas débiles internas requieren opt-in explícito/u);
+});
+
+test("memory training never infers human-adjudicated quality from missing or mixed annotation labels",()=>{
+  const records=[
+    ...Array.from({length:8},(_,index)=>record(index,"train")),
+    record(8,"calibration"),record(9,"test")
+  ];
+  delete records[0].annotation.status;
+  assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),records,{
+    retrieval:{epochs:2,allowSyntheticTestData:true},
+    encoder:{bpttTokens:256,allowSyntheticTestData:true}
+  }),/única calidad explícita y reconocida/u);
+  records[0].annotation.status="human-adjudicated";
+  assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),records,{
+    retrieval:{epochs:2,allowSyntheticTestData:true},
+    encoder:{bpttTokens:256,allowSyntheticTestData:true}
+  }),/única calidad explícita y reconocida/u);
 });

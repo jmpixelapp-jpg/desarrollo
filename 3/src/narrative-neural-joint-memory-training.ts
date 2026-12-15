@@ -111,20 +111,24 @@ function splitCalibrationQueries<T extends {queryId:string;workId:string;fragmen
     hash(a.workId)-hash(b.workId)||(a.workId<b.workId?-1:a.workId>b.workId?1:0));
   const totalPositive=records.filter(record=>record.fragments.some(fragment=>fragment.answer)).length;
   const totalNegative=records.length-totalPositive;
-  type CalibrationFold={rows:T[];works:Set<string>;positive:number;negative:number};
+  type CalibrationFold={rows:T[];works:Set<string>;positiveWorks:Set<string>;negativeWorks:Set<string>;positive:number;negative:number};
   const folds:[CalibrationFold,CalibrationFold]=[
-    {rows:[],works:new Set<string>(),positive:0,negative:0},
-    {rows:[],works:new Set<string>(),positive:0,negative:0}
+    {rows:[],works:new Set<string>(),positiveWorks:new Set<string>(),negativeWorks:new Set<string>(),positive:0,negative:0},
+    {rows:[],works:new Set<string>(),positiveWorks:new Set<string>(),negativeWorks:new Set<string>(),positive:0,negative:0}
   ];
   for(const group of groups){
+    // Balance independent work counts per class, not just query counts. A
+    // query-heavy work must never monopolize one fold or leak into the other.
     const score=(fold:typeof folds[number])=>
-      Math.abs(fold.positive+group.positive-totalPositive/2)+
-      Math.abs(fold.negative+group.negative-totalNegative/2);
+      (group.positive>0?fold.positiveWorks.size:0)+
+      (group.negative>0?fold.negativeWorks.size:0);
     const left=score(folds[0]),right=score(folds[1]);
     const target=left<right?folds[0]:right<left?folds[1]:
       folds[0].rows.length<=folds[1].rows.length?folds[0]:folds[1];
     target.rows.push(...group.rows);
     target.works.add(group.workId);
+    if(group.positive>0)target.positiveWorks.add(group.workId);
+    if(group.negative>0)target.negativeWorks.add(group.workId);
     target.positive+=group.positive;
     target.negative+=group.negative;
   }

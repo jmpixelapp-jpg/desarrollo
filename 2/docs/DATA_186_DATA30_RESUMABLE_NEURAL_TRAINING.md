@@ -106,3 +106,15 @@ La inferencia del Transformer admite ahora `minTokens`, con validación de rango
 La prueba unitaria verifica una continuación con mínimo cuatro y rechaza una configuración donde el mínimo excede el máximo. Esto mejora el control de longitud de generación; no certifica calidad lingüística, coherencia ni comprensión.
 
 La suite y el entrenamiento integral deben ejecutarse en CI para validar la modificación. No se afirma una mejora de métricas de test por este cambio.
+
+
+## DATA-195 — comprobación del mínimo real de tokens generados
+
+**Fecha:** 15 de diciembre de 2026  
+**Rama:** `data30/repair-neural-subword-ci-20261215`
+
+Se refuerza el smoke test de inferencia: además de solicitar `minTokens: 4`, ahora vuelve a tokenizar el sufijo generado y registra `generatedSuffixTokenCount`. Cada uno de los 30 idiomas debe demostrar al menos cuatro tokens BPE después del prompt. El informe sigue sin publicar el texto generado.
+
+Esta comprobación evita confundir una salida no vacía con el cumplimiento del mínimo configurado. La re-tokenización mide el texto efectivamente devuelto, no la cantidad interna de pasos que el bucle intentó ejecutar. La prueba integral debe confirmar que los 30 idiomas superan el umbral.
+
+No es una evaluación de fluidez ni comprensión. No se modifica el corpus, el conjunto de prueba ni los pesos de entrenamiento.

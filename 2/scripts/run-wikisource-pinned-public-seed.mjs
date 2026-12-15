@@ -146,7 +146,7 @@ export function validateWikisourcePinnedMetadata(page, rawMetadata) {
   };
 }
 
-async function defaultCurl(url, maxBytes) {
+async function defaultCurl(url, maxBytes, { onRetry = () => {} } = {}) {
   const source = new URL(url);
   const metadataRequest = source.pathname.endsWith("/bare");
   const retryingFetch = (requestUrl, requestOptions) => globalThis.fetch(requestUrl, {
@@ -164,7 +164,8 @@ async function defaultCurl(url, maxBytes) {
   }, "pinned " + (metadataRequest ? "metadata" : "revision HTML"), {
     maxAttempts: 5,
     retryDelayMs: 2_000,
-    maxRetryDelayMs: 180_000
+    maxRetryDelayMs: 180_000,
+    onRetry
   });
   if (!response || response.ok !== true) {
     throw Object.assign(new Error("Wikisource returned HTTP " + String(response?.status ?? "unknown") + "."), {
@@ -244,7 +245,9 @@ export async function runWikisourcePinnedPublicSeed({
     emitProgress({ event: "page-started", stage: "metadata", ...context });
     let metadataText, metadata;
     try {
-      metadataText = await curlImpl(bareUrl, MAX_METADATA_BYTES);
+      metadataText = await curlImpl(bareUrl, MAX_METADATA_BYTES, {
+        onRetry: retry => emitProgress({ event: "request-retry", stage: "metadata", ...context, ...retry })
+      });
       metadata = validateWikisourcePinnedMetadata(page, metadataText);
     } catch (error) {
       emitProgress({ event: "page-failed", stage: "metadata", ...context, ...failureMetadata(error) });
@@ -256,7 +259,9 @@ export async function runWikisourcePinnedPublicSeed({
     const htmlUrl = buildWikisourceRevisionHtmlUrl(page);
     let html;
     try {
-      html = await curlImpl(htmlUrl, MAX_HTML_BYTES);
+      html = await curlImpl(htmlUrl, MAX_HTML_BYTES, {
+        onRetry: retry => emitProgress({ event: "request-retry", stage: "revision-html", ...context, ...retry })
+      });
       invariant(typeof html === "string" && html.length > 0, "HTML vacío para " + page.pageTitle);
     } catch (error) {
       emitProgress({ event: "page-failed", stage: "revision-html", ...context, ...failureMetadata(error) });

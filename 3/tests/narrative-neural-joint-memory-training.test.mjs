@@ -4,7 +4,7 @@ import {
   NarrativeNeuralSequenceEngine,
   NARRATIVE_NEURAL_SEQUENCE_TASKS
 } from "../dist/narrative-neural-stateful-sequence-engine.js";
-import { assessNarrativeMemoryCandidatePromotion, trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory, NarrativeNeuralJointMemoryRetriever } from "../dist/narrative-neural-stateful-sequence-engine.js";
+import { assessNarrativeMemoryCandidatePromotion, selectCalibrationThreshold, trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory, NarrativeNeuralJointMemoryRetriever } from "../dist/narrative-neural-stateful-sequence-engine.js";
 
 function baseEncoder(){
   const examples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap((task,taskIndex)=>
@@ -114,6 +114,32 @@ test("joint retrieval training sends train-only fact/query gradients through rec
       "El delta pareado debe coincidir con el mismo holdout y la misma métrica: "+metric);
   }
   assert.equal(result.report.test.queries,1);
+});
+test("memory threshold calibration preserves baseline answerable recall, no-answer recall and accuracy",()=>{
+  const fit=[
+    {probability:0.9,answer:true},{probability:0.2,answer:true},
+    {probability:0.1,answer:false},{probability:0.8,answer:false}
+  ];
+  const baseline=[
+    {probability:0.8,answer:true},{probability:0.4,answer:true},
+    {probability:0.3,answer:false},{probability:0.6,answer:false}
+  ];
+  const threshold=selectCalibrationThreshold(fit,baseline,0.5);
+  const metrics=(rows,t)=>{
+    let tp=0,fn=0,tn=0,fp=0;
+    for(const row of rows){
+      const predicted=row.probability>=t;
+      if(row.answer&&predicted)tp++;
+      else if(row.answer)fn++;
+      else if(predicted)fp++;
+      else tn++;
+    }
+    return {accuracy:(tp+tn)/rows.length,answerableRecall:tp/(tp+fn),noAnswerRecall:tn/(tn+fp)};
+  };
+  const base=metrics(baseline,0.5),selected=metrics(fit,threshold);
+  assert.ok(selected.accuracy>=base.accuracy-1e-12);
+  assert.ok(selected.answerableRecall>=base.answerableRecall-1e-12);
+  assert.ok(selected.noAnswerRecall>=base.noAnswerRecall-1e-12);
 });
 test("memory promotion fails closed unless both disjoint folds retain two queries per class",()=>{
   const calibration=Array.from({length:4},(_,index)=>{

@@ -582,6 +582,7 @@ console.log(JSON.stringify({
   calibrationByTaskWeakLabels:report.calibrationByTaskWeakLabels,
   evaluationAccuracyWeakLabels:report.evaluationAccuracyWeakLabels,
   evaluationByTaskWeakLabels:report.evaluationByTaskWeakLabels,
+  taskDiagnosticReadiness:report.taskDiagnosticReadiness,
   contextSamplingAblationProtocol:report.contextSamplingAblationProtocol,
   memoryRetrieval:report.memoryRetrieval,
   contextSamplingAblationTestByCandidate:report.contextSamplingAblationTestByCandidate,

@@ -74,3 +74,10 @@ test("rejects an impossible balanced-accuracy and class-recall combination",()=>
   assert.throws(()=>diagnoseNarrativeNeuralTask(metrics({positiveRecall:0.9,balancedAccuracy:0.2})),
     /exactitud balanceada/u);
 });
+
+test("rejects prevalence and positive F1 inconsistent with support and class metrics",()=>{
+  assert.throws(()=>diagnoseNarrativeNeuralTask(metrics({positivePrevalence:0.3})),
+    /prevalencia o F1 positivo/u);
+  assert.throws(()=>diagnoseNarrativeNeuralTask(metrics({positiveF1:0.9})),
+    /prevalencia o F1 positivo/u);
+});

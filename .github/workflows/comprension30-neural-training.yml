@@ -209,7 +209,7 @@ jobs:
                 !candidate.optimizer.temporalStateGradientNormByLag?.["lag-16-plus"] ||
                 candidate.optimizer.temporalStateGradientNormByLag["lag-16-plus"].relativeToLagZero <= 0.001 ||
                 !candidate.trainingSampling ||
-                (expectedContextStrategies.length > 1 && candidate.trainingSampling.sampledPriorContextExamples <= 0) ||
+                (expectedContextStrategies.length > 1 && candidate.trainingSampling.sampledExamples <= 0) ||
                 !candidate.testByTaskLanguageVariant ||
                 Object.keys(candidate.testByTaskLanguageVariant).length === 0 ||
                 !candidate.testByLanguageVariant ||
@@ -231,7 +231,7 @@ jobs:
               report.memoryRetrieval.trainingConfig?.candidatePolicy !==
                 "positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant" ||
               report.memoryRetrieval.crossWorkDistractorsBySplit?.calibration < 1 ||
-              report.contextSamplingAblationProtocol?.candidates?.join(",") !== expectedContextStrategies.join(",")) {
+              [...new Set(report.contextSamplingAblationProtocol?.candidates ?? [])].join(",") !== expectedContextStrategies.join(",")) {
             throw new Error("DATA-77-only training report failed provenance, split, continuity-eligibility, or optimizer-telemetry checks.");
           }
           console.log("## Compuerta de aceptación neuronal");

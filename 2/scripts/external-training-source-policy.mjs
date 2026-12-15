@@ -298,3 +298,50 @@ export function assertArea2IndicCorpV2PreparedRecords(records, { minDocumentsPer
   }
   return true;
 }
+
+
+/** Revalidate Tatoeba's fresh official CC0 sentence export at the neural-training boundary. */
+export function assertArea2TatoebaPreparedRecords(records) {
+  if (!Array.isArray(records) || records.length === 0) {
+    throw new Error("Tatoeba training requires a non-empty private prepared-record set.");
+  }
+  const versions = new Set();
+  const ids = new Set();
+  const hashes = new Set();
+  for (const record of records) {
+    if (!record || record.datasetId !== "tatoeba-cc0" ||
+        record.license !== "cc0-1.0" || record.textType !== "sentence" ||
+        record.audioIncluded !== false || record.speakerMetadataIncluded !== false ||
+        typeof record.datasetVersion !== "string" ||
+        typeof record.languageTag !== "string" || !record.languageTag.trim() ||
+        typeof record.baseLanguage !== "string" || !record.baseLanguage.trim() ||
+        typeof record.sourceRecordId !== "string" || !/^\\d+$/u.test(record.sourceRecordId) ||
+        record.documentId !== "tatoeba-cc0-" + record.datasetVersion + "-" + record.sourceRecordId ||
+        typeof record.text !== "string" || !record.text.trim() ||
+        record.text !== record.text.normalize("NFC").trim()) {
+      throw new Error("Prepared record is outside the approved Tatoeba CC0 sentence-only schema.");
+    }
+    const approval = assertArea2ExternalDatasetAllowed("tatoeba-cc0", "training", {
+      datasetVersion: record.datasetVersion
+    });
+    if (approval.license !== "CC0-1.0") {
+      throw new Error("Tatoeba prepared record does not carry the approved CC0 license.");
+    }
+    let url;
+    try { url = new URL(record.sourceUrl); } catch { throw new Error("Prepared Tatoeba record has no valid source URL."); }
+    if (url.protocol !== "https:" || url.hostname !== "tatoeba.org" ||
+        !/^\\/en\\/sentences\\/show\\/\\d+$/u.test(url.pathname) || url.search || url.hash ||
+        url.pathname.split("/").at(-1) !== record.sourceRecordId) {
+      throw new Error("Prepared Tatoeba source URL does not identify its exact official sentence.");
+    }
+    const actualHash = createHash("sha256").update(record.text, "utf8").digest("hex");
+    if (record.textSha256 !== actualHash || ids.has(record.documentId) || hashes.has(record.languageTag + ":" + actualHash)) {
+      throw new Error("Tatoeba prepared record has a mismatched text hash or duplicate source/text.");
+    }
+    versions.add(record.datasetVersion);
+    ids.add(record.documentId);
+    hashes.add(record.languageTag + ":" + actualHash);
+  }
+  if (versions.size !== 1) throw new Error("Tatoeba training feed must contain exactly one fresh retrieval version.");
+  return true;
+}

@@ -568,6 +568,7 @@ export class NarrativeNeuralSequenceEngine {
     let inputWeights=artifact.inputWeights.map(row=>[...row]);
     let recurrentWeights=artifact.recurrentWeights.map(row=>[...row]);
     let recurrentBias=[...artifact.recurrentBias];
+    let recurrentCarryBias=[...artifact.recurrentCarryBias];
     let truncatedSequences=0;
     const positivePairs=examples.filter(example=>example.answer).length;
     const negativePairs=examples.length-positivePairs;
@@ -595,9 +596,8 @@ export class NarrativeNeuralSequenceEngine {
             let z=recurrentBias[h]!;
             for(let i=0;i<tokenSize;i++)z+=inputWeights[h]![i]!*x[i]!;
             for(let j=0;j<hiddenSize;j++)z+=recurrentWeights[h]![j]!*state[j]!;
-            const candidate=Math.tanh(z);
-            next[h]=(1-NARRATIVE_NEURAL_RECURRENT_CARRY_RATE)*candidate+
-              NARRATIVE_NEURAL_RECURRENT_CARRY_RATE*state[h]!;
+            const candidate=Math.tanh(z),carry=1/(1+Math.exp(-recurrentCarryBias[h]!));
+            next[h]=carry*state[h]!+(1-carry)*candidate;
           }
           state=next;
         }
@@ -615,19 +615,19 @@ export class NarrativeNeuralSequenceEngine {
       const order=sequences.map((_,i)=>i);
       for(let i=order.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[order[i],order[j]]=[order[j]!,order[i]!];}
       for(const index of order){
-        const sequence=sequences[index]!,states:number[][]=[],candidateStates:number[][]=[];
+        const sequence=sequences[index]!,states:number[][]=[],candidateStates:number[][]=[],carryRates:number[][]=[];
         let previous=new Array<number>(hiddenSize).fill(0);
         for(const x of sequence.vectors){
-          const state=new Array<number>(hiddenSize),candidate=new Array<number>(hiddenSize);
+          const state=new Array<number>(hiddenSize),candidate=new Array<number>(hiddenSize),carry=new Array<number>(hiddenSize);
           for(let h=0;h<hiddenSize;h++){
             let z=recurrentBias[h]!;
             for(let i=0;i<tokenSize;i++)z+=inputWeights[h]![i]!*x[i]!;
             for(let j=0;j<hiddenSize;j++)z+=recurrentWeights[h]![j]!*previous[j]!;
             candidate[h]=Math.tanh(z);
-            state[h]=(1-NARRATIVE_NEURAL_RECURRENT_CARRY_RATE)*candidate[h]!+
-              NARRATIVE_NEURAL_RECURRENT_CARRY_RATE*previous[h]!;
+            carry[h]=1/(1+Math.exp(-recurrentCarryBias[h]!));
+            state[h]=carry[h]!*previous[h]!+(1-carry[h]!)*candidate[h]!;
           }
-          candidateStates.push(candidate);states.push(state);previous=state;
+          carryRates.push(carry);candidateStates.push(candidate);states.push(state);previous=state;
         }
         const finalState=states[states.length-1]!;
         const logit=retrievalWeights.reduce((sum,w,h)=>sum+w*finalState[h]!,retrievalBias);
@@ -639,20 +639,22 @@ export class NarrativeNeuralSequenceEngine {
         const gradRetrieval=retrievalWeights.map((_,h)=>outputDelta*finalState[h]!);
         const gradInput=Array.from({length:hiddenSize},()=>new Array<number>(tokenSize).fill(0));
         const gradRecurrent=Array.from({length:hiddenSize},()=>new Array<number>(hiddenSize).fill(0));
-        const gradBias=new Array<number>(hiddenSize).fill(0);
+        const gradBias=new Array<number>(hiddenSize).fill(0),gradCarryBias=new Array<number>(hiddenSize).fill(0);
         const hiddenDelta=retrievalWeights.map(weight=>weight*outputDelta);
         for(let t=states.length-1;t>=0;t--){
-          const candidate=candidateStates[t]!,prior=t===0?new Array<number>(hiddenSize).fill(0):states[t-1]!,x=sequence.vectors[t]!;
-          const delta=hiddenDelta.map((value,h)=>value*(1-NARRATIVE_NEURAL_RECURRENT_CARRY_RATE)*
-            (1-candidate[h]!*candidate[h]!));
+          const candidate=candidateStates[t]!,carry=carryRates[t]!,
+            prior=t===0?new Array<number>(hiddenSize).fill(0):states[t-1]!,x=sequence.vectors[t]!;
+          const delta=hiddenDelta.map((value,h)=>value*(1-carry[h]!)*(1-candidate[h]!*candidate[h]!));
+          const gateDelta=hiddenDelta.map((value,h)=>value*(prior[h]!-candidate[h]!)*carry[h]!*(1-carry[h]!));
           for(let h=0;h<hiddenSize;h++){
             gradBias[h]=gradBias[h]!+delta[h]!;
+            gradCarryBias[h]=gradCarryBias[h]!+gateDelta[h]!;
             for(let i=0;i<tokenSize;i++)gradInput[h]![i]=gradInput[h]![i]!+delta[h]!*x[i]!;
             for(let j=0;j<hiddenSize;j++)gradRecurrent[h]![j]=gradRecurrent[h]![j]!+delta[h]!*prior[j]!;
           }
           const priorDelta=new Array<number>(hiddenSize).fill(0);
           for(let j=0;j<hiddenSize;j++){
-            priorDelta[j]=NARRATIVE_NEURAL_RECURRENT_CARRY_RATE*hiddenDelta[j]!;
+            priorDelta[j]=carry[j]!*hiddenDelta[j]!;
             for(let h=0;h<hiddenSize;h++)priorDelta[j]=priorDelta[j]!+recurrentWeights[h]![j]!*delta[h]!;
           }
           for(let j=0;j<hiddenSize;j++)hiddenDelta[j]=priorDelta[j]!;
@@ -661,12 +663,14 @@ export class NarrativeNeuralSequenceEngine {
         for(const row of gradInput)for(const value of row)normSquared+=value*value;
         for(const row of gradRecurrent)for(const value of row)normSquared+=value*value;
         for(const value of gradBias)normSquared+=value*value;
+        for(const value of gradCarryBias)normSquared+=value*value;
         const norm=Math.sqrt(normSquared);invariant(Number.isFinite(norm),"Gradiente de memoria no finito.");
         normSum+=norm;steps++;maxNorm=Math.max(maxNorm,norm);
         const scale=norm>gradientClipNorm?gradientClipNorm/norm:1;if(scale<1)clipped++;
         for(let h=0;h<hiddenSize;h++){
           retrievalWeights[h]=retrievalWeights[h]!-retrievalLearningRate*scale*gradRetrieval[h]!
           recurrentBias[h]=recurrentBias[h]!-encoderLearningRate*scale*gradBias[h]!
+          recurrentCarryBias[h]=recurrentCarryBias[h]!-encoderLearningRate*scale*gradCarryBias[h]!
           for(let i=0;i<tokenSize;i++)inputWeights[h]![i]=inputWeights[h]![i]!-encoderLearningRate*scale*gradInput[h]![i]!
           for(let j=0;j<hiddenSize;j++)recurrentWeights[h]![j]=recurrentWeights[h]![j]!-encoderLearningRate*scale*gradRecurrent[h]![j]!
         }
@@ -674,7 +678,9 @@ export class NarrativeNeuralSequenceEngine {
       }
       finalLoss=epochLoss/sequences.length;
     }
-    const updated=new NarrativeNeuralSequenceEngine({...artifact,inputWeights,recurrentWeights,recurrentBias,headCompatibility:"requires-retraining"});
+    const updatedCarryRate=recurrentCarryBias.reduce((sum,bias)=>sum+1/(1+Math.exp(-bias)),0)/hiddenSize;
+    const updated=new NarrativeNeuralSequenceEngine({...artifact,inputWeights,recurrentWeights,recurrentBias,recurrentCarryBias,
+      training:{...artifact.training,recurrentCarryRate:updatedCarryRate},headCompatibility:"requires-retraining"});
     return Object.freeze({engine:updated,retrievalHead:Object.freeze({weights:Object.freeze([...retrievalWeights]),bias:retrievalBias}),
       report:Object.freeze({initialLoss,finalLoss:lossOnCurrent(),supervisedStates:examples.length,
         positivePairs,negativePairs,positiveLossWeight,negativeLossWeight,

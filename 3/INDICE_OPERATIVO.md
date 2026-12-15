@@ -435,3 +435,10 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 
 - Se aclaró en la [prioridad de interpretación](PRIORIDAD_FASE_3_INTERPRETACION_30_IDIOMAS.md) que sus cinco líneas son frentes técnicos, no un catálogo alternativo de capacidades de producto.
 - Evidencia: [auditoría de reconciliación](docs/AUDITORIA_RECONCILIACION_DOCUMENTAL_PERMISOS_2026-12-06.md).
+
+
+## Guardas de política del entrenamiento neuronal — 2026-12-15
+
+- El entrenador privado y el motor de relaciones bloquean datos `external-corpus` conforme a la adenda operativa vigente; el entrenamiento de producción también rechaza fixtures sintéticos.
+- Pruebas añadidas para la admisión exclusiva de `project-original` y rechazo de datos externos/sintéticos. No declarar estas pruebas ejecutadas hasta obtener CI posterior a los commits.
+- Evidencia y límites: [guardas de política del entrenamiento neuronal](docs/GUARDAS_POLITICA_ENTRENAMIENTO_NEURONAL_2026-12-15.md).

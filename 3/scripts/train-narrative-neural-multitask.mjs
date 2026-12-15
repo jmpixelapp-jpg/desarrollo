@@ -250,7 +250,7 @@ const memoryTrainingPositiveQueries=memoryTrainRecords.filter(record=>record.ans
 const memoryTrainingUnanswerableQueries=memoryTrainRecords.filter(record=>!record.answerable).length;
 const memoryTrainingPairExamples=memoryTrainRecords.reduce((sum,record)=>sum+record.fragments.length,0);
 const memoryTrainingConfig=Object.freeze({
-  epochs:8,retrievalLearningRate:0.005,encoderLearningRate:0.0003,gradientClipNorm:5,maxTokens:256,seed:301214,
+  epochs:8,retrievalLearningRate:0.005,encoderLearningRate:0.0003,gradientClipNorm:5,bpttTokens:256,seed:301214,
   labelSource:"project-original-weak-lexical-anchor",
   queryUnit:"ordered-paragraph-or-dialogue-turn",
   thresholdCalibration:"query-level-positive-f2-negative-f1",
@@ -266,7 +266,7 @@ if(memoryTrainRecords.length>=2&&memoryTrainingPositiveQueries>0&&
     allowWeakLabels:true,
     retrieval:{epochs:memoryTrainingConfig.epochs,learningRate:memoryTrainingConfig.retrievalLearningRate,seed:memoryTrainingConfig.seed,allowWeakLabels:true},
     encoder:{learningRate:memoryTrainingConfig.encoderLearningRate,gradientClipNorm:memoryTrainingConfig.gradientClipNorm,
-      bpttTokens:memoryTrainingConfig.maxTokens,allowWeakLabels:true}
+      bpttTokens:memoryTrainingConfig.bpttTokens,allowWeakLabels:true}
   });
 }
 const memoryEncoderArtifact=memoryTraining?.encoder.exportArtifact()??null;

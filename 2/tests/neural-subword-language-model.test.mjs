@@ -114,10 +114,13 @@ test("DATA-30 tiny causal self-attention Transformer trains BPE IDs and generate
   assert.ok(Object.values(byVariant).every(metric => metric.samples === 32),
     "Transformer variant calibration must consume more than the previous eight-sample default");
   const generated = generateNeuralSubwordTransformerText(tokenizer, model, "A traveller", {
-    maxTokens: 16, temperature: 0.85, seed: 30121027
+    minTokens: 4, maxTokens: 16, temperature: 0.85, seed: 30121027
   });
   assert.ok(generated.startsWith("A traveller"));
   assert.ok(generated.length > "A traveller".length);
+  assert.throws(() => generateNeuralSubwordTransformerText(tokenizer, model, "A traveller", {
+    minTokens: 17, maxTokens: 16
+  }), /minTokens/u);
 });
 
 

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { calculateNarrativeNeuralSequenceRankingMetrics, correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, sampleNarrativeContextParts, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
+import { calculateNarrativeNeuralSequenceRankingMetrics, correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_RECURRENT_CARRY_RATE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, sampleNarrativeContextParts, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
 
 function example(id,task,label,split="train",workId=id){
   return {id,task,text:"La narración ordena personajes y acontecimientos: "+task+" "+label,
@@ -227,6 +227,7 @@ test("trains one original recurrent neural model with eight simultaneous task he
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:3,seed:44});
   const artifact=model.exportArtifact();
   assert.equal(artifact.architecture,NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE);
+  assert.equal(artifact.training.recurrentCarryRate,NARRATIVE_NEURAL_RECURRENT_CARRY_RATE);
   assert.equal(artifact.training.gradientClipNorm,1000);
   assert.equal(artifact.training.gradientClippedSteps,0);
   assert.equal(artifact.training.priorContextSamplingStrategy,"recent-tail-v1");
@@ -953,6 +954,27 @@ test("reports BPTT gradient attenuation by temporal lag without claiming semanti
   const observedTokenPositions=Object.values(diagnostic).reduce((sum,row)=>sum+row.tokens,0);
   assert.ok(observedTokenPositions>=train.length*2*3,
     "BPTT diagnostics must include the language/variant prefix and at least one narrative token per example/epoch");
+});
+
+
+test("preserves a measurable BPTT path beyond sixteen tokens with the leaky recurrent carry",()=>{
+  const longTrain=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>
+    Array.from({length:4},(_,index)=>{
+      const label=index%2===0?"signal-present":"signal-absent";
+      const text=Array.from({length:90},(_,token)=>"personaje"+token).join(" ");
+      return {...example("leaky-"+task+"-"+index,task,label),text};
+    }));
+  const model=NarrativeNeuralSequenceEngine.train(longTrain,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:64,epochs:1,seed:91301
+  });
+  const artifact=model.exportArtifact();
+  const diagnostic=artifact.training.temporalGradientNormByLag;
+  assert.equal(artifact.training.recurrentCarryRate,0.1);
+  assert.ok(diagnostic["lag-16-plus"].tokens>0);
+  assert.ok(diagnostic["lag-16-plus"].relativeToLagZero>0.001,
+    "the residual path must prevent the many-orders-of-magnitude gradient collapse seen in the plain Elman recurrence");
+  const state=model.advanceMemory(longTrain[0].text,"es","es-ES");
+  assert.ok(state.hiddenState.every(value=>Number.isFinite(value)&&value>=-1&&value<=1));
 });
 
 test("clips the complete BPTT gradient by one global norm and reports unclipped magnitudes",()=>{

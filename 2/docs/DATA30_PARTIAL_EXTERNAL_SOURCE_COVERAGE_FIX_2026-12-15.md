@@ -31,3 +31,11 @@ El resultado fue un falso bloqueo: se rechazó el entrenamiento por los otros 26
 - **Cobertura global DATA-30:** esta incidencia no demuestra ni modifica por sí sola la aceptación de los 30 idiomas y 97 variantes.
 
 No se modificaron rutas fuera de `2/`, no se añadieron secretos ni claves API y no se publicaron textos de corpus privados.
+
+## Segundo bloqueo corregido: orden de muestreo v8
+
+La auditoría de las ejecuciones fallidas anteriores también detectó una regresión en la prueba del sampler v8: la asignación por variante regional se realizaba antes de agrupar por familia de procedencia. En el caso controlado inglés, el presupuesto de 80 muestras consumía diez ejemplos regionales originales antes de completar la cuota externa de la etiqueta base, dejando 35 muestras de Tatoeba en lugar de las 40 que permitía el presupuesto balanceado.
+
+El código de `2/scripts/neural-character-language-model.mjs` ahora aplica a v8 la misma agrupación por familia de fuente a través de las variantes exactas antes de limitar el presupuesto por idioma. Las etiquetas `en` y `en-US` siguen siendo distintas; no se transfiere ni se renombra texto entre regiones. La prueba existente conserva la expectativa de 40 muestras CC0, por lo que este cambio se valida contra el comportamiento funcional esperado y no mediante la relajación de la aserción.
+
+La validación definitiva de ambos arreglos depende de que la nueva ejecución CI complete el conjunto de pruebas y el entrenamiento.

@@ -96,3 +96,11 @@ Esto permite identificar en ejecuciones reales qué etapa consume más tiempo y 
 ## Diagnóstico de volumen textual por partición — 2026-12-15
 
 El recibo resume ahora, por separado para train, validation y test, el total de bytes UTF-8 y puntos de código Unicode, la longitud media/mínima/máxima por documento, y los totales de documentos, bytes y puntos de código por cada uno de los 30 idiomas y 97 variantes. Las pruebas concilian cada suma con el total de su partición y exigen las 30/97 claves exactas. Esto hace visibles desequilibrios de volumen que el simple conteo de documentos no detecta; no sustituye evaluación lingüística ni certificación de calidad humana.
+
+## Validación de integridad del cache BPE compartido — 2026-12-15
+
+La función que recibe el cache de entrenamiento compartido ahora verifica, antes de entregarlo a MLP o Transformer, que el número y orden de documentos coincidan y que cada registro conserve texto, idioma, variante, partición, origen, ID documental y procedencia del documento fuente. También comprueba que cada ID de token sea un entero dentro del vocabulario BPE y que cada longitud UTF-8 asociada sea un entero no negativo.
+
+Se añadieron regresiones negativas para IDs fuera de vocabulario, longitudes negativas/no enteras, documentos o procedencias cruzadas, metadatos de tokens truncados y caches con documentos ausentes. La validación no vuelve a tokenizar el texto: protege la estructura y los límites del cache manteniendo la reutilización de una sola codificación.
+
+**Límite:** estas comprobaciones detectan corrupción estructural y asociación incorrecta; no constituyen una prueba criptográfica de que un cache arbitrario preserve la semántica exacta de cada token. El cache se genera dentro de la ejecución y no se carga desde un artefacto externo.

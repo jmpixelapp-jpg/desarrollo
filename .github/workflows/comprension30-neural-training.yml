@@ -66,6 +66,48 @@ jobs:
           const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
           const expectedContextStrategies = report.continuityExamplesWithPrior > 0
             ? ["recent-tail-v1", "global-plus-recent-v2"] : ["recent-tail-v1"];
+          const provenanceDiagnostics = {
+            schemaVersion:report.schemaVersion,documentsRead:report.documentsRead,
+            trainingExamples:report.trainingExamples,calibrationExamples:report.calibrationExamples,
+            evaluationExamples:report.evaluationExamples,externalExamples:report.externalExamples,
+            evaluationStatus:report.evaluationStatus,productionEligible:report.productionEligible,
+            memoryRetrieval:{
+              status:report.memoryRetrieval?.status,
+              availableBySplit:report.memoryRetrieval?.availableBySplit,
+              generatedBySplit:report.memoryRetrieval?.generatedBySplit,
+              trainingPositiveQueries:report.memoryRetrieval?.trainingPositiveQueries,
+              trainingPairExamples:report.memoryRetrieval?.trainingPairExamples,
+              supervisedStates:report.memoryRetrieval?.encoderUpdate?.supervisedStates,
+              bpttTokens:report.memoryRetrieval?.encoderUpdate?.bpttTokens,
+              maximumSequenceTokens:report.memoryRetrieval?.encoderUpdate?.maximumSequenceTokens,
+              sequenceTokenSteps:report.memoryRetrieval?.encoderUpdate?.sequenceTokenSteps,
+              estimatedOperations:report.memoryRetrieval?.encoderUpdate?.estimatedOperations,
+              crossWorkDistractorsBySplit:report.memoryRetrieval?.crossWorkDistractorsBySplit,
+              test:report.memoryRetrieval?.test
+            },
+            memoryWeakSupervision:{
+              status:report.memoryWeakSupervision?.status,
+              generatedBySplit:report.memoryWeakSupervision?.generatedBySplit,
+              appliedBySplit:report.memoryWeakSupervision?.appliedBySplit,
+              addedPositiveBySplit:report.memoryWeakSupervision?.addedPositiveBySplit,
+              answerableAnchorsBySplit:report.memoryWeakSupervision?.answerableAnchorsBySplit,
+              visibleAnswerableAnchorsBySplit:report.memoryWeakSupervision?.visibleAnswerableAnchorsBySplit,
+              unobservableAnswerableAnchorsBySplit:report.memoryWeakSupervision?.unobservableAnswerableAnchorsBySplit,
+              contextWindow:report.memoryWeakSupervision?.contextWindow
+            },
+            continuity:{
+              examples:report.continuityTrainingExamples,groups:report.continuityGroups,
+              examplesWithPrior:report.continuityExamplesWithPrior,
+              unit:report.continuityUnit,
+              protocol:report.contextSamplingAblationProtocol,
+              candidates:report.contextSamplingAblationTestByCandidate?.map(candidate=>({
+                name:candidate.name,strategy:candidate.priorContextSamplingStrategy,
+                taskLanguageVariantCells:Object.keys(candidate.testByTaskLanguageVariant??{}).length,
+                languageVariantCells:Object.keys(candidate.testByLanguageVariant??{}).length
+              }))
+            },
+            optimizer:report.optimizer
+          };
           if (report.schemaVersion !== "3.1.0" || report.documentsRead !== 1940 || report.trainingExamples <= 0 ||
               report.calibrationExamples <= 0 || report.evaluationExamples <= 0 ||
               report.externalExamples !== 0 || report.goldEvaluation !== false ||
@@ -233,6 +275,7 @@ jobs:
                 "positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant" ||
               report.memoryRetrieval.crossWorkDistractorsBySplit?.calibration < 1 ||
               report.contextSamplingAblationProtocol?.candidates?.join(",") !== expectedContextStrategies.join(",")) {
+            console.error("DATA-77 aggregate validation diagnostics (no source text):", JSON.stringify(provenanceDiagnostics));
             throw new Error("DATA-77-only training report failed provenance, split, continuity-eligibility, or optimizer-telemetry checks.");
           }
           console.log("## COMPRENSIÓN-30 — entrenamiento propio DATA-77");

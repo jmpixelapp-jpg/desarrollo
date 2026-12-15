@@ -168,9 +168,9 @@ const contextSamplingExperimentEligible=continuityExamplesWithPrior>0;
 const candidateContextSamplingProfiles=contextSamplingExperimentEligible
   ? [
       {name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1",
-        classLossWeightExponentByTask:{memory:1.0}},
+        /* memory exponent override reverted after DATA-77 test regression */},
       {name:"global-plus-recent-v2",priorContextSamplingStrategy:"global-plus-recent-v2",
-        classLossWeightExponentByTask:{memory:1.0}}
+        /* memory exponent override reverted after DATA-77 test regression */}
     ]
   : [{name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"}];
 const candidateEpochs=candidateContextSamplingProfiles.map(()=>2);
@@ -490,8 +490,8 @@ const report={
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,
   hyperparameterSelectionObjective:"macro positive-class F2 and positive recall primary; macro balanced accuracy, balanced F1, macro F1, task accuracy and micro accuracy safeguards; calibration-only",
-  classLossWeighting:{selectionBasis:"global-baseline-exponent-0.5; memory-specific-exponent-1.0-calibration-experiment",
-    overrideStatus:"memory-only-upweight-experiment",exponent:model.training.classLossWeightExponent,
+  classLossWeighting:{selectionBasis:"global-baseline-exponent-0.5; memory-specific-exponent-1.0-experiment-rejected-after-test-regression",
+    overrideStatus:"reverted-after-memory-head-regression",exponent:model.training.classLossWeightExponent,
     exponentByTask:model.training.classLossWeightExponentByTask,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
   selectedCalibrationScore:selected.calibrationScore,
   hyperparameterCandidates:candidates.map(x=>({config:x.config,calibrationAccuracyWeakLabels:x.metrics.accuracy,

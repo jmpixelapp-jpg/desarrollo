@@ -277,11 +277,14 @@ export function applyNarrativeNeuralGoldReviewsToExamples(
       "Estado de revisión gold desconocido.");
     const source=byId.get(item.exampleId);
     invariant(source!==undefined,"El ejemplo original de la cola gold no existe en DATA-77.");
-    invariant(source.provenance.split===item.split&&source.provenance.workId===item.workId&&
+    invariant(source.provenance.origin==="project-original"&&source.provenance.rightsVerified===true&&
+      source.provenance.split===item.split&&source.provenance.workId===item.workId&&
       source.provenance.sourceId===item.sourceId&&source.provenance.release===item.release&&
       source.provenance.licenseId===item.licenseId&&source.language===item.language&&
-      source.variant===item.variant&&source.task===item.task&&source.label===item.weakLabel,
-      "La procedencia, partición o etiqueta débil no coincide con el original.");
+      source.variant===item.variant&&source.task===item.task&&source.label===item.weakLabel&&
+      (item.continuityId===undefined||source.continuity?.continuityId===item.continuityId)&&
+      (item.sequenceIndex===undefined||source.continuity?.sequenceIndex===item.sequenceIndex),
+      "La procedencia, partición, secuencia o etiqueta débil no coincide con el original.");
     const normalizedText=source.text.normalize("NFC");
     invariant(sha256(normalizedText)===item.sourceTextHash&&
       Array.from(normalizedText).length===item.sourceTextCodePointLength,

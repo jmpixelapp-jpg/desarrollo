@@ -197,6 +197,26 @@ test("connects exact document event evidence to directed relation hypotheses",()
   assert.ok(result.results.every(row=>row.prediction.abstained && row.prediction.relationPresent===null));
   assert.ok(result.results.every(row=>row.sourceEvidence.excerpt!==row.targetEvidence.excerpt));
   assert.ok(result.results.every(row=>row.sourceEvidence.revision===3&&row.targetEvidence.revision===3));
+
+  const negativeRows=[];
+  for(const task of ["causal","temporal","coherence"]) {
+    for(let index=0;index<2;index+=1) {
+      negativeRows.push(pair("no-relation-"+task+"-"+index,task,
+        "La montaña permanece inmóvil "+index+".",
+        "El reloj marca la tarde "+index+".",
+        NARRATIVE_NEURAL_RELATION_NO_RELATION_LABEL,
+        "negative-"+task+"-"+index));
+    }
+  }
+  const rejectCapableEngine=NarrativeNeuralRelationPairEngine.train(
+    [...trainingRows(),...negativeRows],{featureSize:24,hiddenSize:16,epochs:2,seed:74031}
+  );
+  const rejectCapable=classifyNarrativeEventRelationsWithNeuralEngine({
+    snapshot,signalReport,variant:"es",engine:rejectCapableEngine
+  });
+  assert.equal(rejectCapable.abstainedCount,0);
+  assert.ok(rejectCapable.results.every(row=>!row.prediction.abstained));
+
   assert.throws(()=>classifyNarrativeEventRelationsWithNeuralEngine({
     snapshot,signalReport:{...signalReport,revision:2},variant:"es",engine
   }),/snapshot documental exacto/u);

@@ -63,8 +63,9 @@ type Split="train"|"calibration"|"test";
 type WorkGroup={first:NarrativeNeuralExample;items:Array<{example:NarrativeNeuralExample;inputOrder:number}>};
 /**
  * Deterministically samples both retrieval classes across their full input order.
- * Equal class quotas prevent prevalence skew; evenly spaced indices avoid
- * systematically selecting only the earliest works in a sorted manifest.
+ * It preserves balance while both classes have capacity, reallocates exhausted
+ * quotas without replacement, and uses evenly spaced indices to avoid favoring
+ * only the earliest works in a sorted manifest.
  */
 export function sampleNarrativeWeakMemoryRecords<T extends {readonly answerable:boolean}>(
   items:readonly T[],limit:number

@@ -166,7 +166,6 @@ test("downloads every pinned page, prepares all languages and writes aggregate r
           : "<html><body><p>private source text for test only</p></body></html>";
       },
       catalogLoader: async () => ({ fixture: true }),
-      delayMs: 5,
       sleepImpl: async ms => { delays.push(ms); },
       prepareImpl: async options => {
         prepareCalls += 1;
@@ -195,7 +194,7 @@ test("downloads every pinned page, prepares all languages and writes aggregate r
       }
     });
     assert.equal(curlCalls.length, 4);
-    assert.deepEqual(delays, [5, 5, 5]);
+    assert.deepEqual(delays, [1_000, 1_000, 1_000]);
     assert.equal(prepareCalls, 1);
     assert.deepEqual(progressEvents.map(event => event.event), [
       "page-started", "metadata-verified", "page-complete",

@@ -6,6 +6,7 @@ import { join,resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadArea2SourceCorpusTargetCatalog } from "../scripts/source-corpus-target-catalog.mjs";
 import { loadData30OriginalDocuments,rebalanceData30OriginalWritingSplits,runData30NeuralTraining } from "../scripts/train-data30-neural-motor.mjs";
+import { validateNeuralSubwordTrainingDocumentCache } from "../scripts/neural-subword-language-model.mjs";
 const ROOT=resolve(fileURLToPath(new URL("../../",import.meta.url)));
 test("DATA-30 standalone neural motor trains the owned original corpus across all 30 languages and 97 variants",async()=>{
  const targets=await loadArea2SourceCorpusTargetCatalog(),documents=await loadData30OriginalDocuments({root:ROOT,targetCatalog:targets});
@@ -95,4 +96,22 @@ test("DATA-30 standalone motor has no Area 3 imports or external-text bridge",as
  const source=await readFile(new URL("../scripts/train-data30-neural-motor.mjs",import.meta.url),"utf8");
  assert.equal(source.includes("../../3/"),false);assert.equal(source.includes("COMPRENSION30_EXTERNAL_PACKAGE"),false);
  assert.equal(source.includes("COMPRENSIÓN-30"),false);
+});
+
+test("DATA-30 rejects malformed or misbound shared BPE training caches",()=>{
+ const tokenizer={format:"data30-multilingual-character-bpe-byte-fallback",vocabulary:["<BOS>","b:61","<UNK>","<EOS>","word"]};
+ const source={text:"word",language:"en",variant:"en-US",split:"train",sourceId:"owned-corpus",
+  documentId:"doc-1",provenanceId:"source-1"};
+ const valid=[{...source,tokenIds:[4,1],tokenByteLengths:[4,1]}];
+ assert.equal(validateNeuralSubwordTrainingDocumentCache(tokenizer,[source],valid),valid);
+ const cases=[
+  {name:"out-of-range token ID",cache:[{...valid[0],tokenIds:[99,1]}]},
+  {name:"negative token byte length",cache:[{...valid[0],tokenByteLengths:[4,-1]}]},
+  {name:"non-integer token byte length",cache:[{...valid[0],tokenByteLengths:[4,1.5]}]},
+  {name:"different source document",cache:[{...valid[0],documentId:"other-doc"}]},
+  {name:"different provenance",cache:[{...valid[0],provenanceId:"other-source"}]},
+  {name:"truncated token metadata",cache:[{...valid[0],tokenByteLengths:[4]}]},
+  {name:"missing document",cache:[]}
+ ];
+ for(const item of cases) assert.throws(()=>validateNeuralSubwordTrainingDocumentCache(tokenizer,[source],item.cache),TypeError,item.name);
 });

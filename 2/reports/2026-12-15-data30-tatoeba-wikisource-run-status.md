@@ -65,3 +65,16 @@ Nueva consulta de ejecuciones, posterior a la fotografía anterior:
 ### Lectura de estado
 
 La integración y las pruebas automatizadas de Folder 2 están estables en `main` en las dos ejecuciones más recientes consultadas. El cuello de botella que aún impide cerrar DATA-30 no es la integración: es terminar la ejecución de entrenamiento, validar los recibos privados y acreditar muestras realmente consumidas por fuente, idioma y variante, junto con comparación held-out. La rama colaborativa permanece intacta.
+
+
+## Nueva tanda DATA-30 — regresiones de adquisición Tatoeba CC0
+
+- Commit en `main`: `4306ec233148a2bcb08ddcbb8bd3ea09adc6f280`.
+- Archivo añadido: `2/tests/tatoeba-cc0-ingestion-regression.test.mjs`.
+- La nueva batería cubre: preservación de Unicode y comillas en TSV; mapeo ISO-639-3 de mandarín, bengalí y tamil al catálogo exacto; no invención de variantes regionales; deduplicación por idioma sin colapsar textos iguales de idiomas distintos; reconstrucción de snapshot con SHA-256/bytes fijados; y rechazo fail-closed de IDs/filas inválidas.
+- La prueba usa el catálogo oficial local 30/97 y los importadores reales, no fixtures de cobertura agregada antiguos.
+- GitHub Actions disparó [Area 2-3 narrative integration #49503632708](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49503632708) y [Cross-area contract integration #49503632742](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49503632742) sobre este commit. En la primera consulta, la integración 2→3 estaba ejecutándose y la validación de contratos estaba en cola; todavía no se declara la batería aprobada.
+
+### Impacto y límites
+
+Se amplía la protección automatizada del camino de adquisición y preparación de Tatoeba, en particular los idiomas con menos volumen como zh, bn y ta. Esto mejora detección de regresiones, pero no aumenta por sí solo el corpus descargado ni certifica entrenamiento neuronal. El siguiente cierre requiere observar la ejecución CI y luego verificar recibos reales de adquisición/consumo y métricas held-out.

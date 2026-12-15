@@ -13,12 +13,12 @@ function example(id,task,label,workId){
     provenance:{origin:"project-original",sourceId:"memory-gold-fixture",workId,release:"fixture-1",
       licenseId:"project-created-internal",rightsVerified:true,purpose:"training",split:"train"}};
 }
-function engine(){
+function engine(seed=731){
   const examples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
     example("train-"+task+"-a",task,"class-a","train-"+task+"-a"),
     example("train-"+task+"-b",task,"class-b","train-"+task+"-b")
   ]);
-  return NarrativeNeuralSequenceEngine.train(examples,{tokenSize:16,hiddenSize:8,maxTokens:8,epochs:1,seed:731});
+  return NarrativeNeuralSequenceEngine.train(examples,{tokenSize:16,hiddenSize:8,maxTokens:8,epochs:1,seed});
 }
 function retriever(model,threshold=0.5){
   return new NarrativeNeuralJointMemoryRetriever({
@@ -99,7 +99,7 @@ test("rejects synthetic, external, train-split, cross-work and out-of-order memo
 
 test("rejects mismatched encoder artifacts and unsupported locale variants",()=>{
   const model=engine(),head=retriever(model);
-  const incompatible=engine();
+  const incompatible=engine(732);
   assert.throws(()=>evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(incompatible,head,[
     record("query-version","work-version",["a-evidence","a-evidence"])
   ]),/misma versión/u);

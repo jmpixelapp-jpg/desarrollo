@@ -57,6 +57,10 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.equal(resumed.report.checkpointing.transformer.resumedFromEpoch,1);
   assert.equal(resumed.report.checkpointing.mlp.completedEpochs,2);
   assert.equal(resumed.report.checkpointing.transformer.completedEpochs,2);
+  await assert.rejects(runData30NeuralTraining({root:ROOT,documents,targetCatalog:targets,outputDirectory:output,
+   trainingOptions:{resume:true,mlp:{epochs:3,learningRate:0.026},transformer:{epochs:3}}}),
+   /checkpoint.*no coincide|no coincide.*checkpoint/iu,
+   "resume must reject a checkpoint when the optimizer configuration changes");
   console.log("DATA30_NEURAL_MOTOR_RESUME "+JSON.stringify(resumed.report.checkpointing));
   console.log("DATA30_NEURAL_MOTOR_RUN "+JSON.stringify({sourceDocuments:r.sourceData.documentCount,
    trainDocuments:r.targetCoverage.train.documents,validationDocuments:r.targetCoverage.validation.documents,testDocuments:r.targetCoverage.test.documents,

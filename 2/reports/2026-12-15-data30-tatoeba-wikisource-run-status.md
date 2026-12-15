@@ -146,3 +146,13 @@ La presencia de los 30 idiomas en el manifiesto no equivale a cobertura suficien
 - [Area 2-3 narrative integration #49505636385](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49505636385), commit `692cd12`: **success**; terminó con 17 pasos correctos, incluida la suite de Folder 3 y las integraciones reales.
 - [Cross-area contract integration #49505636986](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49505636986), mismo commit: seguía ejecutándose en la última consulta, en la suite de Folder 2; sin fallos observados.
 - La adquisición de Wikisource (#49504080557) y el smoke autoregresivo DATA-77-only (#49504868915) también seguían activos. No se declara resultado final de ninguno.
+
+
+### Seguimiento operativo — 2026-12-15 09:19 UTC
+
+- [Cross-area contract integration #49505636986](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49505636986), commit `692cd12`: **success**. El job `Build areas 1-2-3 and verify shared contracts` terminó correctamente. Esto confirma la integración contractual y las pruebas ejecutadas por ese workflow; no acredita por sí solo adquisición ni aprendizaje narrativo.
+- [Area 2-3 narrative integration #49505636385](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49505636385): **success**, ya observado en la actualización anterior.
+- [DATA-30 fresh Tatoeba CC0 neural training #49504080557](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49504080557): sigue **in_progress** en el único job `Acquire fresh CC0 text and consume it in neural training`. La consulta de artefactos de esta ejecución devuelve cero artefactos publicados. No hay todavía recibo de consumo del optimizador ni métricas held-out atribuibles a la combinación Tatoeba + Wikisource.
+- [DATA-30 autoregressive neural LM smoke #49504868915](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49504868915): sigue **in_progress**. Su ejecución no se usa como prueba de consumo Tatoeba/Wikisource; no mezclarla con la anterior.
+
+**Decisión operativa:** no modificar ni cancelar el job de adquisición/entrenamiento mientras sigue activo, para evitar invalidar su descarga. El siguiente cierre requiere revisar su resultado, recibos privados/artefactos y contadores reales por fuente, idioma y variante; si falla, corregir la causa dentro de `2/` y volver a ejecutar.

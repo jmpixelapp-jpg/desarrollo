@@ -185,3 +185,28 @@ La prueba de entrenamiento con IndicCorpV2 exige que `thirdPartyTextUsedForTrain
 La telemetría del selector de muestras ahora informa los conteos reales por `sourceId` y por combinación de idioma base + `sourceId`, además de las familias de procedencia ya existentes. La suma por fuente debe coincidir con el total de muestras seleccionadas. Esto permite distinguir Common Voice de IndicCorpV2 dentro de la familia externa licenciada y detectar si una fuente está alimentando solo algunos idiomas.
 
 Los campos nuevos se generan para MLP y Transformer y no incluyen texto, IDs de registros individuales ni metadatos personales. Los tests unitarios comprueban conteos exactos de dos fuentes y la prueba de integración DATA-30 exige consistencia de sumas por fuente y por idioma.
+
+
+### Ejecución local de las fuentes auxiliares (sin secretos)
+
+Desde `2/`, PowerShell:
+
+```powershell
+$env:DATA30_EXTERNAL_INDICCORP_V2 = "1"
+npm run train:data30-neural-motor
+```
+
+Linux/macOS:
+
+```sh
+DATA30_EXTERNAL_INDICCORP_V2=1 npm run train:data30-neural-motor
+```
+
+Para incluir además Common Voice, preparar previamente un JSONL privado que cumpla la política del registro y configurar `DATA30_EXTERNAL_COMMON_VOICE_FEED` con su ruta local. En PowerShell:
+
+```powershell
+$env:DATA30_EXTERNAL_COMMON_VOICE_FEED = "C:\\ruta-privada\\prepared-training.jsonl"
+npm run train:data30-neural-motor
+```
+
+No guardar el feed en Git, no subirlo como artefacto y no incluir texto crudo en incidencias. Sin las variables, ambas fuentes permanecen desactivadas y el entrenador conserva su ejecución de corpus original. La preparación remota de Common Voice puede seguir requiriendo acceso propio al Data Collective; la ejecución local del entrenador no solicita credenciales adicionales.

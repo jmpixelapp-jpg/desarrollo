@@ -15,10 +15,6 @@ import {
   prepareNarrativeNeuralRelationExamples
 } from "./narrative-neural-relation-pair-adapter.js";
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
-import {
-  validateNarrativeNeuralRightsReviewedExternalPackage,
-  type NarrativeNeuralExternalExample
-} from "./narrative-neural-external-package.js";
 
 export const NARRATIVE_NEURAL_RELATION_MODEL_VERSION = "0.1.1" as const;
 export const NARRATIVE_NEURAL_RELATION_TASKS: readonly NarrativeNeuralRelationTask[] =
@@ -78,10 +74,7 @@ export interface NarrativeNeuralRelationArtifact {
   readonly learningRate: number;
   readonly limitations: readonly string[];
 }
-type PairInputWithRights = NarrativeNeuralRelationPairInput & {
-  readonly rightsManifest?: NarrativeNeuralExternalExample["rightsManifest"];
-  readonly annotationProvenance?: NarrativeNeuralExternalExample["annotationProvenance"];
-};
+type PairInputWithRights = NarrativeNeuralRelationPairInput;
 function invariant(condition: unknown, message: string): asserts condition {
   if (!condition) throw new TypeError(message);
 }
@@ -167,18 +160,10 @@ function workHash(workId: string): string {
   return createHash("sha256").update("comprension30-work-id\\0" + workId, "utf8").digest("hex");
 }
 function validateRights(pairs: readonly PairInputWithRights[]): void {
-  const external = pairs.filter(pair => pair.provenance.origin === "external-corpus");
-  if (external.length === 0) return;
-  const examples = prepareNarrativeNeuralRelationExamples(external);
-  const enriched = examples.map((example, index) => {
-    const rightsManifest = external[index]!.rightsManifest;
-    const annotationProvenance = external[index]!.annotationProvenance;
-    invariant(rightsManifest && annotationProvenance,
-      "Cada par externo requiere manifiesto de derechos y procedencia de anotación.");
-    return { ...example, rightsManifest, annotationProvenance };
-  });
-  validateNarrativeNeuralRightsReviewedExternalPackage(enriched);
+  invariant(!pairs.some(pair => pair.provenance.origin === "external-corpus"),
+    "COMPRENSIÓN-30 bloquea el uso de corpus externos como datos de entrenamiento/evaluación según la política vigente.");
 }
+
 function validatePairs(
   pairs: readonly PairInputWithRights[],
   purpose: "training" | "calibration" | "evaluation"

@@ -84,7 +84,7 @@ function agreementAcrossReviewerPairs(records: readonly IndependentHumanRelation
 }
 function hasSingleReviewerPair(records: readonly IndependentHumanRelationGoldRecord[]): boolean {
   const pairs = new Set(records.map(record =>
-    [...record.annotations].map(annotation => annotation.annotatorId).sort().join("\\u0000")));
+    [...record.annotations].map(annotation => annotation.annotatorId).sort().join("\u0000")));
   return pairs.size === 1;
 }
 
@@ -152,7 +152,7 @@ export function evaluateNarrativeNeuralRelationsAgainstIndependentHumanGold(
     ] ?? [];
     invariant(localeLabels.includes(left.label) && localeLabels.includes(right.label),
       "El gold contiene una clase ausente de la cabeza entrenada para la variante exacta.");
-    const reviewerPair = [left.annotatorId, right.annotatorId].sort().join("\\u0000");
+    const reviewerPair = [left.annotatorId, right.annotatorId].sort().join("\u0000");
     const localeKey = pair.task + "/" + pair.language + "/" + pair.variant;
     const priorPair = reviewerPairs.get(localeKey);
     invariant(priorPair === undefined || priorPair === reviewerPair,

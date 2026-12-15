@@ -188,11 +188,12 @@ function forward(input: readonly number[], weights: readonly number[][], bias: r
     Math.tanh(row.reduce((sum, value, column) => sum + value * input[column]!, bias[index]!)));
 }
 function workKey(pair: NarrativeNeuralRelationPairInput): string {
-  return pair.provenance.workId;
+  // A work identifier is only unique inside its source catalog and release.
+  return JSON.stringify([pair.provenance.sourceId, pair.provenance.workId, pair.provenance.release]);
 }
-function workHash(workId: string): string {
-  // Cryptographic pseudonym: collision-resistant split isolation without storing raw work IDs.
-  return createHash("sha256").update("comprension30-work-id\\0" + workId, "utf8").digest("hex");
+function workHash(workIdentity: string): string {
+  // Cryptographic pseudonym: collision-resistant split isolation without storing raw provenance.
+  return createHash("sha256").update("comprension30-work-identity\\0" + workIdentity, "utf8").digest("hex");
 }
 function validatePairs(
   pairs: readonly PairInputWithRights[],
@@ -436,7 +437,7 @@ export class NarrativeNeuralRelationPairEngine {
       invariant(!this.#artifact.languageVariants.includes(pair.language + "/" + pair.variant) ||
         this.#artifact.heads[pair.task] !== undefined,
         "El checkpoint carece de cabeza para la tarea evaluada.");
-      invariant(!trainingWorkHashes.has(workHash(pair.provenance.workId)),
+      invariant(!trainingWorkHashes.has(workHash(workKey(pair))),
         "Fuga de obra: una narración de evaluación ya apareció en entrenamiento.");
       const prediction = this.predict(pair.task, pair.sourceEventText, pair.targetEventText, pair.language, pair.variant);
       invariant(!prediction.abstained, "El modelo debe abstenerse ante un par idioma/variante no entrenado.");

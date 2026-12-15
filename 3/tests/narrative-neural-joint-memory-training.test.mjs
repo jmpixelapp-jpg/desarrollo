@@ -274,6 +274,15 @@ test("joint memory training rejects future fragments, duplicate candidates and u
     retrieval:{epochs:2,allowSyntheticTestData:true},
     encoder:{bpttTokens:256,allowSyntheticTestData:true}
   }),/anteriores a la consulta/u);
+  const crossWorkDistractor=makeRecords();
+  crossWorkDistractor[0].fragments[1].sourceWorkId="independent-distractor-work";
+  crossWorkDistractor[0].fragments[1].sourceSplit="train";
+  crossWorkDistractor[0].fragments[1].sequenceIndex=99;
+  assert.doesNotThrow(()=>trainNarrativeNeuralJointMemory(baseEncoder(),crossWorkDistractor,{
+    retrieval:{epochs:2,allowSyntheticTestData:true},
+    encoder:{bpttTokens:256,allowSyntheticTestData:true}
+  }),"La cronología de un distractor de otra obra no es comparable con la consulta.");
+
   const locale=makeRecords();
   locale[0].variant="es-ES-x-unreviewed";
   assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),locale,{

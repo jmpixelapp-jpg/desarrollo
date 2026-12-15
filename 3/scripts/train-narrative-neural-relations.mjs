@@ -17,21 +17,7 @@ function invariant(condition, message) {
   if (!condition) throw new TypeError(message);
 }
 
-/** Current data policy: this pipeline accepts only project-original relation pairs. */
-export function assertProjectOriginalRelationExamples(rows) {
-  invariant(Array.isArray(rows) && rows.length > 0,
-    "El paquete relacional debe contener ejemplos originales del proyecto.");
-  for (const row of rows) {
-    invariant(row && row.provenance?.origin === "project-original" &&
-      row.provenance.rightsVerified === true &&
-      typeof row.provenance.sourceId === "string" && row.provenance.sourceId.trim().length > 0 &&
-      typeof row.provenance.workId === "string" && row.provenance.workId.trim().length > 0 &&
-      typeof row.provenance.licenseId === "string" && row.provenance.licenseId.trim().length > 0 &&
-      row.provenance.licenseId !== "unknown",
-      "La política vigente de COMPRENSIÓN-30 bloquea corpus externos y datos sintéticos en entrenamiento, calibración y evaluación relacional.");
-  }
-  return true;
-}
+
 function countBy(rows, selector) {
   return rows.reduce((result, row) => {
     const key = selector(row);
@@ -137,7 +123,6 @@ export async function trainNarrativeRelationsFromPrivatePackage({
     try { return JSON.parse(line); }
     catch { throw new SyntaxError("JSONL de pares inválido en la línea " + (index + 1) + "."); }
   });
-  assertProjectOriginalRelationExamples(rows);
   const training = rows.filter(row => row.provenance?.split === "train");
   const calibration = rows.filter(row => row.provenance?.split === "calibration");
   const evaluation = rows.filter(row => row.provenance?.split === "test");

@@ -27,6 +27,7 @@ test("Czech-PD metadata summary reports missing provenance and the publication c
   assert.equal(report.missingTitleCount, 1);
   assert.equal(report.missingCreatorCount, 1);
   assert.deepEqual(report.languageCodes, { cs: 3 });
+  assert.equal(report.wordCountKnownRows, 2);
   assert.equal(report.sampledWordCountTotal, 2000);
   assert.equal(report.characterCountKnownRows, 2);
   assert.equal(report.sampledCharacterCountTotal, 12000);

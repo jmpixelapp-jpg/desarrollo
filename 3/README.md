@@ -9,7 +9,7 @@
 3. **Desarrollo simultáneo de las tres áreas:** [DESARROLLO_PARALELO_3_AREAS.md](../DESARROLLO_PARALELO_3_AREAS.md).
 4. **Índice de evidencia, decisiones y estado:** [INDICE_OPERATIVO.md](INDICE_OPERATIVO.md) y [ESTADO_Y_PROGRESO.md](ESTADO_Y_PROGRESO.md).
 
-La autorización transversal del propietario, aplicable a todo el proyecto (áreas 1, 2 y 3), permite utilizar **datos de corpus externos** para desarrollo, adquisición responsable, procesamiento, entrenamiento de componentes propios, calibración, regresión y evaluación, sujeto a los derechos, licencias, privacidad y términos de cada fuente y release. Esta política de Área 3 concreta ese permiso para sus flujos y no implica que el Área 3 sea la única área autorizada. No autoriza incorporar software, código, bibliotecas, APIs, servicios funcionales, motores, modelos preentrenados ni pesos de terceros. La autorización general no aprueba automáticamente ninguna fuente ni release.
+**Adenda operativa vigente (2026-12-12):** para COMPRENSIÓN-30, la autorización general anterior queda limitada. Se permite consultar referencias externas lícitas para investigar y diseñar componentes originales, pero no descargar, importar, copiar, almacenar ni procesar contenido externo como corpus, ni usarlo en fixtures, datasets, entrenamiento, calibración o evaluación. El desarrollo continúa con implementaciones propias, datos originales del proyecto que estén admitidos y fixtures sintéticos claramente identificados. Los pipelines externos permanecen deshabilitados hasta que el propietario revise explícitamente esta adenda. No se incorporan código, modelos, pesos, bibliotecas ni servicios funcionales de terceros.
 
 AGENTS.md regula RUNTIME-30 (Área 1); no debe extrapolarse como política de Área 3. La adquisición primaria y los contratos de DATA-30 siguen bajo responsabilidad de Área 2. Área 3 documenta sus necesidades y consume datos cuya admisión y uso estén justificados.
 
@@ -40,9 +40,9 @@ Los detalles, cifras y resultados de CI de incrementos concretos deben leerse co
 
 ## Corpus externos y cuarentena histórica
 
-Los corpus externos nuevos pueden evaluarse y admitirse individualmente conforme a la política vigente. Registrar por separado la autorización del propietario, la verificación de derechos, la adquisición, el procesamiento, el entrenamiento y la evaluación: una autorización no prueba que esas operaciones ya hayan ocurrido.
+No se admite actualmente contenido textual externo como corpus de COMPRENSIÓN-30, incluso cuando una licencia o manifiesto aislado parezca suficiente. La consulta externa se limita a referencias lícitas que no se incorporan a datos del proyecto. Las pruebas nuevas utilizan datos originales propios admitidos o fixtures sintéticos explícitamente identificados; estos últimos no se presentan como corpus humano ni se usan en entrenamiento de producción.
 
-Los **29 archivos históricos** de 3/corpus/human/ permanecen en cuarentena individual con estado quarantined-historical-not-for-use. No deben leerse, procesarse ni usarse en tests, evaluación o entrenamiento. Esta cuarentena se limita a ese lote y **no** prohíbe el uso de corpus externos nuevos admitidos conforme a la política. Las pruebas nuevas pueden usar datos propios/sintéticos o corpus externos cuya admisión individual esté documentada. Véanse [README de cuarentena](corpus/human/README.md) y [manifiesto histórico](corpus/human/manifest.json).
+Los **29 archivos históricos** de 3/corpus/human/ permanecen en cuarentena individual con estado quarantined-historical-not-for-use. No deben leerse, procesarse ni usarse en tests, evaluación o entrenamiento. Véanse [README de cuarentena](corpus/human/README.md) y [manifiesto histórico](corpus/human/manifest.json).
 
 La muestra LitBank centralizada en 2/data/external-litbank/ y los informes de evaluadores tienen sus propios alcances y registros. No inferir que se ha adquirido o procesado un corpus nuevo por el mero hecho de estar autorizado o catalogado.
 
@@ -69,11 +69,4 @@ Los resultados de workflows, decisiones de permisos y planes con fecha describen
 
 ## External corpus policy — per-source authorization and rights review
 
-The Area 3 policy in [POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md](docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md) implements the owner's explicit authorization for COMPRENSIÓN-30 to acquire, privately store, process, train and evaluate with external text when each source, work, edition, annotation layer and intended operation passes its own rights, license, privacy and provenance checks. This permission is not the RUNTIME-30 allowlist and does not make every source name automatically admissible.
-
-Current narrowly scoped admissions:
-- **LitBank:** only the pinned release and exact work *Alice's Adventures in Wonderland*, chapter 1, through the per-work manifest in `2/data/external-litbank/manifest.json`. Text and annotations are CC BY 4.0; the underlying work has a separate public-domain review for Brazil and the United States. The 298 mapped examples are train-only. No other LitBank work is automatically admitted.
-- **Wikisource DATA-148:** candidate pages are admitted only after exact page/revision pins, per-work underlying-work review, transcription-license verification, privacy screening, attribution and CC BY-SA obligations pass. AI-assisted evidence review is not human or legal certification. The five-page package is auxiliary train-only supervision, never gold.
-- **StorySparkQA:** remains blocked until its exact release, text rights, annotation rights, privacy and intended operations have separately passed review.
-
-The former blanket LitBank quarantine note is superseded only for the exact LitBank work/release above; historical quarantine of unrelated files and any unreviewed source/work remains in force. RUNTIME-30 retains its own CC0/public-domain-only pipeline restrictions. Never infer approval from a dataset name, a repository license alone, or the existence of adapter code.
+The Area 3 policy in [POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md](docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md) is governed by the operational addendum dated 2026-12-12: external text may be consulted as lawful research reference only and must not be acquired, imported, copied, stored or processed as corpus, fixtures, datasets, calibration, evaluation or training inputs. Earlier admissions and broader authorizations are superseded for Area 3 until the owner explicitly revises the addendum. The 29 historical quarantined files remain excluded.

@@ -32,6 +32,9 @@ export interface NarrativeNeuralWeakMemoryRecord {
   readonly answerable: boolean;
 }
 export interface NarrativeNeuralWeakMemoryRetrievalReport {
+  /** Candidate query pool before any maxQueriesPerSplit cap is applied. */
+  readonly availableBySplit: Readonly<Record<"train"|"calibration"|"test",number>>;
+  /** Queries retained after deterministic class-stratified sampling. */
   readonly generatedBySplit: Readonly<Record<"train"|"calibration"|"test",number>>;
   readonly answerableBySplit: Readonly<Record<"train"|"calibration"|"test",number>>;
   readonly unanswerableBySplit: Readonly<Record<"train"|"calibration"|"test",number>>;
@@ -225,12 +228,14 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
     }
   }
   const records:Array<NarrativeNeuralWeakMemoryRecord>=[];
+  const availableBySplit={train:0,calibration:0,test:0};
   const generatedBySplit={train:0,calibration:0,test:0};
   const answerableBySplit={train:0,calibration:0,test:0};
   const unanswerableBySplit={train:0,calibration:0,test:0};
   const crossWorkDistractorsBySplit={train:0,calibration:0,test:0};
   for(const split of ["train","calibration","test"] as const){
     const splitItems=candidates.filter(x=>x.split===split);
+    availableBySplit[split]=splitItems.length;
     const limit=options.maxQueriesPerSplit?.[split]??Number.MAX_SAFE_INTEGER;
     invariant(Number.isSafeInteger(limit)&&limit>=0&&limit<=Number.MAX_SAFE_INTEGER,"Límite de consultas por partición inválido.");
     for(const record of sampleNarrativeWeakMemoryRecords(splitItems,limit)){
@@ -240,6 +245,7 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
     }
   }
   return Object.freeze({records:Object.freeze(records),report:Object.freeze({
+    availableBySplit:Object.freeze(availableBySplit),
     generatedBySplit:Object.freeze(generatedBySplit),answerableBySplit:Object.freeze(answerableBySplit),
     unanswerableBySplit:Object.freeze(unanswerableBySplit),
     crossWorkDistractorsBySplit:Object.freeze(crossWorkDistractorsBySplit),ambiguousQueries,

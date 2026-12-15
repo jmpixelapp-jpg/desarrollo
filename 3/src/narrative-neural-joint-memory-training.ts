@@ -533,10 +533,29 @@ export function trainNarrativeNeuralJointMemory(
   const evaluateQueries=(source:NarrativeNeuralSequenceEngine,final:boolean,
     head:NarrativeNeuralMemoryQueryDecisionHead,thresholds:{noAnswerThreshold:number},
     recordsToEvaluate:readonly NarrativeNeuralJointMemoryRecord[])=>{
-    let correct=0,answerableTotal=0,answerableFound=0,noAnswerTotal=0,noAnswerCorrect=0;
-    let answerableTop1Correct=0,reciprocalRankSum=0;
+    type Counts={queries:number;correct:number;answerableTotal:number;answerableFound:number;
+      noAnswerTotal:number;noAnswerCorrect:number;answerableTop1Correct:number;reciprocalRankSum:number};
+    const createCounts=():Counts=>({queries:0,correct:0,answerableTotal:0,answerableFound:0,
+      noAnswerTotal:0,noAnswerCorrect:0,answerableTop1Correct:0,reciprocalRankSum:0});
+    const total=createCounts();
+    const byLanguage=new Map<string,Counts>();
+    const byLanguageVariant=new Map<string,Counts>();
+    const update=(counts:Counts,record:NarrativeNeuralJointMemoryRecord,
+      gold:boolean,rank:number,predicted:boolean)=>{
+      counts.queries++;
+      if(gold){
+        counts.answerableTotal++;
+        if(predicted)counts.answerableFound++;
+        if(rank===1)counts.answerableTop1Correct++;
+        if(rank>0)counts.reciprocalRankSum+=1/rank;
+        if(predicted&&rank===1)counts.correct++;
+      }else{
+        counts.noAnswerTotal++;
+        if(!predicted){counts.noAnswerCorrect++;counts.correct++;}
+      }
+    };
     for(const record of recordsToEvaluate){
-      const ranked:Array<{id:string;probability:number;answer:boolean;hiddenState:readonly number[]}>=record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>{
+      const ranked=record.fragments.map(fragment=>{
         const text=pairText(fragment.text,record.query.text);
         const state=source.advanceMemory(text,record.language,record.variant);
         let probability:number;
@@ -548,27 +567,32 @@ export function trainNarrativeNeuralJointMemory(
           probability=prediction.alternatives.find(item=>item.label==="signal-present")?.probability??0;
         }
         return {id:fragment.fragmentId,probability,answer:fragment.answer,hiddenState:state.hiddenState};
-      }).sort((a:{id:string;probability:number;answer:boolean;hiddenState:readonly number[]},
-        b:{id:string;probability:number;answer:boolean;hiddenState:readonly number[]})=>b.probability-a.probability);
-      const gold=ranked.find((item:{id:string;probability:number;answer:boolean;hiddenState:readonly number[]})=>item.answer);
+      }).sort((a,b)=>b.probability-a.probability);
+      const gold=ranked.find(item=>item.answer);
+      const rank=gold?ranked.findIndex(item=>item.id===gold.id)+1:0;
       const decisionProbability=queryHeadProbability(head,buildNarrativeNeuralMemoryQueryFeatures(
         ranked.map(item=>item.probability),ranked.map(item=>item.hiddenState)));
       const predicted=decisionProbability>=thresholds.noAnswerThreshold;
-      if(gold){
-        answerableTotal++;
-        const rank=ranked.findIndex(item=>item.id===gold.id)+1;
-        reciprocalRankSum+=rank>0?1/rank:0;
-        if(rank===1)answerableTop1Correct++;
-        if(predicted)answerableFound++;
-      }else {noAnswerTotal++;if(!predicted)noAnswerCorrect++;}
-      if(gold?predicted&&ranked[0]!.id===gold.id:!predicted)correct++;
+      update(total,record,!!gold,rank,predicted);
+      const languageCounts=byLanguage.get(record.language)??createCounts();
+      update(languageCounts,record,!!gold,rank,predicted);byLanguage.set(record.language,languageCounts);
+      const languageVariant=record.language+"/"+record.variant;
+      const variantCounts=byLanguageVariant.get(languageVariant)??createCounts();
+      update(variantCounts,record,!!gold,rank,predicted);byLanguageVariant.set(languageVariant,variantCounts);
     }
-    const answerableRecall=answerableTotal?answerableFound/answerableTotal:0;
-    const noAnswerRecall=noAnswerTotal?noAnswerCorrect/noAnswerTotal:0;
-    return Object.freeze({queryAccuracy:recordsToEvaluate.length?correct/recordsToEvaluate.length:0,
-      balancedAccuracy:(answerableRecall+noAnswerRecall)/2,answerableRecall,
-      answerableTop1Accuracy:answerableTotal?answerableTop1Correct/answerableTotal:0,
-      meanReciprocalRank:answerableTotal?reciprocalRankSum/answerableTotal:0,noAnswerRecall});
+    const metrics=(counts:Counts)=>{
+      const answerableRecall=counts.answerableTotal?counts.answerableFound/counts.answerableTotal:0;
+      const noAnswerRecall=counts.noAnswerTotal?counts.noAnswerCorrect/counts.noAnswerTotal:0;
+      return Object.freeze({queries:counts.queries,queryAccuracy:counts.queries?counts.correct/counts.queries:0,
+        balancedAccuracy:(answerableRecall+noAnswerRecall)/2,answerableRecall,
+        answerableTop1Accuracy:counts.answerableTotal?counts.answerableTop1Correct/counts.answerableTotal:0,
+        meanReciprocalRank:counts.answerableTotal?counts.reciprocalRankSum/counts.answerableTotal:0,
+        noAnswerRecall,answerableQueries:counts.answerableTotal,unanswerableQueries:counts.noAnswerTotal});
+    };
+    const sortedEntries=(map:Map<string,Counts>)=>Object.fromEntries([...map.entries()].sort(([a],[b])=>a.localeCompare(b))
+      .map(([key,counts])=>[key,metrics(counts)]));
+    return Object.freeze({...metrics(total),byLanguage:Object.freeze(sortedEntries(byLanguage)),
+      byLanguageVariant:Object.freeze(sortedEntries(byLanguageVariant))});
   };
   const finalCalibrationQueryMetrics=evaluateQueries(encoder,true,finalQueryDecisionHead,finalDecisionCalibration,calibration);
   const baselineCalibrationQueryMetrics=evaluateQueries(baseEncoder,false,baselineQueryDecisionHead,baselineDecisionCalibration,calibration);

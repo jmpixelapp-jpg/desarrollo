@@ -69,6 +69,25 @@ test("rejects unreviewed rights, wrong transcription licenses, and missing pages
   assert.throws(() => admitNativeWikisourceTrainingRecords([], manifest), /no coincide con el manifiesto/u);
 });
 
+test("rejects a reviewed regional tag that is not in the DATA-30 target registry", () => {
+  const variantReview = {
+    languageTag: "en-US", status: "approved",
+    reviewMethod: "assistant-ai-evidence-review", reviewerReference: "assistant-ai",
+    reviewedAt: "2026-12-15", evidenceUrl: "https://example.org/en-us-evidence"
+  };
+  const regionalSpec = { ...spec, languageTag: "en-US", variantReview };
+  const regionalManifest = { ...manifest, pages: [regionalSpec] };
+  const regionalRow = row();
+  regionalRow.languageTag = "en-US";
+  regionalRow.wikisource.variantReview = variantReview;
+  assert.throws(
+    () => admitNativeWikisourceTrainingRecords([regionalRow], regionalManifest, {
+      targetTagsByLanguage: { en: ["en-GB"] }
+    }),
+    /tag fuera del catálogo DATA-30/u
+  );
+});
+
 test("deduplicates identical text while retaining a truthful admitted count", () => {
   const duplicate = row(); duplicate.documentId = "ws-en-17-29-copy";
   const secondSpec = { ...spec, pageTitle: "Example_Work_Copy", expectedPageId: 18, expectedRevisionId: 30 };

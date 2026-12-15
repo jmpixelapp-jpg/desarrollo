@@ -154,7 +154,7 @@ function splitCalibrationQueries<T extends {queryId:string;workId:string;fragmen
     minimumQueriesPerClassPerFold,minimumWorksPerClassPerFold,
     thresholdFitWorks:fit.works.size,promotionEvaluationWorks:holdout.works.size,overlappingWorks});
 }
-function selectCalibrationThreshold(
+export function selectCalibrationThreshold(
   rows:readonly {probability:number;answer:boolean}[],
   baselineRows?:readonly {probability:number;answer:boolean}[],
   baselineThreshold=0.5
@@ -175,7 +175,7 @@ function selectCalibrationThreshold(
     const betaSquared=4;
     const positiveF2=betaSquared*precision+recall?(1+betaSquared)*precision*recall/(betaSquared*precision+recall):0;
     const negativeF1=negativePrecision+negativeRecall?2*negativePrecision*negativeRecall/(negativePrecision+negativeRecall):0;
-    return {score:(positiveF2+negativeF1)/2,accuracy,negativeRecall};
+    return {score:(positiveF2+negativeF1)/2,accuracy,positiveRecall:recall,negativeRecall};
   };
   const baseline=baselineRows?.length
     ?scoreAt(baselineRows,baselineThreshold):undefined;
@@ -183,19 +183,20 @@ function selectCalibrationThreshold(
   let best=baselineThreshold,bestScore=-1,foundNonRegressingThreshold=false;
   for(const threshold of thresholds){
     const candidate=scoreAt(rows,threshold);
-    // Threshold fitting must not trade away no-answer precision/accuracy merely
-    // to maximize positive recall. Compare only on the threshold-fit fold; the
-    // independent calibration promotion fold remains untouched.
+    // Threshold fitting must preserve both answerable recall and no-answer
+    // recall, as well as aggregate accuracy. Compare only on the threshold-fit
+    // fold; the independent calibration promotion fold remains untouched.
     if(baseline&&(candidate.accuracy+1e-12<baseline.accuracy||
+      candidate.positiveRecall+1e-12<baseline.positiveRecall||
       candidate.negativeRecall+1e-12<baseline.negativeRecall))continue;
     if(candidate.score>bestScore+1e-12||
       (Math.abs(candidate.score-bestScore)<=1e-12&&Math.abs(threshold-0.5)<Math.abs(best-0.5))){
       best=threshold;bestScore=candidate.score;foundNonRegressingThreshold=true;
     }
   }
-  // If no candidate threshold preserves both baseline guardrails on the fit
+  // If no candidate threshold preserves all baseline guardrails on the fit
   // fold, retain the baseline decision threshold rather than over-promote
-  // answerability. The independent promotion gate still decides acceptance.
+  // either answerability or abstention. The independent promotion gate still decides acceptance.
   return baseline&&!foundNonRegressingThreshold?baselineThreshold:best;
 }
 

@@ -42,27 +42,36 @@ const commonEnv = {
 const tatoebaDirectory = join(PRIVATE_ROOT, "tatoeba-cc0", datasetVersion);
 const tatoebaPrepared = join(tatoebaDirectory, "prepared-training.jsonl");
 const tatoebaReport = join(tatoebaDirectory, "preparation-report.json");
-const tatoebaStatus = runNode(join(HERE, "prepare-external-training-corpus.mjs"), [
-  "--mode", "download-tatoeba-cc0", "--dataset-version", datasetVersion, "--skip-profile"
-], commonEnv);
-if (tatoebaStatus === 0 && await exists(tatoebaPrepared) && await exists(tatoebaReport)) {
+let tatoebaStatus = 0;
+if (await exists(tatoebaPrepared) && await exists(tatoebaReport)) {
   prepared.tatoeba = { preparedPath: tatoebaPrepared, reportPath: tatoebaReport };
 } else {
-  process.stderr.write("DATA-30 source warning: Tatoeba CC0 unavailable in this run; continue with independent sources.\n");
+  tatoebaStatus = runNode(join(HERE, "prepare-external-training-corpus.mjs"), [
+    "--mode", "download-tatoeba-cc0", "--dataset-version", datasetVersion, "--skip-profile"
+  ], commonEnv);
+  if (tatoebaStatus === 0 && await exists(tatoebaPrepared) && await exists(tatoebaReport)) {
+    prepared.tatoeba = { preparedPath: tatoebaPrepared, reportPath: tatoebaReport };
+  } else {
+    process.stderr.write("DATA-30 source warning: Tatoeba CC0 unavailable in this run; continue with independent sources.\\n");
+  }
 }
 
 // Source 2: exact pinned Wikisource pages, reviewed per work and transcription.
 const manifestPath = resolve(process.env.DATA30_WIKISOURCE_MANIFEST || DEFAULT_MANIFEST);
 const manifest = JSON.parse(await (await import("node:fs/promises")).readFile(manifestPath, "utf8"));
 const wikisourceReport = join(PRIVATE_ROOT, "wikisource-report-" + datasetVersion + ".json");
+const wikisourcePrepared = join(PRIVATE_ROOT, "wikimedia-wikisource", manifest.datasetVersion, "prepared-training.jsonl");
 try {
-  const result = await runWikisourcePinnedPublicSeed({
-    manifestPath, reportPath: wikisourceReport,
-    progress: event => process.stderr.write("DATA-30 Wikisource: " + JSON.stringify(event) + "\n")
-  });
-  const wikisourcePrepared = join(PRIVATE_ROOT, "wikimedia-wikisource", manifest.datasetVersion, "prepared-training.jsonl");
-  if (result.report.pagesPrepared > 0 && await exists(wikisourcePrepared)) {
+  if (await exists(wikisourcePrepared)) {
     prepared.wikisource = wikisourcePrepared;
+  } else {
+    const result = await runWikisourcePinnedPublicSeed({
+      manifestPath, reportPath: wikisourceReport,
+      progress: event => process.stderr.write("DATA-30 Wikisource: " + JSON.stringify(event) + "\\n")
+    });
+    if (result.report.pagesPrepared > 0 && await exists(wikisourcePrepared)) {
+      prepared.wikisource = wikisourcePrepared;
+    }
   }
 } catch (error) {
   process.stderr.write("DATA-30 source warning: Wikisource unavailable in this run; continue with independent sources. " +
@@ -81,6 +90,9 @@ const trainerEnv = {
   DATA30_INCLUDE_MOT_TRAINING: process.env.DATA30_INCLUDE_MOT_TRAINING || "0",
   COMPRENSION30_PRIVATE_ARTIFACT_DIR: artifactDirectory
 };
+delete trainerEnv.COMPRENSION30_TATOEBA_PREPARED;
+delete trainerEnv.COMPRENSION30_TATOEBA_REPORT;
+delete trainerEnv.DATA30_WIKISOURCE_PREPARED;
 if (prepared.tatoeba) {
   trainerEnv.COMPRENSION30_TATOEBA_PREPARED = prepared.tatoeba.preparedPath;
   trainerEnv.COMPRENSION30_TATOEBA_REPORT = prepared.tatoeba.reportPath;

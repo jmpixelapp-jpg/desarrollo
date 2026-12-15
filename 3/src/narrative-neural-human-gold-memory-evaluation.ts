@@ -56,6 +56,11 @@ export interface NarrativeNeuralHumanGoldMemoryReport {
   readonly reviewerAgreement:number|null;
   readonly answerableQueries:number;
   readonly noAnswerQueries:number;
+  readonly distinctDocuments:number;
+  readonly distinctWorks:number;
+  readonly distinctSources:number;
+  readonly distinctAnnotators:number;
+  readonly distinctAdjudicators:number;
   readonly byLanguageVariant:Readonly<Record<string,{readonly submitted:number;readonly evaluated:number;readonly answerable:number;readonly noAnswer:number}>>;
   readonly limitations:readonly string[];
 }
@@ -81,6 +86,8 @@ export function evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(
   invariant(encoder.encoderModelVersion===retriever.exportArtifact().encoderModelVersion,
     "El recuperador gold y el codificador deben compartir la misma versión.");
   const queryIds=new Set<string>(),documentIdentity=new Map<string,string>();
+  const documentIds=new Set<string>(),workIds=new Set<string>(),sourceIds=new Set<string>();
+  const annotatorIds=new Set<string>(),adjudicatorIds=new Set<string>();
   const byLocale=new Map<string,{submitted:number;evaluated:number;answerable:number;noAnswer:number}>();
   const accepted:Array<{record:IndependentHumanMemoryGoldRecord;decision:string}>=[];
   let unresolvedDisagreements=0,adjudicatedDisagreements=0,agreementCount=0;
@@ -88,6 +95,7 @@ export function evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(
     invariant(record&&canonical(record.queryId)&&canonical(record.documentId)&&!queryIds.has(record.queryId),
       "Consulta gold duplicada o sin identidad canónica.");
     queryIds.add(record.queryId);
+    documentIds.add(record.documentId);
     const p=record.provenance;
     invariant(p?.origin==="project-original"&&canonical(p.sourceId)&&canonical(p.workId)&&canonical(p.release)&&
       p.licenseId==="project-created-internal"&&p.rightsVerified===true&&p.split==="test"&&p.purpose==="evaluation",
@@ -98,6 +106,7 @@ export function evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(
     const allowed=TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[record.language as keyof typeof TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE];
     invariant(Array.isArray(allowed)&&allowed.includes(record.variant),
       "El gold debe usar una pareja exacta idioma/variante del catálogo objetivo 30/97.");
+    sourceIds.add(p.sourceId);workIds.add(p.workId);
     const identity=JSON.stringify([record.language,record.variant,p.sourceId,p.workId,p.release]);
     const previousIdentity=documentIdentity.get(record.documentId);
     invariant(previousIdentity===undefined||previousIdentity===identity,
@@ -114,6 +123,8 @@ export function evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(
     invariant(Array.isArray(record.annotations)&&record.annotations.length===2,
       "Cada consulta gold requiere exactamente dos anotaciones humanas independientes.");
     const [a,b]=record.annotations;
+    if(a?.annotatorId)annotatorIds.add(a.annotatorId);
+    if(b?.annotatorId)annotatorIds.add(b.annotatorId);
     invariant(a&&b&&canonical(a.annotatorId)&&canonical(b.annotatorId)&&a.annotatorId!==b.annotatorId&&
       a.annotatorType==="human"&&b.annotatorType==="human"&&a.independent===true&&b.independent===true,
       "Las anotaciones deben proceder de dos personas humanas distintas e independientes.");
@@ -136,6 +147,7 @@ export function evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(
         adjudication.adjudicatorId!==b.annotatorId&&adjudication.adjudicatorType==="human"&&
         canonical(adjudication.rationale)&&adjudication.rationale.trim().length>=20&&validDecision(adjudication.decision),
         "La discrepancia requiere una tercera persona y una decisión entre los candidatos gold o no-answer.");
+      adjudicatorIds.add(adjudication.adjudicatorId);
       decision=adjudication.decision;adjudicatedDisagreements+=1;
     }
     accepted.push({record,decision});
@@ -175,6 +187,8 @@ export function evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(
     meanReciprocalRank:answerable?rr/answerable:null,
     reviewerAgreement:records.length?agreementCount/records.length:null,
     answerableQueries:answerable,noAnswerQueries:noAnswer,
+    distinctDocuments:documentIds.size,distinctWorks:workIds.size,distinctSources:sourceIds.size,
+    distinctAnnotators:annotatorIds.size,distinctAdjudicators:adjudicatorIds.size,
     byLanguageVariant:Object.freeze(Object.fromEntries([...byLocale].map(([key,value])=>[key,Object.freeze({...value})]))),
     limitations:Object.freeze([
       "El gold humano independiente mide recuperación de fragmentos candidatos y abstención; no demuestra comprensión narrativa general.",

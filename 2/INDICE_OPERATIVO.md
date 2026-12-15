@@ -1,3 +1,14 @@
+## DATA-184 — perfiles de entrenamiento neuronal ampliables (2026-12-15)
+
+- El ejecutor `scripts/train-data30-neural-motor.mjs` permite ampliar epochs, muestras por lote, límites por documento/locale/idioma, embedding, hidden size y contexto mediante variables de entorno validadas.
+- La configuración efectiva queda registrada en `report.json`; los checkpoints siguen siendo privados y recuperables.
+- Prueba de regresión: `tests/train-data30-neural-motor.test.mjs`, incluyendo valores predeterminados, evaluación held-out por 30/97 y reanudación.
+- Documentación y comando de perfil ampliado: [DATA-184](docs/DATA_184_NEURAL_TRAINING_BUDGET_PROFILES.md).
+- Commits: `64a467ee` (ejecutor), `4d24be88` (prueba), `a1deed0d` (documentación).
+- CI de Área 2→3 #49599763404 y transversal #49599763371: disparados por push; al registrar este índice siguen pendientes, no declararlos aprobados.
+
+---
+
 ## Incremento DATA-30 — resultados parciales de antecedentes pronominales (2026-12-04)
 
 - Los resultados agregan causas simultáneas de truncamiento en referencias y menciones nominales: `src/pronoun-antecedents.ts`.

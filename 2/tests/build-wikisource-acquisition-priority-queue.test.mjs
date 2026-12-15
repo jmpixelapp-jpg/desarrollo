@@ -40,7 +40,7 @@ test("prioritizes independent-work deficits ahead of page-only deficits", () => 
 
 test("rejects missing, negative, fractional and impossible counts", () => {
   const invalid = report();
-  delete invalid.worksByBaseLanguage.ta;
+  invalid.worksByBaseLanguage.ta = undefined;
   assert.throws(() => buildWikisourceAcquisitionPriorityQueue(invalid), /conteos ausentes o inválidos/u);
   const negative = report();
   negative.pagesByBaseLanguage.ta = -1;
@@ -116,5 +116,5 @@ test("rejects more independent works than pages", () => {
   const impossible = report();
   impossible.uniqueWorkCount = impossible.pageCount + 1;
   assert.throws(() => buildWikisourceAcquisitionPriorityQueue(impossible),
-    /obras no pueden superar/u);
+    /obras no puede superar/u);
 });

@@ -237,3 +237,31 @@ Se amplió la validación de entrada para aceptar los dos estados explícitos de
 Se añadió una prueba específica para el caso externo y se conserva la prueba de rechazo cuando cambia el conjunto retenido. La comparación informa diferencias de bits-per-byte; no prueba comprensión, fluidez ni calidad nativa.
 
 **Validación:** pendiente de CI sobre el nuevo HEAD.
+
+
+## DATA-205 — Tatoeba CC0 como fuente auxiliar del entrenador neuronal
+
+**Fecha:** 15 de diciembre de 2026
+
+Se conectó el JSONL privado preparado por el importador oficial Tatoeba CC0 al entrenador neuronal principal DATA-30. Antes de incorporarlo, el límite de entrenamiento vuelve a comprobar la aprobación vigente de la fuente, fecha de recuperación, CC0, tipo sentence, identidad numérica, URL oficial de la oración, hash SHA-256, ausencia de audio/metadatos de hablantes y versión única del lote.
+
+La ingesta comprueba que el tag declarado pertenece al catálogo exacto de DATA-30, descarta duplicados por ID y por texto/idioma contra el corpus original y las otras fuentes auxiliares, y asigna todos los registros aceptados exclusivamente a `train`. El informe distingue el número de documentos Tatoeba y su versión; no publica textos. El feed debe permanecer en un directorio privado con permisos restrictivos, no en Git ni en artefactos públicos.
+
+**Uso local (sin API key):** primero ejecutar la preparación oficial:
+
+```powershell
+npm run download:tatoeba-cc0-training -- --dataset-version=2026-12-15
+$env:DATA30_EXTERNAL_TATOEBA_CC0_FEED = "C:\ruta-privada\tatoeba-cc0\2026-12-15\prepared-training.jsonl"
+npm run train:data30-neural-motor
+```
+
+En Linux/macOS:
+
+```sh
+npm run download:tatoeba-cc0-training -- --dataset-version=2026-12-15
+DATA30_EXTERNAL_TATOEBA_CC0_FEED="$HOME/.private-training-corpus/tatoeba-cc0/2026-12-15/prepared-training.jsonl" npm run train:data30-neural-motor
+```
+
+La ruta de salida real del preparador depende de `AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT`; configurar la variable con la ruta exacta producida por el preparador. Tatoeba contiene oraciones, no textos narrativos largos: su inclusión amplía la exposición a frases y no se contabiliza como nuevos documentos narrativos originales del proyecto.
+
+**Validación:** se añadió una prueba de ingesta privada, deduplicación contra texto propio, procedencia CC0 y aislamiento train-only. El cambio queda sujeto a CI; no se declara validado ni se afirma que la fuente cubra 30 idiomas o 97 variantes hasta medir el recibo real de un feed adquirido.

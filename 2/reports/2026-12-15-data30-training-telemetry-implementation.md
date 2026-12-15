@@ -43,3 +43,19 @@ La ejecución multifuente `49490945931` permanecía en el paso de adquisición W
 ## Alcance
 
 Todos los archivos de esta contribución están bajo `2/`. No se modifican carpetas 1 o 3 ni workflows compartidos.
+
+## Verificación posterior
+
+La ejecución de integración `49491845680` terminó correctamente. Sus pasos confirmaron:
+- build independiente de carpeta 2;
+- auditoría de unión externa para 30 idiomas base;
+- build independiente de carpeta 3;
+- suite unitaria completa de carpeta 2;
+- suite unitaria de carpeta 3;
+- integración real carpeta 2 → carpeta 3.
+
+Esto valida esa revisión del código y el contrato compartido, pero no equivale a validar entrenamiento de modelo ni mejora lingüística.
+
+La ruta antigua de 35 páginas que conserva el workflow ya cuenta en `build-wikisource-neural-training-package.mjs` con una resolución de compatibilidad estricta: solo se permite si existe exactamente una adquisición privada preparada. Las pruebas cubren el caso único y rechazan releases ambiguos. Por tanto, no se añadió un alias inseguro ni se cambió el workflow compartido.
+
+La ejecución multifuente `49490945931` seguía en el paso de adquisición cuando se actualizó esta nota; su última marca de actualización no avanzaba y no había artefactos. El smoke training de la revisión más reciente seguía en cola. No se atribuye éxito de adquisición o entrenamiento a esas ejecuciones.

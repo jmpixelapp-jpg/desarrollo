@@ -192,10 +192,15 @@ export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument
         // documents that would overshoot a task's calibration prevalence.
         const nextSpanCount = selectedCalibrationSpans + candidateSpans;
         for (const task of TASKS) {
-          const prevalence = totalPositive[task] / totalPoolSpans;
-          const beforeError = Math.abs(selectedPositive[task] - prevalence * selectedCalibrationSpans);
-          const afterError = Math.abs(selectedPositive[task] + counts[task] - prevalence * nextSpanCount);
-          score += (beforeError - afterError) / Math.sqrt(Math.max(1, totalPositive[task]));
+          // Documents without text are valid for deterministic locale-only
+          // splitting. With no span evidence, drift is undefined rather than
+          // NaN; leave this task neutral and use the stable tie-breaker.
+          if (totalPoolSpans > 0) {
+            const prevalence = totalPositive[task] / totalPoolSpans;
+            const beforeError = Math.abs(selectedPositive[task] - prevalence * selectedCalibrationSpans);
+            const afterError = Math.abs(selectedPositive[task] + counts[task] - prevalence * nextSpanCount);
+            score += (beforeError - afterError) / Math.sqrt(Math.max(1, totalPositive[task]));
+          }
           if (calibrationWorkTarget[task] > selectedPositiveWorks[task] && counts[task] > 0) {
             // Calibration support is a minimum coverage constraint, not a
             // weak tie-breaker: satisfy available rare-task work targets before

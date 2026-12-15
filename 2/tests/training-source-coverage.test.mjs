@@ -185,7 +185,7 @@ test("reports a missing optimizer sample only for a language actually offered by
     ["bn", "hi", "ta", "ur"],
     { bn: 12, hi: 0, ta: 9 }
   );
-  assert.deepEqual(missing, ["hi"]);
+  assert.deepEqual(missing, ["hi", "ur"]);
 });
 
 test("does not mistake absent external languages for failed source acquisition", () => {

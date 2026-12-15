@@ -96,8 +96,7 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
  const checkpointOptions=(id)=>({checkpointId:id,
   ...(resume?{resumeCheckpoint:store.load(id+".epoch")??null}:{}),
   onEpochCheckpoint:checkpoint=>store.save(id+".epoch",checkpoint)});
- const mlp=trainNeuralSubwordLanguageModel(tokenizer,train,opts.mlp.checkpointing
-  ?{...opts.mlp,...checkpointOptions("data30-subword-mlp")}: {...opts.mlp,...checkpointOptions("data30-subword-mlp")});
+ const mlp=trainNeuralSubwordLanguageModel(tokenizer,train,{...opts.mlp,...checkpointOptions("data30-subword-mlp")});
  const transformer=trainNeuralSubwordTransformer(tokenizer,train,{...opts.transformer,...checkpointOptions("data30-subword-transformer")});
  const mlpVal=evaluateNeuralSubwordLanguageModel(tokenizer,mlp,validation,opts.evaluation),mlpTest=evaluateNeuralSubwordLanguageModel(tokenizer,mlp,testDocs,opts.evaluation);
  const trVal=evaluateNeuralSubwordTransformer(tokenizer,transformer,validation,opts.evaluation),trTest=evaluateNeuralSubwordTransformer(tokenizer,transformer,testDocs,opts.evaluation);
@@ -119,7 +118,10 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
   trainingPolicy:{trainingSources:[DATASET_ID],externalSourcesUsed:[],rawTextPublished:false,humanGold:false,productionEligible:false,
    data30OwnedCorpusEffect:"none; this run trains an experimental model checkpoint only"},
   targetCoverage:{baseLanguageCount:30,exactVariantTagCount:97,train:summarizeSplit(trainRows),validation:summarizeSplit(validationRows),test:summarizeSplit(testRows)},
-  tokenizer:{format:tokenizer.format,version:tokenizer.version,vocabularySize:tokenizer.vocabulary.length,mergeOperations:tokenizer.merges.length,
+  checkpointing:{enabled:true,resumeRequested:resume,storage:"private-output-directory",
+   mlp:{resumedFromEpoch:mlp.training.resumedFromEpoch,completedEpochs:mlp.training.completedEpochs},
+   transformer:{resumedFromEpoch:transformer.training.resumedFromEpoch,completedEpochs:transformer.training.completedEpochs}},
+  tokenizer:{format:tokenizer.format,version:tokenizer.version,vocabularySize:tokenizer.vocabulary.length,
    training:tokenizer.training,artifact:{file:"data30-tokenizer.json",sha256:tokenizerHash,bytes:Buffer.byteLength(tokenizerText+"\n","utf8")}},
   models:{
    subwordMlp:{format:mlp.format,version:mlp.version,architecture:mlp.architecture,training:mlp.training,validation:summarizeMetric(mlpVal),test:summarizeMetric(mlpTest),

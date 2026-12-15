@@ -180,7 +180,8 @@ export function trainNarrativeNeuralJointMemory(
       "La supervisión débil interna requiere procedencia original y regla trazable.");
     invariant(record.fragments.every((fragment:NarrativeNeuralMemoryFragment)=>typeof fragment.fragmentId==="string"&&fragment.fragmentId.length>0&&
       typeof fragment.text==="string"&&fragment.text.trim().length>0&&typeof fragment.sequenceIndex==="number"&&
-      Number.isSafeInteger(fragment.sequenceIndex)&&fragment.sequenceIndex>=0&&\n      ((fragment.sourceWorkId!==undefined&&fragment.sourceWorkId!==record.workId)||fragment.sequenceIndex<record.query.sequenceIndex)&&
+      Number.isSafeInteger(fragment.sequenceIndex)&&fragment.sequenceIndex>=0&&
+      ((fragment.sourceWorkId!==undefined&&fragment.sourceWorkId!==record.workId)||fragment.sequenceIndex<record.query.sequenceIndex)&&
       typeof fragment.answer==="boolean"&&fragment.candidate===true&&typeof fragment.evidenceId==="string"&&fragment.evidenceId.length>0&&
       (fragment.sourceWorkId===undefined||(typeof fragment.sourceWorkId==="string"&&fragment.sourceWorkId.length>0))&&
       (fragment.sourceSplit===undefined||fragment.sourceSplit===record.split))&&

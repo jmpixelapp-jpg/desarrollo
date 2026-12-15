@@ -84,9 +84,15 @@ function nll(rows:readonly {probability:number;answer:boolean}[]):number{
 function splitCalibrationQueries<T extends {queryId:string;fragments:readonly {answer:boolean}[]}>(records:readonly T[]):Readonly<{thresholdFit:readonly T[];promotionEvaluation:readonly T[];independent:boolean;method:string}>{
   const positive=records.filter(record=>record.fragments.some(fragment=>fragment.answer));
   const negative=records.filter(record=>!record.fragments.some(fragment=>fragment.answer));
-  if(positive.length<2||negative.length<2)return Object.freeze({
+  // Each disjoint fold must retain at least two independent queries of each
+  // answerability class. A one-query-per-class holdout is too noisy to screen
+  // promotion and a one-query-per-class fit fold makes threshold selection brittle.
+  const minimumQueriesPerClassPerFold=2;
+  if(positive.length<minimumQueriesPerClassPerFold*2||
+     negative.length<minimumQueriesPerClassPerFold*2)return Object.freeze({
     thresholdFit:Object.freeze([...records]),promotionEvaluation:Object.freeze([]),independent:false,
-    method:"insufficient-class-support-fail-closed"
+    method:"insufficient-class-support-fail-closed",
+    minimumQueriesPerClassPerFold
   });
   const hash=(value:string):number=>{
     let result=2166136261;
@@ -99,7 +105,8 @@ function splitCalibrationQueries<T extends {queryId:string;fragments:readonly {a
     ordered.forEach((record,index)=>(index%2===0?fit:holdout).push(record));
   }
   return Object.freeze({thresholdFit:Object.freeze(fit),promotionEvaluation:Object.freeze(holdout),
-    independent:true,method:"deterministic-query-hash-stratified-half-split-v1"});
+    independent:true,method:"deterministic-query-hash-stratified-half-split-v2",
+    minimumQueriesPerClassPerFold});
 }
 function selectCalibrationThreshold(rows:readonly {probability:number;answer:boolean}[]):number{
   if(rows.length===0||!rows.some(x=>x.answer)||!rows.some(x=>!x.answer))return 0.5;
@@ -360,6 +367,7 @@ export function trainNarrativeNeuralJointMemory(
     calibrationPromotionQueries:calibrationPartition.independent?promotionEvaluationRecords.length:0,
     calibrationPromotionIndependent:calibrationPartition.independent,
     calibrationPartitionMethod:calibrationPartition.method,
+    calibrationMinimumQueriesPerClassPerFold:calibrationPartition.minimumQueriesPerClassPerFold??2,
     calibrationMetricsAreInSample:!calibrationPartition.independent,
     candidatePromotion,
     baselineCalibration:Object.freeze({queries:promotionRecords.length,...baselineCalibrationMetrics,labelQuality,goldEvaluation:false}),

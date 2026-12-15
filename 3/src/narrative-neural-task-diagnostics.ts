@@ -83,11 +83,15 @@ export function diagnoseNarrativeNeuralTask(
   const predictedPositive=metrics.positivePrecision>0?truePositive/metrics.positivePrecision:0;
   const positivePrecisionLower95=wilsonLowerBound(truePositive,predictedPositive);
   const negativeSupport=metrics.examples-metrics.positiveSupport;
-  const balancedAccuracyStandardError=0.5*Math.sqrt(
-    metrics.positiveRecall*(1-metrics.positiveRecall)/Math.max(1,metrics.positiveSupport)+
-    negativeRecall*(1-negativeRecall)/Math.max(1,negativeSupport)
+  const positiveRecallLower95=wilsonLowerBound(
+    Math.round(truePositive),metrics.positiveSupport
   );
-  const balancedAccuracyLower95=Math.max(0,metrics.balancedAccuracy-Z_95*balancedAccuracyStandardError);
+  const negativeRecallLower95=wilsonLowerBound(
+    Math.round(negativeRecall*negativeSupport),negativeSupport
+  );
+  // A lower bound for balanced accuracy is the mean of the two class-recall
+  // lower bounds; this avoids treating a tiny point-estimate excess as signal.
+  const balancedAccuracyLower95=(positiveRecallLower95+negativeRecallLower95)/2;
   const positiveSignalDetected=predictedPositive>0&&
     positivePrecisionLower95>metrics.positivePrevalence&&metrics.positiveRecall>0;
   const balancedAccuracyAboveChance=balancedAccuracyLower95>0.5;

@@ -1365,6 +1365,41 @@
       "productRuntimeIntake": false,
       "evaluationUse": false,
       "trainingEligibility": "train-only-after-commit-tree-blob-and-record-gates"
+    },
+    {
+      "datasetId": "plug-ukrainian-historical",
+      "datasetUrl": "https://github.com/Dandelliony/pluperfect_grac",
+      "use": "metadata-only discovery and rights-screening candidate; no text acquisition or training",
+      "status": "candidate-metadata-only-pinned-inspection-pending",
+      "license": "CC-BY-4.0",
+      "attributionRequired": true,
+      "sourceRevision": "27e503ecc2b553d52bfc121b8320144bb25294d8",
+      "metadataFiles": [
+        {
+          "path": "PluG_metadata.psv",
+          "gitBlobSha1": "d3d4303030b5a0ddb0f5f42b519e8f1660daee67",
+          "maxBytes": 20971520
+        },
+        {
+          "path": "PluG2_metadata.psv",
+          "gitBlobSha1": "ba51dcc47c0ca5cda9cc6926ae5f32a6d62cb1d2",
+          "maxBytes": 20971520
+        }
+      ],
+      "metadataInspector": "scripts/inspect-plug-metadata.mjs",
+      "restrictions": [
+        "metadata-only until per-work rights are independently evaluated; never infer public-domain status from Date or Publication Year alone",
+        "Date and Publication Year are separate fields and must never be conflated",
+        "author birth year is not author death year and is not sufficient for a rights decision",
+        "records with missing author identity or birth metadata remain quarantined",
+        "records by authors born after 1900 require the source paper's additional death-before-1954 and non-repression checks, neither of which is established by the metadata fields alone",
+        "PluG2 Zhelekhivka orthography remains separately labelled and is not mapped to a modern regional language tag",
+        "CC BY 4.0 attribution, creator, title, source and modification notices must be preserved before any future text import",
+        "never count metadata rows as acquired text, prepared corpus, or optimizer-consumed samples"
+      ],
+      "data30InventoryEffect": "none",
+      "textAcquisitionEnabled": false,
+      "trainingEnabled": false
     }
   ],
   "storage": {

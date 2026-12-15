@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { annotateArea2OriginalWriting, hasNarrativeWeakSignal, rebalanceArea2OriginalWritingSplits } from "../dist/narrative-neural-corpus-supervision.js";
+import { annotateArea2OriginalWriting, hasNarrativeWeakSignal, rebalanceArea2OriginalWritingSplits, summarizeNarrativeWeakLabelSupportBySplit } from "../dist/narrative-neural-corpus-supervision.js";
 const valid = {
   documentId: "A2-DATA77-en-NOTICE-001", sourceId: "A2-DATA77-en-SOURCE-NOTICE-001",
   baseLanguage: "en", variantTag: "en", partition: "development", genre: "original-public-notice",
@@ -213,4 +213,29 @@ test("calibrates available sparse memory positives without consuming the five tr
   const countMemory=rows=>rows.filter(x=>hasNarrativeWeakSignal("memory",x.text)).length;
   assert.equal(countMemory(calibration),3);
   assert.equal(countMemory(training),5);
+});
+
+
+test("reports per-task label support and split drift without exposing text or selecting on test",()=>{
+  const rows=[
+    {task:"memory",label:"signal-present",provenance:{split:"train"}},
+    {task:"memory",label:"signal-absent",provenance:{split:"train"}},
+    {task:"memory",label:"signal-present",provenance:{split:"calibration"}},
+    {task:"memory",label:"signal-present",provenance:{split:"test"}},
+    {task:"memory",label:"signal-present",provenance:{split:"test"}},
+    {task:"causal",label:"signal-absent",provenance:{split:"train"}}
+  ];
+  const report=summarizeNarrativeWeakLabelSupportBySplit(rows);
+  const memory=report.byTask.memory;
+  assert.deepEqual(memory.train,{examples:2,positive:1,negative:1,positivePrevalence:0.5});
+  assert.deepEqual(memory.calibration,{examples:1,positive:1,negative:0,positivePrevalence:1});
+  assert.deepEqual(memory.test,{examples:2,positive:2,negative:0,positivePrevalence:1});
+  assert.equal(memory.calibrationToTrainPositivePrevalenceRatio,2);
+  assert.equal(memory.testToTrainPositivePrevalenceRatio,2);
+  assert.match(report.selectionUsage,/diagnostic-only/u);
+  assert.equal(JSON.stringify(report).includes("remembered"),false);
+  assert.equal(report.byTask.causal.train.positive,0);
+  assert.throws(()=>summarizeNarrativeWeakLabelSupportBySplit([
+    {task:"memory",label:"unknown",provenance:{split:"train"}}
+  ]),/Etiqueta débil inválida/u);
 });

@@ -101,9 +101,11 @@
       "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
       "rightsBasisSummary": "Candidate only. Italian Wikisource identifies Le avventure di Pinocchio by Carlo Collodi and dates the text to 1881–1883. Collodi died in 1890. Final admission requires exact page/revision metadata, verification of the transcription's page-specific license (the page metadata may differ from the wiki default), attribution handling and review of the exact edition's editorial layer. No text is downloaded and no training is authorized at discovery stage.",
       "chapterOrder": 1,
-      "expectedTranscriptionLicenseId": "CC-BY-SA-4.0",
+      "expectedTranscriptionLicenseId": "CC-BY-SA-3.0",
       "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review",
-      "trainingDecision": "hold-pending-exact-page-revision-license-and-per-work-rights-review"
+      "trainingDecision": "hold-pending-exact-page-revision-license-and-per-work-rights-review",
+      "declaredTranscriptionLicenseId": "CC-BY-SA-3.0",
+      "licenseEvidenceUrl": "https://it.wikisource.org/wiki/Le_avventure_di_Pinocchio"
     }
   ],
   "lastMetadataDiscoveryRequest": {

@@ -221,7 +221,8 @@ test("weak memory query retains the source sequence index when paragraph numberi
   const workId="sparse-sequence-index-work";
   const examples=[
     example(workId,"train",10,"Mara guarda la llave de bronce.",100),
-    example(workId,"train",40,"Mara recuerda la llave de bronce.",400)
+    example(workId,"train",40,"Mara recuerda la llave de bronce.",400),
+    example("sparse-sequence-distractor-work","train",5,"El violinista ensaya una melodía nueva.",50)
   ];
   const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples);
   assert.equal(result.records.length,1);

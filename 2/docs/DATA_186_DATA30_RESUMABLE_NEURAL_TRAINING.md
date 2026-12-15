@@ -58,4 +58,12 @@ La primera versión solo podía reanudar automáticamente si se configuraba una 
 
 La prueba de integración del entrenador ejecuta ahora dos invocaciones consecutivas contra el mismo directorio privado. La segunda debe recuperar los checkpoints de MLP y Transformer, informar `resumedFromEpoch` igual a `completedEpochs`, conservar exactamente el historial de pérdida y mantener el mismo recuento de documentos. Esto verifica el cableado real entre el entrenador, el almacén atómico y el formato de checkpoint, no solo las funciones aisladas del modelo.
 
-La prueba se ejecuta en CI mediante la suite de Folder 2. Hasta que el workflow del nuevo commit finalice, el cambio queda implementado pero no se declara aprobado.
+La suite de Folder 2 pasó en el workflow `49589491707` para el commit `f5d0c53c81cc37ea79d803ab05826d4922d82a87` (15-12-2026). El test adicional confirma que los dos archivos de checkpoint por época permanecen en el directorio privado, además de verificar la reanudación entre invocaciones.
+
+
+## DATA-191 — evidencia CI y artefactos de época persistentes
+
+**Implementación de prueba:** `0044faa6a0d9612fe3093dbadee62a7531c34ba3`  
+**Validación anterior completada:** workflow [49589491707](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49589491707), conclusión `success`, commit validado `f5d0c53c81cc37ea79d803ab05826d4922d82a87`.
+
+La prueba de integración exige ahora la presencia de ambos archivos `data30-subword-*-epochs.json` junto con tokenizer, modelos finales e informe. La comprobación anterior ya verificaba que la segunda invocación recupera las épocas completas y conserva idénticos los historiales de pérdida. El nuevo assert de persistencia se ejecuta en el siguiente workflow del commit de prueba; no se considera aprobado hasta que esa ejecución finalice.

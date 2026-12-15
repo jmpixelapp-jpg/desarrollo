@@ -47,3 +47,8 @@ La primera ejecución de la suite Folder 2 detectó que `Number(null)` convertí
 ## Estado
 
 **Implementación y pruebas añadidas; ejecución contra el origen y adquisición de texto todavía no acreditadas.** No se afirma aumento de cobertura entrenable, ni aprendizaje, ni mejora de calidad. El shard no está admitido para entrenamiento por este cambio.
+
+## Refuerzo del límite de memoria — 2026-12-15
+
+La lectura por stream ahora comprueba el tamaño del siguiente bloque antes de crear su copia en memoria. La regresión instrumenta `Buffer.from` y verifica que el bloque que excede 9 MiB provoca cancelación sin copiarse. Esto cubre el caso en que el servidor omite o falsea `Content-Length`.
+

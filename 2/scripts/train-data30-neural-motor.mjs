@@ -169,6 +169,14 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
  const transformer=trainNeuralSubwordTransformer(tokenizer,train,{...opts.transformer,encodedDocuments:encodedTrainingDocuments,
   checkpointId:transformerEpochCheckpointId,resumeCheckpoint:store.load(transformerEpochCheckpointId),
   onEpochCheckpoint:checkpoint=>store.save(transformerEpochCheckpointId,checkpoint)});
+ for(const [name,model] of [["MLP",mlp],["Transformer",transformer]]){
+  invariant(Object.keys(model.training.selectedSamplesByLanguage??{}).length===30&&
+   Object.values(model.training.selectedSamplesByLanguage).every(count=>count>0),
+   name+" optimizer samples do not cover all 30 base languages.");
+  invariant(Object.keys(model.training.selectedSamplesByLocale??{}).length===97&&
+   Object.values(model.training.selectedSamplesByLocale).every(count=>count>0),
+   name+" optimizer samples do not cover all 97 exact target variants.");
+ }
  const validationOptions={...opts.evaluation,encodedDocuments:encodedValidationDocuments};
  const testOptions={...opts.evaluation,encodedDocuments:encodedTestDocuments};
  const mlpVal=evaluateNeuralSubwordLanguageModel(tokenizer,mlp,validation,validationOptions),mlpTest=evaluateNeuralSubwordLanguageModel(tokenizer,mlp,testDocs,testOptions);

@@ -47,7 +47,7 @@ function publicationYear(value) {
   if (typeof value !== "string") return null;
   const normalized = value.trim();
   if (!normalized) return null;
-  const match = /^(\\d{4})(?:$|[-/T])/u.exec(normalized);
+  const match = /^(\d{4})(?:$|[-/T])/u.exec(normalized);
   if (!match) return null;
   const year = Number(match[1]);
   return year > 0 && year < 3000 ? year : null;

@@ -25,7 +25,7 @@ El comparador:
 1. Valida ambos informes y exige la misma huella held-out y arquitectura.
 2. Exige métricas presentes para 30 idiomas y 97 tags en ambos informes.
 3. Calcula delta de bits por byte general, por idioma y por variante; un delta negativo indica menor pérdida en el candidato.
-4. Cuenta idiomas y variantes que mejoran o empeoran.
+4. Cuenta idiomas y variantes que mejoran o empeoran; además devuelve `worstRegressions` ordenado por delta positivo descendente, para priorizar los retrocesos más graves sin inspeccionar texto.
 5. No modifica modelos, checkpoints ni informes originales.
 
 La prueba `tests/compare-data30-neural-runs.test.mjs` verifica mejora agregada y por locale, rechazo de particiones distintas y rechazo de cobertura incompleta. La prueba del entrenador también exige que cada informe incluya un fingerprint válido.

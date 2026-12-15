@@ -281,14 +281,16 @@ test("incremental chapter processing matches one continuous stream without repea
 
 test("carries recurrent memory state across chapters and rejects incompatible state",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:2,seed:51});
-  const first=model.advanceMemory("Mara encontró la carta y recordó la promesa.","es","es-ES");
-  const second=model.advanceMemory("Al día siguiente regresó a la casa.","es","es-ES",first);
+  const first=model.advanceMemory("Mara encontró la carta y recordó la promesa.","es","es-ES",undefined,"novel-001");
+  const second=model.advanceMemory("Al día siguiente regresó a la casa.","es","es-ES",first,"novel-001");
   const fresh=model.advanceMemory("Al día siguiente regresó a la casa.","es","es-ES");
   assert.equal(first.chaptersSeen,1);
   assert.equal(second.chaptersSeen,2);
   assert.ok(second.processedChunks>first.processedChunks);
   assert.notDeepEqual(second.hiddenState,fresh.hiddenState);
-  assert.throws(()=>model.advanceMemory("Otro capítulo.","es","es-MX",first),/no cubre/u);
+  assert.throws(()=>model.advanceMemory("Otro capítulo.","es","es-ES",first),/continuidad/u);
+  assert.throws(()=>model.advanceMemory("Otro capítulo.","es","es-ES",first,"another-novel"),/continuidad/u);
+  assert.throws(()=>model.advanceMemory("Otro capítulo.","es","es-MX",first,"novel-001"),/no cubre/u);
   assert.throws(()=>model.predictFromMemoryState("event",{...second,modelVersion:"0.0.0"}),/incompatible/u);
 });
 test("does not infer cross-language coverage from independent language and variant sets",()=>{
@@ -414,9 +416,9 @@ test("balances shared recurrent gradients across unevenly represented narrative 
 test("binds persistent narrative memory to the exact trained checkpoint, not only its semantic version",()=>{
   const first=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:6101});
   const second=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:6102});
-  const state=first.advanceMemory("Mara recordó la promesa.","es","es-ES");
+  const state=first.advanceMemory("Mara recordó la promesa.","es","es-ES",undefined,"model-a");
   assert.notEqual(first.memoryModelVersion,second.memoryModelVersion);
-  assert.throws(()=>second.advanceMemory("Mara volvió a casa.","es","es-ES",state),/no corresponde a este modelo/u);
+  assert.throws(()=>second.advanceMemory("Mara volvió a casa.","es","es-ES",state,"model-a"),/no corresponde a este modelo/u);
   assert.throws(()=>second.predictFromMemoryState("memory",state),/incompatible con el checkpoint/u);
 });
 
@@ -425,14 +427,14 @@ test("rejects forged or numerically impossible persistent recurrent memory state
   const model=NarrativeNeuralSequenceEngine.train(train,{
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:6103
   });
-  const state=model.advanceMemory("Mara recordó la promesa.","es","es-ES");
+  const state=model.advanceMemory("Mara recordó la promesa.","es","es-ES",undefined,"forged-state-story");
   const outOfRange={...state,hiddenState:state.hiddenState.map((value,index)=>index===0?1.001:value)};
-  assert.throws(()=>model.advanceMemory("Mara volvió a casa.","es","es-ES",outOfRange),
+  assert.throws(()=>model.advanceMemory("Mara volvió a casa.","es","es-ES",outOfRange,"forged-state-story"),
     /no corresponde a este modelo/u);
   assert.throws(()=>model.predictFromMemoryState("memory",outOfRange),
     /incompatible con el checkpoint/u);
   const inconsistentCounters={...state,processedChunks:0,chaptersSeen:2};
-  assert.throws(()=>model.advanceMemory("Mara volvió a casa.","es","es-ES",inconsistentCounters),
+  assert.throws(()=>model.advanceMemory("Mara volvió a casa.","es","es-ES",inconsistentCounters,"forged-state-story"),
     /no corresponde a este modelo/u);
   assert.throws(()=>model.predictFromMemoryState("unknown-task",state),
     /incompatible con el checkpoint/u);

@@ -25,6 +25,7 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
    assert.equal(Object.keys(model.training.samplesByLocale).length,97);
    assert.ok(Object.values(model.training.samplesByLanguage).every(count=>count>0));
    assert.ok(Object.values(model.training.samplesByLocale).every(count=>count>0));
+   assert.equal(new Set(Object.values(model.training.samplesByLanguage)).size,1);
   }
   assert.equal(r.models.subwordMlp.training.completedEpochs,2);assert.equal(r.models.subwordTransformer.training.completedEpochs,2);
   assert.equal(r.checkpointPolicy.enabled,true);assert.equal(r.checkpointPolicy.saveFrequency,"after-each-completed-epoch");

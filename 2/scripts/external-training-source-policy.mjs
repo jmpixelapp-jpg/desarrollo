@@ -315,7 +315,7 @@ export function assertArea2TatoebaPreparedRecords(records) {
         typeof record.datasetVersion !== "string" ||
         typeof record.languageTag !== "string" || !record.languageTag.trim() ||
         typeof record.baseLanguage !== "string" || !record.baseLanguage.trim() ||
-        typeof record.sourceRecordId !== "string" || !/^\\d+$/u.test(record.sourceRecordId) ||
+        typeof record.sourceRecordId !== "string" || ! /^\d+$/u.test(record.sourceRecordId) ||
         record.documentId !== "tatoeba-cc0-" + record.datasetVersion + "-" + record.sourceRecordId ||
         typeof record.text !== "string" || !record.text.trim() ||
         record.text !== record.text.normalize("NFC").trim()) {
@@ -330,7 +330,7 @@ export function assertArea2TatoebaPreparedRecords(records) {
     let url;
     try { url = new URL(record.sourceUrl); } catch { throw new Error("Prepared Tatoeba record has no valid source URL."); }
     if (url.protocol !== "https:" || url.hostname !== "tatoeba.org" ||
-        !/^\\/en\\/sentences\\/show\\/\\d+$/u.test(url.pathname) || url.search || url.hash ||
+        ! /^\/en\/sentences\/show\/\d+$/u.test(url.pathname) || url.search || url.hash ||
         url.pathname.split("/").at(-1) !== record.sourceRecordId) {
       throw new Error("Prepared Tatoeba source URL does not identify its exact official sentence.");
     }

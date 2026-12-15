@@ -103,7 +103,7 @@ export function evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(
     invariant(canonical(record.language)&&canonical(record.variant)&&canonical(record.query?.text)&&
       Number.isSafeInteger(record.query.sequenceIndex)&&record.query.sequenceIndex>0,
       "Consulta gold de memoria inválida.");
-    const normalizedQuery=record.query.text.normalize("NFKC").replace(/\\s+/gu," ").trim().toLocaleLowerCase(record.language);
+    const normalizedQuery=record.query.text.normalize("NFKC").replace(/\s+/gu," ").trim().toLocaleLowerCase(record.language);
     const queryIdentity=JSON.stringify([record.language,record.variant,p.workId,normalizedQuery]);
     invariant(!normalizedQueries.has(queryIdentity),
       "Consulta gold duplicada tras normalizar espacios, Unicode y mayúsculas dentro de la misma obra.");

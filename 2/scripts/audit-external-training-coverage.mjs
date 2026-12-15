@@ -635,22 +635,30 @@ function validateWikisourcePrivateRecord(record,datasetVersion,targetByTag,lineN
  if(editionBase!==record.baseLanguage){
   fail("Wikisource sourceEdition no pertenece al idioma base del tag (línea "+lineNumber+").");
  }
+ let variantReviewMethod=null;
  if(record.languageTag!==record.baseLanguage){
   const review=metadata.variantReview;
-  if(!isPlainRecord(review)||review.status!=="approved"||
-     review.languageTag!==record.languageTag||
-     review.method!=="human-native-language-review"||
-     !validSafeReference(review.reviewerReference)||!validDate(review.reviewedAt)||
-     !isHttps(review.evidenceUrl)||typeof review.evidenceReference!=="string"||
-     !review.evidenceReference.trim()||
-     metadata.variantReviewAssurance!=="operator-attested-not-authenticated"){
-   fail("Wikisource requiere revisión humana independiente del tag regional exacto (línea "+lineNumber+").");
+  const commonReviewValid=isPlainRecord(review)&&review.status==="approved"&&
+   review.languageTag===record.languageTag&&validSafeReference(review.reviewerReference)&&
+   validDate(review.reviewedAt)&&isHttps(review.evidenceUrl)&&
+   typeof review.evidenceReference==="string"&&review.evidenceReference.trim();
+  const humanReview=commonReviewValid&&review.method==="human-native-language-review"&&
+   metadata.variantReviewAssurance==="operator-attested-not-authenticated";
+  const assistantAiReview=commonReviewValid&&review.method==="assistant-ai-locale-evidence-review"&&
+   review.reviewerReference==="assistant-ai"&&review.sourceEdition===sourceEdition&&
+   review.sourceEditionLanguageTag===record.languageTag&&review.confidence==="high"&&
+   typeof review.jurisdiction==="string"&&review.jurisdiction.trim().length>0&&
+   typeof review.reviewBasis==="string"&&review.reviewBasis.trim().length>0&&
+   metadata.variantReviewAssurance==="assistant-ai-locale-reviewed-not-human-speaker-certification";
+  if(!humanReview&&!assistantAiReview){
+   fail("Wikisource requiere revisión humana o revisión IA de evidencia regional exacta, con garantía explícita y confianza alta (línea "+lineNumber+").");
   }
+  variantReviewMethod=humanReview?"human-native-language-review":"assistant-ai-locale-evidence-review";
  }else if(metadata.variantReview!==null&&metadata.variantReview!==undefined){
   fail("Wikisource no debe aplicar una atestación regional a un tag base (línea "+lineNumber+").");
  }
  return {baseLanguage:target.baseLanguage,languageTag:target.languageTag,sourceEdition,pageId:metadata.pageId,
-  revisionId:metadata.revisionId,sourceRecordId:record.sourceRecordId,textSha256:record.textSha256};
+  revisionId:metadata.revisionId,sourceRecordId:record.sourceRecordId,textSha256:record.textSha256,variantReviewMethod};
 }
 function emptyWikisourceCoverage(targetCatalog){
  const languages=[...targetCatalog.packages.keys()].sort();
@@ -662,7 +670,8 @@ function emptyWikisourceCoverage(targetCatalog){
   documentsByBaseLanguage:Object.fromEntries(languages.map(language=>[language,0])),
   representedTargetTags:[],representedTagCount:0,missingTargetTags:tags,missingTagCount:tags.length,
   documentsByTargetTag:Object.fromEntries(tags.map(tag=>[tag,0])),
-  regionalVariantAttestedDocuments:0,preparedDatasetVersions:[],
+  documentsByTargetTagReviewMethod:Object.fromEntries(tags.map(tag=>[tag,{human:0,assistantAi:0}])),
+  regionalVariantAttestedDocuments:0,regionalVariantReviewMethods:{human:0,assistantAi:0},preparedDatasetVersions:[],
   sourceTextIncludedInReport:false,sourceRecordIdsIncluded:false,sourceHashesIncluded:false,
   data30InventoryEffect:"none",productCorpusEffect:"none",trainingStatus:"auxiliary-only"
  };
@@ -696,9 +705,11 @@ async function readWikisourcePrivateCoverage(source,targetCatalog,privateTrainin
  const targetByTag=new Map(targetCatalog.targets.map(item=>[item.languageTag,item]));
  const documentsByBaseLanguage=Object.fromEntries(languages.map(language=>[language,0]));
  const documentsByTargetTag=Object.fromEntries(targetTags.map(tag=>[tag,0]));
+ const documentsByTargetTagReviewMethod=Object.fromEntries(targetTags.map(tag=>[tag,{human:0,assistantAi:0}]));
  const seenDocumentIds=new Set(),seenSourceRecordIds=new Set(),seenPageRevisions=new Map(),seenTextHashes=new Map();
  const preparedDatasetVersions=[];
  let acceptedDocuments=0,regionalVariantAttestedDocuments=0;
+ const regionalVariantReviewMethods={human:0,assistantAi:0};
  const versionEntries=await readdir(datasetPath,{withFileTypes:true});
  for(const entry of versionEntries.sort((a,b)=>a.name.localeCompare(b.name))){
   if(entry.isSymbolicLink())fail("no se admiten enlaces simbólicos en snapshots Wikisource.");
@@ -751,7 +762,12 @@ async function readWikisourcePrivateCoverage(source,targetCatalog,privateTrainin
    documentsByTargetTag[validated.languageTag]+=1;
    acceptedDocuments+=1;
    versionAccepted+=1;
-   if(validated.languageTag!==validated.baseLanguage)regionalVariantAttestedDocuments+=1;
+   if(validated.languageTag!==validated.baseLanguage){
+    regionalVariantAttestedDocuments+=1;
+    const method=validated.variantReviewMethod==="human-native-language-review"?"human":"assistantAi";
+    regionalVariantReviewMethods[method]+=1;
+    documentsByTargetTagReviewMethod[validated.languageTag][method]+=1;
+   }
   }
   if(versionAccepted>0)preparedDatasetVersions.push({datasetVersion:entry.name,acceptedDocuments:versionAccepted});
  }
@@ -767,7 +783,7 @@ async function readWikisourcePrivateCoverage(source,targetCatalog,privateTrainin
   documentsByBaseLanguage,
   representedTargetTags,representedTagCount:representedTargetTags.length,
   missingTargetTags,missingTagCount:missingTargetTags.length,
-  documentsByTargetTag,regionalVariantAttestedDocuments,
+  documentsByTargetTag,documentsByTargetTagReviewMethod,regionalVariantAttestedDocuments,regionalVariantReviewMethods,
   preparedDatasetVersions,
   sourceTextIncludedInReport:false,sourceRecordIdsIncluded:false,sourceHashesIncluded:false,
   data30InventoryEffect:"none",productCorpusEffect:"none",trainingStatus:"auxiliary-only"
@@ -852,7 +868,10 @@ function buildExternalSourceCoverageMatrix(targetCatalog,tatoeba,commonVoice,com
    wikimediaWikisource:{
     localImportStatus:wikisource.importStatus,
     acceptedDocumentsForExactTag:wikisourceDocuments,
-    tagReviewStatus:wikisourceDocuments>0?"explicit-human-variant-review-present":"not-received"
+    tagReviewStatus:wikisourceDocuments===0?"not-received":
+     (wikisource.documentsByTargetTagReviewMethod?.[target.languageTag]?.assistantAi??0)>0?
+      "assistant-ai-locale-evidence-reviewed-not-human-certified":"explicit-human-variant-review-present",
+    tagReviewMethods:wikisource.documentsByTargetTagReviewMethod?.[target.languageTag]??{human:0,assistantAi:0}
    },
    exactTagDocumentCounts:{
     tatoeba:null,
@@ -882,7 +901,8 @@ function buildExternalSourceCoverageMatrix(targetCatalog,tatoeba,commonVoice,com
    tatoebaCountsAreBaseLanguageOnly:true,
    commonVoiceCatalogueEvidenceDoesNotMeanDownloadedOrImported:true,
    pleiasTagCountsRequireAnAttestedPrivatePreparationReport:true,
-   wikisourceRegionalTagsRequirePerWorkHumanVariantReview:true,
+   wikisourceRegionalTagsRequirePerWorkHumanOrAiEvidenceReview:true,
+   assistantAiLocaleReviewIsNotHumanNativeSpeakerCertification:true,
    absentMeansAbsentFromThisSourceSnapshotOnly:true
   },
   summary:{

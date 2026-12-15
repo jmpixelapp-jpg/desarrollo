@@ -114,10 +114,13 @@ test("DATA-30 tiny causal self-attention Transformer trains BPE IDs and generate
   assert.ok(Object.values(byVariant).every(metric => metric.samples === 32),
     "Transformer variant calibration must consume more than the previous eight-sample default");
   const generated = generateNeuralSubwordTransformerText(tokenizer, model, "A traveller", {
-    maxTokens: 16, temperature: 0.85, seed: 30121027
+    minTokens: 4, maxTokens: 16, temperature: 0.85, seed: 30121027
   });
   assert.ok(generated.startsWith("A traveller"));
   assert.ok(generated.length > "A traveller".length);
+  assert.throws(() => generateNeuralSubwordTransformerText(tokenizer, model, "A traveller", {
+    minTokens: 17, maxTokens: 16
+  }), /minTokens/u);
 });
 
 
@@ -169,6 +172,16 @@ test("BPE MLP and Transformer balance licensed feeds against project shards per 
     assert.deepEqual(model.training.samplesByLanguage, { en: 50, es: 50 });
     assert.equal(Object.values(model.training.samplesBySourceFamily)
       .reduce((sum, count) => sum + count, 0), 100);
+    assert.equal(Object.values(model.training.selectedSamplesBySource)
+      .reduce((sum, count) => sum + count, 0), 100);
+    assert.ok(model.training.selectedSamplesBySource["tatoeba-cc0"] > 0);
+    assert.ok(Object.keys(model.training.selectedSamplesBySource).some(source => source.startsWith("AREA2-")));
+    assert.equal(Object.values(model.training.selectedSamplesBySourceAndLanguage)
+      .reduce((sum, sources) => sum + Object.values(sources).reduce((a,n)=>a+n,0), 0), 100);
+    for (const language of ["en","es"]) {
+      assert.equal(Object.values(model.training.selectedSamplesBySourceAndLanguage[language])
+        .reduce((a,n)=>a+n,0), 50);
+    }
     assert.ok(Math.abs(model.training.samplesBySourceFamily["licensed-external"] -
       model.training.samplesBySourceFamily["project-original"]) <= 4,
     "family totals may differ by at most one odd locale quota per base language");
@@ -316,17 +329,17 @@ test("DATA-30 only requires source-family admission when family balancing is ena
     { language: "en", variant: "en-US", text: "A short archival account. ".repeat(20), split: "train", sourceId: "unclassified-fixture" }
   ];
   const tokenizer = trainMultilingualSubwordTokenizer(train, {
-    maxVocabulary: 100, maxMergeOperations: 4, minPairFrequency: 2
+    maxVocabulary: 300, maxMergeOperations: 4, minPairFrequency: 2
   });
   assert.doesNotThrow(() => trainNeuralSubwordLanguageModel(tokenizer, train, {
     embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 1,
-    maxSamples: 16, perDocumentLimit: 8, perLocaleSampleLimit: 8,
-    perLanguageSampleLimit: 8, seed: 30121128, balanceSourceFamilies: false
+    maxSamples: 128, perDocumentLimit: 128, perLocaleSampleLimit: 128,
+    perLanguageSampleLimit: 128, seed: 30121128, balanceSourceFamilies: false
   }));
   assert.throws(() => trainNeuralSubwordLanguageModel(tokenizer, train, {
     embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 1,
-    maxSamples: 16, perDocumentLimit: 8, perLocaleSampleLimit: 8,
-    perLanguageSampleLimit: 8, seed: 30121128, balanceSourceFamilies: true
+    maxSamples: 128, perDocumentLimit: 128, perLocaleSampleLimit: 128,
+    perLanguageSampleLimit: 128, seed: 30121128, balanceSourceFamilies: true
   }), /sin admisión explícita para entrenamiento/u);
 });
 

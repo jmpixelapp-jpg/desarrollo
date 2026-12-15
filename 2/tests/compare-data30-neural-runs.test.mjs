@@ -60,3 +60,11 @@ test("paired neural comparison ranks the strongest language and variant regressi
   assert.equal(result.byLanguage.regressed,2);
   assert.equal(result.byVariant.regressed,2);
 });
+
+test("paired neural comparison accepts approved external train-only baselines with identical held-out data",()=>{
+  const baseline=report(5.4),candidate=report(5.2);
+  baseline.status="experimental-trained-owned-original-plus-approved-external-training";
+  const result=compareData30NeuralRuns(baseline,candidate);
+  assert.equal(result.sameHeldOutDocuments,true);
+  assert.equal(result.overall.direction,"improved");
+});

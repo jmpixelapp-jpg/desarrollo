@@ -295,8 +295,40 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
     }
     if (!added) break;
   }
+  const selectedSamplesByLanguage = {};
+  const selectedSamplesByLocale = {};
+  const selectedSamplesBySourceFamily = {};
+  const selectedSamplesBySourceFamilyAndLanguage = {};
+  const selectedSamplesBySource = {};
+  const selectedSamplesBySourceAndLanguage = {};
+  for (const sample of selected) {
+    const language = sample.locale.split("/", 1)[0];
+    const source = typeof sample.source === "string" && sample.source.length > 0 ? sample.source : "unspecified";
+    selectedSamplesBySource[source] = (selectedSamplesBySource[source] ?? 0) + 1;
+    if (!selectedSamplesBySourceAndLanguage[language]) selectedSamplesBySourceAndLanguage[language] = {};
+    selectedSamplesBySourceAndLanguage[language][source] =
+      (selectedSamplesBySourceAndLanguage[language][source] ?? 0) + 1;
+    selectedSamplesByLanguage[language] = (selectedSamplesByLanguage[language] ?? 0) + 1;
+    selectedSamplesByLocale[sample.locale] = (selectedSamplesByLocale[sample.locale] ?? 0) + 1;
+    let family = "unclassified";
+    try { family = getNeuralCharacterSourceFamily(sample.source); } catch {}
+    selectedSamplesBySourceFamily[family] = (selectedSamplesBySourceFamily[family] ?? 0) + 1;
+    if (!selectedSamplesBySourceFamilyAndLanguage[language]) selectedSamplesBySourceFamilyAndLanguage[language] = {};
+    selectedSamplesBySourceFamilyAndLanguage[language][family] =
+      (selectedSamplesBySourceFamilyAndLanguage[language][family] ?? 0) + 1;
+  }
   return {
     samples: selected,
+    selectedSamplesByLanguage: Object.fromEntries(Object.entries(selectedSamplesByLanguage).sort()),
+    selectedSamplesByLocale: Object.fromEntries(Object.entries(selectedSamplesByLocale).sort()),
+    selectedSamplesBySourceFamily: Object.fromEntries(Object.entries(selectedSamplesBySourceFamily).sort()),
+    selectedSamplesBySourceFamilyAndLanguage: Object.fromEntries(Object.entries(selectedSamplesBySourceFamilyAndLanguage)
+      .sort(([a],[b])=>a.localeCompare(b)).map(([language,families])=>
+        [language,Object.fromEntries(Object.entries(families).sort())])),
+    selectedSamplesBySource: Object.fromEntries(Object.entries(selectedSamplesBySource).sort()),
+    selectedSamplesBySourceAndLanguage: Object.fromEntries(Object.entries(selectedSamplesBySourceAndLanguage)
+      .sort(([a],[b])=>a.localeCompare(b)).map(([language,sources])=>
+        [language,Object.fromEntries(Object.entries(sources).sort())])),
     availableSamplesByLanguage,
     localeCountByLanguage: Object.fromEntries([...localeCountByLanguage].sort((a,b)=>a[0].localeCompare(b[0]))),
     sourceFamilyBucketCountByLanguage: Object.fromEntries([...sourceFamilyBucketCountByLanguage]
@@ -538,6 +570,12 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
       tokenizedTokensByLanguage,
       samples: samples.length,
       availableSamplesByLanguage: sampleSelection.availableSamplesByLanguage,
+      selectedSamplesByLanguage: sampleSelection.selectedSamplesByLanguage,
+      selectedSamplesByLocale: sampleSelection.selectedSamplesByLocale,
+      selectedSamplesBySourceFamily: sampleSelection.selectedSamplesBySourceFamily,
+      selectedSamplesBySourceFamilyAndLanguage: sampleSelection.selectedSamplesBySourceFamilyAndLanguage,
+      selectedSamplesBySource: sampleSelection.selectedSamplesBySource,
+      selectedSamplesBySourceAndLanguage: sampleSelection.selectedSamplesBySourceAndLanguage,
       localeCountByLanguage: sampleSelection.localeCountByLanguage,
       sourceFamilyBucketCountByLanguage: sampleSelection.sourceFamilyBucketCountByLanguage,
       commonLanguageSampleQuota: sampleSelection.commonLanguageQuota,
@@ -930,6 +968,12 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
       tokenizedTokensByLanguage,
       samples: samples.length,
       availableSamplesByLanguage: sampleSelection.availableSamplesByLanguage,
+      selectedSamplesByLanguage: sampleSelection.selectedSamplesByLanguage,
+      selectedSamplesByLocale: sampleSelection.selectedSamplesByLocale,
+      selectedSamplesBySourceFamily: sampleSelection.selectedSamplesBySourceFamily,
+      selectedSamplesBySourceFamilyAndLanguage: sampleSelection.selectedSamplesBySourceFamilyAndLanguage,
+      selectedSamplesBySource: sampleSelection.selectedSamplesBySource,
+      selectedSamplesBySourceAndLanguage: sampleSelection.selectedSamplesBySourceAndLanguage,
       localeCountByLanguage: sampleSelection.localeCountByLanguage,
       sourceFamilyBucketCountByLanguage: sampleSelection.sourceFamilyBucketCountByLanguage,
       commonLanguageSampleQuota: sampleSelection.commonLanguageQuota,
@@ -1070,6 +1114,13 @@ export function generateNeuralSubwordTransformerText(tokenizer, model, prompt, o
   assert(model?.format === "data30-neural-subword-transformer" && model.tokenizerVersion === tokenizer.version,
     "Transformer o tokenizador incompatible.");
   const maxTokens = options.maxTokens ?? 48, temperature = options.temperature ?? 0.85;
+  const minTokens = options.minTokens ?? 1;
+  assert(Number.isSafeInteger(maxTokens) && maxTokens >= 1 && maxTokens <= 4096,
+    "maxTokens debe ser un entero entre 1 y 4096.");
+  assert(Number.isSafeInteger(minTokens) && minTokens >= 0 && minTokens <= maxTokens,
+    "minTokens debe ser un entero entre 0 y maxTokens.");
+  assert(Number.isFinite(temperature) && temperature > 0 && temperature <= 5,
+    "temperature debe estar entre 0 y 5.");
   const encoded = encodeMultilingualSubwordText(tokenizer, prompt, { addSpecialTokens: false });
   let context = Array.from({ length: model.contextLength }, (_, i) =>
     encoded[encoded.length - model.contextLength + i] ?? BOS);
@@ -1080,7 +1131,7 @@ export function generateNeuralSubwordTransformerText(tokenizer, model, prompt, o
     const scaled = new Float64Array(probabilities.length);
     let total = 0;
     for (let i = 0; i < probabilities.length; i += 1) {
-      scaled[i] = i === BOS || i === 1 || (i === EOS && generated.length === 0)
+      scaled[i] = i === BOS || i === 1 || (i === EOS && generated.length < minTokens)
         ? 0 : Math.pow(probabilities[i], 1 / temperature);
       total += scaled[i];
     }

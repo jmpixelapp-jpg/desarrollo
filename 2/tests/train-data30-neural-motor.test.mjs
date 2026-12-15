@@ -197,6 +197,8 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
    const training=r.models[name].training;
    assert.equal(Object.values(training.selectedSamplesBySourceFamily).reduce((a,n)=>a+n,0),training.samples);
    assert.equal(Object.keys(training.selectedSamplesBySourceFamilyAndLanguage).length,30);
+   assert.equal(Object.values(training.selectedSamplesBySource).reduce((a,n)=>a+n,0),training.samples);
+   assert.equal(Object.values(training.selectedSamplesBySourceAndLanguage).reduce((a,sources)=>a+Object.values(sources).reduce((x,n)=>x+n,0),0),training.samples);
    assert.ok(Object.values(training.selectedSamplesBySourceFamilyAndLanguage).every(families=>
     Object.values(families).reduce((a,n)=>a+n,0)>0));
   }

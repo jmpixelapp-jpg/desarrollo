@@ -102,3 +102,20 @@ Puede ayudar a preparar/evaluar tareas paralelas, pero no reemplaza corpus monol
 - https://huggingface.co/datasets/PleIAs/Ukrainian-CulturalHeritage-Books
 - https://huggingface.co/datasets/disco-jack-basement/byob-pd-book-corpus
 - https://opus.nlpl.eu/datasets/SUMMA
+
+## 2.5 PluG: inspección técnica de metadatos, sin descarga de textos — 2026-12-15
+
+Se verificó directamente el repositorio público `Dandelliony/pluperfect_grac` y se fijó la revisión `27e503ecc2b553d52bfc121b8320144bb25294d8`. El árbol GitHub consultado devolvió 59.013 entradas y marcó `truncated=true`; por ello no se afirma que el inventario completo de archivos haya sido recorrido. Sí se identificaron dos archivos raíz de metadatos con blobs Git verificables:
+
+- `PluG_metadata.psv`: 18.513.955 bytes; Git blob SHA-1 `d3d4303030b5a0ddb0f5f42b519e8f1660daee67`.
+- `PluG2_metadata.psv`: 17.473.448 bytes; Git blob SHA-1 `ba51dcc47c0ca5cda9cc6926ae5f32a6d62cb1d2`.
+
+Se incorporó `scripts/inspect-plug-metadata.mjs` y el comando `npm run inspect:plug-metadata`. El inspector descarga únicamente esos metadatos desde la revisión fijada, aplica límite de 20 MiB por archivo, valida el Git blob SHA-1 antes de analizarlos y emite agregados sin rutas/textos de obras. No descarga archivos de texto ni genera recibos de adquisición. La prueba `tests/inspect-plug-metadata.test.mjs` cubre PSV con delimitadores y saltos de línea entrecomillados, columnas duplicadas, filas malformadas, separación de fechas y hashes fijados.
+
+**Hallazgo importante de esquema:** los metadatos contienen columnas separadas `Date` y `Publication Year`. Una fila observada tiene `Date=1816` y `Publication Year=1969`; por tanto no deben tratarse como el mismo concepto ni usarse indistintamente para justificar dominio público. También existe `Author 1 Birthday`, pero no es una fecha de fallecimiento. El artículo describe excepciones para autores nacidos después de 1900 solo cuando murieron antes de 1954 y no fueron víctimas de represión política; los campos de metadatos por sí solos no prueban ambas condiciones. Los registros anónimos o con autoría/fechas incompletas deben quedar en cuarentena.
+
+PluG y PluG2 se registraron en `data/external-training-sources/registry.json` como `candidate-metadata-only-pinned-inspection-pending`: licencia declarada CC BY 4.0, atribución obligatoria, importación de textos deshabilitada, entrenamiento deshabilitado y efecto nulo sobre inventario DATA-30. PluG2 conserva ortografía Zhelekhivka separada; no se transforma en una variante regional moderna por inferencia.
+
+**Ejecución pendiente:** el inspector aún no se ha ejecutado en el runner del proyecto contra ambos archivos completos. Hasta que esa ejecución valide ambos blobs y produzca agregados, no se informan conteos reales de filas ni documentos elegibles. No se ha descargado ni admitido ningún texto PluG.
+
+Fuentes: artículo de datos y método de PluG (Shvedova y Lukashevskyi, 2026), repositorio público fijado y sus metadatos PSV. La licencia del conjunto no sustituye el control de derechos por obra y autor.

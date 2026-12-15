@@ -217,14 +217,14 @@ async function privateOutput(requested,root){const path=resolve(requested);
  const actual=await realpath(path);invariant(!within(resolve(root),actual),"neural artifacts must stay outside the repository.");
  if(process.platform!=="win32")invariant(((await lstat(actual)).mode&0o077)===0,"neural artifact directory must be private.");
  return {path:actual,autoCreated:false};}
-export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documents,targetCatalog,outputDirectory,trainingOptions={},externalCommonVoiceFeedPath=process.env.DATA30_EXTERNAL_COMMON_VOICE_FEED,externalIndicCorpV2=process.env.DATA30_EXTERNAL_INDICCORP_V2==="1"}={}){
+export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documents,targetCatalog,outputDirectory,trainingOptions={},externalCommonVoiceFeedPath=process.env.DATA30_EXTERNAL_COMMON_VOICE_FEED,externalIndicCorpV2=process.env.DATA30_EXTERNAL_INDICCORP_V2==="1",indicCorpPrepareImpl=prepareIndicCorpV2TrainingCorpus}={}){
  const targets=targetCatalog??await loadArea2SourceCorpusTargetCatalog(),source=documents??await loadData30OriginalDocuments({root,targetCatalog:targets});
  const split=rebalanceData30OriginalWritingSplits(source,targets),trainRows=split.filter(x=>x.split==="train"),
   validationRows=split.filter(x=>x.split==="validation"),testRows=split.filter(x=>x.split==="test");
  const mapDoc=d=>({text:d.text.normalize("NFC"),language:d.baseLanguage,variant:d.variantTag,split:d.split,
   documentId:d.documentId,sourceId:DATASET_ID,sourceVersion:"1.0.0",sourceLicense:"project-original-no-third-party",provenanceId:d.sourceId});
  const projectTrain=trainRows.map(mapDoc),validation=validationRows.map(mapDoc),testDocs=testRows.map(mapDoc);
- const indicFeed=await loadData30IndicCorpV2TrainingDocuments({enabled:externalIndicCorpV2,targetCatalog:targets,ownedDocuments:source});
+ const indicFeed=await loadData30IndicCorpV2TrainingDocuments({enabled:externalIndicCorpV2,targetCatalog:targets,ownedDocuments:source,prepareImpl:indicCorpPrepareImpl});
  const externalFeed=await loadData30CommonVoiceTrainingFeed({feedPath:externalCommonVoiceFeedPath,root,targetCatalog:targets,ownedDocuments:[...source,...indicFeed.documents]});
  const externalTrainingDocuments=[...indicFeed.documents,...externalFeed.documents];
  const train=[...projectTrain,...externalTrainingDocuments];

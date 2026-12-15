@@ -10,9 +10,11 @@ El entrenamiento del motor neuronal independiente ahora valida el recibo de mues
 Al terminar cada entrenamiento exige:
 - 30 idiomas base con al menos una muestra consumida por idioma;
 - 97 etiquetas de variante exacta con al menos una muestra consumida por variante;
-- que los contadores provengan de `training.samplesByLanguage` y `training.samplesByLocale` del propio modelo.
+- que las claves consumidas coincidan exactamente con el registro canónico de 30 idiomas y 97 etiquetas (no basta con que haya 30/97 claves arbitrarias);
+- que todos los contadores sean enteros positivos;
+- que la suma por idioma y la suma por variante coincidan ambas con `training.samples` del modelo.
 
-La prueba de integración del motor comprueba explícitamente esos contadores para ambos modelos. Si una variante existe en el corpus pero el sampler no la utiliza, la ejecución falla y no publica un recibo de entrenamiento que aparente cobertura completa. Además, exige que los 30 idiomas base reciban exactamente el mismo número de muestras en cada modelo. El recibo informa el mínimo y máximo consumido por variante, sin imponer igualdad artificial entre variantes con distinta disponibilidad documental.
+La prueba de integración del motor comprueba explícitamente esos contadores para ambos modelos y su reconciliación con el total de muestras entrenadas. Si una variante existe en el corpus pero el sampler no la utiliza, la ejecución falla y no publica un recibo de entrenamiento que aparente cobertura completa. Además, exige que los 30 idiomas base reciban exactamente el mismo número de muestras en cada modelo. El recibo informa el mínimo y máximo consumido por variante, sin imponer igualdad artificial entre variantes con distinta disponibilidad documental.
 
 ## Por qué importa
 
@@ -32,4 +34,12 @@ Los cambios de código se registraron en:
 - `74b4881f9a40722e0e391f8c4e33cb93d5edeea5` — guardia de cobertura consumida en el entrenador.
 - `ceab4623e619d0c16eac4a3d3af2570feb6fc310` — prueba de integración para ambos modelos.
 
-La validación de GitHub Actions para estos commits queda pendiente hasta que terminen los workflows del nuevo head. No se declara aprobada todavía.
+## Endurecimiento adicional (15-12-2026)
+
+El commit `9b66483290996027e1190ce73d6800699f9adb94` hace que el recibo compare las claves con el registro exacto y reconcilie ambas sumas con el total real de muestras del modelo. El commit `8c8332904082e8c31958bb78a756223040dc0225` añade regresiones para conjuntos exactos, contadores enteros y sumas reconciliadas.
+
+## Estado de validación
+
+La integración de carpeta 2/3 y la integración de contratos aprobaron en el commit anterior `7bba7c4d2f36b62b192e4240a166e8e0b1358b47`. Los nuevos cambios generan una nueva ejecución y aún no se deben considerar validados.
+
+Nota de CI: el workflow llamado `DATA-30 autoregressive neural LM smoke training` ejecuta `train-neural-character-language-model.mjs` con datos DATA-77 y variable privada COMPRENSION30; no ejecuta `train-data30-neural-motor.mjs` ni prueba el MLP/Transformer subword propio descrito aquí. La cobertura de este motor debe venir de la suite de pruebas de carpeta 2 o de un smoke workflow específico. No se atribuye el resultado DATA-77 a DATA-30.

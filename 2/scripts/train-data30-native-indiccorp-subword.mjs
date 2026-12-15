@@ -71,7 +71,7 @@ export async function runData30NativeIndicCorpTraining({ outputDirectory, traini
     text: row.text.normalize("NFC"), language: row.language, variant: row.variant,
     split: "train", documentId: row.documentId, sourceId: SOURCE_ID,
     sourceVersion: DATASET_VERSION, sourceLicense: "cc0-1.0",
-    sourceRecordId: row.sourceRecordId, sourceTextSha256: row.textSha256
+    sourceRecordId: row.sourceRecordId, sourceSha256: row.textSha256
   }));
   const train = [...ownedTrain, ...externalTrain];
   invariant(new Set(train.map(row => row.documentId)).size === train.length,

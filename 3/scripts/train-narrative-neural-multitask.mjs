@@ -209,7 +209,7 @@ const discriminationByTask = evaluation => Object.fromEntries(tasks.map(task => 
     balancedAccuracy:item.balancedAccuracy
   }];
 }));
-const calibrationDiscriminationByTask=discriminationByTask(thresholdFitCalibrationMetrics);
+let calibrationDiscriminationByTask=discriminationByTask(thresholdFitCalibrationMetrics);
 let evaluationDiscriminationByTask=discriminationByTask(metrics);
 const contextSamplingAblationTestByCandidate=candidateTestMetrics.map(candidate=>({
   name:candidate.config.priorContextSamplingStrategy,
@@ -283,6 +283,7 @@ if(memoryTraining){
   engine=engine.calibrateDecisionThresholds(calibrationSupported,
     training.filter(example=>example.provenance.origin==="project-original"));
   thresholdFitCalibrationMetrics=engine.evaluate(calibrationSupported,"calibration");
+  calibrationDiscriminationByTask=discriminationByTask(thresholdFitCalibrationMetrics);
   metrics=engine.evaluate(evaluationSupported,"test");
   evaluationDiscriminationByTask=discriminationByTask(metrics);
   for(const task of tasks)if(!metrics.byTask[task]||metrics.byTask[task].examples===0)

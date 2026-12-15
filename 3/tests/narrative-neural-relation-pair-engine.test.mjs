@@ -15,7 +15,7 @@ function pair(id, task, source, target, label, workId, split="train", language="
     language, variant,
     provenance:{
       origin:"project-original",sourceId:"project-authored-relation-fixture",
-      workId,release:"1",licenseId:"project-owned-original",rightsVerified:true,
+      workId,release:"1",licenseId:"project-created-internal",rightsVerified:true,
       purpose,split
     }
   };
@@ -362,11 +362,14 @@ test("versions locale-aware tokenization and rejects checkpoints from the prior 
 });
 
 
-test("relation training blocks synthetic fixtures and requires reviewed rights for external packages",()=>{
+test("relation training enforces project-original provenance and the exact internal license",()=>{
   const external=trainingRows();
   external[0]={...external[0],provenance:{...external[0].provenance,origin:"external-corpus"}};
-  assert.throws(()=>NarrativeNeuralRelationPairEngine.train(external),/manifiesto de derechos y procedencia de anotación/u);
+  assert.throws(()=>NarrativeNeuralRelationPairEngine.train(external),/corpus externos y sintéticos quedan bloqueados/u);
   const synthetic=trainingRows();
   synthetic[0]={...synthetic[0],provenance:{...synthetic[0].provenance,origin:"synthetic-test"}};
-  assert.throws(()=>NarrativeNeuralRelationPairEngine.train(synthetic),/solo pueden utilizarse en pruebas/u);
+  assert.throws(()=>NarrativeNeuralRelationPairEngine.train(synthetic),/corpus externos y sintéticos quedan bloqueados/u);
+  const wrongLicense=trainingRows();
+  wrongLicense[0]={...wrongLicense[0],provenance:{...wrongLicense[0].provenance,licenseId:"project-owned-original"}};
+  assert.throws(()=>NarrativeNeuralRelationPairEngine.train(wrongLicense),/project-created-internal/u);
 });

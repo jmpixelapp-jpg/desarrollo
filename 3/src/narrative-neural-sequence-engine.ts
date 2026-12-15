@@ -1138,6 +1138,11 @@ export class NarrativeNeuralSequenceEngine {
       artifact.training.variants.every((value,index,array)=>typeof value==="string"&&value.length>0&&
         value.trim()===value&&(index===0||array[index-1]!<value)),
       "Variantes de entrenamiento inválidas o no canónicas.");
+    const activeHeadClassWeights=artifact.headClassLossWeights??artifact.training.classLossWeights;
+    invariant(activeHeadClassWeights&&typeof activeHeadClassWeights==="object"&&
+      Object.entries(activeHeadClassWeights).every(([key,value])=>key.includes(":")&&
+        Number.isFinite(value)&&value>0),
+      "Pesos de clase de las cabezas secuenciales inválidos.");
     for(const [task,head] of Object.entries(artifact.heads)){
       invariant(NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task as NarrativeNeuralTask)&&
         Array.isArray(head.labels)&&head.labels.length>=2&&
@@ -1146,6 +1151,12 @@ export class NarrativeNeuralSequenceEngine {
         new Set(head.labels).size===head.labels.length&&Array.isArray(head.weights)&&head.weights.length===head.labels.length&&
         head.weights.every(r=>r.length===h&&r.every(boundedWeight))&&head.bias.length===head.labels.length&&head.bias.every(boundedWeight),
         "Cabeza neuronal secuencial inválida.");
+    }
+    for(const [task,head] of Object.entries(artifact.heads)){
+      for(const label of head.labels){
+        const weight=activeHeadClassWeights[task+":"+label];
+        invariant(Number.isFinite(weight)&&weight>0,"Falta peso de clase para "+task+":"+label);
+      }
     }
     return new NarrativeNeuralSequenceEngine(JSON.parse(JSON.stringify(artifact)) as NarrativeNeuralSequenceArtifact);
   }

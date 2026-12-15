@@ -401,7 +401,8 @@ export function shouldAdoptNarrativeNeuralMemoryEncoderUpdate(
     candidate.macroPositiveF2NegativeF1,candidate.balancedAccuracy].every(value=>Number.isFinite(value)&&value>=0&&value<=1),
     "Métricas de calibración inválidas para seleccionar la adaptación recurrente.");
   if(candidate.status!=="feasible")return false;
-  if(baseline.status!=="feasible")return true;
+  // Feasibility is a minimum-recall gate, not permission to regress other
+  // calibration safeguards when the baseline itself misses a recall floor.
   return candidate.balancedAccuracy+1e-12>=baseline.balancedAccuracy&&
     candidate.macroPositiveF2NegativeF1+1e-12>=baseline.macroPositiveF2NegativeF1;
 }

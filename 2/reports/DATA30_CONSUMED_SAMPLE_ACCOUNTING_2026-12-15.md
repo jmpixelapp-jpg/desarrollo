@@ -61,3 +61,16 @@ La ejecución posterior del workflow `Cross-area contract integration` (run `495
 Para el HEAD actualizado de la rama, commit `9e9662b0a83b2111e933bb41f0aef242d11c90b7`, el workflow `Area 2-3 narrative integration` (run `49549656834`) también terminó con **success**. El workflow cruzado más reciente (run `49549657030`) ya había pasado las compilaciones de Folder 2/3 y la suite de Folder 2; la suite de Folder 3 seguía ejecutándose al último sondeo. No se atribuye a estos workflows la validación específica de reanudación: el job de entrenamiento COMPRENSIÓN-30 pertenece a otro flujo y falló.
 
 **Conclusión DATA-30:** las suites de Folder 2 e integración narrativa están aprobadas para el HEAD indicado; la validación cruzada de ese mismo HEAD permanece en curso y la prueba de reanudación MLP/Transformer aún no tiene resultado final confirmado.
+
+## Validación cruzada completada — 2026-12-15
+
+El run `49549657030` — **Cross-area contract integration**, asociado al HEAD `9e9662b0a83b2111e933bb41f0aef242d11c90b7`, terminó con **success**. Confirmados:
+
+- Type-check/build independiente de Folder 2 y Folder 3: success.
+- Suite unitaria completa de Folder 2: success.
+- Suite unitaria completa de Folder 3: success.
+- Pruebas reales de integración cruzada: success.
+
+En conjunto con el run `49549656834` — **Area 2-3 narrative integration** — también exitoso, queda confirmada la suite Folder 2 y la integración en ambos workflows. El test del motor DATA-30 forma parte de la suite completa de Folder 2; aun así, no se debe inferir entrenamiento productivo ni mejora de calidad: esta validación comprueba regresiones automatizadas y el comportamiento sintético/reproducible cubierto por las pruebas.
+
+**Estado de validación de código del PR #858: aprobado por CI para el HEAD indicado.** El PR permanece abierto; no se ha integrado a `main`.

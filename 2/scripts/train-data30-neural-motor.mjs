@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { homedir, tmpdir } from "node:os";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 import { trainMultilingualSubwordTokenizer } from "./multilingual-subword-tokenizer.mjs";
-import { encodeNeuralSubwordTrainingDocuments,trainNeuralSubwordLanguageModel,evaluateNeuralSubwordLanguageModel,evaluateNeuralSubwordLanguageModelGroups,
+import { encodeNeuralSubwordDocuments,encodeNeuralSubwordTrainingDocuments,trainNeuralSubwordLanguageModel,evaluateNeuralSubwordLanguageModel,evaluateNeuralSubwordLanguageModelGroups,
  serializeNeuralSubwordLanguageModel,trainNeuralSubwordTransformer,evaluateNeuralSubwordTransformer,
  evaluateNeuralSubwordTransformerGroups,generateNeuralSubwordTransformerText,serializeNeuralSubwordTransformer
 } from "./neural-subword-language-model.mjs";
@@ -111,7 +111,14 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
  // both architectures. The model trainers validate the cache against the
  // original documents before using it, preserving their sample-selection rules.
  const encodedTrainingDocuments=encodeNeuralSubwordTrainingDocuments(tokenizer,train);
- const encodedTrainingTokenCount=encodedTrainingDocuments.reduce((sum,document)=>sum+document.tokenIds.length,0);
+ const encodedValidationDocuments=encodeNeuralSubwordDocuments(tokenizer,validation);
+ const encodedTestDocuments=encodeNeuralSubwordDocuments(tokenizer,testDocs);
+ const tokenCount=documents=>documents.reduce((sum,document)=>sum+document.tokenIds.length,0);
+ const encodedTokenCounts={
+  train:tokenCount(encodedTrainingDocuments),
+  validation:tokenCount(encodedValidationDocuments),
+  test:tokenCount(encodedTestDocuments)
+ };
  const store=createNeuralTrainingCheckpointStore(out.path);
  const mlpEpochCheckpointId="data30-subword-mlp-epochs";
  const transformerEpochCheckpointId="data30-subword-transformer-epochs";
@@ -121,10 +128,14 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
  const transformer=trainNeuralSubwordTransformer(tokenizer,train,{...opts.transformer,encodedDocuments:encodedTrainingDocuments,
   checkpointId:transformerEpochCheckpointId,resumeCheckpoint:store.load(transformerEpochCheckpointId),
   onEpochCheckpoint:checkpoint=>store.save(transformerEpochCheckpointId,checkpoint)});
- const mlpVal=evaluateNeuralSubwordLanguageModel(tokenizer,mlp,validation,opts.evaluation),mlpTest=evaluateNeuralSubwordLanguageModel(tokenizer,mlp,testDocs,opts.evaluation);
- const trVal=evaluateNeuralSubwordTransformer(tokenizer,transformer,validation,opts.evaluation),trTest=evaluateNeuralSubwordTransformer(tokenizer,transformer,testDocs,opts.evaluation);
- const byLang=evaluateNeuralSubwordTransformerGroups(tokenizer,transformer,testDocs,x=>x.language,{maxSamplesPerGroup:128,perDocumentLimit:8});
- const byVariant=evaluateNeuralSubwordTransformerGroups(tokenizer,transformer,testDocs,x=>x.variant,{maxSamplesPerGroup:64,perDocumentLimit:8});
+ const validationOptions={...opts.evaluation,encodedDocuments:encodedValidationDocuments};
+ const testOptions={...opts.evaluation,encodedDocuments:encodedTestDocuments};
+ const mlpVal=evaluateNeuralSubwordLanguageModel(tokenizer,mlp,validation,validationOptions),mlpTest=evaluateNeuralSubwordLanguageModel(tokenizer,mlp,testDocs,testOptions);
+ const trVal=evaluateNeuralSubwordTransformer(tokenizer,transformer,validation,validationOptions),trTest=evaluateNeuralSubwordTransformer(tokenizer,transformer,testDocs,testOptions);
+ const byLang=evaluateNeuralSubwordTransformerGroups(tokenizer,transformer,testDocs,x=>x.language,
+  {maxSamplesPerGroup:128,perDocumentLimit:8,encodedDocuments:encodedTestDocuments});
+ const byVariant=evaluateNeuralSubwordTransformerGroups(tokenizer,transformer,testDocs,x=>x.variant,
+  {maxSamplesPerGroup:64,perDocumentLimit:8,encodedDocuments:encodedTestDocuments});
  invariant(Object.keys(byLang).length===30&&Object.keys(byVariant).length===97,"held-out Transformer evaluation misses target languages or variants.");
  const generation=[];
  for(const language of targets.packages.keys()){const d=train.find(x=>x.language===language);invariant(d,"generation prompt missing for "+language);
@@ -141,8 +152,11 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
   trainingPolicy:{trainingSources:[DATASET_ID],externalSourcesUsed:[],rawTextPublished:false,humanGold:false,productionEligible:false,
    data30OwnedCorpusEffect:"none; this run trains an experimental model checkpoint only"},
   targetCoverage:{baseLanguageCount:30,exactVariantTagCount:97,train:summarizeSplit(trainRows),validation:summarizeSplit(validationRows),test:summarizeSplit(testRows)},
-  tokenizationReuse:{encodedTrainingDocuments:encodedTrainingDocuments.length,encodedTrainingTokens:encodedTrainingTokenCount,
-   modelConsumers:2,trainingSplitTokenizedOnce:true,rawTextPersisted:false},
+  tokenizationReuse:{encodedDocumentsBySplit:{train:encodedTrainingDocuments.length,
+    validation:encodedValidationDocuments.length,test:encodedTestDocuments.length},
+   encodedTokensBySplit:encodedTokenCounts,trainingModelConsumers:2,evaluationModelConsumers:2,
+   evaluationGroupConsumers:{baseLanguages:30,exactVariants:97},
+   eachSplitTokenizedOnce:true,groupEvaluationReusedTestTokens:true,rawTextPersisted:false},
   trainingConfiguration:{epochs:opts.transformer.epochs,maxSamples:opts.transformer.maxSamples,
    perDocumentLimit:opts.transformer.perDocumentLimit,perLocaleSampleLimit:opts.transformer.perLocaleSampleLimit,
    perLanguageSampleLimit:opts.transformer.perLanguageSampleLimit,embeddingSize:opts.transformer.embeddingSize,

@@ -10,11 +10,11 @@ const metrics = overrides => ({
 
 test("counts independent source works without inflating support from duplicate windows",()=>{
   const rows=[
-    {task:"causal",label:"signal-present",provenance:{workId:"work-a"}},
+    {task:"causal",label:"signal-present",provenance:{sourceId:"source-a",workId:"work-a",release:"1"}},
     {task:"causal",label:"signal-present",provenance:{workId:"work-a"}},
     {task:"causal",label:"signal-absent",provenance:{workId:"work-a"}},
-    {task:"causal",label:"signal-absent",provenance:{workId:"work-b"}},
-    {task:"temporal",label:"signal-present",provenance:{workId:"work-c"}}
+    {task:"causal",label:"signal-absent",provenance:{sourceId:"source-a",workId:"work-b",release:"1"}},
+    {task:"temporal",label:"signal-present",provenance:{sourceId:"source-a",workId:"work-c",release:"1"}}
   ];
   const result=summarizeNarrativeNeuralWorkSupport(rows);
   assert.deepEqual(result,{
@@ -24,6 +24,17 @@ test("counts independent source works without inflating support from duplicate w
   assert.equal(Object.isFrozen(result),true);
   assert.equal(Object.isFrozen(result.causal),true);
 });
+test("counts same workId from distinct source catalogs as separate independent works",()=>{
+  const rows=[
+    {task:"causal",label:"signal-present",provenance:{sourceId:"source-a",workId:"shared",release:"1"}},
+    {task:"causal",label:"signal-present",provenance:{sourceId:"source-b",workId:"shared",release:"1"}},
+    {task:"causal",label:"signal-absent",provenance:{sourceId:"source-a",workId:"negative-a",release:"1"}},
+    {task:"causal",label:"signal-absent",provenance:{sourceId:"source-a",workId:"negative-b",release:"1"}}
+  ];
+  assert.deepEqual(summarizeNarrativeNeuralWorkSupport(rows).causal,
+    {totalWorks:4,positiveWorks:2,negativeWorks:2});
+});
+
 test("identifies weak-label positive signal above chance without claiming gold readiness",()=>{
   const result=diagnoseNarrativeNeuralTask(metrics());
   assert.equal(result.status,"weak-label-signal-above-chance");

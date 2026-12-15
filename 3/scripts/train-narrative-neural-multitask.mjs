@@ -251,6 +251,23 @@ const memoryTrainRecords=memoryDataset.records.filter(record=>record.split==="tr
 const memoryTrainingPositiveQueries=memoryTrainRecords.filter(record=>record.answerable).length;
 const memoryTrainingUnanswerableQueries=memoryTrainRecords.filter(record=>!record.answerable).length;
 const memoryTrainingPairExamples=memoryTrainRecords.reduce((sum,record)=>sum+record.fragments.length,0);
+const memoryHeadPairExamples=memoryTrainRecords.flatMap(record=>{
+  const sourceExample=training.find(example=>example.provenance.workId===record.workId&&
+    example.language===record.language&&example.variant===record.variant);
+  if(!sourceExample)throw new Error("No se encontró la obra train original para una pareja de memoria: "+record.workId);
+  return record.fragments.filter(fragment=>(fragment.sourceWorkId??record.workId)===record.workId)
+    .filter(fragment=>fragment.text.length+record.query.text.length+9<=16384)
+    .map(fragment=>{
+      const {continuity:_continuity,...base}=sourceExample;
+      return Object.freeze({...base,id:"memory-head-pair:"+record.queryId+":"+fragment.fragmentId,
+        task:"memory",label:fragment.answer?"signal-present":"signal-absent",
+        text:fragment.text+" [QUERY] "+record.query.text,annotation:record.annotation});
+    });
+});
+const classificationHeadTrainingExamples=[...trainingForModel,...memoryHeadPairExamples];
+const memoryHeadPairLabelCounts=memoryHeadPairExamples.reduce((counts,example)=>{
+  counts[example.label]=(counts[example.label]??0)+1;return counts;
+},{});
 const memoryTrainingConfig=Object.freeze({
   epochs:8,retrievalLearningRate:0.005,encoderLearningRate:0.0003,gradientClipNorm:5,maxTokens:256,seed:301214,
   labelSource:"project-original-weak-lexical-anchor",
@@ -273,7 +290,7 @@ if(memoryTrainRecords.length>=2&&memoryTrainingPositiveQueries>0&&
 }
 let classificationHeadRetraining=null;
 if(memoryTraining){
-  const retrained=memoryTraining.encoder.retrainClassificationHeads(trainingForModel,{
+  const retrained=memoryTraining.encoder.retrainClassificationHeads(classificationHeadTrainingExamples,{
     epochs:4,learningRate:0.025,gradientClipNorm:10,seed:301215
   });
   engine=retrained.engine;
@@ -313,7 +330,9 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
   initialEncoderModelVersion:memoryTraining.report.initialEncoderModelVersion,
   updatedEncoderModelVersion:memoryTraining.report.updatedEncoderModelVersion,
   classificationHeads:classificationHeadRetraining?"retrained-after-encoder-adaptation":memoryTraining.report.classificationHeads,
-  classificationHeadRetraining,
+  classificationHeadRetraining:classificationHeadRetraining?Object.freeze({...classificationHeadRetraining,
+    memoryPairExamples:memoryHeadPairExamples.length,memoryPairLabelCounts:memoryHeadPairLabelCounts,
+    memoryPairSource:"same-work-prior-paragraph-and-query;project-original-train-only"}):null,
   initialRetrievalTrainingLoss:memoryTraining.report.initialRetrievalTrainingLoss,
   finalRetrievalTrainingLoss:memoryTraining.report.finalRetrievalTrainingLoss,
   encoderUpdate:memoryTraining.report.encoderUpdate,

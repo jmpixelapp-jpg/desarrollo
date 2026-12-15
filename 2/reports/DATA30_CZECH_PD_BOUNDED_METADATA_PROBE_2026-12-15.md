@@ -1,0 +1,44 @@
+# DATA-30 — inspección acotada de Czech-PD
+
+**Fecha:** 2026-12-15  
+**Carpeta:** `2/`  
+**Tipo de operación:** descarga técnica acotada y lectura exclusiva de metadatos. No incorpora textos al corpus ni al entrenamiento.
+
+## Artefacto fijado
+
+- Dataset: https://huggingface.co/datasets/PleIAs/Czech-PD
+- Revisión inmutable: `2733b9834c9a26131b2a1a3003c2d5022e0c2ace`
+- Archivo: `czech_pd_2.parquet`
+- Tamaño publicado: 7,944,925 bytes
+- SHA-256 publicado: `7b263f8031155ce33b02d4f01ec8e2c4705ef7c63d9065b09b9241d4162a2991`
+- Xet OID publicado: `ad6b186fe4a69b59c4a60279dfdae3e524bd665b5ea59178da0eac7c4a3cc624`
+
+La ficha del dataset afirma que la colección es de dominio público y que el conjunto curado se limitó a publicaciones anteriores a 1884. Es una declaración del publicador, no una verificación legal individual independiente de DATA-30. La colección también advierte que el texto procede de OCR y puede contener errores de reconocimiento y estructura.
+
+## Implementación
+
+- `2/scripts/inspect-pleias-czech-pd-shard.mjs`
+- `2/tests/inspect-pleias-czech-pd-shard.test.mjs`
+- Comando: `npm run inspect:czech-pd-metadata -- --sample-rows=100`
+
+El inspector:
+1. Descarga únicamente el shard pequeño y fija la URL a una revisión inmutable.
+2. Limita la descarga a 9 MiB y verifica tamaño exacto y SHA-256 antes de parsear.
+3. Valida host HTTPS y redirecciones permitidas.
+4. Lee metadatos Parquet y un máximo de 2,000 filas, con 100 por defecto.
+5. Solicita únicamente `identifier`, `creator`, `title`, `publication_date`, `language`, `language_code`, `word_count` y `character_count`; nunca solicita `text`.
+6. Informa años, campos de procedencia ausentes, idioma/código y recuentos de palabras.
+7. No persiste el shard ni textos, no cambia el inventario de corpus y no autoriza entrenamiento.
+
+## Puertas pendientes antes de admisión
+
+- Ejecutar el inspector en el entorno del proyecto y conservar su informe de salida.
+- Revisar identificadores y títulos muestreados contra los registros originales.
+- Comprobar por obra la fecha, autoría y base de dominio público; poner en cuarentena metadatos incompletos.
+- Diseñar extracción de texto separada con límites por documento, control de OCR, hash de texto y trazabilidad.
+- Preparar particiones por obra antes de permitir uso de entrenamiento.
+- Medir muestras realmente consumidas por el optimizador para checo, no solo archivos descargados.
+
+## Estado
+
+**Implementación y pruebas añadidas; ejecución contra el origen y adquisición de texto todavía no acreditadas.** No se afirma aumento de cobertura entrenable, ni aprendizaje, ni mejora de calidad. El shard no está admitido para entrenamiento por este cambio.

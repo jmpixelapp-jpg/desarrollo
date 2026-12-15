@@ -104,12 +104,14 @@ export function summarizeCzechPdMetadataRows(rows) {
     if (!safeText(row.creator)) missingCreators.push(true);
     languages.push(safeText(row.language));
     languageCodes.push(safeText(row.language_code));
-    const words = Number(row.word_count);
+    const words = row.word_count === null || row.word_count === undefined || row.word_count === ""
+      ? Number.NaN : Number(row.word_count);
     if (Number.isSafeInteger(words) && words >= 0) {
       wordCountTotal += words;
       wordCountKnown += 1;
     }
-    const characters = Number(row.character_count);
+    const characters = row.character_count === null || row.character_count === undefined || row.character_count === ""
+      ? Number.NaN : Number(row.character_count);
     if (Number.isSafeInteger(characters) && characters >= 0) {
       characterCountTotal += characters;
       characterCountKnown += 1;

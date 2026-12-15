@@ -20,6 +20,14 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.equal(r.targetCoverage.train.baseLanguageCount,30);assert.equal(r.targetCoverage.train.exactVariantTagCount,97);
   assert.equal(r.targetCoverage.validation.exactVariantTagCount,97);assert.equal(r.targetCoverage.test.exactVariantTagCount,97);
   assert.ok(r.models.subwordMlp.training.samples>=100);assert.ok(r.models.subwordTransformer.training.samples>=100);
+  for(const model of [r.models.subwordMlp,r.models.subwordTransformer]){
+   const byLanguage=model.training.selectedSamplesByLanguage,byVariant=model.training.selectedSamplesByVariant;
+   assert.equal(Object.keys(byLanguage).length,30,"optimizer-consumed samples must represent all 30 languages");
+   assert.equal(Object.keys(byVariant).length,97,"optimizer-consumed samples must represent all 97 exact variants");
+   assert.equal(Object.values(byLanguage).reduce((sum,count)=>sum+count,0),model.training.samples);
+   assert.equal(Object.values(byVariant).reduce((sum,count)=>sum+count,0),model.training.samples);
+   assert.ok(Object.values(byVariant).every(count=>Number.isSafeInteger(count)&&count>0));
+  }
   assert.ok(Number.isFinite(r.models.subwordTransformer.test.bitsPerByte));assert.ok(Number.isFinite(r.models.subwordTransformer.test.perplexity));
   assert.equal(Object.keys(r.models.subwordTransformer.testByLanguage).length,30);
   assert.equal(Object.keys(r.models.subwordTransformer.testByVariant).length,97);

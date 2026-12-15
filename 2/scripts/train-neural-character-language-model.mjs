@@ -13,6 +13,7 @@ import {
   summarizeTrainingSourceCoverage,
   summarizeTrainingSampleSourceCoverage,
   findMissingSampledExternalLanguages,
+  summarizeTrainingExternalSampleShare,
   resolveMotTrainingPolicy,
   classifyMotTrainingFailure
 } from "./training-source-coverage.mjs";
@@ -1655,6 +1656,7 @@ const serializeCandidateResult = item => ({
   candidateId:item.candidateId,
   config:item.config,
   trainingSamples:item.model.training.samples,
+  externalSampleShare:summarizeTrainingExternalSampleShare(item.model.training, trainOnlyExternalSources),
   trainingSamplesBySource:item.model.training.samplesBySource,
   trainingSamplesBySourceFamily:item.model.training.samplesBySourceFamily,
   sourceFamilyCoverage:item.model.training.sourceFamilyCoverage ?? null,
@@ -1673,8 +1675,12 @@ const baseCandidateIds = new Set([
   "expanded-sample-budget-v0.3",
   "expanded-external-feed-v0.5"
 ]);
+const selectedExternalSampleShare = summarizeTrainingExternalSampleShare(model.training, trainOnlyExternalSources);
 const report = {
   status: "trained-and-evaluated-experimental-autoregressive-model",
+  selectedCandidateId: selectedCandidate.candidateId,
+  candidateSelectionRule: "lowest-validation-macro-cross-entropy-among-candidates-passing-the-97-variant-robustness-gate; held-out-test-never-used-for-selection",
+  externalSampleShare: selectedExternalSampleShare,
   trainingSourceCoverage,
   tokenizerTrainingDocuments: tokenizerTrainingDocuments.length,
   tokenizerTrainingDocumentsBySourceFamily: Object.fromEntries(

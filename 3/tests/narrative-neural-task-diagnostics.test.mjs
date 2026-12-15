@@ -35,7 +35,7 @@ test("flags absent positive discrimination even when overall accuracy could be h
 });
 
 test("rejects impossible or non-finite metric inputs",()=>{
-  assert.throws(()=>diagnoseNarrativeNeuralTask(metrics({positiveSupport:101})),/métricas de diagnóstico/u);
+  assert.throws(()=>diagnoseNarrativeNeuralTask(metrics({positiveSupport:1001})),/métricas de diagnóstico/u);
   assert.throws(()=>diagnoseNarrativeNeuralTask(metrics({balancedAccuracy:Number.NaN})),/métricas de diagnóstico/u);
 });
 

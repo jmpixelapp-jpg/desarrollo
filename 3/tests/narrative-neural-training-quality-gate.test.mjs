@@ -10,8 +10,8 @@ function metrics({
   negativeTruePositive=8,
   positiveSupport=10,
   negativeSupport=10,
-  positivePredicted=10,
-  negativePredicted=10,
+  positivePredicted=positiveSupport,
+  negativePredicted=negativeSupport,
   accuracy
 }={}) {
   const examples=positiveSupport+negativeSupport;

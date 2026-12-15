@@ -940,13 +940,20 @@ test("reports BPTT gradient attenuation by temporal lag without claiming semanti
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:9117
   });
   const diagnostic=model.exportArtifact().training.temporalGradientNormByLag;
+  const stateDiagnostic=model.exportArtifact().training.temporalStateGradientNormByLag;
   assert.deepEqual(Object.keys(diagnostic),["lag-0","lag-1","lag-2-3","lag-4-7","lag-8-15","lag-16-plus"]);
+  assert.deepEqual(Object.keys(stateDiagnostic),["lag-0","lag-1","lag-2-3","lag-4-7","lag-8-15","lag-16-plus"]);
   assert.equal(diagnostic["lag-0"].tokens,train.length*2);
   assert.ok(diagnostic["lag-0"].meanNorm>0);
   assert.equal(diagnostic["lag-0"].relativeToLagZero,1);
   assert.ok(diagnostic["lag-1"].tokens>0);
   assert.ok(diagnostic["lag-1"].relativeToLagZero!==null);
   assert.ok(Object.values(diagnostic).every(row=>
+    Number.isSafeInteger(row.tokens)&&row.tokens>=0&&
+    Number.isFinite(row.meanNorm)&&row.meanNorm>=0&&
+    (row.relativeToLagZero===null||Number.isFinite(row.relativeToLagZero)&&row.relativeToLagZero>=0)
+  ));
+  assert.ok(Object.values(stateDiagnostic).every(row=>
     Number.isSafeInteger(row.tokens)&&row.tokens>=0&&
     Number.isFinite(row.meanNorm)&&row.meanNorm>=0&&
     (row.relativeToLagZero===null||Number.isFinite(row.relativeToLagZero)&&row.relativeToLagZero>=0)
@@ -969,9 +976,13 @@ test("preserves a measurable BPTT path beyond sixteen tokens with the leaky recu
   });
   const artifact=model.exportArtifact();
   const diagnostic=artifact.training.temporalGradientNormByLag;
+  const stateDiagnostic=artifact.training.temporalStateGradientNormByLag;
   assert.equal(artifact.training.recurrentCarryRate,0.1);
   assert.ok(diagnostic["lag-16-plus"].tokens>0);
-  assert.ok(diagnostic["lag-16-plus"].relativeToLagZero>0.001,
+  assert.ok(stateDiagnostic["lag-16-plus"].tokens>0);
+  assert.ok(stateDiagnostic["lag-16-plus"].relativeToLagZero>0.001,
+    "the residual carry must preserve total gradient reaching earlier hidden states");
+  assert.ok(diagnostic["lag-16-plus"].relativeToLagZero>=0,
     "the residual path must prevent the many-orders-of-magnitude gradient collapse seen in the plain Elman recurrence");
   const state=model.advanceMemory(longTrain[0].text,"es","es-ES");
   assert.ok(state.hiddenState.every(value=>Number.isFinite(value)&&value>=-1&&value<=1));

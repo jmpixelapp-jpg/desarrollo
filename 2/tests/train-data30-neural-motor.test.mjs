@@ -229,7 +229,7 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.equal(JSON.parse(await readFile(join(output,"report.json"),"utf8")).runId,r.runId);
   // A second process invocation against the same private directory must load
   // both completed epoch checkpoints instead of silently restarting training.
-  const resumed=await runData30NeuralTraining({root:ROOT,documents,targetCatalog:targets,outputDirectory:output}),rr=resumed.report;
+  const resumed=await runData30NeuralTraining({root:ROOT,documents,targetCatalog:targets,outputDirectory:output,externalIndicCorpV2:true,indicCorpPrepareImpl:async()=>makeIndicCorpPreparedFixture()}),rr=resumed.report;
   assert.equal(rr.models.subwordMlp.training.resumedFromEpoch,rr.models.subwordMlp.training.completedEpochs);
   assert.equal(rr.models.subwordTransformer.training.resumedFromEpoch,rr.models.subwordTransformer.training.completedEpochs);
   assert.deepEqual(rr.models.subwordMlp.training.lossByEpoch,r.models.subwordMlp.training.lossByEpoch);

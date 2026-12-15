@@ -143,7 +143,7 @@ test("DATA-30 loads only fresh private Tatoeba CC0 sentence records into train a
   const duplicate="A verified English sentence already present in the project corpus.";
   const unique="A separate verified English sentence for the auxiliary training feed.";
   const feed=join(privateDir,"prepared-training.jsonl");
-  await writeFile(feed,[makeRecord(101,duplicate),makeRecord(102,unique)].map(x=>JSON.stringify(x)).join("\\n")+"\\n",{mode:0o600});
+  await writeFile(feed,[makeRecord(101,duplicate),makeRecord(102,unique)].map(x=>JSON.stringify(x)).join("\n")+"\n",{mode:0o600});
   const loaded=await loadData30TatoebaTrainingFeed({feedPath:feed,root:ROOT,ownedDocuments:[{documentId:"owned-1",variantTag:"en",text:duplicate}]});
   assert.equal(loaded.receipt.status,"loaded-fresh-cc0-training-only");
   assert.equal(loaded.receipt.documentsRead,2);

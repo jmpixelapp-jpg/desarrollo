@@ -73,3 +73,9 @@ Estos resultados validan compilación, contratos y regresiones automatizadas del
 La inspección de código identificó que el resumen inicial solo interpretaba fechas de publicación que llegaban como año numérico (o cadena numérica). Se amplió el parser para aceptar años de cuatro dígitos y fechas ISO-like con año al inicio, sin intentar adivinar formatos ambiguos. Valores nulos, vacíos o no reconocidos siguen contándose como fecha ausente/inválida y no pasan el umbral de publicación. Se añadió una regresión que cubre valores numéricos, cadenas de año, fechas ISO y entradas ambiguas.
 
 Esta normalización solo clasifica metadatos por año; **no es una decisión legal de dominio público** ni reemplaza la verificación de autor, jurisdicción y derechos por obra. La suite CI del nuevo commit aún debe confirmar esta regresión.
+
+## Diagnóstico y corrección de regresión CI — 2026-12-15
+
+La primera ejecución CI posterior al parser ISO detectó una regresión en la expresión regular: el patrón contenía una barra invertida duplicada, por lo que reconocía una secuencia literal `\\d` y no cuatro dígitos. Resultado de la suite Folder 2: 1.613 correctas y 1 fallida (prueba 697, `publication year parser`).
+
+Se corrigió el patrón para reconocer cuatro dígitos al inicio de fechas ISO-like y se conservó el rechazo de valores nulos, vacíos o ambiguos. Commit correctivo: `05d8a9485487fe97c6ad743953b4ddb2651cbb68`. La nueva ejecución CI debe confirmar el arreglo; no se declara aprobado hasta recibir ese resultado.

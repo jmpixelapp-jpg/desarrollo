@@ -105,3 +105,8 @@ La cobertura de este export no basta por sí sola para DATA-30: solo representó
 La documentación oficial de Mozilla indica que, desde Common Voice 23.0, las descargas se realizan exclusivamente mediante Mozilla Data Collective; cada registro del conjunto contiene una fila TSV con el texto y una ruta de audio, y las licencias de los conjuntos de idioma son CC0 (salvo conjuntos específicos con otra licencia). Referencias: https://common-voice.github.io/common-voice-docs/en/datasets/ y https://common-voice.github.io/common-voice-docs/en/datasets/data-rights/.
 
 Decisión DATA-30: mantener Common Voice como candidato para extracción solo de texto, pero no incorporarlo al entrenamiento automatizado hasta confirmar una ruta pública de descarga sin credenciales ni secretos y validar la licencia del locale exacto. Esta comprobación no bloquea Tatoeba, Wikisource ni IndicCorpV2.
+
+
+## Ampliación de la muestra de entrenamiento del tokenizador
+
+El presupuesto del tokenizador pasa de 192 a 512 documentos por idioma base, alineándose con el límite de 512 documentos por idioma del corpus BPE de entrenamiento. La selección sigue siendo determinista, reparte documentos entre variantes regionales y balancea familias de procedencia antes de fuentes individuales. Esto aumenta la diversidad de texto observada por el vocabulario, especialmente importante para caracteres CJK, sin elevar el límite de 4.096 tokens ni reducir los conjuntos held-out. El checkpoint del tokenizador cambia de `multilingual-bpe-tokenizer-v0-3` a `v0-4` para forzar la reconstrucción y evitar reutilizar silenciosamente un vocabulario anterior. La nueva prueba comprueba 512 documentos por idioma en cuatro idiomas y dos variantes por idioma, incluyendo ambas familias de fuente.

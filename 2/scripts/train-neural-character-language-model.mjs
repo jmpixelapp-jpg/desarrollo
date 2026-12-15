@@ -695,7 +695,7 @@ const globalVoicesCandidateAudit = shouldAuditGlobalVoices
 const tokenizerTrainingDocuments = selectBalancedTokenizerDocuments(trainingDocuments, {
   // Reuse the full per-language budget already admitted for BPE training.
   // Selection now balances source families before source IDs within each locale.
-  maxPerLanguage: 192
+  maxPerLanguage: 512
 });
 const summarizeTokenizerFamilyCoverage = documents => {
   const byLanguage = new Map();
@@ -723,7 +723,7 @@ const tokenizerConfig = {
   // reducing UTF-8 byte fallback rather than simply growing longer merged tokens.
   maxVocabulary: 4096, maxMergeOperations: 256, minPairFrequency: 2
 };
-const tokenizerCheckpointId = "multilingual-bpe-tokenizer-v0-3";
+const tokenizerCheckpointId = "multilingual-bpe-tokenizer-v0-4";
 let subwordTokenizer = restoreMultilingualTokenizerCheckpoint(
   neuralCheckpointStore.load(tokenizerCheckpointId), tokenizerTrainingDocuments, tokenizerConfig
 );

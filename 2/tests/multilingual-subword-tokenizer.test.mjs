@@ -241,3 +241,28 @@ test("DATA-30 BPE compacts very long Unicode sequences without argument spreadin
   const encoded = encodeMultilingualSubwordText(tokenizer, longText, { addSpecialTokens: false });
   assert.equal(decodeMultilingualSubwordTokens(tokenizer, encoded), longText);
 });
+
+
+test("tokenizer selection supports the expanded 512-document per-language DATA-30 budget", () => {
+  const documents = [];
+  for (const language of ["en", "ja", "ko", "zh"]) {
+    for (const variant of [language, language + "-regional"]) {
+      for (let index = 0; index < 300; index += 1) {
+        documents.push({
+          text: language + " " + variant + " Unicode sample " + index,
+          language, variant, sourceId: index % 2 ? "tatoeba-cc0" : "AREA2-DATA30-PROJECT-ORIGINAL"
+        });
+      }
+    }
+  }
+  const selected = selectBalancedTokenizerDocuments(documents, { maxPerLanguage: 512 });
+  assert.equal(selected.length, 4 * 512);
+  for (const language of ["en", "ja", "ko", "zh"]) {
+    const rows = selected.filter(item => item.language === language);
+    assert.equal(rows.length, 512);
+    assert.equal(rows.filter(item => item.variant === language).length, 256);
+    assert.equal(rows.filter(item => item.variant === language + "-regional").length, 256);
+    assert.ok(rows.some(item => item.sourceId === "tatoeba-cc0"));
+    assert.ok(rows.some(item => item.sourceId === "AREA2-DATA30-PROJECT-ORIGINAL"));
+  }
+});

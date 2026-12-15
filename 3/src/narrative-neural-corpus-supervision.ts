@@ -36,6 +36,25 @@ function hasSignal(task: NarrativeNeuralTask, text: string): boolean {
   return SIGNALS[task].test(text) || (SCRIPT_SIGNALS[task]?.test(text) ?? false);
 }
 
+/** Uses exactly the same span boundaries as annotation so split balancing
+ * measures the paragraph-level examples consumed by the model, not a
+ * document-level any-match proxy. */
+function area2WeakLabelSpans(document: Pick<Area2SplitDocument, "text" | "genre">): readonly string[] {
+  if (typeof document.text !== "string" || !document.text.trim()) return [];
+  const chunks = /dialogue|scene/iu.test(document.genre ?? "")
+    ? document.text.split(/\r?\n+/u)
+    : document.text.split(/\r?\n\s*\r?\n/u);
+  const spans = chunks.map(chunk => chunk.trim()).filter(Boolean);
+  return spans.length ? spans : [document.text];
+}
+
+function countArea2PositiveSpans(document: Area2SplitDocument): Readonly<Record<NarrativeNeuralTask, number>> {
+  const spans = area2WeakLabelSpans(document);
+  return Object.fromEntries(TASKS.map(task => [
+    task, spans.filter(span => hasSignal(task, span)).length
+  ])) as Record<NarrativeNeuralTask, number>;
+}
+
 /** Exposes the deterministic weak-label signal without claiming human annotation. */
 export function hasNarrativeWeakSignal(task: NarrativeNeuralTask, text: string, genre = ""): boolean {
   if (!TASKS.includes(task) || typeof text !== "string" || typeof genre !== "string") {
@@ -52,6 +71,7 @@ export interface Area2SplitDocument {
   readonly partition: string;
   /** Original project text is inspected only for deterministic weak-label stratification. */
   readonly text?: string;
+  readonly genre?: string;
 }
 function stableSplitRank(value: string): number {
   let hash = 2166136261;
@@ -125,20 +145,23 @@ export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument
   if (pool.length === 0 || totalCalibration === 0) {
     throw new RangeError("Se requieren documentos de desarrollo/calibración para estratificar.");
   }
+  const spanCounts = new Map(pool.map(document => [document.documentId, countArea2PositiveSpans(document)]));
   const totalPositive = Object.fromEntries(TASKS.map(task => [
-    task, pool.filter(document => typeof document.text === "string" && hasSignal(task, document.text)).length
+    task, pool.reduce((sum, document) => sum + spanCounts.get(document.documentId)![task], 0)
   ])) as Record<NarrativeNeuralTask, number>;
-  const targetPositive = Object.fromEntries(TASKS.map(task => {
-    const total = totalPositive[task];
-    if (total < 7) return [task, 0]; // Keep very sparse signals in training.
-    const proportional = Math.round(total * totalCalibration / pool.length);
-    // Rare tasks with 7–11 positives get four calibration cases; all supported
-    // tasks retain at least five positive training works where the pool allows.
-    const calibrationTarget = Math.min(10, total - 5);
-    const minimumCalibrationSupport = Math.min(calibrationTarget, total >= 15 ? 10 : 4);
-    return [task, Math.min(calibrationTarget, Math.max(minimumCalibrationSupport, proportional))];
+  const totalPositiveWorks = Object.fromEntries(TASKS.map(task => [
+    task, pool.filter(document => spanCounts.get(document.documentId)![task] > 0).length
+  ])) as Record<NarrativeNeuralTask, number>;
+  const calibrationWorkTarget = Object.fromEntries(TASKS.map(task => {
+    const positiveWorks = totalPositiveWorks[task];
+    // Keep at least five independent positive works in train; calibration
+    // support is capped by the available positive-work count.
+    return [task, positiveWorks < 7 ? 0 : Math.min(positiveWorks <= 24 ? 6 : 10, positiveWorks - 5)];
   })) as Record<NarrativeNeuralTask, number>;
+  const totalPoolSpans = pool.reduce((sum, document) => sum + area2WeakLabelSpans(document).length, 0);
   const selectedPositive = Object.fromEntries(TASKS.map(task => [task, 0])) as Record<NarrativeNeuralTask, number>;
+  const selectedPositiveWorks = Object.fromEntries(TASKS.map(task => [task, 0])) as Record<NarrativeNeuralTask, number>;
+  let selectedCalibrationSpans = 0;
   const assigned = new Map<string, "development" | "validation">();
   const selected = new Set<string>();
 
@@ -148,26 +171,41 @@ export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument
   while (plans.some(plan => plan.remaining > 0)) {
     let bestPlan: GroupPlan | undefined;
     let bestDocument: T | undefined;
-    let bestScore = -1;
+    // Scores are marginal reductions in prevalence error and may be negative
+    // when every remaining candidate is imperfect; still choose the least-bad
+    // candidate so exact per-variant calibration quotas can always be filled.
+    let bestScore = Number.NEGATIVE_INFINITY;
     let bestTie = Number.MAX_SAFE_INTEGER;
     for (const plan of plans) {
       if (plan.remaining <= 0) continue;
       for (const document of plan.candidates) {
         if (selected.has(document.documentId)) continue;
         let score = 0;
-        const text = document.text;
-        if (typeof text === "string") {
-          // Never move the last rare positives out of the learning partition:
-          // tasks with fewer than seven positives stay train-only; supported
-          // tasks retain at least five positive training works.
-          const wouldStarveTraining = TASKS.some(task => hasSignal(task, text) &&
-            (totalPositive[task] < 7 || totalPositive[task] - selectedPositive[task] - 1 < 5));
-          if (wouldStarveTraining) continue;
-          for (const task of TASKS) {
-            const target = targetPositive[task];
-            if (target > selectedPositive[task] && hasSignal(task, text)) {
-              score += (target - selectedPositive[task]) / target / Math.sqrt(totalPositive[task]);
-            }
+        const counts = spanCounts.get(document.documentId)!;
+        const candidateSpans = area2WeakLabelSpans(document).length;
+        // Keep at least five independent positive works in train.
+        const wouldStarveTraining = TASKS.some(task => counts[task] > 0 &&
+          (totalPositiveWorks[task] < 7 || totalPositiveWorks[task] - selectedPositiveWorks[task] - 1 < 5));
+        if (wouldStarveTraining) continue;
+        // Minimize calibration-vs-pool prevalence drift, not merely the
+        // number of positive spans. This explicitly penalizes multi-turn
+        // documents that would overshoot a task's calibration prevalence.
+        const nextSpanCount = selectedCalibrationSpans + candidateSpans;
+        for (const task of TASKS) {
+          // Documents without text are valid for deterministic locale-only
+          // splitting. With no span evidence, drift is undefined rather than
+          // NaN; leave this task neutral and use the stable tie-breaker.
+          if (totalPoolSpans > 0) {
+            const prevalence = totalPositive[task] / totalPoolSpans;
+            const beforeError = Math.abs(selectedPositive[task] - prevalence * selectedCalibrationSpans);
+            const afterError = Math.abs(selectedPositive[task] + counts[task] - prevalence * nextSpanCount);
+            score += (beforeError - afterError) / Math.sqrt(Math.max(1, totalPositive[task]));
+          }
+          if (calibrationWorkTarget[task] > selectedPositiveWorks[task] && counts[task] > 0) {
+            // Calibration support is a minimum coverage constraint, not a
+            // weak tie-breaker: satisfy available rare-task work targets before
+            // optimizing the residual prevalence drift.
+            score += 2;
           }
         }
         const tie = stableSplitRank(plan.key + ":calibration:" + document.sourceId);
@@ -183,8 +221,11 @@ export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument
     selected.add(bestDocument.documentId);
     assigned.set(bestDocument.documentId, "validation");
     bestPlan.remaining -= 1;
-    if (typeof bestDocument.text === "string") {
-      for (const task of TASKS) if (hasSignal(task, bestDocument.text)) selectedPositive[task] += 1;
+    const selectedCounts = spanCounts.get(bestDocument.documentId)!;
+    selectedCalibrationSpans += area2WeakLabelSpans(bestDocument).length;
+    for (const task of TASKS) {
+      selectedPositive[task] += selectedCounts[task];
+      if (selectedCounts[task] > 0) selectedPositiveWorks[task] += 1;
     }
   }
 
@@ -197,6 +238,59 @@ export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument
     ...document,
     partition: document.partition === "test" ? "test" : assigned.get(document.documentId)!
   })));
+}
+
+
+/**
+ * Aggregates weak-label support by task and immutable work split.
+ * The test split is reported for post-run diagnosis only and is never
+ * consumed by training, calibration, candidate selection, or thresholds.
+ * Raw text and document identifiers are deliberately excluded.
+ */
+export function summarizeNarrativeWeakLabelSupportBySplit(
+  examples: readonly NarrativeNeuralExample[]
+): Readonly<Record<string, unknown>> {
+  if (!Array.isArray(examples) || examples.length === 0 || examples.length > 2_000_000) {
+    throw new RangeError("Se requiere una colección acotada de ejemplos de supervisión.");
+  }
+  const splits = ["train", "calibration", "test"] as const;
+  const summary: Record<string, unknown> = {};
+  for (const task of TASKS) {
+    type SplitSupport = { examples: number; positive: number; negative: number; positivePrevalence: number };
+    const emptySupport = (): SplitSupport => ({ examples: 0, positive: 0, negative: 0, positivePrevalence: 0 });
+    const bySplit: Record<typeof splits[number], SplitSupport> = {
+      train: emptySupport(), calibration: emptySupport(), test: emptySupport()
+    };
+    for (const split of splits) {
+      const rows = examples.filter(example => example.task === task && example.provenance?.split === split);
+      if (rows.some(example => example.label !== "signal-present" && example.label !== "signal-absent")) {
+        throw new TypeError("Etiqueta débil inválida en " + task + "/" + split + ".");
+      }
+      const positive = rows.filter(example => example.label === "signal-present").length;
+      const negative = rows.length - positive;
+      bySplit[split] = {
+        examples: rows.length,
+        positive,
+        negative,
+        positivePrevalence: rows.length ? positive / rows.length : 0
+      };
+    }
+    const trainPrevalence = bySplit.train.positivePrevalence;
+    const ratio = (split: "calibration" | "test") =>
+      trainPrevalence > 0 ? bySplit[split].positivePrevalence / trainPrevalence : null;
+    summary[task] = {
+      ...bySplit,
+      calibrationToTrainPositivePrevalenceRatio: ratio("calibration"),
+      testToTrainPositivePrevalenceRatio: ratio("test")
+    };
+  }
+  return Object.freeze({
+    schemaVersion: "1.0.0",
+    labelQuality: "project-original-weak-label-not-human-gold",
+    selectionUsage: "diagnostic-only; excluded from gradients, calibration, threshold fitting, and candidate selection",
+    splitUnit: "original-work",
+    byTask: Object.freeze(summary)
+  });
 }
 
 /** Explainable weak labels from project-owned original writing; never human/gold annotations. */

@@ -187,7 +187,7 @@ export function summarizeTrainingSampleSourceCoverage(documents, training) {
     }
   }
 
-  const bySource = {};
+  const bySourceEntries = [];
   let sourceLanguagePairs = 0;
   let sourceLocalePairs = 0;
   for (const [sourceId, locales] of [...expectedLocales].sort(([a], [b]) => a.localeCompare(b))) {
@@ -209,7 +209,7 @@ export function summarizeTrainingSampleSourceCoverage(documents, training) {
     const sampledLanguages = Object.keys(samplesByLanguage).sort();
     sourceLanguagePairs += inputLanguages.length;
     sourceLocalePairs += inputLocales.length;
-    bySource[sourceId] = {
+    bySourceEntries.push([sourceId, {
       inputLanguages,
       sampledLanguages,
       inputLocales,
@@ -217,11 +217,12 @@ export function summarizeTrainingSampleSourceCoverage(documents, training) {
       samples: sampleTotals.get(sourceId) ?? 0,
       samplesByLanguage: Object.fromEntries(Object.entries(samplesByLanguage).sort(([a], [b]) => a.localeCompare(b))),
       samplesByLocale: Object.fromEntries([...byLocale].sort(([a], [b]) => a.localeCompare(b)))
-    };
+    }]);
   }
   return {
     status: "all-selected-source-locale-pairs-reached-optimizer",
     sourceCount: expectedLocales.size,
+    bySource: Object.fromEntries(bySourceEntries),
     sourceLanguagePairs,
     sourceLocalePairs,
     samples: totalSamples,

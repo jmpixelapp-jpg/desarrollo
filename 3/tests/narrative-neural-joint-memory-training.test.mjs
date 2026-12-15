@@ -159,8 +159,12 @@ test("memory promotion screens a disjoint deterministic class-stratified calibra
   assert.equal(result.report.calibrationMetricsAreInSample,false);
   assert.equal(result.report.calibration.queries,4);
   assert.equal(result.report.baselineCalibration.queries,4);
-  assert.equal(result.report.calibrationPartitionMethod,"deterministic-query-hash-stratified-half-split-v2");
+  assert.equal(result.report.calibrationPartitionMethod,"deterministic-work-hash-stratified-half-split-v3");
   assert.equal(result.report.calibrationMinimumQueriesPerClassPerFold,2);
+  assert.equal(result.report.calibrationMinimumWorksPerClassPerFold,2);
+  assert.equal(result.report.calibrationThresholdFitWorks,4);
+  assert.equal(result.report.calibrationPromotionWorks,4);
+  assert.equal(result.report.calibrationWorkOverlap,0);
   assert.equal(result.report.candidatePromotion.source,"calibration-only");
 });
 test("memory encoder honors the configured BPTT token budget and reports truncation",()=>{
@@ -399,6 +403,32 @@ test("joint memory training rejects cross-work distractors whose source split di
   }),/pertenecer a su partición/u);
 });
 
+test("memory calibration keeps every source work in one fold and fails closed on too few independent works",()=>{
+  const calibration=Array.from({length:8},(_,index)=>{
+    const item=record(index+400,"calibration");
+    item.workId="shared-calibration-work-"+(index%2);
+    item.continuityId=item.workId;
+    if(index%2===1)item.fragments.forEach(fragment=>{fragment.answer=false;});
+    return item;
+  });
+  const records=[
+    ...Array.from({length:8},(_,index)=>record(index,"train")),
+    ...calibration,
+    record(500,"test")
+  ];
+  const result=trainNarrativeNeuralJointMemory(baseEncoder(),records,{
+    retrieval:{epochs:2,learningRate:0.005,seed:301218,allowSyntheticTestData:true},
+    encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,allowSyntheticTestData:true}
+  });
+  assert.equal(result.report.calibrationPromotionIndependent,false);
+  assert.equal(result.report.calibrationPartitionMethod,"insufficient-independent-work-support-fail-closed");
+  assert.equal(result.report.calibrationThresholdFitQueries,8);
+  assert.equal(result.report.calibrationPromotionQueries,0);
+  assert.equal(result.report.calibrationThresholdFitWorks,2);
+  assert.equal(result.report.calibrationPromotionWorks,0);
+  assert.equal(result.report.calibrationWorkOverlap,0);
+  assert.equal(result.report.candidatePromotion.passed,false);
+});
 test("memory candidate promotion uses calibration-only non-regression across query and retrieval metrics",()=>{
   const baseline={queryAccuracy:0.46,balancedAccuracy:0.54,answerableRecall:0.60,
     answerableTop1Accuracy:0.87,meanReciprocalRank:0.93,noAnswerRecall:0.48};

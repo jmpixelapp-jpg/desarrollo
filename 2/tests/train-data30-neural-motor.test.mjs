@@ -68,7 +68,7 @@ test("DATA-30 loads only private, policy-validated Common Voice CC0 records into
    audioIncluded:false,speakerMetadataIncluded:false,sourceUrl:"https://mozilladatacollective.com/datasets/testdataset",
    sourceRecordId:"cv-test-record",text,textSha256:createHash("sha256").update(text,"utf8").digest("hex")};
   const feed=join(privateDir,"prepared-training.jsonl");
-  await writeFile(feed,JSON.stringify(record)+"\\n",{mode:0o600});
+  await writeFile(feed,JSON.stringify(record)+"\n",{mode:0o600});
   const loaded=await loadData30CommonVoiceTrainingFeed({feedPath:feed,root:ROOT,targetCatalog:targets,ownedDocuments:owned});
   assert.equal(loaded.documents.length,1);
   assert.equal(loaded.documents[0].split,"train");
@@ -77,7 +77,7 @@ test("DATA-30 loads only private, policy-validated Common Voice CC0 records into
   assert.equal(loaded.receipt.evaluationSplitChanged,false);
   const overlapping={...record,documentId:"mozilla-common-voice-v27-overlap",sourceRecordId:"cv-overlap",
    text:owned.find(d=>d.baseLanguage==="en").text};
-  await writeFile(feed,[record,overlapping].map(item=>JSON.stringify(item)).join("\\n")+"\\n",{mode:0o600});
+  await writeFile(feed,[record,overlapping].map(item=>JSON.stringify(item)).join("\n")+"\n",{mode:0o600});
   const deduped=await loadData30CommonVoiceTrainingFeed({feedPath:feed,root:ROOT,targetCatalog:targets,ownedDocuments:owned});
   assert.equal(deduped.documents.length,1);
   assert.equal(deduped.receipt.duplicatesSkipped,1);

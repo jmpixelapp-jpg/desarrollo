@@ -12,6 +12,7 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
  const split=rebalanceData30OriginalWritingSplits(documents,targets);
  for(const name of ["train","validation","test"]){const rows=split.filter(x=>x.split===name);
   assert.equal(new Set(rows.map(x=>x.baseLanguage)).size,30);assert.equal(new Set(rows.map(x=>x.variantTag)).size,97);}
+ const expectedLocaleKeys=new Set(targets.targets.map(target=>target.baseLanguage+"|"+target.languageTag));
  const output=await mkdtemp(join(tmpdir(),"data30-neural-motor-test-"));
  try{const result=await runData30NeuralTraining({root:ROOT,documents,targetCatalog:targets,outputDirectory:output}),r=result.report;
   assert.equal(r.status,"experimental-trained-owned-original-corpus-only");assert.equal(r.sourceData.documentCount,1940);
@@ -24,6 +25,15 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
    const byLanguage=model.training.selectedSamplesByLanguage,byVariant=model.training.selectedSamplesByVariant;
    assert.equal(Object.keys(byLanguage).length,30,"optimizer-consumed samples must represent all 30 languages");
    assert.equal(Object.keys(byVariant).length,97,"optimizer-consumed samples must represent all 97 exact variants");
+   assert.deepEqual(new Set(Object.keys(byVariant)),expectedLocaleKeys,"optimizer must consume the exact registered 97 language-variant pairs");
+   const totalsFromVariants={};
+   for(const [locale,count] of Object.entries(byVariant)){
+    const separator=locale.indexOf("|");assert.ok(separator>0,"variant key must contain language and exact tag");
+    const language=locale.slice(0,separator),variant=locale.slice(separator+1);
+    assert.ok(expectedLocaleKeys.has(language+"|"+variant),"variant key must match the registered target catalog");
+    totalsFromVariants[language]=(totalsFromVariants[language]??0)+count;
+   }
+   assert.deepEqual(totalsFromVariants,byLanguage,"per-language consumption must equal the sum of its exact variants");
    assert.equal(Object.values(byLanguage).reduce((sum,count)=>sum+count,0),model.training.samples);
    assert.equal(Object.values(byVariant).reduce((sum,count)=>sum+count,0),model.training.samples);
    assert.ok(Object.values(byVariant).every(count=>Number.isSafeInteger(count)&&count>0));

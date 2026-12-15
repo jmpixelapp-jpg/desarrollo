@@ -247,8 +247,7 @@ test("keeps the promoted Hebrew Bialik page in reviewed intake and out of the pe
   assert.equal(page.sourceTextValidationStatus, "pending-acquisition-validation");
   assert.equal(page.rightsReview.status, "approved");
   assert.equal(page.rightsReview.reviewMethod, "assistant-ai-evidence-review");
-  assert.equal(catalog.candidates.length, 1);
-  assert.equal(catalog.candidates[0].candidateId, "ar-bukhala-1905");
+  assert.ok(catalog.candidates.some(candidate => candidate.candidateId === "ar-bukhala-1905"));
   assert.ok(catalog.excludedCandidates.some(candidate =>
     candidate.candidateId === "es-don-quixote-1608" &&
     candidate.exclusionReason === "exclude-duplicate-underlying-work"

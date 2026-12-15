@@ -138,7 +138,12 @@ const candidateContextSamplingProfiles=contextSamplingExperimentEligible
       {name:"global-plus-recent-v2",priorContextSamplingStrategy:"global-plus-recent-v2"}
     ]
   : [{name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"}];
-const candidateEpochs=candidateContextSamplingProfiles.map(()=>2);
+// A small deterministic seed sweep reduces dependence on one lucky or
+// unlucky initialization. Each seed is selected using calibration only.
+const candidateSeeds=[3012026,3012027];
+const candidateSpecs=candidateContextSamplingProfiles.flatMap(profile=>
+  candidateSeeds.map(seed=>({profile,seed})));
+const candidateEpochs=candidateSpecs.map(()=>2);
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   trainingExamples:trainingForModel.length,
@@ -149,12 +154,12 @@ const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   targetMaxTokens:96,
   minimumMaxTokens:32
 });
-const configs=candidateContextSamplingProfiles.map((profile,index)=>({
+const configs=candidateSpecs.map((spec,index)=>({
   tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:0.025,
-  seed:3012026,gradientClipNorm:1000,classLossWeightExponent:0.5,
-  priorContextSamplingStrategy:profile.priorContextSamplingStrategy,
-  ...(profile.classLossWeightExponentByTask
-    ? {classLossWeightExponentByTask:profile.classLossWeightExponentByTask} : {})
+  seed:spec.seed,gradientClipNorm:1000,classLossWeightExponent:0.5,
+  priorContextSamplingStrategy:spec.profile.priorContextSamplingStrategy,
+  ...(spec.profile.classLossWeightExponentByTask
+    ? {classLossWeightExponentByTask:spec.profile.classLossWeightExponentByTask} : {})
 }));
 const candidates=[];let selected;
 for(const config of configs){
@@ -167,7 +172,7 @@ for(const config of configs){
   const metrics=calibratedCandidate.evaluate(calibrationSupported,"calibration");
   const calibrationScore=scoreNarrativeNeuralCalibration(metrics);
   const trainingSampling=calibratedCandidate.exportArtifact().training;
-  candidates.push({config,engine:calibratedCandidate,metrics,preThresholdMetrics,calibrationScore});
+  candidates.push({profileName:config.priorContextSamplingStrategy,config,engine:calibratedCandidate,metrics,preThresholdMetrics,calibrationScore});
   if(!selected||compareNarrativeNeuralCalibrationScores(calibrationScore,selected.calibrationScore)>0){
     selected={engine:calibratedCandidate,metrics,preThresholdMetrics,calibrationScore,config};
   }
@@ -182,10 +187,16 @@ const preThresholdCalibrationMetrics=selected.preThresholdMetrics;
 let engine=selected.engine;
 const selectedCandidateEngine=engine;
 let thresholdFitCalibrationMetrics=selected.metrics;
-const candidateTestMetrics=candidates.map(candidate=>({
-  ...candidate,
-  testMetrics:candidate.engine.evaluate(evaluationSupported,"test")
-}));
+// Keep one calibration-selected seed per context profile for the report;
+ // the independent test split is evaluated only after every profile's seed
+ // winner has been fixed.
+const candidateTestMetrics=candidateContextSamplingProfiles.map(profile=>{
+  const profileCandidates=candidates.filter(candidate=>candidate.profileName===profile.priorContextSamplingStrategy);
+  if(!profileCandidates.length)throw new Error("No se seleccionó semilla para "+profile.priorContextSamplingStrategy);
+  const winner=profileCandidates.reduce((best,candidate)=>
+    compareNarrativeNeuralCalibrationScores(candidate.calibrationScore,best.calibrationScore)>0?candidate:best);
+  return {...winner,testMetrics:winner.engine.evaluate(evaluationSupported,"test")};
+});
 const selectedCandidate=candidateTestMetrics.find(candidate=>candidate.engine===engine);
 if(!selectedCandidate)throw new Error("El candidato seleccionado no tiene evaluación test.");
 let metrics=selectedCandidate.testMetrics;

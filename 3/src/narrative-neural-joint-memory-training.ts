@@ -107,6 +107,26 @@ function selectCalibrationThreshold(rows:readonly {probability:number;answer:boo
   }
   return best;
 }
+
+export interface NarrativeMemoryRetrievalMetrics {
+  readonly queryAccuracy:number; readonly balancedAccuracy:number; readonly answerableRecall:number;
+  readonly answerableTop1Accuracy:number; readonly meanReciprocalRank:number; readonly noAnswerRecall:number;
+}
+/** Calibration-only promotion gate; held-out test metrics are never consulted. */
+export function assessNarrativeMemoryCandidatePromotion(
+  baseline:NarrativeMemoryRetrievalMetrics,candidate:NarrativeMemoryRetrievalMetrics,tolerance=1e-9
+):Readonly<{passed:boolean;source:"calibration-only";checks:Readonly<Record<keyof NarrativeMemoryRetrievalMetrics,boolean>>;reasons:readonly string[]}> {
+  invariant(Number.isFinite(tolerance)&&tolerance>=0&&tolerance<=0.01,
+    "La tolerancia de promoción debe estar entre 0 y 0.01.");
+  const keys=["queryAccuracy","balancedAccuracy","answerableRecall","answerableTop1Accuracy","meanReciprocalRank","noAnswerRecall"] as const;
+  for(const key of keys) invariant(Number.isFinite(baseline[key])&&baseline[key]>=0&&baseline[key]<=1&&
+    Number.isFinite(candidate[key])&&candidate[key]>=0&&candidate[key]<=1,
+    "Las métricas de promoción deben estar normalizadas entre 0 y 1: "+key+".");
+  const checks=Object.freeze(Object.fromEntries(keys.map(key=>[key,candidate[key]+tolerance>=baseline[key]])) as Record<keyof NarrativeMemoryRetrievalMetrics,boolean>);
+  const reasons=keys.filter(key=>!checks[key]).map(key=>"La métrica "+key+" retrocede frente al baseline en calibration.");
+  return Object.freeze({passed:reasons.length===0,source:"calibration-only" as const,checks,reasons:Object.freeze(reasons)});
+}
+
 export type NarrativeNeuralMemoryEncoderArtifact=ReturnType<NarrativeNeuralSequenceEngine["exportArtifact"]>;
 export function loadNarrativeNeuralJointMemory(
   encoderArtifact:NarrativeNeuralMemoryEncoderArtifact,
@@ -291,6 +311,7 @@ export function trainNarrativeNeuralJointMemory(
   // selected the thresholds and must never be presented as independent gold.
   const finalCalibrationMetrics=evaluateQueries(encoder,true,finalNoAnswerThreshold,calibration);
   const baselineCalibrationMetrics=evaluateQueries(baseEncoder,false,baselineNoAnswerThreshold,calibration);
+  const candidatePromotion=assessNarrativeMemoryCandidatePromotion(baselineCalibrationMetrics,finalCalibrationMetrics);
   const report=Object.freeze({
     status:"joint-retrieval-to-encoder-bptt-completed",goldEvaluation:false,productionEligible:false,
     labelQuality,

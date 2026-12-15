@@ -151,3 +151,37 @@ test("rejects a gold set without explicit no-relation negatives",()=>{
   assert.throws(()=>evaluateNarrativeNeuralRelationsAgainstIndependentHumanGold(model,[record]),
     /pares positivos y no-relation/u);
 });
+
+
+test("rejects labels missing from the exact trained locale even when present in the task head", () => {
+  const spanishRows = trainingRows();
+  const mexicanRows = spanishRows
+    .filter(row => row.task === "causal" && row.relationLabel !== "no-relation")
+    .map((row, index) => ({
+      ...row,
+      id: "mx-train-" + index,
+      variant: "es-MX",
+      provenance: { ...row.provenance, workId: "mx-train-work-" + index }
+    }));
+  const model = NarrativeNeuralRelationPairEngine.train([...spanishRows, ...mexicanRows], {
+    featureSize: 24, hiddenSize: 16, epochs: 2, seed: 992
+  });
+  const positive = pair("mx-gold-positive", "causal", "cause-before", "test", "mx-gold-work-positive");
+  const negative = pair("mx-gold-negative", "causal", "no-relation", "test", "mx-gold-work-negative");
+  const records = [
+    {
+      documentId: "mx-gold-positive-document",
+      pair: { ...positive, variant: "es-MX" },
+      annotations: annotations("cause-before", "cause-before")
+    },
+    {
+      documentId: "mx-gold-negative-document",
+      pair: { ...negative, variant: "es-MX" },
+      annotations: annotations("no-relation", "no-relation")
+    }
+  ];
+  assert.throws(
+    () => evaluateNarrativeNeuralRelationsAgainstIndependentHumanGold(model, records),
+    /variante exacta/u
+  );
+});

@@ -73,7 +73,8 @@ test("calibrates per-task decision thresholds from calibration only and stores t
   assert.equal(Object.keys(thresholds).length,8);
   for(const value of Object.values(thresholds)) assert.ok(Number.isFinite(value)&&value>=0&&value<=1);
   assert.equal(model.exportArtifact().decisionThresholds,undefined);
-  assert.notEqual(model.memoryModelVersion,calibrated.memoryModelVersion);
+  assert.equal(model.memoryModelVersion,calibrated.memoryModelVersion,
+    "Cambiar umbrales de decisión no cambia los estados recurrentes de memoria.");
   assert.throws(()=>model.calibrateDecisionThresholds(holdout),/calibration|Calibración|Fuga|Finalidad sintética|Partición/u);
 });
 

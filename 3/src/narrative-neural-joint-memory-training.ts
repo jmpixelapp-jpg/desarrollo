@@ -430,14 +430,16 @@ export function evaluateNarrativeNeuralMemoryQueryDecisionByWorkCrossValidation(
   const targetPositive=rows.filter(row=>row.answer).length/folds;
   const targetNegative=(rows.length-rows.filter(row=>row.answer).length)/folds;
   const targetQueries=rows.length/folds;
-  for(const work of workEntries){let selectedFold=0,selectedCost=Number.POSITIVE_INFINITY;
+  const imbalance=(positive:number,negative:number,queries:number)=>
+    ((positive-targetPositive)/Math.max(1,targetPositive))**2+
+    ((negative-targetNegative)/Math.max(1,targetNegative))**2+
+    0.1*((queries-targetQueries)/Math.max(1,targetQueries))**2;
+  for(const work of workEntries){let selectedFold=0,selectedDelta=Number.POSITIVE_INFINITY;
     for(let index=0;index<folds;index++){const bucket=buckets[index]!;
-      const positive=bucket.positive+work.positive,negative=bucket.negative+work.negative,total=bucket.queries+work.total;
-      const cost=((positive-targetPositive)/Math.max(1,targetPositive))**2+
-        ((negative-targetNegative)/Math.max(1,targetNegative))**2+
-        0.1*((total-targetQueries)/Math.max(1,targetQueries))**2;
-      if(cost<selectedCost-1e-12||(Math.abs(cost-selectedCost)<=1e-12&&bucket.queries<buckets[selectedFold]!.queries)){
-        selectedCost=cost;selectedFold=index;}}
+      const delta=imbalance(bucket.positive+work.positive,bucket.negative+work.negative,bucket.queries+work.total)-
+        imbalance(bucket.positive,bucket.negative,bucket.queries);
+      if(delta<selectedDelta-1e-12||(Math.abs(delta-selectedDelta)<=1e-12&&bucket.queries<buckets[selectedFold]!.queries)){
+        selectedDelta=delta;selectedFold=index;}}
     const bucket=buckets[selectedFold]!;bucket.works.push(work.workId);
     bucket.positive+=work.positive;bucket.negative+=work.negative;bucket.queries+=work.total;}
   const foldOfWork=new Map<string,number>();

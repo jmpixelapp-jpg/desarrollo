@@ -33,3 +33,16 @@ Salida agregada: `2/reports/wikisource-acquisition-priority-queue.json`.
 ## Validación
 
 Se añadieron pruebas para prioridad por déficit de obras, déficit de páginas, límites de conteos, rechazo de datos faltantes/no enteros y catálogo incorrecto. La validación automatizada de CI para esta propuesta queda pendiente; no se considera aprobada hasta que terminen los workflows de esta rama.
+
+
+## Endurecimiento de consistencia — 2026-12-15
+
+La cola ahora valida también la integridad aritmética del informe de entrada:
+
+- Exige mapas de conteo con exactamente los 30 códigos base esperados, sin códigos extra ni ausentes.
+- Exige totales enteros de páginas y obras.
+- Comprueba que la suma de páginas por idioma coincide con `pageCount`.
+- Comprueba que la suma de obras independientes por idioma coincide con `uniqueWorkCount`.
+- Las pruebas incluyen totales agregados incorrectos y claves de idioma inesperadas.
+
+Esto impide que un informe parcialmente corrupto produzca una cola aparentemente válida. No añade obras ni páginas al corpus. Validación CI de esta revisión: pendiente.

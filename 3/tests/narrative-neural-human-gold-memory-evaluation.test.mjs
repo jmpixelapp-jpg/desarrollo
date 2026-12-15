@@ -36,7 +36,8 @@ function record(id,workId,decisions,adjudication){
     query:{text:"Mara remembers the brass key when she returns home.",sequenceIndex:2},
     candidates:[
       {id:"a-evidence",text:"Mara hides the brass key in the locked drawer.",sequenceIndex:0,sourceWorkId:workId,sourceSplit:"test"},
-      {id:"b-distractor",text:"The ship crosses the ocean during the night.",sequenceIndex:1,sourceWorkId:workId,sourceSplit:"test"}
+      {id:"b-distractor",text:"The ship crosses the ocean during the night.",sequenceIndex:1,sourceWorkId:workId,sourceSplit:"test"},
+      {id:"c-evidence",text:"Mara puts the brass key inside the desk drawer.",sequenceIndex:1,sourceWorkId:workId,sourceSplit:"test"}
     ],
     annotations:[
       {annotatorId:"reviewer-a",annotatorType:"human",independent:true,decision:decisions[0]},
@@ -53,8 +54,8 @@ test("evaluates candidate ranking, answerability and abstention against independ
     record("query-no-answer","work-no-answer",["no-answer","no-answer"]),
     record("query-unresolved","work-unresolved",["a-evidence","no-answer"]),
     record("query-adjudicated","work-adjudicated",["a-evidence","no-answer"],{
-      adjudicatorId:"reviewer-c",adjudicatorType:"human",decision:"a-evidence",
-      rationale:"The preceding fragment explicitly identifies the brass key."
+      adjudicatorId:"reviewer-c",adjudicatorType:"human",decision:"c-evidence",
+      rationale:"The third candidate gives the clearest evidence for the remembered key."
     })
   ];
   const report=evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(model,head,records);
@@ -66,12 +67,12 @@ test("evaluates candidate ranking, answerability and abstention against independ
   assert.equal(report.excludedQueries,1);
   assert.equal(report.unresolvedDisagreements,1);
   assert.equal(report.adjudicatedDisagreements,1);
-  assert.equal(report.exactQueryAccuracy,2/3);
+  assert.equal(report.exactQueryAccuracy,1/3);
   assert.equal(report.answerableRecall,1);
   assert.equal(report.noAnswerRecall,0);
   assert.equal(report.balancedAccuracy,0.5);
-  assert.equal(report.answerableTop1Accuracy,1);
-  assert.equal(report.meanReciprocalRank,1);
+  assert.equal(report.answerableTop1Accuracy,0.5);
+  assert.equal(report.meanReciprocalRank,2/3);
   assert.equal(report.reviewerAgreement,0.5);
   assert.equal(report.byLanguageVariant["en/en-US"].submitted,4);
   assert.equal(report.byLanguageVariant["en/en-US"].evaluated,3);

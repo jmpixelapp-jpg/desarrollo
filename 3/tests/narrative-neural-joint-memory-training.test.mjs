@@ -7,7 +7,8 @@ import {
 import { trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory } from "../dist/narrative-neural-stateful-sequence-engine.js";
 import {
   selectNarrativeNeuralMemoryQueryDecision,buildNarrativeNeuralMemoryQueryFeatures,
-  trainNarrativeNeuralMemoryQueryDecisionHead,scoreNarrativeNeuralMemoryQueryDecisionHead
+  trainNarrativeNeuralMemoryQueryDecisionHead,scoreNarrativeNeuralMemoryQueryDecisionHead,
+  shouldAdoptNarrativeNeuralMemoryEncoderUpdate
 } from "../dist/narrative-neural-joint-memory-training.js";
 
 test("learns a train-only query head from candidate score distributions and count",()=>{
@@ -303,9 +304,15 @@ test("weak-label retrieval jointly trains the encoder but never reports gold or 
   assert.equal(result.retrieval.exportArtifact().training.labelQuality,"weak-label");
   assert.equal(result.report.test.labelQuality,"weak-label");
   assert.equal(result.report.test.goldEvaluation,false);
-  assert.equal(result.report.classificationHeads,"invalidated-requires-retraining");
-  assert.equal(result.encoder.exportArtifact().headCompatibility,"requires-retraining");
-  assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
+  assert.equal(result.report.encoderSelection.calibrationGateApplied,true);
+  assert.equal(result.report.updatedEncoderModelVersion,result.encoder.encoderModelVersion);
+  assert.equal(result.report.classificationHeads,
+    result.encoder.classificationHeadsCompatible?"compatible":"invalidated-requires-retraining");
+  if(result.report.encoderSelection.selected==="adapted"){
+    assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
+  }else{
+    assert.equal(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
+  }
   assert.ok(Number.isFinite(result.report.pairedTestDelta.negativeLogLikelihood));
 });
 test("weak-label retrieval requires all explicit opt-ins and traceable rules",()=>{
@@ -377,7 +384,27 @@ test("project-original weak retrieval updates the recurrent encoder only with ex
   assert.ok(Number.isFinite(result.report.calibration.balancedAccuracy));
   assert.ok(Number.isFinite(result.report.baselineMarginThreshold));
   assert.ok(Number.isFinite(result.report.baselineNoAnswerThreshold));
-  assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
+  assert.equal(result.report.encoderSelection.calibrationGateApplied,true);
+  assert.equal(result.report.encoderSelection.selected,"baseline",
+    "A single-class calibration split cannot authorize a recurrent representation change.");
+  assert.equal(result.report.thresholdSelection.selected.status,result.report.thresholdSelection.baseline.status);
+  const preservedState=result.encoder.advanceMemory(
+    "Mara guarda la llave de bronce en el cajón cerrado. [QUERY] Mara recuerda la llave de bronce.",
+    "es","es-ES");
+  const preservedPrediction=result.encoder.predictFromMemoryState("memory",preservedState,0);
+  const preservedProbability=preservedPrediction.alternatives.find(item=>item.label==="signal-present").probability;
+  assert.ok(Math.abs(result.retrieval.score(preservedState.hiddenState)-preservedProbability)<1e-10,
+    "Baseline retrieval head must exactly preserve the original memory posterior.");
+  assert.equal(result.report.updatedEncoderModelVersion,result.encoder.encoderModelVersion);
+  assert.equal(result.retrieval.exportArtifact().training.encoderSelection,"baseline");
+  const baselineLoaded=loadNarrativeNeuralJointMemory(result.encoder.exportArtifact(),result.retrieval.exportArtifact());
+  assert.equal(baselineLoaded.encoder.classificationHeadsCompatible,true,
+    "A rejected adaptation must remain loadable with its intact multitask heads.");
+  if(result.report.encoderSelection.selected==="adapted"){
+    assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
+  }else{
+    assert.equal(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
+  }
 });
 test("project-original weak memory cannot escape the DATA-77 internal provenance gate",()=>{
   const records=[
@@ -390,4 +417,23 @@ test("project-original weak memory cannot escape the DATA-77 internal provenance
     retrieval:{epochs:2,allowWeakLabels:true},
     encoder:{bpttTokens:256,allowWeakLabels:true}
   }),/etiquetas débiles internas requieren opt-in explícito/u);
+});
+
+
+test("calibration gate rejects a recurrent update that regresses either safeguard",()=>{
+  const baseline={status:"feasible",macroPositiveF2NegativeF1:0.55,balancedAccuracy:0.57};
+  assert.equal(shouldAdoptNarrativeNeuralMemoryEncoderUpdate(baseline,
+    {status:"feasible",macroPositiveF2NegativeF1:0.54,balancedAccuracy:0.58}),false);
+  assert.equal(shouldAdoptNarrativeNeuralMemoryEncoderUpdate(baseline,
+    {status:"feasible",macroPositiveF2NegativeF1:0.56,balancedAccuracy:0.56}),false);
+  assert.equal(shouldAdoptNarrativeNeuralMemoryEncoderUpdate(baseline,
+    {status:"feasible",macroPositiveF2NegativeF1:0.56,balancedAccuracy:0.58}),true);
+  assert.equal(shouldAdoptNarrativeNeuralMemoryEncoderUpdate(baseline,
+    {status:"infeasible-diagnostic-only",macroPositiveF2NegativeF1:0.60,balancedAccuracy:0.60}),false);
+});
+
+test("calibration gate permits a feasible candidate to replace an infeasible baseline",()=>{
+  assert.equal(shouldAdoptNarrativeNeuralMemoryEncoderUpdate(
+    {status:"infeasible-diagnostic-only",macroPositiveF2NegativeF1:0.2,balancedAccuracy:0.4},
+    {status:"feasible",macroPositiveF2NegativeF1:0.3,balancedAccuracy:0.55}),true);
 });

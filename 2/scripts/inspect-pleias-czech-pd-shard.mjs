@@ -49,13 +49,13 @@ async function readResponseBodyBounded(response, maxBytes) {
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
-      const chunk = Buffer.from(value);
-      total += chunk.byteLength;
-      if (total > maxBytes) {
+      const chunkLength = value?.byteLength;
+      if (!Number.isSafeInteger(chunkLength) || chunkLength < 0 || total + chunkLength > maxBytes) {
         await reader.cancel("DATA-30 bounded download limit exceeded").catch(() => {});
         fail("el cuerpo descargado supera el límite de bytes.");
       }
-      chunks.push(chunk);
+      total += chunkLength;
+      chunks.push(Buffer.from(value));
     }
   } finally {
     reader.releaseLock?.();

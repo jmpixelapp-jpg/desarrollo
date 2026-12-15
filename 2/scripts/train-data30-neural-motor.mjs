@@ -9,7 +9,8 @@ import { chmod, lstat, mkdir, readFile, readdir, realpath, writeFile } from "nod
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { homedir } from "node:os";
-import { assertArea2CommonVoicePreparedRecords } from "./external-training-source-policy.mjs";
+import { assertArea2CommonVoicePreparedRecords,assertArea2IndicCorpV2PreparedRecords } from "./external-training-source-policy.mjs";
+import { prepareIndicCorpV2TrainingCorpus,INDICCORP_V2_COMMIT,INDICCORP_V2_SOURCE_ID } from "./prepare-indiccorp-v2-training-corpus.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 import { encodeMultilingualSubwordText,trainMultilingualSubwordTokenizer } from "./multilingual-subword-tokenizer.mjs";
 import { encodeNeuralSubwordDocuments,encodeNeuralSubwordTrainingDocuments,trainNeuralSubwordLanguageModel,evaluateNeuralSubwordLanguageModel,evaluateNeuralSubwordLanguageModelGroups,
@@ -19,6 +20,43 @@ import { encodeNeuralSubwordDocuments,encodeNeuralSubwordTrainingDocuments,train
 import { createNeuralTrainingCheckpointStore } from "./neural-training-checkpoint-store.mjs";
 const HERE=dirname(fileURLToPath(import.meta.url)),DEFAULT_PROJECT_ROOT=resolve(HERE,"../..");
 export const EXPECTED_DOCUMENT_COUNT=1940;
+
+
+export async function loadData30IndicCorpV2TrainingDocuments({enabled=false,targetCatalog,ownedDocuments=[],prepareImpl=prepareIndicCorpV2TrainingCorpus}={}){
+ if(!enabled)return {documents:[],receipt:{status:"not-enabled",datasetId:INDICCORP_V2_SOURCE_ID,documentsRead:0,documentsAccepted:0,duplicatesSkipped:0,languageCounts:{},trainingOnly:true}};
+ const targets=targetCatalog??await loadArea2SourceCorpusTargetCatalog();
+ const prepared=await prepareImpl();
+ invariant(prepared?.report?.datasetId===INDICCORP_V2_SOURCE_ID&&prepared.report.datasetVersion===INDICCORP_V2_COMMIT&&
+  prepared.report.license==="cc0-1.0"&&prepared.report.evaluationUse===false,
+  "IndicCorpV2 preparation receipt does not match the pinned CC0 train-only source.");
+ assertArea2IndicCorpV2PreparedRecords(prepared.documents,{minDocumentsPerLanguage:32});
+ const allowed=new Map(targets.targets.map(x=>[x.languageTag,x.baseLanguage]));
+ const seenIds=new Set(),seenTexts=new Set();
+ for(const d of ownedDocuments){
+  const tag=d.variantTag??d.variant;
+  seenIds.add(d.documentId);
+  seenTexts.add(tag+":"+sha256(String(d.text).normalize("NFC")));
+ }
+ const documents=[],languageCounts={};let duplicatesSkipped=0;
+ for(const [index,r] of prepared.documents.entries()){
+  const where="IndicCorpV2 record "+(index+1);
+  invariant(allowed.get(r.variant)===r.language&&r.variant===r.language,
+   where+" does not map to an exact base-language DATA-30 target tag.");
+  const text=String(r.text).normalize("NFC"),key=r.variant+":"+sha256(text);
+  if(seenIds.has(r.documentId)||seenTexts.has(key)){duplicatesSkipped++;continue;}
+  seenIds.add(r.documentId);seenTexts.add(key);
+  documents.push({text,language:r.language,variant:r.variant,split:"train",
+   documentId:r.documentId,sourceId:INDICCORP_V2_SOURCE_ID,sourceVersion:INDICCORP_V2_COMMIT,
+   sourceLicense:"cc0-1.0",provenanceId:r.sourceRecordId});
+  languageCounts[r.language]=(languageCounts[r.language]??0)+1;
+ }
+ invariant(documents.length>0,"IndicCorpV2 has no unique training records after project/external overlap filtering.");
+ return {documents,receipt:{status:"loaded-pinned-cc0-train-only",datasetId:INDICCORP_V2_SOURCE_ID,
+  datasetVersion:INDICCORP_V2_COMMIT,documentsRead:prepared.documents.length,documentsAccepted:documents.length,
+  duplicatesSkipped,languageCounts:Object.fromEntries(Object.entries(languageCounts).sort()),
+  targetLanguages:Object.keys(languageCounts).sort(),trainingOnly:true,evaluationSplitChanged:false,
+  sourceTextPersistedInReport:false}};
+}
 
 const MAX_COMMON_VOICE_FEED_BYTES=512*1024*1024;
 export async function loadData30CommonVoiceTrainingFeed({feedPath,root=DEFAULT_PROJECT_ROOT,targetCatalog,ownedDocuments=[]}={}){
@@ -179,15 +217,17 @@ async function privateOutput(requested,root){const path=resolve(requested);
  const actual=await realpath(path);invariant(!within(resolve(root),actual),"neural artifacts must stay outside the repository.");
  if(process.platform!=="win32")invariant(((await lstat(actual)).mode&0o077)===0,"neural artifact directory must be private.");
  return {path:actual,autoCreated:false};}
-export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documents,targetCatalog,outputDirectory,trainingOptions={},externalCommonVoiceFeedPath=process.env.DATA30_EXTERNAL_COMMON_VOICE_FEED}={}){
+export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documents,targetCatalog,outputDirectory,trainingOptions={},externalCommonVoiceFeedPath=process.env.DATA30_EXTERNAL_COMMON_VOICE_FEED,externalIndicCorpV2=process.env.DATA30_EXTERNAL_INDICCORP_V2==="1"}={}){
  const targets=targetCatalog??await loadArea2SourceCorpusTargetCatalog(),source=documents??await loadData30OriginalDocuments({root,targetCatalog:targets});
  const split=rebalanceData30OriginalWritingSplits(source,targets),trainRows=split.filter(x=>x.split==="train"),
   validationRows=split.filter(x=>x.split==="validation"),testRows=split.filter(x=>x.split==="test");
  const mapDoc=d=>({text:d.text.normalize("NFC"),language:d.baseLanguage,variant:d.variantTag,split:d.split,
   documentId:d.documentId,sourceId:DATASET_ID,sourceVersion:"1.0.0",sourceLicense:"project-original-no-third-party",provenanceId:d.sourceId});
  const projectTrain=trainRows.map(mapDoc),validation=validationRows.map(mapDoc),testDocs=testRows.map(mapDoc);
- const externalFeed=await loadData30CommonVoiceTrainingFeed({feedPath:externalCommonVoiceFeedPath,root,targetCatalog:targets,ownedDocuments:source});
- const train=[...projectTrain,...externalFeed.documents];
+ const indicFeed=await loadData30IndicCorpV2TrainingDocuments({enabled:externalIndicCorpV2,targetCatalog:targets,ownedDocuments:source});
+ const externalFeed=await loadData30CommonVoiceTrainingFeed({feedPath:externalCommonVoiceFeedPath,root,targetCatalog:targets,ownedDocuments:[...source,...indicFeed.documents]});
+ const externalTrainingDocuments=[...indicFeed.documents,...externalFeed.documents];
+ const train=[...projectTrain,...externalTrainingDocuments];
  const out=await privateOutput(outputDirectory??process.env.DATA30_NEURAL_ARTIFACT_DIR??join(homedir(),".data30-neural-artifacts"),root);
  const epochs=positiveIntegerOption("DATA30_TRAINING_EPOCHS",3,{min:1,max:4});
  const maxSamples=positiveIntegerOption("DATA30_MAX_TRAINING_SAMPLES",2400,{min:100,max:100000});
@@ -200,7 +240,7 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
  const opts={
   tokenizer:{maxVocabulary:768,maxMergeOperations:128,minPairFrequency:2,...(trainingOptions.tokenizer??{})},
   mlp:{embeddingSize,hiddenSize,contextLength,epochs,learningRate:0.025,maxSamples,
-   perDocumentLimit,perLocaleSampleLimit,perLanguageSampleLimit,seed:30121501,...(trainingOptions.mlp??{}),balanceSourceFamilies:externalFeed.documents.length>0},
+   perDocumentLimit,perLocaleSampleLimit,perLanguageSampleLimit,seed:30121501,...(trainingOptions.mlp??{}),balanceSourceFamilies:externalTrainingDocuments.length>0},
   transformer:{embeddingSize,hiddenSize,contextLength,epochs,learningRate:0.015,maxSamples,
    perDocumentLimit,perLocaleSampleLimit,perLanguageSampleLimit,seed:30121502,...(trainingOptions.transformer??{}),balanceSourceFamilies:externalFeed.documents.length>0},
   evaluation:{maxSamples:6000,perDocumentLimit:8,perLocaleSampleLimit:64,perLanguageSampleLimit:300,...(trainingOptions.evaluation??{})}
@@ -261,13 +301,14 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
  const testSplitFingerprint=sha256(JSON.stringify(testDocs.map(d=>({documentId:d.documentId,language:d.language,variant:d.variant,textSha256:sha256(d.text)})).sort((a,b)=>a.documentId.localeCompare(b.documentId))));
  const report={schemaVersion:"1.0.0",runId:"DATA30-OWNED-CORPUS-NEURAL-MOTOR-BASELINE",createdAt:new Date().toISOString(),
   evaluationIdentity:{testSplitFingerprint,method:"sha256 of sorted held-out document IDs, exact locale tags and normalized text hashes",testDocuments:testDocs.length},
-  status:externalFeed.documents.length?"experimental-trained-owned-original-plus-approved-external-training":"experimental-trained-owned-original-corpus-only",architectureScope:"DATA-30 standalone; no Area 3 runtime integration; optional policy-validated external training feed",
+  status:externalTrainingDocuments.length?"experimental-trained-owned-original-plus-approved-external-training":"experimental-trained-owned-original-corpus-only",architectureScope:"DATA-30 standalone; no Area 3 runtime integration; optional policy-validated external training feeds",
   sourceData:{datasetId:DATASET_ID,documentCount:source.length,authorshipClass:AUTHORSHIP_CLASS,humanAuthored:false,thirdPartyContentUsed:false,translationSourceCount:0,goldStatus:"not-gold"},
-  trainingPolicy:{trainingSources:[DATASET_ID,...(externalFeed.documents.length?["mozilla-common-voice@v27.0"]:[])],externalSourcesUsed:externalFeed.documents.length?["mozilla-common-voice@v27.0"]:[],rawTextPublished:false,humanGold:false,productionEligible:false,
+  trainingPolicy:{trainingSources:[DATASET_ID,...(indicFeed.documents.length?[INDICCORP_V2_SOURCE_ID+"@"+INDICCORP_V2_COMMIT]:[]),...(externalFeed.documents.length?["mozilla-common-voice@v27.0"]:[])],externalSourcesUsed:[...(indicFeed.documents.length?[INDICCORP_V2_SOURCE_ID+"@"+INDICCORP_V2_COMMIT]:[]),...(externalFeed.documents.length?["mozilla-common-voice@v27.0"]:[])],rawTextPublished:false,humanGold:false,productionEligible:false,
    data30OwnedCorpusEffect:"none; this run trains an experimental model checkpoint only"},
   targetCoverage:{baseLanguageCount:30,exactVariantTagCount:97,train:summarizeSplit(trainRows),validation:summarizeSplit(validationRows),test:summarizeSplit(testRows)},
   externalTrainingFeed:externalFeed.receipt,
-  trainingInput:{projectOriginalTrainDocuments:projectTrain.length,approvedExternalTrainDocuments:externalFeed.documents.length,totalTrainDocuments:train.length,validationDocuments:validation.length,testDocuments:testDocs.length},
+  externalTrainingSources:{commonVoice:externalFeed.receipt,indicCorpV2:indicFeed.receipt},
+  trainingInput:{projectOriginalTrainDocuments:projectTrain.length,approvedExternalTrainDocuments:externalTrainingDocuments.length,commonVoiceDocuments:externalFeed.documents.length,indicCorpV2Documents:indicFeed.documents.length,totalTrainDocuments:train.length,validationDocuments:validation.length,testDocuments:testDocs.length},
   tokenizationReuse:{encodedDocumentsBySplit:{train:encodedTrainingDocuments.length,
     validation:encodedValidationDocuments.length,test:encodedTestDocuments.length},
    encodedTokensBySplit:encodedTokenCounts,trainingModelConsumers:2,evaluationModelConsumers:2,

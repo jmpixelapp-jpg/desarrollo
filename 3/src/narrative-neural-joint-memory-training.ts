@@ -499,7 +499,7 @@ export function trainNarrativeNeuralJointMemory(
   const finalQueryDecisionHead=trainNarrativeNeuralMemoryQueryDecisionHead(finalTrainingQueryRows);
   const baselineQueryDecisionHead=trainNarrativeNeuralMemoryQueryDecisionHead(baselineTrainingQueryRows);
   const toDecisionRows=(rows:ReturnType<typeof queryDecisionRows>,head:NarrativeNeuralMemoryQueryDecisionHead)=>
-    rows.map(row=>({probability:queryHeadProbability(head,row.features),margin:1,answer:row.answer}));
+    rows.map(row=>({probability:queryHeadProbability(head,row.features),margin:row.margin,answer:row.answer}));
   const calibrationQueryRows=toDecisionRows(queryDecisionRows(encoder,true,calibration),finalQueryDecisionHead);
   const baselineCalibrationQueryRows=toDecisionRows(queryDecisionRows(baseEncoder,false,calibration),baselineQueryDecisionHead);
   const minimumAnswerableRecall=retrievalConfig.minimumAnswerableRecall??0.8;

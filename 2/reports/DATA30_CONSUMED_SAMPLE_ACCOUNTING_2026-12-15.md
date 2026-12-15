@@ -44,3 +44,12 @@ Estos cambios hacen auditable el consumo real por locale y permiten continuar un
 ## Validación pendiente
 
 Ejecutar la prueba integrada ampliada del motor y revisar los workflows de CI disparados por el pull request. No se declara aprobado hasta obtener conclusión `success` y comprobar que ambos modelos publican la contabilidad 30/97. No se publican texto fuente ni checkpoints privados en el repositorio.
+
+## Estado de CI observado — 2026-12-15
+
+Para el commit `4a6e19c59335a73ed332d6a5ada25dd2e4e05afb` se observó:
+
+- Run `49548121827` — **Area 2-3 narrative integration**: éxito. Compilación de `2/`, auditoría del corpus externo de 30 idiomas, suite unitaria completa de `2/`, suite de `3/` e integración real `2/ → 3/` finalizaron correctamente.
+- Run `49548121826` — **Cross-area contract integration**: seguía en ejecución al actualizar este informe. La compilación de `2/` ya había pasado; la suite de `2/` estaba ejecutándose y las suites posteriores estaban pendientes.
+
+Esta ejecución acredita las pruebas automatizadas de Folder 2 e integración narrativa para el commit indicado, pero no sustituye la validación específica de reanudación MLP/Transformer y de los 30 idiomas/97 variantes que exige la prueba nueva. El segundo workflow aún no tenía conclusión final. Por tanto, el estado del cambio de reanudación permanece **pendiente de validación integral**.

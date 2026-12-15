@@ -3,7 +3,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS, NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/narrative-neural-sequence-engine.js";
 import { scoreNarrativeNeuralCalibration, compareNarrativeNeuralCalibrationScores } from "../dist/narrative-neural-calibration-scoring.js";
-import { annotateArea2OriginalWriting, rebalanceArea2OriginalWritingSplits } from "../dist/narrative-neural-corpus-supervision.js";
+import { annotateArea2OriginalWriting, rebalanceArea2OriginalWritingSplits, summarizeNarrativeWeakLabelSupportBySplit } from "../dist/narrative-neural-corpus-supervision.js";
 import { hasNarrativeWeakSignal } from "../dist/narrative-neural-corpus-supervision.js";
 import { augmentTrainingExamplesWithWeakEvidenceWindows } from "./narrative-neural-weak-evidence-windows.mjs";
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "../dist/multilingual-corpus-target-variants.js";
@@ -399,6 +399,9 @@ if (model.training.examplesSeen !== trainingForModel.length ||
     sumCounts(augmentedTrainingLabelCounts) !== trainingForModel.length) {
   throw new Error("El motor no consumió exactamente todos los ejemplos aumentados reconciliados.");
 }
+const partitionWeakLabelSupport=summarizeNarrativeWeakLabelSupportBySplit([
+  ...training,...calibrationSupported,...evaluationSupported
+]);
 const positiveClassSupportByTask=Object.fromEntries(tasks.map(task=>[task,{
   trainingPositive:trainingForModel.filter(x=>x.task===task&&x.label==="signal-present").length,
   trainingPositiveOriginal:training.filter(x=>x.task===task&&x.label==="signal-present").length,
@@ -485,7 +488,7 @@ const report={
   calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
   trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateCount:candidateEpochs.length,candidateEpochs,candidateContextSamplingProfiles,contextSamplingAblation:"recent-tail-v1-vs-global-plus-recent-v2",windowPolicy:"preserve-96-token-current-context-and-cover-distant-plus-recent-history"},
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,
-  positiveClassSupportByTask,positiveClassSupportByTaskLanguageVariant,calibrationPositiveSupportReadyByTask,calibrationMinimumPositiveSupport:5,
+  positiveClassSupportByTask,positiveClassSupportByTaskLanguageVariant,partitionWeakLabelSupport,calibrationPositiveSupportReadyByTask,calibrationMinimumPositiveSupport:5,
   calibrationDiscriminationByTask,evaluationDiscriminationByTask,trainingLoss:model.training.finalTrainingLoss,
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,

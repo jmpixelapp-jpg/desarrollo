@@ -10,7 +10,7 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { homedir } from "node:os";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
-import { trainMultilingualSubwordTokenizer } from "./multilingual-subword-tokenizer.mjs";
+import { encodeMultilingualSubwordText,trainMultilingualSubwordTokenizer } from "./multilingual-subword-tokenizer.mjs";
 import { encodeNeuralSubwordDocuments,encodeNeuralSubwordTrainingDocuments,trainNeuralSubwordLanguageModel,evaluateNeuralSubwordLanguageModel,evaluateNeuralSubwordLanguageModelGroups,
  serializeNeuralSubwordLanguageModel,trainNeuralSubwordTransformer,evaluateNeuralSubwordTransformer,
  evaluateNeuralSubwordTransformerGroups,generateNeuralSubwordTransformerText,serializeNeuralSubwordTransformer
@@ -182,9 +182,11 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
  for(const language of targets.packages.keys()){const d=train.find(x=>x.language===language);invariant(d,"generation prompt missing for "+language);
   const prompt=Array.from(d.text).slice(0,20).join(""),generated=generateNeuralSubwordTransformerText(tokenizer,transformer,prompt,{minTokens:4,maxTokens:8,temperature:0.85,seed:30121503});
   invariant(generated.startsWith(prompt),"Transformer inference did not preserve prompt for "+language);
-  const generatedSuffixCodepoints=Array.from(generated.slice(prompt.length)).length;
-  invariant(generatedSuffixCodepoints>0,"Transformer generated no continuation tokens for "+language);
-  generation.push({language,promptCodepoints:Array.from(prompt).length,generatedSuffixCodepoints});}
+  const generatedSuffix=generated.slice(prompt.length);
+  const generatedSuffixCodepoints=Array.from(generatedSuffix).length;
+  const generatedSuffixTokenCount=encodeMultilingualSubwordText(tokenizer,generatedSuffix,{addSpecialTokens:false}).length;
+  invariant(generatedSuffixTokenCount>=4,"Transformer generated fewer than four continuation tokens for "+language);
+  generation.push({language,promptCodepoints:Array.from(prompt).length,generatedSuffixCodepoints,generatedSuffixTokenCount});}
  const mlpSaved=store.save("data30-subword-mlp",JSON.parse(serializeNeuralSubwordLanguageModel(mlp)));
  const transformerSaved=store.save("data30-subword-transformer",JSON.parse(serializeNeuralSubwordTransformer(transformer)));
  const tokenizerText=JSON.stringify(tokenizer),tokenizerHash=sha256(tokenizerText);

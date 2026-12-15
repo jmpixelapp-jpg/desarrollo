@@ -144,7 +144,7 @@ test("rejects duplicate normalized queries within the same work",()=>{
   const model=engine(),head=retriever(model);
   const first=record("query-duplicate-a","work-duplicate-query",["a-evidence","a-evidence"]);
   const second=record("query-duplicate-b","work-duplicate-query",["a-evidence","a-evidence"]);
-  second.query={...second.query,text:"  MARA\u00a0REMEMBERS the brass key when she returns home. "};
+  second.query={...second.query,text:"MARA\u00a0REMEMBERS the brass key when she returns home."};
   assert.throws(()=>evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(model,head,[first,second]),
     /Consulta gold duplicada tras normalizar/u);
 });

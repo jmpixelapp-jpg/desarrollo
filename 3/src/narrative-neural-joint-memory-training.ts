@@ -567,11 +567,11 @@ export function trainNarrativeNeuralJointMemory(
       queries:training.length,supervision:"train-only",encoderSelection:acceptEncoderUpdate?"adapted":"baseline"})
   });
   const retrieval=new NarrativeNeuralJointMemoryRetriever(retrievalArtifact);
-  const testRows=test.flatMap(record=>record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>{
-    const text=pairText(fragment.text,record.query.text);
-    const state=encoder.advanceMemory(text,record.language,record.variant);
-    return {probability:retrieval.score(state.hiddenState),answer:fragment.answer};
-  }));
+  // Score the adapted candidate with its own encoder/head even when calibration
+  // rejects it. The selected runtime retriever may intentionally be the baseline.
+  const testRows=test.flatMap(record=>record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>({
+    probability:scoreWithUpdatedEncoder(record,fragment).score,answer:fragment.answer
+  })));
   const baselineRows=test.flatMap(record=>record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>({
     probability:positiveProbability(baseEncoder,pairText(fragment.text,record.query.text),record.language,record.variant),
     answer:fragment.answer

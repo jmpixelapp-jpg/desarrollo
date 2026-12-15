@@ -730,6 +730,21 @@ test("restores DATA-77 original class priors when calibrating on enriched positi
 
 
 
+test("accepts only sub-micro precision drift in the recurrent carry-rate checkpoint metadata",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:44091
+  });
+  const artifact=model.exportArtifact();
+  const rounded={...artifact,training:{
+    ...artifact.training,recurrentCarryRate:artifact.training.recurrentCarryRate+4e-7
+  }};
+  assert.doesNotThrow(()=>NarrativeNeuralSequenceEngine.fromArtifact(rounded));
+  const inconsistent={...artifact,training:{
+    ...artifact.training,recurrentCarryRate:artifact.training.recurrentCarryRate+2e-6
+  }};
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(inconsistent),/tasa media de compuerta recurrente/u);
+});
+
 test("preserves a measurable BPTT path beyond sixteen tokens on DATA-77-compatible sequence training",()=>{
   const longTrain=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>
     Array.from({length:4},(_,index)=>{

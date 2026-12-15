@@ -55,6 +55,9 @@ test("runs the actual engine against two independent human annotations and repor
   assert.equal(report.localeCoverage.representedLanguageVariantCount, 1);
   assert.equal(report.localeCoverage.byLanguageVariant["en/en-US"].submittedRecords, 1);
   assert.equal(report.localeCoverage.byLanguageVariant["en/en-US"].acceptedRecords, 1);
+  assert.equal(report.independentWorkSupportByTask.event.independentWorks,1);
+  assert.equal(report.independentWorkSupportByTask.event.sufficientIndependentWorkSupport,false);
+  assert.deepEqual(report.independentWorkSupportByTask.event.labelsWithInsufficientWorkSupport,["class-a"]);
   assert.equal(report.localeCoverage.byLanguageVariant["en/en-US"].missingTasks.length, 7);
   assert.ok(report.localeCoverage.missingLanguageVariantPairs.includes("es/es-ES"));
 });
@@ -90,6 +93,25 @@ test("excludes unresolved disagreements and accepts a separately adjudicated dis
   assert.equal(report.engineMetrics.examples, 2);
   assert.equal(report.agreementByTask.event.examples, 3);
   assert.ok(report.agreementByTask.event.cohenKappa !== null);
+});
+
+test("reports independent source-work support per class and exact locale without inflating repeated spans",()=>{
+  const engine=trainedEngine();
+  const records=[
+    {documentId:"gold-support-work-a",example:example("gold-support-a","event","class-a","test","gold-support-work-a"),annotations:annotationPair("class-a","class-a")},
+    {documentId:"gold-support-work-b",example:example("gold-support-b","event","class-a","test","gold-support-work-b"),annotations:annotationPair("class-a","class-a")},
+    {documentId:"gold-support-work-a",example:example("gold-support-a-second-span","event","class-a","test","gold-support-work-a"),annotations:annotationPair("class-a","class-a")}
+  ];
+  const report=evaluateNarrativeNeuralAgainstIndependentHumanGold(engine,records);
+  const task=report.independentWorkSupportByTask.event;
+  const locale=report.independentWorkSupportByTaskLanguageVariant["event/en/en-US"];
+  assert.equal(task.acceptedExamples,3);
+  assert.equal(task.independentWorks,2);
+  assert.deepEqual(task.worksByLabel,{"class-a":2});
+  assert.equal(task.sufficientIndependentWorkSupport,true);
+  assert.equal(locale.independentWorks,2);
+  assert.equal(locale.sufficientIndependentWorkSupport,true);
+  assert.equal(locale.minimumIndependentWorksPerLabel,2);
 });
 
 test("rejects synthetic data, non-independent annotators, duplicate documents and train leakage", () => {

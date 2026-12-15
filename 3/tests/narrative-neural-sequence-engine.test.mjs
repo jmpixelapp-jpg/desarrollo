@@ -623,7 +623,7 @@ test("reports real token-level differences between context sampling strategies d
     examples.push(makeExample(1,"current alpha beta group"+group,"signal-present"));
   }
   const model=NarrativeNeuralSequenceEngine.train(examples,{
-    tokenSize:8,hiddenSize:6,maxTokens:12,epochs:1,seed:3012026
+    tokenSize:16,hiddenSize:8,maxTokens:12,epochs:1,seed:3012026
   });
   assert.equal(model.training.contextSamplingInputComparison.strategyCompared,"global-plus-recent-v2");
   assert.equal(model.training.contextSamplingInputComparison.examplesWithPrior,8);

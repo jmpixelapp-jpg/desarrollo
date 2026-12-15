@@ -80,15 +80,20 @@ export function summarizeData30TrainingBalance(training){
  const entries=Object.entries(available).sort(([a],[b])=>a.localeCompare(b));
  const localeCounts=training.localeCountByLanguage??{};
  const localeEntries=Object.entries(localeCounts).sort(([a],[b])=>a.localeCompare(b));
+ const familyBucketCounts=training.sourceFamilyBucketCountByLanguage??{};
+ const familyBucketEntries=Object.entries(familyBucketCounts).sort(([a],[b])=>a.localeCompare(b));
  invariant(entries.length===30&&entries.every(([,count])=>Number.isSafeInteger(count)&&count>=0),
   "training sample availability must cover exactly 30 base languages.");
  invariant(localeEntries.length===30&&localeEntries.every(([language,count])=>
   Number.isSafeInteger(count)&&count>=1&&Object.hasOwn(available,language)),
   "training locale counts must cover exactly the 30 base languages.");
+ invariant(familyBucketEntries.length===30&&familyBucketEntries.every(([language,count])=>
+  Number.isSafeInteger(count)&&count>=1&&Object.hasOwn(available,language)),
+  "training source-family bucket counts must cover exactly the 30 base languages.");
  const values=entries.map(([,count])=>count),minimum=Math.min(...values),maximum=Math.max(...values);
- const localeQuota=training.sourceFamilyBalancingEnabled===true
-  ?Number.POSITIVE_INFINITY
-  :Math.min(...localeEntries.map(([,count])=>count*training.configuredPerLocaleSampleLimit));
+ const perLocaleBucketCounts=training.sourceFamilyBalancingEnabled===true?familyBucketEntries:localeEntries;
+ const localeQuota=Math.min(...perLocaleBucketCounts.map(([,count])=>
+  count*training.configuredPerLocaleSampleLimit));
  const effectiveConfiguredQuota=Math.min(training.configuredPerLanguageSampleLimit,
   training.globalLanguageSampleBudget,localeQuota);
  return {
@@ -98,6 +103,8 @@ export function summarizeData30TrainingBalance(training){
   globalLanguageSampleBudget:training.globalLanguageSampleBudget,
   availableSamplesByLanguage:Object.fromEntries(entries),
   localeCountByLanguage:Object.fromEntries(localeEntries),
+  sourceFamilyBucketCountByLanguage:Object.fromEntries(familyBucketEntries),
+  sourceFamilyBalancingEnabled:training.sourceFamilyBalancingEnabled===true,
   effectiveConfiguredQuotaPerLanguage:effectiveConfiguredQuota,
   minimumAvailableSamplesPerLanguage:minimum,
   maximumAvailableSamplesPerLanguage:maximum,

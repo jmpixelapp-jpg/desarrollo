@@ -13,6 +13,7 @@ test("training balance receipt flags a real corpus bottleneck but not a configur
  const constrained=Object.fromEntries(languages.map((language,index)=>[language,index===0?12:100]));
  const bottleneck=summarizeData30TrainingBalance({
   availableSamplesByLanguage:constrained,localeCountByLanguage:Object.fromEntries(languages.map(language=>[language,4])),
+  sourceFamilyBucketCountByLanguage:Object.fromEntries(languages.map(language=>[language,4])),
   samples:360,commonLanguageSampleQuota:12,globalLanguageSampleBudget:80,
   configuredPerLocaleSampleLimit:32,configuredPerLanguageSampleLimit:120,configuredPerDocumentSampleLimit:20
  });
@@ -22,6 +23,7 @@ test("training balance receipt flags a real corpus bottleneck but not a configur
  const budgetLimited=summarizeData30TrainingBalance({
   availableSamplesByLanguage:Object.fromEntries(languages.map(language=>[language,100])),
   localeCountByLanguage:Object.fromEntries(languages.map(language=>[language,4])),
+  sourceFamilyBucketCountByLanguage:Object.fromEntries(languages.map(language=>[language,4])),
   samples:2400,commonLanguageSampleQuota:80,globalLanguageSampleBudget:80,
   configuredPerLocaleSampleLimit:32,configuredPerLanguageSampleLimit:120,
   configuredPerDocumentSampleLimit:20
@@ -31,6 +33,7 @@ test("training balance receipt flags a real corpus bottleneck but not a configur
  const localeLimited=summarizeData30TrainingBalance({
   availableSamplesByLanguage:Object.fromEntries(languages.map(language=>[language,100])),
   localeCountByLanguage:Object.fromEntries(languages.map(language=>[language,1])),
+  sourceFamilyBucketCountByLanguage:Object.fromEntries(languages.map(language=>[language,1])),
   samples:2400,commonLanguageSampleQuota:8,globalLanguageSampleBudget:80,
   configuredPerLocaleSampleLimit:8,configuredPerLanguageSampleLimit:120,
   configuredPerDocumentSampleLimit:20,sourceFamilyBalancingEnabled:false
@@ -40,11 +43,14 @@ test("training balance receipt flags a real corpus bottleneck but not a configur
  const familyBalanced=summarizeData30TrainingBalance({
   availableSamplesByLanguage:Object.fromEntries(languages.map(language=>[language,100])),
   localeCountByLanguage:Object.fromEntries(languages.map(language=>[language,1])),
-  samples:2400,commonLanguageSampleQuota:80,globalLanguageSampleBudget:80,
+  sourceFamilyBucketCountByLanguage:Object.fromEntries(languages.map(language=>[language,2])),
+  samples:480,commonLanguageSampleQuota:16,globalLanguageSampleBudget:80,
   configuredPerLocaleSampleLimit:8,configuredPerLanguageSampleLimit:120,
   configuredPerDocumentSampleLimit:20,sourceFamilyBalancingEnabled:true
  });
- assert.equal(familyBalanced.effectiveConfiguredQuotaPerLanguage,80);
+ assert.equal(familyBalanced.effectiveConfiguredQuotaPerLanguage,16);
+ assert.equal(familyBalanced.sourceFamilyBalancingEnabled,true);
+ assert.equal(familyBalanced.quotaLimitedByCorpus,false);
  assert.equal(familyBalanced.quotaLimitedByCorpus,false);
 });
 test("DATA-30 standalone neural motor trains the owned original corpus across all 30 languages and 97 variants",async()=>{
@@ -75,9 +81,17 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   for(const [name,balance] of Object.entries(r.trainingBalance)){
    assert.equal(balance.baseLanguageCount,30,name+" must expose all base languages");
    assert.equal(Object.keys(balance.availableSamplesByLanguage).length,30);
+   assert.equal(Object.keys(balance.localeCountByLanguage).length,30);
+   assert.equal(Object.keys(balance.sourceFamilyBucketCountByLanguage).length,30);
    assert.ok(balance.minimumAvailableSamplesPerLanguage<=balance.maximumAvailableSamplesPerLanguage);
    assert.ok(balance.commonLanguageSampleQuota<=balance.globalLanguageSampleBudget);
    assert.equal(balance.selectedSamples,r.models[name].training.samples);
+   const bucketCounts=balance.sourceFamilyBalancingEnabled
+    ?Object.values(balance.sourceFamilyBucketCountByLanguage)
+    :Object.values(balance.localeCountByLanguage);
+   const expectedQuota=Math.min(balance.configuredPerLanguageSampleLimit,
+    balance.globalLanguageSampleBudget,...bucketCounts.map(count=>count*balance.configuredPerLocaleSampleLimit));
+   assert.equal(balance.effectiveConfiguredQuotaPerLanguage,expectedQuota);
    assert.equal(balance.quotaLimitedByCorpus,
     balance.minimumAvailableSamplesPerLanguage<balance.effectiveConfiguredQuotaPerLanguage);
   }

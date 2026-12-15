@@ -62,7 +62,7 @@ En el mismo job, la suite de Área 2 terminó con **1.610/1.610 pruebas aprobada
 El informe del entrenador incorpora `trainingBalance` para MLP y Transformer, derivado del selector real de muestras:
 
 - Disponibilidad de muestras elegibles por cada uno de los 30 idiomas base.
-- Cuota común por idioma, presupuesto global, número de variantes por idioma y muestras efectivamente seleccionadas. El diagnóstico calcula también el límite configurable efectivo, considerando el tope por variante cuando el selector no equilibra familias de fuentes. Cuando el equilibrio por familias está activo, el selector no aplica ese tope por variante y el recibo lo refleja para no confundir una restricción inexistente con falta de corpus.
+- Cuota común por idioma, presupuesto global, número de variantes por idioma y muestras efectivamente seleccionadas. El diagnóstico calcula también el límite configurable efectivo a partir de las cubetas reales de muestreo. En modo de equilibrio por familias, el tope por variante se aplica por cada familia presente en esa variante; el recibo cuenta esas cubetas y no supone que el límite desaparece.
 - Idiomas con disponibilidad mínima y máxima.
 - Indicador `quotaLimitedByCorpus`, verdadero solo cuando la disponibilidad mínima es estrictamente menor que el límite configurado por idioma y el presupuesto global; así distingue falta de datos elegibles de un límite impuesto por hiperparámetros.
 - Límites configurados por documento, variante y lengua.

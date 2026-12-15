@@ -120,9 +120,13 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
   // Split each base-language budget across that language's exact variants.
   // Dividing by all 97 locale tags penalizes languages with fewer variants.
   const localeCountByLanguage = new Map();
-  for (const locale of byLocale.keys()) {
+  const sourceFamilyBucketCountByLanguage = new Map();
+  for (const [locale, sources] of byLocale) {
     const language = locale.split("/", 1)[0];
     localeCountByLanguage.set(language, (localeCountByLanguage.get(language) ?? 0) + 1);
+    const families = new Set([...sources.keys()].map(getNeuralCharacterSourceFamily));
+    sourceFamilyBucketCountByLanguage.set(language,
+      (sourceFamilyBucketCountByLanguage.get(language) ?? 0) + families.size);
   }
   const globalLanguageBudget = Math.max(1, Math.floor(maxSamples / Math.max(1, localeCountByLanguage.size)));
   const desiredLanguageQuota = Math.min(perLanguageLimit, globalLanguageBudget);
@@ -290,6 +294,8 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
     samples: selected,
     availableSamplesByLanguage,
     localeCountByLanguage: Object.fromEntries([...localeCountByLanguage].sort((a,b)=>a[0].localeCompare(b[0]))),
+    sourceFamilyBucketCountByLanguage: Object.fromEntries([...sourceFamilyBucketCountByLanguage]
+      .sort((a,b)=>a[0].localeCompare(b[0]))),
     commonLanguageQuota: quota,
     globalLanguageBudget,
     perLocaleSampleQuotasByLanguage: localeSampleQuotasByLanguage,
@@ -528,6 +534,7 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
       samples: samples.length,
       availableSamplesByLanguage: sampleSelection.availableSamplesByLanguage,
       localeCountByLanguage: sampleSelection.localeCountByLanguage,
+      sourceFamilyBucketCountByLanguage: sampleSelection.sourceFamilyBucketCountByLanguage,
       commonLanguageSampleQuota: sampleSelection.commonLanguageQuota,
       globalLanguageSampleBudget: sampleSelection.globalLanguageBudget,
       perLocaleSampleQuotasByLanguage: sampleSelection.perLocaleSampleQuotasByLanguage,
@@ -919,6 +926,7 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
       samples: samples.length,
       availableSamplesByLanguage: sampleSelection.availableSamplesByLanguage,
       localeCountByLanguage: sampleSelection.localeCountByLanguage,
+      sourceFamilyBucketCountByLanguage: sampleSelection.sourceFamilyBucketCountByLanguage,
       commonLanguageSampleQuota: sampleSelection.commonLanguageQuota,
       globalLanguageSampleBudget: sampleSelection.globalLanguageBudget,
       perLocaleSampleQuotasByLanguage: sampleSelection.perLocaleSampleQuotasByLanguage,

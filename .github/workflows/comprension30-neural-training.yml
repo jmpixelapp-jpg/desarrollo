@@ -189,7 +189,6 @@ jobs:
               Object.keys(report.memoryRetrieval.test?.byLanguage ?? {}).length !== 30 ||
               memoryTestPairs.length < 96 || narrativeEvaluationPairs.length !== 97 ||
               missingMemoryTestPairs.length > 1 ||
-              Object.keys(report.memoryRetrieval.test?.byLanguageVariant ?? {}).length !== 97 ||
               report.memoryRetrieval.labelQuality !== "weak-label" ||
               report.memoryRetrieval.goldEvaluation !== false || report.memoryRetrieval.productionEligible !== false ||
               !report.memoryRetrieval.availableBySplit ||

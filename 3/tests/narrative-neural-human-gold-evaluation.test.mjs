@@ -106,6 +106,12 @@ test("rejects synthetic data, non-independent annotators, duplicate documents an
     }
   }]), /sintéticos/u);
   assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+    ...base, example: {
+      ...base.example,
+      provenance: { ...base.example.provenance, origin: "external-corpus" }
+    }
+  }]), /corpus externo está prohibido/u);
+  assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
     ...base, annotations: [
       base.annotations[0],
       { ...base.annotations[1], annotatorId: "reviewer-a" }

@@ -88,18 +88,28 @@ export function summarizeTrainingSourceCoverage(documents) {
   const bySource = new Map();
   const byLanguage = new Map();
   const byVariant = new Map();
+  const bySourceAndExactLocale = new Map();
   for (const item of documents) {
     for (const [map, key] of [[bySource,item.sourceId],[byLanguage,item.language],[byVariant,item.variant]]) {
       if (!map.has(key)) map.set(key, []);
       map.get(key).push(item);
     }
+    const localeKey = item.language + "/" + item.variant;
+    if (!bySourceAndExactLocale.has(item.sourceId)) bySourceAndExactLocale.set(item.sourceId, new Map());
+    const locales = bySourceAndExactLocale.get(item.sourceId);
+    if (!locales.has(localeKey)) locales.set(localeKey, []);
+    locales.get(localeKey).push(item);
   }
   const convert = map => Object.fromEntries([...map].sort(([a],[b]) => a.localeCompare(b))
     .map(([key, items]) => [key, summarize(items)]));
+  const convertSourceLocales = map => Object.fromEntries([...map]
+    .sort(([a],[b]) => a.localeCompare(b))
+    .map(([sourceId, locales]) => [sourceId, convert(locales)]));
   return {
     total: summarize(documents),
     sourceCount: bySource.size,
     bySource: convert(bySource),
+    bySourceAndExactLocale: convertSourceLocales(bySourceAndExactLocale),
     byBaseLanguage: convert(byLanguage),
     byExactVariant: convert(byVariant),
     privacy: { sourceTextIncluded: false, documentIdsIncluded: false, hashesIncluded: false }

@@ -219,6 +219,8 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.ok(result.report.encoderUpdate.meanGradientNorm>0);
   assert.equal(result.report.baselineTest.queries,1);
   assert.equal(result.report.test.queries,1);
+  assert.equal(result.report.test.byLanguage.es.queries,1);
+  assert.equal(result.report.test.byLanguageVariant["es/es-ES"].queries,1);
   assert.ok(Number.isFinite(result.report.pairedTestDelta.negativeLogLikelihood));
   assert.equal(result.report.test.queries,1);
 });

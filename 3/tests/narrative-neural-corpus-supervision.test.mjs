@@ -232,6 +232,26 @@ test("calibrates available sparse memory positives without consuming the five tr
 });
 
 
+test("balances calibration by paragraph-level positives rather than document-level any-match",()=>{
+  const docs=Array.from({length:20},(_,i)=>({
+    documentId:"para-"+i,sourceId:"para-source-"+i,baseLanguage:"en",variantTag:"en",
+    partition:"development",
+    text:i===0
+      ? Array.from({length:5},()=> "She remembered the promise.").join("\\n\\n")
+      : i<7 ? "She remembered the promise." : "The road was quiet."
+  }));
+  const split=rebalanceArea2OriginalWritingSplits(docs);
+  const calibration=split.filter(x=>x.partition==="validation");
+  const training=split.filter(x=>x.partition==="development");
+  const positiveParagraphs=rows=>rows.reduce((sum,row)=>
+    sum+row.text.split(/\\r?\\n\\s*\\r?\\n/u).filter(paragraph=>
+      hasNarrativeWeakSignal("memory",paragraph.trim())).length,0);
+  assert.equal(calibration.length,4);
+  assert.ok(positiveParagraphs(calibration)>=5,
+    "calibration should receive the five positive spans from the multi-paragraph work");
+  assert.ok(training.filter(row=>hasNarrativeWeakSignal("memory",row.text)).length>=5,
+    "at least five independent positive works must remain in training");
+});
 test("reports per-task label support and split drift without exposing text or selecting on test",()=>{
   const rows=[
     {task:"memory",label:"signal-present",provenance:{split:"train"}},

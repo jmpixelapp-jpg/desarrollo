@@ -1,5 +1,7 @@
 ## DATA-193 — evaluación emparejada del motor neuronal (2026-12-15)
 
+- **Experimento emparejado en CI:** la prueba de integración ahora entrena un candidato real de mayor presupuesto (4 épocas / hasta 4.800 muestras) en un workspace privado separado y lo compara contra el baseline con el mismo fingerprint held-out. La salida prevista contiene solo deltas agregados por 30/97; el resultado numérico se acepta únicamente después del workflow verde. [Protocolo DATA-193](docs/DATA_193_PAIRED_NEURAL_RUN_COMPARISON.md). Código: `8eb9f726`.
+
 - **DATA-193 — ajuste final del comparador:** validación separada de mapas 30 idiomas/97 variantes y conciliación de claves entre informes; pruebas de regresión alineadas. Código/test: commits `99e24e66` y `8531378d`. La ejecución CI del HEAD final debe consultarse antes de aceptar el comparador.
 
 - Cada informe del entrenador incluye fingerprint SHA-256 privado del conjunto held-out (IDs ordenados, tags exactos y hashes del texto NFC), sin publicar contenido.

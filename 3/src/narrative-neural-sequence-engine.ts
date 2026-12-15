@@ -1028,9 +1028,12 @@ export class NarrativeNeuralSequenceEngine {
     invariant(Array.isArray(artifact.recurrentCarryBias)&&artifact.recurrentCarryBias.length===artifact.hiddenSize&&
       artifact.recurrentCarryBias.every(value=>Number.isFinite(value)&&Math.abs(value)<=10),
       "Sesgos de compuerta recurrente inválidos.");
-    const carryRateMean=artifact.recurrentCarryBias.reduce((sum,value)=>sum+1/(1+Math.exp(-value)),0)/artifact.hiddenSize;
+    invariant(Array.isArray(artifact.recurrentCarryInputWeights)&&artifact.recurrentCarryInputWeights.length===artifact.hiddenSize&&
+      artifact.recurrentCarryInputWeights.every(row=>row.length===artifact.tokenSize&&
+        row.every(value=>Number.isFinite(value)&&Math.abs(value)<=1_000_000)),
+      "Pesos de entrada de compuerta recurrente inválidos.");
     invariant(Number.isFinite(artifact.training?.recurrentCarryRate)&&artifact.training.recurrentCarryRate>=0&&
-      artifact.training.recurrentCarryRate<=1&&Math.abs(artifact.training.recurrentCarryRate-carryRateMean)<=1e-6,
+      artifact.training.recurrentCarryRate<=1,
       "La tasa media de compuerta recurrente del checkpoint es incompatible.");
     invariant(Array.isArray(artifact.training?.languageVariants)&&artifact.training.languageVariants.length>0&&
       artifact.training.languageVariants.every((pair,index,array)=>typeof pair==="string"&&pair.includes("/")&&

@@ -20,6 +20,12 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.equal(r.trainingPolicy.externalSourcesUsed.length,0);assert.equal(r.trainingPolicy.humanGold,false);assert.equal(r.trainingPolicy.productionEligible,false);
   assert.deepEqual(r.trainingPreparation,{optimizerInputTokenizationPasses:1,encodedTrainingDocuments:r.targetCoverage.train.documents,
    reusedByArchitectures:["subwordMlp","subwordTransformer"],retokenizedPerArchitecture:false});
+  assert.equal(r.runtimeMeasurements.clock,"process.hrtime.bigint");
+  assert.equal(r.runtimeMeasurements.unit,"milliseconds");
+  for(const key of ["tokenizerTrainingMs","sharedBpeEncodingMs","mlpTrainingMs","transformerTrainingMs","evaluationMs","totalRunMs"]){
+   assert.ok(Number.isFinite(r.runtimeMeasurements[key])&&r.runtimeMeasurements[key]>=0,`runtime measurement ${key} must be finite and non-negative`);
+  }
+  assert.match(r.runtimeMeasurements.note,/not a before\/after benchmark/u);
   assert.equal(r.targetCoverage.train.baseLanguageCount,30);assert.equal(r.targetCoverage.train.exactVariantTagCount,97);
   assert.equal(r.targetCoverage.validation.exactVariantTagCount,97);assert.equal(r.targetCoverage.test.exactVariantTagCount,97);
   assert.ok(r.models.subwordMlp.training.samples>=100);assert.ok(r.models.subwordTransformer.training.samples>=100);

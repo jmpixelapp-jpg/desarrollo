@@ -3,7 +3,7 @@
 **Fecha:** 2026-12-15  
 **Ámbito:** exclusivamente código, pruebas y documentación bajo `2/`.  
 **Rama:** `data30-consumed-sample-accounting-20261215`  
-**Estado:** implementación y prueba añadida; validación CI pendiente.
+**Estado:** implementación y prueba reforzada; primera validación CI aprobada; nueva validación de catálogo exacto pendiente tras el refuerzo.
 
 ## Problema corregido
 
@@ -23,10 +23,11 @@ Ambos mapas se incorporan a los metadatos de entrenamiento de las dos arquitectu
 `tests/train-data30-neural-motor.test.mjs` exige para ambas arquitecturas:
 
 - 30 claves de idioma con muestras positivas.
-- 97 claves exactas idioma-variante con muestras positivas.
+- Las 97 claves exactas idioma-variante coinciden con el catálogo DATA-30, no solo con un total de 97 etiquetas.
+- La suma de variantes de cada idioma coincide con el conteo declarado para ese idioma.
 - La suma de los conteos por idioma y por variante coincide exactamente con `training.samples`.
 
-La prueba falla si el corpus contiene las 97 variantes pero el optimizador deja alguna sin consumir. También detecta discrepancias entre el total declarado y la suma de los conteos.
+La prueba falla si el corpus contiene las 97 variantes pero el optimizador deja alguna sin consumir, si aparece una etiqueta fuera del catálogo, o si los agregados por idioma y variante no concilian.
 
 ## Interpretación
 

@@ -6,6 +6,13 @@
 - La suite de Área 2 en ese job: 1.610/1.610 aprobadas, 0 fallos. Auditoría técnica del corpus IA: 291 documentos, 30/97, 291 observaciones completas; no equivale a gold ni validación nativa. El workflow #49608647877 terminó después en **success**, con integración transversal 34/34 y 0 fallos. La siguiente ejecución del commit de diagnóstico sigue siendo necesaria para validar la impresión de etiquetas regresadas.
 - Detalle: [DATA-193](docs/DATA_193_PAIRED_NEURAL_RUN_COMPARISON.md).
 
+## DATA-193 — ranking automático de regresiones por locale (2026-12-15)
+
+- El comparador devuelve `worstRegressions` para idiomas y variantes, ordenado por delta de bits/byte positivo descendente.
+- El test sintético verifica el orden y los deltas de las regresiones; el test de entrenamiento real usa el ranking común al emitir el resumen agregado del CI.
+- Commits: `e5c15ec3` (comparador), `e0a28e33` (prueba), `08388038` (integración), `77472d84` (documentación).
+- Validación del nuevo cambio pendiente de workflow.
+
 ## DATA-193 — evaluación emparejada del motor neuronal (2026-12-15)
 
 - **Experimento emparejado en CI:** la prueba de integración ahora entrena un candidato real de mayor presupuesto (4 épocas / hasta 4.800 muestras) en un workspace privado separado y lo compara contra el baseline con el mismo fingerprint held-out. La salida prevista contiene solo deltas agregados por 30/97; el resultado numérico se acepta únicamente después del workflow verde. [Protocolo DATA-193](docs/DATA_193_PAIRED_NEURAL_RUN_COMPARISON.md). Código: `8eb9f726`.

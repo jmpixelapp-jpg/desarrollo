@@ -206,7 +206,7 @@ export interface NarrativeNeuralMemoryPairTrainingConfig {
 export interface NarrativeNeuralMemoryPairTrainingResult {
   readonly engine:NarrativeNeuralSequenceEngine;
   readonly retrievalHead:Readonly<{weights:readonly number[];bias:number}>;
-  readonly report:Readonly<{initialLoss:number;finalLoss:number;supervisedStates:number;gradientClippedSteps:number;meanGradientNorm:number;maximumGradientNorm:number;truncatedSequences:number}>;
+  readonly report:Readonly<{initialLoss:number;finalLoss:number;supervisedStates:number;positivePairs:number;negativePairs:number;positiveLossWeight:number;negativeLossWeight:number;lossObjective:"class-balanced-binary-cross-entropy-v1";gradientClippedSteps:number;meanGradientNorm:number;maximumGradientNorm:number;truncatedSequences:number}>;
 }
 export interface NarrativeNeuralSequenceMemoryState {
   readonly modelVersion: string;
@@ -568,6 +568,10 @@ export class NarrativeNeuralSequenceEngine {
     let recurrentWeights=artifact.recurrentWeights.map(row=>[...row]);
     let recurrentBias=[...artifact.recurrentBias];
     let truncatedSequences=0;
+    const positivePairs=examples.filter(example=>example.answer).length;
+    const negativePairs=examples.length-positivePairs;
+    const positiveLossWeight=examples.length/(2*positivePairs);
+    const negativeLossWeight=examples.length/(2*negativePairs);
     const sequences=examples.map(example=>{
       invariant(example&&typeof example.text==="string"&&example.text.trim().length>0&&example.text.length<=NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS&&
         typeof example.answer==="boolean"&&this.supportsLanguageVariant(example.language,example.variant),
@@ -598,7 +602,9 @@ export class NarrativeNeuralSequenceEngine {
         }
         const logit=retrievalWeights.reduce((sum,w,h)=>sum+w*state[h]!,retrievalBias);
         const probability=1/(1+Math.exp(-Math.max(-40,Math.min(40,logit))));
-        loss-=sequence.target*Math.log(Math.max(probability,1e-12))+(1-sequence.target)*Math.log(Math.max(1-probability,1e-12));
+        const sampleWeight=sequence.target===1?positiveLossWeight:negativeLossWeight;
+        loss-=sampleWeight*(sequence.target*Math.log(Math.max(probability,1e-12))+
+          (1-sequence.target)*Math.log(Math.max(1-probability,1e-12)));
       }
       return loss/sequences.length;
     };
@@ -625,8 +631,10 @@ export class NarrativeNeuralSequenceEngine {
         const finalState=states[states.length-1]!;
         const logit=retrievalWeights.reduce((sum,w,h)=>sum+w*finalState[h]!,retrievalBias);
         const probability=1/(1+Math.exp(-Math.max(-40,Math.min(40,logit))));
-        epochLoss-=sequence.target*Math.log(Math.max(probability,1e-12))+(1-sequence.target)*Math.log(Math.max(1-probability,1e-12));
-        const outputDelta=probability-sequence.target;
+        const sampleWeight=sequence.target===1?positiveLossWeight:negativeLossWeight;
+        epochLoss-=sampleWeight*(sequence.target*Math.log(Math.max(probability,1e-12))+
+          (1-sequence.target)*Math.log(Math.max(1-probability,1e-12)));
+        const outputDelta=(probability-sequence.target)*sampleWeight;
         const gradRetrieval=retrievalWeights.map((_,h)=>outputDelta*finalState[h]!);
         const gradInput=Array.from({length:hiddenSize},()=>new Array<number>(tokenSize).fill(0));
         const gradRecurrent=Array.from({length:hiddenSize},()=>new Array<number>(hiddenSize).fill(0));
@@ -668,6 +676,8 @@ export class NarrativeNeuralSequenceEngine {
     const updated=new NarrativeNeuralSequenceEngine({...artifact,inputWeights,recurrentWeights,recurrentBias,headCompatibility:"requires-retraining"});
     return Object.freeze({engine:updated,retrievalHead:Object.freeze({weights:Object.freeze([...retrievalWeights]),bias:retrievalBias}),
       report:Object.freeze({initialLoss,finalLoss:lossOnCurrent(),supervisedStates:examples.length,
+        positivePairs,negativePairs,positiveLossWeight,negativeLossWeight,
+        lossObjective:"class-balanced-binary-cross-entropy-v1" as const,
         gradientClippedSteps:clipped,meanGradientNorm:steps?normSum/steps:0,maximumGradientNorm:maxNorm,truncatedSequences,encoderLearningRate,retrievalLearningRate})});
   }
 

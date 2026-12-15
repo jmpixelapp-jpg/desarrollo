@@ -269,3 +269,11 @@ Este resultado acredita entrenamiento experimental real con consumo de tres fuen
 ### Próximo experimento necesario
 
 Disparar una ejecución del workflow de entrenamiento mediante un cambio funcional dentro de `2/` que coincida con sus filtros de rutas; registrar los recibos separados de caracteres, BPE-MLP y Transformer; comparar consumo por fuente/idioma/variante y held-out con el baseline del 2026-12-15. Si el workflow no se dispara, documentar el filtro concreto y no presentar la validación de integración como entrenamiento.
+
+## Seguimiento de contratos e integración — 2026-12-15 (segunda tanda)
+
+- [Area 2-3 narrative integration #49511232791](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49511232791): **success**. El job `Verify Folder 2 producers and Folder 3 consumers` terminó correctamente.
+- [Cross-area contract integration #49511232780](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49511232780): **pending** en la última consulta; todavía sin jobs asignados. No se considera aprobado.
+- La inspección del entrenador confirma que `sampleLimit: 32` se asigna a cada documento Tatoeba al preparar su entrada de entrenamiento. La selección real del modelo de caracteres sigue limitada por el presupuesto global del candidato y por los topes de idioma/locale; por tanto, 32 es un máximo de oportunidades por documento, no una garantía de 32 actualizaciones por documento.
+- Los candidatos BPE-MLP y Transformer usan un flujo y presupuesto distintos (48.000 muestras cada uno) y no heredan automáticamente el `sampleLimit` de Tatoeba del modelo de caracteres. Sus recibos de consumo por fuente/idioma/locale siguen siendo la evidencia requerida.
+- No se incrementan cuotas ni se cambia el muestreador sin un nuevo entrenamiento emparejado y métricas held-out. El candidato ponderado 1:9 ya existe como ablación, pero no se afirma que haya sido ejecutado en esta tanda.

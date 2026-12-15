@@ -184,3 +184,15 @@ Nueva consulta del job de [DATA-30 fresh Tatoeba CC0 neural training #4950408055
 - Commit `eeb3f46f54060b2011690a0544b9c51435532a28`: corregido el escape de la barra en la expresión regular del test que verifica que una clave fuente/locale no seleccionada con contador cero sea rechazada.
 - La nueva ejecución [Cross-area contract integration #49508195064](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49508195064) fue creada sobre ese commit y estaba **in_progress** al registrar esta actualización. El resultado del test corregido todavía está pendiente.
 - El entrenamiento [DATA-30 #49504080557](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49504080557) continúa en el paso autoregresivo conjunto. La verificación de consumo efectivo, métricas held-out, publicación de checkpoints y limpieza siguen pendientes; no hay artefactos publicados. No se atribuyen aún muestras ni mejoras al optimizador.
+
+
+## Cierre de validación de integración — 2026-12-15
+
+- [Cross-area contract integration #49508195064](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49508195064), commit `eeb3f46f54060b2011690a0544b9c51435532a28`: **success**. Completó compilación independiente de las tres carpetas, auditoría de paquetes lingüísticos propios, verificación de muestras originales en 30 idiomas, ingestión de recursos locales, suites unitarias de las tres carpetas y pruebas reales de integración entre áreas.
+- [Area 2-3 narrative integration #49508194986](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49508194986): **success**. Pasaron build de Folder 2, auditoría de corpus externo en 30 idiomas, preparación y auditoría de la cola de ingesta privada, control de calidad/duplicados, suite de Folder 2, suite de Folder 3 e integración real Folder 2 → Folder 3. Los pasos opcionales de adquisición comunitaria y auditoría de solapamiento permanecieron omitidos; no se cuentan como adquisición ejecutada.
+- La prueba de regresión del recibo de muestras, incluida la clave fuente/locale no seleccionada con contador cero, queda cubierta por la suite de Folder 2 que pasó en ambos flujos posteriores a la corrección.
+- [DATA-30 fresh Tatoeba CC0 neural training #49504080557](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49504080557): **sigue in_progress**. Tatoeba CC0 fue descargado/preparado; las páginas Wikisource fijadas fueron adquiridas y convertidas al contrato estricto. El paso de entrenamiento autoregresivo conjunto con Tatoeba, Wikisource e IndicCorpV2 sigue ejecutándose. Verificación de consumo por fuente/locale, métricas held-out, publicación de checkpoints/informe y limpieza siguen pendientes. La consulta de artefactos todavía devuelve cero.
+  
+### Conclusión verificable
+
+La corrección del test quedó validada y la integración automatizada de DATA-30/Folder 2 está estable en estas ejecuciones. No se declara finalizado el entrenamiento externo ni se atribuyen muestras, mejoras o cobertura efectiva al optimizador hasta que termine el job y pase su reconciliación de recibos y evaluación held-out.

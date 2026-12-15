@@ -117,6 +117,9 @@ jobs:
               report.hyperparameterSelectionObjective !== "macro positive-class F2 and positive recall primary; macro balanced accuracy, balanced F1, macro F1, task accuracy and micro accuracy safeguards; calibration-only" ||
               report.decisionThresholdCalibration?.method !== "per-task calibration-only recall-aware F2; macro-F1 and balanced accuracy safeguards; ties prefer recall" ||
               !report.memoryRetrieval || report.memoryRetrieval.status !== "joint-retrieval-to-encoder-bptt-completed" ||
+              report.memoryRetrieval.classificationHeads !== "retrained-after-encoder-adaptation" ||
+              report.memoryRetrieval.classificationHeadRetraining?.encoderFrozen !== true ||
+              report.memoryRetrieval.classificationHeadRetraining?.examples <= 0 ||
               report.memoryRetrieval.runtimeArtifactCompatibility !== true ||
               report.memoryRetrieval.labelQuality !== "weak-label" ||
               report.memoryRetrieval.goldEvaluation !== false || report.memoryRetrieval.productionEligible !== false ||

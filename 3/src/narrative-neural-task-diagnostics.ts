@@ -109,7 +109,7 @@ export function diagnoseNarrativeNeuralTask(
     status,positiveSignalDetected,balancedAccuracyAboveChance,
     positivePrecisionLift:metrics.precisionLift,positivePrecisionLower95,
     balancedAccuracyLower95,confidenceLevel:0.95,
-    confidenceMethod:"wilson-positive-precision-and-class-recall-balanced-accuracy",
+    confidenceMethod:"wilson-positive-precision-and-99pct-normal-balanced-accuracy",
     positiveRecall:metrics.positiveRecall,positiveF1:metrics.positiveF1,
     labelQuality:"weak-label",humanGoldValidated:false,productionEligible:false,
     interpretation

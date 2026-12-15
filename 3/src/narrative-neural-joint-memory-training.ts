@@ -30,7 +30,7 @@ export interface NarrativeNeuralJointMemoryArtifact {
   /** Minimum separation for legacy artifacts without a learned query head. */
   readonly marginThreshold?:number;
   readonly queryDecisionHead?:NarrativeNeuralMemoryQueryDecisionHead;
-  readonly training:Readonly<{labelQuality:string;queries:number;supervision:"train-only"}>;
+  readonly training:Readonly<{labelQuality:string;queries:number;supervision:"train-only";encoderSelection?:"baseline"|"adapted"}>;
 }
 export class NarrativeNeuralJointMemoryRetriever {
   readonly #artifact:NarrativeNeuralJointMemoryArtifact;
@@ -53,6 +53,7 @@ export class NarrativeNeuralJointMemoryRetriever {
         artifact.queryDecisionHead.weights.every(Number.isFinite)&&Number.isFinite(artifact.queryDecisionHead.bias)&&
         artifact.queryDecisionHead.training?.fitSplit==="train"))&&
       artifact.training?.supervision==="train-only"&&
+      (artifact.training.encoderSelection===undefined||["baseline","adapted"].includes(artifact.training.encoderSelection))&&
       ["weak-label","human-adjudicated","synthetic-fixture"].includes(artifact.training.labelQuality),
       "Artefacto de recuperación neuronal inválido.");
     const queryDecisionHead=artifact.queryDecisionHead?Object.freeze({...artifact.queryDecisionHead,
@@ -386,14 +387,53 @@ export function selectNarrativeNeuralMemoryQueryDecision(
   });
 }
 
+/**
+ * Production weak-label adaptation is accepted only when calibration does not
+ * regress either balanced accuracy or the joint positive-F2/negative-F1 score.
+ * A feasible candidate may replace an infeasible baseline; an infeasible
+ * candidate never replaces a feasible baseline.
+ */
+export function shouldAdoptNarrativeNeuralMemoryEncoderUpdate(
+  baseline:Pick<NarrativeNeuralMemoryQueryDecisionCalibration,"status"|"macroPositiveF2NegativeF1"|"balancedAccuracy">,
+  candidate:Pick<NarrativeNeuralMemoryQueryDecisionCalibration,"status"|"macroPositiveF2NegativeF1"|"balancedAccuracy">
+):boolean{
+  invariant([baseline.macroPositiveF2NegativeF1,baseline.balancedAccuracy,
+    candidate.macroPositiveF2NegativeF1,candidate.balancedAccuracy].every(value=>Number.isFinite(value)&&value>=0&&value<=1),
+    "Métricas de calibración inválidas para seleccionar la adaptación recurrente.");
+  if(candidate.status!=="feasible")return false;
+  if(baseline.status!=="feasible")return true;
+  return candidate.balancedAccuracy+1e-12>=baseline.balancedAccuracy&&
+    candidate.macroPositiveF2NegativeF1+1e-12>=baseline.macroPositiveF2NegativeF1;
+}
+
+function baselineMemoryRetrievalHead(engine:NarrativeNeuralSequenceEngine):Readonly<{weights:readonly number[];bias:number}>{
+  const artifact=engine.exportArtifact(),head=artifact.heads.memory;
+  invariant(head&&Array.isArray(head.labels)&&Array.isArray(head.weights)&&Array.isArray(head.bias),
+    "El codificador base no contiene una cabeza neuronal de memoria válida.");
+  const positive=head.labels.indexOf("signal-present"),negative=head.labels.indexOf("signal-absent");
+  invariant(positive>=0&&negative>=0&&positive!==negative,
+    "El codificador base no contiene las dos clases de memoria necesarias para preservar recuperación.");
+  const positiveWeight=artifact.training.classLossWeights["memory:signal-present"]??1;
+  const negativeWeight=artifact.training.classLossWeights["memory:signal-absent"]??1;
+  invariant(Number.isFinite(positiveWeight)&&positiveWeight>0&&Number.isFinite(negativeWeight)&&negativeWeight>0,
+    "Los pesos de clase de memoria del codificador base son inválidos.");
+  return Object.freeze({
+    weights:Object.freeze(head.weights[positive]!.map((value,index)=>value-head.weights[negative]![index]!)),
+    bias:head.bias[positive]!-head.bias[negative]!-Math.log(positiveWeight)+Math.log(negativeWeight)
+  });
+}
+
 export type NarrativeNeuralMemoryEncoderArtifact=ReturnType<NarrativeNeuralSequenceEngine["exportArtifact"]>;
 export function loadNarrativeNeuralJointMemory(
   encoderArtifact:NarrativeNeuralMemoryEncoderArtifact,
   retrievalArtifact:NarrativeNeuralJointMemoryArtifact
 ):Readonly<{encoder:NarrativeNeuralSequenceEngine;retrieval:NarrativeNeuralJointMemoryRetriever}>{
   const encoder=NarrativeNeuralSequenceEngine.fromArtifact(encoderArtifact);
-  invariant(encoder.classificationHeadsCompatible===false,
-    "El codificador de memoria debe declarar sus cabezas de clasificación invalidadas.");
+  const encoderSelection=retrievalArtifact.training.encoderSelection;
+  invariant(encoderSelection==="baseline"?encoder.classificationHeadsCompatible===true:
+    encoderSelection==="adapted"?encoder.classificationHeadsCompatible===false:
+    encoder.classificationHeadsCompatible===false,
+    "La compatibilidad de las cabezas debe coincidir con el codificador seleccionado.");
   invariant(retrievalArtifact.encoderModelVersion===encoder.encoderModelVersion,
     "El recuperador y el codificador pertenecen a versiones neuronales distintas.");
   invariant(retrievalArtifact.weights.length===encoderArtifact.hiddenSize,
@@ -508,16 +548,22 @@ export function trainNarrativeNeuralJointMemory(
     calibrationQueryRows,minimumAnswerableRecall,minimumUnanswerableRecall);
   const baselineDecisionCalibration=selectNarrativeNeuralMemoryQueryDecision(
     baselineCalibrationQueryRows,minimumAnswerableRecall,minimumUnanswerableRecall);
-  const finalNoAnswerThreshold=finalDecisionCalibration.noAnswerThreshold;
-  const finalMarginThreshold=finalDecisionCalibration.marginThreshold;
+  const acceptEncoderUpdate=synthetic||shouldAdoptNarrativeNeuralMemoryEncoderUpdate(
+    baselineDecisionCalibration,finalDecisionCalibration);
+  const selectedEncoder=acceptEncoderUpdate?encoder:baseEncoder;
+  const selectedRetrievalHead=acceptEncoderUpdate?trained.retrievalHead:baselineMemoryRetrievalHead(baseEncoder);
+  const selectedQueryDecisionHead=acceptEncoderUpdate?finalQueryDecisionHead:baselineQueryDecisionHead;
+  const selectedDecisionCalibration=acceptEncoderUpdate?finalDecisionCalibration:baselineDecisionCalibration;
+  const finalNoAnswerThreshold=selectedDecisionCalibration.noAnswerThreshold;
+  const finalMarginThreshold=selectedDecisionCalibration.marginThreshold;
   const baselineNoAnswerThreshold=baselineDecisionCalibration.noAnswerThreshold;
   const baselineMarginThreshold=baselineDecisionCalibration.marginThreshold;
   const retrievalArtifact:NarrativeNeuralJointMemoryArtifact=Object.freeze({
-    format:"comprension30-joint-narrative-memory",encoderModelVersion:encoder.encoderModelVersion,
-    weights:Object.freeze([...trained.retrievalHead.weights]),bias:trained.retrievalHead.bias,
-    noAnswerThreshold:finalNoAnswerThreshold,marginThreshold:0,queryDecisionHead:finalQueryDecisionHead,
+    format:"comprension30-joint-narrative-memory",encoderModelVersion:selectedEncoder.encoderModelVersion,
+    weights:Object.freeze([...selectedRetrievalHead.weights]),bias:selectedRetrievalHead.bias,
+    noAnswerThreshold:finalNoAnswerThreshold,marginThreshold:0,queryDecisionHead:selectedQueryDecisionHead,
     training:Object.freeze({labelQuality,
-      queries:training.length,supervision:"train-only"})
+      queries:training.length,supervision:"train-only",encoderSelection:acceptEncoderUpdate?"adapted":"baseline"})
   });
   const retrieval=new NarrativeNeuralJointMemoryRetriever(retrievalArtifact);
   const testRows=test.flatMap(record=>record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>{
@@ -596,13 +642,28 @@ export function trainNarrativeNeuralJointMemory(
   };
   const finalCalibrationQueryMetrics=evaluateQueries(encoder,true,finalQueryDecisionHead,finalDecisionCalibration,calibration);
   const baselineCalibrationQueryMetrics=evaluateQueries(baseEncoder,false,baselineQueryDecisionHead,baselineDecisionCalibration,calibration);
-  const finalQueryMetrics=evaluateQueries(encoder,true,finalQueryDecisionHead,{noAnswerThreshold:finalNoAnswerThreshold},test);
+  const finalQueryMetrics=evaluateQueries(encoder,true,finalQueryDecisionHead,{noAnswerThreshold:finalDecisionCalibration.noAnswerThreshold},test);
   const baselineQueryMetrics=evaluateQueries(baseEncoder,false,baselineQueryDecisionHead,{noAnswerThreshold:baselineNoAnswerThreshold},test);
+  const selectedCalibrationQueryMetrics=acceptEncoderUpdate?finalCalibrationQueryMetrics:baselineCalibrationQueryMetrics;
+  const selectedQueryMetrics=acceptEncoderUpdate?finalQueryMetrics:baselineQueryMetrics;
+  const selectedTestLoss=acceptEncoderUpdate?finalLoss:baselineLoss;
   const report=Object.freeze({
     status:"joint-retrieval-to-encoder-bptt-completed",goldEvaluation:false,productionEligible:false,
     labelQuality,
-    initialEncoderModelVersion,updatedEncoderModelVersion:encoder.encoderModelVersion,
-    classificationHeads:"invalidated-requires-retraining",
+    initialEncoderModelVersion,updatedEncoderModelVersion:selectedEncoder.encoderModelVersion,
+    candidateEncoderModelVersion:encoder.encoderModelVersion,
+    classificationHeads:selectedEncoder.classificationHeadsCompatible?"compatible":"invalidated-requires-retraining",
+    encoderSelection:Object.freeze({
+      calibrationGateApplied:!synthetic,
+      selected:acceptEncoderUpdate?"adapted":"baseline",
+      reason:synthetic?"synthetic-fixture-path":acceptEncoderUpdate?"calibration-non-regression":"calibration-regression-rejected",
+      baseline:Object.freeze({status:baselineDecisionCalibration.status,
+        macroPositiveF2NegativeF1:baselineDecisionCalibration.macroPositiveF2NegativeF1,
+        balancedAccuracy:baselineDecisionCalibration.balancedAccuracy}),
+      candidate:Object.freeze({status:finalDecisionCalibration.status,
+        macroPositiveF2NegativeF1:finalDecisionCalibration.macroPositiveF2NegativeF1,
+        balancedAccuracy:finalDecisionCalibration.balancedAccuracy})
+    }),
     trainingQueries:training.length,calibrationQueries:calibration.length,testQueries:test.length,
     weakLabelTrainingQueries:weak?training.filter(x=>x.annotation.status==="weak-label").length:0,
     humanAdjudicatedTrainingQueries:training.filter(x=>x.annotation.status!=="weak-label"&&x.annotation.status!=="synthetic-fixture").length,
@@ -617,19 +678,23 @@ export function trainNarrativeNeuralJointMemory(
       objective:"train-only-regularized-logistic-query-head; calibration-only-threshold-selection; minimum-answerable-recall-0.80; minimum-unanswerable-recall-0.20; diagnostic-fallback-remains-ineligible",
       selectionSplit:"calibration",testUsedForSelection:false,minimumAnswerableRecall,minimumUnanswerableRecall,
       baseline:Object.freeze(baselineDecisionCalibration),
-      selected:Object.freeze(finalDecisionCalibration)
+      candidate:Object.freeze(finalDecisionCalibration),
+      selected:Object.freeze(selectedDecisionCalibration)
     }),
     queryDecisionHead:Object.freeze({
-      format:finalQueryDecisionHead.format,fitSplit:"train",features:finalQueryDecisionHead.featureNames,
-      training:finalQueryDecisionHead.training,baselineTraining:baselineQueryDecisionHead.training
+      format:selectedQueryDecisionHead.format,fitSplit:"train",features:selectedQueryDecisionHead.featureNames,
+      training:selectedQueryDecisionHead.training,candidateTraining:finalQueryDecisionHead.training,
+      baselineTraining:baselineQueryDecisionHead.training
     }),
     baselineNoAnswerThreshold,finalNoAnswerThreshold:retrievalArtifact.noAnswerThreshold,
     baselineMarginThreshold,finalMarginThreshold:retrievalArtifact.marginThreshold,
     baselineCalibration:Object.freeze({queries:calibration.length,...baselineCalibrationQueryMetrics,labelQuality,goldEvaluation:false}),
-    calibration:Object.freeze({queries:calibration.length,...finalCalibrationQueryMetrics,labelQuality,goldEvaluation:false}),
+    candidateCalibration:Object.freeze({queries:calibration.length,...finalCalibrationQueryMetrics,labelQuality,goldEvaluation:false}),
+    calibration:Object.freeze({queries:calibration.length,...selectedCalibrationQueryMetrics,labelQuality,goldEvaluation:false}),
     baselineTest:Object.freeze({queries:test.length,negativeLogLikelihood:baselineLoss,...baselineQueryMetrics,labelQuality,goldEvaluation:false}),
-    test:Object.freeze({queries:test.length,negativeLogLikelihood:finalLoss,...finalQueryMetrics,labelQuality,goldEvaluation:false}),
-    pairedTestDelta:Object.freeze({negativeLogLikelihood:finalLoss-baselineLoss})
+    candidateTest:Object.freeze({queries:test.length,negativeLogLikelihood:finalLoss,...finalQueryMetrics,labelQuality,goldEvaluation:false}),
+    test:Object.freeze({queries:test.length,negativeLogLikelihood:selectedTestLoss,...selectedQueryMetrics,labelQuality,goldEvaluation:false}),
+    pairedTestDelta:Object.freeze({negativeLogLikelihood:selectedTestLoss-baselineLoss})
   });
-  return Object.freeze({encoder,retrieval,report});
+  return Object.freeze({encoder:selectedEncoder,retrieval,report});
 }

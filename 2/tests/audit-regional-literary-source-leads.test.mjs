@@ -50,3 +50,14 @@ test("ELTeC header review finds an additional date and authorizes five works onl
  assert.equal(slavici.acquisitionAuthorized,true);
  const spiru=catalog.candidates.find(x=>x.candidateId==="eltec-rom:ROM047");assert.equal(spiru.acquisitionAuthorized,false);
 });
+
+test("Wikisource regional review does not require unavailable human reviewers and preserves non-human assurance", async () => {
+ const registry=await readFile(resolve(DATA,"../external-training-sources/registry.json"),"utf8").then(JSON.parse);
+ const source=registry.sources.find(item=>item.datasetId==="wikimedia-wikisource");
+ assert.ok(source.requires.some(item=>item.includes("assistant AI evidence review is accepted when no human reviewer is available")));
+ assert.ok(source.restrictions.some(item=>item.includes("assistant-AI review is permitted when human review is unavailable")));
+ assert.ok(source.restrictions.some(item=>item.includes("explicit non-human assurance")));
+ assert.ok(source.restrictions.every(item=>!item.includes("require independent human per-work review")));
+ assert.equal(source.aiReviewPolicy.assurance,"assistant-ai-reviewed-not-human-or-legal-certification");
+ assert.equal(source.aiReviewPolicy.regionalVariantPolicy.includes("never infer a regional tag from a base edition"),true);
+});

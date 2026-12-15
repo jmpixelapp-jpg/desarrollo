@@ -327,3 +327,27 @@ test("uses signed feature hashing independent of bucket parity",()=>{
   assert.equal(negativeEven,true,"an even bucket must be able to carry a negative feature");
   assert.equal(positiveOdd,true,"an odd bucket must be able to carry a positive feature");
 });
+
+
+test("uses Turkish locale casing before tokenization",()=>{
+  assert.deepEqual(
+    encodeNarrativeRelationEventFeatures("IĞDIR İZMİR","tr-TR",64,19),
+    encodeNarrativeRelationEventFeatures("ığdır izmir","tr-TR",64,19)
+  );
+});
+test("uses Azerbaijani locale casing before tokenization",()=>{
+  assert.deepEqual(
+    encodeNarrativeRelationEventFeatures("I İ","az-Latn",64,23),
+    encodeNarrativeRelationEventFeatures("ı i","az-Latn",64,23)
+  );
+});
+test("canonicalizes equivalent locale tags and falls back deterministically for invalid tags",()=>{
+  assert.deepEqual(
+    encodeNarrativeRelationEventFeatures("IĞDIR İZMİR","TR-tr",64,29),
+    encodeNarrativeRelationEventFeatures("ığdır izmir","tr-TR",64,29)
+  );
+  assert.deepEqual(
+    encodeNarrativeRelationEventFeatures("I İ","not_a_locale",64,31),
+    encodeNarrativeRelationEventFeatures("I İ","und",64,31)
+  );
+});

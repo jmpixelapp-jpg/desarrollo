@@ -959,3 +959,23 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - `src/narrative-neural-external-package.ts` conserva los contratos de tipos, pero sus validadores fallan cerrados. Se reemplazaron las pruebas de admisión/procesamiento externo por regresiones de bloqueo; no se mantienen textos de terceros en fixtures.
 - Los workflows `comprension30-external-narrative-training.yml` y `comprension30-private-external-training.yml` ya estaban deshabilitados a nivel de job (`if: false`). Se mantiene ese estado. El workflow DATA-77 incorpora un preflight explícito que rechaza cualquier variable de paquete externo y sigue entrenando únicamente datos originales propios.
 - El workflow DATA-77 se amplió para activarse ante cambios en estas guardas y pruebas. La ejecución de entrenamiento aún debe observarse sobre el HEAD final; no se declara entrenamiento nuevo hasta que complete.
+
+
+## 2026-12-15 — DATA-77 RNN 0.7.0 entrenado con medición real del historial previo
+
+- Workflow #49536495049: **SUCCESS**. Preflight project-original-only, type-check, suite completa, entrenamiento, calibración, evaluación, publicación del agregado y limpieza privada completados. Artefacto agregado: `comprension30-data77-neural-training-report` (artifact #16876254313). No se publicó ni conservó checkpoint.
+- Datos: 1.940 escritos originales; 7.304 ejemplos train; 3.352 calibration; 18.296 test; 0 externos; 30 idiomas y 97 variantes. La continuidad disponible es por párrafos/turnos ordenados dentro de un documento original, no por capítulos de una novela multicapítulo.
+- Continuidad: 7.304 ejemplos con metadatos, 457 grupos y 3.648 ejemplos con historial previo. La corrección de telemetría contabiliza 92.736 tokens previos; 89.416 retenidos; 272 ejemplos truncaron historial y 8 fragmento actual; cobertura total 98,70%.
+- Ablación recent-tail-v1 vs global-plus-recent-v2: ambos candidatos obtuvieron los mismos scores de calibration (macro positive F2 0,1998; recall positivo 0,2211; balanced accuracy 0,5492) y exactamente los mismos F1 positivos de test en las ocho tareas. Calibration seleccionó recent-tail-v1; no se demuestra beneficio de global-plus-recent.
+- F1 positivo de test por tarea: character 0,0658; memory 0; event 0,0606; dialogue 0,2263; reference 0,4698; temporal 0,0989; causal 0,1129; coherence 0,0206. La tarea memory tuvo 85 positivos gold-weak en test y cero verdaderos positivos. No se declara comprensión de memoria narrativa.
+- Recuperación de memoria con adaptación de encoder: NLL 1,9954→0,7223 y no-answer recall 0,4759→0,5241; pero query accuracy 0,4442→0,4113, balanced accuracy 0,4857→0,4827, answerable recall 0,4955→0,4413, top-1 0,8705→0,8660 y MRR 0,9352→0,9330. Resultado mixto, sin victoria global.
+- Etiquetas weak-label, gold humano=false, evaluación `development-diagnostic-not-final-independent-holdout`, productionEligible=false. No se promueve modelo ni checkpoint. El evaluador gold humano independiente existe, pero aún no hay registros humanos independientes suficientes para ejecutarlo.
+
+## 2026-12-15 — integración final entre áreas y política de datos
+
+- Area 3 Literary Analysis Quality #49536403463: **SUCCESS**, 3.053/3.053 pruebas.
+- Area 2→3 narrative integration #49536902756: **SUCCESS**; Folder 2 1.598/1.598, Folder 3 3.054/3.054, contratos de integración 19/19.
+- Cross-area contract integration #49536902853: **SUCCESS**; Folder 1 2.445/2.445, tests de política 9/9, Folder 2 1.598/1.598, Folder 3 3.054/3.054, integración transversal 34/34.
+- DATA-30→COMPRENSIÓN-30 external package bridge deshabilitado; inventario DATA-30 verificado en 50 páginas, 39 obras y 30 idiomas. Las pruebas del inventario fueron actualizadas; el texto no se transfirió ni entrenó en Área 3.
+- Los workflows externos permanecen skipped por diseño. Los pipelines propios DATA-77 y de evaluación continúan disponibles con guardas de procedencia.
+- Bloqueos para comprensión narrativa robusta: recall/F1 de memoria weak-label nulo; falta gold humano independiente y faltan secuencias multicapítulo originales admitidas. No hay evidencia para declarar COMPRENSIÓN-30 terminado.

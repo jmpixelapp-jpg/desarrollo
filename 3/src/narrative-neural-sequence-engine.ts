@@ -197,6 +197,7 @@ export interface NarrativeNeuralMemoryPairExample {
 export interface NarrativeNeuralMemoryPairTrainingConfig {
   readonly epochs?:number; readonly learningRate?:number; readonly encoderLearningRate?:number;
   readonly retrievalLearningRate?:number; readonly gradientClipNorm?:number; readonly seed?:number;
+  readonly bpttTokens?:number;
 }
 export interface NarrativeNeuralMemoryPairTrainingResult {
   readonly engine:NarrativeNeuralSequenceEngine;
@@ -549,10 +550,12 @@ export class NarrativeNeuralSequenceEngine {
     const encoderLearningRate=config.encoderLearningRate??config.learningRate??0.001;
     const retrievalLearningRate=config.retrievalLearningRate??config.learningRate??0.001;
     const gradientClipNorm=config.gradientClipNorm??5,seed=config.seed??301214;
+    const bpttTokens=config.bpttTokens??256;
     invariant(Number.isSafeInteger(epochs)&&epochs>=1&&epochs<=100&&
       Number.isFinite(encoderLearningRate)&&encoderLearningRate>0&&encoderLearningRate<=0.5&&
       Number.isFinite(retrievalLearningRate)&&retrievalLearningRate>0&&retrievalLearningRate<=0.5&&
-      Number.isFinite(gradientClipNorm)&&gradientClipNorm>0&&gradientClipNorm<=1000&&Number.isSafeInteger(seed),
+      Number.isFinite(gradientClipNorm)&&gradientClipNorm>0&&gradientClipNorm<=1000&&Number.isSafeInteger(seed)&&
+      Number.isSafeInteger(bpttTokens)&&bpttTokens>=16&&bpttTokens<=256,
       "Configuración de adaptación de memoria inválida.");
     const artifact=this.#artifact,hiddenSize=artifact.hiddenSize,tokenSize=artifact.tokenSize;
     const random=rng(seed);
@@ -568,7 +571,8 @@ export class NarrativeNeuralSequenceEngine {
         "Par de memoria inválido o variante no entrenada.");
       const conditions=languageConditionTokens(example.language,example.variant);
       const complete=tokenizeComplete(example.text,example.variant);
-      const content=complete.length<=256-conditions.length?complete:sampleNarrativeSequenceTokens(example.text,256-conditions.length,example.variant);
+      const content=complete.length<=bpttTokens-conditions.length?complete:
+        sampleNarrativeSequenceTokens(example.text,bpttTokens-conditions.length,example.variant);
       if(content.length<complete.length)truncatedSequences+=1;
       const tokens=[...conditions,...content];
       return {vectors:tokens.map(token=>tokenVector(token,tokenSize,artifact.seed)),target:example.answer?1:0};
@@ -653,7 +657,7 @@ export class NarrativeNeuralSequenceEngine {
     }
     const updated=new NarrativeNeuralSequenceEngine({...artifact,inputWeights,recurrentWeights,recurrentBias,headCompatibility:"requires-retraining"});
     return Object.freeze({engine:updated,retrievalHead:Object.freeze({weights:Object.freeze([...retrievalWeights]),bias:retrievalBias}),
-      report:Object.freeze({initialLoss,finalLoss:lossOnCurrent(),supervisedStates:examples.length,
+      report:Object.freeze({initialLoss,finalLoss:lossOnCurrent(),supervisedStates:examples.length,bpttTokens,
         gradientClippedSteps:clipped,meanGradientNorm:steps?normSum/steps:0,maximumGradientNorm:maxNorm,truncatedSequences,encoderLearningRate,retrievalLearningRate})});
   }
 

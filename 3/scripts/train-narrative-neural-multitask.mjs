@@ -12,6 +12,7 @@ import { buildNarrativeNeuralWeakMemoryRetrievalRecords } from "../dist/narrativ
 import { trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory } from "../dist/narrative-neural-stateful-sequence-engine.js";
 import { calculateNarrativeNeuralTrainingMaxTokens } from "../dist/narrative-neural-training-budget.js";
 import { resolvePrivateNarrativeCorpusFile, preparePrivateNarrativeArtifactDirectory } from "./narrative-neural-private-storage.mjs";
+import { evaluateNarrativeNeuralWeakLabelQualityGate } from "../dist/narrative-neural-training-quality-gate.js";
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"../..");
 const corpusDir=join(root,"2/data/original-written-corpus-30");
@@ -170,7 +171,21 @@ const candidateContextSamplingProfiles=contextSamplingExperimentEligible
       {name:"global-plus-recent-v2",priorContextSamplingStrategy:"global-plus-recent-v2"}
     ]
   : [{name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"}];
-const candidateEpochs=candidateContextSamplingProfiles.map(()=>2);
+// The preceding calibration-only comparison did not select stronger
+// class weighting: exponent 0.5 retained better balanced F1/accuracy.
+// Hold that exponent fixed and test whether a longer optimization schedule
+// improves discrimination without touching the evaluation split.
+const candidateClassLossWeightExponents=[0.5];
+const candidateEpochCounts=[2,3];
+const candidateTrainingProfiles=candidateContextSamplingProfiles.flatMap(profile=>
+  candidateEpochCounts.map(epochs=>({
+    ...profile,
+    name:profile.name+"-epochs-"+epochs,
+    epochs,
+    classLossWeightExponent:0.5
+  }))
+);
+const candidateEpochs=candidateTrainingProfiles.map(profile=>profile.epochs);
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   trainingExamples:trainingForModel.length,
@@ -181,9 +196,9 @@ const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   targetMaxTokens:96,
   minimumMaxTokens:32
 });
-const configs=candidateContextSamplingProfiles.map((profile,index)=>({
+const configs=candidateTrainingProfiles.map((profile,index)=>({
   tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:0.025,
-  seed:3012026,gradientClipNorm:1000,classLossWeightExponent:0.5,
+  seed:3012026,gradientClipNorm:1000,classLossWeightExponent:profile.classLossWeightExponent,
   priorContextSamplingStrategy:profile.priorContextSamplingStrategy,
   ...(profile.classLossWeightExponentByTask
     ? {classLossWeightExponentByTask:profile.classLossWeightExponentByTask} : {})
@@ -239,7 +254,9 @@ const discriminationByTask = evaluation => Object.fromEntries(tasks.map(task => 
 const calibrationDiscriminationByTask=discriminationByTask(thresholdFitCalibrationMetrics);
 const evaluationDiscriminationByTask=discriminationByTask(metrics);
 const contextSamplingAblationTestByCandidate=candidateTestMetrics.map(candidate=>({
-  name:candidate.config.priorContextSamplingStrategy,
+  name:candidate.config.priorContextSamplingStrategy+"-epochs-"+candidate.config.epochs,
+  trainingEpochs:candidate.config.epochs,
+  classLossWeightExponent:candidate.config.classLossWeightExponent,
   selectedByCalibration:candidate.engine===engine,
   priorContextSamplingStrategy:candidate.config.priorContextSamplingStrategy,
   calibrationScore:candidate.calibrationScore,
@@ -476,15 +493,20 @@ const report={
   evaluationDocuments:new Set(evaluation.map(x=>x.provenance.workId)).size,
   trainingExamples:trainingForModel.length,trainingExamplesOriginal:training.length,weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,modelConsumedTrainingExamples:model.training.examplesSeen,augmentedLabelExampleCount,weakEvidenceWindowsByTask:weakEvidenceAugmentation.byTask,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
   calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
-  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateCount:candidateEpochs.length,candidateEpochs,candidateContextSamplingProfiles,contextSamplingAblation:"recent-tail-v1-vs-global-plus-recent-v2",windowPolicy:"preserve-96-token-current-context-and-cover-distant-plus-recent-history"},
+  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateCount:candidateEpochs.length,candidateEpochs,candidateContextSamplingProfiles,candidateTrainingProfiles,contextSamplingAblation:"recent-tail-v1-vs-global-plus-recent-v2",windowPolicy:"preserve-96-token-current-context-and-cover-distant-plus-recent-history"},
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,
   positiveClassSupportByTask,positiveClassSupportByTaskLanguageVariant,calibrationPositiveSupportReadyByTask,calibrationMinimumPositiveSupport:5,
   calibrationDiscriminationByTask,evaluationDiscriminationByTask,trainingLoss:model.training.finalTrainingLoss,
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,
   hyperparameterSelectionObjective:"macro positive-class F2 and positive recall primary; macro balanced accuracy, balanced F1, macro F1, task accuracy and micro accuracy safeguards; calibration-only",
-  classLossWeighting:{selectionBasis:"global-baseline-exponent-0.5; per-task-overrides-reverted-after-diagnostic-regression",
-    overrideStatus:"disabled-after-lower-macro-f1-and-balanced-accuracy",exponent:model.training.classLossWeightExponent,
+  hyperparameterSearchDimensions:{contextSamplingStrategies:candidateContextSamplingProfiles.map(profile=>profile.priorContextSamplingStrategy),
+    classLossWeightExponents:candidateClassLossWeightExponents,trainingEpochs:candidateEpochCounts,
+    sharedSeed:3012026,selectionSplit:"calibration",evaluationUsedForSelection:false},
+  classLossWeighting:{selectionBasis:"fixed-global-exponent-0.5-after-calibration-comparison",
+    overrideStatus:"per-task-overrides-disabled; class-weight-exponent-held-at-0.5",
+    candidateExponents:candidateClassLossWeightExponents,
+    exponent:model.training.classLossWeightExponent,
     exponentByTask:model.training.classLossWeightExponentByTask,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
   selectedCalibrationScore:selected.calibrationScore,
   hyperparameterCandidates:candidates.map(x=>({config:x.config,calibrationAccuracyWeakLabels:x.metrics.accuracy,
@@ -562,9 +584,12 @@ const report={
     ...(externalAdmissionReport?.limitations??[]),
     ...(externalExamples.length?["Los ejemplos externos admitidos permanecen separados por obra y conservan procedencia; no se consideran gold humano."]:[]),
     "La arquitectura es una RNN Elman con BPTT y muestreo secuencial de documento; no es un transformer ni memoria ilimitada.",
-    "Las métricas miden concordancia con etiquetas disponibles, no comprensión narrativa humana ni preparación para producción."
+    "Las métricas miden concordancia con etiquetas disponibles, no comprensión narrativa humana ni preparación para producción.",
+    "La aceptación mínima exige que cada cabeza supere el baseline de clase mayoritaria y recupere positivos; esta compuerta no equivale a gold humano."
   ]
 };
+const acceptanceGate=evaluateNarrativeNeuralWeakLabelQualityGate(report.evaluationByTaskWeakLabels);
+report.acceptanceGate=acceptanceGate;
 await mkdir(outputDir,{recursive:true,mode:privateArtifacts?0o700:0o755});
 const modelPath=join(outputDir,"comprension30-neural-model.json");
 const reportPath=join(outputDir,"comprension30-neural-training-report.json");
@@ -579,7 +604,8 @@ if(memoryEncoderArtifact&&memoryRetrievalArtifact){
 }
 if(privateArtifacts){await chmod(modelPath,0o600);await chmod(reportPath,0o600);await chmod(outputDir,0o700);}
 console.log(JSON.stringify({
-  status:"trained-calibrated-and-evaluated",modelVersion:report.modelVersion,architecture:report.model,
+  status:acceptanceGate.passed?"trained-quality-gate-passed":"trained-quality-gate-failed",
+  acceptanceGate,modelVersion:report.modelVersion,architecture:report.model,
   documents:docs.length,trainingExamples:report.trainingExamples,trainingExamplesOriginal:report.trainingExamplesOriginal,
   weakEvidenceWindowsAdded:report.weakEvidenceWindowsAdded,modelConsumedTrainingExamples:report.modelConsumedTrainingExamples,
   calibrationExamples:report.calibrationExamples,evaluationExamples:report.evaluationExamples,
@@ -595,3 +621,4 @@ console.log(JSON.stringify({
   contextSamplingAblationTestByCandidate:report.contextSamplingAblationTestByCandidate,
   trainingCoverage:report.trainingCoverage,evaluationCoverage:report.evaluationCoverage,externalCoverage:report.externalCoverage
 },null,2));
+if(!acceptanceGate.passed)process.exitCode=2;

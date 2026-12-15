@@ -301,3 +301,27 @@ La modificación de entrenador del commit `c0f386dbf37a1eb4357d0bb65dc99f74229e5
 - [COMPRENSIÓN-30 Wikisource rights gate and neural training #49512233571](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49512233571): **pending**; no se atribuye ejecución de adquisición ni entrenamiento.
 
 Esta observación confirma que los flujos se programaron, no que hayan terminado. El guard BPE-MLP permanece pendiente de validación por la ejecución smoke y por el entrenamiento externo.
+
+## Reanudación y estado actual — 2026-12-15 10:15 UTC
+
+Ejecución en main: [DATA-30 fresh Tatoeba CC0 neural training #49513719300](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49513719300), commit ejecutado `b43080f7776cf8fcc4e463c0d57ec4c1cabf3b80`.
+
+Consulta directa de GitHub Actions:
+
+| Etapa | Estado observado |
+|---|---|
+| Instalación de dependencias | success |
+| Política de fuentes y pruebas de importación Tatoeba | success |
+| Descarga oficial Tatoeba CC0 y preparación train-only | success |
+| Adquisición de páginas Wikisource fijadas | in_progress |
+| Conversión al contrato neuronal estricto | pending |
+| Entrenamiento con Tatoeba + Wikisource + IndicCorpV2 | pending |
+| Conciliación de consumo y evaluación held-out | pending |
+| Publicación de checkpoints/informe agregado | pending |
+| Limpieza de texto y artefactos privados | pending |
+
+El job tiene asignado el runner `152443830572`; por ello, esta ejecución ya no está en cola. No obstante, no se puede contabilizar el contenido Tatoeba como consumido por el optimizador hasta que concluyan las etapas de entrenamiento y verificación. La adquisición Wikisource sigue activa; no se ha declarado fallo ni éxito.
+
+Como evidencia experimental independiente, [smoke autoregresivo #49513176095](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49513176095) terminó en success: 15.129 documentos de entrenamiento, 5.000 muestras held-out y generación verificada en 30 idiomas. Ese smoke usó DATA-77 más IndicCorpV2 train-only, no el feed completo Tatoeba/Wikisource; su elegibilidad de producción es false.
+
+**Acción de esta tanda:** mantener intacto el job externo mientras descarga Wikisource; revisar el recibo de cada optimizador cuando se publique; no aumentar cuotas ni mezclar resultados de smoke y entrenamiento multifuente. El manifiesto actual de Wikisource sigue desequilibrado y requiere priorizar idiomas con una sola página, tal como documenta `2026-12-15-data30-wikisource-language-balance.md`.

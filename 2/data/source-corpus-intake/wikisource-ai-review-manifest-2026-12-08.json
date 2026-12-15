@@ -1556,6 +1556,9 @@
   ],
   "splitPolicy": {
     "strategy": "pinned-work-splits-v1",
-    "preferredCalibrationWorkId": "wikisource-work-fa79f3e705c79c74412cc0c4"
+    "preferredCalibrationWorkId": "wikisource-work-fa79f3e705c79c74412cc0c4",
+    "additionalCalibrationWorkIds": [
+      "wikisource-work-62737639cf5899832db572ae"
+    ]
   }
 }

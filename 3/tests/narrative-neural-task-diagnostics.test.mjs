@@ -34,7 +34,7 @@ test("does not mistake a tiny point-estimate lift for statistically supported si
 test("distinguishes precision lift from above-chance balanced accuracy",()=>{
   const result=diagnoseNarrativeNeuralTask(metrics({
     positivePrecision:0.4,positiveRecall:0.4,positiveF1:0.4,
-    precisionLift:0.15,balancedAccuracy:0.5
+    precisionLift:0.15,balancedAccuracy:0.51
   }));
   assert.equal(result.status,"weak-label-positive-lift-only");
   assert.equal(result.positiveSignalDetected,true);

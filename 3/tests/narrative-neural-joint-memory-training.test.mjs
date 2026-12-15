@@ -257,6 +257,27 @@ test("memory training never infers human-adjudicated quality from missing or mix
   }),/única calidad explícita y reconocida/u);
 });
 
+
+test("cross-work distractors use their own sequence coordinate and are not compared with the query work",()=>{
+  const records=[
+    ...Array.from({length:8},(_,index)=>record(index,"train")),
+    record(8,"calibration"),record(9,"test")
+  ];
+  for(let index=0;index<records.length;index++){
+    const distractor=records[index].fragments[1];
+    distractor.sourceWorkId="joint-memory-independent-distractor-work-"+index;
+    distractor.sourceSplit=records[index].split;
+    distractor.sequenceIndex=1000+index;
+  }
+  const result=trainNarrativeNeuralJointMemory(baseEncoder(),records,{
+    retrieval:{epochs:2,allowSyntheticTestData:true},
+    encoder:{bpttTokens:256,allowSyntheticTestData:true}
+  });
+  assert.equal(result.report.trainingQueries,8);
+  assert.equal(result.report.calibrationQueries,1);
+  assert.equal(result.report.testQueries,1);
+});
+
 test("joint memory training rejects future fragments, duplicate candidates and unreviewed locale variants",()=>{
   const makeRecords=()=>[
     ...Array.from({length:8},(_,index)=>record(index,"train")),

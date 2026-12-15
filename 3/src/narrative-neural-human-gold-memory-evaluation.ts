@@ -103,11 +103,12 @@ export function evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(
     invariant(previousIdentity===undefined||previousIdentity===identity,
       "Un documento gold no puede combinar obras, fuentes, releases ni variantes distintas.");
     documentIdentity.set(record.documentId,identity);
-    invariant(Array.isArray(record.candidates)&&record.candidates.length>=2&&
-      record.candidates.every(candidate=>canonical(candidate.id)&&canonical(candidate.text)&&
+    const candidates=record.candidates as IndependentHumanMemoryGoldRecord["candidates"];
+    invariant(Array.isArray(candidates)&&candidates.length>=2&&
+      candidates.every((candidate:IndependentHumanMemoryGoldRecord["candidates"][number])=>canonical(candidate.id)&&canonical(candidate.text)&&
         Number.isSafeInteger(candidate.sequenceIndex)&&candidate.sequenceIndex>=0&&
         candidate.sequenceIndex<record.query.sequenceIndex&&candidate.sourceWorkId===p.workId&&candidate.sourceSplit==="test")&&
-      new Set(record.candidates.map(candidate=>candidate.id)).size===record.candidates.length,
+      new Set(candidates.map((candidate:IndependentHumanMemoryGoldRecord["candidates"][number])=>candidate.id)).size===candidates.length,
       "Los candidatos gold deben ser fragmentos previos, únicos y de la misma obra/partición.");
     invariant(Array.isArray(record.annotations)&&record.annotations.length===2,
       "Cada consulta gold requiere exactamente dos anotaciones humanas independientes.");
@@ -115,7 +116,7 @@ export function evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(
     invariant(a&&b&&canonical(a.annotatorId)&&canonical(b.annotatorId)&&a.annotatorId!==b.annotatorId&&
       a.annotatorType==="human"&&b.annotatorType==="human"&&a.independent===true&&b.independent===true,
       "Las anotaciones deben proceder de dos personas humanas distintas e independientes.");
-    const validDecision=(decision:string)=>decision===NO_ANSWER&&true||record.candidates.some(candidate=>candidate.id===decision);
+    const validDecision=(decision:string)=>decision===NO_ANSWER||candidates.some((candidate:IndependentHumanMemoryGoldRecord["candidates"][number])=>candidate.id===decision);
     invariant(validDecision(a.decision)&&validDecision(b.decision),
       "Cada anotación debe elegir un candidato disponible o no-answer.");
     const localeKey=record.language+"/"+record.variant;

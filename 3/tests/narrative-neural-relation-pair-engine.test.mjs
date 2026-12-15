@@ -373,3 +373,34 @@ test("relation training enforces project-original provenance and the exact inter
   wrongLicense[0]={...wrongLicense[0],provenance:{...wrongLicense[0].provenance,licenseId:"project-owned-original"}};
   assert.throws(()=>NarrativeNeuralRelationPairEngine.train(wrongLicense),/project-created-internal/u);
 });
+
+
+test("abstains safely when distinct event occurrences have identical evidence text", () => {
+  const engine = NarrativeNeuralRelationPairEngine.train(trainingRows(), {
+    featureSize: 24, hiddenSize: 16, epochs: 2, seed: 7417
+  });
+  const sentence = "Mara volvió.";
+  const snapshot = {
+    projectId: "repeat-project", documentId: "repeat-chapter", revision: 1,
+    language: "es", text: sentence + " " + sentence
+  };
+  const secondStart = snapshot.text.indexOf(sentence, sentence.length);
+  const evidence = (start, end) => ({
+    projectId: snapshot.projectId, documentId: snapshot.documentId,
+    revision: snapshot.revision, start, end, excerpt: snapshot.text.slice(start, end)
+  });
+  const signalReport = {
+    projectId: snapshot.projectId, documentId: snapshot.documentId,
+    revision: snapshot.revision, language: "es", eventCandidateCount: 2,
+    eventCandidates: [
+      { id: "repeat-1", sentenceIndex: 0, evidence: evidence(0, sentence.length), status: "candidate" },
+      { id: "repeat-2", sentenceIndex: 1, evidence: evidence(secondStart, secondStart + sentence.length), status: "candidate" }
+    ]
+  };
+  const result = classifyNarrativeEventRelationsWithNeuralEngine({
+    snapshot, signalReport, variant: "es", engine
+  });
+  assert.equal(result.candidateCount, 6);
+  assert.equal(result.abstainedCount, 6);
+  assert.ok(result.results.every(item => item.prediction.relationPresent === null));
+});

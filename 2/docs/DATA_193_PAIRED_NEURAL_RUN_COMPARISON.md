@@ -1,0 +1,53 @@
+# DATA-193 — comparación emparejada de ejecuciones neuronales
+
+**Fecha:** 15 de diciembre de 2026  
+**Área:** 2 — DATA-30  
+**Alcance:** evaluación independiente del Transformer propio sobre el mismo conjunto held-out.
+
+## Cambio implementado
+
+Cada informe de `train:data30-neural-motor` incorpora ahora `evaluationIdentity`:
+
+- SHA-256 calculado sobre la lista ordenada de IDs de documento, idioma, tag exacto y SHA-256 del texto NFC de cada documento test.
+- Número de documentos held-out.
+- Método de construcción del fingerprint.
+
+El fingerprint no expone IDs ni texto. Permite rechazar comparaciones que hayan cambiado accidentalmente de partición o contenido de test.
+
+Se añadió `scripts/compare-data30-neural-runs.mjs` y el comando:
+
+```bash
+npm --prefix 2 run compare:data30-neural-runs -- BASELINE_REPORT CANDIDATE_REPORT
+```
+
+El comparador:
+
+1. Valida ambos informes y exige la misma huella held-out y arquitectura.
+2. Exige métricas presentes para 30 idiomas y 97 tags en ambos informes.
+3. Calcula delta de bits por byte general, por idioma y por variante; un delta negativo indica menor pérdida en el candidato.
+4. Cuenta idiomas y variantes que mejoran o empeoran.
+5. No modifica modelos, checkpoints ni informes originales.
+
+La prueba `tests/compare-data30-neural-runs.test.mjs` verifica mejora agregada y por locale, rechazo de particiones distintas y rechazo de cobertura incompleta. La prueba del entrenador también exige que cada informe incluya un fingerprint válido.
+
+## Uso reproducible
+
+Conservar los dos `report.json` privados de ejecuciones distintas. Para comparar configuraciones, usar directorios privados de artefactos separados:
+
+```bash
+DATA30_NEURAL_ARTIFACT_DIR="$HOME/.data30-baseline" npm --prefix 2 run train:data30-neural-motor
+DATA30_TRAINING_EPOCHS=4 DATA30_MAX_TRAINING_SAMPLES=12000 DATA30_PER_DOCUMENT_LIMIT=48 DATA30_PER_LOCALE_SAMPLE_LIMIT=96 DATA30_PER_LANGUAGE_SAMPLE_LIMIT=400 DATA30_EMBEDDING_SIZE=24 DATA30_HIDDEN_SIZE=48 DATA30_CONTEXT_LENGTH=8 DATA30_NEURAL_ARTIFACT_DIR="$HOME/.data30-candidate" npm --prefix 2 run train:data30-neural-motor
+npm --prefix 2 run compare:data30-neural-runs -- "$HOME/.data30-baseline/report.json" "$HOME/.data30-candidate/report.json"
+```
+
+En Windows PowerShell, definir las variables con `$env:NOMBRE="valor"`. No ejecutar dos perfiles sobre el mismo directorio de checkpoints si se pretende una comparación independiente.
+
+## Límites
+
+- El comparador solo es válido si ambos informes usan exactamente el mismo test.
+- Bits por byte y perplexity miden predicción del siguiente token; no miden comprensión narrativa, calidad literaria ni dominio dialectal.
+- La cobertura 30/97 es cobertura de evaluación, no evidencia de calidad homogénea ni de datos humanos gold.
+- Los informes y checkpoints contienen artefactos privados; no subirlos a Git.
+- El cambio de código requiere CI verde antes de considerarlo validado en la rama.
+
+**Estado:** fingerprint y comparador implementados; ejecución comparativa real pendiente de producir dos informes privados con la misma huella test.

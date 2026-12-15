@@ -383,8 +383,9 @@
       },
       "acquisitionDecision": "approved-for-private-acquisition",
       "acquisitionAuthorized": true,
-      "brazilPublicDomainSince": 2015,
-      "rightsReviewStatus": "assistant-AI-reviewed; author term and historical edition layer reviewed; CC BY 4.0 attribution required"
+      "brazilPublicDomainSince": 1936,
+      "rightsReviewStatus": "assistant-AI-reviewed; author term and historical edition layer reviewed; CC BY 4.0 attribution required",
+      "editorialLayerPublicDomainSinceBrazil": 2015
     },
     {
       "candidateId": "eltec-rom:ROM018",

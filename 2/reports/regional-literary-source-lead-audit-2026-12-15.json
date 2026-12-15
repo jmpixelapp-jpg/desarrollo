@@ -12,8 +12,8 @@
   "eltecRomanianCandidates": 100,
   "eltecFormalReleaseWorks": 95,
   "eltecMasterOnlyFiles": 5,
-  "eltecKnownAuthorDeathYears": 8,
-  "eltecUnknownAuthorDeathYears": 92,
+  "eltecKnownAuthorDeathYears": 9,
+  "eltecUnknownAuthorDeathYears": 91,
   "eltecFormalReleaseWordCount": 5617353,
   "danishAdlWorkLeadCount": 156,
   "danishAdlAuthorLeadCount": 78,
@@ -105,5 +105,7 @@
   "eltecAcquisitionHeldReviewedWorks": 3,
   "eltecHeaderReviewFileCount": 8,
   "sourceTextFetchedTransientlyForHeaderReview": true,
-  "fullTextPersistedToProject": false
+  "fullTextPersistedToProject": false,
+  "eltecUpstreamMetadataAuthorDeathYears": 8,
+  "eltecUpstreamMetadataMissingAuthorDeathYears": 92
 }

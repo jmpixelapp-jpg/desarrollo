@@ -44,7 +44,7 @@
       "headerAuthorLifeDates": "N. Filimon (1819-1865)",
       "authorDeathYear": 1865,
       "authorDeathEvidenceUrl": "https://www.enciklopedija.hr/clanak/filimon-nicolae",
-      "publicDomainSinceBrazil": 2015,
+      "publicDomainSinceBrazil": 1936,
       "firstEditionYear": 1863,
       "sourceEditionType": "printSource",
       "sourceEditionYear": 1942,
@@ -60,7 +60,9 @@
       "acquisitionAuthorized": true,
       "trainingAuthorized": false,
       "sourceTextPersistedToProject": false,
-      "decision": "approved-for-private-acquisition-only"
+      "decision": "approved-for-private-acquisition-only",
+      "editorialLayerPublicDomainSinceBrazil": 2015,
+      "editionRightsClearSinceBrazil": 2015
     },
     {
       "candidateId": "eltec-rom:ROM044",
@@ -92,7 +94,9 @@
       "acquisitionAuthorized": true,
       "trainingAuthorized": false,
       "sourceTextPersistedToProject": false,
-      "decision": "approved-for-private-acquisition-only"
+      "decision": "approved-for-private-acquisition-only",
+      "editorialLayerPublicDomainSinceBrazil": null,
+      "editionRightsClearSinceBrazil": 1952
     },
     {
       "candidateId": "eltec-rom:ROM036",
@@ -124,7 +128,9 @@
       "acquisitionAuthorized": true,
       "trainingAuthorized": false,
       "sourceTextPersistedToProject": false,
-      "decision": "approved-for-private-acquisition-only"
+      "decision": "approved-for-private-acquisition-only",
+      "editorialLayerPublicDomainSinceBrazil": null,
+      "editionRightsClearSinceBrazil": 2009
     },
     {
       "candidateId": "eltec-rom:ROM004",
@@ -156,7 +162,9 @@
       "acquisitionAuthorized": true,
       "trainingAuthorized": false,
       "sourceTextPersistedToProject": false,
-      "decision": "approved-for-private-acquisition-only"
+      "decision": "approved-for-private-acquisition-only",
+      "editorialLayerPublicDomainSinceBrazil": null,
+      "editionRightsClearSinceBrazil": 1997
     },
     {
       "candidateId": "eltec-rom:ROM073",
@@ -188,7 +196,9 @@
       "acquisitionAuthorized": true,
       "trainingAuthorized": false,
       "sourceTextPersistedToProject": false,
-      "decision": "approved-for-private-acquisition-only"
+      "decision": "approved-for-private-acquisition-only",
+      "editorialLayerPublicDomainSinceBrazil": null,
+      "editionRightsClearSinceBrazil": 1996
     }
   ],
   "heldCandidates": [

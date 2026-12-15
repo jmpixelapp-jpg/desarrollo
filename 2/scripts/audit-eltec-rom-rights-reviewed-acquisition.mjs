@@ -10,7 +10,7 @@ export function auditEltecRomRightsReviewedAcquisition({manifest,catalog}){
   invariant(expected.has(e.candidateId)&&c&&e.acquisitionAuthorized===true&&e.trainingAuthorized===false&&c.acquisitionAuthorized===true&&c.trainingAuthorized===false&&
    e.sourceCommit===release&&c.sourceCommit===release&&e.sourceGitBlobSha1===c.sourceGitBlobSha1&&e.fileBytes===c.fileBytes&&
    /^[a-f0-9]{40}$/u.test(e.sourceGitBlobSha1)&&e.sourceRawUrl.endsWith(e.filePath)&&e.markupLicense==="CC-BY-4.0"&&e.attributionRequired===true&&
-   e.workRightsBrazilStatus==="public-domain-under-life-plus-70"&&e.publicDomainSinceBrazil===e.authorDeathYear+71,
+   e.workRightsBrazilStatus==="public-domain-under-life-plus-70"&&e.publicDomainSinceBrazil===e.authorDeathYear+71&&(e.editorDeathYear?e.editorialLayerPublicDomainSinceBrazil===e.editorDeathYear+71&&e.editionRightsClearSinceBrazil===Math.max(e.publicDomainSinceBrazil,e.editorialLayerPublicDomainSinceBrazil):e.editionRightsClearSinceBrazil===e.publicDomainSinceBrazil),
    "entry "+e.candidateId+" fails exact pin, Brazil term, license or training gate.");}
  invariant([...expected].every(id=>manifest.entries.some(e=>e.candidateId===id))&&manifest.heldCandidates.every(e=>e.acquisitionAuthorized===false&&e.trainingAuthorized===false),
   "manifest has missing approved work or unsafe held candidate.");

@@ -1,5 +1,7 @@
 ## DATA-193 — evaluación emparejada del motor neuronal (2026-12-15)
 
+- **DATA-193 — ajuste final del comparador:** validación separada de mapas 30 idiomas/97 variantes y conciliación de claves entre informes; pruebas de regresión alineadas. Código/test: commits `99e24e66` y `8531378d`. La ejecución CI del HEAD final debe consultarse antes de aceptar el comparador.
+
 - Cada informe del entrenador incluye fingerprint SHA-256 privado del conjunto held-out (IDs ordenados, tags exactos y hashes del texto NFC), sin publicar contenido.
 - Nuevo comparador `scripts/compare-data30-neural-runs.mjs` / `npm --prefix 2 run compare:data30-neural-runs -- BASELINE_REPORT CANDIDATE_REPORT`: rechaza test distinto, exige cobertura 30/97 y calcula deltas bits/byte general, por idioma y variante.
 - Pruebas añadidas para mejora, test distinto y cobertura incompleta. [DATA-193 — detalle, uso y límites](docs/DATA_193_PAIRED_NEURAL_RUN_COMPARISON.md).

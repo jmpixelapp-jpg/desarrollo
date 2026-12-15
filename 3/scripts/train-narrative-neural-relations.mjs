@@ -17,6 +17,26 @@ function invariant(condition, message) {
   if (!condition) throw new TypeError(message);
 }
 
+/**
+ * The current COMPRENSIÓN-30 data policy admits only original project material
+ * into relation training, calibration, and evaluation. External corpora remain
+ * prohibited even when a separate rights manifest exists.
+ */
+export function assertProjectOriginalRelationPackage(rows) {
+  invariant(Array.isArray(rows) && rows.length > 0,
+    "El paquete relacional interno debe contener ejemplos originales del proyecto.");
+  for (const row of rows) {
+    const provenance = row?.provenance;
+    invariant(provenance?.origin === "project-original" &&
+      provenance.rightsVerified === true &&
+      provenance.licenseId === "project-created-internal" &&
+      typeof provenance.sourceId === "string" && provenance.sourceId.trim().length > 0 &&
+      typeof provenance.workId === "string" && provenance.workId.trim().length > 0,
+      "La política vigente de COMPRENSIÓN-30 bloquea corpus externos y solo admite material original interno con derechos verificados.");
+  }
+  return true;
+}
+
 
 function countBy(rows, selector) {
   return rows.reduce((result, row) => {
@@ -123,6 +143,7 @@ export async function trainNarrativeRelationsFromPrivatePackage({
     try { return JSON.parse(line); }
     catch { throw new SyntaxError("JSONL de pares inválido en la línea " + (index + 1) + "."); }
   });
+  assertProjectOriginalRelationPackage(rows);
   const training = rows.filter(row => row.provenance?.split === "train");
   const calibration = rows.filter(row => row.provenance?.split === "calibration");
   const evaluation = rows.filter(row => row.provenance?.split === "test");

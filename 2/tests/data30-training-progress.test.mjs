@@ -4,6 +4,7 @@ import {
   buildTrainingEpochProgress,
   buildTrainingStageProgress,
   reportTrainingEpoch,
+  reportTrainingEpochSafely,
   reportTrainingStage
 } from "../scripts/data30-training-progress.mjs";
 
@@ -40,6 +41,26 @@ test("reporters emit machine-readable JSON and return the same privacy-safe even
     assert.deepEqual(JSON.parse(lines[0]), epoch);
     assert.deepEqual(JSON.parse(lines[1]), stage);
     assert.equal(JSON.stringify(stage).includes("privateText"), false);
+  } finally {
+    console.log = original;
+  }
+});
+
+
+test("invalid progress metadata warns safely without aborting the training caller", () => {
+  const original = console.log;
+  const lines = [];
+  console.log = value => lines.push(value);
+  try {
+    const result = reportTrainingEpochSafely("bpe-mlp", { nextEpoch: 0, secret: "must-not-leak" });
+    assert.equal(result, null);
+    assert.deepEqual(JSON.parse(lines[0]), {
+      event: "data30-training-progress-warning",
+      phase: "bpe-mlp",
+      reason: "invalid-checkpoint-progress-metadata",
+      checkpointSaved: true
+    });
+    assert.equal(lines[0].includes("must-not-leak"), false);
   } finally {
     console.log = original;
   }

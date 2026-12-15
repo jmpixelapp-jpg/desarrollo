@@ -996,7 +996,10 @@ export class NarrativeNeuralSequenceEngine {
     }
     // La inferencia de memoria debe recorrer el documento completo: el muestreo uniforme
     // solo se permite al construir ejemplos de entrenamiento, nunca al leer capítulos.
-    const tokens=[...languageConditionTokens(language,variant),...tokenizeComplete(text,variant)];
+    // Language conditioning belongs to the stream, not to every incoming chapter.
+    // Re-injecting it on each call changes the recurrent trajectory and makes
+    // incremental chapter processing diverge from a single continuous pass.
+    const tokens=[...(processedChunks===0?languageConditionTokens(language,variant):[]),...tokenizeComplete(text,variant)];
     const operations=tokens.length*this.#artifact.hiddenSize*(this.#artifact.tokenSize+this.#artifact.hiddenSize);
     invariant(Number.isSafeInteger(operations)&&operations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
       "El documento excede el presupuesto de inferencia secuencial; dividirlo en capítulos o fragmentos menores.");

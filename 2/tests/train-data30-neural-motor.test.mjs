@@ -150,6 +150,9 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.equal(r.externalTrainingSources.indicCorpV2.documentsAccepted,128);
   assert.equal(r.trainingInput.indicCorpV2Documents,128);
   assert.equal(r.trainingInput.commonVoiceDocuments,0);
+  assert.equal(r.trainingInput.thirdPartyTextUsedForTraining,true);
+  assert.equal(r.trainingInput.projectOriginalCorpusMutated,false);
+  assert.equal(r.trainingInput.evaluationSplitsMutated,false);
   assert.deepEqual(r.trainingPolicy.externalSourcesUsed,[INDICCORP_V2_SOURCE_ID+"@"+INDICCORP_V2_COMMIT]);
   for(const name of ["subwordMlp","subwordTransformer"]){
    assert.ok(r.models[name].training.selectedSamplesBySourceFamily["licensed-external"]>0);

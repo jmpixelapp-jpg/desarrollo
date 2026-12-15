@@ -74,3 +74,39 @@ El run `49549657030` — **Cross-area contract integration**, asociado al HEAD `
 En conjunto con el run `49549656834` — **Area 2-3 narrative integration** — también exitoso, queda confirmada la suite Folder 2 y la integración en ambos workflows. El test del motor DATA-30 forma parte de la suite completa de Folder 2; aun así, no se debe inferir entrenamiento productivo ni mejora de calidad: esta validación comprueba regresiones automatizadas y el comportamiento sintético/reproducible cubierto por las pruebas.
 
 **Estado de validación de código del PR #858: aprobado por CI para el HEAD indicado.** El PR permanece abierto; no se ha integrado a `main`.
+
+
+## Optimización de preparación del entrenamiento — 2026-12-15
+
+El ejecutor DATA-30 ahora tokeniza una sola vez la partición de entrenamiento BPE y reutiliza el mismo cache validado de documentos codificados para MLP y Transformer. Antes, cada arquitectura repetía por separado la codificación de la misma partición. La optimización evita esa segunda pasada de tokenización sin alterar los textos, la selección de muestras, las semillas, los hiperparámetros, el orden de actualización, las particiones ni los cálculos de evaluación.
+
+El recibo privado añade `trainingPreparation` con el número de documentos codificados, una pasada de tokenización para la entrada del optimizador y las dos arquitecturas consumidoras. La prueba de integración exige ese contrato junto con las comprobaciones ya existentes de consumo real 30/97 y reanudación de checkpoints.
+
+**Alcance de la afirmación:** el código y la prueba verifican reutilización del cache; todavía no hay un benchmark de duración/CPU que cuantifique la aceleración. No se afirma un porcentaje de mejora de rendimiento hasta medirlo en ejecuciones comparables.
+
+## Instrumentación de rendimiento por fase — 2026-12-15
+
+El ejecutor registra ahora tiempos monotónicos (`process.hrtime.bigint`) para entrenamiento del tokenizador, codificación BPE compartida, entrenamiento MLP, entrenamiento Transformer, evaluación y duración total de la ejecución. Las mediciones se guardan en el recibo privado `runtimeMeasurements`, en milisegundos, y una regresión exige que todos los campos sean finitos y no negativos.
+
+Esto permite identificar en ejecuciones reales qué etapa consume más tiempo y comparar futuras revisiones bajo condiciones documentadas. Los valores son mediciones de una sola ejecución: no constituyen por sí solos un benchmark antes/después, no están normalizados por hardware y no justifican todavía un porcentaje de aceleración. Los tiempos no alteran el entrenamiento, las semillas, el conjunto de datos ni la evaluación.
+
+**PR:** #864, apilado sobre #858. En la primera ejecución de CI, compilación de Folder 2, auditoría de corpus externo, auditoría de integridad/calidad del corpus original, suite unitaria de Folder 2 y auditoría del corpus QA original 30/97 finalizaron con `success`. Las suites de Folder 3 e integración final seguían ejecutándose al registrar esta actualización.
+
+
+## Diagnóstico de volumen textual por partición — 2026-12-15
+
+El recibo resume ahora, por separado para train, validation y test, el total de bytes UTF-8 y puntos de código Unicode, la longitud media/mínima/máxima por documento, y los totales de documentos, bytes y puntos de código por cada uno de los 30 idiomas y 97 variantes. Las pruebas concilian cada suma con el total de su partición y exigen las 30/97 claves exactas. Esto hace visibles desequilibrios de volumen que el simple conteo de documentos no detecta; no sustituye evaluación lingüística ni certificación de calidad humana.
+
+## Validación de integridad del cache BPE compartido — 2026-12-15
+
+La función que recibe el cache de entrenamiento compartido ahora verifica, antes de entregarlo a MLP o Transformer, que el número y orden de documentos coincidan y que cada registro conserve texto, idioma, variante, partición, origen, ID documental y procedencia del documento fuente. También comprueba que cada ID de token sea un entero dentro del vocabulario BPE y que cada longitud UTF-8 asociada sea un entero no negativo.
+
+Se añadieron regresiones negativas para IDs fuera de vocabulario, longitudes negativas/no enteras, documentos o procedencias cruzadas, metadatos de tokens truncados y caches con documentos ausentes. La validación no vuelve a tokenizar el texto: protege la estructura y los límites del cache manteniendo la reutilización de una sola codificación.
+
+**Límite:** estas comprobaciones detectan corrupción estructural y asociación incorrecta; no constituyen una prueba criptográfica de que un cache arbitrario preserve la semántica exacta de cada token. El cache se genera dentro de la ejecución y no se carga desde un artefacto externo.
+
+## Huellas de integridad reproducibles del cache BPE — 2026-12-15
+
+Cada documento codificado para entrenamiento incluye ahora una huella SHA-256 de su contenido estructural: huella del tokenizador (formato, versión, vocabulario y merges), texto, idioma, variante, partición, origen, identificadores documental y de procedencia, IDs de tokens y longitudes UTF-8. MLP y Transformer siguen compartiendo el mismo cache; la verificación recalcula únicamente las huellas y no vuelve a tokenizar.
+
+Las pruebas incluyen alteraciones de IDs dentro y fuera del vocabulario, longitudes UTF-8 negativas o no enteras, metadatos truncados, documentos/procedencias cruzados y modificación del vocabulario del tokenizador. Esto detecta corrupción accidental o modificaciones no acompañadas de una huella válida; SHA-256 no convierte el cache en un almacén autenticado frente a un atacante que pueda reescribir tanto el contenido como su huella. El cache continúa siendo efímero y generado dentro de la ejecución.

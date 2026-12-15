@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 import { trainMultilingualSubwordTokenizer } from "./multilingual-subword-tokenizer.mjs";
-import { trainNeuralSubwordLanguageModel,evaluateNeuralSubwordLanguageModel,evaluateNeuralSubwordLanguageModelGroups,
+import { encodeNeuralSubwordTrainingDocuments,trainNeuralSubwordLanguageModel,evaluateNeuralSubwordLanguageModel,evaluateNeuralSubwordLanguageModelGroups,
  serializeNeuralSubwordLanguageModel,trainNeuralSubwordTransformer,evaluateNeuralSubwordTransformer,
  evaluateNeuralSubwordTransformerGroups,generateNeuralSubwordTransformerText,serializeNeuralSubwordTransformer
 } from "./neural-subword-language-model.mjs";
@@ -20,6 +20,7 @@ const HERE=dirname(fileURLToPath(import.meta.url)),DEFAULT_PROJECT_ROOT=resolve(
 export const EXPECTED_DOCUMENT_COUNT=1940;
 const DATASET_ID="AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",AUTHORSHIP_CLASS="assistant-generated-original-project-writing";
 function invariant(v,m){if(!v)throw new Error("DATA-30 standalone neural motor: "+m);}
+function elapsedMilliseconds(start){return Number(process.hrtime.bigint()-start)/1e6;}
 function sha256(v){return createHash("sha256").update(v,"utf8").digest("hex");}
 function within(root,candidate){const rel=relative(root,candidate);return rel===""||(rel!==".."&&!rel.startsWith(".."+sep)&&!isAbsolute(rel));}
 function coverage(docs){return {baseLanguages:new Set(docs.map(x=>x.baseLanguage??x.language)).size,variantTags:new Set(docs.map(x=>x.variantTag??x.variant)).size};}
@@ -62,9 +63,17 @@ export function rebalanceData30OriginalWritingSplits(documents,targetCatalog){
   invariant(c.baseLanguages===30&&c.variantTags===97,"stratified "+split+" partition does not cover all 30/97 targets.");}
  return output;
 }
-function summarizeSplit(rows){const langs={},tags={};for(const d of rows){langs[d.baseLanguage]=(langs[d.baseLanguage]??0)+1;tags[d.variantTag]=(tags[d.variantTag]??0)+1;}
+function summarizeSplit(rows){const langs={},tags={},bytesByLanguage={},bytesByVariant={},codepointsByLanguage={},codepointsByVariant={};let utf8Bytes=0,unicodeCodepoints=0,minDocumentCodepoints=Infinity,maxDocumentCodepoints=0;
+ for(const d of rows){const language=d.baseLanguage,variant=d.variantTag,bytes=Buffer.byteLength(d.text,"utf8"),codepoints=Array.from(d.text).length;
+  langs[language]=(langs[language]??0)+1;tags[variant]=(tags[variant]??0)+1;
+  bytesByLanguage[language]=(bytesByLanguage[language]??0)+bytes;bytesByVariant[variant]=(bytesByVariant[variant]??0)+bytes;
+  codepointsByLanguage[language]=(codepointsByLanguage[language]??0)+codepoints;codepointsByVariant[variant]=(codepointsByVariant[variant]??0)+codepoints;
+  utf8Bytes+=bytes;unicodeCodepoints+=codepoints;minDocumentCodepoints=Math.min(minDocumentCodepoints,codepoints);maxDocumentCodepoints=Math.max(maxDocumentCodepoints,codepoints);}
  return {documents:rows.length,baseLanguageCount:new Set(rows.map(x=>x.baseLanguage)).size,exactVariantTagCount:new Set(rows.map(x=>x.variantTag)).size,
-  documentsByLanguage:Object.fromEntries(Object.entries(langs).sort()),documentsByVariant:Object.fromEntries(Object.entries(tags).sort())};}
+  utf8Bytes,unicodeCodepoints,meanDocumentCodepoints:rows.length?unicodeCodepoints/rows.length:0,minDocumentCodepoints:rows.length?minDocumentCodepoints:0,maxDocumentCodepoints,
+  documentsByLanguage:Object.fromEntries(Object.entries(langs).sort()),documentsByVariant:Object.fromEntries(Object.entries(tags).sort()),
+  utf8BytesByLanguage:Object.fromEntries(Object.entries(bytesByLanguage).sort()),utf8BytesByVariant:Object.fromEntries(Object.entries(bytesByVariant).sort()),
+  codepointsByLanguage:Object.fromEntries(Object.entries(codepointsByLanguage).sort()),codepointsByVariant:Object.fromEntries(Object.entries(codepointsByVariant).sort())};}
 function summarizeMetric(m){const keys=["samples","crossEntropy","perplexity","nextTokenAccuracy","unknownTargets","targetUtf8Bytes","bitsPerByte"];
  return Object.fromEntries(keys.filter(k=>m[k]!==undefined).map(k=>[k,m[k]]));}
 async function privateOutput(requested,root){const auto=!requested,path=auto?await mkdtemp(join(tmpdir(),"data30-neural-motor-")):resolve(requested);
@@ -74,6 +83,7 @@ async function privateOutput(requested,root){const auto=!requested,path=auto?awa
  if(process.platform!=="win32")invariant(((await lstat(actual)).mode&0o077)===0,"neural artifact directory must be private.");
  return {path:actual,autoCreated:auto};}
 export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documents,targetCatalog,outputDirectory,trainingOptions={}}={}){
+ const runStartedAt=process.hrtime.bigint();
  const targets=targetCatalog??await loadArea2SourceCorpusTargetCatalog(),source=documents??await loadData30OriginalDocuments({root,targetCatalog:targets});
  const split=rebalanceData30OriginalWritingSplits(source,targets),trainRows=split.filter(x=>x.split==="train"),
   validationRows=split.filter(x=>x.split==="validation"),testRows=split.filter(x=>x.split==="test");
@@ -89,20 +99,32 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
    perDocumentLimit:12,perLocaleSampleLimit:20,perLanguageSampleLimit:100,seed:30121502,...(trainingOptions.transformer??{})},
   evaluation:{maxSamples:6000,perDocumentLimit:8,perLocaleSampleLimit:64,perLanguageSampleLimit:300,...(trainingOptions.evaluation??{})}
  };
+ const tokenizerStartedAt=process.hrtime.bigint();
  const tokenizer=trainMultilingualSubwordTokenizer(train,opts.tokenizer);
+ const tokenizerTrainingMs=elapsedMilliseconds(tokenizerStartedAt);
  invariant(tokenizer.training.observedLanguages.length===30&&tokenizer.training.observedVariants.length===97,"BPE tokenizer did not observe all 30/97 targets.");
+ // Encode the train partition once; both architectures reuse the exact same verified BPE cache.
+ const encodingStartedAt=process.hrtime.bigint();
+ const encodedTrainingDocuments=encodeNeuralSubwordTrainingDocuments(tokenizer,train);
+ const sharedBpeEncodingMs=elapsedMilliseconds(encodingStartedAt);
  const store=createNeuralTrainingCheckpointStore(out.path);
  const resume=trainingOptions.resume===true||process.env.DATA30_NEURAL_RESUME==="1";
  const checkpointOptions=(id)=>({checkpointId:id,
   ...(resume?{resumeCheckpoint:store.load(id+".epoch")??null}:{}),
   onEpochCheckpoint:checkpoint=>store.save(id+".epoch",checkpoint)});
- const mlp=trainNeuralSubwordLanguageModel(tokenizer,train,{...opts.mlp,...checkpointOptions("data30-subword-mlp")});
- const transformer=trainNeuralSubwordTransformer(tokenizer,train,{...opts.transformer,...checkpointOptions("data30-subword-transformer")});
+ const mlpStartedAt=process.hrtime.bigint();
+ const mlp=trainNeuralSubwordLanguageModel(tokenizer,train,{...opts.mlp,encodedDocuments:encodedTrainingDocuments,...checkpointOptions("data30-subword-mlp")});
+ const mlpTrainingMs=elapsedMilliseconds(mlpStartedAt);
+ const transformerStartedAt=process.hrtime.bigint();
+ const transformer=trainNeuralSubwordTransformer(tokenizer,train,{...opts.transformer,encodedDocuments:encodedTrainingDocuments,...checkpointOptions("data30-subword-transformer")});
+ const transformerTrainingMs=elapsedMilliseconds(transformerStartedAt);
+ const evaluationStartedAt=process.hrtime.bigint();
  const mlpVal=evaluateNeuralSubwordLanguageModel(tokenizer,mlp,validation,opts.evaluation),mlpTest=evaluateNeuralSubwordLanguageModel(tokenizer,mlp,testDocs,opts.evaluation);
  const trVal=evaluateNeuralSubwordTransformer(tokenizer,transformer,validation,opts.evaluation),trTest=evaluateNeuralSubwordTransformer(tokenizer,transformer,testDocs,opts.evaluation);
  const byLang=evaluateNeuralSubwordTransformerGroups(tokenizer,transformer,testDocs,x=>x.language,{maxSamplesPerGroup:128,perDocumentLimit:8});
  const byVariant=evaluateNeuralSubwordTransformerGroups(tokenizer,transformer,testDocs,x=>x.variant,{maxSamplesPerGroup:64,perDocumentLimit:8});
  invariant(Object.keys(byLang).length===30&&Object.keys(byVariant).length===97,"held-out Transformer evaluation misses target languages or variants.");
+ const evaluationMs=elapsedMilliseconds(evaluationStartedAt);
  const generation=[];
  for(const language of targets.packages.keys()){const d=train.find(x=>x.language===language);invariant(d,"generation prompt missing for "+language);
   const prompt=Array.from(d.text).slice(0,20).join(""),generated=generateNeuralSubwordTransformerText(tokenizer,transformer,prompt,{maxTokens:8,temperature:0.85,seed:30121503});
@@ -118,6 +140,11 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
   trainingPolicy:{trainingSources:[DATASET_ID],externalSourcesUsed:[],rawTextPublished:false,humanGold:false,productionEligible:false,
    data30OwnedCorpusEffect:"none; this run trains an experimental model checkpoint only"},
   targetCoverage:{baseLanguageCount:30,exactVariantTagCount:97,train:summarizeSplit(trainRows),validation:summarizeSplit(validationRows),test:summarizeSplit(testRows)},
+  trainingPreparation:{optimizerInputTokenizationPasses:1,encodedTrainingDocuments:encodedTrainingDocuments.length,
+   reusedByArchitectures:["subwordMlp","subwordTransformer"],retokenizedPerArchitecture:false},
+  runtimeMeasurements:{clock:"process.hrtime.bigint",unit:"milliseconds",tokenizerTrainingMs,sharedBpeEncodingMs,
+   mlpTrainingMs,transformerTrainingMs,evaluationMs,totalRunMs:elapsedMilliseconds(runStartedAt),
+   note:"single-run phase timings; not a before/after benchmark or a hardware-normalized performance claim"},
   checkpointing:{enabled:true,resumeRequested:resume,storage:"private-output-directory",
    mlp:{resumedFromEpoch:mlp.training.resumedFromEpoch,completedEpochs:mlp.training.completedEpochs},
    transformer:{resumedFromEpoch:transformer.training.resumedFromEpoch,completedEpochs:transformer.training.completedEpochs}},

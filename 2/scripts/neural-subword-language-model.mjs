@@ -61,6 +61,20 @@ function encodeDocuments(tokenizer, documents) {
  * Encode one training corpus once and reuse it across paired BPE architectures.
  * Sample selection, initialization, optimizer order, and evaluation are unchanged.
  */
+function trainingTokenizerFingerprint(tokenizer) {
+  return createHash("sha256").update(JSON.stringify({
+    format: tokenizer.format, version: tokenizer.version,
+    vocabulary: tokenizer.vocabulary, merges: tokenizer.merges
+  })).digest("hex");
+}
+function trainingDocumentCacheDigest(document, tokenizerFingerprint) {
+  return createHash("sha256").update(JSON.stringify({
+    tokenizerFingerprint, text: document.text, language: document.language,
+    variant: document.variant, split: document.split, sourceId: document.sourceId,
+    documentId: document.documentId, provenanceId: document.provenanceId,
+    tokenIds: document.tokenIds, tokenByteLengths: document.tokenByteLengths
+  })).digest("hex");
+}
 export function encodeNeuralSubwordTrainingDocuments(tokenizer, documents) {
   assert(tokenizer?.format === "data30-multilingual-character-bpe-byte-fallback",
     "Tokenizador BPE DATA-30 inválido.");
@@ -68,24 +82,55 @@ export function encodeNeuralSubwordTrainingDocuments(tokenizer, documents) {
     item && item.split === "train" && typeof item.text === "string" &&
     typeof item.language === "string" && typeof item.variant === "string"),
   "Solo se pueden codificar documentos train con idioma y variante.");
-  return encodeDocuments(tokenizer, documents);
+  const fingerprint = trainingTokenizerFingerprint(tokenizer);
+  return encodeDocuments(tokenizer, documents).map(document => ({
+    ...document,
+    cacheIntegrity: {
+      algorithm: "sha256",
+      tokenizerFingerprint: fingerprint,
+      digest: trainingDocumentCacheDigest(document, fingerprint)
+    }
+  }));
 }
 
-function resolveEncodedDocuments(tokenizer, documents, supplied) {
-  if (supplied === undefined) return encodeDocuments(tokenizer, documents);
-  assert(Array.isArray(supplied) && supplied.length === documents.length,
-    "El cache BPE no coincide con el número de documentos.");
+export function validateNeuralSubwordTrainingDocumentCache(tokenizer, documents, supplied) {
+  assert(tokenizer?.format === "data30-multilingual-character-bpe-byte-fallback" &&
+    Array.isArray(tokenizer.vocabulary),
+  "Tokenizador BPE inválido al validar el cache.");
+  assert(Array.isArray(documents) && Array.isArray(supplied) &&
+    supplied.length === documents.length,
+  "El cache BPE no coincide con el número de documentos.");
+  const expectedTokenizerFingerprint = trainingTokenizerFingerprint(tokenizer);
   for (let index = 0; index < documents.length; index += 1) {
     const source = documents[index];
     const encoded = supplied[index];
     assert(encoded && encoded.text === source.text &&
       encoded.language === source.language && encoded.variant === source.variant &&
       encoded.split === source.split && encoded.sourceId === source.sourceId &&
+      encoded.documentId === source.documentId &&
+      encoded.provenanceId === source.provenanceId &&
       Array.isArray(encoded.tokenIds) && Array.isArray(encoded.tokenByteLengths) &&
       encoded.tokenIds.length === encoded.tokenByteLengths.length,
     "El cache BPE no corresponde al documento train original.");
+    assert(encoded.cacheIntegrity?.algorithm === "sha256" &&
+      encoded.cacheIntegrity.tokenizerFingerprint === expectedTokenizerFingerprint &&
+      encoded.cacheIntegrity.digest === trainingDocumentCacheDigest(encoded, expectedTokenizerFingerprint),
+    "La huella de integridad del cache BPE no coincide.");
+    for (let tokenIndex = 0; tokenIndex < encoded.tokenIds.length; tokenIndex += 1) {
+      const tokenId = encoded.tokenIds[tokenIndex];
+      const byteLength = encoded.tokenByteLengths[tokenIndex];
+      assert(Number.isSafeInteger(tokenId) && tokenId >= 0 &&
+        tokenId < tokenizer.vocabulary.length,
+      "El cache BPE contiene un ID de token fuera del vocabulario.");
+      assert(Number.isSafeInteger(byteLength) && byteLength >= 0,
+        "El cache BPE contiene una longitud UTF-8 inválida.");
+    }
   }
   return supplied;
+}
+function resolveEncodedDocuments(tokenizer, documents, supplied) {
+  if (supplied === undefined) return encodeDocuments(tokenizer, documents);
+  return validateNeuralSubwordTrainingDocumentCache(tokenizer, documents, supplied);
 }
 function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLocaleLimit, perLanguageLimit, balanceSourceFamilies = false) {
   const byLocale = new Map();

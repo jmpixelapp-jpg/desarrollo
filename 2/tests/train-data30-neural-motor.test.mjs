@@ -6,6 +6,8 @@ import { join,resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadArea2SourceCorpusTargetCatalog } from "../scripts/source-corpus-target-catalog.mjs";
 import { loadData30OriginalDocuments,rebalanceData30OriginalWritingSplits,runData30NeuralTraining } from "../scripts/train-data30-neural-motor.mjs";
+import { encodeNeuralSubwordTrainingDocuments,validateNeuralSubwordTrainingDocumentCache } from "../scripts/neural-subword-language-model.mjs";
+import { trainMultilingualSubwordTokenizer } from "../scripts/multilingual-subword-tokenizer.mjs";
 const ROOT=resolve(fileURLToPath(new URL("../../",import.meta.url)));
 test("DATA-30 standalone neural motor trains the owned original corpus across all 30 languages and 97 variants",async()=>{
  const targets=await loadArea2SourceCorpusTargetCatalog(),documents=await loadData30OriginalDocuments({root:ROOT,targetCatalog:targets});
@@ -18,8 +20,30 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.equal(r.status,"experimental-trained-owned-original-corpus-only");assert.equal(r.sourceData.documentCount,1940);
   assert.equal(r.sourceData.humanAuthored,false);assert.equal(r.sourceData.thirdPartyContentUsed,false);
   assert.equal(r.trainingPolicy.externalSourcesUsed.length,0);assert.equal(r.trainingPolicy.humanGold,false);assert.equal(r.trainingPolicy.productionEligible,false);
+  assert.deepEqual(r.trainingPreparation,{optimizerInputTokenizationPasses:1,encodedTrainingDocuments:r.targetCoverage.train.documents,
+   reusedByArchitectures:["subwordMlp","subwordTransformer"],retokenizedPerArchitecture:false});
+  assert.equal(r.runtimeMeasurements.clock,"process.hrtime.bigint");
+  assert.equal(r.runtimeMeasurements.unit,"milliseconds");
+  for(const key of ["tokenizerTrainingMs","sharedBpeEncodingMs","mlpTrainingMs","transformerTrainingMs","evaluationMs","totalRunMs"]){
+   assert.ok(Number.isFinite(r.runtimeMeasurements[key])&&r.runtimeMeasurements[key]>=0,`runtime measurement ${key} must be finite and non-negative`);
+  }
+  assert.match(r.runtimeMeasurements.note,/not a before\/after benchmark/u);
   assert.equal(r.targetCoverage.train.baseLanguageCount,30);assert.equal(r.targetCoverage.train.exactVariantTagCount,97);
   assert.equal(r.targetCoverage.validation.exactVariantTagCount,97);assert.equal(r.targetCoverage.test.exactVariantTagCount,97);
+  for(const splitName of ["train","validation","test"]){
+   const summary=r.targetCoverage[splitName];
+   assert.ok(summary.utf8Bytes>0&&summary.unicodeCodepoints>0);
+   assert.ok(Number.isFinite(summary.meanDocumentCodepoints)&&summary.meanDocumentCodepoints>0);
+   assert.ok(summary.minDocumentCodepoints>0&&summary.maxDocumentCodepoints>=summary.minDocumentCodepoints);
+   for(const key of ["documentsByLanguage","utf8BytesByLanguage","codepointsByLanguage"]){
+    assert.equal(Object.keys(summary[key]).length,30,`${splitName} ${key} must cover 30 languages`);
+    assert.equal(Object.values(summary[key]).reduce((a,b)=>a+b,0),key==="documentsByLanguage"?summary.documents:key==="utf8BytesByLanguage"?summary.utf8Bytes:summary.unicodeCodepoints);
+   }
+   for(const key of ["documentsByVariant","utf8BytesByVariant","codepointsByVariant"]){
+    assert.equal(Object.keys(summary[key]).length,97,`${splitName} ${key} must cover 97 variants`);
+    assert.equal(Object.values(summary[key]).reduce((a,b)=>a+b,0),key==="documentsByVariant"?summary.documents:key==="utf8BytesByVariant"?summary.utf8Bytes:summary.unicodeCodepoints);
+   }
+  }
   assert.ok(r.models.subwordMlp.training.samples>=100);assert.ok(r.models.subwordTransformer.training.samples>=100);
   for(const model of [r.models.subwordMlp,r.models.subwordTransformer]){
    const byLanguage=model.training.selectedSamplesByLanguage,byVariant=model.training.selectedSamplesByVariant;
@@ -73,4 +97,28 @@ test("DATA-30 standalone motor has no Area 3 imports or external-text bridge",as
  const source=await readFile(new URL("../scripts/train-data30-neural-motor.mjs",import.meta.url),"utf8");
  assert.equal(source.includes("../../3/"),false);assert.equal(source.includes("COMPRENSION30_EXTERNAL_PACKAGE"),false);
  assert.equal(source.includes("COMPRENSIÓN-30"),false);
+});
+
+test("DATA-30 rejects malformed or misbound shared BPE training caches",()=>{
+ const source={text:"word",language:"en",variant:"en-US",split:"train",sourceId:"owned-corpus",
+  documentId:"doc-1",provenanceId:"source-1"};
+ const tokenizer=trainMultilingualSubwordTokenizer([source],{maxVocabulary:300,maxMergeOperations:0,minPairFrequency:2});
+ const valid=encodeNeuralSubwordTrainingDocuments(tokenizer,[source]);
+ assert.equal(validateNeuralSubwordTrainingDocumentCache(tokenizer,[source],valid),valid);
+ const cases=[
+  {name:"out-of-range token ID",cache:[{...valid[0],tokenIds:[99,...valid[0].tokenIds.slice(1)]}]},
+  {name:"in-range token mutation",cache:[{...valid[0],tokenIds:[...valid[0].tokenIds].map((id,index)=>index===0?((id+1)%tokenizer.vocabulary.length):id)}]},
+  {name:"negative token byte length",cache:[{...valid[0],tokenByteLengths:[-1,...valid[0].tokenByteLengths.slice(1)]}]},
+  {name:"non-integer token byte length",cache:[{...valid[0],tokenByteLengths:[1.5,...valid[0].tokenByteLengths.slice(1)]}]},
+  {name:"tokenizer vocabulary changed",cache:valid.map(item=>({...item})),mutateTokenizer:true},
+  {name:"different source document",cache:[{...valid[0],documentId:"other-doc"}]},
+  {name:"different provenance",cache:[{...valid[0],provenanceId:"other-source"}]},
+  {name:"truncated token metadata",cache:[{...valid[0],tokenByteLengths:[4]}]},
+  {name:"missing document",cache:[]}
+ ];
+ for(const item of cases) {
+  if(item.mutateTokenizer){const altered={...tokenizer,vocabulary:[...tokenizer.vocabulary]};altered.vocabulary[0]="<ALTERED>";
+   assert.throws(()=>validateNeuralSubwordTrainingDocumentCache(altered,[source],item.cache),TypeError,item.name);
+  }else assert.throws(()=>validateNeuralSubwordTrainingDocumentCache(tokenizer,[source],item.cache),TypeError,item.name);
+ }
 });

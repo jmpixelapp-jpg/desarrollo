@@ -247,8 +247,14 @@ test("balances calibration by paragraph-level positives rather than document-lev
     sum+row.text.split(/\r?\n\s*\r?\n/u).filter(paragraph=>
       hasNarrativeWeakSignal("memory",paragraph.trim())).length,0);
   assert.equal(calibration.length,4);
-  assert.ok(positiveParagraphs(calibration)>=5,
-    "calibration should receive the five positive spans from the multi-paragraph work");
+  const calibrationPrevalence=positiveParagraphs(calibration)/
+    calibration.reduce((sum,row)=>sum+row.text.split(/\r?\n\s*\r?\n/u).filter(Boolean).length,0);
+  const poolPrevalence=docs.reduce((sum,row)=>sum+
+    row.text.split(/\r?\n\s*\r?\n/u).filter(paragraph=>
+      hasNarrativeWeakSignal("memory",paragraph.trim())).length,0)/
+    docs.reduce((sum,row)=>sum+row.text.split(/\r?\n\s*\r?\n/u).filter(Boolean).length,0);
+  assert.ok(Math.abs(calibrationPrevalence-poolPrevalence)<0.2,
+    "one multi-paragraph work must not overwhelm calibration prevalence");
   assert.ok(training.filter(row=>hasNarrativeWeakSignal("memory",row.text)).length>=5,
     "at least five independent positive works must remain in training");
 });

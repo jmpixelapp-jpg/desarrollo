@@ -57,6 +57,20 @@ Es una primera señal cuantitativa favorable en el promedio del test fijo, no un
 
 En el mismo job, la suite de Área 2 terminó con **1.610/1.610 pruebas aprobadas, 0 fallos**. La auditoría técnica del corpus asistido por IA registró 30 idiomas, 97 tags y 291 documentos (3 por tag), 291 observaciones completas y 0 parciales. Esa auditoría también reporta probes con presupuestos deliberadamente limitados; “input audit complete” no equivale a revisión lingüística nativa ni a cobertura narrativa completa. Posteriormente, el workflow #49608647877 terminó **success**: las 34 pruebas de integración transversal también aprobaron (34/34, 0 fallos). El resultado confirma la ejecución del commit del experimento indicado, no el cambio posterior que añade etiquetas de regresión al log.
 
+## DATA-194 — recibo de disponibilidad y equilibrio del muestreo (15-12-2026)
+
+El informe del entrenador incorpora `trainingBalance` para MLP y Transformer, derivado del selector real de muestras:
+
+- Disponibilidad de muestras elegibles por cada uno de los 30 idiomas base.
+- Cuota común por idioma, presupuesto global y muestras efectivamente seleccionadas.
+- Idiomas con disponibilidad mínima y máxima.
+- Indicador `quotaLimitedByCorpus`, que distingue una limitación por falta de datos elegibles de una limitación impuesta por los hiperparámetros.
+- Límites configurados por documento, variante y lengua.
+
+El recibo contiene solo conteos y etiquetas de idioma; no publica textos, muestras ni identificadores. Una menor disponibilidad se convierte en señal concreta para priorizar adquisición, sin sobremuestrear artificialmente el idioma con menos datos. La prueba del motor verifica que ambos modelos reporten los 30 idiomas y que las cuotas declaradas sean coherentes con el entrenamiento.
+
+**Estado:** implementación y prueba añadidas; la validación del workflow que contiene este cambio está pendiente.
+
 ## Límites
 
 - El comparador solo es válido si ambos informes usan exactamente el mismo test.

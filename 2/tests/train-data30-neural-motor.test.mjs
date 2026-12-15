@@ -96,8 +96,12 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.equal(r.evaluationIdentity.method,"sha256 of sorted held-out document IDs, exact locale tags and normalized text hashes");
   assert.equal(r.evaluationIdentity.testDocuments,r.targetCoverage.test.documents);
   assert.equal(r.sourceData.humanAuthored,false);assert.equal(r.sourceData.thirdPartyContentUsed,false);
+  assert.equal(r.externalTrainingFeed.status,"not-configured");
+  assert.deepEqual(r.trainingPolicy.externalSourcesUsed,[]);
+  assert.equal(r.trainingInput.projectOriginalTrainDocuments,r.targetCoverage.train.documents);
+  assert.equal(r.trainingInput.totalTrainDocuments,r.tokenizationReuse.encodedDocumentsBySplit.train);
   assert.deepEqual(r.tokenizationReuse.encodedDocumentsBySplit,{
-   train:r.targetCoverage.train.documents,validation:r.targetCoverage.validation.documents,test:r.targetCoverage.test.documents});
+   train:r.trainingInput.totalTrainDocuments,validation:r.targetCoverage.validation.documents,test:r.targetCoverage.test.documents});
   for(const count of Object.values(r.tokenizationReuse.encodedTokensBySplit))assert.ok(count>0);
   assert.equal(r.tokenizationReuse.trainingModelConsumers,2);
   assert.equal(r.tokenizationReuse.evaluationModelConsumers,2);

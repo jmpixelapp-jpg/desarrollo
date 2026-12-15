@@ -66,3 +66,28 @@ Estas ejecuciones verifican build, suites y contratos; no sustituyen el recibo d
 ## Decisión
 
 DATA-30 sigue abierto. El código de adquisición Tatoeba/Wikisource y el entrenamiento multifuente previo aportan evidencia real, pero la ejecución #49623602045 no entrenó. El próximo avance aceptable es un entrenamiento nativo de Área 2 con recibo de consumo y comparación reproducible, no otro conteo de páginas descargadas.
+
+
+## Actualización: entrenamiento neuronal independiente reproducido en CI (2026-12-15)
+
+La ejecución [Cross-area contract integration #49630321191](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49630321191), en el HEAD de PR #875 `2a93a99660708361735b09b25dadaf62d8feee2f`, terminó correctamente. Su job completó build independiente de `2/`, auditoría de los paquetes propios, verificación de escritos originales de los 30 idiomas, ingesta local y suite de Área 2. La suite de Área 2 registró **3.075 pruebas aprobadas y 0 fallidas**; otro bloque del mismo job registró 34/34 aprobadas.
+
+La prueba de integración del motor independiente ejecutó realmente `runData30NeuralTraining` sobre el corpus propio y entrenó baseline y candidato de mayor capacidad, ambos sin fuentes externas ni puente de Área 3:
+
+| Métrica | Baseline | Candidato |
+|---|---:|---:|
+| Muestras consumidas por Transformer | 1.920 | 3.840 |
+| Épocas | 3 | 4 |
+| Bits por byte en el mismo holdout | 5,4131056 | 4,8531179 |
+| Idiomas que mejoran | — | 27 de 30 |
+| Idiomas que retroceden | — | 3 de 30 |
+| Variantes que mejoran | — | 83 de 97 |
+| Variantes que retroceden | — | 14 de 97 |
+
+La diferencia del candidato fue **−0,55998773 bits por byte** respecto al baseline, con fingerprint de holdout idéntico. La ejecución registró 1.940 documentos fuente, repartidos en 1.164 train, 194 validation y 582 test. El Transformer baseline obtuvo perplejidad 226,6887. La generación smoke cubrió los 30 idiomas.
+
+**Diagnóstico obligatorio:** los retrocesos por idioma fueron tailandés (+0,275266 bits/byte), urdu (+0,066900) y japonés (+0,021338). Entre las variantes con mayor retroceso figuran `th`, `zh-CN`, `zh-Hant-TW`, `zh-Hans` y `zh-Hant-HK`. No se debe aumentar capacidad de forma uniforme sin atender estos grupos. El próximo experimento debe mantener el fingerprint de holdout, ajustar el muestreo/regularización para idiomas y variantes con regresión y publicar la comparación pareada completa.
+
+Los artefactos privados de esta prueba se generaron en directorios temporales de CI y el test los elimina al terminar; este resultado demuestra entrenamiento y evaluación reproducibles, pero no deja un checkpoint persistente listo para producción. Tampoco demuestra comprensión semántica general ni suficiencia de datos para cada variedad regional.
+
+**CI de esta rama:** [Cross-area contract integration #49630321191](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49630321191) = success. El workflow separado llamado DATA-30 autoregressive neural LM smoke training #49630321195 usa DATA-77 y no se cuenta como evidencia de este motor.

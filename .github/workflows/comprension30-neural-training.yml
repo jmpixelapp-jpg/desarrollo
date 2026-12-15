@@ -148,6 +148,12 @@ jobs:
               report.memoryRetrieval.generatedBySplit?.test < 1 ||
               report.memoryRetrieval.trainingPositiveQueries < 1 ||
               report.memoryRetrieval.trainingPairExamples < 4 ||
+              report.memoryRetrieval.retrievalPairLossObjective !== "class-balanced-binary-cross-entropy-v1" ||
+              report.memoryRetrieval.encoderUpdate?.positivePairs + report.memoryRetrieval.encoderUpdate?.negativePairs !== report.memoryRetrieval.trainingPairExamples ||
+              !Number.isFinite(report.memoryRetrieval.encoderUpdate?.positiveLossWeight) ||
+              !Number.isFinite(report.memoryRetrieval.encoderUpdate?.negativeLossWeight) ||
+              Math.abs(report.memoryRetrieval.encoderUpdate.positivePairs * report.memoryRetrieval.encoderUpdate.positiveLossWeight -
+                report.memoryRetrieval.encoderUpdate.negativePairs * report.memoryRetrieval.encoderUpdate.negativeLossWeight) > 1e-9 ||
               report.memoryRetrieval.encoderUpdate?.supervisedStates !== report.memoryRetrieval.trainingPairExamples ||
               !Number.isFinite(report.memoryRetrieval.noAnswerThreshold) ||
               !Number.isFinite(report.memoryRetrieval.test?.negativeLogLikelihood) ||
@@ -159,6 +165,11 @@ jobs:
               !Number.isFinite(report.optimizer.gradientClipNorm) ||
               !Number.isFinite(report.optimizer.meanGradientNorm) ||
               !Number.isFinite(report.optimizer.maximumGradientNorm) ||
+              !Number.isFinite(report.optimizer.recurrentCarryRate) || report.optimizer.recurrentCarryRate < 0.05 || report.optimizer.recurrentCarryRate > 0.99 ||
+              !Number.isSafeInteger(report.optimizer.temporalStateGradientNormByLag?.["lag-16-plus"]?.tokens) ||
+              report.optimizer.temporalStateGradientNormByLag["lag-16-plus"].tokens <= 0 ||
+              !Number.isFinite(report.optimizer.temporalStateGradientNormByLag["lag-16-plus"].relativeToLagZero) ||
+              report.optimizer.temporalStateGradientNormByLag["lag-16-plus"].relativeToLagZero <= 0.001 ||
               report.optimizer.gradientClipNorm !== 1000 ||
               report.optimizer.gradientClippedSteps < 0 ||
               report.optimizer.gradientClippedSteps > report.optimizer.trainingSteps ||
@@ -167,6 +178,9 @@ jobs:
               report.contextSamplingAblationTestByCandidate.some((candidate,index) =>
                 candidate.priorContextSamplingStrategy !== expectedContextStrategies[index] ||
                 candidate.optimizer.gradientClipNorm !== 1000 ||
+                !Number.isFinite(candidate.optimizer.recurrentCarryRate) || candidate.optimizer.recurrentCarryRate < 0.05 || candidate.optimizer.recurrentCarryRate > 0.99 ||
+                !candidate.optimizer.temporalStateGradientNormByLag?.["lag-16-plus"] ||
+                candidate.optimizer.temporalStateGradientNormByLag["lag-16-plus"].relativeToLagZero <= 0.001 ||
                 !candidate.trainingSampling ||
                 (expectedContextStrategies.length > 1 && candidate.trainingSampling.sampledPriorContextExamples <= 0) ||
                 !candidate.testByTaskLanguageVariant ||

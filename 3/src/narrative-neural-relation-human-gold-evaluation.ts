@@ -100,7 +100,8 @@ export function evaluateNarrativeNeuralRelationsAgainstIndependentHumanGold(
   invariant(engine instanceof NarrativeNeuralRelationPairEngine, "Se requiere el motor neuronal relacional.");
   invariant(Array.isArray(records) && records.length > 0 && records.length <= 100_000,
     "Se requiere un conjunto gold no vacío y acotado.");
-  const trainedLabels = engine.exportArtifact().heads;
+  const trainedArtifact = engine.exportArtifact();
+  const trainedLabels = trainedArtifact.heads;
   const ids = new Set<string>();
   const documentIdentities = new Map<string, string>();
   const reviewerPairs = new Map<string, string>();
@@ -146,6 +147,11 @@ export function evaluateNarrativeNeuralRelationsAgainstIndependentHumanGold(
     const labelSet = trainedLabels[pair.task]?.labels ?? [];
     invariant(labelSet.includes(left.label) && labelSet.includes(right.label),
       "El gold contiene una clase ausente de la cabeza entrenada.");
+    const localeLabels = trainedArtifact.taskLocaleLabels[pair.task]?.[
+      pair.language + "/" + pair.variant
+    ] ?? [];
+    invariant(localeLabels.includes(left.label) && localeLabels.includes(right.label),
+      "El gold contiene una clase ausente de la cabeza entrenada para la variante exacta.");
     const reviewerPair = [left.annotatorId, right.annotatorId].sort().join("\u0000");
     const localeKey = pair.task + "/" + pair.language + "/" + pair.variant;
     const priorPair = reviewerPairs.get(localeKey);

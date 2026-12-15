@@ -325,28 +325,25 @@ test("does not infer cross-language coverage from independent language and varia
   assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(corrupted),/Par idioma\/variante/u);
 });
 
-test("routes external English specialist and project multilingual model by exact variant",()=>{
-  const externalExamples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
-    {...example("ext-"+task+"-a",task,"class-a"),language:"en",variant:"en",
-      provenance:{origin:"external-corpus",sourceId:"approved-pd-fixture",workId:"ext-"+task,release:"1.0.0",licenseId:"CC0-1.0",rightsVerified:true,
-        rightsEvidenceUrl:"https://example.org/rights/public-domain",jurisdiction:"Brazil",purpose:"training",split:"train"},
-      continuity:{continuityId:"ext-"+task,sequenceIndex:0},
-      rightsManifest:externalRightsFixture(),annotationProvenance:externalAnnotationFixture()},
-    {...example("ext-"+task+"-b",task,"class-b"),language:"en",variant:"en",
-      provenance:{origin:"external-corpus",sourceId:"approved-pd-fixture",workId:"ext-"+task,release:"1.0.0",licenseId:"CC0-1.0",rightsVerified:true,
-        rightsEvidenceUrl:"https://example.org/rights/public-domain",jurisdiction:"Brazil",purpose:"training",split:"train"},
-      continuity:{continuityId:"ext-"+task,sequenceIndex:1},
-      rightsManifest:externalRightsFixture(),annotationProvenance:externalAnnotationFixture()}
-  ]);
+test("rejects external corpus even with verified rights and routes only project-original models",()=>{
+  const external={...train[0],id:"external-approved-fixture",
+    provenance:{...train[0].provenance,origin:"external-corpus",sourceId:"approved-pd-fixture",
+      workId:"external-approved-work",release:"1.0.0",licenseId:"CC0-1.0",rightsVerified:true,
+      rightsEvidenceUrl:"https://example.org/rights/public-domain",jurisdiction:"Brazil"},
+    rightsManifest:externalRightsFixture(),annotationProvenance:externalAnnotationFixture()};
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train([external,...train.slice(1)],{
+    tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:53
+  }),/El corpus externo está prohibido/u);
   const projectExamples=[...train,...NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
     {...example("project-es-"+task+"-a",task,"class-a"),language:"es",variant:"es-ES"},
     {...example("project-es-"+task+"-b",task,"class-b"),language:"es",variant:"es-ES"}
   ])];
-  const external=NarrativeNeuralSequenceEngine.train(externalExamples,{tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:53});
-  const project=NarrativeNeuralSequenceEngine.train(projectExamples,{allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:54});
-  assert.equal(selectNarrativeNeuralSequenceEngineForDocument([project,external],"en","en"),external);
-  assert.equal(selectNarrativeNeuralSequenceEngineForDocument([project,external],"es","es-ES"),project);
-  assert.equal(selectNarrativeNeuralSequenceEngineForDocument([project,external],"es","es-MX"),undefined);
+  const project=NarrativeNeuralSequenceEngine.train(projectExamples,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:54
+  });
+  assert.equal(selectNarrativeNeuralSequenceEngineForDocument([project],"en","en"),undefined);
+  assert.equal(selectNarrativeNeuralSequenceEngineForDocument([project],"es","es-ES"),project);
+  assert.equal(selectNarrativeNeuralSequenceEngineForDocument([project],"es","es-MX"),undefined);
 });
 
 test("rejects work-level leakage across train and test",()=>{
@@ -387,10 +384,9 @@ test("refuses incomplete task coverage and external data without rights evidence
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([invalid,...train.slice(1)],{allowSyntheticTestData:true}),/Derechos\/procedencia|Corpus externo bloqueado/u);
 });
 
-test("admits independently reviewed commercial licenses and blocks NC/ND or excluded sources",()=>{
+test("rejects all external corpus licenses regardless of rights evidence",()=>{
   const makeExternal=(licenseId="CC0-1.0")=>({
-    ...train[0],
-    id:"external-"+licenseId,
+    ...train[0],id:"external-"+licenseId,
     provenance:{...train[0].provenance,origin:"external-corpus",sourceId:"approved-source",
       workId:"external-work",release:"1.0.0",licenseId,rightsVerified:true,
       rightsEvidenceUrl:"https://example.org/rights/text",jurisdiction:"Brazil"},
@@ -400,39 +396,14 @@ test("admits independently reviewed commercial licenses and blocks NC/ND or excl
       method:"fixture exact-variant review",evidenceUrl:"https://example.org/variant"},
     annotationProvenance:externalAnnotationFixture()
   });
-  for(const licenseId of ["CC0-1.0","public-domain","CC-BY-4.0","CC-BY-SA-4.0"]){
-    const admitted=makeExternal(licenseId);
-    if(licenseId==="CC-BY-SA-4.0")admitted.rightsManifest.rightsLayers[0].shareAlikeRequired=true;
-    assert.doesNotThrow(()=>NarrativeNeuralSequenceEngine.train([admitted,...train.slice(1)],{allowSyntheticTestData:true}));
+  for(const licenseId of ["CC0-1.0","public-domain","CC-BY-4.0","CC-BY-SA-4.0",
+    "CC-BY-NC-4.0","CC-BY-NC-SA-4.0","CC-BY-ND-4.0","CC-BY-NC-ND-4.0"]){
+    assert.throws(()=>NarrativeNeuralSequenceEngine.train([makeExternal(licenseId),...train.slice(1)],{
+      allowSyntheticTestData:true
+    }),/El corpus externo está prohibido/u);
   }
-  for(const licenseId of ["CC-BY-NC-4.0","CC-BY-NC-SA-4.0","CC-BY-ND-4.0","CC-BY-NC-ND-4.0"]){
-    const restricted=makeExternal(licenseId);
-    assert.throws(()=>NarrativeNeuralSequenceEngine.train([restricted,...train.slice(1)],{allowSyntheticTestData:true}),
-      /Corpus externo bloqueado/u);
-  }
-  const mit=makeExternal();
-  mit.rightsManifest.annotationLicenseId="MIT";
-  mit.rightsManifest.rightsLayers[3].licenseId="MIT";
-  mit.rightsManifest.attributionRequired=true;
-  mit.rightsManifest.attributionText="Copyright holder and MIT permission notice";
-  mit.rightsManifest.rightsLayers[3].attributionRequired=true;
-  mit.rightsManifest.rightsLayers[3].attributionText="Copyright holder and MIT permission notice";
-  mit.annotationProvenance={...externalAnnotationFixture(),licenseId:"MIT"};
-  assert.doesNotThrow(()=>NarrativeNeuralSequenceEngine.train([mit,...train.slice(1)],{allowSyntheticTestData:true}));
-  const mozilla=makeExternal();mozilla.provenance.sourceId="mozilla-common-voice";
-  assert.throws(()=>NarrativeNeuralSequenceEngine.train([mozilla,...train.slice(1)],{allowSyntheticTestData:true}),
-    /fuente.*excluida|Common Voice\/Mozilla.*excluidos/u);
-  const litbank=makeExternal();litbank.provenance.sourceId="litbank";
-  assert.throws(()=>NarrativeNeuralSequenceEngine.train([litbank,...train.slice(1)],{allowSyntheticTestData:true}),
-    /Corpus externo bloqueado/u);
-  const storyspark=makeExternal();storyspark.provenance.sourceId="storysparkqa";
-  storyspark.rightsManifest.provider="StorySparkQA";
-  assert.throws(()=>NarrativeNeuralSequenceEngine.train([storyspark,...train.slice(1)],{allowSyntheticTestData:true}),
-    /excluida|bloqueado/u);
-  const unreviewed=makeExternal();delete unreviewed.rightsManifest;
-  assert.throws(()=>NarrativeNeuralSequenceEngine.train([unreviewed,...train.slice(1)],{allowSyntheticTestData:true}),
-    /Manifiesto de derechos|revisión independiente|Corpus externo bloqueado/u);
 });
+
 test("samples tokens across the beginning, middle and end of long narrative documents",()=>{
   const text=Array.from({length:200},(_,i)=>"token"+i).join(" ");
   const sampled=sampleNarrativeSequenceTokens(text,8);

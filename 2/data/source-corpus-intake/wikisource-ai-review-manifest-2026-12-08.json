@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "datasetId": "wikimedia-wikisource",
-  "datasetVersion": "2026-12-14-multilingual-wikisource-47-pages-30-languages-36-works",
+  "datasetVersion": "2026-12-15-multilingual-wikisource-50-pages-39-works",
   "reviewPolicy": "assistant-ai-evidence-review",
   "reviewAssurance": "assistant-ai-reviewed-not-human-or-legal-certification",
   "pages": [
@@ -1154,6 +1154,84 @@
           "https://he.wikisource.org/wiki/%D7%90%D7%9C_%D7%94%D7%A6%D7%99%D7%A4%D7%95%D7%A8_%28%D7%91%D7%99%D7%90%D7%9C%D7%99%D7%A7%29"
         ]
       }
+    },
+    {
+      "baseLanguage": "bn",
+      "languageTag": "bn",
+      "sourceEdition": "bn",
+      "pageTitle": "কপালকুণ্ডলা (বঙ্কিমচন্দ্র চট্টোপাধ্যায়, ১৮৭০)",
+      "title": "কপালকুণ্ডলা (1870 edition)",
+      "creator": "বঙ্কিমচন্দ্র চট্টোপাধ্যায়",
+      "workLicense": "public-domain",
+      "workLicenseEvidenceUrl": "https://bn.wikisource.org/wiki/কপালকুণ্ডলা_(বঙ্কিমচন্দ্র_চট্টোপাধ্যায়,_১৮৭০)",
+      "rightsReview": {
+        "status": "approved",
+        "reviewMethod": "assistant-ai-evidence-review",
+        "jurisdiction": "Brazil",
+        "reviewerReference": "assistant-ai",
+        "reviewedAt": "2026-12-15",
+        "evidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+        "evidenceReference": "The exact Bengali Wikisource page identifies the 1870 edition of Kapalkundala by Bankim Chandra Chattopadhyay. Oxford Academic's reference biography and the Government of West Bengal tourism biography identify Bankim as 1838–1894. Brazil Law 9.610/1998 Article 41 applies a 70-year post-mortem term counted from 1 January of the following year; the economic-rights term expired on 31 December 1964 and the underlying work entered the Brazilian public domain on 1 January 1965. MediaWiki bare metadata pinned pageId 830148 and revisionId 1971732 and reports CC BY-SA 4.0 for the transcription layer. Preserve attribution and share-alike. This is assistant-AI evidence review, not human independent review or legal certification.",
+        "reviewBasis": "AI review of the exact 1870 Bengali edition page and author identity. The page identifies the work as Kapalkundala (1870) by Bankim Chandra Chattopadhyay. Oxford Academic and West Bengal Government sources identify the author as 1838–1894. Applying Brazil Law 9.610/1998 Article 41, the 70-year term from 1 January 1895 expired 31 December 1964; the underlying work is public domain in Brazil from 1 January 1965. The transcription is a separate CC BY-SA 4.0 layer confirmed by exact MediaWiki metadata pins (pageId 830148, revisionId 1971732); attribution and share-alike must be retained. No modern editorial layer is pre-approved. This is AI-assisted review, not human independent review or legal certification.",
+        "confidence": "high"
+      },
+      "expectedPageId": 830148,
+      "expectedRevisionId": 1971732,
+      "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
+    },
+    {
+      "baseLanguage": "fr",
+      "languageTag": "fr",
+      "sourceEdition": "fr",
+      "pageTitle": "Notre-Dame de Paris",
+      "title": "Notre-Dame de Paris (1904 text edition)",
+      "creator": "Victor Hugo",
+      "workLicense": "public-domain",
+      "workLicenseEvidenceUrl": "https://fr.wikisource.org/wiki/Notre-Dame_de_Paris",
+      "rightsReview": {
+        "status": "approved",
+        "reviewMethod": "assistant-ai-evidence-review",
+        "jurisdiction": "Brazil",
+        "reviewerReference": "assistant-ai",
+        "reviewedAt": "2026-12-15",
+        "evidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+        "evidenceReference": "The exact French Wikisource page identifies Notre-Dame de Paris by Victor Hugo and the 1904 text edition established by Paul Meurice. The Academy of American Poets identifies Hugo as 1802–1885; the Bibliothèque nationale de France authority record identifies Paul Meurice as 1818–1905. Under Brazil Law 9.610/1998 Article 41, the economic-rights terms for both contributors expired long before the current date (Hugo: 31 December 1955; Meurice: 31 December 1975). MediaWiki metadata pins pageId 6950 and revisionId 12888284 and reports CC BY-SA 4.0 for the transcription. Retain attribution/share-alike. Only the text of the identified edition is eligible; any separately authored later paratext or third-party content must be excluded/quarantined. AI evidence review is not human independent review or legal certification.",
+        "reviewBasis": "AI review of the exact French Wikisource text edition and all identified editorial contributors. The page identifies Victor Hugo's novel and a 1904 edition with text established by Paul Meurice. Hugo died in 1885; the BnF authority record establishes Meurice died in 1905. Under Brazil Law 9.610/1998 Article 41, the respective 70-year terms expired on 31 December 1955 and 31 December 1975; both identified contributions are public domain in Brazil. Exact MediaWiki metadata pins pageId 6950 and revisionId 12888284 and confirms CC BY-SA 4.0 for the transcription layer. Preserve attribution/share-alike. Exclude or quarantine separately authored later paratext and third-party material if encountered during preparation. This is AI-assisted review, not human independent review or legal certification.",
+        "confidence": "high"
+      },
+      "expectedPageId": 6950,
+      "expectedRevisionId": 12888284,
+      "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
+    },
+    {
+      "baseLanguage": "it",
+      "languageTag": "it",
+      "sourceEdition": "it",
+      "pageTitle": "Le avventure di Pinocchio",
+      "title": "Le avventure di Pinocchio (1881–1883)",
+      "creator": "Carlo Collodi",
+      "workLicense": "public-domain",
+      "workLicenseEvidenceUrl": "https://it.wikisource.org/wiki/Le_avventure_di_Pinocchio",
+      "rightsReview": {
+        "status": "approved",
+        "reviewMethod": "assistant-ai-evidence-review",
+        "jurisdiction": "Brazil",
+        "reviewerReference": "assistant-ai",
+        "reviewedAt": "2026-12-15",
+        "evidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+        "evidenceReference": "The Italian Wikisource page identifies Le avventure di Pinocchio by Carlo Collodi and dates the text to 1881–1883. Bloomsbury's author biography identifies Collodi as 1826–1890. Under Brazil Law 9.610/1998 Article 41, the 70-year term expired on 31 December 1960 and the underlying text entered the Brazilian public domain on 1 January 1961. The page's own Dublin Core metadata declares CC BY-SA 3.0 and GFDL; the exact MediaWiki bare endpoint returns CC BY-SA 3.0 as the page-declared transcription license while the wiki default is CC BY-SA 4.0. Exact pins are pageId 1907 and revisionId 3814252. Use the page-specific CC BY-SA 3.0 license, retain attribution/share-alike, and exclude illustrations and other non-text assets. AI evidence review is not human independent review or legal certification.",
+        "reviewBasis": "AI review of the exact Italian Wikisource page and edition. The page identifies the 1881–1883 text by Carlo Collodi; Bloomsbury's author biography identifies Collodi as 1826–1890. Applying Brazil Law 9.610/1998 Article 41, the 70-year post-mortem term expired 31 December 1960, making the underlying text public domain in Brazil from 1 January 1961. The page-specific Dublin Core declaration lists CC BY-SA 3.0 and GFDL; exact MediaWiki metadata pins pageId 1907 and revisionId 3814252 and distinguishes the page-specific CC BY-SA 3.0 declaration from the site default CC BY-SA 4.0. The package must use CC BY-SA 3.0 and preserve attribution/share-alike. The acquisition is text-only; illustrations and other non-text assets are excluded. This is AI-assisted review, not human independent review or legal certification.",
+        "confidence": "high"
+      },
+      "expectedPageId": 1907,
+      "expectedRevisionId": 3814252,
+      "expectedTranscriptionLicenseId": "cc-by-sa-3.0",
+      "declaredTranscriptionLicenseId": "cc-by-sa-3.0",
+      "licenseEvidenceUrl": "https://it.wikisource.org/wiki/Le_avventure_di_Pinocchio",
+      "transcriptionLicenseOptions": [
+        "cc-by-sa-3.0",
+        "gfdl"
+      ]
     }
   ]
 }

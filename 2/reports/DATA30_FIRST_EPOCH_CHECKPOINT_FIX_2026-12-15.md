@@ -46,3 +46,15 @@ No declarar resuelto el incidente solo por el commit o por el inicio de Actions.
 - evaluación held-out comparable y cobertura reportada por idioma y variante exacta.
 
 La corrección elimina el rechazo incorrecto del primer checkpoint; no afirma por sí sola que DATA-30 esté terminado ni que el modelo haya mejorado.
+
+
+## Verificación posterior — 2026-12-15 10:00 UTC
+
+- [Area 2-3 narrative integration #49513237914](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49513237914), commit `9dff79c9b325099de207d727c8e1aec25c613fb3`: **success**. El job completó type-check/build, auditorías de corpus, la suite unitaria de Folder 2 y pruebas de integración 2→3. La suite incluye `neural-training-progress.test.mjs` y las pruebas de checkpoint del modelo de caracteres y de ambos modelos BPE.
+- [Cross-area contract integration #49513237969](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49513237969): seguía en ejecución; no se declara aprobada.
+- [DATA-30 fresh Tatoeba CC0 neural training #49513719300](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49513719300), commit `b43080f7776cf8fcc4e463c0d57ec4c1cabf3b80`: **pendiente/en cola**, sin job iniciado al consultar. Por ello, aún no existe una ejecución posterior que demuestre que Tatoeba + Wikisource + IndicCorpV2 completan el entrenamiento después de la corrección.
+- [DATA-30 autoregressive neural LM smoke #49513176095](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49513176095): continuaba ejecutando el baseline DATA-77; no es evidencia de consumo de las fuentes externas DATA-30.
+
+### Interpretación
+
+La corrección y la suite de Folder 2 están verificadas por CI. El cierre del incidente de entrenamiento externo sigue **pendiente de una ejecución completa** con recibos de consumo por fuente y métricas held-out. La cobertura del corpus sigue sin acreditar 97 variantes regionales ni comprensión semántica.

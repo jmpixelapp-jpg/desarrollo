@@ -308,3 +308,43 @@ test("cross-work distractors keep their own sequence indices instead of comparin
     encoder: { bpttTokens: 256, allowSyntheticTestData: true }
   }), /fragmentos de la misma obra deben preceder/u);
 });
+
+
+function humanAdjudicatedRecord(index, split) {
+  const value = record(index, split);
+  value.origin = "project-original";
+  value.sourceId = "project-authored-human-memory";
+  value.licenseId = "project-created-internal";
+  value.rightsVerified = true;
+  value.annotation = {
+    status: "human-adjudicated",
+    reviewerReferences: ["reviewer-a", "reviewer-b"]
+  };
+  return value;
+}
+
+test("human-adjudicated memory training requires verified rights and an identifiable license", () => {
+  const base = baseEncoder();
+  const valid = [
+    ...Array.from({length:8},(_,index)=>humanAdjudicatedRecord(index,"train")),
+    humanAdjudicatedRecord(8,"calibration"),
+    humanAdjudicatedRecord(9,"test")
+  ];
+  const result = trainNarrativeNeuralJointMemory(base, valid, {
+    retrieval: { epochs: 2, learningRate: 0.005 },
+    encoder: { learningRate: 0.001, bpttTokens: 256 }
+  });
+  assert.equal(result.report.labelQuality, "human-adjudicated");
+  assert.equal(result.report.humanAdjudicatedTrainingQueries, 8);
+  assert.equal(result.report.productionEligible, false);
+
+  const missingRights = valid.map((item,index)=>index===0?{...item,rightsVerified:false}:item);
+  assert.throws(() => trainNarrativeNeuralJointMemory(base, missingRights, {
+    retrieval: { epochs: 2 }, encoder: { bpttTokens: 256 }
+  }), /derechos verificados/u);
+
+  const missingLicense = valid.map((item,index)=>index===0?{...item,licenseId:""}:item);
+  assert.throws(() => trainNarrativeNeuralJointMemory(base, missingLicense, {
+    retrieval: { epochs: 2 }, encoder: { bpttTokens: 256 }
+  }), /licencia identificable/u);
+});

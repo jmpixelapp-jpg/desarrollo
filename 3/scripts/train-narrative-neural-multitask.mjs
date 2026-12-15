@@ -64,7 +64,10 @@ const originalPartitionCounts=docs.reduce((counts,doc)=>{counts[doc.partition]=(
 const splitDocs=rebalanceArea2OriginalWritingSplits(docs);
 const projectExamples=splitDocs.flatMap(annotateArea2OriginalWriting);
 const externalPackagePath=process.env.COMPRENSION30_EXTERNAL_PACKAGE;
-const externalAdmission=externalPackagePath?await loadRightsReviewedExternalPackage(externalPackagePath):{examples:[],report:null};
+if (externalPackagePath) {
+  throw new Error("COMPRENSIÓN-30: la política vigente OWNER-CORPUS-USE-COMPRENSION-30-2026-12-06 con adenda 2026-12-12 bloquea la ingestión de corpus externos en entrenamiento; use exclusivamente DATA-77 original autorizado.");
+}
+const externalAdmission={examples:[],report:null};
 const externalExamples=externalAdmission.examples;
 const externalAdmissionReport=externalAdmission.report;
 const outputDir=externalExamples.length || process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR

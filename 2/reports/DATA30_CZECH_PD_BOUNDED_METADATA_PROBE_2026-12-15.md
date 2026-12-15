@@ -52,3 +52,18 @@ La primera ejecución de la suite Folder 2 detectó que `Number(null)` convertí
 
 La lectura por stream ahora comprueba el tamaño del siguiente bloque antes de crear su copia en memoria. La regresión instrumenta `Buffer.from` y verifica que el bloque que excede 9 MiB provoca cancelación sin copiarse. Esto cubre el caso en que el servidor omite o falsea `Content-Length`.
 
+## Validación CI confirmada — 2026-12-15
+
+La ejecución GitHub Actions asociada al HEAD de esta rama `88dcc5a24b01b83f18254fc9c866665b7a2be8a2` finalizó correctamente:
+
+- Run `49547731664` — **Area 2-3 narrative integration**: éxito.
+- Compilación/type-check independiente de `2/`: éxito.
+- Auditoría de unión de corpus externo para 30 idiomas base: éxito.
+- Suite unitaria completa de `2/`: éxito.
+- Auditoría del corpus original y de los borradores QA: éxito.
+- Suite de `3/` e integración real `2/ → 3/`: éxito.
+- Run `49547731423` — **Cross-area contract integration**: éxito; builds y suites de las áreas 1, 2 y 3, y pruebas de integración cruzada completadas.
+
+Estos resultados validan compilación, contratos y regresiones automatizadas del cambio. No validan por sí solos la licencia de cada obra, la calidad del OCR, la adquisición de textos ni su admisión al entrenamiento. Los pasos de adquisición externa DATA-110 aparecen omitidos (skipped), por lo que no se contabilizan como adquisición realizada.
+
+**Estado actualizado:** suite Folder 2 e integración completadas con éxito en CI para este HEAD. La inspección real del origen y la eventual incorporación de documentos siguen pendientes.

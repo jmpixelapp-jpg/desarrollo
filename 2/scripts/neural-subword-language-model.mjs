@@ -295,7 +295,8 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
     perLocaleSampleQuotasByLanguage: localeSampleQuotasByLanguage,
     configuredPerLocaleSampleLimit: perLocaleLimit,
     configuredPerLanguageLimit: perLanguageLimit,
-    configuredPerDocumentLimit: perDocumentLimit
+    configuredPerDocumentLimit: perDocumentLimit,
+    balanceSourceFamilies
   };
 }
 function forward(model, context) {
@@ -532,6 +533,7 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
       configuredPerLocaleSampleLimit: sampleSelection.configuredPerLocaleSampleLimit,
       configuredPerLanguageSampleLimit: sampleSelection.configuredPerLanguageLimit,
       configuredPerDocumentSampleLimit: sampleSelection.configuredPerDocumentLimit,
+      sourceFamilyBalancingEnabled: sampleSelection.balanceSourceFamilies,
       epochs: config.epochs,
       lossByEpoch: []
     }
@@ -921,6 +923,7 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
       configuredPerLocaleSampleLimit: sampleSelection.configuredPerLocaleSampleLimit,
       configuredPerLanguageSampleLimit: sampleSelection.configuredPerLanguageLimit,
       configuredPerDocumentSampleLimit: sampleSelection.configuredPerDocumentLimit,
+      sourceFamilyBalancingEnabled: sampleSelection.balanceSourceFamilies,
       epochs: config.epochs,
       lossByEpoch: []
     }

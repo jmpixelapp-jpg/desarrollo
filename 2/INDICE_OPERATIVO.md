@@ -10,7 +10,7 @@
   - Corrección del umbral de `quotaLimitedByCorpus`: solo se activa cuando la disponibilidad mínima está por debajo del presupuesto configurable, no cuando coincide con la cuota ya limitada por el corpus.
   - Commits de corrección: `6e95e169` (cálculo), `bd2f5735` (prueba), `219a4ae7` (documentación).
 
-- El informe de entrenamiento registra, para MLP y Transformer, las muestras elegibles por idioma, el número de variantes por lengua, la cuota común aplicada, los idiomas con menor/mayor disponibilidad y si el corpus limita la cuota frente al máximo configurable efectivo (incluido el límite por variante).
+- El informe de entrenamiento registra, para MLP y Transformer, las muestras elegibles por idioma, el número de variantes por lengua, la cuota común aplicada, los idiomas con menor/mayor disponibilidad y si el corpus limita la cuota frente al máximo configurable efectivo (incluido el límite por variante solo cuando el modo de equilibrio por familias no lo omite).
 - Permite orientar la adquisición hacia la lengua con menos material utilizable sin duplicar muestras ni publicar textos.
 - Prueba añadida para comprobar 30 idiomas y consistencia de cuotas.
 - Commits: `aae0bb58` (entrenador), `f45f3289` (prueba integrada), `37982011` (documentación), `6e95e169` y `bd2f5735` (corrección del umbral y prueba), `219a4ae7` (aclaración), `88747c27` y `df16903d` (helper verificable y pruebas específicas), `1faa05e3` (casos de prueba descritos).

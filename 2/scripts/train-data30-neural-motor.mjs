@@ -86,8 +86,11 @@ export function summarizeData30TrainingBalance(training){
   Number.isSafeInteger(count)&&count>=1&&Object.hasOwn(available,language)),
   "training locale counts must cover exactly the 30 base languages.");
  const values=entries.map(([,count])=>count),minimum=Math.min(...values),maximum=Math.max(...values);
+ const localeQuota=training.sourceFamilyBalancingEnabled===true
+  ?Number.POSITIVE_INFINITY
+  :Math.min(...localeEntries.map(([,count])=>count*training.configuredPerLocaleSampleLimit));
  const effectiveConfiguredQuota=Math.min(training.configuredPerLanguageSampleLimit,
-  training.globalLanguageSampleBudget,...localeEntries.map(([,count])=>count*training.configuredPerLocaleSampleLimit));
+  training.globalLanguageSampleBudget,localeQuota);
  return {
   baseLanguageCount:entries.length,
   selectedSamples:training.samples,

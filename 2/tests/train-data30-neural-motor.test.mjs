@@ -29,14 +29,23 @@ test("training balance receipt flags a real corpus bottleneck but not a configur
  assert.equal(budgetLimited.quotaLimitedByCorpus,false);
  assert.equal(budgetLimited.commonLanguageSampleQuota,80);
  const localeLimited=summarizeData30TrainingBalance({
-  availableSamplesByLanguage:Object.fromEntries(languages.map(language=>[language,8])),
+  availableSamplesByLanguage:Object.fromEntries(languages.map(language=>[language,100])),
   localeCountByLanguage:Object.fromEntries(languages.map(language=>[language,1])),
-  samples:240,commonLanguageSampleQuota:8,globalLanguageSampleBudget:80,
+  samples:2400,commonLanguageSampleQuota:8,globalLanguageSampleBudget:80,
   configuredPerLocaleSampleLimit:8,configuredPerLanguageSampleLimit:120,
-  configuredPerDocumentSampleLimit:20
+  configuredPerDocumentSampleLimit:20,sourceFamilyBalancingEnabled:false
  });
  assert.equal(localeLimited.effectiveConfiguredQuotaPerLanguage,8);
  assert.equal(localeLimited.quotaLimitedByCorpus,false);
+ const familyBalanced=summarizeData30TrainingBalance({
+  availableSamplesByLanguage:Object.fromEntries(languages.map(language=>[language,100])),
+  localeCountByLanguage:Object.fromEntries(languages.map(language=>[language,1])),
+  samples:2400,commonLanguageSampleQuota:80,globalLanguageSampleBudget:80,
+  configuredPerLocaleSampleLimit:8,configuredPerLanguageSampleLimit:120,
+  configuredPerDocumentSampleLimit:20,sourceFamilyBalancingEnabled:true
+ });
+ assert.equal(familyBalanced.effectiveConfiguredQuotaPerLanguage,80);
+ assert.equal(familyBalanced.quotaLimitedByCorpus,false);
 });
 test("DATA-30 standalone neural motor trains the owned original corpus across all 30 languages and 97 variants",async()=>{
  const targets=await loadArea2SourceCorpusTargetCatalog(),documents=await loadData30OriginalDocuments({root:ROOT,targetCatalog:targets});

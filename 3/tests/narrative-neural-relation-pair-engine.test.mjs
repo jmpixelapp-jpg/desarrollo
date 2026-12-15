@@ -362,11 +362,11 @@ test("versions locale-aware tokenization and rejects checkpoints from the prior 
 });
 
 
-test("relation training blocks external and synthetic corpora under the current project data policy",()=>{
+test("relation training blocks synthetic fixtures and requires reviewed rights for external packages",()=>{
   const external=trainingRows();
   external[0]={...external[0],provenance:{...external[0].provenance,origin:"external-corpus"}};
-  assert.throws(()=>NarrativeNeuralRelationPairEngine.train(external),/bloquea corpus externos y datos sintéticos/u);
+  assert.throws(()=>NarrativeNeuralRelationPairEngine.train(external),/manifiesto de derechos y procedencia de anotación/u);
   const synthetic=trainingRows();
   synthetic[0]={...synthetic[0],provenance:{...synthetic[0].provenance,origin:"synthetic-test"}};
-  assert.throws(()=>NarrativeNeuralRelationPairEngine.train(synthetic),/bloquea corpus externos y datos sintéticos/u);
+  assert.throws(()=>NarrativeNeuralRelationPairEngine.train(synthetic),/solo pueden utilizarse en pruebas/u);
 });

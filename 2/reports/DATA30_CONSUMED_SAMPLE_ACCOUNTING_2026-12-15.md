@@ -91,3 +91,8 @@ El ejecutor registra ahora tiempos monotónicos (`process.hrtime.bigint`) para e
 Esto permite identificar en ejecuciones reales qué etapa consume más tiempo y comparar futuras revisiones bajo condiciones documentadas. Los valores son mediciones de una sola ejecución: no constituyen por sí solos un benchmark antes/después, no están normalizados por hardware y no justifican todavía un porcentaje de aceleración. Los tiempos no alteran el entrenamiento, las semillas, el conjunto de datos ni la evaluación.
 
 **PR:** #864, apilado sobre #858. En la primera ejecución de CI, compilación de Folder 2, auditoría de corpus externo, auditoría de integridad/calidad del corpus original, suite unitaria de Folder 2 y auditoría del corpus QA original 30/97 finalizaron con `success`. Las suites de Folder 3 e integración final seguían ejecutándose al registrar esta actualización.
+
+
+## Diagnóstico de volumen textual por partición — 2026-12-15
+
+El recibo resume ahora, por separado para train, validation y test, el total de bytes UTF-8 y puntos de código Unicode, la longitud media/mínima/máxima por documento, y los totales de documentos, bytes y puntos de código por cada uno de los 30 idiomas y 97 variantes. Las pruebas concilian cada suma con el total de su partición y exigen las 30/97 claves exactas. Esto hace visibles desequilibrios de volumen que el simple conteo de documentos no detecta; no sustituye evaluación lingüística ni certificación de calidad humana.

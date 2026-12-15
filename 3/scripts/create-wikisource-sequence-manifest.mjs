@@ -146,7 +146,7 @@ function deriveWorkSequence(record) {
   return { workId, workTitle, sequenceIndex, sequenceBaseOffset: sequenceIndex * 1_000_000_000 };
 }
 
-function assignWorkLevelSplits(workGroups, preferredCalibrationWorkId = null) {
+function assignWorkLevelSplits(workGroups, preferredCalibrationWorkId = null, additionalCalibrationWorkIds = []) {
   const byLanguage = new Map();
   const pinnedSplitByWork = new Map();
   for (const group of workGroups.values()) {
@@ -173,7 +173,7 @@ function assignWorkLevelSplits(workGroups, preferredCalibrationWorkId = null) {
   let calibrationWorkId = null;
   let calibrationLanguage = null;
   if (pinnedSplitByWork.size === 0) {
-    if (preferredCalibrationWorkId) fail("preferredCalibrationWorkId requiere splits de obra fijados antes de ampliar el release.");
+    if (preferredCalibrationWorkId || additionalCalibrationWorkIds.length) fail("las calibraciones adicionales requieren splits de obra históricos fijados.");
     const eligible = [...byLanguage.entries()]
       .filter(([, groups]) => groups.length > 1)
       .map(([language, groups]) => ({ language, heldOut: largest(groups) }))
@@ -202,13 +202,23 @@ function assignWorkLevelSplits(workGroups, preferredCalibrationWorkId = null) {
       calibrationLanguage,
       heldOutLanguages: eligible.map(item => item.language).filter(language => language !== calibrationLanguage).sort(),
       heldOutWorkIds: eligible.map(item => item.heldOut.workId).filter(workId => workId !== calibrationWorkId).sort(),
-      pinnedWorkCount: 0
+      pinnedWorkCount: 0,
+      calibrationWorkIds: calibrationWorkId ? [calibrationWorkId] : [],
+      calibrationLanguages: calibrationLanguage ? [calibrationLanguage] : []
     };
   }
 
   const calibrationEntries = [...pinnedSplitByWork.entries()].filter(([, split]) => split === "calibration");
-  if (calibrationEntries.length !== 1) fail("los splits fijados deben contener exactamente una obra calibration.");
+  if (calibrationEntries.length !== 1) fail("los splits históricos fijados deben contener exactamente una obra calibration.");
   calibrationWorkId = calibrationEntries[0][0];
+  const additionalCalibrationSet = new Set(additionalCalibrationWorkIds);
+  if (additionalCalibrationSet.size !== additionalCalibrationWorkIds.length ||
+      additionalCalibrationWorkIds.some(id => typeof id !== "string" ||
+        !/^wikisource-work-[a-f0-9]{24}$/u.test(id) || id === calibrationWorkId ||
+        pinnedSplitByWork.has(id) || !workGroups.has(id))) {
+    fail("cada calibración adicional debe identificar una obra nueva, única, existente y no fijada previamente.");
+  }
+  for (const id of additionalCalibrationSet) splitByWork.set(id, "calibration");
   if (preferredCalibrationWorkId && preferredCalibrationWorkId !== calibrationWorkId) {
     fail("la obra calibration fijada no coincide con preferredCalibrationWorkId.");
   }
@@ -218,8 +228,18 @@ function assignWorkLevelSplits(workGroups, preferredCalibrationWorkId = null) {
 
   for (const [language, groups] of byLanguage) {
     const pinned = groups.filter(group => pinnedSplitByWork.has(group.workId));
-    const unpinned = groups.filter(group => !pinnedSplitByWork.has(group.workId));
+    const additionalCalibration = groups.filter(group => additionalCalibrationSet.has(group.workId));
+    const unpinned = groups.filter(group => !pinnedSplitByWork.has(group.workId) &&
+      !additionalCalibrationSet.has(group.workId));
     for (const group of pinned) splitByWork.set(group.workId, pinnedSplitByWork.get(group.workId));
+    if (additionalCalibration.length > 0) {
+      const hasPinnedTest = pinned.some(group => pinnedSplitByWork.get(group.workId) === "test");
+      if (hasPinnedTest) fail("una lengua no puede añadir calibración si ya tiene una obra test fijada.");
+      if (unpinned.length === 0) fail("una calibración adicional requiere otra obra independiente para test.");
+      const heldOut = largest(unpinned);
+      for (const group of unpinned) splitByWork.set(group.workId, group.workId === heldOut.workId ? "test" : "train");
+      continue;
+    }
     const languageAlreadyHeldOut = pinned.some(group => {
       const split = pinnedSplitByWork.get(group.workId);
       return split === "test" || split === "calibration";
@@ -248,10 +268,14 @@ function assignWorkLevelSplits(workGroups, preferredCalibrationWorkId = null) {
     }
   }
   if (testGroups.length < 2) fail("los splits fijados y las nuevas obras deben conservar al menos dos obras test independientes.");
+  const calibrationWorkIds = [...calibrationEntries.map(([id]) => id), ...additionalCalibrationWorkIds].sort();
+  const calibrationLanguages = [...new Set(calibrationWorkIds.map(id => workGroups.get(id).baseLanguage))].sort();
   return {
     splitByWork,
     calibrationWorkId,
     calibrationLanguage,
+    calibrationWorkIds,
+    calibrationLanguages,
     heldOutLanguages: [...new Set(testGroups.map(group => group.baseLanguage))].sort(),
     heldOutWorkIds: testGroups.map(group => group.workId).sort(),
     pinnedWorkCount: pinnedSplitByWork.size
@@ -275,6 +299,16 @@ export function createWikisourceSequenceManifest(records, retrievedAt = new Date
   if (preferredCalibrationWorkId !== null &&
       (typeof preferredCalibrationWorkId !== "string" || !/^wikisource-work-[a-f0-9]{24}$/u.test(preferredCalibrationWorkId))) {
     fail("preferredCalibrationWorkId no tiene el formato de workId.");
+  }
+  const additionalCalibrationSets = new Set(records.map(record =>
+    JSON.stringify(record?.additionalCalibrationWorkIds ?? [])));
+  if (additionalCalibrationSets.size > 1) fail("additionalCalibrationWorkIds debe ser idéntico en todos los registros del release.");
+  const additionalCalibrationWorkIds = JSON.parse([...additionalCalibrationSets][0] ?? "[]");
+  if (!Array.isArray(additionalCalibrationWorkIds) ||
+      new Set(additionalCalibrationWorkIds).size !== additionalCalibrationWorkIds.length ||
+      additionalCalibrationWorkIds.some(id => typeof id !== "string" ||
+        !/^wikisource-work-[a-f0-9]{24}$/u.test(id) || id === preferredCalibrationWorkId)) {
+    fail("additionalCalibrationWorkIds contiene identidades inválidas o duplicadas.");
   }
   for (const record of records) {
     const rights = record?.wikisource?.rightsReview;
@@ -338,7 +372,7 @@ export function createWikisourceSequenceManifest(records, retrievedAt = new Date
     });
   }
   if (datasetVersions.size !== 1) fail("los registros pertenecen a más de una versión de DATA-148.");
-  const splitAssignment = assignWorkLevelSplits(workGroups, preferredCalibrationWorkId);
+  const splitAssignment = assignWorkLevelSplits(workGroups, preferredCalibrationWorkId, additionalCalibrationWorkIds);
   const splitByWork = splitAssignment.splitByWork;
   for (const assignment of assignments) {
     assignment.split = splitByWork.get(assignment.workId);
@@ -414,6 +448,9 @@ export function createWikisourceSequenceManifest(records, retrievedAt = new Date
       ? "pinned-work-splits-v1"
       : "globally-largest-held-out-work-for-calibration; remaining-largest-held-out-works-for-test; complete-work-isolation",
     preferredCalibrationWorkId,
+    additionalCalibrationWorkIds: Object.freeze([...additionalCalibrationWorkIds]),
+    calibrationWorkIds: Object.freeze(splitAssignment.calibrationWorkIds),
+    calibrationLanguages: Object.freeze(splitAssignment.calibrationLanguages),
     pinnedWorkCount: splitAssignment.pinnedWorkCount,
     calibrationWorkId: splitAssignment.calibrationWorkId,
     calibrationLanguage: splitAssignment.calibrationLanguage,
@@ -426,6 +463,7 @@ export function createWikisourceSequenceManifest(records, retrievedAt = new Date
     datasetVersion: [...datasetVersions][0],
     retrievedAt: retrievedDate,
     calibrationWorkId: splitAssignment.calibrationWorkId,
+    calibrationWorkIds: Object.freeze(splitAssignment.calibrationWorkIds),
     splitPolicy,
     records: Object.freeze(assignments),
     privacyReviews: Object.freeze(privacyReviews),

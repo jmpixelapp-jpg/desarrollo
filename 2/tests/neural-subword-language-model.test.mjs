@@ -172,6 +172,16 @@ test("BPE MLP and Transformer balance licensed feeds against project shards per 
     assert.deepEqual(model.training.samplesByLanguage, { en: 50, es: 50 });
     assert.equal(Object.values(model.training.samplesBySourceFamily)
       .reduce((sum, count) => sum + count, 0), 100);
+    assert.equal(Object.values(model.training.selectedSamplesBySource)
+      .reduce((sum, count) => sum + count, 0), 100);
+    assert.deepEqual(Object.keys(model.training.selectedSamplesBySource).sort(),
+      ["AREA2-DATA30-ORIGINAL", "tatoeba-cc0"].sort());
+    assert.equal(Object.values(model.training.selectedSamplesBySourceAndLanguage)
+      .reduce((sum, sources) => sum + Object.values(sources).reduce((a,n)=>a+n,0), 0), 100);
+    for (const language of ["en","es"]) {
+      assert.equal(Object.values(model.training.selectedSamplesBySourceAndLanguage[language])
+        .reduce((a,n)=>a+n,0), 50);
+    }
     assert.ok(Math.abs(model.training.samplesBySourceFamily["licensed-external"] -
       model.training.samplesBySourceFamily["project-original"]) <= 4,
     "family totals may differ by at most one odd locale quota per base language");

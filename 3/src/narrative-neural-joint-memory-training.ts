@@ -113,8 +113,9 @@ export function loadNarrativeNeuralJointMemory(
   retrievalArtifact:NarrativeNeuralJointMemoryArtifact
 ):Readonly<{encoder:NarrativeNeuralSequenceEngine;retrieval:NarrativeNeuralJointMemoryRetriever}>{
   const encoder=NarrativeNeuralSequenceEngine.fromArtifact(encoderArtifact);
-  invariant(encoder.classificationHeadsCompatible===false,
-    "El codificador de memoria debe declarar sus cabezas de clasificación invalidadas.");
+  // A paired memory checkpoint remains loadable after its eight classification
+  // heads have been retrained on the adapted encoder; encoder identity excludes
+  // output heads because recurrent memory states depend only on encoder weights.
   invariant(retrievalArtifact.encoderModelVersion===encoder.encoderModelVersion,
     "El recuperador y el codificador pertenecen a versiones neuronales distintas.");
   invariant(retrievalArtifact.weights.length===encoderArtifact.hiddenSize,
@@ -180,7 +181,8 @@ export function trainNarrativeNeuralJointMemory(
       "La supervisión débil interna requiere procedencia original y regla trazable.");
     invariant(record.fragments.every((fragment:NarrativeNeuralMemoryFragment)=>typeof fragment.fragmentId==="string"&&fragment.fragmentId.length>0&&
       typeof fragment.text==="string"&&fragment.text.trim().length>0&&typeof fragment.sequenceIndex==="number"&&
-      Number.isSafeInteger(fragment.sequenceIndex)&&fragment.sequenceIndex>=0&&fragment.sequenceIndex<record.query.sequenceIndex&&
+      Number.isSafeInteger(fragment.sequenceIndex)&&fragment.sequenceIndex>=0&&
+      ((fragment.sourceWorkId!==undefined&&fragment.sourceWorkId!==record.workId)||fragment.sequenceIndex<record.query.sequenceIndex)&&
       typeof fragment.answer==="boolean"&&fragment.candidate===true&&typeof fragment.evidenceId==="string"&&fragment.evidenceId.length>0&&
       (fragment.sourceWorkId===undefined||(typeof fragment.sourceWorkId==="string"&&fragment.sourceWorkId.length>0))&&
       (fragment.sourceSplit===undefined||fragment.sourceSplit===record.split))&&
@@ -292,6 +294,9 @@ export function trainNarrativeNeuralJointMemory(
     humanAdjudicatedTrainingQueries:training.filter(x=>x.annotation.status!=="weak-label"&&x.annotation.status!=="synthetic-fixture").length,
     initialRetrievalTrainingLoss:trained.report.initialLoss,finalRetrievalTrainingLoss:trained.report.finalLoss,
     encoderUpdate:Object.freeze({sequences:training.length,supervisedStates:pairs.length,
+      positivePairs:trained.report.positivePairs,negativePairs:trained.report.negativePairs,
+      positiveLossWeight:trained.report.positiveLossWeight,negativeLossWeight:trained.report.negativeLossWeight,
+      lossObjective:trained.report.lossObjective,
       gradientClippedSteps:trained.report.gradientClippedSteps,meanGradientNorm:trained.report.meanGradientNorm,
       maximumGradientNorm:trained.report.maximumGradientNorm}),
     baselineNoAnswerThreshold,finalNoAnswerThreshold:retrievalArtifact.noAnswerThreshold,

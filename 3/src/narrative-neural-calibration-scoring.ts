@@ -18,6 +18,7 @@ export interface NarrativeNeuralCalibrationMetrics {
 }
 export interface NarrativeNeuralCalibrationScore {
   readonly macroTaskPositiveF2: number;
+  readonly macroTaskPositivePrecision: number;
   readonly macroTaskPositiveRecall: number;
   readonly macroTaskBalancedAccuracy: number;
   readonly macroTaskBalancedF1: number;
@@ -28,6 +29,7 @@ export interface NarrativeNeuralCalibrationScore {
   readonly taskBalancedAccuracy: Readonly<Record<NarrativeNeuralTask, number>>;
   readonly taskMacroF1: Readonly<Record<NarrativeNeuralTask, number>>;
   readonly taskPositiveF2: Readonly<Record<NarrativeNeuralTask, number>>;
+  readonly taskPositivePrecision: Readonly<Record<NarrativeNeuralTask, number>>;
   readonly taskPositiveRecall: Readonly<Record<NarrativeNeuralTask, number>>;
 }
 
@@ -49,11 +51,13 @@ export function scoreNarrativeNeuralCalibration(
   const taskBalancedAccuracy = {} as Record<NarrativeNeuralTask, number>;
   const taskMacroF1 = {} as Record<NarrativeNeuralTask, number>;
   const taskPositiveF2 = {} as Record<NarrativeNeuralTask, number>;
+  const taskPositivePrecision = {} as Record<NarrativeNeuralTask, number>;
   const taskPositiveRecall = {} as Record<NarrativeNeuralTask, number>;
   let accuracySum = 0;
   let balancedAccuracySum = 0;
   let macroF1Sum = 0;
   let positiveF2Sum = 0;
+  let positivePrecisionSum = 0;
   let positiveRecallSum = 0;
   for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
     const item = metrics.byTask[task];
@@ -79,16 +83,19 @@ export function scoreNarrativeNeuralCalibration(
     const positiveF2 = 4 * positivePrecision + positiveRecall === 0 ? 0 :
       5 * positivePrecision * positiveRecall / (4 * positivePrecision + positiveRecall);
     taskPositiveF2[task] = positiveF2;
+    taskPositivePrecision[task] = positivePrecision;
     taskPositiveRecall[task] = positiveRecall;
     accuracySum += item.accuracy;
     balancedAccuracySum += item.balancedAccuracy;
     macroF1Sum += item.macroF1;
     positiveF2Sum += positiveF2;
+    positivePrecisionSum += positivePrecision;
     positiveRecallSum += positiveRecall;
   }
   const taskCount = NARRATIVE_NEURAL_SEQUENCE_TASKS.length;
   return Object.freeze({
     macroTaskPositiveF2: positiveF2Sum / taskCount,
+    macroTaskPositivePrecision: positivePrecisionSum / taskCount,
     macroTaskPositiveRecall: positiveRecallSum / taskCount,
     macroTaskBalancedAccuracy: balancedAccuracySum / taskCount,
     macroTaskBalancedF1: (balancedAccuracySum + macroF1Sum) === 0 ? 0 :
@@ -101,6 +108,7 @@ export function scoreNarrativeNeuralCalibration(
     taskBalancedAccuracy: Object.freeze(taskBalancedAccuracy),
     taskMacroF1: Object.freeze(taskMacroF1),
     taskPositiveF2: Object.freeze(taskPositiveF2),
+    taskPositivePrecision: Object.freeze(taskPositivePrecision),
     taskPositiveRecall: Object.freeze(taskPositiveRecall)
   });
 }
@@ -110,7 +118,7 @@ export function compareNarrativeNeuralCalibrationScores(
   left: NarrativeNeuralCalibrationScore,
   right: NarrativeNeuralCalibrationScore
 ): number {
-  for (const key of ["macroTaskPositiveF2", "macroTaskPositiveRecall", "macroTaskBalancedAccuracy", "macroTaskBalancedF1", "macroTaskF1", "macroTaskAccuracy", "microAccuracy"] as const) {
+  for (const key of ["macroTaskPositiveF2", "macroTaskPositivePrecision", "macroTaskPositiveRecall", "macroTaskBalancedAccuracy", "macroTaskBalancedF1", "macroTaskF1", "macroTaskAccuracy", "microAccuracy"] as const) {
     if (left[key] !== right[key]) return left[key] > right[key] ? 1 : -1;
   }
   return 0;

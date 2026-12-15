@@ -6,8 +6,8 @@ import {
 } from "../dist/narrative-neural-stateful-sequence-engine.js";
 import { trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory } from "../dist/narrative-neural-stateful-sequence-engine.js";
 
-function baseEncoder(){
-  const examples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap((task,taskIndex)=>
+function baseExamples(){
+  return NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap((task,taskIndex)=>
     ["signal-absent","signal-present"].map((label,labelIndex)=>{
       const sequenceIndex=taskIndex*2+labelIndex;
       return {
@@ -21,7 +21,9 @@ function baseEncoder(){
         continuity:{continuityId:"joint-memory-base-work",sequenceIndex,sequenceOffset:sequenceIndex*96}
       };
     }));
-  return NarrativeNeuralSequenceEngine.train(examples,{
+}
+function baseEncoder(){
+  return NarrativeNeuralSequenceEngine.train(baseExamples(),{
     allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,bpttTokens:32,
     epochs:1,learningRate:0.01,seed:301214,gradientClipNorm:100
   });
@@ -59,6 +61,21 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(result.report.classificationHeads,"invalidated-requires-retraining");
   assert.equal(result.encoder.exportArtifact().headCompatibility,"requires-retraining");
   assert.equal(result.encoder.classificationHeadsCompatible,false);
+  const adaptedEncoderVersion=result.encoder.encoderModelVersion;
+  const reheaded=result.encoder.retrainClassificationHeads(baseExamples(),{
+    epochs:3,learningRate:0.03,gradientClipNorm:10,seed:301215,allowSyntheticTestData:true
+  });
+  assert.equal(reheaded.engine.classificationHeadsCompatible,true);
+  assert.equal(reheaded.report.encoderFrozen,true);
+  assert.equal(reheaded.report.examples,16);
+  assert.ok(Number.isFinite(reheaded.report.finalLoss));
+  assert.equal(reheaded.engine.encoderModelVersion,adaptedEncoderVersion,
+    "Reentrenar cabezas no debe invalidar los estados recurrentes ni el recuperador de memoria.");
+  assert.equal(result.retrieval.exportArtifact().encoderModelVersion,reheaded.engine.encoderModelVersion);
+  assert.doesNotThrow(()=>reheaded.engine.predict("memory","Mara recuerda la llave.",0));
+  const loadedReheaded=loadNarrativeNeuralJointMemory(reheaded.engine.exportArtifact(),result.retrieval.exportArtifact());
+  assert.equal(loadedReheaded.encoder.classificationHeadsCompatible,true);
+  assert.equal(loadedReheaded.encoder.encoderModelVersion,result.retrieval.exportArtifact().encoderModelVersion);
   assert.throws(()=>result.encoder.predict("memory","Mara recuerda la llave.",0),
     /Las cabezas de clasificación quedaron invalidadas/u);
   assert.equal(result.report.trainingQueries,8);
@@ -66,6 +83,12 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(result.report.testQueries,1);
   assert.equal(result.report.encoderUpdate.sequences,8);
   assert.ok(result.report.encoderUpdate.supervisedStates>=16);
+  assert.equal(result.report.encoderUpdate.lossObjective,"class-balanced-binary-cross-entropy-v1");
+  assert.equal(result.report.encoderUpdate.positivePairs+result.report.encoderUpdate.negativePairs,
+    result.report.encoderUpdate.supervisedStates);
+  assert.ok(result.report.encoderUpdate.positiveLossWeight>0&&result.report.encoderUpdate.negativeLossWeight>0);
+  assert.ok(Math.abs(result.report.encoderUpdate.positivePairs*result.report.encoderUpdate.positiveLossWeight-
+    result.report.encoderUpdate.negativePairs*result.report.encoderUpdate.negativeLossWeight)<1e-9);
   assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
   assert.equal(result.retrieval.exportArtifact().encoderModelVersion,result.encoder.encoderModelVersion);
   const retrieved=result.retrieval.retrieve(result.encoder,"¿Dónde guarda Mara la llave de bronce?",[
@@ -255,6 +278,27 @@ test("memory training never infers human-adjudicated quality from missing or mix
     retrieval:{epochs:2,allowSyntheticTestData:true},
     encoder:{bpttTokens:256,allowSyntheticTestData:true}
   }),/única calidad explícita y reconocida/u);
+});
+
+
+test("cross-work distractors use their own sequence coordinate and are not compared with the query work",()=>{
+  const records=[
+    ...Array.from({length:8},(_,index)=>record(index,"train")),
+    record(8,"calibration"),record(9,"test")
+  ];
+  for(let index=0;index<records.length;index++){
+    const distractor=records[index].fragments[1];
+    distractor.sourceWorkId="joint-memory-independent-distractor-work-"+index;
+    distractor.sourceSplit=records[index].split;
+    distractor.sequenceIndex=1000+index;
+  }
+  const result=trainNarrativeNeuralJointMemory(baseEncoder(),records,{
+    retrieval:{epochs:2,allowSyntheticTestData:true},
+    encoder:{bpttTokens:256,allowSyntheticTestData:true}
+  });
+  assert.equal(result.report.trainingQueries,8);
+  assert.equal(result.report.calibrationQueries,1);
+  assert.equal(result.report.testQueries,1);
 });
 
 test("joint memory training rejects future fragments, duplicate candidates and unreviewed locale variants",()=>{

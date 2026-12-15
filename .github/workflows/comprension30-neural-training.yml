@@ -7,10 +7,12 @@ on:
       - "2/data/original-written-corpus-30/**"
       - "3/src/narrative-neural-engine.ts"
       - "3/src/narrative-neural-sequence-engine.ts"
+      - "3/src/narrative-neural-training-quality-gate.ts"
       - "3/src/narrative-neural-external-package.ts"
       - "3/src/narrative-neural-calibration-scoring.ts"
       - "3/src/narrative-neural-corpus-supervision.ts"
       - "3/tests/narrative-neural-sequence-engine.test.mjs"
+      - "3/tests/narrative-neural-training-quality-gate.test.mjs"
       - "3/tests/narrative-neural-calibration-scoring.test.mjs"
       - "3/tests/narrative-neural-corpus-supervision.test.mjs"
       - "3/tests/narrative-neural-private-storage.test.mjs"
@@ -49,7 +51,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: comprension30-neural-training
+  # Keep independent PR/main DATA-77 evaluations from replacing one another.
+  group: comprension30-neural-training-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -80,36 +83,90 @@ jobs:
         working-directory: 3
         run: npm test
       - name: Train, calibrate and evaluate the original eight-head RNN on DATA-77
+        id: train
+        continue-on-error: true
         env:
           COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-private
         run: node 3/scripts/train-narrative-neural-multitask.mjs
       - name: Verify training provenance and publish only aggregate metrics
         shell: bash
         run: |
-          node --input-type=module - "$RUNNER_TEMP/comprension30-private/comprension30-neural-training-report.json" <<'NODE' >> "$GITHUB_STEP_SUMMARY"
+          node --input-type=module - "$RUNNER_TEMP/comprension30-private/comprension30-neural-training-report.json" "$RUNNER_TEMP/comprension30-private/comprension30-data77-human-gold-review-queue.json" <<'NODE' >> "$GITHUB_STEP_SUMMARY"
           import { readFileSync } from "node:fs";
           const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
-          const expectedContextStrategies = report.contextSamplingAblationProtocol?.status === "compared"
+          const goldQueue = JSON.parse(readFileSync(process.argv[3], "utf8"));
+          const goldQueueHasRawText = Array.isArray(goldQueue.items) && goldQueue.items.some(item =>
+            ["text", "rawText", "sourceText"].some(key => Object.hasOwn(item, key)));
+          const contextInputComparisons = report.contextSamplingAblationProtocol?.inputComparisonByCandidate ?? [];
+          const hasTwoContextStrategies = contextInputComparisons.length === 2;
+          const expectedContextStrategies = hasTwoContextStrategies
             ? ["recent-tail-v1", "global-plus-recent-v2"] : ["recent-tail-v1"];
-          const expectedContextStatus = expectedContextStrategies.length > 1
-            ? "compared" : report.continuityExamplesWithPrior > 0
-              ? "not-applicable-no-prior-context-truncation" : "not-applicable-no-prior-context";
-          if (report.schemaVersion !== "2.5.0" || report.documentsRead !== 1940 || report.trainingExamples <= 0 ||
+          const expectedContextStatus = hasTwoContextStrategies
+            ? (report.contextSamplingAblationProtocol?.effectiveInputDifferencesObserved
+              ? "compared-effective-input-differences" : "compared-no-effective-input-differences")
+            : report.continuityExamplesWithPrior > 0
+              ? "not-compared-single-candidate" : "not-applicable-no-prior-context";
+          if (!report.acceptanceGate || typeof report.acceptanceGate.passed !== "boolean" ||
+              !Array.isArray(report.acceptanceGate.failures) || report.acceptanceGate.tasksEvaluated !== 8 ||
+              report.schemaVersion !== "2.5.0" || report.modelVersion !== "0.10.0" ||
+              report.model !== "locale-segmented-unicode-token-input-gated-elman-rnn-bptt-multitask-v5" ||
+              report.documentsRead !== 1940 || report.trainingExamples <= 0 ||
               report.calibrationExamples <= 0 || report.evaluationExamples <= 0 ||
               report.externalExamples !== 0 || report.goldEvaluation !== false ||
               report.productionEligible !== false ||
               report.testMetricsReviewedForEngineeringDiagnostics !== true ||
               report.evaluationStatus !== "development-diagnostic-not-final-independent-holdout" ||
-              report.classLossWeighting?.selectionBasis !== "global-baseline-exponent-0.5; per-task-overrides-reverted-after-diagnostic-regression" ||
-              report.classLossWeighting?.overrideStatus !== "disabled-after-lower-macro-f1-and-balanced-accuracy" ||
+              !report.humanGoldReviewQueue || report.humanGoldReviewQueue.schemaVersion !== "1.0.0" ||
+              report.humanGoldReviewQueue.itemCount !== goldQueue.items?.length ||
+              report.humanGoldReviewQueue.rawTextIncluded !== false ||
+              report.humanGoldReviewQueue.testSplitTrainingAllowed !== false ||
+              goldQueue.schemaVersion !== "1.0.0" || goldQueue.datasetId !== "DATA-77" ||
+              goldQueue.labelQuality !== "human-gold-pending-review" || goldQueue.rawTextIncluded !== false ||
+              goldQueue.testSplitTrainingAllowed !== false || !Array.isArray(goldQueue.items) ||
+              goldQueue.items.length <= 0 || goldQueueHasRawText ||
+              goldQueue.items.some(item => item.reviewStatus !== "pending" || item.adjudicatedLabel !== null ||
+                item.trainingEligibleAfterAdjudication !== false || item.calibrationEligibleAfterAdjudication !== false ||
+                item.independentEvaluationEligible !== false || !/^[a-f0-9]{64}$/u.test(item.sourceTextHash) ||
+                !Number.isSafeInteger(item.sourceTextCodePointLength) || item.sourceTextCodePointLength <= 0 ||
+                (item.split === "train" && item.usage !== "training-gold-candidate") ||
+                (item.split === "calibration" && item.usage !== "calibration-gold-only") ||
+                (item.split === "test" && item.usage !== "independent-evaluation-only")) ||
+              !report.partitionWeakLabelSupport || report.partitionWeakLabelSupport.schemaVersion !== "1.0.0" ||
+              report.partitionWeakLabelSupport.labelQuality !== "project-original-weak-label-not-human-gold" ||
+              report.partitionWeakLabelSupport.selectionUsage !== "diagnostic-only; excluded from gradients, calibration, threshold fitting, and candidate selection" ||
+              report.classLossWeighting?.selectionBasis !== "global-baseline-exponent-0.5; memory-specific-exponent-1.0-experiment-rejected-after-test-regression" ||
+              report.classLossWeighting?.overrideStatus !== "reverted-after-memory-head-regression" ||
               report.classLossWeighting?.exponentByTask?.memory !== 0.5 ||
               report.classLossWeighting?.exponentByTask?.event !== 0.5 ||
               report.classLossWeighting?.exponentByTask?.temporal !== 0.5 ||
               report.classLossWeighting?.exponentByTask?.coherence !== 0.5 ||
               report.classLossWeighting?.maxRatio !== 50 ||
               report.hyperparameterSelectionObjective !== "macro positive-class F2 and positive recall primary; macro balanced accuracy, balanced F1, macro F1, task accuracy and micro accuracy safeguards; calibration-only" ||
-              report.decisionThresholdCalibration?.method !== "per-task calibration-only recall-aware F2; macro-F1 and balanced accuracy safeguards; ties prefer recall" ||
+              report.decisionThresholdCalibration?.method !== "per-task calibration-only recall-aware F2; prefers precision lift >=1.5x calibration prevalence and balanced accuracy >0.5; falls back only when no eligible threshold exists" ||
               !report.memoryRetrieval || report.memoryRetrieval.status !== "joint-retrieval-to-encoder-bptt-completed" ||
+              report.memoryRetrieval.classificationHeads !== "retrained-after-encoder-adaptation" ||
+              report.memoryRetrieval.classificationHeadRetraining?.encoderFrozen !== true ||
+              !Number.isSafeInteger(report.memoryRetrieval.classificationHeadRetraining?.examples) ||
+              report.memoryRetrieval.classificationHeadRetraining.examples <= 0 ||
+              !Number.isSafeInteger(report.memoryRetrieval.classificationHeadRetraining?.memoryPairExamples) ||
+              report.memoryRetrieval.classificationHeadRetraining.memoryPairExamples <= 0 ||
+              !Number.isSafeInteger(report.memoryRetrieval.classificationHeadRetraining.memoryPairLabelCounts?.["signal-present"]) ||
+              report.memoryRetrieval.classificationHeadRetraining.memoryPairLabelCounts["signal-present"] <= 0 ||
+              !Number.isSafeInteger(report.memoryRetrieval.classificationHeadRetraining.memoryPairLabelCounts?.["signal-absent"]) ||
+              report.memoryRetrieval.classificationHeadRetraining.memoryPairLabelCounts["signal-absent"] <= 0 ||
+              !Number.isSafeInteger(report.memoryRetrieval.classificationHeadRetraining.memoryCalibrationPairExamples) ||
+              report.memoryRetrieval.classificationHeadRetraining.memoryCalibrationPairExamples <= 0 ||
+              !Number.isSafeInteger(report.memoryRetrieval.classificationHeadRetraining.memoryEvaluationPairExamples) ||
+              report.memoryRetrieval.classificationHeadRetraining.memoryEvaluationPairExamples <= 0 ||
+              report.memoryRetrieval.classificationHeadRetraining.memoryEvaluationUnit !== "same-work-prior-paragraph-query-candidate-pair" ||
+              !Number.isSafeInteger(report.memoryRetrieval.classificationHeadRetraining.memoryCalibrationPairLabelCounts?.["signal-present"]) ||
+              report.memoryRetrieval.classificationHeadRetraining.memoryCalibrationPairLabelCounts["signal-present"] <= 0 ||
+              !Number.isSafeInteger(report.memoryRetrieval.classificationHeadRetraining.memoryCalibrationPairLabelCounts?.["signal-absent"]) ||
+              report.memoryRetrieval.classificationHeadRetraining.memoryCalibrationPairLabelCounts["signal-absent"] <= 0 ||
+              !Number.isSafeInteger(report.memoryRetrieval.classificationHeadRetraining.memoryEvaluationPairLabelCounts?.["signal-present"]) ||
+              report.memoryRetrieval.classificationHeadRetraining.memoryEvaluationPairLabelCounts["signal-present"] <= 0 ||
+              !Number.isSafeInteger(report.memoryRetrieval.classificationHeadRetraining.memoryEvaluationPairLabelCounts?.["signal-absent"]) ||
+              report.memoryRetrieval.classificationHeadRetraining.memoryEvaluationPairLabelCounts["signal-absent"] <= 0 ||
               report.memoryRetrieval.runtimeArtifactCompatibility !== true ||
               report.memoryRetrieval.labelQuality !== "weak-label" ||
               report.memoryRetrieval.goldEvaluation !== false || report.memoryRetrieval.productionEligible !== false ||
@@ -118,6 +175,12 @@ jobs:
               report.memoryRetrieval.generatedBySplit?.test < 1 ||
               report.memoryRetrieval.trainingPositiveQueries < 1 ||
               report.memoryRetrieval.trainingPairExamples < 4 ||
+              report.memoryRetrieval.encoderUpdate?.lossObjective !== "class-balanced-binary-cross-entropy-v1" ||
+              report.memoryRetrieval.encoderUpdate?.positivePairs + report.memoryRetrieval.encoderUpdate?.negativePairs !== report.memoryRetrieval.trainingPairExamples ||
+              !Number.isFinite(report.memoryRetrieval.encoderUpdate?.positiveLossWeight) ||
+              !Number.isFinite(report.memoryRetrieval.encoderUpdate?.negativeLossWeight) ||
+              Math.abs(report.memoryRetrieval.encoderUpdate.positivePairs * report.memoryRetrieval.encoderUpdate.positiveLossWeight -
+                report.memoryRetrieval.encoderUpdate.negativePairs * report.memoryRetrieval.encoderUpdate.negativeLossWeight) > 1e-9 ||
               report.memoryRetrieval.encoderUpdate?.supervisedStates !== report.memoryRetrieval.trainingPairExamples ||
               !Number.isFinite(report.memoryRetrieval.noAnswerThreshold) ||
               !Number.isFinite(report.memoryRetrieval.test?.negativeLogLikelihood) ||
@@ -129,6 +192,11 @@ jobs:
               !Number.isFinite(report.optimizer.gradientClipNorm) ||
               !Number.isFinite(report.optimizer.meanGradientNorm) ||
               !Number.isFinite(report.optimizer.maximumGradientNorm) ||
+              !Number.isFinite(report.optimizer.recurrentCarryRate) || report.optimizer.recurrentCarryRate < 0.05 || report.optimizer.recurrentCarryRate > 0.99 ||
+              !Number.isSafeInteger(report.optimizer.temporalStateGradientNormByLag?.["lag-16-plus"]?.tokens) ||
+              report.optimizer.temporalStateGradientNormByLag["lag-16-plus"].tokens <= 0 ||
+              !Number.isFinite(report.optimizer.temporalStateGradientNormByLag["lag-16-plus"].relativeToLagZero) ||
+              report.optimizer.temporalStateGradientNormByLag["lag-16-plus"].relativeToLagZero <= 0.001 ||
               report.optimizer.gradientClipNorm !== 1000 ||
               report.optimizer.gradientClippedSteps < 0 ||
               report.optimizer.gradientClippedSteps > report.optimizer.trainingSteps ||
@@ -137,13 +205,19 @@ jobs:
               report.contextSamplingAblationTestByCandidate.some((candidate,index) =>
                 candidate.priorContextSamplingStrategy !== expectedContextStrategies[index] ||
                 candidate.optimizer.gradientClipNorm !== 1000 ||
+                !Number.isFinite(candidate.optimizer.recurrentCarryRate) || candidate.optimizer.recurrentCarryRate < 0.05 || candidate.optimizer.recurrentCarryRate > 0.99 ||
+                !candidate.optimizer.temporalStateGradientNormByLag?.["lag-16-plus"] ||
+                candidate.optimizer.temporalStateGradientNormByLag["lag-16-plus"].relativeToLagZero <= 0.001 ||
                 !candidate.trainingSampling ||
-                (expectedContextStrategies.length > 1 && candidate.trainingSampling.sampledPriorContextExamples <= 0) ||
+                (expectedContextStrategies.length > 1 && candidate.trainingSampling.sampledExamples <= 0) ||
                 !candidate.testByTaskLanguageVariant ||
                 Object.keys(candidate.testByTaskLanguageVariant).length === 0 ||
                 !candidate.testByLanguageVariant ||
                 Object.keys(candidate.testByLanguageVariant).length === 0) ||
               report.contextSamplingAblationProtocol?.status !== expectedContextStatus ||
+              report.contextSamplingAblationProtocol?.effectiveInputDifferencesObserved !== (expectedContextStatus === "compared-effective-input-differences") ||
+              !Array.isArray(report.contextSamplingAblationProtocol?.inputComparisonByCandidate) ||
+              report.contextSamplingAblationProtocol.inputComparisonByCandidate.length !== expectedContextStrategies.length ||
               report.contextSamplingAblationProtocol?.parameter !== "priorContextSamplingStrategy" ||
               report.contextSamplingAblationProtocol?.selectionSplit !== "calibration" ||
               report.contextSamplingAblationProtocol?.testUsedForSelection !== false ||
@@ -157,9 +231,15 @@ jobs:
               report.memoryRetrieval.trainingConfig?.candidatePolicy !==
                 "positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant" ||
               report.memoryRetrieval.crossWorkDistractorsBySplit?.calibration < 1 ||
-              report.contextSamplingAblationProtocol?.candidates?.join(",") !== expectedContextStrategies.join(",")) {
+              [...new Set(report.contextSamplingAblationProtocol?.candidates ?? [])].join(",") !== expectedContextStrategies.join(",")) {
             throw new Error("DATA-77-only training report failed provenance, split, continuity-eligibility, or optimizer-telemetry checks.");
           }
+          console.log("## Compuerta de aceptación neuronal");
+          console.log("Resultado: " + (report.acceptanceGate.passed ? "APROBADA" : "RECHAZADA") +
+            "; tareas evaluadas: " + report.acceptanceGate.tasksEvaluated +
+            "; causas: " + report.acceptanceGate.failures.length);
+          for (const failure of report.acceptanceGate.failures) console.log("- " + failure);
+          console.log("");
           console.log("## COMPRENSIÓN-30 — entrenamiento propio DATA-77");
           console.log("");
           console.log("| Indicador | Resultado |");
@@ -220,13 +300,31 @@ jobs:
           console.log("");
           console.log("Las métricas son concordancia con supervisión débil del proyecto; no son gold humano ni comprensión certificada.");
           NODE
+      - name: Publish DATA-77 human gold review queue (references and hashes only)
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: comprension30-data77-human-gold-review-queue
+          path: ${{ runner.temp }}/comprension30-private/comprension30-data77-human-gold-review-queue.json
+          if-no-files-found: warn
+          retention-days: 14
       - name: Publish aggregate report only
+        if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
           name: comprension30-data77-neural-training-report
           path: ${{ runner.temp }}/comprension30-private/comprension30-neural-training-report.json
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 14
+      - name: Enforce neural acceptance result
+        if: ${{ always() }}
+        env:
+          TRAIN_OUTCOME: ${{ steps.train.outcome }}
+        run: |
+          if [[ "$TRAIN_OUTCOME" != "success" ]]; then
+            echo "::error::Entrenamiento o compuerta de aceptación neuronal no superados."
+            exit 1
+          fi
       - name: Remove private model checkpoint and report
         if: ${{ always() }}
         run: rm -rf -- "$RUNNER_TEMP/comprension30-private"

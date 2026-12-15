@@ -14,7 +14,7 @@ function pair(id, task, label, split, workId) {
     relationLabel: label, language: "es", variant: "es",
     provenance: {
       origin: "project-original", sourceId: "project-authored-gold-fixture",
-      workId, release: "1", licenseId: "project-owned-original",
+      workId, release: "1", licenseId: "project-created-internal",
       rightsVerified: true, purpose, split
     }
   };
@@ -217,4 +217,24 @@ test("allows a third-class decision by an independent human adjudicator", () => 
   assert.equal(report.adjudicatedDisagreements, 1);
   assert.equal(report.noRelationSupportByTaskLanguageVariant["causal/es/es"], 2);
   assert.equal(report.engineMetrics.causal.examples, 3);
+});
+
+
+test("rejects human gold with an unknown or non-project-created license", () => {
+  const model = engine();
+  const record = {
+    documentId: "unknown-license",
+    pair: {
+      ...pair("unknown-license", "causal", "cause-before", "test", "unknown-license-work"),
+      provenance: {
+        ...pair("unknown-license-provenance", "causal", "cause-before", "test", "unknown-license-work").provenance,
+        licenseId: "unknown"
+      }
+    },
+    annotations: annotations("cause-before", "cause-before")
+  };
+  assert.throws(
+    () => evaluateNarrativeNeuralRelationsAgainstIndependentHumanGold(model, [record]),
+    /project-created-internal/u
+  );
 });

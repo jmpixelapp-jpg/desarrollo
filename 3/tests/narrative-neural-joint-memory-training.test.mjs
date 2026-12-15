@@ -141,6 +141,17 @@ test("memory threshold calibration preserves baseline answerable recall, no-answ
   assert.ok(selected.answerableRecall>=base.answerableRecall-1e-12);
   assert.ok(selected.noAnswerRecall>=base.noAnswerRecall-1e-12);
 });
+test("memory threshold calibration retains baseline when no threshold preserves every guardrail",()=>{
+  const fit=[
+    {probability:0.5,answer:true},{probability:0.5,answer:false},
+    {probability:0.5,answer:true},{probability:0.5,answer:false}
+  ];
+  const perfectBaseline=[
+    {probability:0.9,answer:true},{probability:0.1,answer:false},
+    {probability:0.8,answer:true},{probability:0.2,answer:false}
+  ];
+  assert.equal(selectCalibrationThreshold(fit,perfectBaseline,0.37),0.37);
+});
 test("memory promotion fails closed unless both disjoint folds retain two queries per class",()=>{
   const calibration=Array.from({length:4},(_,index)=>{
     const item=record(index+250,"calibration");

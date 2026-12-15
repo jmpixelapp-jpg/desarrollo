@@ -216,3 +216,38 @@ export function summarizeTrainingSampleSourceCoverage(documents, training) {
     bySource
   };
 }
+
+
+/**
+ * Fail-closed gate for source families that must reach a specific optimizer.
+ * The detailed source/locale reconciliation remains the responsibility of
+ * summarizeTrainingSampleSourceCoverage; this guard makes mandatory source
+ * presence explicit and independently testable for each neural architecture.
+ */
+export function assertRequiredTrainingSources(training, requiredSourceIds, options = {}) {
+  const modelName = options.modelName ?? "modelo neuronal";
+  const minimumSamples = options.minimumSamples ?? 1;
+  if (!training || typeof training !== "object" ||
+      !training.samplesBySource || typeof training.samplesBySource !== "object" ||
+      !Array.isArray(requiredSourceIds) ||
+      !Number.isSafeInteger(minimumSamples) || minimumSamples < 1 ||
+      typeof modelName !== "string" || !modelName.trim()) {
+    throw new TypeError("Recibo, fuentes obligatorias o umbral inválidos para " + modelName + ".");
+  }
+  const uniqueSources = [...new Set(requiredSourceIds)];
+  if (uniqueSources.length !== requiredSourceIds.length ||
+      uniqueSources.some(sourceId => typeof sourceId !== "string" || !sourceId.trim())) {
+    throw new TypeError("La lista de fuentes obligatorias contiene IDs vacíos o duplicados.");
+  }
+  const missing = uniqueSources.filter(sourceId =>
+    !Number.isSafeInteger(training.samplesBySource[sourceId]) ||
+    training.samplesBySource[sourceId] < minimumSamples
+  );
+  if (missing.length > 0) {
+    throw new Error(modelName + " no consumió el mínimo de muestras exigido para las fuentes: " +
+      missing.join(", ") + ".");
+  }
+  return Object.fromEntries(uniqueSources.map(sourceId =>
+    [sourceId, training.samplesBySource[sourceId]]
+  ));
+}

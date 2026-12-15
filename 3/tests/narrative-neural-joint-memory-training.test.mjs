@@ -273,7 +273,7 @@ test("joint memory training rejects future fragments, duplicate candidates and u
   assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),duplicate,{
     retrieval:{epochs:2,allowSyntheticTestData:true},
     encoder:{bpttTokens:256,allowSyntheticTestData:true}
-  }),/anteriores a la consulta/u);
+  }),/fragmentos de memoria deben ser únicos/u);
   const crossWorkDistractor=makeRecords();
   crossWorkDistractor[0].fragments[1].sourceWorkId="independent-distractor-work";
   crossWorkDistractor[0].fragments[1].sourceSplit="train";

@@ -231,3 +231,19 @@ test("rejects unselected source/locale keys even when their recorded sample coun
     /fuente\/locale no presente en el lote/u
   );
 });
+
+test("preserves prototype-like source identifiers in source and exact-locale summaries", () => {
+  const documents = [
+    {text:"Hola",language:"es",variant:"es",split:"train",sourceId:"__proto__"},
+    {text:"Hello",language:"en",variant:"en",split:"train",sourceId:"constructor"}
+  ];
+  const report = summarizeTrainingSourceCoverage(documents);
+  assert.equal(Object.hasOwn(report.bySource,"__proto__"),true);
+  assert.equal(report.bySource["__proto__"].documents,1);
+  assert.equal(Object.hasOwn(report.bySourceAndExactLocale,"__proto__"),true);
+  assert.equal(report.bySourceAndExactLocale["__proto__"]["es/es"].documents,1);
+  assert.equal(Object.hasOwn(report.bySource,"constructor"),true);
+  assert.equal(report.bySource.constructor.documents,1);
+  assert.equal(Object.getPrototypeOf(report.bySource),Object.prototype);
+  assert.equal(Object.getPrototypeOf(report.bySourceAndExactLocale),Object.prototype);
+});

@@ -51,6 +51,22 @@ La ficha declara CC0-1.0 y textos procedentes de Project Gutenberg, Standard Ebo
 
 Es un candidato de respaldo, no una autorización automática de cada obra. Preferir registros fuente-tagged y manifiestos por obra; no consumir cachés pretokenizadas ni textos consolidados sin poder recuperar la procedencia individual.
 
+
+
+## 2.4 PluG / PluG2 — corpus histórico ucraniano con metadatos regionales
+
+**Candidato nuevo prioritario para evaluación técnica; no importado ni admitido todavía.** El artículo de datos de Shvedova y Lukashevskyi (2026) describe 42.000 textos y 58,1 millones de tokens, con metadatos por documento para autor, fecha, estilo, género, ortografía, región, fuente y publicación. El artículo informa que PluG cubre textos ucranianos publicados entre 1816 y 1954, revisados manualmente para identificar autores cuyas obras son de dominio público; advierte además de casos de autores rehabilitados póstumamente que requieren comprobación específica. PluG2 incorpora aproximadamente 15 millones de tokens adicionales en ortografía occidental Zhelekhivka, útil como evidencia histórica/ortográfica específica, no como variante BCP 47 moderna inferida.
+
+- Artículo y descripción metodológica: https://openhumanitiesdata.metajnl.com/articles/552
+- Repositorio de datos: https://github.com/Dandellionv/pluperfect_grac
+- Depósito Zenodo: https://doi.org/10.5281/zenodo.19482961
+- Licencia declarada del conjunto: **CC BY 4.0**; la importación requeriría habilitar atribución explícita y conservar cita, autor, título, URL, licencia y aviso de modificaciones.
+- Formatos descritos: textos UTF-8 individuales, metadatos PSV y XML.
+
+**Puerta de admisión propuesta:** fijar versión/revisión y hashes de archivos; leer primero solo metadatos; verificar consistencia texto↔registro; comprobar los campos de derechos/autor y excluir/quarantinar autores o registros con excepciones legales; separar PluG de PluG2 por sistema ortográfico; conservar la atribución CC BY 4.0 en cada registro; ejecutar deduplicación y partición por obra/autor antes del entrenamiento. No convertir el año de publicación por sí solo en prueba suficiente de dominio público ni equiparar Zhelekhivka a una variante regional actual.
+
+**Estado de esta revisión:** paper y ficha de repositorio consultados; **cero documentos descargados por DATA-30**, cero registros admitidos y cero muestras del optimizador. La descripción y los recuentos son datos publicados por los autores, no cobertura efectiva del proyecto.
+
 ## 3. OPUS SUMMA — auxiliar paralelo ucraniano
 
 La ficha OPUS declara CC0 y publica un corpus inglés–ucraniano.

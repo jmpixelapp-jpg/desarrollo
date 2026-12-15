@@ -45,6 +45,19 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   const names=await readdir(output);for(const name of ["data30-tokenizer.json","data30-subword-mlp.json","data30-subword-transformer.json","report.json"])assert.ok(names.includes(name));
   const info=await stat(join(output,"report.json"));if(process.platform!=="win32")assert.equal(info.mode&0o077,0);
   assert.equal(JSON.parse(await readFile(join(output,"report.json"),"utf8")).runId,r.runId);
+  assert.equal(r.checkpointing.enabled,true);
+  assert.equal(r.checkpointing.mlp.completedEpochs,1);
+  assert.equal(r.checkpointing.transformer.completedEpochs,1);
+  for(const name of ["data30-subword-mlp.epoch.json","data30-subword-transformer.epoch.json"])
+   assert.ok(names.includes(name),"each architecture must persist a private epoch checkpoint");
+  const resumed=await runData30NeuralTraining({root:ROOT,documents,targetCatalog:targets,outputDirectory:output,
+   trainingOptions:{resume:true,mlp:{epochs:2},transformer:{epochs:2}}});
+  assert.equal(resumed.report.checkpointing.resumeRequested,true);
+  assert.equal(resumed.report.checkpointing.mlp.resumedFromEpoch,1);
+  assert.equal(resumed.report.checkpointing.transformer.resumedFromEpoch,1);
+  assert.equal(resumed.report.checkpointing.mlp.completedEpochs,2);
+  assert.equal(resumed.report.checkpointing.transformer.completedEpochs,2);
+  console.log("DATA30_NEURAL_MOTOR_RESUME "+JSON.stringify(resumed.report.checkpointing));
   console.log("DATA30_NEURAL_MOTOR_RUN "+JSON.stringify({sourceDocuments:r.sourceData.documentCount,
    trainDocuments:r.targetCoverage.train.documents,validationDocuments:r.targetCoverage.validation.documents,testDocuments:r.targetCoverage.test.documents,
    mlpSamples:r.models.subwordMlp.training.samples,transformerSamples:r.models.subwordTransformer.training.samples,

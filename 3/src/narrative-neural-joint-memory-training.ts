@@ -473,6 +473,8 @@ export function trainNarrativeNeuralJointMemory(
     candidatePromotion,
     marginAblation:Object.freeze({
       signal:"top1-minus-top2-score",
+      selectionSplit:"calibration-threshold-fit-only",
+      testUsedForSelection:false,
       thresholdFitQueries:thresholdFitRecords.length,
       promotionQueries:calibrationPartition.independent?promotionEvaluationRecords.length:0,
       promotionIndependent:calibrationPartition.independent,

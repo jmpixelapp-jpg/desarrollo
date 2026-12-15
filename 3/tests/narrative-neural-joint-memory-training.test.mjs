@@ -66,6 +66,7 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(result.report.testQueries,1);
   assert.equal(result.report.encoderUpdate.sequences,8);
   assert.ok(result.report.encoderUpdate.supervisedStates>=16);
+  assert.equal(result.report.encoderUpdate.bpttTokens,256);
   assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
   assert.equal(result.retrieval.exportArtifact().encoderModelVersion,result.encoder.encoderModelVersion);
   const retrieved=result.retrieval.retrieve(result.encoder,"¿Dónde guarda Mara la llave de bronce?",[
@@ -104,6 +105,22 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   }
   assert.equal(result.report.test.queries,1);
 });
+test("memory encoder honors the configured BPTT token budget and reports truncation",()=>{
+  const model=baseEncoder();
+  const longPositive=("Mara guarda la llave de bronce en el cajón cerrado. ").repeat(80);
+  const longNegative=("Luis camina por el sendero junto al río. ").repeat(80);
+  const adapted=model.trainMemoryPairAdapter([
+    {text:longPositive,language:"es",variant:"es-ES",answer:true},
+    {text:longNegative,language:"es",variant:"es-ES",answer:false}
+  ],{epochs:1,bpttTokens:16,seed:301214});
+  assert.equal(adapted.report.bpttTokens,16);
+  assert.equal(adapted.report.truncatedSequences,2);
+  assert.throws(()=>model.trainMemoryPairAdapter([
+    {text:longPositive,language:"es",variant:"es-ES",answer:true},
+    {text:longNegative,language:"es",variant:"es-ES",answer:false}
+  ],{epochs:1,bpttTokens:8}),/Configuración de adaptación de memoria inválida/u);
+});
+
 test("joint memory retrieval resolves tied scores deterministically by candidate ID",()=>{
   const model=baseEncoder();
   const head=new NarrativeNeuralJointMemoryRetriever({

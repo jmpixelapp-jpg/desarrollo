@@ -106,3 +106,40 @@ test("rejects cross-partition story leakage before fitting the model",async()=>{
     await rm(root,{recursive:true,force:true});
   }
 });
+
+test("rejects a trained task/locale missing from a held-out split",async()=>{
+  const root=await mkdtemp(path.join(os.tmpdir(),"comprension30-relation-locale-gap-"));
+  const input=path.join(root,"pairs.jsonl");
+  try {
+    const rows=packageRows();
+    const extra=rows.filter(row=>row.provenance.split==="train").map((row,index)=>({
+      ...row,id:"mx-train-"+index,variant:"es-MX",
+      provenance:{...row.provenance,workId:"mx-"+row.provenance.workId}
+    }));
+    await writeFile(input,[...rows,...extra].map(row=>JSON.stringify(row)).join("\\n")+"\\n",{mode:0o600});
+    await assert.rejects(()=>trainNarrativeRelationsFromPrivatePackage({
+      inputPath:input,outputDirectory:path.join(root,"artifacts"),root:path.resolve(process.cwd(),"..")
+    }),/no contiene la tarea\\/idioma\\/variante entrenada: causal\\/es\\/es-MX/u);
+  } finally {
+    await rm(root,{recursive:true,force:true});
+  }
+});
+
+test("rejects a held-out locale missing one of its trained relation classes",async()=>{
+  const root=await mkdtemp(path.join(os.tmpdir(),"comprension30-relation-locale-class-gap-"));
+  const input=path.join(root,"pairs.jsonl");
+  try {
+    const rows=packageRows();
+    const extra=rows.filter(row=>!(row.provenance.split==="test"&&row.task==="causal"&&row.relationLabel==="prevent"))
+      .map((row,index)=>({
+        ...row,id:"mx-"+index,variant:"es-MX",
+        provenance:{...row.provenance,workId:"mx-"+row.provenance.workId}
+      }));
+    await writeFile(input,[...rows,...extra].map(row=>JSON.stringify(row)).join("\\n")+"\\n",{mode:0o600});
+    await assert.rejects(()=>trainNarrativeRelationsFromPrivatePackage({
+      inputPath:input,outputDirectory:path.join(root,"artifacts"),root:path.resolve(process.cwd(),"..")
+    }),/no cubre exactamente las clases de causal\\/es\\/es-MX/u);
+  } finally {
+    await rm(root,{recursive:true,force:true});
+  }
+});

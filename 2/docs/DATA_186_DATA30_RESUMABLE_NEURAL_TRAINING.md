@@ -94,3 +94,15 @@ Se endurece el smoke test del Transformer: preservar el prompt ya no basta para 
 La prueba automatizada verifica los 30 registros y exige `generatedSuffixCodepoints > 0` en todos. Esto distingue una inferencia que realmente continúa el texto de una respuesta que simplemente devuelve el prefijo. No acredita fluidez, comprensión ni calidad nativa; esas siguen requiriendo métricas y evaluación específicas.
 
 La CI de la rama determinará si el modelo experimental actual supera este gate. Si algún idioma no genera continuación, debe tratarse como un fallo real de generación, no rebajarse la comprobación.
+
+
+## DATA-194 — mínimo de continuación configurable en inferencia
+
+**Fecha:** 15 de diciembre de 2026  
+**Rama:** `data30/repair-neural-subword-ci-20261215`
+
+La inferencia del Transformer admite ahora `minTokens`, con validación de rangos para `minTokens`, `maxTokens` y temperatura. La selección de EOS se suprime hasta alcanzar el mínimo solicitado; después puede terminar normalmente. El smoke test DATA-30 solicita cuatro tokens nuevos (dentro de un máximo de ocho) para cada uno de los 30 idiomas, en lugar de aceptar una terminación inmediata después del primer token.
+
+La prueba unitaria verifica una continuación con mínimo cuatro y rechaza una configuración donde el mínimo excede el máximo. Esto mejora el control de longitud de generación; no certifica calidad lingüística, coherencia ni comprensión.
+
+La suite y el entrenamiento integral deben ejecutarse en CI para validar la modificación. No se afirma una mejora de métricas de test por este cambio.

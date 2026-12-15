@@ -120,8 +120,9 @@ test("DATA-30 loads only private, policy-validated Common Voice CC0 records into
   assert.equal(loaded.documents[0].sourceId,"mozilla-common-voice");
   assert.equal(loaded.receipt.documentsAccepted,1);
   assert.equal(loaded.receipt.evaluationSplitChanged,false);
+  const overlapText=owned.find(d=>d.baseLanguage==="en").text;
   const overlapping={...record,documentId:"mozilla-common-voice-v27-overlap",sourceRecordId:"cv-overlap",
-   text:owned.find(d=>d.baseLanguage==="en").text};
+   text:overlapText,textSha256:createHash("sha256").update(overlapText,"utf8").digest("hex")};
   await writeFile(feed,[record,overlapping].map(item=>JSON.stringify(item)).join("\n")+"\n",{mode:0o600});
   const deduped=await loadData30CommonVoiceTrainingFeed({feedPath:feed,root:ROOT,targetCatalog:targets,ownedDocuments:owned});
   assert.equal(deduped.documents.length,1);
@@ -189,7 +190,7 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
    assert.equal(balance.quotaLimitedByCorpus,
     balance.minimumAvailableSamplesPerLanguage<balance.effectiveConfiguredQuotaPerLanguage);
   }
-  assert.equal(r.trainingPolicy.externalSourcesUsed.length,0);assert.equal(r.trainingPolicy.humanGold,false);assert.equal(r.trainingPolicy.productionEligible,false);
+  assert.deepEqual(r.trainingPolicy.externalSourcesUsed,[INDICCORP_V2_SOURCE_ID+"@"+INDICCORP_V2_COMMIT]);assert.equal(r.trainingPolicy.humanGold,false);assert.equal(r.trainingPolicy.productionEligible,false);
   assert.equal(r.targetCoverage.train.baseLanguageCount,30);assert.equal(r.targetCoverage.train.exactVariantTagCount,97);
   assert.equal(r.targetCoverage.validation.exactVariantTagCount,97);assert.equal(r.targetCoverage.test.exactVariantTagCount,97);
   assert.ok(r.models.subwordMlp.training.samples>=100);assert.ok(r.models.subwordTransformer.training.samples>=100);

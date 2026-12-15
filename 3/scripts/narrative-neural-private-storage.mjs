@@ -42,6 +42,10 @@ export async function preparePrivateNarrativeArtifactDirectory(directory, reposi
   const root = await canonicalRepositoryRoot(repositoryRoot);
   const requested = resolve(directory);
   await mkdir(requested, { recursive: true, mode: 0o700 });
+  const requestedMetadata = await lstat(requested);
+  if (requestedMetadata.isSymbolicLink() || !requestedMetadata.isDirectory()) {
+    throw new TypeError("El directorio de artefactos externos debe ser un directorio real, no un enlace simbólico.");
+  }
   const canonical = await realpath(requested);
   if (isInside(root, canonical)) {
     throw new TypeError("Los checkpoints y reportes con corpus externo deben guardarse fuera del repositorio.");

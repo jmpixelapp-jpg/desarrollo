@@ -316,7 +316,7 @@ test("DATA-30 only requires source-family admission when family balancing is ena
     { language: "en", variant: "en-US", text: "A short archival account. ".repeat(20), split: "train", sourceId: "unclassified-fixture" }
   ];
   const tokenizer = trainMultilingualSubwordTokenizer(train, {
-    maxVocabulary: 100, maxMergeOperations: 4, minPairFrequency: 2
+    maxVocabulary: 300, maxMergeOperations: 4, minPairFrequency: 2
   });
   assert.doesNotThrow(() => trainNeuralSubwordLanguageModel(tokenizer, train, {
     embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 1,

@@ -17,6 +17,14 @@ export interface NarrativeNeuralRelationEvidenceResult {
   readonly targetEvidence: TextEvidence;
   readonly prediction: NarrativeNeuralRelationPrediction;
 }
+function abstainedRelationPrediction(task: NarrativeNeuralRelationTask): NarrativeNeuralRelationPrediction {
+  return Object.freeze({
+    task, label: "", confidence: 0, alternatives: Object.freeze([]),
+    abstained: true, relationPresent: null,
+    modelVersion: NARRATIVE_NEURAL_RELATION_MODEL_VERSION
+  });
+}
+
 export interface NarrativeNeuralRelationEvidenceReport {
   readonly version: "0.1.0";
   readonly projectId: string;
@@ -102,10 +110,15 @@ export function classifyNarrativeEventRelationsWithNeuralEngine(input: {
     for (const target of events) {
       if (source.id === target.id) continue;
       for (const task of NARRATIVE_NEURAL_RELATION_TASKS) {
-        const prediction = input.engine.predict(
-          task, source.evidence.excerpt, target.evidence.excerpt,
-          snapshot.language, input.variant
-        );
+        // Repeated identical event wording can identify distinct occurrences in
+        // a document, but the current pair encoder has no occurrence-position
+        // input. Abstain rather than crash or fabricate a directional relation.
+        const prediction = source.evidence.excerpt === target.evidence.excerpt
+          ? abstainedRelationPrediction(task)
+          : input.engine.predict(
+            task, source.evidence.excerpt, target.evidence.excerpt,
+            snapshot.language, input.variant
+          );
         results.push(Object.freeze({
           id: task + ":" + source.id + "->" + target.id,
           task,
@@ -135,6 +148,7 @@ export function classifyNarrativeEventRelationsWithNeuralEngine(input: {
     limitations: Object.freeze([
       "Solo se procesan eventos afirmativos ya propuestos por el analizador de señales; no se extraen eventos nuevos.",
       "Se evalúan ambas direcciones entre cada par; el orden textual no se interpreta como cronología.",
+      "Dos eventos con el mismo texto de evidencia se abstienen hasta que el encoder incorpore identidad/posición de ocurrencia.",
       "Las relaciones son hipótesis experimentales, no hechos narrativos ni cambios de canon.",
       "La falta de cabeza o de cobertura exacta idioma/variante produce abstención.",
       "La clase no-relation solo permite rechazar pares si está presente y bien aprendida; sin ejemplos negativos anotados, la cabeza cerrada fuerza una etiqueta de relación.",

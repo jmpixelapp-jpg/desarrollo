@@ -66,7 +66,7 @@ Se incorporó **Fasana-e-Ajaib — آغاز داستان** como candidato de des
 - Pin exacto: **pageId 649 / revisionId 2567**.
 - Licencia detectada: **CC-BY-SA-4.0**, coincidente con el valor predeterminado del wiki; no se presentó como una licencia específica verificada por página.
 - El informe del workflow registró 2 candidatos en 2 idiomas (árabe y urdu), cero discrepancias de licencia, sourceTextDownloaded=false, sourceRevisionHtmlDownloaded=false y trainingAuthorized=false.
-- Artefacto metadata-only: [16876787252](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49534726152/artifacts/16876787252) corresponde a la revisión previa de la página raíz; el pin de capítulo actualizado se verificó en el run #49534846202.
+- Artefacto metadata-only actualizado: [16877912595](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49534846202/artifacts/16877912595), SHA-256 `82e221216e856bd8b3285c3627b531b7fe1a782dc15372e9717dd401d9e5fee2`. El mismo run confirmó también el candidato árabe `ar-bukhala-1905` (pageId 2986 / revisionId 506357), con CC-BY-SA-4.0 y revisión de derechos todavía pendiente.
 
 ### Exclusión editorial y decisión de derechos
 

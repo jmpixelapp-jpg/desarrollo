@@ -20,7 +20,7 @@ function createWikisourceRecord({datasetVersion,languageTag,sourceRecordId,pageI
     status:"approved",languageTag,method:reviewMethod,
     reviewerReference:assistantAiReview?"assistant-ai":"native-reviewer-001",reviewedAt:"2026-12-04",
     evidenceUrl:sourceUrl,evidenceReference:"variant-review-001",
-    ...(assistantAiReview?{sourceEdition,sourceEditionLanguageTag:languageTag,confidence:"high"}:{})
+    ...(assistantAiReview?{sourceEdition,sourceEditionLanguageTag:languageTag,confidence:"high",jurisdiction:"United States",reviewBasis:"Exact source-edition metadata and per-work lexical and orthographic evidence support the declared locale."}:{})
   }:null;
   return {
     schemaVersion:"1.0.0",

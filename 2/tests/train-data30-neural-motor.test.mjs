@@ -99,6 +99,12 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.equal(r.targetCoverage.train.baseLanguageCount,30);assert.equal(r.targetCoverage.train.exactVariantTagCount,97);
   assert.equal(r.targetCoverage.validation.exactVariantTagCount,97);assert.equal(r.targetCoverage.test.exactVariantTagCount,97);
   assert.ok(r.models.subwordMlp.training.samples>=100);assert.ok(r.models.subwordTransformer.training.samples>=100);
+  for(const name of ["subwordMlp","subwordTransformer"]){
+   assert.equal(Object.keys(r.models[name].training.selectedSamplesByLanguage).length,30);
+   assert.equal(Object.keys(r.models[name].training.selectedSamplesByLocale).length,97);
+   assert.ok(Object.values(r.models[name].training.selectedSamplesByLanguage).every(n=>n>0));
+   assert.ok(Object.values(r.models[name].training.selectedSamplesByLocale).every(n=>n>0));
+  }
   assert.ok(Number.isFinite(r.models.subwordTransformer.test.bitsPerByte));assert.ok(Number.isFinite(r.models.subwordTransformer.test.perplexity));
   assert.equal(Object.keys(r.models.subwordTransformer.testByLanguage).length,30);
   assert.equal(Object.keys(r.models.subwordTransformer.testByVariant).length,97);

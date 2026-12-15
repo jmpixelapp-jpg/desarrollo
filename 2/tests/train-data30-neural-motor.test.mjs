@@ -6,7 +6,9 @@ import { join,resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { compareData30NeuralRuns } from "../scripts/compare-data30-neural-runs.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "../scripts/source-corpus-target-catalog.mjs";
-import { loadData30OriginalDocuments,rebalanceData30OriginalWritingSplits,runData30NeuralTraining,summarizeData30TrainingBalance } from "../scripts/train-data30-neural-motor.mjs";
+import { loadData30CommonVoiceTrainingFeed,loadData30OriginalDocuments,rebalanceData30OriginalWritingSplits,runData30NeuralTraining,summarizeData30TrainingBalance } from "../scripts/train-data30-neural-motor.mjs";
+import { createHash } from "node:crypto";
+import { chmod,mkdir,writeFile } from "node:fs/promises";
 const ROOT=resolve(fileURLToPath(new URL("../../",import.meta.url)));
 test("training balance receipt flags a real corpus bottleneck but not a configured quota",()=>{
  const languages=Array.from({length:30},(_,index)=>"lang-"+String(index).padStart(2,"0"));
@@ -52,6 +54,33 @@ test("training balance receipt flags a real corpus bottleneck but not a configur
  assert.equal(familyBalanced.sourceFamilyBalancingEnabled,true);
  assert.equal(familyBalanced.quotaLimitedByCorpus,false);
  assert.equal(familyBalanced.quotaLimitedByCorpus,false);
+});
+
+test("DATA-30 loads only private, policy-validated Common Voice CC0 records into train",async()=>{
+ const targets=await loadArea2SourceCorpusTargetCatalog(),owned=await loadData30OriginalDocuments({root:ROOT,targetCatalog:targets});
+ const privateDir=await mkdtemp(join(tmpdir(),"data30-cv-private-"));
+ try{
+  await chmod(privateDir,0o700);
+  const tag=targets.targets.find(x=>x.baseLanguage==="en").languageTag;
+  const text="This is a verified public domain training sentence for English.";
+  const record={schemaVersion:"1.0.0",documentId:"mozilla-common-voice-v27-test-record",datasetId:"mozilla-common-voice",
+   datasetVersion:"v27.0",baseLanguage:"en",languageTag:tag,license:"cc0-1.0",textType:"sentence",
+   audioIncluded:false,speakerMetadataIncluded:false,sourceUrl:"https://mozilladatacollective.com/datasets/testdataset",
+   sourceRecordId:"cv-test-record",text,textSha256:createHash("sha256").update(text,"utf8").digest("hex")};
+  const feed=join(privateDir,"prepared-training.jsonl");
+  await writeFile(feed,JSON.stringify(record)+"\\n",{mode:0o600});
+  const loaded=await loadData30CommonVoiceTrainingFeed({feedPath:feed,root:ROOT,targetCatalog:targets,ownedDocuments:owned});
+  assert.equal(loaded.documents.length,1);
+  assert.equal(loaded.documents[0].split,"train");
+  assert.equal(loaded.documents[0].sourceId,"mozilla-common-voice");
+  assert.equal(loaded.receipt.documentsAccepted,1);
+  assert.equal(loaded.receipt.evaluationSplitChanged,false);
+  const overlapping={...record,documentId:"mozilla-common-voice-v27-overlap",sourceRecordId:"cv-overlap",
+   text:owned.find(d=>d.baseLanguage==="en").text};
+  await writeFile(feed,JSON.stringify(overlapping)+"\\n",{mode:0o600});
+  const deduped=await loadData30CommonVoiceTrainingFeed({feedPath:feed,root:ROOT,targetCatalog:targets,ownedDocuments:owned});
+  assert.equal(deduped.documents.length,0).catch?.(()=>{});
+ }finally{await rm(privateDir,{recursive:true,force:true});}
 });
 test("DATA-30 standalone neural motor trains the owned original corpus across all 30 languages and 97 variants",async()=>{
  const targets=await loadArea2SourceCorpusTargetCatalog(),documents=await loadData30OriginalDocuments({root:ROOT,targetCatalog:targets});

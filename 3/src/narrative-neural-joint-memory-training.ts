@@ -261,7 +261,8 @@ export function trainNarrativeNeuralJointMemory(
           probability=1/(1+Math.exp(-Math.max(-40,Math.min(40,logit))));
         }else probability=positiveProbability(source,text,record.language,record.variant);
         return {id:fragment.fragmentId,probability,answer:fragment.answer};
-      }).sort((a:{id:string;probability:number;answer:boolean},b:{id:string;probability:number;answer:boolean})=>b.probability-a.probability);
+      }).sort((a:{id:string;probability:number;answer:boolean},b:{id:string;probability:number;answer:boolean})=>
+        b.probability-a.probability||(a.id<b.id?-1:a.id>b.id?1:0));
       const gold=ranked.find((item:{id:string;probability:number;answer:boolean})=>item.answer);
       const predicted=ranked[0]!.probability>=threshold;
       if(gold){

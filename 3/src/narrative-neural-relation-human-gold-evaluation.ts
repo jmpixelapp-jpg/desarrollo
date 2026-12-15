@@ -200,10 +200,16 @@ export function evaluateNarrativeNeuralRelationsAgainstIndependentHumanGold(
     const labels = trainedLabels[task]?.labels ?? [];
     invariant(labels.includes(noRelationLabel),
       "Cada cabeza evaluada debe incluir la clase no-relation para medir falsos positivos.");
-    const negativeSupport = rows.filter(pair => pair.relationLabel === noRelationLabel).length;
-    const positiveSupport = rows.length - negativeSupport;
+    const negativeRows = rows.filter(pair => pair.relationLabel === noRelationLabel);
+    const positiveRows = rows.filter(pair => pair.relationLabel !== noRelationLabel);
+    const negativeSupport = negativeRows.length;
+    const positiveSupport = positiveRows.length;
     invariant(negativeSupport > 0 && positiveSupport > 0,
       "Cada tarea/idioma/variante gold requiere pares positivos y no-relation.");
+    const negativeWorks = new Set(negativeRows.map(pair => pair.provenance.workId));
+    const positiveWorks = new Set(positiveRows.map(pair => pair.provenance.workId));
+    invariant(negativeWorks.size >= 2 && positiveWorks.size >= 2,
+      "Cada clase gold requiere soporte de al menos dos obras independientes por tarea/idioma/variante.");
     noRelationSupportByTaskLanguageVariant[key] = negativeSupport;
   }
   const metrics = engine.evaluate(accepted, "evaluation");

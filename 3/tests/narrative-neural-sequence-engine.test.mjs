@@ -615,8 +615,8 @@ test("reports real token-level differences between context sampling strategies d
   for(let group=0;group<8;group+=1){
     const workId="synthetic-context-work-"+group;
     const makeExample=(sequenceIndex,text,label)=>({
-      id:workId+"-"+sequenceIndex,task:"dialogue",text,label,language:"en",variant:"en-US",
-      provenance:{origin:"project-original",workId,documentId:workId+"-"+sequenceIndex,split:"train",purpose:"training"},
+      ...example(workId+"-"+sequenceIndex,"dialogue",label,"train",workId),
+      text,language:"en",variant:"en-US",
       continuity:{continuityId:workId,sequenceIndex}
     });
     examples.push(makeExample(0,prior,"signal-absent"));

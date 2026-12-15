@@ -83,6 +83,13 @@ No se deben etiquetar textos de un idioma base como variante regional sin eviden
 
 Se corrigió en `scripts/run-wikisource-pinned-public-seed.mjs` el campo de retorno `privateTextPath`: ahora devuelve la ruta absoluta bajo `2/.private-training-corpus/`, coherente con el directorio privado que utiliza el preparador. El orquestador ya construía la ruta esperada bajo `2/`; este cambio corrige la ruta informada por la función de adquisición para sus consumidores y diagnósticos.
 
+## Endurecimiento de resiliencia multifuente
+
+- El orquestador ahora valida el manifiesto y el JSONL Wikisource dentro del bloque aislado de esa fuente.
+- Comprueba de antemano la admisión nativa completa y los tags contra el registro 30/97.
+- Un manifiesto ausente/malformado, un staging corrupto o un registro no admitido se contabiliza como fallo de Wikisource y no impide continuar con Tatoeba CC0 si este produjo datos válidos.
+- La función de adquisición devuelve ahora la ruta privada canónica bajo `2/.private-training-corpus/`; la prueba existente comprueba ese contrato.
+
 ## Estado de validación de esta rama
 
 PR #875 se abrió para ejecutar la validación de CI. En el momento de redactar este informe, el job transversal había iniciado pero no había finalizado. Por ello, las nuevas pruebas están escritas e integradas al recolector automático, pero aún no se declara su ejecución satisfactoria.

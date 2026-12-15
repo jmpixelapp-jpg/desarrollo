@@ -188,6 +188,8 @@ export interface NarrativeNeuralSequenceArtifact {
   readonly recurrentBias: number[];
   readonly heads: Readonly<Record<string, SequenceHead>>;
   readonly decisionThresholds?: Readonly<Partial<Record<NarrativeNeuralTask, number>>>;
+  /** Class-prior correction for heads retrained on a post-adaptation dataset. */
+  readonly headClassLossWeights?: Readonly<Record<string,number>>;
   readonly training: NarrativeNeuralSequenceTrainingReport;
   readonly headCompatibility?: "compatible" | "requires-retraining";
 }
@@ -743,7 +745,35 @@ export class NarrativeNeuralSequenceEngine {
       heads[task]={labels,weights:labels.map(()=>Array.from({length:artifact.hiddenSize},()=> (random()*2-1)*0.04)),
         bias:new Array<number>(labels.length).fill(0)};
     }
-    const taskWeights=artifact.training.taskLossWeights,classWeights=artifact.training.classLossWeights;
+    const taskCounts:Record<string,number>={},labelCounts:Record<string,number>={};
+    for(const example of examples){
+      taskCounts[example.task]=(taskCounts[example.task]??0)+1;
+      const key=example.task+":"+example.label;labelCounts[key]=(labelCounts[key]??0)+1;
+    }
+    const totalExamples=examples.length;
+    const rawTaskWeights=Object.fromEntries(Object.entries(taskCounts).map(([task,count])=>
+      [task,Math.sqrt(totalExamples/(NARRATIVE_NEURAL_SEQUENCE_TASKS.length*count))]));
+    const meanTaskWeight=Object.entries(rawTaskWeights).reduce((sum,[task,weight])=>
+      sum+taskCounts[task]!*weight,0)/totalExamples;
+    const taskWeights=Object.fromEntries(Object.entries(rawTaskWeights).map(([task,weight])=>
+      [task,weight/meanTaskWeight]));
+    const classWeights:Record<string,number>={};
+    for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
+      const headLabels=heads[task]!.labels;
+      const exponent=artifact.training.classLossWeightExponentByTask[task]??artifact.training.classLossWeightExponent;
+      const uncappedRaw=Object.fromEntries(headLabels.map(label=>{
+        const key=task+":"+label;
+        return [key,Math.pow(taskCounts[task]!/(headLabels.length*labelCounts[key]!),exponent)];
+      }));
+      const maximumRaw=Math.max(...Object.values(uncappedRaw));
+      const minimumAllowed=maximumRaw/NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO;
+      const raw=Object.fromEntries(Object.entries(uncappedRaw).map(([key,weight])=>
+        [key,Math.max(weight,minimumAllowed)]));
+      const mean=headLabels.reduce((sum,label)=>{
+        const key=task+":"+label;return sum+labelCounts[key]!*raw[key]!;
+      },0)/taskCounts[task]!;
+      for(const label of headLabels){const key=task+":"+label;classWeights[key]=raw[key]!/mean;}
+    }
     let finalLoss=0,gradientNormSum=0,maximumGradientNorm=0,gradientClippedSteps=0,gradientSteps=0;
     for(let epoch=0;epoch<epochs;epoch+=1){
       const order=examples.map((_,index)=>index);
@@ -805,7 +835,7 @@ export class NarrativeNeuralSequenceEngine {
     const {decisionThresholds:discardedThresholds,...artifactWithoutOldThresholds}=artifact;
     void discardedThresholds;
     const updated=new NarrativeNeuralSequenceEngine({...artifactWithoutOldThresholds,heads,
-      headCompatibility:"compatible"});
+      headClassLossWeights:Object.freeze(classWeights),headCompatibility:"compatible"});
     return Object.freeze({engine:updated,report});
   }
 
@@ -1180,7 +1210,7 @@ export class NarrativeNeuralSequenceEngine {
     const head=this.#artifact.heads[task];invariant(head,"No existe cabeza entrenada para "+task+".");
     const probabilities=correctClassWeightedProbabilities(head.labels,
       head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*state.hiddenState[h]!,head.bias[i]!)),
-      task,this.#artifact.training.classLossWeights);
+      task,this.#artifact.headClassLossWeights??this.#artifact.training.classLossWeights);
     const alternatives=head.labels.map((label,i)=>({label,probability:probabilities[i]!}))
       .sort((a,b)=>b.probability-a.probability||(a.label<b.label?-1:a.label>b.label?1:0));
     const best=alternatives[0]!;
@@ -1313,7 +1343,7 @@ export class NarrativeNeuralSequenceEngine {
       const state = this.advanceMemory(memoryText, example.language, example.variant);
       const probabilities = correctClassWeightedProbabilities(head.labels,head.weights.map((row, index) =>
         row.reduce((sum, weight, hiddenIndex) => sum + weight * state.hiddenState[hiddenIndex]!, head.bias[index]!)),
-        example.task,this.#artifact.training.classLossWeights);
+        example.task,this.#artifact.headClassLossWeights??this.#artifact.training.classLossWeights);
       const taskScores = scores.get(example.task) ?? [];
       taskScores.push({ probability: probabilities[positiveIndex]!, positive: example.label === positiveLabel });
       scores.set(example.task, taskScores);

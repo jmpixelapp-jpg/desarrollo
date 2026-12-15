@@ -336,9 +336,14 @@ function projectWeakRecord(index,split){
   };
 }
 test("project-original weak retrieval updates the recurrent encoder only with explicit weak-label opt-ins",()=>{
+  const calibrationRecords=Array.from({length:8},(_,index)=>{
+    const item=projectWeakRecord(8+index,"calibration");
+    if(index%2===1)item.fragments.forEach(fragment=>{fragment.answer=false;});
+    return item;
+  });
   const records=[
     ...Array.from({length:8},(_,index)=>projectWeakRecord(index,"train")),
-    projectWeakRecord(8,"calibration"),projectWeakRecord(9,"test")
+    ...calibrationRecords,projectWeakRecord(16,"test")
   ];
   const result=trainNarrativeNeuralJointMemory(baseEncoder(),records,{
     allowWeakLabels:true,

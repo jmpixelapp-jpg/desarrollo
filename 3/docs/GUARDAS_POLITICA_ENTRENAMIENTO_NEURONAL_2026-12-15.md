@@ -60,3 +60,18 @@ Por tanto, las pruebas nuevas de Área 3 sí quedaron ejecutadas dentro de la su
 - `src/narrative-neural-external-package.ts` conserva los contratos de tipos, pero sus validadores fallan cerrados. Se reemplazaron las pruebas de admisión/procesamiento externo por regresiones de bloqueo; no se mantienen textos de terceros en fixtures.
 - Los workflows `comprension30-external-narrative-training.yml` y `comprension30-private-external-training.yml` ya estaban deshabilitados a nivel de job (`if: false`). Se mantiene ese estado. El workflow DATA-77 incorpora un preflight explícito que rechaza cualquier variable de paquete externo y sigue entrenando únicamente datos originales propios.
 - El workflow DATA-77 se amplió para activarse ante cambios en estas guardas y pruebas. La ejecución de entrenamiento aún debe observarse sobre el HEAD final; no se declara entrenamiento nuevo hasta que complete.
+
+
+## Resultado del entrenamiento DATA-77 y validación integral — 2026-12-15
+
+- DATA-77 RNN 0.7.0, workflow #49536495049: success. 1.940 escritos originales; 7.304 train; 3.352 calibration; 18.296 test; 0 ejemplos externos; 30 idiomas/97 variantes. El checkpoint privado se eliminó tras publicar solo el informe agregado #16876254313.
+- La telemetría ahora incluye historial previo: 457 grupos, 3.648 ejemplos con contexto previo, 92.736 tokens previos y 89.416 retenidos; 272 ejemplos truncaron historial. Cobertura agregada 98,70%.
+- La ablación de muestreo no mostró mejora: recent-tail-v1 y global-plus-recent-v2 produjeron exactamente los mismos scores de calibración y F1 positivo en las ocho tareas. Se conservó recent-tail-v1.
+- El F1 positivo de memoria fue 0 en test (85 positivos weak-label, cero verdaderos positivos). La recuperación obtuvo NLL 0,7223 frente a baseline 1,9954, pero empeoró ligeramente query accuracy, balanced accuracy, answerable recall, top-1 y MRR. No hay victoria global.
+- Gold humano=false; evaluación diagnóstica weak-label; productionEligible=false. No promover ni distribuir checkpoint.
+- Verificación: Área 3 #49536403463 success (3.053 pruebas); Área 2→3 #49536902756 success (1.598 + 3.054 pruebas y 19 contratos); integración transversal #49536902853 success (2.445 + 1.598 + 3.054 pruebas, 9 gates de política y 34 contratos).
+- El inventario de Área 2 mantiene 50 páginas, 39 obras y 30 idiomas; el adaptador que transfería texto externo a Área 3 permanece deshabilitado.
+
+## Bloqueos de capacidad restantes
+
+El entrenamiento disponible solo tiene continuidad ordenada entre párrafos/turnos de un mismo documento; no demuestra memoria de capítulos. El clasificador weak-label de memoria no recupera positivos y no existe gold humano independiente suficiente. La finalización de comprensión narrativa robusta requiere resolver esos bloqueos con datos originales admitidos y evaluación humana, no con corpus externos ni etiquetas sintéticas.

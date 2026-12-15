@@ -19,7 +19,7 @@ const keysOf = (value,count,label) => {
 };
 function validateReport(report,label) {
   if (!obj(report) || report.schemaVersion !== "1.0.0" ||
-      report.status !== "experimental-trained-owned-original-corpus-only") fail(label + " is not a supported DATA-30 neural report.");
+      !["experimental-trained-owned-original-corpus-only","experimental-trained-owned-original-plus-approved-external-training"].includes(report.status)) fail(label + " is not a supported DATA-30 neural report.");
   const identity = report.evaluationIdentity;
   if (!obj(identity) || !/^[a-f0-9]{64}$/u.test(identity.testSplitFingerprint ?? "") ||
       identity.method !== "sha256 of sorted held-out document IDs, exact locale tags and normalized text hashes" ||

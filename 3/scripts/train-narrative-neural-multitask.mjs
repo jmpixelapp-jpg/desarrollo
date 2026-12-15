@@ -257,7 +257,8 @@ const memoryTrainingConfig=Object.freeze({
   thresholdCalibration:"query-level-positive-f2-negative-f1",
   candidatePolicy:"positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant",
   trainingSplitOnly:true,
-  calibrationUsedOnlyForThreshold:true,testUsedForGradientUpdates:false
+  calibrationUsedForThresholdAndInSamplePromotionScreen:true,
+  calibrationMetricsAreInSample:true,testUsedForGradientUpdates:false
 });
 let memoryTraining=null;
 if(memoryTrainRecords.length>=2&&memoryTrainingPositiveQueries>0&&

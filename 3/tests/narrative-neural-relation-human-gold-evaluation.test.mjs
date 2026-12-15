@@ -53,18 +53,26 @@ test("evaluates relation predictions against two independent human annotations",
     annotations: annotations("cause-before", "cause-before")
   },{
     documentId: "gold-document-2",
-    pair: pair("gold-none-1", "causal", "no-relation", "test", "gold-work-2"),
+    pair: pair("gold-causal-2", "causal", "cause-before", "test", "gold-work-2"),
+    annotations: annotations("cause-before", "cause-before")
+  },{
+    documentId: "gold-document-3",
+    pair: pair("gold-none-1", "causal", "no-relation", "test", "gold-work-3"),
+    annotations: annotations("no-relation", "no-relation")
+  },{
+    documentId: "gold-document-4",
+    pair: pair("gold-none-2", "causal", "no-relation", "test", "gold-work-4"),
     annotations: annotations("no-relation", "no-relation")
   }];
   const report = evaluateNarrativeNeuralRelationsAgainstIndependentHumanGold(model, records);
   assert.equal(report.goldEvaluation, true);
   assert.equal(report.productionEligible, false);
-  assert.equal(report.submittedRecords, 2);
-  assert.equal(report.acceptedRecords, 2);
-  assert.equal(report.engineMetrics.causal.examples, 2);
-  assert.equal(report.noRelationSupportByTaskLanguageVariant["causal/es/es"], 1);
+  assert.equal(report.submittedRecords, 4);
+  assert.equal(report.acceptedRecords, 4);
+  assert.equal(report.engineMetrics.causal.examples, 4);
+  assert.equal(report.noRelationSupportByTaskLanguageVariant["causal/es/es"], 2);
   assert.equal(report.agreementByTask.causal.observedAgreement, 1);
-  assert.equal(report.agreementByTaskLanguageVariant["causal/es/es"].examples, 2);
+  assert.equal(report.agreementByTaskLanguageVariant["causal/es/es"].examples, 4);
 });
 test("excludes unresolved disagreements and requires a third-person adjudication", () => {
   const model = engine();
@@ -92,16 +100,21 @@ test("excludes unresolved disagreements and requires a third-person adjudication
       documentId: "gold-none",
       pair: pair("gold-none", "causal", "no-relation", "test", "gold-work-none"),
       annotations: annotations("no-relation", "no-relation")
+    },
+    {
+      documentId: "gold-none-2",
+      pair: pair("gold-none-2", "causal", "no-relation", "test", "gold-work-none-2"),
+      annotations: annotations("no-relation", "no-relation")
     }
   ];
   const report = evaluateNarrativeNeuralRelationsAgainstIndependentHumanGold(model, records);
-  assert.equal(report.acceptedRecords, 3);
+  assert.equal(report.acceptedRecords, 4);
   assert.equal(report.adjudicatedDisagreements, 1);
   assert.equal(report.unresolvedDisagreements, 1);
   assert.equal(report.excludedRecords, 1);
-  assert.equal(report.engineMetrics.causal.examples, 3);
-  assert.equal(report.agreementByTask.causal.examples, 4);
-  assert.equal(report.noRelationSupportByTaskLanguageVariant["causal/es/es"], 1);
+  assert.equal(report.engineMetrics.causal.examples, 4);
+  assert.equal(report.agreementByTask.causal.examples, 5);
+  assert.equal(report.noRelationSupportByTaskLanguageVariant["causal/es/es"], 2);
 });
 test("rejects non-original, synthetic, duplicate and training-leaked gold records", () => {
   const model = engine();
@@ -196,6 +209,11 @@ test("allows a third-class decision by an independent human adjudicator", () => 
       annotations: annotations("cause-before", "cause-before")
     },
     {
+      documentId: "third-class-positive-2",
+      pair: pair("third-class-positive-2", "causal", "cause-before", "test", "third-class-work-positive-2"),
+      annotations: annotations("cause-before", "cause-before")
+    },
+    {
       documentId: "third-class-adjudicated",
       pair: pair("third-class-adjudicated", "causal", "cause-before", "test", "third-class-work-adjudicated"),
       annotations: annotations("cause-before", "prevent"),
@@ -213,10 +231,10 @@ test("allows a third-class decision by an independent human adjudicator", () => 
     }
   ];
   const report = evaluateNarrativeNeuralRelationsAgainstIndependentHumanGold(model, records);
-  assert.equal(report.acceptedRecords, 3);
+  assert.equal(report.acceptedRecords, 4);
   assert.equal(report.adjudicatedDisagreements, 1);
   assert.equal(report.noRelationSupportByTaskLanguageVariant["causal/es/es"], 2);
-  assert.equal(report.engineMetrics.causal.examples, 3);
+  assert.equal(report.engineMetrics.causal.examples, 4);
 });
 
 

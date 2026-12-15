@@ -196,3 +196,40 @@ Nueva consulta del job de [DATA-30 fresh Tatoeba CC0 neural training #4950408055
 ### Conclusión verificable
 
 La corrección del test quedó validada y la integración automatizada de DATA-30/Folder 2 está estable en estas ejecuciones. No se declara finalizado el entrenamiento externo ni se atribuyen muestras, mejoras o cobertura efectiva al optimizador hasta que termine el job y pase su reconciliación de recibos y evaluación held-out.
+
+
+## Resultado final de entrenamiento externo DATA-30 — 2026-12-15
+
+La ejecución [DATA-30 fresh Tatoeba CC0 neural training #49504080557](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49504080557), sobre el commit `031d1b3e9ab91d4d57a15bedb934494b1611ee9b`, terminó con **success** en los 12 pasos, incluida la adquisición, entrenamiento, verificación de consumo, publicación de checkpoints/informe agregado y limpieza de textos y artefactos temporales privados.
+
+El artefacto agregado publicado es `data30-tatoeba-cc0-neural-2026-12-12` (3.574.238 bytes; SHA-256 `b0ef8a427a26829ec7dec2abd4dcd5557f23baa2e54460e4749165814c40e527`). Se inspeccionó su informe JSON; no se publican textos fuente.
+
+### Consumo real acreditado
+
+- Documentos de entrenamiento contabilizados en el informe: **102.146**, con **14.065.954 puntos de código Unicode**, cubriendo los **30 idiomas base y las 97 etiquetas de variante** del catálogo.
+- Muestras que llegaron al optimizador del modelo de caracteres: **94.175**. El recibo concilia por fuente y por combinación idioma/variante.
+- Tatoeba CC0: **86.970 documentos preparados** en 20 idiomas, licencia CC0-1.0; **931 muestras** efectivamente consumidas por el modelo de caracteres.
+- Wikimedia Wikisource: **47 documentos preparados** en 30 idiomas; **1.675 muestras** consumidas.
+- AI4Bharat IndicCorpV2: **13.607 documentos preparados** en bengalí, hindi, tamil y urdu; **214 muestras** consumidas.
+- El modelo BPE-MLP y el BPE Transformer también completaron sus tres épocas; el informe registra fingerprints de ambos checkpoints.
+- El corpus MOT no se incorporó: quedó `skipped-optional-source-gate`, con clase agregada `release-api-unavailable`. No se cuenta como fuente entrenada.
+
+**Distinción importante:** 102.146 es el inventario de documentos de entrenamiento agregado, no el número de muestras del optimizador. La mayor parte de los documentos Tatoeba preparados no aparece como muestra consumida en el recibo final. La adquisición fue amplia, pero la dosis efectiva externa al modelo de caracteres fue reducida: 2.820 muestras externas frente a 91.355 de corpus original del proyecto. El siguiente ciclo debe elevar la cuota efectiva y no limitarse a descargar más material.
+
+### Evaluación reservada del candidato seleccionado
+
+- Held-out: **5.000 muestras**, cross-entropy **3,502037**, perplexity **33,182976**, exactitud del siguiente carácter **0,1944**, 51 objetivos desconocidos, **3,037376 bits/byte**.
+- Macro por idioma: 30 grupos; cross-entropy media **3,383398**, perplexity media **67,394373**, exactitud media **0,206510**.
+- Se evaluaron 30 idiomas y 97 variantes; la selección de candidato se hizo con calibración, no con el held-out.
+- Los resultados muestran debilidad clara en escritura CJK: exactitud del siguiente carácter en held-out: japonés **0,046875**, tailandés **0,03125**, chino **0,085938**; coreano **0,203125**. Esto prioriza expansión y dosis CJK, además de cobertura de fuentes ausentes.
+- Generación y evaluación permanecen experimentales. El propio informe marca `humanGold=false`, `productionEligible=false` y `rawTextPublished=false`. No se declara comprensión semántica ni aptitud de producción.
+
+### Próximas correcciones DATA-30
+
+1. Aumentar el presupuesto de muestras externas realmente entregadas al optimizador, con límites equilibrados por idioma/variante y sin desplazar el corpus original.
+2. Investigar por qué Tatoeba aporta 931 muestras pese a 86.970 documentos preparados y elevar la cobertura de los diez idiomas base que no aparecen en su conjunto preparado.
+3. Corregir la disponibilidad de Wikisource/MOT de forma segura y reproducible; no desactivar el control de licencia ni exigir secretos privados.
+4. Priorizar japonés, tailandés y chino mediante más material con licencia verificada y pruebas de segmentación/tokenización específicas.
+5. Comparar cada nuevo candidato con esta evaluación reservada fija y publicar sólo métricas agregadas; no declarar mejora si no supera el baseline bajo el mismo protocolo.
+
+Este resultado acredita entrenamiento experimental real con consumo de tres fuentes externas y artefactos generados, pero **DATA-30 no está terminado**: la dosis externa efectiva, el equilibrio por idioma/variante y el rendimiento en CJK siguen siendo limitaciones medibles.

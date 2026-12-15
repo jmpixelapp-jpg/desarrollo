@@ -1,0 +1,32 @@
+# Guardas de política del entrenamiento neuronal — 2026-12-15
+
+**Área:** COMPRENSIÓN-30  
+**Rama:** `main`  
+**Política aplicable:** adenda operativa de 2026-12-12 en `PROJECT_PERMISSIONS.md` y `docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md`.
+
+## Cambio implementado
+
+Se alinearon las rutas ejecutables del entrenamiento neuronal con la política vigente:
+
+- `scripts/train-narrative-neural-relations.mjs` exporta y ejecuta `assertComprehension30TrainingDataPolicy` antes de particionar o entrenar el paquete.
+- `src/narrative-neural-relation-pair-engine.ts` rechaza `external-corpus` también en el motor directamente invocable, para evitar eludir la guarda del script.
+- El entrenador privado solo admite `project-original`; rechaza fuentes externas, fixtures sintéticos y filas sin procedencia admitida.
+- Se añadieron pruebas para permitir datos `project-original`, rechazar `external-corpus`, rechazar `synthetic-test`, rechazar paquetes vacíos/malformados y comprobar el rechazo directo del motor.
+
+## Evidencia Git
+
+- `dac7377f7b6163ae2ddd0def4a2a7a94af57f566` — guarda en el entrenador privado.
+- `540782f99f9edac2ae09600b0e49cfb061a92bf6` — pruebas de política del entrenador.
+- `24e9dfbd1b51d9a4ecc978d0914453a247ee1925` — guarda dentro del motor neuronal.
+- `abadaa5e96b59547b1a02c2039c8b085cbbf0f3d` — prueba del rechazo directo del motor.
+
+## Estado de verificación
+
+- Los cuatro archivos de implementación/prueba se volvieron a leer desde `main`; las guardas y los tests añadidos están presentes.
+- La consulta de GitHub Actions para los eventos `push` y `pull_request` del último commit no devolvió una ejecución asociada. Por tanto, **estas nuevas pruebas todavía no se declaran ejecutadas**.
+- La integración Área 2→3 #49532639131, anterior a estos cambios, completó su job consumidor/productor con `success`; no valida los commits de esta adenda.
+- No se ejecutó entrenamiento, no se generó checkpoint y no se publicaron datos.
+
+## Límite de capacidad
+
+Este cambio es una corrección de gobernanza técnica, no una mejora demostrada de comprensión narrativa. El motor de relaciones existente sigue siendo un modelo de pares de eventos; no acredita comprensión de documentos completos, ni competencia lingüística 30/97. La disponibilidad de datos originales del proyecto admitidos y la evaluación controlada siguen siendo dependencias para el entrenamiento de producción.

@@ -91,7 +91,7 @@ function summarizeTrainingBalance(training){
   maximumAvailableSamplesPerLanguage:maximum,
   languagesAtMinimumAvailability:entries.filter(([,count])=>count===minimum).map(([language])=>language),
   languagesAtMaximumAvailability:entries.filter(([,count])=>count===maximum).map(([language])=>language),
-  quotaLimitedByCorpus:minimum<training.commonLanguageSampleQuota,
+  quotaLimitedByCorpus:minimum<Math.min(training.configuredPerLanguageSampleLimit,training.globalLanguageSampleBudget),
   configuredPerLocaleSampleLimit:training.configuredPerLocaleSampleLimit,
   configuredPerLanguageSampleLimit:training.configuredPerLanguageSampleLimit,
   configuredPerDocumentSampleLimit:training.configuredPerDocumentSampleLimit

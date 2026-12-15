@@ -100,6 +100,18 @@ export function buildNeuralTrainingGapReport(manifest, catalog, options = {}) {
     a.variant.localeCompare(b.variant) || a.task.localeCompare(b.task) || a.label.localeCompare(b.label));
 
   const summarize = map => Object.fromEntries([...map].sort((a, b) => a[0].localeCompare(b[0])));
+  const localeAcquisitionPriority = [...exactLocaleStats]
+    .map(([exactLocale, stats]) => ({
+      exactLocale,
+      language: exactLocale.split("|", 1)[0],
+      variant: exactLocale.slice(exactLocale.indexOf("|") + 1),
+      ...stats,
+      incompleteCells: stats.expectedCells - stats.completeCells
+    }))
+    .sort((a, b) => b.incompleteCells - a.incompleteCells ||
+      b.missingIndependentWorks - a.missingIndependentWorks ||
+      b.missingExamples - a.missingExamples ||
+      a.exactLocale.localeCompare(b.exactLocale));
   return {
     schemaVersion: "data30-neural-training-gap-report/1.0.0",
     status: gaps.length ? "coverage-gaps-found" : "minimum-support-met-for-all-target-cells",
@@ -108,7 +120,7 @@ export function buildNeuralTrainingGapReport(manifest, catalog, options = {}) {
     support: { expectedCells, completeCells, incompleteCells: gaps.length, completionRate: expectedCells ? completeCells / expectedCells : 0 },
     gaps,
     byLanguage: summarize(languageStats),
-    byExactLocale: summarize(exactLocaleStats),
+    byExactLocale: summarize(exactLocaleStats),\n    localeAcquisitionPriority,
     byTask: summarize(taskStats),
     bySplit: summarize(splitStats),
     interpretation: "Coverage support is an acquisition/training sufficiency diagnostic, not a language-competence or human-gold claim.",

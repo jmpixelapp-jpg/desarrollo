@@ -216,3 +216,16 @@ test("stratified memory sampling handles empty, one-class and tiny limits",()=>{
   assert.throws(()=>sampleNarrativeWeakMemoryRecords([], -1),/límite de muestreo/u);
 });
 
+
+test("stratified sampler uses an odd slot only when both classes retain coverage",()=>{
+  const sampled=sampleNarrativeWeakMemoryRecords([
+    {answerable:true,id:"p0"},{answerable:false,id:"n0"},
+    {answerable:true,id:"p1"},{answerable:false,id:"n1"},
+    {answerable:true,id:"p2"},{answerable:false,id:"n2"},
+    {answerable:true,id:"p3"},{answerable:false,id:"n3"}
+  ],3);
+  assert.equal(sampled.length,3);
+  assert.equal(sampled.filter(x=>x.answerable).length,2);
+  assert.equal(sampled.filter(x=>!x.answerable).length,1);
+});
+

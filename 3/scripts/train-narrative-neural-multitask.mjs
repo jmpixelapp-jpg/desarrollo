@@ -254,7 +254,7 @@ const memoryTrainingConfig=Object.freeze({
   epochs:8,retrievalLearningRate:0.005,encoderLearningRate:0.0003,gradientClipNorm:5,bpttTokens:256,seed:301214,
   labelSource:"project-original-weak-lexical-anchor",
   queryUnit:"ordered-paragraph-or-dialogue-turn",
-  thresholdCalibration:"query-level-positive-f2-negative-f1",
+  thresholdCalibration:"work-disjoint-fit-preserves-answerable-recall-no-answer-recall-and-accuracy;positive-f2-negative-f1",
   calibrationPartitionStrategy:"deterministic-work-hash-stratified-half-split-v3",
   calibrationMinimumQueriesPerClassPerFold:2,
   promotionEvaluation:"independent-calibration-holdout-only;fail-closed-on-insufficient-support",

@@ -29,3 +29,23 @@
 ## Próxima condición de cierre
 
 Esperar el resultado del job y comprobar, en este orden: adquisición completa; contrato y procedencia de cada fuente; conteos reales del feed por idioma/tag/fuente; entrenamiento autoregresivo; evaluación held-out antes/después; limpieza de staging. Si una fuente falla, el informe debe conservar el motivo y no contabilizarla como consumida.
+
+
+## Seguimiento adicional — verificación CI y bloqueo de integración
+
+Consulta posterior de GitHub Actions:
+
+- [Area 2-3 narrative integration #49501578154](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49501578154): **success**. Construcción de Folder 2, auditoría de unión de corpus externo, preparación/auditoría de intake y suite de pruebas de Folder 2 completadas.
+- [Area 2-3 narrative integration #49501681670](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49501681670): **success**.
+- [DATA-30 fresh Tatoeba CC0 neural training #49500730335](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49500730335), rama colaborativa `data30/cjk-wikisource-expansion-20261215`: seguía en ejecución; Tatoeba descargado/preparado y adquisición Wikisource en curso en la última observación. No se atribuye entrenamiento ni consumo al optimizador.
+- [DATA-30 autoregressive neural LM smoke #49500911900](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49500911900), misma rama colaborativa: pendiente; no se declara como entrenamiento completado.
+- El workflow principal `COMPRENSIÓN-30 Wikisource rights gate and neural training` fue omitido (`skipped`) en los pushes observados. Su definición contiene un guard `if: ${{ false }}`; por ello, la ruta principal no ejecuta adquisición/entrenamiento externo. Esta configuración está fuera de `2/` y no se modificó para respetar el alcance solicitado.
+- La validación del entrenamiento DATA-77 del motor narrativo produjo un fallo posterior a la etapa de entrenamiento en el control de procedencia/telemetría; pertenece al workflow del motor de otra área y no se presenta como una prueba DATA-30 superada.
+
+## Resultado de esta tanda
+
+**Correcto:** CI de integración de Folder 2 y suite de pruebas asociada pasan en las ejecuciones citadas.
+
+**Pendiente real:** demostrar que Tatoeba + Wikisource (y otras fuentes elegibles) llegan al optimizador BPE/Transformer, que sus contadores por fuente/idioma/variante concilian y que hay mejora en el mismo test reservado. El código del entrenador ya admite Tatoeba mediante `COMPRENSION30_TATOEBA_PREPARED` + recibo y Wikisource mediante `COMPRENSION30_EXTERNAL_PACKAGE`; la ejecución de esa combinación no está acreditada todavía.
+
+**Restricción de colaboración:** las ejecuciones de adquisición/entrenamiento señaladas pertenecen a la rama colaborativa `data30/cjk-wikisource-expansion-20261215`. No se reescribió ni se canceló esa rama o sus ejecuciones.

@@ -76,3 +76,20 @@ El entrenamiento sigue sin cerrar:
 El informe agregado externo fechado 2026-12-08 registra una unión de presencia de corpus para los 30 idiomas base, pero no prueba cobertura de 97 variantes ni corpus narrativo equilibrado. En ese snapshot, MASSIVE aporta 479.109 ejemplos de clasificación de intención para 28 idiomas base (no cs/uk); Tatoeba registra 86.954 documentos en 20 idiomas, con 15 de bajo volumen y 10 ausentes. Esos números son evidencia histórica del recibo del 8 de diciembre, no una medición nueva ni prueba de que esos documentos se consumieron en el entrenamiento autoregresivo actual.
 
 **Conclusión operativa:** integración técnica aprobada; adquisición multifuente y consumo por optimizadores aún sin recibo final. No se declara completado DATA-30, cobertura 30/97, comprensión ni mejora del modelo hasta obtener el artefacto de entrenamiento y sus métricas held-out.
+
+## Resultado final del smoke autoregresivo — 2026-12-15 10:09 UTC
+
+La ejecución [DATA-30 autoregressive neural LM smoke training #49513176095](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49513176095) terminó con **success**. El job completó entrenamiento, verificación de calibración/evaluación held-out y generación, y eliminó los artefactos temporales privados al finalizar.
+
+Recibo resumido impreso por el propio job:
+
+- Modelo experimental: `0.3.0`; 15.129 documentos de entrenamiento y 191 de calibración.
+- Dos candidatos comparados con calibración; el seleccionado obtuvo macro cross-entropy **3,3234**, macro unknown-target rate **0,293 %** y exactitud del siguiente carácter **22,15 %** en calibración.
+- Held-out: 5.000 muestras, cross-entropy **3,4687**, perplexity **32,0957**, exactitud del siguiente carácter **19,82 %**, 40 objetivos desconocidos y **3,0085 bits/byte**.
+- El job verificó 30 idiomas base y 97 pares idioma-variante tanto para calibración como para evaluación; comprobó generación en los 30 idiomas.
+- En el recibo de este smoke, la única fuente externa adicional de entrenamiento fue `ai4bharat-indiccorp-v2-5k`, declarada train-only. DATA-77 aporta desarrollo/calibración/held-out según la partición documentada. No es una ejecución del corpus Tatoeba + Wikisource completo.
+- `humanGold=false`, `productionEligible=false`, `rawTextPublished=false`. La generación corta por idioma y el score de siguiente carácter no demuestran comprensión semántica, calidad humana ni preparación para producción.
+
+El job no publicó artefactos persistentes: los resultados se conservaron en los logs y los temporales se eliminaron explícitamente. La ejecución independiente [DATA-30 fresh Tatoeba CC0 neural training #49513719300](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49513719300) seguía **pending** y sin job asignado al consultar; por tanto, no se afirma aún que los optimizadores BPE/Transformer hayan consumido Tatoeba y Wikisource con éxito.
+
+**Lectura:** el smoke prueba que el pipeline experimental autoregresivo puede entrenar, seleccionar hiperparámetros con calibración separada, evaluar held-out y producir texto de prueba para los 30 idiomas. Es una comprobación técnica acotada, no la finalización de DATA-30.

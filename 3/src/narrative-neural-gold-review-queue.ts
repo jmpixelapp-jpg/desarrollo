@@ -15,8 +15,8 @@ export type NarrativeNeuralGoldReviewUsage =
 export interface NarrativeNeuralGoldReviewDecision {
   readonly reviewerId: string;
   readonly label: NarrativeNeuralGoldReviewLabel;
-  readonly evidenceStart: number;
-  readonly evidenceEnd: number;
+  readonly evidenceStartCodePoint: number;
+  readonly evidenceEndCodePoint: number;
   readonly reviewedAt: string;
 }
 
@@ -33,7 +33,7 @@ export interface NarrativeNeuralGoldReviewQueueItem {
   readonly release: string;
   readonly licenseId: string;
   readonly sourceTextHash: string;
-  readonly sourceTextLength: number;
+  readonly sourceTextCodePointLength: number;
   readonly continuityId?: string;
   readonly sequenceIndex?: number;
   readonly weakLabel: NarrativeNeuralGoldReviewLabel;
@@ -96,9 +96,9 @@ function validateDecision(decision: NarrativeNeuralGoldReviewDecision, textLengt
   invariant(decision && typeof decision === "object" &&
     typeof decision.reviewerId === "string" && decision.reviewerId.trim().length > 0 &&
     isGoldLabel(decision.label) &&
-    Number.isSafeInteger(decision.evidenceStart) && decision.evidenceStart >= 0 &&
-    Number.isSafeInteger(decision.evidenceEnd) && decision.evidenceEnd > decision.evidenceStart &&
-    decision.evidenceEnd <= textLength &&
+    Number.isSafeInteger(decision.evidenceStartCodePoint) && decision.evidenceStartCodePoint >= 0 &&
+    Number.isSafeInteger(decision.evidenceEndCodePoint) && decision.evidenceEndCodePoint > decision.evidenceStartCodePoint &&
+    decision.evidenceEndCodePoint <= textLength &&
     typeof decision.reviewedAt === "string" && Number.isFinite(Date.parse(decision.reviewedAt)),
     "Decisión gold inválida: requiere revisor, etiqueta, evidencia y fecha verificable.");
 }
@@ -163,13 +163,15 @@ export function buildNarrativeNeuralGoldReviewQueue(
     }).slice(0, perLabel);
     for (const example of selected) {
       const usage = usageForSplit(split);
-      const sourceTextHash = sha256(example.text.normalize("NFC"));
+      const normalizedText = example.text.normalize("NFC");
+      const sourceTextHash = sha256(normalizedText);
+      const sourceTextCodePointLength = Array.from(normalizedText).length;
       const queueItemId = "c30-gold-" + sha256(seed + "|" + example.id + "|" + split).slice(0, 24);
       items.push(Object.freeze({
         queueItemId, exampleId:example.id, task, language, variant, split, usage,
         sourceId:example.provenance.sourceId, workId:example.provenance.workId,
         release:example.provenance.release, licenseId:example.provenance.licenseId,
-        sourceTextHash, sourceTextLength:example.text.length,
+        sourceTextHash, sourceTextCodePointLength,
         ...(example.continuity ? {continuityId:example.continuity.continuityId,
           sequenceIndex:example.continuity.sequenceIndex} : {}),
         weakLabel:label, weakLabelRule:example.annotation?.ruleId ?? null, priority,
@@ -207,7 +209,7 @@ export function adjudicateNarrativeNeuralGoldReviewItem(
 ): NarrativeNeuralGoldReviewQueueItem {
   invariant(item && item.reviewStatus==="pending" && item.adjudicatedLabel===null,
     "Solo se pueden adjudicar elementos pendientes.");
-  validateDecision(reviewerA,item.sourceTextLength);validateDecision(reviewerB,item.sourceTextLength);
+  validateDecision(reviewerA,item.sourceTextCodePointLength);validateDecision(reviewerB,item.sourceTextCodePointLength);
   invariant(reviewerA.reviewerId!==reviewerB.reviewerId,
     "La revisión requiere dos personas independientes.");
   let adjudicatedLabel:NarrativeNeuralGoldReviewLabel;
@@ -248,7 +250,7 @@ export function assertNarrativeNeuralGoldReviewUsage(
       "La etiqueta adjudicada no coincide con el acuerdo de revisores.");
   }else{
     invariant(item.adjudicator!==null,"Falta adjudicación para el desacuerdo.");
-    validateDecision(item.adjudicator,item.sourceTextLength);
+    validateDecision(item.adjudicator,item.sourceTextCodePointLength);
     invariant(item.adjudicator.reviewerId!==reviewerA.reviewerId&&
       item.adjudicator.reviewerId!==reviewerB.reviewerId&&
       item.adjudicatedLabel===item.adjudicator.label,

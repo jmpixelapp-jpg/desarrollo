@@ -36,7 +36,7 @@ Los cambios de código se registraron en:
 
 ## Endurecimiento adicional (15-12-2026)
 
-El commit `9b66483290996027e1190ce73d6800699f9adb94` hace que el recibo compare las claves con el registro exacto y reconcilie ambas sumas con el total real de muestras del modelo. El commit `8c8332904082e8c31958bb78a756223040dc0225` añade regresiones para conjuntos exactos, contadores enteros y sumas reconciliadas. Los commits `f35af6e1abd900139e693c29c4fa6cbecf1cf425` y `66974a560b8959b58ad1000163680ef95e2a2d9c` corrigen y fijan la forma canónica de las claves de variante (`idioma/etiqueta`) que utiliza el sampler.
+El commit `9b66483290996027e1190ce73d6800699f9adb94` hace que el recibo compare las claves con el registro exacto y reconcilie ambas sumas con el total real de muestras del modelo. El commit `8c8332904082e8c31958bb78a756223040dc0225` añade regresiones para conjuntos exactos, contadores enteros y sumas reconciliadas. Los commits `f35af6e1abd900139e693c29c4fa6cbecf1cf425` y `66974a560b8959b58ad1000163680ef95e2a2d9c` corrigen y fijan la forma canónica de las claves de variante (`idioma/etiqueta`) que utiliza el sampler. El commit `77bc41f5132e30c3ef5cef65767cf09c83d75886` añade el comando focalizado `npm run test:data30-neural-motor --prefix 2` para ejecutar directamente la prueba de integración del motor sin depender de filtrar toda la suite.
 
 ## Estado de validación
 

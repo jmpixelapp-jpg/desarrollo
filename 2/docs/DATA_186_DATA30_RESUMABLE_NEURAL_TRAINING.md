@@ -118,3 +118,17 @@ Se refuerza el smoke test de inferencia: además de solicitar `minTokens: 4`, ah
 Esta comprobación evita confundir una salida no vacía con el cumplimiento del mínimo configurado. La re-tokenización mide el texto efectivamente devuelto, no la cantidad interna de pasos que el bucle intentó ejecutar. La prueba integral debe confirmar que los 30 idiomas superan el umbral.
 
 No es una evaluación de fluidez ni comprensión. No se modifica el corpus, el conjunto de prueba ni los pesos de entrenamiento.
+
+
+## DATA-196 — demostrar cobertura real en las muestras del optimizador
+
+**Fecha:** 15 de diciembre de 2026  
+**Rama:** `data30/repair-neural-subword-ci-20261215`
+
+El informe de entrenamiento registra ahora, para MLP y Transformer, cuántas muestras seleccionadas por el optimizador proceden de cada idioma base y de cada tag exacto. El entrenamiento integral falla si las muestras efectivamente seleccionadas no incluyen los 30 idiomas y las 97 variantes.
+
+Esto cierra una brecha entre «el tokenizador vio un idioma/tag» y «el optimizador recibió muestras de ese idioma/tag». La cobertura se calcula sobre la selección final después de límites por documento, locale, idioma y presupuesto global, no sobre el inventario previo.
+
+Las pruebas de integración verifican las 30 claves lingüísticas, las 97 claves regionales y recuentos positivos. Esta puerta no certifica calidad ni suficiencia estadística: una muestra positiva puede seguir siendo pequeña. Los recuentos permiten detectar y priorizar los cuellos de botella reales.
+
+La validación queda pendiente de CI para el nuevo commit; no se declara el entrenamiento aprobado hasta que pase.

@@ -277,3 +277,14 @@ Disparar una ejecución del workflow de entrenamiento mediante un cambio funcion
 - La inspección del entrenador confirma que `sampleLimit: 32` se asigna a cada documento Tatoeba al preparar su entrada de entrenamiento. La selección real del modelo de caracteres sigue limitada por el presupuesto global del candidato y por los topes de idioma/locale; por tanto, 32 es un máximo de oportunidades por documento, no una garantía de 32 actualizaciones por documento.
 - Los candidatos BPE-MLP y Transformer usan un flujo y presupuesto distintos (48.000 muestras cada uno) y no heredan automáticamente el `sampleLimit` de Tatoeba del modelo de caracteres. Sus recibos de consumo por fuente/idioma/locale siguen siendo la evidencia requerida.
 - No se incrementan cuotas ni se cambia el muestreador sin un nuevo entrenamiento emparejado y métricas held-out. El candidato ponderado 1:9 ya existe como ablación, pero no se afirma que haya sido ejecutado en esta tanda.
+
+
+## Mejora de trazabilidad del optimizador BPE-MLP — 2026-12-15
+
+- Commit: `c0f386dbf37a1eb4357d0bb65dc99f74229e513c`.
+- Archivo modificado: `2/scripts/train-neural-character-language-model.mjs`.
+- El recibo del BPE-MLP ahora incluye `requiredExternalSourceSamples`, con el recuento real por fuente externa admitida (Tatoeba CC0 y/o Wikisource).
+- Se añade un guard explícito por arquitectura: si una fuente fue admitida en el feed, debe aportar al menos una muestra al optimizador BPE-MLP. La conciliación previa por fuente/locale continúa verificando que todos los locales seleccionados contribuyan y que los totales coincidan.
+- El umbral conjunto de 5.000 muestras se mantiene cuando Tatoeba y Wikisource están habilitados; no se rebajó ni se alteró el presupuesto de entrenamiento.
+- Estado de validación al registrar este cambio: la consulta inmediata de ejecuciones asociadas al commit no devolvió una ejecución CI; por tanto, el cambio queda **pendiente de validación automatizada**. No se atribuye entrenamiento ni mejora de métricas a este commit.
+- Próximo paso: confirmar ejecución de las pruebas del entrenador y, después, ejecutar el flujo con corpus externos privados para comprobar los recibos efectivos de BPE-MLP, Transformer y modelo de caracteres en las mismas condiciones held-out.

@@ -321,3 +321,4 @@ export * from "./narrative-neural-relation-pair-engine.js";
 export * from "./narrative-neural-human-gold-evaluation.js";
 
 export * from "./narrative-neural-training-quality-gate.js";
+export * from "./narrative-neural-corpus-supervision.js";

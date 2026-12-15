@@ -288,3 +288,16 @@ Disparar una ejecución del workflow de entrenamiento mediante un cambio funcion
 - El umbral conjunto de 5.000 muestras se mantiene cuando Tatoeba y Wikisource están habilitados; no se rebajó ni se alteró el presupuesto de entrenamiento.
 - Estado de validación al registrar este cambio: la consulta inmediata de ejecuciones asociadas al commit no devolvió una ejecución CI; por tanto, el cambio queda **pendiente de validación automatizada**. No se atribuye entrenamiento ni mejora de métricas a este commit.
 - Próximo paso: confirmar ejecución de las pruebas del entrenador y, después, ejecutar el flujo con corpus externos privados para comprobar los recibos efectivos de BPE-MLP, Transformer y modelo de caracteres en las mismas condiciones held-out.
+
+
+## CI disparada por el guard BPE-MLP — observación inicial
+
+La modificación de entrenador del commit `c0f386dbf37a1eb4357d0bb65dc99f74229e513c` sí generó ejecuciones al actualizarse la consulta de GitHub:
+
+- [DATA-30 autoregressive neural LM smoke training #49512233645](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49512233645): **pending**; todavía sin jobs visibles en la consulta.
+- [DATA-30 fresh Tatoeba CC0 neural training #49512233789](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49512233789): **pending**; todavía sin jobs visibles.
+- [Area 2-3 narrative integration #49512233674](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49512233674): **in_progress**. Type-check/build de Folder 2 y auditoría de unión de corpus externo completados; el build de Folder 3 estaba en ejecución y los pasos posteriores aún pendientes.
+- [Cross-area contract integration #49512233594](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49512233594): **cancelled**. No se cuenta como validación.
+- [COMPRENSIÓN-30 Wikisource rights gate and neural training #49512233571](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49512233571): **pending**; no se atribuye ejecución de adquisición ni entrenamiento.
+
+Esta observación confirma que los flujos se programaron, no que hayan terminado. El guard BPE-MLP permanece pendiente de validación por la ejecución smoke y por el entrenamiento externo.

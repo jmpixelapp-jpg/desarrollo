@@ -215,7 +215,11 @@ export function summarizeNarrativeWeakLabelSupportBySplit(
   const splits = ["train", "calibration", "test"] as const;
   const summary: Record<string, unknown> = {};
   for (const task of TASKS) {
-    const bySplit: Record<string, { examples: number; positive: number; negative: number; positivePrevalence: number }> = {};
+    type SplitSupport = { examples: number; positive: number; negative: number; positivePrevalence: number };
+    const emptySupport = (): SplitSupport => ({ examples: 0, positive: 0, negative: 0, positivePrevalence: 0 });
+    const bySplit: Record<typeof splits[number], SplitSupport> = {
+      train: emptySupport(), calibration: emptySupport(), test: emptySupport()
+    };
     for (const split of splits) {
       const rows = examples.filter(example => example.task === task && example.provenance?.split === split);
       if (rows.some(example => example.label !== "signal-present" && example.label !== "signal-absent")) {

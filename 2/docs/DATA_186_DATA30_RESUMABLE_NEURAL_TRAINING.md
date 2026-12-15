@@ -213,3 +213,14 @@ No guardar el feed en Git, no subirlo como artefacto y no incluir texto crudo en
 
 
 La prueba de integración ampliada comprueba además que cada optimizador selecciona efectivamente muestras IndicCorpV2 en cada uno de los cuatro idiomas de la fuente (bn, hi, ta, ur), no solo que los registros hayan pasado el adaptador de entrada.
+
+
+## DATA-202 — reanudación con el mismo conjunto externo de entrenamiento
+
+**Commit:** `53cd7996c00f582de2851723d251d0ca331e298d`
+
+La suite de Área 2 encontró una incompatibilidad real en la prueba de reanudación del entrenador: la primera invocación entrenaba con IndicCorpV2 CC0 habilitado, pero la segunda invocación sobre el mismo directorio privado omitía el feed. El fingerprint de checkpoint incluye la procedencia y el contenido de los documentos de entrenamiento, por lo que rechazar esa reanudación era el comportamiento correcto; no debía relajarse la validación del checkpoint.
+
+Se corrigió la prueba para repetir la misma configuración de IndicCorpV2 y el mismo preparador determinista en la segunda invocación. Así se verifica que una reanudación legítima conserva el fingerprint exacto del corpus, el tokenizer, los modelos y la configuración, mientras que cambiar las fuentes de entrenamiento continúa siendo una incompatibilidad explícita.
+
+**Validación:** el cambio requiere una nueva ejecución de CI sobre este commit. No se considera aprobado hasta que la suite completa de Área 2 y las integraciones terminen correctamente.

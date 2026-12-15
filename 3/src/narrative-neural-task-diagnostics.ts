@@ -9,6 +9,41 @@ export interface NarrativeNeuralTaskDiagnosticMetrics {
   readonly balancedAccuracy:number;
 }
 
+export interface NarrativeNeuralWorkSupportSummary {
+  readonly totalWorks:number;
+  readonly positiveWorks:number;
+  readonly negativeWorks:number;
+}
+
+/**
+ * Counts independent source works rather than examples. Multiple weak-evidence
+ * windows from one document must never inflate the apparent number of
+ * independent positive or negative observations.
+ */
+export function summarizeNarrativeNeuralWorkSupport(
+  rows:readonly {task:string;label:string;provenance:{workId:string}}[]
+):Readonly<Record<string,NarrativeNeuralWorkSupportSummary>>{
+  if(!Array.isArray(rows))throw new TypeError("Las filas de soporte por obra deben ser un arreglo.");
+  const groups=new Map<string,{all:Set<string>;positive:Set<string>;negative:Set<string>}>();
+  for(const row of rows){
+    if(!row||typeof row.task!=="string"||row.task.trim().length===0||
+      typeof row.label!=="string"||row.label.trim().length===0||
+      !row.provenance||typeof row.provenance.workId!=="string"||
+      row.provenance.workId.trim().length===0){
+      throw new TypeError("Cada fila requiere tarea, etiqueta y workId válidos.");
+    }
+    const group=groups.get(row.task)??{all:new Set<string>(),positive:new Set<string>(),negative:new Set<string>()};
+    group.all.add(row.provenance.workId);
+    if(row.label==="signal-present")group.positive.add(row.provenance.workId);
+    if(row.label==="signal-absent")group.negative.add(row.provenance.workId);
+    groups.set(row.task,group);
+  }
+  return Object.freeze(Object.fromEntries([...groups.entries()].sort(([a],[b])=>a.localeCompare(b))
+    .map(([task,group])=>[task,Object.freeze({
+      totalWorks:group.all.size,positiveWorks:group.positive.size,negativeWorks:group.negative.size
+    })])));
+}
+
 export type NarrativeNeuralTaskDiagnosticStatus =
   | "weak-label-signal-above-chance"
   | "weak-label-positive-lift-only"

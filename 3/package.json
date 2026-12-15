@@ -18,6 +18,7 @@
     "corpus:public-domain-audit": "node ../1/scripts/external-corpus-policy-block.mjs --operation=corpus:public-domain-audit",
     "corpus:public-domain-analyze": "node ../1/scripts/external-corpus-policy-block.mjs --operation=corpus:public-domain-analyze",
     "eval:litbank": "npm run build && node scripts/evaluate-litbank-sample.mjs",
+    "eval:memory-human-gold": "npm run build && node scripts/evaluate-narrative-neural-human-gold.mjs",
     "eval:storysparkqa": "node ../1/scripts/external-corpus-policy-block.mjs --operation=eval:storysparkqa"
   },
   "engines": {

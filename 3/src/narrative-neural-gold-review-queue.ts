@@ -233,6 +233,74 @@ export function adjudicateNarrativeNeuralGoldReviewItem(
     independentEvaluationEligible:evaluationEligible});
 }
 
+export interface NarrativeNeuralGoldLabeledExample extends NarrativeNeuralExample {
+  readonly goldReview: {
+    readonly label: NarrativeNeuralGoldReviewLabel;
+    readonly weakLabel: NarrativeNeuralGoldReviewLabel;
+    readonly reviewerIds: readonly string[];
+    readonly adjudicatorId: string | null;
+    readonly sourceTextHash: string;
+  };
+}
+
+export interface NarrativeNeuralGoldReviewApplication {
+  readonly training: readonly NarrativeNeuralGoldLabeledExample[];
+  readonly calibration: readonly NarrativeNeuralGoldLabeledExample[];
+  readonly evaluation: readonly NarrativeNeuralGoldLabeledExample[];
+  readonly appliedItems: number;
+  readonly pendingReviewItems: number;
+}
+
+export function applyNarrativeNeuralGoldReviewsToExamples(
+  examples: readonly NarrativeNeuralExample[],
+  queue: NarrativeNeuralGoldReviewQueue
+): NarrativeNeuralGoldReviewApplication {
+  invariant(Array.isArray(examples)&&queue?.schemaVersion===NARRATIVE_NEURAL_GOLD_REVIEW_QUEUE_SCHEMA_VERSION&&
+    queue.datasetId==="DATA-77"&&queue.rawTextIncluded===false&&queue.testSplitTrainingAllowed===false&&
+    Array.isArray(queue.items),"Cola gold DATA-77 inválida.");
+  const byId=new Map<string,NarrativeNeuralExample>();
+  for(const example of examples){
+    invariant(example.provenance?.origin==="project-original"&&typeof example.id==="string"&&
+      !byId.has(example.id),"Los originales DATA-77 deben tener IDs únicos y procedencia de proyecto.");
+    byId.set(example.id,example);
+  }
+  const seen=new Set<string>();
+  const training:NarrativeNeuralGoldLabeledExample[]=[];
+  const calibration:NarrativeNeuralGoldLabeledExample[]=[];
+  const evaluation:NarrativeNeuralGoldLabeledExample[]=[];
+  let appliedItems=0,pendingReviewItems=0;
+  for(const item of queue.items){
+    invariant(!seen.has(item.exampleId),"La cola gold contiene el mismo ejemplo más de una vez.");
+    seen.add(item.exampleId);
+    if(item.reviewStatus==="pending"){pendingReviewItems+=1;continue;}
+    invariant(item.reviewStatus==="complete"&&item.adjudicatedLabel!==null,
+      "Estado de revisión gold desconocido.");
+    const source=byId.get(item.exampleId);
+    invariant(source!==undefined,"El ejemplo original de la cola gold no existe en DATA-77.");
+    invariant(source.provenance.split===item.split&&source.provenance.workId===item.workId&&
+      source.provenance.sourceId===item.sourceId&&source.provenance.release===item.release&&
+      source.provenance.licenseId===item.licenseId&&source.language===item.language&&
+      source.variant===item.variant&&source.task===item.task&&source.label===item.weakLabel,
+      "La procedencia, partición o etiqueta débil no coincide con el original.");
+    const normalizedText=source.text.normalize("NFC");
+    invariant(sha256(normalizedText)===item.sourceTextHash&&
+      Array.from(normalizedText).length===item.sourceTextCodePointLength,
+      "El texto original cambió desde la revisión gold.");
+    assertNarrativeNeuralGoldReviewUsage(item,
+      item.split==="train"?"training":item.split==="calibration"?"calibration":"evaluation");
+    const gold=Object.freeze({...source,label:item.adjudicatedLabel,
+      goldReview:Object.freeze({label:item.adjudicatedLabel,weakLabel:item.weakLabel,
+        reviewerIds:Object.freeze(item.reviewerDecisions.map(decision=>decision.reviewerId)),
+        adjudicatorId:item.adjudicator?.reviewerId??null,sourceTextHash:item.sourceTextHash})});
+    if(item.split==="train")training.push(gold);
+    else if(item.split==="calibration")calibration.push(gold);
+    else evaluation.push(gold);
+    appliedItems+=1;
+  }
+  return Object.freeze({training:Object.freeze(training),calibration:Object.freeze(calibration),
+    evaluation:Object.freeze(evaluation),appliedItems,pendingReviewItems});
+}
+
 export function assertNarrativeNeuralGoldReviewUsage(
   item: NarrativeNeuralGoldReviewQueueItem,
   target: "training" | "calibration" | "evaluation"

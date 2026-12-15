@@ -47,7 +47,9 @@ test("joint retrieval training sends train-only fact/query gradients through rec
     ...Array.from({length:8},(_,index)=>record(index,"train")),
     record(8,"calibration"),record(9,"test")
   ];
-  const result=trainNarrativeNeuralJointMemory(baseEncoder(),records,{
+  const initialEncoder=baseEncoder();
+  const initialCarryBias=[...initialEncoder.exportArtifact().recurrentCarryBias];
+  const result=trainNarrativeNeuralJointMemory(initialEncoder,records,{
     retrieval:{epochs:8,learningRate:0.005,seed:301214,allowSyntheticTestData:true},
     encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,allowSyntheticTestData:true}
   });
@@ -71,6 +73,12 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(result.report.encoderUpdate.negativeLossWeight,1);
   assert.equal(result.report.encoderUpdate.lossObjective,"class-balanced-binary-cross-entropy-v1");
   assert.ok(result.report.encoderUpdate.supervisedStates>=16);
+  const updatedArtifact=result.encoder.exportArtifact();
+  assert.equal(updatedArtifact.recurrentCarryBias.length,updatedArtifact.hiddenSize);
+  const meanCarry=updatedArtifact.recurrentCarryBias.reduce((sum,value)=>sum+1/(1+Math.exp(-value)),0)/updatedArtifact.hiddenSize;
+  assert.ok(Math.abs(updatedArtifact.training.recurrentCarryRate-meanCarry)<1e-9);
+  assert.ok(updatedArtifact.recurrentCarryBias.some((value,index)=>Math.abs(value-initialCarryBias[index])>1e-10),
+    "El BPTT del recuperador debe actualizar las compuertas recurrentes.");
   assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
   assert.equal(result.retrieval.exportArtifact().encoderModelVersion,result.encoder.encoderModelVersion);
   const retrieved=result.retrieval.retrieve(result.encoder,"¿Dónde guarda Mara la llave de bronce?",[

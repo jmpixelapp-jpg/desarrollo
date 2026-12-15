@@ -28,13 +28,13 @@ export function assertComprehension30TrainingDataPolicy(rows) {
     const provenance = row?.provenance;
     return provenance?.origin !== "project-original" ||
       provenance.rightsVerified !== true ||
-      provenance.licenseId !== "project-created-internal" ||
+      typeof provenance.licenseId !== "string" || provenance.licenseId.trim().length === 0 ||
       typeof provenance.sourceId !== "string" || provenance.sourceId.trim().length === 0 ||
       typeof provenance.workId !== "string" || provenance.workId.trim().length === 0 ||
       typeof provenance.release !== "string" || provenance.release.trim().length === 0;
   });
   invariant(rejected === -1,
-    "COMPRENSIÓN-30 solo admite material project-original con licencia project-created-internal, derechos verificados y procedencia completa; corpus externos y sintéticos quedan bloqueados (fila " +
+    "COMPRENSIÓN-30 bloquea entrenamiento con corpus externo o fixtures sintéticos; solo admite material project-original con licencia identificable, derechos verificados y procedencia completa (fila " +
     (rejected + 1) + ").");
 }
 

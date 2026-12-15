@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 import { trainMultilingualSubwordTokenizer } from "./multilingual-subword-tokenizer.mjs";
-import { trainNeuralSubwordLanguageModel,evaluateNeuralSubwordLanguageModel,evaluateNeuralSubwordLanguageModelGroups,
+import { encodeNeuralSubwordTrainingDocuments,trainNeuralSubwordLanguageModel,evaluateNeuralSubwordLanguageModel,evaluateNeuralSubwordLanguageModelGroups,
  serializeNeuralSubwordLanguageModel,trainNeuralSubwordTransformer,evaluateNeuralSubwordTransformer,
  evaluateNeuralSubwordTransformerGroups,generateNeuralSubwordTransformerText,serializeNeuralSubwordTransformer
 } from "./neural-subword-language-model.mjs";
@@ -91,13 +91,15 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
  };
  const tokenizer=trainMultilingualSubwordTokenizer(train,opts.tokenizer);
  invariant(tokenizer.training.observedLanguages.length===30&&tokenizer.training.observedVariants.length===97,"BPE tokenizer did not observe all 30/97 targets.");
+ // Encode the train partition once; both architectures reuse the exact same verified BPE cache.
+ const encodedTrainingDocuments=encodeNeuralSubwordTrainingDocuments(tokenizer,train);
  const store=createNeuralTrainingCheckpointStore(out.path);
  const resume=trainingOptions.resume===true||process.env.DATA30_NEURAL_RESUME==="1";
  const checkpointOptions=(id)=>({checkpointId:id,
   ...(resume?{resumeCheckpoint:store.load(id+".epoch")??null}:{}),
   onEpochCheckpoint:checkpoint=>store.save(id+".epoch",checkpoint)});
- const mlp=trainNeuralSubwordLanguageModel(tokenizer,train,{...opts.mlp,...checkpointOptions("data30-subword-mlp")});
- const transformer=trainNeuralSubwordTransformer(tokenizer,train,{...opts.transformer,...checkpointOptions("data30-subword-transformer")});
+ const mlp=trainNeuralSubwordLanguageModel(tokenizer,train,{...opts.mlp,encodedDocuments:encodedTrainingDocuments,...checkpointOptions("data30-subword-mlp")});
+ const transformer=trainNeuralSubwordTransformer(tokenizer,train,{...opts.transformer,encodedDocuments:encodedTrainingDocuments,...checkpointOptions("data30-subword-transformer")});
  const mlpVal=evaluateNeuralSubwordLanguageModel(tokenizer,mlp,validation,opts.evaluation),mlpTest=evaluateNeuralSubwordLanguageModel(tokenizer,mlp,testDocs,opts.evaluation);
  const trVal=evaluateNeuralSubwordTransformer(tokenizer,transformer,validation,opts.evaluation),trTest=evaluateNeuralSubwordTransformer(tokenizer,transformer,testDocs,opts.evaluation);
  const byLang=evaluateNeuralSubwordTransformerGroups(tokenizer,transformer,testDocs,x=>x.language,{maxSamplesPerGroup:128,perDocumentLimit:8});
@@ -118,6 +120,8 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
   trainingPolicy:{trainingSources:[DATASET_ID],externalSourcesUsed:[],rawTextPublished:false,humanGold:false,productionEligible:false,
    data30OwnedCorpusEffect:"none; this run trains an experimental model checkpoint only"},
   targetCoverage:{baseLanguageCount:30,exactVariantTagCount:97,train:summarizeSplit(trainRows),validation:summarizeSplit(validationRows),test:summarizeSplit(testRows)},
+  trainingPreparation:{optimizerInputTokenizationPasses:1,encodedTrainingDocuments:encodedTrainingDocuments.length,
+   reusedByArchitectures:["subwordMlp","subwordTransformer"],retokenizedPerArchitecture:false},
   checkpointing:{enabled:true,resumeRequested:resume,storage:"private-output-directory",
    mlp:{resumedFromEpoch:mlp.training.resumedFromEpoch,completedEpochs:mlp.training.completedEpochs},
    transformer:{resumedFromEpoch:transformer.training.resumedFromEpoch,completedEpochs:transformer.training.completedEpochs}},

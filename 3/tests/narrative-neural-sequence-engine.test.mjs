@@ -262,6 +262,23 @@ test("rejects corrupted recurrent memory counters before prediction",()=>{
   assert.throws(()=>model.predictFromMemoryState("memory",{...state,processedChunks:0.5}),/Estado de memoria incompatible/u);
   assert.throws(()=>model.predictFromMemoryState("memory",{...state,chaptersSeen:-1}),/Estado de memoria incompatible/u);
 });
+test("incremental chapter processing matches one continuous stream without repeating language conditioning",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:2,seed:5102});
+  const firstChapter="Mara encontró la carta y recordó la promesa.";
+  const secondChapter="Al día siguiente regresó a la casa.";
+  const continuous=model.advanceMemory(firstChapter+" "+secondChapter,"es","es-ES");
+  const streamedFirst=model.advanceMemory(firstChapter,"es","es-ES");
+  const streamedSecond=model.advanceMemory(secondChapter,"es","es-ES",streamedFirst);
+  assert.deepEqual(streamedSecond.hiddenState,continuous.hiddenState);
+  assert.equal(streamedSecond.processedChunks,continuous.processedChunks);
+  assert.equal(streamedSecond.chaptersSeen,2);
+  const initialized=model.createInitialMemoryState("es","es-ES");
+  const initializedFirst=model.advanceMemory(firstChapter,"es","es-ES",initialized);
+  const initializedSecond=model.advanceMemory(secondChapter,"es","es-ES",initializedFirst);
+  assert.deepEqual(initializedSecond.hiddenState,continuous.hiddenState);
+  assert.equal(initializedSecond.processedChunks,continuous.processedChunks);
+});
+
 test("carries recurrent memory state across chapters and rejects incompatible state",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:2,seed:51});
   const first=model.advanceMemory("Mara encontró la carta y recordó la promesa.","es","es-ES");

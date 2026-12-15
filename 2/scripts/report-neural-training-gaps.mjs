@@ -52,6 +52,7 @@ export function buildNeuralTrainingGapReport(manifest, catalog, options = {}) {
 
   const gaps = [];
   const languageStats = new Map();
+  const exactLocaleStats = new Map();
   const taskStats = new Map();
   const splitStats = new Map();
   let expectedCells = 0, completeCells = 0;
@@ -85,6 +86,7 @@ export function buildNeuralTrainingGapReport(manifest, catalog, options = {}) {
               map.set(id, current);
             };
             update(languageStats, language);
+            update(exactLocaleStats, language + "|" + variant);
             update(taskStats, task);
             update(splitStats, split);
             if (!complete) gaps.push({ ...row, priorityScore: deficit });
@@ -106,6 +108,7 @@ export function buildNeuralTrainingGapReport(manifest, catalog, options = {}) {
     support: { expectedCells, completeCells, incompleteCells: gaps.length, completionRate: expectedCells ? completeCells / expectedCells : 0 },
     gaps,
     byLanguage: summarize(languageStats),
+    byExactLocale: summarize(exactLocaleStats),
     byTask: summarize(taskStats),
     bySplit: summarize(splitStats),
     interpretation: "Coverage support is an acquisition/training sufficiency diagnostic, not a language-competence or human-gold claim.",

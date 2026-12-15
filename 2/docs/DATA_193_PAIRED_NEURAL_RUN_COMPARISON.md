@@ -51,3 +51,14 @@ En Windows PowerShell, definir las variables con `$env:NOMBRE="valor"`. No ejecu
 - El cambio de código requiere CI verde antes de considerarlo validado en la rama.
 
 **Estado:** fingerprint y comparador implementados; ejecución comparativa real pendiente de producir dos informes privados con la misma huella test.
+
+## Evaluación emparejada automatizada en CI
+
+La prueba integrada del entrenador ejecuta ahora dos entrenamientos reales en directorios privados temporales:
+
+- Baseline: perfil de entrenamiento predeterminado.
+- Candidato: 4 épocas, hasta 4.800 muestras, límite de 32 por documento, 64 por tag y 240 por idioma.
+- Ambos usan el mismo corpus original, tokenizer determinista y conjunto held-out. El comparador exige que coincidan el fingerprint SHA-256 y la arquitectura.
+- CI emite únicamente agregados: muestras/épocas, bits por byte antes/después y conteos de idiomas/variantes que mejoran o empeoran. Los modelos y textos se eliminan al terminar la prueba.
+
+Esto permite medir una mejora o regresión real en CI sin guardar corpus ni pesos como artefactos. **No se presupone que el candidato mejore**: la dirección y magnitud se toman de la salida efectiva del workflow. Esta ampliación aún necesita un workflow verde antes de considerarse validada.

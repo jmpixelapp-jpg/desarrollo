@@ -7,50 +7,16 @@ import { annotateArea2OriginalWriting, rebalanceArea2OriginalWritingSplits } fro
 import { hasNarrativeWeakSignal } from "../dist/narrative-neural-corpus-supervision.js";
 import { augmentTrainingExamplesWithWeakEvidenceWindows } from "./narrative-neural-weak-evidence-windows.mjs";
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "../dist/multilingual-corpus-target-variants.js";
-import { validateNarrativeNeuralRightsReviewedExternalPackage } from "../dist/narrative-neural-external-package.js";
 import { buildNarrativeNeuralWeakMemoryRetrievalRecords } from "../dist/narrative-neural-weak-memory-retrieval.js";
+import { applyNarrativeNeuralMemoryClassificationWeakLabels } from "../dist/narrative-neural-memory-classification-supervision.js";
 import { trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory } from "../dist/narrative-neural-stateful-sequence-engine.js";
 import { calculateNarrativeNeuralTrainingMaxTokens } from "../dist/narrative-neural-training-budget.js";
-import { resolvePrivateNarrativeCorpusFile, preparePrivateNarrativeArtifactDirectory } from "./narrative-neural-private-storage.mjs";
+import { preparePrivateNarrativeArtifactDirectory } from "./narrative-neural-private-storage.mjs";
+import { createProjectOriginalOnlyAdmission } from "./narrative-neural-training-corpus-policy.mjs";
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"../..");
 const corpusDir=join(root,"2/data/original-written-corpus-30");
 const artifactDir=join(root,"3/artifacts");
-async function loadRightsReviewedExternalPackage(filename){
-  const privatePath=await resolvePrivateNarrativeCorpusFile(filename,root);
-  const bytes=await readFile(privatePath);
-  const source=new TextDecoder("utf-8",{fatal:true}).decode(bytes);
-  const lines=source.split(/\r?\n/u);
-  if(lines.at(-1)==="")lines.pop();
-  if(lines.length===0||lines.some(line=>!line.trim()))throw new TypeError("El JSONL externo está vacío o contiene líneas vacías.");
-  const rows=lines.map((line,index)=>{
-    try{return JSON.parse(line);}catch{throw new SyntaxError("JSONL externo inválido en la línea "+(index+1)+".");}
-  });
-  const accepted=[...validateNarrativeNeuralRightsReviewedExternalPackage(rows)];
-  const sources=new Set(accepted.map(item=>item.provenance.sourceId));
-  const works=new Set(accepted.map(item=>item.provenance.workId));
-  const bySplit=accepted.reduce((counts,item)=>{counts[item.provenance.split]=(counts[item.provenance.split]??0)+1;return counts;},{});
-  const byTask=accepted.reduce((counts,item)=>{counts[item.task]=(counts[item.task]??0)+1;return counts;},{});
-  return {
-    examples:accepted,
-    report:{
-      status:"rights-reviewed-private-package-admitted",
-      examples:accepted.length,
-      sourceCount:sources.size,
-      workCount:works.size,
-      examplesBySplit:bySplit,
-      examplesByTask:byTask,
-      examplesByTaskAndLabel:accepted.reduce((counts,item)=>{
-        const key=item.task+":"+item.label;
-        counts[key]=(counts[key]??0)+1;
-        return counts;
-      },{}),
-      rawTextPublished:false,
-      limitations:["El paquete se lee desde almacenamiento privado fuera del repositorio; no se copia al árbol del proyecto.","Las etiquetas externas conservan su procedencia y no se consideran gold humano."]
-    }
-  };
-}
-
 const shards=(await readdir(corpusDir)).filter(name=>/^written-corpus-30(?:-data\d+)?\.jsonl$/u.test(name)).sort();
 if(shards.length!==15)throw new Error("Se requieren los 15 shards versionados del corpus original DATA-77.");
 const docs=[];
@@ -59,18 +25,71 @@ for(const shard of shards){
   for(const line of raw.split(/\r?\n/u))if(line.trim())docs.push(JSON.parse(line));
 }
 if(docs.length!==1940||new Set(docs.map(d=>d.documentId)).size!==1940)throw new Error("DATA-77 debe contener exactamente 1.940 escritos únicos; no se inicia el entrenamiento.");
+
 const originalPartitionCounts=docs.reduce((counts,doc)=>{counts[doc.partition]=(counts[doc.partition]??0)+1;return counts;},{});
 const splitDocs=rebalanceArea2OriginalWritingSplits(docs);
 const projectExamples=splitDocs.flatMap(annotateArea2OriginalWriting);
-const externalPackagePath=process.env.COMPRENSION30_EXTERNAL_PACKAGE;
-const externalAdmission=externalPackagePath?await loadRightsReviewedExternalPackage(externalPackagePath):{examples:[],report:null};
+// Build split-matched, project-original weak anchor labels once and share the
+// exact same records with the classifier and the separate retrieval learner.
+const memoryDataset=buildNarrativeNeuralWeakMemoryRetrievalRecords(projectExamples,{
+  allowProjectOriginalWeakLabels:true
+});
+const fullHistoryMemoryClassificationSupervision=applyNarrativeNeuralMemoryClassificationWeakLabels(
+  projectExamples,memoryDataset.records,memoryDataset.report
+);
+const externalAdmission=createProjectOriginalOnlyAdmission(process.env.COMPRENSION30_EXTERNAL_PACKAGE);
 const externalExamples=externalAdmission.examples;
 const externalAdmissionReport=externalAdmission.report;
+
+// Use full-history positives only as a conservative upper bound for the number
+// of weak-evidence windows and recurrent operations. The final labels below are
+// a strict subset: every added lexical anchor must be present in all candidate
+// inference samplers at this exact token budget.
+const preflightExamples=[...fullHistoryMemoryClassificationSupervision.examples,...externalExamples];
+const preflightTraining=preflightExamples.filter(example=>example.provenance.split==="train");
+const preflightWeakEvidenceAugmentation=augmentTrainingExamplesWithWeakEvidenceWindows(
+  preflightTraining,{windowChars:480,stride:240,maxWindowsPerExample:2,signalDetector:hasNarrativeWeakSignal}
+);
+const preflightTrainingForModel=preflightWeakEvidenceAugmentation.examples;
+const preflightContinuityExamples=preflightTrainingForModel.filter(example=>example.continuity);
+const preflightContinuityGroups=new Set(preflightContinuityExamples.map(example=>example.continuity.continuityId)).size;
+const preflightContinuityExamplesWithPrior=preflightContinuityExamples.filter(example=>{
+  const current=example.continuity;
+  if(!current)return false;
+  return preflightContinuityExamples.some(other=>{
+    const prior=other.continuity;
+    if(!prior||prior.continuityId!==current.continuityId||other===example)return false;
+    return prior.sequenceIndex<current.sequenceIndex||
+      (prior.sequenceIndex===current.sequenceIndex&&current.sequenceOffset!==undefined&&
+       prior.sequenceOffset!==undefined&&prior.sequenceOffset<current.sequenceOffset);
+  });
+}).length;
+const contextSamplingExperimentEligible=preflightContinuityExamplesWithPrior>0;
+const candidateContextSamplingProfiles=contextSamplingExperimentEligible
+  ?[
+    {name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"},
+    {name:"global-plus-recent-v2",priorContextSamplingStrategy:"global-plus-recent-v2"}
+  ]
+  :[{name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"}];
+const candidateEpochs=candidateContextSamplingProfiles.map(()=>2);
+const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
+const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
+  trainingExamples:preflightTrainingForModel.length,tokenSize:24,hiddenSize:16,candidateEpochs,
+  maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,targetMaxTokens:96,minimumMaxTokens:32
+});
+const memoryContextWindow=Object.freeze({
+  maxTokens:safeMaxTokens,
+  strategies:Object.freeze(candidateContextSamplingProfiles.map(profile=>profile.priorContextSamplingStrategy))
+});
+const memoryClassificationSupervision=applyNarrativeNeuralMemoryClassificationWeakLabels(
+  projectExamples,memoryDataset.records,memoryDataset.report,memoryContextWindow
+);
+const projectExamplesWithMemorySupervision=memoryClassificationSupervision.examples;
 const outputDir=externalExamples.length || process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR
   ? await preparePrivateNarrativeArtifactDirectory(process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR,root)
   : artifactDir;
 const privateArtifacts=outputDir!==artifactDir;
-const examples=[...projectExamples,...externalExamples];
+const examples=[...projectExamplesWithMemorySupervision,...externalExamples];
 if(new Set(examples.map(x=>x.id)).size!==examples.length)throw new Error("IDs duplicados entre DATA-77 y paquete externo.");
 const training=examples.filter(x=>x.provenance.split==="train");
 const calibration=examples.filter(x=>x.provenance.split==="calibration");
@@ -160,27 +179,21 @@ const continuityExamplesWithPrior=trainingForModel.filter(example=>{
        prior.sequenceOffset!==undefined&&prior.sequenceOffset<current.sequenceOffset);
   });
 }).length;
-const contextSamplingExperimentEligible=continuityExamplesWithPrior>0;
-// Keep the established global exponent after the per-task override experiment
-// reduced macro-F1 and balanced accuracy. Only checkpoint/threshold selection
-// changes in this iteration, and those decisions use calibration data only.
-const candidateContextSamplingProfiles=contextSamplingExperimentEligible
-  ? [
-      {name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"},
-      {name:"global-plus-recent-v2",priorContextSamplingStrategy:"global-plus-recent-v2"}
-    ]
-  : [{name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"}];
-const candidateEpochs=candidateContextSamplingProfiles.map(()=>2);
-const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
-const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
-  trainingExamples:trainingForModel.length,
-  tokenSize:24,
-  hiddenSize:16,
-  candidateEpochs,
-  maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
-  targetMaxTokens:96,
-  minimumMaxTokens:32
+if(continuityTrainingExamples!==preflightContinuityExamples.length||
+   continuityGroups!==preflightContinuityGroups||
+   continuityExamplesWithPrior!==preflightContinuityExamplesWithPrior||
+   (continuityExamplesWithPrior>0)!==contextSamplingExperimentEligible)
+  throw new Error("La prevalidación de continuidad no coincide con los ejemplos finalmente admitidos.");
+const calculatedSafeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
+  trainingExamples:trainingForModel.length,tokenSize:24,hiddenSize:16,candidateEpochs,
+  maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,targetMaxTokens:96,minimumMaxTokens:32
 });
+if(calculatedSafeMaxTokens<safeMaxTokens)
+  throw new Error("La ventana conservadora de visibilidad dejó de cubrir el presupuesto real del modelo.");
+// Keep the conservative upper-bound budget: visibility labels and RNN input
+// now use the same maxTokens even when filtering removes weak-positive windows.
+// Calibration selects the sampling strategy; all candidate strategies were used
+// to gate label visibility before train/calibration/test were built.
 const configs=candidateContextSamplingProfiles.map((profile,index)=>({
   tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:0.025,
   seed:3012026,gradientClipNorm:1000,classLossWeightExponent:0.5,
@@ -260,21 +273,18 @@ const contextSamplingAblationTestByCandidate=candidateTestMetrics.map(candidate=
   testByLanguageVariant:Object.fromEntries(Object.entries(candidate.testMetrics.byLanguageVariant).map(([key,metric])=>
     [key,{examples:metric.examples,accuracy:metric.accuracy}]))
 }));
-// Build and train a separate recurrent retrieval model from ordered paragraphs
-// in DATA-77. It uses project-original weak labels only; test/calibration works
-// remain disjoint and are never used to update recurrent weights.
-const memoryDataset=buildNarrativeNeuralWeakMemoryRetrievalRecords(projectExamples,{
-  allowProjectOriginalWeakLabels:true
-});
+// Train a separate recurrent retrieval model from the same ordered weak-label
+// records. Calibration selects its abstention threshold; test never updates weights.
 const memoryTrainRecords=memoryDataset.records.filter(record=>record.split==="train");
 const memoryTrainingPositiveQueries=memoryTrainRecords.filter(record=>record.answerable).length;
 const memoryTrainingUnanswerableQueries=memoryTrainRecords.filter(record=>!record.answerable).length;
 const memoryTrainingPairExamples=memoryTrainRecords.reduce((sum,record)=>sum+record.fragments.length,0);
 const memoryTrainingConfig=Object.freeze({
-  epochs:8,retrievalLearningRate:0.005,encoderLearningRate:0.0003,gradientClipNorm:5,maxTokens:256,seed:301214,
+  epochs:4,retrievalLearningRate:0.005,encoderLearningRate:0.0001,gradientClipNorm:5,bpttTokens:256,seed:301214,
+  minimumAnswerableRecall:0.8,minimumUnanswerableRecall:0.2,
   labelSource:"project-original-weak-lexical-anchor",
   queryUnit:"ordered-paragraph-or-dialogue-turn",
-  thresholdCalibration:"query-level-positive-f2-negative-f1",
+  thresholdCalibration:"train-only-rnn-hidden-state-query-head-calibration-dual-recall-v2",
   candidatePolicy:"positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant",
   trainingSplitOnly:true,
   calibrationUsedOnlyForThreshold:true,testUsedForGradientUpdates:false
@@ -285,9 +295,11 @@ if(memoryTrainRecords.length>=2&&memoryTrainingPositiveQueries>0&&
    memoryDataset.records.some(record=>record.split==="test")){
   memoryTraining=trainNarrativeNeuralJointMemory(engine,memoryDataset.records,{
     allowWeakLabels:true,
-    retrieval:{epochs:memoryTrainingConfig.epochs,learningRate:memoryTrainingConfig.retrievalLearningRate,seed:memoryTrainingConfig.seed,allowWeakLabels:true},
+    retrieval:{epochs:memoryTrainingConfig.epochs,learningRate:memoryTrainingConfig.retrievalLearningRate,seed:memoryTrainingConfig.seed,
+      minimumAnswerableRecall:memoryTrainingConfig.minimumAnswerableRecall,
+      minimumUnanswerableRecall:memoryTrainingConfig.minimumUnanswerableRecall,allowWeakLabels:true},
     encoder:{learningRate:memoryTrainingConfig.encoderLearningRate,gradientClipNorm:memoryTrainingConfig.gradientClipNorm,
-      bpttTokens:memoryTrainingConfig.maxTokens,allowWeakLabels:true}
+      bpttTokens:memoryTrainingConfig.bpttTokens,allowWeakLabels:true}
   });
 }
 const memoryEncoderArtifact=memoryTraining?.encoder.exportArtifact()??null;
@@ -313,12 +325,25 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
   testQueries:memoryTraining.report.testQueries,
   initialEncoderModelVersion:memoryTraining.report.initialEncoderModelVersion,
   updatedEncoderModelVersion:memoryTraining.report.updatedEncoderModelVersion,
+  candidateEncoderModelVersion:memoryTraining.report.candidateEncoderModelVersion,
+  encoderSelection:memoryTraining.report.encoderSelection,
   classificationHeads:memoryTraining.report.classificationHeads,
   initialRetrievalTrainingLoss:memoryTraining.report.initialRetrievalTrainingLoss,
   finalRetrievalTrainingLoss:memoryTraining.report.finalRetrievalTrainingLoss,
   encoderUpdate:memoryTraining.report.encoderUpdate,
   noAnswerThreshold:memoryRetrievalArtifact.noAnswerThreshold,
+  marginThreshold:memoryRetrievalArtifact.marginThreshold,
+  baselineNoAnswerThreshold:memoryTraining.report.baselineNoAnswerThreshold,
+  finalNoAnswerThreshold:memoryTraining.report.finalNoAnswerThreshold,
+  baselineMarginThreshold:memoryTraining.report.baselineMarginThreshold,
+  finalMarginThreshold:memoryTraining.report.finalMarginThreshold,
+  queryDecisionHead:memoryTraining.report.queryDecisionHead,
+  thresholdSelection:memoryTraining.report.thresholdSelection,
+  baselineCalibration:memoryTraining.report.baselineCalibration,
+  candidateCalibration:memoryTraining.report.candidateCalibration,
+  calibration:memoryTraining.report.calibration,
   baselineTest:memoryTraining.report.baselineTest,
+  candidateTest:memoryTraining.report.candidateTest,
   test:memoryTraining.report.test,
   pairedTestDelta:memoryTraining.report.pairedTestDelta
 }):Object.freeze({
@@ -424,7 +449,7 @@ const calibrationPositiveSupportReadyByTask=Object.fromEntries(tasks.map(task=>[
   task,calibrationSupported.filter(example=>example.task===task&&example.label==="signal-present").length>=5
 ]));
 const report={
-  schemaVersion:"2.5.0",model:model.architecture,modelVersion:model.version,
+  schemaVersion:"3.1.0",model:model.architecture,modelVersion:model.version,
   sourceDataset:externalExamples.length?"DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
   sourceRelease:externalExamples.length?"DATA-77-1940 + external-manifest-pinned":"DATA-77-1940",
   externalExamples:externalExamples.length,
@@ -524,6 +549,14 @@ const report={
   continuityGroups,
   continuityExamplesWithPrior,
   continuityUnit:"ordered-paragraph-or-dialogue-turn-within-one-original-document",
+  memoryWeakSupervision:memoryClassificationSupervision.report,
+  memoryContextVisibilityPreflight:Object.freeze({
+    maxTokens:memoryContextWindow.maxTokens,
+    strategies:memoryContextWindow.strategies,
+    fullHistoryTrainingExamples:preflightTrainingForModel.length,
+    finalTrainingExamples:trainingForModel.length,
+    budgetWasConservative:true
+  }),
   memoryRetrieval:memoryTrainingReport,
   contextSamplingAblationProtocol:{
     status:contextSamplingExperimentEligible?"compared":"not-applicable-no-prior-context",
@@ -555,7 +588,7 @@ const report={
     "Test se mantiene aislado por obra/documento y se evalúa una sola vez después de seleccionar el modelo.",
     "El entrenamiento cubre "+trainingVariants.size+"/"+targetVariantTags.length+" tags objetivo; los tags ausentes se abstienen aunque aparezcan en calibration/test.",
     "La memoria recurrente se entrena con fragmentos ordenados por párrafo dentro de cada escrito original; esto no equivale a continuidad entre capítulos de una obra extensa.",
-    "La recuperación narrativa usa etiquetas débiles de anclaje léxico entre párrafos; no es adjudicación humana ni gold.",
+    "La recuperación narrativa y la cabeza multitarea memory usan anclas léxicas débiles entre spans ordenados; no son adjudicación humana, resolución semántica ni gold.",
     "La cabeza de recuperación adapta un codificador separado y deja invalidadas sus cabezas de clasificación originales; las ocho cabezas base permanecen en el modelo multitarea independiente.",
     "La comparación de cobertura de memoria solo se ejecuta cuando hay continuidad previa en train; si no hay metadatos de secuencia, se informa como no aplicable y no se simula continuidad.",
     "Las anotaciones externas requieren manifiesto de derechos por obra y procedencia de anotación independiente.",
@@ -591,6 +624,7 @@ console.log(JSON.stringify({
   evaluationAccuracyWeakLabels:report.evaluationAccuracyWeakLabels,
   evaluationByTaskWeakLabels:report.evaluationByTaskWeakLabels,
   contextSamplingAblationProtocol:report.contextSamplingAblationProtocol,
+  memoryWeakSupervision:report.memoryWeakSupervision,
   memoryRetrieval:report.memoryRetrieval,
   contextSamplingAblationTestByCandidate:report.contextSamplingAblationTestByCandidate,
   trainingCoverage:report.trainingCoverage,evaluationCoverage:report.evaluationCoverage,externalCoverage:report.externalCoverage

@@ -32,7 +32,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: comprension30-neural-training
+  # Isolate independent PR experiments; DATA-30 runs must not replace a
+  # pending COMPRENSIÓN-30 training job (and vice versa).
+  group: comprension30-neural-training-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -64,7 +66,98 @@ jobs:
           const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
           const expectedContextStrategies = report.continuityExamplesWithPrior > 0
             ? ["recent-tail-v1", "global-plus-recent-v2"] : ["recent-tail-v1"];
-          if (report.schemaVersion !== "2.5.0" || report.documentsRead !== 1940 || report.trainingExamples <= 0 ||
+          const memoryTestPairs = Object.keys(report.memoryRetrieval?.test?.byLanguageVariant ?? {});
+          const narrativeEvaluationPairs = [...new Set(Object.keys(
+            report.evaluationByTaskLanguageVariantWeakLabels ?? {}
+          ).map(key => key.split("/").slice(1).join("/")))];
+          const missingMemoryTestPairs = narrativeEvaluationPairs.filter(pair => !memoryTestPairs.includes(pair));
+          const provenanceDiagnostics = {
+            schemaVersion:report.schemaVersion,documentsRead:report.documentsRead,
+            trainingExamples:report.trainingExamples,calibrationExamples:report.calibrationExamples,
+            evaluationExamples:report.evaluationExamples,externalExamples:report.externalExamples,
+            evaluationStatus:report.evaluationStatus,productionEligible:report.productionEligible,
+            classLossWeighting:report.classLossWeighting,
+            decisionThresholdCalibration:report.decisionThresholdCalibration,
+            selectedHyperparameters:report.selectedHyperparameters,
+            coverage:{
+              training:report.trainingCoverage,calibration:report.calibrationCoverage,evaluation:report.evaluationCoverage,
+              modelCalibration:report.modelCalibrationCoverage,modelEvaluation:report.modelEvaluationCoverage
+            },
+            memoryContextVisibilityPreflight:report.memoryContextVisibilityPreflight,
+            memoryRetrieval:{
+              status:report.memoryRetrieval?.status,
+              runtimeArtifactCompatibility:report.memoryRetrieval?.runtimeArtifactCompatibility,
+              encoderSelection:report.memoryRetrieval?.encoderSelection,
+              initialEncoderModelVersion:report.memoryRetrieval?.initialEncoderModelVersion,
+              updatedEncoderModelVersion:report.memoryRetrieval?.updatedEncoderModelVersion,
+              candidateEncoderModelVersion:report.memoryRetrieval?.candidateEncoderModelVersion,
+              languageCount:Object.keys(report.memoryRetrieval?.test?.byLanguage??{}).length,
+              languageVariantCount:memoryTestPairs.length,missingMemoryTestPairs,
+              availableBySplit:report.memoryRetrieval?.availableBySplit,
+              generatedBySplit:report.memoryRetrieval?.generatedBySplit,
+              trainingPositiveQueries:report.memoryRetrieval?.trainingPositiveQueries,
+              trainingPairExamples:report.memoryRetrieval?.trainingPairExamples,
+              supervisedStates:report.memoryRetrieval?.encoderUpdate?.supervisedStates,
+              bpttTokens:report.memoryRetrieval?.encoderUpdate?.bpttTokens,
+              maximumSequenceTokens:report.memoryRetrieval?.encoderUpdate?.maximumSequenceTokens,
+              sequenceTokenSteps:report.memoryRetrieval?.encoderUpdate?.sequenceTokenSteps,
+              estimatedOperations:report.memoryRetrieval?.encoderUpdate?.estimatedOperations,
+              crossWorkDistractorsBySplit:report.memoryRetrieval?.crossWorkDistractorsBySplit,
+              trainingConfig:report.memoryRetrieval?.trainingConfig,
+              thresholdSelection:report.memoryRetrieval?.thresholdSelection,
+              queryDecisionHead:report.memoryRetrieval?.queryDecisionHead?.training,
+              baselineQueryDecisionHead:report.memoryRetrieval?.queryDecisionHead?.baselineTraining,
+              noAnswerThreshold:report.memoryRetrieval?.noAnswerThreshold,
+              marginThreshold:report.memoryRetrieval?.marginThreshold,
+              calibration:{
+                queries:report.memoryRetrieval?.calibration?.queries,
+                balancedAccuracy:report.memoryRetrieval?.calibration?.balancedAccuracy,
+                answerableRecall:report.memoryRetrieval?.calibration?.answerableRecall,
+                noAnswerRecall:report.memoryRetrieval?.calibration?.noAnswerRecall
+              },
+              test:{
+                queries:report.memoryRetrieval?.test?.queries,
+                negativeLogLikelihood:report.memoryRetrieval?.test?.negativeLogLikelihood,
+                queryAccuracy:report.memoryRetrieval?.test?.queryAccuracy,
+                balancedAccuracy:report.memoryRetrieval?.test?.balancedAccuracy,
+                answerableRecall:report.memoryRetrieval?.test?.answerableRecall,
+                answerableTop1Accuracy:report.memoryRetrieval?.test?.answerableTop1Accuracy,
+                meanReciprocalRank:report.memoryRetrieval?.test?.meanReciprocalRank,
+                noAnswerRecall:report.memoryRetrieval?.test?.noAnswerRecall
+              },
+              languageCount:Object.keys(report.memoryRetrieval?.test?.byLanguage??{}).length,
+              languageVariantCount:Object.keys(report.memoryRetrieval?.test?.byLanguageVariant??{}).length
+            },
+            memoryWeakSupervision:{
+              status:report.memoryWeakSupervision?.status,
+              generatedBySplit:report.memoryWeakSupervision?.generatedBySplit,
+              appliedBySplit:report.memoryWeakSupervision?.appliedBySplit,
+              addedPositiveBySplit:report.memoryWeakSupervision?.addedPositiveBySplit,
+              ruleId:report.memoryWeakSupervision?.ruleId,anchorRuleId:report.memoryWeakSupervision?.anchorRuleId,
+              labelQuality:report.memoryWeakSupervision?.labelQuality,
+              goldEvaluation:report.memoryWeakSupervision?.goldEvaluation,
+              productionEligible:report.memoryWeakSupervision?.productionEligible,
+              rawTextPublished:report.memoryWeakSupervision?.rawTextPublished,
+              testUsedForGradientUpdates:report.memoryWeakSupervision?.testUsedForGradientUpdates,
+              answerableAnchorsBySplit:report.memoryWeakSupervision?.answerableAnchorsBySplit,
+              visibleAnswerableAnchorsBySplit:report.memoryWeakSupervision?.visibleAnswerableAnchorsBySplit,
+              unobservableAnswerableAnchorsBySplit:report.memoryWeakSupervision?.unobservableAnswerableAnchorsBySplit,
+              contextWindow:report.memoryWeakSupervision?.contextWindow
+            },
+            continuity:{
+              examples:report.continuityTrainingExamples,groups:report.continuityGroups,
+              examplesWithPrior:report.continuityExamplesWithPrior,
+              unit:report.continuityUnit,
+              protocol:report.contextSamplingAblationProtocol,
+              candidates:report.contextSamplingAblationTestByCandidate?.map(candidate=>({
+                name:candidate.name,strategy:candidate.priorContextSamplingStrategy,
+                taskLanguageVariantCells:Object.keys(candidate.testByTaskLanguageVariant??{}).length,
+                languageVariantCells:Object.keys(candidate.testByLanguageVariant??{}).length
+              }))
+            },
+            optimizer:report.optimizer
+          };
+          if (report.schemaVersion !== "3.1.0" || report.documentsRead !== 1940 || report.trainingExamples <= 0 ||
               report.calibrationExamples <= 0 || report.evaluationExamples <= 0 ||
               report.externalExamples !== 0 || report.goldEvaluation !== false ||
               report.productionEligible !== false ||
@@ -80,16 +173,145 @@ jobs:
               report.hyperparameterSelectionObjective !== "macro positive-class F2 and positive recall primary; macro balanced accuracy, balanced F1, macro F1, task accuracy and micro accuracy safeguards; calibration-only" ||
               report.decisionThresholdCalibration?.method !== "per-task calibration-only recall-aware F2; macro-F1 and balanced accuracy safeguards; ties prefer recall" ||
               !report.memoryRetrieval || report.memoryRetrieval.status !== "joint-retrieval-to-encoder-bptt-completed" ||
-              report.memoryRetrieval.runtimeArtifactCompatibility !== true ||
+              report.memoryRetrieval.encoderSelection?.calibrationGateApplied !== true ||
+              report.memoryRetrieval.encoderSelection?.selectionSplit !== "calibration" ||
+              report.memoryRetrieval.encoderSelection?.selectionMethod !==
+                "work-grouped-3-fold-calibration-cross-validation-v1" ||
+              report.memoryRetrieval.encoderSelection?.foldsRequested !== 3 ||
+              report.memoryRetrieval.encoderSelection?.foldsEvaluated !== 3 ||
+              report.memoryRetrieval.encoderSelection?.testUsedForSelection !== false ||
+              !["baseline","adapted"].includes(report.memoryRetrieval.encoderSelection?.selected) ||
+              report.memoryRetrieval.updatedEncoderModelVersion !==
+                (report.memoryRetrieval.encoderSelection?.selected === "baseline"
+                  ? report.memoryRetrieval.initialEncoderModelVersion
+                  : report.memoryRetrieval.candidateEncoderModelVersion) ||
+              (report.memoryRetrieval.encoderSelection?.selected === "adapted" &&
+                (report.memoryRetrieval.encoderSelection?.candidate?.status !== "feasible" ||
+                 report.memoryRetrieval.encoderSelection?.candidate?.balancedAccuracy + 1e-12 <
+                   report.memoryRetrieval.encoderSelection?.baseline?.balancedAccuracy ||
+                 report.memoryRetrieval.encoderSelection?.candidate?.macroPositiveF2NegativeF1 + 1e-12 <
+                   report.memoryRetrieval.encoderSelection?.baseline?.macroPositiveF2NegativeF1)) ||
+              !report.memoryRetrieval.runtimeArtifactCompatibility ||
+              Object.keys(report.memoryRetrieval.test?.byLanguage ?? {}).length !== 30 ||
+              memoryTestPairs.length < 96 || narrativeEvaluationPairs.length !== 97 ||
+              missingMemoryTestPairs.length > 1 ||
               report.memoryRetrieval.labelQuality !== "weak-label" ||
               report.memoryRetrieval.goldEvaluation !== false || report.memoryRetrieval.productionEligible !== false ||
+              !report.memoryRetrieval.availableBySplit ||
+              ["train","calibration","test"].some(split =>
+                !Number.isSafeInteger(report.memoryRetrieval.availableBySplit[split]) ||
+                !Number.isSafeInteger(report.memoryRetrieval.generatedBySplit?.[split]) ||
+                report.memoryRetrieval.generatedBySplit[split] > report.memoryRetrieval.availableBySplit[split]) ||
               report.memoryRetrieval.generatedBySplit?.train < 2 ||
               report.memoryRetrieval.generatedBySplit?.calibration < 1 ||
               report.memoryRetrieval.generatedBySplit?.test < 1 ||
               report.memoryRetrieval.trainingPositiveQueries < 1 ||
               report.memoryRetrieval.trainingPairExamples < 4 ||
               report.memoryRetrieval.encoderUpdate?.supervisedStates !== report.memoryRetrieval.trainingPairExamples ||
+              report.memoryRetrieval.encoderUpdate?.lossObjective !== "class-balanced-binary-cross-entropy-v1" ||
+              report.memoryRetrieval.encoderUpdate?.positivePairs + report.memoryRetrieval.encoderUpdate?.negativePairs !== report.memoryRetrieval.trainingPairExamples ||
+              !Number.isFinite(report.memoryRetrieval.encoderUpdate?.positiveLossWeight) ||
+              !Number.isFinite(report.memoryRetrieval.encoderUpdate?.negativeLossWeight) ||
+              Math.abs(report.memoryRetrieval.encoderUpdate.positivePairs * report.memoryRetrieval.encoderUpdate.positiveLossWeight -
+                report.memoryRetrieval.encoderUpdate.negativePairs * report.memoryRetrieval.encoderUpdate.negativeLossWeight) > 1e-9 ||
+              report.memoryRetrieval.encoderUpdate?.bpttTokens !== report.memoryRetrieval.trainingConfig?.bpttTokens ||
+              !Number.isSafeInteger(report.memoryRetrieval.encoderUpdate?.bpttTokens) ||
+              report.memoryRetrieval.encoderUpdate?.maximumSequenceTokens > report.memoryRetrieval.encoderUpdate?.bpttTokens ||
+              report.memoryRetrieval.encoderUpdate?.sequenceTokenSteps < report.memoryRetrieval.trainingPairExamples ||
+              !Number.isSafeInteger(report.memoryRetrieval.encoderUpdate?.estimatedOperations) ||
+              report.memoryRetrieval.encoderUpdate?.estimatedOperations > 1500000000 ||
+              !report.memoryWeakSupervision ||
+              report.memoryWeakSupervision.status !== "project-original-memory-weak-supervision-applied" ||
+              report.memoryWeakSupervision.labelQuality !== "weak-label" ||
+              report.memoryWeakSupervision.ruleId !== "explicit-memory-cue-or-context-visible-ordered-paragraph-idf-anchor-v2" ||
+              report.memoryWeakSupervision.anchorRuleId !== "ordered-paragraph-idf-anchor-visible-in-exact-sampled-context-v7" ||
+              report.memoryWeakSupervision.contextWindow?.maxTokens !== report.memoryContextVisibilityPreflight?.maxTokens ||
+              report.memoryWeakSupervision.contextWindow?.maxTokens !== report.selectedHyperparameters?.maxTokens ||
+              report.memoryContextVisibilityPreflight?.budgetWasConservative !== true ||
+              report.memoryContextVisibilityPreflight?.finalTrainingExamples > report.memoryContextVisibilityPreflight?.fullHistoryTrainingExamples ||
+              report.memoryContextVisibilityPreflight?.maxTokens !== report.selectedHyperparameters?.maxTokens ||
+              report.memoryContextVisibilityPreflight?.budgetWasConservative !== true ||
+              report.memoryWeakSupervision.visibleAnswerableAnchorsBySplit?.train < 1 ||
+              report.memoryWeakSupervision.visibleAnswerableAnchorsBySplit?.calibration < 1 ||
+              report.memoryWeakSupervision.visibleAnswerableAnchorsBySplit?.test < 1 ||
+              report.memoryWeakSupervision.unobservableAnswerableAnchorsBySplit?.train < 0 ||
+              !report.memoryWeakSupervision.visibleAnswerableAnchorsByStrategyAndSplit ||
+              report.memoryWeakSupervision.contextWindow.strategies.some(strategy=>
+                !report.memoryWeakSupervision.visibleAnswerableAnchorsByStrategyAndSplit[strategy] ||
+                ["train","calibration","test"].some(split=>
+                  report.memoryWeakSupervision.visibleAnswerableAnchorsByStrategyAndSplit[strategy][split] <
+                    report.memoryWeakSupervision.visibleAnswerableAnchorsBySplit[split])) ||
+              !Array.isArray(report.memoryWeakSupervision.contextWindow?.strategies) ||
+              report.memoryWeakSupervision.contextWindow?.strategies.join(",") !==
+                report.contextSamplingAblationTestByCandidate?.map(candidate=>candidate.priorContextSamplingStrategy).join(",") ||
+              ["train","calibration","test"].some(split=>
+                report.memoryWeakSupervision.visibleAnswerableAnchorsBySplit?.[split] +
+                report.memoryWeakSupervision.unobservableAnswerableAnchorsBySplit?.[split] !==
+                report.memoryWeakSupervision.answerableAnchorsBySplit?.[split]) ||
+              report.memoryWeakSupervision.goldEvaluation !== false ||
+              report.memoryWeakSupervision.productionEligible !== false ||
+              report.memoryWeakSupervision.rawTextPublished !== false ||
+              report.memoryWeakSupervision.testUsedForGradientUpdates !== false ||
+              report.memoryWeakSupervision.appliedBySplit?.train !== report.memoryWeakSupervision.generatedBySplit?.train ||
+              report.memoryWeakSupervision.appliedBySplit?.calibration !== report.memoryWeakSupervision.generatedBySplit?.calibration ||
+              report.memoryWeakSupervision.appliedBySplit?.test !== report.memoryWeakSupervision.generatedBySplit?.test ||
+              report.memoryWeakSupervision.addedPositiveBySplit?.train < 100 ||
+              report.memoryWeakSupervision.answerableAnchorsBySplit?.train < 100 ||
+              report.memoryWeakSupervision.generatedBySplit?.calibration < 1 ||
+              report.memoryWeakSupervision.generatedBySplit?.test < 1 ||
               !Number.isFinite(report.memoryRetrieval.noAnswerThreshold) ||
+              !Number.isFinite(report.memoryRetrieval.marginThreshold) ||
+              !report.memoryRetrieval.thresholdSelection ||
+              report.memoryRetrieval.thresholdSelection.method !== "train-only-rnn-hidden-state-query-head-calibration-dual-recall-v2" ||
+              report.memoryRetrieval.thresholdSelection.selectionSplit !== "calibration" ||
+              report.memoryRetrieval.thresholdSelection.testUsedForSelection !== false ||
+              report.memoryRetrieval.trainingConfig?.minimumAnswerableRecall !== 0.8 ||
+              report.memoryRetrieval.trainingConfig?.minimumUnanswerableRecall !== 0.2 ||
+              report.memoryRetrieval.thresholdSelection.minimumAnswerableRecall !== 0.8 ||
+              report.memoryRetrieval.thresholdSelection.minimumUnanswerableRecall !== 0.2 ||
+              report.memoryRetrieval.thresholdSelection.selected?.minimumAnswerableRecall !== 0.8 ||
+              report.memoryRetrieval.thresholdSelection.selected?.minimumUnanswerableRecall !== 0.2 ||
+              (report.memoryRetrieval.thresholdSelection.selected?.constraintsSatisfied === true &&
+                (report.memoryRetrieval.calibration?.answerableRecall < 0.8 ||
+                 report.memoryRetrieval.calibration?.noAnswerRecall < 0.2)) ||
+              (report.memoryRetrieval.thresholdSelection.selected?.constraintsSatisfied === false &&
+                report.memoryRetrieval.thresholdSelection.selected?.status !== "infeasible-diagnostic-only") ||
+              report.memoryRetrieval.queryDecisionHead?.fitSplit !== "train" ||
+              report.memoryRetrieval.queryDecisionHead?.training?.fitSplit !== "train" ||
+              !["optimized","single-class-prior"].includes(report.memoryRetrieval.queryDecisionHead?.training?.mode) ||
+              !["optimized","single-class-prior"].includes(report.memoryRetrieval.queryDecisionHead?.baselineTraining?.mode) ||
+              report.memoryRetrieval.queryDecisionHead?.training?.queries !== report.memoryRetrieval.trainingQueries ||
+              report.memoryRetrieval.queryDecisionHead?.training?.answerableQueries +
+                report.memoryRetrieval.queryDecisionHead?.training?.unanswerableQueries !==
+                report.memoryRetrieval.queryDecisionHead?.training?.queries ||
+              (report.memoryRetrieval.queryDecisionHead?.training?.mode === "optimized" &&
+                (report.memoryRetrieval.queryDecisionHead?.training?.answerableQueries < 1 ||
+                 report.memoryRetrieval.queryDecisionHead?.training?.unanswerableQueries < 1 ||
+                 report.memoryRetrieval.queryDecisionHead?.training?.finalLoss >= report.memoryRetrieval.queryDecisionHead?.training?.initialLoss)) ||
+              (report.memoryRetrieval.queryDecisionHead?.training?.mode === "single-class-prior" &&
+                ((report.memoryRetrieval.queryDecisionHead?.training?.answerableQueries === 0) ===
+                 (report.memoryRetrieval.queryDecisionHead?.training?.unanswerableQueries === 0) ||
+                 report.memoryRetrieval.queryDecisionHead?.training?.iterations !== 0 ||
+                 report.memoryRetrieval.queryDecisionHead?.training?.finalLoss !==
+                   report.memoryRetrieval.queryDecisionHead?.training?.initialLoss)) ||
+              (report.memoryRetrieval.queryDecisionHead?.baselineTraining?.mode === "optimized" &&
+                (report.memoryRetrieval.queryDecisionHead?.baselineTraining?.answerableQueries < 1 ||
+                 report.memoryRetrieval.queryDecisionHead?.baselineTraining?.unanswerableQueries < 1 ||
+                 report.memoryRetrieval.queryDecisionHead?.baselineTraining?.finalLoss >=
+                   report.memoryRetrieval.queryDecisionHead?.baselineTraining?.initialLoss)) ||
+              (report.memoryRetrieval.queryDecisionHead?.baselineTraining?.mode === "single-class-prior" &&
+                ((report.memoryRetrieval.queryDecisionHead?.baselineTraining?.answerableQueries === 0) ===
+                 (report.memoryRetrieval.queryDecisionHead?.baselineTraining?.unanswerableQueries === 0) ||
+                 report.memoryRetrieval.queryDecisionHead?.baselineTraining?.iterations !== 0 ||
+                 report.memoryRetrieval.queryDecisionHead?.baselineTraining?.finalLoss !==
+                   report.memoryRetrieval.queryDecisionHead?.baselineTraining?.initialLoss)) ||
+              (report.memoryRetrieval.queryDecisionHead?.features?.length < 25 || (report.memoryRetrieval.queryDecisionHead?.features?.length - 9) % 2 !== 0) ||
+              report.memoryRetrieval.queryDecisionHead?.baselineTraining?.fitSplit !== "train" ||
+              !Number.isFinite(report.memoryRetrieval.thresholdSelection.selected?.answerableRecall) ||
+              !Number.isFinite(report.memoryRetrieval.thresholdSelection.selected?.noAnswerRecall) ||
+              !Number.isFinite(report.memoryRetrieval.thresholdSelection.selected?.minimumNormalizedRecallRatio) ||
+              report.memoryRetrieval.thresholdSelection.selected?.marginThreshold !== report.memoryRetrieval.marginThreshold ||
+              !Number.isFinite(report.memoryRetrieval.calibration?.balancedAccuracy) ||
               !Number.isFinite(report.memoryRetrieval.test?.negativeLogLikelihood) ||
               !Number.isFinite(report.memoryRetrieval.test?.queryAccuracy) ||
               !Number.isFinite(report.memoryRetrieval.test?.balancedAccuracy) ||
@@ -122,11 +344,12 @@ jobs:
               report.contextSamplingAblationProtocol?.continuityExamplesWithPrior !== report.continuityExamplesWithPrior ||
               report.continuityUnit !== "ordered-paragraph-or-dialogue-turn-within-one-original-document" ||
               report.memoryRetrieval.trainingConfig?.queryUnit !== "ordered-paragraph-or-dialogue-turn" ||
-              report.memoryRetrieval.trainingConfig?.thresholdCalibration !== "query-level-positive-f2-negative-f1" ||
+              report.memoryRetrieval.trainingConfig?.thresholdCalibration !== "train-only-rnn-hidden-state-query-head-calibration-dual-recall-v2" ||
               report.memoryRetrieval.trainingConfig?.candidatePolicy !==
                 "positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant" ||
               report.memoryRetrieval.crossWorkDistractorsBySplit?.calibration < 1 ||
               report.contextSamplingAblationProtocol?.candidates?.join(",") !== expectedContextStrategies.join(",")) {
+            console.error("DATA-77 aggregate validation diagnostics (no source text):", JSON.stringify(provenanceDiagnostics));
             throw new Error("DATA-77-only training report failed provenance, split, continuity-eligibility, or optimizer-telemetry checks.");
           }
           console.log("## COMPRENSIÓN-30 — entrenamiento propio DATA-77");
@@ -136,6 +359,22 @@ jobs:
           console.log("| Escritos de proyecto | " + report.documentsRead + " |");
           console.log("| Ejemplos train / calibration / test | " + report.trainingExamples + " / " + report.calibrationExamples + " / " + report.evaluationExamples + " |");
           console.log("| Tareas neuronales | " + Object.keys(report.evaluationByTaskWeakLabels ?? {}).length + " |");
+          console.log("| Memory: consultas de anclaje train / positivas añadidas | " +
+            report.memoryWeakSupervision.generatedBySplit.train + " / " +
+            report.memoryWeakSupervision.addedPositiveBySplit.train + " |");
+          console.log("| Memory: anclajes calibration / test (weak-label) | " +
+            report.memoryWeakSupervision.generatedBySplit.calibration + " / " +
+            report.memoryWeakSupervision.generatedBySplit.test + " |");
+          console.log("| Cabeza de decisión (train-only) | " +
+            report.memoryRetrieval.queryDecisionHead.training.mode + " (" +
+            report.memoryRetrieval.queryDecisionHead.training.answerableQueries + " contestables / " +
+            report.memoryRetrieval.queryDecisionHead.training.unanswerableQueries + " no contestables) |");
+          console.log("| Umbral de respuesta / margen (calibración) | " +
+            report.memoryRetrieval.noAnswerThreshold.toFixed(3) + " / " +
+            report.memoryRetrieval.marginThreshold.toFixed(3) + " |");
+          console.log("| Balanced accuracy de memoria (calibration / test, weak-label) | " +
+            report.memoryRetrieval.calibration.balancedAccuracy.toFixed(3) + " / " +
+            report.memoryRetrieval.test.balancedAccuracy.toFixed(3) + " |");
           console.log("| Recall positivo medio (etiquetas débiles) | " +
             (100 * Object.values(report.evaluationByTaskWeakLabels ?? {}).reduce((sum, task) =>
               sum + (task.byLabel?.["signal-present"]?.recall ?? 0), 0) /

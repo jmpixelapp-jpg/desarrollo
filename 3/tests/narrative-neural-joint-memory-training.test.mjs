@@ -256,3 +256,28 @@ test("memory training never infers human-adjudicated quality from missing or mix
     encoder:{bpttTokens:256,allowSyntheticTestData:true}
   }),/única calidad explícita y reconocida/u);
 });
+
+test("joint memory training rejects future fragments, duplicate candidates and unreviewed locale variants",()=>{
+  const makeRecords=()=>[
+    ...Array.from({length:8},(_,index)=>record(index,"train")),
+    record(8,"calibration"),record(9,"test")
+  ];
+  const future=makeRecords();
+  future[0].fragments[0].sequenceIndex=future[0].query.sequenceIndex;
+  assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),future,{
+    retrieval:{epochs:2,allowSyntheticTestData:true},
+    encoder:{bpttTokens:256,allowSyntheticTestData:true}
+  }),/anteriores a la consulta/u);
+  const duplicate=makeRecords();
+  duplicate[0].fragments[1].fragmentId=duplicate[0].fragments[0].fragmentId;
+  assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),duplicate,{
+    retrieval:{epochs:2,allowSyntheticTestData:true},
+    encoder:{bpttTokens:256,allowSyntheticTestData:true}
+  }),/anteriores a la consulta/u);
+  const locale=makeRecords();
+  locale[0].variant="es-ES-x-unreviewed";
+  assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),locale,{
+    retrieval:{epochs:2,allowSyntheticTestData:true},
+    encoder:{bpttTokens:256,allowSyntheticTestData:true}
+  }),/pareja exacta idioma\/variante/u);
+});

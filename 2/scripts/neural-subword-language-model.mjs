@@ -1070,6 +1070,13 @@ export function generateNeuralSubwordTransformerText(tokenizer, model, prompt, o
   assert(model?.format === "data30-neural-subword-transformer" && model.tokenizerVersion === tokenizer.version,
     "Transformer o tokenizador incompatible.");
   const maxTokens = options.maxTokens ?? 48, temperature = options.temperature ?? 0.85;
+  const minTokens = options.minTokens ?? 1;
+  assert(Number.isSafeInteger(maxTokens) && maxTokens >= 1 && maxTokens <= 4096,
+    "maxTokens debe ser un entero entre 1 y 4096.");
+  assert(Number.isSafeInteger(minTokens) && minTokens >= 0 && minTokens <= maxTokens,
+    "minTokens debe ser un entero entre 0 y maxTokens.");
+  assert(Number.isFinite(temperature) && temperature > 0 && temperature <= 5,
+    "temperature debe estar entre 0 y 5.");
   const encoded = encodeMultilingualSubwordText(tokenizer, prompt, { addSpecialTokens: false });
   let context = Array.from({ length: model.contextLength }, (_, i) =>
     encoded[encoded.length - model.contextLength + i] ?? BOS);
@@ -1080,7 +1087,7 @@ export function generateNeuralSubwordTransformerText(tokenizer, model, prompt, o
     const scaled = new Float64Array(probabilities.length);
     let total = 0;
     for (let i = 0; i < probabilities.length; i += 1) {
-      scaled[i] = i === BOS || i === 1 || (i === EOS && generated.length === 0)
+      scaled[i] = i === BOS || i === 1 || (i === EOS && generated.length < minTokens)
         ? 0 : Math.pow(probabilities[i], 1 / temperature);
       total += scaled[i];
     }

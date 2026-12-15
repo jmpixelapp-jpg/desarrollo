@@ -57,6 +57,16 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Enforce project-original-only DATA-77 training input
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -n "${COMPRENSION30_EXTERNAL_PACKAGE:-}" ]; then
+            echo "External corpus packages are disabled for COMPRENSIÓN-30."
+            exit 1
+          fi
+          echo "DATA-77 project-original only; external package input is unset."
+
       - name: Install TypeScript
         working-directory: 3
         run: npm install --no-audit --no-fund

@@ -74,3 +74,14 @@ El run `49549657030` — **Cross-area contract integration**, asociado al HEAD `
 En conjunto con el run `49549656834` — **Area 2-3 narrative integration** — también exitoso, queda confirmada la suite Folder 2 y la integración en ambos workflows. El test del motor DATA-30 forma parte de la suite completa de Folder 2; aun así, no se debe inferir entrenamiento productivo ni mejora de calidad: esta validación comprueba regresiones automatizadas y el comportamiento sintético/reproducible cubierto por las pruebas.
 
 **Estado de validación de código del PR #858: aprobado por CI para el HEAD indicado.** El PR permanece abierto; no se ha integrado a `main`.
+
+
+## Optimización de preparación del entrenamiento — 2026-12-15
+
+El ejecutor DATA-30 ahora tokeniza una sola vez la partición de entrenamiento BPE y reutiliza el mismo cache validado de documentos codificados para MLP y Transformer. Antes, cada arquitectura repetía por separado la codificación de la misma partición. La optimización evita esa segunda pasada de tokenización sin alterar los textos, la selección de muestras, las semillas, los hiperparámetros, el orden de actualización, las particiones ni los cálculos de evaluación.
+
+El recibo privado añade `trainingPreparation` con el número de documentos codificados, una pasada de tokenización para la entrada del optimizador y las dos arquitecturas consumidoras. La prueba de integración exige ese contrato junto con las comprobaciones ya existentes de consumo real 30/97 y reanudación de checkpoints.
+
+**Alcance de la afirmación:** el código y la prueba verifican reutilización del cache; todavía no hay un benchmark de duración/CPU que cuantifique la aceleración. No se afirma un porcentaje de mejora de rendimiento hasta medirlo en ejecuciones comparables.
+
+**PR:** #864, apilado sobre #858. En la primera ejecución de CI, compilación de Folder 2, auditoría de corpus externo, auditoría de integridad/calidad del corpus original, suite unitaria de Folder 2 y auditoría del corpus QA original 30/97 finalizaron con `success`. Las suites de Folder 3 e integración final seguían ejecutándose al registrar esta actualización.

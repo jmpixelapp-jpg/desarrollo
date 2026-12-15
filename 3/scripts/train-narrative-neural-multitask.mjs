@@ -176,11 +176,8 @@ for(const config of configs){
   if(!selected||compareNarrativeNeuralCalibrationScores(calibrationScore,selected.calibrationScore)>0){
     selected={engine:calibratedCandidate,metrics,preThresholdMetrics,calibrationScore,config};
   }
-  // The global-plus-recent ablation is informative only if the control
-  // actually truncates prior history. Otherwise both strategies receive the
-  // same complete context and the second training run is a no-op comparison.
-  if(config.priorContextSamplingStrategy==="recent-tail-v1" &&
-      trainingSampling.sampledPriorContextExamples===0) break;
+  // Context profiles are already filtered for ablation eligibility above;
+  // retain both deterministic seeds even when no prior context is available.
 }
 if(!selected)throw new Error("No se pudo seleccionar un RNN mediante la partición validation.");
 const preThresholdCalibrationMetrics=selected.preThresholdMetrics;
@@ -188,8 +185,8 @@ let engine=selected.engine;
 const selectedCandidateEngine=engine;
 let thresholdFitCalibrationMetrics=selected.metrics;
 // Keep one calibration-selected seed per context profile for the report;
- // the independent test split is evaluated only after every profile's seed
- // winner has been fixed.
+// the independent test split is evaluated only after every profile's seed
+// winner has been fixed.
 const candidateTestMetrics=candidateContextSamplingProfiles.map(profile=>{
   const profileCandidates=candidates.filter(candidate=>candidate.profileName===profile.priorContextSamplingStrategy);
   if(!profileCandidates.length)throw new Error("No se seleccionó semilla para "+profile.priorContextSamplingStrategy);

@@ -6,6 +6,7 @@ const languages = ["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","
 function page(baseLanguage, index) {
   return {
     baseLanguage, languageTag: baseLanguage, sourceEdition: baseLanguage,
+    pageTitle: "Work-" + index,
     expectedPageId: index + 1, expectedRevisionId: index + 100,
     rightsReview: { status: "approved", reviewMethod: "assistant-ai-evidence-review" }
   };
@@ -68,4 +69,20 @@ test("rejects duplicate page and revision pins instead of inflating language cov
   assert.throws(() => auditWikisourceManifestBalance({ pages: [page("en", 0), duplicateRevision] }, {
     expectedBaseLanguages: languages
   }), /pin de revisión duplicado/u);
+});
+
+
+test("counts Wikisource chapter subpages as one work, not independent works", () => {
+  const first = page("cs", 0);
+  first.pageTitle = "Babička/I";
+  const second = page("cs", 1);
+  second.pageTitle = "Babička/II";
+  const report = auditWikisourceManifestBalance({ pages: [first, second] }, {
+    expectedBaseLanguages: languages
+  });
+  assert.equal(report.pageCount, 2);
+  assert.equal(report.uniqueWorkCount, 1);
+  assert.equal(report.worksByBaseLanguage.cs, 1);
+  assert.equal(report.belowMinimumWorksLanguages.length, 30);
+  assert.match(report.workGrouping, /subpages\/chapters count as one work/u);
 });

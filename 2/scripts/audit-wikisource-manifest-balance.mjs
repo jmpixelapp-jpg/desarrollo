@@ -17,7 +17,8 @@ function invariant(value, message) {
 
 export function auditWikisourceManifestBalance(manifest, {
   expectedBaseLanguages,
-  minimumPagesPerLanguage = 2
+  minimumPagesPerLanguage = 2,
+  minimumWorksPerLanguage = 2
 } = {}) {
   invariant(manifest && Array.isArray(manifest.pages) && manifest.pages.length > 0,
     "el manifiesto debe contener páginas.");
@@ -27,10 +28,14 @@ export function auditWikisourceManifestBalance(manifest, {
     "se requiere la lista única de 30 idiomas base.");
   invariant(Number.isSafeInteger(minimumPagesPerLanguage) && minimumPagesPerLanguage >= 1,
     "minimumPagesPerLanguage debe ser entero positivo.");
+  invariant(Number.isSafeInteger(minimumWorksPerLanguage) && minimumWorksPerLanguage >= 1,
+    "minimumWorksPerLanguage debe ser entero positivo.");
 
   const expected = new Set(expectedBaseLanguages);
   const pagesByLanguage = Object.fromEntries(expectedBaseLanguages.map(code => [code, 0]));
   const pagesByEdition = {};
+  const worksByLanguage = Object.fromEntries(expectedBaseLanguages.map(code => [code, 0]));
+  const pinnedWorks = new Set();
   const pinnedPages = new Set();
   const pinnedRevisions = new Set();
   for (const [index, page] of manifest.pages.entries()) {
@@ -39,6 +44,8 @@ export function auditWikisourceManifestBalance(manifest, {
       "esta auditoría de corpus base no acepta tags regionales sin revisión exacta.");
     invariant(typeof page.sourceEdition === "string" && /^[a-z]{2,3}$/u.test(page.sourceEdition),
       "sourceEdition inválida en página " + (index + 1) + ".");
+    invariant(typeof page.pageTitle === "string" && page.pageTitle.trim().length > 0,
+      "pageTitle ausente para agrupar obras en página " + (index + 1) + ".");
     invariant(Number.isSafeInteger(page.expectedPageId) && page.expectedPageId > 0 &&
       Number.isSafeInteger(page.expectedRevisionId) && page.expectedRevisionId > 0,
       "faltan pins de página/revisión en página " + (index + 1) + ".");
@@ -48,6 +55,14 @@ export function auditWikisourceManifestBalance(manifest, {
     invariant(!pinnedRevisions.has(revisionPin), "pin de revisión duplicado en página " + (index + 1) + ".");
     pinnedPages.add(pagePin);
     pinnedRevisions.add(revisionPin);
+    // Wikisource subpages such as Work/Chapter-I share the first title segment.
+    // Count them as one work; page totals remain separately visible.
+    const workRoot = page.pageTitle.split("/")[0].replaceAll("_", " ").normalize("NFC").trim().toLowerCase();
+    const workPin = page.sourceEdition + "/" + workRoot;
+    if (!pinnedWorks.has(workPin)) {
+      pinnedWorks.add(workPin);
+      worksByLanguage[page.baseLanguage] += 1;
+    }
     invariant(page.rightsReview?.status === "approved" &&
       page.rightsReview?.reviewMethod === "assistant-ai-evidence-review",
       "la página no tiene revisión IA declarada en página " + (index + 1) + ".");
@@ -58,11 +73,18 @@ export function auditWikisourceManifestBalance(manifest, {
   const representedLanguages = expectedBaseLanguages.filter(code => pagesByLanguage[code] > 0);
   const missingLanguages = expectedBaseLanguages.filter(code => pagesByLanguage[code] === 0);
   const belowMinimumLanguages = expectedBaseLanguages.filter(code => pagesByLanguage[code] < minimumPagesPerLanguage);
+  const belowMinimumWorksLanguages = expectedBaseLanguages.filter(code => worksByLanguage[code] < minimumWorksPerLanguage);
   const counts = expectedBaseLanguages.map(code => pagesByLanguage[code]).sort((a, b) => a - b);
   const medianPagesPerLanguage = counts.length % 2
     ? counts[(counts.length - 1) / 2]
     : (counts[counts.length / 2 - 1] + counts[counts.length / 2]) / 2;
   const maxPagesPerLanguage = counts.at(-1);
+  const workCounts = expectedBaseLanguages.map(code => worksByLanguage[code]).sort((a, b) => a - b);
+  const medianWorksPerLanguage = workCounts.length % 2
+    ? workCounts[(workCounts.length - 1) / 2]
+    : (workCounts[workCounts.length / 2 - 1] + workCounts[workCounts.length / 2]) / 2;
+  const maxWorksPerLanguage = workCounts.at(-1);
+  const minWorksPerLanguageObserved = workCounts[0];
   const minPagesPerLanguageObserved = counts[0];
 
   return {
@@ -70,16 +92,25 @@ export function auditWikisourceManifestBalance(manifest, {
     datasetId: manifest.datasetId ?? "wikimedia-wikisource",
     datasetVersion: manifest.datasetVersion ?? null,
     status: missingLanguages.length ? "language-coverage-incomplete"
-      : belowMinimumLanguages.length ? "language-coverage-present-but-imbalanced" : "minimum-page-floor-met",
+      : belowMinimumLanguages.length || belowMinimumWorksLanguages.length
+        ? "language-coverage-present-but-imbalanced" : "minimum-page-and-work-floors-met",
     pageCount: manifest.pages.length,
     uniquePinnedPageCount: pinnedPages.size,
     uniquePinnedRevisionCount: pinnedRevisions.size,
+    uniqueWorkCount: pinnedWorks.size,
     expectedBaseLanguageCount: expectedBaseLanguages.length,
     representedBaseLanguageCount: representedLanguages.length,
     missingBaseLanguages: missingLanguages,
     belowMinimumBaseLanguages: belowMinimumLanguages,
-    minimumPagesPerLanguage,
     pagesByBaseLanguage: pagesByLanguage,
+    minimumPagesPerLanguage,
+    belowMinimumWorksLanguages,
+    worksByBaseLanguage: worksByLanguage,
+    minimumWorksPerLanguage,
+    minWorksPerLanguageObserved,
+    medianWorksPerLanguage,
+    maxWorksPerLanguage,
+    workGrouping: "sourceEdition + first MediaWiki title path segment; subpages/chapters count as one work",
     pagesBySourceEdition: pagesByEdition,
     minPagesPerLanguageObserved,
     medianPagesPerLanguage,

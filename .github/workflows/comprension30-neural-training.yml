@@ -208,6 +208,12 @@ jobs:
               report.memoryRetrieval.trainingPositiveQueries < 1 ||
               report.memoryRetrieval.trainingPairExamples < 4 ||
               report.memoryRetrieval.encoderUpdate?.supervisedStates !== report.memoryRetrieval.trainingPairExamples ||
+              report.memoryRetrieval.encoderUpdate?.lossObjective !== "class-balanced-binary-cross-entropy-v1" ||
+              report.memoryRetrieval.encoderUpdate?.positivePairs + report.memoryRetrieval.encoderUpdate?.negativePairs !== report.memoryRetrieval.trainingPairExamples ||
+              !Number.isFinite(report.memoryRetrieval.encoderUpdate?.positiveLossWeight) ||
+              !Number.isFinite(report.memoryRetrieval.encoderUpdate?.negativeLossWeight) ||
+              Math.abs(report.memoryRetrieval.encoderUpdate.positivePairs * report.memoryRetrieval.encoderUpdate.positiveLossWeight -
+                report.memoryRetrieval.encoderUpdate.negativePairs * report.memoryRetrieval.encoderUpdate.negativeLossWeight) > 1e-9 ||
               report.memoryRetrieval.encoderUpdate?.bpttTokens !== report.memoryRetrieval.trainingConfig?.bpttTokens ||
               !Number.isSafeInteger(report.memoryRetrieval.encoderUpdate?.bpttTokens) ||
               report.memoryRetrieval.encoderUpdate?.maximumSequenceTokens > report.memoryRetrieval.encoderUpdate?.bpttTokens ||

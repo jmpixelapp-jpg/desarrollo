@@ -22,13 +22,14 @@ La ficha del dataset afirma que la colección es de dominio público y que el co
 - Comando: `npm run inspect:czech-pd-metadata -- --sample-rows=100`
 
 El inspector:
-1. Descarga únicamente el shard pequeño y fija la URL a una revisión inmutable.
+1. Descarga el shard Parquet completo de 7.94 MB a memoria y fija la URL a una revisión inmutable. El archivo contiene la columna `text`, por lo que sus bytes sí se descargan durante la verificación integral; no debe describirse como descarga solo de metadatos.
 2. Limita la descarga a 9 MiB y verifica tamaño exacto y SHA-256 antes de parsear.
 3. Valida host HTTPS y redirecciones permitidas.
 4. Lee metadatos Parquet y un máximo de 2,000 filas, con 100 por defecto.
-5. Solicita únicamente `identifier`, `creator`, `title`, `publication_date`, `language`, `language_code`, `word_count` y `character_count`; nunca solicita `text`.
-6. Informa años, campos de procedencia ausentes, idioma/código y recuentos de palabras.
-7. No persiste el shard ni textos, no cambia el inventario de corpus y no autoriza entrenamiento.
+5. No selecciona ni decodifica la columna `text`; la descarga íntegra del archivo se hace para poder verificar su SHA-256. No persiste el archivo ni el texto en disco.
+6. Solicita únicamente `identifier`, `creator`, `title`, `publication_date`, `language`, `language_code`, `word_count` y `character_count`; nunca solicita `text`.
+7. Informa años, campos de procedencia ausentes, idioma/código y recuentos de palabras.
+8. No persiste el shard ni textos, no cambia el inventario de corpus y no autoriza entrenamiento.
 
 ## Puertas pendientes antes de admisión
 

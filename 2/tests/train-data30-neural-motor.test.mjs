@@ -76,7 +76,11 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
    candidateBitsPerByte:paired.overall.candidateBitsPerByte,
    deltaBitsPerByte:paired.overall.deltaBitsPerByte,
    improvedLanguages:paired.byLanguage.improved,regressedLanguages:paired.byLanguage.regressed,
-   improvedVariants:paired.byVariant.improved,regressedVariants:paired.byVariant.regressed
+   regressedLanguageTags:Object.entries(paired.byLanguage.rows).filter(([,row])=>row.deltaBitsPerByte>0)
+    .sort((a,b)=>b[1].deltaBitsPerByte-a[1].deltaBitsPerByte).map(([tag,row])=>({tag,deltaBitsPerByte:row.deltaBitsPerByte})),
+   improvedVariants:paired.byVariant.improved,regressedVariants:paired.byVariant.regressed,
+   regressedVariantTags:Object.entries(paired.byVariant.rows).filter(([,row])=>row.deltaBitsPerByte>0)
+    .sort((a,b)=>b[1].deltaBitsPerByte-a[1].deltaBitsPerByte).map(([tag,row])=>({tag,deltaBitsPerByte:row.deltaBitsPerByte}))
   }));
   console.log("DATA30_NEURAL_MOTOR_RUN "+JSON.stringify({sourceDocuments:r.sourceData.documentCount,
    trainDocuments:r.targetCoverage.train.documents,validationDocuments:r.targetCoverage.validation.documents,testDocuments:r.targetCoverage.test.documents,

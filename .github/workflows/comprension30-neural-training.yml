@@ -95,7 +95,8 @@ jobs:
           import { readFileSync } from "node:fs";
           const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
           const goldQueue = JSON.parse(readFileSync(process.argv[3], "utf8"));
-          const goldQueueHasRawText = Array.isArray(goldQueue.items) && goldQueue.items.some(item => Object.hasOwn(item, "text"));
+          const goldQueueHasRawText = Array.isArray(goldQueue.items) && goldQueue.items.some(item =>
+            ["text", "rawText", "sourceText"].some(key => Object.hasOwn(item, key)));
           const contextInputComparisons = report.contextSamplingAblationProtocol?.inputComparisonByCandidate ?? [];
           const hasTwoContextStrategies = contextInputComparisons.length === 2;
           const expectedContextStrategies = hasTwoContextStrategies
@@ -126,6 +127,7 @@ jobs:
               goldQueue.items.some(item => item.reviewStatus !== "pending" || item.adjudicatedLabel !== null ||
                 item.trainingEligibleAfterAdjudication !== false || item.calibrationEligibleAfterAdjudication !== false ||
                 item.independentEvaluationEligible !== false || !/^[a-f0-9]{64}$/u.test(item.sourceTextHash) ||
+                !Number.isSafeInteger(item.sourceTextCodePointLength) || item.sourceTextCodePointLength <= 0 ||
                 (item.split === "train" && item.usage !== "training-gold-candidate") ||
                 (item.split === "calibration" && item.usage !== "calibration-gold-only") ||
                 (item.split === "test" && item.usage !== "independent-evaluation-only")) ||

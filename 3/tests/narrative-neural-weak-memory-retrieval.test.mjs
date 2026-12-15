@@ -185,6 +185,8 @@ test("class-stratified sampling does not let early no-answer works crowd out lat
     maxQueriesPerSplit:{train:0,calibration:0,test:32}
   });
   assert.equal(result.records.length,20);
+  assert.deepEqual(result.report.availableBySplit,{train:0,calibration:0,test:50});
+  assert.deepEqual(result.report.generatedBySplit,{train:0,calibration:0,test:20});
   assert.ok(result.records.some(record=>record.answerable===true));
   assert.ok(result.records.some(record=>record.answerable===false));
   assert.equal(result.report.answerableBySplit.test,10);

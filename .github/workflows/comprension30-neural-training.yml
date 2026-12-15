@@ -86,6 +86,7 @@ jobs:
             memoryContextVisibilityPreflight:report.memoryContextVisibilityPreflight,
             memoryRetrieval:{
               status:report.memoryRetrieval?.status,
+              runtimeArtifactCompatibility:report.memoryRetrieval?.runtimeArtifactCompatibility,
               encoderSelection:report.memoryRetrieval?.encoderSelection,
               initialEncoderModelVersion:report.memoryRetrieval?.initialEncoderModelVersion,
               updatedEncoderModelVersion:report.memoryRetrieval?.updatedEncoderModelVersion,
@@ -108,8 +109,22 @@ jobs:
               baselineQueryDecisionHead:report.memoryRetrieval?.queryDecisionHead?.baselineTraining,
               noAnswerThreshold:report.memoryRetrieval?.noAnswerThreshold,
               marginThreshold:report.memoryRetrieval?.marginThreshold,
-              calibration:report.memoryRetrieval?.calibration,
-              test:report.memoryRetrieval?.test,
+              calibration:{
+                queries:report.memoryRetrieval?.calibration?.queries,
+                balancedAccuracy:report.memoryRetrieval?.calibration?.balancedAccuracy,
+                answerableRecall:report.memoryRetrieval?.calibration?.answerableRecall,
+                noAnswerRecall:report.memoryRetrieval?.calibration?.noAnswerRecall
+              },
+              test:{
+                queries:report.memoryRetrieval?.test?.queries,
+                negativeLogLikelihood:report.memoryRetrieval?.test?.negativeLogLikelihood,
+                queryAccuracy:report.memoryRetrieval?.test?.queryAccuracy,
+                balancedAccuracy:report.memoryRetrieval?.test?.balancedAccuracy,
+                answerableRecall:report.memoryRetrieval?.test?.answerableRecall,
+                answerableTop1Accuracy:report.memoryRetrieval?.test?.answerableTop1Accuracy,
+                meanReciprocalRank:report.memoryRetrieval?.test?.meanReciprocalRank,
+                noAnswerRecall:report.memoryRetrieval?.test?.noAnswerRecall
+              },
               languageCount:Object.keys(report.memoryRetrieval?.test?.byLanguage??{}).length,
               languageVariantCount:Object.keys(report.memoryRetrieval?.test?.byLanguageVariant??{}).length
             },

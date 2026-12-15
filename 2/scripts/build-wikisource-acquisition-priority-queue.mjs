@@ -39,8 +39,18 @@ export function buildWikisourceAcquisitionPriorityQueue(report, {
   invariant(Number.isSafeInteger(minimumPagesPerLanguage) && minimumPagesPerLanguage >= 1 &&
     Number.isSafeInteger(minimumWorksPerLanguage) && minimumWorksPerLanguage >= 1,
     "los mínimos operativos deben ser enteros positivos.");
-  invariant(report.pagesByBaseLanguage && report.worksByBaseLanguage,
+  invariant(report.pagesByBaseLanguage && report.worksByBaseLanguage &&
+    typeof report.pagesByBaseLanguage === "object" && typeof report.worksByBaseLanguage === "object",
     "el informe debe contener conteos de páginas y obras.");
+  const expectedCodes = new Set(expectedBaseLanguages);
+  invariant(Object.keys(report.pagesByBaseLanguage).length === expectedCodes.size &&
+    Object.keys(report.worksByBaseLanguage).length === expectedCodes.size &&
+    Object.keys(report.pagesByBaseLanguage).every(code => expectedCodes.has(code)) &&
+    Object.keys(report.worksByBaseLanguage).every(code => expectedCodes.has(code)),
+    "los mapas de conteos deben contener exactamente los 30 idiomas esperados.");
+  invariant(Number.isSafeInteger(report.pageCount) && report.pageCount >= 0 &&
+    Number.isSafeInteger(report.uniqueWorkCount) && report.uniqueWorkCount >= 0,
+    "el informe debe declarar totales enteros de páginas y obras.");
   const entries = expectedBaseLanguages.map((baseLanguage, index) => {
     const pageCount = report.pagesByBaseLanguage[baseLanguage];
     const workCount = report.worksByBaseLanguage[baseLanguage];
@@ -60,6 +70,10 @@ export function buildWikisourceAcquisitionPriorityQueue(report, {
       catalogOrder: index
     };
   });
+  invariant(entries.reduce((sum, item) => sum + item.pageCount, 0) === report.pageCount,
+    "la suma de páginas por idioma no coincide con el total del informe.");
+  invariant(entries.reduce((sum, item) => sum + item.independentWorkCount, 0) === report.uniqueWorkCount,
+    "la suma de obras por idioma no coincide con el total del informe.");
   entries.sort((a, b) =>
     b.additionalWorksToFloor - a.additionalWorksToFloor ||
     b.additionalPagesToFloor - a.additionalPagesToFloor ||

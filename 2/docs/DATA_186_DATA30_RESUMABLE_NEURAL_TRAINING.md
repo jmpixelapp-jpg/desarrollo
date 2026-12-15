@@ -1,0 +1,47 @@
+# DATA-186 — entrenamiento DATA-30 con checkpoints reanudables por época
+
+**Fecha:** 15 de diciembre de 2026  
+**Área:** 2 — DATA-30 / motor neuronal propio  
+**Commit de implementación:** `ac3dde79c8a414bfad3a08b09c45300c84fc6e63`
+
+## Cambio práctico
+
+Se reforzó `scripts/train-data30-neural-motor.mjs` para que el entrenamiento experimental del corpus propio no dependa de una única ejecución corta:
+
+- Los modelos subword MLP y Transformer pasan de una época predeterminada a tres; se puede ajustar con `DATA30_TRAINING_EPOCHS` (el entrenador valida el límite admitido).
+- El presupuesto predeterminado de cada modelo aumenta a 2.400 muestras, con topes por documento, locale e idioma para evitar que los idiomas con más variantes dominen la selección.
+- Ambos entrenadores guardan un checkpoint privado atómico al finalizar cada época.
+- Al reiniciar, cargan el último checkpoint solo si coincide su fingerprint de corpus, tokenizador, arquitectura y configuración; un checkpoint incompatible falla de forma explícita en vez de mezclar ejecuciones.
+- Los checkpoints de época usan IDs separados de los artefactos finales del modelo para evitar que una serialización final invalide la reanudación.
+
+## Datos, privacidad y alcance
+
+La fuente continúa siendo exclusivamente el corpus original del proyecto ya integrado en `2/data/original-written-corpus-30/`: 1.940 documentos, clasificados como originales asistidos por IA, no humanos y no gold. No se añaden corpus externos, audio, secretos ni dependencias de API. Los pesos, checkpoints y reportes permanecen fuera del repositorio en un directorio privado; no se publican textos de entrenamiento.
+
+La partición determinista train/validation/test continúa separada por documento y estratificada para los 30 idiomas y 97 tags exactos. Las evaluaciones held-out por idioma y variante permanecen en el informe. La generación smoke test sigue siendo una comprobación técnica de inferencia, no una prueba de calidad literaria ni comprensión.
+
+## Ejecución reproducible
+
+```bash
+npm --prefix 2 run train:data30-neural-motor
+```
+
+Para solicitar otro número de épocas dentro del rango validado por el entrenador:
+
+```bash
+DATA30_TRAINING_EPOCHS=4 npm --prefix 2 run train:data30-neural-motor
+```
+
+La ruta de artefactos se crea en un directorio temporal privado si no se configura `DATA30_NEURAL_ARTIFACT_DIR`. Para conservar checkpoints entre ejecuciones, establecer esa variable a un directorio privado persistente fuera del repositorio. No ubicar pesos, textos ni checkpoints en Git.
+
+## Estado de validación
+
+Este commit acredita el cambio de código y la configuración de reanudación, no una ejecución de entrenamiento. Hasta observar una ejecución completa, no se informan épocas completadas, mejora de pérdida, mejora de perplexity ni superioridad frente a un baseline. La suite y la ejecución real deben confirmarse en CI/entorno Node compatible.
+
+## Bloqueos que permanecen
+
+- El corpus propio asistido por IA no satisface autoría humana ni gold.
+- Las métricas de siguiente token y la generación de muestra no demuestran comprensión narrativa.
+- La cobertura de evaluación 30/97 no implica competencia lingüística validada.
+- G-DATA-30 y G-EXTRACT-30 siguen en sus estados previos; este cambio no altera gates ni admisión a producto/runtime.
+- La adquisición externa conserva revisión de licencia, procedencia, privacidad y manifiesto por fuente/release; esta entrega no activa pipelines históricos bloqueados.

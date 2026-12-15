@@ -4,7 +4,6 @@
  * embeddings Unicode hasheados y ocho cabezas multitarea. Implementación propia.
  */
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
-import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrative-neural-external-package.js";
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
@@ -313,8 +312,8 @@ function rng(seed: number): () => number {
   return () => { state ^= state << 13; state ^= state >>> 17; state ^= state << 5; return (state >>> 0) / 4294967296; };
 }
 function validateExternalExamples(examples: readonly NarrativeNeuralExample[]): void {
-  const external = examples.filter(example => example.provenance?.origin === "external-corpus");
-  if (external.length > 0) validateNarrativeNeuralRightsReviewedExternalPackage(external);
+  invariant(!examples.some(example => example.provenance?.origin === "external-corpus"),
+    "El corpus externo está prohibido por la política vigente de COMPRENSIÓN-30; solo se admiten datos originales autorizados del proyecto.");
 }
 function validate(example: NarrativeNeuralExample, split: "train" | "calibration" | "evaluation"): void {
   invariant(example && typeof example === "object", "Ejemplo secuencial inválido.");
@@ -341,9 +340,7 @@ function validate(example: NarrativeNeuralExample, split: "train" | "calibration
       "La continuidad narrativa debe identificar la obra y un índice secuencial entero no negativo.");
   }
   if (example.provenance.origin === "external-corpus") {
-    invariant(example.provenance.rightsVerified &&
-      typeof example.provenance.rightsEvidenceUrl === "string" && /^https:\/\//u.test(example.provenance.rightsEvidenceUrl),
-      "Corpus externo bloqueado: faltan derechos, licencia o evidencia HTTPS.");
+    invariant(false,"El corpus externo está prohibido por la política vigente de COMPRENSIÓN-30.");
   } else if (example.provenance.origin === "synthetic-test") {
     invariant(split === "evaluation" || example.provenance.purpose === "training", "Finalidad sintética inválida.");
   } else invariant(example.provenance.origin === "project-original", "Origen de datos no admitido.");

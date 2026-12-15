@@ -602,10 +602,10 @@ test("reports real token-level differences between context sampling strategies d
   const model=NarrativeNeuralSequenceEngine.train(examples,{
     allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:12,epochs:1,seed:3012026
   });
-  assert.equal(model.training.contextSamplingInputComparison.strategyCompared,"global-plus-recent-v2");
-  assert.equal(model.training.contextSamplingInputComparison.examplesWithPrior,8);
-  assert.equal(model.training.contextSamplingInputComparison.differingExamples,8);
-  assert.ok(model.training.contextSamplingInputComparison.differingTokenPositions>0);
+  assert.equal(model.exportArtifact().training.contextSamplingInputComparison.strategyCompared,"global-plus-recent-v2");
+  assert.equal(model.exportArtifact().training.contextSamplingInputComparison.examplesWithPrior,8);
+  assert.equal(model.exportArtifact().training.contextSamplingInputComparison.differingExamples,8);
+  assert.ok(model.exportArtifact().training.contextSamplingInputComparison.differingTokenPositions>0);
 });
 
 test("rejects empty current spans and invalid context windows",()=>{

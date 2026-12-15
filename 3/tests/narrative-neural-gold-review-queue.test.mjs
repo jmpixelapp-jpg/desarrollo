@@ -26,7 +26,7 @@ function sampleExamples(){
     example({id:"test-neg",split:"test",label:"signal-absent"})
   ];
 }
-const decision=(reviewerId,label)=>({reviewerId,label,evidenceStart:0,evidenceEnd:12,reviewedAt:"2026-12-15T12:00:00.000Z"});
+const decision=(reviewerId,label)=>({reviewerId,label,evidenceStartCodePoint:0,evidenceEndCodePoint:12,reviewedAt:"2026-12-15T12:00:00.000Z"});
 
 test("builds deterministic split-safe queue without copying source text",()=>{
   const first=buildNarrativeNeuralGoldReviewQueue(sampleExamples(),{perLabelPerTaskVariantSplit:1,seed:77});

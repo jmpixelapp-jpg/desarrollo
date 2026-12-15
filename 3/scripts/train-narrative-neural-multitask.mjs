@@ -177,15 +177,16 @@ for(const config of configs){
 }
 if(!selected)throw new Error("No se pudo seleccionar un RNN mediante la partición validation.");
 const preThresholdCalibrationMetrics=selected.preThresholdMetrics;
-const engine=selected.engine;
-const thresholdFitCalibrationMetrics=selected.metrics;
+let engine=selected.engine;
+const selectedCandidateEngine=engine;
+let thresholdFitCalibrationMetrics=selected.metrics;
 const candidateTestMetrics=candidates.map(candidate=>({
   ...candidate,
   testMetrics:candidate.engine.evaluate(evaluationSupported,"test")
 }));
 const selectedCandidate=candidateTestMetrics.find(candidate=>candidate.engine===engine);
 if(!selectedCandidate)throw new Error("El candidato seleccionado no tiene evaluación test.");
-const metrics=selectedCandidate.testMetrics;
+let metrics=selectedCandidate.testMetrics;
 for(const task of tasks)if(!metrics.byTask[task]||metrics.byTask[task].examples===0)throw new Error("Evaluación vacía para "+task);
 if(Object.keys(metrics.byLanguage).length!==30||Object.keys(metrics.byVariant).length!==trainingVariants.size)throw new Error("El test puntuado no cubre exactamente los pares idioma/variante entrenados.");
 const unsupportedEvaluationPairs=[...new Set(evaluationUnsupported.map(x=>x.language+"/"+x.variant))].sort();
@@ -209,10 +210,10 @@ const discriminationByTask = evaluation => Object.fromEntries(tasks.map(task => 
   }];
 }));
 const calibrationDiscriminationByTask=discriminationByTask(thresholdFitCalibrationMetrics);
-const evaluationDiscriminationByTask=discriminationByTask(metrics);
+let evaluationDiscriminationByTask=discriminationByTask(metrics);
 const contextSamplingAblationTestByCandidate=candidateTestMetrics.map(candidate=>({
   name:candidate.config.priorContextSamplingStrategy,
-  selectedByCalibration:candidate.engine===engine,
+  selectedByCalibration:candidate.engine===selectedCandidateEngine,
   priorContextSamplingStrategy:candidate.config.priorContextSamplingStrategy,
   calibrationScore:candidate.calibrationScore,
   trainingSampling:{
@@ -270,7 +271,24 @@ if(memoryTrainRecords.length>=2&&memoryTrainingPositiveQueries>0&&
       bpttTokens:memoryTrainingConfig.maxTokens,allowWeakLabels:true}
   });
 }
-const memoryEncoderArtifact=memoryTraining?.encoder.exportArtifact()??null;
+let classificationHeadRetraining=null;
+if(memoryTraining){
+  const retrained=memoryTraining.encoder.retrainClassificationHeads(trainingForModel,{
+    epochs:4,learningRate:0.025,gradientClipNorm:10,seed:301215
+  });
+  engine=retrained.engine;
+  classificationHeadRetraining=retrained.report;
+  // Refit thresholds on the untouched calibration partition only after the
+  // memory-adapted encoder's eight heads have been rebuilt.
+  engine=engine.calibrateDecisionThresholds(calibrationSupported,
+    training.filter(example=>example.provenance.origin==="project-original"));
+  thresholdFitCalibrationMetrics=engine.evaluate(calibrationSupported,"calibration");
+  metrics=engine.evaluate(evaluationSupported,"test");
+  evaluationDiscriminationByTask=discriminationByTask(metrics);
+  for(const task of tasks)if(!metrics.byTask[task]||metrics.byTask[task].examples===0)
+    throw new Error("Evaluación post-memoria vacía para "+task);
+}
+const memoryEncoderArtifact=memoryTraining?engine.exportArtifact():null;
 const memoryRetrievalArtifact=memoryTraining?.retrieval.exportArtifact()??null;
 let memoryRuntimeArtifactCompatible=false;
 if(memoryEncoderArtifact&&memoryRetrievalArtifact){
@@ -293,7 +311,8 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
   testQueries:memoryTraining.report.testQueries,
   initialEncoderModelVersion:memoryTraining.report.initialEncoderModelVersion,
   updatedEncoderModelVersion:memoryTraining.report.updatedEncoderModelVersion,
-  classificationHeads:memoryTraining.report.classificationHeads,
+  classificationHeads:classificationHeadRetraining?"retrained-after-encoder-adaptation":memoryTraining.report.classificationHeads,
+  classificationHeadRetraining,
   initialRetrievalTrainingLoss:memoryTraining.report.initialRetrievalTrainingLoss,
   finalRetrievalTrainingLoss:memoryTraining.report.finalRetrievalTrainingLoss,
   encoderUpdate:memoryTraining.report.encoderUpdate,
@@ -475,9 +494,9 @@ const report={
     calibrationMacroTaskPositiveRecall:x.calibrationScore.macroTaskPositiveRecall,
     calibrationMacroTaskAccuracyWeakLabels:x.calibrationScore.macroTaskAccuracy,
     calibrationByTaskWeakLabels:x.metrics.byTask,calibrationByTaskLanguageVariantWeakLabels:x.metrics.byTaskLanguageVariant})),
-  calibrationAccuracyWeakLabels:preThresholdCalibrationMetrics.accuracy,
-  calibrationByTaskWeakLabels:preThresholdCalibrationMetrics.byTask,
-  calibrationByTaskLanguageVariantWeakLabels:preThresholdCalibrationMetrics.byTaskLanguageVariant,
+  calibrationAccuracyWeakLabels:thresholdFitCalibrationMetrics.accuracy,
+  calibrationByTaskWeakLabels:thresholdFitCalibrationMetrics.byTask,
+  calibrationByTaskLanguageVariantWeakLabels:thresholdFitCalibrationMetrics.byTaskLanguageVariant,
   decisionThresholdCalibration:{method:"per-task calibration-only recall-aware F2; macro-F1 and balanced accuracy safeguards; ties prefer recall",positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",
     thresholds:model.decisionThresholds,fitAccuracyWeakLabels:thresholdFitCalibrationMetrics.accuracy,
     fitByTaskWeakLabels:thresholdFitCalibrationMetrics.byTask,fitMetricsAreInSample:true},

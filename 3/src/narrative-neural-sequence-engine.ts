@@ -8,7 +8,8 @@ import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrativ
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.8.1" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.8.2" as const;
+export const NARRATIVE_NEURAL_RECURRENT_CARRY_RATE = 0.1 as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 50 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
@@ -103,7 +104,7 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   return bestThreshold;
 }
 
-export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-elman-rnn-bptt-multitask-v2" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-leaky-elman-rnn-bptt-multitask-v3" as const;
 export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([
   "character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"
 ]);
@@ -163,6 +164,8 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly finalTrainingLoss: number;
   /** Global-norm clipping telemetry, measured before clipping on every train step. */
   readonly gradientClipNorm: number;
+  /** Fixed residual carry rate preserving a direct temporal gradient path. */
+  readonly recurrentCarryRate: typeof NARRATIVE_NEURAL_RECURRENT_CARRY_RATE;
   readonly gradientClippedSteps: number;
   readonly meanGradientNorm: number;
   readonly maximumGradientNorm: number;
@@ -804,16 +807,19 @@ export class NarrativeNeuralSequenceEngine {
       let loss=0;
       for(const sampleIndex of order){
         const ex=examples[sampleIndex]!, sequence=vectors[sampleIndex]!, head=heads[ex.task]!;
-        const states:number[][]=[]; let previous=new Array<number>(hiddenSize).fill(0);
+        const states:number[][]=[],candidateStates:number[][]=[];
+        let previous=new Array<number>(hiddenSize).fill(0);
         for(const x of sequence){
-          const state=new Array<number>(hiddenSize);
+          const state=new Array<number>(hiddenSize),candidate=new Array<number>(hiddenSize);
           for(let h=0;h<hiddenSize;h+=1){
             let z=recurrentBias[h]!;
             for(let i=0;i<tokenSize;i+=1) z+=inputWeights[h]![i]!*x[i]!;
             for(let j=0;j<hiddenSize;j+=1) z+=recurrentWeights[h]![j]!*previous[j]!;
-            state[h]=Math.tanh(z);
+            candidate[h]=Math.tanh(z);
+            state[h]=(1-NARRATIVE_NEURAL_RECURRENT_CARRY_RATE)*candidate[h]!+
+              NARRATIVE_NEURAL_RECURRENT_CARRY_RATE*previous[h]!;
           }
-          states.push(state); previous=state;
+          candidateStates.push(candidate);states.push(state);previous=state;
         }
         const finalState=states[states.length-1]!;
         const probabilities=softmax(head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*finalState[h]!,head.bias[i]!)));
@@ -841,8 +847,10 @@ export class NarrativeNeuralSequenceEngine {
         const gradRecurrent=Array.from({length:hiddenSize},()=>new Array<number>(hiddenSize).fill(0));
         const gradBias=new Array<number>(hiddenSize).fill(0);
         for(let t=states.length-1;t>=0;t-=1){
-          const state=states[t]!, prior=t===0?new Array<number>(hiddenSize).fill(0):states[t-1]!, x=sequence[t]!;
-          const delta=hiddenDelta.map((value,h)=>value*(1-state[h]!*state[h]!));
+          const state=states[t]!,candidate=candidateStates[t]!,
+            prior=t===0?new Array<number>(hiddenSize).fill(0):states[t-1]!,x=sequence[t]!;
+          const delta=hiddenDelta.map((value,h)=>value*(1-NARRATIVE_NEURAL_RECURRENT_CARRY_RATE)*
+            (1-candidate[h]!*candidate[h]!));
           const lag=states.length-1-t;
           const bucket=lag===0?"lag-0":lag===1?"lag-1":lag<=3?"lag-2-3":
             lag<=7?"lag-4-7":lag<=15?"lag-8-15":"lag-16-plus";
@@ -855,7 +863,10 @@ export class NarrativeNeuralSequenceEngine {
             for(let j=0;j<hiddenSize;j+=1) gradRecurrent[h]![j]=gradRecurrent[h]![j]!+delta[h]!*prior[j]!;
           }
           const priorDelta=new Array<number>(hiddenSize).fill(0);
-          for(let j=0;j<hiddenSize;j+=1) for(let h=0;h<hiddenSize;h+=1) priorDelta[j]=priorDelta[j]!+recurrentWeights[h]![j]!*delta[h]!;
+          for(let j=0;j<hiddenSize;j+=1){
+            priorDelta[j]=NARRATIVE_NEURAL_RECURRENT_CARRY_RATE*hiddenDelta[j]!;
+            for(let h=0;h<hiddenSize;h+=1) priorDelta[j]=priorDelta[j]!+recurrentWeights[h]![j]!*delta[h]!;
+          }
           for(let j=0;j<hiddenSize;j+=1) hiddenDelta[j]=priorDelta[j]!;
         }
         let squaredGradientNorm=0;
@@ -920,7 +931,8 @@ export class NarrativeNeuralSequenceEngine {
       maximumContinuityDepth:continuityContext.maximumDepth,
       meanContinuityDepth:continuityContext.meanDepth,
       examplesSeen:examples.length,epochs,finalTrainingLoss:finalLoss,
-      gradientClipNorm,gradientClippedSteps,meanGradientNorm:gradientSteps?gradientNormSum/gradientSteps:0,
+      gradientClipNorm,recurrentCarryRate:NARRATIVE_NEURAL_RECURRENT_CARRY_RATE,
+      gradientClippedSteps,meanGradientNorm:gradientSteps?gradientNormSum/gradientSteps:0,
       maximumGradientNorm,temporalGradientNormByLag,trainingAccuracy:correct/examples.length,
       trainingAccuracyByTask,taskCounts,taskLossWeights,classLossWeights,
       classLossWeightExponent,
@@ -931,9 +943,9 @@ export class NarrativeNeuralSequenceEngine {
       languageVariants:[...new Set(examples.map(x=>x.language+"/"+x.variant))].sort(),
       provenanceCounts,sampledExamples,averageTokenCoverage:totalTokens?retainedTokens/totalTokens:1,
       limitations:[
-        "Codificador recurrente Elman entrenado con BPTT y contexto dentro de una ventana máxima de tokens.",
+        "Codificador recurrente Elman con ruta residual de memoria: cada estado conserva el 90% del estado previo y aprende el 10% de la actualización candidata; BPTT retropropaga por ambas rutas.",
         "La ventana de entrenamiento conserva el fragmento objetivo completo cuando cabe y selecciona el contexto previo mediante la estrategia registrada (cola reciente o cobertura global más cola). Si el fragmento objetivo excede la ventana, usa muestreo uniforme de principio, medio y final. Los tokens omitidos aún pueden contener hechos relevantes.",
-        "La memoria recurrente y la retropropagación siguen limitadas por maxTokens y pueden sufrir olvido del gradiente.",
+        "La ruta residual atenúa menos el gradiente a corto/medio plazo, pero no garantiza memoria semántica indefinida; el horizonte sigue limitado por la secuencia procesada y el estado aprendido.",
         "Cuando los ejemplos incluyen continuidad por obra e índice, BPTT incorpora los fragmentos anteriores disponibles; sin esos metadatos, cada ejemplo se procesa de forma independiente.",
         "Las etiquetas débiles no equivalen a anotación narrativa gold ni a comprensión humana.",
         "La pérdida y los gradientes usan ponderación inversa a la frecuencia por tarea y por clase (raíz cuadrada, normalizada a media 1) para reducir el dominio de tareas y clases sobrerrepresentadas.",
@@ -1446,7 +1458,9 @@ function thisForward(vectors:readonly number[][],input:number[][],recurrent:numb
       let z=bias[h]!;
       for(let i=0;i<x.length;i+=1)z+=input[h]![i]!*x[i]!;
       for(let j=0;j<hiddenSize;j+=1)z+=recurrent[h]![j]!*state[j]!;
-      next[h]=Math.tanh(z);
+      const candidate=Math.tanh(z);
+      next[h]=(1-NARRATIVE_NEURAL_RECURRENT_CARRY_RATE)*candidate+
+        NARRATIVE_NEURAL_RECURRENT_CARRY_RATE*state[h]!;
     }
     state=next;
   }

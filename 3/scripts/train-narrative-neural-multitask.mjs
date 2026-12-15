@@ -25,7 +25,6 @@ for(const shard of shards){
   for(const line of raw.split(/\r?\n/u))if(line.trim())docs.push(JSON.parse(line));
 }
 if(docs.length!==1940||new Set(docs.map(d=>d.documentId)).size!==1940)throw new Error("DATA-77 debe contener exactamente 1.940 escritos únicos; no se inicia el entrenamiento.");
-
 const originalPartitionCounts=docs.reduce((counts,doc)=>{counts[doc.partition]=(counts[doc.partition]??0)+1;return counts;},{});
 const splitDocs=rebalanceArea2OriginalWritingSplits(docs);
 const projectExamples=splitDocs.flatMap(annotateArea2OriginalWriting);
@@ -325,6 +324,8 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
   testQueries:memoryTraining.report.testQueries,
   initialEncoderModelVersion:memoryTraining.report.initialEncoderModelVersion,
   updatedEncoderModelVersion:memoryTraining.report.updatedEncoderModelVersion,
+  candidateEncoderModelVersion:memoryTraining.report.candidateEncoderModelVersion,
+  encoderSelection:memoryTraining.report.encoderSelection,
   classificationHeads:memoryTraining.report.classificationHeads,
   initialRetrievalTrainingLoss:memoryTraining.report.initialRetrievalTrainingLoss,
   finalRetrievalTrainingLoss:memoryTraining.report.finalRetrievalTrainingLoss,
@@ -338,8 +339,10 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
   queryDecisionHead:memoryTraining.report.queryDecisionHead,
   thresholdSelection:memoryTraining.report.thresholdSelection,
   baselineCalibration:memoryTraining.report.baselineCalibration,
+  candidateCalibration:memoryTraining.report.candidateCalibration,
   calibration:memoryTraining.report.calibration,
   baselineTest:memoryTraining.report.baselineTest,
+  candidateTest:memoryTraining.report.candidateTest,
   test:memoryTraining.report.test,
   pairedTestDelta:memoryTraining.report.pairedTestDelta
 }):Object.freeze({

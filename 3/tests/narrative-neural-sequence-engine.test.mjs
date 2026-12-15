@@ -977,11 +977,11 @@ test("preserves a measurable BPTT path beyond sixteen tokens with the leaky recu
   const artifact=model.exportArtifact();
   const diagnostic=artifact.training.temporalGradientNormByLag;
   const stateDiagnostic=artifact.training.temporalStateGradientNormByLag;
-  assert.equal(artifact.training.recurrentCarryRate,0.1);
+  assert.equal(artifact.training.recurrentCarryRate,0.05);
   assert.ok(diagnostic["lag-16-plus"].tokens>0);
   assert.ok(stateDiagnostic["lag-16-plus"].tokens>0);
   assert.ok(stateDiagnostic["lag-16-plus"].relativeToLagZero>0.001,
-    "the residual carry must preserve total gradient reaching earlier hidden states");
+    "the residual carry must preserve total gradient reaching earlier hidden states: "+JSON.stringify(stateDiagnostic["lag-16-plus"]));
   assert.ok(Number.isFinite(diagnostic["lag-16-plus"].relativeToLagZero),
     "the candidate-path gradient diagnostic must remain finite; the total state-gradient diagnostic separately measures the residual carry");
   const state=model.advanceMemory(longTrain[0].text,"es","es-ES");

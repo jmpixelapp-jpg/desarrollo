@@ -83,8 +83,8 @@ function invariant(ok: unknown, message: string): asserts ok {
  * only the existing "memory" classification examples. A retrieved positive
  * is merged with (not substituted for) the explicit lexical memory cue.
  *
- * query.sequenceIndex is the position immediately after the query span in
- * the retrieval contract, so the source span index is query.sequenceIndex - 1.
+ * query.sequenceIndex is the exact source span index. Keeping this identity
+ * explicit prevents off-by-one joins when retrieval records are sampled.
  */
 export function applyNarrativeNeuralMemoryClassificationWeakLabels(
   examples: readonly NarrativeNeuralExample[],
@@ -136,9 +136,9 @@ export function applyNarrativeNeuralMemoryClassificationWeakLabels(
     invariant(record.annotation.status === "weak-label" &&
       record.annotation.ruleId === NARRATIVE_NEURAL_MEMORY_ANCHOR_RULE_ID,
       "La regla de anclaje léxico no coincide con la versión admitida.");
-    invariant(Number.isSafeInteger(record.query.sequenceIndex) && record.query.sequenceIndex >= 2,
+    invariant(Number.isSafeInteger(record.query.sequenceIndex) && record.query.sequenceIndex >= 1,
       "La posición de consulta no puede reconciliarse con el span de origen.");
-    const sourceSequenceIndex = record.query.sequenceIndex - 1;
+    const sourceSequenceIndex = record.query.sequenceIndex;
     const spanKey = key(record.sourceId, record.workId, recordSplit,
       record.language, record.variant, sourceSequenceIndex);
     const source = memoryBySpan.get(spanKey);

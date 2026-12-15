@@ -71,21 +71,39 @@ export function encodeNeuralSubwordTrainingDocuments(tokenizer, documents) {
   return encodeDocuments(tokenizer, documents);
 }
 
-function resolveEncodedDocuments(tokenizer, documents, supplied) {
-  if (supplied === undefined) return encodeDocuments(tokenizer, documents);
-  assert(Array.isArray(supplied) && supplied.length === documents.length,
-    "El cache BPE no coincide con el número de documentos.");
+export function validateNeuralSubwordTrainingDocumentCache(tokenizer, documents, supplied) {
+  assert(tokenizer?.format === "data30-multilingual-character-bpe-byte-fallback" &&
+    Array.isArray(tokenizer.vocabulary),
+  "Tokenizador BPE inválido al validar el cache.");
+  assert(Array.isArray(documents) && Array.isArray(supplied) &&
+    supplied.length === documents.length,
+  "El cache BPE no coincide con el número de documentos.");
   for (let index = 0; index < documents.length; index += 1) {
     const source = documents[index];
     const encoded = supplied[index];
     assert(encoded && encoded.text === source.text &&
       encoded.language === source.language && encoded.variant === source.variant &&
       encoded.split === source.split && encoded.sourceId === source.sourceId &&
+      encoded.documentId === source.documentId &&
+      encoded.provenanceId === source.provenanceId &&
       Array.isArray(encoded.tokenIds) && Array.isArray(encoded.tokenByteLengths) &&
       encoded.tokenIds.length === encoded.tokenByteLengths.length,
     "El cache BPE no corresponde al documento train original.");
+    for (let tokenIndex = 0; tokenIndex < encoded.tokenIds.length; tokenIndex += 1) {
+      const tokenId = encoded.tokenIds[tokenIndex];
+      const byteLength = encoded.tokenByteLengths[tokenIndex];
+      assert(Number.isSafeInteger(tokenId) && tokenId >= 0 &&
+        tokenId < tokenizer.vocabulary.length,
+      "El cache BPE contiene un ID de token fuera del vocabulario.");
+      assert(Number.isSafeInteger(byteLength) && byteLength >= 0,
+        "El cache BPE contiene una longitud UTF-8 inválida.");
+    }
   }
   return supplied;
+}
+function resolveEncodedDocuments(tokenizer, documents, supplied) {
+  if (supplied === undefined) return encodeDocuments(tokenizer, documents);
+  return validateNeuralSubwordTrainingDocumentCache(tokenizer, documents, supplied);
 }
 function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLocaleLimit, perLanguageLimit, balanceSourceFamilies = false) {
   const byLocale = new Map();

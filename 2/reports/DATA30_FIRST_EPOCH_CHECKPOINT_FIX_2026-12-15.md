@@ -1,0 +1,48 @@
+# DATA-30 — corrección de checkpoint de primera época y telemetría neuronal
+
+**Fecha:** 2026-12-15  
+**Ámbito:** exclusivamente `2/`  
+**Commit de implementación:** `43526ab54fbc2dddb7ac8a7869040b1c212505f6`
+
+## Incidente reproducido
+
+La ejecución [DATA-30 fresh Tatoeba CC0 neural training #49490945931](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49490945931) completó la adquisición y preparación de Tatoeba CC0, la adquisición de páginas Wikisource fijadas y la conversión al contrato neuronal train-only. Falló al comenzar el entrenamiento BPE-MLP:
+
+```
+Error: El progreso de entrenamiento requiere un checkpoint de época válido.
+    at reportTrainingEpoch (...)
+```
+
+La inspección del commit ejecutado (`9b1ad6232fc3e8b08963674c370988b00d7ea7dc`) identificó una condición off-by-one: el checkpoint válido de la primera época usa `nextEpoch: 1`, pero el reporter exigía `epoch >= 2`. La función confundía el número de la siguiente época reanudable con un contador de épocas ya completadas.
+
+## Corrección aplicada
+
+1. Se añadió `scripts/neural-training-progress.mjs` con un constructor de eventos de progreso que acepta `nextEpoch >= 1`, valida el identificador de fase/checkpoint y emite `completedEpoch` y `nextEpoch` sin ambigüedad.
+2. Se restauró el reporte estructurado inmediatamente después de guardar cada checkpoint, para BPE-MLP, BPE Transformer, candidatos de caracteres y ablación IndicCorpV2.
+3. La telemetría no recibe ni publica documentos, fragmentos de corpus, títulos, URLs de fuentes ni texto original.
+4. Se añadió `tests/neural-training-progress.test.mjs` para primera época, épocas posteriores, valores inválidos y rechazo de identificadores inseguros.
+5. No se alteraron los datos, sus licencias, los límites de muestreo, las particiones train/calibration/held-out ni los criterios de consumo efectivo.
+
+## Validación automática disparada
+
+El commit de implementación generó estas ejecuciones:
+
+- [DATA-30 autoregressive neural LM smoke training #49513176095](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49513176095): pendiente al registrar este informe.
+- [DATA-30 fresh Tatoeba CC0 neural training #49513176182](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49513176182): en cola al registrar este informe.
+- [Area 2-3 narrative integration #49513176207](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49513176207): pendiente.
+- [Cross-area contract integration #49513176115](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49513176115): en cola.
+
+La suite de Área 2 descubre automáticamente los nuevos archivos `.test.mjs`; la validación final requiere que las ejecuciones terminen y que el smoke y el entrenamiento externo publiquen sus recibos.
+
+## Criterio de cierre de esta corrección
+
+No declarar resuelto el incidente solo por el commit o por el inicio de Actions. Se requiere:
+
+- prueba de telemetría aprobada para `nextEpoch: 1`;
+- suite completa de Área 2 aprobada;
+- smoke autoregresivo completado;
+- entrenamiento externo completado sin fallar en el primer checkpoint;
+- recibos de muestras realmente consumidas por Tatoeba, Wikisource e IndicCorpV2 en cada optimizador;
+- evaluación held-out comparable y cobertura reportada por idioma y variante exacta.
+
+La corrección elimina el rechazo incorrecto del primer checkpoint; no afirma por sí sola que DATA-30 esté terminado ni que el modelo haya mejorado.

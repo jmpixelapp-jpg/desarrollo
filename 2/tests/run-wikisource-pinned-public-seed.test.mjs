@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, sep } from "node:path";
 import {
   DEFAULT_PRIVATE_OUTPUT_ROOT,
   buildWikisourceBareUrl,
@@ -45,7 +45,7 @@ const pages = [
 ];
 
 test("default private Wikisource output remains inside Folder 2", () => {
-  assert.match(DEFAULT_PRIVATE_OUTPUT_ROOT.replaceAll("\\\\", "/"), /\/2\/\.private-training-corpus$/u);
+  assert.match(DEFAULT_PRIVATE_OUTPUT_ROOT.replaceAll(sep, "/"), /\/2\/\.private-training-corpus$/u);
 });
 
 const manifest = {

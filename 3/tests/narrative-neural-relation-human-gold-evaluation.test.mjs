@@ -185,3 +185,36 @@ test("rejects labels missing from the exact trained locale even when present in 
     /variante exacta/u
   );
 });
+
+
+test("allows a third-class decision by an independent human adjudicator", () => {
+  const model = engine();
+  const records = [
+    {
+      documentId: "third-class-positive",
+      pair: pair("third-class-positive", "causal", "cause-before", "test", "third-class-work-positive"),
+      annotations: annotations("cause-before", "cause-before")
+    },
+    {
+      documentId: "third-class-adjudicated",
+      pair: pair("third-class-adjudicated", "causal", "cause-before", "test", "third-class-work-adjudicated"),
+      annotations: annotations("cause-before", "prevent"),
+      adjudication: {
+        adjudicatorId: "reviewer-c",
+        adjudicatorType: "human",
+        decision: "no-relation",
+        rationale: "The two events are independent; neither causes nor prevents the other."
+      }
+    },
+    {
+      documentId: "third-class-negative",
+      pair: pair("third-class-negative", "causal", "no-relation", "test", "third-class-work-negative"),
+      annotations: annotations("no-relation", "no-relation")
+    }
+  ];
+  const report = evaluateNarrativeNeuralRelationsAgainstIndependentHumanGold(model, records);
+  assert.equal(report.acceptedRecords, 3);
+  assert.equal(report.adjudicatedDisagreements, 1);
+  assert.equal(report.noRelationSupportByTaskLanguageVariant["causal/es/es"], 2);
+  assert.equal(report.engineMetrics.causal.examples, 3);
+});

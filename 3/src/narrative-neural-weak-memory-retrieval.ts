@@ -62,7 +62,7 @@ function tokens(text:string,locale:string):string[]{
   try{
     return Array.from(new Intl.Segmenter(locale,{granularity:"word"}).segment(normalized))
       .filter(part=>part.isWordLike).map(part=>part.segment).filter(token=>Array.from(token).length>1&&!STOP.has(token));
-  }catch{return normalized.match(/[\\p{L}\\p{M}\\p{N}]{2,}/gu)??[];}
+  }catch{return normalized.match(/[\p{L}\p{M}\p{N}]{2,}/gu)??[];}
 }
 
 /** Exposes the exact retrieval tokenizer for deterministic locale-contract tests and diagnostics. */

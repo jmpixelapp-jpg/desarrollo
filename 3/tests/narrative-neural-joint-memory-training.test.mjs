@@ -5,6 +5,113 @@ import {
   NARRATIVE_NEURAL_SEQUENCE_TASKS
 } from "../dist/narrative-neural-stateful-sequence-engine.js";
 import { trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory } from "../dist/narrative-neural-stateful-sequence-engine.js";
+import {
+  selectNarrativeNeuralMemoryQueryDecision,buildNarrativeNeuralMemoryQueryFeatures,
+  trainNarrativeNeuralMemoryQueryDecisionHead,scoreNarrativeNeuralMemoryQueryDecisionHead,
+  shouldAdoptNarrativeNeuralMemoryEncoderUpdate
+} from "../dist/narrative-neural-joint-memory-training.js";
+
+test("learns a train-only query head from candidate score distributions and count",()=>{
+  const rows=[
+    ...Array.from({length:24},(_,i)=>({split:"train",answer:true,scores:[0.82+(i%4)*0.02,0.12,0.08,0.04]})),
+    ...Array.from({length:24},(_,i)=>({split:"train",answer:false,scores:[0.52+(i%4)*0.015,0.49,0.46,0.40,0.32,0.21]}))
+  ];
+  const head=trainNarrativeNeuralMemoryQueryDecisionHead(rows);
+  assert.equal(head.training.fitSplit,"train");
+  assert.equal(head.training.queries,48);
+  assert.equal(head.training.answerableQueries,24);
+  assert.equal(head.weights.length,9);
+  assert.ok(head.training.finalLoss<head.training.initialLoss);
+  const answerable=scoreNarrativeNeuralMemoryQueryDecisionHead(head,[0.88,0.12,0.08,0.04]);
+  const unanswerable=scoreNarrativeNeuralMemoryQueryDecisionHead(head,[0.56,0.49,0.46,0.40,0.32,0.21]);
+  assert.ok(answerable>unanswerable);
+  assert.equal(buildNarrativeNeuralMemoryQueryFeatures([0.9,0.5]).length,9);
+  const neuralFeatures=buildNarrativeNeuralMemoryQueryFeatures([0.8,0.9],[[1,2],[3,4]]);
+  assert.equal(neuralFeatures.length,13);
+  assert.deepEqual(neuralFeatures.slice(9),[3,4,2,3]);
+  assert.throws(()=>trainNarrativeNeuralMemoryQueryDecisionHead([
+    {split:"test",answer:true,scores:[0.9,0.2]},{split:"test",answer:false,scores:[0.4,0.3]},
+    {split:"test",answer:true,scores:[0.8,0.1]},{split:"test",answer:false,scores:[0.5,0.4]}
+  ]),/solo admite consultas.*train/u);
+});
+
+test("memory calibration enforces recall floors for answerable and no-answer queries",()=>{
+  const calibration=[
+    ...[0.10,0.16,0.20,0.23,0.28].map(probability=>({probability,margin:0.9,answer:true})),
+    ...[0.01,0.03,0.08,0.11,0.15,0.18,0.22,0.35].map(probability=>({probability,margin:0.9,answer:false}))
+  ];
+  const selected=selectNarrativeNeuralMemoryQueryDecision(calibration,0.8,0.2);
+  const returned=calibration.filter(row=>row.probability>=selected.noAnswerThreshold&&row.margin>=selected.marginThreshold);
+  const answerable=calibration.filter(row=>row.answer);
+  const unanswerable=calibration.filter(row=>!row.answer);
+  const positiveRecall=returned.filter(row=>row.answer).length/answerable.length;
+  const negativeRecall=unanswerable.filter(row=>!returned.includes(row)).length/unanswerable.length;
+  assert.ok(positiveRecall>=0.8);
+  assert.ok(negativeRecall>=0.2);
+  assert.equal(selected.minimumAnswerableRecall,0.8);
+  assert.equal(selected.status,"feasible");
+  assert.equal(selected.constraintsSatisfied,true);
+  assert.equal(selected.minimumUnanswerableRecall,0.2);
+  assert.equal(selected.minimumUnanswerableRecall,0.2);
+  assert.ok(selected.thresholdPairsEvaluated>0);
+  assert.ok(selected.balancedAccuracy>=0.5);
+  assert.throws(()=>selectNarrativeNeuralMemoryQueryDecision(calibration,1.1),/recall mínimo.*entre 0 y 1/u);
+});
+
+test("memory thresholds search observed score boundaries and can separate close probabilities",()=>{
+  const calibration=[
+    ...[0.22,0.23,0.24,0.25,0.26].map(probability=>({probability,margin:0.9,answer:true})),
+    ...[0.05,0.10,0.11,0.20,0.21,0.24].map(probability=>({probability,margin:0.9,answer:false}))
+  ];
+  const selected=selectNarrativeNeuralMemoryQueryDecision(calibration,0.8,0.2);
+  const returned=calibration.filter(row=>row.probability>=selected.noAnswerThreshold&&row.margin>=selected.marginThreshold);
+  const positives=calibration.filter(row=>row.answer);
+  const negatives=calibration.filter(row=>!row.answer);
+  const positiveRecall=returned.filter(row=>row.answer).length/positives.length;
+  const negativeRecall=negatives.filter(row=>!returned.includes(row)).length/negatives.length;
+  assert.equal(selected.noAnswerThreshold,0.22);
+  assert.ok(positiveRecall>=0.8);
+  assert.ok(negativeRecall>=0.2);
+  assert.ok(selected.balancedAccuracy>0.85);
+});
+
+test("infeasible calibration returns a diagnostic-only threshold with measured recall deficits",()=>{
+  const calibration=[
+    {probability:0.5,margin:0.4,answer:true},
+    {probability:0.5,margin:0.4,answer:true},
+    {probability:0.5,margin:0.4,answer:false},
+    {probability:0.5,margin:0.4,answer:false}
+  ];
+  const selected=selectNarrativeNeuralMemoryQueryDecision(calibration,0.8,0.2);
+  assert.equal(selected.status,"infeasible-diagnostic-only");
+  assert.equal(selected.constraintsSatisfied,false);
+  assert.equal(selected.selectionMode,"minimum-normalized-recall-deficit-diagnostic");
+  assert.equal(selected.calibrationQueries,4);
+  assert.equal(selected.answerableRecall+selected.noAnswerRecall,1);
+  assert.ok(selected.minimumNormalizedRecallRatio<1);
+  assert.ok(Number.isFinite(selected.noAnswerThreshold));
+  assert.ok(Number.isFinite(selected.marginThreshold));
+});
+
+test("query-level abstention calibration uses the top-two margin to reject confident but ambiguous candidates",()=>{
+  const calibration=[
+    {probability:0.82,margin:0.62,answer:true},
+    {probability:0.78,margin:0.54,answer:true},
+    {probability:0.76,margin:0.48,answer:true},
+    {probability:0.87,margin:0.04,answer:false},
+    {probability:0.84,margin:0.02,answer:false},
+    {probability:0.80,margin:0.08,answer:false}
+  ];
+  const selected=selectNarrativeNeuralMemoryQueryDecision(calibration);
+  assert.ok(selected.noAnswerThreshold>=0&&selected.noAnswerThreshold<=1);
+  assert.ok(selected.marginThreshold>0.08&&selected.marginThreshold<=1);
+  assert.equal(selected.calibrationQueries,6);
+  assert.equal(selected.answerableQueries,3);
+  assert.equal(selected.unanswerableQueries,3);
+  assert.equal(selected.macroPositiveF2NegativeF1,1);
+  assert.equal(selected.balancedAccuracy,1);
+  assert.equal(selected.minimumAnswerableRecall,0.8);
+});
 
 function baseEncoder(){
   const examples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap((task,taskIndex)=>
@@ -49,7 +156,7 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   ];
   const result=trainNarrativeNeuralJointMemory(baseEncoder(),records,{
     retrieval:{epochs:8,learningRate:0.005,seed:301214,allowSyntheticTestData:true},
-    encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,allowSyntheticTestData:true}
+    encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:384,allowSyntheticTestData:true}
   });
   assert.equal(result.report.status,"joint-retrieval-to-encoder-bptt-completed");
   assert.equal(result.report.labelQuality,"synthetic-fixture");
@@ -66,7 +173,25 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(result.report.testQueries,1);
   assert.equal(result.report.encoderUpdate.sequences,8);
   assert.ok(result.report.encoderUpdate.supervisedStates>=16);
+  assert.equal(result.report.encoderUpdate.bpttTokens,384);
+  assert.ok(result.report.encoderUpdate.maximumSequenceTokens<=384);
+  assert.ok(result.report.encoderUpdate.sequenceTokenSteps>=result.report.encoderUpdate.supervisedStates);
+  assert.ok(result.report.encoderUpdate.estimatedOperations>0);
   assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
+  assert.equal(result.report.queryDecisionHead.fitSplit,"train");
+  const retrievalArtifact=result.retrieval.exportArtifact();
+  assert.equal(retrievalArtifact.queryDecisionHead.format,"comprension30-memory-query-decision-head-v2");
+  assert.equal(retrievalArtifact.queryDecisionHead.featureNames.length,25);
+  assert.equal(result.report.queryDecisionHead.training.queries,8);
+  assert.equal(result.report.queryDecisionHead.training.mode,"single-class-prior");
+  assert.equal(result.retrieval.exportArtifact().queryDecisionHead.training.mode,"single-class-prior");
+  assert.equal(retrievalArtifact.queryDecisionHead.training.fitSplit,"train");
+  const liveDecision=result.retrieval.retrieve(result.encoder,"¿Dónde guarda Mara la llave de bronce?",[
+    {id:"answer",text:"Mara guarda la llave de bronce en el cajón cerrado."},
+    {id:"distractor",text:"Luis camina por el sendero junto al río."}
+  ],"es","es-ES");
+  assert.ok(liveDecision.answerabilityProbability>=0&&liveDecision.answerabilityProbability<=1);
+  assert.equal(liveDecision.answerable,liveDecision.answerabilityProbability>=retrievalArtifact.noAnswerThreshold);
   assert.equal(result.retrieval.exportArtifact().encoderModelVersion,result.encoder.encoderModelVersion);
   const retrieved=result.retrieval.retrieve(result.encoder,"¿Dónde guarda Mara la llave de bronce?",[
     {id:"key",text:"Mara guarda la llave de bronce en el cajón cerrado."},
@@ -95,8 +220,32 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.ok(result.report.encoderUpdate.meanGradientNorm>0);
   assert.equal(result.report.baselineTest.queries,1);
   assert.equal(result.report.test.queries,1);
+  assert.equal(result.report.test.byLanguage.es.queries,1);
+  assert.equal(result.report.test.byLanguageVariant["es/es-ES"].queries,1);
   assert.ok(Number.isFinite(result.report.pairedTestDelta.negativeLogLikelihood));
   assert.equal(result.report.test.queries,1);
+});
+
+test("honors BPTT horizons above 256 tokens and reports the actual recurrent path",()=>{
+  const history=Array.from({length:300},()=>"palabra").join(" ");
+  const pairs=[
+    {text:history+" Mara guarda la llave de bronce.",language:"es",variant:"es-ES",answer:true},
+    {text:history+" Luis cruza el puente junto al río.",language:"es",variant:"es-ES",answer:false}
+  ];
+  const extended=baseEncoder().trainMemoryPairAdapter(pairs,{
+    epochs:1,encoderLearningRate:0.0001,retrievalLearningRate:0.001,gradientClipNorm:5,bpttTokens:512,seed:301217
+  });
+  assert.equal(extended.report.bpttTokens,512);
+  assert.ok(extended.report.maximumSequenceTokens>256);
+  assert.equal(extended.report.truncatedSequences,0);
+  assert.ok(extended.report.sequenceTokenSteps>512);
+  assert.ok(extended.report.estimatedOperations>0);
+
+  const bounded=baseEncoder().trainMemoryPairAdapter(pairs,{
+    epochs:1,encoderLearningRate:0.0001,retrievalLearningRate:0.001,gradientClipNorm:5,bpttTokens:64,seed:301217
+  });
+  assert.equal(bounded.report.maximumSequenceTokens,64);
+  assert.equal(bounded.report.truncatedSequences,2);
 });
 test("joint retrieval training rejects external corpus without rights evidence",()=>{
   const records=[
@@ -157,9 +306,15 @@ test("weak-label retrieval jointly trains the encoder but never reports gold or 
   assert.equal(result.retrieval.exportArtifact().training.labelQuality,"weak-label");
   assert.equal(result.report.test.labelQuality,"weak-label");
   assert.equal(result.report.test.goldEvaluation,false);
-  assert.equal(result.report.classificationHeads,"invalidated-requires-retraining");
-  assert.equal(result.encoder.exportArtifact().headCompatibility,"requires-retraining");
-  assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
+  assert.equal(result.report.encoderSelection.calibrationGateApplied,true);
+  assert.equal(result.report.updatedEncoderModelVersion,result.encoder.encoderModelVersion);
+  assert.equal(result.report.classificationHeads,
+    result.encoder.classificationHeadsCompatible?"compatible":"invalidated-requires-retraining");
+  if(result.report.encoderSelection.selected==="adapted"){
+    assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
+  }else{
+    assert.equal(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
+  }
   assert.ok(Number.isFinite(result.report.pairedTestDelta.negativeLogLikelihood));
 });
 test("weak-label retrieval requires all explicit opt-ins and traceable rules",()=>{
@@ -222,8 +377,36 @@ test("project-original weak retrieval updates the recurrent encoder only with ex
   assert.ok(Number.isFinite(retrievalArtifact.noAnswerThreshold));
   assert.ok(retrievalArtifact.noAnswerThreshold>=0&&retrievalArtifact.noAnswerThreshold<=1);
   assert.equal(result.report.finalNoAnswerThreshold,retrievalArtifact.noAnswerThreshold);
+  assert.equal(result.report.finalMarginThreshold,retrievalArtifact.marginThreshold);
+  assert.ok(Number.isFinite(retrievalArtifact.marginThreshold));
+  assert.ok(retrievalArtifact.marginThreshold>=0&&retrievalArtifact.marginThreshold<=1);
+  assert.equal(result.report.thresholdSelection.selectionSplit,"calibration");
+  assert.equal(result.report.thresholdSelection.testUsedForSelection,false);
+  assert.equal(result.report.calibration.queries,result.report.calibrationQueries);
+  assert.ok(Number.isFinite(result.report.calibration.balancedAccuracy));
+  assert.ok(Number.isFinite(result.report.baselineMarginThreshold));
   assert.ok(Number.isFinite(result.report.baselineNoAnswerThreshold));
-  assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
+  assert.equal(result.report.encoderSelection.calibrationGateApplied,true);
+  assert.equal(result.report.encoderSelection.selected,"baseline",
+    "A single-class calibration split cannot authorize a recurrent representation change.");
+  assert.equal(result.report.thresholdSelection.selected.status,result.report.thresholdSelection.baseline.status);
+  const preservedState=result.encoder.advanceMemory(
+    "Mara guarda la llave de bronce en el cajón cerrado. [QUERY] Mara recuerda la llave de bronce.",
+    "es","es-ES");
+  const preservedPrediction=result.encoder.predictFromMemoryState("memory",preservedState,0);
+  const preservedProbability=preservedPrediction.alternatives.find(item=>item.label==="signal-present").probability;
+  assert.ok(Math.abs(result.retrieval.score(preservedState.hiddenState)-preservedProbability)<1e-10,
+    "Baseline retrieval head must exactly preserve the original memory posterior.");
+  assert.equal(result.report.updatedEncoderModelVersion,result.encoder.encoderModelVersion);
+  assert.equal(result.retrieval.exportArtifact().training.encoderSelection,"baseline");
+  const baselineLoaded=loadNarrativeNeuralJointMemory(result.encoder.exportArtifact(),result.retrieval.exportArtifact());
+  assert.equal(baselineLoaded.encoder.classificationHeadsCompatible,true,
+    "A rejected adaptation must remain loadable with its intact multitask heads.");
+  if(result.report.encoderSelection.selected==="adapted"){
+    assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
+  }else{
+    assert.equal(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
+  }
 });
 test("project-original weak memory cannot escape the DATA-77 internal provenance gate",()=>{
   const records=[
@@ -236,4 +419,37 @@ test("project-original weak memory cannot escape the DATA-77 internal provenance
     retrieval:{epochs:2,allowWeakLabels:true},
     encoder:{bpttTokens:256,allowWeakLabels:true}
   }),/etiquetas débiles internas requieren opt-in explícito/u);
+});
+
+
+test("calibration gate rejects a recurrent update that regresses either safeguard",()=>{
+  const baseline={status:"feasible",macroPositiveF2NegativeF1:0.55,balancedAccuracy:0.57};
+  assert.equal(shouldAdoptNarrativeNeuralMemoryEncoderUpdate(baseline,
+    {status:"feasible",macroPositiveF2NegativeF1:0.54,balancedAccuracy:0.58}),false);
+  assert.equal(shouldAdoptNarrativeNeuralMemoryEncoderUpdate(baseline,
+    {status:"feasible",macroPositiveF2NegativeF1:0.56,balancedAccuracy:0.56}),false);
+  assert.equal(shouldAdoptNarrativeNeuralMemoryEncoderUpdate(baseline,
+    {status:"feasible",macroPositiveF2NegativeF1:0.56,balancedAccuracy:0.58}),true);
+  assert.equal(shouldAdoptNarrativeNeuralMemoryEncoderUpdate(baseline,
+    {status:"infeasible-diagnostic-only",macroPositiveF2NegativeF1:0.60,balancedAccuracy:0.60}),false);
+});
+
+test("calibration gate rejects non-recall regressions even when baseline misses a recall floor",()=>{
+  const infeasibleBaseline={status:"infeasible-diagnostic-only",macroPositiveF2NegativeF1:0.55,balancedAccuracy:0.57};
+  assert.equal(shouldAdoptNarrativeNeuralMemoryEncoderUpdate(infeasibleBaseline,
+    {status:"feasible",macroPositiveF2NegativeF1:0.54,balancedAccuracy:0.58}),false);
+  assert.equal(shouldAdoptNarrativeNeuralMemoryEncoderUpdate(infeasibleBaseline,
+    {status:"feasible",macroPositiveF2NegativeF1:0.56,balancedAccuracy:0.56}),false);
+});
+
+test("calibration gate accepts an exactly non-regressing feasible candidate",()=>{
+  const baseline={status:"infeasible-diagnostic-only",macroPositiveF2NegativeF1:0.55,balancedAccuracy:0.57};
+  const candidate={status:"feasible",macroPositiveF2NegativeF1:0.55,balancedAccuracy:0.57};
+  assert.equal(shouldAdoptNarrativeNeuralMemoryEncoderUpdate(baseline,candidate),true);
+});
+
+test("calibration gate permits a feasible candidate to replace an infeasible baseline",()=>{
+  assert.equal(shouldAdoptNarrativeNeuralMemoryEncoderUpdate(
+    {status:"infeasible-diagnostic-only",macroPositiveF2NegativeF1:0.2,balancedAccuracy:0.4},
+    {status:"feasible",macroPositiveF2NegativeF1:0.3,balancedAccuracy:0.55}),true);
 });

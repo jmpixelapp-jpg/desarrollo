@@ -55,6 +55,12 @@ function tokens(text:string,locale:string):string[]{
       .filter(part=>part.isWordLike).map(part=>part.segment).filter(token=>Array.from(token).length>1&&!STOP.has(token));
   }catch{return normalized.match(/[\p{L}\p{M}\p{N}]{2,}/gu)??[];}
 }
+
+/** Tokenizes with the exact Unicode/stop-word rules used by memory weak labels. */
+export function tokenizeNarrativeWeakMemoryAnchorTokens(text:string,locale:string):readonly string[]{
+  if(typeof text!=="string"||typeof locale!=="string"||!locale.trim())throw new TypeError("Texto o locale de ancla inválido.");
+  return Object.freeze(tokens(text,locale));
+}
 function invariant(ok:unknown,message:string):asserts ok{if(!ok)throw new TypeError(message);}
 type Split="train"|"calibration"|"test";
 type WorkGroup={first:NarrativeNeuralExample;items:Array<{example:NarrativeNeuralExample;inputOrder:number}>};

@@ -1,0 +1,40 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { diagnoseNarrativeNeuralTask } from "../dist/index.js";
+
+const metrics = overrides => ({
+  examples: 100, positiveSupport: 20, positivePrevalence: 0.2,
+  positivePrecision: 0.3, positiveRecall: 0.4, positiveF1: 0.342857,
+  precisionLift: 0.1, balancedAccuracy: 0.6, ...overrides
+});
+
+test("identifies weak-label positive signal above chance without claiming gold readiness",()=>{
+  const result=diagnoseNarrativeNeuralTask(metrics());
+  assert.equal(result.status,"weak-label-signal-above-chance");
+  assert.equal(result.positiveSignalDetected,true);
+  assert.equal(result.balancedAccuracyAboveChance,true);
+  assert.equal(result.labelQuality,"weak-label");
+  assert.equal(result.humanGoldValidated,false);
+  assert.equal(result.productionEligible,false);
+});
+
+test("distinguishes precision lift from above-chance balanced accuracy",()=>{
+  const result=diagnoseNarrativeNeuralTask(metrics({balancedAccuracy:0.5}));
+  assert.equal(result.status,"weak-label-positive-lift-only");
+  assert.equal(result.positiveSignalDetected,true);
+  assert.equal(result.balancedAccuracyAboveChance,false);
+});
+
+test("flags absent positive discrimination even when overall accuracy could be high",()=>{
+  const result=diagnoseNarrativeNeuralTask(metrics({
+    positivePrecision:0.1,positiveRecall:0,positiveF1:0,precisionLift:-0.1,
+    balancedAccuracy:0.5
+  }));
+  assert.equal(result.status,"no-reliable-positive-signal");
+  assert.equal(result.positiveSignalDetected,false);
+});
+
+test("rejects impossible or non-finite metric inputs",()=>{
+  assert.throws(()=>diagnoseNarrativeNeuralTask(metrics({positiveSupport:101})),/métricas de diagnóstico/u);
+  assert.throws(()=>diagnoseNarrativeNeuralTask(metrics({balancedAccuracy:Number.NaN})),/métricas de diagnóstico/u);
+});

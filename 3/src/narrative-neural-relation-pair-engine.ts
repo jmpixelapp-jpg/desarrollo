@@ -536,9 +536,10 @@ export class NarrativeNeuralRelationPairEngine {
           head.classWeights[label]! > 0),
         "Cabeza neuronal inválida para la tarea " + task + ".");
     }
-    invariant(Array.isArray(artifact.trainingWorkHashes) &&
+    invariant(Array.isArray(artifact.trainingWorkHashes) && artifact.trainingWorkHashes.length > 0 &&
       artifact.trainingWorkHashes.every(value => typeof value === "string" && /^[a-f0-9]{64}$/u.test(value)) &&
       new Set(artifact.trainingWorkHashes).size === artifact.trainingWorkHashes.length &&
+      Number.isSafeInteger(artifact.trainingWorkCount) && artifact.trainingWorkCount > 0 &&
       artifact.trainingWorkCount === artifact.trainingWorkHashes.length &&
       Number.isSafeInteger(artifact.trainingExamples) && artifact.trainingExamples > 0 &&
       Number.isSafeInteger(artifact.epochs) && artifact.epochs > 0 &&

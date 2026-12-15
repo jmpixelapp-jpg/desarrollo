@@ -71,6 +71,10 @@ export function compareData30NeuralRuns(baseline,candidate) {
   const mean = values => Number((values.reduce((sum,value)=>sum+value,0)/values.length).toFixed(8));
   const improved = values => values.filter(value=>value<0).length;
   const regressed = values => values.filter(value=>value>0).length;
+  const worstRegressions = rows => Object.entries(rows)
+    .filter(([,row])=>row.deltaBitsPerByte>0)
+    .sort((left,right)=>right[1].deltaBitsPerByte-left[1].deltaBitsPerByte || left[0].localeCompare(right[0]))
+    .map(([tag,row])=>({tag,deltaBitsPerByte:row.deltaBitsPerByte}));
   const overallDelta = delta(a.model.test.bitsPerByte,b.model.test.bitsPerByte);
   return {
     schemaVersion:"data30-neural-run-comparison/1.0.0",
@@ -88,8 +92,8 @@ export function compareData30NeuralRuns(baseline,candidate) {
       candidatePerplexity:b.model.test.perplexity,
       deltaPerplexity:delta(a.model.test.perplexity,b.model.test.perplexity)
     },
-    byLanguage:{count:30,meanDeltaBitsPerByte:mean(languageValues),improved:improved(languageValues),regressed:regressed(languageValues),rows:byLanguage},
-    byVariant:{count:97,meanDeltaBitsPerByte:mean(variantValues),improved:improved(variantValues),regressed:regressed(variantValues),rows:byVariant},
+    byLanguage:{count:30,meanDeltaBitsPerByte:mean(languageValues),improved:improved(languageValues),regressed:regressed(languageValues),worstRegressions:worstRegressions(byLanguage),rows:byLanguage},
+    byVariant:{count:97,meanDeltaBitsPerByte:mean(variantValues),improved:improved(variantValues),regressed:regressed(variantValues),worstRegressions:worstRegressions(byVariant),rows:byVariant},
     interpretation:"Lower bits-per-byte is better. This paired language-model metric does not establish comprehension, fluency, native-speaker quality or production readiness."
   };
 }

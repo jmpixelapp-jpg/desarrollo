@@ -1,3 +1,13 @@
+## DATA-192 — primera ejecución neuronal medida (2026-12-15)
+
+- CI [Folder 2 producers and Folder 3 consumers #49589491707](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49589491707), commit probado `f5d0c53c81cc37ea79d803ab05826d4922d82a87`: el test integrado ejecutó entrenamiento MLP y Transformer real sobre 1.940 documentos propios asistidos por IA.
+- Partición por documento: 1.164 train / 194 validation / 582 test. Ambos modelos optimizaron 1.920 muestras.
+- Transformer held-out: 5.4131056 bits/byte y perplexity 226.6887464; evaluación por 30 idiomas y 97 variantes. Checkpoints recuperados en segunda invocación.
+- La ejecución es baseline experimental, no demuestra mejora, comprensión narrativa, calidad lingüística gold ni aptitud de producción. Detalle y límites: [DATA-192](docs/DATA_192_NEURAL_TRAINING_EXECUTION_EVIDENCE.md).
+- La documentación se añadió después de ese workflow; el workflow valida el código probado indicado, no este commit documental.
+
+---
+
 ## DATA-185 — reutilización de tokenización neuronal (2026-12-15)
 
 - Los splits train/validation/test se codifican una vez por partición y se reutilizan entre MLP y Transformer; la evaluación held-out por idioma (30) y variante (97) consume los mismos tokens de test.

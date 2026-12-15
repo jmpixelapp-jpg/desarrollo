@@ -65,6 +65,11 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(result.report.calibrationQueries,1);
   assert.equal(result.report.testQueries,1);
   assert.equal(result.report.encoderUpdate.sequences,8);
+  assert.equal(result.report.encoderUpdate.positivePairs,8);
+  assert.equal(result.report.encoderUpdate.negativePairs,8);
+  assert.equal(result.report.encoderUpdate.positiveLossWeight,1);
+  assert.equal(result.report.encoderUpdate.negativeLossWeight,1);
+  assert.equal(result.report.encoderUpdate.lossObjective,"class-balanced-binary-cross-entropy-v1");
   assert.ok(result.report.encoderUpdate.supervisedStates>=16);
   assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
   assert.equal(result.retrieval.exportArtifact().encoderModelVersion,result.encoder.encoderModelVersion);
@@ -236,4 +241,37 @@ test("project-original weak memory cannot escape the DATA-77 internal provenance
     retrieval:{epochs:2,allowWeakLabels:true},
     encoder:{bpttTokens:256,allowWeakLabels:true}
   }),/etiquetas débiles internas requieren opt-in explícito/u);
+});
+
+
+test("class-balances retrieval pair gradients when each query has multiple negative distractors",()=>{
+  const records=[
+    ...Array.from({length:8},(_,index)=>{
+      const item=projectWeakRecord(index,"train");
+      item.fragments.push(
+        {fragmentId:"project-weak-extra-a-"+index,text:"Luis deja el abrigo junto a la ventana abierta.",
+          sequenceIndex:2,candidate:true,evidenceId:"project-weak-extra-a-evidence-"+index,answer:false},
+        {fragmentId:"project-weak-extra-b-"+index,text:"El tren cruza el puente al amanecer.",
+          sequenceIndex:3,candidate:true,evidenceId:"project-weak-extra-b-evidence-"+index,answer:false}
+      );
+      return item;
+    }),
+    projectWeakRecord(8,"calibration"),projectWeakRecord(9,"test")
+  ];
+  const result=trainNarrativeNeuralJointMemory(baseEncoder(),records,{
+    allowWeakLabels:true,
+    retrieval:{epochs:4,learningRate:0.005,seed:301217,allowWeakLabels:true},
+    encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,allowWeakLabels:true}
+  });
+  const update=result.report.encoderUpdate;
+  assert.equal(update.positivePairs,8);
+  assert.equal(update.negativePairs,24);
+  assert.equal(update.lossObjective,"class-balanced-binary-cross-entropy-v1");
+  assert.equal(update.positiveLossWeight,2);
+  assert.ok(Math.abs(update.negativeLossWeight-2/3)<1e-12);
+  assert.ok(Number.isFinite(result.report.initialRetrievalTrainingLoss));
+  assert.ok(Number.isFinite(result.report.finalRetrievalTrainingLoss));
+  assert.ok(update.meanGradientNorm>0);
+  assert.equal(result.report.goldEvaluation,false);
+  assert.equal(result.report.productionEligible,false);
 });

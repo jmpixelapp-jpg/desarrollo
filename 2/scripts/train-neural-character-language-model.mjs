@@ -901,6 +901,21 @@ const transformerModel = trainNeuralSubwordTransformer(subwordTokenizer, subword
 const transformerTrainingSourceCoverage = summarizeTrainingSampleSourceCoverage(
   subwordTrainingDocuments, transformerModel.training
 );
+// External sources admitted into the shared train-only feed must reach every
+// neural optimizer, not merely the character LM or the paired BPE-MLP.
+// This closes a silent-omission gap in the BPE Transformer receipt.
+if (tatoebaDocuments.length > 0 &&
+    !(transformerModel.training.samplesBySource?.["tatoeba-cc0"] > 0)) {
+  throw new Error("Tatoeba fue admitido, pero no aportó muestras reales al optimizador Transformer BPE.");
+}
+if (externalDocuments.length > 0 &&
+    !(transformerModel.training.samplesBySource?.["wikimedia-wikisource"] > 0)) {
+  throw new Error("Wikisource fue admitido, pero no aportó muestras reales al optimizador Transformer BPE.");
+}
+if (tatoebaDocuments.length > 0 && externalDocuments.length > 0 &&
+    transformerModel.training.samples < 5000) {
+  throw new Error("El Transformer BPE externo requiere al menos 5.000 muestras reales cuando Tatoeba y Wikisource están habilitados.");
+}
 const indicTransformerSamples = indicRequested
   ? assertIndicCorpTrainingSamples(transformerModel.training, "BPE Transformer")
   : { samples: 0, byLanguage: emptyIndicLanguageCounts() };

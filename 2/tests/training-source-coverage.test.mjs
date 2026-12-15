@@ -265,3 +265,22 @@ test("reconciles optimizer receipts with prototype-like source identifiers safel
   assert.equal(Object.hasOwn(report.bySource, "constructor"), true);
   assert.equal(report.bySource.constructor.samples, 1);
 });
+
+
+test("rejects source identifiers that collide with optimizer receipt separators", () => {
+  const documents = [
+    {text:"Hola",language:"es",variant:"es",split:"train",sourceId:"invalid|source"}
+  ];
+  assert.throws(
+    () => summarizeTrainingSourceCoverage(documents),
+    /Documento de entrenamiento inválido/u
+  );
+  assert.throws(
+    () => summarizeTrainingSampleSourceCoverage(documents, {
+      samples:1,
+      samplesBySource:{"invalid|source":1},
+      samplesByLocaleAndSource:{"es/es|invalid|source":1}
+    }),
+    /Documento de entrenamiento inválido/u
+  );
+});

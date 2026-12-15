@@ -1,3 +1,14 @@
+## DATA-185 — reutilización de tokenización neuronal (2026-12-15)
+
+- Los splits train/validation/test se codifican una vez por partición y se reutilizan entre MLP y Transformer; la evaluación held-out por idioma (30) y variante (97) consume los mismos tokens de test.
+- Los evaluadores comprueban que el cache corresponde a los documentos, locale, split y procedencia; no persisten texto fuente.
+- La prueba de entrenamiento verifica conteos de documentos y tokens por partición y los consumidores 30/97. La aceleración estructural está implementada; no publicar porcentaje de tiempo ahorrado sin benchmark ejecutado.
+- [DATA-185 — detalle técnico y límites de evidencia](docs/DATA_185_TOKENIZATION_REUSE_TRAINING_EVALUATION.md).
+- Commits: `a8a99726` (evaluadores/cache), `3597ac9c` (integración en entrenador), `3f345c6d` (regresión); documentación en `9b8904f2`.
+- CI actual debe consultarse antes de declarar pruebas aprobadas.
+
+---
+
 ## DATA-185 — correcciones de ejecutabilidad y límites del entrenador (2026-12-15)
 
 - Corregida la importación de `tmpdir` desde `node:os` en el ejecutor neuronal.

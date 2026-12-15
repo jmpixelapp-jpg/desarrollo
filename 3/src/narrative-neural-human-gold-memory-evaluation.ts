@@ -108,7 +108,9 @@ export function evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(
       candidates.every((candidate:IndependentHumanMemoryGoldRecord["candidates"][number])=>canonical(candidate.id)&&canonical(candidate.text)&&
         Number.isSafeInteger(candidate.sequenceIndex)&&candidate.sequenceIndex>=0&&
         candidate.sequenceIndex<record.query.sequenceIndex&&candidate.sourceWorkId===p.workId&&candidate.sourceSplit==="test")&&
-      new Set(candidates.map((candidate:IndependentHumanMemoryGoldRecord["candidates"][number])=>candidate.id)).size===candidates.length,
+      new Set(candidates.map((candidate:IndependentHumanMemoryGoldRecord["candidates"][number])=>candidate.id)).size===candidates.length&&
+      new Set(candidates.map((candidate:IndependentHumanMemoryGoldRecord["candidates"][number])=>candidate.sequenceIndex)).size===candidates.length&&
+      new Set(candidates.map((candidate:IndependentHumanMemoryGoldRecord["candidates"][number])=>candidate.text.normalize("NFKC").replace(/\\s+/gu," ").trim().toLocaleLowerCase(record.language))).size===candidates.length,
       "Los candidatos gold deben ser fragmentos previos, únicos y de la misma obra/partición.");
     invariant(Array.isArray(record.annotations)&&record.annotations.length===2,
       "Cada consulta gold requiere exactamente dos anotaciones humanas independientes.");
@@ -133,12 +135,14 @@ export function evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(
       const adjudication=record.adjudication;
       invariant(canonical(adjudication.adjudicatorId)&&adjudication.adjudicatorId!==a.annotatorId&&
         adjudication.adjudicatorId!==b.annotatorId&&adjudication.adjudicatorType==="human"&&
-        canonical(adjudication.rationale)&&validDecision(adjudication.decision),
+        canonical(adjudication.rationale)&&adjudication.rationale.trim().length>=20&&validDecision(adjudication.decision),
         "La discrepancia requiere una tercera persona y una decisión entre los candidatos gold o no-answer.");
       decision=adjudication.decision;adjudicatedDisagreements+=1;
     }
     accepted.push({record,decision});
   }
+  invariant(accepted.length>0,
+    "No hay consultas gold evaluables: todas las discrepancias requieren adjudicación humana independiente antes de calcular métricas.");
   let exact=0,answerable=0,noAnswer=0,answerableFound=0,noAnswerFound=0,top1=0,rr=0;
   for(const {record,decision} of accepted){
     const result=retriever.retrieve(encoder,record.query.text,

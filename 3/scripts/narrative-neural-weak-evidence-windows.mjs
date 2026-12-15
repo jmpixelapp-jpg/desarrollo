@@ -26,11 +26,20 @@ export function augmentTrainingExamplesWithWeakEvidenceWindows(examples, options
   let addedExamples = 0;
   for (const example of examples) {
     output.push(example);
-    if (example.provenance?.origin !== "project-original" ||
-        example.provenance?.split !== "train" ||
-        example.label !== "signal-present" ||
-        typeof example.text !== "string" ||
-        example.text.length <= minimumWindowChars) continue;
+    const eligibleProjectTrainingPositive =
+      example.provenance?.origin === "project-original" &&
+      example.provenance?.split === "train" &&
+      example.label === "signal-present" &&
+      typeof example.text === "string";
+    if (!eligibleProjectTrainingPositive || example.text.length <= minimumWindowChars) continue;
+    // A derived window is only auditable when its original work and source
+    // identities survive the augmentation. Never silently create anonymous
+    // training material that could later be counted as independent evidence.
+    const { workId, sourceId } = example.provenance;
+    if (typeof workId !== "string" || !workId.trim() ||
+        typeof sourceId !== "string" || !sourceId.trim()) {
+      throw new TypeError("Las ventanas requieren workId y sourceId de procedencia verificables.");
+    }
     const text = example.text;
     // Short paragraphs were previously skipped entirely, so the intended
     // train-only evidence augmentation produced zero windows on DATA-77.

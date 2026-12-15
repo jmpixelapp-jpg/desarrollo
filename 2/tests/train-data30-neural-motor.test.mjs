@@ -12,6 +12,7 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
  const split=rebalanceData30OriginalWritingSplits(documents,targets);
  for(const name of ["train","validation","test"]){const rows=split.filter(x=>x.split===name);
   assert.equal(new Set(rows.map(x=>x.baseLanguage)).size,30);assert.equal(new Set(rows.map(x=>x.variantTag)).size,97);}
+ const expectedLocaleKeys=new Set(targets.targets.map(target=>target.baseLanguage+"|"+target.languageTag));
  const output=await mkdtemp(join(tmpdir(),"data30-neural-motor-test-"));
  try{const result=await runData30NeuralTraining({root:ROOT,documents,targetCatalog:targets,outputDirectory:output}),r=result.report;
   assert.equal(r.status,"experimental-trained-owned-original-corpus-only");assert.equal(r.sourceData.documentCount,1940);
@@ -20,6 +21,23 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.equal(r.targetCoverage.train.baseLanguageCount,30);assert.equal(r.targetCoverage.train.exactVariantTagCount,97);
   assert.equal(r.targetCoverage.validation.exactVariantTagCount,97);assert.equal(r.targetCoverage.test.exactVariantTagCount,97);
   assert.ok(r.models.subwordMlp.training.samples>=100);assert.ok(r.models.subwordTransformer.training.samples>=100);
+  for(const model of [r.models.subwordMlp,r.models.subwordTransformer]){
+   const byLanguage=model.training.selectedSamplesByLanguage,byVariant=model.training.selectedSamplesByVariant;
+   assert.equal(Object.keys(byLanguage).length,30,"optimizer-consumed samples must represent all 30 languages");
+   assert.equal(Object.keys(byVariant).length,97,"optimizer-consumed samples must represent all 97 exact variants");
+   assert.deepEqual(new Set(Object.keys(byVariant)),expectedLocaleKeys,"optimizer must consume the exact registered 97 language-variant pairs");
+   const totalsFromVariants={};
+   for(const [locale,count] of Object.entries(byVariant)){
+    const separator=locale.indexOf("|");assert.ok(separator>0,"variant key must contain language and exact tag");
+    const language=locale.slice(0,separator),variant=locale.slice(separator+1);
+    assert.ok(expectedLocaleKeys.has(language+"|"+variant),"variant key must match the registered target catalog");
+    totalsFromVariants[language]=(totalsFromVariants[language]??0)+count;
+   }
+   assert.deepEqual(totalsFromVariants,byLanguage,"per-language consumption must equal the sum of its exact variants");
+   assert.equal(Object.values(byLanguage).reduce((sum,count)=>sum+count,0),model.training.samples);
+   assert.equal(Object.values(byVariant).reduce((sum,count)=>sum+count,0),model.training.samples);
+   assert.ok(Object.values(byVariant).every(count=>Number.isSafeInteger(count)&&count>0));
+  }
   assert.ok(Number.isFinite(r.models.subwordTransformer.test.bitsPerByte));assert.ok(Number.isFinite(r.models.subwordTransformer.test.perplexity));
   assert.equal(Object.keys(r.models.subwordTransformer.testByLanguage).length,30);
   assert.equal(Object.keys(r.models.subwordTransformer.testByVariant).length,97);
@@ -27,6 +45,23 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   const names=await readdir(output);for(const name of ["data30-tokenizer.json","data30-subword-mlp.json","data30-subword-transformer.json","report.json"])assert.ok(names.includes(name));
   const info=await stat(join(output,"report.json"));if(process.platform!=="win32")assert.equal(info.mode&0o077,0);
   assert.equal(JSON.parse(await readFile(join(output,"report.json"),"utf8")).runId,r.runId);
+  assert.equal(r.checkpointing.enabled,true);
+  assert.equal(r.checkpointing.mlp.completedEpochs,1);
+  assert.equal(r.checkpointing.transformer.completedEpochs,1);
+  for(const name of ["data30-subword-mlp.epoch.json","data30-subword-transformer.epoch.json"])
+   assert.ok(names.includes(name),"each architecture must persist a private epoch checkpoint");
+  const resumed=await runData30NeuralTraining({root:ROOT,documents,targetCatalog:targets,outputDirectory:output,
+   trainingOptions:{resume:true,mlp:{epochs:2},transformer:{epochs:2}}});
+  assert.equal(resumed.report.checkpointing.resumeRequested,true);
+  assert.equal(resumed.report.checkpointing.mlp.resumedFromEpoch,1);
+  assert.equal(resumed.report.checkpointing.transformer.resumedFromEpoch,1);
+  assert.equal(resumed.report.checkpointing.mlp.completedEpochs,2);
+  assert.equal(resumed.report.checkpointing.transformer.completedEpochs,2);
+  await assert.rejects(runData30NeuralTraining({root:ROOT,documents,targetCatalog:targets,outputDirectory:output,
+   trainingOptions:{resume:true,mlp:{epochs:3,learningRate:0.026},transformer:{epochs:3}}}),
+   /checkpoint.*no coincide|no coincide.*checkpoint/iu,
+   "resume must reject a checkpoint when the optimizer configuration changes");
+  console.log("DATA30_NEURAL_MOTOR_RESUME "+JSON.stringify(resumed.report.checkpointing));
   console.log("DATA30_NEURAL_MOTOR_RUN "+JSON.stringify({sourceDocuments:r.sourceData.documentCount,
    trainDocuments:r.targetCoverage.train.documents,validationDocuments:r.targetCoverage.validation.documents,testDocuments:r.targetCoverage.test.documents,
    mlpSamples:r.models.subwordMlp.training.samples,transformerSamples:r.models.subwordTransformer.training.samples,

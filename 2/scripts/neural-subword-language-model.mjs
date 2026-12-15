@@ -279,8 +279,20 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
     }
     if (!added) break;
   }
+  const selectedSamplesByLanguage = {};
+  const selectedSamplesByVariant = {};
+  for (const sample of selected) {
+    const separator = sample.locale.indexOf("/");
+    const language = sample.locale.slice(0, separator);
+    const variant = sample.locale.slice(separator + 1);
+    selectedSamplesByLanguage[language] = (selectedSamplesByLanguage[language] ?? 0) + 1;
+    selectedSamplesByVariant[language + "|" + variant] =
+      (selectedSamplesByVariant[language + "|" + variant] ?? 0) + 1;
+  }
   return {
     samples: selected,
+    selectedSamplesByLanguage,
+    selectedSamplesByVariant,
     availableSamplesByLanguage,
     commonLanguageQuota: quota,
     globalLanguageBudget,
@@ -517,6 +529,8 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
       documentsByLanguage: inputDocumentsByLanguage,
       tokenizedTokensByLanguage,
       samples: samples.length,
+      selectedSamplesByLanguage: sampleSelection.selectedSamplesByLanguage,
+      selectedSamplesByVariant: sampleSelection.selectedSamplesByVariant,
       availableSamplesByLanguage: sampleSelection.availableSamplesByLanguage,
       commonLanguageSampleQuota: sampleSelection.commonLanguageQuota,
       globalLanguageSampleBudget: sampleSelection.globalLanguageBudget,
@@ -901,6 +915,8 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
       documentsByLanguage: inputDocumentsByLanguage,
       tokenizedTokensByLanguage,
       samples: samples.length,
+      selectedSamplesByLanguage: sampleSelection.selectedSamplesByLanguage,
+      selectedSamplesByVariant: sampleSelection.selectedSamplesByVariant,
       availableSamplesByLanguage: sampleSelection.availableSamplesByLanguage,
       commonLanguageSampleQuota: sampleSelection.commonLanguageQuota,
       globalLanguageSampleBudget: sampleSelection.globalLanguageBudget,

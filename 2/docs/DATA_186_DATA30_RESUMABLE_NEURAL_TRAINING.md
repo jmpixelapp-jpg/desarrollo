@@ -205,7 +205,7 @@ DATA30_EXTERNAL_INDICCORP_V2=1 npm run train:data30-neural-motor
 Para incluir además Common Voice, preparar previamente un JSONL privado que cumpla la política del registro y configurar `DATA30_EXTERNAL_COMMON_VOICE_FEED` con su ruta local. En PowerShell:
 
 ```powershell
-$env:DATA30_EXTERNAL_COMMON_VOICE_FEED = "C:\\ruta-privada\\prepared-training.jsonl"
+$env:DATA30_EXTERNAL_COMMON_VOICE_FEED = "C:\ruta-privada\prepared-training.jsonl"
 npm run train:data30-neural-motor
 ```
 

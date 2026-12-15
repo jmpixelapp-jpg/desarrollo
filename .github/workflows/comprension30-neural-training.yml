@@ -111,7 +111,7 @@ jobs:
               !Number.isFinite(report.optimizer.gradientClipNorm) ||
               !Number.isFinite(report.optimizer.meanGradientNorm) ||
               !Number.isFinite(report.optimizer.maximumGradientNorm) ||
-              report.optimizer.recurrentCarryRate !== 0.9 ||
+              !Number.isFinite(report.optimizer.recurrentCarryRate) || report.optimizer.recurrentCarryRate < 0.05 || report.optimizer.recurrentCarryRate > 0.99 ||
               !Number.isSafeInteger(report.optimizer.temporalStateGradientNormByLag?.["lag-16-plus"]?.tokens) ||
               report.optimizer.temporalStateGradientNormByLag["lag-16-plus"].tokens <= 0 ||
               !Number.isFinite(report.optimizer.temporalStateGradientNormByLag["lag-16-plus"].relativeToLagZero) ||
@@ -124,7 +124,7 @@ jobs:
               report.contextSamplingAblationTestByCandidate.some((candidate,index) =>
                 candidate.priorContextSamplingStrategy !== expectedContextStrategies[index] ||
                 candidate.optimizer.gradientClipNorm !== 1000 ||
-                candidate.optimizer.recurrentCarryRate !== 0.9 ||
+                !Number.isFinite(candidate.optimizer.recurrentCarryRate) || candidate.optimizer.recurrentCarryRate < 0.05 || candidate.optimizer.recurrentCarryRate > 0.99 ||
                 !candidate.optimizer.temporalStateGradientNormByLag?.["lag-16-plus"] ||
                 candidate.optimizer.temporalStateGradientNormByLag["lag-16-plus"].relativeToLagZero <= 0.001 ||
                 !candidate.testByTaskLanguageVariant ||

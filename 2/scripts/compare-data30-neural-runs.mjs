@@ -11,13 +11,11 @@ import { fileURLToPath } from "node:url";
 const fail = message => { throw new TypeError("DATA-30 paired neural comparison: " + message); };
 const obj = value => value !== null && typeof value === "object" && !Array.isArray(value);
 const finitePositive = value => typeof value === "number" && Number.isFinite(value) && value > 0;
-const sameKeys = (a,b,count,label) => {
-  if (!obj(a) || !obj(b)) fail(label + " must be an object in both reports.");
-  const ak = Object.keys(a).sort(), bk = Object.keys(b).sort();
-  if (ak.length !== count || bk.length !== count || ak.some((key,index) => key !== bk[index])) {
-    fail(label + " must contain the same exact " + count + " keys in both reports.");
-  }
-  return ak;
+const keysOf = (value,count,label) => {
+  if (!obj(value)) fail(label + " must be an object.");
+  const keys = Object.keys(value).sort();
+  if (keys.length !== count) fail(label + " must contain exactly " + count + " keys.");
+  return keys;
 };
 function validateReport(report,label) {
   if (!obj(report) || report.schemaVersion !== "1.0.0" ||
@@ -35,8 +33,8 @@ function validateReport(report,label) {
       !Number.isSafeInteger(model.test.samples) || model.test.samples < 1) {
     fail(label + " has incomplete Transformer held-out metrics.");
   }
-  const languages = sameKeys(model.testByLanguage, Object.keys(model.testByLanguage ?? {}).length, 30, label + " language metrics");
-  const variants = sameKeys(model.testByVariant, Object.keys(model.testByVariant ?? {}).length, 97, label + " variant metrics");
+  const languages = keysOf(model.testByLanguage,30,label + " language metrics");
+  const variants = keysOf(model.testByVariant,97,label + " variant metrics");
   for (const [group,keys] of [["language",languages],["variant",variants]]) {
     const rows = group === "language" ? model.testByLanguage : model.testByVariant;
     for (const key of keys) {
@@ -55,6 +53,8 @@ export function compareData30NeuralRuns(baseline,candidate) {
     fail("held-out test split differs; paired comparison is not valid.");
   }
   if (a.model.architecture !== b.model.architecture) fail("Transformer architectures differ.");
+  if (a.languages.some((key,index)=>key!==b.languages[index])) fail("language evaluation keys differ.");
+  if (a.variants.some((key,index)=>key!==b.variants[index])) fail("exact variant evaluation keys differ.");
   const delta = (before,after) => Number((after-before).toFixed(8));
   const byLanguage = Object.fromEntries(a.languages.map(key => [key, {
     baselineBitsPerByte:a.model.testByLanguage[key].bitsPerByte,

@@ -255,10 +255,12 @@ const memoryTrainingConfig=Object.freeze({
   labelSource:"project-original-weak-lexical-anchor",
   queryUnit:"ordered-paragraph-or-dialogue-turn",
   thresholdCalibration:"query-level-positive-f2-negative-f1",
+  calibrationPartitionStrategy:"deterministic-query-hash-stratified-half-split-v2",
+  calibrationMinimumQueriesPerClassPerFold:2,
+  promotionEvaluation:"independent-calibration-holdout-only;fail-closed-on-insufficient-support",
   candidatePolicy:"positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant",
   trainingSplitOnly:true,
-  calibrationUsedForThresholdAndInSamplePromotionScreen:true,
-  calibrationMetricsAreInSample:true,testUsedForGradientUpdates:false
+  testUsedForGradientUpdates:false
 });
 let memoryTraining=null;
 if(memoryTrainRecords.length>=2&&memoryTrainingPositiveQueries>0&&
@@ -301,6 +303,11 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
   baselineNoAnswerThreshold:memoryTraining.report.baselineNoAnswerThreshold,
   noAnswerThreshold:memoryRetrievalArtifact.noAnswerThreshold,
   calibrationThresholdFit:memoryTraining.report.calibrationThresholdFit,
+  calibrationThresholdFitQueries:memoryTraining.report.calibrationThresholdFitQueries,
+  calibrationPromotionQueries:memoryTraining.report.calibrationPromotionQueries,
+  calibrationPromotionIndependent:memoryTraining.report.calibrationPromotionIndependent,
+  calibrationPartitionMethod:memoryTraining.report.calibrationPartitionMethod,
+  calibrationMinimumQueriesPerClassPerFold:memoryTraining.report.calibrationMinimumQueriesPerClassPerFold,
   calibrationMetricsAreInSample:memoryTraining.report.calibrationMetricsAreInSample,
   candidatePromotion:memoryTraining.report.candidatePromotion,
   baselineCalibration:memoryTraining.report.baselineCalibration,

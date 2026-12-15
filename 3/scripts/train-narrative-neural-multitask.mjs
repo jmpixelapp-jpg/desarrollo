@@ -12,6 +12,7 @@ import { buildNarrativeNeuralWeakMemoryRetrievalRecords } from "../dist/narrativ
 import { trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory } from "../dist/narrative-neural-stateful-sequence-engine.js";
 import { calculateNarrativeNeuralTrainingMaxTokens } from "../dist/narrative-neural-training-budget.js";
 import { resolvePrivateNarrativeCorpusFile, preparePrivateNarrativeArtifactDirectory } from "./narrative-neural-private-storage.mjs";
+import { evaluateNarrativeNeuralWeakLabelQualityGate } from "../dist/narrative-neural-training-quality-gate.js";
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"../..");
 const corpusDir=join(root,"2/data/original-written-corpus-30");
@@ -562,9 +563,12 @@ const report={
     ...(externalAdmissionReport?.limitations??[]),
     ...(externalExamples.length?["Los ejemplos externos admitidos permanecen separados por obra y conservan procedencia; no se consideran gold humano."]:[]),
     "La arquitectura es una RNN Elman con BPTT y muestreo secuencial de documento; no es un transformer ni memoria ilimitada.",
-    "Las métricas miden concordancia con etiquetas disponibles, no comprensión narrativa humana ni preparación para producción."
+    "Las métricas miden concordancia con etiquetas disponibles, no comprensión narrativa humana ni preparación para producción.",
+    "La aceptación mínima exige que cada cabeza supere el baseline de clase mayoritaria y recupere positivos; esta compuerta no equivale a gold humano."
   ]
 };
+const acceptanceGate=evaluateNarrativeNeuralWeakLabelQualityGate(report.evaluationByTaskWeakLabels);
+report.acceptanceGate=acceptanceGate;
 await mkdir(outputDir,{recursive:true,mode:privateArtifacts?0o700:0o755});
 const modelPath=join(outputDir,"comprension30-neural-model.json");
 const reportPath=join(outputDir,"comprension30-neural-training-report.json");
@@ -579,7 +583,8 @@ if(memoryEncoderArtifact&&memoryRetrievalArtifact){
 }
 if(privateArtifacts){await chmod(modelPath,0o600);await chmod(reportPath,0o600);await chmod(outputDir,0o700);}
 console.log(JSON.stringify({
-  status:"trained-calibrated-and-evaluated",modelVersion:report.modelVersion,architecture:report.model,
+  status:acceptanceGate.passed?"trained-quality-gate-passed":"trained-quality-gate-failed",
+  acceptanceGate,modelVersion:report.modelVersion,architecture:report.model,
   documents:docs.length,trainingExamples:report.trainingExamples,trainingExamplesOriginal:report.trainingExamplesOriginal,
   weakEvidenceWindowsAdded:report.weakEvidenceWindowsAdded,modelConsumedTrainingExamples:report.modelConsumedTrainingExamples,
   calibrationExamples:report.calibrationExamples,evaluationExamples:report.evaluationExamples,
@@ -595,3 +600,4 @@ console.log(JSON.stringify({
   contextSamplingAblationTestByCandidate:report.contextSamplingAblationTestByCandidate,
   trainingCoverage:report.trainingCoverage,evaluationCoverage:report.evaluationCoverage,externalCoverage:report.externalCoverage
 },null,2));
+if(!acceptanceGate.passed)process.exitCode=2;

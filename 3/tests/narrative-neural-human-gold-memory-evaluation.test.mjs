@@ -33,11 +33,11 @@ function record(id,workId,decisions,adjudication){
     provenance:{origin:"project-original",sourceId:"gold-memory-source",workId,release:"gold-release-1",
       licenseId:"project-created-internal",rightsVerified:true,split:"test",purpose:"evaluation"},
     language:"en",variant:"en-US",
-    query:{text:"Mara remembers the brass key when she returns home.",sequenceIndex:2},
+    query:{text:"Mara remembers the brass key when she returns home.",sequenceIndex:3},
     candidates:[
       {id:"a-evidence",text:"Mara hides the brass key in the locked drawer.",sequenceIndex:0,sourceWorkId:workId,sourceSplit:"test"},
       {id:"b-distractor",text:"The ship crosses the ocean during the night.",sequenceIndex:1,sourceWorkId:workId,sourceSplit:"test"},
-      {id:"c-evidence",text:"Mara puts the brass key inside the desk drawer.",sequenceIndex:1,sourceWorkId:workId,sourceSplit:"test"}
+      {id:"c-evidence",text:"Mara puts the brass key inside the desk drawer.",sequenceIndex:2,sourceWorkId:workId,sourceSplit:"test"}
     ],
     annotations:[
       {annotatorId:"reviewer-a",annotatorType:"human",independent:true,decision:decisions[0]},
@@ -120,6 +120,14 @@ test("fails closed when every gold query is unresolved",()=>{
   const unresolved=record("query-only-unresolved","work-only-unresolved",["a-evidence","no-answer"]);
   assert.throws(()=>evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(model,head,[unresolved]),
     /No hay consultas gold evaluables/u);
+});
+
+test("rejects multiple candidate IDs for the same narrative sequence position",()=>{
+  const model=engine(),head=retriever(model);
+  const base=record("query-position-duplicate","work-position-duplicate",["a-evidence","a-evidence"]);
+  assert.throws(()=>evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(model,head,[{
+    ...base,candidates:base.candidates.map((candidate,index)=>index===2?{...candidate,sequenceIndex:1}:candidate)
+  }]),/fragmentos previos, únicos y de la misma obra/u);
 });
 
 test("rejects duplicate normalized candidate evidence",()=>{

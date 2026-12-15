@@ -132,3 +132,14 @@ Esto cierra una brecha entre «el tokenizador vio un idioma/tag» y «el optimiz
 Las pruebas de integración verifican las 30 claves lingüísticas, las 97 claves regionales y recuentos positivos. Esta puerta no certifica calidad ni suficiencia estadística: una muestra positiva puede seguir siendo pequeña. Los recuentos permiten detectar y priorizar los cuellos de botella reales.
 
 La validación queda pendiente de CI para el nuevo commit; no se declara el entrenamiento aprobado hasta que pase.
+
+
+## DATA-197 — trazabilidad de la fuente de cada muestra efectiva
+
+**Fecha:** 15 de diciembre de 2026
+
+MLP y Transformer informan ahora la distribución de las muestras realmente seleccionadas por familia de procedencia (corpus original del proyecto, corpus externo autorizado o fuente no clasificada), tanto globalmente como por idioma base. La suma de las familias debe coincidir con el total de muestras efectivamente usadas; la distribución por idioma permite detectar si una fuente solo alimenta idiomas concretos.
+
+Las fuentes no reconocidas se informan como `unclassified`, nunca se elevan automáticamente a corpus original ni a corpus externo autorizado. Cuando se activa el balanceo por familias, se conserva la admisión explícita ya exigida por el clasificador de procedencia.
+
+Este reporte mejora la trazabilidad del entrenamiento, pero no cambia por sí mismo el conjunto de documentos de DATA-30 ni incorpora datos externos al entrenador narrativo. La fuente externa debe superar primero sus validaciones de derechos, locale, integridad y partición.

@@ -27,7 +27,13 @@ export function buildWikisourceAcquisitionPriorityQueue(report, {
   minimumPagesPerLanguage = 2,
   minimumWorksPerLanguage = 2
 } = {}) {
+  invariant(Array.isArray(expectedBaseLanguages) && expectedBaseLanguages.length === 30 &&
+    expectedBaseLanguages.every(code => typeof code === "string" && /^[a-z]{2,3}$/u.test(code)) &&
+    new Set(expectedBaseLanguages).size === expectedBaseLanguages.length,
+    "el catálogo debe contener 30 códigos base únicos.");
   invariant(report && report.expectedBaseLanguageCount === expectedBaseLanguages.length &&
+    Number.isSafeInteger(report.representedBaseLanguageCount) &&
+    report.representedBaseLanguageCount >= 0 &&
     report.representedBaseLanguageCount <= expectedBaseLanguages.length,
     "el informe no coincide con el catálogo de idiomas esperado.");
   invariant(Number.isSafeInteger(minimumPagesPerLanguage) && minimumPagesPerLanguage >= 1 &&
@@ -74,7 +80,7 @@ export function buildWikisourceAcquisitionPriorityQueue(report, {
     languagesNeedingPages: queue.filter(item => item.additionalPagesToFloor > 0).length,
     queue,
     semantics: {
-      priority: "ascending; largest independent-work deficit first, then largest page deficit, then canonical language order",
+      priority: "priority numbers ascend; deficits sort descending by independent works, then pages, then canonical language order",
       acquisition: "planning-only; no source discovery, rights review, download, or optimizer consumption is performed",
       regionalVariants: "not inferred from base-language coverage"
     }

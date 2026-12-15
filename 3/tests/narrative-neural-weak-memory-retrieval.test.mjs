@@ -199,7 +199,7 @@ test("stratified memory sampling spreads each class across the complete ordered 
   assert.equal(sampled.length,10);
   assert.equal(sampled.filter(item=>item.answerable).length,5);
   assert.equal(sampled.filter(item=>!item.answerable).length,5);
-  for(const id of ["query-0","query-38","query-40","query-78","query-1","query-39","query-41","query-79"]){
+  for(const id of ["query-0","query-20","query-40","query-58","query-78","query-1","query-21","query-41","query-59","query-79"]){
     assert.ok(selected.has(id),"Expected evenly distributed sample to include "+id);
   }
   assert.deepEqual(sampleNarrativeWeakMemoryRecords(items,10),

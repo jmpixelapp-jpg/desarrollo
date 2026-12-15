@@ -199,6 +199,55 @@ export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument
   })));
 }
 
+
+/**
+ * Aggregates weak-label support by task and immutable work split.
+ * The test split is reported for post-run diagnosis only and is never
+ * consumed by training, calibration, candidate selection, or thresholds.
+ * Raw text and document identifiers are deliberately excluded.
+ */
+export function summarizeNarrativeWeakLabelSupportBySplit(
+  examples: readonly NarrativeNeuralExample[]
+): Readonly<Record<string, unknown>> {
+  if (!Array.isArray(examples) || examples.length === 0 || examples.length > 2_000_000) {
+    throw new RangeError("Se requiere una colección acotada de ejemplos de supervisión.");
+  }
+  const splits = ["train", "calibration", "test"] as const;
+  const summary: Record<string, unknown> = {};
+  for (const task of TASKS) {
+    const bySplit: Record<string, { examples: number; positive: number; negative: number; positivePrevalence: number }> = {};
+    for (const split of splits) {
+      const rows = examples.filter(example => example.task === task && example.provenance?.split === split);
+      if (rows.some(example => example.label !== "signal-present" && example.label !== "signal-absent")) {
+        throw new TypeError("Etiqueta débil inválida en " + task + "/" + split + ".");
+      }
+      const positive = rows.filter(example => example.label === "signal-present").length;
+      const negative = rows.length - positive;
+      bySplit[split] = {
+        examples: rows.length,
+        positive,
+        negative,
+        positivePrevalence: rows.length ? positive / rows.length : 0
+      };
+    }
+    const trainPrevalence = bySplit.train.positivePrevalence;
+    const ratio = (split: "calibration" | "test") =>
+      trainPrevalence > 0 ? bySplit[split].positivePrevalence / trainPrevalence : null;
+    summary[task] = {
+      ...bySplit,
+      calibrationToTrainPositivePrevalenceRatio: ratio("calibration"),
+      testToTrainPositivePrevalenceRatio: ratio("test")
+    };
+  }
+  return Object.freeze({
+    schemaVersion: "1.0.0",
+    labelQuality: "project-original-weak-label-not-human-gold",
+    selectionUsage: "diagnostic-only; excluded from gradients, calibration, threshold fitting, and candidate selection",
+    splitUnit: "original-work",
+    byTask: Object.freeze(summary)
+  });
+}
+
 /** Explainable weak labels from project-owned original writing; never human/gold annotations. */
 export function annotateArea2OriginalWriting(document: Area2OriginalWriting): readonly NarrativeNeuralExample[] {
   if (!document || typeof document.text !== "string" || !document.text.trim() ||

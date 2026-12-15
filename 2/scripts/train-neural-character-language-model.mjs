@@ -12,6 +12,8 @@ import { preparePrivateNarrativeArtifactDirectory, resolvePrivateNarrativeCorpus
 import {
   summarizeTrainingSourceCoverage,
   summarizeTrainingSampleSourceCoverage,
+  findMissingSampledExternalLanguages,
+  summarizeTrainingExternalSampleShare,
   resolveMotTrainingPolicy,
   classifyMotTrainingFailure
 } from "./training-source-coverage.mjs";
@@ -40,7 +42,8 @@ import {
   evaluateNeuralCharacterLanguageModel,
   generateNeuralCharacterText,
   serializeNeuralCharacterLanguageModel,
-  summarizeNeuralCharacterVocabularyCoverage
+  summarizeNeuralCharacterVocabularyCoverage,
+  summarizeNeuralCharacterExternalSamplesByLanguage
 } from "./neural-character-language-model.mjs";
 import {
   encodeNeuralSubwordTrainingDocuments,
@@ -458,7 +461,11 @@ if (motReport.status !== "sha-pinned-article-audit-passed-train-only-sample-prep
     motReport.trainingEligibility !== "admitted-train-only-after-current-run-gates" ||
     motReport.articleLanguageAndHttpsGatesPassed !== true ||
     motReport.license !== "CC-BY-4.0" ||
-    motReport.targetLanguages.length !== 9 ||
+    !Array.isArray(motReport.targetLanguages) ||
+    motReport.targetLanguages.length < 1 ||
+    motReport.targetLanguages.some(language =>
+      !MOT_V111_ASSETS.some(asset => asset.baseLanguage === language)) ||
+    !Array.isArray(motReport.auditedTargetLanguages) ||
     !motAcquisition.preparedTrainingPath) {
   throw new Error("MOT v1.11 no superó los controles de release, hash, licencia, idioma de sitio y URL HTTPS.");
 }
@@ -509,11 +516,11 @@ for (const item of motRows) {
   motDocuments.push(item);
 }
 const motTrainingLanguages = new Set(motDocuments.map(item => item.language));
-if (motTrainingLanguages.size !== 9 ||
+if (motTrainingLanguages.size !== motReport.targetLanguages.length ||
     motReport.targetLanguages.some(language => !motTrainingLanguages.has(language)) ||
     motReport.targetLanguages.some(language =>
       motDocuments.filter(item => item.language === language).length < 32)) {
-  throw new Error("MOT no aportó al menos 32 documentos únicos train-only en cada uno de sus nueve idiomas.");
+  throw new Error("MOT no aportó al menos 32 documentos únicos train-only en cada idioma admitido.");
 }
 motMetadata = {
   status: "admitted-to-training-input",
@@ -524,6 +531,13 @@ motMetadata = {
   preparedDocuments: motRows.length,
   admittedDocuments: motDocuments.length,
   languageCount: motTrainingLanguages.size,
+  expectedLanguageCount: motReport.expectedTargetLanguages?.length ?? MOT_V111_ASSETS.length,
+  auditedLanguageCount: motReport.auditedTargetLanguages?.length ?? motReport.targetLanguages.length,
+  partialCoverage: motReport.partialCoverage === true,
+  assetFailureCount: motReport.assetFailureCount ?? 0,
+  assetFailures: motReport.assetFailures ?? [],
+  languagesMissingAssets: motReport.languagesMissingAssets ?? [],
+  trainingLanguagesExcluded: motReport.trainingLanguagesExcluded ?? [],
   validArticleDocuments: motReport.totals.validArticleDocuments,
   duplicateTrainingTextsRejected: motDuplicateTrainingTextsRejected,
   calibrationOrTestOverlapRejected: motCalibrationOrTestOverlapRejected,
@@ -740,7 +754,7 @@ const subwordTrainingDocumentCapPerLanguage = 512;
 const subwordTrainingDocuments = selectBalancedTokenizerDocuments(trainingDocuments, {
   maxPerLanguage: subwordTrainingDocumentCapPerLanguage
 });
-const motTargetLanguages = ["bn", "el", "fa", "ko", "pt", "th", "ur", "vi", "zh"];
+const motTargetLanguages = [...new Set(motDocuments.map(item => item.language))].sort();
 const countMotDocumentsByLanguage = documents => Object.fromEntries(motTargetLanguages.map(language => [
   language, documents.filter(item =>
     item.sourceId === "multilingual-open-text-mot" && item.language === language
@@ -749,9 +763,10 @@ const countMotDocumentsByLanguage = documents => Object.fromEntries(motTargetLan
 const motTokenizerDocumentsByLanguage = countMotDocumentsByLanguage(tokenizerTrainingDocuments);
 const motSubwordTrainingDocumentsByLanguage = countMotDocumentsByLanguage(subwordTrainingDocuments);
 if (motDocuments.length > 0 &&
-    [...Object.values(motTokenizerDocumentsByLanguage), ...Object.values(motSubwordTrainingDocumentsByLanguage)]
-      .some(count => count <= 0)) {
-  throw new Error("MOT debe llegar al tokenizador y al entrenamiento BPE con documentos de cada uno de sus nueve idiomas.");
+    motTargetLanguages.some(language =>
+      !(motTokenizerDocumentsByLanguage[language] > 0) ||
+      !(motSubwordTrainingDocumentsByLanguage[language] > 0))) {
+  throw new Error("MOT debe llegar al tokenizador y al entrenamiento BPE con documentos de cada idioma admitido.");
 }
 const indicTokenizerDocuments = tokenizerTrainingDocuments.filter(item => item.sourceId === "ai4bharat-indiccorp-v2-5k");
 const indicSubwordTrainingDocuments = subwordTrainingDocuments.filter(item => item.sourceId === "ai4bharat-indiccorp-v2-5k");
@@ -1135,6 +1150,28 @@ if (process.env.DATA30_RUN_EQUAL_BASE_LANGUAGE_ABLATION === "1") {
 if (tatoebaDocuments.length > 0 || externalDocuments.length > 0 ||
     motDocuments.length > 0 || indicDocuments.length > 0) {
   candidateConfigs.push({
+    // Pair exact-locale source-family balancing with the same capacity and
+    // optimizer schedule as v0.5. Unlike v5-v7, this never pools data across
+    // regional tags; external records remain attached to their admitted locale.
+    candidateId: "family-balanced-exact-locale-external-feed-v1.5",
+    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
+    learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96,
+    perLocaleSampleLimit: 1024, perLanguageSampleLimit: 3200,
+    samplingStrategy: "round-robin-by-exact-locale-and-source-family-v4",
+    seed: 30120826
+  });
+  candidateConfigs.push({
+    // Exact-locale allocation, but let each language use its available samples
+    // up to 3,200 rather than truncating all languages to the smallest one.
+    // Source records never cross regional locale boundaries.
+    candidateId: "family-balanced-exact-locale-available-cap-v1.6",
+    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
+    learningRate: 0.035, maxSamples: 96000, perDocumentLimit: 96,
+    perLocaleSampleLimit: 3200, perLanguageSampleLimit: 3200,
+    samplingStrategy: "round-robin-by-exact-locale-family-available-sample-cap-v8",
+    seed: 30120826
+  });
+  candidateConfigs.push({
     // Same model capacity, sample ceiling, seed and learning schedule as v0.5.
     // Only quota allocation changes: all AREA2 originals share one family;
     // admitted external corpora share the other while retaining source IDs.
@@ -1216,16 +1253,18 @@ for (const config of candidateConfigs) {
   const { candidateId, ...trainingConfig } = config;
   const candidateModel = trainNeuralCharacterLanguageModel(trainingDocuments, trainingConfig);
   if (candidateModel.training.samplingStrategy === "round-robin-by-base-language-exact-locale-and-source-v3" ||
+      candidateModel.training.samplingStrategy === "round-robin-by-exact-locale-and-source-family-v4" ||
       candidateModel.training.samplingStrategy === "round-robin-by-base-language-and-source-family-across-variants-v5") {
     const languageCounts = Object.values(candidateModel.training.samplesByLanguage ?? {});
     if (Object.keys(candidateModel.training.samplesByLanguage ?? {}).length !== 30 ||
         new Set(languageCounts).size !== 1 ||
         languageCounts.reduce((sum, count) => sum + count, 0) !== candidateModel.training.samples) {
-      throw new Error("El candidato v3/v5 debe consumir el mismo número de muestras por cada uno de los 30 idiomas base.");
+      throw new Error("El candidato v3/v4/v5 debe consumir el mismo número de muestras por cada uno de los 30 idiomas base.");
     }
   }
   if (candidateModel.training.samplingStrategy === "round-robin-by-base-language-family-with-available-sample-cap-v6" ||
-      candidateModel.training.samplingStrategy === "round-robin-by-base-language-family-weighted-1-to-9-v7") {
+      candidateModel.training.samplingStrategy === "round-robin-by-base-language-family-weighted-1-to-9-v7" ||
+      candidateModel.training.samplingStrategy === "round-robin-by-exact-locale-family-available-sample-cap-v8") {
     const languageCounts = Object.values(candidateModel.training.samplesByLanguage ?? {});
     const languageCeiling = Math.min(
       Math.floor(trainingConfig.maxSamples / 30),
@@ -1238,9 +1277,11 @@ for (const config of candidateConfigs) {
       throw new Error("El candidato v6 debe cubrir los 30 idiomas dentro de su tope por idioma y presupuesto global.");
     }
   }
-  if (candidateModel.training.samplingStrategy === "round-robin-by-base-language-and-source-family-across-variants-v5" ||
+  if (candidateModel.training.samplingStrategy === "round-robin-by-exact-locale-and-source-family-v4" ||
+      candidateModel.training.samplingStrategy === "round-robin-by-base-language-and-source-family-across-variants-v5" ||
       candidateModel.training.samplingStrategy === "round-robin-by-base-language-family-with-available-sample-cap-v6" ||
-      candidateModel.training.samplingStrategy === "round-robin-by-base-language-family-weighted-1-to-9-v7") {
+      candidateModel.training.samplingStrategy === "round-robin-by-base-language-family-weighted-1-to-9-v7" ||
+      candidateModel.training.samplingStrategy === "round-robin-by-exact-locale-family-available-sample-cap-v8") {
     const familyCounts = candidateModel.training.samplesBySourceFamily ?? {};
     if (!(familyCounts["project-original"] > 0) || !(familyCounts["licensed-external"] > 0)) {
       throw new Error("El muestreador por familias debe consumir originales y datos externos autorizados.");
@@ -1254,6 +1295,32 @@ for (const config of candidateConfigs) {
       throw new Error("El muestreador por familias omitió fuentes externas admitidas: " +
         missingExternalSources.join(", "));
     }
+    const externalAvailableLanguages = new Set([
+      ...tatoebaDocuments, ...externalDocuments, ...motDocuments, ...indicDocuments
+    ].map(item => item.language));
+    const externalSamplesByLanguage = summarizeNeuralCharacterExternalSamplesByLanguage(
+      candidateModel.training.samplesByLocaleAndSource, requiredExternalSources
+    );
+    // External source coverage is source-bounded: partial corpora must not be
+    // required to provide all 30 project languages. Every language actually
+    // present in the admitted external batch must still reach the optimizer.
+    const availableExternalLanguages = [...externalAvailableLanguages].sort();
+    const missingExternalLanguages = findMissingSampledExternalLanguages(
+      availableExternalLanguages, externalSamplesByLanguage
+    );
+    if (missingExternalLanguages.length > 0) {
+      throw new Error("El entrenamiento externo omitió muestras de idiomas disponibles en sus fuentes admitidas: " +
+        missingExternalLanguages.join(", "));
+    }
+    candidateModel.training.externalSampleCoverageByLanguage = externalSamplesByLanguage;
+    candidateModel.training.externalSampleCoverage = {
+      availableBaseLanguages: availableExternalLanguages,
+      sampledBaseLanguages: Object.keys(externalSamplesByLanguage).sort(),
+      availableBaseLanguageCount: availableExternalLanguages.length,
+      projectBaseLanguageTarget: expectedLanguages.length,
+      partialProjectCoverage: availableExternalLanguages.length < expectedLanguages.length,
+      allAvailableSourceLanguagesSampled: true
+    };
     const familyAvailabilityByLocale = new Map();
     for (const document of trainingDocuments) {
       const locale = document.language + "/" + document.variant;
@@ -1601,9 +1668,12 @@ const serializeCandidateResult = item => ({
   candidateId:item.candidateId,
   config:item.config,
   trainingSamples:item.model.training.samples,
+  externalSampleShare:summarizeTrainingExternalSampleShare(item.model.training, trainOnlyExternalSources),
   trainingSamplesBySource:item.model.training.samplesBySource,
   trainingSamplesBySourceFamily:item.model.training.samplesBySourceFamily,
   sourceFamilyCoverage:item.model.training.sourceFamilyCoverage ?? null,
+  externalSampleCoverage:item.model.training.externalSampleCoverage ?? null,
+  externalSampleCoverageByLanguage:item.model.training.externalSampleCoverageByLanguage ?? null,
   trainingSamplesByLocaleAndSource:item.model.training.samplesByLocaleAndSource,
   actualVocabularySize:item.model.vocabularySize,
   calibrationScore:item.score,
@@ -1617,8 +1687,12 @@ const baseCandidateIds = new Set([
   "expanded-sample-budget-v0.3",
   "expanded-external-feed-v0.5"
 ]);
+const selectedExternalSampleShare = summarizeTrainingExternalSampleShare(model.training, trainOnlyExternalSources);
 const report = {
   status: "trained-and-evaluated-experimental-autoregressive-model",
+  selectedCandidateId: selectedCandidate.candidateId,
+  candidateSelectionRule: "lowest-validation-macro-cross-entropy-among-candidates-passing-the-97-variant-robustness-gate; held-out-test-never-used-for-selection",
+  externalSampleShare: selectedExternalSampleShare,
   trainingSourceCoverage,
   tokenizerTrainingDocuments: tokenizerTrainingDocuments.length,
   tokenizerTrainingDocumentsBySourceFamily: Object.fromEntries(
@@ -1678,6 +1752,13 @@ const report = {
   motPreparedDocuments: motMetadata.preparedDocuments,
   motValidArticleDocumentsAvailable: motMetadata.validArticleDocuments,
   motLanguageCount: motMetadata.languageCount,
+  motExpectedLanguageCount: motMetadata.expectedLanguageCount ?? null,
+  motAuditedLanguageCount: motMetadata.auditedLanguageCount ?? null,
+  motPartialCoverage: motMetadata.partialCoverage ?? null,
+  motAssetFailureCount: motMetadata.assetFailureCount ?? 0,
+  motAssetFailures: motMetadata.assetFailures ?? [],
+  motLanguagesMissingAssets: motMetadata.languagesMissingAssets ?? [],
+  motTrainingLanguagesExcluded: motMetadata.trainingLanguagesExcluded ?? [],
   motDuplicateTrainingTextsRejected: motMetadata.duplicateTrainingTextsRejected,
   motCalibrationOrTestOverlapRejected: motMetadata.calibrationOrTestOverlapRejected,
   motAssetSha256: motMetadata.assetSha256,
@@ -1759,6 +1840,8 @@ const report = {
   trainingSamplesBySource: model.training.samplesBySource,
   trainingSamplesBySourceFamily: model.training.samplesBySourceFamily,
   sourceFamilyCoverage: model.training.sourceFamilyCoverage ?? null,
+  externalSampleCoverage: model.training.externalSampleCoverage ?? null,
+  externalSampleCoverageByLanguage: model.training.externalSampleCoverageByLanguage ?? null,
   trainingSamplesByLocaleAndSource: model.training.samplesByLocaleAndSource,
   samplingStrategy: model.training.samplingStrategy,
   epochs: model.training.epochs,

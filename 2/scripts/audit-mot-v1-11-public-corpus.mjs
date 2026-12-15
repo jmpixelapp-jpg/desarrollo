@@ -54,28 +54,34 @@ export function sha256MotValue(value) {
  */
 export function buildMotAssetSha256Index(report) {
   invariant(report && Array.isArray(report.assets) &&
-    report.assets.length === MOT_V111_ASSETS.length,
-    "el recibo MOT no contiene exactamente los nueve assets auditados.");
+    report.assets.length >= 1 && report.assets.length <= MOT_V111_ASSETS.length,
+    "el recibo MOT debe contener entre uno y nueve assets auditados correctamente.");
+  const expectedByAsset = new Map(MOT_V111_ASSETS.map(item => [item.asset, item]));
   const byAsset = new Map();
   for (const item of report.assets) {
     invariant(item && typeof item.asset === "string" && !byAsset.has(item.asset),
       "el recibo MOT contiene un asset ausente o duplicado.");
-    byAsset.set(item.asset, item);
-  }
-  const hashes = {};
-  for (const expected of MOT_V111_ASSETS) {
-    const item = byAsset.get(expected.asset);
-    invariant(item &&
+    const expected = expectedByAsset.get(item.asset);
+    invariant(expected &&
       item.archiveSha256 === expected.sha256 &&
       item.compressedBytes === expected.sizeBytes &&
       item.siteLanguageCode === expected.siteLanguageCode &&
       item.baseLanguage === expected.baseLanguage &&
       item.languageTag === expected.languageTag &&
       item.license === "CC-BY-4.0",
-      "el recibo del asset MOT no coincide con el pin de integridad/licencia de " + expected.asset + ".");
-    hashes[expected.asset] = item.archiveSha256;
+      "el recibo del asset MOT no coincide con el pin de integridad/licencia de " + item.asset + ".");
+    byAsset.set(item.asset, item);
   }
-  return hashes;
+  const auditedLanguages = [...new Set(report.assets.map(item => item.baseLanguage))].sort();
+  invariant(auditedLanguages.length === report.assets.length,
+    "un asset MOT duplica el idioma base de otro archivo.");
+  if (Array.isArray(report.auditedTargetLanguages)) {
+    invariant(JSON.stringify([...report.auditedTargetLanguages].sort()) ===
+      JSON.stringify(auditedLanguages),
+      "los idiomas auditados no concilian con los assets fijados.");
+  }
+  return Object.fromEntries([...byAsset].sort(([left],[right]) =>
+    left.localeCompare(right)).map(([asset,item]) => [asset,item.archiveSha256]));
 }
 
 export async function mapMotAssetsWithConcurrency(items, concurrency, mapper) {
@@ -105,6 +111,29 @@ export async function mapMotAssetsWithConcurrency(items, concurrency, mapper) {
   const workerCount = Math.min(concurrency, items.length);
   await Promise.all(Array.from({ length: workerCount }, () => worker()));
   if (failed) throw firstError;
+  return results;
+}
+
+/** Continúa con los demás assets si una descarga individual falla. */
+export async function mapMotAssetsSettledWithConcurrency(items, concurrency, mapper) {
+  if (!Array.isArray(items) || typeof mapper !== "function" ||
+      !Number.isSafeInteger(concurrency) || concurrency < 1 || concurrency > 4) {
+    throw new RangeError("MOT settled acquisition requires items, a mapper and concurrency between 1 and 4.");
+  }
+  const results = new Array(items.length);
+  let nextIndex = 0;
+  async function worker() {
+    while (true) {
+      const index = nextIndex++;
+      if (index >= items.length) return;
+      try {
+        results[index] = { status: "fulfilled", value: await mapper(items[index], index) };
+      } catch (reason) {
+        results[index] = { status: "rejected", reason };
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, () => worker()));
   return results;
 }
 
@@ -654,6 +683,26 @@ async function auditAsset(spec, releaseAsset, privateRoot, onValidArticle, downl
   };
 }
 
+function summarizeMotAssetFailure(spec, error) {
+  const allowedStages = new Set([
+    "staging", "download", "tar-listing", "archive-extraction",
+    "article-directory-discovery", "article-validation"
+  ]);
+  const stage = allowedStages.has(error?.motStage) ? error.motStage : "unknown";
+  const errorName = typeof error?.name === "string" &&
+    /^[A-Za-z][A-Za-z0-9]{0,39}$/u.test(error.name) ? error.name : "Error";
+  const errorCode = typeof error?.code === "string" &&
+    /^[A-Z0-9_]{1,24}$/u.test(error.code) ? error.code : null;
+  return {
+    asset: spec.asset,
+    baseLanguage: spec.baseLanguage,
+    languageTag: spec.languageTag,
+    stage,
+    errorName,
+    errorCode
+  };
+}
+
 async function executeMotV111({
   fetchJson = requestJson,
   prepareTraining = false,
@@ -670,37 +719,72 @@ async function executeMotV111({
     invariant(source.trainingEligibility === "conditional-train-only-after-runtime-gates",
       "la fuente MOT no está habilitada para admisión condicional train-only.");
   }
+
   const apiAssets = new Map(release.assets.map(asset => [asset.name, asset]));
   const basePrivate = resolve(process.env.DATA30_MOT_PRIVATE_ROOT ||
     join(process.env.RUNNER_TEMP || tmpdir(), "area2-wikisource-private", "mot-v1.11"));
   await mkdir(basePrivate, { recursive: true, mode: 0o700 });
   const privateRoot = await mkdtemp(join(basePrivate, "work-"));
   const selectedByLanguage = new Map();
+
   try {
-    const collect = prepareTraining
-      ? (spec, data) => addDeterministicMotCandidate(
-          selectedByLanguage, spec, data, source, maxDocumentsPerLanguage)
-      : undefined;
     const results = [];
+    const assetFailures = [];
     const downloadConcurrency = 2;
+
     for (let offset = 0; offset < MOT_V111_ASSETS.length; offset += downloadConcurrency) {
       const batch = MOT_V111_ASSETS.slice(offset, offset + downloadConcurrency);
-      const downloadReceipts = await mapMotAssetsWithConcurrency(
+      const settledDownloads = await mapMotAssetsSettledWithConcurrency(
         batch,
         downloadConcurrency,
         async spec => withMotAuditStage(spec.asset, "download", () =>
           downloadAsset(apiAssets.get(spec.asset), join(privateRoot, spec.asset), spec.sha256))
       );
-      // Keep archive listing, extraction, article validation and cleanup sequential:
-      // the overlap is network-only, limiting peak disk use to one extraction plus
-      // at most two compressed archives.
+
+      // Solo se solapan descargas de archivos comprimidos (máximo dos).
+      // Listado TAR, extracción y validación permanecen secuenciales.
       for (let index = 0; index < batch.length; index += 1) {
         const spec = batch[index];
-        results.push(await auditAsset(
-          spec, apiAssets.get(spec.asset), privateRoot, collect, downloadReceipts[index]
-        ));
+        const downloaded = settledDownloads[index];
+
+        if (downloaded.status !== "fulfilled") {
+          assetFailures.push(summarizeMotAssetFailure(spec, downloaded.reason));
+          await rm(join(privateRoot, spec.asset), { force: true });
+          await rm(join(privateRoot, spec.asset.replace(/\.tgz$/u, "")),
+            { recursive: true, force: true });
+          continue;
+        }
+
+        // Los candidatos de este asset son provisionales. Solo se incorporan
+        // al corpus si el archivo completo supera los controles posteriores.
+        const assetCandidates = new Map();
+        const collect = prepareTraining
+          ? (assetSpec, data) => addDeterministicMotCandidate(
+              assetCandidates, assetSpec, data, source, maxDocumentsPerLanguage)
+          : undefined;
+
+        try {
+          const audited = await auditAsset(
+            spec, apiAssets.get(spec.asset), privateRoot, collect, downloaded.value
+          );
+          results.push(audited);
+          for (const [language, state] of assetCandidates) {
+            invariant(!selectedByLanguage.has(language),
+              "más de un asset MOT intenta contribuir al mismo idioma base.");
+            selectedByLanguage.set(language, state);
+          }
+        } catch (error) {
+          assetFailures.push(summarizeMotAssetFailure(spec, error));
+          await rm(join(privateRoot, spec.asset), { force: true });
+          await rm(join(privateRoot, spec.asset.replace(/\.tgz$/u, "")),
+            { recursive: true, force: true });
+        }
       }
     }
+
+    invariant(results.length > 0,
+      "ninguno de los nueve assets MOT superó la descarga, integridad, estructura y validación de artículos.");
+
     const total = results.reduce((sum, item) => ({
       compressedBytes: sum.compressedBytes + item.compressedBytes,
       uncompressedBytes: sum.uncompressedBytes + item.uncompressedBytes,
@@ -724,26 +808,49 @@ async function executeMotV111({
       missingSourceUrls:0,invalidSourceUrls:0,validHttpsSourceUrls:0,
       publishedDatesPresent:0,paragraphs:0,unicodeCodePoints:0
     });
-    const languages = [...new Set(results.map(item => item.baseLanguage))].sort();
-    invariant(languages.length === 9 &&
-      results.every(item => item.validArticleDocuments > 0 &&
-        item.invalidArticleDocuments === 0 &&
-        item.siteLanguageMismatches === 0 &&
-        item.invalidSourceUrls === 0 &&
-        item.archiveSha256 === MOT_V111_ASSETS.find(pin => pin.asset === item.asset).sha256),
-      "la cobertura, la procedencia o la integridad de alguno de los nueve assets MOT está incompleta.");
+
+    const auditedLanguages = [...new Set(results.map(item => item.baseLanguage))].sort();
+    const pinnedExpectedLanguages = [...new Set(MOT_V111_ASSETS.map(item => item.baseLanguage))].sort();
+    const languagesMissingAssets = pinnedExpectedLanguages.filter(language =>
+      !auditedLanguages.includes(language));
+
+    invariant(results.every(item => item.validArticleDocuments > 0 &&
+      item.invalidArticleDocuments === 0 &&
+      item.siteLanguageMismatches === 0 &&
+      item.invalidSourceUrls === 0 &&
+      item.archiveSha256 === MOT_V111_ASSETS.find(pin => pin.asset === item.asset).sha256),
+      "un asset contabilizado no supera los controles de artículo, idioma, HTTPS o hash.");
+
     let preparedTrainingPath = null;
     let preparedDocuments = 0;
     let preparedByLanguage = {};
+    let trainingLanguagesExcluded = [];
+    let trainingTargetLanguages = auditedLanguages;
+
     if (prepareTraining) {
-      const languageRows = Object.fromEntries([...selectedByLanguage.entries()]
+      const allLanguageRows = Object.fromEntries([...selectedByLanguage.entries()]
         .sort(([left], [right]) => left.localeCompare(right))
         .map(([language, state]) => [language, state.documents.map(item => item.document)]));
+
+      trainingLanguagesExcluded = Object.entries(allLanguageRows)
+        .filter(([, documents]) => documents.length < 32)
+        .map(([language, documents]) => ({
+          language,
+          selectedDocuments: documents.length,
+          minimumRequiredDocuments: 32,
+          reason: "below-minimum-train-only-document-count"
+        }));
+
+      const languageRows = Object.fromEntries(Object.entries(allLanguageRows)
+        .filter(([, documents]) => documents.length >= 32));
+      trainingTargetLanguages = Object.keys(languageRows).sort();
+
+      invariant(trainingTargetLanguages.length > 0,
+        "ningún idioma MOT superó el mínimo de 32 artículos únicos train-only después del muestreo.");
+
       preparedByLanguage = Object.fromEntries(Object.entries(languageRows)
         .map(([language, documents]) => [language, documents.length]));
-      invariant(Object.keys(languageRows).length === 9 &&
-        Object.values(languageRows).every(documents => documents.length >= 32),
-        "el muestreo train-only no produjo al menos 32 artículos verificables por idioma.");
+
       const documents = Object.values(languageRows).flat();
       const seenTextHashes = new Set();
       for (const document of documents) {
@@ -757,12 +864,15 @@ async function executeMotV111({
           "el muestreo MOT contiene documentos de texto duplicados.");
         seenTextHashes.add(document.textSha256);
       }
+
       preparedTrainingPath = join(basePrivate, "prepared-training.jsonl");
       await writeFile(preparedTrainingPath,
         documents.map(document => JSON.stringify(document)).join("\n") + "\n",
         { encoding: "utf8", mode: 0o600, flag: "w" });
       preparedDocuments = documents.length;
     }
+
+    const targetLanguages = prepareTraining ? trainingTargetLanguages : auditedLanguages;
     const report = {
       status: prepareTraining
         ? "sha-pinned-article-audit-passed-train-only-sample-prepared"
@@ -775,9 +885,19 @@ async function executeMotV111({
       rightsEvidence: source.rightsEvidence,
       contentTypesIncluded: ["article"],
       contentTypesExcluded: ["audio","photo","video"],
-      targetLanguages: languages,
-      targetLanguageTags: results.map(item => item.languageTag),
+      expectedTargetLanguages: pinnedExpectedLanguages,
+      auditedTargetLanguages: auditedLanguages,
+      targetLanguages,
+      targetLanguageTags: results
+        .filter(item => targetLanguages.includes(item.baseLanguage))
+        .map(item => item.languageTag),
       assets: results,
+      assetFailures,
+      assetFailureCount: assetFailures.length,
+      languagesMissingAssets,
+      trainingLanguagesExcluded,
+      coverageStatus: targetLanguages.length === pinnedExpectedLanguages.length ? "complete" : "partial",
+      partialCoverage: targetLanguages.length < pinnedExpectedLanguages.length,
       totals: total,
       trainingDocumentsPrepared: preparedDocuments,
       trainingDocumentsPreparedByLanguage: preparedByLanguage,
@@ -789,7 +909,7 @@ async function executeMotV111({
       sourceUrlsIncluded: false,
       individualDocumentIdsIncluded: false,
       individualTextHashesIncluded: false,
-      sha256PinsRequiredBeforeTraining: false,
+      sha256PinsRequiredBeforeTraining: true,
       articleLanguageAndHttpsGatesPassed: true
     };
     return { report, preparedTrainingPath };
@@ -797,7 +917,6 @@ async function executeMotV111({
     await rm(privateRoot, { recursive: true, force: true });
   }
 }
-
 export async function auditMotV111(options = {}) {
   const { report } = await executeMotV111({ ...options, prepareTraining: false });
   return report;

@@ -7,6 +7,7 @@ import { join } from "node:path";
 import {
   MOT_V111_ASSETS,
   mapMotAssetsWithConcurrency,
+  mapMotAssetsSettledWithConcurrency,
   validateMotReleaseMetadata,
   validateSafeMotTarMember,
   validateMotTarListing,
@@ -49,7 +50,13 @@ test("MOT optimizer admission receives a complete verified asset-hash index", ()
   const index = buildMotAssetSha256Index(receipt);
   assert.equal(Object.keys(index).length, 9);
   for (const item of MOT_V111_ASSETS) assert.equal(index[item.asset], item.sha256);
-  assert.throws(() => buildMotAssetSha256Index({ assets: receipt.assets.slice(1) }), /nueve assets/u);
+  const partialIndex = buildMotAssetSha256Index({
+    assets: receipt.assets.filter(item => item.asset !== "tha_voathai.tgz"),
+    auditedTargetLanguages: MOT_V111_ASSETS.filter(item => item.asset !== "tha_voathai.tgz")
+      .map(item => item.baseLanguage)
+  });
+  assert.equal(Object.keys(partialIndex).length, 8);
+  assert.equal(Object.hasOwn(partialIndex, "tha_voathai.tgz"), false);
   const wrongHash = structuredClone(receipt);
   wrongHash.assets[0].archiveSha256 = "0".repeat(64);
   assert.throws(() => buildMotAssetSha256Index(wrongHash), /pin de integridad/u);
@@ -356,4 +363,54 @@ test("MOT bounded acquisition rejects unsafe concurrency and invalid mappers", a
   await assert.rejects(mapMotAssetsWithConcurrency([], 0, async x => x), RangeError);
   await assert.rejects(mapMotAssetsWithConcurrency([], 5, async x => x), RangeError);
   await assert.rejects(mapMotAssetsWithConcurrency([], 1, null), RangeError);
+});
+
+
+test("MOT settled bounded acquisition attempts every language asset after an individual failure", async () => {
+  const processed = [];
+  const settled = await mapMotAssetsSettledWithConcurrency(
+    ["bn", "zh", "el", "th", "ur"], 2,
+    async (language, index) => {
+      processed.push(language);
+      if (language === "zh" || language === "th") {
+        const error = new Error("pinned asset validation failed");
+        error.code = "EARCHIVE";
+        throw error;
+      }
+      return { language, index };
+    }
+  );
+  assert.equal(processed.length, 5);
+  assert.deepEqual(settled.map(item => item.status),
+    ["fulfilled", "rejected", "fulfilled", "rejected", "fulfilled"]);
+  assert.deepEqual(settled.filter(item => item.status === "fulfilled")
+    .map(item => item.value.language), ["bn", "el", "ur"]);
+  assert.equal(settled[1].reason.code, "EARCHIVE");
+});
+
+test("MOT settled bounded acquisition preserves input order and validates its concurrency budget", async () => {
+  const settled = await mapMotAssetsSettledWithConcurrency([0,1,2,3], 2, async value => value * 10);
+  assert.deepEqual(settled, [0,10,20,30].map(value => ({status:"fulfilled",value})));
+  await assert.rejects(
+    mapMotAssetsSettledWithConcurrency([1], 0, async value => value),
+    /concurrency between 1 and 4/u
+  );
+});
+
+test("MOT asset hash index rejects a partial receipt containing a substituted or duplicate asset", () => {
+  const first = MOT_V111_ASSETS[0];
+  const valid = {
+    assets: [{
+      asset:first.asset, siteLanguageCode:first.siteLanguageCode,
+      baseLanguage:first.baseLanguage, languageTag:first.languageTag,
+      compressedBytes:first.sizeBytes, archiveSha256:first.sha256, license:"CC-BY-4.0"
+    }]
+  };
+  assert.equal(Object.keys(buildMotAssetSha256Index(valid)).length, 1);
+  const substituted = structuredClone(valid);
+  substituted.assets[0].asset = "unknown-language.tgz";
+  assert.throws(() => buildMotAssetSha256Index(substituted), /pin de integridad/u);
+  const duplicate = structuredClone(valid);
+  duplicate.assets.push({...duplicate.assets[0]});
+  assert.throws(() => buildMotAssetSha256Index(duplicate), /duplicado/u);
 });

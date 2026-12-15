@@ -216,3 +216,77 @@ export function summarizeTrainingSampleSourceCoverage(documents, training) {
     bySource
   };
 }
+
+/**
+ * Validate optimizer coverage against the languages a particular external
+ * source batch actually contains. A partial source (for example, a four-
+ * language Indic batch) must not be required to supply all 30 project languages.
+ * Missing samples are still fatal for every language present in that batch.
+ */
+export function findMissingSampledExternalLanguages(availableLanguages, samplesByLanguage) {
+  if (!Array.isArray(availableLanguages) || availableLanguages.length === 0 ||
+      !samplesByLanguage || typeof samplesByLanguage !== "object" || Array.isArray(samplesByLanguage)) {
+    throw new TypeError("Se requieren idiomas externos disponibles y un recibo de muestras por idioma.");
+  }
+  const languages = new Set();
+  for (const language of availableLanguages) {
+    if (typeof language !== "string" || !/^[a-z]{2,3}$/u.test(language) || languages.has(language)) {
+      throw new TypeError("La cobertura disponible contiene idiomas inválidos o duplicados.");
+    }
+    languages.add(language);
+  }
+  for (const [language, count] of Object.entries(samplesByLanguage)) {
+    if (!/^[a-z]{2,3}$/u.test(language) || !Number.isSafeInteger(count) || count < 0) {
+      throw new TypeError("El recibo de muestras externas contiene un idioma o recuento inválido.");
+    }
+  }
+  return [...languages].filter(language => !(samplesByLanguage[language] > 0)).sort();
+}
+
+/**
+ * Reconciles optimizer samples actually consumed from admitted external sources.
+ * The input is an array of source IDs present in the admitted training batch;
+ * absent optimizer keys count as zero, so an admitted-but-unused source stays
+ * visible in the receipt instead of disappearing from the accounting.
+ */
+export function summarizeTrainingExternalSampleShare(training, externalSourceIds) {
+  if (!training || typeof training !== "object" ||
+      !Number.isSafeInteger(training.samples) || training.samples < 1 ||
+      !training.samplesBySource || typeof training.samplesBySource !== "object" ||
+      Array.isArray(training.samplesBySource) ||
+      !Array.isArray(externalSourceIds)) {
+    throw new TypeError("Se requieren contadores válidos del optimizador y fuentes externas admitidas.");
+  }
+  const sourceIds = new Set();
+  for (const sourceId of externalSourceIds) {
+    if (typeof sourceId !== "string" || !sourceId.trim() || sourceIds.has(sourceId)) {
+      throw new TypeError("La lista de fuentes externas contiene identificadores vacíos o duplicados.");
+    }
+    sourceIds.add(sourceId);
+  }
+  let reconciledSamples = 0;
+  for (const [sourceId, count] of Object.entries(training.samplesBySource)) {
+    if (!sourceId.trim() || !Number.isSafeInteger(count) || count < 0) {
+      throw new TypeError("El recibo de muestras por fuente contiene identificadores o contadores inválidos.");
+    }
+    reconciledSamples += count;
+  }
+  if (reconciledSamples !== training.samples) {
+    throw new Error("La suma de muestras por fuente no coincide con training.samples.");
+  }
+  const externalSamplesBySource = Object.fromEntries([...sourceIds].sort().map(sourceId => [
+    sourceId, training.samplesBySource[sourceId] ?? 0
+  ]));
+  const externalSamples = Object.values(externalSamplesBySource)
+    .reduce((sum, count) => sum + count, 0);
+  if (externalSamples > training.samples) {
+    throw new Error("Las muestras externas superan el total consumido por el optimizador.");
+  }
+  return {
+    totalSamples: training.samples,
+    externalSamples,
+    externalSampleShare: externalSamples / training.samples,
+    externalSourceCount: sourceIds.size,
+    externalSamplesBySource
+  };
+}

@@ -896,12 +896,12 @@ export class NarrativeNeuralSequenceEngine {
       stats.examples+=1;if(matched)stats.correct+=1;stats.accuracy=stats.correct/stats.examples;
       trainingAccuracyByTask[ex.task]=stats;
     }
-    const toLagReport=(buckets:typeof temporalGradientBuckets)=>{
+    const toLagReport=(buckets:typeof temporalGradientBuckets):NarrativeNeuralSequenceTrainingReport["temporalGradientNormByLag"]=>{
       const lagZero=buckets["lag-0"].tokens?buckets["lag-0"].sumNorm/buckets["lag-0"].tokens:0;
       return Object.fromEntries(lagKeys.map(key=>{
         const stats=buckets[key],meanNorm=stats.tokens?stats.sumNorm/stats.tokens:0;
         return [key,{tokens:stats.tokens,meanNorm,relativeToLagZero:stats.tokens&&lagZero>0?meanNorm/lagZero:null}];
-      }));
+      })) as NarrativeNeuralSequenceTrainingReport["temporalGradientNormByLag"];
     };
     const temporalGradientNormByLag=toLagReport(temporalGradientBuckets);
     const temporalStateGradientNormByLag=toLagReport(temporalStateGradientBuckets);

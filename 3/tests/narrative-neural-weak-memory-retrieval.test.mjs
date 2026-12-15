@@ -190,3 +190,16 @@ test("class-stratified sampling does not let early no-answer works crowd out lat
   assert.equal(result.report.answerableBySplit.test,10);
   assert.equal(result.report.unanswerableBySplit.test,10);
 });
+
+
+test("weak-memory tokenization applies Turkish and Azerbaijani locale-specific casing",async()=>{
+  const {tokenizeNarrativeMemoryTokens}=await import("../dist/narrative-neural-weak-memory-retrieval.js");
+  assert.deepEqual(tokenizeNarrativeMemoryTokens("IĞDIR İZMİR","tr-TR"),["ığdır","izmir"]);
+  assert.deepEqual(tokenizeNarrativeMemoryTokens("IĞDIR İZMİR","az-Latn-AZ"),["ığdır","izmir"]);
+});
+
+test("weak-memory tokenization falls back deterministically for unsupported locales",async()=>{
+  const {tokenizeNarrativeMemoryTokens}=await import("../dist/narrative-neural-weak-memory-retrieval.js");
+  assert.deepEqual(tokenizeNarrativeMemoryTokens("MARA recuerda la llave","not_a_valid_locale"),
+    tokenizeNarrativeMemoryTokens("MARA recuerda la llave","und"));
+});

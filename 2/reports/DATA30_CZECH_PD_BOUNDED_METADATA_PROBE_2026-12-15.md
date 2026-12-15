@@ -67,3 +67,9 @@ La ejecución GitHub Actions asociada al HEAD de esta rama `88dcc5a24b01b83f1825
 Estos resultados validan compilación, contratos y regresiones automatizadas del cambio. No validan por sí solos la licencia de cada obra, la calidad del OCR, la adquisición de textos ni su admisión al entrenamiento. Los pasos de adquisición externa DATA-110 aparecen omitidos (skipped), por lo que no se contabilizan como adquisición realizada.
 
 **Estado actualizado:** suite Folder 2 e integración completadas con éxito en CI para este HEAD. La inspección real del origen y la eventual incorporación de documentos siguen pendientes.
+
+## Corrección de normalización de fechas — 2026-12-15
+
+La inspección de código identificó que el resumen inicial solo interpretaba fechas de publicación que llegaban como año numérico (o cadena numérica). Se amplió el parser para aceptar años de cuatro dígitos y fechas ISO-like con año al inicio, sin intentar adivinar formatos ambiguos. Valores nulos, vacíos o no reconocidos siguen contándose como fecha ausente/inválida y no pasan el umbral de publicación. Se añadió una regresión que cubre valores numéricos, cadenas de año, fechas ISO y entradas ambiguas.
+
+Esta normalización solo clasifica metadatos por año; **no es una decisión legal de dominio público** ni reemplaza la verificación de autor, jurisdicción y derechos por obra. La suite CI del nuevo commit aún debe confirmar esta regresión.

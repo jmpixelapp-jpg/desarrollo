@@ -10,7 +10,7 @@ import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "../dist/multilingual-cor
 import { buildNarrativeNeuralWeakMemoryRetrievalRecords } from "../dist/narrative-neural-weak-memory-retrieval.js";
 import { trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory } from "../dist/narrative-neural-stateful-sequence-engine.js";
 import { calculateNarrativeNeuralTrainingMaxTokens } from "../dist/narrative-neural-training-budget.js";
-import { resolvePrivateNarrativeCorpusFile, preparePrivateNarrativeArtifactDirectory } from "./narrative-neural-private-storage.mjs";
+import { preparePrivateNarrativeArtifactDirectory } from "./narrative-neural-private-storage.mjs";
 import { assertComprehension30NoExternalNarrativePackage } from "./narrative-neural-training-policy.mjs";
 
 assertComprehension30NoExternalNarrativePackage();

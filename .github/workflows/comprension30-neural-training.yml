@@ -67,8 +67,9 @@ jobs:
           const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
           const expectedContextStrategies = report.continuityExamplesWithPrior > 0
             ? ["recent-tail-v1", "global-plus-recent-v2"] : ["recent-tail-v1"];
-          const expectedClassWeightExponents = [0.5, 0.85];
-          const expectedCandidateCount = expectedContextStrategies.length * expectedClassWeightExponents.length;
+          const expectedClassWeightExponents = [0.5];
+          const expectedTrainingEpochs = [2, 3];
+          const expectedCandidateCount = expectedContextStrategies.length * expectedTrainingEpochs.length;
           if (report.schemaVersion !== "2.5.0" || report.documentsRead !== 1940 ||
               !report.acceptanceGate || typeof report.acceptanceGate.passed !== "boolean" ||
               !Array.isArray(report.acceptanceGate.failures) || report.acceptanceGate.tasksEvaluated !== 8 ||
@@ -78,8 +79,8 @@ jobs:
               report.productionEligible !== false ||
               report.testMetricsReviewedForEngineeringDiagnostics !== true ||
               report.evaluationStatus !== "development-diagnostic-not-final-independent-holdout" ||
-              report.classLossWeighting?.selectionBasis !== "calibration-search-over-global-exponents-0.5-and-0.85" ||
-              report.classLossWeighting?.overrideStatus !== "per-task-overrides-disabled-global-exponent-selected-on-calibration" ||
+              report.classLossWeighting?.selectionBasis !== "fixed-global-exponent-0.5-after-calibration-comparison" ||
+              report.classLossWeighting?.overrideStatus !== "per-task-overrides-disabled; class-weight-exponent-held-at-0.5" ||
               !expectedClassWeightExponents.includes(report.selectedHyperparameters?.classLossWeightExponent) ||
               report.classLossWeighting?.exponent !== report.selectedHyperparameters?.classLossWeightExponent ||
               !report.classLossWeighting?.exponentByTask ||
@@ -90,8 +91,9 @@ jobs:
               report.hyperparameterSearchDimensions?.selectionSplit !== "calibration" ||
               report.hyperparameterSearchDimensions?.evaluationUsedForSelection !== false ||
               report.hyperparameterSearchDimensions?.sharedSeed !== 3012026 ||
-              report.hyperparameterSearchDimensions?.classLossWeightExponents?.join(",") !== "0.5,0.85" ||
-              report.classLossWeighting?.candidateExponents?.join(",") !== "0.5,0.85" ||
+              report.hyperparameterSearchDimensions?.classLossWeightExponents?.join(",") !== "0.5" ||
+              report.hyperparameterSearchDimensions?.trainingEpochs?.join(",") !== "2,3" ||
+              report.classLossWeighting?.candidateExponents?.join(",") !== "0.5" ||
               report.decisionThresholdCalibration?.method !== "per-task calibration-only recall-aware F2; macro-F1 and balanced accuracy safeguards; ties prefer recall" ||
               !report.memoryRetrieval || report.memoryRetrieval.status !== "joint-retrieval-to-encoder-bptt-completed" ||
               report.memoryRetrieval.runtimeArtifactCompatibility !== true ||
@@ -119,10 +121,11 @@ jobs:
               !Array.isArray(report.contextSamplingAblationTestByCandidate) ||
               report.contextSamplingAblationTestByCandidate.length !== expectedCandidateCount ||
               new Set(report.contextSamplingAblationTestByCandidate.map(candidate =>
-                candidate.priorContextSamplingStrategy + ":" + candidate.classLossWeightExponent)).size !== expectedCandidateCount ||
+                candidate.priorContextSamplingStrategy + ":" + candidate.trainingEpochs)).size !== expectedCandidateCount ||
               report.contextSamplingAblationTestByCandidate.some(candidate =>
                 !expectedContextStrategies.includes(candidate.priorContextSamplingStrategy) ||
                 !expectedClassWeightExponents.includes(candidate.classLossWeightExponent) ||
+                !expectedTrainingEpochs.includes(candidate.trainingEpochs) ||
                 candidate.optimizer.gradientClipNorm !== 1000 ||
                 !candidate.testByTaskLanguageVariant ||
                 Object.keys(candidate.testByTaskLanguageVariant).length === 0 ||

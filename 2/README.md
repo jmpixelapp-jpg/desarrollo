@@ -282,3 +282,4 @@ El entrenador auxiliar MASSIVE ahora informa F1 macro y número de clases activa
 
 
 - [DATA-186 — entrenamiento DATA-30 con checkpoints reanudables por época](docs/DATA_186_DATA30_RESUMABLE_NEURAL_TRAINING.md)
+- [DATA-187 — persistencia predeterminada de checkpoints neuronales](docs/DATA_186_DATA30_RESUMABLE_NEURAL_TRAINING.md#corrección-data-187--persistencia-por-defecto)

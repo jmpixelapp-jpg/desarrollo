@@ -66,6 +66,8 @@ export function summarizeCzechPdMetadataRows(rows) {
   let rowsAtOrAfter1884 = 0;
   let wordCountTotal = 0;
   let wordCountKnown = 0;
+  let characterCountTotal = 0;
+  let characterCountKnown = 0;
   for (const row of rows) {
     if (!row || typeof row !== "object" || Array.isArray(row)) continue;
     const year = Number(row.publication_date);
@@ -84,6 +86,11 @@ export function summarizeCzechPdMetadataRows(rows) {
       wordCountTotal += words;
       wordCountKnown += 1;
     }
+    const characters = Number(row.character_count);
+    if (Number.isSafeInteger(characters) && characters >= 0) {
+      characterCountTotal += characters;
+      characterCountKnown += 1;
+    }
   }
   return {
     sampleRowCount: rows.length,
@@ -99,6 +106,8 @@ export function summarizeCzechPdMetadataRows(rows) {
     languageCodes: countBy(languageCodes),
     wordCountKnownRows: wordCountKnown,
     sampledWordCountTotal: wordCountTotal,
+    characterCountKnownRows: characterCountKnown,
+    sampledCharacterCountTotal: characterCountTotal,
     samplingStrategy: "first-contiguous-rows-only; not statistically representative"
   };
 }
@@ -185,6 +194,7 @@ export async function inspectCzechPdShard({
     artifactContainsTextColumn: true,
     wholeShardBytesDownloadedForIntegrity: true,
     sourceTextColumnDecoded: false,
+    sourceTextRead: false,
     fullTextPersisted: false,
     fullShardPersisted: false,
     trainingAdmission: "not-admitted; metadata inspection only",

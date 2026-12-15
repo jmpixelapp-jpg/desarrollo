@@ -184,7 +184,7 @@ export function trainNarrativeNeuralJointMemory(
       typeof fragment.answer==="boolean"&&fragment.candidate===true&&typeof fragment.evidenceId==="string"&&fragment.evidenceId.length>0&&
       (fragment.sourceWorkId===undefined||(typeof fragment.sourceWorkId==="string"&&fragment.sourceWorkId.length>0))&&
       (fragment.sourceSplit===undefined||fragment.sourceSplit===record.split))&&
-      new Set(record.fragments.map(fragment=>fragment.fragmentId)).size===record.fragments.length,
+      new Set(record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>fragment.fragmentId)).size===record.fragments.length,
       "Los fragmentos de memoria deben ser únicos, anteriores a la consulta y pertenecer a su partición.");
     invariant(record.fragments.filter((fragment:NarrativeNeuralMemoryFragment)=>fragment.answer).length<=1,"Una consulta no puede tener más de una respuesta positiva.");
     for(const fragment of record.fragments){

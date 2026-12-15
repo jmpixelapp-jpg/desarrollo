@@ -99,3 +99,24 @@ Se amplía la protección automatizada del camino de adquisición y preparación
 ### Criterio de reporte
 
 Tatoeba está adquirido y preparado en la ejecución indicada, pero no se cuenta como consumido por ningún optimizador hasta que el paso de entrenamiento y sus recibos terminen. Wikisource sigue pendiente de adquisición en esa ejecución. No se publican aquí textos fuente, IDs de registros, checkpoints privados ni métricas no verificadas.
+
+
+## Resultados medidos del smoke autoregresivo — 2026-12-15 09:14 UTC
+
+La ejecución [DATA-30 autoregressive neural LM smoke training #49504080535](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49504080535), commit `031d1b3e`, terminó con **success**. El informe efímero fue leído y validado por el paso CI; los artefactos privados se eliminaron al finalizar.
+
+- Estado: `trained-and-evaluated-experimental-autoregressive-model`; versión `0.3.0`.
+- Entrenamiento: 15.129 documentos; calibración: 191 documentos.
+- Fuentes externas train-only efectivamente habilitadas en esa ejecución: `ai4bharat-indiccorp-v2-5k`. No atribuir a Tatoeba ni Wikisource.
+- Selección entre dos candidatos usando calibración: `expanded-external-feed-v0.5` obtuvo macro cross-entropy 3,498336 frente a 3,704624 del candidato alternativo.
+- Held-out: 5.000 muestras; cross-entropy 3,468721; perplexity 32,095669; exactitud del siguiente carácter 0,1982; unknown targets 40; bits/byte 3,008481.
+- Evaluación macro: 30 idiomas y 97 variantes; macro next-character accuracy 0,207292 por idioma y 0,206508 por variante.
+- Generación: 30/30 verificaciones produjeron texto/caracteres nuevos.
+- Límites expresos del propio informe: `humanGold=false`, `productionEligible=false`, `rawTextPublished=false`. Es evidencia de entrenamiento experimental y evaluación automática, no prueba de comprensión semántica ni de aptitud para producción.
+
+## CI de integración — commit `f3c4241`
+
+- [Cross-area contract integration #49504868619](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49504868619): **success**. Compilación, suites de Folder 1/2/3 y pruebas de integración entre áreas completadas.
+- [Area 2-3 narrative integration #49504869160](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49504869160): la suite de Folder 2 terminó correctamente; la suite de Folder 3 seguía en ejecución en la última observación.
+- [DATA-30 fresh Tatoeba CC0 neural training #49504080557](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49504080557): Tatoeba CC0 descargado y preparado; Wikisource seguía en adquisición. No hay aún resultado final de consumo conjunto.
+- La ejecución smoke más reciente en main, [#49504868915](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49504868915), estaba ejecutando entrenamiento DATA-77-only y no debe confundirse con el resultado final anterior.

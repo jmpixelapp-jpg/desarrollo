@@ -281,3 +281,30 @@ test("joint memory training rejects future fragments, duplicate candidates and u
     encoder:{bpttTokens:256,allowSyntheticTestData:true}
   }),/pareja exacta idioma\/variante/u);
 });
+
+
+test("cross-work distractors keep their own sequence indices instead of comparing them to the query work", () => {
+  const makeRecords = () => [
+    ...Array.from({length:8},(_,index)=>record(index,"train")),
+    record(8,"calibration"),record(9,"test")
+  ];
+  const valid = makeRecords();
+  valid[0].fragments[1].sourceWorkId = "independent-distractor-work";
+  valid[0].fragments[1].sourceSplit = "train";
+  valid[0].fragments[1].sequenceIndex = 1000;
+  const result = trainNarrativeNeuralJointMemory(baseEncoder(), valid, {
+    retrieval: { epochs: 2, allowSyntheticTestData: true },
+    encoder: { bpttTokens: 256, allowSyntheticTestData: true }
+  });
+  assert.equal(result.report.status, "joint-retrieval-to-encoder-bptt-completed");
+  assert.equal(result.report.productionEligible, false);
+
+  const invalid = makeRecords();
+  invalid[0].fragments[1].sourceWorkId = invalid[0].workId;
+  invalid[0].fragments[1].sourceSplit = "train";
+  invalid[0].fragments[1].sequenceIndex = 1000;
+  assert.throws(() => trainNarrativeNeuralJointMemory(baseEncoder(), invalid, {
+    retrieval: { epochs: 2, allowSyntheticTestData: true },
+    encoder: { bpttTokens: 256, allowSyntheticTestData: true }
+  }), /fragmentos de la misma obra deben preceder/u);
+});

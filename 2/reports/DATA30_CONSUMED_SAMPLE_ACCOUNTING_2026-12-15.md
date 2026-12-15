@@ -2,8 +2,8 @@
 
 **Fecha:** 2026-12-15  
 **Ámbito:** exclusivamente código, pruebas y documentación bajo `2/`.  
-**Rama:** `data30-consumed-sample-accounting-20261215`  
-**Estado:** contabilidad 30/97 y suite Folder 2 aprobadas en la primera ronda; refuerzo exacto del catálogo y prueba de reanudación de entrenamiento añadidos; CI de los últimos commits pendiente.
+**Rama de implementación:** `data30-consumed-sample-accounting-20261215`  
+**Estado actualizado:** CI de Folder 2 e integración transversal aprobados para HEAD `0b27d03754c8656be9b20e53893264abbdce38db`; entrenamiento de integración y reanudación MLP/Transformer verificados en la suite. El checkpoint y el informe de entrenamiento permanecen privados.
 
 ## Problema corregido
 
@@ -74,3 +74,39 @@ El run `49549657030` — **Cross-area contract integration**, asociado al HEAD `
 En conjunto con el run `49549656834` — **Area 2-3 narrative integration** — también exitoso, queda confirmada la suite Folder 2 y la integración en ambos workflows. El test del motor DATA-30 forma parte de la suite completa de Folder 2; aun así, no se debe inferir entrenamiento productivo ni mejora de calidad: esta validación comprueba regresiones automatizadas y el comportamiento sintético/reproducible cubierto por las pruebas.
 
 **Estado de validación de código del PR #858: aprobado por CI para el HEAD indicado.** El PR permanece abierto; no se ha integrado a `main`.
+
+
+## Evidencia de entrenamiento DATA-30 — HEAD 0b27d03
+
+Workflow **Area 2-3 narrative integration**, run [49550573701](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49550573701), y workflow **Cross-area contract integration**, run [49550573731](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49550573731): ambos finalizaron con `success`. El job de Folder 2 registró **1.607/1.607 pruebas aprobadas**, 0 fallos.
+
+La prueba de integración ejecutó el motor DATA-30 sobre los 1.940 escritos originales asistidos por IA del proyecto y confirmó:
+
+| Medición | Resultado |
+|---|---:|
+| Documentos de entrenamiento | 1.164 |
+| Documentos de validación | 194 |
+| Documentos de prueba independientes | 582 |
+| Muestras consumidas por MLP | 1.440 |
+| Muestras consumidas por Transformer | 1.200 |
+| Idiomas evaluados en holdout | 30/30 |
+| Variantes exactas evaluadas en holdout | 97/97 |
+| Épocas completadas tras reanudación | 2 en MLP y Transformer |
+| Bits por byte del Transformer en holdout | 6,4225316 |
+| Perplejidad del Transformer en holdout | 623,2556 |
+
+El registro de reanudación confirma que ambas arquitecturas restauraron el checkpoint de la época 1 y completaron la época 2. La prueba también verifica que una configuración incompatible no pueda reutilizar silenciosamente ese checkpoint.
+
+### Interpretación y límites
+
+- Esta es una ejecución de entrenamiento real dentro de la prueba de integración CI, sobre los datos originales propios del proyecto; no es solo un test de mocks.
+- Los 1.940 documentos son escritura original asistida por IA, no corpus humano certificado ni gold.
+- La evaluación held-out acredita que el pipeline calcula métricas para los 30 idiomas y 97 tags; **no acredita calidad lingüística suficiente**. La perplejidad observada es alta y requiere comparación con baseline, más datos autorizados y experimentos controlados.
+- No se publica el texto, los pesos ni los checkpoints privados. El run de CI valida la ejecución reproducible, no constituye un artefacto de modelo listo para producción.
+- El workflow COMPRENSIÓN-30 DATA-77 terminó en `failure` en un job separado; no forma parte de DATA-30 y no invalida el éxito de la suite de Folder 2.
+
+### Próxima tanda técnica
+
+1. Ejecutar una línea base de varias épocas con el mismo split y semillas fijas, conservando el checkpoint y las métricas por idioma/tag.
+2. Comparar contra la ejecución de una época sin modificar el holdout; aceptar cambios solo si mejoran métricas agregadas y no degradan idiomas de baja cobertura.
+3. Aumentar el corpus entrenable de forma prioritaria para los idiomas con menor disponibilidad real. Los candidatos checo/ucraniano y Wikisource id/ro/da siguen sujetos a sus puertas de derechos, edición, transcripción y procedencia; no se cuentan como adquiridos.

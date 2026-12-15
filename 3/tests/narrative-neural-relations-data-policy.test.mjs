@@ -28,8 +28,9 @@ test("relation pipeline requires exact internal license and complete provenance"
     /procedencia completa/u);
   assert.throws(() => assertComprehension30TrainingDataPolicy([]), /debe contener filas/u);
 });
-function relationRow(task, language, variant, relationLabel, workId) {
-  return { task, language, variant, relationLabel, provenance: { workId } };
+function relationRow(task, language, variant, relationLabel, workId, sourceId="source-a", release="1") {
+  return { task, language, variant, relationLabel,
+    provenance: { sourceId, workId, release } };
 }
 test("relation package requires positive and no-relation support from independent works per locale", () => {
   const rows = [
@@ -42,6 +43,16 @@ test("relation package requires positive and no-relation support from independen
   assert.throws(() => assertNoRelationCoverage(rows.slice(0, 3), "train"),
     /pares positivos y no-relation de al menos 2 obras independientes/u);
 });
+test("independent work support is scoped by source catalog and release",()=>{
+  const rows=[
+    relationRow("causal","es","es","cause-before","shared-id","source-a","1"),
+    relationRow("causal","es","es","cause-before","shared-id","source-b","1"),
+    relationRow("causal","es","es","no-relation","negative-1","source-a","1"),
+    relationRow("causal","es","es","no-relation","negative-2","source-a","1")
+  ];
+  assert.equal(assertNoRelationCoverage(rows,"train"),true);
+});
+
 test("negative support cannot be borrowed across language variants", () => {
   const rows = [
     relationRow("causal", "es", "es", "cause-before", "p-1"),

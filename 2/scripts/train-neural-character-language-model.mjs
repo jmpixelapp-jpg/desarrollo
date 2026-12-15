@@ -68,13 +68,13 @@ function sha256(value) { return createHash("sha256").update(value, "utf8").diges
 
 function reportTrainingEpoch(phase, checkpoint) {
   const epoch = checkpoint?.nextEpoch;
-  if (!Number.isSafeInteger(epoch) || epoch < 2) {
+  if (!Number.isSafeInteger(epoch) || epoch < 1) {
     throw new Error("El progreso de entrenamiento requiere un checkpoint de época válido.");
   }
   console.log(JSON.stringify({
     event: "data30-training-epoch",
     phase,
-    completedEpoch: epoch - 1,
+    completedEpoch: epoch,
     checkpointSaved: true
   }));
 }

@@ -61,8 +61,9 @@ export function hasPriorContextLexicalAnchor(
     const priorCount = priorCounts.get(token) ?? 0;
     if (currentCount > maximumFrequency || priorCount === 0 || priorCount > maximumFrequency) continue;
     sharedDistinctiveTokens += 1;
-    if (noSpaceScript ? lexicalLength(token) >= 4 || sharedDistinctiveTokens >= 2
-      : lexicalLength(token) >= 8 || sharedDistinctiveTokens >= 2) return true;
+    // One long token may be a generic name or topic word. Require two
+    // independent, distinctive anchors before weakly asserting continuity.
+    if (sharedDistinctiveTokens >= 2) return true;
   }
   return false;
 }

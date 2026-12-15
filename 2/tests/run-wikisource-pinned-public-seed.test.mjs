@@ -217,6 +217,64 @@ test("downloads every pinned page, prepares all languages and writes aggregate r
   }
 });
 
+test("resumes pinned pages from private hash-verified checkpoints and refetches only a corrupt stage", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "data148-wikisource-checkpoint-"));
+  try {
+    const manifestPath = join(directory, "manifest.json");
+    const reportPath = join(directory, "report.json");
+    const privateOutputRoot = join(directory, "private");
+    await writeFile(manifestPath, JSON.stringify(manifest), "utf8");
+    let curlCalls = 0;
+    const curlImpl = async url => {
+      curlCalls += 1;
+      const page = pages.find(item =>
+        url === buildWikisourceBareUrl(item) || url === buildWikisourceRevisionHtmlUrl(item));
+      assert.ok(page, "unexpected URL");
+      return url.endsWith("/bare")
+        ? JSON.stringify(metadata(page))
+        : "<html><body><p>private checkpoint text for test only</p></body></html>";
+    };
+    const prepareImpl = async options => {
+      const preparedDirectory = join(options.outputRoot, "wikimedia-wikisource", options.datasetVersion);
+      await mkdir(preparedDirectory, { recursive: true });
+      await writeFile(join(preparedDirectory, "prepared-training.jsonl"), "prepared checkpoint text\\n", { mode: 0o600 });
+      for (const page of pages) {
+        const html = await options.fetchImpl(buildWikisourceRevisionHtmlUrl(page));
+        assert.ok((await html.text()).includes("private checkpoint text"));
+      }
+      return {
+        status: "prepared-external-candidates-not-independent-rights-certification",
+        pagesPrepared: 2, languageCount: 2, byLanguage: { cs: 1, uk: 1 },
+        licenseCounts: { "cc-by-sa-4.0": 2 },
+        privacy: { sourceTextIncluded: false, individualDocumentIdsIncluded: false, individualHashesIncluded: false }
+      };
+    };
+    const options = {
+      manifestPath, reportPath, privateOutputRoot, curlImpl,
+      prepareImpl, catalogLoader: async () => ({ fixture: true }), delayMs: 0
+    };
+    const first = await runWikisourcePinnedPublicSeed(options);
+    assert.equal(curlCalls, 4);
+    assert.deepEqual(first.checkpointSummary, {
+      metadataDownloaded: 2, htmlDownloaded: 2,
+      metadataReused: 0, htmlReused: 0, invalidCheckpoints: 0
+    });
+
+    const corruptHtmlCheckpoint = join(privateOutputRoot, ".checkpoints", manifest.datasetVersion,
+      pages[0].expectedPageId + "-" + pages[0].expectedRevisionId + ".html.json");
+    await writeFile(corruptHtmlCheckpoint, "{corrupt", { mode: 0o600 });
+    const second = await runWikisourcePinnedPublicSeed(options);
+    assert.equal(curlCalls, 5, "only the corrupt HTML stage should be downloaded again");
+    assert.deepEqual(second.checkpointSummary, {
+      metadataDownloaded: 0, htmlDownloaded: 1,
+      metadataReused: 2, htmlReused: 1, invalidCheckpoints: 1
+    });
+    assert.equal(second.report.pagesPrepared, 2);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 test("reports the exact pinned-language stage of a Wikisource request failure without source text", async () => {
   const directory = await mkdtemp(join(tmpdir(), "data148-wikisource-progress-failure-"));
   try {

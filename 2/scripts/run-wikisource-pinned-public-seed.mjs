@@ -4,7 +4,8 @@
  * Downloads only exact approved revisions into the ephemeral runner, validates
  * page/revision/license pins, and publishes an aggregate-only report.
  */
-import { copyFile, lstat, readFile, mkdir, writeFile } from "node:fs/promises";
+import { copyFile, lstat, readFile, mkdir, rename, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -207,6 +208,50 @@ export function expectedLanguageCounts(manifest) {
   return counts;
 }
 
+function checkpointDigest(value) {
+  return createHash("sha256").update(value, "utf8").digest("hex");
+}
+
+async function readPinnedCheckpoint(path, page, stage) {
+  let raw;
+  try {
+    raw = await readFile(path, "utf8");
+  } catch (error) {
+    if (error?.code === "ENOENT") return null;
+    throw error;
+  }
+  try {
+    const checkpoint = JSON.parse(raw);
+    if (checkpoint?.schemaVersion !== "1.0.0" ||
+        checkpoint.stage !== stage ||
+        checkpoint.pageId !== page.expectedPageId ||
+        checkpoint.revisionId !== page.expectedRevisionId ||
+        typeof checkpoint.body !== "string" ||
+        checkpoint.body.length === 0 ||
+        checkpoint.sha256 !== checkpointDigest(checkpoint.body)) return null;
+    return checkpoint.body;
+  } catch {
+    return null;
+  }
+}
+
+async function writePinnedCheckpoint(path, page, stage, body) {
+  await mkdir(dirname(path), { recursive: true, mode: 0o700 });
+  const checkpoint = {
+    schemaVersion: "1.0.0",
+    stage,
+    pageId: page.expectedPageId,
+    revisionId: page.expectedRevisionId,
+    sha256: checkpointDigest(body),
+    body
+  };
+  const temporary = path + ".tmp-" + process.pid + "-" + Date.now();
+  await writeFile(temporary, JSON.stringify(checkpoint), {
+    encoding: "utf8", flag: "wx", mode: 0o600
+  });
+  await rename(temporary, path);
+}
+
 export async function runWikisourcePinnedPublicSeed({
   manifestPath = DEFAULT_MANIFEST,
   reportPath = DEFAULT_REPORT,
@@ -226,6 +271,12 @@ export async function runWikisourcePinnedPublicSeed({
   const manifest = validateWikisourceSeedManifest(JSON.parse(manifestText));
   const snapshots = [];
   const metadataSummary = [];
+  const checkpointRoot = resolve(privateOutputRoot, ".checkpoints", manifest.datasetVersion);
+  await mkdir(checkpointRoot, { recursive: true, mode: 0o700 });
+  const checkpointSummary = {
+    metadataDownloaded: 0, htmlDownloaded: 0,
+    metadataReused: 0, htmlReused: 0, invalidCheckpoints: 0
+  };
 
   const emitProgress = event => {
     try { progress(Object.freeze(event)); } catch { /* Progress output must never alter acquisition decisions. */ }
@@ -245,30 +296,64 @@ export async function runWikisourcePinnedPublicSeed({
       expectedRevisionId: page.expectedRevisionId
     };
     const bareUrl = buildWikisourceBareUrl(page);
+    const htmlUrl = buildWikisourceRevisionHtmlUrl(page);
+    const checkpointStem = page.expectedPageId + "-" + page.expectedRevisionId;
+    const metadataCheckpoint = resolve(checkpointRoot, checkpointStem + ".metadata.json");
+    const htmlCheckpoint = resolve(checkpointRoot, checkpointStem + ".html.json");
     emitProgress({ event: "page-started", stage: "metadata", ...context });
-    let metadataText, metadata;
-    try {
-      metadataText = await curlImpl(bareUrl, MAX_METADATA_BYTES, {
-        onRetry: retry => emitProgress({ event: "request-retry", stage: "metadata", ...context, ...retry })
-      });
-      metadata = validateWikisourcePinnedMetadata(page, metadataText);
-    } catch (error) {
-      emitProgress({ event: "page-failed", stage: "metadata", ...context, ...failureMetadata(error) });
+    let metadataText = await readPinnedCheckpoint(metadataCheckpoint, page, "metadata");
+    let metadata;
+    if (metadataText) {
+      try {
+        metadata = validateWikisourcePinnedMetadata(page, metadataText);
+        checkpointSummary.metadataReused += 1;
+        emitProgress({ event: "checkpoint-reused", stage: "metadata", ...context });
+      } catch {
+        metadataText = null;
+        checkpointSummary.invalidCheckpoints += 1;
+      }
+    } else if (await readFile(metadataCheckpoint, "utf8").then(() => true).catch(error => {
+      if (error?.code === "ENOENT") return false;
       throw error;
+    })) {
+      checkpointSummary.invalidCheckpoints += 1;
+    }
+    if (!metadataText) {
+      try {
+        metadataText = await curlImpl(bareUrl, MAX_METADATA_BYTES, {
+          onRetry: retry => emitProgress({ event: "request-retry", stage: "metadata", ...context, ...retry })
+        });
+        metadata = validateWikisourcePinnedMetadata(page, metadataText);
+        await writePinnedCheckpoint(metadataCheckpoint, page, "metadata", metadataText);
+        checkpointSummary.metadataDownloaded += 1;
+      } catch (error) {
+        emitProgress({ event: "page-failed", stage: "metadata", ...context, ...failureMetadata(error) });
+        throw error;
+      }
     }
     snapshots.push({ url: bareUrl, body: metadataText, contentType: "application/json" });
     emitProgress({ event: "metadata-verified", ...context, metadataBytes: Buffer.byteLength(metadataText) });
-    if (delayMs > 0) await sleepImpl(delayMs);
-    const htmlUrl = buildWikisourceRevisionHtmlUrl(page);
-    let html;
-    try {
-      html = await curlImpl(htmlUrl, MAX_HTML_BYTES, {
-        onRetry: retry => emitProgress({ event: "request-retry", stage: "revision-html", ...context, ...retry })
-      });
-      invariant(typeof html === "string" && html.length > 0, "HTML vacío para " + page.pageTitle);
-    } catch (error) {
-      emitProgress({ event: "page-failed", stage: "revision-html", ...context, ...failureMetadata(error) });
-      throw error;
+    let html = await readPinnedCheckpoint(htmlCheckpoint, page, "html");
+    if (html) {
+      checkpointSummary.htmlReused += 1;
+      emitProgress({ event: "checkpoint-reused", stage: "revision-html", ...context });
+    } else {
+      if (await readFile(htmlCheckpoint, "utf8").then(() => true).catch(error => {
+        if (error?.code === "ENOENT") return false;
+        throw error;
+      })) checkpointSummary.invalidCheckpoints += 1;
+      if (delayMs > 0) await sleepImpl(delayMs);
+      try {
+        html = await curlImpl(htmlUrl, MAX_HTML_BYTES, {
+          onRetry: retry => emitProgress({ event: "request-retry", stage: "revision-html", ...context, ...retry })
+        });
+        invariant(typeof html === "string" && html.length > 0, "HTML vacío para " + page.pageTitle);
+        await writePinnedCheckpoint(htmlCheckpoint, page, "html", html);
+        checkpointSummary.htmlDownloaded += 1;
+      } catch (error) {
+        emitProgress({ event: "page-failed", stage: "revision-html", ...context, ...failureMetadata(error) });
+        throw error;
+      }
     }
     snapshots.push({ url: htmlUrl, body: html, contentType: "text/html; charset=utf-8" });
     emitProgress({ event: "page-complete", ...context,
@@ -326,6 +411,7 @@ export async function runWikisourcePinnedPublicSeed({
   return {
     report,
     metadataSummary,
+    checkpointSummary,
     expectedByLanguage,
     privateTextPath,
     workflowCompatibilityPath

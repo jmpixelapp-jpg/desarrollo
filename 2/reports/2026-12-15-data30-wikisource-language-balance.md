@@ -21,7 +21,8 @@ El manifiesto `2026-12-14-multilingual-wikisource-47-pages-30-languages-36-works
 ## Ejecución
 
 ```bash
-node 2/scripts/audit-wikisource-manifest-balance.mjs
+npm --prefix 2 run audit:wikisource-manifest-balance
+# Alternativa: node 2/scripts/audit-wikisource-manifest-balance.mjs
 ```
 
 Salida predeterminada: `2/reports/wikisource-manifest-language-balance.json`.

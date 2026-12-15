@@ -401,6 +401,7 @@ const contextSamplingAblationTestByCandidate=candidateTestMetrics.map(candidate=
   calibrationScore:candidate.calibrationScore,
   optimizer:{
     gradientClipNorm:candidate.engine.exportArtifact().training.gradientClipNorm,
+    recurrentCarryRate:candidate.engine.exportArtifact().training.recurrentCarryRate,
     gradientClippedSteps:candidate.engine.exportArtifact().training.gradientClippedSteps,
     meanGradientNorm:candidate.engine.exportArtifact().training.meanGradientNorm,
     maximumGradientNorm:candidate.engine.exportArtifact().training.maximumGradientNorm,
@@ -635,6 +636,7 @@ const report={
   untrainedVariantAbstention:{unsupportedVariantTags:unsupportedEvaluationPairs.length,evaluationExamples:evaluationUnsupported.length,pairs:unsupportedEvaluationPairs,policy:"selectNarrativeNeuralSequenceEngineForDocument returns undefined; inference abstains"},
   optimizer:{algorithm:"online-sgd-global-l2-gradient-clipping-v1",
     gradientClipNorm:model.training.gradientClipNorm,
+    recurrentCarryRate:model.training.recurrentCarryRate,
     gradientClippedSteps:model.training.gradientClippedSteps,
     meanGradientNorm:model.training.meanGradientNorm,
     maximumGradientNorm:model.training.maximumGradientNorm,

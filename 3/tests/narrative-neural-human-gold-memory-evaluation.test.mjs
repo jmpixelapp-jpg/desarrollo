@@ -126,7 +126,7 @@ test("rejects duplicate normalized candidate evidence",()=>{
   const model=engine(),head=retriever(model);
   const base=record("query-duplicate-candidate","work-duplicate-candidate",["a-evidence","a-evidence"]);
   assert.throws(()=>evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(model,head,[{
-    ...base,candidates:base.candidates.map((candidate,index)=>index===1?{...candidate,text:"\\tMARA\\u00a0HIDES THE BRASS KEY IN THE LOCKED DRAWER.\\t"}:candidate)
+    ...base,candidates:base.candidates.map((candidate,index)=>index===1?{...candidate,text:"\tMARA\u00a0HIDES THE BRASS KEY IN THE LOCKED DRAWER.\t"}:candidate)
   }]),/fragmentos previos, únicos y de la misma obra/u);
 });
 

@@ -52,27 +52,13 @@ type NarrativeNeuralExample={readonly id:string;readonly text:string;readonly la
 const RULE="ordered-paragraph-idf-anchor-with-split-matched-distractor-v6";
 const STOP=new Set(["a","al","de","del","el","la","las","los","un","una","unos","unas","y","o","en","por","para","con","sin","que","se","su","sus","the","a","an","and","or","of","to","in","on","at","is","was","were","be","as","it","he","she","they","his","her","their","this","that","by"]);
 function tokens(text:string,locale:string):string[]{
-  const source=text.normalize("NFKC");
-  let normalized:string;
-  try{
-    // Locale-aware casing is required before segmentation (notably tr/az I/İ).
-    normalized=source.toLocaleLowerCase(locale);
-  }catch{
-    // Invalid or unsupported locale: deterministic Unicode fallback.
-    normalized=source.toLocaleLowerCase("und");
-  }
+  const normalized=text.normalize("NFKC").toLocaleLowerCase("und");
   try{
     return Array.from(new Intl.Segmenter(locale,{granularity:"word"}).segment(normalized))
       .filter(part=>part.isWordLike).map(part=>part.segment).filter(token=>Array.from(token).length>1&&!STOP.has(token));
   }catch{return (normalized.match(/[\\p{L}\\p{M}\\p{N}]{2,}/gu)??[]).filter(token=>Array.from(token).length>1&&!STOP.has(token));}
 }
 function invariant(ok:unknown,message:string):asserts ok{if(!ok)throw new TypeError(message);}
-/** Exposes the retrieval tokenizer for deterministic locale-contract tests. */
-export function tokenizeNarrativeMemoryTokens(text:string,locale:string):readonly string[]{
-  invariant(typeof text==="string"&&text.length<=16384&&typeof locale==="string"&&locale.length>0,
-    "Texto o locale de tokenización de memoria inválido.");
-  return Object.freeze(tokens(text,locale));
-}
 type Split="train"|"calibration"|"test";
 type WorkGroup={first:NarrativeNeuralExample;items:Array<{example:NarrativeNeuralExample;inputOrder:number}>};
 /**

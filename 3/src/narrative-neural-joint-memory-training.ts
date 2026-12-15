@@ -191,7 +191,7 @@ export function trainNarrativeNeuralJointMemory(
       const sourceWorkId=fragment.sourceWorkId??record.workId;
       const sourceSplit=fragment.sourceSplit??record.split;
       invariant(sourceWorkId!==record.workId||fragment.sequenceIndex<record.query.sequenceIndex,
-        "La evidencia de la misma obra debe ser estrictamente anterior a la consulta.");
+        "Los fragmentos de la misma obra deben ser anteriores a la consulta.");
       const knownSourceSplit=workSplits.get(sourceWorkId);
       invariant(!knownSourceSplit||knownSourceSplit===sourceSplit,"Fuga de obra en fragmento candidato: "+sourceWorkId);
       workSplits.set(sourceWorkId,sourceSplit);

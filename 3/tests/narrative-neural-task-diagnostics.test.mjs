@@ -24,7 +24,7 @@ test("requires conservative 95% lower bounds before detecting weak-label signal"
 
 test("does not mistake a tiny point-estimate lift for statistically supported signal",()=>{
   const result=diagnoseNarrativeNeuralTask(metrics({
-    positivePrecision:0.255,positiveRecall:0.5,positiveF1:0.33663366336633666,
+    positivePrecision:0.255,positiveRecall:0.5,positiveF1:0.33774834437086093,
     precisionLift:0.005,balancedAccuracy:0.51
   }));
   assert.equal(result.status,"no-reliable-positive-signal");

@@ -101,3 +101,10 @@ test("rejects extra language keys that could hide a malformed report", () => {
   assert.throws(() => buildWikisourceAcquisitionPriorityQueue(extraLanguage),
     /exactamente los 30 idiomas/u);
 });
+
+test("rejects a represented-language count inconsistent with page counts", () => {
+  const inconsistent = report();
+  inconsistent.representedBaseLanguageCount = 29;
+  assert.throws(() => buildWikisourceAcquisitionPriorityQueue(inconsistent),
+    /idiomas representados/u);
+});

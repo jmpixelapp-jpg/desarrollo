@@ -7,7 +7,6 @@ import { annotateArea2OriginalWriting, rebalanceArea2OriginalWritingSplits } fro
 import { hasNarrativeWeakSignal } from "../dist/narrative-neural-corpus-supervision.js";
 import { augmentTrainingExamplesWithWeakEvidenceWindows } from "./narrative-neural-weak-evidence-windows.mjs";
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "../dist/multilingual-corpus-target-variants.js";
-import { validateNarrativeNeuralRightsReviewedExternalPackage } from "../dist/narrative-neural-external-package.js";
 import { buildNarrativeNeuralWeakMemoryRetrievalRecords } from "../dist/narrative-neural-weak-memory-retrieval.js";
 import { trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory } from "../dist/narrative-neural-stateful-sequence-engine.js";
 import { calculateNarrativeNeuralTrainingMaxTokens } from "../dist/narrative-neural-training-budget.js";
@@ -16,41 +15,6 @@ import { resolvePrivateNarrativeCorpusFile, preparePrivateNarrativeArtifactDirec
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"../..");
 const corpusDir=join(root,"2/data/original-written-corpus-30");
 const artifactDir=join(root,"3/artifacts");
-async function loadRightsReviewedExternalPackage(filename){
-  const privatePath=await resolvePrivateNarrativeCorpusFile(filename,root);
-  const bytes=await readFile(privatePath);
-  const source=new TextDecoder("utf-8",{fatal:true}).decode(bytes);
-  const lines=source.split(/\r?\n/u);
-  if(lines.at(-1)==="")lines.pop();
-  if(lines.length===0||lines.some(line=>!line.trim()))throw new TypeError("El JSONL externo está vacío o contiene líneas vacías.");
-  const rows=lines.map((line,index)=>{
-    try{return JSON.parse(line);}catch{throw new SyntaxError("JSONL externo inválido en la línea "+(index+1)+".");}
-  });
-  const accepted=[...validateNarrativeNeuralRightsReviewedExternalPackage(rows)];
-  const sources=new Set(accepted.map(item=>item.provenance.sourceId));
-  const works=new Set(accepted.map(item=>item.provenance.workId));
-  const bySplit=accepted.reduce((counts,item)=>{counts[item.provenance.split]=(counts[item.provenance.split]??0)+1;return counts;},{});
-  const byTask=accepted.reduce((counts,item)=>{counts[item.task]=(counts[item.task]??0)+1;return counts;},{});
-  return {
-    examples:accepted,
-    report:{
-      status:"rights-reviewed-private-package-admitted",
-      examples:accepted.length,
-      sourceCount:sources.size,
-      workCount:works.size,
-      examplesBySplit:bySplit,
-      examplesByTask:byTask,
-      examplesByTaskAndLabel:accepted.reduce((counts,item)=>{
-        const key=item.task+":"+item.label;
-        counts[key]=(counts[key]??0)+1;
-        return counts;
-      },{}),
-      rawTextPublished:false,
-      limitations:["El paquete se lee desde almacenamiento privado fuera del repositorio; no se copia al árbol del proyecto.","Las etiquetas externas conservan su procedencia y no se consideran gold humano."]
-    }
-  };
-}
-
 const shards=(await readdir(corpusDir)).filter(name=>/^written-corpus-30(?:-data\d+)?\.jsonl$/u.test(name)).sort();
 if(shards.length!==15)throw new Error("Se requieren los 15 shards versionados del corpus original DATA-77.");
 const docs=[];
@@ -62,10 +26,11 @@ if(docs.length!==1940||new Set(docs.map(d=>d.documentId)).size!==1940)throw new 
 const originalPartitionCounts=docs.reduce((counts,doc)=>{counts[doc.partition]=(counts[doc.partition]??0)+1;return counts;},{});
 const splitDocs=rebalanceArea2OriginalWritingSplits(docs);
 const projectExamples=splitDocs.flatMap(annotateArea2OriginalWriting);
-const externalPackagePath=process.env.COMPRENSION30_EXTERNAL_PACKAGE;
-const externalAdmission=externalPackagePath?await loadRightsReviewedExternalPackage(externalPackagePath):{examples:[],report:null};
-const externalExamples=externalAdmission.examples;
-const externalAdmissionReport=externalAdmission.report;
+if (process.env.COMPRENSION30_EXTERNAL_PACKAGE) {
+  throw new Error("COMPRENSIÓN-30 bloquea paquetes de corpus externos; el entrenador multitarea solo admite originales propios del proyecto.");
+}
+const externalExamples=[];
+const externalAdmissionReport=null;
 const outputDir=externalExamples.length || process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR
   ? await preparePrivateNarrativeArtifactDirectory(process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR,root)
   : artifactDir;

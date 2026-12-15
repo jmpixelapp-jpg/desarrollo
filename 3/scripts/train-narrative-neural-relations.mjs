@@ -16,6 +16,21 @@ const MAX_PACKAGE_BYTES = 512 * 1024 * 1024;
 function invariant(condition, message) {
   if (!condition) throw new TypeError(message);
 }
+/**
+ * Current COMPRENSIÓN-30 policy (2026-12-12) permits private training only
+ * from admitted project-original data. External-corpus and synthetic fixtures
+ * are never production training inputs.
+ */
+export function assertComprehension30TrainingDataPolicy(rows) {
+  invariant(Array.isArray(rows) && rows.length > 0,
+    "El paquete de entrenamiento debe contener filas.");
+  const rejected = rows.findIndex(row => row?.provenance?.origin !== "project-original");
+  invariant(rejected === -1,
+    "COMPRENSIÓN-30 bloquea entrenamiento con corpus externo o fixtures sintéticos; " +
+    "solo admite datos originales del proyecto con procedencia verificada (fila " +
+    (rejected + 1) + ").");
+}
+
 function countBy(rows, selector) {
   return rows.reduce((result, row) => {
     const key = selector(row);
@@ -121,6 +136,7 @@ export async function trainNarrativeRelationsFromPrivatePackage({
     try { return JSON.parse(line); }
     catch { throw new SyntaxError("JSONL de pares inválido en la línea " + (index + 1) + "."); }
   });
+  assertComprehension30TrainingDataPolicy(rows);
   const training = rows.filter(row => row.provenance?.split === "train");
   const calibration = rows.filter(row => row.provenance?.split === "calibration");
   const evaluation = rows.filter(row => row.provenance?.split === "test");

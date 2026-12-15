@@ -15,6 +15,9 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
  const output=await mkdtemp(join(tmpdir(),"data30-neural-motor-test-"));
  try{const result=await runData30NeuralTraining({root:ROOT,documents,targetCatalog:targets,outputDirectory:output}),r=result.report;
   assert.equal(r.status,"experimental-trained-owned-original-corpus-only");assert.equal(r.sourceData.documentCount,1940);
+  assert.match(r.evaluationIdentity.testSplitFingerprint,/^[a-f0-9]{64}$/u);
+  assert.equal(r.evaluationIdentity.method,"sha256 of sorted held-out document IDs, exact locale tags and normalized text hashes");
+  assert.equal(r.evaluationIdentity.testDocuments,r.targetCoverage.test.documents);
   assert.equal(r.sourceData.humanAuthored,false);assert.equal(r.sourceData.thirdPartyContentUsed,false);
   assert.deepEqual(r.tokenizationReuse.encodedDocumentsBySplit,{
    train:r.targetCoverage.train.documents,validation:r.targetCoverage.validation.documents,test:r.targetCoverage.test.documents});

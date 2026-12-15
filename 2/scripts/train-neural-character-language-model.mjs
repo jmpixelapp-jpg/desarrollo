@@ -66,27 +66,7 @@ const externalPackagePath = process.env.COMPRENSION30_EXTERNAL_PACKAGE;
 
 function sha256(value) { return createHash("sha256").update(value, "utf8").digest("hex"); }
 
-function reportTrainingEpoch(phase, checkpoint) {
-  const epoch = checkpoint?.nextEpoch;
-  if (!Number.isSafeInteger(epoch) || epoch < 1) {
-    throw new Error("El progreso de entrenamiento requiere un checkpoint de época válido.");
-  }
-  console.log(JSON.stringify({
-    event: "data30-training-epoch",
-    phase,
-    completedEpoch: epoch,
-    checkpointSaved: true
-  }));
-}
-function reportTrainingStage(phase, training) {
-  console.log(JSON.stringify({
-    event: "data30-training-stage-complete",
-    phase,
-    documents: Number.isSafeInteger(training?.documents) ? training.documents : null,
-    samples: Number.isSafeInteger(training?.samples) ? training.samples : null,
-    completedEpochs: Number.isSafeInteger(training?.completedEpochs) ? training.completedEpochs : null
-  }));
-}
+import { reportTrainingEpoch, reportTrainingStage } from "./data30-training-progress.mjs";
 function summarizeMotValidationFailure(error) {
   const prefix = "se detectaron metadatos MOT no admitidos: ";
   if (typeof error?.message !== "string" || !error.message.startsWith(prefix)) return null;

@@ -4,6 +4,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
+  DEFAULT_PRIVATE_OUTPUT_ROOT,
   buildWikisourceBareUrl,
   buildWikisourceRevisionHtmlUrl,
   createPinnedSnapshotFetch,
@@ -42,6 +43,10 @@ const pages = [
     expectedTranscriptionLicenseId: "cc-by-sa-4.0"
   }
 ];
+
+test("default private Wikisource output remains inside Folder 2", () => {
+  assert.match(DEFAULT_PRIVATE_OUTPUT_ROOT.replaceAll("\\\\", "/"), /\/2\/\.private-training-corpus$/u);
+});
 
 const manifest = {
   schemaVersion: "1.0.0",

@@ -941,3 +941,11 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Un CI intermedio del commit `596c0ba` completó type-check, pero falló la suite con 2/3.090 pruebas: un test heredado esperaba entrenar un paquete externo y otro esperaba el mensaje antiguo de derechos. Los tests y el pipeline fueron corregidos en commits posteriores; el CI del HEAD corregido aún está pendiente de ejecución.
 - No se ejecutó entrenamiento con corpus externos, no se generó checkpoint externo y no se publicaron textos. El baseline propio DATA-77 no demuestra memoria entre capítulos: el registro anterior contabiliza cero ejemplos con continuidad y F1 de memoria 0.
 - El siguiente criterio técnico es ejecutar suite/build e integración sobre el HEAD corregido; después continuar el entrenamiento/evaluación del RNN únicamente cuando existan datos originales admitidos con continuidad real, manteniendo las particiones aisladas por obra.
+
+
+## 2026-12-15 — verificación posterior del endurecimiento de motores
+
+- CI Área 3 #49533873438, job #152504946908: **SUCCESS**; type-check, build y suite automatizada completados. La ejecución corresponde al HEAD con todos los cambios de código/test del endurecimiento. Los cambios posteriores solo actualizaron documentación de política.
+- Integración Área 2→3 #49533873493 y transversal #49533873313: **CANCELLED**; siguen sin verificar.
+- Workflow DATA-77 #49533520740: ejecución anterior a las correcciones de pruebas; la suite falló antes del paso de entrenamiento, por lo que entrenamiento/calibración/evaluación quedaron skipped. No hay checkpoint ni métricas nuevas en esta tanda.
+- README e índice operativo se reconciliaron con la adenda 2026-12-12: las admisiones históricas y el permiso transversal previo no habilitan contenido externo en Área 3. Solo consulta bibliográfica lícita; sin corpus externo como datos hasta revisión explícita del propietario.

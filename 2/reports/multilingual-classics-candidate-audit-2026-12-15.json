@@ -1,0 +1,295 @@
+{
+  "schemaVersion": "1.0.0",
+  "reportId": "DATA30-MULTILINGUAL-CLASSICS-CANDIDATE-AUDIT",
+  "status": "metadata-candidates-ready-rights-review-required",
+  "upstreamCommit": "9b46e42725b2a7409d057eed93498682a3801099",
+  "manifestGitBlobSha1": "0b9990527dbcce9a55ca2a84542506c7fc6aece5",
+  "candidateCount": 96,
+  "representedBaseLanguageCount": 27,
+  "representedBaseLanguages": [
+    "ar",
+    "bn",
+    "cs",
+    "de",
+    "el",
+    "en",
+    "es",
+    "fa",
+    "fr",
+    "he",
+    "hi",
+    "it",
+    "ja",
+    "ko",
+    "nl",
+    "no",
+    "pl",
+    "pt",
+    "ru",
+    "sv",
+    "ta",
+    "th",
+    "tr",
+    "uk",
+    "ur",
+    "vi",
+    "zh"
+  ],
+  "missingBaseLanguages": [
+    "id",
+    "ro",
+    "da"
+  ],
+  "representedExactTargetTagCount": 35,
+  "targetVariantCount": 97,
+  "uncoveredExactTargetTagCount": 62,
+  "uncoveredExactTargetTags": [
+    "ar-AE",
+    "ar-EG",
+    "ar-MA",
+    "ar-SA",
+    "bn-BD",
+    "bn-IN",
+    "cs-CZ",
+    "da",
+    "da-DK",
+    "de",
+    "de-CH",
+    "el-CY",
+    "el-GR",
+    "en",
+    "es",
+    "es-419",
+    "es-AR",
+    "fa-AF",
+    "fa-IR",
+    "fr",
+    "fr-BE",
+    "he-IL",
+    "hi-IN",
+    "id",
+    "id-ID",
+    "it-CH",
+    "it-IT",
+    "ja-JP",
+    "ko-KP",
+    "ko-KR",
+    "nb",
+    "nb-NO",
+    "nl-BE",
+    "nl-NL",
+    "nn",
+    "nn-NO",
+    "no-NO",
+    "pl-PL",
+    "pt",
+    "ro",
+    "ro-MD",
+    "ro-RO",
+    "ru-RU",
+    "ru-UA",
+    "sv-FI",
+    "sv-SE",
+    "ta-IN",
+    "ta-LK",
+    "ta-SG",
+    "th-TH",
+    "tr-TR",
+    "uk-UA",
+    "ur-IN",
+    "ur-PK",
+    "vi-VN",
+    "zh",
+    "zh-CN",
+    "zh-HK",
+    "zh-Hans-CN",
+    "zh-Hant-HK",
+    "zh-Hant-TW",
+    "zh-TW"
+  ],
+  "perLanguage": [
+    {
+      "baseLanguage": "en",
+      "targetTags": 5,
+      "candidateBooks": 7,
+      "coveredTags": 4
+    },
+    {
+      "baseLanguage": "zh",
+      "targetTags": 9,
+      "candidateBooks": 8,
+      "coveredTags": 2
+    },
+    {
+      "baseLanguage": "es",
+      "targetTags": 5,
+      "candidateBooks": 7,
+      "coveredTags": 2
+    },
+    {
+      "baseLanguage": "fr",
+      "targetTags": 4,
+      "candidateBooks": 5,
+      "coveredTags": 2
+    },
+    {
+      "baseLanguage": "de",
+      "targetTags": 4,
+      "candidateBooks": 6,
+      "coveredTags": 2
+    },
+    {
+      "baseLanguage": "ru",
+      "targetTags": 3,
+      "candidateBooks": 3,
+      "coveredTags": 1
+    },
+    {
+      "baseLanguage": "ja",
+      "targetTags": 2,
+      "candidateBooks": 5,
+      "coveredTags": 1
+    },
+    {
+      "baseLanguage": "pt",
+      "targetTags": 3,
+      "candidateBooks": 6,
+      "coveredTags": 2
+    },
+    {
+      "baseLanguage": "it",
+      "targetTags": 3,
+      "candidateBooks": 3,
+      "coveredTags": 1
+    },
+    {
+      "baseLanguage": "ar",
+      "targetTags": 5,
+      "candidateBooks": 3,
+      "coveredTags": 1
+    },
+    {
+      "baseLanguage": "ko",
+      "targetTags": 3,
+      "candidateBooks": 4,
+      "coveredTags": 1
+    },
+    {
+      "baseLanguage": "nl",
+      "targetTags": 3,
+      "candidateBooks": 2,
+      "coveredTags": 1
+    },
+    {
+      "baseLanguage": "hi",
+      "targetTags": 2,
+      "candidateBooks": 3,
+      "coveredTags": 1
+    },
+    {
+      "baseLanguage": "bn",
+      "targetTags": 3,
+      "candidateBooks": 3,
+      "coveredTags": 1
+    },
+    {
+      "baseLanguage": "ur",
+      "targetTags": 3,
+      "candidateBooks": 3,
+      "coveredTags": 1
+    },
+    {
+      "baseLanguage": "tr",
+      "targetTags": 2,
+      "candidateBooks": 1,
+      "coveredTags": 1
+    },
+    {
+      "baseLanguage": "pl",
+      "targetTags": 2,
+      "candidateBooks": 3,
+      "coveredTags": 1
+    },
+    {
+      "baseLanguage": "sv",
+      "targetTags": 3,
+      "candidateBooks": 2,
+      "coveredTags": 1
+    },
+    {
+      "baseLanguage": "fa",
+      "targetTags": 3,
+      "candidateBooks": 3,
+      "coveredTags": 1
+    },
+    {
+      "baseLanguage": "id",
+      "targetTags": 2,
+      "candidateBooks": 0,
+      "coveredTags": 0
+    },
+    {
+      "baseLanguage": "vi",
+      "targetTags": 2,
+      "candidateBooks": 3,
+      "coveredTags": 1
+    },
+    {
+      "baseLanguage": "el",
+      "targetTags": 3,
+      "candidateBooks": 1,
+      "coveredTags": 1
+    },
+    {
+      "baseLanguage": "he",
+      "targetTags": 2,
+      "candidateBooks": 3,
+      "coveredTags": 1
+    },
+    {
+      "baseLanguage": "uk",
+      "targetTags": 2,
+      "candidateBooks": 3,
+      "coveredTags": 1
+    },
+    {
+      "baseLanguage": "ro",
+      "targetTags": 3,
+      "candidateBooks": 0,
+      "coveredTags": 0
+    },
+    {
+      "baseLanguage": "cs",
+      "targetTags": 2,
+      "candidateBooks": 2,
+      "coveredTags": 1
+    },
+    {
+      "baseLanguage": "th",
+      "targetTags": 2,
+      "candidateBooks": 3,
+      "coveredTags": 1
+    },
+    {
+      "baseLanguage": "da",
+      "targetTags": 2,
+      "candidateBooks": 0,
+      "coveredTags": 0
+    },
+    {
+      "baseLanguage": "no",
+      "targetTags": 6,
+      "candidateBooks": 1,
+      "coveredTags": 1
+    },
+    {
+      "baseLanguage": "ta",
+      "targetTags": 4,
+      "candidateBooks": 3,
+      "coveredTags": 1
+    }
+  ],
+  "sourceTextDownloaded": false,
+  "trainingAuthorized": false,
+  "data30OwnedCorpusEffect": "none"
+}

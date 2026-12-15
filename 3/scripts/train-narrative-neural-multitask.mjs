@@ -270,6 +270,19 @@ const contextSamplingAblationTestByCandidate=candidateTestMetrics.map(candidate=
   testByLanguageVariant:Object.fromEntries(Object.entries(candidate.testMetrics.byLanguageVariant).map(([key,metric])=>
     [key,{examples:metric.examples,accuracy:metric.accuracy}]))
 }));
+const contextSamplingInputComparisonByCandidate=contextSamplingAblationTestByCandidate.map(candidate=>({
+  strategy:candidate.priorContextSamplingStrategy,
+  ...candidate.inputLevelContextSamplingComparison
+}));
+const contextSamplingHasEffectiveDifferences=contextSamplingInputComparisonByCandidate.length===2&&
+  contextSamplingInputComparisonByCandidate.every(item=>item.examplesWithPrior>0&&item.differingExamples>0);
+const contextSamplingAblationStatus=!contextSamplingExperimentEligible
+  ?"not-applicable-no-prior-context"
+  :contextSamplingInputComparisonByCandidate.length<2
+    ?"not-compared-single-candidate"
+    :contextSamplingHasEffectiveDifferences
+      ?"compared-effective-input-differences"
+      :"compared-no-effective-input-differences";
 // Build and train a separate recurrent retrieval model from ordered paragraphs
 // in DATA-77. It uses project-original weak labels only; test/calibration works
 // remain disjoint and are never used to update recurrent weights.
@@ -543,7 +556,9 @@ const report={
   continuityUnit:"ordered-paragraph-or-dialogue-turn-within-one-original-document",
   memoryRetrieval:memoryTrainingReport,
   contextSamplingAblationProtocol:{
-    status:contextSamplingExperimentEligible?"compared":"not-applicable-no-prior-context",
+    status:contextSamplingAblationStatus,
+    effectiveInputDifferencesObserved:contextSamplingHasEffectiveDifferences,
+    inputComparisonByCandidate:contextSamplingInputComparisonByCandidate,
     parameter:"priorContextSamplingStrategy",
     candidates:candidateContextSamplingProfiles.map(profile=>profile.priorContextSamplingStrategy),
     sharedSeed:3012026,

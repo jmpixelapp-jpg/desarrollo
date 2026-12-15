@@ -189,7 +189,8 @@ export function trainNarrativeNeuralJointMemory(
     epochs:retrievalConfig.epochs??8,
     encoderLearningRate:encoderConfig.learningRate??0.001,
     retrievalLearningRate:retrievalConfig.learningRate??0.005,
-    gradientClipNorm:encoderConfig.gradientClipNorm??5,seed:retrievalConfig.seed??301214
+    gradientClipNorm:encoderConfig.gradientClipNorm??5,
+    bpttTokens:encoderConfig.bpttTokens??256,seed:retrievalConfig.seed??301214
   });
   const encoder=trained.engine;
   const scoreWithUpdatedEncoder=(record:NarrativeNeuralJointMemoryRecord,fragment:NarrativeNeuralMemoryFragment):number=>{
@@ -274,7 +275,9 @@ export function trainNarrativeNeuralJointMemory(
     initialRetrievalTrainingLoss:trained.report.initialLoss,finalRetrievalTrainingLoss:trained.report.finalLoss,
     encoderUpdate:Object.freeze({sequences:training.length,supervisedStates:pairs.length,
       gradientClippedSteps:trained.report.gradientClippedSteps,meanGradientNorm:trained.report.meanGradientNorm,
-      maximumGradientNorm:trained.report.maximumGradientNorm}),
+      maximumGradientNorm:trained.report.maximumGradientNorm,bpttTokens:trained.report.bpttTokens,
+      sequenceTokenSteps:trained.report.sequenceTokenSteps,maximumSequenceTokens:trained.report.maximumSequenceTokens,
+      truncatedSequences:trained.report.truncatedSequences,estimatedOperations:trained.report.estimatedOperations}),
     baselineNoAnswerThreshold,finalNoAnswerThreshold:retrievalArtifact.noAnswerThreshold,
     baselineTest:Object.freeze({queries:test.length,negativeLogLikelihood:baselineLoss,...baselineQueryMetrics,labelQuality,goldEvaluation:false}),
     test:Object.freeze({queries:test.length,negativeLogLikelihood:finalLoss,...finalQueryMetrics,labelQuality,goldEvaluation:false}),

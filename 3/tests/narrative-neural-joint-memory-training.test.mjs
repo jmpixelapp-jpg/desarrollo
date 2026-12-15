@@ -49,7 +49,7 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   ];
   const result=trainNarrativeNeuralJointMemory(baseEncoder(),records,{
     retrieval:{epochs:8,learningRate:0.005,seed:301214,allowSyntheticTestData:true},
-    encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,allowSyntheticTestData:true}
+    encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:384,allowSyntheticTestData:true}
   });
   assert.equal(result.report.status,"joint-retrieval-to-encoder-bptt-completed");
   assert.equal(result.report.labelQuality,"synthetic-fixture");
@@ -66,6 +66,10 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(result.report.testQueries,1);
   assert.equal(result.report.encoderUpdate.sequences,8);
   assert.ok(result.report.encoderUpdate.supervisedStates>=16);
+  assert.equal(result.report.encoderUpdate.bpttTokens,384);
+  assert.ok(result.report.encoderUpdate.maximumSequenceTokens<=384);
+  assert.ok(result.report.encoderUpdate.sequenceTokenSteps>=result.report.encoderUpdate.supervisedStates);
+  assert.ok(result.report.encoderUpdate.estimatedOperations>0);
   assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
   assert.equal(result.retrieval.exportArtifact().encoderModelVersion,result.encoder.encoderModelVersion);
   const retrieved=result.retrieval.retrieve(result.encoder,"¿Dónde guarda Mara la llave de bronce?",[
@@ -97,6 +101,28 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(result.report.test.queries,1);
   assert.ok(Number.isFinite(result.report.pairedTestDelta.negativeLogLikelihood));
   assert.equal(result.report.test.queries,1);
+});
+
+test("honors BPTT horizons above 256 tokens and reports the actual recurrent path",()=>{
+  const history=Array.from({length:300},()=>"palabra").join(" ");
+  const pairs=[
+    {text:history+" Mara guarda la llave de bronce.",language:"es",variant:"es-ES",answer:true},
+    {text:history+" Luis cruza el puente junto al río.",language:"es",variant:"es-ES",answer:false}
+  ];
+  const extended=baseEncoder().trainMemoryPairAdapter(pairs,{
+    epochs:1,encoderLearningRate:0.0001,retrievalLearningRate:0.001,gradientClipNorm:5,bpttTokens:512,seed:301217
+  });
+  assert.equal(extended.report.bpttTokens,512);
+  assert.ok(extended.report.maximumSequenceTokens>256);
+  assert.equal(extended.report.truncatedSequences,0);
+  assert.ok(extended.report.sequenceTokenSteps>512);
+  assert.ok(extended.report.estimatedOperations>0);
+
+  const bounded=baseEncoder().trainMemoryPairAdapter(pairs,{
+    epochs:1,encoderLearningRate:0.0001,retrievalLearningRate:0.001,gradientClipNorm:5,bpttTokens:64,seed:301217
+  });
+  assert.equal(bounded.report.maximumSequenceTokens,64);
+  assert.equal(bounded.report.truncatedSequences,2);
 });
 test("joint retrieval training rejects external corpus without rights evidence",()=>{
   const records=[

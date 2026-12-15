@@ -89,6 +89,12 @@ jobs:
               report.memoryRetrieval.trainingPositiveQueries < 1 ||
               report.memoryRetrieval.trainingPairExamples < 4 ||
               report.memoryRetrieval.encoderUpdate?.supervisedStates !== report.memoryRetrieval.trainingPairExamples ||
+              report.memoryRetrieval.encoderUpdate?.bpttTokens !== report.memoryRetrieval.trainingConfig?.bpttTokens ||
+              !Number.isSafeInteger(report.memoryRetrieval.encoderUpdate?.bpttTokens) ||
+              report.memoryRetrieval.encoderUpdate?.maximumSequenceTokens > report.memoryRetrieval.encoderUpdate?.bpttTokens ||
+              report.memoryRetrieval.encoderUpdate?.sequenceTokenSteps < report.memoryRetrieval.trainingPairExamples ||
+              !Number.isSafeInteger(report.memoryRetrieval.encoderUpdate?.estimatedOperations) ||
+              report.memoryRetrieval.encoderUpdate?.estimatedOperations > 1500000000 ||
               !Number.isFinite(report.memoryRetrieval.noAnswerThreshold) ||
               !Number.isFinite(report.memoryRetrieval.test?.negativeLogLikelihood) ||
               !Number.isFinite(report.memoryRetrieval.test?.queryAccuracy) ||

@@ -39,3 +39,14 @@ test("regional source records cannot claim downloaded or training-authorized tex
  const changedId=structuredClone(ctx);changedId.regional.sourceLeads.find(x=>x.sourceId==="wikimedia-wikisource-azab-dan-sengsara").sourceTextDownloaded=true;
  assert.throws(()=>auditRegionalLiterarySourceLeads(changedId),/not-downloaded state is invalid/u);
 });
+
+test("ELTeC header review finds an additional date and authorizes five works only for private acquisition",async()=>{
+ const report=auditRegionalLiterarySourceLeads(await context());
+ const catalog=JSON.parse(await readFile(resolve(DATA,"eltec-rom-metadata-candidate-catalog-2026-12-15.json"),"utf8"));
+ assert.equal(catalog.discovery.headerReviewFileCount,8);assert.equal(catalog.discovery.additionalTeiHeaderDeathYears,1);
+ assert.equal(catalog.discovery.independentlyVerifiedAuthorDeathYears,8);assert.equal(catalog.discovery.acquisitionApprovedWorks,5);
+ assert.equal(catalog.discovery.fullTextPersistedToProject,false);assert.equal(report.sourceCounts.eltecFormalReleaseWorks,95);
+ const slavici=catalog.candidates.find(x=>x.candidateId==="eltec-rom:ROM073");assert.equal(slavici.authorDeathYear,1925);
+ assert.equal(slavici.acquisitionAuthorized,true);
+ const spiru=catalog.candidates.find(x=>x.candidateId==="eltec-rom:ROM047");assert.equal(spiru.acquisitionAuthorized,false);
+});

@@ -32,7 +32,17 @@
     "missingAuthorDeathYears": 92,
     "formalReleaseWordCount": 5617353,
     "sourceTextDownloaded": false,
-    "trainingAuthorized": false
+    "trainingAuthorized": false,
+    "additionalTeiHeaderDeathYears": 1,
+    "candidateAuthorDeathYearsAfterHeaderReview": 9,
+    "independentlyVerifiedAuthorDeathYears": 8,
+    "unresolvedKnownAuthorDeathYears": 1,
+    "unreviewedMissingMetadataDeathYears": 91,
+    "headerReviewFileCount": 8,
+    "sourceTextFetchedTransientlyForHeaderReview": true,
+    "fullTextPersistedToProject": false,
+    "acquisitionApprovedWorks": 5,
+    "acquisitionHeldReviewedWorks": 3
   },
   "rightsPolicy": {
     "jurisdictionForNextReview": "Brazil",
@@ -346,7 +356,35 @@
       "upstreamProvenance": null,
       "sourceUrl": "https://github.com/COST-ELTeC/ELTeC-rom/blob/d88f336cbe1606d804621f8c7a5d5eb7b1e3176d/level1/ROM045.xml",
       "trainingDecision": "hold-brazil-per-work-rights-and-edition-review",
-      "trainingAuthorized": false
+      "trainingAuthorized": false,
+      "teiHeaderReview": {
+        "sourceGitBlobSha1": "140fdbd48fcbb2661c8aae26e9ce8759eb5c3f33",
+        "fileBytes": 886009,
+        "headerAuthorLifeDates": "N. Filimon (1819-1865)",
+        "printSourceYear": 1942,
+        "sourceEditionType": "printSource",
+        "sourceEditionPlace": "Craiova",
+        "sourceEditionPublisher": "Scrisul românesc",
+        "firstEditionYear": 1863,
+        "titleToken": "CIOCOII VECHI",
+        "markupLicense": "CC-BY-4.0",
+        "headerOnlyMetadataExtracted": true,
+        "sourceTextFetchedTransiently": true,
+        "fullTextPersistedToProject": false,
+        "reviewDate": "2026-12-15",
+        "editorialContributor": "Nicolae Cartojan",
+        "editorDeathYear": 1944,
+        "editorEvidenceUrl": "https://galeriaportretelor.ro/item/nicolae-cartojan/"
+      },
+      "authorDeathYearIndependentReview": {
+        "status": "verified",
+        "evidenceUrl": "https://www.enciklopedija.hr/clanak/filimon-nicolae",
+        "deathYear": 1865
+      },
+      "acquisitionDecision": "approved-for-private-acquisition",
+      "acquisitionAuthorized": true,
+      "brazilPublicDomainSince": 2015,
+      "rightsReviewStatus": "assistant-AI-reviewed; author term and historical edition layer reviewed; CC BY 4.0 attribution required"
     },
     {
       "candidateId": "eltec-rom:ROM018",
@@ -392,7 +430,31 @@
       "upstreamProvenance": "Digital Humanities Laboratory (UAIC)",
       "sourceUrl": "https://github.com/COST-ELTeC/ELTeC-rom/blob/d88f336cbe1606d804621f8c7a5d5eb7b1e3176d/level1/ROM067.xml",
       "trainingDecision": "hold-brazil-per-work-rights-and-edition-review",
-      "trainingAuthorized": false
+      "trainingAuthorized": false,
+      "teiHeaderReview": {
+        "sourceGitBlobSha1": "0965bce8fd761eb3fc0c6d442a3b9a614951a088",
+        "fileBytes": 159960,
+        "headerAuthorLifeDates": "Bogdan Petriceicu Hasdeu (1838-1907)",
+        "printSourceYear": null,
+        "sourceEditionType": null,
+        "sourceEditionPlace": null,
+        "sourceEditionPublisher": null,
+        "firstEditionYear": null,
+        "titleToken": "Ursita",
+        "markupLicense": "CC-BY-4.0",
+        "headerOnlyMetadataExtracted": true,
+        "sourceTextFetchedTransiently": true,
+        "fullTextPersistedToProject": false,
+        "reviewDate": "2026-12-15"
+      },
+      "authorDeathYearIndependentReview": {
+        "status": "verified",
+        "evidenceUrl": "https://mnl.md/2023/02/26/bogdan-petriceicu-hasdeu-185-de-ani-de-la-nastere/",
+        "deathYear": 1907
+      },
+      "acquisitionDecision": "hold-edition-lineage-not-identified",
+      "acquisitionAuthorized": false,
+      "rightsReviewStatus": "held-pending-edition-or-editorial-layer-review"
     },
     {
       "candidateId": "eltec-rom:ROM013",
@@ -461,7 +523,31 @@
       "upstreamProvenance": null,
       "sourceUrl": "https://github.com/COST-ELTeC/ELTeC-rom/blob/d88f336cbe1606d804621f8c7a5d5eb7b1e3176d/level1/ROM003.xml",
       "trainingDecision": "hold-brazil-per-work-rights-and-edition-review",
-      "trainingAuthorized": false
+      "trainingAuthorized": false,
+      "teiHeaderReview": {
+        "sourceGitBlobSha1": "254db99e56e4a51f67e12656af80564f8e890b6e",
+        "fileBytes": 224182,
+        "headerAuthorLifeDates": "Mihai Eminescu (1850-1889)",
+        "printSourceYear": 1977,
+        "sourceEditionType": "printSource",
+        "sourceEditionPlace": "București",
+        "sourceEditionPublisher": "Academia Republicii Socialiste România",
+        "firstEditionYear": 1870,
+        "titleToken": "Geniu Pustiu",
+        "markupLicense": "CC-BY-4.0",
+        "headerOnlyMetadataExtracted": true,
+        "sourceTextFetchedTransiently": true,
+        "fullTextPersistedToProject": false,
+        "reviewDate": "2026-12-15"
+      },
+      "authorDeathYearIndependentReview": {
+        "status": "verified",
+        "evidenceUrl": "https://agerpres.ro/documentare/2024/06/15/documentar-135-ani-de-la-moartea-poetului-national-al-romanilor-mihai-eminescu-15-iunie--1313381",
+        "deathYear": 1889
+      },
+      "acquisitionDecision": "hold-modern-1977-print-edition",
+      "acquisitionAuthorized": false,
+      "rightsReviewStatus": "held-pending-edition-or-editorial-layer-review"
     },
     {
       "candidateId": "eltec-rom:ROM098",
@@ -599,7 +685,32 @@
       "upstreamProvenance": null,
       "sourceUrl": "https://github.com/COST-ELTeC/ELTeC-rom/blob/d88f336cbe1606d804621f8c7a5d5eb7b1e3176d/level1/ROM044.xml",
       "trainingDecision": "hold-brazil-per-work-rights-and-edition-review",
-      "trainingAuthorized": false
+      "trainingAuthorized": false,
+      "teiHeaderReview": {
+        "sourceGitBlobSha1": "3842b89b5a9b2c29c2d840cd8ec861dde80cecbd",
+        "fileBytes": 389723,
+        "headerAuthorLifeDates": "Alessandru Pelimon (1822-1881)",
+        "printSourceYear": 1873,
+        "sourceEditionType": "firstEdition",
+        "sourceEditionPlace": "Bucharest",
+        "sourceEditionPublisher": "TIPOGRAPHIA NAŢIONALE ANTRE. C. N. RADULESCU",
+        "firstEditionYear": 1873,
+        "titleToken": "Unu funcționaru",
+        "markupLicense": "CC-BY-4.0",
+        "headerOnlyMetadataExtracted": true,
+        "sourceTextFetchedTransiently": true,
+        "fullTextPersistedToProject": false,
+        "reviewDate": "2026-12-15"
+      },
+      "authorDeathYearIndependentReview": {
+        "status": "verified",
+        "evidenceUrl": "https://www.clrm.unifi.it/index.php?func=viewpage&module=CMpro&newlang=ron&pageid=521",
+        "deathYear": 1881
+      },
+      "acquisitionDecision": "approved-for-private-acquisition",
+      "acquisitionAuthorized": true,
+      "brazilPublicDomainSince": 1952,
+      "rightsReviewStatus": "assistant-AI-reviewed; author term and historical edition layer reviewed; CC BY 4.0 attribution required"
     },
     {
       "candidateId": "eltec-rom:ROM089",
@@ -1174,7 +1285,31 @@
       "upstreamProvenance": null,
       "sourceUrl": "https://github.com/COST-ELTeC/ELTeC-rom/blob/d88f336cbe1606d804621f8c7a5d5eb7b1e3176d/level1/ROM063.xml",
       "trainingDecision": "hold-brazil-per-work-rights-and-edition-review",
-      "trainingAuthorized": false
+      "trainingAuthorized": false,
+      "teiHeaderReview": {
+        "sourceGitBlobSha1": "e0ee60835ce6efa6dd1bd19b133c9afa6831acd2",
+        "fileBytes": 471535,
+        "headerAuthorLifeDates": "Alexandru Antemireanu (1877-1910)",
+        "printSourceYear": 1937,
+        "sourceEditionType": "printSource",
+        "sourceEditionPlace": "Bucharest",
+        "sourceEditionPublisher": "Editura Ziarului UNIVERSUL",
+        "firstEditionYear": 1898,
+        "titleToken": "Căpitan Costache",
+        "markupLicense": "CC-BY-4.0",
+        "headerOnlyMetadataExtracted": true,
+        "sourceTextFetchedTransiently": true,
+        "fullTextPersistedToProject": false,
+        "reviewDate": "2026-12-15"
+      },
+      "authorDeathYearIndependentReview": {
+        "status": "verified",
+        "evidenceUrl": "https://bibgtkneamt.ebibliophil.ro/d.php?l=bjn_junimea_literara_anul7_-nr9_1910-pdf-rdtnj9p3#page=16",
+        "deathYear": 1910
+      },
+      "acquisitionDecision": "hold-1937-edition-editorial-layer-not-resolved",
+      "acquisitionAuthorized": false,
+      "rightsReviewStatus": "held-pending-edition-or-editorial-layer-review"
     },
     {
       "candidateId": "eltec-rom:ROM026",
@@ -1312,7 +1447,33 @@
       "upstreamProvenance": null,
       "sourceUrl": "https://github.com/COST-ELTeC/ELTeC-rom/blob/d88f336cbe1606d804621f8c7a5d5eb7b1e3176d/level1/ROM036.xml",
       "trainingDecision": "hold-brazil-per-work-rights-and-edition-review",
-      "trainingAuthorized": false
+      "trainingAuthorized": false,
+      "teiHeaderReview": {
+        "sourceGitBlobSha1": "c1f35d63f6cf6f4eda070a7e181ba9043e6656be",
+        "fileBytes": 300750,
+        "headerAuthorLifeDates": "Eugenia Ianculescu-de Reus (1866-1938)",
+        "printSourceYear": 1902,
+        "sourceEditionType": "firstEdition",
+        "sourceEditionPlace": "Bucuresci",
+        "sourceEditionPublisher": "TIPOGRAFIA «SPERANŢA» STR. BISERICA ENEI 1",
+        "firstEditionYear": 1902,
+        "titleToken": "Voinţă. Roman",
+        "markupLicense": "CC-BY-4.0",
+        "headerOnlyMetadataExtracted": true,
+        "sourceTextFetchedTransiently": true,
+        "fullTextPersistedToProject": false,
+        "reviewDate": "2026-12-15"
+      },
+      "authorDeathYearIndependentReview": {
+        "status": "verified",
+        "evidenceUrl": "https://old.biblacad.ro/bnr/brmautori.php?aut=i&limit=30&page=60",
+        "deathYear": 1938,
+        "birthYearDiscrepancy": "ELTeC header 1866; Biblioteca Academiei Române records 1865; death year 1938 agrees."
+      },
+      "acquisitionDecision": "approved-for-private-acquisition",
+      "acquisitionAuthorized": true,
+      "brazilPublicDomainSince": 2009,
+      "rightsReviewStatus": "assistant-AI-reviewed; author term and historical edition layer reviewed; CC BY 4.0 attribution required"
     },
     {
       "candidateId": "eltec-rom:ROM038",
@@ -1404,7 +1565,14 @@
       "upstreamProvenance": null,
       "sourceUrl": "https://github.com/COST-ELTeC/ELTeC-rom/blob/d88f336cbe1606d804621f8c7a5d5eb7b1e3176d/level1/ROM047.xml",
       "trainingDecision": "hold-brazil-per-work-rights-and-edition-review",
-      "trainingAuthorized": false
+      "trainingAuthorized": false,
+      "authorDeathYearIndependentReview": {
+        "status": "unresolved-conflicting-biographical-lead",
+        "evidenceUrl": "https://www.bibliotecadeva.ro/periodice/romlit/1969/10/romania_literara_1969_10_40.pdf#page=12",
+        "note": "ELTeC metadata lists 1864–1904; a separate Romanian literary-history article reports birth in 1872 and does not corroborate the 1904 death."
+      },
+      "acquisitionAuthorized": false,
+      "acquisitionDecision": "hold-author-death-year-conflict"
     },
     {
       "candidateId": "eltec-rom:ROM094",
@@ -1726,7 +1894,32 @@
       "upstreamProvenance": "Editura Librăriei Școalelor C. Sfetea",
       "sourceUrl": "https://github.com/COST-ELTeC/ELTeC-rom/blob/d88f336cbe1606d804621f8c7a5d5eb7b1e3176d/level1/ROM004.xml",
       "trainingDecision": "hold-brazil-per-work-rights-and-edition-review",
-      "trainingAuthorized": false
+      "trainingAuthorized": false,
+      "teiHeaderReview": {
+        "sourceGitBlobSha1": "bbb5a7a42f642feaa8a55b0bea540418c16dd9dc",
+        "fileBytes": 828522,
+        "headerAuthorLifeDates": "Bucura Dumbravă (1868-1926)",
+        "printSourceYear": 1919,
+        "sourceEditionType": "digitalSource",
+        "sourceEditionPlace": "Bucharest",
+        "sourceEditionPublisher": "Editura Librăriei Școalelor C. Sfetea",
+        "firstEditionYear": 1908,
+        "titleToken": "Haiducul",
+        "markupLicense": "CC-BY-4.0",
+        "headerOnlyMetadataExtracted": true,
+        "sourceTextFetchedTransiently": true,
+        "fullTextPersistedToProject": false,
+        "reviewDate": "2026-12-15"
+      },
+      "authorDeathYearIndependentReview": {
+        "status": "verified",
+        "evidenceUrl": "https://agerpres.ro/comunicate/2026/01/26/comunicat-de-presa---arhivele-nationale-ale-romaniei--1522129",
+        "deathYear": 1926
+      },
+      "acquisitionDecision": "approved-for-private-acquisition",
+      "acquisitionAuthorized": true,
+      "brazilPublicDomainSince": 1997,
+      "rightsReviewStatus": "assistant-AI-reviewed; author term and historical edition layer reviewed; CC BY 4.0 attribution required"
     },
     {
       "candidateId": "eltec-rom:ROM090",
@@ -2172,8 +2365,8 @@
       "title": "Din două lumi. Narațiune",
       "author": "Slavici, Ioan",
       "authorBirthYear": 1848,
-      "authorDeathYear": null,
-      "authorDeathYearEvidenceStatus": "missing-in-upstream-metadata",
+      "authorDeathYear": 1925,
+      "authorDeathYearEvidenceStatus": "present-in-tei-header",
       "referenceYear": 1920,
       "firstEditionYear": 1920,
       "printEditionYear": 1920,
@@ -2186,7 +2379,32 @@
       "upstreamProvenance": null,
       "sourceUrl": "https://github.com/COST-ELTeC/ELTeC-rom/blob/d88f336cbe1606d804621f8c7a5d5eb7b1e3176d/level1/ROM073.xml",
       "trainingDecision": "hold-brazil-per-work-rights-and-edition-review",
-      "trainingAuthorized": false
+      "trainingAuthorized": false,
+      "teiHeaderReview": {
+        "sourceGitBlobSha1": "95bcddb9fd5db6f2590490594b08648b5e4ccb2b",
+        "fileBytes": 441257,
+        "headerAuthorLifeDates": "Ioan Slavici (1848-1925)",
+        "printSourceYear": 1920,
+        "sourceEditionType": "printSource",
+        "sourceEditionPlace": "București",
+        "sourceEditionPublisher": "Editura Librăriei SOCEC and Co, Societate Anonimă",
+        "firstEditionYear": 1920,
+        "titleToken": "Din două lumi",
+        "markupLicense": "CC-BY-4.0",
+        "headerOnlyMetadataExtracted": true,
+        "sourceTextFetchedTransiently": true,
+        "fullTextPersistedToProject": false,
+        "reviewDate": "2026-12-15"
+      },
+      "authorDeathYearIndependentReview": {
+        "status": "verified",
+        "evidenceUrl": "https://agerpres.ro/documentare/2023/01/18/o-personalitate-pe-zi-scriitorul-ioan-slavici--1044443",
+        "deathYear": 1925
+      },
+      "acquisitionDecision": "approved-for-private-acquisition",
+      "acquisitionAuthorized": true,
+      "brazilPublicDomainSince": 1996,
+      "rightsReviewStatus": "assistant-AI-reviewed; author term and historical edition layer reviewed; CC BY 4.0 attribution required"
     },
     {
       "candidateId": "eltec-rom:ROM021",

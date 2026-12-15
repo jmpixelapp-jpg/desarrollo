@@ -96,5 +96,14 @@
   "ownedCorpusEffect": "none",
   "danishAdlRightsMark": "PDM-1.0",
   "danishAdlArchive": "public_domain_adl_dataset.zip",
-  "commonVoiceV27Candidates": 0
+  "commonVoiceV27Candidates": 0,
+  "eltecAdditionalTeiHeaderDeathYears": 1,
+  "eltecIndependentlyVerifiedAuthorDeathYears": 8,
+  "eltecUnresolvedKnownAuthorDeathYears": 1,
+  "eltecUnreviewedMissingAuthorDeathYears": 91,
+  "eltecAcquisitionApprovedWorks": 5,
+  "eltecAcquisitionHeldReviewedWorks": 3,
+  "eltecHeaderReviewFileCount": 8,
+  "sourceTextFetchedTransientlyForHeaderReview": true,
+  "fullTextPersistedToProject": false
 }

@@ -40,7 +40,16 @@
       "sourceTextDownloaded": false,
       "trainingAuthorized": false,
       "reviewStatus": "metadata-pinned-awaiting-Brazil-per-work-review",
-      "note": "95 files are in formal v0.9.0; five more exist only in the pinned master snapshot. Eight of 100 metadata rows provide author death years; 92 do not."
+      "note": "95 files are in formal v0.9.0; five more exist only in the pinned master snapshot. Eight of 100 metadata rows provide author death years; 92 do not.",
+      "headerReviewFileCount": 8,
+      "additionalTeiHeaderDeathYears": 1,
+      "independentlyVerifiedAuthorDeathYears": 8,
+      "unresolvedKnownDeathYears": 1,
+      "unreviewedMissingMetadataDeathYears": 91,
+      "acquisitionApprovedWorks": 5,
+      "acquisitionHeldReviewedWorks": 3,
+      "sourceTextFetchedTransientlyForHeaderReview": true,
+      "fullTextPersistedToProject": false
     },
     {
       "sourceId": "royal-danish-library-adl",
@@ -217,5 +226,7 @@
   },
   "sourceTextDownloaded": false,
   "trainingAuthorized": false,
-  "ownedCorpusEffect": "none"
+  "ownedCorpusEffect": "none",
+  "sourceTextFetchedTransientlyForHeaderReview": true,
+  "fullTextPersistedToProject": false
 }

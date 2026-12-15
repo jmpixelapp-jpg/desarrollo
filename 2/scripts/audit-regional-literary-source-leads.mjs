@@ -25,10 +25,10 @@ export function auditRegionalLiterarySourceLeads({regional,eltec,multilingualCla
   "Indonesian source lead does not match the reviewed Wikisource manifest record.");
  invariant(ro.baseLanguage==="ro"&&ro.languageTag==="ro"&&allowed.has("ro")&&ro.formalReleaseTag==="v0.9.0"&&
   ro.formalReleaseWorks===95&&ro.masterSnapshotFiles===100&&ro.masterOnlyFiles===5&&ro.knownAuthorDeathYears===8&&
-  ro.unknownAuthorDeathYears===92&&ro.sourceTextDownloaded===false&&ro.trainingAuthorized===false&&
+  ro.unknownAuthorDeathYears===92&&ro.headerReviewFileCount===8&&ro.additionalTeiHeaderDeathYears===1&&ro.independentlyVerifiedAuthorDeathYears===8&&ro.unresolvedKnownDeathYears===1&&ro.unreviewedMissingMetadataDeathYears===91&&ro.acquisitionApprovedWorks===5&&ro.acquisitionHeldReviewedWorks===3&&ro.sourceTextFetchedTransientlyForHeaderReview===true&&ro.fullTextPersistedToProject===false&&ro.sourceTextDownloaded===false&&ro.trainingAuthorized===false&&
   ro.reviewStatus==="metadata-pinned-awaiting-Brazil-per-work-review","Romanian ELTeC-Rom lead must remain metadata-only and rights-held.");
  invariant(eltec.discovery?.candidateCount===100&&eltec.discovery?.formalReleaseCount===95&&eltec.discovery?.masterOnlyCount===5&&
-  eltec.discovery?.knownAuthorDeathYears===8&&eltec.discovery?.missingAuthorDeathYears===92&&
+  eltec.discovery?.knownAuthorDeathYears===8&&eltec.discovery?.missingAuthorDeathYears===92&&eltec.discovery?.additionalTeiHeaderDeathYears===1&&eltec.discovery?.candidateAuthorDeathYearsAfterHeaderReview===9&&eltec.discovery?.independentlyVerifiedAuthorDeathYears===8&&eltec.discovery?.unresolvedKnownAuthorDeathYears===1&&eltec.discovery?.unreviewedMissingMetadataDeathYears===91&&eltec.discovery?.headerReviewFileCount===8&&eltec.discovery?.sourceTextFetchedTransientlyForHeaderReview===true&&eltec.discovery?.fullTextPersistedToProject===false&&eltec.discovery?.acquisitionApprovedWorks===5&&
   eltec.discovery?.formalReleaseWordCount===5617353&&eltec.discovery?.sourceTextDownloaded===false&&eltec.discovery?.trainingAuthorized===false,
   "ELTeC-Rom aggregate metadata does not reconcile.");
  invariant(eltec.upstream?.textualMarkupLicense==="CC-BY-4.0"&&eltec.upstream?.workRightsJurisdiction==="not specified in the collection README"&&
@@ -53,7 +53,7 @@ export function auditRegionalLiterarySourceLeads({regional,eltec,multilingualCla
   else{invariant(c.releaseStatus==="master-only-not-in-v0.9.0-formal-release"&&c.sourceCommit===master&&
    c.trainingDecision==="hold-unreleased-master-snapshot-and-brazil-rights-review",where+" is an unrecognized master-only record.");masterOnly++;}
  }
- invariant(ids.size===100&&formal===95&&masterOnly===5&&known===8&&words===5617353,"ELTeC-Rom file inventory, release split, author dates or word count do not reconcile.");
+ invariant(ids.size===100&&formal===95&&masterOnly===5&&known===9&&words===5617353,"ELTeC-Rom file inventory, release split, author dates or word count do not reconcile.");
  invariant(da.baseLanguage==="da"&&da.languageTag==="da"&&allowed.has("da")&&da.workCount===156&&da.authorCount===78&&
   JSON.stringify(da.publicationYearRange)==="[1851,1945]"&&da.format==="TEI P5"&&da.perWorkMetadataPinned===false&&
   da.licenseId===null&&da.rightsMark==="PDM-1.0"&&da.rightsMarkUrl==="http://creativecommons.org/publicdomain/mark/1.0/"&&da.sourceTextDownloaded===false&&da.trainingAuthorized===false&&
@@ -67,7 +67,7 @@ export function auditRegionalLiterarySourceLeads({regional,eltec,multilingualCla
  const uncovered=targetCatalog.targets.map(x=>x.languageTag).filter(x=>!coveredTags.has(x));
  invariant(missing.length===0&&coveredBase.size===30&&coveredTags.size===38&&uncovered.length===59,
   "regional source union no longer reconciles to 30/30 base languages and 38/97 exact tags.");
- invariant(regional.sourceTextDownloaded===false&&regional.trainingAuthorized===false&&regional.ownedCorpusEffect==="none",
+ invariant(regional.sourceTextDownloaded===false&&regional.sourceTextFetchedTransientlyForHeaderReview===true&&regional.fullTextPersistedToProject===false&&regional.trainingAuthorized===false&&regional.ownedCorpusEffect==="none",
   "regional discovery must not claim text acquisition, training or owned-corpus admission.");
  return {schemaVersion:"1.0.0",reportId:"DATA30-REGIONAL-LITERARY-SOURCE-LEAD-AUDIT",
   status:"30-base-languages-have-at-least-one-source-lead;-variant-coverage-incomplete",

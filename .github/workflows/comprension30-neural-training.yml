@@ -87,6 +87,11 @@ jobs:
                 value !== report.selectedHyperparameters.classLossWeightExponent) ||
               report.classLossWeighting?.maxRatio !== 50 ||
               report.hyperparameterSelectionObjective !== "macro positive-class F2 and positive recall primary; macro balanced accuracy, balanced F1, macro F1, task accuracy and micro accuracy safeguards; calibration-only" ||
+              report.hyperparameterSearchDimensions?.selectionSplit !== "calibration" ||
+              report.hyperparameterSearchDimensions?.evaluationUsedForSelection !== false ||
+              report.hyperparameterSearchDimensions?.sharedSeed !== 3012026 ||
+              report.hyperparameterSearchDimensions?.classLossWeightExponents?.join(",") !== "0.5,0.85" ||
+              report.classLossWeighting?.candidateExponents?.join(",") !== "0.5,0.85" ||
               report.decisionThresholdCalibration?.method !== "per-task calibration-only recall-aware F2; macro-F1 and balanced accuracy safeguards; ties prefer recall" ||
               !report.memoryRetrieval || report.memoryRetrieval.status !== "joint-retrieval-to-encoder-bptt-completed" ||
               report.memoryRetrieval.runtimeArtifactCompatibility !== true ||

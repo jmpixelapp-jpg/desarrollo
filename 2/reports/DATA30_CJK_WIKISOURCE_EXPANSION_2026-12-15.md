@@ -90,4 +90,4 @@ La prueba automatizada `resumes pinned pages from private hash-verified checkpoi
 - Suite adicional de integración lingüística: 1.580 pruebas aprobadas, 0 fallos.
 - Integración narrativa áreas 2–3: aprobada.
 - Integración contractual áreas 1–2–3: aprobada.
-- Entrenamiento con la versión de 51 páginas: pendiente de completar adquisición y recibo del optimizador. No se declara consumo real de Wikisource ni mejora de métricas hasta validar el recibo y la evaluación independiente de 30 idiomas/97 variantes.
+- Primera adquisición ejecutada: 51/51 páginas preparadas en 30 idiomas; licencias de transcripción verificadas: 50 CC BY-SA 4.0 y 1 CC BY-SA 3.0. El primer intento no llegó al optimizador porque el directorio privado quedó fuera de `2/`; se corrigió la ruta predeterminada. La nueva ejecución con salida dentro de `2/.private-training-corpus` y checkpoints está en curso. Todavía no se declara consumo real de Wikisource ni mejora de métricas hasta validar el recibo del optimizador y la evaluación independiente de 30 idiomas/97 variantes.

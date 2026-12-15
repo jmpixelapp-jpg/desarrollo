@@ -267,13 +267,13 @@ test("joint memory training rejects future fragments, duplicate candidates and u
   assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),future,{
     retrieval:{epochs:2,allowSyntheticTestData:true},
     encoder:{bpttTokens:256,allowSyntheticTestData:true}
-  }),/anteriores a la consulta/u);
+  }),/de la misma obra deben preceder a la consulta/u);
   const duplicate=makeRecords();
   duplicate[0].fragments[1].fragmentId=duplicate[0].fragments[0].fragmentId;
   assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),duplicate,{
     retrieval:{epochs:2,allowSyntheticTestData:true},
     encoder:{bpttTokens:256,allowSyntheticTestData:true}
-  }),/anteriores a la consulta/u);
+  }),/de la misma obra deben preceder a la consulta/u);
   const locale=makeRecords();
   locale[0].variant="es-ES-x-unreviewed";
   assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),locale,{

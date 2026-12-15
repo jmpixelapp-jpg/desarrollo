@@ -67,3 +67,18 @@ La suite de Folder 2 pasó en el workflow `49589491707` para el commit `f5d0c53c
 **Validación anterior completada:** workflow [49589491707](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49589491707), conclusión `success`, commit validado `f5d0c53c81cc37ea79d803ab05826d4922d82a87`.
 
 La prueba de integración exige ahora la presencia de ambos archivos `data30-subword-*-epochs.json` junto con tokenizer, modelos finales e informe. La comprobación anterior ya verificaba que la segunda invocación recupera las épocas completas y conserva idénticos los historiales de pérdida. El nuevo assert de persistencia se ejecuta en el siguiente workflow del commit de prueba; no se considera aprobado hasta que esa ejecución finalice.
+
+
+## DATA-192 — corrección de regresión de CI en fixture BPE
+
+**Fecha:** 15 de diciembre de 2026  
+**Rama:** `data30/repair-neural-subword-ci-20261215`  
+**Base inspeccionada:** `7177ee4ab9fa378e341016c82d105368e7677d75`
+
+La suite de Área 2 detectó que el test `DATA-30 only requires source-family admission when family balancing is enabled` construía un tokenizador con `maxVocabulary: 100`, mientras que el contrato actual de `trainMultilingualSubwordTokenizer` exige un mínimo de 300. El fallo ocurría antes de alcanzar las aserciones de admisión de familias de fuentes; no indicaba un defecto en el balanceador.
+
+Se actualizó únicamente ese fixture a `maxVocabulary: 300`, manteniendo el caso sin clasificar, la prueba de entrenamiento sin balanceo y la expectativa de rechazo cuando el balanceo por familias sí está activado.
+
+**Evidencia previa:** en el workflow Área 2→3 `49614033274`, 3.074 pruebas pasaron y falló una prueba por el parámetro obsoleto. La corrección requiere nueva CI sobre esta rama; hasta que termine, el arreglo queda **pendiente de validación**.
+
+**Alcance:** no cambia corpus, pesos, entrenamiento, licencias, gates ni admisión a producto. No se declara mejora neuronal por corregir una fixture.

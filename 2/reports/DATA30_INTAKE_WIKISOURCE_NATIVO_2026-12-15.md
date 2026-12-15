@@ -90,6 +90,10 @@ Se corrigió en `scripts/run-wikisource-pinned-public-seed.mjs` el campo de reto
 - Un manifiesto ausente/malformado, un staging corrupto o un registro no admitido se contabiliza como fallo de Wikisource y no impide continuar con Tatoeba CC0 si este produjo datos válidos.
 - La función de adquisición devuelve ahora la ruta privada canónica bajo `2/.private-training-corpus/`; la prueba existente comprueba ese contrato.
 
+## Hallazgo de CI y corrección de fixture
+
+La ejecución de integración encontró un test antiguo del entrenador BPE que solicitaba menos muestras que el mínimo operativo de 100. El test pretendía comprobar únicamente la política de admisión por familias de fuentes, pero fallaba antes de llegar a esa condición por insuficiencia de muestras. Se ajustaron sus límites de muestreo para que la prueba alcance el comportamiento que pretende verificar; no se redujo el umbral real del modelo. La nueva revisión está en CI y su resultado aún está pendiente.
+
 ## Estado de validación de esta rama
 
 PR #875 se abrió para ejecutar la validación de CI. En el momento de redactar este informe, el job transversal había iniciado pero no había finalizado. Por ello, las nuevas pruebas están escritas e integradas al recolector automático, pero aún no se declara su ejecución satisfactoria.

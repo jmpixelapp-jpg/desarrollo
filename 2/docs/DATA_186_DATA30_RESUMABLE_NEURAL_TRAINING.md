@@ -167,3 +167,12 @@ Se añade una segunda fuente externa opcional al entrenador DATA-30: IndicCorpV2
 Los registros se mantienen en memoria, se agregan solo a train, se deduplican contra todos los documentos originales y contra otras fuentes externas activadas. No se infieren variantes regionales. El informe identifica por separado los registros aceptados de IndicCorpV2 y Common Voice, y el optimizador balancea las familias cuando hay datos externos.
 
 La activación es explícita: no se descargan datos remotos en ejecuciones que no soliciten esta fuente. La fuente cubre cuatro idiomas base, no 30/97, y no sustituye la adquisición de material autorizado para los otros idiomas.
+
+
+## DATA-200 — Recibo explícito de uso externo sin confundir corpus propio
+
+**Fecha:** 15 de diciembre de 2026
+
+El informe del entrenador ahora separa tres hechos que no deben confundirse: el inventario del corpus original (1.940 escritos), los textos de terceros realmente consumidos por los optimizadores y la inmutabilidad de validation/test. El bloque `trainingInput` expone `thirdPartyTextUsedForTraining`, `projectOriginalCorpusMutated` y `evaluationSplitsMutated`, además de los recuentos separados de IndicCorpV2 y Common Voice.
+
+La prueba de entrenamiento con IndicCorpV2 exige que `thirdPartyTextUsedForTraining=true`, mientras el corpus original y los conjuntos de evaluación permanecen intactos. `sourceData.thirdPartyContentUsed=false` sigue describiendo únicamente el corpus original del proyecto; no debe interpretarse como ausencia de datos externos en el entrenamiento. El estado experimental tampoco implica elegibilidad de producción.

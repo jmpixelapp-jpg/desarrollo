@@ -133,9 +133,8 @@ export function evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(
       const adjudication=record.adjudication;
       invariant(canonical(adjudication.adjudicatorId)&&adjudication.adjudicatorId!==a.annotatorId&&
         adjudication.adjudicatorId!==b.annotatorId&&adjudication.adjudicatorType==="human"&&
-        canonical(adjudication.rationale)&&validDecision(adjudication.decision)&&
-        (adjudication.decision===a.decision||adjudication.decision===b.decision),
-        "La discrepancia requiere una tercera persona y una decisión respaldada por una anotación.");
+        canonical(adjudication.rationale)&&validDecision(adjudication.decision),
+        "La discrepancia requiere una tercera persona y una decisión entre los candidatos gold o no-answer.");
       decision=adjudication.decision;adjudicatedDisagreements+=1;
     }
     accepted.push({record,decision});

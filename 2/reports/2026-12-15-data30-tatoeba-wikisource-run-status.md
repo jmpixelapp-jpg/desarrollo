@@ -166,3 +166,11 @@ Nueva consulta del job de [DATA-30 fresh Tatoeba CC0 neural training #4950408055
 - El paso `Verify actual source consumption and held-out metrics` sigue **pending**; no se puede afirmar todavía cuántas muestras de cada fuente alcanzaron el optimizador ni que exista una mejora held-out.
 - La publicación de checkpoints/informe agregado y la limpieza de textos/artefactos privados también siguen pendientes.
 - El job no ha terminado; mantener la ejecución intacta hasta obtener su resultado y validar el recibo final.
+
+
+### Endurecimiento del recibo del optimizador — 2026-12-15 09:22 UTC
+
+- Commit `6af5c0e97ec86420979e4939981fcabec9c4e354`: `summarizeTrainingSampleSourceCoverage` ahora valida que cada clave fuente/locale del recibo pertenezca al lote seleccionado incluso cuando su contador es cero. Antes, una clave ajena con valor cero se descartaba antes de validar procedencia; no alteraba las métricas, pero permitía que metadatos de recibo no seleccionados pasaran inadvertidos.
+- Commit `b9dadae706279b047b5a8342222b74e08285d726`: regresión añadida para asegurar el rechazo de una clave de idioma/fuente no seleccionada con cero muestras.
+- GitHub Actions para `main` sobre `b9dadae`: [Cross-area contract integration #49506795854](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49506795854) y [Area 2-3 narrative integration #49506795655](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49506795655) estaban **pending** al registrar esta nota. No se declaran pruebas superadas hasta su conclusión.
+- [DATA-30 fresh Tatoeba CC0 neural training #49504080557](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49504080557) sigue en **in_progress** en el paso de entrenamiento autoregresivo conjunto. Adquisición y conversión Wikisource terminaron correctamente; validación de consumo y métricas held-out siguen pendientes. No hay artefactos publicados en la consulta actual.

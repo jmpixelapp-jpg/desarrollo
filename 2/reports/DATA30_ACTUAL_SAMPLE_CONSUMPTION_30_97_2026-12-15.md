@@ -12,7 +12,7 @@ Al terminar cada entrenamiento exige:
 - 97 etiquetas de variante exacta con al menos una muestra consumida por variante;
 - que los contadores provengan de `training.samplesByLanguage` y `training.samplesByLocale` del propio modelo.
 
-La prueba de integración del motor comprueba explícitamente esos contadores para ambos modelos. Si una variante existe en el corpus pero el sampler no la utiliza, la ejecución falla y no publica un recibo de entrenamiento que aparente cobertura completa.
+La prueba de integración del motor comprueba explícitamente esos contadores para ambos modelos. Si una variante existe en el corpus pero el sampler no la utiliza, la ejecución falla y no publica un recibo de entrenamiento que aparente cobertura completa. Además, exige que los 30 idiomas base reciban exactamente el mismo número de muestras en cada modelo. El recibo informa el mínimo y máximo consumido por variante, sin imponer igualdad artificial entre variantes con distinta disponibilidad documental.
 
 ## Por qué importa
 
@@ -25,6 +25,10 @@ La condición demuestra que cada idioma y variante aportó al menos una muestra 
 ## Validación
 
 Los cambios de código se registraron en:
+- `5aedf95265c101d8880eb9eed6e4a1589748272a` — igualdad del número de muestras consumidas por idioma y métricas min/max por variante en el recibo.
+- `d7273e60a54babae8b1d75ea296cf0f5b2ddb136` — regresión que exige igualdad de consumo entre los 30 idiomas.
+
+
 - `74b4881f9a40722e0e391f8c4e33cb93d5edeea5` — guardia de cobertura consumida en el entrenador.
 - `ceab4623e619d0c16eac4a3d3af2570feb6fc310` — prueba de integración para ambos modelos.
 

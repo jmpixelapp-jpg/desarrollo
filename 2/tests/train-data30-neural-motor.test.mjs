@@ -4,6 +4,7 @@ import { mkdtemp,readFile,readdir,rm,stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join,resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { compareData30NeuralRuns } from "../scripts/compare-data30-neural-runs.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "../scripts/source-corpus-target-catalog.mjs";
 import { loadData30OriginalDocuments,rebalanceData30OriginalWritingSplits,runData30NeuralTraining } from "../scripts/train-data30-neural-motor.mjs";
 const ROOT=resolve(fileURLToPath(new URL("../../",import.meta.url)));
@@ -12,7 +13,8 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
  const split=rebalanceData30OriginalWritingSplits(documents,targets);
  for(const name of ["train","validation","test"]){const rows=split.filter(x=>x.split===name);
   assert.equal(new Set(rows.map(x=>x.baseLanguage)).size,30);assert.equal(new Set(rows.map(x=>x.variantTag)).size,97);}
- const output=await mkdtemp(join(tmpdir(),"data30-neural-motor-test-"));
+ const output=await mkdtemp(join(tmpdir(),"data30-neural-motor-test-baseline-"));
+ const candidateOutput=await mkdtemp(join(tmpdir(),"data30-neural-motor-test-candidate-"));
  try{const result=await runData30NeuralTraining({root:ROOT,documents,targetCatalog:targets,outputDirectory:output}),r=result.report;
   assert.equal(r.status,"experimental-trained-owned-original-corpus-only");assert.equal(r.sourceData.documentCount,1940);
   assert.match(r.evaluationIdentity.testSplitFingerprint,/^[a-f0-9]{64}$/u);
@@ -50,12 +52,38 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.deepEqual(rr.models.subwordMlp.training.lossByEpoch,r.models.subwordMlp.training.lossByEpoch);
   assert.deepEqual(rr.models.subwordTransformer.training.lossByEpoch,r.models.subwordTransformer.training.lossByEpoch);
   assert.equal(rr.sourceData.documentCount,r.sourceData.documentCount);
+  // Train a second, higher-budget candidate on the identical documents and
+  // compare it against the baseline on the exact same held-out fingerprint.
+  const candidate=await runData30NeuralTraining({root:ROOT,documents,targetCatalog:targets,outputDirectory:candidateOutput,
+   trainingOptions:{
+    mlp:{epochs:4,maxSamples:4800,perDocumentLimit:32,perLocaleSampleLimit:64,perLanguageSampleLimit:240},
+    transformer:{epochs:4,maxSamples:4800,perDocumentLimit:32,perLocaleSampleLimit:64,perLanguageSampleLimit:240}
+   }});
+  const paired=compareData30NeuralRuns(r,candidate.report);
+  assert.equal(paired.sameHeldOutDocuments,true);
+  assert.equal(paired.testSplitFingerprint,r.evaluationIdentity.testSplitFingerprint);
+  assert.equal(paired.byLanguage.count,30);
+  assert.equal(paired.byVariant.count,97);
+  assert.equal(paired.overall.baselineBitsPerByte,r.models.subwordTransformer.test.bitsPerByte);
+  assert.equal(paired.overall.candidateBitsPerByte,candidate.report.models.subwordTransformer.test.bitsPerByte);
+  console.log("DATA30_NEURAL_PAIRED_COMPARISON "+JSON.stringify({
+   baselineSamples:r.models.subwordTransformer.training.samples,
+   candidateSamples:candidate.report.models.subwordTransformer.training.samples,
+   baselineEpochs:r.models.subwordTransformer.training.completedEpochs,
+   candidateEpochs:candidate.report.models.subwordTransformer.training.completedEpochs,
+   sameHeldOutDocuments:paired.sameHeldOutDocuments,
+   baselineBitsPerByte:paired.overall.baselineBitsPerByte,
+   candidateBitsPerByte:paired.overall.candidateBitsPerByte,
+   deltaBitsPerByte:paired.overall.deltaBitsPerByte,
+   improvedLanguages:paired.byLanguage.improved,regressedLanguages:paired.byLanguage.regressed,
+   improvedVariants:paired.byVariant.improved,regressedVariants:paired.byVariant.regressed
+  }));
   console.log("DATA30_NEURAL_MOTOR_RUN "+JSON.stringify({sourceDocuments:r.sourceData.documentCount,
    trainDocuments:r.targetCoverage.train.documents,validationDocuments:r.targetCoverage.validation.documents,testDocuments:r.targetCoverage.test.documents,
    mlpSamples:r.models.subwordMlp.training.samples,transformerSamples:r.models.subwordTransformer.training.samples,
    heldOutBitsPerByte:r.models.subwordTransformer.test.bitsPerByte,heldOutPerplexity:r.models.subwordTransformer.test.perplexity,
    evaluatedLanguages:Object.keys(r.models.subwordTransformer.testByLanguage).length,evaluatedVariants:Object.keys(r.models.subwordTransformer.testByVariant).length}));
- }finally{await rm(output,{recursive:true,force:true});}
+ }finally{await Promise.all([rm(output,{recursive:true,force:true}),rm(candidateOutput,{recursive:true,force:true})]);}
 });
 test("DATA-30 standalone motor has no Area 3 imports or external-text bridge",async()=>{
  const source=await readFile(new URL("../scripts/train-data30-neural-motor.mjs",import.meta.url),"utf8");

@@ -325,6 +325,8 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
   testQueries:memoryTraining.report.testQueries,
   initialEncoderModelVersion:memoryTraining.report.initialEncoderModelVersion,
   updatedEncoderModelVersion:memoryTraining.report.updatedEncoderModelVersion,
+  candidateEncoderModelVersion:memoryTraining.report.candidateEncoderModelVersion,
+  encoderSelection:memoryTraining.report.encoderSelection,
   classificationHeads:memoryTraining.report.classificationHeads,
   initialRetrievalTrainingLoss:memoryTraining.report.initialRetrievalTrainingLoss,
   finalRetrievalTrainingLoss:memoryTraining.report.finalRetrievalTrainingLoss,
@@ -338,8 +340,10 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
   queryDecisionHead:memoryTraining.report.queryDecisionHead,
   thresholdSelection:memoryTraining.report.thresholdSelection,
   baselineCalibration:memoryTraining.report.baselineCalibration,
+  candidateCalibration:memoryTraining.report.candidateCalibration,
   calibration:memoryTraining.report.calibration,
   baselineTest:memoryTraining.report.baselineTest,
+  candidateTest:memoryTraining.report.candidateTest,
   test:memoryTraining.report.test,
   pairedTestDelta:memoryTraining.report.pairedTestDelta
 }):Object.freeze({

@@ -570,7 +570,7 @@ const report={
   calibrationAccuracyWeakLabels:thresholdFitCalibrationMetrics.accuracy,
   calibrationByTaskWeakLabels:thresholdFitCalibrationMetrics.byTask,
   calibrationByTaskLanguageVariantWeakLabels:thresholdFitCalibrationMetrics.byTaskLanguageVariant,
-  decisionThresholdCalibration:{method:"per-task calibration-only recall-aware F2; macro-F1 and balanced accuracy safeguards; ties prefer recall",positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",
+  decisionThresholdCalibration:{method:"per-task calibration-only recall-aware F2; prefers precision lift >=1.5x calibration prevalence and balanced accuracy >0.5; falls back only when no eligible threshold exists",positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",
     thresholds:model.decisionThresholds,fitAccuracyWeakLabels:thresholdFitCalibrationMetrics.accuracy,
     fitByTaskWeakLabels:thresholdFitCalibrationMetrics.byTask,fitMetricsAreInSample:true},
   testMetricsReviewedForEngineeringDiagnostics:true,

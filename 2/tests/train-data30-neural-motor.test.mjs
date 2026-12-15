@@ -6,7 +6,7 @@ import { join,resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { compareData30NeuralRuns } from "../scripts/compare-data30-neural-runs.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "../scripts/source-corpus-target-catalog.mjs";
-import { loadData30CommonVoiceTrainingFeed,loadData30OriginalDocuments,rebalanceData30OriginalWritingSplits,runData30NeuralTraining,summarizeData30TrainingBalance } from "../scripts/train-data30-neural-motor.mjs";
+import { loadData30CommonVoiceTrainingFeed,loadData30IndicCorpV2TrainingDocuments,loadData30OriginalDocuments,rebalanceData30OriginalWritingSplits,runData30NeuralTraining,summarizeData30TrainingBalance } from "../scripts/train-data30-neural-motor.mjs";
 import { createHash } from "node:crypto";
 import { chmod,writeFile } from "node:fs/promises";
 const ROOT=resolve(fileURLToPath(new URL("../../",import.meta.url)));
@@ -56,6 +56,15 @@ test("training balance receipt flags a real corpus bottleneck but not a configur
  assert.equal(familyBalanced.quotaLimitedByCorpus,false);
 });
 
+
+test("DATA-30 keeps pinned IndicCorpV2 acquisition opt-in and never calls it by default",async()=>{
+ let calls=0;
+ const result=await loadData30IndicCorpV2TrainingDocuments({enabled:false,prepareImpl:async()=>{calls++;throw new Error("must not fetch");}});
+ assert.equal(calls,0);
+ assert.equal(result.receipt.status,"not-enabled");
+ assert.equal(result.receipt.trainingOnly,true);
+ assert.deepEqual(result.documents,[]);
+});
 test("DATA-30 loads only private, policy-validated Common Voice CC0 records into train",async()=>{
  const targets=await loadArea2SourceCorpusTargetCatalog(),owned=await loadData30OriginalDocuments({root:ROOT,targetCatalog:targets});
  const privateDir=await mkdtemp(join(tmpdir(),"data30-cv-private-"));
@@ -97,6 +106,7 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.equal(r.evaluationIdentity.testDocuments,r.targetCoverage.test.documents);
   assert.equal(r.sourceData.humanAuthored,false);assert.equal(r.sourceData.thirdPartyContentUsed,false);
   assert.equal(r.externalTrainingFeed.status,"not-configured");
+  assert.equal(r.externalTrainingSources.indicCorpV2.status,"not-enabled");
   assert.deepEqual(r.trainingPolicy.externalSourcesUsed,[]);
   assert.equal(r.trainingInput.projectOriginalTrainDocuments,r.targetCoverage.train.documents);
   assert.equal(r.trainingInput.totalTrainDocuments,r.tokenizationReuse.encodedDocumentsBySplit.train);

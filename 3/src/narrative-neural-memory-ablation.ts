@@ -20,7 +20,7 @@ export interface NarrativeMemoryCueOnlyAblation {
 
 /**
  * Reconstruct the cue-only training labels for a paired memory ablation.
- * Only v3 prior-context weak labels are changed; calibration/test are never
+ * Only v5 prior-context weak labels are changed; calibration/test are never
  * passed here, and all other tasks and provenance remain untouched.
  */
 export function buildNarrativeMemoryCueOnlyAblation(
@@ -43,7 +43,7 @@ export function buildNarrativeMemoryCueOnlyAblation(
     }
     seenIds.add(example.id);
     if (example.task !== "memory" ||
-        example.annotationProvenance?.ruleId !== "memory-prior-context-lexical-anchor-v4") continue;
+        example.annotationProvenance?.ruleId !== "memory-prior-context-lexical-anchor-v5") continue;
     eligibleExamples += 1;
     if (example.label === "signal-present") combinedPositiveExamples += 1;
     const cueOnlyLabel: NarrativeWeakLabel = signalDetector("memory", example.text)

@@ -2369,3 +2369,13 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 ### Corrección de estado — 2026-12-08
 
 La ejecución Wikisource 48059903802 no terminó entrenamiento: sí adquirió 29 páginas y construyó 41.080 ejemplos, pero el presupuesto de cómputo no admitió el corpus combinado. Se incorporó muestreo estratificado determinista de 24 ejemplos por obra/tarea (máximo 5.184 externos), pruebas y validación CI. El nuevo workflow 48060966042 está repitiendo la adquisición; no se atribuyen aún mejoras de modelo a este paquete.
+
+
+## 2026-12-15 — inventario Wikisource actualizado y puente a COMPRENSIÓN-30 cerrado
+
+- El manifiesto actual de Wikisource contiene 50 páginas, 39 obras y 30 idiomas. La distribución de licencia de transcripción del manifiesto es 48 páginas CC BY-SA 4.0 y 2 CC BY-SA 3.0. Se actualizaron las aserciones que aún esperaban 47 páginas.
+- El adaptador `scripts/build-wikisource-neural-training-package.mjs` quedó fail-closed: Área 2 puede mantener sus propios registros, pero no leer ni transformar texto externo en un paquete de entrenamiento para Área 3 mientras la adenda operativa de COMPRENSIÓN-30 siga vigente.
+- El test del puente ahora comprueba que la ruta bloquea antes de leer o escribir. Los flujos externos de entrenamiento permanecen deshabilitados.
+- Área 2→3 #49536902756: success; 1.598 pruebas de Área 2, 3.054 de Área 3 y 19 contratos de integración.
+- Integración transversal #49536902853: success; 2.445 pruebas de Área 1, 9 gates de política, 1.598 pruebas de Área 2, 3.054 de Área 3 y 34 contratos.
+- El inventario es metadato de Área 2; sus textos no se transfirieron ni utilizaron para entrenar COMPRENSIÓN-30.

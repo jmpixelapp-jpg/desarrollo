@@ -39,3 +39,5 @@ La auditoría de las ejecuciones fallidas anteriores también detectó una regre
 El código de `2/scripts/neural-character-language-model.mjs` ahora aplica a v8 la misma agrupación por familia de fuente a través de las variantes exactas antes de limitar el presupuesto por idioma. Las etiquetas `en` y `en-US` siguen siendo distintas; no se transfiere ni se renombra texto entre regiones. La prueba existente conserva la expectativa de 40 muestras CC0, por lo que este cambio se valida contra el comportamiento funcional esperado y no mediante la relajación de la aserción.
 
 La validación definitiva de ambos arreglos depende de que la nueva ejecución CI complete el conjunto de pruebas y el entrenamiento.
+
+El recibo JSON del entrenamiento expone ahora esa cobertura tanto en cada candidato como en el modelo seleccionado: idiomas disponibles, idiomas realmente muestreados, cantidad cubierta, universo de 30 idiomas y bandera explícita de cobertura parcial. Así el informe no oculta que una tanda externa puede cubrir solo una parte del universo lingüístico.

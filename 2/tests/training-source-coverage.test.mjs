@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   summarizeTrainingSourceCoverage,
   summarizeTrainingSampleSourceCoverage,
+  findMissingSampledExternalLanguages,
   resolveMotTrainingPolicy,
   classifyMotTrainingFailure
 } from "../scripts/training-source-coverage.mjs";
@@ -168,4 +169,35 @@ test("MOT is automatically attempted for real external training and fails open u
     enabled: true, required: true, reason: "explicit-opt-in"
   });
   assert.throws(() => resolveMotTrainingPolicy({ requestedValue: "yes" }), /true o false/u);
+});
+
+
+test("accepts partial external coverage when every available language reached the optimizer", () => {
+  const missing = findMissingSampledExternalLanguages(
+    ["bn", "hi", "ta", "ur"],
+    { bn: 12, hi: 18, ta: 9, ur: 7 }
+  );
+  assert.deepEqual(missing, []);
+});
+
+test("reports a missing optimizer sample only for a language actually offered by that source", () => {
+  const missing = findMissingSampledExternalLanguages(
+    ["bn", "hi", "ta", "ur"],
+    { bn: 12, hi: 0, ta: 9 }
+  );
+  assert.deepEqual(missing, ["hi"]);
+});
+
+test("does not mistake absent external languages for failed source acquisition", () => {
+  const available = ["en", "es", "ja"];
+  const samples = { en: 20, es: 11, ja: 4 };
+  assert.deepEqual(findMissingSampledExternalLanguages(available, samples), []);
+  assert.equal(available.includes("bn"), false);
+});
+
+test("rejects malformed external language availability and optimizer counts", () => {
+  assert.throws(() => findMissingSampledExternalLanguages([], { en: 1 }), /idiomas externos/u);
+  assert.throws(() => findMissingSampledExternalLanguages(["en", "en"], { en: 1 }), /inválidos o duplicados/u);
+  assert.throws(() => findMissingSampledExternalLanguages(["en"], { en: -1 }), /recuento inválido/u);
+  assert.throws(() => findMissingSampledExternalLanguages(["eng-USA"], { "eng-USA": 1 }), /inválidos/u);
 });

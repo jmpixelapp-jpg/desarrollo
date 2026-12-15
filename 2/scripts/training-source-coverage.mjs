@@ -68,7 +68,8 @@ function assertDocument(item, index) {
   if (!item || typeof item !== "object" || typeof item.text !== "string" ||
       item.text.length === 0 || typeof item.language !== "string" ||
       !/^[a-z]{2,3}$/u.test(item.language) || !validTag ||
-      item.split !== "train" || typeof item.sourceId !== "string" || !item.sourceId.trim()) {
+      item.split !== "train" || typeof item.sourceId !== "string" || !item.sourceId.trim() ||
+      item.sourceId.includes("|")) {
     throw new TypeError("Documento de entrenamiento inválido en posición " + index + ".");
   }
 }

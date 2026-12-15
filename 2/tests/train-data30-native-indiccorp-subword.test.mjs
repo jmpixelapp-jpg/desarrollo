@@ -20,6 +20,7 @@ test("native IndicCorp trainer keeps external text train-only and private", () =
   assert.match(source, /const externalTrain = external\.documents\.map/u);
   assert.match(source, /split:\s*"train"/u);
   assert.match(source, /externalExamplesUsed:\s*0/u);
+  assert.match(source, /sourceSha256: row\.textSha256/u);
   assert.match(source, /rawTextPublished:\s*false/u);
   assert.match(source, /documentIdsPublished:\s*false/u);
 });

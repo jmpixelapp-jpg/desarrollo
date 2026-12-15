@@ -23,6 +23,17 @@ on:
       - "3/tests/narrative-neural-weak-evidence-windows.test.mjs"
       - "3/scripts/train-narrative-neural-multitask.mjs"
       - "3/scripts/narrative-neural-private-storage.mjs"
+      - "3/scripts/narrative-neural-training-policy.mjs"
+      - "3/scripts/train-narrative-neural-sequence-from-external-package.mjs"
+      - "3/scripts/create-wikisource-sequence-manifest.mjs"
+      - "3/scripts/prepare-narrative-neural-external-package.mjs"
+      - "3/scripts/prepare-narrative-neural-reviewed-fragments.mjs"
+      - "3/tests/narrative-neural-training-policy.test.mjs"
+      - "3/tests/narrative-neural-external-sequence-training.test.mjs"
+      - "3/tests/create-wikisource-sequence-manifest.test.mjs"
+      - "3/tests/prepare-narrative-neural-external-package.test.mjs"
+      - "3/tests/narrative-neural-reviewed-fragments-adapter.test.mjs"
+      - "3/tests/narrative-neural-area2-wikisource-adapter.test.mjs"
       - ".github/workflows/comprension30-neural-training.yml"
   pull_request:
     branches: [main]

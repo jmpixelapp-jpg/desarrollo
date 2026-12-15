@@ -1001,6 +1001,7 @@ const transformerTrainingEvidence = {
   trainingSamples: transformerModel.training.samples,
   trainingSamplesByLanguage: transformerModel.training.samplesByLanguage,
   trainingSamplesBySource: transformerModel.training.samplesBySource,
+  requiredExternalSourceSamples: transformerExternalSourceSamples,
   trainingSamplesBySourceFamily: transformerModel.training.samplesBySourceFamily ?? null,
   trainingSamplesByLocale: transformerModel.training.samplesByLocale,
   trainingSamplesByLocaleAndSource: transformerModel.training.samplesByLocaleAndSource,

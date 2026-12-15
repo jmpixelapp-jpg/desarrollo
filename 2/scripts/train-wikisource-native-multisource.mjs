@@ -52,7 +52,7 @@ if (await exists(tatoebaPrepared) && await exists(tatoebaReport)) {
   if (tatoebaStatus === 0 && await exists(tatoebaPrepared) && await exists(tatoebaReport)) {
     prepared.tatoeba = { preparedPath: tatoebaPrepared, reportPath: tatoebaReport };
   } else {
-    process.stderr.write("DATA-30 source warning: Tatoeba CC0 unavailable in this run; continue with independent sources.\\n");
+    process.stderr.write("DATA-30 source warning: Tatoeba CC0 unavailable in this run; continue with independent sources.\n");
   }
 }
 
@@ -67,7 +67,7 @@ try {
   } else {
     const result = await runWikisourcePinnedPublicSeed({
       manifestPath, reportPath: wikisourceReport,
-      progress: event => process.stderr.write("DATA-30 Wikisource: " + JSON.stringify(event) + "\\n")
+      progress: event => process.stderr.write("DATA-30 Wikisource: " + JSON.stringify(event) + "\n")
     });
     if (result.report.pagesPrepared > 0 && await exists(wikisourcePrepared)) {
       prepared.wikisource = wikisourcePrepared;

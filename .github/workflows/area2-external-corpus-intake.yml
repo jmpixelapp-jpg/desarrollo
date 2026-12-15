@@ -32,7 +32,9 @@ concurrency:
 
 jobs:
   acquire-and-train:
-    name: Acquire fresh CC0 text and consume it in neural training
+    # Disabled by current COMPRENSIÓN-30 policy: third-party corpora may be consulted as references but not acquired, stored, processed or trained on.
+    if: false
+    name: DISABLED — third-party corpus ingestion is not authorized
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:

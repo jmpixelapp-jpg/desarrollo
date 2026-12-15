@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildNarrativeNeuralWeakMemoryRetrievalRecords, sampleNarrativeWeakMemoryRecords } from "../dist/narrative-neural-weak-memory-retrieval.js";
+import { buildNarrativeNeuralWeakMemoryRetrievalRecords, sampleNarrativeWeakMemoryRecords, tokenizeNarrativeWeakMemoryAnchorTokens } from "../dist/narrative-neural-weak-memory-retrieval.js";
 
 function example(workId,split,sequenceIndex,text,sequenceOffset=sequenceIndex*128){
   const purpose=split==="train"?"training":split==="calibration"?"calibration":"evaluation";
@@ -211,4 +211,14 @@ test("stratified memory sampling handles empty, one-class and tiny limits",()=>{
   assert.equal(sampleNarrativeWeakMemoryRecords([{answerable:true},{answerable:false}],1).length,1);
   assert.deepEqual(sampleNarrativeWeakMemoryRecords([{answerable:true},{answerable:false}],0),[]);
   assert.throws(()=>sampleNarrativeWeakMemoryRecords([], -1),/límite de muestreo/u);
+});
+
+
+test("memory anchor tokenizer applies exact Turkish and Azerbaijani locale casing",()=>{
+  assert.deepEqual(tokenizeNarrativeWeakMemoryAnchorTokens("IĞDIR İZMİR","tr-TR"),["ığdır","izmir"]);
+  assert.deepEqual(tokenizeNarrativeWeakMemoryAnchorTokens("IĞDIR İZMİR","az-Latn-AZ"),["ığdır","izmir"]);
+});
+test("memory anchor tokenizer canonicalizes invalid locales to deterministic Unicode casing",()=>{
+  assert.deepEqual(tokenizeNarrativeWeakMemoryAnchorTokens("MARA recuerda la llave","not_a_valid_locale"),
+    tokenizeNarrativeWeakMemoryAnchorTokens("MARA recuerda la llave","und"));
 });

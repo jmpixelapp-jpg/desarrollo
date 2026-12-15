@@ -26,6 +26,13 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
    assert.ok(Object.values(model.training.samplesByLanguage).every(count=>count>0));
    assert.ok(Object.values(model.training.samplesByLocale).every(count=>count>0));
    assert.equal(new Set(Object.values(model.training.samplesByLanguage)).size,1);
+   assert.deepEqual(Object.keys(model.training.samplesByLanguage).sort(),[...targets.packages.keys()].sort());
+   assert.deepEqual(Object.keys(model.training.samplesByLocale).sort(),targets.targets.map(item=>item.languageTag).sort());
+   assert.ok(Object.values(model.training.samplesByLanguage).every(Number.isSafeInteger));
+   assert.ok(Object.values(model.training.samplesByLocale).every(Number.isSafeInteger));
+   assert.equal(Object.values(model.training.samplesByLanguage).reduce((sum,count)=>sum+count,0),model.training.samples);
+   assert.equal(Object.values(model.training.samplesByLocale).reduce((sum,count)=>sum+count,0),model.training.samples);
+   assert.equal(model.consumptionBalance.reconciledConsumedSamples,model.training.samples);
   }
   assert.equal(r.models.subwordMlp.training.completedEpochs,2);assert.equal(r.models.subwordTransformer.training.completedEpochs,2);
   assert.equal(r.checkpointPolicy.enabled,true);assert.equal(r.checkpointPolicy.saveFrequency,"after-each-completed-epoch");

@@ -180,11 +180,19 @@ test("preserves prior work splits and assigns only new Bengali works to the new 
   ];
   const preferred = "wikisource-work-" + createHash("sha256")
     .update("ja|author 602|japanese preferred work", "utf8").digest("hex").slice(0, 24);
-  for (const item of records) item.preferredCalibrationWorkId = preferred;
+  const additionalCalibration = "wikisource-work-" + createHash("sha256")
+    .update("bn|sharat chandra chattopadhyay|borodidi", "utf8").digest("hex").slice(0, 24);
+  for (const item of records) {
+    item.preferredCalibrationWorkId = preferred;
+    item.additionalCalibrationWorkIds = [additionalCalibration];
+  }
   const manifest = createWikisourceSequenceManifest(records, "2026-12-14");
   assert.equal(manifest.calibrationWorkId, preferred);
+  assert.deepEqual(manifest.calibrationWorkIds, [additionalCalibration, preferred].sort());
   assert.equal(manifest.splitPolicy.strategy, "pinned-work-splits-v1");
   assert.equal(manifest.splitPolicy.preferredCalibrationWorkId, preferred);
+  assert.deepEqual(manifest.splitPolicy.additionalCalibrationWorkIds, [additionalCalibration]);
+  assert.deepEqual(manifest.splitPolicy.calibrationLanguages, ["bn","ja"]);
   assert.equal(manifest.splitPolicy.pinnedWorkCount, 7);
   assert.equal(manifest.splitPolicy.calibrationLanguage, "ja");
   assert.deepEqual(manifest.splitPolicy.heldOutLanguages, ["bn","th","zh"]);
@@ -193,9 +201,11 @@ test("preserves prior work splits and assigns only new Bengali works to the new 
   assert.equal(byTitle.get("Thai held-out work"), "test");
   assert.equal(byTitle.get("Chinese held-out work"), "test");
   assert.equal(byTitle.get("Durgeshnandini"), "train");
-  assert.equal(byTitle.get("Borodidi"), "test");
-  assert.equal(byTitle.get("Devdas"), "train");
+  assert.equal(byTitle.get("Borodidi"), "calibration");
+  assert.equal(byTitle.get("Devdas"), "test");
   assert.deepEqual(manifest.privacyReviews.find(item => item.workId === preferred).split, "calibration");
+  assert.equal(manifest.privacyReviews.find(item => item.workId === additionalCalibration).split, "calibration");
+  assert.equal(manifest.privacyReviews.filter(item => item.split === "calibration").length, 2);
   assert.equal(manifest.privacyReviews.filter(item => item.split === "test").length, 3);
 });
 test("reports actual prior-chapter coverage separately for train and test", () => {

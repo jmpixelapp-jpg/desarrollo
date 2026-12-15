@@ -40,6 +40,10 @@ El inspector:
 - Preparar particiones por obra antes de permitir uso de entrenamiento.
 - Medir muestras realmente consumidas por el optimizador para checo, no solo archivos descargados.
 
+## Regresión de CI y corrección
+
+La primera ejecución de la suite Folder 2 detectó que `Number(null)` convertía campos `word_count` y `character_count` ausentes en cero, inflando el número de filas con recuentos conocidos. Se corrigió el sumario para tratar `null`, `undefined` y cadena vacía como dato ausente, no como cero. La prueba de regresión ahora comprueba explícitamente el número de recuentos conocidos y los totales. Corrección aplicada en el commit `517e80855524162fb3d8ec30854eff7cb89b30b9`; la suite posterior todavía debe confirmar el arreglo.
+
 ## Estado
 
 **Implementación y pruebas añadidas; ejecución contra el origen y adquisición de texto todavía no acreditadas.** No se afirma aumento de cobertura entrenable, ni aprendizaje, ni mejora de calidad. El shard no está admitido para entrenamiento por este cambio.

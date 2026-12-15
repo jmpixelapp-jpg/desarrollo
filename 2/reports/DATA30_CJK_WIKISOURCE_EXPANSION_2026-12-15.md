@@ -98,3 +98,10 @@ La prueba automatizada `resumes pinned pages from private hash-verified checkpoi
 La descarga oficial de `sentences_CC0.csv` terminó correctamente: 41.878.100 bytes, SHA-256 `f0638ae2554c98fd1d9ffcd0c0036f1da2c3d38514b25c6d3cf1208b149fa5dc`, 86.970 registros aceptados y 475.363 rechazados por las reglas de importación. No hubo duplicados de texto; todos los registros aceptados conservaron licencia CC0-1.0 y se prepararon para entrenamiento, sin ajuste de perfiles ni publicación del texto.
 
 La cobertura de este export no basta por sí sola para DATA-30: solo representó 20 idiomas base y 20 de los 97 tags objetivo; 0 registros tenían tag regional explícito y los 86.970 entraron con fallback al idioma base. Entre los volúmenes más débiles: ja=2, zh=1, ar=2, cs=4, no=5, pt=17, it=19, es=37, de=46 y ko no estuvo representado. Faltaron por completo fa, id, ko, vi, el, ro, th, ta, ur y tr. Esto justifica no usar Tatoeba como única fuente y priorizar Wikisource, IndicCorpV2 y fuentes adicionales con autorización verificable. La cobertura de documentos no equivale a cobertura de variantes ni a competencia lingüística.
+
+
+## Fuente candidata adicional: Mozilla Common Voice 27.0
+
+La documentación oficial de Mozilla indica que, desde Common Voice 23.0, las descargas se realizan exclusivamente mediante Mozilla Data Collective; cada registro del conjunto contiene una fila TSV con el texto y una ruta de audio, y las licencias de los conjuntos de idioma son CC0 (salvo conjuntos específicos con otra licencia). Referencias: https://common-voice.github.io/common-voice-docs/en/datasets/ y https://common-voice.github.io/common-voice-docs/en/datasets/data-rights/.
+
+Decisión DATA-30: mantener Common Voice como candidato para extracción solo de texto, pero no incorporarlo al entrenamiento automatizado hasta confirmar una ruta pública de descarga sin credenciales ni secretos y validar la licencia del locale exacto. Esta comprobación no bloquea Tatoeba, Wikisource ni IndicCorpV2.

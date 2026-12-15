@@ -58,3 +58,21 @@ La corrección elimina el rechazo incorrecto del primer checkpoint; no afirma po
 ### Interpretación
 
 La corrección y la suite de Folder 2 están verificadas por CI. El cierre del incidente de entrenamiento externo sigue **pendiente de una ejecución completa** con recibos de consumo por fuente y métricas held-out. La cobertura del corpus sigue sin acreditar 97 variantes regionales ni comprensión semántica.
+
+## Estado actualizado — 2026-12-15 10:08 UTC
+
+Las verificaciones de integración iniciadas desde el commit de documentación a59cbcb17a1a8381341c6d4b45d7574e5fa95eb9 terminaron:
+
+- [Area 2-3 narrative integration #49514044409](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49514044409): **success**.
+- [Cross-area contract integration #49514044282](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49514044282): **success**.
+
+El entrenamiento sigue sin cerrar:
+
+- [DATA-30 fresh Tatoeba CC0 neural training #49513719300](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49513719300): permanece **pending**, sin jobs asignados al consultar la API de Actions.
+- [DATA-30 autoregressive neural LM smoke #49513176095](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49513176095): permanece **in_progress** en el paso de entrenamiento de candidatos DATA-77-only; la verificación held-out todavía no comenzó.
+
+### Diagnóstico de cobertura que no debe confundirse con entrenamiento
+
+El informe agregado externo fechado 2026-12-08 registra una unión de presencia de corpus para los 30 idiomas base, pero no prueba cobertura de 97 variantes ni corpus narrativo equilibrado. En ese snapshot, MASSIVE aporta 479.109 ejemplos de clasificación de intención para 28 idiomas base (no cs/uk); Tatoeba registra 86.954 documentos en 20 idiomas, con 15 de bajo volumen y 10 ausentes. Esos números son evidencia histórica del recibo del 8 de diciembre, no una medición nueva ni prueba de que esos documentos se consumieron en el entrenamiento autoregresivo actual.
+
+**Conclusión operativa:** integración técnica aprobada; adquisición multifuente y consumo por optimizadores aún sin recibo final. No se declara completado DATA-30, cobertura 30/97, comprensión ni mejora del modelo hasta obtener el artefacto de entrenamiento y sus métricas held-out.

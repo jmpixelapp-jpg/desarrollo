@@ -38,5 +38,5 @@ test("paired neural comparison rejects a changed held-out test split",()=>{
 test("paired neural comparison rejects missing locale coverage",()=>{
   const candidate=report(5.1);
   delete candidate.models.subwordTransformer.testByVariant.v096;
-  assert.throws(()=>compareData30NeuralRuns(report(5.4),candidate),/same exact 97 keys/u);
+  assert.throws(()=>compareData30NeuralRuns(report(5.4),candidate),/exactly 97 keys/u);
 });

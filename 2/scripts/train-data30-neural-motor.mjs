@@ -75,7 +75,7 @@ function summarizeSplit(rows){const langs={},tags={};for(const d of rows){langs[
   documentsByLanguage:Object.fromEntries(Object.entries(langs).sort()),documentsByVariant:Object.fromEntries(Object.entries(tags).sort())};}
 function summarizeMetric(m){const keys=["samples","crossEntropy","perplexity","nextTokenAccuracy","unknownTargets","targetUtf8Bytes","bitsPerByte"];
  return Object.fromEntries(keys.filter(k=>m[k]!==undefined).map(k=>[k,m[k]]));}
-function summarizeTrainingBalance(training){
+export function summarizeData30TrainingBalance(training){
  const available=training.availableSamplesByLanguage??{};
  const entries=Object.entries(available).sort(([a],[b])=>a.localeCompare(b));
  invariant(entries.length===30&&entries.every(([,count])=>Number.isSafeInteger(count)&&count>=0),
@@ -189,8 +189,8 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
   tokenizer:{format:tokenizer.format,version:tokenizer.version,vocabularySize:tokenizer.vocabulary.length,mergeOperations:tokenizer.merges.length,
    training:tokenizer.training,artifact:{file:"data30-tokenizer.json",sha256:tokenizerHash,bytes:Buffer.byteLength(tokenizerText+"\n","utf8")}},
   trainingBalance:{
-   subwordMlp:summarizeTrainingBalance(mlp.training),
-   subwordTransformer:summarizeTrainingBalance(transformer.training)
+   subwordMlp:summarizeData30TrainingBalance(mlp.training),
+   subwordTransformer:summarizeData30TrainingBalance(transformer.training)
   },
   models:{
    subwordMlp:{format:mlp.format,version:mlp.version,architecture:mlp.architecture,training:mlp.training,validation:summarizeMetric(mlpVal),test:summarizeMetric(mlpTest),

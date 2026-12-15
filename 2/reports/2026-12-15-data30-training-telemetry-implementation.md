@@ -59,3 +59,12 @@ Esto valida esa revisión del código y el contrato compartido, pero no equivale
 La ruta antigua de 35 páginas que conserva el workflow ya cuenta en `build-wikisource-neural-training-package.mjs` con una resolución de compatibilidad estricta: solo se permite si existe exactamente una adquisición privada preparada. Las pruebas cubren el caso único y rechazan releases ambiguos. Por tanto, no se añadió un alias inseguro ni se cambió el workflow compartido.
 
 La ejecución multifuente `49490945931` seguía en el paso de adquisición cuando se actualizó esta nota; su última marca de actualización no avanzaba y no había artefactos. El smoke training de la revisión más reciente seguía en cola. No se atribuye éxito de adquisición o entrenamiento a esas ejecuciones.
+
+
+## Endurecimiento posterior al primer fallo de entrenamiento
+
+La ejecución multifuente `49490945931` descargó y preparó Tatoeba CC0 y Wikisource, pero falló al reportar el primer checkpoint porque la versión de telemetría de ese commit rechazó metadatos válidos. No llegó a la verificación de consumo ni publicó artefactos.
+
+La versión actual añade `reportTrainingEpochSafely`: guarda primero el checkpoint mediante el almacén existente y aísla cualquier error del reporte. Si los metadatos no cumplen el contrato, emite únicamente un aviso JSON con fase y código de causa, sin texto fuente ni mensaje de error, y permite continuar el entrenamiento. El constructor estricto `buildTrainingEpochProgress` sigue rechazando checkpoints inválidos en las pruebas. Se añadió además una prueba de integración que obtiene checkpoints reales de `trainNeuralSubwordLanguageModel` y valida que sus épocas 1 y 2 encajan con el contrato.
+
+La modificación de `train-neural-character-language-model.mjs` está dentro de `2/` y vuelve a activar la ejecución de adquisición/entrenamiento definida por el workflow. La nueva ejecución debe confirmar consumo por fuente y evaluación independiente antes de declarar resultado.

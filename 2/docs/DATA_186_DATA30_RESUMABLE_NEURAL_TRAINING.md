@@ -176,3 +176,12 @@ La activación es explícita: no se descargan datos remotos en ejecuciones que n
 El informe del entrenador ahora separa tres hechos que no deben confundirse: el inventario del corpus original (1.940 escritos), los textos de terceros realmente consumidos por los optimizadores y la inmutabilidad de validation/test. El bloque `trainingInput` expone `thirdPartyTextUsedForTraining`, `projectOriginalCorpusMutated` y `evaluationSplitsMutated`, además de los recuentos separados de IndicCorpV2 y Common Voice.
 
 La prueba de entrenamiento con IndicCorpV2 exige que `thirdPartyTextUsedForTraining=true`, mientras el corpus original y los conjuntos de evaluación permanecen intactos. `sourceData.thirdPartyContentUsed=false` sigue describiendo únicamente el corpus original del proyecto; no debe interpretarse como ausencia de datos externos en el entrenamiento. El estado experimental tampoco implica elegibilidad de producción.
+
+
+## DATA-201 — Trazabilidad exacta de la fuente consumida por cada optimizador
+
+**Fecha:** 15 de diciembre de 2026
+
+La telemetría del selector de muestras ahora informa los conteos reales por `sourceId` y por combinación de idioma base + `sourceId`, además de las familias de procedencia ya existentes. La suma por fuente debe coincidir con el total de muestras seleccionadas. Esto permite distinguir Common Voice de IndicCorpV2 dentro de la familia externa licenciada y detectar si una fuente está alimentando solo algunos idiomas.
+
+Los campos nuevos se generan para MLP y Transformer y no incluyen texto, IDs de registros individuales ni metadatos personales. Los tests unitarios comprueban conteos exactos de dos fuentes y la prueba de integración DATA-30 exige consistencia de sumas por fuente y por idioma.

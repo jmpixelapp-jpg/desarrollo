@@ -13,6 +13,7 @@ import { calculateNarrativeNeuralTrainingMaxTokens } from "../dist/narrative-neu
 import { preparePrivateNarrativeArtifactDirectory } from "./narrative-neural-private-storage.mjs";
 import { assertComprehension30NoExternalNarrativePackage } from "./narrative-neural-training-policy.mjs";
 import { evaluateNarrativeNeuralWeakLabelQualityGate } from "../dist/narrative-neural-training-quality-gate.js";
+import { buildNarrativeNeuralGoldReviewQueue } from "../dist/narrative-neural-gold-review-queue.js";
 
 assertComprehension30NoExternalNarrativePackage();
 
@@ -36,6 +37,7 @@ const outputDir=externalExamples.length || process.env.COMPRENSION30_PRIVATE_ART
   ? await preparePrivateNarrativeArtifactDirectory(process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR,root)
   : artifactDir;
 const privateArtifacts=outputDir!==artifactDir;
+const humanGoldReviewQueue=buildNarrativeNeuralGoldReviewQueue(projectExamples,{perLabelPerTaskVariantSplit:1,seed:301215});
 const examples=[...projectExamples,...externalExamples];
 if(new Set(examples.map(x=>x.id)).size!==examples.length)throw new Error("IDs duplicados entre DATA-77 y paquete externo.");
 const training=examples.filter(x=>x.provenance.split==="train");
@@ -576,6 +578,10 @@ const report={
     fitByTaskWeakLabels:thresholdFitCalibrationMetrics.byTask,fitMetricsAreInSample:true},
   testMetricsReviewedForEngineeringDiagnostics:true,
   evaluationStatus:"development-diagnostic-not-final-independent-holdout",
+  humanGoldReviewQueue:Object.freeze({schemaVersion:humanGoldReviewQueue.schemaVersion,
+    itemCount:humanGoldReviewQueue.items.length,rawTextIncluded:humanGoldReviewQueue.rawTextIncluded,
+    testSplitTrainingAllowed:humanGoldReviewQueue.testSplitTrainingAllowed,
+    pendingItems:humanGoldReviewQueue.items.length,summary:humanGoldReviewQueue.summary}),
   evaluationTaskInputUnits:Object.fromEntries(tasks.map(task=>[task,task==="memory"?"same-work-prior-paragraph-query-candidate-pair":"original-paragraph-or-dialogue-turn"])),
   evaluationAccuracyWeakLabels:metrics.accuracy,evaluationByTaskWeakLabels:metrics.byTask,
   evaluationByTaskLanguageVariantWeakLabels:metrics.byTaskLanguageVariant,
@@ -655,6 +661,8 @@ const modelPath=join(outputDir,"comprension30-neural-model.json");
 const reportPath=join(outputDir,"comprension30-neural-training-report.json");
 await writeFile(modelPath,JSON.stringify(model,null,2)+"\n",{mode:privateArtifacts?0o600:0o644});
 await writeFile(reportPath,JSON.stringify(report,null,2)+"\n",{mode:externalExamples.length?0o600:0o644});
+const goldQueuePath=join(outputDir,"comprension30-data77-human-gold-review-queue.json");
+await writeFile(goldQueuePath,JSON.stringify(humanGoldReviewQueue,null,2)+"\n",{mode:0o600});
 if(memoryEncoderArtifact&&memoryRetrievalArtifact){
   const memoryEncoderPath=join(outputDir,"comprension30-neural-memory-encoder.json");
   const memoryRetrievalPath=join(outputDir,"comprension30-neural-memory-retriever.json");
@@ -662,10 +670,11 @@ if(memoryEncoderArtifact&&memoryRetrievalArtifact){
   await writeFile(memoryRetrievalPath,JSON.stringify(memoryRetrievalArtifact,null,2)+"\n",{mode:privateArtifacts?0o600:0o644});
   if(privateArtifacts){await chmod(memoryEncoderPath,0o600);await chmod(memoryRetrievalPath,0o600);}
 }
-if(privateArtifacts){await chmod(modelPath,0o600);await chmod(reportPath,0o600);await chmod(outputDir,0o700);}
+if(privateArtifacts){await chmod(modelPath,0o600);await chmod(reportPath,0o600);await chmod(goldQueuePath,0o600);await chmod(outputDir,0o700);}
 console.log(JSON.stringify({
   status:acceptanceGate.passed?"trained-quality-gate-passed":"trained-quality-gate-failed",acceptanceGate,modelVersion:report.modelVersion,architecture:report.model,
   documents:docs.length,trainingExamples:report.trainingExamples,trainingExamplesOriginal:report.trainingExamplesOriginal,
+  humanGoldReviewQueueItems:humanGoldReviewQueue.items.length,
   weakEvidenceWindowsAdded:report.weakEvidenceWindowsAdded,modelConsumedTrainingExamples:report.modelConsumedTrainingExamples,
   calibrationExamples:report.calibrationExamples,evaluationExamples:report.evaluationExamples,
   externalExamples:externalExamples.length,selectedHyperparameters:report.selectedHyperparameters,

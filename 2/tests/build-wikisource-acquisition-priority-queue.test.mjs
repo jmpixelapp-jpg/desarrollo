@@ -18,6 +18,8 @@ function report() {
     datasetVersion: "fixture-2026-12-15",
     expectedBaseLanguageCount: 30,
     representedBaseLanguageCount: 30,
+    pageCount: 42,
+    uniqueWorkCount: 31,
     pagesByBaseLanguage,
     worksByBaseLanguage
   };
@@ -80,4 +82,22 @@ test("ranks the largest independent-work deficit before smaller deficits", () =>
   assert.ok(english < chinese);
   assert.equal(result.queue[english].additionalWorksToFloor, 2);
   assert.equal(result.queue[chinese].additionalWorksToFloor, 1);
+});
+
+test("rejects aggregate totals that disagree with per-language counts", () => {
+  const wrongPageTotal = report();
+  wrongPageTotal.pageCount += 1;
+  assert.throws(() => buildWikisourceAcquisitionPriorityQueue(wrongPageTotal),
+    /suma de páginas/u);
+  const wrongWorkTotal = report();
+  wrongWorkTotal.uniqueWorkCount += 1;
+  assert.throws(() => buildWikisourceAcquisitionPriorityQueue(wrongWorkTotal),
+    /suma de obras/u);
+});
+
+test("rejects extra language keys that could hide a malformed report", () => {
+  const extraLanguage = report();
+  extraLanguage.pagesByBaseLanguage.xx = 0;
+  assert.throws(() => buildWikisourceAcquisitionPriorityQueue(extraLanguage),
+    /exactamente los 30 idiomas/u);
 });

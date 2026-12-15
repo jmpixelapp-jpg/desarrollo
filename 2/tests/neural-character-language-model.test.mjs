@@ -559,3 +559,36 @@ test("autoregressive training refuses checkpoints from changed data, candidate I
     ...options, learningRate: 0.03, checkpointId: "strict-fingerprint", resumeCheckpoint: checkpoint
   }), /no coincide/u);
 });
+
+
+test("v7 preserves all 30 base languages while using each language's available training capacity", () => {
+  const languages = [
+    "en", "zh", "es", "fr", "de", "ru", "ja", "pt", "it", "ar",
+    "ko", "nl", "hi", "bn", "ur", "tr", "pl", "sv", "fa", "id",
+    "vi", "el", "he", "uk", "ro", "cs", "th", "da", "no", "ta"
+  ];
+  const documents = languages.map((language, index) => ({
+    text: ("A verified multilingual training fixture for language " + language + " records a useful event. ").repeat(18),
+    language,
+    variant: language,
+    split: "train",
+    sourceId: "AREA2-DATA30-TEST-ORIGINAL",
+    sampleLimit: index === 29 ? 7 : 32
+  }));
+  const model = trainNeuralCharacterLanguageModel(documents, {
+    maxVocabulary: 256, embeddingSize: 4, hiddenSize: 8,
+    maxSamples: 900, perLanguageSampleLimit: 30, perLocaleSampleLimit: 30,
+    perDocumentLimit: 32, contextLength: 4, epochs: 1, seed: 30121530,
+    samplingStrategy: "round-robin-by-base-language-family-weighted-1-to-9-v7"
+  });
+
+  assert.equal(Object.keys(model.training.samplesByLanguage).length, 30);
+  assert.equal(model.training.samples, 877);
+  assert.equal(model.training.samplesByLanguage.ta, 7);
+  for (const language of languages.slice(0, -1)) {
+    assert.equal(model.training.samplesByLanguage[language], 30, language);
+  }
+  assert.equal(model.training.samplingDiagnostics.baseLanguages, 30);
+  assert.equal(model.training.samplingDiagnostics.selectedSamplesByLanguage.ta, 7);
+  assert.equal(model.training.sourceFamilyBalancing, true);
+});

@@ -88,8 +88,7 @@ export async function runData30NativeIndicCorpTraining({ outputDirectory, traini
   const common = {
     embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 2,
     maxSamples: 2400, perDocumentLimit: 20, perLocaleSampleLimit: 48,
-    perLanguageSampleLimit: 120, balanceSourceFamilies: true,
-    ...(trainingOptions.model ?? {})
+    perLanguageSampleLimit: 120, ...(trainingOptions.model ?? {}), balanceSourceFamilies: true
   };
   const mlp = trainNeuralSubwordLanguageModel(tokenizer, train, {
     ...common, learningRate: 0.025, seed: 30121511

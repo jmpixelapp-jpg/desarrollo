@@ -61,10 +61,10 @@ test("training balance receipt flags a real corpus bottleneck but not a configur
 
 test("DATA-30 validates pinned IndicCorpV2 and maps only four exact base tags into train",async()=>{
  const targets=await loadArea2SourceCorpusTargetCatalog();
- const starts={bn:0x0985,hi:0x0905,ta:0x0b85,ur:0x0620},documents=[];
+ const starts={bn:0x0985,hi:0x0905,ta:0x0b85,ur:0x0620},widths={bn:53,hi:53,ta:53,ur:43},documents=[];
  for(const [language,spec] of Object.entries(INDICCORP_V2_LANGUAGES)){
   for(let line=1;line<=32;line++){
-   const text=Array.from({length:64},(_,i)=>String.fromCodePoint(starts[language]+((i+line)%48))).join("")+
+   const text=Array.from({length:64},(_,i)=>String.fromCodePoint(starts[language]+((i+line)%widths[language]))).join("")+
     " verified sample "+language+" "+line;
    const textSha256=createHash("sha256").update(text,"utf8").digest("hex");
    const sourceRecordId=createHash("sha256").update(INDICCORP_V2_SOURCE_ID+"|"+INDICCORP_V2_COMMIT+

@@ -729,6 +729,14 @@ export class NarrativeNeuralSequenceEngine {
       invariant(expected.length===actual.length&&expected.every((label,index)=>label===actual[index]),
         "Las etiquetas del reentrenamiento no coinciden con la cabeza original: "+task);
     }
+    // The recurrent encoder is frozen during this phase, so its final
+    // representation is invariant across head-training epochs. Cache each
+    // sequence state once instead of replaying BPTT's forward pass per epoch.
+    const statesById=new Map<string,number[]>();
+    for(const example of examples){
+      statesById.set(example.id,thisForward(vectorsById.get(example.id)!,artifact.inputWeights,
+        artifact.recurrentWeights,artifact.recurrentBias,artifact.hiddenSize));
+    }
     const random=rng(seed),heads:Record<string,SequenceHead>={};
     for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
       const labels=[...this.#artifact.heads[task]!.labels];
@@ -745,8 +753,7 @@ export class NarrativeNeuralSequenceEngine {
       let loss=0;
       for(const index of order){
         const example=examples[index]!,head=heads[example.task]!;
-        const state=thisForward(vectorsById.get(example.id)!,artifact.inputWeights,artifact.recurrentWeights,
-          artifact.recurrentBias,artifact.hiddenSize);
+        const state=statesById.get(example.id)!;
         const probabilities=softmax(head.weights.map((row,labelIndex)=>
           row.reduce((sum,weight,hiddenIndex)=>sum+weight*state[hiddenIndex]!,head.bias[labelIndex]!)));
         const target=head.labels.indexOf(example.label);
@@ -783,8 +790,7 @@ export class NarrativeNeuralSequenceEngine {
     let correct=0;const byTask:Record<string,{examples:number;correct:number;accuracy:number}>={};
     for(const example of examples){
       const head=heads[example.task]!;
-      const state=thisForward(vectorsById.get(example.id)!,artifact.inputWeights,artifact.recurrentWeights,
-        artifact.recurrentBias,artifact.hiddenSize);
+      const state=statesById.get(example.id)!;
       const probabilities=correctClassWeightedProbabilities(head.labels,
         head.weights.map((row,index)=>row.reduce((sum,weight,hiddenIndex)=>sum+weight*state[hiddenIndex]!,head.bias[index]!)),
         example.task,classWeights);

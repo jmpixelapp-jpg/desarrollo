@@ -82,7 +82,9 @@
     "audit:mot-v1-11": "node scripts/audit-mot-v1-11-public-corpus.mjs",
     "train:indiccorp-v2": "node scripts/train-indiccorp-v2-neural-model.mjs",
     "audit:wikisource-manifest-balance": "node scripts/audit-wikisource-manifest-balance.mjs",
-    "audit:multilingual-classics-candidates": "node scripts/audit-multilingual-classics-candidates.mjs"
+    "audit:multilingual-classics-candidates": "node scripts/audit-multilingual-classics-candidates.mjs",
+    "audit:regional-literary-sources": "node scripts/audit-regional-literary-source-leads.mjs",
+    "train:data30-neural-motor": "node scripts/train-data30-neural-motor.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

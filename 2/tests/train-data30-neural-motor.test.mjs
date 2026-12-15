@@ -1,0 +1,41 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp,readFile,readdir,rm,stat } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join,resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { loadArea2SourceCorpusTargetCatalog } from "../scripts/source-corpus-target-catalog.mjs";
+import { loadData30OriginalDocuments,rebalanceData30OriginalWritingSplits,runData30NeuralTraining } from "../scripts/train-data30-neural-motor.mjs";
+const ROOT=resolve(fileURLToPath(new URL("../../",import.meta.url)));
+test("DATA-30 standalone neural motor trains the owned original corpus across all 30 languages and 97 variants",async()=>{
+ const targets=await loadArea2SourceCorpusTargetCatalog(),documents=await loadData30OriginalDocuments({root:ROOT,targetCatalog:targets});
+ const split=rebalanceData30OriginalWritingSplits(documents,targets);
+ for(const name of ["train","validation","test"]){const rows=split.filter(x=>x.split===name);
+  assert.equal(new Set(rows.map(x=>x.baseLanguage)).size,30);assert.equal(new Set(rows.map(x=>x.variantTag)).size,97);}
+ const output=await mkdtemp(join(tmpdir(),"data30-neural-motor-test-"));
+ try{const result=await runData30NeuralTraining({root:ROOT,documents,targetCatalog:targets,outputDirectory:output}),r=result.report;
+  assert.equal(r.status,"experimental-trained-owned-original-corpus-only");assert.equal(r.sourceData.documentCount,1940);
+  assert.equal(r.sourceData.humanAuthored,false);assert.equal(r.sourceData.thirdPartyContentUsed,false);
+  assert.equal(r.trainingPolicy.externalSourcesUsed.length,0);assert.equal(r.trainingPolicy.humanGold,false);assert.equal(r.trainingPolicy.productionEligible,false);
+  assert.equal(r.targetCoverage.train.baseLanguageCount,30);assert.equal(r.targetCoverage.train.exactVariantTagCount,97);
+  assert.equal(r.targetCoverage.validation.exactVariantTagCount,97);assert.equal(r.targetCoverage.test.exactVariantTagCount,97);
+  assert.ok(r.models.subwordMlp.training.samples>=100);assert.ok(r.models.subwordTransformer.training.samples>=100);
+  assert.ok(Number.isFinite(r.models.subwordTransformer.test.bitsPerByte));assert.ok(Number.isFinite(r.models.subwordTransformer.test.perplexity));
+  assert.equal(Object.keys(r.models.subwordTransformer.testByLanguage).length,30);
+  assert.equal(Object.keys(r.models.subwordTransformer.testByVariant).length,97);
+  assert.equal(r.generationSmoke.outputCount,30);assert.equal(r.generationSmoke.generatedTextPublished,false);
+  const names=await readdir(output);for(const name of ["data30-tokenizer.json","data30-subword-mlp.json","data30-subword-transformer.json","report.json"])assert.ok(names.includes(name));
+  const info=await stat(join(output,"report.json"));if(process.platform!=="win32")assert.equal(info.mode&0o077,0);
+  assert.equal(JSON.parse(await readFile(join(output,"report.json"),"utf8")).runId,r.runId);
+  console.log("DATA30_NEURAL_MOTOR_RUN "+JSON.stringify({sourceDocuments:r.sourceData.documentCount,
+   trainDocuments:r.targetCoverage.train.documents,validationDocuments:r.targetCoverage.validation.documents,testDocuments:r.targetCoverage.test.documents,
+   mlpSamples:r.models.subwordMlp.training.samples,transformerSamples:r.models.subwordTransformer.training.samples,
+   heldOutBitsPerByte:r.models.subwordTransformer.test.bitsPerByte,heldOutPerplexity:r.models.subwordTransformer.test.perplexity,
+   evaluatedLanguages:Object.keys(r.models.subwordTransformer.testByLanguage).length,evaluatedVariants:Object.keys(r.models.subwordTransformer.testByVariant).length}));
+ }finally{await rm(output,{recursive:true,force:true});}
+});
+test("DATA-30 standalone motor has no Area 3 imports or external-text bridge",async()=>{
+ const source=await readFile(new URL("../scripts/train-data30-neural-motor.mjs",import.meta.url),"utf8");
+ assert.equal(source.includes("../../3/"),false);assert.equal(source.includes("COMPRENSION30_EXTERNAL_PACKAGE"),false);
+ assert.equal(source.includes("COMPRENSIÓN-30"),false);
+});

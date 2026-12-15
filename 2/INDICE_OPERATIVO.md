@@ -1,3 +1,13 @@
+## DATA-185 — correcciones de ejecutabilidad y límites del entrenador (2026-12-15)
+
+- Corregida la importación de `tmpdir` desde `node:os` en el ejecutor neuronal.
+- Detectada y corregida una incompatibilidad entre los rangos publicados en DATA-184 y los límites reales del entrenador subléxico: épocas 1–4, embedding 4–32, hidden size 8–64 y contexto 2–8. El perfil de ejemplo se ajustó a cuatro épocas; ya no recomienda valores que el modelo rechazaría.
+- Los límites de muestras y cuotas siguen siendo configurables, con validación previa y reporte de configuración efectiva.
+- Commits: `af6cd66d` (importación), `05404c9a` (límites del ejecutor), `2fc0c7d9` (documentación).
+- La prueba de entrenamiento completo sigue pendiente de ejecución en CI; no se declara entrenamiento ampliado ni competencia multilingüe demostrada.
+
+---
+
 ## DATA-184 — perfiles de entrenamiento neuronal ampliables (2026-12-15)
 
 - El ejecutor `scripts/train-data30-neural-motor.mjs` permite ampliar epochs, muestras por lote, límites por documento/locale/idioma, embedding, hidden size y contexto mediante variables de entorno validadas.

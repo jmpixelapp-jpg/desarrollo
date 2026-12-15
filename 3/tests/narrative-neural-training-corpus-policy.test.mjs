@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createProjectOriginalOnlyAdmission, assessProjectOriginalHumanAuthoredCorpus } from "../scripts/narrative-neural-training-corpus-policy.mjs";
+import { createProjectOriginalOnlyAdmission } from "../scripts/narrative-neural-training-corpus-policy.mjs";
 
 test("DATA-77-only admission returns no external examples when no package is configured", () => {
   for (const value of [undefined, null, ""]) {

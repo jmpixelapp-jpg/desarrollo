@@ -53,10 +53,13 @@ jobs:
         working-directory: 3
         run: npm test
       - name: Train, calibrate and evaluate the original eight-head RNN on DATA-77
+        id: train
+        continue-on-error: true
         env:
           COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-private
         run: node 3/scripts/train-narrative-neural-multitask.mjs
       - name: Verify training provenance and publish only aggregate metrics
+        if: ${{ always() && steps.train.outcome != 'skipped' }}
         shell: bash
         run: |
           node --input-type=module - "$RUNNER_TEMP/comprension30-private/comprension30-neural-training-report.json" <<'NODE' >> "$GITHUB_STEP_SUMMARY"
@@ -64,7 +67,10 @@ jobs:
           const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
           const expectedContextStrategies = report.continuityExamplesWithPrior > 0
             ? ["recent-tail-v1", "global-plus-recent-v2"] : ["recent-tail-v1"];
-          if (report.schemaVersion !== "2.5.0" || report.documentsRead !== 1940 || report.trainingExamples <= 0 ||
+          if (report.schemaVersion !== "2.5.0" || report.documentsRead !== 1940 ||
+              !report.acceptanceGate || typeof report.acceptanceGate.passed !== "boolean" ||
+              !Array.isArray(report.acceptanceGate.failures) || report.acceptanceGate.tasksEvaluated !== 8 ||
+              report.trainingExamples <= 0 ||
               report.calibrationExamples <= 0 || report.evaluationExamples <= 0 ||
               report.externalExamples !== 0 || report.goldEvaluation !== false ||
               report.productionEligible !== false ||
@@ -129,6 +135,12 @@ jobs:
               report.contextSamplingAblationProtocol?.candidates?.join(",") !== expectedContextStrategies.join(",")) {
             throw new Error("DATA-77-only training report failed provenance, split, continuity-eligibility, or optimizer-telemetry checks.");
           }
+          console.log("## Compuerta de aceptación neuronal");
+          console.log("Resultado: " + (report.acceptanceGate.passed ? "APROBADA" : "RECHAZADA") +
+            "; tareas evaluadas: " + report.acceptanceGate.tasksEvaluated +
+            "; causas: " + report.acceptanceGate.failures.length);
+          for (const failure of report.acceptanceGate.failures) console.log("- " + failure);
+          console.log("");
           console.log("## COMPRENSIÓN-30 — entrenamiento propio DATA-77");
           console.log("");
           console.log("| Indicador | Resultado |");
@@ -184,12 +196,22 @@ jobs:
           console.log("Las métricas son concordancia con supervisión débil del proyecto; no son gold humano ni comprensión certificada.");
           NODE
       - name: Publish aggregate report only
+        if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
           name: comprension30-data77-neural-training-report
           path: ${{ runner.temp }}/comprension30-private/comprension30-neural-training-report.json
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 14
+      - name: Enforce neural acceptance result
+        if: ${{ always() }}
+        env:
+          TRAIN_OUTCOME: ${{ steps.train.outcome }}
+        run: |
+          if [[ "$TRAIN_OUTCOME" != "success" ]]; then
+            echo "::error::Entrenamiento o compuerta de aceptación neuronal no superados."
+            exit 1
+          fi
       - name: Remove private model checkpoint and report
         if: ${{ always() }}
         run: rm -rf -- "$RUNNER_TEMP/comprension30-private"

@@ -114,18 +114,41 @@ function softmax(logits: readonly number[]): number[] {
   return values.map(value => value / total);
 }
 const segmenters = new Map<string, Intl.Segmenter>();
-function words(text: string, locale: string): string[] {
+/**
+ * Normalize and segment relation evidence with the exact locale's casing rules.
+ * Turkish/Azerbaijani dotted and dotless I must not be folded using "und".
+ */
+export function segmentNarrativeRelationWords(text: string, locale: string): readonly string[] {
+  invariant(typeof text === "string" && text.length <= 16384 &&
+    typeof locale === "string" && locale.length > 0,
+    "Texto o locale de tokenización relacional inválido.");
+  const normalized = text.normalize("NFKC");
+  let canonicalLocale = "und";
   try {
-    let segmenter = segmenters.get(locale);
-    if (!segmenter) {
-      segmenter = new Intl.Segmenter(locale, { granularity: "word" });
-      segmenters.set(locale, segmenter);
-    }
-    return Array.from(segmenter.segment(text.normalize("NFKC").toLocaleLowerCase("und")),
-      item => item.segment).filter(item => item.trim().length > 0);
+    canonicalLocale = Intl.getCanonicalLocales(locale)[0] ?? "und";
   } catch {
-    return text.normalize("NFKC").toLocaleLowerCase("und").match(/[\\p{L}\\p{M}\\p{N}]+|[^\\s]/gu) ?? [];
+    // Invalid locale tags use deterministic Unicode-default casing.
   }
+  let folded: string;
+  try {
+    folded = normalized.toLocaleLowerCase(canonicalLocale);
+  } catch {
+    folded = normalized.toLocaleLowerCase("und");
+  }
+  try {
+    let segmenter = segmenters.get(canonicalLocale);
+    if (!segmenter) {
+      segmenter = new Intl.Segmenter(canonicalLocale, { granularity: "word" });
+      segmenters.set(canonicalLocale, segmenter);
+    }
+    return Object.freeze(Array.from(segmenter.segment(folded),
+      item => item.segment).filter(item => item.trim().length > 0));
+  } catch {
+    return Object.freeze(folded.match(/[\p{L}\p{M}\p{N}]+|[^\s]/gu) ?? []);
+  }
+}
+function words(text: string, locale: string): string[] {
+  return [...segmentNarrativeRelationWords(text, locale)];
 }
 function encodeEvent(text: string, locale: string, size: number, seed: number): number[] {
   const output = new Array<number>(size).fill(0);

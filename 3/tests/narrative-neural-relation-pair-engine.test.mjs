@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   NarrativeNeuralRelationPairEngine,
-  NARRATIVE_NEURAL_RELATION_MODEL_VERSION
+  NARRATIVE_NEURAL_RELATION_MODEL_VERSION,
+  segmentNarrativeRelationWords
 } from "../dist/narrative-neural-relation-pair-engine.js";
 
 function pair(id, task, source, target, label, workId, split="train", language="es", variant="es") {
@@ -118,4 +119,14 @@ test("rejects an evaluation work that was already used for training",()=>{
   const leaked=[pair("leak-test","causal","La lluvia empezó.","El camino se mojó.","cause-before",
     "train-cause-0","test")];
   assert.throws(()=>engine.evaluate(leaked,"evaluation"),/Fuga de obra/u);
+});
+
+test("relation tokenizer respects Turkish and Azerbaijani dotted-I casing",()=>{
+  assert.deepEqual(segmentNarrativeRelationWords("IĞDIR İZMİR","tr-TR"),["ığdır","izmir"]);
+  assert.deepEqual(segmentNarrativeRelationWords("IĞDIR İZMİR","az-Latn-AZ"),["ığdır","izmir"]);
+});
+
+test("relation tokenizer uses deterministic Unicode fallback for invalid locales",()=>{
+  assert.deepEqual(segmentNarrativeRelationWords("MARA recuerda la llave","not_a_valid_locale"),
+    segmentNarrativeRelationWords("MARA recuerda la llave","und"));
 });

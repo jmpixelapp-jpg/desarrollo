@@ -63,9 +63,17 @@ export function rebalanceData30OriginalWritingSplits(documents,targetCatalog){
   invariant(c.baseLanguages===30&&c.variantTags===97,"stratified "+split+" partition does not cover all 30/97 targets.");}
  return output;
 }
-function summarizeSplit(rows){const langs={},tags={};for(const d of rows){langs[d.baseLanguage]=(langs[d.baseLanguage]??0)+1;tags[d.variantTag]=(tags[d.variantTag]??0)+1;}
+function summarizeSplit(rows){const langs={},tags={},bytesByLanguage={},bytesByVariant={},codepointsByLanguage={},codepointsByVariant={};let utf8Bytes=0,unicodeCodepoints=0,minDocumentCodepoints=Infinity,maxDocumentCodepoints=0;
+ for(const d of rows){const language=d.baseLanguage,variant=d.variantTag,bytes=Buffer.byteLength(d.text,"utf8"),codepoints=Array.from(d.text).length;
+  langs[language]=(langs[language]??0)+1;tags[variant]=(tags[variant]??0)+1;
+  bytesByLanguage[language]=(bytesByLanguage[language]??0)+bytes;bytesByVariant[variant]=(bytesByVariant[variant]??0)+bytes;
+  codepointsByLanguage[language]=(codepointsByLanguage[language]??0)+codepoints;codepointsByVariant[variant]=(codepointsByVariant[variant]??0)+codepoints;
+  utf8Bytes+=bytes;unicodeCodepoints+=codepoints;minDocumentCodepoints=Math.min(minDocumentCodepoints,codepoints);maxDocumentCodepoints=Math.max(maxDocumentCodepoints,codepoints);}
  return {documents:rows.length,baseLanguageCount:new Set(rows.map(x=>x.baseLanguage)).size,exactVariantTagCount:new Set(rows.map(x=>x.variantTag)).size,
-  documentsByLanguage:Object.fromEntries(Object.entries(langs).sort()),documentsByVariant:Object.fromEntries(Object.entries(tags).sort())};}
+  utf8Bytes,unicodeCodepoints,meanDocumentCodepoints:rows.length?unicodeCodepoints/rows.length:0,minDocumentCodepoints:rows.length?minDocumentCodepoints:0,maxDocumentCodepoints,
+  documentsByLanguage:Object.fromEntries(Object.entries(langs).sort()),documentsByVariant:Object.fromEntries(Object.entries(tags).sort()),
+  utf8BytesByLanguage:Object.fromEntries(Object.entries(bytesByLanguage).sort()),utf8BytesByVariant:Object.fromEntries(Object.entries(bytesByVariant).sort()),
+  codepointsByLanguage:Object.fromEntries(Object.entries(codepointsByLanguage).sort()),codepointsByVariant:Object.fromEntries(Object.entries(codepointsByVariant).sort())};}
 function summarizeMetric(m){const keys=["samples","crossEntropy","perplexity","nextTokenAccuracy","unknownTargets","targetUtf8Bytes","bitsPerByte"];
  return Object.fromEntries(keys.filter(k=>m[k]!==undefined).map(k=>[k,m[k]]));}
 async function privateOutput(requested,root){const auto=!requested,path=auto?await mkdtemp(join(tmpdir(),"data30-neural-motor-")):resolve(requested);

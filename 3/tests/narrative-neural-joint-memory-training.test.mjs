@@ -434,6 +434,14 @@ test("calibration gate rejects a recurrent update that regresses either safeguar
     {status:"infeasible-diagnostic-only",macroPositiveF2NegativeF1:0.60,balancedAccuracy:0.60}),false);
 });
 
+test("calibration gate rejects non-recall regressions even when baseline misses a recall floor",()=>{
+  const infeasibleBaseline={status:"infeasible-diagnostic-only",macroPositiveF2NegativeF1:0.55,balancedAccuracy:0.57};
+  assert.equal(shouldAdoptNarrativeNeuralMemoryEncoderUpdate(infeasibleBaseline,
+    {status:"feasible",macroPositiveF2NegativeF1:0.54,balancedAccuracy:0.58}),false);
+  assert.equal(shouldAdoptNarrativeNeuralMemoryEncoderUpdate(infeasibleBaseline,
+    {status:"feasible",macroPositiveF2NegativeF1:0.56,balancedAccuracy:0.56}),false);
+});
+
 test("calibration gate permits a feasible candidate to replace an infeasible baseline",()=>{
   assert.equal(shouldAdoptNarrativeNeuralMemoryEncoderUpdate(
     {status:"infeasible-diagnostic-only",macroPositiveF2NegativeF1:0.2,balancedAccuracy:0.4},

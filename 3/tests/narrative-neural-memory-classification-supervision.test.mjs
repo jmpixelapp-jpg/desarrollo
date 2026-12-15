@@ -97,7 +97,7 @@ test("rejects full-history anchors that are not present in the exact recent-tail
     ...splitExamples("train")
   ];
   const retrieval=buildNarrativeNeuralWeakMemoryRetrievalRecords(source,{allowProjectOriginalWeakLabels:true});
-  const target=retrieval.records.find(record=>record.workId==="distant-work"&&record.query.sequenceIndex===4);
+  const target=retrieval.records.find(record=>record.workId==="distant-work"&&record.query.sequenceIndex===3);
   assert.ok(target,"Debe existir una consulta tardía con ancla previa única.");
   assert.equal(target.answerable,true);
   const narrow=applyNarrativeNeuralMemoryClassificationWeakLabels(source,retrieval.records,retrieval.report,{
@@ -128,4 +128,14 @@ test("rejects retrieval annotations that are not project-original or use an unkn
   unknown[0].annotation.ruleId="unversioned-rule";
   assert.throws(()=>applyNarrativeNeuralMemoryClassificationWeakLabels(source,unknown,retrieval.report),
     /regla de anclaje léxico/u);
+});
+
+
+test("memory classification joins retrieval labels to the exact queried span, not the following span",()=>{
+  const source=splitExamples("train");
+  const retrieval=buildNarrativeNeuralWeakMemoryRetrievalRecords(source,{allowProjectOriginalWeakLabels:true});
+  const shifted=structuredClone(retrieval.records);
+  shifted[0].query.sequenceIndex+=1;
+  assert.throws(()=>applyNarrativeNeuralMemoryClassificationWeakLabels(source,shifted,retrieval.report),
+    /no coincide con un span de origen/u);
 });

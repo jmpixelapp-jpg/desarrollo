@@ -69,7 +69,7 @@ function summarizeMetric(m){const keys=["samples","crossEntropy","perplexity","n
  return Object.fromEntries(keys.filter(k=>m[k]!==undefined).map(k=>[k,m[k]]));}
 function assertConsumedTrainingCoverage(training,label,targetCatalog){
  const languages=Object.keys(training.samplesByLanguage??{}),locales=Object.keys(training.samplesByLocale??{});
- const expectedLanguages=[...targetCatalog.packages.keys()].sort(),expectedLocales=targetCatalog.targets.map(item=>item.languageTag).sort();
+ const expectedLanguages=[...targetCatalog.packages.keys()].sort(),expectedLocales=targetCatalog.targets.map(item=>item.baseLanguage+"/"+item.languageTag).sort();
  invariant(languages.length===30&&languages.slice().sort().every((value,index)=>value===expectedLanguages[index]),
   label+" consumed a base-language set different from the exact DATA-30 registry.");
  invariant(locales.length===97&&locales.slice().sort().every((value,index)=>value===expectedLocales[index]),

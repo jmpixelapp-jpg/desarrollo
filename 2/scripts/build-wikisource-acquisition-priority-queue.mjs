@@ -70,6 +70,11 @@ export function buildWikisourceAcquisitionPriorityQueue(report, {
       catalogOrder: index
     };
   });
+  const representedCount = entries.filter(item => item.pageCount > 0).length;
+  invariant(representedCount === report.representedBaseLanguageCount,
+    "los idiomas representados no coinciden con los conteos por idioma.");
+  invariant(report.uniqueWorkCount <= report.pageCount,
+    "el total de obras no puede superar el total de páginas.");
   invariant(entries.reduce((sum, item) => sum + item.pageCount, 0) === report.pageCount,
     "la suma de páginas por idioma no coincide con el total del informe.");
   invariant(entries.reduce((sum, item) => sum + item.independentWorkCount, 0) === report.uniqueWorkCount,

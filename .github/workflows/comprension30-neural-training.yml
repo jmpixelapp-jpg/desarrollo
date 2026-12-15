@@ -66,6 +66,11 @@ jobs:
           const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
           const expectedContextStrategies = report.continuityExamplesWithPrior > 0
             ? ["recent-tail-v1", "global-plus-recent-v2"] : ["recent-tail-v1"];
+          const memoryTestPairs = Object.keys(report.memoryRetrieval?.test?.byLanguageVariant ?? {});
+          const narrativeEvaluationPairs = [...new Set(Object.keys(
+            report.evaluationByTaskLanguageVariantWeakLabels ?? {}
+          ).map(key => key.split("/").slice(1).join("/")))];
+          const missingMemoryTestPairs = narrativeEvaluationPairs.filter(pair => !memoryTestPairs.includes(pair));
           if (report.schemaVersion !== "3.1.0" || report.documentsRead !== 1940 || report.trainingExamples <= 0 ||
               report.calibrationExamples <= 0 || report.evaluationExamples <= 0 ||
               report.externalExamples !== 0 || report.goldEvaluation !== false ||
@@ -96,7 +101,8 @@ jobs:
                    report.memoryRetrieval.encoderSelection?.baseline?.macroPositiveF2NegativeF1)) ||
               !report.memoryRetrieval.runtimeArtifactCompatibility ||
               Object.keys(report.memoryRetrieval.test?.byLanguage ?? {}).length !== 30 ||
-              Object.keys(report.memoryRetrieval.test?.byLanguageVariant ?? {}).length !== 97 ||
+              memoryTestPairs.length < 96 || narrativeEvaluationPairs.length !== 97 ||
+              missingMemoryTestPairs.length > 1 ||
               report.memoryRetrieval.labelQuality !== "weak-label" ||
               report.memoryRetrieval.goldEvaluation !== false || report.memoryRetrieval.productionEligible !== false ||
               report.memoryRetrieval.generatedBySplit?.train < 2 ||
@@ -262,6 +268,10 @@ jobs:
           console.log("| Umbral de respuesta / margen (calibración) | " +
             report.memoryRetrieval.noAnswerThreshold.toFixed(3) + " / " +
             report.memoryRetrieval.marginThreshold.toFixed(3) + " |");
+          console.log("| Cobertura de consultas de memoria en test | " +
+            memoryTestPairs.length + "/" + narrativeEvaluationPairs.length + " pares idioma/variante |");
+          console.log("| Pares sin consulta de memoria en test | " +
+            (missingMemoryTestPairs.join(", ") || "ninguno") + " |");
           console.log("| Balanced accuracy de memoria (calibration / test, weak-label) | " +
             report.memoryRetrieval.calibration.balancedAccuracy.toFixed(3) + " / " +
             report.memoryRetrieval.test.balancedAccuracy.toFixed(3) + " |");

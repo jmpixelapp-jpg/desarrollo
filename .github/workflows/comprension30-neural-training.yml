@@ -23,6 +23,9 @@ on:
       - "3/tests/narrative-neural-weak-evidence-windows.test.mjs"
       - "3/scripts/train-narrative-neural-multitask.mjs"
       - "3/scripts/narrative-neural-private-storage.mjs"
+      - "3/scripts/narrative-neural-training-corpus-policy.mjs"
+      - "3/scripts/check-narrative-neural-human-corpus.mjs"
+      - "3/tests/narrative-neural-training-corpus-policy.test.mjs"
       - ".github/workflows/comprension30-neural-training.yml"
   pull_request:
     branches: [main]
@@ -52,11 +55,21 @@ jobs:
       - name: Build and run the complete COMPRENSIÓN-30 test suite
         working-directory: 3
         run: npm test
+      - name: Check human-authored corpus admission
+        id: human-corpus
+        run: node 3/scripts/check-narrative-neural-human-corpus.mjs
       - name: Train, calibrate and evaluate the original eight-head RNN on DATA-77
+        if: steps.human-corpus.outputs.authorized == 'true'
         env:
           COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-private
         run: node 3/scripts/train-narrative-neural-multitask.mjs
+      - name: Report training blocked by human-authorship policy
+        if: steps.human-corpus.outputs.authorized != 'true'
+        run: |
+          echo "## Entrenamiento bloqueado por política de autoría" >> "$GITHUB_STEP_SUMMARY"
+          echo "No se entrenó el modelo: el corpus no acredita autoría humana y derechos por documento. Los tests sí se ejecutaron." >> "$GITHUB_STEP_SUMMARY"
       - name: Verify training provenance and publish only aggregate metrics
+        if: steps.human-corpus.outputs.authorized == 'true'
         shell: bash
         run: |
           node --input-type=module - "$RUNNER_TEMP/comprension30-private/comprension30-neural-training-report.json" <<'NODE' >> "$GITHUB_STEP_SUMMARY"

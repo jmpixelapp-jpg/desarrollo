@@ -108,3 +108,10 @@ test("rejects a represented-language count inconsistent with page counts", () =>
   assert.throws(() => buildWikisourceAcquisitionPriorityQueue(inconsistent),
     /idiomas representados/u);
 });
+
+test("rejects more independent works than pages", () => {
+  const impossible = report();
+  impossible.uniqueWorkCount = impossible.pageCount + 1;
+  assert.throws(() => buildWikisourceAcquisitionPriorityQueue(impossible),
+    /obras no pueden superar/u);
+});

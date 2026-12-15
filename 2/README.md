@@ -271,9 +271,9 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 **Conclusión:** los bypass de función heredados están bloqueados y las regresiones directas pasan. Esto mejora seguridad y validación de Área 2; no cierra DATA-30, G-EXTRACT-30 ni la aceptación lingüística humana.
 
 
-## Datos externos licenciados y trabajo paralelo — 2026-12-05
+## Datos externos licenciados y trabajo paralelo — snapshot histórico 2026-12-05 (supersedido)
 
-DATA-30 continúa con contenido original asistido por IA, claramente identificado como tal y pendiente de revisión humana; no es escritura humana ni gold. LitBank, Tatoeba, Common Voice y cualquier otro corpus externo histórico permanecen en cuarentena: no se usan en evaluación, entrenamiento ni en el producto bajo la política vigente. Las tres áreas avanzan en paralelo con recursos propios y pruebas sintéticas.
+El texto original de esta sección describía la cuarentena general vigente el 2026-12-05. Esa política fue reemplazada por la autorización DATA-159 y el registro fuente-específico actual. No usar esta fotografía histórica como estado operativo: consultar `data/external-training-sources/registry.json`, los manifiestos fijados y los reportes fechados de adquisición/entrenamiento. Los corpus externos autorizados siguen siendo auxiliares de entrenamiento, no escritos propios, no gold y no cobertura de los 194 slots de DATA-30; su uso efectivo debe acreditarse por recibos del optimizador. Common Voice conserva requisitos de licencia/attestation por locale; Wikisource requiere revisión por obra, jurisdicción y edición; PleIAs mantiene su bloqueo técnico cuando no puede verificarse el acceso al texto completo.
 
 
 ## Incremento DATA-185 — evaluación neuronal por locale (2026-12-08)
@@ -283,3 +283,4 @@ El entrenador auxiliar MASSIVE ahora informa F1 macro y número de clases activa
 
 - [DATA-186 — entrenamiento DATA-30 con checkpoints reanudables por época](docs/DATA_186_DATA30_RESUMABLE_NEURAL_TRAINING.md)
 - [DATA-187 — persistencia predeterminada de checkpoints neuronales](docs/DATA_186_DATA30_RESUMABLE_NEURAL_TRAINING.md#corrección-data-187--persistencia-por-defecto)
+- [DATA-190 — prueba integrada de persistencia y reanudación entre invocaciones](docs/DATA_186_DATA30_RESUMABLE_NEURAL_TRAINING.md#data-190--prueba-de-persistencia-entre-invocaciones)

@@ -39,6 +39,7 @@ import {
 } from "./external-training-source-policy.mjs";
 import { admitOwnedOriginalSupplement } from "./owned-original-supplement-intake.mjs";
 import { trainMultilingualSubwordTokenizer, encodeMultilingualSubwordText, decodeMultilingualSubwordTokens, selectBalancedTokenizerDocuments } from "./multilingual-subword-tokenizer.mjs";
+import { summarizeTokenizerLocaleCoverage } from "./tokenizer-locale-coverage.mjs";
 import {
   trainNeuralCharacterLanguageModel,
   getNeuralCharacterSourceFamily,
@@ -719,15 +720,11 @@ const tokenizerSelectedFamilyCoverage = summarizeTokenizerFamilyCoverage(tokeniz
 // A 30-language evaluation is not proof that the tokenizer actually saw all
 // 97 target locales. Gate tokenizer fitting on exact train-split locale
 // presence so absent regional variants cannot be hidden by base-language counts.
-const tokenizerTrainingDocumentsByVariant = {};
-for (const document of tokenizerTrainingDocuments) {
-  const key = document.language + "|" + document.variant;
-  tokenizerTrainingDocumentsByVariant[key] = (tokenizerTrainingDocumentsByVariant[key] ?? 0) + 1;
-}
-const missingTokenizerLocales = Object.entries(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE)
-  .flatMap(([language, variants]) => variants
-    .filter(variant => !(tokenizerTrainingDocumentsByVariant[language + "|" + variant] > 0))
-    .map(variant => language + "|" + variant));
+const tokenizerLocaleCoverage = summarizeTokenizerLocaleCoverage(
+  tokenizerTrainingDocuments, TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE
+);
+const tokenizerTrainingDocumentsByVariant = tokenizerLocaleCoverage.documentsByVariant;
+const missingTokenizerLocales = tokenizerLocaleCoverage.missingTargetLocales;
 if (missingTokenizerLocales.length > 0) {
   throw new Error("El tokenizador no recibió documentos train para todos los locales objetivo: " +
     missingTokenizerLocales.join(", "));
@@ -1762,7 +1759,7 @@ const report = {
   tokenizerAvailableFamilyCoverage,
   tokenizerSelectedFamilyCoverage,
   tokenizerTrainingDocumentsByVariant,
-  tokenizerTrainingLocalePairs: Object.keys(tokenizerTrainingDocumentsByVariant).length,
+  tokenizerTrainingLocalePairs: tokenizerLocaleCoverage.localePairs,
   tokenizerMissingTargetLocales: missingTokenizerLocales,
   modelVersion: model.version,
   architecture: model.architecture,

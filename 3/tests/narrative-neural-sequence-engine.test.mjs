@@ -625,6 +625,11 @@ test("segments CJK, Japanese, Thai and Myanmar narratives with exact locale word
   }
 });
 
+test("applies locale-specific casing before segmentation for Turkish and Azerbaijani",()=>{
+  assert.deepEqual(sampleNarrativeSequenceTokens("I İ",8,"tr-TR"),["ı","i"]);
+  assert.deepEqual(sampleNarrativeSequenceTokens("I İ",8,"az-Latn-AZ"),["ı","i"]);
+});
+
 test("reports actual locale-aware token coverage after reserving language and variant tokens",()=>{
   const cjkTrain=train.map((item,index)=>({
     ...item,

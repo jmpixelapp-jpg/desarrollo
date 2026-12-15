@@ -38,3 +38,7 @@ test("rejects impossible or non-finite metric inputs",()=>{
   assert.throws(()=>diagnoseNarrativeNeuralTask(metrics({positiveSupport:101})),/métricas de diagnóstico/u);
   assert.throws(()=>diagnoseNarrativeNeuralTask(metrics({balancedAccuracy:Number.NaN})),/métricas de diagnóstico/u);
 });
+
+test("rejects a precision lift inconsistent with precision and prevalence",()=>{
+  assert.throws(()=>diagnoseNarrativeNeuralTask(metrics({precisionLift:0.25})),/métricas de diagnóstico/u);
+});

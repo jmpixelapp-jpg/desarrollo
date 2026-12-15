@@ -67,3 +67,17 @@ test("rejects a malformed expected language catalog", () => {
     expectedBaseLanguages: duplicateCatalog
   }), /30 códigos base únicos/u);
 });
+
+test("ranks the largest independent-work deficit before smaller deficits", () => {
+  const source = report();
+  source.pagesByBaseLanguage.en = 0;
+  source.worksByBaseLanguage.en = 0;
+  source.pagesByBaseLanguage.zh = 1;
+  source.worksByBaseLanguage.zh = 1;
+  const result = buildWikisourceAcquisitionPriorityQueue(source);
+  const english = result.queue.findIndex(item => item.baseLanguage === "en");
+  const chinese = result.queue.findIndex(item => item.baseLanguage === "zh");
+  assert.ok(english < chinese);
+  assert.equal(result.queue[english].additionalWorksToFloor, 2);
+  assert.equal(result.queue[chinese].additionalWorksToFloor, 1);
+});

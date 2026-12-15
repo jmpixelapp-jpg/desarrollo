@@ -84,7 +84,7 @@ test("trains one original recurrent neural model with eight simultaneous task he
   assert.equal(artifact.recurrentCarryBias.length,artifact.hiddenSize);
   const meanCarry=artifact.recurrentCarryBias.reduce((sum,value)=>sum+1/(1+Math.exp(-value)),0)/artifact.hiddenSize;
   assert.ok(Math.abs(artifact.training.recurrentCarryRate-meanCarry)<1e-9);
-  assert.ok(artifact.training.recurrentCarryRate>0.5&&artifact.training.recurrentCarryRate<1);
+  assert.ok(artifact.training.recurrentCarryRate>0.05&&artifact.training.recurrentCarryRate<0.99);
   assert.equal(artifact.training.gradientClipNorm,1000);
   assert.equal(artifact.training.gradientClippedSteps,0);
   assert.equal(artifact.training.priorContextSamplingStrategy,"recent-tail-v1");

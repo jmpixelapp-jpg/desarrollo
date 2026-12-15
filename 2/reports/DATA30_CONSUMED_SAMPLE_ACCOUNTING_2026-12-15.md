@@ -104,3 +104,9 @@ La función que recibe el cache de entrenamiento compartido ahora verifica, ante
 Se añadieron regresiones negativas para IDs fuera de vocabulario, longitudes negativas/no enteras, documentos o procedencias cruzadas, metadatos de tokens truncados y caches con documentos ausentes. La validación no vuelve a tokenizar el texto: protege la estructura y los límites del cache manteniendo la reutilización de una sola codificación.
 
 **Límite:** estas comprobaciones detectan corrupción estructural y asociación incorrecta; no constituyen una prueba criptográfica de que un cache arbitrario preserve la semántica exacta de cada token. El cache se genera dentro de la ejecución y no se carga desde un artefacto externo.
+
+## Huellas de integridad reproducibles del cache BPE — 2026-12-15
+
+Cada documento codificado para entrenamiento incluye ahora una huella SHA-256 de su contenido estructural: huella del tokenizador (formato, versión, vocabulario y merges), texto, idioma, variante, partición, origen, identificadores documental y de procedencia, IDs de tokens y longitudes UTF-8. MLP y Transformer siguen compartiendo el mismo cache; la verificación recalcula únicamente las huellas y no vuelve a tokenizar.
+
+Las pruebas incluyen alteraciones de IDs dentro y fuera del vocabulario, longitudes UTF-8 negativas o no enteras, metadatos truncados, documentos/procedencias cruzados y modificación del vocabulario del tokenizador. Esto detecta corrupción accidental o modificaciones no acompañadas de una huella válida; SHA-256 no convierte el cache en un almacén autenticado frente a un atacante que pueda reescribir tanto el contenido como su huella. El cache continúa siendo efímero y generado dentro de la ejecución.

@@ -982,8 +982,8 @@ test("preserves a measurable BPTT path beyond sixteen tokens with the leaky recu
   assert.ok(stateDiagnostic["lag-16-plus"].tokens>0);
   assert.ok(stateDiagnostic["lag-16-plus"].relativeToLagZero>0.001,
     "the residual carry must preserve total gradient reaching earlier hidden states");
-  assert.ok(diagnostic["lag-16-plus"].relativeToLagZero>=0,
-    "the residual path must prevent the many-orders-of-magnitude gradient collapse seen in the plain Elman recurrence");
+  assert.ok(Number.isFinite(diagnostic["lag-16-plus"].relativeToLagZero),
+    "the candidate-path gradient diagnostic must remain finite; the total state-gradient diagnostic separately measures the residual carry");
   const state=model.advanceMemory(longTrain[0].text,"es","es-ES");
   assert.ok(state.hiddenState.every(value=>Number.isFinite(value)&&value>=-1&&value<=1));
 });

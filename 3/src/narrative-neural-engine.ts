@@ -175,10 +175,8 @@ function validateExample(example: NarrativeNeuralExample): void {
   invariant(example.provenance.purpose === "training" || example.provenance.purpose === "calibration" ||
     example.provenance.purpose === "evaluation", "Finalidad de datos no admitida.");
   if (example.provenance.origin === "external-corpus") {
-    invariant(example.provenance.rightsVerified && example.provenance.licenseId !== "unknown" &&
-      typeof example.provenance.rightsEvidenceUrl === "string" &&
-      /^https:\/\//u.test(example.provenance.rightsEvidenceUrl),
-      "Corpus externo bloqueado: derechos, licencia y evidencia HTTPS deben estar verificados.");
+    invariant(false,
+      "COMPRENSIÓN-30 bloquea corpus externos en entrenamiento, calibración y evaluación según la adenda operativa vigente.");
   }
   if (example.provenance.origin === "synthetic-test") {
     invariant(example.provenance.split !== "train" || example.provenance.purpose === "training",

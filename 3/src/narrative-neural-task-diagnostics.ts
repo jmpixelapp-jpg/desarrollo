@@ -21,21 +21,23 @@ export interface NarrativeNeuralWorkSupportSummary {
  * independent positive or negative observations.
  */
 export function summarizeNarrativeNeuralWorkSupport(
-  rows:readonly {task:string;label:string;provenance:{workId:string}}[]
+  rows:readonly {task:string;label:string;provenance:{sourceId:string;workId:string;release:string}}[]
 ):Readonly<Record<string,NarrativeNeuralWorkSupportSummary>>{
   if(!Array.isArray(rows))throw new TypeError("Las filas de soporte por obra deben ser un arreglo.");
   const groups=new Map<string,{all:Set<string>;positive:Set<string>;negative:Set<string>}>();
   for(const row of rows){
     if(!row||typeof row.task!=="string"||row.task.trim().length===0||
       typeof row.label!=="string"||row.label.trim().length===0||
-      !row.provenance||typeof row.provenance.workId!=="string"||
-      row.provenance.workId.trim().length===0){
-      throw new TypeError("Cada fila requiere tarea, etiqueta y workId válidos.");
+      !row.provenance||typeof row.provenance.sourceId!=="string"||row.provenance.sourceId.trim().length===0||
+      typeof row.provenance.workId!=="string"||row.provenance.workId.trim().length===0||
+      typeof row.provenance.release!=="string"||row.provenance.release.trim().length===0){
+      throw new TypeError("Cada fila requiere tarea, etiqueta y procedencia sourceId/workId/release válidos.");
     }
+    const identity=JSON.stringify([row.provenance.sourceId,row.provenance.workId,row.provenance.release]);
     const group=groups.get(row.task)??{all:new Set<string>(),positive:new Set<string>(),negative:new Set<string>()};
-    group.all.add(row.provenance.workId);
-    if(row.label==="signal-present")group.positive.add(row.provenance.workId);
-    if(row.label==="signal-absent")group.negative.add(row.provenance.workId);
+    group.all.add(identity);
+    if(row.label==="signal-present")group.positive.add(identity);
+    if(row.label==="signal-absent")group.negative.add(identity);
     groups.set(row.task,group);
   }
   return Object.freeze(Object.fromEntries([...groups.entries()].sort(([a],[b])=>a.localeCompare(b))

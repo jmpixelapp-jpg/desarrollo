@@ -56,7 +56,7 @@ test("admits exact pinned Wikisource rows as native train-only DATA-30 documents
 
 test("rejects page/revision mismatches and tampered text hashes", () => {
   const badPin = row(); badPin.wikisource.revisionId = 30;
-  assert.throws(() => admitNativeWikisourceTrainingRecords([badPin], manifest), /not pinneada/u);
+  assert.throws(() => admitNativeWikisourceTrainingRecords([badPin], manifest), /no está pinneada/u);
   const badHash = row(); badHash.textSha256 = "0".repeat(64);
   assert.throws(() => admitNativeWikisourceTrainingRecords([badHash], manifest), /SHA-256/u);
 });

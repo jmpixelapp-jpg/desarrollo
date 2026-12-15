@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /**
  * DATA-30 bounded metadata inspection for the small Czech-PD Parquet shard.
- * Downloads only the pinned 7.94 MB metadata candidate; never writes corpus
- * text, never requests the text column, and never admits records to training.
+ * Downloads the complete pinned 7.94 MB Parquet shard into memory to verify its
+ * whole-file SHA-256. The shard contains text bytes; the parser never selects
+ * or decodes the text column, never persists the shard, and never admits rows.
  */
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
@@ -181,7 +182,9 @@ export async function inspectCzechPdShard({
     parquet: { rowCount, rowGroupCount: Array.isArray(metadata.row_groups) ? metadata.row_groups.length : null,
       schemaColumns, textColumnRequested: false, requestedColumns: columns },
     metadataSample: { ...summary, requestedRows },
-    sourceTextRead: false,
+    artifactContainsTextColumn: true,
+    wholeShardBytesDownloadedForIntegrity: true,
+    sourceTextColumnDecoded: false,
     fullTextPersisted: false,
     fullShardPersisted: false,
     trainingAdmission: "not-admitted; metadata inspection only",

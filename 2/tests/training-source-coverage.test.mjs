@@ -197,3 +197,20 @@ test("required external sources must reach each neural optimizer", () => {
     /umbral inválidos/u
   );
 });
+
+test("rejects unselected source/locale keys even when their recorded sample count is zero", () => {
+  const trainingDocuments = [
+    {text:"Hola",language:"es",variant:"es",split:"train",sourceId:"corpus-a"}
+  ];
+  assert.throws(
+    () => summarizeTrainingSampleSourceCoverage(trainingDocuments,{
+      samples:4,
+      samplesBySource:{"corpus-a":4},
+      samplesByLocaleAndSource:{
+        "es/es|corpus-a":4,
+        "ja/ja|unselected-source":0
+      }
+    }),
+    /fuente\\/locale no presente en el lote/u
+  );
+});

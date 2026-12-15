@@ -83,6 +83,11 @@ export function diagnoseNarrativeNeuralTask(
     !unitInterval(metrics.balancedAccuracy)){
     throw new TypeError("Las métricas de diagnóstico neuronal deben ser finitas y estar dentro de sus rangos.");
   }
+  const negativeSupport=metrics.examples-metrics.positiveSupport;
+  const negativeRecall=2*metrics.balancedAccuracy-metrics.positiveRecall;
+  if(negativeRecall < -1e-9 || negativeRecall > 1+1e-9){
+    throw new TypeError("La exactitud balanceada no concuerda con el recall de ambas clases.");
+  }
   const expectedPrevalence=metrics.positiveSupport/metrics.examples;
   const expectedPositiveF1=metrics.positivePrecision+metrics.positiveRecall===0?0:
     2*metrics.positivePrecision*metrics.positiveRecall/
@@ -93,11 +98,6 @@ export function diagnoseNarrativeNeuralTask(
   if(Math.abs(metrics.positivePrevalence-expectedPrevalence)>1e-6||
     Math.abs(metrics.positiveF1-expectedPositiveF1)>1e-6){
     throw new TypeError("La prevalencia o F1 positivo no concuerda con el soporte y las métricas de clase.");
-  }
-  const negativeSupport=metrics.examples-metrics.positiveSupport;
-  const negativeRecall=2*metrics.balancedAccuracy-metrics.positiveRecall;
-  if(negativeRecall < -1e-9 || negativeRecall > 1+1e-9){
-    throw new TypeError("La exactitud balanceada no concuerda con el recall de ambas clases.");
   }
   const positiveSignalDetected=metrics.positiveSupport>0&&negativeSupport>0&&
     metrics.positivePrecision>metrics.positivePrevalence&&metrics.positiveRecall>0;

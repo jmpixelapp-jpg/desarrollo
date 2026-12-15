@@ -59,7 +59,6 @@ jobs:
           COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-private
         run: node 3/scripts/train-narrative-neural-multitask.mjs
       - name: Verify training provenance and publish only aggregate metrics
-        if: steps.human-corpus.outputs.authorized == 'true'
         shell: bash
         run: |
           node --input-type=module - "$RUNNER_TEMP/comprension30-private/comprension30-neural-training-report.json" <<'NODE' >> "$GITHUB_STEP_SUMMARY"
@@ -83,7 +82,19 @@ jobs:
               report.hyperparameterSelectionObjective !== "macro positive-class F2 and positive recall primary; macro balanced accuracy, balanced F1, macro F1, task accuracy and micro accuracy safeguards; calibration-only" ||
               report.decisionThresholdCalibration?.method !== "per-task calibration-only recall-aware F2; macro-F1 and balanced accuracy safeguards; ties prefer recall" ||
               !report.memoryRetrieval || report.memoryRetrieval.status !== "joint-retrieval-to-encoder-bptt-completed" ||
-              report.memoryRetrieval.runtimeArtifactCompatibility !== true ||
+              report.memoryRetrieval.encoderSelection?.calibrationGateApplied !== true ||
+              !["baseline","adapted"].includes(report.memoryRetrieval.encoderSelection?.selected) ||
+              report.memoryRetrieval.updatedEncoderModelVersion !==
+                (report.memoryRetrieval.encoderSelection?.selected === "baseline"
+                  ? report.memoryRetrieval.initialEncoderModelVersion
+                  : report.memoryRetrieval.candidateEncoderModelVersion) ||
+              (report.memoryRetrieval.encoderSelection?.selected === "adapted" &&
+                (report.memoryRetrieval.encoderSelection?.candidate?.status !== "feasible" ||
+                 report.memoryRetrieval.encoderSelection?.candidate?.balancedAccuracy + 1e-12 <
+                   report.memoryRetrieval.encoderSelection?.baseline?.balancedAccuracy ||
+                 report.memoryRetrieval.encoderSelection?.candidate?.macroPositiveF2NegativeF1 + 1e-12 <
+                   report.memoryRetrieval.encoderSelection?.baseline?.macroPositiveF2NegativeF1)) ||
+              !report.memoryRetrieval.runtimeArtifactCompatibility ||
               report.memoryRetrieval.labelQuality !== "weak-label" ||
               report.memoryRetrieval.goldEvaluation !== false || report.memoryRetrieval.productionEligible !== false ||
               report.memoryRetrieval.generatedBySplit?.train < 2 ||
@@ -300,7 +311,6 @@ jobs:
           console.log("Las métricas son concordancia con supervisión débil del proyecto; no son gold humano ni comprensión certificada.");
           NODE
       - name: Publish aggregate report only
-        if: steps.human-corpus.outputs.authorized == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: comprension30-data77-neural-training-report

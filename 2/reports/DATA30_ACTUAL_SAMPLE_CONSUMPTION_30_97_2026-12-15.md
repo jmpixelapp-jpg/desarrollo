@@ -43,3 +43,16 @@ El commit `9b66483290996027e1190ce73d6800699f9adb94` hace que el recibo compare 
 La integración de carpeta 2/3 y la integración de contratos aprobaron en el commit anterior `7bba7c4d2f36b62b192e4240a166e8e0b1358b47`. Los nuevos cambios generan una nueva ejecución y aún no se deben considerar validados.
 
 Nota de CI: el workflow llamado `DATA-30 autoregressive neural LM smoke training` ejecuta `train-neural-character-language-model.mjs` con datos DATA-77 y variable privada COMPRENSION30; no ejecuta `train-data30-neural-motor.mjs` ni prueba el MLP/Transformer subword propio descrito aquí. La cobertura de este motor debe venir de la suite de pruebas de carpeta 2 o de un smoke workflow específico. No se atribuye el resultado DATA-77 a DATA-30.
+
+
+## Priorización de adquisición externa y límites de la cobertura (15-12-2026)
+
+La auditoría agregada de unión externa registrada el 08-12-2026 (`data30-external-corpus-union-coverage-2026-12-08.json`) confirma presencia de datos en los 30 idiomas base, pero no demuestra cobertura de las 97 variantes ni corpus narrativo apto para entrenar el motor literario. El alcance de MASSIVE 1.1 es clasificación de intención (479.109 registros aceptados; 28 idiomas base y 29 locales), no comprensión narrativa. Tatoeba CC0 registra 86.954 documentos en 20 idiomas: 5 con volumen de entrenamiento provisional, 15 de bajo volumen y 10 ausentes.
+
+Prioridad de adquisición derivada de esa evidencia:
+1. **Checo (`cs`) y ucraniano (`uk`)**: MASSIVE no aporta datos para esos idiomas; el registro actual depende de Tatoeba para presencia, con `cs` de bajo volumen y `uk` provisional.
+2. **Diez idiomas ausentes en Tatoeba** (`el`, `fa`, `id`, `ko`, `ro`, `ta`, `th`, `tr`, `ur`, `vi`): ampliar con corpus escrito verificable y licencias compatibles; MASSIVE solo aporta clasificación de intención.
+3. **Quince idiomas de bajo volumen en Tatoeba**: reforzar con textos escritos, no solo pares de frases.
+4. **97 variantes exactas**: recopilar y contabilizar por etiqueta regional real; la presencia por idioma base no se extrapola a variantes.
+
+No se convierte el inventario de clasificación de intención ni la presencia en una fuente en evidencia de entrenamiento narrativo. Antes de incorporar una nueva fuente, el intake debe registrar licencia, versión, procedencia, idioma/variante, integridad y particiones sin filtrar texto privado en los reportes.

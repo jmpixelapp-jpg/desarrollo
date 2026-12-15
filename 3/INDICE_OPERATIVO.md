@@ -452,3 +452,11 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 - El RNN 0.7.0 existente conserva estado recurrente incremental entre capítulos, BPTT, ocho cabezas multitarea y evaluación por tarea/idioma/variante. No se atribuye una mejora de capacidad: el último baseline DATA-77 carece de continuidad multicapítulo real y su F1 de memoria fue 0.
 - Evidencia de la tanda: commits `5a41fca`, `e06cea7`, `158f7ac`, `596c0ba`, `562c689`, `9f65107`, `2fe19fa`, `a92f12d`.
 - El CI de un commit intermedio detectó dos regresiones de pruebas heredadas que asumían admisión de corpus externos; ambas se corrigieron en commits posteriores. No se declara aún una suite verde para el HEAD actual hasta ejecutar el workflow posterior a esas correcciones.
+
+
+## Cierre de preparación y entrenamiento externo — 2026-12-15
+
+- Los motores base, secuencial y de relaciones rechazan `external-corpus` en sus entradas directas.
+- El entrenador multitarea DATA-77 rechaza cualquier `COMPRENSION30_EXTERNAL_PACKAGE` antes de leer archivos; admite únicamente originales propios del proyecto.
+- Los scripts de manifiesto Wikisource, adaptación de paquetes externos y adaptación de fragmentos revisados quedaron fail-closed. Sus pruebas comprueban que no leen ni escriben archivos.
+- El módulo de validación de paquetes externos falla cerrado. Los workflows externos permanecen deshabilitados. Véase [guardas de política del entrenamiento neuronal](docs/GUARDAS_POLITICA_ENTRENAMIENTO_NEURONAL_2026-12-15.md).

@@ -98,6 +98,22 @@ test("trains one original recurrent neural model with eight simultaneous task he
   assert.equal(artifact.training.trainingAccuracyByTask.event.examples,2);
   assert.ok(model.predict("event","La reina abrió la puerta y salió.",0).confidence>0);
 });
+test("binds recurrent memory state identity to input-conditioned carry weights",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:44092
+  });
+  const artifact=model.exportArtifact();
+  const changed={
+    ...artifact,
+    recurrentCarryInputWeights:artifact.recurrentCarryInputWeights.map((row,h)=>
+      row.map((value,i)=>h===0&&i===0?value+0.01:value))
+  };
+  const other=NarrativeNeuralSequenceEngine.fromArtifact(changed);
+  assert.notEqual(other.memoryModelVersion,model.memoryModelVersion);
+  const state=model.advanceMemory("Mara recuerda la llave y vuelve a la casa.","es","es-ES");
+  assert.throws(()=>other.predictFromMemoryState("memory",state),/Estado de memoria incompatible/u);
+});
+
 test("calibrates inverse-frequency class-loss exponent and rejects invalid values",()=>{
   const imbalanced=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
     ...Array.from({length:7},(_,index)=>example(task+"-absent-"+index,task,"signal-absent")),

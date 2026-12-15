@@ -414,9 +414,9 @@ test("versions locale-aware tokenization and rejects checkpoints from the prior 
   const model=NarrativeNeuralRelationPairEngine.train(trainingRows(),{
     featureSize:24,hiddenSize:16,epochs:1,seed:32
   });
-  assert.equal(model.exportArtifact().version,"0.1.6");
+  assert.equal(model.exportArtifact().version,"0.1.7");
   const previous=model.exportArtifact();
-  previous.version="0.1.5";
+  previous.version="0.1.6";
   assert.throws(()=>NarrativeNeuralRelationPairEngine.fromArtifact(previous),/versión de checkpoint/u);
 });
 

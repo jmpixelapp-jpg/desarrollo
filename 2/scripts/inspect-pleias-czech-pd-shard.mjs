@@ -125,7 +125,8 @@ export async function inspectCzechPdShard({
   if (!response.ok) fail("HTTP " + response.status + " al descargar el shard fijado.");
   const finalUrl = new URL(response.url || url);
   if (finalUrl.protocol !== "https:" ||
-      !(finalUrl.hostname === "huggingface.co" || finalUrl.hostname.endsWith(".hf.co") ||
+      !(finalUrl.hostname === "huggingface.co" || finalUrl.hostname.endsWith(".huggingface.co") ||
+        finalUrl.hostname.endsWith(".hf.co") ||
         finalUrl.hostname.endsWith(".xethub.hf.co"))) {
     fail("la descarga redirigió fuera de los hosts oficiales permitidos.");
   }

@@ -1,4 +1,6 @@
 import { createHash } from "node:crypto";
+import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 
 export const PLUG_SOURCE = Object.freeze({
   repository: "Dandelliony/pluperfect_grac",
@@ -156,7 +158,13 @@ export async function inspectPlugMetadata({ datasetId = "plug", fetchImpl = fetc
     throw new Error("PluG metadata Git blob SHA-1 does not match the pinned source revision.");
   }
   const sha256 = createHash("sha256").update(bytes).digest("hex");
-  const rows = parsePipeSeparatedRecords(bytes.toString("utf8"));
+  let metadataText;
+  try {
+    metadataText = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    throw new Error("PluG metadata is not valid UTF-8.");
+  }
+  const rows = parsePipeSeparatedRecords(metadataText);
   return {
     sourceRevision: PLUG_SOURCE.revision,
     metadataPath: config.metadataPath,
@@ -180,7 +188,7 @@ async function main() {
   }, null, 2)}\n`);
 }
 
-if (process.argv[1] && new URL(import.meta.url).pathname === process.argv[1]) {
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().catch(error => {
     process.stderr.write(`PluG metadata inspection failed: ${error.message}\n`);
     process.exitCode = 1;

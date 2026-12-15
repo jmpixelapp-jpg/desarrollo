@@ -192,8 +192,9 @@ test("connects exact document event evidence to directed relation hypotheses",()
   assert.equal(result.productionEligible,false);
   assert.equal(result.sourceEventCount,2);
   assert.equal(result.candidateCount,6);
-  assert.equal(result.abstainedCount,0);
+  assert.equal(result.abstainedCount,6);
   assert.equal(result.nonRelationCount,0);
+  assert.ok(result.results.every(row=>row.prediction.abstained && row.prediction.relationPresent===null));
   assert.ok(result.results.every(row=>row.sourceEvidence.excerpt!==row.targetEvidence.excerpt));
   assert.ok(result.results.every(row=>row.sourceEvidence.revision===3&&row.targetEvidence.revision===3));
   assert.throws(()=>classifyNarrativeEventRelationsWithNeuralEngine({
@@ -215,6 +216,8 @@ test("runs Spanish event extraction and directed neural relations end to end",()
   assert.equal(result.productionEligible,false);
   assert.equal(result.sourceEventCount,2);
   assert.equal(result.candidateCount,6);
+  assert.equal(result.abstainedCount,6);
+  assert.ok(result.results.every(row=>row.prediction.abstained && row.prediction.relationPresent===null));
   assert.ok(result.results.every(row=>
     snapshot.text.slice(row.sourceEvidence.start,row.sourceEvidence.end)===row.sourceEvidence.excerpt &&
     snapshot.text.slice(row.targetEvidence.start,row.targetEvidence.end)===row.targetEvidence.excerpt

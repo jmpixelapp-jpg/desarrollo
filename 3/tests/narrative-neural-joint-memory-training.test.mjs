@@ -66,6 +66,9 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(result.report.testQueries,1);
   assert.equal(result.report.calibrationThresholdFit,true);
   assert.equal(result.report.calibrationMetricsAreInSample,true);
+  assert.equal(result.report.calibrationPromotionIndependent,false);
+  assert.equal(result.report.candidatePromotion.passed,false,
+    "La promoción debe bloquearse cuando la calibración no permite un holdout de dos clases.");
   assert.equal(result.report.candidatePromotion.source,"calibration-only");
   assert.equal(typeof result.report.candidatePromotion.passed,"boolean");
   assert.equal(result.report.calibration.queries,1);
@@ -111,6 +114,30 @@ test("joint retrieval training sends train-only fact/query gradients through rec
       "El delta pareado debe coincidir con el mismo holdout y la misma métrica: "+metric);
   }
   assert.equal(result.report.test.queries,1);
+});
+test("memory promotion screens a disjoint deterministic class-stratified calibration fold",()=>{
+  const calibration=Array.from({length:8},(_,index)=>{
+    const item=record(index+100,"calibration");
+    if(index%2===1)item.fragments.forEach(fragment=>{fragment.answer=false;});
+    return item;
+  });
+  const records=[
+    ...Array.from({length:8},(_,index)=>record(index,"train")),
+    ...calibration,
+    record(200,"test")
+  ];
+  const result=trainNarrativeNeuralJointMemory(baseEncoder(),records,{
+    retrieval:{epochs:3,learningRate:0.005,seed:301217,allowSyntheticTestData:true},
+    encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,allowSyntheticTestData:true}
+  });
+  assert.equal(result.report.calibrationPromotionIndependent,true);
+  assert.equal(result.report.calibrationThresholdFitQueries,4);
+  assert.equal(result.report.calibrationPromotionQueries,4);
+  assert.equal(result.report.calibrationMetricsAreInSample,false);
+  assert.equal(result.report.calibration.queries,4);
+  assert.equal(result.report.baselineCalibration.queries,4);
+  assert.equal(result.report.calibrationPartitionMethod,"deterministic-query-hash-stratified-half-split-v1");
+  assert.equal(result.report.candidatePromotion.source,"calibration-only");
 });
 test("memory encoder honors the configured BPTT token budget and reports truncation",()=>{
   const model=baseEncoder();

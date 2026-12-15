@@ -152,19 +152,16 @@ export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument
   const totalPositiveWorks = Object.fromEntries(TASKS.map(task => [
     task, pool.filter(document => spanCounts.get(document.documentId)![task] > 0).length
   ])) as Record<NarrativeNeuralTask, number>;
-  const targetPositive = Object.fromEntries(TASKS.map(task => {
+  const calibrationWorkTarget = Object.fromEntries(TASKS.map(task => {
     const positiveWorks = totalPositiveWorks[task];
-    const totalSpans = totalPositive[task];
-    if (positiveWorks < 7) return [task, 0]; // Keep very sparse signals in training.
-    const proportional = Math.round(totalSpans * totalCalibration / pool.length);
-    // Keep the established sparse/dense calibration floors, but express the
-    // target in paragraph examples. This aligns balancing with annotation.
-    const calibrationWorkTarget = Math.min(positiveWorks <= 24 ? 6 : 10, positiveWorks - 5);
-    const minimumCalibrationSupport = Math.min(calibrationWorkTarget, positiveWorks >= 15 ? calibrationWorkTarget : 4);
-    return [task, Math.min(totalSpans - 5, Math.max(minimumCalibrationSupport, proportional, calibrationWorkTarget))];
+    // Keep at least five independent positive works in train; calibration
+    // support is capped by the available positive-work count.
+    return [task, positiveWorks < 7 ? 0 : Math.min(positiveWorks <= 24 ? 6 : 10, positiveWorks - 5)];
   })) as Record<NarrativeNeuralTask, number>;
+  const totalPoolSpans = pool.reduce((sum, document) => sum + area2WeakLabelSpans(document).length, 0);
   const selectedPositive = Object.fromEntries(TASKS.map(task => [task, 0])) as Record<NarrativeNeuralTask, number>;
   const selectedPositiveWorks = Object.fromEntries(TASKS.map(task => [task, 0])) as Record<NarrativeNeuralTask, number>;
+  let selectedCalibrationSpans = 0;
   const assigned = new Map<string, "development" | "validation">();
   const selected = new Set<string>();
 
@@ -182,17 +179,22 @@ export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument
         if (selected.has(document.documentId)) continue;
         let score = 0;
         const counts = spanCounts.get(document.documentId)!;
-        // Keep at least five independent positive works in train; the score
-        // itself counts paragraph spans, matching the actual model examples.
+        const candidateSpans = area2WeakLabelSpans(document).length;
+        // Keep at least five independent positive works in train.
         const wouldStarveTraining = TASKS.some(task => counts[task] > 0 &&
           (totalPositiveWorks[task] < 7 || totalPositiveWorks[task] - selectedPositiveWorks[task] - 1 < 5));
         if (wouldStarveTraining) continue;
+        // Minimize calibration-vs-pool prevalence drift, not merely the
+        // number of positive spans. This explicitly penalizes multi-turn
+        // documents that would overshoot a task's calibration prevalence.
+        const nextSpanCount = selectedCalibrationSpans + candidateSpans;
         for (const task of TASKS) {
-          const target = targetPositive[task];
-          const contribution = counts[task];
-          if (target > selectedPositive[task] && contribution > 0) {
-            score += Math.min(contribution, target - selectedPositive[task]) /
-              target / Math.sqrt(totalPositive[task]);
+          const prevalence = totalPositive[task] / totalPoolSpans;
+          const beforeError = Math.abs(selectedPositive[task] - prevalence * selectedCalibrationSpans);
+          const afterError = Math.abs(selectedPositive[task] + counts[task] - prevalence * nextSpanCount);
+          score += (beforeError - afterError) / Math.sqrt(Math.max(1, totalPositive[task]));
+          if (calibrationWorkTarget[task] > selectedPositiveWorks[task] && counts[task] > 0) {
+            score += 0.25 / Math.sqrt(Math.max(1, totalPositiveWorks[task]));
           }
         }
         const tie = stableSplitRank(plan.key + ":calibration:" + document.sourceId);
@@ -209,6 +211,7 @@ export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument
     assigned.set(bestDocument.documentId, "validation");
     bestPlan.remaining -= 1;
     const selectedCounts = spanCounts.get(bestDocument.documentId)!;
+    selectedCalibrationSpans += area2WeakLabelSpans(bestDocument).length;
     for (const task of TASKS) {
       selectedPositive[task] += selectedCounts[task];
       if (selectedCounts[task] > 0) selectedPositiveWorks[task] += 1;

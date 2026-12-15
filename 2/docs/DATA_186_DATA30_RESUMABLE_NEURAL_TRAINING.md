@@ -50,3 +50,12 @@ Este commit acredita el cambio de código y la configuración de reanudación, n
 ## Corrección DATA-187 — persistencia por defecto
 
 La primera versión solo podía reanudar automáticamente si se configuraba una ruta de artefactos persistente; el directorio temporal predeterminado se perdía al terminar el proceso. DATA-187 cambia el valor predeterminado a `~/.data30-neural-artifacts`, mantiene permisos privados y la prohibición de guardar artefactos en el repositorio. Esto convierte la reanudación por época en comportamiento recuperable entre invocaciones normales. No se afirma que el entrenamiento haya sido ejecutado en este commit.
+
+
+## DATA-190 — prueba de persistencia entre invocaciones
+
+**Commit:** `7527c9ff8db811b3eccadb7e13760bb56d7258b2`
+
+La prueba de integración del entrenador ejecuta ahora dos invocaciones consecutivas contra el mismo directorio privado. La segunda debe recuperar los checkpoints de MLP y Transformer, informar `resumedFromEpoch` igual a `completedEpochs`, conservar exactamente el historial de pérdida y mantener el mismo recuento de documentos. Esto verifica el cableado real entre el entrenador, el almacén atómico y el formato de checkpoint, no solo las funciones aisladas del modelo.
+
+La prueba se ejecuta en CI mediante la suite de Folder 2. Hasta que el workflow del nuevo commit finalice, el cambio queda implementado pero no se declara aprobado.

@@ -8,6 +8,7 @@ import { trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory } from 
 import {
   selectNarrativeNeuralMemoryQueryDecision,buildNarrativeNeuralMemoryQueryFeatures,
   trainNarrativeNeuralMemoryQueryDecisionHead,scoreNarrativeNeuralMemoryQueryDecisionHead,
+  evaluateNarrativeNeuralMemoryQueryDecisionByWorkCrossValidation,
   shouldAdoptNarrativeNeuralMemoryEncoderUpdate
 } from "../dist/narrative-neural-joint-memory-training.js";
 
@@ -452,4 +453,39 @@ test("calibration gate permits a feasible candidate to replace an infeasible bas
   assert.equal(shouldAdoptNarrativeNeuralMemoryEncoderUpdate(
     {status:"infeasible-diagnostic-only",macroPositiveF2NegativeF1:0.2,balancedAccuracy:0.4},
     {status:"feasible",macroPositiveF2NegativeF1:0.3,balancedAccuracy:0.55}),true);
+});
+
+
+test("memory encoder selection uses work-grouped out-of-fold calibration without work leakage",()=>{
+  const rows=Array.from({length:6},(_,work)=>Array.from({length:6},(_,index)=>({
+    workId:"work-"+work,answer:index<3,
+    probability:index<3?0.86+(index%2)*0.03:0.12+(index%2)*0.04,
+    margin:1
+  }))).flat();
+  const result=evaluateNarrativeNeuralMemoryQueryDecisionByWorkCrossValidation(rows,0.8,0.2,3);
+  assert.equal(result.status,"feasible");
+  assert.equal(result.selectionSplit,"calibration");
+  assert.equal(result.testUsedForSelection,false);
+  assert.equal(result.foldsRequested,3);
+  assert.equal(result.foldsEvaluated,3);
+  assert.equal(result.workCount,6);
+  assert.deepEqual([...result.workCountByFold].sort(),[2,2,2]);
+  assert.deepEqual([...result.queryCountByFold].sort((a,b)=>a-b),[12,12,12]);
+  assert.equal(result.answerableRecall,1);
+  assert.equal(result.noAnswerRecall,1);
+  assert.equal(result.balancedAccuracy,1);
+});
+test("work-grouped calibration is diagnostic-only when there are too few independent works",()=>{
+  const rows=Array.from({length:8},(_,index)=>({
+    workId:"single-work",answer:index<4,probability:index<4?0.9:0.1,margin:1
+  }));
+  const result=evaluateNarrativeNeuralMemoryQueryDecisionByWorkCrossValidation(rows,0.8,0.2,3);
+  assert.equal(result.status,"infeasible-diagnostic-only");
+  assert.equal(result.reason,"insufficient-work-groups");
+  assert.equal(result.foldsEvaluated,0);
+});
+test("work-grouped calibration rejects missing work identity",()=>{
+  assert.throws(()=>evaluateNarrativeNeuralMemoryQueryDecisionByWorkCrossValidation([
+    {answer:true,probability:0.9,margin:1,workId:""}
+  ]),/Filas de cross-validation de memoria inválidas/u);
 });

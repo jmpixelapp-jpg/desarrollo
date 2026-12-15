@@ -8,7 +8,7 @@ import { compareData30NeuralRuns } from "../scripts/compare-data30-neural-runs.m
 import { loadArea2SourceCorpusTargetCatalog } from "../scripts/source-corpus-target-catalog.mjs";
 import { loadData30CommonVoiceTrainingFeed,loadData30OriginalDocuments,rebalanceData30OriginalWritingSplits,runData30NeuralTraining,summarizeData30TrainingBalance } from "../scripts/train-data30-neural-motor.mjs";
 import { createHash } from "node:crypto";
-import { chmod,mkdir,writeFile } from "node:fs/promises";
+import { chmod,writeFile } from "node:fs/promises";
 const ROOT=resolve(fileURLToPath(new URL("../../",import.meta.url)));
 test("training balance receipt flags a real corpus bottleneck but not a configured quota",()=>{
  const languages=Array.from({length:30},(_,index)=>"lang-"+String(index).padStart(2,"0"));
@@ -77,9 +77,10 @@ test("DATA-30 loads only private, policy-validated Common Voice CC0 records into
   assert.equal(loaded.receipt.evaluationSplitChanged,false);
   const overlapping={...record,documentId:"mozilla-common-voice-v27-overlap",sourceRecordId:"cv-overlap",
    text:owned.find(d=>d.baseLanguage==="en").text};
-  await writeFile(feed,JSON.stringify(overlapping)+"\\n",{mode:0o600});
+  await writeFile(feed,[record,overlapping].map(item=>JSON.stringify(item)).join("\\n")+"\\n",{mode:0o600});
   const deduped=await loadData30CommonVoiceTrainingFeed({feedPath:feed,root:ROOT,targetCatalog:targets,ownedDocuments:owned});
-  assert.equal(deduped.documents.length,0).catch?.(()=>{});
+  assert.equal(deduped.documents.length,1);
+  assert.equal(deduped.receipt.duplicatesSkipped,1);
  }finally{await rm(privateDir,{recursive:true,force:true});}
 });
 test("DATA-30 standalone neural motor trains the owned original corpus across all 30 languages and 97 variants",async()=>{

@@ -323,13 +323,13 @@ test("DATA-30 only requires source-family admission when family balancing is ena
   });
   assert.doesNotThrow(() => trainNeuralSubwordLanguageModel(tokenizer, train, {
     embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 1,
-    maxSamples: 16, perDocumentLimit: 8, perLocaleSampleLimit: 8,
-    perLanguageSampleLimit: 8, seed: 30121128, balanceSourceFamilies: false
+    maxSamples: 128, perDocumentLimit: 128, perLocaleSampleLimit: 128,
+    perLanguageSampleLimit: 128, seed: 30121128, balanceSourceFamilies: false
   }));
   assert.throws(() => trainNeuralSubwordLanguageModel(tokenizer, train, {
     embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 1,
-    maxSamples: 16, perDocumentLimit: 8, perLocaleSampleLimit: 8,
-    perLanguageSampleLimit: 8, seed: 30121128, balanceSourceFamilies: true
+    maxSamples: 128, perDocumentLimit: 128, perLocaleSampleLimit: 128,
+    perLanguageSampleLimit: 128, seed: 30121128, balanceSourceFamilies: true
   }), /sin admisión explícita para entrenamiento/u);
 });
 

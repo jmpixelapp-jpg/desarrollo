@@ -322,6 +322,28 @@ test("Wikisource accepts high-confidence assistant-AI locale evidence without mi
   }
 });
 
+test("Wikisource rejects assistant-AI regional review when confidence or exact source-tag evidence is insufficient", async () => {
+  const folder=await mkdtemp(resolve(tmpdir(),"area2-wikisource-ai-review-insufficient-"));
+  try{
+    const privateRoot=resolve(folder,".private-training-corpus");
+    const version="2026-12-04";
+    const record=createWikisourceRecord({
+      datasetVersion:version,languageTag:"en-US",sourceRecordId:"ws-en-103-203",
+      pageId:103,revisionId:203,
+      text:"A regional English record whose assistant-AI evidence confidence is intentionally insufficient.",
+      variant:true,reviewMethod:"assistant-ai-locale-evidence-review"
+    });
+    record.wikisource.variantReview.confidence="medium";
+    await writeWikisourcePreparedCorpus(privateRoot,[record],version);
+    await assert.rejects(
+      auditExternalTrainingCoverage({privateTrainingRoot:privateRoot,writeReport:false}),
+      /revisión humana o revisión IA de evidencia regional exacta/
+    );
+  }finally{
+    await rm(folder,{recursive:true,force:true});
+  }
+});
+
 test("the Tatoeba receipt partitions all 30 base languages without overlap", async () => {
   const realReport = await auditExternalTrainingCoverage({ writeReport: false });
   const tatoeba = realReport.sources.find(item => item.datasetId === "tatoeba-cc0");

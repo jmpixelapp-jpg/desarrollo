@@ -75,6 +75,28 @@ function summarizeSplit(rows){const langs={},tags={};for(const d of rows){langs[
   documentsByLanguage:Object.fromEntries(Object.entries(langs).sort()),documentsByVariant:Object.fromEntries(Object.entries(tags).sort())};}
 function summarizeMetric(m){const keys=["samples","crossEntropy","perplexity","nextTokenAccuracy","unknownTargets","targetUtf8Bytes","bitsPerByte"];
  return Object.fromEntries(keys.filter(k=>m[k]!==undefined).map(k=>[k,m[k]]));}
+function summarizeTrainingBalance(training){
+ const available=training.availableSamplesByLanguage??{};
+ const entries=Object.entries(available).sort(([a],[b])=>a.localeCompare(b));
+ invariant(entries.length===30&&entries.every(([,count])=>Number.isSafeInteger(count)&&count>=0),
+  "training sample availability must cover exactly 30 base languages.");
+ const values=entries.map(([,count])=>count),minimum=Math.min(...values),maximum=Math.max(...values);
+ return {
+  baseLanguageCount:entries.length,
+  selectedSamples:training.samples,
+  commonLanguageSampleQuota:training.commonLanguageSampleQuota,
+  globalLanguageSampleBudget:training.globalLanguageSampleBudget,
+  availableSamplesByLanguage:Object.fromEntries(entries),
+  minimumAvailableSamplesPerLanguage:minimum,
+  maximumAvailableSamplesPerLanguage:maximum,
+  languagesAtMinimumAvailability:entries.filter(([,count])=>count===minimum).map(([language])=>language),
+  languagesAtMaximumAvailability:entries.filter(([,count])=>count===maximum).map(([language])=>language),
+  quotaLimitedByCorpus:minimum<training.commonLanguageSampleQuota,
+  configuredPerLocaleSampleLimit:training.configuredPerLocaleSampleLimit,
+  configuredPerLanguageSampleLimit:training.configuredPerLanguageSampleLimit,
+  configuredPerDocumentSampleLimit:training.configuredPerDocumentSampleLimit
+ };
+}
 async function privateOutput(requested,root){const path=resolve(requested);
  await mkdir(path,{recursive:true,mode:0o700});await chmod(path,0o700);const info=await lstat(path);
  invariant(!info.isSymbolicLink()&&info.isDirectory(),"artifact output must be a real private directory.");
@@ -166,6 +188,10 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
    configurationSource:"environment-overrides-with-bounded-validation; explicit trainingOptions take precedence"},
   tokenizer:{format:tokenizer.format,version:tokenizer.version,vocabularySize:tokenizer.vocabulary.length,mergeOperations:tokenizer.merges.length,
    training:tokenizer.training,artifact:{file:"data30-tokenizer.json",sha256:tokenizerHash,bytes:Buffer.byteLength(tokenizerText+"\n","utf8")}},
+  trainingBalance:{
+   subwordMlp:summarizeTrainingBalance(mlp.training),
+   subwordTransformer:summarizeTrainingBalance(transformer.training)
+  },
   models:{
    subwordMlp:{format:mlp.format,version:mlp.version,architecture:mlp.architecture,training:mlp.training,validation:summarizeMetric(mlpVal),test:summarizeMetric(mlpTest),
     checkpoint:{file:"data30-subword-mlp.json",...mlpSaved}},

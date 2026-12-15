@@ -23,7 +23,7 @@ La ficha del dataset afirma que la colección es de dominio público y que el co
 
 El inspector:
 1. Exige que la revisión coincida exactamente con el commit inmutable fijado; rechaza `main`, tags y revisiones alternativas antes de iniciar la red. Descarga el shard Parquet completo de 7.94 MB a memoria. El archivo contiene la columna `text`, por lo que sus bytes sí se descargan durante la verificación integral; no debe describirse como descarga solo de metadatos.
-2. Limita la descarga a 9 MiB y verifica tamaño exacto y SHA-256 antes de parsear.
+2. Lee la respuesta mediante stream con límite duro de 9 MiB; cancela el stream al superar el límite, antes de acumular el resto del cuerpo en memoria. Verifica tamaño exacto y SHA-256 antes de parsear.
 3. Valida host HTTPS y redirecciones permitidas.
 4. Lee metadatos Parquet y un máximo de 2,000 filas, con 100 por defecto.
 5. No selecciona ni decodifica la columna `text`; la descarga íntegra del archivo se hace para poder verificar su SHA-256. No persiste el archivo ni el texto en disco.

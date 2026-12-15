@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { diagnoseNarrativeNeuralTask } from "../dist/index.js";
+import { diagnoseNarrativeNeuralTask, summarizeNarrativeNeuralWorkSupport } from "../dist/index.js";
 
 const metrics = overrides => ({
   examples: 1000, positiveSupport: 200, positivePrevalence: 0.2,
@@ -8,6 +8,22 @@ const metrics = overrides => ({
   precisionLift: 0.1, balancedAccuracy: 0.6, ...overrides
 });
 
+test("counts independent source works without inflating support from duplicate windows",()=>{
+  const rows=[
+    {task:"causal",label:"signal-present",provenance:{workId:"work-a"}},
+    {task:"causal",label:"signal-present",provenance:{workId:"work-a"}},
+    {task:"causal",label:"signal-absent",provenance:{workId:"work-a"}},
+    {task:"causal",label:"signal-absent",provenance:{workId:"work-b"}},
+    {task:"temporal",label:"signal-present",provenance:{workId:"work-c"}}
+  ];
+  const result=summarizeNarrativeNeuralWorkSupport(rows);
+  assert.deepEqual(result,{
+    causal:{totalWorks:2,positiveWorks:1,negativeWorks:2},
+    temporal:{totalWorks:1,positiveWorks:1,negativeWorks:0}
+  });
+  assert.equal(Object.isFrozen(result),true);
+  assert.equal(Object.isFrozen(result.causal),true);
+});
 test("identifies weak-label positive signal above chance without claiming gold readiness",()=>{
   const result=diagnoseNarrativeNeuralTask(metrics());
   assert.equal(result.status,"weak-label-signal-above-chance");

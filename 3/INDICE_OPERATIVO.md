@@ -442,3 +442,13 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 - El entrenador privado y el motor de relaciones bloquean datos `external-corpus` conforme a la adenda operativa vigente; el entrenamiento de producción también rechaza fixtures sintéticos.
 - Pruebas añadidas para la admisión exclusiva de `project-original` y rechazo de datos externos/sintéticos. No declarar estas pruebas ejecutadas hasta obtener CI posterior a los commits.
 - Evidencia y límites: [guardas de política del entrenamiento neuronal](docs/GUARDAS_POLITICA_ENTRENAMIENTO_NEURONAL_2026-12-15.md).
+
+
+## Endurecimiento del motor neuronal y cierre de rutas externas — 2026-12-15
+
+- El motor base `narrative-neural-engine.ts`, el RNN `narrative-neural-sequence-engine.ts` y el motor de pares de relaciones rechazan `external-corpus` directamente en sus APIs de entrenamiento/evaluación, sin confiar en que una capa externa haya comprobado derechos.
+- El script `train-narrative-neural-sequence-from-external-package.mjs` quedó fail-closed: no lee JSONL, no valida paquetes, no crea checkpoints ni procesa corpus externos. Sus pruebas verifican el bloqueo antes de tocar archivos.
+- Se reemplazaron pruebas antiguas que aceptaban entrenar con paquetes externos, incompatibles con la adenda operativa del 2026-12-12.
+- El RNN 0.7.0 existente conserva estado recurrente incremental entre capítulos, BPTT, ocho cabezas multitarea y evaluación por tarea/idioma/variante. No se atribuye una mejora de capacidad: el último baseline DATA-77 carece de continuidad multicapítulo real y su F1 de memoria fue 0.
+- Evidencia de la tanda: commits `5a41fca`, `e06cea7`, `158f7ac`, `596c0ba`, `562c689`, `9f65107`, `2fe19fa`, `a92f12d`.
+- El CI de un commit intermedio detectó dos regresiones de pruebas heredadas que asumían admisión de corpus externos; ambas se corrigieron en commits posteriores. No se declara aún una suite verde para el HEAD actual hasta ejecutar el workflow posterior a esas correcciones.

@@ -248,6 +248,7 @@ const contextSamplingAblationTestByCandidate=candidateTestMetrics.map(candidate=
   name:candidate.config.priorContextSamplingStrategy,
   selectedByCalibration:candidate.engine===engine,
   priorContextSamplingStrategy:candidate.config.priorContextSamplingStrategy,
+  inputLevelContextSamplingComparison:candidate.engine.exportArtifact().training.contextSamplingInputComparison,
   calibrationScore:candidate.calibrationScore,
   optimizer:{
     gradientClipNorm:candidate.engine.exportArtifact().training.gradientClipNorm,

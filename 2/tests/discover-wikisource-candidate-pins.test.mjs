@@ -101,8 +101,24 @@ test("DATA-218 promotes Bengali; DATA-30 holds the short Tamil text, replaces it
   assert.equal(hebrew[0].sourceTextQualityStatus, "unproofread-transcription");
   assert.equal(hebrew[0].sourceTextValidationStatus, "pending-acquisition-validation");
   assert.equal(hebrew[0].rightsReview.status, "approved");
-  assert.equal(catalog.candidates.length, 1);
-  assert.ok(catalog.candidates.some(candidate => candidate.candidateId === "ar-bukhala-1905"));
+  assert.equal(catalog.candidates.length, 4);
+  const expectedPendingCandidates = [
+    "ar-bukhala-1905",
+    "id-allah-jang-palsoe-1919-p7",
+    "ro-o-faclie-de-paste-caragiale",
+    "da-billedbog-uden-billeder-1840-p1"
+  ];
+  for (const candidateId of expectedPendingCandidates) {
+    const candidate = catalog.candidates.find(item => item.candidateId === candidateId);
+    assert.ok(candidate, candidateId);
+    assert.equal(candidate.reviewStatus, "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review");
+  }
+  assert.equal(catalog.candidates.find(item => item.candidateId === "id-allah-jang-palsoe-1919-p7").trainingDecision,
+    "hold-historical-language-and-page-license-review");
+  assert.equal(catalog.candidates.find(item => item.candidateId === "ro-o-faclie-de-paste-caragiale").trainingDecision,
+    "hold-bibliographic-date-and-page-license-review");
+  assert.equal(catalog.candidates.find(item => item.candidateId === "da-billedbog-uden-billeder-1840-p1").trainingDecision,
+    "hold-page-license-and-exact-revision-review");
   assert.ok(catalog.excludedCandidates.some(candidate =>
     candidate.candidateId === "es-don-quixote-1608" &&
     candidate.exclusionReason === "exclude-duplicate-underlying-work"

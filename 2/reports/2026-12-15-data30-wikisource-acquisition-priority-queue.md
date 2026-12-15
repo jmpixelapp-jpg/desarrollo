@@ -43,6 +43,8 @@ La cola ahora valida también la integridad aritmética del informe de entrada:
 - Exige totales enteros de páginas y obras.
 - Comprueba que la suma de páginas por idioma coincide con `pageCount`.
 - Comprueba que la suma de obras independientes por idioma coincide con `uniqueWorkCount`.
+- Recalcula cuántos idiomas tienen al menos una página y exige que coincida con `representedBaseLanguageCount`.
+- Rechaza un total de obras superior al total de páginas.
 - Las pruebas incluyen totales agregados incorrectos y claves de idioma inesperadas.
 
 Esto impide que un informe parcialmente corrupto produzca una cola aparentemente válida. No añade obras ni páginas al corpus. Validación CI de esta revisión: pendiente.

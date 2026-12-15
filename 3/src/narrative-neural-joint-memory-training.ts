@@ -162,6 +162,8 @@ export function trainNarrativeNeuralJointMemory(
     invariant(record.origin!==("external-corpus" as NarrativeNeuralJointMemoryRecord["origin"]),
       "El corpus externo está prohibido para entrenamiento y evaluación neuronal del Área 3.");
     if(record.origin==="project-original"){
+      invariant(record.rightsVerified===true&&typeof record.licenseId==="string"&&record.licenseId.trim().length>0,
+        "El entrenamiento de memoria con material original requiere derechos verificados y una licencia identificable.");
       if(record.annotation.status==="weak-label"){
         invariant(record.licenseId==="project-created-internal"&&record.sourceId==="AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"&&record.rightsVerified===true,
           "Las etiquetas débiles internas requieren opt-in explícito y procedencia canónica de la colección original.");

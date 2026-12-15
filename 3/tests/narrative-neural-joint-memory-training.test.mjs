@@ -4,7 +4,7 @@ import {
   NarrativeNeuralSequenceEngine,
   NARRATIVE_NEURAL_SEQUENCE_TASKS
 } from "../dist/narrative-neural-stateful-sequence-engine.js";
-import { trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory, NarrativeNeuralJointMemoryRetriever } from "../dist/narrative-neural-stateful-sequence-engine.js";
+import { assessNarrativeMemoryCandidatePromotion, trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory, NarrativeNeuralJointMemoryRetriever } from "../dist/narrative-neural-stateful-sequence-engine.js";
 
 function baseEncoder(){
   const examples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap((task,taskIndex)=>
@@ -344,4 +344,21 @@ test("joint memory training rejects cross-work distractors whose source split di
     retrieval:{epochs:2,allowSyntheticTestData:true},
     encoder:{bpttTokens:256,allowSyntheticTestData:true}
   }),/pertenecer a su partición/u);
+});
+
+test("memory candidate promotion uses calibration-only non-regression across query and retrieval metrics",()=>{
+  const baseline={queryAccuracy:0.46,balancedAccuracy:0.54,answerableRecall:0.60,
+    answerableTop1Accuracy:0.87,meanReciprocalRank:0.93,noAnswerRecall:0.48};
+  const improved={queryAccuracy:0.47,balancedAccuracy:0.55,answerableRecall:0.61,
+    answerableTop1Accuracy:0.88,meanReciprocalRank:0.94,noAnswerRecall:0.50};
+  const accepted=assessNarrativeMemoryCandidatePromotion(baseline,improved);
+  assert.equal(accepted.source,"calibration-only");
+  assert.equal(accepted.passed,true);
+  const regressed=assessNarrativeMemoryCandidatePromotion(baseline,{...improved,balancedAccuracy:0.53,answerableRecall:0.55});
+  assert.equal(regressed.passed,false);
+  assert.deepEqual(regressed.reasons,[
+    "La métrica balancedAccuracy retrocede frente al baseline en calibration.",
+    "La métrica answerableRecall retrocede frente al baseline en calibration."
+  ]);
+  assert.throws(()=>assessNarrativeMemoryCandidatePromotion(baseline,improved,0.1),/tolerancia de promoción/u);
 });

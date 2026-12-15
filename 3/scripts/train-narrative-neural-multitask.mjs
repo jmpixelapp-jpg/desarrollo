@@ -255,7 +255,7 @@ const memoryTrainingConfig=Object.freeze({
   labelSource:"project-original-weak-lexical-anchor",
   queryUnit:"ordered-paragraph-or-dialogue-turn",
   thresholdCalibration:"query-level-positive-f2-negative-f1",
-  calibrationPartitionStrategy:"deterministic-query-hash-stratified-half-split-v2",
+  calibrationPartitionStrategy:"deterministic-work-hash-stratified-half-split-v3",
   calibrationMinimumQueriesPerClassPerFold:2,
   promotionEvaluation:"independent-calibration-holdout-only;fail-closed-on-insufficient-support",
   candidatePolicy:"positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant",

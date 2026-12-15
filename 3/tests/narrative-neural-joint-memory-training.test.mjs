@@ -134,7 +134,7 @@ test("memory promotion fails closed unless both disjoint folds retain two querie
   assert.equal(result.report.calibrationThresholdFitQueries,4);
   assert.equal(result.report.calibrationPromotionQueries,0);
   assert.equal(result.report.calibrationMinimumQueriesPerClassPerFold,2);
-  assert.equal(result.report.calibrationPartitionMethod,"insufficient-class-support-fail-closed");
+  assert.equal(result.report.calibrationPartitionMethod,"insufficient-independent-work-support-fail-closed");
   assert.equal(result.report.calibrationMetricsAreInSample,true);
   assert.equal(result.report.candidatePromotion.passed,false);
 });

@@ -120,3 +120,22 @@ La ejecución [DATA-30 autoregressive neural LM smoke training #49504080535](htt
 - [Area 2-3 narrative integration #49504869160](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49504869160): la suite de Folder 2 terminó correctamente; la suite de Folder 3 seguía en ejecución en la última observación.
 - [DATA-30 fresh Tatoeba CC0 neural training #49504080557](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49504080557): Tatoeba CC0 descargado y preparado; Wikisource seguía en adquisición. No hay aún resultado final de consumo conjunto.
 - La ejecución smoke más reciente en main, [#49504868915](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49504868915), estaba ejecutando entrenamiento DATA-77-only y no debe confundirse con el resultado final anterior.
+
+
+## Auditoría de equilibrio del manifiesto Wikisource — 2026-12-15 09:16 UTC
+
+Se inspeccionó el manifiesto fijado `2026-12-14-multilingual-wikisource-47-pages-30-languages-36-works`: contiene 47 páginas en 30 idiomas base, pero la distribución no es equilibrada.
+
+- Bengalí (`bn`): 11 páginas.
+- Checo, hebreo, japonés, tamil, tailandés, ucraniano y chino: 2 páginas cada uno.
+- Los otros 21 idiomas: 1 página cada uno.
+
+La presencia de los 30 idiomas en el manifiesto no equivale a cobertura suficiente. La siguiente expansión debe priorizar primero esos 21 idiomas con una sola página, después las variantes de escritura/región que el catálogo DATA-30 realmente admita, y sólo entonces ampliar idiomas que ya tienen más páginas. Cada incorporación necesita pin de página/revisión, evidencia de dominio público de la obra y licencia exacta de la transcripción; no se aumentará el conteo aceptando páginas no verificadas.
+
+## Seguimiento de ejecución y CI — 09:16 UTC
+
+- [Cross-area contract integration #49504868619](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49504868619): **success**.
+- [Area 2-3 narrative integration #49504869160](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49504869160): **success**.
+- [Area 2-3 narrative integration #49505636385](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49505636385) y [Cross-area contract integration #49505636986](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49505636986), commit `692cd12`: ambas seguían ejecutando sus suites finales, sin fallos observados; no se declaran terminadas todavía.
+- [DATA-30 fresh Tatoeba CC0 neural training #49504080557](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49504080557): Tatoeba sigue adquirido/preparado; el job continúa en el paso de adquisición Wikisource. Los pasos de conversión, entrenamiento conjunto y evaluación aún no comenzaron. No existe recibo que demuestre consumo de Tatoeba + Wikisource por el optimizador.
+- [DATA-30 autoregressive neural LM smoke #49504868915](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49504868915): continúa ejecutando el smoke DATA-77-only; no atribuir ese entrenamiento a DATA-30 externo.

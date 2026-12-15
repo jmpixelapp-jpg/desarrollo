@@ -290,7 +290,7 @@ export function applyNarrativeNeuralGoldReviewsToExamples(
       item.split==="train"?"training":item.split==="calibration"?"calibration":"evaluation");
     const gold=Object.freeze({...source,label:item.adjudicatedLabel,
       goldReview:Object.freeze({label:item.adjudicatedLabel,weakLabel:item.weakLabel,
-        reviewerIds:Object.freeze(item.reviewerDecisions.map(decision=>decision.reviewerId)),
+        reviewerIds:Object.freeze(item.reviewerDecisions.map((decision:NarrativeNeuralGoldReviewDecision)=>decision.reviewerId)),
         adjudicatorId:item.adjudicator?.reviewerId??null,sourceTextHash:item.sourceTextHash})});
     if(item.split==="train")training.push(gold);
     else if(item.split==="calibration")calibration.push(gold);

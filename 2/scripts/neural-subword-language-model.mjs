@@ -295,8 +295,17 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
     }
     if (!added) break;
   }
+  const selectedSamplesByLanguage = {};
+  const selectedSamplesByLocale = {};
+  for (const sample of selected) {
+    const language = sample.locale.split("/", 1)[0];
+    selectedSamplesByLanguage[language] = (selectedSamplesByLanguage[language] ?? 0) + 1;
+    selectedSamplesByLocale[sample.locale] = (selectedSamplesByLocale[sample.locale] ?? 0) + 1;
+  }
   return {
     samples: selected,
+    selectedSamplesByLanguage: Object.fromEntries(Object.entries(selectedSamplesByLanguage).sort()),
+    selectedSamplesByLocale: Object.fromEntries(Object.entries(selectedSamplesByLocale).sort()),
     availableSamplesByLanguage,
     localeCountByLanguage: Object.fromEntries([...localeCountByLanguage].sort((a,b)=>a[0].localeCompare(b[0]))),
     sourceFamilyBucketCountByLanguage: Object.fromEntries([...sourceFamilyBucketCountByLanguage]
@@ -538,6 +547,8 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
       tokenizedTokensByLanguage,
       samples: samples.length,
       availableSamplesByLanguage: sampleSelection.availableSamplesByLanguage,
+      selectedSamplesByLanguage: sampleSelection.selectedSamplesByLanguage,
+      selectedSamplesByLocale: sampleSelection.selectedSamplesByLocale,
       localeCountByLanguage: sampleSelection.localeCountByLanguage,
       sourceFamilyBucketCountByLanguage: sampleSelection.sourceFamilyBucketCountByLanguage,
       commonLanguageSampleQuota: sampleSelection.commonLanguageQuota,
@@ -930,6 +941,8 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
       tokenizedTokensByLanguage,
       samples: samples.length,
       availableSamplesByLanguage: sampleSelection.availableSamplesByLanguage,
+      selectedSamplesByLanguage: sampleSelection.selectedSamplesByLanguage,
+      selectedSamplesByLocale: sampleSelection.selectedSamplesByLocale,
       localeCountByLanguage: sampleSelection.localeCountByLanguage,
       sourceFamilyBucketCountByLanguage: sampleSelection.sourceFamilyBucketCountByLanguage,
       commonLanguageSampleQuota: sampleSelection.commonLanguageQuota,

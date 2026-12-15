@@ -688,12 +688,12 @@ export function trainNarrativeNeuralJointMemory(
     }),
     baselineNoAnswerThreshold,finalNoAnswerThreshold:retrievalArtifact.noAnswerThreshold,
     baselineMarginThreshold,finalMarginThreshold:retrievalArtifact.marginThreshold,
-    baselineCalibration:Object.freeze({queries:calibration.length,...baselineCalibrationQueryMetrics,labelQuality,goldEvaluation:false}),
-    candidateCalibration:Object.freeze({queries:calibration.length,...finalCalibrationQueryMetrics,labelQuality,goldEvaluation:false}),
-    calibration:Object.freeze({queries:calibration.length,...selectedCalibrationQueryMetrics,labelQuality,goldEvaluation:false}),
-    baselineTest:Object.freeze({queries:test.length,negativeLogLikelihood:baselineLoss,...baselineQueryMetrics,labelQuality,goldEvaluation:false}),
-    candidateTest:Object.freeze({queries:test.length,negativeLogLikelihood:finalLoss,...finalQueryMetrics,labelQuality,goldEvaluation:false}),
-    test:Object.freeze({queries:test.length,negativeLogLikelihood:selectedTestLoss,...selectedQueryMetrics,labelQuality,goldEvaluation:false}),
+    baselineCalibration:Object.freeze({...baselineCalibrationQueryMetrics,labelQuality,goldEvaluation:false}),
+    candidateCalibration:Object.freeze({...finalCalibrationQueryMetrics,labelQuality,goldEvaluation:false}),
+    calibration:Object.freeze({...selectedCalibrationQueryMetrics,labelQuality,goldEvaluation:false}),
+    baselineTest:Object.freeze({negativeLogLikelihood:baselineLoss,...baselineQueryMetrics,labelQuality,goldEvaluation:false}),
+    candidateTest:Object.freeze({negativeLogLikelihood:finalLoss,...finalQueryMetrics,labelQuality,goldEvaluation:false}),
+    test:Object.freeze({negativeLogLikelihood:selectedTestLoss,...selectedQueryMetrics,labelQuality,goldEvaluation:false}),
     pairedTestDelta:Object.freeze({negativeLogLikelihood:selectedTestLoss-baselineLoss})
   });
   return Object.freeze({encoder:selectedEncoder,retrieval,report});

@@ -67,14 +67,24 @@ function summarizeSplit(rows){const langs={},tags={};for(const d of rows){langs[
   documentsByLanguage:Object.fromEntries(Object.entries(langs).sort()),documentsByVariant:Object.fromEntries(Object.entries(tags).sort())};}
 function summarizeMetric(m){const keys=["samples","crossEntropy","perplexity","nextTokenAccuracy","unknownTargets","targetUtf8Bytes","bitsPerByte"];
  return Object.fromEntries(keys.filter(k=>m[k]!==undefined).map(k=>[k,m[k]]));}
-function assertConsumedTrainingCoverage(training,label){
+function assertConsumedTrainingCoverage(training,label,targetCatalog){
  const languages=Object.keys(training.samplesByLanguage??{}),locales=Object.keys(training.samplesByLocale??{});
- invariant(languages.length===30&&languages.every(language=>training.samplesByLanguage[language]>0),label+" did not consume samples from all 30 base languages.");
- invariant(locales.length===97&&locales.every(locale=>training.samplesByLocale[locale]>0),label+" did not consume samples from all 97 exact variants.");
- const languageCounts=Object.values(training.samplesByLanguage),minimum=Math.min(...languageCounts),maximum=Math.max(...languageCounts);
+ const expectedLanguages=[...targetCatalog.packages.keys()].sort(),expectedLocales=targetCatalog.targets.map(item=>item.languageTag).sort();
+ invariant(languages.length===30&&languages.slice().sort().every((value,index)=>value===expectedLanguages[index]),
+  label+" consumed a base-language set different from the exact DATA-30 registry.");
+ invariant(locales.length===97&&locales.slice().sort().every((value,index)=>value===expectedLocales[index]),
+  label+" consumed a locale set different from the exact 97-variant registry.");
+ const languageCounts=Object.values(training.samplesByLanguage),localeCounts=Object.values(training.samplesByLocale);
+ invariant([...languageCounts,...localeCounts].every(count=>Number.isSafeInteger(count)&&count>0),
+  label+" contains a non-integer, zero or invalid consumed-sample counter.");
+ const minimum=Math.min(...languageCounts),maximum=Math.max(...languageCounts);
  invariant(minimum===maximum,label+" produced unequal base-language sample counts ("+minimum+".."+maximum+").");
- return {samplesPerLanguage:minimum,minimumSamplesPerVariant:Math.min(...Object.values(training.samplesByLocale)),
-  maximumSamplesPerVariant:Math.max(...Object.values(training.samplesByLocale))};
+ const consumedTotal=languageCounts.reduce((sum,count)=>sum+count,0);
+ invariant(Number.isSafeInteger(training.samples)&&consumedTotal===training.samples&&
+  localeCounts.reduce((sum,count)=>sum+count,0)===training.samples,
+  label+" sample counters do not reconcile to the model's actual consumed sample total.");
+ return {samplesPerLanguage:minimum,minimumSamplesPerVariant:Math.min(...localeCounts),
+  maximumSamplesPerVariant:Math.max(...localeCounts),reconciledConsumedSamples:consumedTotal};
 }
 async function privateOutput(requested,root){const auto=!requested,path=resolve(requested??process.env.DATA30_NEURAL_ARTIFACT_DIR??join(tmpdir(),"data30-neural-motor"));
  await mkdir(path,{recursive:true,mode:0o700});await chmod(path,0o700);const info=await lstat(path);
@@ -108,8 +118,8 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
  const transformer=trainNeuralSubwordTransformer(tokenizer,train,{...opts.transformer,checkpointId:transformerCheckpointId,
   resumeCheckpoint:store.load(transformerCheckpointId),
   onEpochCheckpoint:checkpoint=>store.save(transformerCheckpointId,checkpoint)});
- const mlpConsumption=assertConsumedTrainingCoverage(mlp.training,"DATA-30 subword MLP");
- const transformerConsumption=assertConsumedTrainingCoverage(transformer.training,"DATA-30 subword Transformer");
+ const mlpConsumption=assertConsumedTrainingCoverage(mlp.training,"DATA-30 subword MLP",targets);
+ const transformerConsumption=assertConsumedTrainingCoverage(transformer.training,"DATA-30 subword Transformer",targets);
  const mlpVal=evaluateNeuralSubwordLanguageModel(tokenizer,mlp,validation,opts.evaluation),mlpTest=evaluateNeuralSubwordLanguageModel(tokenizer,mlp,testDocs,opts.evaluation);
  const trVal=evaluateNeuralSubwordTransformer(tokenizer,transformer,validation,opts.evaluation),trTest=evaluateNeuralSubwordTransformer(tokenizer,transformer,testDocs,opts.evaluation);
  const byLang=evaluateNeuralSubwordTransformerGroups(tokenizer,transformer,testDocs,x=>x.language,{maxSamplesPerGroup:128,perDocumentLimit:8});

@@ -122,17 +122,26 @@ function softmax(logits: readonly number[]): number[] {
   return values.map(value => value / total);
 }
 const segmenters = new Map<string, Intl.Segmenter>();
-function words(text: string, locale: string): string[] {
+function canonicalLocale(locale: string): string {
   try {
-    let segmenter = segmenters.get(locale);
+    return Intl.getCanonicalLocales(locale)[0] ?? "und";
+  } catch {
+    return "und";
+  }
+}
+function words(text: string, locale: string): string[] {
+  const normalizedLocale = canonicalLocale(locale);
+  const normalizedText = text.normalize("NFKC").toLocaleLowerCase(normalizedLocale);
+  try {
+    let segmenter = segmenters.get(normalizedLocale);
     if (!segmenter) {
-      segmenter = new Intl.Segmenter(locale, { granularity: "word" });
-      segmenters.set(locale, segmenter);
+      segmenter = new Intl.Segmenter(normalizedLocale, { granularity: "word" });
+      segmenters.set(normalizedLocale, segmenter);
     }
-    return Array.from(segmenter.segment(text.normalize("NFKC").toLocaleLowerCase("und")),
+    return Array.from(segmenter.segment(normalizedText),
       item => item.segment).filter(item => item.trim().length > 0);
   } catch {
-    return text.normalize("NFKC").toLocaleLowerCase("und").match(/[\p{L}\p{M}\p{N}]+|[^\s]/gu) ?? [];
+    return normalizedText.match(/[\p{L}\p{M}\p{N}]+|[^\s]/gu) ?? [];
   }
 }
 export function encodeNarrativeRelationEventFeatures(text: string, locale: string, size: number, seed: number): number[] {

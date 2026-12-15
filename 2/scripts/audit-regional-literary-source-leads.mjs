@@ -34,7 +34,7 @@ export function auditRegionalLiterarySourceLeads({regional,eltec,multilingualCla
  invariant(eltec.upstream?.textualMarkupLicense==="CC-BY-4.0"&&eltec.upstream?.workRightsJurisdiction==="not specified in the collection README"&&
   eltec.rightsPolicy?.jurisdictionForNextReview==="Brazil","ELTeC-Rom must keep work rights and markup license separate.");
  const release=eltec.upstream.formalReleaseCommit,master=eltec.upstream.masterSnapshotCommit;
- const ids=new Set(),paths=new Set(),blobs=new Set();let formal=0,masterOnly=0,known=0,words=0;
+ const ids=new Set(),paths=new Set(),blobs=new Set();let formal=0,masterOnly=0,known=0,headerReviewed=0,words=0;
  for(const [i,c] of eltec.candidates.entries()){
   const where="ELTeC candidate "+(i+1);
   invariant(c&&typeof c.candidateId==="string"&&!ids.has(c.candidateId),where+" has a missing or duplicate ID.");ids.add(c.candidateId);
@@ -46,14 +46,27 @@ export function auditRegionalLiterarySourceLeads({regional,eltec,multilingualCla
    typeof c.title==="string"&&c.title.trim().length>0&&typeof c.author==="string"&&c.author.trim().length>0,
    where+" has incomplete title, author, date or size metadata.");
   if(c.authorDeathYear===null)invariant(c.authorDeathYearEvidenceStatus==="missing-in-upstream-metadata",where+" does not mark missing author death metadata.");
-  else{invariant(Number.isSafeInteger(c.authorDeathYear)&&c.authorDeathYearEvidenceStatus==="present-in-upstream-metadata",where+" has invalid author death metadata.");known++;}
+  else if(c.authorDeathYearEvidenceStatus==="present-in-upstream-metadata"){
+   invariant(Number.isSafeInteger(c.authorDeathYear),where+" has invalid upstream author death metadata.");known++;
+  }else if(c.authorDeathYearEvidenceStatus==="present-in-tei-header"){
+   invariant(Number.isSafeInteger(c.authorDeathYear)&&c.teiHeaderReview?.headerOnlyMetadataExtracted===true&&
+    c.teiHeaderReview?.sourceTextFetchedTransiently===true&&c.teiHeaderReview?.fullTextPersistedToProject===false&&
+    c.authorDeathYearIndependentReview?.status==="verified"&&c.authorDeathYearIndependentReview?.deathYear===c.authorDeathYear,
+    where+" has invalid or unverified transient TEI-header author death metadata.");
+   headerReviewed++;
+  }else invariant(false,where+" has an unrecognized author death metadata evidence status.");
   invariant(c.trainingAuthorized===false&&typeof c.trainingDecision==="string"&&c.trainingDecision.startsWith("hold-"),
    where+" bypasses the Brazilian rights or release hold.");
   if(c.releaseStatus==="included-in-v0.9.0-formal-release"){invariant(c.sourceCommit===release,where+" is not pinned to the formal release commit.");formal++;words+=c.wordCount;}
   else{invariant(c.releaseStatus==="master-only-not-in-v0.9.0-formal-release"&&c.sourceCommit===master&&
    c.trainingDecision==="hold-unreleased-master-snapshot-and-brazil-rights-review",where+" is an unrecognized master-only record.");masterOnly++;}
  }
- invariant(ids.size===100&&formal===95&&masterOnly===5&&known===9&&words===5617353,"ELTeC-Rom file inventory, release split, author dates or word count do not reconcile.");
+ invariant(ids.size===100&&formal===95&&masterOnly===5&&known===8&&headerReviewed===1&&words===5617353&&
+  eltec.discovery?.knownAuthorDeathYears===known&&eltec.discovery?.additionalTeiHeaderDeathYears===headerReviewed&&
+  eltec.discovery?.candidateAuthorDeathYearsAfterHeaderReview===known+headerReviewed&&
+  eltec.discovery?.independentlyVerifiedAuthorDeathYears===8&&eltec.discovery?.unresolvedKnownAuthorDeathYears===1&&
+  eltec.discovery?.unreviewedMissingMetadataDeathYears===91,
+  "ELTeC-Rom file inventory, upstream versus transient header dates, release split or word count do not reconcile.");
  invariant(da.baseLanguage==="da"&&da.languageTag==="da"&&allowed.has("da")&&da.workCount===156&&da.authorCount===78&&
   JSON.stringify(da.publicationYearRange)==="[1851,1945]"&&da.format==="TEI P5"&&da.perWorkMetadataPinned===false&&
   da.licenseId===null&&da.rightsMark==="PDM-1.0"&&da.rightsMarkUrl==="http://creativecommons.org/publicdomain/mark/1.0/"&&da.sourceTextDownloaded===false&&da.trainingAuthorized===false&&
@@ -75,7 +88,9 @@ export function auditRegionalLiterarySourceLeads({regional,eltec,multilingualCla
   targetVariantCount:targetCatalog.targetVariantCount,uncoveredExactTargetTagCount:uncovered.length,missingBaseLanguages:missing,
   uncoveredExactTargetTags:uncovered,sourceCounts:{multilingualClassicsCandidateWorks:multilingualClassics.candidates.length,
    eltecRomanianCandidates:eltec.candidates.length,eltecFormalReleaseWorks:formal,eltecMasterOnlyFiles:masterOnly,
-   eltecKnownAuthorDeathYears:known,eltecUnknownAuthorDeathYears:eltec.candidates.length-known,eltecFormalReleaseWordCount:words,
+   eltecKnownAuthorDeathYears:known,eltecUnknownAuthorDeathYears:eltec.candidates.length-known,
+   eltecHeaderReviewedAuthorDeathYears:headerReviewed,eltecCandidateAuthorDeathYearsAfterHeaderReview:known+headerReviewed,
+   eltecUnreviewedMissingMetadataDeathYears:eltec.discovery.unreviewedMissingMetadataDeathYears,eltecFormalReleaseWordCount:words,
    danishAdlWorkLeadCount:da.workCount,danishAdlAuthorLeadCount:da.authorCount,indonesianApprovedForAcquisitionWorks:1},
   coveredBaseLanguages:[...coveredBase].sort(),coveredExactTargetTags:[...coveredTags].sort(),
   sourceTextDownloaded:false,trainingAuthorized:false,ownedCorpusEffect:"none"};

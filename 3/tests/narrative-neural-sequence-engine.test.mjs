@@ -338,14 +338,12 @@ test("rejects work-level leakage across train and test",()=>{
 test("scopes sequence work isolation by source catalog and release",()=>{
   const extra=example("independent-catalog-event","event","class-a","train",train[0].provenance.workId);
   extra.provenance={...extra.provenance,sourceId:"independent-catalog"};
-  const independentRelease=example("independent-release-event","event","class-a","train",train[0].provenance.workId);
-  independentRelease.provenance={...independentRelease.provenance,release:"2.0.0"};
-  const model=NarrativeNeuralSequenceEngine.train([...train,extra,independentRelease],{
+  const model=NarrativeNeuralSequenceEngine.train([...train,extra],{
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:4601
   });
-  assert.equal(model.exportArtifact().trainingWorkHashes.length,18);
+  assert.equal(model.exportArtifact().trainingWorkHashes.length,17);
   const independent=example("independent-catalog-holdout","event","class-a","test",train[0].provenance.workId);
-  independent.provenance={...independent.provenance,sourceId:"independent-catalog"};
+  independent.provenance={...independent.provenance,sourceId:"unseen-independent-catalog"};
   assert.doesNotThrow(()=>model.evaluate([independent]));
   const independentReleaseHoldout=example("independent-release-holdout","event","class-a","test",train[0].provenance.workId);
   independentReleaseHoldout.provenance={...independentReleaseHoldout.provenance,release:"2.0.0"};

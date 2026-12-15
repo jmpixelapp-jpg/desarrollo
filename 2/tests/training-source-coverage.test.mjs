@@ -23,6 +23,9 @@ test("accounts training volume and locale coverage independently by source",()=>
   assert.equal(report.sourceCount,3);
   assert.equal(report.bySource["tatoeba-cc0"].documents,2);
   assert.deepEqual(report.bySource["tatoeba-cc0"].baseLanguages,["en","es"]);
+  assert.equal(report.bySourceAndExactLocale["tatoeba-cc0"]["en/en"].documents,1);
+  assert.equal(report.bySourceAndExactLocale["tatoeba-cc0"]["es/es-MX"].documents,1);
+  assert.deepEqual(report.bySourceAndExactLocale["tatoeba-cc0"]["es/es-MX"].exactVariantTags,["es-MX"]);
   assert.deepEqual(report.byBaseLanguage.es.exactVariantTags,["es-ES","es-MX"]);
   assert.equal(report.byExactVariant.ja.documents,1);
   assert.equal(report.byExactVariant["nb-NO"].documents,1);

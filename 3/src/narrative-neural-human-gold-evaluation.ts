@@ -304,10 +304,12 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     const worksByLabel=new Map<string,Set<string>>();
     const allWorks=new Set<string>();
     for(const row of rows){
-      const workId=row.provenance.workId;
-      allWorks.add(workId);
+      // Work identity is scoped by source and release; workId alone may
+      // legitimately collide between independently managed source catalogs.
+      const workIdentity=JSON.stringify([row.provenance.sourceId,row.provenance.workId,row.provenance.release]);
+      allWorks.add(workIdentity);
       const works=worksByLabel.get(row.label)??new Set<string>();
-      works.add(workId);
+      works.add(workIdentity);
       worksByLabel.set(row.label,works);
     }
     const counts=Object.fromEntries([...worksByLabel.entries()].sort(([a],[b])=>a.localeCompare(b))

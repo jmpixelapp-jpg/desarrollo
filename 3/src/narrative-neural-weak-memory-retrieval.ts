@@ -181,11 +181,6 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
       if(queryTokens.size===0)continue;
       let answerable=false;
       let selected:SpanItem[]=[];
-      const crossWorkDistractors=(limit:number)=>pool.filter(candidate=>{
-        if(candidate.workId===p.workId)return false;
-        const candidateTokens=new Set(tokens(candidate.item.example.text,candidate.item.example.variant));
-        return ![...queryTokens].some(token=>candidateTokens.has(token));
-      }).slice(0,limit);
       if(prior.length===1){
         // Two-span works still yield a valid retrieval task: the only prior
         // paragraph is the possible evidence, while the distractor comes from
@@ -193,9 +188,13 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
         const priorItem=prior[0]!;
         const priorTokens=new Set(tokens(priorItem.example.text,priorItem.example.variant));
         answerable=[...queryTokens].some(token=>priorTokens.has(token));
-        const distractors=crossWorkDistractors(2);
-        if(distractors.length===0)continue;
-        selected=[{item:priorItem,workId:p.workId},...distractors];
+        const distractor=pool.find(candidate=>{
+          if(candidate.workId===p.workId)return false;
+          const candidateTokens=new Set(tokens(candidate.item.example.text,candidate.item.example.variant));
+          return ![...queryTokens].some(token=>candidateTokens.has(token));
+        });
+        if(!distractor)continue;
+        selected=[{item:priorItem,workId:p.workId},distractor];
       }else{
         const priorTokenSets=prior.map(item=>new Set(tokens(item.example.text,item.example.variant)));
         const documentFrequency=new Map<string,number>();
@@ -212,20 +211,15 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
           (best.score>=runnerUp.score*1.25&&best.score-runnerUp.score>=0.5));
         if(hasAnchor&&!uniqueAnchor){ambiguousQueries+=1;continue;}
         answerable=uniqueAnchor;
-        const externalDistractor=crossWorkDistractors(1);
         if(answerable){
           const distractor=scored.find(candidate=>candidate.item!==best.item);
           if(!distractor)continue;
           selected=[
             {item:best.item,workId:p.workId},
-            {item:distractor.item,workId:p.workId},
-            ...externalDistractor
+            {item:distractor.item,workId:p.workId}
           ];
         }else{
-          selected=[
-            ...prior.slice(0,2).map(item=>({item,workId:p.workId})),
-            ...externalDistractor
-          ];
+          selected=prior.slice(0,2).map(item=>({item,workId:p.workId}));
         }
       }
       const sequence=queryItem.example.continuity!.sequenceIndex;

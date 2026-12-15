@@ -35,6 +35,54 @@ El manifiesto por defecto es `2/data/source-corpus-intake/wikisource-ai-review-m
 - La revisión de derechos del manifiesto es `assistant-ai-evidence-review`; no se presenta como revisión humana independiente ni certificación jurídica.
 - El intake actual cubre únicamente los tags declarados en el manifiesto. No convierte las 50 páginas en cobertura 97/97; las variantes regionales necesitan su revisión específica por obra y tag.
 
+## Auditoría cuantitativa de variantes
+
+Se comparó el manifiesto Wikisource con el registro oficial de objetivos DATA-30 de esta misma rama:
+
+- Objetivo del registro: **30 idiomas y 97 variantes**.
+- Manifiesto Wikisource: **50 páginas, 30 idiomas y 30 tags distintos**.
+- Tags objetivo aún ausentes en este manifiesto: **67 de 97**.
+- El manifiesto actual aporta una cobertura de tags base; no demuestra todavía cobertura regional 97/97.
+
+Variantes pendientes por idioma:
+
+- **en:** en-US, en-GB, en-CA, en-AU
+- **zh:** zh-Hans, zh-Hant, zh-Hans-CN, zh-Hant-TW, zh-Hant-HK, zh-CN, zh-TW, zh-HK
+- **es:** es-ES, es-MX, es-AR, es-419
+- **fr:** fr-FR, fr-CA, fr-BE
+- **de:** de-DE, de-AT, de-CH
+- **ru:** ru-RU, ru-UA
+- **ja:** ja-JP
+- **pt:** pt-BR, pt-PT
+- **it:** it-IT, it-CH
+- **ar:** ar-EG, ar-SA, ar-MA, ar-AE
+- **ko:** ko-KR, ko-KP
+- **nl:** nl-NL, nl-BE
+- **hi:** hi-IN
+- **bn:** bn-BD, bn-IN
+- **ur:** ur-PK, ur-IN
+- **tr:** tr-TR
+- **pl:** pl-PL
+- **sv:** sv-SE, sv-FI
+- **fa:** fa-IR, fa-AF
+- **id:** id-ID
+- **vi:** vi-VN
+- **el:** el-GR, el-CY
+- **he:** he-IL
+- **uk:** uk-UA
+- **ro:** ro-RO, ro-MD
+- **cs:** cs-CZ
+- **th:** th-TH
+- **da:** da-DK
+- **no:** no-NO, nb, nb-NO, nn, nn-NO
+- **ta:** ta-IN, ta-LK, ta-SG
+
+No se deben etiquetar textos de un idioma base como variante regional sin evidencia lingüística y procedencia específica. La ampliación debe incorporar fuentes con locale explícito y licencia validada por lote/tag, y reflejarse en el recibo real de entrenamiento.
+
+## Corrección adicional de trazabilidad de rutas
+
+Se corrigió en `scripts/run-wikisource-pinned-public-seed.mjs` el campo de retorno `privateTextPath`: ahora devuelve la ruta absoluta bajo `2/.private-training-corpus/`, coherente con el directorio privado que utiliza el preparador. El orquestador ya construía la ruta esperada bajo `2/`; este cambio corrige la ruta informada por la función de adquisición para sus consumidores y diagnósticos.
+
 ## Estado de validación de esta rama
 
 PR #875 se abrió para ejecutar la validación de CI. En el momento de redactar este informe, el job transversal había iniciado pero no había finalizado. Por ello, las nuevas pruebas están escritas e integradas al recolector automático, pero aún no se declara su ejecución satisfactoria.

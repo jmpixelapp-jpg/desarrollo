@@ -51,5 +51,5 @@ test("negative support cannot be borrowed across language variants", () => {
     relationRow("causal", "es", "es-MX", "cause-before", "mx-p-1"),
     relationRow("causal", "es", "es-MX", "cause-before", "mx-p-2")
   ];
-  assert.throws(() => assertNoRelationCoverage(rows, "calibration"), /es\\/es-MX/u);
+  assert.throws(() => assertNoRelationCoverage(rows, "calibration"), /es\/es-MX/u);
 });

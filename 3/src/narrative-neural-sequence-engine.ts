@@ -950,7 +950,7 @@ export class NarrativeNeuralSequenceEngine {
       languageVariants:[...new Set(examples.map(x=>x.language+"/"+x.variant))].sort(),
       provenanceCounts,sampledExamples,averageTokenCoverage:totalTokens?retainedTokens/totalTokens:1,
       limitations:[
-        "Codificador recurrente Elman con ruta residual: conserva el 90% del estado previo y aprende el 10% de la actualización candidata; BPTT retropropaga por ambas rutas.",
+        "Codificador recurrente Elman con compuerta de retención aprendida por dimensión, inicializada en 0,9; BPTT aprende cuándo conservar estado y cuándo incorporar la actualización candidata.",
         "La ventana de entrenamiento conserva el fragmento objetivo completo cuando cabe y selecciona el contexto previo mediante la estrategia registrada (cola reciente o cobertura global más cola). Si el fragmento objetivo excede la ventana, usa muestreo uniforme de principio, medio y final. Los tokens omitidos aún pueden contener hechos relevantes.",
         "La ruta residual atenúa menos el gradiente a corto/medio plazo, pero no garantiza memoria semántica indefinida; el horizonte sigue limitado por la secuencia procesada y el estado aprendido.",
         "Cuando los ejemplos incluyen continuidad por obra e índice, BPTT incorpora los fragmentos anteriores disponibles; sin esos metadatos, cada ejemplo se procesa de forma independiente.",

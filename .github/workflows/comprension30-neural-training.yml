@@ -105,7 +105,9 @@ jobs:
               ? "not-compared-single-candidate" : "not-applicable-no-prior-context";
           if (!report.acceptanceGate || typeof report.acceptanceGate.passed !== "boolean" ||
               !Array.isArray(report.acceptanceGate.failures) || report.acceptanceGate.tasksEvaluated !== 8 ||
-              report.schemaVersion !== "2.5.0" || report.documentsRead !== 1940 || report.trainingExamples <= 0 ||
+              report.schemaVersion !== "2.5.0" || report.modelVersion !== "0.10.0" ||
+              report.model !== "locale-segmented-unicode-token-input-gated-elman-rnn-bptt-multitask-v5" ||
+              report.documentsRead !== 1940 || report.trainingExamples <= 0 ||
               report.calibrationExamples <= 0 || report.evaluationExamples <= 0 ||
               report.externalExamples !== 0 || report.goldEvaluation !== false ||
               report.productionEligible !== false ||

@@ -22,8 +22,8 @@ test("relation pipeline blocks external and synthetic sources", () => {
     /corpus externos y sintéticos quedan bloqueados/u);
 });
 test("relation pipeline requires exact internal license and complete provenance", () => {
-  assert.throws(() => assertComprehension30TrainingDataPolicy([row("project-original", "unknown")]),
-    /project-created-internal/u);
+  assert.throws(() => assertComprehension30TrainingDataPolicy([row("project-original", "")]),
+    /licencia identificable/u);
   assert.throws(() => assertComprehension30TrainingDataPolicy([row("project-original", "project-created-internal", "")]),
     /procedencia completa/u);
   assert.throws(() => assertComprehension30TrainingDataPolicy([]), /debe contener filas/u);

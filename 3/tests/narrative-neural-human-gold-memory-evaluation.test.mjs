@@ -74,6 +74,11 @@ test("evaluates candidate ranking, answerability and abstention against independ
   assert.equal(report.answerableTop1Accuracy,0.5);
   assert.equal(report.meanReciprocalRank,2/3);
   assert.equal(report.reviewerAgreement,0.5);
+  assert.equal(report.distinctDocuments,4);
+  assert.equal(report.distinctWorks,4);
+  assert.equal(report.distinctSources,1);
+  assert.equal(report.distinctAnnotators,2);
+  assert.equal(report.distinctAdjudicators,1);
   assert.equal(report.byLanguageVariant["en/en-US"].submitted,4);
   assert.equal(report.byLanguageVariant["en/en-US"].evaluated,3);
 });
@@ -121,7 +126,7 @@ test("rejects duplicate normalized candidate evidence",()=>{
   const model=engine(),head=retriever(model);
   const base=record("query-duplicate-candidate","work-duplicate-candidate",["a-evidence","a-evidence"]);
   assert.throws(()=>evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(model,head,[{
-    ...base,candidates:base.candidates.map((candidate,index)=>index===1?{...candidate,text:"  MARA HIDES THE BRASS KEY IN THE LOCKED DRAWER.  "}:candidate)
+    ...base,candidates:base.candidates.map((candidate,index)=>index===1?{...candidate,text:"\\tMARA\\u00a0HIDES THE BRASS KEY IN THE LOCKED DRAWER.\\t"}:candidate)
   }]),/fragmentos previos, únicos y de la misma obra/u);
 });
 

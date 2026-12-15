@@ -115,6 +115,29 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   }
   assert.equal(result.report.test.queries,1);
 });
+test("memory promotion fails closed unless both disjoint folds retain two queries per class",()=>{
+  const calibration=Array.from({length:4},(_,index)=>{
+    const item=record(index+250,"calibration");
+    if(index%2===1)item.fragments.forEach(fragment=>{fragment.answer=false;});
+    return item;
+  });
+  const records=[
+    ...Array.from({length:8},(_,index)=>record(index,"train")),
+    ...calibration,
+    record(260,"test")
+  ];
+  const result=trainNarrativeNeuralJointMemory(baseEncoder(),records,{
+    retrieval:{epochs:2,learningRate:0.005,seed:301216,allowSyntheticTestData:true},
+    encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,allowSyntheticTestData:true}
+  });
+  assert.equal(result.report.calibrationPromotionIndependent,false);
+  assert.equal(result.report.calibrationThresholdFitQueries,4);
+  assert.equal(result.report.calibrationPromotionQueries,0);
+  assert.equal(result.report.calibrationMinimumQueriesPerClassPerFold,2);
+  assert.equal(result.report.calibrationPartitionMethod,"insufficient-class-support-fail-closed");
+  assert.equal(result.report.calibrationMetricsAreInSample,true);
+  assert.equal(result.report.candidatePromotion.passed,false);
+});
 test("memory promotion screens a disjoint deterministic class-stratified calibration fold",()=>{
   const calibration=Array.from({length:8},(_,index)=>{
     const item=record(index+100,"calibration");
@@ -136,7 +159,8 @@ test("memory promotion screens a disjoint deterministic class-stratified calibra
   assert.equal(result.report.calibrationMetricsAreInSample,false);
   assert.equal(result.report.calibration.queries,4);
   assert.equal(result.report.baselineCalibration.queries,4);
-  assert.equal(result.report.calibrationPartitionMethod,"deterministic-query-hash-stratified-half-split-v1");
+  assert.equal(result.report.calibrationPartitionMethod,"deterministic-query-hash-stratified-half-split-v2");
+  assert.equal(result.report.calibrationMinimumQueriesPerClassPerFold,2);
   assert.equal(result.report.candidatePromotion.source,"calibration-only");
 });
 test("memory encoder honors the configured BPTT token budget and reports truncation",()=>{

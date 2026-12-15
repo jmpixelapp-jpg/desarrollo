@@ -11,8 +11,8 @@ const metrics = overrides => ({
 test("counts independent source works without inflating support from duplicate windows",()=>{
   const rows=[
     {task:"causal",label:"signal-present",provenance:{sourceId:"source-a",workId:"work-a",release:"1"}},
-    {task:"causal",label:"signal-present",provenance:{workId:"work-a"}},
-    {task:"causal",label:"signal-absent",provenance:{workId:"work-a"}},
+    {task:"causal",label:"signal-present",provenance:{sourceId:"source-a",workId:"work-a",release:"1"}},
+    {task:"causal",label:"signal-absent",provenance:{sourceId:"source-a",workId:"work-a",release:"1"}},
     {task:"causal",label:"signal-absent",provenance:{sourceId:"source-a",workId:"work-b",release:"1"}},
     {task:"temporal",label:"signal-present",provenance:{sourceId:"source-a",workId:"work-c",release:"1"}}
   ];

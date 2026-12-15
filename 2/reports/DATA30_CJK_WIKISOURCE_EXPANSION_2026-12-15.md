@@ -29,9 +29,44 @@ El manifiesto pasa de 47 a 51 páginas, mantiene cobertura de 30 idiomas y regis
 
 El workflow de adquisición todavía consume una ruta histórica fija para el paquete Wikisource. El script ahora conserva la ruta canónica bajo la nueva versión y genera una copia privada temporal de compatibilidad en la ruta histórica que espera el workflow. El paquete debe conservar la versión canónica leída desde los registros preparados; la ruta antigua es solamente un alias de ejecución y no cambia la procedencia ni la versión del corpus.
 
-## Línea base previa a la ampliación
+## Línea base previa a la ampliación (ejecución 2026-12-15)
 
-En el entrenamiento multifuente anterior, el modelo BPE seleccionado consumió 14.977 muestras externas. La distribución externa por idioma base incluía aproximadamente 146 muestras zh, 202 ja y 64 ko. El modelo de caracteres contabilizó 2.820 muestras externas; esa cifra corresponde solo a ese modelo y no al consumo total del entrenamiento BPE.
+El recibo del optimizador BPE seleccionado registró 102.146 documentos en el conjunto de entrenamiento y 14.977 muestras externas consumidas: 10.364 Tatoeba CC0, 2.570 Wikisource y 2.043 IndicCorpV2. Las 2.820 muestras externas informadas para el modelo de caracteres pertenecen a ese candidato y no deben sumarse ni confundirse con el total BPE. La evaluación independiente cubrió 30 idiomas y 97 variantes.
+
+| Idioma | Muestras externas BPE | Perplexity | Bits/byte |
+|---|---:|---:|---:|
+| ar | 115 | 28,99 | 2,635 |
+| bn | 800 | 27,56 | 1,760 |
+| cs | 217 | 30,05 | 4,488 |
+| da | 800 | 13,37 | 3,684 |
+| de | 800 | 18,87 | 4,173 |
+| el | 64 | 26,80 | 2,617 |
+| en | 800 | 16,84 | 4,074 |
+| es | 800 | 15,62 | 3,845 |
+| fa | 64 | 25,64 | 2,560 |
+| fr | 800 | 20,38 | 4,154 |
+| he | 800 | 20,32 | 2,472 |
+| hi | 800 | 32,78 | 1,953 |
+| id | 64 | 15,75 | 4,040 |
+| it | 738 | 15,72 | 3,913 |
+| ja | 202 | 457,70 | 3,009 |
+| ko | 64 | 137,21 | 2,822 |
+| nl | 800 | 16,50 | 4,013 |
+| no | 256 | 12,81 | 3,541 |
+| pl | 800 | 38,76 | 4,930 |
+| pt | 727 | 14,63 | 3,811 |
+| ro | 64 | 30,41 | 4,348 |
+| ru | 800 | 20,86 | 2,397 |
+| sv | 800 | 16,60 | 3,900 |
+| ta | 800 | 19,38 | 1,529 |
+| th | 128 | 70,74 | 2,126 |
+| tr | 64 | 22,30 | 4,247 |
+| uk | 800 | 23,11 | 2,510 |
+| ur | 800 | 19,71 | 2,383 |
+| vi | 64 | 38,42 | 3,743 |
+| zh | 146 | 774,02 | 3,250 |
+
+La tabla muestra una prioridad doble: bajo consumo externo en ja/ko/zh y bajo desempeño por bits/byte en pl/cs/ro/tr/de/fr/en. El volumen de 800 es el cupo observado en esta selección BPE, no una medida de calidad ni de suficiencia lingüística. Las métricas de perplexity entre idiomas con escrituras y segmentación distintas no deben compararse como si fueran una escala universal; se usan principalmente para comparar versiones del mismo idioma y variante con idéntico conjunto held-out.
 
 ## Criterios de aceptación de esta tanda
 

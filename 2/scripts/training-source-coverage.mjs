@@ -152,11 +152,13 @@ export function summarizeTrainingSampleSourceCoverage(documents, training) {
     if (!/^[a-z]{2,3}$/u.test(language) || !variant || !sourceId) {
       throw new TypeError("Idioma, variante o fuente inválidos en el recibo de muestras.");
     }
-    if (count === 0) continue;
+    // Validate provenance even for zero-count entries: a receipt must not
+    // smuggle unselected source/locale keys that disappear from aggregate totals.
     if (!expectedLocales.get(sourceId)?.has(locale)) {
       throw new Error("El recibo contiene muestras de una fuente/locale no presente en el lote: " +
         sourceId + "/" + locale + ".");
     }
+    if (count === 0) continue;
     if (!observedLocales.has(sourceId)) observedLocales.set(sourceId, new Map());
     observedLocales.get(sourceId).set(locale,
       (observedLocales.get(sourceId).get(locale) ?? 0) + count);

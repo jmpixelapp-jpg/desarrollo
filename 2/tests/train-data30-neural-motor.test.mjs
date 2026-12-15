@@ -140,6 +140,11 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.match(r.evaluationIdentity.testSplitFingerprint,/^[a-f0-9]{64}$/u);
   assert.equal(r.evaluationIdentity.method,"sha256 of sorted held-out document IDs, exact locale tags and normalized text hashes");
   assert.equal(r.evaluationIdentity.testDocuments,r.targetCoverage.test.documents);
+  const expectedHeldOutFingerprint=createHash("sha256").update(JSON.stringify(split.filter(d=>d.split==="test")
+   .map(d=>({documentId:d.documentId,language:d.baseLanguage,variant:d.variantTag,
+    textSha256:createHash("sha256").update(d.text.normalize("NFC"),"utf8").digest("hex")}))
+   .sort((a,b)=>a.documentId.localeCompare(b.documentId)))).digest("hex");
+  assert.equal(r.evaluationIdentity.testSplitFingerprint,expectedHeldOutFingerprint);
   assert.equal(r.sourceData.humanAuthored,false);assert.equal(r.sourceData.thirdPartyContentUsed,false);
   assert.equal(r.externalTrainingFeed.status,"not-configured");
   assert.equal(r.externalTrainingSources.indicCorpV2.documentsAccepted,128);

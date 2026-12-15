@@ -671,7 +671,7 @@ export class NarrativeNeuralSequenceEngine {
         for(let h=0;h<hiddenSize;h++){
           retrievalWeights[h]=retrievalWeights[h]!-retrievalLearningRate*scale*gradRetrieval[h]!
           recurrentBias[h]=recurrentBias[h]!-encoderLearningRate*scale*gradBias[h]!
-          recurrentCarryBias[h]=recurrentCarryBias[h]!-encoderLearningRate*scale*gradCarryBias[h]!
+          recurrentCarryBias[h]=Math.max(-10,Math.min(10,recurrentCarryBias[h]!-encoderLearningRate*scale*gradCarryBias[h]!))
           for(let i=0;i<tokenSize;i++)inputWeights[h]![i]=inputWeights[h]![i]!-encoderLearningRate*scale*gradInput[h]![i]!
           for(let j=0;j<hiddenSize;j++)recurrentWeights[h]![j]=recurrentWeights[h]![j]!-encoderLearningRate*scale*gradRecurrent[h]![j]!
         }
@@ -900,7 +900,7 @@ export class NarrativeNeuralSequenceEngine {
         }
         for(let h=0;h<hiddenSize;h+=1){
           recurrentBias[h]=recurrentBias[h]!-learningRate*gradientScale*gradBias[h]!;
-          recurrentCarryBias[h]=recurrentCarryBias[h]!-learningRate*gradientScale*gradCarryBias[h]!;
+          recurrentCarryBias[h]=Math.max(-10,Math.min(10,recurrentCarryBias[h]!-learningRate*gradientScale*gradCarryBias[h]!));
           for(let i=0;i<tokenSize;i+=1) inputWeights[h]![i]=inputWeights[h]![i]!-learningRate*gradientScale*gradInput[h]![i]!;
           for(let j=0;j<hiddenSize;j+=1) recurrentWeights[h]![j]=recurrentWeights[h]![j]!-learningRate*gradientScale*gradRecurrent[h]![j]!;
         }

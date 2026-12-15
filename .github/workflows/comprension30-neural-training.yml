@@ -32,7 +32,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: comprension30-neural-training
+  # Serialize retries within one ref without blocking independent PR/main evaluations.
+  group: comprension30-neural-training-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:

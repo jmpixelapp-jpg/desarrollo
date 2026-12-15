@@ -343,6 +343,24 @@ export function trainNarrativeNeuralJointMemory(
       positiveProbability(baseEncoder,pairText(fragment.text,record.query.text),record.language,record.variant));
     return {probability:Math.max(...probabilities),answer:record.fragments.some((fragment:NarrativeNeuralMemoryFragment)=>fragment.answer)};
   });
+  // Experimental diagnostic: a strong ranking can coexist with poor absolute
+  // answerability calibration. Measure top-1 minus top-2 score on the same
+  // work-disjoint calibration folds without changing runtime decisions.
+  const marginRows=(source:NarrativeNeuralSequenceEngine,final:boolean,queryRecords:readonly NarrativeNeuralJointMemoryRecord[]) =>
+    queryRecords.map(record=>{
+      const probabilities=record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>{
+        if(final)return scoreWithUpdatedEncoder(record,fragment);
+        return positiveProbability(source,pairText(fragment.text,record.query.text),record.language,record.variant);
+      }).sort((a,b)=>b-a);
+      return {probability:probabilities[0]!-(probabilities[1]??0),
+        answer:record.fragments.some((fragment:NarrativeNeuralMemoryFragment)=>fragment.answer)};
+    });
+  const baselineMarginFitRows=marginRows(baseEncoder,false,thresholdFitRecords);
+  const candidateMarginFitRows=marginRows(encoder,true,thresholdFitRecords);
+  const baselineMarginThreshold=selectCalibrationThreshold(baselineMarginFitRows);
+  const candidateMarginThreshold=selectCalibrationThreshold(
+    candidateMarginFitRows,baselineMarginFitRows,baselineMarginThreshold
+  );
   // Fit both thresholds only on the calibration fit fold. A disjoint, class-stratified
   // query fold screens promotion; tiny calibration sets fail closed instead of reusing
   // the threshold-fit observations as if they were independent evidence.
@@ -368,7 +386,7 @@ export function trainNarrativeNeuralJointMemory(
   })));
   const finalLoss=nll(testRows),baselineLoss=nll(baselineRows);
   const evaluateQueries=(source:NarrativeNeuralSequenceEngine,final:boolean,threshold:number,
-    queryRecords:readonly NarrativeNeuralJointMemoryRecord[]=test)=>{
+    queryRecords:readonly NarrativeNeuralJointMemoryRecord[]=test,decisionSignal:"absolute-score"|"top1-margin"="absolute-score")=>{
     let correct=0,answerableTotal=0,answerableFound=0,noAnswerTotal=0,noAnswerCorrect=0;
     let answerableTop1Correct=0,reciprocalRankSum=0;
     for(const record of queryRecords){
@@ -384,7 +402,9 @@ export function trainNarrativeNeuralJointMemory(
       }).sort((a:{id:string;probability:number;answer:boolean},b:{id:string;probability:number;answer:boolean})=>
         b.probability-a.probability||(a.id<b.id?-1:a.id>b.id?1:0));
       const gold=ranked.find((item:{id:string;probability:number;answer:boolean})=>item.answer);
-      const predicted=ranked[0]!.probability>=threshold;
+      const decisionScore=decisionSignal==="top1-margin"
+        ?ranked[0]!.probability-(ranked[1]?.probability??0):ranked[0]!.probability;
+      const predicted=decisionScore>=threshold;
       if(gold){
         answerableTotal++;
         const rank=ranked.findIndex(item=>item.id===gold.id)+1;
@@ -411,6 +431,16 @@ export function trainNarrativeNeuralJointMemory(
   const promotionRecords=calibrationPartition.independent?promotionEvaluationRecords:calibration;
   const finalCalibrationMetrics=evaluateQueries(encoder,true,finalNoAnswerThreshold,promotionRecords);
   const baselineCalibrationMetrics=evaluateQueries(baseEncoder,false,baselineNoAnswerThreshold,promotionRecords);
+  const finalMarginTestMetrics=evaluateQueries(encoder,true,candidateMarginThreshold,test,"top1-margin");
+  const baselineMarginTestMetrics=evaluateQueries(baseEncoder,false,baselineMarginThreshold,test,"top1-margin");
+  const finalMarginCalibrationMetrics=evaluateQueries(encoder,true,candidateMarginThreshold,promotionRecords,"top1-margin");
+  const baselineMarginCalibrationMetrics=evaluateQueries(baseEncoder,false,baselineMarginThreshold,promotionRecords,"top1-margin");
+  const marginCandidatePromotion=calibrationPartition.independent
+    ?assessNarrativeMemoryCandidatePromotion(baselineMarginCalibrationMetrics,finalMarginCalibrationMetrics)
+    :Object.freeze({passed:false,source:"calibration-only" as const,
+      checks:Object.freeze({queryAccuracy:false,balancedAccuracy:false,answerableRecall:false,
+        answerableTop1Accuracy:false,meanReciprocalRank:false,noAnswerRecall:false}),
+      reasons:Object.freeze(["Calibración insuficiente para evaluar independientemente el margen top-1; diagnóstico no promocionable."])});
   const candidatePromotion=calibrationPartition.independent
     ?assessNarrativeMemoryCandidatePromotion(baselineCalibrationMetrics,finalCalibrationMetrics)
     :Object.freeze({passed:false,source:"calibration-only" as const,
@@ -441,6 +471,26 @@ export function trainNarrativeNeuralJointMemory(
     calibrationMinimumWorksPerClassPerFold:calibrationPartition.minimumWorksPerClassPerFold??2,
     calibrationMetricsAreInSample:!calibrationPartition.independent,
     candidatePromotion,
+    marginAblation:Object.freeze({
+      signal:"top1-minus-top2-score",
+      thresholdFitQueries:thresholdFitRecords.length,
+      promotionQueries:calibrationPartition.independent?promotionEvaluationRecords.length:0,
+      promotionIndependent:calibrationPartition.independent,
+      baselineThreshold:baselineMarginThreshold,
+      candidateThreshold:candidateMarginThreshold,
+      baselineCalibration:Object.freeze({queries:promotionRecords.length,...baselineMarginCalibrationMetrics,labelQuality,goldEvaluation:false}),
+      candidateCalibration:Object.freeze({queries:promotionRecords.length,...finalMarginCalibrationMetrics,labelQuality,goldEvaluation:false}),
+      promotion:marginCandidatePromotion,
+      baselineTest:Object.freeze({queries:test.length,...baselineMarginTestMetrics,labelQuality,goldEvaluation:false}),
+      candidateTest:Object.freeze({queries:test.length,...finalMarginTestMetrics,labelQuality,goldEvaluation:false}),
+      pairedTestDelta:Object.freeze({
+        queryAccuracy:finalMarginTestMetrics.queryAccuracy-baselineMarginTestMetrics.queryAccuracy,
+        balancedAccuracy:finalMarginTestMetrics.balancedAccuracy-baselineMarginTestMetrics.balancedAccuracy,
+        answerableRecall:finalMarginTestMetrics.answerableRecall-baselineMarginTestMetrics.answerableRecall,
+        noAnswerRecall:finalMarginTestMetrics.noAnswerRecall-baselineMarginTestMetrics.noAnswerRecall
+      }),
+      runtimeBehaviorChanged:false
+    }),
     baselineCalibration:Object.freeze({queries:promotionRecords.length,...baselineCalibrationMetrics,labelQuality,goldEvaluation:false}),
     calibration:Object.freeze({queries:promotionRecords.length,...finalCalibrationMetrics,labelQuality,goldEvaluation:false}),
     baselineTest:Object.freeze({queries:test.length,negativeLogLikelihood:baselineLoss,...baselineQueryMetrics,labelQuality,goldEvaluation:false}),

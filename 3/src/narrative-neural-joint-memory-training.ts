@@ -108,8 +108,11 @@ function splitCalibrationQueries<T extends {queryId:string;workId:string;fragmen
     hash(a.workId)-hash(b.workId)||(a.workId<b.workId?-1:a.workId>b.workId?1:0));
   const totalPositive=records.filter(record=>record.fragments.some(fragment=>fragment.answer)).length;
   const totalNegative=records.length-totalPositive;
-  const folds=[{rows:[] as T[],works:new Set<string>(),positive:0,negative:0},
-    {rows:[] as T[],works:new Set<string>(),positive:0,negative:0}];
+  type CalibrationFold={rows:T[];works:Set<string>;positive:number;negative:number};
+  const folds:[CalibrationFold,CalibrationFold]=[
+    {rows:[],works:new Set<string>(),positive:0,negative:0},
+    {rows:[],works:new Set<string>(),positive:0,negative:0}
+  ];
   for(const group of groups){
     const score=(fold:typeof folds[number])=>
       Math.abs(fold.positive+group.positive-totalPositive/2)+
@@ -130,7 +133,8 @@ function splitCalibrationQueries<T extends {queryId:string;workId:string;fragmen
     fold.negative>=minimumQueriesPerClassPerFold&&
     worksForClass(fold,true)>=minimumWorksPerClassPerFold&&
     worksForClass(fold,false)>=minimumWorksPerClassPerFold);
-  const [fit,holdout]=folds;
+  const fit=folds[0];
+  const holdout=folds[1];
   const overlappingWorks=[...fit.works].filter(workId=>holdout.works.has(workId)).length;
   if(!enough||overlappingWorks>0)return Object.freeze({
     thresholdFit:Object.freeze([...records]),promotionEvaluation:Object.freeze([]),independent:false,

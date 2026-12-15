@@ -95,6 +95,12 @@ jobs:
               report.memoryRetrieval.trainingPositiveQueries < 1 ||
               report.memoryRetrieval.trainingPairExamples < 4 ||
               report.memoryRetrieval.encoderUpdate?.supervisedStates !== report.memoryRetrieval.trainingPairExamples ||
+              report.memoryRetrieval.retrievalPairLossObjective !== "class-balanced-binary-cross-entropy-v1" ||
+              report.memoryRetrieval.encoderUpdate?.positivePairs + report.memoryRetrieval.encoderUpdate?.negativePairs !== report.memoryRetrieval.trainingPairExamples ||
+              !Number.isFinite(report.memoryRetrieval.encoderUpdate?.positiveLossWeight) ||
+              !Number.isFinite(report.memoryRetrieval.encoderUpdate?.negativeLossWeight) ||
+              Math.abs(report.memoryRetrieval.encoderUpdate.positivePairs * report.memoryRetrieval.encoderUpdate.positiveLossWeight -
+                report.memoryRetrieval.encoderUpdate.negativePairs * report.memoryRetrieval.encoderUpdate.negativeLossWeight) > 1e-9 ||
               !Number.isFinite(report.memoryRetrieval.noAnswerThreshold) ||
               !Number.isFinite(report.memoryRetrieval.test?.negativeLogLikelihood) ||
               !Number.isFinite(report.memoryRetrieval.test?.queryAccuracy) ||
@@ -162,6 +168,8 @@ jobs:
               Math.max(1, Object.keys(report.evaluationByTaskWeakLabels ?? {}).length)).toFixed(2) + "% |");
           console.log("| Calibración positiva | F" + report.decisionThresholdCalibration.positiveClassFbeta + " |");
           console.log("| Clipping L2 global | " + report.optimizer.gradientClipNorm + " |");
+          console.log("| Pares positivos/negativos de memoria | " + report.memoryRetrieval.encoderUpdate.positivePairs + " / " + report.memoryRetrieval.encoderUpdate.negativePairs + " |");
+          console.log("| Pesos de pérdida memoria (+/-) | " + report.memoryRetrieval.encoderUpdate.positiveLossWeight.toFixed(4) + " / " + report.memoryRetrieval.encoderUpdate.negativeLossWeight.toFixed(4) + " |");
           console.log("| Pasos recortados / pasos totales | " + report.optimizer.gradientClippedSteps + " / " + report.optimizer.trainingSteps + " |");
           console.log("| Norma gradiente media / máxima (antes de clipping) | " + report.optimizer.meanGradientNorm.toFixed(6) + " / " + report.optimizer.maximumGradientNorm.toFixed(6) + " |");
           console.log("");

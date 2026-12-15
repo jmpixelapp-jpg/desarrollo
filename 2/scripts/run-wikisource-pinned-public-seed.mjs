@@ -4,7 +4,8 @@
  * Downloads only exact approved revisions into the ephemeral runner, validates
  * page/revision/license pins, and publishes an aggregate-only report.
  */
-import { readFile, mkdir, writeFile } from "node:fs/promises";
+import { copyFile, lstat, readFile, mkdir, rename, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -15,7 +16,9 @@ import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catal
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_MANIFEST = resolve(HERE, "../data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json");
-export const DEFAULT_REPORT = resolve(HERE, "../.private-training-corpus/wikisource-report.json");
+export const DEFAULT_PRIVATE_OUTPUT_ROOT = resolve(HERE, "../.private-training-corpus");
+export const DEFAULT_REPORT = resolve(DEFAULT_PRIVATE_OUTPUT_ROOT, "wikisource-report.json");
+const LEGACY_WORKFLOW_DATASET_VERSION = "2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works";
 const MAX_METADATA_BYTES = 4 * 1024 * 1024;
 const MAX_HTML_BYTES = 64 * 1024 * 1024;
 const EDITION_CODE = /^[a-z]{2,3}$/u;
@@ -205,13 +208,58 @@ export function expectedLanguageCounts(manifest) {
   return counts;
 }
 
+function checkpointDigest(value) {
+  return createHash("sha256").update(value, "utf8").digest("hex");
+}
+
+async function readPinnedCheckpoint(path, page, stage) {
+  let raw;
+  try {
+    raw = await readFile(path, "utf8");
+  } catch (error) {
+    if (error?.code === "ENOENT") return null;
+    throw error;
+  }
+  try {
+    const checkpoint = JSON.parse(raw);
+    if (checkpoint?.schemaVersion !== "1.0.0" ||
+        checkpoint.stage !== stage ||
+        checkpoint.pageId !== page.expectedPageId ||
+        checkpoint.revisionId !== page.expectedRevisionId ||
+        typeof checkpoint.body !== "string" ||
+        checkpoint.body.length === 0 ||
+        checkpoint.sha256 !== checkpointDigest(checkpoint.body)) return null;
+    return checkpoint.body;
+  } catch {
+    return null;
+  }
+}
+
+async function writePinnedCheckpoint(path, page, stage, body) {
+  await mkdir(dirname(path), { recursive: true, mode: 0o700 });
+  const checkpoint = {
+    schemaVersion: "1.0.0",
+    stage,
+    pageId: page.expectedPageId,
+    revisionId: page.expectedRevisionId,
+    sha256: checkpointDigest(body),
+    body
+  };
+  const temporary = path + ".tmp-" + process.pid + "-" + Date.now();
+  await writeFile(temporary, JSON.stringify(checkpoint), {
+    encoding: "utf8", flag: "wx", mode: 0o600
+  });
+  await rename(temporary, path);
+}
+
 export async function runWikisourcePinnedPublicSeed({
   manifestPath = DEFAULT_MANIFEST,
   reportPath = DEFAULT_REPORT,
+  privateOutputRoot = DEFAULT_PRIVATE_OUTPUT_ROOT,
   curlImpl = defaultCurl,
   prepareImpl = prepareWikisourceTrainingCorpus,
   catalogLoader = loadArea2SourceCorpusTargetCatalog,
-  delayMs = 3_000,
+  delayMs = 1_000,
   sleepImpl = ms => new Promise(resolveSleep => setTimeout(resolveSleep, ms)),
   progress = () => {}
 } = {}) {
@@ -223,6 +271,12 @@ export async function runWikisourcePinnedPublicSeed({
   const manifest = validateWikisourceSeedManifest(JSON.parse(manifestText));
   const snapshots = [];
   const metadataSummary = [];
+  const checkpointRoot = resolve(privateOutputRoot, ".checkpoints", manifest.datasetVersion);
+  await mkdir(checkpointRoot, { recursive: true, mode: 0o700 });
+  const checkpointSummary = {
+    metadataDownloaded: 0, htmlDownloaded: 0,
+    metadataReused: 0, htmlReused: 0, invalidCheckpoints: 0
+  };
 
   const emitProgress = event => {
     try { progress(Object.freeze(event)); } catch { /* Progress output must never alter acquisition decisions. */ }
@@ -242,30 +296,64 @@ export async function runWikisourcePinnedPublicSeed({
       expectedRevisionId: page.expectedRevisionId
     };
     const bareUrl = buildWikisourceBareUrl(page);
+    const htmlUrl = buildWikisourceRevisionHtmlUrl(page);
+    const checkpointStem = page.expectedPageId + "-" + page.expectedRevisionId;
+    const metadataCheckpoint = resolve(checkpointRoot, checkpointStem + ".metadata.json");
+    const htmlCheckpoint = resolve(checkpointRoot, checkpointStem + ".html.json");
     emitProgress({ event: "page-started", stage: "metadata", ...context });
-    let metadataText, metadata;
-    try {
-      metadataText = await curlImpl(bareUrl, MAX_METADATA_BYTES, {
-        onRetry: retry => emitProgress({ event: "request-retry", stage: "metadata", ...context, ...retry })
-      });
-      metadata = validateWikisourcePinnedMetadata(page, metadataText);
-    } catch (error) {
-      emitProgress({ event: "page-failed", stage: "metadata", ...context, ...failureMetadata(error) });
+    let metadataText = await readPinnedCheckpoint(metadataCheckpoint, page, "metadata");
+    let metadata;
+    if (metadataText) {
+      try {
+        metadata = validateWikisourcePinnedMetadata(page, metadataText);
+        checkpointSummary.metadataReused += 1;
+        emitProgress({ event: "checkpoint-reused", stage: "metadata", ...context });
+      } catch {
+        metadataText = null;
+        checkpointSummary.invalidCheckpoints += 1;
+      }
+    } else if (await readFile(metadataCheckpoint, "utf8").then(() => true).catch(error => {
+      if (error?.code === "ENOENT") return false;
       throw error;
+    })) {
+      checkpointSummary.invalidCheckpoints += 1;
+    }
+    if (!metadataText) {
+      try {
+        metadataText = await curlImpl(bareUrl, MAX_METADATA_BYTES, {
+          onRetry: retry => emitProgress({ event: "request-retry", stage: "metadata", ...context, ...retry })
+        });
+        metadata = validateWikisourcePinnedMetadata(page, metadataText);
+        await writePinnedCheckpoint(metadataCheckpoint, page, "metadata", metadataText);
+        checkpointSummary.metadataDownloaded += 1;
+      } catch (error) {
+        emitProgress({ event: "page-failed", stage: "metadata", ...context, ...failureMetadata(error) });
+        throw error;
+      }
     }
     snapshots.push({ url: bareUrl, body: metadataText, contentType: "application/json" });
     emitProgress({ event: "metadata-verified", ...context, metadataBytes: Buffer.byteLength(metadataText) });
-    if (delayMs > 0) await sleepImpl(delayMs);
-    const htmlUrl = buildWikisourceRevisionHtmlUrl(page);
-    let html;
-    try {
-      html = await curlImpl(htmlUrl, MAX_HTML_BYTES, {
-        onRetry: retry => emitProgress({ event: "request-retry", stage: "revision-html", ...context, ...retry })
-      });
-      invariant(typeof html === "string" && html.length > 0, "HTML vacío para " + page.pageTitle);
-    } catch (error) {
-      emitProgress({ event: "page-failed", stage: "revision-html", ...context, ...failureMetadata(error) });
-      throw error;
+    let html = await readPinnedCheckpoint(htmlCheckpoint, page, "html");
+    if (html) {
+      checkpointSummary.htmlReused += 1;
+      emitProgress({ event: "checkpoint-reused", stage: "revision-html", ...context });
+    } else {
+      if (await readFile(htmlCheckpoint, "utf8").then(() => true).catch(error => {
+        if (error?.code === "ENOENT") return false;
+        throw error;
+      })) checkpointSummary.invalidCheckpoints += 1;
+      if (delayMs > 0) await sleepImpl(delayMs);
+      try {
+        html = await curlImpl(htmlUrl, MAX_HTML_BYTES, {
+          onRetry: retry => emitProgress({ event: "request-retry", stage: "revision-html", ...context, ...retry })
+        });
+        invariant(typeof html === "string" && html.length > 0, "HTML vacío para " + page.pageTitle);
+        await writePinnedCheckpoint(htmlCheckpoint, page, "html", html);
+        checkpointSummary.htmlDownloaded += 1;
+      } catch (error) {
+        emitProgress({ event: "page-failed", stage: "revision-html", ...context, ...failureMetadata(error) });
+        throw error;
+      }
     }
     snapshots.push({ url: htmlUrl, body: html, contentType: "text/html; charset=utf-8" });
     emitProgress({ event: "page-complete", ...context,
@@ -285,12 +373,25 @@ export async function runWikisourcePinnedPublicSeed({
   const report = await prepareImpl({
     manifestPath,
     datasetVersion: manifest.datasetVersion,
+    outputRoot: privateOutputRoot,
     minCodePoints: 120,
     delayMs: 0,
     maxPages: manifest.pages.length,
     catalog: await catalogLoader(),
     fetchImpl: createPinnedSnapshotFetch(snapshots)
   });
+
+  const privateTextPath = resolve(privateOutputRoot, "wikimedia-wikisource", manifest.datasetVersion, "prepared-training.jsonl");
+  let workflowCompatibilityPath = privateTextPath;
+  if (manifest.datasetVersion !== LEGACY_WORKFLOW_DATASET_VERSION) {
+    const legacyDirectory = resolve(privateOutputRoot, "wikimedia-wikisource", LEGACY_WORKFLOW_DATASET_VERSION);
+    workflowCompatibilityPath = resolve(legacyDirectory, "prepared-training.jsonl");
+    await mkdir(legacyDirectory, { recursive: true, mode: 0o700 });
+    const preparedInfo = await lstat(privateTextPath);
+    invariant(preparedInfo.isFile() && !preparedInfo.isSymbolicLink(),
+      "el corpus preparado no es un archivo regular privado.");
+    await copyFile(privateTextPath, workflowCompatibilityPath);
+  }
 
   const expectedByLanguage = expectedLanguageCounts(manifest);
   const expectedLanguageCount = Object.keys(expectedByLanguage).length;
@@ -310,8 +411,10 @@ export async function runWikisourcePinnedPublicSeed({
   return {
     report,
     metadataSummary,
+    checkpointSummary,
     expectedByLanguage,
-    privateTextPath: resolve(".private-training-corpus/wikimedia-wikisource", manifest.datasetVersion, "prepared-training.jsonl")
+    privateTextPath,
+    workflowCompatibilityPath
   };
 }
 
@@ -334,6 +437,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     byLanguage: result.report.byLanguage,
     licenseCounts: result.report.licenseCounts,
     privateTextPath: result.privateTextPath,
+    workflowCompatibilityPath: result.workflowCompatibilityPath,
     metadataSummary: result.metadataSummary
   }, null, 2));
 }

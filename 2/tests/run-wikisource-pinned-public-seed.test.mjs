@@ -1,9 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, sep } from "node:path";
 import {
+  DEFAULT_PRIVATE_OUTPUT_ROOT,
   buildWikisourceBareUrl,
   buildWikisourceRevisionHtmlUrl,
   createPinnedSnapshotFetch,
@@ -42,6 +43,10 @@ const pages = [
     expectedTranscriptionLicenseId: "cc-by-sa-4.0"
   }
 ];
+
+test("default private Wikisource output remains inside Folder 2", () => {
+  assert.match(DEFAULT_PRIVATE_OUTPUT_ROOT.replaceAll(sep, "/"), /\/2\/\.private-training-corpus$/u);
+});
 
 const manifest = {
   schemaVersion: "1.0.0",
@@ -151,6 +156,7 @@ test("downloads every pinned page, prepares all languages and writes aggregate r
       progress: event => progressEvents.push(event),
       manifestPath,
       reportPath,
+      privateOutputRoot: join(directory, "private"),
       curlImpl: async url => {
         curlCalls.push(url);
         const page = pages.find(item => url === buildWikisourceBareUrl(item) || url === buildWikisourceRevisionHtmlUrl(item));
@@ -160,10 +166,12 @@ test("downloads every pinned page, prepares all languages and writes aggregate r
           : "<html><body><p>private source text for test only</p></body></html>";
       },
       catalogLoader: async () => ({ fixture: true }),
-      delayMs: 5,
       sleepImpl: async ms => { delays.push(ms); },
       prepareImpl: async options => {
         prepareCalls += 1;
+        const preparedDirectory = join(options.outputRoot, "wikimedia-wikisource", options.datasetVersion);
+        await mkdir(preparedDirectory, { recursive: true });
+        await writeFile(join(preparedDirectory, "prepared-training.jsonl"), "prepared source text for test only\\n", { mode: 0o600 });
         for (const page of pages) {
           const bare = await options.fetchImpl(buildWikisourceBareUrl(page));
           const html = await options.fetchImpl(buildWikisourceRevisionHtmlUrl(page));
@@ -186,7 +194,7 @@ test("downloads every pinned page, prepares all languages and writes aggregate r
       }
     });
     assert.equal(curlCalls.length, 4);
-    assert.deepEqual(delays, [5, 5, 5]);
+    assert.deepEqual(delays, [1_000, 1_000, 1_000]);
     assert.equal(prepareCalls, 1);
     assert.deepEqual(progressEvents.map(event => event.event), [
       "page-started", "metadata-verified", "page-complete",
@@ -197,9 +205,70 @@ test("downloads every pinned page, prepares all languages and writes aggregate r
     assert.deepEqual(result.expectedByLanguage, { cs: 1, uk: 1 });
     assert.equal(result.report.pagesPrepared, 2);
     assert.equal(result.metadataSummary.length, 2);
+    assert.equal(await readFile(result.privateTextPath, "utf8"), "prepared source text for test only\\n");
+    assert.equal(await readFile(result.workflowCompatibilityPath, "utf8"), "prepared source text for test only\\n");
+    assert.notEqual(result.privateTextPath, result.workflowCompatibilityPath);
     const reportText = await readFile(reportPath, "utf8");
     assert.equal(reportText.includes("private source text"), false);
     assert.equal(JSON.parse(reportText).privacy.sourceTextIncluded, false);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("resumes pinned pages from private hash-verified checkpoints and refetches only a corrupt stage", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "data148-wikisource-checkpoint-"));
+  try {
+    const manifestPath = join(directory, "manifest.json");
+    const reportPath = join(directory, "report.json");
+    const privateOutputRoot = join(directory, "private");
+    await writeFile(manifestPath, JSON.stringify(manifest), "utf8");
+    let curlCalls = 0;
+    const curlImpl = async url => {
+      curlCalls += 1;
+      const page = pages.find(item =>
+        url === buildWikisourceBareUrl(item) || url === buildWikisourceRevisionHtmlUrl(item));
+      assert.ok(page, "unexpected URL");
+      return url.endsWith("/bare")
+        ? JSON.stringify(metadata(page))
+        : "<html><body><p>private checkpoint text for test only</p></body></html>";
+    };
+    const prepareImpl = async options => {
+      const preparedDirectory = join(options.outputRoot, "wikimedia-wikisource", options.datasetVersion);
+      await mkdir(preparedDirectory, { recursive: true });
+      await writeFile(join(preparedDirectory, "prepared-training.jsonl"), "prepared checkpoint text\\n", { mode: 0o600 });
+      for (const page of pages) {
+        const html = await options.fetchImpl(buildWikisourceRevisionHtmlUrl(page));
+        assert.ok((await html.text()).includes("private checkpoint text"));
+      }
+      return {
+        status: "prepared-external-candidates-not-independent-rights-certification",
+        pagesPrepared: 2, languageCount: 2, byLanguage: { cs: 1, uk: 1 },
+        licenseCounts: { "cc-by-sa-4.0": 2 },
+        privacy: { sourceTextIncluded: false, individualDocumentIdsIncluded: false, individualHashesIncluded: false }
+      };
+    };
+    const options = {
+      manifestPath, reportPath, privateOutputRoot, curlImpl,
+      prepareImpl, catalogLoader: async () => ({ fixture: true }), delayMs: 0
+    };
+    const first = await runWikisourcePinnedPublicSeed(options);
+    assert.equal(curlCalls, 4);
+    assert.deepEqual(first.checkpointSummary, {
+      metadataDownloaded: 2, htmlDownloaded: 2,
+      metadataReused: 0, htmlReused: 0, invalidCheckpoints: 0
+    });
+
+    const corruptHtmlCheckpoint = join(privateOutputRoot, ".checkpoints", manifest.datasetVersion,
+      pages[0].expectedPageId + "-" + pages[0].expectedRevisionId + ".html.json");
+    await writeFile(corruptHtmlCheckpoint, "{corrupt", { mode: 0o600 });
+    const second = await runWikisourcePinnedPublicSeed(options);
+    assert.equal(curlCalls, 5, "only the corrupt HTML stage should be downloaded again");
+    assert.deepEqual(second.checkpointSummary, {
+      metadataDownloaded: 0, htmlDownloaded: 1,
+      metadataReused: 2, htmlReused: 1, invalidCheckpoints: 1
+    });
+    assert.equal(second.report.pagesPrepared, 2);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

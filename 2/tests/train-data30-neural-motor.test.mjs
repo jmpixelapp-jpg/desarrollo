@@ -8,6 +8,7 @@ import { compareData30NeuralRuns } from "../scripts/compare-data30-neural-runs.m
 import { loadArea2SourceCorpusTargetCatalog } from "../scripts/source-corpus-target-catalog.mjs";
 import { loadData30CommonVoiceTrainingFeed,loadData30IndicCorpV2TrainingDocuments,loadData30OriginalDocuments,rebalanceData30OriginalWritingSplits,runData30NeuralTraining,summarizeData30TrainingBalance } from "../scripts/train-data30-neural-motor.mjs";
 import { createHash } from "node:crypto";
+import { INDICCORP_V2_COMMIT,INDICCORP_V2_LANGUAGES,INDICCORP_V2_SOURCE_ID } from "../scripts/prepare-indiccorp-v2-training-corpus.mjs";
 import { chmod,writeFile } from "node:fs/promises";
 const ROOT=resolve(fileURLToPath(new URL("../../",import.meta.url)));
 test("training balance receipt flags a real corpus bottleneck but not a configured quota",()=>{
@@ -57,6 +58,37 @@ test("training balance receipt flags a real corpus bottleneck but not a configur
 });
 
 
+
+test("DATA-30 validates pinned IndicCorpV2 and maps only four exact base tags into train",async()=>{
+ const targets=await loadArea2SourceCorpusTargetCatalog();
+ const starts={bn:0x0985,hi:0x0905,ta:0x0b85,ur:0x0620},documents=[];
+ for(const [language,spec] of Object.entries(INDICCORP_V2_LANGUAGES)){
+  for(let line=1;line<=32;line++){
+   const text=Array.from({length:64},(_,i)=>String.fromCodePoint(starts[language]+((i+line)%48))).join("")+
+    " verified sample "+language+" "+line;
+   const textSha256=createHash("sha256").update(text,"utf8").digest("hex");
+   const sourceRecordId=createHash("sha256").update(INDICCORP_V2_SOURCE_ID+"|"+INDICCORP_V2_COMMIT+
+    "|"+language+"|"+line+"|"+textSha256).digest("hex");
+   documents.push({datasetId:INDICCORP_V2_SOURCE_ID,datasetVersion:INDICCORP_V2_COMMIT,
+    upstreamDatasetId:"ai4bharat/IndicCorpV2",license:"cc0-1.0",sourceId:INDICCORP_V2_SOURCE_ID,
+    sourceRecordId,documentId:sourceRecordId,
+    sourceUrl:"https://github.com/rony0000013/indiccorpV2-5k/blob/"+INDICCORP_V2_COMMIT+"/"+spec.path,
+    sourceCommitSha:INDICCORP_V2_COMMIT,sourcePath:spec.path,sourceBlobSha1:spec.blobSha1,
+    sourceFileSha256:spec.sha256,sourceLineNumber:line,textSha256,language,variant:language,
+    split:"train",sampleLimit:8,text});
+  }
+ }
+ const prepared={documents,report:{datasetId:INDICCORP_V2_SOURCE_ID,datasetVersion:INDICCORP_V2_COMMIT,
+  license:"cc0-1.0",evaluationUse:false}};
+ const duplicate=documents[0];
+ const loaded=await loadData30IndicCorpV2TrainingDocuments({enabled:true,targetCatalog:targets,
+  ownedDocuments:[{documentId:duplicate.documentId,baseLanguage:duplicate.language,variantTag:duplicate.variant,text:duplicate.text}],
+  prepareImpl:async()=>prepared});
+ assert.equal(loaded.documents.length,127);
+ assert.equal(loaded.receipt.duplicatesSkipped,1);
+ assert.deepEqual(loaded.receipt.targetLanguages,["bn","hi","ta","ur"]);
+ assert.ok(loaded.documents.every(item=>item.split==="train"&&item.sourceId===INDICCORP_V2_SOURCE_ID));
+});
 test("DATA-30 keeps pinned IndicCorpV2 acquisition opt-in and never calls it by default",async()=>{
  let calls=0;
  const result=await loadData30IndicCorpV2TrainingDocuments({enabled:false,prepareImpl:async()=>{calls++;throw new Error("must not fetch");}});

@@ -82,9 +82,20 @@ export function sampleNarrativeWeakMemoryRecords<T extends {readonly answerable:
       pool[Math.round(index*(pool.length-1)/(count-1))]!);
   };
   if(positives.length===0||negatives.length===0)return Object.freeze(evenly(items,limit));
-  const perClass=Math.min(positives.length,negatives.length,Math.floor(limit/2));
-  if(perClass===0)return Object.freeze(evenly(items,limit));
-  return Object.freeze([...evenly(positives,perClass),...evenly(negatives,perClass)]);
+  let positiveCount=Math.min(positives.length,Math.floor(limit/2));
+  let negativeCount=Math.min(negatives.length,Math.floor(limit/2));
+  let remaining=limit-positiveCount-negativeCount;
+  // Spend odd capacity, and capacity left by a minority class, on the class
+  // with the larger unsampled pool. Ties are deterministic and favor positives.
+  while(remaining>0){
+    const positiveCapacity=positives.length-positiveCount;
+    const negativeCapacity=negatives.length-negativeCount;
+    if(positiveCapacity<=0&&negativeCapacity<=0)break;
+    if(positiveCapacity>=negativeCapacity&&positiveCapacity>0)positiveCount+=1;
+    else if(negativeCapacity>0)negativeCount+=1;
+    remaining-=1;
+  }
+  return Object.freeze([...evenly(positives,positiveCount),...evenly(negatives,negativeCount)]);
 }
 export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
   examples:readonly NarrativeNeuralExample[],

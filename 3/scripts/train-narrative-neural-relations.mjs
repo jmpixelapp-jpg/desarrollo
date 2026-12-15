@@ -45,8 +45,11 @@ function countBy(rows, selector) {
     return result;
   }, {});
 }
+function workIdentity(row) {
+  return JSON.stringify([row.provenance.sourceId, row.provenance.workId, row.provenance.release]);
+}
 function workCount(rows) {
-  return new Set(rows.map(row => row.provenance.workId)).size;
+  return new Set(rows.map(workIdentity)).size;
 }
 function classWorkSupport(rows, scopeOf = () => "global") {
   const scopes = new Map();
@@ -55,7 +58,7 @@ function classWorkSupport(rows, scopeOf = () => "global") {
     const tasks = scopes.get(scope) ?? new Map();
     const labels = tasks.get(row.task) ?? new Map();
     const works = labels.get(row.relationLabel) ?? new Set();
-    works.add(row.provenance.workId);
+    works.add(workIdentity(row));
     labels.set(row.relationLabel, works);
     tasks.set(row.task, labels);
     scopes.set(scope, tasks);
@@ -75,10 +78,11 @@ function assertSplitIsolation(splits) {
     ids.add(row.id);
     invariant(typeof row.provenance?.workId === "string" && row.provenance.workId.trim().length > 0,
       "Cada par requiere un ID privado de obra para particionar por historia completa.");
-    const prior = workSplit.get(row.provenance.workId);
+    const identity = workIdentity(row);
+    const prior = workSplit.get(identity);
     invariant(prior === undefined || prior === split,
-      "Fuga de obra entre particiones " + prior + "/" + split + ": " + row.provenance.workId);
-    workSplit.set(row.provenance.workId, split);
+      "Fuga de obra entre particiones " + prior + "/" + split + ": " + identity);
+    workSplit.set(identity, split);
   }
 }
 function assertClassWorkSupport(rows, split, minimumWorks = 2) {
@@ -100,7 +104,7 @@ export function assertNoRelationCoverage(rows, split, minimumWorks = 2) {
     const key = row.task + "/" + row.language + "/" + row.variant;
     const group = groups.get(key) ?? { positive: new Set(), negative: new Set() };
     (row.relationLabel === "no-relation" ? group.negative : group.positive)
-      .add(row.provenance.workId);
+      .add(workIdentity(row));
     groups.set(key, group);
   }
   for (const [key, support] of groups) {

@@ -22,7 +22,7 @@ export interface NarrativeNeuralTaskDiagnostic {
   readonly positivePrecisionLower95:number;
   readonly balancedAccuracyLower95:number;
   readonly confidenceLevel:0.95;
-  readonly confidenceMethod:"wilson-positive-precision-and-normal-balanced-accuracy";
+  readonly confidenceMethod:"wilson-positive-precision-and-class-recall-balanced-accuracy";
   readonly positiveRecall:number;
   readonly positiveF1:number;
   readonly labelQuality:"weak-label";
@@ -107,7 +107,7 @@ export function diagnoseNarrativeNeuralTask(
     status,positiveSignalDetected,balancedAccuracyAboveChance,
     positivePrecisionLift:metrics.precisionLift,positivePrecisionLower95,
     balancedAccuracyLower95,confidenceLevel:0.95,
-    confidenceMethod:"wilson-positive-precision-and-normal-balanced-accuracy",
+    confidenceMethod:"wilson-positive-precision-and-class-recall-balanced-accuracy",
     positiveRecall:metrics.positiveRecall,positiveF1:metrics.positiveF1,
     labelQuality:"weak-label",humanGoldValidated:false,productionEligible:false,
     interpretation

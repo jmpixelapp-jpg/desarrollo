@@ -29,7 +29,7 @@ Si una variable está mal formada o fuera de rango, el proceso falla de forma ex
 En un equipo con memoria y CPU suficientes, ejecutar desde la raíz del repositorio:
 
 ```bash
-DATA30_TRAINING_EPOCHS=12 \
+DATA30_TRAINING_EPOCHS=4 \
 DATA30_MAX_TRAINING_SAMPLES=12000 \
 DATA30_PER_DOCUMENT_LIMIT=48 \
 DATA30_PER_LOCALE_SAMPLE_LIMIT=96 \
@@ -43,6 +43,10 @@ npm --prefix 2 run train:data30-neural-motor
 En PowerShell, asignar esas variables con `$env:NOMBRE="valor"` antes de ejecutar el comando npm.
 
 El entrenamiento conserva los checkpoints privados por época y reanuda desde el último checkpoint válido en el directorio privado del usuario. No guardar artefactos neuronales ni texto fuente en Git. Para comparar configuraciones distintas, usar directorios de artefactos separados y conservar los informes agregados de cada ejecución.
+
+## Reutilización del preprocesamiento
+
+El entrenador subléxico codifica una sola vez el split `train` con el tokenizador BPE y comparte el resultado validado entre MLP y Transformer. Ambos entrenadores comprueban que el cache corresponde a los documentos originales antes de consumirlo. El informe incorpora `tokenizationReuse` con el total de documentos/tokens codificados, dos consumidores y la confirmación de que el texto fuente no se persiste en ese bloque. La selección de muestras, los pesos iniciales, el orden de optimización y las particiones no cambian por esta optimización.
 
 ## Qué mide y qué no mide
 

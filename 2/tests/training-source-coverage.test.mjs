@@ -247,3 +247,21 @@ test("preserves prototype-like source identifiers in source and exact-locale sum
   assert.equal(Object.getPrototypeOf(report.bySource),Object.prototype);
   assert.equal(Object.getPrototypeOf(report.bySourceAndExactLocale),Object.prototype);
 });
+
+test("reconciles optimizer receipts with prototype-like source identifiers safely", () => {
+  const documents = [
+    {text:"Hola",language:"es",variant:"es",split:"train",sourceId:"__proto__"},
+    {text:"Hello",language:"en",variant:"en",split:"train",sourceId:"constructor"}
+  ];
+  const training = {
+    samples: 2,
+    samplesBySource: JSON.parse('{"__proto__":1,"constructor":1}'),
+    samplesByLocaleAndSource: JSON.parse('{"es/es|__proto__":1,"en/en|constructor":1}')
+  };
+  const report = summarizeTrainingSampleSourceCoverage(documents, training);
+  assert.equal(report.samples, 2);
+  assert.equal(Object.hasOwn(report.bySource, "__proto__"), true);
+  assert.equal(report.bySource["__proto__"].samples, 1);
+  assert.equal(Object.hasOwn(report.bySource, "constructor"), true);
+  assert.equal(report.bySource.constructor.samples, 1);
+});

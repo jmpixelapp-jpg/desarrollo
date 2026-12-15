@@ -113,8 +113,9 @@ export function loadNarrativeNeuralJointMemory(
   retrievalArtifact:NarrativeNeuralJointMemoryArtifact
 ):Readonly<{encoder:NarrativeNeuralSequenceEngine;retrieval:NarrativeNeuralJointMemoryRetriever}>{
   const encoder=NarrativeNeuralSequenceEngine.fromArtifact(encoderArtifact);
-  invariant(encoder.classificationHeadsCompatible===false,
-    "El codificador de memoria debe declarar sus cabezas de clasificación invalidadas.");
+  // A paired memory checkpoint remains loadable after its eight classification
+  // heads have been retrained on the adapted encoder; encoder identity excludes
+  // output heads because recurrent memory states depend only on encoder weights.
   invariant(retrievalArtifact.encoderModelVersion===encoder.encoderModelVersion,
     "El recuperador y el codificador pertenecen a versiones neuronales distintas.");
   invariant(retrievalArtifact.weights.length===encoderArtifact.hiddenSize,

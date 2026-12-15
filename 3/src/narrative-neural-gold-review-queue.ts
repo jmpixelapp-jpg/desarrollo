@@ -218,7 +218,7 @@ export function adjudicateNarrativeNeuralGoldReviewItem(
     adjudicatedLabel=reviewerA.label;
   }else{
     invariant(adjudicator!==undefined,"Las discrepancias requieren adjudicación independiente.");
-    validateDecision(adjudicator,item.sourceTextLength);
+    validateDecision(adjudicator,item.sourceTextCodePointLength);
     invariant(adjudicator.reviewerId!==reviewerA.reviewerId&&adjudicator.reviewerId!==reviewerB.reviewerId,
       "El adjudicador debe ser independiente de los dos revisores.");
     adjudicatedLabel=adjudicator.label;
@@ -242,7 +242,7 @@ export function assertNarrativeNeuralGoldReviewUsage(
     "Las etiquetas weak-label pendientes o alteradas no son gold utilizable.");
   const [reviewerA,reviewerB]=item.reviewerDecisions;
   invariant(reviewerA!==undefined&&reviewerB!==undefined,"Faltan las dos revisiones independientes.");
-  validateDecision(reviewerA,item.sourceTextLength);validateDecision(reviewerB,item.sourceTextLength);
+  validateDecision(reviewerA,item.sourceTextCodePointLength);validateDecision(reviewerB,item.sourceTextCodePointLength);
   invariant(reviewerA.reviewerId!==reviewerB.reviewerId,
     "La revisión gold debe conservar dos revisores independientes.");
   if(reviewerA.label===reviewerB.label){

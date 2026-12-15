@@ -210,3 +210,6 @@ npm run train:data30-neural-motor
 ```
 
 No guardar el feed en Git, no subirlo como artefacto y no incluir texto crudo en incidencias. Sin las variables, ambas fuentes permanecen desactivadas y el entrenador conserva su ejecución de corpus original. La preparación remota de Common Voice puede seguir requiriendo acceso propio al Data Collective; la ejecución local del entrenador no solicita credenciales adicionales.
+
+
+La prueba de integración ampliada comprueba además que cada optimizador selecciona efectivamente muestras IndicCorpV2 en cada uno de los cuatro idiomas de la fuente (bn, hi, ta, ur), no solo que los registros hayan pasado el adaptador de entrada.

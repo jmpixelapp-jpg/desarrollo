@@ -40,3 +40,23 @@ test("paired neural comparison rejects missing locale coverage",()=>{
   delete candidate.models.subwordTransformer.testByVariant.v096;
   assert.throws(()=>compareData30NeuralRuns(report(5.4),candidate),/exactly 97 keys/u);
 });
+
+test("paired neural comparison ranks the strongest language and variant regressions first",()=>{
+  const baseline=report(5.4);
+  const candidate=report(5.4);
+  candidate.models.subwordTransformer.testByLanguage.l03.bitsPerByte=5.9;
+  candidate.models.subwordTransformer.testByLanguage.l07.bitsPerByte=5.6;
+  candidate.models.subwordTransformer.testByVariant.v014.bitsPerByte=6.1;
+  candidate.models.subwordTransformer.testByVariant.v021.bitsPerByte=5.7;
+  const result=compareData30NeuralRuns(baseline,candidate);
+  assert.deepEqual(result.byLanguage.worstRegressions.slice(0,2),[
+    {tag:"l03",deltaBitsPerByte:0.5},
+    {tag:"l07",deltaBitsPerByte:0.2}
+  ]);
+  assert.deepEqual(result.byVariant.worstRegressions.slice(0,2),[
+    {tag:"v014",deltaBitsPerByte:0.7},
+    {tag:"v021",deltaBitsPerByte:0.3}
+  ]);
+  assert.equal(result.byLanguage.regressed,2);
+  assert.equal(result.byVariant.regressed,2);
+});

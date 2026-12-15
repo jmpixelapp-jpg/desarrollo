@@ -1,0 +1,110 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold,
+  NarrativeNeuralJointMemoryRetriever,
+  NarrativeNeuralSequenceEngine,
+  NARRATIVE_NEURAL_SEQUENCE_TASKS
+} from "../dist/index.js";
+
+function example(id,task,label,workId){
+  return {id,task,text:"A character remembers the event and explains why it happened: "+id,label,
+    language:"en",variant:"en-US",
+    provenance:{origin:"project-original",sourceId:"memory-gold-fixture",workId,release:"fixture-1",
+      licenseId:"project-created-internal",rightsVerified:true,purpose:"training",split:"train"}};
+}
+function engine(){
+  const examples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+    example("train-"+task+"-a",task,"class-a","train-"+task+"-a"),
+    example("train-"+task+"-b",task,"class-b","train-"+task+"-b")
+  ]);
+  return NarrativeNeuralSequenceEngine.train(examples,{tokenSize:16,hiddenSize:8,maxTokens:8,epochs:1,seed:731});
+}
+function retriever(model,threshold=0.5){
+  return new NarrativeNeuralJointMemoryRetriever({
+    format:"comprension30-joint-narrative-memory",encoderModelVersion:model.encoderModelVersion,
+    weights:new Array(8).fill(0),bias:0,noAnswerThreshold:threshold,
+    training:{labelQuality:"human-adjudicated",queries:2,supervision:"train-only"}
+  });
+}
+function record(id,workId,decisions,adjudication){
+  return {
+    queryId:id,documentId:"doc-"+workId,
+    provenance:{origin:"project-original",sourceId:"gold-memory-source",workId,release:"gold-release-1",
+      licenseId:"project-created-internal",rightsVerified:true,split:"test",purpose:"evaluation"},
+    language:"en",variant:"en-US",
+    query:{text:"Mara remembers the brass key when she returns home.",sequenceIndex:2},
+    candidates:[
+      {id:"a-evidence",text:"Mara hides the brass key in the locked drawer.",sequenceIndex:0,sourceWorkId:workId,sourceSplit:"test"},
+      {id:"b-distractor",text:"The ship crosses the ocean during the night.",sequenceIndex:1,sourceWorkId:workId,sourceSplit:"test"}
+    ],
+    annotations:[
+      {annotatorId:"reviewer-a",annotatorType:"human",independent:true,decision:decisions[0]},
+      {annotatorId:"reviewer-b",annotatorType:"human",independent:true,decision:decisions[1]}
+    ],
+    ...(adjudication?{adjudication}: {})
+  };
+}
+
+test("evaluates candidate ranking, answerability and abstention against independent human memory gold",()=>{
+  const model=engine(),head=retriever(model);
+  const records=[
+    record("query-consensus","work-consensus",["a-evidence","a-evidence"]),
+    record("query-no-answer","work-no-answer",["no-answer","no-answer"]),
+    record("query-unresolved","work-unresolved",["a-evidence","no-answer"]),
+    record("query-adjudicated","work-adjudicated",["a-evidence","no-answer"],{
+      adjudicatorId:"reviewer-c",adjudicatorType:"human",decision:"a-evidence",
+      rationale:"The preceding fragment explicitly identifies the brass key."
+    })
+  ];
+  const report=evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(model,head,records);
+  assert.equal(report.goldEvaluation,true);
+  assert.equal(report.productionEligible,false);
+  assert.equal(report.labelQuality,"independent-human-gold");
+  assert.equal(report.submittedQueries,4);
+  assert.equal(report.evaluatedQueries,3);
+  assert.equal(report.excludedQueries,1);
+  assert.equal(report.unresolvedDisagreements,1);
+  assert.equal(report.adjudicatedDisagreements,1);
+  assert.equal(report.exactQueryAccuracy,2/3);
+  assert.equal(report.answerableRecall,1);
+  assert.equal(report.noAnswerRecall,0);
+  assert.equal(report.balancedAccuracy,0.5);
+  assert.equal(report.answerableTop1Accuracy,1);
+  assert.equal(report.meanReciprocalRank,1);
+  assert.equal(report.reviewerAgreement,0.5);
+  assert.equal(report.byLanguageVariant["en/en-US"].submitted,4);
+  assert.equal(report.byLanguageVariant["en/en-US"].evaluated,3);
+});
+
+test("rejects synthetic, external, train-split, cross-work and out-of-order memory gold",()=>{
+  const model=engine(),head=retriever(model);
+  const base=record("query-invalid","work-invalid",["a-evidence","a-evidence"]);
+  assert.throws(()=>evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(model,head,[{
+    ...base,provenance:{...base.provenance,origin:"external-corpus"}
+  }]),/procedencia original interna/u);
+  assert.throws(()=>evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(model,head,[{
+    ...base,provenance:{...base.provenance,split:"train"}
+  }]),/partición test/u);
+  assert.throws(()=>evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(model,head,[{
+    ...base,candidates:base.candidates.map((candidate,index)=>index?candidate:{...candidate,sourceWorkId:"another-work"})
+  }]),/fragmentos previos, únicos y de la misma obra/u);
+  assert.throws(()=>evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(model,head,[{
+    ...base,candidates:base.candidates.map(candidate=>({...candidate,sequenceIndex:2}))
+  }]),/fragmentos previos, únicos y de la misma obra/u);
+  assert.throws(()=>evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(model,head,[{
+    ...base,annotations:[base.annotations[0],{...base.annotations[1],annotatorId:"reviewer-a"}]
+  }]),/dos personas humanas distintas/u);
+});
+
+test("rejects mismatched encoder artifacts and unsupported locale variants",()=>{
+  const model=engine(),head=retriever(model);
+  const incompatible=engine();
+  assert.throws(()=>evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(incompatible,head,[
+    record("query-version","work-version",["a-evidence","a-evidence"])
+  ]),/misma versión/u);
+  const base=record("query-locale","work-locale",["a-evidence","a-evidence"]);
+  assert.throws(()=>evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(model,head,[{
+    ...base,variant:"en-GB-x-unreviewed"
+  }]),/pareja exacta idioma\/variante/u);
+});

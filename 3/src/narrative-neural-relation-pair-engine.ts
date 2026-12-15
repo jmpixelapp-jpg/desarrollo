@@ -144,7 +144,7 @@ export function segmentNarrativeRelationWords(text: string, locale: string): rea
     return Object.freeze(Array.from(segmenter.segment(folded),
       item => item.segment).filter(item => item.trim().length > 0));
   } catch {
-    return Object.freeze(folded.match(/[\\p{L}\\p{M}\\p{N}]+|[^\\s]/gu) ?? []);
+    return Object.freeze(folded.match(/[\p{L}\p{M}\p{N}]+|[^\s]/gu) ?? []);
   }
 }
 function words(text: string, locale: string): string[] {

@@ -686,7 +686,7 @@ export class NarrativeNeuralSequenceEngine {
           recurrentCarryBias[h]=Math.max(-10,Math.min(10,recurrentCarryBias[h]!-encoderLearningRate*scale*gradCarryBias[h]!))
           for(let i=0;i<tokenSize;i++){
             inputWeights[h]![i]=inputWeights[h]![i]!-encoderLearningRate*scale*gradInput[h]![i]!
-            recurrentCarryInputWeights[h]![i]=recurrentCarryInputWeights[h]![i]!-encoderLearningRate*scale*gradCarryInput[h]![i]!
+            recurrentCarryInputWeights[h]![i]=Math.max(-10,Math.min(10,recurrentCarryInputWeights[h]![i]!-encoderLearningRate*scale*gradCarryInput[h]![i]!))
           }
           for(let j=0;j<hiddenSize;j++)recurrentWeights[h]![j]=recurrentWeights[h]![j]!-encoderLearningRate*scale*gradRecurrent[h]![j]!
         }
@@ -948,7 +948,7 @@ export class NarrativeNeuralSequenceEngine {
           recurrentCarryBias[h]=Math.max(-10,Math.min(10,recurrentCarryBias[h]!-learningRate*gradientScale*gradCarryBias[h]!));
           for(let i=0;i<tokenSize;i+=1){
             inputWeights[h]![i]=inputWeights[h]![i]!-learningRate*gradientScale*gradInput[h]![i]!;
-            recurrentCarryInputWeights[h]![i]=recurrentCarryInputWeights[h]![i]!-learningRate*gradientScale*gradCarryInput[h]![i]!;
+            recurrentCarryInputWeights[h]![i]=Math.max(-10,Math.min(10,recurrentCarryInputWeights[h]![i]!-learningRate*gradientScale*gradCarryInput[h]![i]!));
           }
           for(let j=0;j<hiddenSize;j+=1) recurrentWeights[h]![j]=recurrentWeights[h]![j]!-learningRate*gradientScale*gradRecurrent[h]![j]!;
         }
@@ -1030,7 +1030,7 @@ export class NarrativeNeuralSequenceEngine {
       "Sesgos de compuerta recurrente inválidos.");
     invariant(Array.isArray(artifact.recurrentCarryInputWeights)&&artifact.recurrentCarryInputWeights.length===artifact.hiddenSize&&
       artifact.recurrentCarryInputWeights.every(row=>row.length===artifact.tokenSize&&
-        row.every(value=>Number.isFinite(value)&&Math.abs(value)<=1_000_000)),
+        row.every(value=>Number.isFinite(value)&&Math.abs(value)<=10)),
       "Pesos de entrada de compuerta recurrente inválidos.");
     invariant(Number.isFinite(artifact.training?.recurrentCarryRate)&&artifact.training.recurrentCarryRate>=0&&
       artifact.training.recurrentCarryRate<=1,

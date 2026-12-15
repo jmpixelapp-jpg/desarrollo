@@ -40,3 +40,13 @@ Después de la primera consulta sin ejecución asociada, el commit de indexació
 - Cross-area contract integration #49532961378: **cancelled**; no se declara integración transversal aprobada para este HEAD.
 
 Por tanto, las pruebas nuevas de Área 3 sí quedaron ejecutadas dentro de la suite global y pasaron. Los gates de integración entre áreas permanecen sin verificación en esta tanda.
+
+
+## Actualización de endurecimiento del RNN y CI — 2026-12-15
+
+- También se cerró el bypass en `src/narrative-neural-engine.ts` y `src/narrative-neural-sequence-engine.ts`: ambos rechazan corpus externos aunque se adjunten licencias, manifiestos o revisiones que aleguen autorización.
+- `scripts/train-narrative-neural-sequence-from-external-package.mjs` se sustituyó por una puerta fail-closed. Las funciones de parseo, entrenamiento y ejecución rechazan antes de leer archivos o escribir artefactos.
+- Se sustituyeron los tests antiguos que admitían entrenamiento con corpus externos y se añadieron regresiones de bloqueo para entrenamiento, calibración y evaluación.
+- Área 3 CI #49533873438, job #152504946908: **SUCCESS**. Type-check, build y suite automatizada completados correctamente. Esta ejecución incluye el código y las pruebas de endurecimiento de motores, pero antecede a las últimas correcciones documentales del README/índice; no hubo cambios de código después de ese HEAD.
+- Integración Área 2→3 #49533873493 y transversal #49533873313: **CANCELLED**. No se declara integración aprobada.
+- El workflow DATA-77 #49533520740 pertenece al HEAD intermedio que tenía dos pruebas heredadas incompatibles; falló en la suite antes de iniciar entrenamiento, por lo que el entrenamiento, calibración y evaluación fueron omitidos. No se atribuye un resultado neuronal a esa ejecución.

@@ -11,6 +11,9 @@ import { buildNarrativeNeuralWeakMemoryRetrievalRecords } from "../dist/narrativ
 import { trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory } from "../dist/narrative-neural-stateful-sequence-engine.js";
 import { calculateNarrativeNeuralTrainingMaxTokens } from "../dist/narrative-neural-training-budget.js";
 import { resolvePrivateNarrativeCorpusFile, preparePrivateNarrativeArtifactDirectory } from "./narrative-neural-private-storage.mjs";
+import { assertComprehension30NoExternalNarrativePackage } from "./narrative-neural-training-policy.mjs";
+
+assertComprehension30NoExternalNarrativePackage();
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"../..");
 const corpusDir=join(root,"2/data/original-written-corpus-30");
@@ -26,9 +29,6 @@ if(docs.length!==1940||new Set(docs.map(d=>d.documentId)).size!==1940)throw new 
 const originalPartitionCounts=docs.reduce((counts,doc)=>{counts[doc.partition]=(counts[doc.partition]??0)+1;return counts;},{});
 const splitDocs=rebalanceArea2OriginalWritingSplits(docs);
 const projectExamples=splitDocs.flatMap(annotateArea2OriginalWriting);
-if (process.env.COMPRENSION30_EXTERNAL_PACKAGE) {
-  throw new Error("COMPRENSIÓN-30 bloquea paquetes de corpus externos; el entrenador multitarea solo admite originales propios del proyecto.");
-}
 const externalExamples=[];
 const externalAdmissionReport=null;
 const outputDir=externalExamples.length || process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR

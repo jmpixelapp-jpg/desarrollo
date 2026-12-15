@@ -37,10 +37,13 @@ function validateReport(report,label) {
   }
   const languages = sameKeys(model.testByLanguage, Object.keys(model.testByLanguage ?? {}).length, 30, label + " language metrics");
   const variants = sameKeys(model.testByVariant, Object.keys(model.testByVariant ?? {}).length, 97, label + " variant metrics");
-  for (const key of [...languages, ...variants]) {
-    const row = model.testByLanguage[key] ?? model.testByVariant[key];
-    if (!obj(row) || !finitePositive(row.bitsPerByte) || !finitePositive(row.perplexity) ||
-        !Number.isSafeInteger(row.samples) || row.samples < 1) fail(label + " has invalid per-locale metric: " + key);
+  for (const [group,keys] of [["language",languages],["variant",variants]]) {
+    const rows = group === "language" ? model.testByLanguage : model.testByVariant;
+    for (const key of keys) {
+      const row = rows[key];
+      if (!obj(row) || !finitePositive(row.bitsPerByte) || !finitePositive(row.perplexity) ||
+          !Number.isSafeInteger(row.samples) || row.samples < 1) fail(label + " has invalid " + group + " metric: " + key);
+    }
   }
   return { identity, model, languages, variants };
 }

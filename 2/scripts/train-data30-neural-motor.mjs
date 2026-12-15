@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { homedir, tmpdir } from "node:os";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 import { trainMultilingualSubwordTokenizer } from "./multilingual-subword-tokenizer.mjs";
-import { trainNeuralSubwordLanguageModel,evaluateNeuralSubwordLanguageModel,evaluateNeuralSubwordLanguageModelGroups,
+import { encodeNeuralSubwordTrainingDocuments,trainNeuralSubwordLanguageModel,evaluateNeuralSubwordLanguageModel,evaluateNeuralSubwordLanguageModelGroups,
  serializeNeuralSubwordLanguageModel,trainNeuralSubwordTransformer,evaluateNeuralSubwordTransformer,
  evaluateNeuralSubwordTransformerGroups,generateNeuralSubwordTransformerText,serializeNeuralSubwordTransformer
 } from "./neural-subword-language-model.mjs";
@@ -107,14 +107,19 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
  };
  const tokenizer=trainMultilingualSubwordTokenizer(train,opts.tokenizer);
  invariant(tokenizer.training.observedLanguages.length===30&&tokenizer.training.observedVariants.length===97,"BPE tokenizer did not observe all 30/97 targets.");
+ // Tokenize the train split once and share the immutable encoded records across
+ // both architectures. The model trainers validate the cache against the
+ // original documents before using it, preserving their sample-selection rules.
+ const encodedTrainingDocuments=encodeNeuralSubwordTrainingDocuments(tokenizer,train);
+ const encodedTrainingTokenCount=encodedTrainingDocuments.reduce((sum,document)=>sum+document.tokenIds.length,0);
  const store=createNeuralTrainingCheckpointStore(out.path);
  const mlpEpochCheckpointId="data30-subword-mlp-epochs";
  const transformerEpochCheckpointId="data30-subword-transformer-epochs";
- const mlp=trainNeuralSubwordLanguageModel(tokenizer,train,{...opts.mlp,checkpointId:mlpEpochCheckpointId,
-  resumeCheckpoint:store.load(mlpEpochCheckpointId),
+ const mlp=trainNeuralSubwordLanguageModel(tokenizer,train,{...opts.mlp,encodedDocuments:encodedTrainingDocuments,
+  checkpointId:mlpEpochCheckpointId,resumeCheckpoint:store.load(mlpEpochCheckpointId),
   onEpochCheckpoint:checkpoint=>store.save(mlpEpochCheckpointId,checkpoint)});
- const transformer=trainNeuralSubwordTransformer(tokenizer,train,{...opts.transformer,checkpointId:transformerEpochCheckpointId,
-  resumeCheckpoint:store.load(transformerEpochCheckpointId),
+ const transformer=trainNeuralSubwordTransformer(tokenizer,train,{...opts.transformer,encodedDocuments:encodedTrainingDocuments,
+  checkpointId:transformerEpochCheckpointId,resumeCheckpoint:store.load(transformerEpochCheckpointId),
   onEpochCheckpoint:checkpoint=>store.save(transformerEpochCheckpointId,checkpoint)});
  const mlpVal=evaluateNeuralSubwordLanguageModel(tokenizer,mlp,validation,opts.evaluation),mlpTest=evaluateNeuralSubwordLanguageModel(tokenizer,mlp,testDocs,opts.evaluation);
  const trVal=evaluateNeuralSubwordTransformer(tokenizer,transformer,validation,opts.evaluation),trTest=evaluateNeuralSubwordTransformer(tokenizer,transformer,testDocs,opts.evaluation);
@@ -136,6 +141,8 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
   trainingPolicy:{trainingSources:[DATASET_ID],externalSourcesUsed:[],rawTextPublished:false,humanGold:false,productionEligible:false,
    data30OwnedCorpusEffect:"none; this run trains an experimental model checkpoint only"},
   targetCoverage:{baseLanguageCount:30,exactVariantTagCount:97,train:summarizeSplit(trainRows),validation:summarizeSplit(validationRows),test:summarizeSplit(testRows)},
+  tokenizationReuse:{encodedTrainingDocuments:encodedTrainingDocuments.length,encodedTrainingTokens:encodedTrainingTokenCount,
+   modelConsumers:2,trainingSplitTokenizedOnce:true,rawTextPersisted:false},
   trainingConfiguration:{epochs:opts.transformer.epochs,maxSamples:opts.transformer.maxSamples,
    perDocumentLimit:opts.transformer.perDocumentLimit,perLocaleSampleLimit:opts.transformer.perLocaleSampleLimit,
    perLanguageSampleLimit:opts.transformer.perLanguageSampleLimit,embeddingSize:opts.transformer.embeddingSize,

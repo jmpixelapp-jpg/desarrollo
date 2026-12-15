@@ -300,7 +300,15 @@ export function trainNarrativeNeuralJointMemory(
     baselineNoAnswerThreshold,finalNoAnswerThreshold:retrievalArtifact.noAnswerThreshold,
     baselineTest:Object.freeze({queries:test.length,negativeLogLikelihood:baselineLoss,...baselineQueryMetrics,labelQuality,goldEvaluation:false}),
     test:Object.freeze({queries:test.length,negativeLogLikelihood:finalLoss,...finalQueryMetrics,labelQuality,goldEvaluation:false}),
-    pairedTestDelta:Object.freeze({negativeLogLikelihood:finalLoss-baselineLoss})
+    pairedTestDelta:Object.freeze({
+      negativeLogLikelihood:finalLoss-baselineLoss,
+      queryAccuracy:finalQueryMetrics.queryAccuracy-baselineQueryMetrics.queryAccuracy,
+      balancedAccuracy:finalQueryMetrics.balancedAccuracy-baselineQueryMetrics.balancedAccuracy,
+      answerableRecall:finalQueryMetrics.answerableRecall-baselineQueryMetrics.answerableRecall,
+      answerableTop1Accuracy:finalQueryMetrics.answerableTop1Accuracy-baselineQueryMetrics.answerableTop1Accuracy,
+      meanReciprocalRank:finalQueryMetrics.meanReciprocalRank-baselineQueryMetrics.meanReciprocalRank,
+      noAnswerRecall:finalQueryMetrics.noAnswerRecall-baselineQueryMetrics.noAnswerRecall
+    })
   });
   return Object.freeze({encoder,retrieval,report});
 }

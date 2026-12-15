@@ -111,6 +111,17 @@ test("does not cancel minority-class loss weighting during inference",()=>{
     "El pueblo permaneció seco por la barrera.","es","es");
   assert.equal(prediction.label,"prevent");
 });
+test("counts same workId from distinct source catalogs as separate training works",()=>{
+  const rows=trainingRows();
+  const extra=pair("catalog-collision","causal","La lluvia comenzó en otra fuente.",
+    "El camino se mojó en otra fuente.","cause-before","train-cause-0","train");
+  extra.provenance={...extra.provenance,sourceId:"another-independent-source"};
+  rows.push(extra);
+  const engine=NarrativeNeuralRelationPairEngine.train(rows,{epochs:1,seed:7405});
+  assert.equal(engine.exportArtifact().trainingExamples,73);
+  assert.equal(engine.exportArtifact().trainingWorkCount,73);
+});
+
 test("scopes training/evaluation isolation by source and release, not bare workId",()=>{
   const engine=NarrativeNeuralRelationPairEngine.train(trainingRows(),{epochs:1,seed:7404});
   const independent=pair("independent-catalog","causal","La lluvia empezó.","El camino se mojó.",

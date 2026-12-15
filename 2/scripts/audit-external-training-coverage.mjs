@@ -647,6 +647,8 @@ function validateWikisourcePrivateRecord(record,datasetVersion,targetByTag,lineN
   const assistantAiReview=commonReviewValid&&review.method==="assistant-ai-locale-evidence-review"&&
    review.reviewerReference==="assistant-ai"&&review.sourceEdition===sourceEdition&&
    review.sourceEditionLanguageTag===record.languageTag&&review.confidence==="high"&&
+   typeof review.jurisdiction==="string"&&review.jurisdiction.trim().length>0&&
+   typeof review.reviewBasis==="string"&&review.reviewBasis.trim().length>0&&
    metadata.variantReviewAssurance==="assistant-ai-locale-reviewed-not-human-speaker-certification";
   if(!humanReview&&!assistantAiReview){
    fail("Wikisource requiere revisión humana o revisión IA de evidencia regional exacta, con garantía explícita y confianza alta (línea "+lineNumber+").");

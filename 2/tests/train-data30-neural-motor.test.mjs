@@ -12,21 +12,31 @@ test("training balance receipt flags a real corpus bottleneck but not a configur
  const languages=Array.from({length:30},(_,index)=>"lang-"+String(index).padStart(2,"0"));
  const constrained=Object.fromEntries(languages.map((language,index)=>[language,index===0?12:100]));
  const bottleneck=summarizeData30TrainingBalance({
-  availableSamplesByLanguage:constrained,samples:360,commonLanguageSampleQuota:12,
-  globalLanguageSampleBudget:80,configuredPerLocaleSampleLimit:32,
-  configuredPerLanguageSampleLimit:120,configuredPerDocumentSampleLimit:20
+  availableSamplesByLanguage:constrained,localeCountByLanguage:Object.fromEntries(languages.map(language=>[language,4])),
+  samples:360,commonLanguageSampleQuota:12,globalLanguageSampleBudget:80,
+  configuredPerLocaleSampleLimit:32,configuredPerLanguageSampleLimit:120,configuredPerDocumentSampleLimit:20
  });
  assert.equal(bottleneck.quotaLimitedByCorpus,true);
  assert.equal(bottleneck.minimumAvailableSamplesPerLanguage,12);
  assert.deepEqual(bottleneck.languagesAtMinimumAvailability,["lang-00"]);
  const budgetLimited=summarizeData30TrainingBalance({
   availableSamplesByLanguage:Object.fromEntries(languages.map(language=>[language,100])),
+  localeCountByLanguage:Object.fromEntries(languages.map(language=>[language,4])),
   samples:2400,commonLanguageSampleQuota:80,globalLanguageSampleBudget:80,
   configuredPerLocaleSampleLimit:32,configuredPerLanguageSampleLimit:120,
   configuredPerDocumentSampleLimit:20
  });
  assert.equal(budgetLimited.quotaLimitedByCorpus,false);
  assert.equal(budgetLimited.commonLanguageSampleQuota,80);
+ const localeLimited=summarizeData30TrainingBalance({
+  availableSamplesByLanguage:Object.fromEntries(languages.map(language=>[language,8])),
+  localeCountByLanguage:Object.fromEntries(languages.map(language=>[language,1])),
+  samples:240,commonLanguageSampleQuota:8,globalLanguageSampleBudget:80,
+  configuredPerLocaleSampleLimit:8,configuredPerLanguageSampleLimit:120,
+  configuredPerDocumentSampleLimit:20
+ });
+ assert.equal(localeLimited.effectiveConfiguredQuotaPerLanguage,8);
+ assert.equal(localeLimited.quotaLimitedByCorpus,false);
 });
 test("DATA-30 standalone neural motor trains the owned original corpus across all 30 languages and 97 variants",async()=>{
  const targets=await loadArea2SourceCorpusTargetCatalog(),documents=await loadData30OriginalDocuments({root:ROOT,targetCatalog:targets});

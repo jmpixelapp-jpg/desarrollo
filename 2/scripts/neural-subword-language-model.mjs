@@ -289,6 +289,7 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
   return {
     samples: selected,
     availableSamplesByLanguage,
+    localeCountByLanguage: Object.fromEntries([...localeCountByLanguage].sort((a,b)=>a[0].localeCompare(b[0]))),
     commonLanguageQuota: quota,
     globalLanguageBudget,
     perLocaleSampleQuotasByLanguage: localeSampleQuotasByLanguage,

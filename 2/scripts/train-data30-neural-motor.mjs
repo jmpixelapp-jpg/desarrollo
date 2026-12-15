@@ -78,20 +78,29 @@ function summarizeMetric(m){const keys=["samples","crossEntropy","perplexity","n
 export function summarizeData30TrainingBalance(training){
  const available=training.availableSamplesByLanguage??{};
  const entries=Object.entries(available).sort(([a],[b])=>a.localeCompare(b));
+ const localeCounts=training.localeCountByLanguage??{};
+ const localeEntries=Object.entries(localeCounts).sort(([a],[b])=>a.localeCompare(b));
  invariant(entries.length===30&&entries.every(([,count])=>Number.isSafeInteger(count)&&count>=0),
   "training sample availability must cover exactly 30 base languages.");
+ invariant(localeEntries.length===30&&localeEntries.every(([language,count])=>
+  Number.isSafeInteger(count)&&count>=1&&Object.hasOwn(available,language)),
+  "training locale counts must cover exactly the 30 base languages.");
  const values=entries.map(([,count])=>count),minimum=Math.min(...values),maximum=Math.max(...values);
+ const effectiveConfiguredQuota=Math.min(training.configuredPerLanguageSampleLimit,
+  training.globalLanguageSampleBudget,...localeEntries.map(([,count])=>count*training.configuredPerLocaleSampleLimit));
  return {
   baseLanguageCount:entries.length,
   selectedSamples:training.samples,
   commonLanguageSampleQuota:training.commonLanguageSampleQuota,
   globalLanguageSampleBudget:training.globalLanguageSampleBudget,
   availableSamplesByLanguage:Object.fromEntries(entries),
+  localeCountByLanguage:Object.fromEntries(localeEntries),
+  effectiveConfiguredQuotaPerLanguage:effectiveConfiguredQuota,
   minimumAvailableSamplesPerLanguage:minimum,
   maximumAvailableSamplesPerLanguage:maximum,
   languagesAtMinimumAvailability:entries.filter(([,count])=>count===minimum).map(([language])=>language),
   languagesAtMaximumAvailability:entries.filter(([,count])=>count===maximum).map(([language])=>language),
-  quotaLimitedByCorpus:minimum<Math.min(training.configuredPerLanguageSampleLimit,training.globalLanguageSampleBudget),
+  quotaLimitedByCorpus:minimum<effectiveConfiguredQuota,
   configuredPerLocaleSampleLimit:training.configuredPerLocaleSampleLimit,
   configuredPerLanguageSampleLimit:training.configuredPerLanguageSampleLimit,
   configuredPerDocumentSampleLimit:training.configuredPerDocumentSampleLimit

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
+import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_RECURRENT_CARRY_RATE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
 
 function example(id,task,label,split="train",workId=id){
   return {id,task,text:"La narración ordena personajes y acontecimientos: "+task+" "+label,
@@ -81,6 +81,7 @@ test("trains one original recurrent neural model with eight simultaneous task he
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:3,seed:44});
   const artifact=model.exportArtifact();
   assert.equal(artifact.architecture,NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE);
+  assert.equal(artifact.training.recurrentCarryRate,NARRATIVE_NEURAL_RECURRENT_CARRY_RATE);
   assert.equal(artifact.training.gradientClipNorm,1000);
   assert.equal(artifact.training.gradientClippedSteps,0);
   assert.equal(artifact.training.priorContextSamplingStrategy,"recent-tail-v1");
@@ -725,6 +726,36 @@ test("restores DATA-77 original class priors when calibrating on enriched positi
 });
 
 
+
+test("preserves a measurable BPTT path beyond sixteen tokens on DATA-77-compatible sequence training",()=>{
+  const longTrain=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>
+    Array.from({length:4},(_,index)=>{
+      const label=index%2===0?"signal-present":"signal-absent";
+      const text=Array.from({length:90},(_,token)=>"personaje"+token).join(" ");
+      return {...example("long-"+task+"-"+index,task,label),text};
+    }));
+  const model=NarrativeNeuralSequenceEngine.train(longTrain,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:64,epochs:1,seed:91301
+  });
+  const artifact=model.exportArtifact();
+  assert.equal(artifact.training.recurrentCarryRate,0.9);
+  assert.ok(artifact.training.temporalStateGradientNormByLag["lag-16-plus"].tokens>0);
+  assert.ok(artifact.training.temporalStateGradientNormByLag["lag-16-plus"].relativeToLagZero>0.001);
+  assert.ok(artifact.training.temporalGradientNormByLag["lag-16-plus"].tokens>0);
+  assert.ok(model.advanceMemory(longTrain[0].text,"es","es-ES").hiddenState.every(
+    value=>Number.isFinite(value)&&value>=-1&&value<=1
+  ));
+});
+
+test("rejects checkpoints whose recurrent carry metadata disagrees with the active architecture",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:4400
+  });
+  const artifact=model.exportArtifact();
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact({
+    ...artifact,training:{...artifact.training,recurrentCarryRate:0.1}
+  }),/tasa de memoria residual/u);
+});
 test("clips the complete BPTT gradient by one global norm and reports unclipped magnitudes",()=>{
   const clipped=NarrativeNeuralSequenceEngine.train(train,{
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:3,seed:44991,

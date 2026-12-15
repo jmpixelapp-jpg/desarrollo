@@ -176,7 +176,7 @@ test("weak-label retrieval requires all explicit opt-ins and traceable rules",()
     allowWeakLabels:true,
     retrieval:{epochs:2,allowWeakLabels:true},
     encoder:{bpttTokens:256,allowWeakLabels:true}
-  }),/etiquetas débiles internas requieren opt-in explícito en los tres niveles/u);
+  }),/supervisión débil interna requiere procedencia original y regla trazable/u);
 });
 
 function projectWeakRecord(index,split){

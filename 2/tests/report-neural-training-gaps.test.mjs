@@ -86,6 +86,12 @@ test("ranks acquisition deficits by exact language-variant pair", () => {
   assert.ok(report.byExactLocale["aa|aa-AA"].missingExamples >
     report.byExactLocale["aa|aa"].missingExamples);
   assert.equal(report.byExactLocale["aa|aa-AA"].completeCells, 0);
+  assert.equal(report.localeAcquisitionPriority.length, 97);
+  assert.equal(report.localeAcquisitionPriority[0].exactLocale, "aa|aa-AA");
+  assert.ok(report.localeAcquisitionPriority[0].incompleteCells >
+    report.localeAcquisitionPriority.find(item => item.exactLocale === "aa|aa").incompleteCells);
+  assert.equal(report.localeAcquisitionPriority[0].language, "aa");
+  assert.equal(report.localeAcquisitionPriority[0].variant, "aa-AA");
 });
 
 test("rejects incomplete manifests, invalid thresholds and unregistered locale cells", () => {

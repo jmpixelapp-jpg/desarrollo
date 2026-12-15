@@ -53,14 +53,15 @@ En ejecuciones recientes de PR, los jobs de integración de Área 2 y contrato t
 
 Estas ejecuciones verifican build, suites y contratos; no sustituyen el recibo de entrenamiento externo.
 
-## Siguiente trabajo de máximo impacto dentro de 2/
+## Trabajo posterior a esta auditoría
 
-1. Incorporar un adaptador DATA-30 nativo que lea directamente los registros Wikisource preparados en staging privado, sin construir un paquete para Área 3.
-2. Validar por documento: dataset/release, licencia de obra y transcripción, evidencia de revisión asistida por IA, edición, pageId, revisionId, tag exacto, URL HTTPS, hash SHA-256 y partición train-only.
-3. Deduplicar por texto normalizado y hash contra las fuentes ya admitidas; rechazar solapamiento con calibration/held-out.
-4. Alimentar un optimizador propiedad de Área 2 y emitir recibos por fuente × idioma × variante que distingan preparado, admitido y consumido.
-5. Evaluar antes/después sobre el mismo holdout reservado, con tokenizador, arquitectura, semilla y presupuesto fijados; publicar métricas macro y por los 30 idiomas/97 tags.
-6. Mantener textos y checkpoints fuera del repositorio público; publicar únicamente agregados y evidencia de integridad.
+1. **Implementado en PR #875:** intake Wikisource nativo de Área 2, sin paquete ni puente de Área 3. Comprueba pins de página/revisión, idioma/tag, URL, licencias, revisión asistida por IA, SHA-256 y train-only.
+2. **Implementado en PR #875:** el trainer admite `DATA30_WIKISOURCE_PREPARED`, excluye duplicados y solapamientos con calibration/held-out y publica contabilidad agregada por idioma/tag.
+3. **Implementado en PR #875:** orquestador `npm --prefix 2 run train:wikisource-native`, que intenta Tatoeba CC0 y Wikisource independientemente y continúa con una fuente si la otra falla. Reutiliza snapshots privados existentes.
+4. **Pruebas agregadas:** admisión, hash, pins, derechos/licencias y deduplicación. CI detectó también un fixture preexistente del tokenizador con `maxVocabulary: 100` incompatible con el mínimo actual de 300; se corrigió el fixture en esta rama.
+5. **Pendiente de CI:** volver a ejecutar la suite completa sobre el último commit y corregir cualquier fallo restante.
+6. **Pendiente de ejecución real:** ejecutar el orquestador con red pública, confirmar `trainingSamplesBySource.wikimedia-wikisource > 0` y `trainingSamplesBySource.tatoeba-cc0 > 0` cuando ambas fuentes estén disponibles, y comparar el mismo holdout 30/97.
+7. **Pendiente de orquestación CI:** el workflow existente está fuera de `2/` y no se modificó por la restricción de alcance. El comando nativo está disponible en `2/package.json`; integrar su invocación en CI requiere una intervención separada fuera de la carpeta autorizada.
 
 ## Decisión
 

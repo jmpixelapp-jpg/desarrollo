@@ -68,7 +68,7 @@ test("requires two independent reviewers and gates training by original split",(
   assert.equal(completed.adjudicatedLabel,trainItem.weakLabel);
   assert.equal(completed.trainingEligibleAfterAdjudication,true);
   assert.doesNotThrow(()=>assertNarrativeNeuralGoldReviewUsage(completed,"training"));
-  assert.throws(()=>assertNarrativeNeuralGoldReviewUsage(completed,"calibration"),/solo gold de calibration/u);
+  assert.throws(()=>assertNarrativeNeuralGoldReviewUsage(completed,"calibration"),/Solo gold de calibration/u);
   assert.throws(()=>adjudicateNarrativeNeuralGoldReviewItem(trainItem,
     decision("same-reviewer",trainItem.weakLabel),decision("same-reviewer",trainItem.weakLabel)),
     /dos personas independientes/u);

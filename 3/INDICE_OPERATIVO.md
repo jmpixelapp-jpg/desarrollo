@@ -460,3 +460,10 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 - El entrenador multitarea DATA-77 rechaza cualquier `COMPRENSION30_EXTERNAL_PACKAGE` antes de leer archivos; admite únicamente originales propios del proyecto.
 - Los scripts de manifiesto Wikisource, adaptación de paquetes externos y adaptación de fragmentos revisados quedaron fail-closed. Sus pruebas comprueban que no leen ni escriben archivos.
 - El módulo de validación de paquetes externos falla cerrado. Los workflows externos permanecen deshabilitados. Véase [guardas de política del entrenamiento neuronal](docs/GUARDAS_POLITICA_ENTRENAMIENTO_NEURONAL_2026-12-15.md).
+
+
+## Estado de entrenamiento y evaluación — 2026-12-15
+
+- DATA-77 RNN 0.7.0 entrenado y evaluado en workflow #49536495049; solo datos originales propios, 0 externos, checkpoint privado eliminado. Métricas, resultados negativos y límites: [estado de progreso](ESTADO_Y_PROGRESO.md) y [guardas de política](docs/GUARDAS_POLITICA_ENTRENAMIENTO_NEURONAL_2026-12-15.md).
+- Área 3 CI, integración Área 2→3 e integración transversal: success en #49536403463, #49536902756 y #49536902853.
+- No declarar finalización: F1 de memoria weak-label 0; no hay gold humano independiente ni secuencias multicapítulo originales admitidas.

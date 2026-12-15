@@ -85,7 +85,7 @@ export function evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(
     "Se requiere un conjunto gold de memoria no vacío y acotado.");
   invariant(encoder.encoderModelVersion===retriever.exportArtifact().encoderModelVersion,
     "El recuperador gold y el codificador deben compartir la misma versión.");
-  const queryIds=new Set<string>(),documentIdentity=new Map<string,string>();
+  const queryIds=new Set<string>(),normalizedQueries=new Set<string>(),documentIdentity=new Map<string,string>();
   const documentIds=new Set<string>(),workIds=new Set<string>(),sourceIds=new Set<string>();
   const annotatorIds=new Set<string>(),adjudicatorIds=new Set<string>();
   const byLocale=new Map<string,{submitted:number;evaluated:number;answerable:number;noAnswer:number}>();
@@ -103,6 +103,11 @@ export function evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(
     invariant(canonical(record.language)&&canonical(record.variant)&&canonical(record.query?.text)&&
       Number.isSafeInteger(record.query.sequenceIndex)&&record.query.sequenceIndex>0,
       "Consulta gold de memoria inválida.");
+    const normalizedQuery=record.query.text.normalize("NFKC").replace(/\\s+/gu," ").trim().toLocaleLowerCase(record.language);
+    const queryIdentity=JSON.stringify([record.language,record.variant,p.workId,normalizedQuery]);
+    invariant(!normalizedQueries.has(queryIdentity),
+      "Consulta gold duplicada tras normalizar espacios, Unicode y mayúsculas dentro de la misma obra.");
+    normalizedQueries.add(queryIdentity);
     const allowed=TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[record.language as keyof typeof TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE];
     invariant(Array.isArray(allowed)&&allowed.includes(record.variant),
       "El gold debe usar una pareja exacta idioma/variante del catálogo objetivo 30/97.");
@@ -114,7 +119,7 @@ export function evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(
     documentIdentity.set(record.documentId,identity);
     const candidates=record.candidates as IndependentHumanMemoryGoldRecord["candidates"];
     invariant(Array.isArray(candidates)&&candidates.length>=2&&
-      candidates.every((candidate:IndependentHumanMemoryGoldRecord["candidates"][number])=>canonical(candidate.id)&&canonical(candidate.text)&&
+      candidates.every((candidate:IndependentHumanMemoryGoldRecord["candidates"][number])=>canonical(candidate.id)&&candidate.id!==NO_ANSWER&&canonical(candidate.text)&&
         Number.isSafeInteger(candidate.sequenceIndex)&&candidate.sequenceIndex>=0&&
         candidate.sequenceIndex<record.query.sequenceIndex&&candidate.sourceWorkId===p.workId&&candidate.sourceSplit==="test")&&
       new Set(candidates.map((candidate:IndependentHumanMemoryGoldRecord["candidates"][number])=>candidate.id)).size===candidates.length&&

@@ -5,8 +5,8 @@ import { hasPriorContextLexicalAnchor } from "../dist/narrative-neural-memory-we
 test("detects a repeated distinctive person-like token across English chapters", () => {
   assert.equal(
     hasPriorContextLexicalAnchor(
-      ["The", "expedition", "reached", "valley", "Elizabeth"],
-      ["Elizabeth", "returned", "before", "sunrise"],
+      ["The", "expedition", "reached", "valley", "Elizabeth", "observatory"],
+      ["Elizabeth", "observatory", "returned", "before", "sunrise"],
       "en"
     ),
     true
@@ -24,8 +24,8 @@ test("detects repeated segmented anchors in Chinese and Thai", () => {
   );
   assert.equal(
     hasPriorContextLexicalAnchor(
-      ["เจ้าพระยาพระคลัง", "กล่าว", "ไว้"],
-      ["เจ้าพระยาพระคลัง", "กลับมา", "อีกครั้ง"],
+      ["เจ้าพระยาพระคลัง", "กล่าว", "ไว้", "กรุงเทพมหานคร"],
+      ["เจ้าพระยาพระคลัง", "กรุงเทพมหานคร", "กลับมา", "อีกครั้ง"],
       "th"
     ),
     true
@@ -39,6 +39,13 @@ test("does not label unrelated chapters as lexical continuity", () => {
       ["farmers", "planted", "rice", "beside", "mountain"],
       "en"
     ),
+    false
+  );
+});
+
+test("requires two independent distinctive anchors even when one token is very long", () => {
+  assert.equal(
+    hasPriorContextLexicalAnchor(["Elizabeth"], ["Elizabeth"], "en"),
     false
   );
 });
@@ -60,17 +67,17 @@ test("returns false when there is no explicitly ordered prior chapter", () => {
 });
 
 test("normalizes Turkish anchors with locale-specific casing", () => {
-  assert.equal(hasPriorContextLexicalAnchor(["IĞDIRLAR"], ["ığdırlar"], "tr-TR"), true);
-  assert.equal(hasPriorContextLexicalAnchor(["İSTANBUL"], ["istanbul"], "tr-TR"), true);
+  assert.equal(hasPriorContextLexicalAnchor(["IĞDIRLAR", "İSTANBUL"], ["ığdırlar", "istanbul"], "tr-TR"), true);
+  assert.equal(hasPriorContextLexicalAnchor(["IĞDIRLAR"], ["ığdırlar"], "tr-TR"), false);
 });
 
 test("normalizes Lithuanian dotted-i anchors and falls back for invalid locale tags", () => {
   assert.equal(
-    hasPriorContextLexicalAnchor(["I\u0301LGASLIS"], ["i\u0307\u0301lgaslis"], "lt-LT"),
+    hasPriorContextLexicalAnchor(["I\u0301LGASLIS", "ŽEMĖLAPIS"], ["i\u0307\u0301lgaslis", "žemėlapis"], "lt-LT"),
     true
   );
   assert.equal(
-    hasPriorContextLexicalAnchor(["Elizabeth"], ["elizabeth"], "not_a_valid_locale"),
+    hasPriorContextLexicalAnchor(["Elizabeth", "Expedition"], ["elizabeth", "expedition"], "not_a_valid_locale"),
     true
   );
 });

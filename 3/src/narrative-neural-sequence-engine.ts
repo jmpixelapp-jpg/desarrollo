@@ -167,6 +167,10 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly languageVariants: readonly string[];
   readonly provenanceCounts: Readonly<Record<string, number>>;
   readonly sampledExamples: number;
+  readonly sampledPriorContextExamples: number;
+  readonly sampledCurrentTextExamples: number;
+  readonly totalPriorContextTokens: number;
+  readonly retainedPriorContextTokens: number;
   readonly averageTokenCoverage: number;
   readonly limitations: readonly string[];
 }
@@ -692,7 +696,10 @@ export class NarrativeNeuralSequenceEngine {
     const ids=new Set<string>(), workHashes=new Set<string>(), labels=new Map<string,Set<string>>();
     const taskCounts:Record<string,number>={}, labelCounts:Record<string,number>={};
     const provenanceCounts:Record<string,number>={"external-corpus":0,"project-original":0,"synthetic-test":0};
-    let sampledExamples=0, totalTokens=0, retainedTokens=0;
+    const continuityContext=buildContinuityContexts(examples);
+    const sampledTokensById=new Map<string,readonly string[]>();
+    let sampledExamples=0,sampledPriorContextExamples=0,sampledCurrentTextExamples=0;
+    let totalTokens=0,retainedTokens=0,totalPriorContextTokens=0,retainedPriorContextTokens=0;
     for (const ex of examples) {
       validate(ex,"train");
       invariant(!ids.has(ex.id),"ID de entrenamiento duplicado: "+ex.id); ids.add(ex.id);
@@ -701,10 +708,24 @@ export class NarrativeNeuralSequenceEngine {
       taskCounts[ex.task]=(taskCounts[ex.task] ?? 0)+1;
       labelCounts[ex.task+":"+ex.label]=(labelCounts[ex.task+":"+ex.label] ?? 0)+1;
       provenanceCounts[ex.provenance.origin]=(provenanceCounts[ex.provenance.origin] ?? 0)+1;
-      const tokenCount=tokenize(ex.text,Number.MAX_SAFE_INTEGER,ex.variant).length;
-      totalTokens+=tokenCount;
-      retainedTokens+=Math.min(tokenCount,maxTokens-2);
-      if(tokenCount>maxTokens-2) sampledExamples+=1;
+      const priorText=continuityContext.priorTextsById.get(ex.id) ?? "";
+      const priorTokens=tokenizeComplete(priorText,ex.variant);
+      const currentTokens=tokenizeComplete(ex.text,ex.variant);
+      const contentBudget=maxTokens-2;
+      const sampledTokens=sampleNarrativeContextTokens(priorText,ex.text,contentBudget,ex.variant,priorContextSamplingStrategy);
+      sampledTokensById.set(ex.id,sampledTokens);
+      const priorBudget=priorTokens.length===0?0:Math.min(priorTokens.length,Math.max(1,Math.floor(contentBudget/3)));
+      const currentBudget=contentBudget-priorBudget;
+      const selectedCurrentCount=Math.min(currentTokens.length,currentBudget);
+      const selectedPriorCount=Math.min(priorTokens.length,contentBudget-selectedCurrentCount);
+      const contextTokenCount=priorTokens.length+currentTokens.length;
+      totalTokens+=contextTokenCount;
+      retainedTokens+=sampledTokens.length;
+      totalPriorContextTokens+=priorTokens.length;
+      retainedPriorContextTokens+=selectedPriorCount;
+      if(sampledTokens.length<contextTokenCount)sampledExamples+=1;
+      if(priorTokens.length>selectedPriorCount)sampledPriorContextExamples+=1;
+      if(currentTokens.length>selectedCurrentCount)sampledCurrentTextExamples+=1;
       if (ex.provenance.origin==="synthetic-test" && config.allowSyntheticTestData!==true) {
         throw new TypeError("Datos sintéticos solo permitidos con allowSyntheticTestData=true.");
       }
@@ -742,7 +763,6 @@ export class NarrativeNeuralSequenceEngine {
       const sorted=[...set].sort();
       heads[task]={labels:sorted,weights:sorted.map(()=>Array.from({length:hiddenSize},()=> (random()*2-1)*0.04)),bias:new Array<number>(sorted.length).fill(0)};
     }
-    const continuityContext=buildContinuityContexts(examples);
     // Reuse token vectors across examples. Repeated words and locale markers
     // are common in multilingual batches; caching avoids rebuilding the same
     // Unicode hash/ngram vector for every occurrence. A hard cap bounds memory.
@@ -758,7 +778,7 @@ export class NarrativeNeuralSequenceEngine {
     };
     const vectors=examples.map(ex=>[
       ...languageConditionTokens(ex.language,ex.variant),
-      ...sampleNarrativeContextTokens(continuityContext.priorTextsById.get(ex.id) ?? "",ex.text,maxTokens-2,ex.variant,priorContextSamplingStrategy)
+      ...(sampledTokensById.get(ex.id) ?? [])
     ].map(vectorize));
     let finalLoss=0,gradientNormSum=0,maximumGradientNorm=0,gradientClippedSteps=0,gradientSteps=0;
     for(let epoch=0;epoch<epochs;epoch+=1){
@@ -875,7 +895,9 @@ export class NarrativeNeuralSequenceEngine {
       labelCounts,languages:[...new Set(examples.map(x=>x.language))].sort(),
       variants:[...new Set(examples.map(x=>x.variant))].sort(),
       languageVariants:[...new Set(examples.map(x=>x.language+"/"+x.variant))].sort(),
-      provenanceCounts,sampledExamples,averageTokenCoverage:totalTokens?retainedTokens/totalTokens:1,
+      provenanceCounts,sampledExamples,sampledPriorContextExamples,sampledCurrentTextExamples,
+      totalPriorContextTokens,retainedPriorContextTokens,
+      averageTokenCoverage:totalTokens?retainedTokens/totalTokens:1,
       limitations:[
         "Codificador recurrente Elman entrenado con BPTT y contexto dentro de una ventana máxima de tokens.",
         "La ventana de entrenamiento conserva el fragmento objetivo completo cuando cabe y selecciona el contexto previo mediante la estrategia registrada (cola reciente o cobertura global más cola). Si el fragmento objetivo excede la ventana, usa muestreo uniforme de principio, medio y final. Los tokens omitidos aún pueden contener hechos relevantes.",

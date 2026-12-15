@@ -63,12 +63,6 @@ jobs:
           chmod 700 "$AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT"
           npm run download:tatoeba-cc0-training --prefix 2 -- --dataset-version "$DATASET_VERSION" --skip-profile
 
-      - name: Resolve exact pinned Wikisource dataset version
-        id: wikisource
-        run: |
-          VERSION="$(node --input-type=module -e 'import { readFileSync } from "node:fs"; const manifest = JSON.parse(readFileSync("2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json", "utf8")); if (typeof manifest.datasetVersion !== "string" || !/^[a-z0-9-]{8,100}$/.test(manifest.datasetVersion)) process.exit(2); process.stdout.write(manifest.datasetVersion)')"
-          echo "dataset_version=$VERSION" >> "$GITHUB_OUTPUT"
-
       - name: Acquire pinned public Wikisource texts without API keys
         run: |
           mkdir -p 2/.private-training-corpus
@@ -76,13 +70,11 @@ jobs:
           node 2/scripts/run-wikisource-pinned-public-seed.mjs --report "$RUNNER_TEMP/wikisource-report.json"
 
       - name: Convert reviewed Wikisource pages into the strict neural training contract
-        env:
-          WIKISOURCE_DATASET_VERSION: ${{ steps.wikisource.outputs.dataset_version }}
         run: |
           node 2/scripts/build-wikisource-neural-training-package.mjs \
-            --input "2/.private-training-corpus/wikimedia-wikisource/$WIKISOURCE_DATASET_VERSION/prepared-training.jsonl" \
+            --input "2/.private-training-corpus/wikimedia-wikisource/2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works/prepared-training.jsonl" \
             --output "$RUNNER_TEMP/wikisource-neural-package.jsonl" \
-            --dataset-version "$WIKISOURCE_DATASET_VERSION"
+            --dataset-version "2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works"
 
       - name: Train autoregressive models with Tatoeba, Wikisource and IndicCorpV2 in the actual feed
         env:

@@ -71,6 +71,10 @@ function assertConsumedTrainingCoverage(training,label){
  const languages=Object.keys(training.samplesByLanguage??{}),locales=Object.keys(training.samplesByLocale??{});
  invariant(languages.length===30&&languages.every(language=>training.samplesByLanguage[language]>0),label+" did not consume samples from all 30 base languages.");
  invariant(locales.length===97&&locales.every(locale=>training.samplesByLocale[locale]>0),label+" did not consume samples from all 97 exact variants.");
+ const languageCounts=Object.values(training.samplesByLanguage),minimum=Math.min(...languageCounts),maximum=Math.max(...languageCounts);
+ invariant(minimum===maximum,label+" produced unequal base-language sample counts ("+minimum+".."+maximum+").");
+ return {samplesPerLanguage:minimum,minimumSamplesPerVariant:Math.min(...Object.values(training.samplesByLocale)),
+  maximumSamplesPerVariant:Math.max(...Object.values(training.samplesByLocale))};
 }
 async function privateOutput(requested,root){const auto=!requested,path=resolve(requested??process.env.DATA30_NEURAL_ARTIFACT_DIR??join(tmpdir(),"data30-neural-motor"));
  await mkdir(path,{recursive:true,mode:0o700});await chmod(path,0o700);const info=await lstat(path);
@@ -104,8 +108,8 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
  const transformer=trainNeuralSubwordTransformer(tokenizer,train,{...opts.transformer,checkpointId:transformerCheckpointId,
   resumeCheckpoint:store.load(transformerCheckpointId),
   onEpochCheckpoint:checkpoint=>store.save(transformerCheckpointId,checkpoint)});
- assertConsumedTrainingCoverage(mlp.training,"DATA-30 subword MLP");
- assertConsumedTrainingCoverage(transformer.training,"DATA-30 subword Transformer");
+ const mlpConsumption=assertConsumedTrainingCoverage(mlp.training,"DATA-30 subword MLP");
+ const transformerConsumption=assertConsumedTrainingCoverage(transformer.training,"DATA-30 subword Transformer");
  const mlpVal=evaluateNeuralSubwordLanguageModel(tokenizer,mlp,validation,opts.evaluation),mlpTest=evaluateNeuralSubwordLanguageModel(tokenizer,mlp,testDocs,opts.evaluation);
  const trVal=evaluateNeuralSubwordTransformer(tokenizer,transformer,validation,opts.evaluation),trTest=evaluateNeuralSubwordTransformer(tokenizer,transformer,testDocs,opts.evaluation);
  const byLang=evaluateNeuralSubwordTransformerGroups(tokenizer,transformer,testDocs,x=>x.language,{maxSamplesPerGroup:128,perDocumentLimit:8});
@@ -130,9 +134,9 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
   tokenizer:{format:tokenizer.format,version:tokenizer.version,vocabularySize:tokenizer.vocabulary.length,mergeOperations:tokenizer.merges.length,
    training:tokenizer.training,artifact:{file:"data30-tokenizer.json",sha256:tokenizerHash,bytes:Buffer.byteLength(tokenizerText+"\n","utf8")}},
   models:{
-   subwordMlp:{format:mlp.format,version:mlp.version,architecture:mlp.architecture,training:mlp.training,validation:summarizeMetric(mlpVal),test:summarizeMetric(mlpTest),
+   subwordMlp:{format:mlp.format,version:mlp.version,architecture:mlp.architecture,training:mlp.training,consumptionBalance:mlpConsumption,validation:summarizeMetric(mlpVal),test:summarizeMetric(mlpTest),
     checkpoint:{file:"data30-subword-mlp.json",...mlpSaved}},
-   subwordTransformer:{format:transformer.format,version:transformer.version,architecture:transformer.architecture,training:transformer.training,
+   subwordTransformer:{format:transformer.format,version:transformer.version,architecture:transformer.architecture,training:transformer.training,consumptionBalance:transformerConsumption,
     validation:summarizeMetric(trVal),test:summarizeMetric(trTest),
     testByLanguage:Object.fromEntries(Object.entries(byLang).map(([k,v])=>[k,summarizeMetric(v)])),
     testByVariant:Object.fromEntries(Object.entries(byVariant).map(([k,v])=>[k,summarizeMetric(v)])),

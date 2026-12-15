@@ -174,3 +174,13 @@ Nueva consulta del job de [DATA-30 fresh Tatoeba CC0 neural training #4950408055
 - Commit `b9dadae706279b047b5a8342222b74e08285d726`: regresión añadida para asegurar el rechazo de una clave de idioma/fuente no seleccionada con cero muestras.
 - GitHub Actions para `main` sobre `b9dadae`: [Cross-area contract integration #49506795854](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49506795854) y [Area 2-3 narrative integration #49506795655](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49506795655) estaban **pending** al registrar esta nota. No se declaran pruebas superadas hasta su conclusión.
 - [DATA-30 fresh Tatoeba CC0 neural training #49504080557](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49504080557) sigue en **in_progress** en el paso de entrenamiento autoregresivo conjunto. Adquisición y conversión Wikisource terminaron correctamente; validación de consumo y métricas held-out siguen pendientes. No hay artefactos publicados en la consulta actual.
+
+
+
+### Corrección de CI y revalidación — 2026-12-15 09:30 UTC
+
+- El run [Cross-area contract integration #49506861442](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49506861442) terminó con fallo en la suite de Folder 2. La inspección de logs aisló un único error de carga: `SyntaxError: Invalid regular expression flags` en `2/tests/training-source-coverage.test.mjs`. Las suites de Folder 1 (3.085 pruebas), Folder 3 (3.085 pruebas) y la integración real (34 pruebas) terminaron con cero fallos; la suite de Folder 2 tuvo ese archivo de prueba fallido.
+- El run [Area 2-3 narrative integration #49506861417](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49506861417) confirmó la misma causa aislada: fallo de parseo del archivo de pruebas de recibos; build de Folder 2, auditoría de corpus y suites de Folder 3/integración terminaron correctamente.
+- Commit `eeb3f46f54060b2011690a0544b9c51435532a28`: corregido el escape de la barra en la expresión regular del test que verifica que una clave fuente/locale no seleccionada con contador cero sea rechazada.
+- La nueva ejecución [Cross-area contract integration #49508195064](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49508195064) fue creada sobre ese commit y estaba **in_progress** al registrar esta actualización. El resultado del test corregido todavía está pendiente.
+- El entrenamiento [DATA-30 #49504080557](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49504080557) continúa en el paso autoregresivo conjunto. La verificación de consumo efectivo, métricas held-out, publicación de checkpoints y limpieza siguen pendientes; no hay artefactos publicados. No se atribuyen aún muestras ni mejoras al optimizador.

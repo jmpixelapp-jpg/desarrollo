@@ -747,6 +747,16 @@ test("preserves a measurable BPTT path beyond sixteen tokens on DATA-77-compatib
   ));
 });
 
+test("applies full inverse-frequency exponent to memory while retaining baseline weights on other heads",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:4401,
+    classLossWeightExponent:0.5,classLossWeightExponentByTask:{memory:1.0}
+  });
+  const weights=model.exportArtifact().training.classLossWeightExponentByTask;
+  assert.equal(weights.memory,1.0);
+  assert.equal(weights.character,0.5);
+  assert.equal(weights.dialogue,0.5);
+});
 test("rejects checkpoints whose recurrent carry metadata disagrees with the active architecture",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{
     allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:4400

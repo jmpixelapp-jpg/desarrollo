@@ -1,9 +1,10 @@
 /**
  * Acceptance gate for the eight weak-label narrative heads.
  *
- * Training completion is not model acceptance: each task must beat its
- * majority-class baseline and recover at least one supported positive case.
- * This is a minimum software-quality gate, not evidence of human understanding.
+ * Raw accuracy is not a valid majority-baseline comparison under severe
+ * class imbalance. Require positive recovery and balanced accuracy above
+ * the 0.5 majority-only baseline for every task. This is an engineering
+ * minimum on weak labels, not evidence of human understanding.
  */
 export interface NarrativeNeuralWeakLabelTaskMetrics {
   readonly examples: number;
@@ -47,20 +48,30 @@ export function evaluateNarrativeNeuralWeakLabelQualityGate(
     }
     tasksEvaluated += 1;
     const positive = metric.byLabel["signal-present"];
-    if (!positive || !Number.isSafeInteger(positive.support) || positive.support <= 0) {
-      failures.push(task + ": no hay soporte positivo evaluable.");
-    } else if (!Number.isSafeInteger(positive.truePositive) || positive.truePositive <= 0) {
-      failures.push(task + ": recall positivo cero; no se acepta la cabeza.");
-    }
-    const supports = Object.values(metric.byLabel).map(value => value.support);
-    if (supports.length === 0 || supports.some(value => !Number.isSafeInteger(value) || value < 0)) {
-      failures.push(task + ": soporte por clase inválido.");
+    const negative = metric.byLabel["signal-absent"];
+    const validClass = (value: typeof positive): value is NonNullable<typeof positive> =>
+      !!value && Number.isSafeInteger(value.support) && value.support > 0 &&
+      Number.isSafeInteger(value.truePositive) && value.truePositive >= 0 &&
+      value.truePositive <= value.support;
+    if (!validClass(positive) || !validClass(negative) ||
+        positive.support + negative.support !== metric.examples) {
+      failures.push(task + ": soporte o conteos por clase inválidos/incompletos.");
       continue;
     }
-    const majorityAccuracy = Math.max(...supports) / metric.examples;
-    if (metric.accuracy <= majorityAccuracy) {
-      failures.push(task + ": no supera el baseline de clase mayoritaria (" +
-        metric.accuracy.toFixed(4) + " <= " + majorityAccuracy.toFixed(4) + ").");
+    const expectedAccuracy = (positive.truePositive + negative.truePositive) / metric.examples;
+    if (Math.abs(metric.accuracy - expectedAccuracy) > 1e-9) {
+      failures.push(task + ": exactitud agregada inconsistente con la matriz por clase.");
+      continue;
+    }
+    if (positive.truePositive === 0) {
+      failures.push(task + ": recall positivo cero; no se acepta la cabeza.");
+    }
+    const positiveRecall = positive.truePositive / positive.support;
+    const negativeRecall = negative.truePositive / negative.support;
+    const balancedAccuracy = (positiveRecall + negativeRecall) / 2;
+    if (balancedAccuracy <= 0.5) {
+      failures.push(task + ": no supera el baseline balanceado (balanced accuracy " +
+        balancedAccuracy.toFixed(4) + " <= 0.5000).");
     }
   }
   return Object.freeze({

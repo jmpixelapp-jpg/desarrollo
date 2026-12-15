@@ -20,6 +20,12 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.equal(r.targetCoverage.train.baseLanguageCount,30);assert.equal(r.targetCoverage.train.exactVariantTagCount,97);
   assert.equal(r.targetCoverage.validation.exactVariantTagCount,97);assert.equal(r.targetCoverage.test.exactVariantTagCount,97);
   assert.ok(r.models.subwordMlp.training.samples>=100);assert.ok(r.models.subwordTransformer.training.samples>=100);
+  for(const model of [r.models.subwordMlp,r.models.subwordTransformer]){
+   assert.equal(Object.keys(model.training.samplesByLanguage).length,30);
+   assert.equal(Object.keys(model.training.samplesByLocale).length,97);
+   assert.ok(Object.values(model.training.samplesByLanguage).every(count=>count>0));
+   assert.ok(Object.values(model.training.samplesByLocale).every(count=>count>0));
+  }
   assert.equal(r.models.subwordMlp.training.completedEpochs,2);assert.equal(r.models.subwordTransformer.training.completedEpochs,2);
   assert.equal(r.checkpointPolicy.enabled,true);assert.equal(r.checkpointPolicy.saveFrequency,"after-each-completed-epoch");
   assert.ok(Number.isFinite(r.models.subwordTransformer.test.bitsPerByte));assert.ok(Number.isFinite(r.models.subwordTransformer.test.perplexity));

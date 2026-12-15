@@ -81,6 +81,34 @@ test("Czech-PD inspector pins immutable URL and requests metadata columns only",
   assert.equal(report.metadataSample.rowsBefore1884, 1);
 });
 
+test("Czech-PD inspector cancels an oversized streamed response before buffering it all", async () => {
+  let cancelled = false;
+  const chunks = [
+    new Uint8Array(6 * 1024 * 1024),
+    new Uint8Array(4 * 1024 * 1024)
+  ];
+  let index = 0;
+  const body = {
+    getReader() {
+      return {
+        async read() {
+          if (index >= chunks.length) return { done: true };
+          return { done: false, value: chunks[index++] };
+        },
+        async cancel() { cancelled = true; },
+        releaseLock() {}
+      };
+    }
+  };
+  await assert.rejects(inspectCzechPdShard({
+    fetchImpl: async () => ({
+      ok: true, status: 200, url: "https://huggingface.co/file",
+      headers: { get: () => null }, body
+    })
+  }), /supera el límite de bytes/u);
+  assert.equal(cancelled, true);
+});
+
 test("Czech-PD inspector rejects mutable revisions before any network request", async () => {
   let networkCalled = false;
   await assert.rejects(inspectCzechPdShard({

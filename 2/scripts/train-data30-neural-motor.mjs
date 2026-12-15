@@ -67,6 +67,11 @@ function summarizeSplit(rows){const langs={},tags={};for(const d of rows){langs[
   documentsByLanguage:Object.fromEntries(Object.entries(langs).sort()),documentsByVariant:Object.fromEntries(Object.entries(tags).sort())};}
 function summarizeMetric(m){const keys=["samples","crossEntropy","perplexity","nextTokenAccuracy","unknownTargets","targetUtf8Bytes","bitsPerByte"];
  return Object.fromEntries(keys.filter(k=>m[k]!==undefined).map(k=>[k,m[k]]));}
+function assertConsumedTrainingCoverage(training,label){
+ const languages=Object.keys(training.samplesByLanguage??{}),locales=Object.keys(training.samplesByLocale??{});
+ invariant(languages.length===30&&languages.every(language=>training.samplesByLanguage[language]>0),label+" did not consume samples from all 30 base languages.");
+ invariant(locales.length===97&&locales.every(locale=>training.samplesByLocale[locale]>0),label+" did not consume samples from all 97 exact variants.");
+}
 async function privateOutput(requested,root){const auto=!requested,path=resolve(requested??process.env.DATA30_NEURAL_ARTIFACT_DIR??join(tmpdir(),"data30-neural-motor"));
  await mkdir(path,{recursive:true,mode:0o700});await chmod(path,0o700);const info=await lstat(path);
  invariant(!info.isSymbolicLink()&&info.isDirectory(),"artifact output must be a real private directory.");
@@ -99,6 +104,8 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
  const transformer=trainNeuralSubwordTransformer(tokenizer,train,{...opts.transformer,checkpointId:transformerCheckpointId,
   resumeCheckpoint:store.load(transformerCheckpointId),
   onEpochCheckpoint:checkpoint=>store.save(transformerCheckpointId,checkpoint)});
+ assertConsumedTrainingCoverage(mlp.training,"DATA-30 subword MLP");
+ assertConsumedTrainingCoverage(transformer.training,"DATA-30 subword Transformer");
  const mlpVal=evaluateNeuralSubwordLanguageModel(tokenizer,mlp,validation,opts.evaluation),mlpTest=evaluateNeuralSubwordLanguageModel(tokenizer,mlp,testDocs,opts.evaluation);
  const trVal=evaluateNeuralSubwordTransformer(tokenizer,transformer,validation,opts.evaluation),trTest=evaluateNeuralSubwordTransformer(tokenizer,transformer,testDocs,opts.evaluation);
  const byLang=evaluateNeuralSubwordTransformerGroups(tokenizer,transformer,testDocs,x=>x.language,{maxSamplesPerGroup:128,perDocumentLimit:8});

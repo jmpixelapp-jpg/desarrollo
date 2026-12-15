@@ -40,6 +40,29 @@ function safeText(value) {
   return typeof value === "string" ? value.trim() : "";
 }
 
+async function readResponseBodyBounded(response, maxBytes) {
+  const reader = response.body?.getReader?.();
+  if (!reader) fail("la respuesta no expone un stream legible; se rechaza para evitar una lectura sin límite.");
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const chunk = Buffer.from(value);
+      total += chunk.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel("DATA-30 bounded download limit exceeded").catch(() => {});
+        fail("el cuerpo descargado supera el límite de bytes.");
+      }
+      chunks.push(chunk);
+    }
+  } finally {
+    reader.releaseLock?.();
+  }
+  return Buffer.concat(chunks, total);
+}
+
 export function verifyPinnedCzechPdBytes(bytes, {
   expectedSizeBytes = CZECH_PD_SOURCE.sizeBytes,
   expectedSha256 = CZECH_PD_SOURCE.sha256
@@ -147,8 +170,7 @@ export async function inspectCzechPdShard({
   if (Number.isFinite(declaredLength) && declaredLength > CZECH_PD_MAX_BYTES) {
     fail("Content-Length supera el límite de descarga.");
   }
-  const bytes = Buffer.from(await response.arrayBuffer());
-  if (bytes.byteLength > CZECH_PD_MAX_BYTES) fail("el cuerpo descargado supera el límite de bytes.");
+  const bytes = await readResponseBodyBounded(response, CZECH_PD_MAX_BYTES);
   const integrity = verifyPinnedCzechPdBytes(bytes, { expectedSizeBytes, expectedSha256 });
   const file = {
     byteLength: bytes.byteLength,

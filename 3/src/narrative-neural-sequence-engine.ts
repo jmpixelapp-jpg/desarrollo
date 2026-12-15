@@ -1,7 +1,7 @@
 /**
  * COMPRENSIÓN-30 — codificador neuronal secuencial propio.
- * Elman-RNN entrenable con BPTT, embeddings Unicode hasheados y ocho cabezas
- * multitarea. Implementación TypeScript/JavaScript propia, sin pesos externos.
+ * RNN Elman con compuerta de retención condicionada por entrada, BPTT,
+ * embeddings Unicode hasheados y ocho cabezas multitarea. Implementación propia.
  */
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
 import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrative-neural-external-package.js";

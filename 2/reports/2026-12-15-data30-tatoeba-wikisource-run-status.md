@@ -233,3 +233,10 @@ El artefacto agregado publicado es `data30-tatoeba-cc0-neural-2026-12-12` (3.574
 5. Comparar cada nuevo candidato con esta evaluación reservada fija y publicar sólo métricas agregadas; no declarar mejora si no supera el baseline bajo el mismo protocolo.
 
 Este resultado acredita entrenamiento experimental real con consumo de tres fuentes externas y artefactos generados, pero **DATA-30 no está terminado**: la dosis externa efectiva, el equilibrio por idioma/variante y el rendimiento en CJK siguen siendo limitaciones medibles.
+
+
+## Ajuste de dosis Tatoeba para el modelo de caracteres — 2026-12-15
+
+- El recibo de la ejecución #49504080557 mostró que Tatoeba tenía 86.970 documentos train-only preparados, pero el modelo de caracteres sólo consumió 931 muestras. La inspección del código aisló un límite explícito `sampleLimit: 8` por documento Tatoeba en el adaptador del entrenador.
+- Commit `c9c64adcd328f5dac546b8e0e0bc1b30b15a6ef9`: se elevó ese límite a **32** muestras por documento para que el modelo de caracteres pueda aprovechar más material ya adquirido, manteniendo los topes globales/por idioma/locale y el muestreo con procedencia.
+- Este cambio no altera el corpus ni las particiones de evaluación, y no demuestra por sí solo una mejora. Queda pendiente ejecutar CI y un nuevo entrenamiento para medir la dosis realmente consumida, el tiempo/coste y la comparación held-out. No se considera validado hasta que esos controles terminen.

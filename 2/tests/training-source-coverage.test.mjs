@@ -211,6 +211,6 @@ test("rejects unselected source/locale keys even when their recorded sample coun
         "ja/ja|unselected-source":0
       }
     }),
-    /fuente\\/locale no presente en el lote/u
+    /fuente\/locale no presente en el lote/u
   );
 });

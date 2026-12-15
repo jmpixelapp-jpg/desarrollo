@@ -28,7 +28,7 @@ El inspector:
 4. Lee metadatos Parquet y un máximo de 2,000 filas, con 100 por defecto.
 5. No selecciona ni decodifica la columna `text`; la descarga íntegra del archivo se hace para poder verificar su SHA-256. No persiste el archivo ni el texto en disco.
 6. Solicita únicamente `identifier`, `creator`, `title`, `publication_date`, `language`, `language_code`, `word_count` y `character_count`; nunca solicita `text`.
-7. Informa años, campos de procedencia ausentes, idioma/código y recuentos de palabras.
+7. Informa años, campos de procedencia ausentes, idioma/código y recuentos de palabras/caracteres; valores nulos o vacíos no se convierten en ceros ficticios.
 8. No persiste el shard ni textos, no cambia el inventario de corpus y no autoriza entrenamiento.
 
 ## Puertas pendientes antes de admisión

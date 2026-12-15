@@ -1,0 +1,45 @@
+# DATA-30 — implementación de telemetría de entrenamiento y estado multifuente
+
+Fecha: 2026-12-15
+
+## Cambio de código
+
+Se añadió `scripts/data30-training-progress.mjs` para producir eventos JSON de progreso sin incluir texto fuente, prompts ni identificadores privados. Los eventos cubren:
+
+- Época completada, fase y confirmación de checkpoint guardado.
+- Cierre de fase con documentos, muestras y épocas completadas.
+- Recuperación del total de épocas desde `lossByEpoch` cuando el modelo no expone un contador separado.
+
+El entrenador `scripts/train-neural-character-language-model.mjs` emite eventos al guardar checkpoints y al completar las fases BPE-MLP, BPE-Transformer, candidatos y control de ablación.
+
+Se añadieron pruebas para la primera época, checkpoints inválidos, contadores ausentes/negativos, historial de pérdidas y salida JSON sin contenido privado.
+
+## Verificación automatizada observada
+
+En la ejecución de integración de esta rama `49491845680`:
+
+- Type-check y build independientes de carpeta 2: completados correctamente.
+- Auditoría de unión de corpus externos para 30 idiomas base: completada correctamente.
+- Build de carpeta 3: en ejecución en el momento de esta captura.
+- Suite de pruebas de carpeta 2 e integración cruzada: todavía pendientes en el momento de esta captura.
+
+La ejecución de entrenamiento smoke para esta revisión estaba en cola; no se afirma que las pruebas nuevas hayan terminado ni que el entrenamiento haya producido mejoras.
+
+## Estado de adquisición Wikisource
+
+El manifiesto revisado contiene 47 páginas fijadas, 30 idiomas base y 36 obras. La distribución incluye 11 páginas bengalíes; la mayoría de los demás idiomas tienen una o dos páginas. Esto amplía adquisición multilingüe, pero no representa cobertura suficiente ni equilibrada para entrenamiento general.
+
+La ejecución multifuente `49490945931` permanecía en el paso de adquisición Wikisource, sin artefactos publicados. Por tanto, no se afirma consumo por el optimizador de esas 47 páginas.
+
+## Límites y siguientes pasos
+
+1. Completar la suite de pruebas de carpeta 2 y el smoke training de la nueva telemetría.
+2. Confirmar eventos de época y fases en logs reales y comprobar la persistencia de checkpoints.
+3. Desbloquear/terminar la adquisición Wikisource y verificar `trainingSamplesBySource` en el informe posterior.
+4. Aumentar la profundidad y diversidad de las fuentes para idiomas de baja cobertura.
+5. Medir cobertura exacta de 97 variantes; la auditoría de 30 idiomas base no equivale a cobertura de 97 variantes.
+6. Comparar bits-per-byte/perplexity y métricas por idioma/variante en conjuntos held-out, sin presentar pruebas sintéticas o etiquetas débiles como comprensión general.
+
+## Alcance
+
+Todos los archivos de esta contribución están bajo `2/`. No se modifican carpetas 1 o 3 ni workflows compartidos.

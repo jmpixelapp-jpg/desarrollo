@@ -134,6 +134,20 @@ test("restores an exported checkpoint and preserves exact inference",()=>{
   assert.deepEqual(after,before);
 });
 
+test("rejects checkpoints with missing training-work isolation metadata",()=>{
+  const engine=NarrativeNeuralRelationPairEngine.train(trainingRows(),{epochs:1,seed:7417});
+  const missingHashes=engine.exportArtifact();
+  missingHashes.trainingWorkHashes=[];
+  missingHashes.trainingWorkCount=0;
+  assert.throws(()=>NarrativeNeuralRelationPairEngine.fromArtifact(missingHashes),
+    /Metadatos de entrenamiento del checkpoint inválidos/u);
+
+  const missingCount=engine.exportArtifact();
+  missingCount.trainingWorkCount=0;
+  assert.throws(()=>NarrativeNeuralRelationPairEngine.fromArtifact(missingCount),
+    /Metadatos de entrenamiento del checkpoint inválidos/u);
+});
+
 test("rejects malformed locale catalogs and non-finite checkpoint weights",()=>{
   const engine=NarrativeNeuralRelationPairEngine.train(trainingRows(),{
     featureSize:24,hiddenSize:16,epochs:1,seed:7402

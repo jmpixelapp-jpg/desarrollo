@@ -28,6 +28,20 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.match(r.runtimeMeasurements.note,/not a before\/after benchmark/u);
   assert.equal(r.targetCoverage.train.baseLanguageCount,30);assert.equal(r.targetCoverage.train.exactVariantTagCount,97);
   assert.equal(r.targetCoverage.validation.exactVariantTagCount,97);assert.equal(r.targetCoverage.test.exactVariantTagCount,97);
+  for(const splitName of ["train","validation","test"]){
+   const summary=r.targetCoverage[splitName];
+   assert.ok(summary.utf8Bytes>0&&summary.unicodeCodepoints>0);
+   assert.ok(Number.isFinite(summary.meanDocumentCodepoints)&&summary.meanDocumentCodepoints>0);
+   assert.ok(summary.minDocumentCodepoints>0&&summary.maxDocumentCodepoints>=summary.minDocumentCodepoints);
+   for(const key of ["documentsByLanguage","utf8BytesByLanguage","codepointsByLanguage"]){
+    assert.equal(Object.keys(summary[key]).length,30,`${splitName} ${key} must cover 30 languages`);
+    assert.equal(Object.values(summary[key]).reduce((a,b)=>a+b,0),key==="documentsByLanguage"?summary.documents:key==="utf8BytesByLanguage"?summary.utf8Bytes:summary.unicodeCodepoints);
+   }
+   for(const key of ["documentsByVariant","utf8BytesByVariant","codepointsByVariant"]){
+    assert.equal(Object.keys(summary[key]).length,97,`${splitName} ${key} must cover 97 variants`);
+    assert.equal(Object.values(summary[key]).reduce((a,b)=>a+b,0),key==="documentsByVariant"?summary.documents:key==="utf8BytesByVariant"?summary.utf8Bytes:summary.unicodeCodepoints);
+   }
+  }
   assert.ok(r.models.subwordMlp.training.samples>=100);assert.ok(r.models.subwordTransformer.training.samples>=100);
   for(const model of [r.models.subwordMlp,r.models.subwordTransformer]){
    const byLanguage=model.training.selectedSamplesByLanguage,byVariant=model.training.selectedSamplesByVariant;

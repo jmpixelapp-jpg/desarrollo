@@ -475,6 +475,16 @@ test("memory encoder selection uses work-grouped out-of-fold calibration without
   assert.equal(result.noAnswerRecall,1);
   assert.equal(result.balancedAccuracy,1);
 });
+test("work-fold assignment distributes uneven work sizes across all three folds",()=>{
+  const rows=Array.from({length:9},(_,work)=>Array.from({length:4+(work%3)*2},(_,index)=>({
+    workId:"uneven-work-"+work,answer:index<(4+(work%3)*2)/2,
+    probability:index<(4+(work%3)*2)/2?0.88:0.12,margin:1
+  }))).flat();
+  const result=evaluateNarrativeNeuralMemoryQueryDecisionByWorkCrossValidation(rows,0.8,0.2,3);
+  assert.equal(result.foldsEvaluated,3);
+  assert.deepEqual([...result.workCountByFold].sort(),[3,3,3]);
+  assert.ok(result.queryCountByFold.every(count=>count>0));
+});
 test("work-grouped calibration is diagnostic-only when there are too few independent works",()=>{
   const rows=Array.from({length:8},(_,index)=>({
     workId:"single-work",answer:index<4,probability:index<4?0.9:0.1,margin:1

@@ -37,7 +37,7 @@ test("weak memory generator emits one traceable lexical-anchor fact and a real d
     assert.equal(record.answerable,true);
     assert.equal(record.fragments.filter(x=>x.candidate).length,2);
     assert.equal(record.fragments.filter(x=>x.answer===true).length,1);
-    assert.equal(record.query.sequenceIndex,2);
+    assert.equal(record.query.sequenceIndex,1);
   }
   assert.equal(result.report.goldEvaluation,false);
   assert.equal(result.report.productionEligible,false);
@@ -80,7 +80,7 @@ test("weak memory generator preserves verified source order when intra-chapter o
   const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples);
   assert.equal(result.records.length,1);
   assert.equal(result.records[0].answerable,true);
-  assert.equal(result.records[0].query.sequenceIndex,2);
+  assert.equal(result.records[0].query.sequenceIndex,1);
 });
 
 function projectExample(workId,split,sequenceIndex,text,sequenceOffset=sequenceIndex*128){
@@ -214,4 +214,17 @@ test("stratified memory sampling handles empty, one-class and tiny limits",()=>{
   assert.equal(sampleNarrativeWeakMemoryRecords([{answerable:true},{answerable:false}],1).length,1);
   assert.deepEqual(sampleNarrativeWeakMemoryRecords([{answerable:true},{answerable:false}],0),[]);
   assert.throws(()=>sampleNarrativeWeakMemoryRecords([], -1),/límite de muestreo/u);
+});
+
+
+test("weak memory query retains the source sequence index when paragraph numbering is sparse",()=>{
+  const workId="sparse-sequence-index-work";
+  const examples=[
+    example(workId,"train",10,"Mara guarda la llave de bronce.",100),
+    example(workId,"train",40,"Mara recuerda la llave de bronce.",400)
+  ];
+  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples);
+  assert.equal(result.records.length,1);
+  assert.equal(result.records[0].query.sequenceIndex,40);
+  assert.equal(result.records[0].fragments[0].sequenceIndex,10);
 });

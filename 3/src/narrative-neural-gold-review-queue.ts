@@ -235,8 +235,28 @@ export function assertNarrativeNeuralGoldReviewUsage(
   item: NarrativeNeuralGoldReviewQueueItem,
   target: "training" | "calibration" | "evaluation"
 ): void {
-  invariant(item.reviewStatus==="complete"&&item.adjudicatedLabel!==null,
-    "Las etiquetas weak-label pendientes no son gold utilizable.");
+  invariant(item.reviewStatus==="complete"&&item.adjudicatedLabel!==null&&
+    item.usage===usageForSplit(item.split)&&item.reviewerDecisions.length===2,
+    "Las etiquetas weak-label pendientes o alteradas no son gold utilizable.");
+  const [reviewerA,reviewerB]=item.reviewerDecisions;
+  validateDecision(reviewerA,item.sourceTextLength);validateDecision(reviewerB,item.sourceTextLength);
+  invariant(reviewerA.reviewerId!==reviewerB.reviewerId,
+    "La revisión gold debe conservar dos revisores independientes.");
+  if(reviewerA.label===reviewerB.label){
+    invariant(item.adjudicator===null&&item.adjudicatedLabel===reviewerA.label,
+      "La etiqueta adjudicada no coincide con el acuerdo de revisores.");
+  }else{
+    invariant(item.adjudicator!==null,"Falta adjudicación para el desacuerdo.");
+    validateDecision(item.adjudicator,item.sourceTextLength);
+    invariant(item.adjudicator.reviewerId!==reviewerA.reviewerId&&
+      item.adjudicator.reviewerId!==reviewerB.reviewerId&&
+      item.adjudicatedLabel===item.adjudicator.label,
+      "La adjudicación debe proceder de una tercera persona independiente.");
+  }
+  invariant(item.trainingEligibleAfterAdjudication===(item.split==="train")&&
+    item.calibrationEligibleAfterAdjudication===(item.split==="calibration")&&
+    item.independentEvaluationEligible===(item.split==="test"),
+    "Las capacidades de uso gold no coinciden con la partición original.");
   if(target==="training")invariant(item.split==="train"&&item.trainingEligibleAfterAdjudication,
     "El split calibration/test no puede entrar al entrenamiento.");
   if(target==="calibration")invariant(item.split==="calibration"&&item.calibrationEligibleAfterAdjudication,

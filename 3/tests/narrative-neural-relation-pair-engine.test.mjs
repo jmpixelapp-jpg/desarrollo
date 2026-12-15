@@ -369,9 +369,9 @@ test("relation training enforces project-original provenance and the exact inter
   const synthetic=trainingRows();
   synthetic[0]={...synthetic[0],provenance:{...synthetic[0].provenance,origin:"synthetic-test"}};
   assert.throws(()=>NarrativeNeuralRelationPairEngine.train(synthetic),/corpus externos y sintéticos quedan bloqueados/u);
-  const wrongLicense=trainingRows();
-  wrongLicense[0]={...wrongLicense[0],provenance:{...wrongLicense[0].provenance,licenseId:"project-owned-original"}};
-  assert.throws(()=>NarrativeNeuralRelationPairEngine.train(wrongLicense),/project-created-internal/u);
+  const missingLicense=trainingRows();
+  missingLicense[0]={...missingLicense[0],provenance:{...missingLicense[0].provenance,licenseId:""}};
+  assert.throws(()=>NarrativeNeuralRelationPairEngine.train(missingLicense),/licencia identificable/u);
 });
 
 

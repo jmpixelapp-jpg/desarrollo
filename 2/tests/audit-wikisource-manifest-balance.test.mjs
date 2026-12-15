@@ -53,3 +53,19 @@ test("requires exactly 30 unique base-language targets", () => {
     expectedBaseLanguages: languages.slice(1)
   }), /30 idiomas/u);
 });
+
+
+test("rejects duplicate page and revision pins instead of inflating language coverage", () => {
+  const duplicatePage = page("en", 0);
+  duplicatePage.expectedPageId = 1;
+  duplicatePage.expectedRevisionId = 101;
+  assert.throws(() => auditWikisourceManifestBalance({ pages: [page("en", 0), duplicatePage] }, {
+    expectedBaseLanguages: languages
+  }), /pin de página duplicado/u);
+
+  const duplicateRevision = page("en", 1);
+  duplicateRevision.expectedRevisionId = 100;
+  assert.throws(() => auditWikisourceManifestBalance({ pages: [page("en", 0), duplicateRevision] }, {
+    expectedBaseLanguages: languages
+  }), /pin de revisión duplicado/u);
+});

@@ -247,3 +247,13 @@ Este resultado acredita entrenamiento experimental real con consumo de tres fuen
 - El entrenador asigna `sampleLimit: 32` a cada documento Tatoeba CC0 para el modelo de caracteres (antes: 8).
 - Se actualizó `2/tests/neural-character-language-model.test.mjs` para exigir exactamente 32 muestras por documento Tatoeba en un texto suficientemente largo, conservando la comprobación de EOS y de la atribución de fuente.
 - Este cambio prueba la política de muestreo local; **no** demuestra por sí solo que el corpus externo haya sido adquirido ni consumido en una ejecución de entrenamiento. La comparación de consumo y evaluación held-out queda pendiente del CI/entrenamiento posterior.
+
+
+## Validación posterior del presupuesto Tatoeba — CI 2026-12-15
+
+- La ejecución [Area 2-3 narrative integration #49509968632](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49509968632), sobre el commit `67637f18f9ee65a5e9cac3deeba460c62618567e`, terminó en **success**.
+- El job ejecutó typecheck y build independientes de Folder 2, auditoría de cobertura externa, typecheck/build de Folder 3, suite completa de Folder 2 (**3.085 pruebas, 0 fallos**), suite de Folder 3 y pruebas de integración **19/19, 0 fallos**. La prueba de regresión Tatoeba quedó incluida en la suite de Folder 2.
+- La auditoría de unión de corpus confirma presencia agregada en **30/30 idiomas base**, pero informa `variantCoverage97Proven: false` y `narrativeTrainingCoverageProven: false`. Esto no debe confundirse con entrenamiento narrativo completo ni con cobertura de las 97 variantes.
+- Tatoeba aporta documentos en 20 idiomas base: 5 clasificados con volumen de entrenamiento provisional, 15 con volumen bajo y 10 ausentes. Por tanto, el trabajo de cobertura multifuente sigue abierto.
+- La integración exitosa valida el cambio y los contratos; **no es una nueva ejecución de entrenamiento** y no mide todavía el incremento de muestras Tatoeba realmente consumidas por el optimizador. No se atribuye mejora de perplexity ni de calidad sin ese recibo.
+- El workflow específico `DATA-30 autoregressive neural LM smoke training` no se disparó en esta tanda: el cambio de documentación no satisface sus filtros de rutas y no existe acción de despacho manual disponible en la conexión actual. Se requiere un push futuro que toque una ruta declarada por ese workflow para obtener esa medición.

@@ -311,6 +311,26 @@ test("DATA-30 limits the BPE training budget equally by base language and distri
 });
 
 
+test("DATA-30 only requires source-family admission when family balancing is enabled", () => {
+  const train = [
+    { language: "en", variant: "en-US", text: "A short archival account. ".repeat(20), split: "train", sourceId: "unclassified-fixture" }
+  ];
+  const tokenizer = trainMultilingualSubwordTokenizer(train, {
+    maxVocabulary: 100, maxMergeOperations: 4, minPairFrequency: 2
+  });
+  assert.doesNotThrow(() => trainNeuralSubwordLanguageModel(tokenizer, train, {
+    embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 1,
+    maxSamples: 16, perDocumentLimit: 8, perLocaleSampleLimit: 8,
+    perLanguageSampleLimit: 8, seed: 30121128, balanceSourceFamilies: false
+  }));
+  assert.throws(() => trainNeuralSubwordLanguageModel(tokenizer, train, {
+    embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 1,
+    maxSamples: 16, perDocumentLimit: 8, perLocaleSampleLimit: 8,
+    perLanguageSampleLimit: 8, seed: 30121128, balanceSourceFamilies: true
+  }), /sin admisión explícita para entrenamiento/u);
+});
+
+
 test("DATA-30 shares one validated BPE encoding cache across MLP and Transformer without changing training", () => {
   const train = [
     { language: "en", variant: "en", text: "The archive preserves a careful account of the old bridge. ".repeat(30), split: "train", sourceId: "AREA2-DATA30-TEST-PROJECT-SOURCE" },

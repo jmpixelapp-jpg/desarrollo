@@ -124,9 +124,14 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
   for (const [locale, sources] of byLocale) {
     const language = locale.split("/", 1)[0];
     localeCountByLanguage.set(language, (localeCountByLanguage.get(language) ?? 0) + 1);
-    const families = new Set([...sources.keys()].map(getNeuralCharacterSourceFamily));
+    // Source-family admission is required only when family balancing is
+    // enabled. Ordinary source round-robin must remain usable for unclassified
+    // fixtures and intake candidates without promoting them to a family.
+    const bucketCount = balanceSourceFamilies
+      ? new Set([...sources.keys()].map(getNeuralCharacterSourceFamily)).size
+      : 1;
     sourceFamilyBucketCountByLanguage.set(language,
-      (sourceFamilyBucketCountByLanguage.get(language) ?? 0) + families.size);
+      (sourceFamilyBucketCountByLanguage.get(language) ?? 0) + bucketCount);
   }
   const globalLanguageBudget = Math.max(1, Math.floor(maxSamples / Math.max(1, localeCountByLanguage.size)));
   const desiredLanguageQuota = Math.min(perLanguageLimit, globalLanguageBudget);

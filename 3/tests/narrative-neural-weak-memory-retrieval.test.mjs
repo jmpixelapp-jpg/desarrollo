@@ -228,3 +228,14 @@ test("weak memory query retains the source sequence index when paragraph numberi
   assert.equal(result.records[0].query.sequenceIndex,40);
   assert.equal(result.records[0].fragments[0].sequenceIndex,10);
 });
+
+
+test("weak memory Unicode fallback still filters stop words when locale segmentation fails",()=>{
+  const first=example("fallback-stopword-work","train",0,"the and or",0);
+  const query=example("fallback-stopword-work","train",1,"the and or",128);
+  first.variant="invalid-locale";
+  query.variant="invalid-locale";
+  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords([first,query]);
+  assert.equal(result.records.length,0,
+    "Stop-word-only overlap must not create a positive memory anchor in the Unicode fallback.");
+});

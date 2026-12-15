@@ -13,7 +13,7 @@
 - El informe de entrenamiento registra, para MLP y Transformer, las muestras elegibles por idioma, la cuota común aplicada, los idiomas con menor/mayor disponibilidad y si el corpus limita la cuota.
 - Permite orientar la adquisición hacia la lengua con menos material utilizable sin duplicar muestras ni publicar textos.
 - Prueba añadida para comprobar 30 idiomas y consistencia de cuotas.
-- Commits: `aae0bb58` (entrenador), `f45f3289` (prueba), `37982011` (documentación).
+- Commits: `aae0bb58` (entrenador), `f45f3289` (prueba integrada), `37982011` (documentación), `6e95e169` y `bd2f5735` (corrección del umbral y prueba), `219a4ae7` (aclaración), `88747c27` y `df16903d` (helper verificable y pruebas específicas).
 - CI pendiente.
 
 ## DATA-193 — ranking automático de regresiones por locale (2026-12-15)

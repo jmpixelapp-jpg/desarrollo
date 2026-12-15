@@ -167,6 +167,8 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly architecture: typeof NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE;
   readonly version: typeof NARRATIVE_NEURAL_SEQUENCE_VERSION;
   readonly priorContextSamplingStrategy: NarrativeNeuralPriorContextSamplingStrategy;
+  /** Measured input-level comparison against the other context sampler on this exact training partition. */
+  readonly contextSamplingInputComparison: Readonly<{ strategyCompared: NarrativeNeuralPriorContextSamplingStrategy; examplesWithPrior: number; differingExamples: number; differingTokenPositions: number }>;
   readonly continuityGroups: number;
   readonly continuityExamples: number;
   readonly maximumContinuityDepth: number;
@@ -862,10 +864,23 @@ export class NarrativeNeuralSequenceEngine {
       if(tokenVectorCache.size<tokenVectorCacheLimit)tokenVectorCache.set(token,vector);
       return vector;
     };
-    const vectors=examples.map(ex=>[
-      ...languageConditionTokens(ex.language,ex.variant),
-      ...sampleNarrativeContextTokens(continuityContext.priorTextsById.get(ex.id) ?? "",ex.text,maxTokens-2,ex.variant,priorContextSamplingStrategy)
-    ].map(vectorize));
+    const contextSamplingComparisonStrategy:NarrativeNeuralPriorContextSamplingStrategy =
+      priorContextSamplingStrategy==="recent-tail-v1"?"global-plus-recent-v2":"recent-tail-v1";
+    let contextSamplingExamplesWithPrior=0,contextSamplingDifferingExamples=0,contextSamplingDifferingTokenPositions=0;
+    const vectors=examples.map(ex=>{
+      const priorText=continuityContext.priorTextsById.get(ex.id) ?? "";
+      const selectedTokens=sampleNarrativeContextTokens(priorText,ex.text,maxTokens-2,ex.variant,priorContextSamplingStrategy);
+      if(priorText.trim().length>0){
+        contextSamplingExamplesWithPrior+=1;
+        const alternateTokens=sampleNarrativeContextTokens(priorText,ex.text,maxTokens-2,ex.variant,contextSamplingComparisonStrategy);
+        const width=Math.max(selectedTokens.length,alternateTokens.length);
+        let differences=0;
+        for(let index=0;index<width;index+=1) if(selectedTokens[index]!==alternateTokens[index]) differences+=1;
+        if(differences>0)contextSamplingDifferingExamples+=1;
+        contextSamplingDifferingTokenPositions+=differences;
+      }
+      return [...languageConditionTokens(ex.language,ex.variant),...selectedTokens].map(vectorize);
+    });
     let finalLoss=0,gradientNormSum=0,maximumGradientNorm=0,gradientClippedSteps=0,gradientSteps=0;
     const lagKeys=["lag-0","lag-1","lag-2-3","lag-4-7","lag-8-15","lag-16-plus"] as const;
     const temporalGradientBuckets=Object.fromEntries(lagKeys.map(key=>[key,{tokens:0,sumNorm:0}])) as
@@ -1012,6 +1027,12 @@ export class NarrativeNeuralSequenceEngine {
     const report:NarrativeNeuralSequenceTrainingReport={
       architecture:NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE,version:NARRATIVE_NEURAL_SEQUENCE_VERSION,
       priorContextSamplingStrategy,
+      contextSamplingInputComparison:Object.freeze({
+        strategyCompared:contextSamplingComparisonStrategy,
+        examplesWithPrior:contextSamplingExamplesWithPrior,
+        differingExamples:contextSamplingDifferingExamples,
+        differingTokenPositions:contextSamplingDifferingTokenPositions
+      }),
       continuityGroups:continuityContext.groups,continuityExamples:continuityContext.examples,
       maximumContinuityDepth:continuityContext.maximumDepth,
       meanContinuityDepth:continuityContext.meanDepth,

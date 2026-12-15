@@ -591,8 +591,8 @@ export class NarrativeNeuralSequenceEngine {
             for(let i=0;i<tokenSize;i++)z+=inputWeights[h]![i]!*x[i]!;
             for(let j=0;j<hiddenSize;j++)z+=recurrentWeights[h]![j]!*state[j]!;
             const candidate=Math.tanh(z);
-      next[h]=(1-NARRATIVE_NEURAL_RECURRENT_CARRY_RATE)*candidate+
-        NARRATIVE_NEURAL_RECURRENT_CARRY_RATE*state[h]!;
+            next[h]=(1-NARRATIVE_NEURAL_RECURRENT_CARRY_RATE)*candidate+
+              NARRATIVE_NEURAL_RECURRENT_CARRY_RATE*state[h]!;
           }
           state=next;
         }
@@ -1318,7 +1318,9 @@ function thisForward(vectors:readonly number[][],input:number[][],recurrent:numb
       let z=bias[h]!;
       for(let i=0;i<x.length;i+=1)z+=input[h]![i]!*x[i]!;
       for(let j=0;j<hiddenSize;j+=1)z+=recurrent[h]![j]!*state[j]!;
-      next[h]=Math.tanh(z);
+      const candidate=Math.tanh(z);
+      next[h]=(1-NARRATIVE_NEURAL_RECURRENT_CARRY_RATE)*candidate+
+        NARRATIVE_NEURAL_RECURRENT_CARRY_RATE*state[h]!;
     }
     state=next;
   }

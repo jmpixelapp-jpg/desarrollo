@@ -715,6 +715,23 @@ const summarizeTokenizerFamilyCoverage = documents => {
 };
 const tokenizerAvailableFamilyCoverage = summarizeTokenizerFamilyCoverage(trainingDocuments);
 const tokenizerSelectedFamilyCoverage = summarizeTokenizerFamilyCoverage(tokenizerTrainingDocuments);
+
+// A 30-language evaluation is not proof that the tokenizer actually saw all
+// 97 target locales. Gate tokenizer fitting on exact train-split locale
+// presence so absent regional variants cannot be hidden by base-language counts.
+const tokenizerTrainingDocumentsByVariant = {};
+for (const document of tokenizerTrainingDocuments) {
+  const key = document.language + "|" + document.variant;
+  tokenizerTrainingDocumentsByVariant[key] = (tokenizerTrainingDocumentsByVariant[key] ?? 0) + 1;
+}
+const missingTokenizerLocales = Object.entries(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE)
+  .flatMap(([language, variants]) => variants
+    .filter(variant => !(tokenizerTrainingDocumentsByVariant[language + "|" + variant] > 0))
+    .map(variant => language + "|" + variant));
+if (missingTokenizerLocales.length > 0) {
+  throw new Error("El tokenizador no recibió documentos train para todos los locales objetivo: " +
+    missingTokenizerLocales.join(", "));
+}
 for (const [language, availableFamilies] of Object.entries(tokenizerAvailableFamilyCoverage)) {
   const selectedFamilies = tokenizerSelectedFamilyCoverage[language] ?? {};
   if (availableFamilies["project-original"] > 0 && availableFamilies["licensed-external"] > 0 &&
@@ -1744,6 +1761,9 @@ const report = {
   ),
   tokenizerAvailableFamilyCoverage,
   tokenizerSelectedFamilyCoverage,
+  tokenizerTrainingDocumentsByVariant,
+  tokenizerTrainingLocalePairs: Object.keys(tokenizerTrainingDocumentsByVariant).length,
+  tokenizerMissingTargetLocales: missingTokenizerLocales,
   modelVersion: model.version,
   architecture: model.architecture,
   trainingDocuments: trainingDocuments.length,

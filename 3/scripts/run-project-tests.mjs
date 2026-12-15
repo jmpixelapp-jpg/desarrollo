@@ -33,7 +33,7 @@ export async function collectProjectTestFiles() {
   return collect(join(projectRoot, "tests"));
 }
 
-const files = await collectProjectTestFiles();
+const files = [...await collectProjectTestFiles(), join(projectRoot, "tests/integration/areas-2-3.textgrid-conssa.integration.test.mjs")];
 if (files.length === 0) throw new Error("No se encontraron pruebas activas del proyecto.");
 const result = spawnSync(process.execPath, ["--test", ...files], { cwd: projectRoot, stdio: "inherit" });
 if (result.error) throw result.error;

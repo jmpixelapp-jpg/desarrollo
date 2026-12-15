@@ -17,9 +17,9 @@ test("relation pipeline accepts only rights-verified project-original material",
 });
 test("relation pipeline blocks external and synthetic sources", () => {
   assert.throws(() => assertComprehension30TrainingDataPolicy([row("external-corpus")]),
-    /corpus externos y sintéticos quedan bloqueados/u);
+    /bloquea entrenamiento/u);
   assert.throws(() => assertComprehension30TrainingDataPolicy([row("synthetic-test")]),
-    /corpus externos y sintéticos quedan bloqueados/u);
+    /bloquea entrenamiento/u);
 });
 test("relation pipeline requires exact internal license and complete provenance", () => {
   assert.throws(() => assertComprehension30TrainingDataPolicy([row("project-original", "")]),

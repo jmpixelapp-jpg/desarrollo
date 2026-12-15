@@ -114,6 +114,19 @@ test("reports independent source-work support per class and exact locale without
   assert.equal(locale.minimumIndependentWorksPerLabel,2);
 });
 
+test("scopes independent gold work identity by source and release, not bare workId",()=>{
+  const engine=trainedEngine();
+  const first=example("gold-source-one","event","class-a","test","shared-work-id");
+  const second=example("gold-source-two","event","class-a","test","shared-work-id");
+  second.provenance={...second.provenance,sourceId:"another-gold-source"};
+  const report=evaluateNarrativeNeuralAgainstIndependentHumanGold(engine,[
+    {documentId:"gold-source-one-doc",example:first,annotations:annotationPair("class-a","class-a")},
+    {documentId:"gold-source-two-doc",example:second,annotations:annotationPair("class-a","class-a")}
+  ]);
+  assert.equal(report.independentWorkSupportByTask.event.independentWorks,2);
+  assert.equal(report.independentWorkSupportByTask.event.sufficientIndependentWorkSupport,true);
+});
+
 test("rejects synthetic data, non-independent annotators, duplicate documents and train leakage", () => {
   const engine = trainedEngine();
   const base = {

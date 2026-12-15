@@ -4,6 +4,7 @@ import {
   NarrativeNeuralRelationPairEngine,
   NARRATIVE_NEURAL_RELATION_TASKS,
   NARRATIVE_NEURAL_RELATION_MODEL_VERSION,
+  NARRATIVE_NEURAL_RELATION_NO_RELATION_LABEL,
   type NarrativeNeuralRelationPrediction
 } from "./narrative-neural-relation-pair-engine.js";
 import type { NarrativeNeuralRelationTask } from "./narrative-neural-relation-pair-adapter.js";
@@ -105,6 +106,8 @@ export function classifyNarrativeEventRelationsWithNeuralEngine(input: {
     ids.add(event.id);
   }
 
+  const artifact = input.engine.exportArtifact();
+  const localeKey = input.variant.includes("-") ? input.variant : snapshot.language;
   const results: NarrativeNeuralRelationEvidenceResult[] = [];
   for (const source of events) {
     for (const target of events) {
@@ -113,7 +116,12 @@ export function classifyNarrativeEventRelationsWithNeuralEngine(input: {
         // Repeated identical event wording can identify distinct occurrences in
         // a document, but the current pair encoder has no occurrence-position
         // input. Abstain rather than crash or fabricate a directional relation.
-        const prediction = source.evidence.excerpt === target.evidence.excerpt
+        const localeLabels = artifact.taskLocaleLabels[task]?.[localeKey] ?? [];
+        // A closed softmax without an explicit negative class cannot reject an
+        // unrelated pair. At document inference, abstain instead of turning
+        // forced argmax labels into apparent narrative relations.
+        const prediction = source.evidence.excerpt === target.evidence.excerpt ||
+          !localeLabels.includes(NARRATIVE_NEURAL_RELATION_NO_RELATION_LABEL)
           ? abstainedRelationPrediction(task)
           : input.engine.predict(
             task, source.evidence.excerpt, target.evidence.excerpt,

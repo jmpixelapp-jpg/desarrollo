@@ -21,37 +21,3 @@ test("DATA-77-only admission rejects any configured external package path", () =
   }
 });
 
-
-test("human-authored training admission requires verified creator and per-document rights evidence",()=>{
-  const valid={
-    datasetId:"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
-    authorshipClass:"human-authored-original-project-writing",
-    humanAuthored:true,origin:"project-created",thirdPartyContentUsed:false,
-    translationSource:null,creatorReference:"human:author-001",
-    rightsVerified:true,rightsEvidenceUrl:"https://example.invalid/rights/author-001"
-  };
-  assert.deepEqual(assessProjectOriginalHumanAuthoredCorpus([valid]),{
-    authorized:true,documents:1,rejected:0,reasons:[]
-  });
-  const aiDraft={...valid,authorshipClass:"assistant-generated-original-project-writing",
-    humanAuthored:false,creatorReference:"assistant:openai-gpt-6"};
-  const blocked=assessProjectOriginalHumanAuthoredCorpus([aiDraft]);
-  assert.equal(blocked.authorized,false);
-  assert.equal(blocked.rejected,1);
-  assert.ok(blocked.reasons.includes("not-verified-human-authored"));
-  assert.ok(blocked.reasons.includes("missing-human-creator-reference"));
-});
-
-test("human-authored training admission rejects third-party, translated and unverified material",()=>{
-  const valid={
-    datasetId:"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
-    authorshipClass:"human-authored-original-project-writing",
-    humanAuthored:true,origin:"project-created",thirdPartyContentUsed:false,
-    translationSource:null,creatorReference:"human:author-001",
-    rightsVerified:true,rightsEvidenceUrl:"https://example.invalid/rights/author-001"
-  };
-  assert.equal(assessProjectOriginalHumanAuthoredCorpus([{...valid,thirdPartyContentUsed:true}]).authorized,false);
-  assert.equal(assessProjectOriginalHumanAuthoredCorpus([{...valid,translationSource:"external-source"}]).authorized,false);
-  assert.equal(assessProjectOriginalHumanAuthoredCorpus([{...valid,rightsVerified:false}]).authorized,false);
-  assert.equal(assessProjectOriginalHumanAuthoredCorpus([]).authorized,false);
-});

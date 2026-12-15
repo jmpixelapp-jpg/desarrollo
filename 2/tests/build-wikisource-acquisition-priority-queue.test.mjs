@@ -1,0 +1,61 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { buildWikisourceAcquisitionPriorityQueue } from "../scripts/build-wikisource-acquisition-priority-queue.mjs";
+
+const languages = ["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"];
+
+function report() {
+  const pagesByBaseLanguage = Object.fromEntries(languages.map(code => [code, 1]));
+  const worksByBaseLanguage = Object.fromEntries(languages.map(code => [code, 1]));
+  pagesByBaseLanguage.bn = 11;
+  worksByBaseLanguage.bn = 2;
+  pagesByBaseLanguage.cs = 2;
+  pagesByBaseLanguage.uk = 2;
+  worksByBaseLanguage.cs = 1;
+  worksByBaseLanguage.uk = 1;
+  return {
+    datasetId: "wikimedia-wikisource",
+    datasetVersion: "fixture-2026-12-15",
+    expectedBaseLanguageCount: 30,
+    representedBaseLanguageCount: 30,
+    pagesByBaseLanguage,
+    worksByBaseLanguage
+  };
+}
+
+test("prioritizes independent-work deficits ahead of page-only deficits", () => {
+  const result = buildWikisourceAcquisitionPriorityQueue(report());
+  assert.equal(result.queue.length, 30);
+  assert.equal(result.languagesNeedingIndependentWorks, 29);
+  assert.equal(result.languagesNeedingPages, 27);
+  assert.equal(result.queue[0].baseLanguage, "en");
+  assert.equal(result.queue.find(item => item.baseLanguage === "bn").status, "minimums-met");
+  assert.equal(result.queue.find(item => item.baseLanguage === "cs").additionalWorksToFloor, 1);
+  assert.equal(result.queue.find(item => item.baseLanguage === "cs").additionalPagesToFloor, 0);
+  assert.match(result.semantics.acquisition, /planning-only/u);
+  assert.match(result.semantics.regionalVariants, /not inferred/u);
+});
+
+test("rejects missing, negative, fractional and impossible counts", () => {
+  const invalid = report();
+  delete invalid.worksByBaseLanguage.ta;
+  assert.throws(() => buildWikisourceAcquisitionPriorityQueue(invalid), /conteos ausentes/u);
+  const negative = report();
+  negative.pagesByBaseLanguage.ta = -1;
+  assert.throws(() => buildWikisourceAcquisitionPriorityQueue(negative), /conteos ausentes/u);
+  const fractional = report();
+  fractional.worksByBaseLanguage.ta = 0.5;
+  assert.throws(() => buildWikisourceAcquisitionPriorityQueue(fractional), /conteos ausentes/u);
+  const impossible = report();
+  impossible.worksByBaseLanguage.ta = 2;
+  assert.throws(() => buildWikisourceAcquisitionPriorityQueue(impossible), /obras no pueden superar/u);
+});
+
+test("rejects a report for a different language catalog", () => {
+  assert.throws(() => buildWikisourceAcquisitionPriorityQueue({
+    expectedBaseLanguageCount: 29,
+    representedBaseLanguageCount: 29,
+    pagesByBaseLanguage: {},
+    worksByBaseLanguage: {}
+  }), /no coincide/u);
+});

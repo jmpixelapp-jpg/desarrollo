@@ -51,7 +51,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: comprension30-neural-training
+  # Keep independent PR/main DATA-77 evaluations from replacing one another.
+  group: comprension30-neural-training-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:

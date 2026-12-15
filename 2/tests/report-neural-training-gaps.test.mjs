@@ -65,6 +65,29 @@ test("does not treat examples from one work as independent-work coverage", () =>
   assert.equal(gap.complete, false);
 });
 
+
+test("ranks acquisition deficits by exact language-variant pair", () => {
+  const catalog = makeCatalog();
+  const support = {
+    [JSON.stringify(["event", "aa", "aa", "signal-present", "train"])]: {
+      examples: 2, independentWorks: 2
+    },
+    [JSON.stringify(["event", "aa", "aa-AA", "signal-present", "train"])]: {
+      examples: 1, independentWorks: 1
+    }
+  };
+  const report = buildNeuralTrainingGapReport(makeManifest(support), catalog);
+  const expectedLocales = Object.keys(catalog.languageVariants).flatMap(language =>
+    catalog.languageVariants[language].map(variant => language + "|" + variant)
+  ).sort();
+  assert.deepEqual(Object.keys(report.byExactLocale), expectedLocales);
+  assert.equal(report.byExactLocale["aa|aa"].expectedCells, 8 * 2 * 3);
+  assert.equal(report.byExactLocale["aa|aa-AA"].expectedCells, 8 * 2 * 3);
+  assert.ok(report.byExactLocale["aa|aa-AA"].missingExamples >
+    report.byExactLocale["aa|aa"].missingExamples);
+  assert.equal(report.byExactLocale["aa|aa-AA"].completeCells, 0);
+});
+
 test("rejects incomplete manifests, invalid thresholds and unregistered locale cells", () => {
   const catalog = makeCatalog();
   assert.throws(() => buildNeuralTrainingGapReport({ schemaVersion: "wrong", counts: {} }, catalog), /manifiesto agregado/u);

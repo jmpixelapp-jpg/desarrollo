@@ -299,8 +299,15 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
   const selectedSamplesByLocale = {};
   const selectedSamplesBySourceFamily = {};
   const selectedSamplesBySourceFamilyAndLanguage = {};
+  const selectedSamplesBySource = {};
+  const selectedSamplesBySourceAndLanguage = {};
   for (const sample of selected) {
     const language = sample.locale.split("/", 1)[0];
+    const source = typeof sample.source === "string" && sample.source.length > 0 ? sample.source : "unspecified";
+    selectedSamplesBySource[source] = (selectedSamplesBySource[source] ?? 0) + 1;
+    if (!selectedSamplesBySourceAndLanguage[language]) selectedSamplesBySourceAndLanguage[language] = {};
+    selectedSamplesBySourceAndLanguage[language][source] =
+      (selectedSamplesBySourceAndLanguage[language][source] ?? 0) + 1;
     selectedSamplesByLanguage[language] = (selectedSamplesByLanguage[language] ?? 0) + 1;
     selectedSamplesByLocale[sample.locale] = (selectedSamplesByLocale[sample.locale] ?? 0) + 1;
     let family = "unclassified";
@@ -318,6 +325,10 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
     selectedSamplesBySourceFamilyAndLanguage: Object.fromEntries(Object.entries(selectedSamplesBySourceFamilyAndLanguage)
       .sort(([a],[b])=>a.localeCompare(b)).map(([language,families])=>
         [language,Object.fromEntries(Object.entries(families).sort())])),
+    selectedSamplesBySource: Object.fromEntries(Object.entries(selectedSamplesBySource).sort()),
+    selectedSamplesBySourceAndLanguage: Object.fromEntries(Object.entries(selectedSamplesBySourceAndLanguage)
+      .sort(([a],[b])=>a.localeCompare(b)).map(([language,sources])=>
+        [language,Object.fromEntries(Object.entries(sources).sort())])),
     availableSamplesByLanguage,
     localeCountByLanguage: Object.fromEntries([...localeCountByLanguage].sort((a,b)=>a[0].localeCompare(b[0]))),
     sourceFamilyBucketCountByLanguage: Object.fromEntries([...sourceFamilyBucketCountByLanguage]

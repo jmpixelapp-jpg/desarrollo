@@ -81,7 +81,7 @@ function nll(rows:readonly {probability:number;answer:boolean}[]):number{
   return rows.reduce((sum,row)=>sum-(row.answer?Math.log(Math.max(row.probability,1e-12)):
     Math.log(Math.max(1-row.probability,1e-12))),0)/rows.length;
 }
-function splitCalibrationQueries<T extends {queryId:string;fragments:readonly {answer:boolean}[]}>(records:readonly T[]):Readonly<{thresholdFit:readonly T[];promotionEvaluation:readonly T[];independent:boolean;method:string}>{
+function splitCalibrationQueries<T extends {queryId:string;fragments:readonly {answer:boolean}[]}>(records:readonly T[]):Readonly<{thresholdFit:readonly T[];promotionEvaluation:readonly T[];independent:boolean;method:string;minimumQueriesPerClassPerFold:number}>{
   const positive=records.filter(record=>record.fragments.some(fragment=>fragment.answer));
   const negative=records.filter(record=>!record.fragments.some(fragment=>fragment.answer));
   // Each disjoint fold must retain at least two independent queries of each

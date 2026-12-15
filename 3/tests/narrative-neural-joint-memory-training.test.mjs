@@ -4,7 +4,7 @@ import {
   NarrativeNeuralSequenceEngine,
   NARRATIVE_NEURAL_SEQUENCE_TASKS
 } from "../dist/narrative-neural-stateful-sequence-engine.js";
-import { trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory, NarrativeNeuralJointMemoryRetriever } from "../dist/narrative-neural-stateful-sequence-engine.js";
+import { assessNarrativeMemoryCandidatePromotion, trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory, NarrativeNeuralJointMemoryRetriever } from "../dist/narrative-neural-stateful-sequence-engine.js";
 
 function baseEncoder(){
   const examples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap((task,taskIndex)=>
@@ -66,6 +66,11 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(result.report.testQueries,1);
   assert.equal(result.report.calibrationThresholdFit,true);
   assert.equal(result.report.calibrationMetricsAreInSample,true);
+  assert.equal(result.report.calibrationPromotionIndependent,false);
+  assert.equal(result.report.candidatePromotion.passed,false,
+    "La promoción debe bloquearse cuando la calibración no permite un holdout de dos clases.");
+  assert.equal(result.report.candidatePromotion.source,"calibration-only");
+  assert.equal(typeof result.report.candidatePromotion.passed,"boolean");
   assert.equal(result.report.calibration.queries,1);
   assert.ok(Number.isFinite(result.report.calibration.balancedAccuracy));
   assert.ok(Number.isFinite(result.report.baselineCalibration.balancedAccuracy));
@@ -109,6 +114,54 @@ test("joint retrieval training sends train-only fact/query gradients through rec
       "El delta pareado debe coincidir con el mismo holdout y la misma métrica: "+metric);
   }
   assert.equal(result.report.test.queries,1);
+});
+test("memory promotion fails closed unless both disjoint folds retain two queries per class",()=>{
+  const calibration=Array.from({length:4},(_,index)=>{
+    const item=record(index+250,"calibration");
+    if(index%2===1)item.fragments.forEach(fragment=>{fragment.answer=false;});
+    return item;
+  });
+  const records=[
+    ...Array.from({length:8},(_,index)=>record(index,"train")),
+    ...calibration,
+    record(260,"test")
+  ];
+  const result=trainNarrativeNeuralJointMemory(baseEncoder(),records,{
+    retrieval:{epochs:2,learningRate:0.005,seed:301216,allowSyntheticTestData:true},
+    encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,allowSyntheticTestData:true}
+  });
+  assert.equal(result.report.calibrationPromotionIndependent,false);
+  assert.equal(result.report.calibrationThresholdFitQueries,4);
+  assert.equal(result.report.calibrationPromotionQueries,0);
+  assert.equal(result.report.calibrationMinimumQueriesPerClassPerFold,2);
+  assert.equal(result.report.calibrationPartitionMethod,"insufficient-class-support-fail-closed");
+  assert.equal(result.report.calibrationMetricsAreInSample,true);
+  assert.equal(result.report.candidatePromotion.passed,false);
+});
+test("memory promotion screens a disjoint deterministic class-stratified calibration fold",()=>{
+  const calibration=Array.from({length:8},(_,index)=>{
+    const item=record(index+100,"calibration");
+    if(index%2===1)item.fragments.forEach(fragment=>{fragment.answer=false;});
+    return item;
+  });
+  const records=[
+    ...Array.from({length:8},(_,index)=>record(index,"train")),
+    ...calibration,
+    record(200,"test")
+  ];
+  const result=trainNarrativeNeuralJointMemory(baseEncoder(),records,{
+    retrieval:{epochs:3,learningRate:0.005,seed:301217,allowSyntheticTestData:true},
+    encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,allowSyntheticTestData:true}
+  });
+  assert.equal(result.report.calibrationPromotionIndependent,true);
+  assert.equal(result.report.calibrationThresholdFitQueries,4);
+  assert.equal(result.report.calibrationPromotionQueries,4);
+  assert.equal(result.report.calibrationMetricsAreInSample,false);
+  assert.equal(result.report.calibration.queries,4);
+  assert.equal(result.report.baselineCalibration.queries,4);
+  assert.equal(result.report.calibrationPartitionMethod,"deterministic-query-hash-stratified-half-split-v2");
+  assert.equal(result.report.calibrationMinimumQueriesPerClassPerFold,2);
+  assert.equal(result.report.candidatePromotion.source,"calibration-only");
 });
 test("memory encoder honors the configured BPTT token budget and reports truncation",()=>{
   const model=baseEncoder();
@@ -331,4 +384,34 @@ test("joint memory training rejects future fragments, duplicate candidates and u
     retrieval:{epochs:2,allowSyntheticTestData:true},
     encoder:{bpttTokens:256,allowSyntheticTestData:true}
   }),/pareja exacta idioma\/variante/u);
+});
+
+test("joint memory training rejects cross-work distractors whose source split differs from the query",()=>{
+  const records=[
+    ...Array.from({length:8},(_,index)=>record(index,"train")),
+    record(8,"calibration"),record(9,"test")
+  ];
+  records[0].fragments[1].sourceWorkId="independent-distractor-work";
+  records[0].fragments[1].sourceSplit="test";
+  assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),records,{
+    retrieval:{epochs:2,allowSyntheticTestData:true},
+    encoder:{bpttTokens:256,allowSyntheticTestData:true}
+  }),/pertenecer a su partición/u);
+});
+
+test("memory candidate promotion uses calibration-only non-regression across query and retrieval metrics",()=>{
+  const baseline={queryAccuracy:0.46,balancedAccuracy:0.54,answerableRecall:0.60,
+    answerableTop1Accuracy:0.87,meanReciprocalRank:0.93,noAnswerRecall:0.48};
+  const improved={queryAccuracy:0.47,balancedAccuracy:0.55,answerableRecall:0.61,
+    answerableTop1Accuracy:0.88,meanReciprocalRank:0.94,noAnswerRecall:0.50};
+  const accepted=assessNarrativeMemoryCandidatePromotion(baseline,improved);
+  assert.equal(accepted.source,"calibration-only");
+  assert.equal(accepted.passed,true);
+  const regressed=assessNarrativeMemoryCandidatePromotion(baseline,{...improved,balancedAccuracy:0.53,answerableRecall:0.55});
+  assert.equal(regressed.passed,false);
+  assert.deepEqual(regressed.reasons,[
+    "La métrica balancedAccuracy retrocede frente al baseline en calibration.",
+    "La métrica answerableRecall retrocede frente al baseline en calibration."
+  ]);
+  assert.throws(()=>assessNarrativeMemoryCandidatePromotion(baseline,improved,0.1),/tolerancia de promoción/u);
 });

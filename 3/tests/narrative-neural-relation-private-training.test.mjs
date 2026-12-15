@@ -28,6 +28,11 @@ function packageRows() {
       rows.push(pair(task+"-train-"+index,task,index%2?right:left,"train-"+task+"-"+index,"train"));
     }
     for(let index=0;index<2;index+=1) {
+      rows.push(pair(task+"-train-none-"+index,task,"no-relation","train-none-"+task+"-"+index,"train"));
+      rows.push(pair(task+"-cal-none-"+index,task,"no-relation","cal-none-"+task+"-"+index,"calibration"));
+      rows.push(pair(task+"-test-none-"+index,task,"no-relation","test-none-"+task+"-"+index,"test"));
+    }
+    for(let index=0;index<2;index+=1) {
       rows.push(pair(task+"-cal-left-"+index,task,left,"cal-"+task+"-left-"+index,"calibration"));
       rows.push(pair(task+"-cal-right-"+index,task,right,"cal-"+task+"-right-"+index,"calibration"));
       rows.push(pair(task+"-test-left-"+index,task,left,"test-"+task+"-left-"+index,"test"));
@@ -49,12 +54,12 @@ test("trains and evaluates from a private Area 2 package without publishing raw 
       config:{featureSize:24,hiddenSize:16,epochs:2,seed:812}
     });
     assert.match(result.status,/trained-quality-gate-(passed|failed)/u);
-    assert.equal(result.report.examples,42);
-    assert.equal(result.report.examplesBySplit.train,18);
-    assert.equal(result.report.examplesBySplit.calibration,12);
-    assert.equal(result.report.examplesBySplit.test,12);
+    assert.equal(result.report.examples,60);
+    assert.equal(result.report.examplesBySplit.train,24);
+    assert.equal(result.report.examplesBySplit.calibration,18);
+    assert.equal(result.report.examplesBySplit.test,18);
     assert.deepEqual(Object.keys(result.report.evaluationByLanguageVariant),["es/es"]);
-    assert.equal(result.report.evaluationByLanguageVariant["es/es"].causal.examples,4);
+    assert.equal(result.report.evaluationByLanguageVariant["es/es"].causal.examples,6);
     assert.equal(result.report.evaluationWorkSupportByLanguageVariant["es/es"].causal.cause,2);
     assert.equal(result.report.rawTextPublished,false);
     assert.equal(result.report.checkpointPublic,false);
@@ -97,6 +102,43 @@ test("rejects cross-partition story leakage before fitting the model",async()=>{
     await assert.rejects(()=>trainNarrativeRelationsFromPrivatePackage({
       inputPath:input,outputDirectory:path.join(root,"artifacts"),root:path.resolve(process.cwd(),"..")
     }),/Fuga de obra entre particiones/u);
+  } finally {
+    await rm(root,{recursive:true,force:true});
+  }
+});
+
+test("rejects a trained task/locale missing from a held-out split",async()=>{
+  const root=await mkdtemp(path.join(os.tmpdir(),"comprension30-relation-locale-gap-"));
+  const input=path.join(root,"pairs.jsonl");
+  try {
+    const rows=packageRows();
+    const extra=rows.filter(row=>row.provenance.split==="train").map((row,index)=>({
+      ...row,id:"mx-train-"+index,variant:"es-MX",
+      provenance:{...row.provenance,workId:"mx-"+row.provenance.workId}
+    }));
+    await writeFile(input,[...rows,...extra].map(row=>JSON.stringify(row)).join("\n")+"\n",{mode:0o600});
+    await assert.rejects(()=>trainNarrativeRelationsFromPrivatePackage({
+      inputPath:input,outputDirectory:path.join(root,"artifacts"),root:path.resolve(process.cwd(),"..")
+    }),/no contiene la tarea\/idioma\/variante entrenada: causal\/es\/es-MX/u);
+  } finally {
+    await rm(root,{recursive:true,force:true});
+  }
+});
+
+test("rejects a held-out locale missing one of its trained relation classes",async()=>{
+  const root=await mkdtemp(path.join(os.tmpdir(),"comprension30-relation-locale-class-gap-"));
+  const input=path.join(root,"pairs.jsonl");
+  try {
+    const rows=packageRows();
+    const extra=rows.filter(row=>!(row.provenance.split==="test"&&row.task==="causal"&&row.relationLabel==="prevent"))
+      .map((row,index)=>({
+        ...row,id:"mx-"+index,variant:"es-MX",
+        provenance:{...row.provenance,workId:"mx-"+row.provenance.workId}
+      }));
+    await writeFile(input,[...rows,...extra].map(row=>JSON.stringify(row)).join("\n")+"\n",{mode:0o600});
+    await assert.rejects(()=>trainNarrativeRelationsFromPrivatePackage({
+      inputPath:input,outputDirectory:path.join(root,"artifacts"),root:path.resolve(process.cwd(),"..")
+    }),/no cubre exactamente las clases de causal\/es\/es-MX/u);
   } finally {
     await rm(root,{recursive:true,force:true});
   }

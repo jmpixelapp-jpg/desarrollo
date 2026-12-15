@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildNarrativeNeuralWeakMemoryRetrievalRecords } from "../dist/narrative-neural-weak-memory-retrieval.js";
+import { buildNarrativeNeuralWeakMemoryRetrievalRecords, sampleNarrativeWeakMemoryRecords } from "../dist/narrative-neural-weak-memory-retrieval.js";
 
 function example(workId,split,sequenceIndex,text,sequenceOffset=sequenceIndex*128){
   const purpose=split==="train"?"training":split==="calibration"?"calibration":"evaluation";
@@ -189,4 +189,27 @@ test("class-stratified sampling does not let early no-answer works crowd out lat
   assert.ok(result.records.some(record=>record.answerable===false));
   assert.equal(result.report.answerableBySplit.test,10);
   assert.equal(result.report.unanswerableBySplit.test,10);
+});
+
+
+test("stratified memory sampling spreads each class across the complete ordered pool",()=>{
+  const items=Array.from({length:80},(_,index)=>({id:"query-"+index,answerable:index%2===0}));
+  const sampled=sampleNarrativeWeakMemoryRecords(items,10);
+  const selected=new Set(sampled.map(item=>item.id));
+  assert.equal(sampled.length,10);
+  assert.equal(sampled.filter(item=>item.answerable).length,5);
+  assert.equal(sampled.filter(item=>!item.answerable).length,5);
+  for(const id of ["query-0","query-38","query-40","query-78","query-1","query-39","query-41","query-79"]){
+    assert.ok(selected.has(id),"Expected evenly distributed sample to include "+id);
+  }
+  assert.deepEqual(sampleNarrativeWeakMemoryRecords(items,10),
+    sampleNarrativeWeakMemoryRecords(items,10));
+});
+
+test("stratified memory sampling handles empty, one-class and tiny limits",()=>{
+  assert.deepEqual(sampleNarrativeWeakMemoryRecords([],10),[]);
+  assert.equal(sampleNarrativeWeakMemoryRecords([{answerable:true}],1).length,1);
+  assert.equal(sampleNarrativeWeakMemoryRecords([{answerable:true},{answerable:false}],1).length,1);
+  assert.deepEqual(sampleNarrativeWeakMemoryRecords([{answerable:true},{answerable:false}],0),[]);
+  assert.throws(()=>sampleNarrativeWeakMemoryRecords([], -1),/límite de muestreo/u);
 });

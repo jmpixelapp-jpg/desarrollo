@@ -28,6 +28,7 @@ import {
 } from "./prepare-indiccorp-v2-training-corpus.mjs";
 import { isIndicCorpV2TrainingRequested } from "./indiccorp-v2-training-mode.mjs";
 import { createNeuralTrainingCheckpointStore } from "./neural-training-checkpoint-store.mjs";
+import { createNeuralTrainingEpochEvent } from "./neural-training-progress.mjs";
 import { auditGlobalVoicesCandidate } from "./audit-global-voices-candidate.mjs";
 import { createMultilingualTokenizerCheckpoint, restoreMultilingualTokenizerCheckpoint } from "./neural-subword-tokenizer-checkpoint.mjs";
 import { hasSameNeuralTrainingSampleDistribution, shouldRunNeuralCapacityCandidate, verifyIntermediateExternalDose } from "./neural-training-candidate-policy.mjs";
@@ -66,6 +67,9 @@ const artifactDirectory = process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR;
 const externalPackagePath = process.env.COMPRENSION30_EXTERNAL_PACKAGE;
 
 function sha256(value) { return createHash("sha256").update(value, "utf8").digest("hex"); }
+function reportTrainingEpoch(phase, checkpoint) {
+  console.log(JSON.stringify(createNeuralTrainingEpochEvent(phase, checkpoint)));
+}
 function summarizeMotValidationFailure(error) {
   const prefix = "se detectaron metadatos MOT no admitidos: ";
   if (typeof error?.message !== "string" || !error.message.startsWith(prefix)) return null;
@@ -813,7 +817,7 @@ const subwordModel = trainNeuralSubwordLanguageModel(subwordTokenizer, subwordTr
   balanceSourceFamilies: true, encodedDocuments: encodedSubwordTrainingDocuments,
   checkpointId: subwordCheckpointId,
   resumeCheckpoint: priorSubwordCheckpoint,
-  onEpochCheckpoint: checkpoint => neuralCheckpointStore.save(subwordCheckpointId, checkpoint)
+  onEpochCheckpoint: checkpoint => { neuralCheckpointStore.save(subwordCheckpointId, checkpoint); reportTrainingEpoch("bpe-mlp", checkpoint); }
 });
 const subwordTrainingSourceCoverage = summarizeTrainingSampleSourceCoverage(
   subwordTrainingDocuments, subwordModel.training
@@ -901,7 +905,7 @@ const transformerModel = trainNeuralSubwordTransformer(subwordTokenizer, subword
   balanceSourceFamilies: true, encodedDocuments: encodedSubwordTrainingDocuments,
   checkpointId: transformerCheckpointId,
   resumeCheckpoint: priorTransformerCheckpoint,
-  onEpochCheckpoint: checkpoint => neuralCheckpointStore.save(transformerCheckpointId, checkpoint)
+  onEpochCheckpoint: checkpoint => { neuralCheckpointStore.save(transformerCheckpointId, checkpoint); reportTrainingEpoch("bpe-transformer", checkpoint); }
 });
 const transformerTrainingSourceCoverage = summarizeTrainingSampleSourceCoverage(
   subwordTrainingDocuments, transformerModel.training
@@ -1287,7 +1291,7 @@ for (const config of candidateConfigs) {
     ...trainingConfig,
     checkpointId: candidateId,
     resumeCheckpoint: priorCheckpoint,
-    onEpochCheckpoint: checkpoint => neuralCheckpointStore.save(candidateId, checkpoint)
+    onEpochCheckpoint: checkpoint => { neuralCheckpointStore.save(candidateId, checkpoint); reportTrainingEpoch(candidateId, checkpoint); }
   });
   if (candidateModel.training.samplingStrategy === "round-robin-by-base-language-exact-locale-and-source-v3" ||
       candidateModel.training.samplingStrategy === "round-robin-by-base-language-and-source-family-across-variants-v5") {
@@ -1575,7 +1579,7 @@ if (indicRequested) {
       ...selectedCandidate.config,
       checkpointId: controlCheckpointId,
       resumeCheckpoint: priorControlCheckpoint,
-      onEpochCheckpoint: checkpoint => neuralCheckpointStore.save(controlCheckpointId, checkpoint)
+      onEpochCheckpoint: checkpoint => { neuralCheckpointStore.save(controlCheckpointId, checkpoint); reportTrainingEpoch("indiccorp-ablation-control", checkpoint); }
     }
   );
   const controlEvaluation = evaluateNeuralCharacterLanguageModel(controlModel, heldOut, {

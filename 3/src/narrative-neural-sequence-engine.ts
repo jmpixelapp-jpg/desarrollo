@@ -1156,6 +1156,7 @@ export class NarrativeNeuralSequenceEngine {
     const ids = new Set<string>();
     const context = buildContinuityContexts(examples);
     const scores = new Map<NarrativeNeuralTask, Array<{ probability: number; positive: boolean; weight?: number }>>();
+    const calibrationWorkSupport = new Map<NarrativeNeuralTask,{positive:Set<string>;negative:Set<string>}>();
     for (const example of examples) {
       validate(example, "calibration");
       invariant(this.supportsLanguageVariant(example.language, example.variant),
@@ -1174,9 +1175,18 @@ export class NarrativeNeuralSequenceEngine {
       const probabilities = correctClassWeightedProbabilities(head.labels,head.weights.map((row, index) =>
         row.reduce((sum, weight, hiddenIndex) => sum + weight * state.hiddenState[hiddenIndex]!, head.bias[index]!)),
         example.task,this.#artifact.training.classLossWeights);
+      const isPositive=example.label===positiveLabel;
       const taskScores = scores.get(example.task) ?? [];
-      taskScores.push({ probability: probabilities[positiveIndex]!, positive: example.label === positiveLabel });
+      taskScores.push({ probability: probabilities[positiveIndex]!, positive: isPositive });
       scores.set(example.task, taskScores);
+      const support=calibrationWorkSupport.get(example.task)??{positive:new Set<string>(),negative:new Set<string>()};
+      const identity=workIdentity(example);
+      (isPositive?support.positive:support.negative).add(identity);
+      calibrationWorkSupport.set(example.task,support);
+    }
+    for(const [task,support] of calibrationWorkSupport){
+      invariant(support.positive.size>=2&&support.negative.size>=2,
+        "La calibración de "+task+" requiere al menos 2 obras independientes por clase positiva y negativa.");
     }
     // Calibration is enriched with rare positives by the split rebalance.
     // Restore the original DATA-77 development prior so thresholds are not

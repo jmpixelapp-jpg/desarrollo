@@ -25,7 +25,7 @@ test("pinned multilingual classics candidates are metadata-only and remain right
 test("candidate locales must match an exact one of the 97 target tags", async () => {
   const targets = await loadArea2SourceCorpusTargetCatalog();
   const changed = structuredClone(catalog);
-  changed.candidates[0].languageTag = "id-ID";
+  changed.candidates[0].languageTag = "id-MY";
   changed.candidates[0].baseLanguage = "id";
   assert.throws(() => auditMultilingualClassicsCandidateCatalog(changed, targets), /exact target tag/u);
 });

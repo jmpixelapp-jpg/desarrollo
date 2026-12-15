@@ -103,6 +103,9 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.equal(Object.keys(r.models.subwordTransformer.testByLanguage).length,30);
   assert.equal(Object.keys(r.models.subwordTransformer.testByVariant).length,97);
   assert.equal(r.generationSmoke.outputCount,30);assert.equal(r.generationSmoke.generatedTextPublished,false);
+  assert.equal(r.generationSmoke.byLanguage.length,30);
+  assert.ok(r.generationSmoke.byLanguage.every(row=>row.generatedSuffixCodepoints>0),
+   "each base language must produce continuation beyond its prompt");
   const names=await readdir(output);for(const name of ["data30-tokenizer.json","data30-subword-mlp.json","data30-subword-transformer.json","data30-subword-mlp-epochs.json","data30-subword-transformer-epochs.json","report.json"])assert.ok(names.includes(name),name+" must persist in the private artifact directory.");
   const info=await stat(join(output,"report.json"));if(process.platform!=="win32")assert.equal(info.mode&0o077,0);
   assert.equal(JSON.parse(await readFile(join(output,"report.json"),"utf8")).runId,r.runId);

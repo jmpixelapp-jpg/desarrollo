@@ -58,17 +58,24 @@ function encodeDocuments(tokenizer, documents) {
 }
 
 /**
- * Encode one training corpus once and reuse it across paired BPE architectures.
- * Sample selection, initialization, optimizer order, and evaluation are unchanged.
+ * Encode a validated document partition once so independent model/evaluation
+ * consumers can reuse token IDs without changing sample selection.
  */
-export function encodeNeuralSubwordTrainingDocuments(tokenizer, documents) {
+export function encodeNeuralSubwordDocuments(tokenizer, documents) {
   assert(tokenizer?.format === "data30-multilingual-character-bpe-byte-fallback",
     "Tokenizador BPE DATA-30 inválido.");
   assert(Array.isArray(documents) && documents.every(item =>
-    item && item.split === "train" && typeof item.text === "string" &&
+    item && typeof item.text === "string" &&
     typeof item.language === "string" && typeof item.variant === "string"),
-  "Solo se pueden codificar documentos train con idioma y variante.");
+  "Los documentos BPE necesitan texto, idioma y variante.");
   return encodeDocuments(tokenizer, documents);
+}
+
+/** Restrict the training convenience API to the train partition. */
+export function encodeNeuralSubwordTrainingDocuments(tokenizer, documents) {
+  assert(Array.isArray(documents) && documents.every(item => item?.split === "train"),
+    "Solo se pueden codificar documentos train con el helper de entrenamiento.");
+  return encodeNeuralSubwordDocuments(tokenizer, documents);
 }
 
 function resolveEncodedDocuments(tokenizer, documents, supplied) {
@@ -449,7 +456,7 @@ function validateSubwordResumeCheckpoint(checkpoint, { modelType, checkpointId, 
   return saved;
 }
 function samplesForDocuments(tokenizer, model, documents, options = {}) {
-  const encoded = encodeDocuments(tokenizer, documents);
+  const encoded = resolveEncodedDocuments(tokenizer, documents, options.encodedDocuments);
   const maxSamples = options.maxSamples ?? 5000;
   return makeSamples(encoded, model.contextLength, options.perDocumentLimit ?? 12,
     maxSamples, options.perLocaleSampleLimit ?? 64, options.perLanguageSampleLimit ?? maxSamples).samples;
@@ -614,6 +621,10 @@ export function evaluateNeuralSubwordLanguageModel(tokenizer, model, documents, 
   return score(model, samplesForDocuments(tokenizer, model, documents, options));
 }
 export function evaluateNeuralSubwordLanguageModelGroups(tokenizer, model, documents, keyFor, options = {}) {
+  const supplied = options.encodedDocuments === undefined
+    ? undefined : resolveEncodedDocuments(tokenizer, documents, options.encodedDocuments);
+  const encodedByDocument = supplied
+    ? new Map(documents.map((document, index) => [document, supplied[index]])) : null;
   const groups = new Map();
   for (const document of documents) {
     const key = keyFor(document);
@@ -622,7 +633,8 @@ export function evaluateNeuralSubwordLanguageModelGroups(tokenizer, model, docum
   }
   return Object.fromEntries([...groups].sort((a, b) => a[0].localeCompare(b[0])).map(([key, rows]) =>
     [key, evaluateNeuralSubwordLanguageModel(tokenizer, model, rows, {
-      ...options, maxSamples: options.maxSamplesPerGroup ?? 256
+      ...options, ...(encodedByDocument ? { encodedDocuments: rows.map(row => encodedByDocument.get(row)) } : {}),
+      maxSamples: options.maxSamplesPerGroup ?? 256
     })]));
 }
 export function generateNeuralSubwordText(tokenizer, model, prompt, options = {}) {
@@ -1019,6 +1031,10 @@ export function evaluateNeuralSubwordTransformer(tokenizer, model, documents, op
   };
 }
 export function evaluateNeuralSubwordTransformerGroups(tokenizer, model, documents, keyFor, options = {}) {
+  const supplied = options.encodedDocuments === undefined
+    ? undefined : resolveEncodedDocuments(tokenizer, documents, options.encodedDocuments);
+  const encodedByDocument = supplied
+    ? new Map(documents.map((document, index) => [document, supplied[index]])) : null;
   const groups = new Map();
   for (const document of documents) {
     const key = keyFor(document);
@@ -1027,7 +1043,8 @@ export function evaluateNeuralSubwordTransformerGroups(tokenizer, model, documen
   }
   return Object.fromEntries([...groups].sort((a, b) => a[0].localeCompare(b[0])).map(([key, rows]) =>
     [key, evaluateNeuralSubwordTransformer(tokenizer, model, rows, {
-      ...options, maxSamples: options.maxSamplesPerGroup ?? 128
+      ...options, ...(encodedByDocument ? { encodedDocuments: rows.map(row => encodedByDocument.get(row)) } : {}),
+      maxSamples: options.maxSamplesPerGroup ?? 128
     })]));
 }
 export function generateNeuralSubwordTransformerText(tokenizer, model, prompt, options = {}) {

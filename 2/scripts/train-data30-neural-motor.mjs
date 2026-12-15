@@ -180,7 +180,7 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
  invariant(Object.keys(byLang).length===30&&Object.keys(byVariant).length===97,"held-out Transformer evaluation misses target languages or variants.");
  const generation=[];
  for(const language of targets.packages.keys()){const d=train.find(x=>x.language===language);invariant(d,"generation prompt missing for "+language);
-  const prompt=Array.from(d.text).slice(0,20).join(""),generated=generateNeuralSubwordTransformerText(tokenizer,transformer,prompt,{maxTokens:8,temperature:0.85,seed:30121503});
+  const prompt=Array.from(d.text).slice(0,20).join(""),generated=generateNeuralSubwordTransformerText(tokenizer,transformer,prompt,{minTokens:4,maxTokens:8,temperature:0.85,seed:30121503});
   invariant(generated.startsWith(prompt),"Transformer inference did not preserve prompt for "+language);
   const generatedSuffixCodepoints=Array.from(generated.slice(prompt.length)).length;
   invariant(generatedSuffixCodepoints>0,"Transformer generated no continuation tokens for "+language);

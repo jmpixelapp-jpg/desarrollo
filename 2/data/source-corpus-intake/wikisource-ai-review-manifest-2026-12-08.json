@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "datasetId": "wikimedia-wikisource",
-  "datasetVersion": "2026-12-14-multilingual-wikisource-47-pages-30-languages-36-works",
+  "datasetVersion": "2026-12-15-multilingual-wikisource-51-pages-30-languages-39-works",
   "reviewPolicy": "assistant-ai-evidence-review",
   "reviewAssurance": "assistant-ai-reviewed-not-human-or-legal-certification",
   "pages": [
@@ -1154,6 +1154,117 @@
           "https://he.wikisource.org/wiki/%D7%90%D7%9C_%D7%94%D7%A6%D7%99%D7%A4%D7%95%D7%A8_%28%D7%91%D7%99%D7%90%D7%9C%D7%99%D7%A7%29"
         ]
       }
+    },
+    {
+      "baseLanguage": "ja",
+      "languageTag": "ja",
+      "sourceEdition": "ja",
+      "pageTitle": "おくのほそ道",
+      "title": "おくのほそ道 (Oku no Hosomichi, Japanese original)",
+      "creator": "Matsuo Bashō (1644–1694); source-edition editor Miyake Kisen (三宅邦吉, died 1940)",
+      "workLicense": "public-domain",
+      "workLicenseEvidenceUrl": "https://ja.wikisource.org/wiki/おくのほそ道",
+      "rightsReview": {
+        "status": "approved",
+        "reviewMethod": "assistant-ai-evidence-review",
+        "jurisdiction": "Brazil",
+        "reviewerReference": "assistant-ai",
+        "reviewedAt": "2026-12-15",
+        "evidenceUrl": "https://ja.wikisource.org/wiki/おくのほそ道",
+        "evidenceReference": "The exact Japanese Wikisource text is おくのほそ道. Its talk page identifies the base edition as 新釈奥の細道 by Miyake Kisen (三宅邦吉), published in July 1911, and records the editor's death in 1940. Matsuo Bashō died in 1694. Under Brazil Law 9.610/1998 Article 41, the underlying work's term expired centuries ago and the named 1940 editor's term expired on 31 December 2010. Wikisource's transcription layer is separately CC BY-SA 4.0; attribution and share-alike must be retained. Only the Japanese original text is included; no modern translations. This is assistant-AI evidence review, not independent human review or legal certification.",
+        "reviewBasis": "The exact source page and its discussion page identify the Japanese original work and the 1911 base edition. The discussion records that Miyake Kisen died in 1940; the work is by Matsuo Bashō, who died in 1694. Even using the latest documented death year, Brazil's 70-year post-mortem term under Article 41 expired by 31 December 2010. The Wikisource transcription remains separately governed by CC BY-SA 4.0 and its attribution/share-alike conditions are preserved. No translation or modern editorial additions beyond the pinned transcription are intentionally added. This is assistant-AI evidence review, not independent human review or legal certification.",
+        "confidence": "high"
+      },
+      "expectedPageId": 21849,
+      "expectedRevisionId": 249504,
+      "expectedTranscriptionLicenseId": "cc-by-sa-4.0",
+      "additionalEvidenceUrls": [
+        "https://ja.wikisource.org/wiki/トーク:おくのほそ道",
+        "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm"
+      ]
+    },
+    {
+      "baseLanguage": "ko",
+      "languageTag": "ko",
+      "sourceEdition": "ko",
+      "pageTitle": "훈민정음언해",
+      "title": "훈민정음언해 (1459, Middle Korean / historical Hangul)",
+      "creator": "King Sejong of Joseon (1397–1450)",
+      "workLicense": "public-domain",
+      "workLicenseEvidenceUrl": "https://ko.wikisource.org/wiki/훈민정음언해",
+      "rightsReview": {
+        "status": "approved",
+        "reviewMethod": "assistant-ai-evidence-review",
+        "jurisdiction": "Brazil",
+        "reviewerReference": "assistant-ai",
+        "reviewedAt": "2026-12-15",
+        "evidenceUrl": "https://ko.wikisource.org/wiki/훈민정음언해",
+        "evidenceReference": "The exact Korean Wikisource page identifies 훈민정음언해 and states that the earliest surviving edition was printed in 1459, with the text attributed to King Sejong. The page uses the PD-old-100 public-domain notice. Sejong died in 1450, so the underlying work is far beyond Brazil's 70-year post-mortem term under Law 9.610/1998 Article 41. The Wikisource transcription layer is separately CC BY-SA 4.0; attribution and share-alike are retained. This is historical Middle Korean with archaic Hangul, not a substitute for modern Korean. AI-assisted evidence review only; not independent human review or legal certification.",
+        "reviewBasis": "The pinned page 훈민정음언해 is Korean-language Wikisource content, attributes the preface to King Sejong, and describes the 1459 edition. Its page metadata identifies the Korean page, and the page includes the PD-old-100 notice. Sejong died in 1450; the original work is therefore public domain in Brazil under Article 41 of Law 9.610/1998. The digital transcription is separately subject to Wikisource CC BY-SA 4.0, which is preserved. Because the source uses historical Middle Korean and archaic Hangul, the dataset must retain that historical label and must not present it as representative modern colloquial Korean. AI-assisted evidence review only; not independent human review or legal certification.",
+        "confidence": "high"
+      },
+      "expectedPageId": 1338,
+      "expectedRevisionId": 460083,
+      "expectedTranscriptionLicenseId": "cc-by-sa-4.0",
+      "additionalEvidenceUrls": [
+        "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm"
+      ]
+    },
+    {
+      "baseLanguage": "zh",
+      "languageTag": "zh",
+      "sourceEdition": "zh",
+      "pageTitle": "南遊記/01",
+      "title": "南遊記, first chapter (Ming-era original Chinese)",
+      "creator": "余象斗 (Ming dynasty)",
+      "workLicense": "public-domain",
+      "workLicenseEvidenceUrl": "https://zh.wikisource.org/wiki/南遊記",
+      "rightsReview": {
+        "status": "approved",
+        "reviewMethod": "assistant-ai-evidence-review",
+        "jurisdiction": "Brazil",
+        "reviewerReference": "assistant-ai",
+        "reviewedAt": "2026-12-15",
+        "evidenceUrl": "https://zh.wikisource.org/wiki/南遊記",
+        "evidenceReference": "The exact Chinese Wikisource work 南遊記 is a Ming-dynasty original attributed to 余象斗. The work and its chapter pages carry the PD-old-100 notice, and the chapter page is a Chinese-language wikitext source. The historical work is centuries older than Brazil's 70-year term under Law 9.610/1998 Article 41. The Wikisource transcription layer is separately CC BY-SA 4.0; attribution and share-alike are retained. Only the original Chinese chapter is included, not a modern translation. AI-assisted evidence review only; not independent human review or legal certification.",
+        "reviewBasis": "The pinned page 南遊記/01 contains the original Chinese chapter text; Wikisource page information confirms pageId 885057, Chinese page language, and a 25,481-byte wikitext page. The parent work is identified as a Ming-era work attributed to 余象斗 and is marked public domain by Wikisource. The historical work is far beyond the Brazilian 70-year post-mortem term in Article 41 of Law 9.610/1998. The transcription layer remains separately CC BY-SA 4.0 and attribution/share-alike are retained. No modern translation is imported. AI-assisted evidence review only; not independent human review or legal certification.",
+        "confidence": "high"
+      },
+      "expectedPageId": 885057,
+      "expectedRevisionId": 2371292,
+      "expectedTranscriptionLicenseId": "cc-by-sa-4.0",
+      "additionalEvidenceUrls": [
+        "https://zh.wikisource.org/wiki/南遊記/01",
+        "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm"
+      ]
+    },
+    {
+      "baseLanguage": "zh",
+      "languageTag": "zh",
+      "sourceEdition": "zh",
+      "pageTitle": "南遊記/02",
+      "title": "南遊記, second chapter (Ming-era original Chinese)",
+      "creator": "余象斗 (Ming dynasty)",
+      "workLicense": "public-domain",
+      "workLicenseEvidenceUrl": "https://zh.wikisource.org/wiki/南遊記",
+      "rightsReview": {
+        "status": "approved",
+        "reviewMethod": "assistant-ai-evidence-review",
+        "jurisdiction": "Brazil",
+        "reviewerReference": "assistant-ai",
+        "reviewedAt": "2026-12-15",
+        "evidenceUrl": "https://zh.wikisource.org/wiki/南遊記",
+        "evidenceReference": "The exact Chinese Wikisource work 南遊記 is a Ming-dynasty original attributed to 余象斗. The work and its chapter pages carry the PD-old-100 notice, and the chapter page is a Chinese-language wikitext source. The historical work is centuries older than Brazil's 70-year term under Law 9.610/1998 Article 41. The Wikisource transcription layer is separately CC BY-SA 4.0; attribution and share-alike are retained. Only the original Chinese chapter is included, not a modern translation. AI-assisted evidence review only; not independent human review or legal certification.",
+        "reviewBasis": "The pinned page 南遊記/02 contains the original Chinese chapter text; Wikisource page information confirms pageId 885058, Chinese page language, and a 39,496-byte wikitext page. The parent work is identified as a Ming-era work attributed to 余象斗 and is marked public domain by Wikisource. The historical work is far beyond the Brazilian 70-year post-mortem term in Article 41 of Law 9.610/1998. The transcription layer remains separately CC BY-SA 4.0 and attribution/share-alike are retained. No modern translation is imported. AI-assisted evidence review only; not independent human review or legal certification.",
+        "confidence": "high"
+      },
+      "expectedPageId": 885058,
+      "expectedRevisionId": 1543606,
+      "expectedTranscriptionLicenseId": "cc-by-sa-4.0",
+      "additionalEvidenceUrls": [
+        "https://zh.wikisource.org/wiki/南遊記/02",
+        "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm"
+      ]
     }
   ]
 }

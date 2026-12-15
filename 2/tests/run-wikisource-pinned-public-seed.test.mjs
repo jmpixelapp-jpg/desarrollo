@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -151,6 +151,7 @@ test("downloads every pinned page, prepares all languages and writes aggregate r
       progress: event => progressEvents.push(event),
       manifestPath,
       reportPath,
+      privateOutputRoot: join(directory, "private"),
       curlImpl: async url => {
         curlCalls.push(url);
         const page = pages.find(item => url === buildWikisourceBareUrl(item) || url === buildWikisourceRevisionHtmlUrl(item));
@@ -164,6 +165,9 @@ test("downloads every pinned page, prepares all languages and writes aggregate r
       sleepImpl: async ms => { delays.push(ms); },
       prepareImpl: async options => {
         prepareCalls += 1;
+        const preparedDirectory = join(options.outputRoot, "wikimedia-wikisource", options.datasetVersion);
+        await mkdir(preparedDirectory, { recursive: true });
+        await writeFile(join(preparedDirectory, "prepared-training.jsonl"), "prepared source text for test only\\n", { mode: 0o600 });
         for (const page of pages) {
           const bare = await options.fetchImpl(buildWikisourceBareUrl(page));
           const html = await options.fetchImpl(buildWikisourceRevisionHtmlUrl(page));
@@ -197,6 +201,9 @@ test("downloads every pinned page, prepares all languages and writes aggregate r
     assert.deepEqual(result.expectedByLanguage, { cs: 1, uk: 1 });
     assert.equal(result.report.pagesPrepared, 2);
     assert.equal(result.metadataSummary.length, 2);
+    assert.equal(await readFile(result.privateTextPath, "utf8"), "prepared source text for test only\\n");
+    assert.equal(await readFile(result.workflowCompatibilityPath, "utf8"), "prepared source text for test only\\n");
+    assert.notEqual(result.privateTextPath, result.workflowCompatibilityPath);
     const reportText = await readFile(reportPath, "utf8");
     assert.equal(reportText.includes("private source text"), false);
     assert.equal(JSON.parse(reportText).privacy.sourceTextIncluded, false);

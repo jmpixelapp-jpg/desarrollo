@@ -4,7 +4,7 @@
  * Downloads only exact approved revisions into the ephemeral runner, validates
  * page/revision/license pins, and publishes an aggregate-only report.
  */
-import { readFile, mkdir, writeFile } from "node:fs/promises";
+import { copyFile, lstat, readFile, mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -16,6 +16,7 @@ import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catal
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_MANIFEST = resolve(HERE, "../data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json");
 export const DEFAULT_REPORT = resolve(HERE, "../.private-training-corpus/wikisource-report.json");
+const LEGACY_WORKFLOW_DATASET_VERSION = "2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works";
 const MAX_METADATA_BYTES = 4 * 1024 * 1024;
 const MAX_HTML_BYTES = 64 * 1024 * 1024;
 const EDITION_CODE = /^[a-z]{2,3}$/u;
@@ -208,6 +209,7 @@ export function expectedLanguageCounts(manifest) {
 export async function runWikisourcePinnedPublicSeed({
   manifestPath = DEFAULT_MANIFEST,
   reportPath = DEFAULT_REPORT,
+  privateOutputRoot = resolve(".private-training-corpus"),
   curlImpl = defaultCurl,
   prepareImpl = prepareWikisourceTrainingCorpus,
   catalogLoader = loadArea2SourceCorpusTargetCatalog,
@@ -285,12 +287,25 @@ export async function runWikisourcePinnedPublicSeed({
   const report = await prepareImpl({
     manifestPath,
     datasetVersion: manifest.datasetVersion,
+    outputRoot: privateOutputRoot,
     minCodePoints: 120,
     delayMs: 0,
     maxPages: manifest.pages.length,
     catalog: await catalogLoader(),
     fetchImpl: createPinnedSnapshotFetch(snapshots)
   });
+
+  const privateTextPath = resolve(privateOutputRoot, "wikimedia-wikisource", manifest.datasetVersion, "prepared-training.jsonl");
+  let workflowCompatibilityPath = privateTextPath;
+  if (manifest.datasetVersion !== LEGACY_WORKFLOW_DATASET_VERSION) {
+    const legacyDirectory = resolve(privateOutputRoot, "wikimedia-wikisource", LEGACY_WORKFLOW_DATASET_VERSION);
+    workflowCompatibilityPath = resolve(legacyDirectory, "prepared-training.jsonl");
+    await mkdir(legacyDirectory, { recursive: true, mode: 0o700 });
+    const preparedInfo = await lstat(privateTextPath);
+    invariant(preparedInfo.isFile() && !preparedInfo.isSymbolicLink(),
+      "el corpus preparado no es un archivo regular privado.");
+    await copyFile(privateTextPath, workflowCompatibilityPath);
+  }
 
   const expectedByLanguage = expectedLanguageCounts(manifest);
   const expectedLanguageCount = Object.keys(expectedByLanguage).length;
@@ -311,7 +326,8 @@ export async function runWikisourcePinnedPublicSeed({
     report,
     metadataSummary,
     expectedByLanguage,
-    privateTextPath: resolve(".private-training-corpus/wikimedia-wikisource", manifest.datasetVersion, "prepared-training.jsonl")
+    privateTextPath,
+    workflowCompatibilityPath
   };
 }
 
@@ -334,6 +350,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     byLanguage: result.report.byLanguage,
     licenseCounts: result.report.licenseCounts,
     privateTextPath: result.privateTextPath,
+    workflowCompatibilityPath: result.workflowCompatibilityPath,
     metadataSummary: result.metadataSummary
   }, null, 2));
 }

@@ -393,6 +393,7 @@ export interface NarrativeNeuralMemoryWorkGroupedCrossValidation {
   readonly testUsedForSelection:false;
   readonly foldsRequested:number;
   readonly foldsEvaluated:number;
+  readonly foldsWithFeasibleThreshold:number;
   readonly workCount:number;
   readonly workCountByFold:readonly number[];
   readonly queryCountByFold:readonly number[];
@@ -444,15 +445,19 @@ export function evaluateNarrativeNeuralMemoryQueryDecisionByWorkCrossValidation(
     bucket.positive+=work.positive;bucket.negative+=work.negative;bucket.queries+=work.total;}
   const foldOfWork=new Map<string,number>();
   buckets.forEach((bucket,index)=>bucket.works.forEach(workId=>foldOfWork.set(workId,index)));
-  let tp=0,fp=0,fn=0,tn=0,foldsEvaluated=0;
+  let tp=0,fp=0,fn=0,foldsEvaluated=0,foldsWithFeasibleThreshold=0;
   for(let fold=0;fold<folds;fold++){
     const validation=rows.filter(row=>foldOfWork.get(row.workId)===fold);
     const fitting=rows.filter(row=>foldOfWork.get(row.workId)!==fold);
     if(validation.length===0||!validation.some(row=>row.answer)||!validation.some(row=>!row.answer)||
       !fitting.some(row=>row.answer)||!fitting.some(row=>!row.answer)){continue;}
     const threshold=selectNarrativeNeuralMemoryQueryDecision(fitting,minimumAnswerableRecall,minimumUnanswerableRecall);
-    if(threshold.status!=="feasible")continue;
+    // A fold with an infeasible calibration threshold is still evaluated using
+    // its diagnostic fallback. Keep feasibility separate from evaluation
+    // coverage so foldsEvaluated counts every held-out work group, not only
+    // the folds whose threshold happened to satisfy both recall floors.
     foldsEvaluated++;
+    if(threshold.status==="feasible")foldsWithFeasibleThreshold++;
     for(const row of validation){const predicted=row.probability>=threshold.noAnswerThreshold&&row.margin>=threshold.marginThreshold;
       if(row.answer){if(predicted)tp++;else fn++;}else{if(predicted)fp++;else tn++;}}
   }
@@ -461,13 +466,14 @@ export function evaluateNarrativeNeuralMemoryQueryDecisionByWorkCrossValidation(
   const positivePrecision=tp+fp?tp/(tp+fp):0,negativePrecision=tn+fn?tn/(tn+fn):0;
   const positiveF2=4*positivePrecision+answerableRecall?5*positivePrecision*answerableRecall/(4*positivePrecision+answerableRecall):0;
   const negativeF1=negativePrecision+noAnswerRecall?2*negativePrecision*noAnswerRecall/(negativePrecision+noAnswerRecall):0;
-  const constraintsSatisfied=foldsEvaluated===folds&&answerableQueries>0&&unanswerableQueries>0&&
+  const constraintsSatisfied=foldsEvaluated===folds&&foldsWithFeasibleThreshold===folds&&
+    answerableQueries>0&&unanswerableQueries>0&&
     answerableRecall>=minimumAnswerableRecall&&noAnswerRecall>=minimumUnanswerableRecall;
   const reason=workEntries.length<folds?"insufficient-work-groups" as const:
-    foldsEvaluated!==folds?"fold-threshold-infeasible" as const:
+    foldsEvaluated!==folds||foldsWithFeasibleThreshold!==folds?"fold-threshold-infeasible" as const:
     !constraintsSatisfied?"out-of-fold-recall-floor-not-met" as const:"none" as const;
   return Object.freeze({status:constraintsSatisfied?"feasible":"infeasible-diagnostic-only",
-    selectionSplit:"calibration",testUsedForSelection:false,foldsRequested:folds,foldsEvaluated,
+    selectionSplit:"calibration",testUsedForSelection:false,foldsRequested:folds,foldsEvaluated,foldsWithFeasibleThreshold,
     workCount:workEntries.length,workCountByFold:Object.freeze(buckets.map(bucket=>bucket.works.length)),
     queryCountByFold:Object.freeze(buckets.map(bucket=>bucket.queries)),queries:answerableQueries+unanswerableQueries,
     answerableQueries,unanswerableQueries,minimumAnswerableRecall,minimumUnanswerableRecall,

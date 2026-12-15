@@ -190,6 +190,8 @@ export function trainNarrativeNeuralJointMemory(
     for(const fragment of record.fragments){
       const sourceWorkId=fragment.sourceWorkId??record.workId;
       const sourceSplit=fragment.sourceSplit??record.split;
+      invariant(sourceSplit===record.split,
+        "Los fragmentos de memoria deben pertenecer a su partición.");
       invariant(sourceWorkId!==record.workId||fragment.sequenceIndex<record.query.sequenceIndex,
         "Los fragmentos de la misma obra deben ser anteriores a la consulta.");
       const knownSourceSplit=workSplits.get(sourceWorkId);

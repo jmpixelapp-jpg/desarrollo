@@ -171,7 +171,18 @@ const candidateContextSamplingProfiles=contextSamplingExperimentEligible
       {name:"global-plus-recent-v2",priorContextSamplingStrategy:"global-plus-recent-v2"}
     ]
   : [{name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"}];
-const candidateEpochs=candidateContextSamplingProfiles.map(()=>2);
+// Compare conservative and stronger inverse-frequency weighting on the same
+// train/calibration split and seed. Candidate choice is calibration-only; the
+// untouched evaluation partition is never used to tune the exponent.
+const candidateClassLossWeightExponents=[0.5,0.85];
+const candidateTrainingProfiles=candidateContextSamplingProfiles.flatMap(profile=>
+  candidateClassLossWeightExponents.map(exponent=>({
+    ...profile,
+    name:profile.name+"-class-weight-"+exponent,
+    classLossWeightExponent:exponent
+  }))
+);
+const candidateEpochs=candidateTrainingProfiles.map(()=>2);
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   trainingExamples:trainingForModel.length,
@@ -182,9 +193,9 @@ const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   targetMaxTokens:96,
   minimumMaxTokens:32
 });
-const configs=candidateContextSamplingProfiles.map((profile,index)=>({
+const configs=candidateTrainingProfiles.map((profile,index)=>({
   tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:0.025,
-  seed:3012026,gradientClipNorm:1000,classLossWeightExponent:0.5,
+  seed:3012026,gradientClipNorm:1000,classLossWeightExponent:profile.classLossWeightExponent,
   priorContextSamplingStrategy:profile.priorContextSamplingStrategy,
   ...(profile.classLossWeightExponentByTask
     ? {classLossWeightExponentByTask:profile.classLossWeightExponentByTask} : {})
@@ -240,7 +251,8 @@ const discriminationByTask = evaluation => Object.fromEntries(tasks.map(task => 
 const calibrationDiscriminationByTask=discriminationByTask(thresholdFitCalibrationMetrics);
 const evaluationDiscriminationByTask=discriminationByTask(metrics);
 const contextSamplingAblationTestByCandidate=candidateTestMetrics.map(candidate=>({
-  name:candidate.config.priorContextSamplingStrategy,
+  name:candidate.config.priorContextSamplingStrategy+"-class-weight-"+candidate.config.classLossWeightExponent,
+  classLossWeightExponent:candidate.config.classLossWeightExponent,
   selectedByCalibration:candidate.engine===engine,
   priorContextSamplingStrategy:candidate.config.priorContextSamplingStrategy,
   calibrationScore:candidate.calibrationScore,
@@ -477,7 +489,7 @@ const report={
   evaluationDocuments:new Set(evaluation.map(x=>x.provenance.workId)).size,
   trainingExamples:trainingForModel.length,trainingExamplesOriginal:training.length,weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,modelConsumedTrainingExamples:model.training.examplesSeen,augmentedLabelExampleCount,weakEvidenceWindowsByTask:weakEvidenceAugmentation.byTask,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
   calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
-  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateCount:candidateEpochs.length,candidateEpochs,candidateContextSamplingProfiles,contextSamplingAblation:"recent-tail-v1-vs-global-plus-recent-v2",windowPolicy:"preserve-96-token-current-context-and-cover-distant-plus-recent-history"},
+  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateCount:candidateEpochs.length,candidateEpochs,candidateContextSamplingProfiles,candidateTrainingProfiles,contextSamplingAblation:"recent-tail-v1-vs-global-plus-recent-v2",windowPolicy:"preserve-96-token-current-context-and-cover-distant-plus-recent-history"},
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,
   positiveClassSupportByTask,positiveClassSupportByTaskLanguageVariant,calibrationPositiveSupportReadyByTask,calibrationMinimumPositiveSupport:5,
   calibrationDiscriminationByTask,evaluationDiscriminationByTask,trainingLoss:model.training.finalTrainingLoss,

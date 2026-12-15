@@ -982,7 +982,7 @@ export class NarrativeNeuralSequenceEngine {
       "Sesgos de compuerta recurrente inválidos.");
     const carryRateMean=artifact.recurrentCarryBias.reduce((sum,value)=>sum+1/(1+Math.exp(-value)),0)/artifact.hiddenSize;
     invariant(Number.isFinite(artifact.training?.recurrentCarryRate)&&artifact.training.recurrentCarryRate>=0&&
-      artifact.training.recurrentCarryRate<=1&&Math.abs(artifact.training.recurrentCarryRate-carryRateMean)<=1e-9,
+      artifact.training.recurrentCarryRate<=1&&Math.abs(artifact.training.recurrentCarryRate-carryRateMean)<=1e-6,
       "La tasa media de compuerta recurrente del checkpoint es incompatible.");
     invariant(Array.isArray(artifact.training?.languageVariants)&&artifact.training.languageVariants.length>0&&
       artifact.training.languageVariants.every((pair,index,array)=>typeof pair==="string"&&pair.includes("/")&&

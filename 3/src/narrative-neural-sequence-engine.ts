@@ -53,7 +53,14 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   // all-negative classifier despite available positive calibration evidence.
   const thresholds = [...new Set([0, 0.5, 1, ...rows.map(row => row.probability)])]
     .sort((a, b) => a - b);
+  const totalWeight = rows.reduce((sum, row) => sum + (row.weight ?? 1), 0);
+  const positiveWeight = rows.reduce((sum, row) => sum + (row.positive ? (row.weight ?? 1) : 0), 0);
+  const weightedPositivePrevalence = positiveWeight / totalWeight;
+  const minimumPrecision = 1.5 * weightedPositivePrevalence;
   let bestThreshold = 0.5, bestScore = -1, bestF2 = -1, bestBalanced = -1, bestMacroF1 = -1, bestPrecision = -1;
+  let bestEligibleThreshold: number | undefined;
+  let bestEligibleScore = -1, bestEligibleF2 = -1, bestEligibleBalanced = -1;
+  let bestEligibleMacroF1 = -1, bestEligiblePrecision = -1;
   for (const threshold of thresholds) {
     let tp = 0, fp = 0, tn = 0, fn = 0;
     for (const row of rows) {
@@ -81,6 +88,27 @@ export function selectNarrativeNeuralRecallAwareThreshold(
     // component. F2 breaks ties and nudges recall, but cannot justify flooding
     // the model with positives when precision collapses to base prevalence.
     const score = 0.55 * macroF1 + 0.35 * balancedAccuracy + 0.10 * f2Positive;
+    // Prefer thresholds that satisfy the same precision-enrichment floor as
+    // the engineering gate, using calibration labels only. If no threshold
+    // can satisfy it, retain the unconstrained best calibration threshold;
+    // the downstream acceptance gate still decides whether the model passes.
+    const precisionEligible = precisionPositive >= minimumPrecision && balancedAccuracy > 0.5;
+    if (precisionEligible && (score > bestEligibleScore + 1e-12 ||
+        (Math.abs(score - bestEligibleScore) <= 1e-12 && macroF1 > bestEligibleMacroF1 + 1e-12) ||
+        (Math.abs(score - bestEligibleScore) <= 1e-12 && Math.abs(macroF1 - bestEligibleMacroF1) <= 1e-12 &&
+          balancedAccuracy > bestEligibleBalanced + 1e-12) ||
+        (Math.abs(score - bestEligibleScore) <= 1e-12 && Math.abs(macroF1 - bestEligibleMacroF1) <= 1e-12 &&
+          Math.abs(balancedAccuracy - bestEligibleBalanced) <= 1e-12 && f2Positive > bestEligibleF2 + 1e-12) ||
+        (Math.abs(score - bestEligibleScore) <= 1e-12 && Math.abs(macroF1 - bestEligibleMacroF1) <= 1e-12 &&
+          Math.abs(balancedAccuracy - bestEligibleBalanced) <= 1e-12 &&
+          Math.abs(f2Positive - bestEligibleF2) <= 1e-12 && precisionPositive > bestEligiblePrecision + 1e-12))) {
+      bestEligibleThreshold = threshold;
+      bestEligibleScore = score;
+      bestEligibleF2 = f2Positive;
+      bestEligibleBalanced = balancedAccuracy;
+      bestEligibleMacroF1 = macroF1;
+      bestEligiblePrecision = precisionPositive;
+    }
     if (score > bestScore + 1e-12 ||
         (Math.abs(score - bestScore) <= 1e-12 && macroF1 > bestMacroF1 + 1e-12) ||
         (Math.abs(score - bestScore) <= 1e-12 && Math.abs(macroF1 - bestMacroF1) <= 1e-12 &&
@@ -103,7 +131,7 @@ export function selectNarrativeNeuralRecallAwareThreshold(
       bestPrecision = precisionPositive;
     }
   }
-  return bestThreshold;
+  return bestEligibleThreshold ?? bestThreshold;
 }
 
 export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-input-gated-elman-rnn-bptt-multitask-v5" as const;

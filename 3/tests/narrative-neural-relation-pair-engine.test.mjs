@@ -119,3 +119,15 @@ test("rejects an evaluation work that was already used for training",()=>{
     "train-cause-0","test")];
   assert.throws(()=>engine.evaluate(leaked,"evaluation"),/Fuga de obra/u);
 });
+
+test("relation tokenizer respects Turkish and Azerbaijani dotted-I casing",()=>{
+  const {segmentNarrativeRelationWords}=require("../dist/narrative-neural-relation-pair-engine.js");
+  assert.deepEqual(segmentNarrativeRelationWords("IĞDIR İZMİR","tr-TR"),["ığdır","izmir"]);
+  assert.deepEqual(segmentNarrativeRelationWords("IĞDIR İZMİR","az-Latn-AZ"),["ığdır","izmir"]);
+});
+
+test("relation tokenizer uses deterministic Unicode fallback for invalid locales",()=>{
+  const {segmentNarrativeRelationWords}=require("../dist/narrative-neural-relation-pair-engine.js");
+  assert.deepEqual(segmentNarrativeRelationWords("MARA recuerda la llave","not_a_valid_locale"),
+    segmentNarrativeRelationWords("MARA recuerda la llave","und"));
+});

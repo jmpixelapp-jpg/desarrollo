@@ -257,3 +257,15 @@ Este resultado acredita entrenamiento experimental real con consumo de tres fuen
 - Tatoeba aporta documentos en 20 idiomas base: 5 clasificados con volumen de entrenamiento provisional, 15 con volumen bajo y 10 ausentes. Por tanto, el trabajo de cobertura multifuente sigue abierto.
 - La integración exitosa valida el cambio y los contratos; **no es una nueva ejecución de entrenamiento** y no mide todavía el incremento de muestras Tatoeba realmente consumidas por el optimizador. No se atribuye mejora de perplexity ni de calidad sin ese recibo.
 - El workflow específico `DATA-30 autoregressive neural LM smoke training` no se disparó en esta tanda: el cambio de documentación no satisface sus filtros de rutas y no existe acción de despacho manual disponible en la conexión actual. Se requiere un push futuro que toque una ruta declarada por ese workflow para obtener esa medición.
+
+## Validación de integración posterior — 2026-12-15
+
+- [Area 2-3 narrative integration #49510481456](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49510481456): **success**. El job `Verify Folder 2 producers and Folder 3 consumers` terminó correctamente.
+- [Cross-area contract integration #49510481373](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49510481373): permanecía **pending** en la consulta; no se atribuye resultado.
+- La ejecución exitosa valida los contratos y las pruebas de integración de esta ruta, pero no ejecuta ni sustituye el entrenamiento autoregresivo externo.
+- El ajuste Tatoeba `sampleLimit: 32` ya está presente en el entrenador y su regresión está cubierta por tests. Sigue pendiente medir en un nuevo recibo cuántas muestras adicionales llegan realmente al modelo de caracteres y si mejora el held-out fijo.
+- La inspección del entrenador confirma límites separados para los optimizadores BPE-MLP y BPE Transformer (`maxSamples: 48.000`, límites por documento/locale/idioma) y guardas que exigen contribución de Tatoeba/Wikisource cuando ambas fuentes se admiten. No se cambia el presupuesto sin un experimento emparejado: elevar cuotas a ciegas podría reducir el equilibrio o empeorar la métrica reservada.
+
+### Próximo experimento necesario
+
+Disparar una ejecución del workflow de entrenamiento mediante un cambio funcional dentro de `2/` que coincida con sus filtros de rutas; registrar los recibos separados de caracteres, BPE-MLP y Transformer; comparar consumo por fuente/idioma/variante y held-out con el baseline del 2026-12-15. Si el workflow no se dispara, documentar el filtro concreto y no presentar la validación de integración como entrenamiento.

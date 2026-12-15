@@ -449,3 +449,51 @@ test("DATA-30 BPE checkpoints reject changed source text, tokenizer or optimizer
     ...options, checkpointId: "bpe-mlp-fingerprint-test", resumeCheckpoint: checkpoint
   }), /no coincide/u);
 });
+
+
+test("DATA-30 epoch checkpoints resume bit-for-bit and reject a changed training corpus", () => {
+  const train = [
+    { language: "en", variant: "en", text: "The archivist reads a letter and records the discovery. ".repeat(50), split: "train", sourceId: "fixture-owned" },
+    { language: "es", variant: "es", text: "La archivera lee una carta y registra el descubrimiento. ".repeat(50), split: "train", sourceId: "fixture-owned" },
+    { language: "zh", variant: "zh", text: "档案管理员阅读信件并记录发现。".repeat(50), split: "train", sourceId: "fixture-owned" },
+    { language: "ko", variant: "ko", text: "기록관은 편지를 읽고 발견 내용을 기록한다. ".repeat(50), split: "train", sourceId: "fixture-owned" }
+  ];
+  const tokenizer = trainMultilingualSubwordTokenizer(train, {
+    maxVocabulary: 400, maxMergeOperations: 8, minPairFrequency: 2
+  });
+  const common = {
+    embeddingSize: 4, hiddenSize: 8, contextLength: 3,
+    learningRate: 0.015, maxSamples: 256, perDocumentLimit: 32,
+    perLocaleSampleLimit: 64, perLanguageSampleLimit: 128, seed: 30121526
+  };
+  for (const [trainModel, learningRate] of [
+    [trainNeuralSubwordLanguageModel, 0.02],
+    [trainNeuralSubwordTransformer, 0.01]
+  ]) {
+    const options = { ...common, learningRate };
+    const uninterrupted = trainModel(tokenizer, train, { ...options, epochs: 2 });
+    let checkpoint;
+    const firstEpoch = trainModel(tokenizer, train, {
+      ...options, epochs: 1, checkpointId: "resume-equivalence",
+      onEpochCheckpoint: value => { checkpoint = value; }
+    });
+    assert.equal(firstEpoch.training.completedEpochs, 1);
+    assert.equal(checkpoint.nextEpoch, 1);
+    const resumed = trainModel(tokenizer, train, {
+      ...options, epochs: 2, checkpointId: "resume-equivalence",
+      resumeCheckpoint: checkpoint
+    });
+    for (const key of ["embeddings", "inputWeights", "inputBias", "outputWeights", "outputBias",
+      "positionEmbeddings", "queryWeights", "keyWeights", "valueWeights",
+      "feedForwardIn", "feedForwardBias", "feedForwardOut", "feedForwardOutBias"]) {
+      if (uninterrupted[key] !== undefined) assert.deepEqual(resumed[key], uninterrupted[key], key);
+    }
+    assert.deepEqual(resumed.training.lossByEpoch, uninterrupted.training.lossByEpoch);
+    const changedCorpus = train.map((document, index) => index === 0
+      ? { ...document, text: document.text + " changed" } : document);
+    assert.throws(() => trainModel(tokenizer, changedCorpus, {
+      ...options, epochs: 2, checkpointId: "resume-equivalence",
+      resumeCheckpoint: checkpoint
+    }), /no coincide con el corpus/u);
+  }
+});

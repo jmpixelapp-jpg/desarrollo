@@ -83,6 +83,17 @@ export function diagnoseNarrativeNeuralTask(
     !unitInterval(metrics.balancedAccuracy)){
     throw new TypeError("Las métricas de diagnóstico neuronal deben ser finitas y estar dentro de sus rangos.");
   }
+  const expectedPrevalence=metrics.positiveSupport/metrics.examples;
+  const expectedPositiveF1=metrics.positivePrecision+metrics.positiveRecall===0?0:
+    2*metrics.positivePrecision*metrics.positiveRecall/
+      (metrics.positivePrecision+metrics.positiveRecall);
+  // The diagnostic consumes aggregate metrics emitted by multiple runners.
+  // Validate the internal arithmetic as well as each field's range, so a
+  // malformed report cannot manufacture a positive-lift or significance claim.
+  if(Math.abs(metrics.positivePrevalence-expectedPrevalence)>1e-6||
+    Math.abs(metrics.positiveF1-expectedPositiveF1)>1e-6){
+    throw new TypeError("La prevalencia o F1 positivo no concuerda con el soporte y las métricas de clase.");
+  }
   const negativeSupport=metrics.examples-metrics.positiveSupport;
   const negativeRecall=2*metrics.balancedAccuracy-metrics.positiveRecall;
   if(negativeRecall < -1e-9 || negativeRecall > 1+1e-9){

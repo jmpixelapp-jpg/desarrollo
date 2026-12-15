@@ -235,7 +235,7 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
     // A locale-level ceiling alone gives languages with many registered variants
     // more optimizer updates. Split one shared base-language budget over that
     // language's exact variants, then interleave the variants before moving on.
-    // v4 keeps its per-locale source-family interleaving from the stage above.
+    // v4 keeps per-locale family interleaving; v5-v8 pool each family across exact locales before applying the language cap.
     const localesByLanguage = new Map();
     for (const locale of localeSamples.keys()) {
       const language = locale.slice(0, locale.indexOf("/"));
@@ -252,7 +252,8 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit, contextLeng
       const interleaved = [];
       if (strategy === "round-robin-by-base-language-and-source-family-across-variants-v5" ||
           strategy === "round-robin-by-base-language-family-with-available-sample-cap-v6" ||
-        strategy === "round-robin-by-base-language-family-weighted-1-to-9-v7") {
+          strategy === "round-robin-by-base-language-family-weighted-1-to-9-v7" ||
+          strategy === "round-robin-by-exact-locale-family-available-sample-cap-v8") {
         // Keep a useful ceiling per exact locale and family, but do not divide
         // the language budget by every regional tag before source families are
         // pooled. An external feed may exist only on the base-language tag.

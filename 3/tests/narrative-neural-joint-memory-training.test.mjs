@@ -362,6 +362,14 @@ test("project-original weak retrieval updates the recurrent encoder only with ex
   assert.equal(result.report.finalNoAnswerThreshold,retrievalArtifact.noAnswerThreshold);
   assert.ok(Number.isFinite(result.report.baselineNoAnswerThreshold));
   assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
+  assert.equal(result.report.marginAblation.signal,"top1-minus-top2-score");
+  assert.equal(result.report.marginAblation.runtimeBehaviorChanged,false);
+  assert.equal(result.report.marginAblation.promotionIndependent,true);
+  assert.equal(result.report.marginAblation.promotion.source,"calibration-only");
+  for(const metric of ["queryAccuracy","balancedAccuracy","answerableRecall","noAnswerRecall"]){
+    assert.ok(result.report.marginAblation.candidateTest[metric]>=0&&result.report.marginAblation.candidateTest[metric]<=1);
+    assert.ok(Number.isFinite(result.report.marginAblation.pairedTestDelta[metric]));
+  }
 });
 test("project-original weak memory cannot escape the DATA-77 internal provenance gate",()=>{
   const records=[

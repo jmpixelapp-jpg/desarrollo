@@ -35,6 +35,7 @@ export function deriveLegacyWikisourceWorkSplitLock(preparedRecords, legacyManif
   for (const record of oldRecords) {
     record.datasetVersion = legacyManifest.datasetVersion;
     record.preferredCalibrationWorkId = null;
+    record.additionalCalibrationWorkIds = [];
     record.preassignedSplit = null;
     record.workTitle = null;
     record.chapterOrder = null;

@@ -5,7 +5,7 @@
  * No Area 3 runtime, contract, source bridge or external text is imported.
  */
 import { createHash } from "node:crypto";
-import { chmod, lstat, mkdir, mkdtemp, readFile, readdir, realpath, writeFile } from "node:fs/promises";
+import { chmod, lstat, mkdir, readFile, readdir, realpath, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
@@ -67,7 +67,26 @@ function summarizeSplit(rows){const langs={},tags={};for(const d of rows){langs[
   documentsByLanguage:Object.fromEntries(Object.entries(langs).sort()),documentsByVariant:Object.fromEntries(Object.entries(tags).sort())};}
 function summarizeMetric(m){const keys=["samples","crossEntropy","perplexity","nextTokenAccuracy","unknownTargets","targetUtf8Bytes","bitsPerByte"];
  return Object.fromEntries(keys.filter(k=>m[k]!==undefined).map(k=>[k,m[k]]));}
-async function privateOutput(requested,root){const auto=!requested,path=auto?await mkdtemp(join(tmpdir(),"data30-neural-motor-")):resolve(requested);
+function assertConsumedTrainingCoverage(training,label,targetCatalog){
+ const languages=Object.keys(training.samplesByLanguage??{}),locales=Object.keys(training.samplesByLocale??{});
+ const expectedLanguages=[...targetCatalog.packages.keys()].sort(),expectedLocales=targetCatalog.targets.map(item=>item.baseLanguage+"/"+item.languageTag).sort();
+ invariant(languages.length===30&&languages.slice().sort().every((value,index)=>value===expectedLanguages[index]),
+  label+" consumed a base-language set different from the exact DATA-30 registry.");
+ invariant(locales.length===97&&locales.slice().sort().every((value,index)=>value===expectedLocales[index]),
+  label+" consumed a locale set different from the exact 97-variant registry.");
+ const languageCounts=Object.values(training.samplesByLanguage),localeCounts=Object.values(training.samplesByLocale);
+ invariant([...languageCounts,...localeCounts].every(count=>Number.isSafeInteger(count)&&count>0),
+  label+" contains a non-integer, zero or invalid consumed-sample counter.");
+ const minimum=Math.min(...languageCounts),maximum=Math.max(...languageCounts);
+ invariant(minimum===maximum,label+" produced unequal base-language sample counts ("+minimum+".."+maximum+").");
+ const consumedTotal=languageCounts.reduce((sum,count)=>sum+count,0);
+ invariant(Number.isSafeInteger(training.samples)&&consumedTotal===training.samples&&
+  localeCounts.reduce((sum,count)=>sum+count,0)===training.samples,
+  label+" sample counters do not reconcile to the model's actual consumed sample total.");
+ return {samplesPerLanguage:minimum,minimumSamplesPerVariant:Math.min(...localeCounts),
+  maximumSamplesPerVariant:Math.max(...localeCounts),reconciledConsumedSamples:consumedTotal};
+}
+async function privateOutput(requested,root){const auto=!requested,path=resolve(requested??process.env.DATA30_NEURAL_ARTIFACT_DIR??join(tmpdir(),"data30-neural-motor"));
  await mkdir(path,{recursive:true,mode:0o700});await chmod(path,0o700);const info=await lstat(path);
  invariant(!info.isSymbolicLink()&&info.isDirectory(),"artifact output must be a real private directory.");
  const actual=await realpath(path);invariant(!within(resolve(root),actual),"neural artifacts must stay outside the repository.");
@@ -83,15 +102,24 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
  const out=await privateOutput(outputDirectory??process.env.DATA30_NEURAL_ARTIFACT_DIR,root);
  const opts={
   tokenizer:{maxVocabulary:768,maxMergeOperations:128,minPairFrequency:2,...(trainingOptions.tokenizer??{})},
-  mlp:{embeddingSize:8,hiddenSize:16,contextLength:4,epochs:1,learningRate:0.025,maxSamples:1600,
+  mlp:{embeddingSize:8,hiddenSize:16,contextLength:4,epochs:4,learningRate:0.025,maxSamples:1600,
    perDocumentLimit:16,perLocaleSampleLimit:24,perLanguageSampleLimit:120,seed:30121501,...(trainingOptions.mlp??{})},
-  transformer:{embeddingSize:8,hiddenSize:16,contextLength:4,epochs:1,learningRate:0.015,maxSamples:1200,
+  transformer:{embeddingSize:8,hiddenSize:16,contextLength:4,epochs:4,learningRate:0.015,maxSamples:1200,
    perDocumentLimit:12,perLocaleSampleLimit:20,perLanguageSampleLimit:100,seed:30121502,...(trainingOptions.transformer??{})},
   evaluation:{maxSamples:6000,perDocumentLimit:8,perLocaleSampleLimit:64,perLanguageSampleLimit:300,...(trainingOptions.evaluation??{})}
  };
  const tokenizer=trainMultilingualSubwordTokenizer(train,opts.tokenizer);
  invariant(tokenizer.training.observedLanguages.length===30&&tokenizer.training.observedVariants.length===97,"BPE tokenizer did not observe all 30/97 targets.");
- const mlp=trainNeuralSubwordLanguageModel(tokenizer,train,opts.mlp),transformer=trainNeuralSubwordTransformer(tokenizer,train,opts.transformer);
+ const store=createNeuralTrainingCheckpointStore(out.path);
+ const mlpCheckpointId="data30-owned-subword-mlp",transformerCheckpointId="data30-owned-subword-transformer";
+ const mlp=trainNeuralSubwordLanguageModel(tokenizer,train,{...opts.mlp,checkpointId:mlpCheckpointId,
+  resumeCheckpoint:store.load(mlpCheckpointId),
+  onEpochCheckpoint:checkpoint=>store.save(mlpCheckpointId,checkpoint)});
+ const transformer=trainNeuralSubwordTransformer(tokenizer,train,{...opts.transformer,checkpointId:transformerCheckpointId,
+  resumeCheckpoint:store.load(transformerCheckpointId),
+  onEpochCheckpoint:checkpoint=>store.save(transformerCheckpointId,checkpoint)});
+ const mlpConsumption=assertConsumedTrainingCoverage(mlp.training,"DATA-30 subword MLP",targets);
+ const transformerConsumption=assertConsumedTrainingCoverage(transformer.training,"DATA-30 subword Transformer",targets);
  const mlpVal=evaluateNeuralSubwordLanguageModel(tokenizer,mlp,validation,opts.evaluation),mlpTest=evaluateNeuralSubwordLanguageModel(tokenizer,mlp,testDocs,opts.evaluation);
  const trVal=evaluateNeuralSubwordTransformer(tokenizer,transformer,validation,opts.evaluation),trTest=evaluateNeuralSubwordTransformer(tokenizer,transformer,testDocs,opts.evaluation);
  const byLang=evaluateNeuralSubwordTransformerGroups(tokenizer,transformer,testDocs,x=>x.language,{maxSamplesPerGroup:128,perDocumentLimit:8});
@@ -102,7 +130,6 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
   const prompt=Array.from(d.text).slice(0,20).join(""),generated=generateNeuralSubwordTransformerText(tokenizer,transformer,prompt,{maxTokens:8,temperature:0.85,seed:30121503});
   invariant(generated.startsWith(prompt),"Transformer inference did not preserve prompt for "+language);
   generation.push({language,promptCodepoints:Array.from(prompt).length,generatedSuffixCodepoints:Array.from(generated.slice(prompt.length)).length});}
- const store=createNeuralTrainingCheckpointStore(out.path);
  const mlpSaved=store.save("data30-subword-mlp",JSON.parse(serializeNeuralSubwordLanguageModel(mlp)));
  const transformerSaved=store.save("data30-subword-transformer",JSON.parse(serializeNeuralSubwordTransformer(transformer)));
  const tokenizerText=JSON.stringify(tokenizer),tokenizerHash=sha256(tokenizerText);
@@ -112,13 +139,14 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
   sourceData:{datasetId:DATASET_ID,documentCount:source.length,authorshipClass:AUTHORSHIP_CLASS,humanAuthored:false,thirdPartyContentUsed:false,translationSourceCount:0,goldStatus:"not-gold"},
   trainingPolicy:{trainingSources:[DATASET_ID],externalSourcesUsed:[],rawTextPublished:false,humanGold:false,productionEligible:false,
    data30OwnedCorpusEffect:"none; this run trains an experimental model checkpoint only"},
+  checkpointPolicy:{enabled:true,storage:"private-outside-repository",saveFrequency:"after-each-completed-epoch",resumeRequiresMatchingCorpusTokenizerAndConfiguration:true,defaultEpochs:4},
   targetCoverage:{baseLanguageCount:30,exactVariantTagCount:97,train:summarizeSplit(trainRows),validation:summarizeSplit(validationRows),test:summarizeSplit(testRows)},
   tokenizer:{format:tokenizer.format,version:tokenizer.version,vocabularySize:tokenizer.vocabulary.length,mergeOperations:tokenizer.merges.length,
    training:tokenizer.training,artifact:{file:"data30-tokenizer.json",sha256:tokenizerHash,bytes:Buffer.byteLength(tokenizerText+"\n","utf8")}},
   models:{
-   subwordMlp:{format:mlp.format,version:mlp.version,architecture:mlp.architecture,training:mlp.training,validation:summarizeMetric(mlpVal),test:summarizeMetric(mlpTest),
+   subwordMlp:{format:mlp.format,version:mlp.version,architecture:mlp.architecture,training:mlp.training,consumptionBalance:mlpConsumption,validation:summarizeMetric(mlpVal),test:summarizeMetric(mlpTest),
     checkpoint:{file:"data30-subword-mlp.json",...mlpSaved}},
-   subwordTransformer:{format:transformer.format,version:transformer.version,architecture:transformer.architecture,training:transformer.training,
+   subwordTransformer:{format:transformer.format,version:transformer.version,architecture:transformer.architecture,training:transformer.training,consumptionBalance:transformerConsumption,
     validation:summarizeMetric(trVal),test:summarizeMetric(trTest),
     testByLanguage:Object.fromEntries(Object.entries(byLang).map(([k,v])=>[k,summarizeMetric(v)])),
     testByVariant:Object.fromEntries(Object.entries(byVariant).map(([k,v])=>[k,summarizeMetric(v)])),

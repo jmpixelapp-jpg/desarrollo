@@ -86,3 +86,21 @@ test("counts Wikisource chapter subpages as one work, not independent works", ()
   assert.equal(report.belowMinimumWorksLanguages.length, 30);
   assert.match(report.workGrouping, /subpages\/chapters count as one work/u);
 });
+
+
+test("committed Wikisource balance receipt matches the pinned real manifest", async () => {
+  const manifest = JSON.parse(await (await import("node:fs/promises")).readFile(
+    new URL("../data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json", import.meta.url), "utf8"
+  ));
+  const committed = JSON.parse(await (await import("node:fs/promises")).readFile(
+    new URL("../reports/wikisource-manifest-language-balance.json", import.meta.url), "utf8"
+  ));
+  const audited = auditWikisourceManifestBalance(manifest, { expectedBaseLanguages: languages });
+  assert.deepEqual(committed, audited);
+  assert.equal(audited.pageCount, 50);
+  assert.equal(audited.uniqueWorkCount, 39);
+  assert.equal(audited.representedBaseLanguageCount, 30);
+  assert.equal(audited.belowMinimumBaseLanguages.length, 20);
+  assert.equal(audited.belowMinimumWorksLanguages.length, 22);
+  assert.equal(audited.trainingAuthorization, false);
+});

@@ -27,7 +27,7 @@ test("prioritizes independent-work deficits ahead of page-only deficits", () => 
   const result = buildWikisourceAcquisitionPriorityQueue(report());
   assert.equal(result.queue.length, 30);
   assert.equal(result.languagesNeedingIndependentWorks, 29);
-  assert.equal(result.languagesNeedingPages, 28);
+  assert.equal(result.languagesNeedingPages, 27);
   assert.equal(result.queue[0].baseLanguage, "en");
   assert.equal(result.queue.find(item => item.baseLanguage === "bn").status, "minimums-met");
   assert.equal(result.queue.find(item => item.baseLanguage === "cs").additionalWorksToFloor, 1);

@@ -338,6 +338,22 @@ test("blocks external examples regardless of claimed license or rights metadata"
     {allowSyntheticTestData:true}),/bloquea corpus externos en entrenamiento, calibración y evaluación/u);
 });
 
+test("blocks external corpus at calibration and evaluation entry points too",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:551
+  });
+  const externalCalibration={...calibration[0],provenance:{...calibration[0].provenance,
+    origin:"external-corpus",licenseId:"CC0-1.0",rightsVerified:true,
+    rightsEvidenceUrl:"https://example.org/rights"}};
+  const externalEvaluation={...holdout[0],provenance:{...holdout[0].provenance,
+    origin:"external-corpus",licenseId:"CC0-1.0",rightsVerified:true,
+    rightsEvidenceUrl:"https://example.org/rights"}};
+  assert.throws(()=>model.calibrateDecisionThresholds([externalCalibration]),
+    /bloquea corpus externos en entrenamiento, calibración y evaluación/u);
+  assert.throws(()=>model.evaluate([externalEvaluation]),
+    /bloquea corpus externos en entrenamiento, calibración y evaluación/u);
+});
+
 test("samples tokens across the beginning, middle and end of long narrative documents",()=>{
   const text=Array.from({length:200},(_,i)=>"token"+i).join(" ");
   const sampled=sampleNarrativeSequenceTokens(text,8);

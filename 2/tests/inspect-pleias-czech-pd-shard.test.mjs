@@ -81,6 +81,15 @@ test("Czech-PD inspector pins immutable URL and requests metadata columns only",
   assert.equal(report.metadataSample.rowsBefore1884, 1);
 });
 
+test("Czech-PD inspector rejects mutable revisions before any network request", async () => {
+  let networkCalled = false;
+  await assert.rejects(inspectCzechPdShard({
+    revision: "main",
+    fetchImpl: async () => { networkCalled = true; throw new Error("network should not run"); }
+  }), /revisión.*inmutable/u);
+  assert.equal(networkCalled, false);
+});
+
 test("Czech-PD inspector rejects unexpected host redirects and oversized samples", async () => {
   await assert.rejects(inspectCzechPdShard({
     sampleRows: 2001,

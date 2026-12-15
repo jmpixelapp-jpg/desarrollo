@@ -119,3 +119,9 @@ test("rejects an evaluation work that was already used for training",()=>{
     "train-cause-0","test")];
   assert.throws(()=>engine.evaluate(leaked,"evaluation"),/Fuga de obra/u);
 });
+
+test("rejects external-corpus examples in the neural engine under current policy",()=>{
+  const rows=trainingRows();
+  rows[0]={...rows[0],provenance:{...rows[0].provenance,origin:"external-corpus"}};
+  assert.throws(()=>NarrativeNeuralRelationPairEngine.train(rows),/bloquea el uso de corpus externos/u);
+});

@@ -50,3 +50,13 @@ Por tanto, las pruebas nuevas de Área 3 sí quedaron ejecutadas dentro de la su
 - Área 3 CI #49533873438, job #152504946908: **SUCCESS**. Type-check, build y suite automatizada completados correctamente. Esta ejecución incluye el código y las pruebas de endurecimiento de motores, pero antecede a las últimas correcciones documentales del README/índice; no hubo cambios de código después de ese HEAD.
 - Integración Área 2→3 #49533873493 y transversal #49533873313: **CANCELLED**. No se declara integración aprobada.
 - El workflow DATA-77 #49533520740 pertenece al HEAD intermedio que tenía dos pruebas heredadas incompatibles; falló en la suite antes de iniciar entrenamiento, por lo que el entrenamiento, calibración y evaluación fueron omitidos. No se atribuye un resultado neuronal a esa ejecución.
+
+
+## Cierre de rutas de preparación y entrenamiento externo — 2026-12-15
+
+- El entrenador multitarea DATA-77 (`scripts/train-narrative-neural-multitask.mjs`) rechaza `COMPRENSION30_EXTERNAL_PACKAGE` al inicio, antes de leer los shards del proyecto o cualquier paquete externo. Su ruta normal consume solo los 1.940 escritos originales DATA-77.
+- Se añadió `scripts/narrative-neural-training-policy.mjs` y regresión para comprobar que la configuración externa falla cerrada y que la ruta sin paquete externo sigue habilitada.
+- Se deshabilitaron los procesadores de texto externo: `create-wikisource-sequence-manifest.mjs`, `prepare-narrative-neural-external-package.mjs` y `prepare-narrative-neural-reviewed-fragments.mjs`. Las funciones exportadas fallan antes de leer entradas o escribir salidas.
+- `src/narrative-neural-external-package.ts` conserva los contratos de tipos, pero sus validadores fallan cerrados. Se reemplazaron las pruebas de admisión/procesamiento externo por regresiones de bloqueo; no se mantienen textos de terceros en fixtures.
+- Los workflows `comprension30-external-narrative-training.yml` y `comprension30-private-external-training.yml` ya estaban deshabilitados a nivel de job (`if: false`). Se mantiene ese estado. El workflow DATA-77 incorpora un preflight explícito que rechaza cualquier variable de paquete externo y sigue entrenando únicamente datos originales propios.
+- El workflow DATA-77 se amplió para activarse ante cambios en estas guardas y pruebas. La ejecución de entrenamiento aún debe observarse sobre el HEAD final; no se declara entrenamiento nuevo hasta que complete.

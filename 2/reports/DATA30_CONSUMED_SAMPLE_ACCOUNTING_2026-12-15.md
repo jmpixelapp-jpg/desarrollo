@@ -84,4 +84,10 @@ El recibo privado añade `trainingPreparation` con el número de documentos codi
 
 **Alcance de la afirmación:** el código y la prueba verifican reutilización del cache; todavía no hay un benchmark de duración/CPU que cuantifique la aceleración. No se afirma un porcentaje de mejora de rendimiento hasta medirlo en ejecuciones comparables.
 
+## Instrumentación de rendimiento por fase — 2026-12-15
+
+El ejecutor registra ahora tiempos monotónicos (`process.hrtime.bigint`) para entrenamiento del tokenizador, codificación BPE compartida, entrenamiento MLP, entrenamiento Transformer, evaluación y duración total de la ejecución. Las mediciones se guardan en el recibo privado `runtimeMeasurements`, en milisegundos, y una regresión exige que todos los campos sean finitos y no negativos.
+
+Esto permite identificar en ejecuciones reales qué etapa consume más tiempo y comparar futuras revisiones bajo condiciones documentadas. Los valores son mediciones de una sola ejecución: no constituyen por sí solos un benchmark antes/después, no están normalizados por hardware y no justifican todavía un porcentaje de aceleración. Los tiempos no alteran el entrenamiento, las semillas, el conjunto de datos ni la evaluación.
+
 **PR:** #864, apilado sobre #858. En la primera ejecución de CI, compilación de Folder 2, auditoría de corpus externo, auditoría de integridad/calidad del corpus original, suite unitaria de Folder 2 y auditoría del corpus QA original 30/97 finalizaron con `success`. Las suites de Folder 3 e integración final seguían ejecutándose al registrar esta actualización.

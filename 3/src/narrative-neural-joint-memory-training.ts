@@ -81,7 +81,10 @@ function nll(rows:readonly {probability:number;answer:boolean}[]):number{
   return rows.reduce((sum,row)=>sum-(row.answer?Math.log(Math.max(row.probability,1e-12)):
     Math.log(Math.max(1-row.probability,1e-12))),0)/rows.length;
 }
-function splitCalibrationQueries<T extends {queryId:string;workId:string;fragments:readonly {answer:boolean}[]}>(records:readonly T[]):Readonly<{
+function memoryWorkIdentity(sourceId:string,workId:string):string{
+  return JSON.stringify([sourceId,workId]);
+}
+function splitCalibrationQueries<T extends {queryId:string;sourceId:string;workId:string;fragments:readonly {answer:boolean}[]}>(records:readonly T[]):Readonly<{
   thresholdFit:readonly T[];promotionEvaluation:readonly T[];independent:boolean;method:string;
   minimumQueriesPerClassPerFold:number;minimumWorksPerClassPerFold:number;
   thresholdFitWorks:number;promotionEvaluationWorks:number;overlappingWorks:number
@@ -98,17 +101,19 @@ function splitCalibrationQueries<T extends {queryId:string;workId:string;fragmen
   };
   const workGroups=new Map<string,T[]>();
   for(const record of records){
-    if(typeof record.workId!=="string"||!record.workId.trim())throw new TypeError("Cada consulta de calibración requiere workId.");
-    const group=workGroups.get(record.workId)??[];
+    if(typeof record.sourceId!=="string"||!record.sourceId.trim()||
+      typeof record.workId!=="string"||!record.workId.trim())throw new TypeError("Cada consulta de calibración requiere sourceId y workId.");
+    const identity=memoryWorkIdentity(record.sourceId,record.workId);
+    const group=workGroups.get(identity)??[];
     group.push(record);
-    workGroups.set(record.workId,group);
+    workGroups.set(identity,group);
   }
-  const groups=[...workGroups].map(([workId,rows])=>({
-    workId,rows,
+  const groups=[...workGroups].map(([workIdentity,rows])=>({
+    workIdentity,rows,
     positive:rows.filter(record=>record.fragments.some(fragment=>fragment.answer)).length,
     negative:rows.filter(record=>!record.fragments.some(fragment=>fragment.answer)).length
   })).sort((a,b)=>Math.max(b.positive,b.negative)-Math.max(a.positive,a.negative)||
-    hash(a.workId)-hash(b.workId)||(a.workId<b.workId?-1:a.workId>b.workId?1:0));
+    hash(a.workIdentity)-hash(b.workIdentity)||(a.workIdentity<b.workIdentity?-1:a.workIdentity>b.workIdentity?1:0));
   const totalPositive=records.filter(record=>record.fragments.some(fragment=>fragment.answer)).length;
   const totalNegative=records.length-totalPositive;
   type CalibrationFold={rows:T[];works:Set<string>;positiveWorks:Set<string>;negativeWorks:Set<string>;positive:number;negative:number};
@@ -126,15 +131,15 @@ function splitCalibrationQueries<T extends {queryId:string;workId:string;fragmen
     const target=left<right?folds[0]:right<left?folds[1]:
       folds[0].rows.length<=folds[1].rows.length?folds[0]:folds[1];
     target.rows.push(...group.rows);
-    target.works.add(group.workId);
-    if(group.positive>0)target.positiveWorks.add(group.workId);
-    if(group.negative>0)target.negativeWorks.add(group.workId);
+    target.works.add(group.workIdentity);
+    if(group.positive>0)target.positiveWorks.add(group.workIdentity);
+    if(group.negative>0)target.negativeWorks.add(group.workIdentity);
     target.positive+=group.positive;
     target.negative+=group.negative;
   }
   const worksForClass=(fold:typeof folds[number],positive:boolean)=>new Set(
     fold.rows.filter(record=>record.fragments.some(fragment=>fragment.answer)===positive)
-      .map(record=>record.workId)
+      .map(record=>memoryWorkIdentity(record.sourceId,record.workId))
   ).size;
   const enough=folds.every(fold=>fold.positive>=minimumQueriesPerClassPerFold&&
     fold.negative>=minimumQueriesPerClassPerFold&&
@@ -267,9 +272,10 @@ export function trainNarrativeNeuralJointMemory(
     invariant(Array.isArray(allowedVariants)&&allowedVariants.includes(record.variant),
       "La consulta de memoria debe usar una pareja exacta idioma/variante del catálogo 30/97.");
     invariant(!queryIds.has(record.queryId),"ID de consulta duplicado.");queryIds.add(record.queryId);
-    const previous=workSplits.get(record.workId);
-    invariant(!previous||previous===record.split,"Fuga de obra train/calibration: "+record.workId);
-    workSplits.set(record.workId,record.split);
+    const workIdentity=memoryWorkIdentity(record.sourceId,record.workId);
+    const previous=workSplits.get(workIdentity);
+    invariant(!previous||previous===record.split,"Fuga de obra train/calibration: "+workIdentity);
+    workSplits.set(workIdentity,record.split);
     invariant(record.continuityId===record.workId,"La continuidad debe coincidir con la identidad de obra.");
     invariant(record.origin!==("external-corpus" as NarrativeNeuralJointMemoryRecord["origin"]),
       "El corpus externo está prohibido para entrenamiento y evaluación neuronal del Área 3.");
@@ -304,9 +310,10 @@ export function trainNarrativeNeuralJointMemory(
       const sourceSplit=fragment.sourceSplit??record.split;
       invariant(sourceWorkId!==record.workId||fragment.sequenceIndex<record.query.sequenceIndex,
         "Los fragmentos de la misma obra deben ser anteriores a la consulta.");
-      const knownSourceSplit=workSplits.get(sourceWorkId);
-      invariant(!knownSourceSplit||knownSourceSplit===sourceSplit,"Fuga de obra en fragmento candidato: "+sourceWorkId);
-      workSplits.set(sourceWorkId,sourceSplit);
+      const sourceIdentity=memoryWorkIdentity(record.sourceId,sourceWorkId);
+      const knownSourceSplit=workSplits.get(sourceIdentity);
+      invariant(!knownSourceSplit||knownSourceSplit===sourceSplit,"Fuga de obra en fragmento candidato: "+sourceIdentity);
+      workSplits.set(sourceIdentity,sourceSplit);
       if(fragment.answer)invariant(sourceWorkId===record.workId,"La evidencia positiva debe proceder de la misma obra que la consulta.");
     }
   }

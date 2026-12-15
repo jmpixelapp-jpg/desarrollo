@@ -237,6 +237,16 @@ test("trains one original recurrent neural model with eight simultaneous task he
   assert.equal(artifact.training.trainingAccuracyByTask.event.examples,2);
   assert.ok(model.predict("event","La reina abrió la puerta y salió.",0).confidence>0);
 });
+test("rejects checkpoints whose recurrent carry metadata disagrees with the active architecture",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:4400
+  });
+  const artifact=model.exportArtifact();
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact({
+    ...artifact,
+    training:{...artifact.training,recurrentCarryRate:0.1}
+  }),/tasa de memoria residual/u);
+});
 test("calibrates inverse-frequency class-loss exponent and rejects invalid values",()=>{
   const imbalanced=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
     ...Array.from({length:7},(_,index)=>example(task+"-absent-"+index,task,"signal-absent")),

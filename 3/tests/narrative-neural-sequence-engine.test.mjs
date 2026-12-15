@@ -74,6 +74,11 @@ test("calibrates per-task decision thresholds from calibration only and stores t
   for(const value of Object.values(thresholds)) assert.ok(Number.isFinite(value)&&value>=0&&value<=1);
   assert.equal(model.exportArtifact().decisionThresholds,undefined);
   assert.notEqual(model.memoryModelVersion,calibrated.memoryModelVersion);
+  const repeatedPositiveWork=calibration.map(item=>item.label==="class-b"
+    ?{...item,provenance:{...item.provenance,workId:"single-positive-work-"+item.task}}
+    :item);
+  assert.throws(()=>model.calibrateDecisionThresholds(repeatedPositiveWork),
+    /al menos 2 obras independientes por clase/u);
   assert.throws(()=>model.calibrateDecisionThresholds(holdout),/calibration|Calibración|Fuga|Finalidad sintética|Partición/u);
 });
 

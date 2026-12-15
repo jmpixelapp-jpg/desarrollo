@@ -163,10 +163,16 @@ for(const config of configs){
   );
   const metrics=calibratedCandidate.evaluate(calibrationSupported,"calibration");
   const calibrationScore=scoreNarrativeNeuralCalibration(metrics);
+  const trainingSampling=calibratedCandidate.exportArtifact().training;
   candidates.push({config,engine:calibratedCandidate,metrics,preThresholdMetrics,calibrationScore});
   if(!selected||compareNarrativeNeuralCalibrationScores(calibrationScore,selected.calibrationScore)>0){
     selected={engine:calibratedCandidate,metrics,preThresholdMetrics,calibrationScore,config};
   }
+  // The global-plus-recent ablation is informative only if the control
+  // actually truncates prior history. Otherwise both strategies receive the
+  // same complete context and the second training run is a no-op comparison.
+  if(config.priorContextSamplingStrategy==="recent-tail-v1" &&
+      trainingSampling.sampledPriorContextExamples===0) break;
 }
 if(!selected)throw new Error("No se pudo seleccionar un RNN mediante la partición validation.");
 const preThresholdCalibrationMetrics=selected.preThresholdMetrics;
@@ -208,6 +214,14 @@ const contextSamplingAblationTestByCandidate=candidateTestMetrics.map(candidate=
   selectedByCalibration:candidate.engine===engine,
   priorContextSamplingStrategy:candidate.config.priorContextSamplingStrategy,
   calibrationScore:candidate.calibrationScore,
+  trainingSampling:{
+    sampledExamples:candidate.engine.exportArtifact().training.sampledExamples,
+    sampledPriorContextExamples:candidate.engine.exportArtifact().training.sampledPriorContextExamples,
+    sampledCurrentTextExamples:candidate.engine.exportArtifact().training.sampledCurrentTextExamples,
+    totalPriorContextTokens:candidate.engine.exportArtifact().training.totalPriorContextTokens,
+    retainedPriorContextTokens:candidate.engine.exportArtifact().training.retainedPriorContextTokens,
+    averageTokenCoverage:candidate.engine.exportArtifact().training.averageTokenCoverage
+  },
   optimizer:{
     gradientClipNorm:candidate.engine.exportArtifact().training.gradientClipNorm,
     gradientClippedSteps:candidate.engine.exportArtifact().training.gradientClippedSteps,
@@ -441,7 +455,7 @@ const report={
   evaluationDocuments:new Set(evaluation.map(x=>x.provenance.workId)).size,
   trainingExamples:trainingForModel.length,trainingExamplesOriginal:training.length,weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,modelConsumedTrainingExamples:model.training.examplesSeen,augmentedLabelExampleCount,weakEvidenceWindowsByTask:weakEvidenceAugmentation.byTask,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
   calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
-  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateCount:candidateEpochs.length,candidateEpochs,candidateContextSamplingProfiles,contextSamplingAblation:"recent-tail-v1-vs-global-plus-recent-v2",windowPolicy:"preserve-96-token-current-context-and-cover-distant-plus-recent-history"},
+  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateCount:candidates.length,candidateEpochs:candidates.map(candidate=>candidate.config.epochs),candidateContextSamplingProfiles:candidates.map(candidate=>candidate.config.priorContextSamplingStrategy),contextSamplingAblation:"recent-tail-v1-vs-global-plus-recent-v2-only-when-prior-context-is-truncated",windowPolicy:"preserve-current-paragraph-where-possible-and-reserve-up-to-one-third-of-content-window-for-prior-context"},
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,
   positiveClassSupportByTask,positiveClassSupportByTaskLanguageVariant,calibrationPositiveSupportReadyByTask,calibrationMinimumPositiveSupport:5,
   calibrationDiscriminationByTask,evaluationDiscriminationByTask,trainingLoss:model.training.finalTrainingLoss,
@@ -491,9 +505,9 @@ const report={
   continuityUnit:"ordered-paragraph-or-dialogue-turn-within-one-original-document",
   memoryRetrieval:memoryTrainingReport,
   contextSamplingAblationProtocol:{
-    status:contextSamplingExperimentEligible?"compared":"not-applicable-no-prior-context",
+    status:candidates.length>1?"compared":contextSamplingExperimentEligible?"not-applicable-no-prior-context-truncation":"not-applicable-no-prior-context",
     parameter:"priorContextSamplingStrategy",
-    candidates:candidateContextSamplingProfiles.map(profile=>profile.priorContextSamplingStrategy),
+    candidates:candidates.map(candidate=>candidate.config.priorContextSamplingStrategy),
     sharedSeed:3012026,
     selectionSplit:"calibration",
     testUsedForSelection:false,
@@ -507,7 +521,12 @@ const report={
   contextSamplingAblationTestByCandidate,
   sequence:{maxTokens:model.maxTokens,sampling:"uniform-ordered-document-wide",samplingVersion:"uniform-stride-v1",
     priorContextSamplingStrategy:model.training.priorContextSamplingStrategy,
-    sampledTrainingExamples:model.training.sampledExamples,averageTokenCoverage:model.training.averageTokenCoverage,
+    sampledTrainingExamples:model.training.sampledExamples,
+    sampledPriorContextExamples:model.training.sampledPriorContextExamples,
+    sampledCurrentTextExamples:model.training.sampledCurrentTextExamples,
+    totalPriorContextTokens:model.training.totalPriorContextTokens,
+    retainedPriorContextTokens:model.training.retainedPriorContextTokens,
+    averageTokenCoverage:model.training.averageTokenCoverage,
     trainingWorkHashes:model.trainingWorkHashes.length},
   provenance:externalExamples.length?"mixed DATA-77 project-original and separately rights-reviewed external examples; annotation provenance remains separate":
     "project-created AI-assisted original writing; weak labels generated by versioned lexical rules",
@@ -522,7 +541,7 @@ const report={
     "La memoria recurrente se entrena con fragmentos ordenados por párrafo dentro de cada escrito original; esto no equivale a continuidad entre capítulos de una obra extensa.",
     "La recuperación narrativa usa etiquetas débiles de anclaje léxico entre párrafos; no es adjudicación humana ni gold.",
     "La cabeza de recuperación adapta un codificador separado y deja invalidadas sus cabezas de clasificación originales; las ocho cabezas base permanecen en el modelo multitarea independiente.",
-    "La comparación de cobertura de memoria solo se ejecuta cuando hay continuidad previa en train; si no hay metadatos de secuencia, se informa como no aplicable y no se simula continuidad.",
+    "La ablación de muestreo solo se ejecuta si la estrategia de control realmente trunca contexto previo; el informe contabiliza por separado tokens y ejemplos previos retenidos y truncados.",
     "Las anotaciones externas requieren manifiesto de derechos por obra y procedencia de anotación independiente.",
     ...(externalAdmissionReport?.limitations??[]),
     ...(externalExamples.length?["Los ejemplos externos admitidos permanecen separados por obra y conservan procedencia; no se consideran gold humano."]:[]),

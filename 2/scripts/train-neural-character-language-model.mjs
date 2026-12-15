@@ -12,6 +12,7 @@ import { preparePrivateNarrativeArtifactDirectory, resolvePrivateNarrativeCorpus
 import {
   summarizeTrainingSourceCoverage,
   summarizeTrainingSampleSourceCoverage,
+  findMissingSampledExternalLanguages,
   resolveMotTrainingPolicy,
   classifyMotTrainingFailure
 } from "./training-source-coverage.mjs";
@@ -1287,13 +1288,26 @@ for (const config of candidateConfigs) {
     const externalSamplesByLanguage = summarizeNeuralCharacterExternalSamplesByLanguage(
       candidateModel.training.samplesByLocaleAndSource, requiredExternalSources
     );
-    const missingExternalLanguages = expectedLanguages.filter(language =>
-      !externalAvailableLanguages.has(language) || !(externalSamplesByLanguage[language] > 0));
+    // External source coverage is source-bounded: partial corpora must not be
+    // required to provide all 30 project languages. Every language actually
+    // present in the admitted external batch must still reach the optimizer.
+    const availableExternalLanguages = [...externalAvailableLanguages].sort();
+    const missingExternalLanguages = findMissingSampledExternalLanguages(
+      availableExternalLanguages, externalSamplesByLanguage
+    );
     if (missingExternalLanguages.length > 0) {
-      throw new Error("El entrenamiento externo no consumió muestras en todos los idiomas con cobertura 30/30: " +
+      throw new Error("El entrenamiento externo omitió muestras de idiomas disponibles en sus fuentes admitidas: " +
         missingExternalLanguages.join(", "));
     }
     candidateModel.training.externalSampleCoverageByLanguage = externalSamplesByLanguage;
+    candidateModel.training.externalSampleCoverage = {
+      availableBaseLanguages: availableExternalLanguages,
+      sampledBaseLanguages: Object.keys(externalSamplesByLanguage).sort(),
+      availableBaseLanguageCount: availableExternalLanguages.length,
+      projectBaseLanguageTarget: expectedLanguages.length,
+      partialProjectCoverage: availableExternalLanguages.length < expectedLanguages.length,
+      allAvailableSourceLanguagesSampled: true
+    };
     const familyAvailabilityByLocale = new Map();
     for (const document of trainingDocuments) {
       const locale = document.language + "/" + document.variant;

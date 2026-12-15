@@ -4,6 +4,7 @@ import {
   summarizeTrainingSourceCoverage,
   summarizeTrainingSampleSourceCoverage,
   findMissingSampledExternalLanguages,
+  summarizeTrainingExternalSampleShare,
   resolveMotTrainingPolicy,
   classifyMotTrainingFailure
 } from "../scripts/training-source-coverage.mjs";
@@ -200,4 +201,35 @@ test("rejects malformed external language availability and optimizer counts", ()
   assert.throws(() => findMissingSampledExternalLanguages(["en", "en"], { en: 1 }), /inválidos o duplicados/u);
   assert.throws(() => findMissingSampledExternalLanguages(["en"], { en: -1 }), /recuento inválido/u);
   assert.throws(() => findMissingSampledExternalLanguages(["eng-USA"], { "eng-USA": 1 }), /inválidos/u);
+});
+
+
+test("reports actual external optimizer sample share and retains admitted zero-sample sources", () => {
+  const report = summarizeTrainingExternalSampleShare({
+    samples: 100,
+    samplesBySource: { "project-original": 80, "indiccorp-cc0": 15, "tatoeba-cc0": 5 }
+  }, ["indiccorp-cc0", "tatoeba-cc0", "wikimedia-wikisource"]);
+  assert.equal(report.totalSamples, 100);
+  assert.equal(report.externalSamples, 20);
+  assert.equal(report.externalSampleShare, 0.2);
+  assert.equal(report.externalSourceCount, 3);
+  assert.deepEqual(report.externalSamplesBySource, {
+    "indiccorp-cc0": 15,
+    "tatoeba-cc0": 5,
+    "wikimedia-wikisource": 0
+  });
+});
+
+test("rejects an external sample receipt whose source totals do not reconcile", () => {
+  assert.throws(() => summarizeTrainingExternalSampleShare({
+    samples: 10,
+    samplesBySource: { "project-original": 8, "indiccorp-cc0": 1 }
+  }, ["indiccorp-cc0"]), /no coincide con training.samples/u);
+});
+
+test("rejects duplicate or invalid external source IDs in sample-share receipts", () => {
+  const training = { samples: 2, samplesBySource: { "project-original": 2 } };
+  assert.throws(() => summarizeTrainingExternalSampleShare(training, ["indiccorp-cc0", "indiccorp-cc0"]), /duplicados/u);
+  assert.throws(() => summarizeTrainingExternalSampleShare(training, [""]), /vacíos o duplicados/u);
+  assert.throws(() => summarizeTrainingExternalSampleShare(training, "indiccorp-cc0"), /fuentes externas admitidas/u);
 });

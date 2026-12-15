@@ -23,10 +23,10 @@ test("stage summaries expose non-negative counters and omit malformed values", (
     documents: 12, samples: 0, completedEpochs: 3
   });
   assert.deepEqual(buildTrainingStageProgress("transformer", {
-    documents: -1, samples: "4", completedEpochs: null
+    documents: -1, samples: "4", completedEpochs: null, lossByEpoch: [1.2, 0.9]
   }), {
     event: "data30-training-stage-complete", phase: "transformer",
-    documents: null, samples: null, completedEpochs: null
+    documents: null, samples: null, completedEpochs: 2
   });
 });
 

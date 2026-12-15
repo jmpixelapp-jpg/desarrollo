@@ -41,3 +41,9 @@ El código de `2/scripts/neural-character-language-model.mjs` ahora aplica a v8 
 La validación definitiva de ambos arreglos depende de que la nueva ejecución CI complete el conjunto de pruebas y el entrenamiento.
 
 El recibo JSON del entrenamiento expone ahora esa cobertura tanto en cada candidato como en el modelo seleccionado: idiomas disponibles, idiomas realmente muestreados, cantidad cubierta, universo de 30 idiomas y bandera explícita de cobertura parcial. Así el informe no oculta que una tanda externa puede cubrir solo una parte del universo lingüístico.
+
+## Recuperación independiente de archivos MOT v1.11
+
+El importador MOT se ha ajustado para que un archivo con descarga, hash, formato TAR, estructura o validación de artículos fallida no descarte los otros ocho idiomas. Las descargas siguen limitadas a dos simultáneas; la extracción y validación continúan secuenciales. Los documentos de cada asset se mantienen en un staging de candidatos separado y solo pasan al corpus train-only cuando el asset completo supera sus controles.
+
+El recibo diferencia los nueve idiomas esperados, los archivos realmente auditados, los idiomas admitidos para entrenamiento, los assets fallidos y los idiomas excluidos por no alcanzar 32 documentos candidatos únicos. El índice de hashes acepta únicamente el subconjunto de assets que realmente superó sus pins SHA-256, tamaño, idioma, tag y licencia CC-BY-4.0; no admite nombres, hashes ni metadatos sustituidos. En la admisión neuronal, todos los idiomas MOT realmente ofrecidos deben aportar al menos 32 documentos únicos train-only y muestras al tokenizador/BPE. Un resultado parcial se etiqueta como parcial y no se presenta como 9/9.

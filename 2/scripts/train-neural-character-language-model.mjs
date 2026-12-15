@@ -461,7 +461,11 @@ if (motReport.status !== "sha-pinned-article-audit-passed-train-only-sample-prep
     motReport.trainingEligibility !== "admitted-train-only-after-current-run-gates" ||
     motReport.articleLanguageAndHttpsGatesPassed !== true ||
     motReport.license !== "CC-BY-4.0" ||
-    motReport.targetLanguages.length !== 9 ||
+    !Array.isArray(motReport.targetLanguages) ||
+    motReport.targetLanguages.length < 1 ||
+    motReport.targetLanguages.some(language =>
+      !MOT_V111_ASSETS.some(asset => asset.baseLanguage === language)) ||
+    !Array.isArray(motReport.auditedTargetLanguages) ||
     !motAcquisition.preparedTrainingPath) {
   throw new Error("MOT v1.11 no superó los controles de release, hash, licencia, idioma de sitio y URL HTTPS.");
 }
@@ -512,11 +516,11 @@ for (const item of motRows) {
   motDocuments.push(item);
 }
 const motTrainingLanguages = new Set(motDocuments.map(item => item.language));
-if (motTrainingLanguages.size !== 9 ||
+if (motTrainingLanguages.size !== motReport.targetLanguages.length ||
     motReport.targetLanguages.some(language => !motTrainingLanguages.has(language)) ||
     motReport.targetLanguages.some(language =>
       motDocuments.filter(item => item.language === language).length < 32)) {
-  throw new Error("MOT no aportó al menos 32 documentos únicos train-only en cada uno de sus nueve idiomas.");
+  throw new Error("MOT no aportó al menos 32 documentos únicos train-only en cada idioma admitido.");
 }
 motMetadata = {
   status: "admitted-to-training-input",
@@ -527,6 +531,13 @@ motMetadata = {
   preparedDocuments: motRows.length,
   admittedDocuments: motDocuments.length,
   languageCount: motTrainingLanguages.size,
+  expectedLanguageCount: motReport.expectedTargetLanguages?.length ?? MOT_V111_ASSETS.length,
+  auditedLanguageCount: motReport.auditedTargetLanguages?.length ?? motReport.targetLanguages.length,
+  partialCoverage: motReport.partialCoverage === true,
+  assetFailureCount: motReport.assetFailureCount ?? 0,
+  assetFailures: motReport.assetFailures ?? [],
+  languagesMissingAssets: motReport.languagesMissingAssets ?? [],
+  trainingLanguagesExcluded: motReport.trainingLanguagesExcluded ?? [],
   validArticleDocuments: motReport.totals.validArticleDocuments,
   duplicateTrainingTextsRejected: motDuplicateTrainingTextsRejected,
   calibrationOrTestOverlapRejected: motCalibrationOrTestOverlapRejected,
@@ -743,7 +754,7 @@ const subwordTrainingDocumentCapPerLanguage = 512;
 const subwordTrainingDocuments = selectBalancedTokenizerDocuments(trainingDocuments, {
   maxPerLanguage: subwordTrainingDocumentCapPerLanguage
 });
-const motTargetLanguages = ["bn", "el", "fa", "ko", "pt", "th", "ur", "vi", "zh"];
+const motTargetLanguages = [...new Set(motDocuments.map(item => item.language))].sort();
 const countMotDocumentsByLanguage = documents => Object.fromEntries(motTargetLanguages.map(language => [
   language, documents.filter(item =>
     item.sourceId === "multilingual-open-text-mot" && item.language === language
@@ -752,9 +763,10 @@ const countMotDocumentsByLanguage = documents => Object.fromEntries(motTargetLan
 const motTokenizerDocumentsByLanguage = countMotDocumentsByLanguage(tokenizerTrainingDocuments);
 const motSubwordTrainingDocumentsByLanguage = countMotDocumentsByLanguage(subwordTrainingDocuments);
 if (motDocuments.length > 0 &&
-    [...Object.values(motTokenizerDocumentsByLanguage), ...Object.values(motSubwordTrainingDocumentsByLanguage)]
-      .some(count => count <= 0)) {
-  throw new Error("MOT debe llegar al tokenizador y al entrenamiento BPE con documentos de cada uno de sus nueve idiomas.");
+    motTargetLanguages.some(language =>
+      !(motTokenizerDocumentsByLanguage[language] > 0) ||
+      !(motSubwordTrainingDocumentsByLanguage[language] > 0))) {
+  throw new Error("MOT debe llegar al tokenizador y al entrenamiento BPE con documentos de cada idioma admitido.");
 }
 const indicTokenizerDocuments = tokenizerTrainingDocuments.filter(item => item.sourceId === "ai4bharat-indiccorp-v2-5k");
 const indicSubwordTrainingDocuments = subwordTrainingDocuments.filter(item => item.sourceId === "ai4bharat-indiccorp-v2-5k");

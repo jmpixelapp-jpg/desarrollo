@@ -18,7 +18,7 @@ import {
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
 
 
-export const NARRATIVE_NEURAL_RELATION_MODEL_VERSION = "0.1.6" as const;
+export const NARRATIVE_NEURAL_RELATION_MODEL_VERSION = "0.1.7" as const;
 export const NARRATIVE_NEURAL_RELATION_NO_RELATION_LABEL = "no-relation" as const;
 export const NARRATIVE_NEURAL_RELATION_TASKS: readonly NarrativeNeuralRelationTask[] =
   Object.freeze(["causal", "temporal", "coherence"]);

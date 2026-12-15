@@ -158,6 +158,14 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   for(const name of ["subwordMlp","subwordTransformer"]){
    assert.ok(r.models[name].training.selectedSamplesBySourceFamily["licensed-external"]>0);
    assert.ok(r.models[name].training.selectedSamplesBySourceFamily["project-original"]>0);
+   const sourceSamples=r.models[name].training.selectedSamplesBySource;
+   const sourceSamplesByLanguage=r.models[name].training.selectedSamplesBySourceAndLanguage;
+   assert.ok(sourceSamples[INDICCORP_V2_SOURCE_ID]>0);
+   assert.equal(Object.keys(sourceSamplesByLanguage).length,30);
+   for(const language of ["bn","hi","ta","ur"]){
+    assert.ok(sourceSamplesByLanguage[language][INDICCORP_V2_SOURCE_ID]>0,
+     name+" must actually consume IndicCorpV2 samples for "+language);
+   }
   }
   assert.equal(r.trainingInput.projectOriginalTrainDocuments,r.targetCoverage.train.documents);
   assert.equal(r.trainingInput.totalTrainDocuments,r.tokenizationReuse.encodedDocumentsBySplit.train);

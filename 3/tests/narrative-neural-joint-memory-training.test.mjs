@@ -77,6 +77,7 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   const updatedArtifact=result.encoder.exportArtifact();
   assert.equal(updatedArtifact.recurrentCarryBias.length,updatedArtifact.hiddenSize);
   assert.equal(updatedArtifact.recurrentCarryInputWeights.length,updatedArtifact.hiddenSize);
+  assert.ok(updatedArtifact.recurrentCarryInputWeights.every(row=>row.every(value=>Number.isFinite(value)&&Math.abs(value)<=10)));
   assert.ok(Number.isFinite(updatedArtifact.training.recurrentCarryRate)&&updatedArtifact.training.recurrentCarryRate>0&&updatedArtifact.training.recurrentCarryRate<1);
   const carryBiasChanged=updatedArtifact.recurrentCarryBias.some((value,index)=>Math.abs(value-initialCarryBias[index])>1e-10);
   const carryInputChanged=updatedArtifact.recurrentCarryInputWeights.some((row,h)=>

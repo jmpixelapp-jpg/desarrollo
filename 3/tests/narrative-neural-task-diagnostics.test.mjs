@@ -35,6 +35,12 @@ test("counts same workId from distinct source catalogs as separate independent w
     {totalWorks:4,positiveWorks:2,negativeWorks:2});
 });
 
+test("requires complete source-scoped provenance for independent-work counts",()=>{
+  assert.throws(()=>summarizeNarrativeNeuralWorkSupport([
+    {task:"causal",label:"signal-present",provenance:{workId:"missing-source-release"}}
+  ]),/sourceId\/workId\/release/u);
+});
+
 test("identifies weak-label positive signal above chance without claiming gold readiness",()=>{
   const result=diagnoseNarrativeNeuralTask(metrics());
   assert.equal(result.status,"weak-label-signal-above-chance");

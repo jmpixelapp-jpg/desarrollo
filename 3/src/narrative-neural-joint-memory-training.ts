@@ -445,7 +445,7 @@ export function evaluateNarrativeNeuralMemoryQueryDecisionByWorkCrossValidation(
     bucket.positive+=work.positive;bucket.negative+=work.negative;bucket.queries+=work.total;}
   const foldOfWork=new Map<string,number>();
   buckets.forEach((bucket,index)=>bucket.works.forEach(workId=>foldOfWork.set(workId,index)));
-  let tp=0,fp=0,fn=0,foldsEvaluated=0,foldsWithFeasibleThreshold=0;
+  let tp=0,fp=0,fn=0,tn=0,foldsEvaluated=0,foldsWithFeasibleThreshold=0;
   for(let fold=0;fold<folds;fold++){
     const validation=rows.filter(row=>foldOfWork.get(row.workId)===fold);
     const fitting=rows.filter(row=>foldOfWork.get(row.workId)!==fold);

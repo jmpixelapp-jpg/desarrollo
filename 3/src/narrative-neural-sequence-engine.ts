@@ -522,7 +522,8 @@ export class NarrativeNeuralSequenceEngine {
       version: artifact.version, architecture: artifact.architecture, tokenSize: artifact.tokenSize,
       hiddenSize: artifact.hiddenSize, maxTokens: artifact.maxTokens, seed: artifact.seed,
       inputWeights: artifact.inputWeights, recurrentWeights: artifact.recurrentWeights,
-      recurrentBias: artifact.recurrentBias, heads: artifact.heads, decisionThresholds: artifact.decisionThresholds
+      recurrentBias: artifact.recurrentBias, recurrentCarryBias: artifact.recurrentCarryBias,
+      heads: artifact.heads, decisionThresholds: artifact.decisionThresholds
     });
     const forward = hash(identity).toString(16).padStart(8, "0");
     const reverse = hash(identity.split("").reverse().join("") + ":" + identity.length).toString(16).padStart(8, "0");
@@ -976,8 +977,13 @@ export class NarrativeNeuralSequenceEngine {
     invariant(artifact.decisionThresholds===undefined || Object.entries(artifact.decisionThresholds).every(([task,value])=>
       NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task as NarrativeNeuralTask)&&Number.isFinite(value)&&value>=0&&value<=1),
       "Umbrales de decisión del checkpoint inválidos.");
-    invariant(artifact.training?.recurrentCarryRate===NARRATIVE_NEURAL_RECURRENT_CARRY_RATE,
-      "La tasa de memoria residual del checkpoint es incompatible.");
+    invariant(Array.isArray(artifact.recurrentCarryBias)&&artifact.recurrentCarryBias.length===artifact.hiddenSize&&
+      artifact.recurrentCarryBias.every(value=>Number.isFinite(value)&&Math.abs(value)<=10),
+      "Sesgos de compuerta recurrente inválidos.");
+    const carryRateMean=artifact.recurrentCarryBias.reduce((sum,value)=>sum+1/(1+Math.exp(-value)),0)/artifact.hiddenSize;
+    invariant(Number.isFinite(artifact.training?.recurrentCarryRate)&&artifact.training.recurrentCarryRate>=0&&
+      artifact.training.recurrentCarryRate<=1&&Math.abs(artifact.training.recurrentCarryRate-carryRateMean)<=1e-9,
+      "La tasa media de compuerta recurrente del checkpoint es incompatible.");
     invariant(Array.isArray(artifact.training?.languageVariants)&&artifact.training.languageVariants.length>0&&
       artifact.training.languageVariants.every((pair,index,array)=>typeof pair==="string"&&pair.includes("/")&&
         (index===0||array[index-1]!<pair)), "Pares de idioma/variante del checkpoint inválidos.");

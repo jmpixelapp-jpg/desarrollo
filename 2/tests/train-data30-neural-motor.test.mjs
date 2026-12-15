@@ -33,6 +33,15 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.deepEqual(r.trainingConfiguration,{epochs:3,maxSamples:2400,perDocumentLimit:20,
    perLocaleSampleLimit:32,perLanguageSampleLimit:120,embeddingSize:8,hiddenSize:16,contextLength:4,
    configurationSource:"environment-overrides-with-bounded-validation; explicit trainingOptions take precedence"});
+  for(const [name,balance] of Object.entries(r.trainingBalance)){
+   assert.equal(balance.baseLanguageCount,30,name+" must expose all base languages");
+   assert.equal(Object.keys(balance.availableSamplesByLanguage).length,30);
+   assert.ok(balance.minimumAvailableSamplesPerLanguage<=balance.maximumAvailableSamplesPerLanguage);
+   assert.ok(balance.commonLanguageSampleQuota<=balance.globalLanguageSampleBudget);
+   assert.equal(balance.selectedSamples,r.models[name].training.samples);
+   assert.equal(balance.quotaLimitedByCorpus,
+    balance.minimumAvailableSamplesPerLanguage<balance.commonLanguageSampleQuota);
+  }
   assert.equal(r.trainingPolicy.externalSourcesUsed.length,0);assert.equal(r.trainingPolicy.humanGold,false);assert.equal(r.trainingPolicy.productionEligible,false);
   assert.equal(r.targetCoverage.train.baseLanguageCount,30);assert.equal(r.targetCoverage.train.exactVariantTagCount,97);
   assert.equal(r.targetCoverage.validation.exactVariantTagCount,97);assert.equal(r.targetCoverage.test.exactVariantTagCount,97);

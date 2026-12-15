@@ -78,7 +78,6 @@ test("rejects duplicate input IDs and invalid window configuration", () => {
   }), /Configuración/u);
 });
 
-
 test("normalizes sliced evidence windows to NFC without mutating the source narrative", () => {
   const text = "neutral ".repeat(10) + "CAUSE e\u0301 relation. " + "neutral ".repeat(60);
   const input = example("decomposed-source", { text });
@@ -107,4 +106,17 @@ test("creates bounded local weak-evidence windows from short original positive p
   assert.equal(windows.every(item=>item.provenance.split==="train"),true);
   assert.equal(result.policy.labelsRemainWeak,true);
   assert.equal(input.text,text);
+});
+
+test("fails closed when an eligible source paragraph lacks independent provenance identity",()=>{
+  const missingWork=example("missing-work",{text:"CAUSE "+"neutral ".repeat(100)});
+  delete missingWork.provenance.workId;
+  assert.throws(()=>augmentTrainingExamplesWithWeakEvidenceWindows([missingWork],{
+    signalDetector:(_task,window)=>window.includes("CAUSE")
+  }),/workId y sourceId/u);
+  const missingSource=example("missing-source",{text:"CAUSE "+"neutral ".repeat(100)});
+  delete missingSource.provenance.sourceId;
+  assert.throws(()=>augmentTrainingExamplesWithWeakEvidenceWindows([missingSource],{
+    signalDetector:(_task,window)=>window.includes("CAUSE")
+  }),/workId y sourceId/u);
 });

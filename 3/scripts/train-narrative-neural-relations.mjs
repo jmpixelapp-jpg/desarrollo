@@ -24,10 +24,17 @@ function invariant(condition, message) {
 export function assertComprehension30TrainingDataPolicy(rows) {
   invariant(Array.isArray(rows) && rows.length > 0,
     "El paquete de entrenamiento debe contener filas.");
-  const rejected = rows.findIndex(row => row?.provenance?.origin !== "project-original");
+  const rejected = rows.findIndex(row => {
+    const provenance = row?.provenance;
+    return provenance?.origin !== "project-original" ||
+      provenance.rightsVerified !== true ||
+      typeof provenance.licenseId !== "string" || provenance.licenseId.trim().length === 0 ||
+      typeof provenance.sourceId !== "string" || provenance.sourceId.trim().length === 0 ||
+      typeof provenance.workId !== "string" || provenance.workId.trim().length === 0 ||
+      typeof provenance.release !== "string" || provenance.release.trim().length === 0;
+  });
   invariant(rejected === -1,
-    "COMPRENSIÓN-30 bloquea entrenamiento con corpus externo o fixtures sintéticos; " +
-    "solo admite datos originales del proyecto con procedencia verificada (fila " +
+    "COMPRENSIÓN-30 bloquea entrenamiento con corpus externo o fixtures sintéticos; solo admite material project-original con licencia identificable, derechos verificados y procedencia completa (fila " +
     (rejected + 1) + ").");
 }
 
@@ -84,6 +91,24 @@ function assertClassWorkSupport(rows, split, minimumWorks = 2) {
         "La clase " + task + "/" + label + " requiere al menos " + minimumWorks + " obras independientes en " + split + ".");
     }
   }
+}
+export function assertNoRelationCoverage(rows, split, minimumWorks = 2) {
+  invariant(Array.isArray(rows) && rows.length > 0,
+    "La partición " + split + " requiere pares relacionales.");
+  const groups = new Map();
+  for (const row of rows) {
+    const key = row.task + "/" + row.language + "/" + row.variant;
+    const group = groups.get(key) ?? { positive: new Set(), negative: new Set() };
+    (row.relationLabel === "no-relation" ? group.negative : group.positive)
+      .add(row.provenance.workId);
+    groups.set(key, group);
+  }
+  for (const [key, support] of groups) {
+    invariant(support.negative.size >= minimumWorks && support.positive.size >= minimumWorks,
+      "La partición " + split + " requiere pares positivos y no-relation de al menos " +
+      minimumWorks + " obras independientes en cada tarea/idioma/variante: " + key + ".");
+  }
+  return true;
 }
 function assertMatchingClasses(training, rows, split) {
   for (const task of NARRATIVE_NEURAL_RELATION_TASKS) {
@@ -151,6 +176,9 @@ export async function trainNarrativeRelationsFromPrivatePackage({
   assertClassWorkSupport(training, "train");
   assertClassWorkSupport(calibration, "calibration");
   assertClassWorkSupport(evaluation, "test");
+  assertNoRelationCoverage(training, "train");
+  assertNoRelationCoverage(calibration, "calibration");
+  assertNoRelationCoverage(evaluation, "test");
   assertMatchingClasses(training, calibration, "calibration");
   assertMatchingClasses(training, evaluation, "test");
   const output = await preparePrivateNarrativeArtifactDirectory(outputDirectory, root);
@@ -192,7 +220,7 @@ export async function trainNarrativeRelationsFromPrivatePackage({
       "El informe contiene métricas agregadas; no contiene textos, IDs de obra ni anotaciones fuente.",
       "Un resultado de pares no demuestra comprensión de narraciones completas.",
       "El gate exige dos ejemplos de al menos dos obras independientes por clase en evaluación global y por idioma/variante, recall positivo no nulo y superar el baseline mayoritario.",
-      "Train, calibration y test deben estar aislados por obra completa; cada clase debe aparecer en al menos dos obras por partición.",
+      "Train, calibration y test deben estar aislados por obra completa; cada clase y no-relation deben aparecer en al menos dos obras por tarea/idioma/variante en cada partición.",
       "La competencia 30/97 exige soporte y evaluación independiente en cada par idioma/variante."
     ]
   };

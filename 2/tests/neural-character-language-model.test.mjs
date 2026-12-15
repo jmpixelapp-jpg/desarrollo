@@ -169,16 +169,16 @@ test("accepts short CC0 sentences and balances samples across minority language 
   assert.ok(model.vocabulary.includes("日"));
 });
 
-test("uses a wider per-document sample budget for short external text without exceeding EOS", () => {
+test("honors the expanded 32-sample Tatoeba document budget without exceeding EOS", () => {
   const documents = [{
-    text: "abcdefghijkl", language: "en", variant: "en", split: "train",
-    sourceId: "tatoeba-cc0", sampleLimit: 8
+    text: "abcdefghijklmnopqrstuvwxyz0123456789", language: "en", variant: "en", split: "train",
+    sourceId: "tatoeba-cc0", sampleLimit: 32
   }];
   const vocabulary = buildNeuralCharacterVocabulary(documents, 64);
   const samples = makeNeuralCharacterSamples(documents, vocabulary, {
-    maxSamples: 100, perDocumentLimit: 96, perLocaleSampleLimit: 32, contextLength: 8
+    maxSamples: 100, perDocumentLimit: 96, perLocaleSampleLimit: 64, contextLength: 8
   });
-  assert.equal(samples.length, 8);
+  assert.equal(samples.length, 32);
   assert.ok(samples.some(sample => sample[1] === 2), "external short-text sampling must include EOS");
   assert.ok(samples.every(sample => sample[3] === "tatoeba-cc0"));
 });

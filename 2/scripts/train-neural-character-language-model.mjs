@@ -378,7 +378,7 @@ if (tatoebaPreparedPath || tatoebaReportPath) {
     seenTatoeba.add(item.documentId);
     tatoebaDocuments.push({
       text: item.text, language: item.baseLanguage, variant: item.languageTag, split: "train",
-      documentId: item.documentId, sourceId: "tatoeba-cc0", sampleLimit: 8
+      documentId: item.documentId, sourceId: "tatoeba-cc0", sampleLimit: 32
     });
   }
   tatoebaMetadata = {

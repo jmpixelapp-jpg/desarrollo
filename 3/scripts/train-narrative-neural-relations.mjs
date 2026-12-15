@@ -92,6 +92,24 @@ function assertClassWorkSupport(rows, split, minimumWorks = 2) {
     }
   }
 }
+export function assertNoRelationCoverage(rows, split, minimumWorks = 2) {
+  invariant(Array.isArray(rows) && rows.length > 0,
+    "La partición " + split + " requiere pares relacionales.");
+  const groups = new Map();
+  for (const row of rows) {
+    const key = row.task + "/" + row.language + "/" + row.variant;
+    const group = groups.get(key) ?? { positive: new Set(), negative: new Set() };
+    const target = row.relationLabel === "no-relation" ? group.negative : group.positive;
+    target.add(row.provenance.workId);
+    groups.set(key, group);
+  }
+  for (const [key, support] of groups) {
+    invariant(support.negative.size >= minimumWorks && support.positive.size >= minimumWorks,
+      "La partición " + split + " requiere pares positivos y no-relation de al menos " +
+      minimumWorks + " obras independientes en cada tarea/idioma/variante: " + key + ".");
+  }
+  return true;
+}
 function assertMatchingClasses(training, rows, split) {
   for (const task of NARRATIVE_NEURAL_RELATION_TASKS) {
     const expected = [...new Set(training.filter(row => row.task === task).map(row => row.relationLabel))].sort();
@@ -158,6 +176,9 @@ export async function trainNarrativeRelationsFromPrivatePackage({
   assertClassWorkSupport(training, "train");
   assertClassWorkSupport(calibration, "calibration");
   assertClassWorkSupport(evaluation, "test");
+  assertNoRelationCoverage(training, "train");
+  assertNoRelationCoverage(calibration, "calibration");
+  assertNoRelationCoverage(evaluation, "test");
   assertMatchingClasses(training, calibration, "calibration");
   assertMatchingClasses(training, evaluation, "test");
   const output = await preparePrivateNarrativeArtifactDirectory(outputDirectory, root);
@@ -199,7 +220,7 @@ export async function trainNarrativeRelationsFromPrivatePackage({
       "El informe contiene métricas agregadas; no contiene textos, IDs de obra ni anotaciones fuente.",
       "Un resultado de pares no demuestra comprensión de narraciones completas.",
       "El gate exige dos ejemplos de al menos dos obras independientes por clase en evaluación global y por idioma/variante, recall positivo no nulo y superar el baseline mayoritario.",
-      "Train, calibration y test deben estar aislados por obra completa; cada clase debe aparecer en al menos dos obras por partición.",
+      "Train, calibration y test deben estar aislados por obra completa; cada clase y la clase no-relation deben aparecer en al menos dos obras por partición y tarea/idioma/variante.",
       "La competencia 30/97 exige soporte y evaluación independiente en cada par idioma/variante."
     ]
   };

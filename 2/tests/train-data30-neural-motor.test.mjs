@@ -11,6 +11,29 @@ import { createHash } from "node:crypto";
 import { INDICCORP_V2_COMMIT,INDICCORP_V2_LANGUAGES,INDICCORP_V2_SOURCE_ID } from "../scripts/prepare-indiccorp-v2-training-corpus.mjs";
 import { chmod,writeFile } from "node:fs/promises";
 const ROOT=resolve(fileURLToPath(new URL("../../",import.meta.url)));
+
+function makeIndicCorpPreparedFixture(){
+ const starts={bn:0x0985,hi:0x0905,ta:0x0b85,ur:0x0620},widths={bn:53,hi:53,ta:53,ur:43},documents=[];
+ for(const [language,spec] of Object.entries(INDICCORP_V2_LANGUAGES)){
+  for(let line=1;line<=32;line++){
+   const text=Array.from({length:64},(_,i)=>String.fromCodePoint(starts[language]+((i+line)%widths[language]))).join("")+
+    " verified sample "+language+" "+line;
+   const textSha256=createHash("sha256").update(text,"utf8").digest("hex");
+   const sourceRecordId=createHash("sha256").update(INDICCORP_V2_SOURCE_ID+"|"+INDICCORP_V2_COMMIT+
+    "|"+language+"|"+line+"|"+textSha256).digest("hex");
+   documents.push({datasetId:INDICCORP_V2_SOURCE_ID,datasetVersion:INDICCORP_V2_COMMIT,
+    upstreamDatasetId:"ai4bharat/IndicCorpV2",license:"cc0-1.0",sourceId:INDICCORP_V2_SOURCE_ID,
+    sourceRecordId,documentId:sourceRecordId,
+    sourceUrl:"https://github.com/rony0000013/indiccorpV2-5k/blob/"+INDICCORP_V2_COMMIT+"/"+spec.path,
+    sourceCommitSha:INDICCORP_V2_COMMIT,sourcePath:spec.path,sourceBlobSha1:spec.blobSha1,
+    sourceFileSha256:spec.sha256,sourceLineNumber:line,textSha256,language,variant:language,
+    split:"train",sampleLimit:8,text});
+  }
+ }
+ return {documents,report:{datasetId:INDICCORP_V2_SOURCE_ID,datasetVersion:INDICCORP_V2_COMMIT,
+  license:"cc0-1.0",evaluationUse:false}};
+}
+
 test("training balance receipt flags a real corpus bottleneck but not a configured quota",()=>{
  const languages=Array.from({length:30},(_,index)=>"lang-"+String(index).padStart(2,"0"));
  const constrained=Object.fromEntries(languages.map((language,index)=>[language,index===0?12:100]));
@@ -60,27 +83,8 @@ test("training balance receipt flags a real corpus bottleneck but not a configur
 
 
 test("DATA-30 validates pinned IndicCorpV2 and maps only four exact base tags into train",async()=>{
- const targets=await loadArea2SourceCorpusTargetCatalog();
- const starts={bn:0x0985,hi:0x0905,ta:0x0b85,ur:0x0620},widths={bn:53,hi:53,ta:53,ur:43},documents=[];
- for(const [language,spec] of Object.entries(INDICCORP_V2_LANGUAGES)){
-  for(let line=1;line<=32;line++){
-   const text=Array.from({length:64},(_,i)=>String.fromCodePoint(starts[language]+((i+line)%widths[language]))).join("")+
-    " verified sample "+language+" "+line;
-   const textSha256=createHash("sha256").update(text,"utf8").digest("hex");
-   const sourceRecordId=createHash("sha256").update(INDICCORP_V2_SOURCE_ID+"|"+INDICCORP_V2_COMMIT+
-    "|"+language+"|"+line+"|"+textSha256).digest("hex");
-   documents.push({datasetId:INDICCORP_V2_SOURCE_ID,datasetVersion:INDICCORP_V2_COMMIT,
-    upstreamDatasetId:"ai4bharat/IndicCorpV2",license:"cc0-1.0",sourceId:INDICCORP_V2_SOURCE_ID,
-    sourceRecordId,documentId:sourceRecordId,
-    sourceUrl:"https://github.com/rony0000013/indiccorpV2-5k/blob/"+INDICCORP_V2_COMMIT+"/"+spec.path,
-    sourceCommitSha:INDICCORP_V2_COMMIT,sourcePath:spec.path,sourceBlobSha1:spec.blobSha1,
-    sourceFileSha256:spec.sha256,sourceLineNumber:line,textSha256,language,variant:language,
-    split:"train",sampleLimit:8,text});
-  }
- }
- const prepared={documents,report:{datasetId:INDICCORP_V2_SOURCE_ID,datasetVersion:INDICCORP_V2_COMMIT,
-  license:"cc0-1.0",evaluationUse:false}};
- const duplicate=documents[0];
+ const targets=await loadArea2SourceCorpusTargetCatalog(),prepared=makeIndicCorpPreparedFixture();
+ const duplicate=prepared.documents[0];
  const loaded=await loadData30IndicCorpV2TrainingDocuments({enabled:true,targetCatalog:targets,
   ownedDocuments:[{documentId:duplicate.documentId,baseLanguage:duplicate.language,variantTag:duplicate.variant,text:duplicate.text}],
   prepareImpl:async()=>prepared});
@@ -131,15 +135,21 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.equal(new Set(rows.map(x=>x.baseLanguage)).size,30);assert.equal(new Set(rows.map(x=>x.variantTag)).size,97);}
  const output=await mkdtemp(join(tmpdir(),"data30-neural-motor-test-baseline-"));
  const candidateOutput=await mkdtemp(join(tmpdir(),"data30-neural-motor-test-candidate-"));
- try{const result=await runData30NeuralTraining({root:ROOT,documents,targetCatalog:targets,outputDirectory:output}),r=result.report;
-  assert.equal(r.status,"experimental-trained-owned-original-corpus-only");assert.equal(r.sourceData.documentCount,1940);
+ try{const result=await runData30NeuralTraining({root:ROOT,documents,targetCatalog:targets,outputDirectory:output,externalIndicCorpV2:true,indicCorpPrepareImpl:async()=>makeIndicCorpPreparedFixture()}),r=result.report;
+  assert.equal(r.status,"experimental-trained-owned-original-plus-approved-external-training");assert.equal(r.sourceData.documentCount,1940);
   assert.match(r.evaluationIdentity.testSplitFingerprint,/^[a-f0-9]{64}$/u);
   assert.equal(r.evaluationIdentity.method,"sha256 of sorted held-out document IDs, exact locale tags and normalized text hashes");
   assert.equal(r.evaluationIdentity.testDocuments,r.targetCoverage.test.documents);
   assert.equal(r.sourceData.humanAuthored,false);assert.equal(r.sourceData.thirdPartyContentUsed,false);
   assert.equal(r.externalTrainingFeed.status,"not-configured");
-  assert.equal(r.externalTrainingSources.indicCorpV2.status,"not-enabled");
-  assert.deepEqual(r.trainingPolicy.externalSourcesUsed,[]);
+  assert.equal(r.externalTrainingSources.indicCorpV2.documentsAccepted,128);
+  assert.equal(r.trainingInput.indicCorpV2Documents,128);
+  assert.equal(r.trainingInput.commonVoiceDocuments,0);
+  assert.deepEqual(r.trainingPolicy.externalSourcesUsed,[INDICCORP_V2_SOURCE_ID+"@"+INDICCORP_V2_COMMIT]);
+  for(const name of ["subwordMlp","subwordTransformer"]){
+   assert.ok(r.models[name].training.selectedSamplesBySourceFamily["licensed-external"]>0);
+   assert.ok(r.models[name].training.selectedSamplesBySourceFamily["project-original"]>0);
+  }
   assert.equal(r.trainingInput.projectOriginalTrainDocuments,r.targetCoverage.train.documents);
   assert.equal(r.trainingInput.totalTrainDocuments,r.tokenizationReuse.encodedDocumentsBySplit.train);
   assert.deepEqual(r.tokenizationReuse.encodedDocumentsBySplit,{

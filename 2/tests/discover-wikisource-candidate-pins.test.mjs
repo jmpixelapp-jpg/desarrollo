@@ -107,6 +107,7 @@ test("DATA-218 promotes Bengali; DATA-30 holds the short Tamil text, replaces it
   ]);
   const urduFasana = catalog.candidates.find(candidate => candidate.candidateId === "ur-fasana-e-ajaib");
   assert.equal(urduFasana.trainingDecision, "hold-source-edition-and-author-date-review");
+  assert.equal(urduFasana.pageTitle, "فسانۂ عجائب/آغاز داستان");
   assert.match(urduFasana.rightsBasisSummary, /No source text is downloaded/u);
   assert.ok(catalog.excludedCandidates.some(candidate =>
     candidate.candidateId === "es-don-quixote-1608" &&

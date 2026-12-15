@@ -127,6 +127,19 @@ jobs:
               report.memoryRetrieval.classificationHeadRetraining.memoryPairLabelCounts["signal-present"] <= 0 ||
               !Number.isSafeInteger(report.memoryRetrieval.classificationHeadRetraining.memoryPairLabelCounts?.["signal-absent"]) ||
               report.memoryRetrieval.classificationHeadRetraining.memoryPairLabelCounts["signal-absent"] <= 0 ||
+              !Number.isSafeInteger(report.memoryRetrieval.classificationHeadRetraining.memoryCalibrationPairExamples) ||
+              report.memoryRetrieval.classificationHeadRetraining.memoryCalibrationPairExamples <= 0 ||
+              !Number.isSafeInteger(report.memoryRetrieval.classificationHeadRetraining.memoryEvaluationPairExamples) ||
+              report.memoryRetrieval.classificationHeadRetraining.memoryEvaluationPairExamples <= 0 ||
+              report.memoryRetrieval.classificationHeadRetraining.memoryEvaluationUnit !== "same-work-prior-paragraph-query-candidate-pair" ||
+              !Number.isSafeInteger(report.memoryRetrieval.classificationHeadRetraining.memoryCalibrationPairLabelCounts?.["signal-present"]) ||
+              report.memoryRetrieval.classificationHeadRetraining.memoryCalibrationPairLabelCounts["signal-present"] <= 0 ||
+              !Number.isSafeInteger(report.memoryRetrieval.classificationHeadRetraining.memoryCalibrationPairLabelCounts?.["signal-absent"]) ||
+              report.memoryRetrieval.classificationHeadRetraining.memoryCalibrationPairLabelCounts["signal-absent"] <= 0 ||
+              !Number.isSafeInteger(report.memoryRetrieval.classificationHeadRetraining.memoryEvaluationPairLabelCounts?.["signal-present"]) ||
+              report.memoryRetrieval.classificationHeadRetraining.memoryEvaluationPairLabelCounts["signal-present"] <= 0 ||
+              !Number.isSafeInteger(report.memoryRetrieval.classificationHeadRetraining.memoryEvaluationPairLabelCounts?.["signal-absent"]) ||
+              report.memoryRetrieval.classificationHeadRetraining.memoryEvaluationPairLabelCounts["signal-absent"] <= 0 ||
               report.memoryRetrieval.runtimeArtifactCompatibility !== true ||
               report.memoryRetrieval.labelQuality !== "weak-label" ||
               report.memoryRetrieval.goldEvaluation !== false || report.memoryRetrieval.productionEligible !== false ||

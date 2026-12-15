@@ -133,14 +133,12 @@ export function trainNarrativeNeuralJointMemory(
   invariant(annotationKinds.size===1&&["weak-label","synthetic-fixture","human-adjudicated"].includes(String([...annotationKinds][0])),
     "La supervisión de memoria debe tener una única calidad explícita y reconocida en todo el conjunto.");
   const weak=annotationKinds.has("weak-label");
-  const synthetic=annotationKinds.has("synthetic-fixture");
   const labelQuality=[...annotationKinds][0] as "weak-label"|"synthetic-fixture"|"human-adjudicated";
-  const internalWeak=weak&&records.some(record=>record.origin==="project-original");
   if(weak){
-    if(internalWeak)invariant(config.allowWeakLabels===true&&retrievalConfig.allowWeakLabels===true&&encoderConfig.allowWeakLabels===true,
+    invariant(records.every(record=>record.origin==="project-original"),
+      "Las etiquetas débiles solo pueden proceder de escritos originales internos.");
+    invariant(config.allowWeakLabels===true&&retrievalConfig.allowWeakLabels===true&&encoderConfig.allowWeakLabels===true,
       "Las etiquetas débiles internas requieren opt-in explícito en los tres niveles.");
-    else invariant(config.allowWeakLabels===true&&retrievalConfig.allowWeakLabels===true&&encoderConfig.allowWeakLabels===true,
-      "La supervisión débil externa requiere opt-in explícito en los tres niveles.");
   }
   const workSplits=new Map<string,string>(),queryIds=new Set<string>();
   for(const record of records){

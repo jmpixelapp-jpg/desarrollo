@@ -107,7 +107,7 @@ export function classifyNarrativeEventRelationsWithNeuralEngine(input: {
   }
 
   const artifact = input.engine.exportArtifact();
-  const localeKey = input.variant.includes("-") ? input.variant : snapshot.language;
+  const localeKey = snapshot.language + "/" + input.variant;
   const results: NarrativeNeuralRelationEvidenceResult[] = [];
   for (const source of events) {
     for (const target of events) {

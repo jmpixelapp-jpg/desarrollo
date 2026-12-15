@@ -10,11 +10,11 @@ import {
 
 const sampleRows = [
   { identifier: "book-1", creator: "Autor A", title: "Dílo", publication_date: 1870,
-    language: "Czech", language_code: "cs", word_count: 1200 },
+    language: "Czech", language_code: "cs", word_count: 1200, character_count: 7000 },
   { identifier: "book-2", creator: "", title: "Druhé dílo", publication_date: 1884,
-    language: "Czech", language_code: "cs", word_count: 800 },
+    language: "Czech", language_code: "cs", word_count: 800, character_count: 5000 },
   { identifier: "", creator: "Autor C", title: "", publication_date: null,
-    language: "Czech", language_code: "cs", word_count: null }
+    language: "Czech", language_code: "cs", word_count: null, character_count: null }
 ];
 
 test("Czech-PD metadata summary reports missing provenance and the publication cutoff", () => {
@@ -28,6 +28,8 @@ test("Czech-PD metadata summary reports missing provenance and the publication c
   assert.equal(report.missingCreatorCount, 1);
   assert.deepEqual(report.languageCodes, { cs: 3 });
   assert.equal(report.sampledWordCountTotal, 2000);
+  assert.equal(report.characterCountKnownRows, 2);
+  assert.equal(report.sampledCharacterCountTotal, 12000);
 });
 
 test("Czech-PD integrity verifier pins both byte length and SHA-256", () => {

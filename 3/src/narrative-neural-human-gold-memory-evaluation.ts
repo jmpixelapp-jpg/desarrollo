@@ -123,6 +123,7 @@ export function evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(
         Number.isSafeInteger(candidate.sequenceIndex)&&candidate.sequenceIndex>=0&&
         candidate.sequenceIndex<record.query.sequenceIndex&&candidate.sourceWorkId===p.workId&&candidate.sourceSplit==="test")&&
       new Set(candidates.map((candidate:IndependentHumanMemoryGoldRecord["candidates"][number])=>candidate.id)).size===candidates.length&&
+      new Set(candidates.map((candidate:IndependentHumanMemoryGoldRecord["candidates"][number])=>candidate.sequenceIndex)).size===candidates.length&&
       new Set(candidates.map((candidate:IndependentHumanMemoryGoldRecord["candidates"][number])=>candidate.text.normalize("NFKC").replace(/\s+/gu," ").trim().toLocaleLowerCase(record.language))).size===candidates.length,
       "Los candidatos gold deben ser fragmentos previos, únicos y de la misma obra/partición.");
     invariant(Array.isArray(record.annotations)&&record.annotations.length===2,

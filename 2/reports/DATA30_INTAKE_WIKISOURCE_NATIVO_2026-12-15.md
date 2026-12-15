@@ -14,20 +14,17 @@
 5. El reporte registra preparados, admitidos, idiomas, tags, duplicados y solapamientos; no publica texto.
 6. `tests/wikisource-native-training-intake.test.mjs` cubre admisión correcta, pins/hash inválidos, licencias/derechos y deduplicación.
 
-## Ejecución del intake nativo
+## Ejecución nativa multifuente
 
-Después de adquirir/preparar los registros con el pipeline DATA-148 y conservar el JSONL en staging privado:
+El nuevo orquestador intenta adquirir Tatoeba CC0 y Wikisource de forma independiente; si una fuente falla, continúa con la otra. Solo inicia el optimizador cuando al menos una fuente autorizada produjo un corpus preparado:
 
 ```sh
-DATA30_WIKISOURCE_PREPARED=/ruta/privada/prepared-training.jsonl \
-node 2/scripts/train-neural-character-language-model.mjs
+npm --prefix 2 run train:wikisource-native
 ```
 
-El manifiesto por defecto es:
+La adquisición preparada no se cuenta como entrenamiento. El recibo privado del optimizador debe confirmar el consumo real por fuente. Para ejecutar únicamente el trainer con un staging ya preparado, se puede fijar `DATA30_WIKISOURCE_PREPARED` y ejecutar `node 2/scripts/train-neural-character-language-model.mjs`.
 
-`2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json`
-
-Se puede fijar otro manifiesto ubicado dentro del repositorio mediante `DATA30_WIKISOURCE_MANIFEST`.
+El manifiesto por defecto es `2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json`; puede fijarse otro manifiesto dentro del repositorio mediante `DATA30_WIKISOURCE_MANIFEST`.
 
 ## Reglas de evidencia
 

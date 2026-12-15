@@ -4,11 +4,13 @@
  * independently, then train Area 2's own neural models with whichever
  * authorized sources passed. No Area 3 text-package bridge is involved.
  */
-import { mkdir, stat } from "node:fs/promises";
+import { mkdir, readFile, stat } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { runWikisourcePinnedPublicSeed, DEFAULT_MANIFEST } from "./run-wikisource-pinned-public-seed.mjs";
+import { admitNativeWikisourceTrainingRecords } from "./wikisource-native-training-intake.mjs";
+import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "../..");
@@ -58,23 +60,31 @@ if (await exists(tatoebaPrepared) && await exists(tatoebaReport)) {
 
 // Source 2: exact pinned Wikisource pages, reviewed per work and transcription.
 const manifestPath = resolve(process.env.DATA30_WIKISOURCE_MANIFEST || DEFAULT_MANIFEST);
-const manifest = JSON.parse(await (await import("node:fs/promises")).readFile(manifestPath, "utf8"));
 const wikisourceReport = join(PRIVATE_ROOT, "wikisource-report-" + datasetVersion + ".json");
-const wikisourcePrepared = join(PRIVATE_ROOT, "wikimedia-wikisource", manifest.datasetVersion, "prepared-training.jsonl");
 try {
-  if (await exists(wikisourcePrepared)) {
-    prepared.wikisource = wikisourcePrepared;
-  } else {
+  const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+  const wikisourcePrepared = join(PRIVATE_ROOT, "wikimedia-wikisource", manifest.datasetVersion, "prepared-training.jsonl");
+  if (!await exists(wikisourcePrepared)) {
     const result = await runWikisourcePinnedPublicSeed({
       manifestPath, reportPath: wikisourceReport,
       progress: event => process.stderr.write("DATA-30 Wikisource: " + JSON.stringify(event) + "\n")
     });
-    if (result.report.pagesPrepared > 0 && await exists(wikisourcePrepared)) {
-      prepared.wikisource = wikisourcePrepared;
+    if (result.report.pagesPrepared <= 0 || !await exists(wikisourcePrepared)) {
+      throw new Error("Wikisource did not produce a non-empty prepared corpus.");
     }
   }
+  const catalog = await loadArea2SourceCorpusTargetCatalog();
+  const targetTagsByLanguage = Object.fromEntries(
+    [...catalog.packages].map(([language, item]) => [language, item.targetVariantTags])
+  );
+  const preparedText = await readFile(wikisourcePrepared, "utf8");
+  const admission = admitNativeWikisourceTrainingRecords(preparedText, manifest, { targetTagsByLanguage });
+  if (admission.documents.length <= 0) {
+    throw new Error("Wikisource prepared corpus contains no unique train-only documents.");
+  }
+  prepared.wikisource = wikisourcePrepared;
 } catch (error) {
-  process.stderr.write("DATA-30 source warning: Wikisource unavailable in this run; continue with independent sources. " +
+  process.stderr.write("DATA-30 source warning: Wikisource unavailable or failed native admission; continue with independent sources. " +
     String(error?.message ?? error) + "\n");
 }
 

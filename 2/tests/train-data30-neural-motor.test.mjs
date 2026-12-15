@@ -79,8 +79,7 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
    assert.ok(balance.commonLanguageSampleQuota<=balance.globalLanguageSampleBudget);
    assert.equal(balance.selectedSamples,r.models[name].training.samples);
    assert.equal(balance.quotaLimitedByCorpus,
-    balance.minimumAvailableSamplesPerLanguage<
-     Math.min(balance.configuredPerLanguageSampleLimit,balance.globalLanguageSampleBudget));
+    balance.minimumAvailableSamplesPerLanguage<balance.effectiveConfiguredQuotaPerLanguage);
   }
   assert.equal(r.trainingPolicy.externalSourcesUsed.length,0);assert.equal(r.trainingPolicy.humanGold,false);assert.equal(r.trainingPolicy.productionEligible,false);
   assert.equal(r.targetCoverage.train.baseLanguageCount,30);assert.equal(r.targetCoverage.train.exactVariantTagCount,97);

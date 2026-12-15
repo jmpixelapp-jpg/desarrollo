@@ -405,6 +405,7 @@ const contextSamplingAblationTestByCandidate=candidateTestMetrics.map(candidate=
     meanGradientNorm:candidate.engine.exportArtifact().training.meanGradientNorm,
     maximumGradientNorm:candidate.engine.exportArtifact().training.maximumGradientNorm,
     temporalGradientNormByLag:candidate.engine.exportArtifact().training.temporalGradientNormByLag,
+    temporalStateGradientNormByLag:candidate.engine.exportArtifact().training.temporalStateGradientNormByLag,
     trainingSteps:candidate.engine.exportArtifact().training.examplesSeen*candidate.engine.exportArtifact().training.epochs
   },
   test:discriminationByTask(candidate.testMetrics),
@@ -638,6 +639,7 @@ const report={
     meanGradientNorm:model.training.meanGradientNorm,
     maximumGradientNorm:model.training.maximumGradientNorm,
     temporalGradientNormByLag:model.training.temporalGradientNormByLag,
+    temporalStateGradientNormByLag:model.training.temporalStateGradientNormByLag,
     trainingSteps:model.training.examplesSeen*model.training.epochs},
   continuityTrainingExamples,
   continuityGroups,

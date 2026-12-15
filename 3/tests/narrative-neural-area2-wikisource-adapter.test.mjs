@@ -191,23 +191,23 @@ test("labels repeated lexical anchors as weak memory evidence only with explicit
   const memory = prepared.examples.find(item => item.id.startsWith(second.sourceRecordId + ":") && item.task === "memory");
   assert.ok(memory);
   assert.equal(memory.label, "signal-present");
-  assert.equal(memory.annotationProvenance.ruleId, "memory-prior-context-lexical-anchor-v4");
+  assert.equal(memory.annotationProvenance.ruleId, "memory-prior-context-lexical-anchor-v5");
   assert.equal(memory.provenance.sequenceOrderKnown, true);
   assert.equal(prepared.report.memoryWeakLabeling.humanGold, false);
   assert.equal(prepared.report.memoryWeakLabeling.sourceTextSynthesized, false);
-  assert.equal(prepared.report.memoryWeakLabeling.ruleVersion, "memory-cue-plus-sampled-prior-context-lexical-anchor-v4");
+  assert.equal(prepared.report.memoryWeakLabeling.ruleVersion, "memory-cue-plus-two-distinctive-sampled-prior-context-anchors-v5");
   assert.equal(prepared.report.memoryWeakLabeling.contextSampler.maxTokens, 94);
   assert.equal(prepared.report.memoryWeakLabeling.contextSampler.modelMaxTokens, 96);
   assert.equal(prepared.report.memoryWeakLabeling.contextSampler.languageConditionTokens, 2);
   assert.equal(prepared.report.memoryWeakLabeling.contextSampler.strategy, "recent-tail-v1");
   assert.equal(prepared.report.memoryWeakLabeling.contextSampler.mirrorsEngineContinuityContext, true);
   assert.deepEqual(prepared.report.memoryWeakLabeling.contextSampler.ordering, ["sequenceIndex", "sequenceBaseOffset"]);
-  const priorContextLabels = prepared.report.memoryWeakLabeling.sourcesBySplit.train["memory-prior-context-lexical-anchor-v4"];
+  const priorContextLabels = prepared.report.memoryWeakLabeling.sourcesBySplit.train["memory-prior-context-lexical-anchor-v5"];
   assert.ok(priorContextLabels.positive >= 1);
   const negative = prepared.examples.find(item => item.id.startsWith(third.sourceRecordId + ":") && item.task === "memory");
   assert.ok(negative);
   assert.equal(negative.label, "signal-absent");
-  assert.equal(negative.annotationProvenance.ruleId, "memory-prior-context-lexical-anchor-v4");
+  assert.equal(negative.annotationProvenance.ruleId, "memory-prior-context-lexical-anchor-v5");
   assert.ok(priorContextLabels.negative >= 1);
   assert.equal(JSON.stringify(prepared.report).includes("Elizabeth"), false);
 });
@@ -228,7 +228,7 @@ test("uses the complete ordered prior narrative context, not only the immediatel
   const memory = prepared.examples.find(item => item.id.startsWith(third.sourceRecordId + ":") && item.task === "memory");
   assert.ok(memory);
   assert.equal(memory.label, "signal-present");
-  assert.equal(memory.annotationProvenance.ruleId, "memory-prior-context-lexical-anchor-v4");
+  assert.equal(memory.annotationProvenance.ruleId, "memory-prior-context-lexical-anchor-v5");
 });
 
 test("uses earlier ordered spans within the first page as prior narrative context", () => {
@@ -245,7 +245,7 @@ test("uses earlier ordered spans within the first page as prior narrative contex
   assert.equal(memoryRows[0].annotationProvenance.ruleId, "memory-cue-v2");
   assert.equal(memoryRows[0].label, "signal-absent");
   assert.equal(hasNarrativeWeakSignal("memory", memoryRows[1].text), false);
-  assert.equal(memoryRows[1].annotationProvenance.ruleId, "memory-prior-context-lexical-anchor-v4");
+  assert.equal(memoryRows[1].annotationProvenance.ruleId, "memory-prior-context-lexical-anchor-v5");
   assert.equal(memoryRows[1].label, "signal-present");
 });
 
@@ -262,7 +262,7 @@ test("orders prior pages by sequenceBaseOffset rather than input record order", 
   const memory = prepared.examples.find(item => item.id.startsWith(second.sourceRecordId + ":") && item.task === "memory");
   assert.ok(memory);
   assert.equal(memory.label, "signal-present");
-  assert.equal(memory.annotationProvenance.ruleId, "memory-prior-context-lexical-anchor-v4");
+  assert.equal(memory.annotationProvenance.ruleId, "memory-prior-context-lexical-anchor-v5");
 });
 
 test("does not infer lexical memory from repeated text when chapter order is unknown", () => {

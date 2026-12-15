@@ -6,6 +6,14 @@
 - La suite de Área 2 en ese job: 1.610/1.610 aprobadas, 0 fallos. Auditoría técnica del corpus IA: 291 documentos, 30/97, 291 observaciones completas; no equivale a gold ni validación nativa. El workflow #49608647877 terminó después en **success**, con integración transversal 34/34 y 0 fallos. La siguiente ejecución del commit de diagnóstico sigue siendo necesaria para validar la impresión de etiquetas regresadas.
 - Detalle: [DATA-193](docs/DATA_193_PAIRED_NEURAL_RUN_COMPARISON.md).
 
+## DATA-194 — recibo de disponibilidad de muestras por idioma (2026-12-15)
+
+- El informe de entrenamiento registra, para MLP y Transformer, las muestras elegibles por idioma, la cuota común aplicada, los idiomas con menor/mayor disponibilidad y si el corpus limita la cuota.
+- Permite orientar la adquisición hacia la lengua con menos material utilizable sin duplicar muestras ni publicar textos.
+- Prueba añadida para comprobar 30 idiomas y consistencia de cuotas.
+- Commits: `aae0bb58` (entrenador), `f45f3289` (prueba), `37982011` (documentación).
+- CI pendiente.
+
 ## DATA-193 — ranking automático de regresiones por locale (2026-12-15)
 
 - El comparador devuelve `worstRegressions` para idiomas y variantes, ordenado por delta de bits/byte positivo descendente.

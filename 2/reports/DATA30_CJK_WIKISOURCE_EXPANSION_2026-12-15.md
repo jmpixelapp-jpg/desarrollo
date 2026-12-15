@@ -91,3 +91,10 @@ La prueba automatizada `resumes pinned pages from private hash-verified checkpoi
 - Integración narrativa áreas 2–3: aprobada.
 - Integración contractual áreas 1–2–3: aprobada.
 - Primera adquisición ejecutada: 51/51 páginas preparadas en 30 idiomas; licencias de transcripción verificadas: 50 CC BY-SA 4.0 y 1 CC BY-SA 3.0. El primer intento no llegó al optimizador porque el directorio privado quedó fuera de `2/`; se corrigió la ruta predeterminada. La nueva ejecución con salida dentro de `2/.private-training-corpus` y checkpoints está en curso. Todavía no se declara consumo real de Wikisource ni mejora de métricas hasta validar el recibo del optimizador y la evaluación independiente de 30 idiomas/97 variantes.
+
+
+## Auditoría de Tatoeba CC0 — exportación oficial 2026-12-12
+
+La descarga oficial de `sentences_CC0.csv` terminó correctamente: 41.878.100 bytes, SHA-256 `f0638ae2554c98fd1d9ffcd0c0036f1da2c3d38514b25c6d3cf1208b149fa5dc`, 86.970 registros aceptados y 475.363 rechazados por las reglas de importación. No hubo duplicados de texto; todos los registros aceptados conservaron licencia CC0-1.0 y se prepararon para entrenamiento, sin ajuste de perfiles ni publicación del texto.
+
+La cobertura de este export no basta por sí sola para DATA-30: solo representó 20 idiomas base y 20 de los 97 tags objetivo; 0 registros tenían tag regional explícito y los 86.970 entraron con fallback al idioma base. Entre los volúmenes más débiles: ja=2, zh=1, ar=2, cs=4, no=5, pt=17, it=19, es=37, de=46 y ko no estuvo representado. Faltaron por completo fa, id, ko, vi, el, ro, th, ta, ur y tr. Esto justifica no usar Tatoeba como única fuente y priorizar Wikisource, IndicCorpV2 y fuentes adicionales con autorización verificable. La cobertura de documentos no equivale a cobertura de variantes ni a competencia lingüística.

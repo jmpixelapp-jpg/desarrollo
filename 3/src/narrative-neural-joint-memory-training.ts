@@ -81,32 +81,67 @@ function nll(rows:readonly {probability:number;answer:boolean}[]):number{
   return rows.reduce((sum,row)=>sum-(row.answer?Math.log(Math.max(row.probability,1e-12)):
     Math.log(Math.max(1-row.probability,1e-12))),0)/rows.length;
 }
-function splitCalibrationQueries<T extends {queryId:string;fragments:readonly {answer:boolean}[]}>(records:readonly T[]):Readonly<{thresholdFit:readonly T[];promotionEvaluation:readonly T[];independent:boolean;method:string;minimumQueriesPerClassPerFold:number}>{
-  const positive=records.filter(record=>record.fragments.some(fragment=>fragment.answer));
-  const negative=records.filter(record=>!record.fragments.some(fragment=>fragment.answer));
-  // Each disjoint fold must retain at least two independent queries of each
-  // answerability class. A one-query-per-class holdout is too noisy to screen
-  // promotion and a one-query-per-class fit fold makes threshold selection brittle.
+function splitCalibrationQueries<T extends {queryId:string;workId:string;fragments:readonly {answer:boolean}[]}>(records:readonly T[]):Readonly<{
+  thresholdFit:readonly T[];promotionEvaluation:readonly T[];independent:boolean;method:string;
+  minimumQueriesPerClassPerFold:number;minimumWorksPerClassPerFold:number;
+  thresholdFitWorks:number;promotionEvaluationWorks:number;overlappingWorks:number
+}>{
   const minimumQueriesPerClassPerFold=2;
-  if(positive.length<minimumQueriesPerClassPerFold*2||
-     negative.length<minimumQueriesPerClassPerFold*2)return Object.freeze({
-    thresholdFit:Object.freeze([...records]),promotionEvaluation:Object.freeze([]),independent:false,
-    method:"insufficient-class-support-fail-closed",
-    minimumQueriesPerClassPerFold
-  });
+  const minimumWorksPerClassPerFold=2;
   const hash=(value:string):number=>{
     let result=2166136261;
     for(let index=0;index<value.length;index++)result=Math.imul(result^value.charCodeAt(index),16777619);
     return result>>>0;
   };
-  const fit:T[]=[],holdout:T[]=[];
-  for(const group of [positive,negative]){
-    const ordered=[...group].sort((a,b)=>hash(a.queryId)-hash(b.queryId)||(a.queryId<b.queryId?-1:a.queryId>b.queryId?1:0));
-    ordered.forEach((record,index)=>(index%2===0?fit:holdout).push(record));
+  const workGroups=new Map<string,T[]>();
+  for(const record of records){
+    if(typeof record.workId!=="string"||!record.workId.trim())throw new TypeError("Cada consulta de calibración requiere workId.");
+    const group=workGroups.get(record.workId)??[];
+    group.push(record);
+    workGroups.set(record.workId,group);
   }
-  return Object.freeze({thresholdFit:Object.freeze(fit),promotionEvaluation:Object.freeze(holdout),
-    independent:true,method:"deterministic-query-hash-stratified-half-split-v2",
-    minimumQueriesPerClassPerFold});
+  const groups=[...workGroups].map(([workId,rows])=>({
+    workId,rows,
+    positive:rows.filter(record=>record.fragments.some(fragment=>fragment.answer)).length,
+    negative:rows.filter(record=>!record.fragments.some(fragment=>fragment.answer)).length
+  })).sort((a,b)=>Math.max(b.positive,b.negative)-Math.max(a.positive,a.negative)||
+    hash(a.workId)-hash(b.workId)||(a.workId<b.workId?-1:a.workId>b.workId?1:0));
+  const totalPositive=records.filter(record=>record.fragments.some(fragment=>fragment.answer)).length;
+  const totalNegative=records.length-totalPositive;
+  const folds=[{rows:[] as T[],works:new Set<string>(),positive:0,negative:0},
+    {rows:[] as T[],works:new Set<string>(),positive:0,negative:0}];
+  for(const group of groups){
+    const score=(fold:typeof folds[number])=>
+      Math.abs(fold.positive+group.positive-totalPositive/2)+
+      Math.abs(fold.negative+group.negative-totalNegative/2);
+    const left=score(folds[0]),right=score(folds[1]);
+    const target=left<right?folds[0]:right<left?folds[1]:
+      folds[0].rows.length<=folds[1].rows.length?folds[0]:folds[1];
+    target.rows.push(...group.rows);
+    target.works.add(group.workId);
+    target.positive+=group.positive;
+    target.negative+=group.negative;
+  }
+  const worksForClass=(fold:typeof folds[number],positive:boolean)=>new Set(
+    fold.rows.filter(record=>record.fragments.some(fragment=>fragment.answer)===positive)
+      .map(record=>record.workId)
+  ).size;
+  const enough=folds.every(fold=>fold.positive>=minimumQueriesPerClassPerFold&&
+    fold.negative>=minimumQueriesPerClassPerFold&&
+    worksForClass(fold,true)>=minimumWorksPerClassPerFold&&
+    worksForClass(fold,false)>=minimumWorksPerClassPerFold);
+  const [fit,holdout]=folds;
+  const overlappingWorks=[...fit.works].filter(workId=>holdout.works.has(workId)).length;
+  if(!enough||overlappingWorks>0)return Object.freeze({
+    thresholdFit:Object.freeze([...records]),promotionEvaluation:Object.freeze([]),independent:false,
+    method:overlappingWorks>0?"work-isolation-failed":"insufficient-independent-work-support-fail-closed",
+    minimumQueriesPerClassPerFold,minimumWorksPerClassPerFold,
+    thresholdFitWorks:workGroups.size,promotionEvaluationWorks:0,overlappingWorks
+  });
+  return Object.freeze({thresholdFit:Object.freeze(fit.rows),promotionEvaluation:Object.freeze(holdout.rows),
+    independent:true,method:"deterministic-work-hash-stratified-half-split-v3",
+    minimumQueriesPerClassPerFold,minimumWorksPerClassPerFold,
+    thresholdFitWorks:fit.works.size,promotionEvaluationWorks:holdout.works.size,overlappingWorks});
 }
 function selectCalibrationThreshold(rows:readonly {probability:number;answer:boolean}[]):number{
   if(rows.length===0||!rows.some(x=>x.answer)||!rows.some(x=>!x.answer))return 0.5;
@@ -366,8 +401,12 @@ export function trainNarrativeNeuralJointMemory(
     calibrationThresholdFit:true,calibrationThresholdFitQueries:thresholdFitRecords.length,
     calibrationPromotionQueries:calibrationPartition.independent?promotionEvaluationRecords.length:0,
     calibrationPromotionIndependent:calibrationPartition.independent,
+    calibrationThresholdFitWorks:calibrationPartition.thresholdFitWorks,
+    calibrationPromotionWorks:calibrationPartition.promotionEvaluationWorks,
+    calibrationWorkOverlap:calibrationPartition.overlappingWorks,
     calibrationPartitionMethod:calibrationPartition.method,
     calibrationMinimumQueriesPerClassPerFold:calibrationPartition.minimumQueriesPerClassPerFold??2,
+    calibrationMinimumWorksPerClassPerFold:calibrationPartition.minimumWorksPerClassPerFold??2,
     calibrationMetricsAreInSample:!calibrationPartition.independent,
     candidatePromotion,
     baselineCalibration:Object.freeze({queries:promotionRecords.length,...baselineCalibrationMetrics,labelQuality,goldEvaluation:false}),

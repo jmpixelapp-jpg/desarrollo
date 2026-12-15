@@ -249,10 +249,11 @@ export function trainNarrativeNeuralJointMemory(
     answer:fragment.answer
   })));
   const finalLoss=nll(testRows),baselineLoss=nll(baselineRows);
-  const evaluateQueries=(source:NarrativeNeuralSequenceEngine,final:boolean,threshold:number)=>{
+  const evaluateQueries=(source:NarrativeNeuralSequenceEngine,final:boolean,threshold:number,
+    queryRecords:readonly NarrativeNeuralJointMemoryRecord[]=test)=>{
     let correct=0,answerableTotal=0,answerableFound=0,noAnswerTotal=0,noAnswerCorrect=0;
     let answerableTop1Correct=0,reciprocalRankSum=0;
-    for(const record of test){
+    for(const record of queryRecords){
       const ranked:Array<{id:string;probability:number;answer:boolean}>=record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>{
         const text=pairText(fragment.text,record.query.text);
         let probability:number;
@@ -277,7 +278,7 @@ export function trainNarrativeNeuralJointMemory(
     }
     const answerableRecall=answerableTotal?answerableFound/answerableTotal:0;
     const noAnswerRecall=noAnswerTotal?noAnswerCorrect/noAnswerTotal:0;
-    return Object.freeze({queryAccuracy:correct/test.length,
+    return Object.freeze({queryAccuracy:queryRecords.length?correct/queryRecords.length:0,
       balancedAccuracy:(answerableRecall+noAnswerRecall)/2,
       answerableRecall,
       answerableTop1Accuracy:answerableTotal?answerableTop1Correct/answerableTotal:0,
@@ -286,6 +287,10 @@ export function trainNarrativeNeuralJointMemory(
   };
   const finalQueryMetrics=evaluateQueries(encoder,true,finalNoAnswerThreshold);
   const baselineQueryMetrics=evaluateQueries(baseEncoder,false,baselineNoAnswerThreshold);
+  // Calibration metrics are explicitly marked in-sample: these same queries
+  // selected the thresholds and must never be presented as independent gold.
+  const finalCalibrationMetrics=evaluateQueries(encoder,true,finalNoAnswerThreshold,calibration);
+  const baselineCalibrationMetrics=evaluateQueries(baseEncoder,false,baselineNoAnswerThreshold,calibration);
   const report=Object.freeze({
     status:"joint-retrieval-to-encoder-bptt-completed",goldEvaluation:false,productionEligible:false,
     labelQuality,
@@ -299,6 +304,9 @@ export function trainNarrativeNeuralJointMemory(
       gradientClippedSteps:trained.report.gradientClippedSteps,meanGradientNorm:trained.report.meanGradientNorm,
       maximumGradientNorm:trained.report.maximumGradientNorm}),
     baselineNoAnswerThreshold,finalNoAnswerThreshold:retrievalArtifact.noAnswerThreshold,
+    calibrationThresholdFit:true,calibrationMetricsAreInSample:true,
+    baselineCalibration:Object.freeze({queries:calibration.length,...baselineCalibrationMetrics,labelQuality,goldEvaluation:false}),
+    calibration:Object.freeze({queries:calibration.length,...finalCalibrationMetrics,labelQuality,goldEvaluation:false}),
     baselineTest:Object.freeze({queries:test.length,negativeLogLikelihood:baselineLoss,...baselineQueryMetrics,labelQuality,goldEvaluation:false}),
     test:Object.freeze({queries:test.length,negativeLogLikelihood:finalLoss,...finalQueryMetrics,labelQuality,goldEvaluation:false}),
     pairedTestDelta:Object.freeze({

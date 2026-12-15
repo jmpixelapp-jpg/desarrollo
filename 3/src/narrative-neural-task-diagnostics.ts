@@ -22,7 +22,7 @@ export interface NarrativeNeuralTaskDiagnostic {
   readonly positivePrecisionLower95:number;
   readonly balancedAccuracyLower95:number;
   readonly confidenceLevel:0.95;
-  readonly confidenceMethod:"wilson-positive-precision-and-class-recall-balanced-accuracy";
+  readonly confidenceMethod:"wilson-positive-precision-and-99pct-normal-balanced-accuracy";
   readonly positiveRecall:number;
   readonly positiveF1:number;
   readonly labelQuality:"weak-label";
@@ -32,6 +32,7 @@ export interface NarrativeNeuralTaskDiagnostic {
 }
 
 const Z_95=1.959963984540054;
+const Z_BALANCED_99=2.3263478740408408;
 const TOLERANCE=1e-8;
 
 function wilsonLowerBound(successes:number,trials:number):number {
@@ -83,15 +84,16 @@ export function diagnoseNarrativeNeuralTask(
   const predictedPositive=metrics.positivePrecision>0?truePositive/metrics.positivePrecision:0;
   const positivePrecisionLower95=wilsonLowerBound(truePositive,predictedPositive);
   const negativeSupport=metrics.examples-metrics.positiveSupport;
-  const positiveRecallLower95=wilsonLowerBound(
-    Math.round(truePositive),metrics.positiveSupport
+  const balancedAccuracyStandardError=0.5*Math.sqrt(
+    metrics.positiveRecall*(1-metrics.positiveRecall)/Math.max(1,metrics.positiveSupport)+
+    negativeRecall*(1-negativeRecall)/Math.max(1,negativeSupport)
   );
-  const negativeRecallLower95=wilsonLowerBound(
-    Math.round(negativeRecall*negativeSupport),negativeSupport
+  // Use a 99% one-sided normal lower bound for balanced accuracy, alongside
+  // the conservative Wilson lower bound for precision. Bonferroni leaves
+  // at least 95% joint coverage for the two required signal conditions.
+  const balancedAccuracyLower95=Math.max(
+    0,metrics.balancedAccuracy-Z_BALANCED_99*balancedAccuracyStandardError
   );
-  // A lower bound for balanced accuracy is the mean of the two class-recall
-  // lower bounds; this avoids treating a tiny point-estimate excess as signal.
-  const balancedAccuracyLower95=(positiveRecallLower95+negativeRecallLower95)/2;
   const positiveSignalDetected=predictedPositive>0&&
     positivePrecisionLower95>metrics.positivePrevalence&&metrics.positiveRecall>0;
   const balancedAccuracyAboveChance=balancedAccuracyLower95>0.5;

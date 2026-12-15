@@ -83,15 +83,23 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
  const out=await privateOutput(outputDirectory??process.env.DATA30_NEURAL_ARTIFACT_DIR,root);
  const opts={
   tokenizer:{maxVocabulary:768,maxMergeOperations:128,minPairFrequency:2,...(trainingOptions.tokenizer??{})},
-  mlp:{embeddingSize:8,hiddenSize:16,contextLength:4,epochs:1,learningRate:0.025,maxSamples:1600,
-   perDocumentLimit:16,perLocaleSampleLimit:24,perLanguageSampleLimit:120,seed:30121501,...(trainingOptions.mlp??{})},
-  transformer:{embeddingSize:8,hiddenSize:16,contextLength:4,epochs:1,learningRate:0.015,maxSamples:1200,
-   perDocumentLimit:12,perLocaleSampleLimit:20,perLanguageSampleLimit:100,seed:30121502,...(trainingOptions.transformer??{})},
+  mlp:{embeddingSize:8,hiddenSize:16,contextLength:4,epochs:Number(process.env.DATA30_TRAINING_EPOCHS??3),learningRate:0.025,maxSamples:2400,
+   perDocumentLimit:20,perLocaleSampleLimit:32,perLanguageSampleLimit:120,seed:30121501,...(trainingOptions.mlp??{})},
+  transformer:{embeddingSize:8,hiddenSize:16,contextLength:4,epochs:Number(process.env.DATA30_TRAINING_EPOCHS??3),learningRate:0.015,maxSamples:2400,
+   perDocumentLimit:20,perLocaleSampleLimit:32,perLanguageSampleLimit:120,seed:30121502,...(trainingOptions.transformer??{})},
   evaluation:{maxSamples:6000,perDocumentLimit:8,perLocaleSampleLimit:64,perLanguageSampleLimit:300,...(trainingOptions.evaluation??{})}
  };
  const tokenizer=trainMultilingualSubwordTokenizer(train,opts.tokenizer);
  invariant(tokenizer.training.observedLanguages.length===30&&tokenizer.training.observedVariants.length===97,"BPE tokenizer did not observe all 30/97 targets.");
- const mlp=trainNeuralSubwordLanguageModel(tokenizer,train,opts.mlp),transformer=trainNeuralSubwordTransformer(tokenizer,train,opts.transformer);
+ const store=createNeuralTrainingCheckpointStore(out.path);
+ const mlpEpochCheckpointId="data30-subword-mlp-epochs";
+ const transformerEpochCheckpointId="data30-subword-transformer-epochs";
+ const mlp=trainNeuralSubwordLanguageModel(tokenizer,train,{...opts.mlp,checkpointId:mlpEpochCheckpointId,
+  resumeCheckpoint:store.load(mlpEpochCheckpointId),
+  onEpochCheckpoint:checkpoint=>store.save(mlpEpochCheckpointId,checkpoint)});
+ const transformer=trainNeuralSubwordTransformer(tokenizer,train,{...opts.transformer,checkpointId:transformerEpochCheckpointId,
+  resumeCheckpoint:store.load(transformerEpochCheckpointId),
+  onEpochCheckpoint:checkpoint=>store.save(transformerEpochCheckpointId,checkpoint)});
  const mlpVal=evaluateNeuralSubwordLanguageModel(tokenizer,mlp,validation,opts.evaluation),mlpTest=evaluateNeuralSubwordLanguageModel(tokenizer,mlp,testDocs,opts.evaluation);
  const trVal=evaluateNeuralSubwordTransformer(tokenizer,transformer,validation,opts.evaluation),trTest=evaluateNeuralSubwordTransformer(tokenizer,transformer,testDocs,opts.evaluation);
  const byLang=evaluateNeuralSubwordTransformerGroups(tokenizer,transformer,testDocs,x=>x.language,{maxSamplesPerGroup:128,perDocumentLimit:8});
@@ -102,7 +110,6 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
   const prompt=Array.from(d.text).slice(0,20).join(""),generated=generateNeuralSubwordTransformerText(tokenizer,transformer,prompt,{maxTokens:8,temperature:0.85,seed:30121503});
   invariant(generated.startsWith(prompt),"Transformer inference did not preserve prompt for "+language);
   generation.push({language,promptCodepoints:Array.from(prompt).length,generatedSuffixCodepoints:Array.from(generated.slice(prompt.length)).length});}
- const store=createNeuralTrainingCheckpointStore(out.path);
  const mlpSaved=store.save("data30-subword-mlp",JSON.parse(serializeNeuralSubwordLanguageModel(mlp)));
  const transformerSaved=store.save("data30-subword-transformer",JSON.parse(serializeNeuralSubwordTransformer(transformer)));
  const tokenizerText=JSON.stringify(tokenizer),tokenizerHash=sha256(tokenizerText);

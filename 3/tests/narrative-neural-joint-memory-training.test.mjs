@@ -519,3 +519,38 @@ test("evaluates every held-out work fold even when its calibration threshold is 
   assert.equal(result.unanswerableQueries,18);
   assert.equal(result.balancedAccuracy,0.5);
 });
+
+
+test("class-balances the memory-pair objective when each query contributes three negatives per positive",()=>{
+  const records=[
+    ...Array.from({length:8},(_,index)=>{
+      const item=projectWeakRecord(index,"train");
+      item.fragments.push(
+        {fragmentId:"project-weak-extra-a-"+index,text:"Luis deja el abrigo junto a la ventana abierta.",
+          sequenceIndex:2,candidate:true,evidenceId:"project-weak-extra-a-evidence-"+index,answer:false},
+        {fragmentId:"project-weak-extra-b-"+index,text:"El tren cruza el puente al amanecer.",
+          sequenceIndex:3,candidate:true,evidenceId:"project-weak-extra-b-evidence-"+index,answer:false}
+      );
+      return item;
+    }),
+    projectWeakRecord(8,"calibration"),projectWeakRecord(9,"test")
+  ];
+  const result=trainNarrativeNeuralJointMemory(baseEncoder(),records,{
+    allowWeakLabels:true,
+    retrieval:{epochs:4,learningRate:0.005,seed:301218,allowWeakLabels:true},
+    encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,allowWeakLabels:true}
+  });
+  const update=result.report.encoderUpdate;
+  assert.equal(update.positivePairs,8);
+  assert.equal(update.negativePairs,24);
+  assert.equal(update.lossObjective,"class-balanced-binary-cross-entropy-v1");
+  assert.equal(update.positiveLossWeight,2);
+  assert.ok(Math.abs(update.negativeLossWeight-2/3)<1e-12);
+  assert.ok(Math.abs(update.positivePairs*update.positiveLossWeight-
+    update.negativePairs*update.negativeLossWeight)<1e-9);
+  assert.ok(Number.isFinite(result.report.initialRetrievalTrainingLoss));
+  assert.ok(Number.isFinite(result.report.finalRetrievalTrainingLoss));
+  assert.ok(update.meanGradientNorm>0);
+  assert.equal(result.report.goldEvaluation,false);
+  assert.equal(result.report.productionEligible,false);
+});

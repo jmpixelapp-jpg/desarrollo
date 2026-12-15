@@ -67,6 +67,8 @@ jobs:
           const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
           const expectedContextStrategies = report.continuityExamplesWithPrior > 0
             ? ["recent-tail-v1", "global-plus-recent-v2"] : ["recent-tail-v1"];
+          const expectedClassWeightExponents = [0.5, 0.85];
+          const expectedCandidateCount = expectedContextStrategies.length * expectedClassWeightExponents.length;
           if (report.schemaVersion !== "2.5.0" || report.documentsRead !== 1940 ||
               !report.acceptanceGate || typeof report.acceptanceGate.passed !== "boolean" ||
               !Array.isArray(report.acceptanceGate.failures) || report.acceptanceGate.tasksEvaluated !== 8 ||
@@ -76,12 +78,13 @@ jobs:
               report.productionEligible !== false ||
               report.testMetricsReviewedForEngineeringDiagnostics !== true ||
               report.evaluationStatus !== "development-diagnostic-not-final-independent-holdout" ||
-              report.classLossWeighting?.selectionBasis !== "global-baseline-exponent-0.5; per-task-overrides-reverted-after-diagnostic-regression" ||
-              report.classLossWeighting?.overrideStatus !== "disabled-after-lower-macro-f1-and-balanced-accuracy" ||
-              report.classLossWeighting?.exponentByTask?.memory !== 0.5 ||
-              report.classLossWeighting?.exponentByTask?.event !== 0.5 ||
-              report.classLossWeighting?.exponentByTask?.temporal !== 0.5 ||
-              report.classLossWeighting?.exponentByTask?.coherence !== 0.5 ||
+              report.classLossWeighting?.selectionBasis !== "calibration-search-over-global-exponents-0.5-and-0.85" ||
+              report.classLossWeighting?.overrideStatus !== "per-task-overrides-disabled-global-exponent-selected-on-calibration" ||
+              !expectedClassWeightExponents.includes(report.selectedHyperparameters?.classLossWeightExponent) ||
+              report.classLossWeighting?.exponent !== report.selectedHyperparameters?.classLossWeightExponent ||
+              !report.classLossWeighting?.exponentByTask ||
+              Object.values(report.classLossWeighting.exponentByTask).some(value =>
+                value !== report.selectedHyperparameters.classLossWeightExponent) ||
               report.classLossWeighting?.maxRatio !== 50 ||
               report.hyperparameterSelectionObjective !== "macro positive-class F2 and positive recall primary; macro balanced accuracy, balanced F1, macro F1, task accuracy and micro accuracy safeguards; calibration-only" ||
               report.decisionThresholdCalibration?.method !== "per-task calibration-only recall-aware F2; macro-F1 and balanced accuracy safeguards; ties prefer recall" ||
@@ -109,9 +112,12 @@ jobs:
               report.optimizer.gradientClippedSteps < 0 ||
               report.optimizer.gradientClippedSteps > report.optimizer.trainingSteps ||
               !Array.isArray(report.contextSamplingAblationTestByCandidate) ||
-              report.contextSamplingAblationTestByCandidate.length !== expectedContextStrategies.length ||
-              report.contextSamplingAblationTestByCandidate.some((candidate,index) =>
-                candidate.priorContextSamplingStrategy !== expectedContextStrategies[index] ||
+              report.contextSamplingAblationTestByCandidate.length !== expectedCandidateCount ||
+              new Set(report.contextSamplingAblationTestByCandidate.map(candidate =>
+                candidate.priorContextSamplingStrategy + ":" + candidate.classLossWeightExponent)).size !== expectedCandidateCount ||
+              report.contextSamplingAblationTestByCandidate.some(candidate =>
+                !expectedContextStrategies.includes(candidate.priorContextSamplingStrategy) ||
+                !expectedClassWeightExponents.includes(candidate.classLossWeightExponent) ||
                 candidate.optimizer.gradientClipNorm !== 1000 ||
                 !candidate.testByTaskLanguageVariant ||
                 Object.keys(candidate.testByTaskLanguageVariant).length === 0 ||

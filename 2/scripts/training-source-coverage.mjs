@@ -225,8 +225,7 @@ export function summarizeTrainingSampleSourceCoverage(documents, training) {
     bySource: Object.fromEntries(bySourceEntries),
     sourceLanguagePairs,
     sourceLocalePairs,
-    samples: totalSamples,
-    bySource
+    samples: totalSamples
   };
 }
 

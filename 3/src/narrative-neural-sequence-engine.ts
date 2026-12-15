@@ -1155,7 +1155,7 @@ export class NarrativeNeuralSequenceEngine {
     for(const [task,head] of Object.entries(artifact.heads)){
       for(const label of head.labels){
         const weight=activeHeadClassWeights[task+":"+label];
-        invariant(Number.isFinite(weight)&&weight>0,"Falta peso de clase para "+task+":"+label);
+        invariant(typeof weight==="number"&&Number.isFinite(weight)&&weight>0,"Falta peso de clase para "+task+":"+label);
       }
     }
     return new NarrativeNeuralSequenceEngine(JSON.parse(JSON.stringify(artifact)) as NarrativeNeuralSequenceArtifact);

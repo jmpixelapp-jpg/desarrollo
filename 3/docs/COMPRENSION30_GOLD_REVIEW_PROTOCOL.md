@@ -9,7 +9,7 @@ El artefacto `comprension30-data77-human-gold-review-queue` contiene referencias
 1. Localizar el párrafo original de DATA-77 mediante los identificadores del elemento.
 2. Comprobar que el texto normalizado produce el mismo `sourceTextHash`.
 3. Dos personas revisan el elemento de forma independiente y asignan `signal-present` o `signal-absent`.
-4. Cada revisión registra un intervalo de evidencia `[evidenceStart, evidenceEnd)` en caracteres, el identificador del revisor y una fecha ISO-8601.
+4. Cada revisión registra un intervalo de evidencia `[evidenceStartCodePoint, evidenceEndCodePoint)` en puntos de código Unicode del texto normalizado NFC, el identificador del revisor y una fecha ISO-8601.
 5. Si las etiquetas discrepan, una tercera persona independiente adjudica. No se resuelven discrepancias copiando la etiqueta débil.
 6. La función `adjudicateNarrativeNeuralGoldReviewItem` valida independencia, evidencia, fechas y adjudicación.
 

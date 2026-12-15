@@ -455,7 +455,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
         // Every example with ordered prior context shares one rule ID so its positive and
         // negative metrics remain comparable; examples without ordered prior tokens use cue-only.
         const memoryRuleId = task !== "memory" ? "narrative-cue-supervision-v2" :
-          hasPriorContext ? "memory-prior-context-lexical-anchor-v4" : "memory-cue-v2";
+          hasPriorContext ? "memory-prior-context-lexical-anchor-v5" : "memory-cue-v2";
         const example = {
           id: record.sourceRecordId + ":" + span.offset + ":" + task,
           task, text: span.text, label: present ? "signal-present" : "signal-absent",
@@ -504,7 +504,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
             attributionRequired, ...(attributionRequired ? { attributionText } : {})
           },
           annotationProvenance: {
-            status: "weak", method: "COMPRENSION-30 narrative cue and prior-context lexical anchor weak labels v4",
+            status: "weak", method: "COMPRENSION-30 narrative cue and two-anchor prior-context weak labels v5",
             ruleId: memoryRuleId,
             licenseId: "project-owned-internal", rightsVerified: true,
             rightsEvidenceUrl: RIGHTS_EVIDENCE_CODE_URL,
@@ -583,8 +583,8 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
     variants: variantCounts,
     annotationQuality: "project-generated-weak-cue-and-prior-context-lexical-anchor-labels-not-human-gold",
     memoryWeakLabeling: {
-      method: "for explicit ordered prior narrative context, memory cue OR distinctive lexical anchor shared by the exact sampled prior/current context; cue-only when no prior order is known",
-      ruleVersion: "memory-cue-plus-sampled-prior-context-lexical-anchor-v4",
+      method: "for explicit ordered prior narrative context, memory cue OR at least two distinct, low-frequency lexical anchors shared by the exact sampled prior/current context; cue-only when no prior order is known",
+      ruleVersion: "memory-cue-plus-two-distinctive-sampled-prior-context-anchors-v5",
       contextSampler: { maxTokens: 94, modelMaxTokens: 96, languageConditionTokens: 2, strategy: "recent-tail-v1", source: "sampleNarrativeContextParts", priorContextSource: "all-explicit-prior-pages-plus-earlier-current-page-spans", ordering: ["sequenceIndex", "sequenceBaseOffset"], mirrorsEngineContinuityContext: true },
       semanticEntityResolution: false,
       humanGold: false,

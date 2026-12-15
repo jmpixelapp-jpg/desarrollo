@@ -119,11 +119,14 @@ jobs:
               !report.memoryRetrieval || report.memoryRetrieval.status !== "joint-retrieval-to-encoder-bptt-completed" ||
               report.memoryRetrieval.classificationHeads !== "retrained-after-encoder-adaptation" ||
               report.memoryRetrieval.classificationHeadRetraining?.encoderFrozen !== true ||
-              report.memoryRetrieval.classificationHeadRetraining?.examples <= 0 ||
+              !Number.isSafeInteger(report.memoryRetrieval.classificationHeadRetraining?.examples) ||
+              report.memoryRetrieval.classificationHeadRetraining.examples <= 0 ||
               !Number.isSafeInteger(report.memoryRetrieval.classificationHeadRetraining?.memoryPairExamples) ||
               report.memoryRetrieval.classificationHeadRetraining.memoryPairExamples <= 0 ||
-              report.memoryRetrieval.classificationHeadRetraining.memoryPairLabelCounts?.["signal-present"] <= 0 ||
-              report.memoryRetrieval.classificationHeadRetraining.memoryPairLabelCounts?.["signal-absent"] <= 0 ||
+              !Number.isSafeInteger(report.memoryRetrieval.classificationHeadRetraining.memoryPairLabelCounts?.["signal-present"]) ||
+              report.memoryRetrieval.classificationHeadRetraining.memoryPairLabelCounts["signal-present"] <= 0 ||
+              !Number.isSafeInteger(report.memoryRetrieval.classificationHeadRetraining.memoryPairLabelCounts?.["signal-absent"]) ||
+              report.memoryRetrieval.classificationHeadRetraining.memoryPairLabelCounts["signal-absent"] <= 0 ||
               report.memoryRetrieval.runtimeArtifactCompatibility !== true ||
               report.memoryRetrieval.labelQuality !== "weak-label" ||
               report.memoryRetrieval.goldEvaluation !== false || report.memoryRetrieval.productionEligible !== false ||

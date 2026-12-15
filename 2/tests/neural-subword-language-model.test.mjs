@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { trainMultilingualSubwordTokenizer } from "../scripts/multilingual-subword-tokenizer.mjs";
+import { buildTrainingEpochProgress } from "../scripts/data30-training-progress.mjs";
 import {
   encodeNeuralSubwordTrainingDocuments,
   trainNeuralSubwordLanguageModel,
@@ -448,4 +449,26 @@ test("DATA-30 BPE checkpoints reject changed source text, tokenizer or optimizer
   assert.throws(() => trainNeuralSubwordTransformer(tokenizer, train, {
     ...options, checkpointId: "bpe-mlp-fingerprint-test", resumeCheckpoint: checkpoint
   }), /no coincide/u);
+});
+
+
+test("DATA-30 epoch checkpoint callbacks feed the progress reporter contract", () => {
+  const train = [
+    { language: "en", variant: "en", text: "The archive preserves a careful account of the event. ".repeat(80), split: "train", sourceId: "fixture" },
+    { language: "es", variant: "es", text: "El archivo conserva un relato cuidadoso del acontecimiento. ".repeat(80), split: "train", sourceId: "fixture" }
+  ];
+  const tokenizer = trainMultilingualSubwordTokenizer(train, {
+    maxVocabulary: 400, maxMergeOperations: 8, minPairFrequency: 2
+  });
+  const checkpoints = [];
+  trainNeuralSubwordLanguageModel(tokenizer, train, {
+    embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 2,
+    learningRate: 0.02, maxSamples: 256, perDocumentLimit: 64,
+    perLocaleSampleLimit: 64, seed: 301215,
+    onEpochCheckpoint: checkpoint => checkpoints.push(checkpoint)
+  });
+  assert.deepEqual(checkpoints.map(checkpoint => checkpoint.nextEpoch), [1, 2]);
+  assert.deepEqual(checkpoints.map(checkpoint =>
+    buildTrainingEpochProgress("bpe-mlp", checkpoint).completedEpoch
+  ), [1, 2]);
 });

@@ -65,6 +65,8 @@ const artifactDirectory = process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR;
 const externalPackagePath = process.env.COMPRENSION30_EXTERNAL_PACKAGE;
 
 function sha256(value) { return createHash("sha256").update(value, "utf8").digest("hex"); }
+
+import { reportTrainingEpochSafely, reportTrainingStage } from "./data30-training-progress.mjs";
 function summarizeMotValidationFailure(error) {
   const prefix = "se detectaron metadatos MOT no admitidos: ";
   if (typeof error?.message !== "string" || !error.message.startsWith(prefix)) return null;
@@ -812,8 +814,9 @@ const subwordModel = trainNeuralSubwordLanguageModel(subwordTokenizer, subwordTr
   balanceSourceFamilies: true, encodedDocuments: encodedSubwordTrainingDocuments,
   checkpointId: subwordCheckpointId,
   resumeCheckpoint: priorSubwordCheckpoint,
-  onEpochCheckpoint: checkpoint => neuralCheckpointStore.save(subwordCheckpointId, checkpoint)
+  onEpochCheckpoint: checkpoint => { neuralCheckpointStore.save(subwordCheckpointId, checkpoint); reportTrainingEpochSafely("bpe-mlp", checkpoint); }
 });
+reportTrainingStage("bpe-mlp", subwordModel.training);
 const subwordTrainingSourceCoverage = summarizeTrainingSampleSourceCoverage(
   subwordTrainingDocuments, subwordModel.training
 );
@@ -896,8 +899,9 @@ const transformerModel = trainNeuralSubwordTransformer(subwordTokenizer, subword
   balanceSourceFamilies: true, encodedDocuments: encodedSubwordTrainingDocuments,
   checkpointId: transformerCheckpointId,
   resumeCheckpoint: priorTransformerCheckpoint,
-  onEpochCheckpoint: checkpoint => neuralCheckpointStore.save(transformerCheckpointId, checkpoint)
+  onEpochCheckpoint: checkpoint => { neuralCheckpointStore.save(transformerCheckpointId, checkpoint); reportTrainingEpochSafely("bpe-transformer", checkpoint); }
 });
+reportTrainingStage("bpe-transformer", transformerModel.training);
 const transformerTrainingSourceCoverage = summarizeTrainingSampleSourceCoverage(
   subwordTrainingDocuments, transformerModel.training
 );
@@ -1265,8 +1269,9 @@ for (const config of candidateConfigs) {
     ...trainingConfig,
     checkpointId: candidateId,
     resumeCheckpoint: priorCheckpoint,
-    onEpochCheckpoint: checkpoint => neuralCheckpointStore.save(candidateId, checkpoint)
+    onEpochCheckpoint: checkpoint => { neuralCheckpointStore.save(candidateId, checkpoint); reportTrainingEpochSafely(candidateId, checkpoint); }
   });
+  reportTrainingStage(candidateId, candidateModel.training);
   if (candidateModel.training.samplingStrategy === "round-robin-by-base-language-exact-locale-and-source-v3" ||
       candidateModel.training.samplingStrategy === "round-robin-by-base-language-and-source-family-across-variants-v5") {
     const languageCounts = Object.values(candidateModel.training.samplesByLanguage ?? {});
@@ -1553,9 +1558,10 @@ if (indicRequested) {
       ...selectedCandidate.config,
       checkpointId: controlCheckpointId,
       resumeCheckpoint: priorControlCheckpoint,
-      onEpochCheckpoint: checkpoint => neuralCheckpointStore.save(controlCheckpointId, checkpoint)
+      onEpochCheckpoint: checkpoint => { neuralCheckpointStore.save(controlCheckpointId, checkpoint); reportTrainingEpochSafely("indiccorp-ablation-control", checkpoint); }
     }
   );
+  reportTrainingStage("indiccorp-ablation-control", controlModel.training);
   const controlEvaluation = evaluateNeuralCharacterLanguageModel(controlModel, heldOut, {
     maxSamples: 5000, perDocumentLimit: 96
   });

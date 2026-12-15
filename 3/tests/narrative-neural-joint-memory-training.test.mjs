@@ -499,3 +499,23 @@ test("work-grouped calibration rejects missing work identity",()=>{
     {answer:true,probability:0.9,margin:1,workId:""}
   ]),/Filas de cross-validation de memoria inválidas/u);
 });
+
+
+test("evaluates every held-out work fold even when its calibration threshold is infeasible",()=>{
+  const rows=Array.from({length:6},(_,work)=>Array.from({length:6},(_,index)=>({
+    workId:"infeasible-threshold-work-"+work,
+    answer:index<3,
+    probability:0.5,
+    margin:1
+  }))).flat();
+  const result=evaluateNarrativeNeuralMemoryQueryDecisionByWorkCrossValidation(rows,0.8,0.2,3);
+  assert.equal(result.status,"infeasible-diagnostic-only");
+  assert.equal(result.reason,"fold-threshold-infeasible");
+  assert.equal(result.foldsRequested,3);
+  assert.equal(result.foldsEvaluated,3);
+  assert.equal(result.foldsWithFeasibleThreshold,0);
+  assert.equal(result.queries,36);
+  assert.equal(result.answerableQueries,18);
+  assert.equal(result.unanswerableQueries,18);
+  assert.equal(result.balancedAccuracy,0.5);
+});

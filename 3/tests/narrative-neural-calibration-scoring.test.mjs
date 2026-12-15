@@ -105,6 +105,19 @@ test("positive evidence recall outranks a higher balanced-F1 score when the obje
   assert.ok(compareNarrativeNeuralCalibrationScores(recallFirst,balancedF1First)>0);
 });
 
+
+test("uses positive precision as a tie-breaker after equal positive F2",()=>{
+  const highPrecision=scoreNarrativeNeuralCalibration(metrics(
+    Array(8).fill(0.7),0.7,Array(8).fill(0.5647058823529412),Array(8).fill(0.8)
+  ));
+  const highRecall=scoreNarrativeNeuralCalibration(metrics(
+    Array(8).fill(0.7),0.7,Array(8).fill(0.6),Array(8).fill(0.6)
+  ));
+  assert.ok(Math.abs(highPrecision.macroTaskPositiveF2-highRecall.macroTaskPositiveF2)<1e-12);
+  assert.ok(highPrecision.macroTaskPositivePrecision>highRecall.macroTaskPositivePrecision);
+  assert.ok(compareNarrativeNeuralCalibrationScores(highPrecision,highRecall)>0);
+});
+
 test("rejects missing or invalid task metrics instead of silently reducing the macro score", () => {
   const missing = metrics(Array(8).fill(0.5));
   delete missing.byTask.character;

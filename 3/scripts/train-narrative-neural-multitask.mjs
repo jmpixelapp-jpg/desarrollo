@@ -428,7 +428,7 @@ const report={
   sourceRelease:externalExamples.length?"DATA-77-1940 + external-manifest-pinned":"DATA-77-1940",
   externalExamples:externalExamples.length,
   externalSourceCount:new Set(externalExamples.map(x=>x.provenance.sourceId)).size,
-  externalWorkCount:new Set(externalExamples.map(x=>x.provenance.workId)).size,
+  externalWorkCount:new Set(externalExamples.map(workIdentity)).size,
   externalAnnotationCounts:externalExamples.reduce((counts,x)=>{const status=x.annotationProvenance.status;counts[status]=(counts[status]??0)+1;return counts;},{}),
   externalExamplesByTask:externalExamples.reduce((counts,x)=>{counts[x.task]=(counts[x.task]??0)+1;return counts;},{}),
   externalTrainingExamplesByTaskAndLabel:externalTrainingLabelCounts,

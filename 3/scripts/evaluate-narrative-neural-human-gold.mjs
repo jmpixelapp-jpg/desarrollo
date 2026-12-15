@@ -61,6 +61,11 @@ console.log(JSON.stringify({
   reviewerAgreement:report.reviewerAgreement,
   answerableQueries:report.answerableQueries,
   noAnswerQueries:report.noAnswerQueries,
+  distinctDocuments:report.distinctDocuments,
+  distinctWorks:report.distinctWorks,
+  distinctSources:report.distinctSources,
+  distinctAnnotators:report.distinctAnnotators,
+  distinctAdjudicators:report.distinctAdjudicators,
   byLanguageVariant:report.byLanguageVariant,
   limitations:report.limitations
 },null,2));

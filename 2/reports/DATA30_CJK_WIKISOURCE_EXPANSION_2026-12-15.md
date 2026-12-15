@@ -110,3 +110,10 @@ Decisión DATA-30: mantener Common Voice como candidato para extracción solo de
 ## Ampliación de la muestra de entrenamiento del tokenizador
 
 El presupuesto del tokenizador pasa de 192 a 512 documentos por idioma base, alineándose con el límite de 512 documentos por idioma del corpus BPE de entrenamiento. La selección sigue siendo determinista, reparte documentos entre variantes regionales y balancea familias de procedencia antes de fuentes individuales. Esto aumenta la diversidad de texto observada por el vocabulario, especialmente importante para caracteres CJK, sin elevar el límite de 4.096 tokens ni reducir los conjuntos held-out. El checkpoint del tokenizador cambia de `multilingual-bpe-tokenizer-v0-3` a `v0-4` para forzar la reconstrucción y evitar reutilizar silenciosamente un vocabulario anterior. La nueva prueba comprueba 512 documentos por idioma en cuatro idiomas y dos variantes por idioma, incluyendo ambas familias de fuente.
+
+
+## Optimización de latencia de adquisición Wikisource
+
+Se redujo el intervalo predeterminado entre solicitudes HTTP consecutivas de 3.000 ms a 1.000 ms, conservando una pausa entre la verificación de metadatos y la descarga HTML y otra entre páginas. La tasa sigue siendo secuencial y limitada a aproximadamente una solicitud por segundo; no se introdujo concurrencia ni se relajaron reintentos, límites de tamaño, pins de revisión, comprobaciones de hash o validación de licencia. La prueba de integración ahora comprueba el intervalo predeterminado de 1.000 ms usando un reloj simulado, sin añadir esperas reales al conjunto de tests.
+
+Este ajuste reduce la espera artificial por página de aproximadamente seis a dos segundos cuando ambas etapas requieren descarga. Las ejecuciones ya iniciadas conservan su configuración original; el ahorro solo se podrá medir en una nueva adquisición completada. El código no afirma todavía una mejora de tiempo real observada.

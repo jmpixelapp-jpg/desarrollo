@@ -197,6 +197,7 @@ jobs:
           console.log("Las métricas son concordancia con supervisión débil del proyecto; no son gold humano ni comprensión certificada.");
           NODE
       - name: Publish aggregate report only
+        if: steps.human-corpus.outputs.authorized == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: comprension30-data77-neural-training-report

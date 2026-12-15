@@ -301,6 +301,7 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
   noAnswerThreshold:memoryRetrievalArtifact.noAnswerThreshold,
   calibrationThresholdFit:memoryTraining.report.calibrationThresholdFit,
   calibrationMetricsAreInSample:memoryTraining.report.calibrationMetricsAreInSample,
+  candidatePromotion:memoryTraining.report.candidatePromotion,
   baselineCalibration:memoryTraining.report.baselineCalibration,
   calibration:memoryTraining.report.calibration,
   baselineTest:memoryTraining.report.baselineTest,

@@ -97,6 +97,20 @@ test("rejects optimizer sample receipts with inconsistent aggregate totals", () 
   );
 });
 
+test("preserves special source identifiers as ordinary report keys", () => {
+  const documents = [
+    {text:"Hola",language:"es",variant:"es",split:"train",sourceId:"__proto__"}
+  ];
+  const report = summarizeTrainingSampleSourceCoverage(documents, {
+    samples:3,
+    samplesBySource:Object.fromEntries([["__proto__",3]]),
+    samplesByLocaleAndSource:{"es/es|__proto__":3}
+  });
+  assert.equal(Object.hasOwn(report.bySource,"__proto__"),true);
+  assert.equal(report.bySource["__proto__"].samples,3);
+  assert.equal(Object.getPrototypeOf(report.bySource),Object.prototype);
+});
+
 test("fails closed when one selected exact variant has no optimizer samples", () => {
   const trainingDocuments = [
     {text:"Hola",language:"es",variant:"es",split:"train",sourceId:"regional-corpus"},

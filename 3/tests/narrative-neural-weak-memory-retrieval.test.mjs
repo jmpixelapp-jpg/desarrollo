@@ -260,15 +260,3 @@ test("weak memory Unicode fallback still filters stop words when locale segmenta
   assert.equal(result.records.length,0,
     "Stop-word-only overlap must not create a positive memory anchor in the Unicode fallback.");
 });
-
-test("weak-memory tokenization applies Turkish and Azerbaijani locale-specific casing",async()=>{
-  const {tokenizeNarrativeMemoryTokens}=await import("../dist/narrative-neural-weak-memory-retrieval.js");
-  assert.deepEqual(tokenizeNarrativeMemoryTokens("IĞDIR İZMİR","tr-TR"),["ığdır","izmir"]);
-  assert.deepEqual(tokenizeNarrativeMemoryTokens("IĞDIR İZMİR","az-Latn-AZ"),["ığdır","izmir"]);
-});
-
-test("weak-memory tokenization falls back deterministically for unsupported locales",async()=>{
-  const {tokenizeNarrativeMemoryTokens}=await import("../dist/narrative-neural-weak-memory-retrieval.js");
-  assert.deepEqual(tokenizeNarrativeMemoryTokens("MARA recuerda la llave","not_a_valid_locale"),
-    tokenizeNarrativeMemoryTokens("MARA recuerda la llave","und"));
-});

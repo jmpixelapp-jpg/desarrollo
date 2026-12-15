@@ -70,7 +70,11 @@ test("Czech-PD inspector pins immutable URL and requests metadata columns only",
   assert.match(requestedUrl, /2733b9834c9a26131b2a1a3003c2d5022e0c2ace/u);
   assert.deepEqual(requestedOptions.columns, [...CZECH_PD_METADATA_COLUMNS]);
   assert.equal(report.parquet.textColumnRequested, false);
+  assert.equal(report.artifactContainsTextColumn, true);
+  assert.equal(report.wholeShardBytesDownloadedForIntegrity, true);
+  assert.equal(report.sourceTextColumnDecoded, false);
   assert.equal(report.sourceTextRead, false);
+  assert.equal(report.fullTextPersisted, false);
   assert.equal(report.trainingAdmission, "not-admitted; metadata inspection only");
   assert.equal(report.metadataSample.rowsBefore1884, 1);
 });

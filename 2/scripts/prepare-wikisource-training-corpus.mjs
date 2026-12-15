@@ -174,14 +174,15 @@ export async function fetchWikisourceResponse(fetchImpl, url, options, label, {
   maxRetryDelayMs = 180_000,
   maxRedirects = 4,
   sleepImpl = ms => new Promise(resolveSleep => setTimeout(resolveSleep, ms)),
-  nowImpl = () => Date.now()
+  nowImpl = () => Date.now(),
+  onRetry = () => {}
 } = {}) {
   const transientCodes = new Set([
     "ECONNRESET", "ETIMEDOUT", "EAI_AGAIN", "ENOTFOUND", "ABORT_ERR",
     "UND_ERR_CONNECT_TIMEOUT", "UND_ERR_SOCKET", "UND_ERR_HEADERS_TIMEOUT", "UND_ERR_ABORTED"
   ]);
   if (typeof fetchImpl !== "function" || typeof sleepImpl !== "function" ||
-      typeof nowImpl !== "function" || !Number.isSafeInteger(maxAttempts) ||
+      typeof nowImpl !== "function" || typeof onRetry !== "function" || !Number.isSafeInteger(maxAttempts) ||
       maxAttempts < 1 || maxAttempts > 10 || !Number.isSafeInteger(retryDelayMs) ||
       retryDelayMs < 0 || !Number.isSafeInteger(maxRetryDelayMs) ||
       maxRetryDelayMs < 0 || maxRetryDelayMs > 300_000 ||
@@ -191,6 +192,14 @@ export async function fetchWikisourceResponse(fetchImpl, url, options, label, {
   const source = new URL(url);
   if (source.protocol !== "https:") throw new Error("Wikisource source URL must use HTTPS.");
   const fallbackDelay = attempt => Math.min(maxRetryDelayMs, retryDelayMs * (2 ** (attempt - 1)));
+  const emitRetry = event => {
+    try {
+      onRetry(Object.freeze({ host: source.hostname, attempt: event.attempt,
+        nextAttempt: event.attempt + 1, delayMs: event.delayMs,
+        reason: event.reason, httpStatus: event.httpStatus ?? null,
+        errorCode: event.errorCode ?? null }));
+    } catch { /* Telemetry must never change acquisition decisions. */ }
+  };
   const responseRetryDelay = (response, attempt) => {
     const header = response?.headers?.get?.("retry-after");
     if (typeof header === "string" && header.trim()) {
@@ -236,6 +245,7 @@ export async function fetchWikisourceResponse(fetchImpl, url, options, label, {
         const delay = responseRetryDelay(response, attempt);
         if (delay === null) return response;
         await response.body?.cancel?.();
+        emitRetry({ attempt, delayMs: delay, reason: "http", httpStatus: response.status });
         if (delay > 0) await sleepImpl(delay);
         continue;
       }
@@ -256,6 +266,7 @@ export async function fetchWikisourceResponse(fetchImpl, url, options, label, {
         );
       }
       const delay = fallbackDelay(attempt);
+      emitRetry({ attempt, delayMs: delay, reason: "network", errorCode: typeof code === "string" && /^[A-Z0-9_]{1,24}$/u.test(code) ? code : null });
       if (delay > 0) await sleepImpl(delay);
     }
   }

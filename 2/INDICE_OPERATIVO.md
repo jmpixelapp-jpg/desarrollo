@@ -7,6 +7,8 @@
 - Detalle: [DATA-193](docs/DATA_193_PAIRED_NEURAL_RUN_COMPARISON.md).
 
 ## DATA-194 — recibo de disponibilidad de muestras por idioma (2026-12-15)
+  - Corrección del umbral de `quotaLimitedByCorpus`: solo se activa cuando la disponibilidad mínima está por debajo del presupuesto configurable, no cuando coincide con la cuota ya limitada por el corpus.
+  - Commits de corrección: `6e95e169` (cálculo), `bd2f5735` (prueba), `219a4ae7` (documentación).
 
 - El informe de entrenamiento registra, para MLP y Transformer, las muestras elegibles por idioma, la cuota común aplicada, los idiomas con menor/mayor disponibilidad y si el corpus limita la cuota.
 - Permite orientar la adquisición hacia la lengua con menos material utilizable sin duplicar muestras ni publicar textos.

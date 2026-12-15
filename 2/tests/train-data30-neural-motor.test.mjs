@@ -6,7 +6,7 @@ import { join,resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { compareData30NeuralRuns } from "../scripts/compare-data30-neural-runs.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "../scripts/source-corpus-target-catalog.mjs";
-import { loadData30CommonVoiceTrainingFeed,loadData30IndicCorpV2TrainingDocuments,loadData30OriginalDocuments,rebalanceData30OriginalWritingSplits,runData30NeuralTraining,summarizeData30TrainingBalance } from "../scripts/train-data30-neural-motor.mjs";
+import { loadData30CommonVoiceTrainingFeed,loadData30TatoebaTrainingFeed,loadData30IndicCorpV2TrainingDocuments,loadData30OriginalDocuments,rebalanceData30OriginalWritingSplits,runData30NeuralTraining,summarizeData30TrainingBalance } from "../scripts/train-data30-neural-motor.mjs";
 import { createHash } from "node:crypto";
 import { INDICCORP_V2_COMMIT,INDICCORP_V2_LANGUAGES,INDICCORP_V2_SOURCE_ID } from "../scripts/prepare-indiccorp-v2-training-corpus.mjs";
 import { chmod,writeFile } from "node:fs/promises";
@@ -129,6 +129,33 @@ test("DATA-30 loads only private, policy-validated Common Voice CC0 records into
   assert.equal(deduped.receipt.duplicatesSkipped,1);
  }finally{await rm(privateDir,{recursive:true,force:true});}
 });
+
+test("DATA-30 loads only fresh private Tatoeba CC0 sentence records into train and deduplicates against owned text",async()=>{
+ const privateDir=await mkdtemp(join(tmpdir(),"data30-tatoeba-private-"));
+ try{
+  const makeRecord=(id,text)=>({schemaVersion:"1.0.0",documentId:"tatoeba-cc0-2026-12-15-"+id,
+   datasetId:"tatoeba-cc0",datasetVersion:"2026-12-15",baseLanguage:"en",languageTag:"en",
+   languageTagWasExplicit:false,sourceLanguageCode:"eng",textType:"sentence",collection:"cc0-original-sentence",
+   title:"Tatoeba CC0 sentence "+id,creator:"Tatoeba CC0 contributors",sourceRecordId:String(id),
+   sourceUrl:"https://tatoeba.org/en/sentences/show/"+id,license:"cc0-1.0",attributionRequired:false,
+   attribution:null,textSha256:createHash("sha256").update(text,"utf8").digest("hex"),
+   speakerMetadataIncluded:false,audioIncluded:false,text});
+  const duplicate="A verified English sentence already present in the project corpus.";
+  const unique="A separate verified English sentence for the auxiliary training feed.";
+  const feed=join(privateDir,"prepared-training.jsonl");
+  await writeFile(feed,[makeRecord(101,duplicate),makeRecord(102,unique)].map(x=>JSON.stringify(x)).join("\\n")+"\\n",{mode:0o600});
+  const loaded=await loadData30TatoebaTrainingFeed({feedPath:feed,root:ROOT,ownedDocuments:[{documentId:"owned-1",variantTag:"en",text:duplicate}]});
+  assert.equal(loaded.receipt.status,"loaded-fresh-cc0-training-only");
+  assert.equal(loaded.receipt.documentsRead,2);
+  assert.equal(loaded.receipt.documentsAccepted,1);
+  assert.equal(loaded.receipt.duplicatesSkipped,1);
+  assert.equal(loaded.documents[0].documentId,"tatoeba-cc0-2026-12-15-102");
+  assert.equal(loaded.documents[0].split,"train");
+  assert.equal(loaded.documents[0].sourceLicense,"cc0-1.0");
+  assert.equal(loaded.receipt.evaluationSplitChanged,false);
+ }finally{await rm(privateDir,{recursive:true,force:true});}
+});
+
 test("DATA-30 standalone neural motor trains the owned original corpus across all 30 languages and 97 variants",async()=>{
  const targets=await loadArea2SourceCorpusTargetCatalog(),documents=await loadData30OriginalDocuments({root:ROOT,targetCatalog:targets});
  const split=rebalanceData30OriginalWritingSplits(documents,targets);

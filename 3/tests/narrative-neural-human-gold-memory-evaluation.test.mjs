@@ -138,3 +138,21 @@ test("requires a substantive human rationale for adjudication",()=>{
   assert.throws(()=>evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(model,head,[base]),
     /tercera persona y una decisión/u);
 });
+
+
+test("rejects duplicate normalized queries within the same work",()=>{
+  const model=engine(),head=retriever(model);
+  const first=record("query-duplicate-a","work-duplicate-query",["a-evidence","a-evidence"]);
+  const second=record("query-duplicate-b","work-duplicate-query",["a-evidence","a-evidence"]);
+  second.query={...second.query,text:"  MARA\\u00a0REMEMBERS the brass key when she returns home. "};
+  assert.throws(()=>evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(model,head,[first,second]),
+    /Consulta gold duplicada tras normalizar/u);
+});
+
+test("reserves no-answer exclusively for abstention decisions",()=>{
+  const model=engine(),head=retriever(model);
+  const base=record("query-reserved-id","work-reserved-id",["a-evidence","a-evidence"]);
+  assert.throws(()=>evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(model,head,[{
+    ...base,candidates:base.candidates.map((candidate,index)=>index===0?{...candidate,id:"no-answer"}:candidate)
+  }]),/fragmentos previos, únicos y de la misma obra/u);
+});

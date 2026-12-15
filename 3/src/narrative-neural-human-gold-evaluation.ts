@@ -59,6 +59,15 @@ export interface NarrativeNeuralHumanGoldLocaleCoverage {
   }>>;
 }
 
+export interface NarrativeNeuralHumanGoldWorkSupport {
+  readonly acceptedExamples:number;
+  readonly independentWorks:number;
+  readonly worksByLabel:Readonly<Record<string,number>>;
+  readonly labelsWithInsufficientWorkSupport:readonly string[];
+  readonly minimumIndependentWorksPerLabel:number;
+  readonly sufficientIndependentWorkSupport:boolean;
+}
+
 export interface NarrativeNeuralHumanGoldReport {
   readonly goldEvaluation: true;
   readonly productionEligible: false;
@@ -71,6 +80,8 @@ export interface NarrativeNeuralHumanGoldReport {
   readonly agreementByTaskLanguageVariant: Readonly<Record<string, HumanGoldAgreement>>;
   readonly narrativeCoverage: NarrativeNeuralHumanGoldNarrativeCoverage;
   readonly localeCoverage: NarrativeNeuralHumanGoldLocaleCoverage;
+  readonly independentWorkSupportByTask:Readonly<Record<string,NarrativeNeuralHumanGoldWorkSupport>>;
+  readonly independentWorkSupportByTaskLanguageVariant:Readonly<Record<string,NarrativeNeuralHumanGoldWorkSupport>>;
   readonly engineMetrics: ReturnType<NarrativeNeuralSequenceEngine["evaluate"]>;
   readonly limitations: readonly string[];
 }
@@ -287,6 +298,46 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
 
   invariant(accepted.length > 0, "No hay ejemplos gold aceptados: todo desacuerdo debe adjudicarse por una persona.");
   const engineMetrics = engine.evaluate(accepted, "test");
+  // Gold point estimates are not evidence of robust generalization when many
+  // spans come from one work. Count independent works per observed class.
+  const summarizeWorkSupport=(rows:readonly NarrativeNeuralExample[]):NarrativeNeuralHumanGoldWorkSupport=>{
+    const worksByLabel=new Map<string,Set<string>>();
+    const allWorks=new Set<string>();
+    for(const row of rows){
+      const workId=row.provenance.workId;
+      allWorks.add(workId);
+      const works=worksByLabel.get(row.label)??new Set<string>();
+      works.add(workId);
+      worksByLabel.set(row.label,works);
+    }
+    const counts=Object.fromEntries([...worksByLabel.entries()].sort(([a],[b])=>a.localeCompare(b))
+      .map(([label,works])=>[label,works.size]));
+    const insufficient=Object.entries(counts).filter(([,count])=>count<2).map(([label])=>label);
+    return Object.freeze({
+      acceptedExamples:rows.length,independentWorks:allWorks.size,
+      worksByLabel:Object.freeze(counts),
+      labelsWithInsufficientWorkSupport:Object.freeze(insufficient),
+      minimumIndependentWorksPerLabel:2,
+      sufficientIndependentWorkSupport:rows.length>0&&insufficient.length===0
+    });
+  };
+  const supportRowsByTask=new Map<string,NarrativeNeuralExample[]>();
+  const supportRowsByTaskLocale=new Map<string,NarrativeNeuralExample[]>();
+  for(const row of accepted){
+    const taskRows=supportRowsByTask.get(row.task)??[];
+    taskRows.push(row);supportRowsByTask.set(row.task,taskRows);
+    const key=row.task+"/"+row.language+"/"+row.variant;
+    const localeRows=supportRowsByTaskLocale.get(key)??[];
+    localeRows.push(row);supportRowsByTaskLocale.set(key,localeRows);
+  }
+  const independentWorkSupportByTask=Object.freeze(Object.fromEntries(
+    [...supportRowsByTask.entries()].sort(([a],[b])=>a.localeCompare(b))
+      .map(([task,rows])=>[task,summarizeWorkSupport(rows)])
+  ));
+  const independentWorkSupportByTaskLanguageVariant=Object.freeze(Object.fromEntries(
+    [...supportRowsByTaskLocale.entries()].sort(([a],[b])=>a.localeCompare(b))
+      .map(([key,rows])=>[key,summarizeWorkSupport(rows)])
+  ));
   const agreementByTask: Record<string, HumanGoldAgreement> = {};
   for (const [task, taskRecords] of agreementInputs) {
     const reviewerPairCount = raterPairsByTask.get(task)?.size ?? 0;
@@ -380,10 +431,13 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     agreementByTaskLanguageVariant: Object.freeze(agreementByTaskLanguageVariant),
     narrativeCoverage,
     localeCoverage: localeCoverageReport,
+    independentWorkSupportByTask,
+    independentWorkSupportByTaskLanguageVariant,
     engineMetrics,
     limitations: Object.freeze([
       "El reporte solo acredita la evaluación del lote humano suministrado; no acredita por sí mismo la identidad real de los anotadores.",
       "La aceptación del producto requiere revisión independiente de la custodia, competencia lingüística y protocolo de anotación.",
+      "Las métricas gold se acompañan de soporte por obra independiente y clase; menos de dos obras por clase es evidencia insuficiente para afirmar generalización.",
       "No demuestra cobertura ni competencia en los 30 idiomas y 97 variantes.",
       "Las 97 parejas objetivo se informan individualmente; una pareja sin anotaciones tiene cero cobertura y no se infiere desde otra variante."
     ])

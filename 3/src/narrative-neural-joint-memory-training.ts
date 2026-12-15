@@ -154,13 +154,15 @@ function splitCalibrationQueries<T extends {queryId:string;workId:string;fragmen
     minimumQueriesPerClassPerFold,minimumWorksPerClassPerFold,
     thresholdFitWorks:fit.works.size,promotionEvaluationWorks:holdout.works.size,overlappingWorks});
 }
-function selectCalibrationThreshold(rows:readonly {probability:number;answer:boolean}[]):number{
+function selectCalibrationThreshold(
+  rows:readonly {probability:number;answer:boolean}[],
+  baselineRows?:readonly {probability:number;answer:boolean}[],
+  baselineThreshold=0.5
+):number{
   if(rows.length===0||!rows.some(x=>x.answer)||!rows.some(x=>!x.answer))return 0.5;
-  const thresholds=[...new Set([0,0.5,1,...rows.map(x=>x.probability)])].sort((a,b)=>a-b);
-  let best=0.5,bestScore=-1;
-  for(const threshold of thresholds){
+  const scoreAt=(observations:readonly {probability:number;answer:boolean}[],threshold:number)=>{
     let tp=0,fp=0,tn=0,fn=0;
-    for(const row of rows){
+    for(const row of observations){
       const predicted=row.probability>=threshold;
       if(row.answer&&predicted)tp++;
       else if(row.answer)fn++;
@@ -169,16 +171,32 @@ function selectCalibrationThreshold(rows:readonly {probability:number;answer:boo
     }
     const precision=tp+fp?tp/(tp+fp):0,recall=tp+fn?tp/(tp+fn):0;
     const negativePrecision=tn+fn?tn/(tn+fn):0,negativeRecall=tn+fp?tn/(tn+fp):0;
+    const accuracy=(tp+tn)/observations.length;
     const betaSquared=4;
     const positiveF2=betaSquared*precision+recall?(1+betaSquared)*precision*recall/(betaSquared*precision+recall):0;
     const negativeF1=negativePrecision+negativeRecall?2*negativePrecision*negativeRecall/(negativePrecision+negativeRecall):0;
-    // Evidence recall is more costly to miss than an extra candidate review.
-    const score=(positiveF2+negativeF1)/2;
-    if(score>bestScore+1e-12||(Math.abs(score-bestScore)<=1e-12&&Math.abs(threshold-0.5)<Math.abs(best-0.5))){
-      best=threshold;bestScore=score;
+    return {score:(positiveF2+negativeF1)/2,accuracy,negativeRecall};
+  };
+  const baseline=baselineRows?.length
+    ?scoreAt(baselineRows,baselineThreshold):undefined;
+  const thresholds=[...new Set([0,0.5,1,...rows.map(x=>x.probability)])].sort((a,b)=>a-b);
+  let best=baselineThreshold,bestScore=-1,foundNonRegressingThreshold=false;
+  for(const threshold of thresholds){
+    const candidate=scoreAt(rows,threshold);
+    // Threshold fitting must not trade away no-answer precision/accuracy merely
+    // to maximize positive recall. Compare only on the threshold-fit fold; the
+    // independent calibration promotion fold remains untouched.
+    if(baseline&&(candidate.accuracy+1e-12<baseline.accuracy||
+      candidate.negativeRecall+1e-12<baseline.negativeRecall))continue;
+    if(candidate.score>bestScore+1e-12||
+      (Math.abs(candidate.score-bestScore)<=1e-12&&Math.abs(threshold-0.5)<Math.abs(best-0.5))){
+      best=threshold;bestScore=candidate.score;foundNonRegressingThreshold=true;
     }
   }
-  return best;
+  // If no candidate threshold preserves both baseline guardrails on the fit
+  // fold, retain the baseline decision threshold rather than over-promote
+  // answerability. The independent promotion gate still decides acceptance.
+  return baseline&&!foundNonRegressingThreshold?baselineThreshold:best;
 }
 
 export interface NarrativeMemoryRetrievalMetrics {
@@ -327,8 +345,10 @@ export function trainNarrativeNeuralJointMemory(
   // Fit both thresholds only on the calibration fit fold. A disjoint, class-stratified
   // query fold screens promotion; tiny calibration sets fail closed instead of reusing
   // the threshold-fit observations as if they were independent evidence.
-  const finalNoAnswerThreshold=selectCalibrationThreshold(calibrationQueryRows);
   const baselineNoAnswerThreshold=selectCalibrationThreshold(baselineCalibrationQueryRows);
+  const finalNoAnswerThreshold=selectCalibrationThreshold(
+    calibrationQueryRows,baselineCalibrationQueryRows,baselineNoAnswerThreshold
+  );
   const retrievalArtifact:NarrativeNeuralJointMemoryArtifact=Object.freeze({
     format:"comprension30-joint-narrative-memory",encoderModelVersion:encoder.encoderModelVersion,
     weights:Object.freeze([...trained.retrievalHead.weights]),bias:trained.retrievalHead.bias,

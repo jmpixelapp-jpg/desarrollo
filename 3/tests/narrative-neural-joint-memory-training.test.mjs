@@ -4,7 +4,7 @@ import {
   NarrativeNeuralSequenceEngine,
   NARRATIVE_NEURAL_SEQUENCE_TASKS
 } from "../dist/narrative-neural-stateful-sequence-engine.js";
-import { trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory } from "../dist/narrative-neural-stateful-sequence-engine.js";
+import { trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory, NarrativeNeuralJointMemoryRetriever } from "../dist/narrative-neural-stateful-sequence-engine.js";
 
 function baseEncoder(){
   const examples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap((task,taskIndex)=>
@@ -98,6 +98,20 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.ok(Number.isFinite(result.report.pairedTestDelta.negativeLogLikelihood));
   assert.equal(result.report.test.queries,1);
 });
+test("joint memory retrieval resolves tied scores deterministically by candidate ID",()=>{
+  const model=baseEncoder();
+  const head=new NarrativeNeuralJointMemoryRetriever({
+    format:"comprension30-joint-narrative-memory",encoderModelVersion:model.encoderModelVersion,
+    weights:new Array(8).fill(0),bias:0,noAnswerThreshold:0.5,
+    training:{labelQuality:"synthetic-fixture",queries:2,supervision:"train-only"}
+  });
+  const result=head.retrieve(model,"Mara recuerda la llave.",[
+    {id:"z-candidate",text:"Luis camina junto al río."},
+    {id:"a-candidate",text:"El barco cruza el océano."}
+  ],"es","es-ES");
+  assert.deepEqual(result.ranked.map(item=>item.id),["a-candidate","z-candidate"]);
+});
+
 test("joint retrieval training rejects external corpus even when rights evidence is supplied",()=>{
   const records=[
     ...Array.from({length:8},(_,index)=>record(index,"train")),

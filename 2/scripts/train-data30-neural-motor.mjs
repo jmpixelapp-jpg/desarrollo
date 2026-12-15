@@ -308,7 +308,7 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
   targetCoverage:{baseLanguageCount:30,exactVariantTagCount:97,train:summarizeSplit(trainRows),validation:summarizeSplit(validationRows),test:summarizeSplit(testRows)},
   externalTrainingFeed:externalFeed.receipt,
   externalTrainingSources:{commonVoice:externalFeed.receipt,indicCorpV2:indicFeed.receipt},
-  trainingInput:{projectOriginalTrainDocuments:projectTrain.length,approvedExternalTrainDocuments:externalTrainingDocuments.length,commonVoiceDocuments:externalFeed.documents.length,indicCorpV2Documents:indicFeed.documents.length,totalTrainDocuments:train.length,validationDocuments:validation.length,testDocuments:testDocs.length},
+  trainingInput:{projectOriginalTrainDocuments:projectTrain.length,approvedExternalTrainDocuments:externalTrainingDocuments.length,commonVoiceDocuments:externalFeed.documents.length,indicCorpV2Documents:indicFeed.documents.length,totalTrainDocuments:train.length,validationDocuments:validation.length,testDocuments:testDocs.length,thirdPartyTextUsedForTraining:externalTrainingDocuments.length>0,projectOriginalCorpusMutated:false,evaluationSplitsMutated:false},
   tokenizationReuse:{encodedDocumentsBySplit:{train:encodedTrainingDocuments.length,
     validation:encodedValidationDocuments.length,test:encodedTestDocuments.length},
    encodedTokensBySplit:encodedTokenCounts,trainingModelConsumers:2,evaluationModelConsumers:2,

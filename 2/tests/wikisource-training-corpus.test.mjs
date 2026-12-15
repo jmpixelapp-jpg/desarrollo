@@ -191,6 +191,26 @@ test("Wikisource transport retries transient fetch errors and exposes host diagn
   assert.equal(attempts, 2);
 });
 
+
+test("Wikisource transport emits privacy-safe retry telemetry for transient network failures", async () => {
+  let attempts = 0;
+  const events = [];
+  const result = await fetchWikisourceResponse(async () => {
+    attempts += 1;
+    if (attempts === 1) throw Object.assign(new TypeError("fetch failed"), {
+      cause: Object.assign(new Error("socket hang up"), { code: "ECONNRESET" })
+    });
+    return { status: 200 };
+  }, "https://bn.wikisource.org/w/rest.php/v1/page/Private_Title/bare", {}, "metadata", {
+    maxAttempts: 2, retryDelayMs: 0, onRetry: event => events.push(event)
+  });
+  assert.equal(result.status, 200);
+  assert.deepEqual(events, [{ host: "bn.wikisource.org", attempt: 1, nextAttempt: 2,
+    delayMs: 0, reason: "network", httpStatus: null, errorCode: "ECONNRESET" }]);
+  assert.equal(JSON.stringify(events).includes("Private_Title"), false);
+  assert.equal(JSON.stringify(events).includes("socket hang up"), false);
+});
+
 test("Wikisource transport fails fast for non-transient errors with the source host", async () => {
   await assert.rejects(
     () => fetchWikisourceResponse(async () => {

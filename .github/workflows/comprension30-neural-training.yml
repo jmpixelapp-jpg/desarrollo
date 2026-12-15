@@ -100,12 +100,12 @@ jobs:
               report.productionEligible !== false ||
               report.testMetricsReviewedForEngineeringDiagnostics !== true ||
               report.evaluationStatus !== "development-diagnostic-not-final-independent-holdout" ||
-              report.classLossWeighting?.selectionBasis !== "global-baseline-exponent-0.5; per-task-overrides-reverted-after-diagnostic-regression" ||
+              report.classLossWeighting?.selectionBasis !== "controlled-global-exponent-0.85-probe; per-task-overrides-remain-disabled-after-diagnostic-regression" ||
               report.classLossWeighting?.overrideStatus !== "disabled-after-lower-macro-f1-and-balanced-accuracy" ||
-              report.classLossWeighting?.exponentByTask?.memory !== 0.5 ||
-              report.classLossWeighting?.exponentByTask?.event !== 0.5 ||
-              report.classLossWeighting?.exponentByTask?.temporal !== 0.5 ||
-              report.classLossWeighting?.exponentByTask?.coherence !== 0.5 ||
+              report.classLossWeighting?.exponentByTask?.memory !== 0.85 ||
+              report.classLossWeighting?.exponentByTask?.event !== 0.85 ||
+              report.classLossWeighting?.exponentByTask?.temporal !== 0.85 ||
+              report.classLossWeighting?.exponentByTask?.coherence !== 0.85 ||
               report.classLossWeighting?.maxRatio !== 50 ||
               report.hyperparameterSelectionObjective !== "macro positive-class F2 and positive recall primary; macro balanced accuracy, balanced F1, macro F1, task accuracy and micro accuracy safeguards; calibration-only" ||
               report.decisionThresholdCalibration?.method !== "per-task calibration-only recall-aware F2; macro-F1 and balanced accuracy safeguards; ties prefer recall" ||

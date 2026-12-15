@@ -109,8 +109,14 @@ test("two-span works use a same-split cross-work distractor without leaking posi
   assert.ok(unanswerable);
   assert.equal(answerable.fragments.find(fragment=>fragment.answer).sourceWorkId,answerable.workId);
   assert.ok(answerable.fragments.some(fragment=>fragment.sourceWorkId!==answerable.workId));
+  assert.equal(answerable.fragments.length,3,"An answerable query receives one positive, one same-work hard negative and one cross-work negative.");
+  assert.equal(unanswerable.fragments.length,3,"A no-answer query receives two same-work negatives and one cross-work negative.");
+  assert.equal(answerable.fragments.filter(fragment=>fragment.answer).length,1);
+  assert.equal(unanswerable.fragments.filter(fragment=>fragment.answer).length,0);
   assert.ok(answerable.fragments.every(fragment=>fragment.sourceSplit==="train"));
   assert.ok(unanswerable.fragments.every(fragment=>fragment.sourceSplit==="train"));
+  assert.equal(answerable.fragments.filter(fragment=>fragment.sourceWorkId!==answerable.workId).length,2);
+  assert.equal(unanswerable.fragments.filter(fragment=>fragment.sourceWorkId!==unanswerable.workId).length,2);
   assert.equal(result.report.crossWorkDistractorsBySplit.train,2);
 });
 test("project-original weak retrieval is opt-in, work-separated, rights-scoped and never gold",()=>{

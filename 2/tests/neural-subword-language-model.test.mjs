@@ -464,8 +464,8 @@ test("DATA-30 epoch checkpoint callbacks feed the progress reporter contract", (
   trainNeuralSubwordLanguageModel(tokenizer, train, {
     embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 2,
     learningRate: 0.02, maxSamples: 256, perDocumentLimit: 64,
-    perLocaleSampleLimit: 64, seed: 301215
-    , onEpochCheckpoint: checkpoint => checkpoints.push(checkpoint)
+    perLocaleSampleLimit: 64, seed: 301215,
+    onEpochCheckpoint: checkpoint => checkpoints.push(checkpoint)
   });
   assert.deepEqual(checkpoints.map(checkpoint => checkpoint.nextEpoch), [1, 2]);
   assert.deepEqual(checkpoints.map(checkpoint =>

@@ -8,7 +8,7 @@ import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrativ
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.9.0" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.10.0" as const;
 export const NARRATIVE_NEURAL_RECURRENT_CARRY_RATE = 0.9 as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 50 as const;
@@ -104,7 +104,7 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   return bestThreshold;
 }
 
-export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-gated-elman-rnn-bptt-multitask-v4" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-input-gated-elman-rnn-bptt-multitask-v5" as const;
 export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([
   "character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"
 ]);
@@ -192,6 +192,7 @@ export interface NarrativeNeuralSequenceArtifact {
   readonly recurrentWeights: number[][];
   readonly recurrentBias: number[];
   readonly recurrentCarryBias: number[];
+  readonly recurrentCarryInputWeights: number[][];
   readonly heads: Readonly<Record<string, SequenceHead>>;
   readonly decisionThresholds?: Readonly<Partial<Record<NarrativeNeuralTask, number>>>;
   readonly training: NarrativeNeuralSequenceTrainingReport;
@@ -780,6 +781,9 @@ export class NarrativeNeuralSequenceEngine {
       const sorted=[...set].sort();
       heads[task]={labels:sorted,weights:sorted.map(()=>Array.from({length:hiddenSize},()=> (random()*2-1)*0.04)),bias:new Array<number>(sorted.length).fill(0)};
     }
+    // Input-conditioned update gate: a token can open or close retention
+    // independently for each hidden dimension.
+    const recurrentCarryInputWeights=Array.from({length:hiddenSize},()=>Array.from({length:tokenSize},()=> (random()*2-1)*0.025));
     const continuityContext=buildContinuityContexts(examples);
     // Reuse token vectors across examples. Repeated words and locale markers
     // are common in multilingual batches; caching avoids rebuilding the same

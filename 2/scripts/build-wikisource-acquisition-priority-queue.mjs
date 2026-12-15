@@ -55,8 +55,8 @@ export function buildWikisourceAcquisitionPriorityQueue(report, {
     };
   });
   entries.sort((a, b) =>
-    a.additionalWorksToFloor - b.additionalWorksToFloor ||
-    a.additionalPagesToFloor - b.additionalPagesToFloor ||
+    b.additionalWorksToFloor - a.additionalWorksToFloor ||
+    b.additionalPagesToFloor - a.additionalPagesToFloor ||
     a.catalogOrder - b.catalogOrder
   );
   const queue = entries.map(({ catalogOrder, ...entry }, index) => ({
@@ -74,7 +74,7 @@ export function buildWikisourceAcquisitionPriorityQueue(report, {
     languagesNeedingPages: queue.filter(item => item.additionalPagesToFloor > 0).length,
     queue,
     semantics: {
-      priority: "ascending; largest independent-work deficit first, then page deficit, then canonical language order",
+      priority: "ascending; largest independent-work deficit first, then largest page deficit, then canonical language order",
       acquisition: "planning-only; no source discovery, rights review, download, or optimizer consumption is performed",
       regionalVariants: "not inferred from base-language coverage"
     }

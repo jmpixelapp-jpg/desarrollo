@@ -16,6 +16,10 @@ import {
   prepareNarrativeNeuralRelationExamples
 } from "./narrative-neural-relation-pair-adapter.js";
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
+import {
+  validateNarrativeNeuralRightsReviewedExternalPackage,
+  type NarrativeNeuralExternalExample
+} from "./narrative-neural-external-package.js";
 
 
 export const NARRATIVE_NEURAL_RELATION_MODEL_VERSION = "0.1.6" as const;
@@ -83,7 +87,10 @@ export interface NarrativeNeuralRelationArtifact {
   readonly learningRate: number;
   readonly limitations: readonly string[];
 }
-type PairInputWithRights = NarrativeNeuralRelationPairInput;
+type PairInputWithRights = NarrativeNeuralRelationPairInput & {
+  readonly rightsManifest?: NarrativeNeuralExternalExample["rightsManifest"];
+  readonly annotationProvenance?: NarrativeNeuralExternalExample["annotationProvenance"];
+};
 function invariant(condition: unknown, message: string): asserts condition {
   if (!condition) throw new TypeError(message);
 }
@@ -194,6 +201,19 @@ function workHash(workId: string): string {
   // Cryptographic pseudonym: collision-resistant split isolation without storing raw work IDs.
   return createHash("sha256").update("comprension30-work-id\\0" + workId, "utf8").digest("hex");
 }
+function validateRights(pairs: readonly PairInputWithRights[]): void {
+  const external = pairs.filter(pair => pair.provenance.origin === "external-corpus");
+  if (external.length === 0) return;
+  const examples = prepareNarrativeNeuralRelationExamples(external);
+  const enriched = examples.map((example, index) => {
+    const rightsManifest = external[index]!.rightsManifest;
+    const annotationProvenance = external[index]!.annotationProvenance;
+    invariant(rightsManifest && annotationProvenance,
+      "Cada par externo requiere manifiesto de derechos y procedencia de anotación.");
+    return { ...example, rightsManifest, annotationProvenance };
+  });
+  validateNarrativeNeuralRightsReviewedExternalPackage(enriched);
+}
 function validatePairs(
   pairs: readonly PairInputWithRights[],
   purpose: "training" | "calibration" | "evaluation"
@@ -201,12 +221,8 @@ function validatePairs(
   invariant(Array.isArray(pairs) && pairs.length > 0, "Se requiere un conjunto de pares no vacío.");
   const expectedSplit = purpose === "training" ? "train" : purpose === "calibration" ? "calibration" : "test";
   for (const pair of pairs) {
-    invariant(pair.provenance.origin === "project-original" &&
-      pair.provenance.rightsVerified === true &&
-      typeof pair.provenance.licenseId === "string" &&
-      pair.provenance.licenseId.trim().length > 0 &&
-      pair.provenance.licenseId !== "unknown",
-      "La política vigente de COMPRENSIÓN-30 solo admite pares originales del proyecto con derechos verificados; corpus externos y datos sintéticos están bloqueados.");
+    invariant(pair.provenance.origin !== "synthetic-test",
+      "Los datos sintéticos solo pueden utilizarse en pruebas; no en train, calibration ni evaluación.");
     const tags = TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[pair.language as keyof typeof TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE];
     invariant(Array.isArray(tags) && tags.includes(pair.variant),
       "El par idioma/variante no pertenece al catálogo exacto 30/97.");
@@ -214,6 +230,7 @@ function validatePairs(
       "La finalidad y partición de los pares no coinciden con " + purpose + ".");
   }
   prepareNarrativeNeuralRelationExamples(pairs);
+  validateRights(pairs);
 }
 function classWeights(pairs: readonly NarrativeNeuralRelationPairInput[], maximum: number): Record<string, Record<string, number>> {
   const result: Record<string, Record<string, number>> = {};

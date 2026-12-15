@@ -55,3 +55,30 @@ La modificación activó [DATA-30 fresh Tatoeba CC0 neural training #49534162108
 ## Próxima validación obligatoria
 
 El entrenamiento debe completar la adquisición de las 50 páginas, validar texto y licencias, convertir el paquete neural, consumir muestras de Tatoeba/Wikisource/IndicCorpV2, y producir métricas held-out comparables. Solo los contadores del optimizador permiten contabilizar consumo efectivo.
+
+## Ampliación adicional — candidato narrativo en urdu (15-12-2026)
+
+Se incorporó **Fasana-e-Ajaib — آغاز داستان** como candidato de descubrimiento, corrigiendo la selección inicial que apuntaba a la página raíz, la cual contiene principalmente el índice de la obra.
+
+- Página de obra: [فسانۂ عجائب](https://ur.wikisource.org/wiki/فسانۂ_عجائب), con árbol de capítulos.
+- Página candidata exacta: [فسانۂ عجائب/آغاز داستان](https://ur.wikisource.org/wiki/فسانۂ_عجائب/آغاز_داستان).
+- Descubrimiento metadata-only: [DATA-148 #49534846202](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49534846202).
+- Pin exacto: **pageId 649 / revisionId 2567**.
+- Licencia detectada: **CC-BY-SA-4.0**, coincidente con el valor predeterminado del wiki; no se presentó como una licencia específica verificada por página.
+- El informe del workflow registró 2 candidatos en 2 idiomas (árabe y urdu), cero discrepancias de licencia, sourceTextDownloaded=false, sourceRevisionHtmlDownloaded=false y trainingAuthorized=false.
+- Artefacto metadata-only: [16876787252](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49534726152/artifacts/16876787252) corresponde a la revisión previa de la página raíz; el pin de capítulo actualizado se verificó en el run #49534846202.
+
+### Exclusión editorial y decisión de derechos
+
+La página raíz enlaza un paratexto separado فسانۂ عجائب/مقدمہ, firmado por سید محمد محمود رضوی مخمور اکبرآبادی y fechado el 7 de marzo de 1928. Ese paratexto **no se incorpora** al candidato. La página seleccionada آغاز داستان contiene el comienzo narrativo de la obra atribuido a Rajab Ali Beg Suroor.
+
+El candidato permanece en hold-source-edition-and-author-date-review: la edición impresa exacta que originó esta transcripción no está demostrada y las fuentes bibliográficas consultadas no coinciden plenamente en la cronología biográfica. La cifra 1869 queda registrada como pista bibliográfica, no como certificación de dominio público. No se ha promovido al manifiesto ni descargado texto para entrenamiento.
+
+### Pruebas de compatibilidad del paquete
+
+Se actualizó 2/tests/build-wikisource-neural-training-package.test.mjs para que el caso de compatibilidad de la ruta heredada use la versión vigente 2026-12-15-multilingual-wikisource-50-pages-39-works, en lugar de la versión antigua de 47 páginas. El fallback del conversor continúa limitado a una única adquisición privada inequívoca.
+
+### Estado del entrenamiento
+
+La ejecución DATA-30 fresh Tatoeba CC0 neural training #49534734066 se mantiene **pending**, sin jobs asignados en la última consulta. No hay aún evidencia nueva de descarga de las 50 páginas, consumo por el optimizador ni métricas posteriores a esta ampliación.
+

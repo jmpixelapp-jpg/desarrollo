@@ -49,6 +49,7 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   ];
   const initialEncoder=baseEncoder();
   const initialCarryBias=[...initialEncoder.exportArtifact().recurrentCarryBias];
+  const initialCarryInputWeights=initialEncoder.exportArtifact().recurrentCarryInputWeights.map(row=>[...row]);
   const result=trainNarrativeNeuralJointMemory(initialEncoder,records,{
     retrieval:{epochs:8,learningRate:0.005,seed:301214,allowSyntheticTestData:true},
     encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,allowSyntheticTestData:true}
@@ -75,9 +76,12 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.ok(result.report.encoderUpdate.supervisedStates>=16);
   const updatedArtifact=result.encoder.exportArtifact();
   assert.equal(updatedArtifact.recurrentCarryBias.length,updatedArtifact.hiddenSize);
-  const meanCarry=updatedArtifact.recurrentCarryBias.reduce((sum,value)=>sum+1/(1+Math.exp(-value)),0)/updatedArtifact.hiddenSize;
-  assert.ok(Math.abs(updatedArtifact.training.recurrentCarryRate-meanCarry)<1e-9);
-  assert.ok(updatedArtifact.recurrentCarryBias.some((value,index)=>Math.abs(value-initialCarryBias[index])>1e-10),
+  assert.equal(updatedArtifact.recurrentCarryInputWeights.length,updatedArtifact.hiddenSize);
+  assert.ok(Number.isFinite(updatedArtifact.training.recurrentCarryRate)&&updatedArtifact.training.recurrentCarryRate>0&&updatedArtifact.training.recurrentCarryRate<1);
+  const carryBiasChanged=updatedArtifact.recurrentCarryBias.some((value,index)=>Math.abs(value-initialCarryBias[index])>1e-10);
+  const carryInputChanged=updatedArtifact.recurrentCarryInputWeights.some((row,h)=>
+    row.some((value,i)=>Math.abs(value-initialCarryInputWeights[h][i])>1e-10));
+  assert.ok(carryBiasChanged||carryInputChanged,
     "El BPTT del recuperador debe actualizar las compuertas recurrentes.");
   assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
   assert.equal(result.retrieval.exportArtifact().encoderModelVersion,result.encoder.encoderModelVersion);

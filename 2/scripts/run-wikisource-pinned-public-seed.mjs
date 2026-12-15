@@ -209,7 +209,7 @@ export function expectedLanguageCounts(manifest) {
 export async function runWikisourcePinnedPublicSeed({
   manifestPath = DEFAULT_MANIFEST,
   reportPath = DEFAULT_REPORT,
-  privateOutputRoot = resolve(".private-training-corpus"),
+  privateOutputRoot = resolve(HERE, "../.private-training-corpus"),
   curlImpl = defaultCurl,
   prepareImpl = prepareWikisourceTrainingCorpus,
   catalogLoader = loadArea2SourceCorpusTargetCatalog,

@@ -80,7 +80,7 @@ En conjunto con el run `49549656834` — **Area 2-3 narrative integration** — 
 
 Workflow **Area 2-3 narrative integration**, run [49550573701](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49550573701), y workflow **Cross-area contract integration**, run [49550573731](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49550573731): ambos finalizaron con `success`. El job de Folder 2 registró **1.607/1.607 pruebas aprobadas**, 0 fallos.
 
-La prueba de integración ejecutó el motor DATA-30 sobre los 1.940 escritos originales asistidos por IA del proyecto y confirmó:
+La prueba de integración ejecutó el motor DATA-30 sobre los 1.940 escritos originales asistidos por IA del proyecto. Las métricas siguientes corresponden a la primera pasada de una época; la segunda pasada se ejecutó después al reanudar desde checkpoint, y CI confirmó la época completada pero no publicó aquí un segundo conjunto de métricas:
 
 | Medición | Resultado |
 |---|---:|
@@ -91,7 +91,7 @@ La prueba de integración ejecutó el motor DATA-30 sobre los 1.940 escritos ori
 | Muestras consumidas por Transformer | 1.200 |
 | Idiomas evaluados en holdout | 30/30 |
 | Variantes exactas evaluadas en holdout | 97/97 |
-| Épocas completadas tras reanudación | 2 en MLP y Transformer |
+| Épocas completadas tras reanudación | 2 en MLP y Transformer (validación de checkpoint) |
 | Bits por byte del Transformer en holdout | 6,4225316 |
 | Perplejidad del Transformer en holdout | 623,2556 |
 
@@ -101,7 +101,7 @@ El registro de reanudación confirma que ambas arquitecturas restauraron el chec
 
 - Esta es una ejecución de entrenamiento real dentro de la prueba de integración CI, sobre los datos originales propios del proyecto; no es solo un test de mocks.
 - Los 1.940 documentos son escritura original asistida por IA, no corpus humano certificado ni gold.
-- La evaluación held-out acredita que el pipeline calcula métricas para los 30 idiomas y 97 tags; **no acredita calidad lingüística suficiente**. La perplejidad observada es alta y requiere comparación con baseline, más datos autorizados y experimentos controlados.
+- La evaluación held-out acredita que el pipeline calcula métricas para los 30 idiomas y 97 tags; **no acredita calidad lingüística suficiente**. La perplejidad observada en la primera pasada es alta. No se debe atribuir ese valor a la ejecución reanudada de dos épocas, ya que su segundo informe no se registró en el log resumido. Hace falta guardar y comparar explícitamente las métricas del informe reanudado frente al baseline de una época, con el mismo holdout.
 - No se publica el texto, los pesos ni los checkpoints privados. El run de CI valida la ejecución reproducible, no constituye un artefacto de modelo listo para producción.
 - El workflow COMPRENSIÓN-30 DATA-77 terminó en `failure` en un job separado; no forma parte de DATA-30 y no invalida el éxito de la suite de Folder 2.
 

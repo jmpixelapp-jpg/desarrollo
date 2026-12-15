@@ -84,6 +84,7 @@ test("trains one original recurrent neural model with eight simultaneous task he
   assert.equal(artifact.recurrentCarryBias.length,artifact.hiddenSize);
   assert.equal(artifact.recurrentCarryInputWeights.length,artifact.hiddenSize);
   assert.ok(artifact.recurrentCarryInputWeights.every(row=>row.length===artifact.tokenSize));
+  assert.ok(artifact.recurrentCarryInputWeights.every(row=>row.every(value=>Number.isFinite(value)&&Math.abs(value)<=10)));
   assert.ok(Number.isFinite(artifact.training.recurrentCarryRate)&&artifact.training.recurrentCarryRate>0.05&&artifact.training.recurrentCarryRate<0.99);
   assert.equal(artifact.training.gradientClipNorm,1000);
   assert.equal(artifact.training.gradientClippedSteps,0);
@@ -785,6 +786,9 @@ test("rejects checkpoints with missing or inconsistent learned recurrent carry g
   }),/Sesgos de compuerta recurrente inválidos/u);
   assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact({
     ...artifact,recurrentCarryInputWeights:[]
+  }),/Pesos de entrada de compuerta recurrente inválidos/u);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact({
+    ...artifact,recurrentCarryInputWeights:artifact.recurrentCarryInputWeights.map((row,h)=>h===0?row.map((value,i)=>i===0?10.01:value):row)
   }),/Pesos de entrada de compuerta recurrente inválidos/u);
   assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact({
     ...artifact,training:{...artifact.training,recurrentCarryRate:1.1}

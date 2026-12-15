@@ -171,18 +171,21 @@ const candidateContextSamplingProfiles=contextSamplingExperimentEligible
       {name:"global-plus-recent-v2",priorContextSamplingStrategy:"global-plus-recent-v2"}
     ]
   : [{name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"}];
-// Compare conservative and stronger inverse-frequency weighting on the same
-// train/calibration split and seed. Candidate choice is calibration-only; the
-// untouched evaluation partition is never used to tune the exponent.
-const candidateClassLossWeightExponents=[0.5,0.85];
+// The preceding calibration-only comparison did not select stronger
+// class weighting: exponent 0.5 retained better balanced F1/accuracy.
+// Hold that exponent fixed and test whether a longer optimization schedule
+// improves discrimination without touching the evaluation split.
+const candidateClassLossWeightExponents=[0.5];
+const candidateEpochCounts=[2,3];
 const candidateTrainingProfiles=candidateContextSamplingProfiles.flatMap(profile=>
-  candidateClassLossWeightExponents.map(exponent=>({
+  candidateEpochCounts.map(epochs=>({
     ...profile,
-    name:profile.name+"-class-weight-"+exponent,
-    classLossWeightExponent:exponent
+    name:profile.name+"-epochs-"+epochs,
+    epochs,
+    classLossWeightExponent:0.5
   }))
 );
-const candidateEpochs=candidateTrainingProfiles.map(()=>2);
+const candidateEpochs=candidateTrainingProfiles.map(profile=>profile.epochs);
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   trainingExamples:trainingForModel.length,
@@ -251,7 +254,8 @@ const discriminationByTask = evaluation => Object.fromEntries(tasks.map(task => 
 const calibrationDiscriminationByTask=discriminationByTask(thresholdFitCalibrationMetrics);
 const evaluationDiscriminationByTask=discriminationByTask(metrics);
 const contextSamplingAblationTestByCandidate=candidateTestMetrics.map(candidate=>({
-  name:candidate.config.priorContextSamplingStrategy+"-class-weight-"+candidate.config.classLossWeightExponent,
+  name:candidate.config.priorContextSamplingStrategy+"-epochs-"+candidate.config.epochs,
+  trainingEpochs:candidate.config.epochs,
   classLossWeightExponent:candidate.config.classLossWeightExponent,
   selectedByCalibration:candidate.engine===engine,
   priorContextSamplingStrategy:candidate.config.priorContextSamplingStrategy,
@@ -497,9 +501,10 @@ const report={
   selectedHyperparameters:selected.config,
   hyperparameterSelectionObjective:"macro positive-class F2 and positive recall primary; macro balanced accuracy, balanced F1, macro F1, task accuracy and micro accuracy safeguards; calibration-only",
   hyperparameterSearchDimensions:{contextSamplingStrategies:candidateContextSamplingProfiles.map(profile=>profile.priorContextSamplingStrategy),
-    classLossWeightExponents:candidateClassLossWeightExponents,sharedSeed:3012026,selectionSplit:"calibration",evaluationUsedForSelection:false},
-  classLossWeighting:{selectionBasis:"calibration-search-over-global-exponents-0.5-and-0.85",
-    overrideStatus:"per-task-overrides-disabled-global-exponent-selected-on-calibration",
+    classLossWeightExponents:candidateClassLossWeightExponents,trainingEpochs:candidateEpochCounts,
+    sharedSeed:3012026,selectionSplit:"calibration",evaluationUsedForSelection:false},
+  classLossWeighting:{selectionBasis:"fixed-global-exponent-0.5-after-calibration-comparison",
+    overrideStatus:"per-task-overrides-disabled; class-weight-exponent-held-at-0.5",
     candidateExponents:candidateClassLossWeightExponents,
     exponent:model.training.classLossWeightExponent,
     exponentByTask:model.training.classLossWeightExponentByTask,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},

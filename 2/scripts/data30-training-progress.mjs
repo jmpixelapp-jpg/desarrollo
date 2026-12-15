@@ -20,12 +20,14 @@ export function buildTrainingStageProgress(phase, training) {
   if (typeof phase !== "string" || !phase.trim()) throw new TypeError("phase must be a non-empty string.");
   const counter = key => Number.isSafeInteger(training?.[key]) && training[key] >= 0
     ? training[key] : null;
+  const completedEpochs = counter("completedEpochs") ??
+    (Array.isArray(training?.lossByEpoch) ? training.lossByEpoch.length : null);
   return Object.freeze({
     event: "data30-training-stage-complete",
     phase,
     documents: counter("documents"),
     samples: counter("samples"),
-    completedEpochs: counter("completedEpochs")
+    completedEpochs
   });
 }
 

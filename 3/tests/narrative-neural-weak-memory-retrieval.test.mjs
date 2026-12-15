@@ -217,6 +217,24 @@ test("stratified memory sampling handles empty, one-class and tiny limits",()=>{
 });
 
 
+test("stratified sampler fills odd limits and reallocates capacity from a minority class",()=>{
+  const balanced=sampleNarrativeWeakMemoryRecords([
+    {answerable:true,id:"p0"},{answerable:false,id:"n0"},
+    {answerable:true,id:"p1"},{answerable:false,id:"n1"},
+    {answerable:true,id:"p2"},{answerable:false,id:"n2"}
+  ],3);
+  assert.equal(balanced.length,3);
+  assert.equal(balanced.filter(x=>x.answerable).length,2);
+  assert.equal(balanced.filter(x=>!x.answerable).length,1);
+  const minority=sampleNarrativeWeakMemoryRecords([
+    {answerable:true,id:"p0"},{answerable:true,id:"p1"},{answerable:true,id:"p2"},
+    {answerable:true,id:"p3"},{answerable:false,id:"n0"}
+  ],4);
+  assert.equal(minority.length,4);
+  assert.equal(minority.filter(x=>x.answerable).length,3);
+  assert.equal(minority.filter(x=>!x.answerable).length,1);
+});
+
 test("weak memory query retains the source sequence index when paragraph numbering is sparse",()=>{
   const workId="sparse-sequence-index-work";
   const examples=[

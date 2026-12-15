@@ -82,8 +82,9 @@ test("Czech-PD inspector pins immutable URL and requests metadata columns only",
   assert.equal(report.metadataSample.rowsBefore1884, 1);
 });
 
-test("Czech-PD inspector cancels an oversized streamed response before buffering it all", async () => {
+test("Czech-PD inspector cancels an oversized streamed response before copying the offending chunk", async () => {
   let cancelled = false;
+  let offendingChunkCopied = false;
   const chunks = [
     new Uint8Array(6 * 1024 * 1024),
     new Uint8Array(4 * 1024 * 1024)
@@ -101,13 +102,23 @@ test("Czech-PD inspector cancels an oversized streamed response before buffering
       };
     }
   };
-  await assert.rejects(inspectCzechPdShard({
-    fetchImpl: async () => ({
-      ok: true, status: 200, url: "https://huggingface.co/file",
-      headers: { get: () => null }, body
-    })
-  }), /supera el límite de bytes/u);
+  const originalFrom = Buffer.from;
+  Buffer.from = function(value, ...args) {
+    if (value === chunks[1]) offendingChunkCopied = true;
+    return originalFrom.call(Buffer, value, ...args);
+  };
+  try {
+    await assert.rejects(inspectCzechPdShard({
+      fetchImpl: async () => ({
+        ok: true, status: 200, url: "https://huggingface.co/file",
+        headers: { get: () => null }, body
+      })
+    }), /supera el límite de bytes/u);
+  } finally {
+    Buffer.from = originalFrom;
+  }
   assert.equal(cancelled, true);
+  assert.equal(offendingChunkCopied, false, "the over-limit chunk must be rejected before Buffer.from copies it");
 });
 
 test("Czech-PD inspector rejects mutable revisions before any network request", async () => {

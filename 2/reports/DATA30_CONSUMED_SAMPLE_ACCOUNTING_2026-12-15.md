@@ -3,7 +3,7 @@
 **Fecha:** 2026-12-15  
 **Ámbito:** exclusivamente código, pruebas y documentación bajo `2/`.  
 **Rama:** `data30-consumed-sample-accounting-20261215`  
-**Estado:** implementación y prueba reforzada; primera validación CI aprobada; nueva validación de catálogo exacto pendiente tras el refuerzo.
+**Estado:** contabilidad 30/97 y suite Folder 2 aprobadas en la primera ronda; refuerzo exacto del catálogo y prueba de reanudación de entrenamiento añadidos; CI de los últimos commits pendiente.
 
 ## Problema corregido
 
@@ -29,9 +29,17 @@ Ambos mapas se incorporan a los metadatos de entrenamiento de las dos arquitectu
 
 La prueba falla si el corpus contiene las 97 variantes pero el optimizador deja alguna sin consumir, si aparece una etiqueta fuera del catálogo, o si los agregados por idioma y variante no concilian.
 
+## Reanudación real del entrenamiento DATA-30
+
+El ejecutor autónomo de `train-data30-neural-motor.mjs` ahora conecta el almacén privado de checkpoints al final de cada época para ambas arquitecturas (MLP y Transformer). Los checkpoints guardan parámetros, estado aleatorio, huella del corpus/configuración y próxima época; no incluyen los textos fuente. El almacenamiento usa el directorio privado de artefactos ya configurado y escritura atómica.
+
+Para reanudar una ejecución con el mismo directorio privado, se puede habilitar `DATA30_NEURAL_RESUME=1` o pasar `trainingOptions.resume: true`. El motor valida huella, tokenizador, arquitectura, hiperparámetros y estado antes de restaurar; si cambió el corpus o la configuración incompatible, rechaza el checkpoint en vez de mezclar ejecuciones. El número de épocas puede aumentarse hasta el límite admitido por el motor.
+
+La prueba de integración amplía una ejecución de una época a dos y exige que MLP y Transformer reanuden desde la época guardada, terminen la segunda época y publiquen esos datos en el recibo. Los checkpoints permanecen en el directorio privado y se eliminan al finalizar las pruebas.
+
 ## Interpretación
 
-Este cambio hace auditable el consumo real por locale; no aumenta por sí mismo el corpus ni la cantidad de entrenamiento. La cobertura solo se acredita cuando el informe de una ejecución concreta incluye los mapas y los conteos positivos. La presencia de muestras no demuestra suficiencia estadística, fluidez, comprensión ni preparación para producción.
+Estos cambios hacen auditable el consumo real por locale y permiten continuar un entrenamiento interrumpido en el mismo directorio privado; no aumentan por sí mismos el corpus ni demuestran una mejora de calidad. La cobertura solo se acredita cuando el informe de una ejecución concreta incluye los mapas y los conteos positivos. La presencia de muestras no demuestra suficiencia estadística, fluidez, comprensión ni preparación para producción.
 
 ## Validación pendiente
 

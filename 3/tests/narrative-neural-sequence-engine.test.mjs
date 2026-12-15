@@ -611,23 +611,23 @@ test("samples distant and recent prior evidence without increasing the token bud
 
 test("reports real token-level differences between context sampling strategies during training",()=>{
   const prior=Array.from({length:24},(_,index)=>"history"+index).join(" ");
-  const makeExample=(id,workId,sequenceIndex,text,label)=>({
-    id,task:"dialogue",text,label,language:"en",variant:"en-US",
-    provenance:{origin:"project-original",workId,documentId:workId,split:"train",purpose:"training"},
-    continuity:{continuityId:workId,sequenceIndex}
-  });
-  const examples=[
-    makeExample("synthetic-context-a0","synthetic-context-work-a",0,prior,"signal-absent"),
-    makeExample("synthetic-context-a1","synthetic-context-work-a",1,"current alpha beta","signal-present"),
-    makeExample("synthetic-context-b0","synthetic-context-work-b",0,prior,"signal-absent"),
-    makeExample("synthetic-context-b1","synthetic-context-work-b",1,"current gamma delta","signal-present")
-  ];
+  const examples=[];
+  for(let group=0;group<8;group+=1){
+    const workId="synthetic-context-work-"+group;
+    const makeExample=(sequenceIndex,text,label)=>({
+      id:workId+"-"+sequenceIndex,task:"dialogue",text,label,language:"en",variant:"en-US",
+      provenance:{origin:"project-original",workId,documentId:workId+"-"+sequenceIndex,split:"train",purpose:"training"},
+      continuity:{continuityId:workId,sequenceIndex}
+    });
+    examples.push(makeExample(0,prior,"signal-absent"));
+    examples.push(makeExample(1,"current alpha beta group"+group,"signal-present"));
+  }
   const model=NarrativeNeuralSequenceEngine.train(examples,{
     tokenSize:8,hiddenSize:6,maxTokens:12,epochs:1,seed:3012026
   });
   assert.equal(model.training.contextSamplingInputComparison.strategyCompared,"global-plus-recent-v2");
-  assert.equal(model.training.contextSamplingInputComparison.examplesWithPrior,2);
-  assert.equal(model.training.contextSamplingInputComparison.differingExamples,2);
+  assert.equal(model.training.contextSamplingInputComparison.examplesWithPrior,8);
+  assert.equal(model.training.contextSamplingInputComparison.differingExamples,8);
   assert.ok(model.training.contextSamplingInputComparison.differingTokenPositions>0);
 });
 

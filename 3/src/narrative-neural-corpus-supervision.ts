@@ -197,7 +197,10 @@ export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument
           const afterError = Math.abs(selectedPositive[task] + counts[task] - prevalence * nextSpanCount);
           score += (beforeError - afterError) / Math.sqrt(Math.max(1, totalPositive[task]));
           if (calibrationWorkTarget[task] > selectedPositiveWorks[task] && counts[task] > 0) {
-            score += 0.25 / Math.sqrt(Math.max(1, totalPositiveWorks[task]));
+            // Calibration support is a minimum coverage constraint, not a
+            // weak tie-breaker: satisfy available rare-task work targets before
+            // optimizing the residual prevalence drift.
+            score += 2;
           }
         }
         const tie = stableSplitRank(plan.key + ":calibration:" + document.sourceId);

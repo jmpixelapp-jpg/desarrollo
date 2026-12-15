@@ -297,15 +297,27 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
   }
   const selectedSamplesByLanguage = {};
   const selectedSamplesByLocale = {};
+  const selectedSamplesBySourceFamily = {};
+  const selectedSamplesBySourceFamilyAndLanguage = {};
   for (const sample of selected) {
     const language = sample.locale.split("/", 1)[0];
     selectedSamplesByLanguage[language] = (selectedSamplesByLanguage[language] ?? 0) + 1;
     selectedSamplesByLocale[sample.locale] = (selectedSamplesByLocale[sample.locale] ?? 0) + 1;
+    let family = "unclassified";
+    try { family = getNeuralCharacterSourceFamily(sample.source); } catch {}
+    selectedSamplesBySourceFamily[family] = (selectedSamplesBySourceFamily[family] ?? 0) + 1;
+    if (!selectedSamplesBySourceFamilyAndLanguage[language]) selectedSamplesBySourceFamilyAndLanguage[language] = {};
+    selectedSamplesBySourceFamilyAndLanguage[language][family] =
+      (selectedSamplesBySourceFamilyAndLanguage[language][family] ?? 0) + 1;
   }
   return {
     samples: selected,
     selectedSamplesByLanguage: Object.fromEntries(Object.entries(selectedSamplesByLanguage).sort()),
     selectedSamplesByLocale: Object.fromEntries(Object.entries(selectedSamplesByLocale).sort()),
+    selectedSamplesBySourceFamily: Object.fromEntries(Object.entries(selectedSamplesBySourceFamily).sort()),
+    selectedSamplesBySourceFamilyAndLanguage: Object.fromEntries(Object.entries(selectedSamplesBySourceFamilyAndLanguage)
+      .sort(([a],[b])=>a.localeCompare(b)).map(([language,families])=>
+        [language,Object.fromEntries(Object.entries(families).sort())])),
     availableSamplesByLanguage,
     localeCountByLanguage: Object.fromEntries([...localeCountByLanguage].sort((a,b)=>a[0].localeCompare(b[0]))),
     sourceFamilyBucketCountByLanguage: Object.fromEntries([...sourceFamilyBucketCountByLanguage]
@@ -549,6 +561,8 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
       availableSamplesByLanguage: sampleSelection.availableSamplesByLanguage,
       selectedSamplesByLanguage: sampleSelection.selectedSamplesByLanguage,
       selectedSamplesByLocale: sampleSelection.selectedSamplesByLocale,
+      selectedSamplesBySourceFamily: sampleSelection.selectedSamplesBySourceFamily,
+      selectedSamplesBySourceFamilyAndLanguage: sampleSelection.selectedSamplesBySourceFamilyAndLanguage,
       localeCountByLanguage: sampleSelection.localeCountByLanguage,
       sourceFamilyBucketCountByLanguage: sampleSelection.sourceFamilyBucketCountByLanguage,
       commonLanguageSampleQuota: sampleSelection.commonLanguageQuota,
@@ -943,6 +957,8 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
       availableSamplesByLanguage: sampleSelection.availableSamplesByLanguage,
       selectedSamplesByLanguage: sampleSelection.selectedSamplesByLanguage,
       selectedSamplesByLocale: sampleSelection.selectedSamplesByLocale,
+      selectedSamplesBySourceFamily: sampleSelection.selectedSamplesBySourceFamily,
+      selectedSamplesBySourceFamilyAndLanguage: sampleSelection.selectedSamplesBySourceFamilyAndLanguage,
       localeCountByLanguage: sampleSelection.localeCountByLanguage,
       sourceFamilyBucketCountByLanguage: sampleSelection.sourceFamilyBucketCountByLanguage,
       commonLanguageSampleQuota: sampleSelection.commonLanguageQuota,

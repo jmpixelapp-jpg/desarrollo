@@ -240,3 +240,10 @@ Este resultado acredita entrenamiento experimental real con consumo de tres fuen
 - El recibo de la ejecución #49504080557 mostró que Tatoeba tenía 86.970 documentos train-only preparados, pero el modelo de caracteres sólo consumió 931 muestras. La inspección del código aisló un límite explícito `sampleLimit: 8` por documento Tatoeba en el adaptador del entrenador.
 - Commit `c9c64adcd328f5dac546b8e0e0bc1b30b15a6ef9`: se elevó ese límite a **32** muestras por documento para que el modelo de caracteres pueda aprovechar más material ya adquirido, manteniendo los topes globales/por idioma/locale y el muestreo con procedencia.
 - Este cambio no altera el corpus ni las particiones de evaluación, y no demuestra por sí solo una mejora. Queda pendiente ejecutar CI y un nuevo entrenamiento para medir la dosis realmente consumida, el tiempo/coste y la comparación held-out. No se considera validado hasta que esos controles terminen.
+
+
+## Ajuste del presupuesto Tatoeba — prueba de regresión
+
+- El entrenador asigna `sampleLimit: 32` a cada documento Tatoeba CC0 para el modelo de caracteres (antes: 8).
+- Se actualizó `2/tests/neural-character-language-model.test.mjs` para exigir exactamente 32 muestras por documento Tatoeba en un texto suficientemente largo, conservando la comprobación de EOS y de la atribución de fuente.
+- Este cambio prueba la política de muestreo local; **no** demuestra por sí solo que el corpus externo haya sido adquirido ni consumido en una ejecución de entrenamiento. La comparación de consumo y evaluación held-out queda pendiente del CI/entrenamiento posterior.

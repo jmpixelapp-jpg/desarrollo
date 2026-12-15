@@ -143,3 +143,16 @@ MLP y Transformer informan ahora la distribución de las muestras realmente sele
 Las fuentes no reconocidas se informan como `unclassified`, nunca se elevan automáticamente a corpus original ni a corpus externo autorizado. Cuando se activa el balanceo por familias, se conserva la admisión explícita ya exigida por el clasificador de procedencia.
 
 Este reporte mejora la trazabilidad del entrenamiento, pero no cambia por sí mismo el conjunto de documentos de DATA-30 ni incorpora datos externos al entrenador narrativo. La fuente externa debe superar primero sus validaciones de derechos, locale, integridad y partición.
+
+
+## DATA-198 — Common Voice CC0 privado como fuente opcional de entrenamiento
+
+**Fecha:** 15 de diciembre de 2026
+
+El entrenador DATA-30 puede consumir un `prepared-training.jsonl` privado de Common Voice v27.0 mediante `DATA30_EXTERNAL_COMMON_VOICE_FEED`. No necesita una API key adicional en el entrenador: utiliza el archivo preparado localmente por el importador ya existente. La adquisición remota que depende de Mozilla Data Collective mantiene sus propios requisitos; no se declara que el importador remoto funcione sin credenciales.
+
+Antes de entrenar, el límite de entrada vuelve a validar la política CC0, release, tipo sentence-only, exclusión de audio y metadatos de hablantes, SHA-256, locale exacto 30/97 y procedencia HTTPS. El archivo debe ser regular, privado, no enlazado simbólicamente, menor de 512 MiB y estar fuera del repositorio o dentro de `2/.private-training-corpus`.
+
+Los textos externos se añaden exclusivamente al conjunto train; nunca se recalculan ni modifican validation/test. Se eliminan solapamientos exactos por locale contra el corpus original y duplicados de identidad. Cuando hay texto externo, MLP y Transformer activan el balanceo por familia de procedencia. El informe distingue el corpus original del volumen externo aceptado y solo declara Common Voice en `externalSourcesUsed` cuando se incorporaron registros únicos.
+
+No se fusiona Common Voice con DATA-30 original, no se publica texto y no se afirma cobertura global: el feed puede cubrir solo algunos idiomas/tags. Esta vía no elimina la necesidad de obtener fuentes adicionales para las lenguas de menor cobertura.

@@ -216,3 +216,29 @@ export function summarizeTrainingSampleSourceCoverage(documents, training) {
     bySource
   };
 }
+
+/**
+ * Validate optimizer coverage against the languages a particular external
+ * source batch actually contains. A partial source (for example, a four-
+ * language Indic batch) must not be required to supply all 30 project languages.
+ * Missing samples are still fatal for every language present in that batch.
+ */
+export function findMissingSampledExternalLanguages(availableLanguages, samplesByLanguage) {
+  if (!Array.isArray(availableLanguages) || availableLanguages.length === 0 ||
+      !samplesByLanguage || typeof samplesByLanguage !== "object" || Array.isArray(samplesByLanguage)) {
+    throw new TypeError("Se requieren idiomas externos disponibles y un recibo de muestras por idioma.");
+  }
+  const languages = new Set();
+  for (const language of availableLanguages) {
+    if (typeof language !== "string" || !/^[a-z]{2,3}$/u.test(language) || languages.has(language)) {
+      throw new TypeError("La cobertura disponible contiene idiomas inválidos o duplicados.");
+    }
+    languages.add(language);
+  }
+  for (const [language, count] of Object.entries(samplesByLanguage)) {
+    if (!/^[a-z]{2,3}$/u.test(language) || !Number.isSafeInteger(count) || count < 0) {
+      throw new TypeError("El recibo de muestras externas contiene un idioma o recuento inválido.");
+    }
+  }
+  return [...languages].filter(language => !(samplesByLanguage[language] > 0)).sort();
+}

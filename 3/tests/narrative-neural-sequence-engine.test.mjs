@@ -82,9 +82,9 @@ test("trains one original recurrent neural model with eight simultaneous task he
   const artifact=model.exportArtifact();
   assert.equal(artifact.architecture,NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE);
   assert.equal(artifact.recurrentCarryBias.length,artifact.hiddenSize);
-  const meanCarry=artifact.recurrentCarryBias.reduce((sum,value)=>sum+1/(1+Math.exp(-value)),0)/artifact.hiddenSize;
-  assert.ok(Math.abs(artifact.training.recurrentCarryRate-meanCarry)<1e-9);
-  assert.ok(artifact.training.recurrentCarryRate>0.05&&artifact.training.recurrentCarryRate<0.99);
+  assert.equal(artifact.recurrentCarryInputWeights.length,artifact.hiddenSize);
+  assert.ok(artifact.recurrentCarryInputWeights.every(row=>row.length===artifact.tokenSize));
+  assert.ok(Number.isFinite(artifact.training.recurrentCarryRate)&&artifact.training.recurrentCarryRate>0.05&&artifact.training.recurrentCarryRate<0.99);
   assert.equal(artifact.training.gradientClipNorm,1000);
   assert.equal(artifact.training.gradientClippedSteps,0);
   assert.equal(artifact.training.priorContextSamplingStrategy,"recent-tail-v1");
@@ -757,7 +757,8 @@ test("preserves a measurable BPTT path beyond sixteen tokens on DATA-77-compatib
   });
   const artifact=model.exportArtifact();
   assert.equal(artifact.recurrentCarryBias.length,artifact.hiddenSize);
-  assert.ok(artifact.training.recurrentCarryRate>0.05&&artifact.training.recurrentCarryRate<0.99);
+  assert.equal(artifact.recurrentCarryInputWeights.length,artifact.hiddenSize);
+  assert.ok(Number.isFinite(artifact.training.recurrentCarryRate)&&artifact.training.recurrentCarryRate>0.05&&artifact.training.recurrentCarryRate<0.99);
   assert.ok(artifact.training.temporalStateGradientNormByLag["lag-16-plus"].tokens>0);
   assert.ok(artifact.training.temporalStateGradientNormByLag["lag-16-plus"].relativeToLagZero>0.001);
   assert.ok(artifact.training.temporalGradientNormByLag["lag-16-plus"].tokens>0);
@@ -785,7 +786,10 @@ test("rejects checkpoints with missing or inconsistent learned recurrent carry g
     ...artifact,recurrentCarryBias:[]
   }),/Sesgos de compuerta recurrente inválidos/u);
   assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact({
-    ...artifact,training:{...artifact.training,recurrentCarryRate:0.1}
+    ...artifact,recurrentCarryInputWeights:[]
+  }),/Pesos de entrada de compuerta recurrente inválidos/u);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact({
+    ...artifact,training:{...artifact.training,recurrentCarryRate:1.1}
   }),/tasa media de compuerta recurrente/u);
 });
 test("clips the complete BPTT gradient by one global norm and reports unclipped magnitudes",()=>{

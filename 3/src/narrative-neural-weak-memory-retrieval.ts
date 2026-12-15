@@ -62,7 +62,7 @@ function tokens(text:string,locale:string):string[]{
     return Array.from(new Intl.Segmenter(canonicalLocale,{granularity:"word"}).segment(folded))
       .filter(part=>part.isWordLike).map(part=>part.segment)
       .filter(token=>Array.from(token).length>1&&!STOP.has(token));
-  }catch{return folded.match(/[\\p{L}\\p{M}\\p{N}]{2,}/gu)??[];}
+  }catch{return folded.match(/[\p{L}\p{M}\p{N}]{2,}/gu)??[];}
 }
 
 /** Tokenizes with the exact Unicode/stop-word rules used by memory weak labels. */

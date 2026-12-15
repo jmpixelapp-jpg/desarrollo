@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
+import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument, selectNarrativeNeuralRecallAwareThreshold } from "../dist/index.js";
 
 function example(id,task,label,split="train",workId=id){
   return {id,task,text:"La narración ordena personajes y acontecimientos: "+task+" "+label,
@@ -48,6 +48,28 @@ const holdout=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
   example("test-"+task+"-a",task,"class-a","test","holdout-work-a"),
   example("test-"+task+"-b",task,"class-b","test","holdout-work-b")
 ]);
+
+test("prefers calibration thresholds meeting the positive precision-enrichment floor when feasible",()=>{
+  const rows=[
+    ...[0.95,0.9,0.85,...Array(7).fill(0.2)].map(probability=>({probability,positive:true})),
+    ...Array(30).fill(0.8).map(probability=>({probability,positive:false})),
+    ...Array(60).fill(0.1).map(probability=>({probability,positive:false}))
+  ];
+  const threshold=selectNarrativeNeuralRecallAwareThreshold(rows);
+  let tp=0,fp=0,tn=0,fn=0;
+  for(const row of rows){
+    const predicted=row.probability>=threshold;
+    if(row.positive&&predicted)tp++;
+    else if(row.positive)fn++;
+    else if(predicted)fp++;
+    else tn++;
+  }
+  const precision=tp/(tp+fp);
+  const recall=tp/(tp+fn);
+  const negativeRecall=tn/(tn+fp);
+  assert.ok(precision>=1.5*(10/100),"La precisión calibrada debe superar 1,5x la prevalencia cuando existe un umbral viable.");
+  assert.ok((recall+negativeRecall)/2>0.5,"La selección no debe sacrificar el baseline balanceado.");
+});
 
 test("undoes weighted-cross-entropy class-prior bias at inference", () => {
   const probabilities=correctClassWeightedProbabilities(

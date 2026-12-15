@@ -387,6 +387,92 @@ export function selectNarrativeNeuralMemoryQueryDecision(
   });
 }
 
+export interface NarrativeNeuralMemoryWorkGroupedCrossValidation {
+  readonly status:"feasible"|"infeasible-diagnostic-only";
+  readonly selectionSplit:"calibration";
+  readonly testUsedForSelection:false;
+  readonly foldsRequested:number;
+  readonly foldsEvaluated:number;
+  readonly workCount:number;
+  readonly workCountByFold:readonly number[];
+  readonly queryCountByFold:readonly number[];
+  readonly queries:number;
+  readonly answerableQueries:number;
+  readonly unanswerableQueries:number;
+  readonly minimumAnswerableRecall:number;
+  readonly minimumUnanswerableRecall:number;
+  readonly answerableRecall:number;
+  readonly noAnswerRecall:number;
+  readonly macroPositiveF2NegativeF1:number;
+  readonly balancedAccuracy:number;
+  readonly reason:"none"|"insufficient-work-groups"|"fold-threshold-infeasible"|"out-of-fold-recall-floor-not-met";
+}
+export function evaluateNarrativeNeuralMemoryQueryDecisionByWorkCrossValidation(
+  rows:readonly {probability:number;margin:number;answer:boolean;workId:string}[],
+  minimumAnswerableRecall=0.8,minimumUnanswerableRecall=0.2,folds=3
+):NarrativeNeuralMemoryWorkGroupedCrossValidation {
+  invariant(Array.isArray(rows)&&rows.every(row=>Number.isFinite(row.probability)&&row.probability>=0&&row.probability<=1&&
+    Number.isFinite(row.margin)&&row.margin>=0&&row.margin<=1&&typeof row.answer==="boolean"&&
+    typeof row.workId==="string"&&row.workId.trim().length>0),
+    "Filas de cross-validation de memoria inválidas.");
+  invariant(Number.isSafeInteger(folds)&&folds>=2&&folds<=10,
+    "El número de folds por obra debe estar entre 2 y 10.");
+  invariant(Number.isFinite(minimumAnswerableRecall)&&minimumAnswerableRecall>=0&&minimumAnswerableRecall<=1&&
+    Number.isFinite(minimumUnanswerableRecall)&&minimumUnanswerableRecall>=0&&minimumUnanswerableRecall<=1,
+    "Los mínimos de recall de cross-validation son inválidos.");
+  const byWork=new Map<string,{positive:number;negative:number}>();
+  for(const row of rows){const counts=byWork.get(row.workId)??{positive:0,negative:0};
+    if(row.answer)counts.positive++;else counts.negative++;byWork.set(row.workId,counts);}
+  const workEntries=[...byWork.entries()].map(([workId,counts])=>({workId,...counts,total:counts.positive+counts.negative}))
+    .sort((a,b)=>Math.max(b.positive,b.negative)-Math.max(a.positive,a.negative)||
+      b.total-a.total||a.workId.localeCompare(b.workId));
+  const buckets=Array.from({length:folds},()=>({works:[] as string[],positive:0,negative:0,queries:0}));
+  const targetPositive=rows.filter(row=>row.answer).length/folds;
+  const targetNegative=(rows.length-rows.filter(row=>row.answer).length)/folds;
+  const targetQueries=rows.length/folds;
+  for(const work of workEntries){let selectedFold=0,selectedCost=Number.POSITIVE_INFINITY;
+    for(let index=0;index<folds;index++){const bucket=buckets[index]!;
+      const positive=bucket.positive+work.positive,negative=bucket.negative+work.negative,total=bucket.queries+work.total;
+      const cost=((positive-targetPositive)/Math.max(1,targetPositive))**2+
+        ((negative-targetNegative)/Math.max(1,targetNegative))**2+
+        0.1*((total-targetQueries)/Math.max(1,targetQueries))**2;
+      if(cost<selectedCost-1e-12||(Math.abs(cost-selectedCost)<=1e-12&&bucket.queries<buckets[selectedFold]!.queries)){
+        selectedCost=cost;selectedFold=index;}}
+    const bucket=buckets[selectedFold]!;bucket.works.push(work.workId);
+    bucket.positive+=work.positive;bucket.negative+=work.negative;bucket.queries+=work.total;}
+  const foldOfWork=new Map<string,number>();
+  buckets.forEach((bucket,index)=>bucket.works.forEach(workId=>foldOfWork.set(workId,index)));
+  let tp=0,fp=0,fn=0,tn=0,foldsEvaluated=0,thresholdInfeasible=false;
+  for(let fold=0;fold<folds;fold++){
+    const validation=rows.filter(row=>foldOfWork.get(row.workId)===fold);
+    const fitting=rows.filter(row=>foldOfWork.get(row.workId)!==fold);
+    if(validation.length===0||!validation.some(row=>row.answer)||!validation.some(row=>!row.answer)||
+      !fitting.some(row=>row.answer)||!fitting.some(row=>!row.answer)){thresholdInfeasible=true;continue;}
+    const threshold=selectNarrativeNeuralMemoryQueryDecision(fitting,minimumAnswerableRecall,minimumUnanswerableRecall);
+    if(threshold.status!=="feasible"){thresholdInfeasible=true;continue;}
+    foldsEvaluated++;
+    for(const row of validation){const predicted=row.probability>=threshold.noAnswerThreshold&&row.margin>=threshold.marginThreshold;
+      if(row.answer){if(predicted)tp++;else fn++;}else{if(predicted)fp++;else tn++;}}
+  }
+  const answerableQueries=tp+fn,unanswerableQueries=tn+fp;
+  const answerableRecall=answerableQueries?tp/answerableQueries:0,noAnswerRecall=unanswerableQueries?tn/unanswerableQueries:0;
+  const positivePrecision=tp+fp?tp/(tp+fp):0,negativePrecision=tn+fn?tn/(tn+fn):0;
+  const positiveF2=4*positivePrecision+answerableRecall?5*positivePrecision*answerableRecall/(4*positivePrecision+answerableRecall):0;
+  const negativeF1=negativePrecision+noAnswerRecall?2*negativePrecision*noAnswerRecall/(negativePrecision+noAnswerRecall):0;
+  const constraintsSatisfied=foldsEvaluated===folds&&answerableQueries>0&&unanswerableQueries>0&&
+    answerableRecall>=minimumAnswerableRecall&&noAnswerRecall>=minimumUnanswerableRecall;
+  const reason=workEntries.length<folds?"insufficient-work-groups" as const:
+    foldsEvaluated!==folds?"fold-threshold-infeasible" as const:
+    !constraintsSatisfied?"out-of-fold-recall-floor-not-met" as const:"none" as const;
+  return Object.freeze({status:constraintsSatisfied?"feasible":"infeasible-diagnostic-only",
+    selectionSplit:"calibration",testUsedForSelection:false,foldsRequested:folds,foldsEvaluated,
+    workCount:workEntries.length,workCountByFold:Object.freeze(buckets.map(bucket=>bucket.works.length)),
+    queryCountByFold:Object.freeze(buckets.map(bucket=>bucket.queries)),queries:answerableQueries+unanswerableQueries,
+    answerableQueries,unanswerableQueries,minimumAnswerableRecall,minimumUnanswerableRecall,
+    answerableRecall,noAnswerRecall,macroPositiveF2NegativeF1:(positiveF2+negativeF1)/2,
+    balancedAccuracy:(answerableRecall+noAnswerRecall)/2,reason});
+}
+
 /**
  * Production weak-label adaptation is accepted only when calibration does not
  * regress either balanced accuracy or the joint positive-F2/negative-F1 score.
@@ -533,14 +619,14 @@ export function trainNarrativeNeuralJointMemory(
       return {scores:Object.freeze(scores),hiddenStates:Object.freeze(hiddenStates),
         features:buildNarrativeNeuralMemoryQueryFeatures(scores,hiddenStates),
         probability:ordered[0]!,margin:ordered[0]!-(ordered[1]??0),
-        answer:record.fragments.some((fragment:NarrativeNeuralMemoryFragment)=>fragment.answer),split:record.split};
+        answer:record.fragments.some((fragment:NarrativeNeuralMemoryFragment)=>fragment.answer),split:record.split,workId:record.workId};
     });
   const finalTrainingQueryRows=queryDecisionRows(encoder,true,training);
   const baselineTrainingQueryRows=queryDecisionRows(baseEncoder,false,training);
   const finalQueryDecisionHead=trainNarrativeNeuralMemoryQueryDecisionHead(finalTrainingQueryRows);
   const baselineQueryDecisionHead=trainNarrativeNeuralMemoryQueryDecisionHead(baselineTrainingQueryRows);
   const toDecisionRows=(rows:ReturnType<typeof queryDecisionRows>,head:NarrativeNeuralMemoryQueryDecisionHead)=>
-    rows.map(row=>({probability:queryHeadProbability(head,row.features),margin:1,answer:row.answer}));
+    rows.map(row=>({probability:queryHeadProbability(head,row.features),margin:1,answer:row.answer,workId:row.workId}));
   const calibrationQueryRows=toDecisionRows(queryDecisionRows(encoder,true,calibration),finalQueryDecisionHead);
   const baselineCalibrationQueryRows=toDecisionRows(queryDecisionRows(baseEncoder,false,calibration),baselineQueryDecisionHead);
   const minimumAnswerableRecall=retrievalConfig.minimumAnswerableRecall??0.8;
@@ -549,8 +635,12 @@ export function trainNarrativeNeuralJointMemory(
     calibrationQueryRows,minimumAnswerableRecall,minimumUnanswerableRecall);
   const baselineDecisionCalibration=selectNarrativeNeuralMemoryQueryDecision(
     baselineCalibrationQueryRows,minimumAnswerableRecall,minimumUnanswerableRecall);
+  const baselineWorkCrossValidation=evaluateNarrativeNeuralMemoryQueryDecisionByWorkCrossValidation(
+    baselineCalibrationQueryRows,minimumAnswerableRecall,minimumUnanswerableRecall,3);
+  const candidateWorkCrossValidation=evaluateNarrativeNeuralMemoryQueryDecisionByWorkCrossValidation(
+    calibrationQueryRows,minimumAnswerableRecall,minimumUnanswerableRecall,3);
   const acceptEncoderUpdate=synthetic||shouldAdoptNarrativeNeuralMemoryEncoderUpdate(
-    baselineDecisionCalibration,finalDecisionCalibration);
+    baselineWorkCrossValidation,candidateWorkCrossValidation);
   const selectedEncoder=acceptEncoderUpdate?encoder:baseEncoder;
   const selectedRetrievalHead=acceptEncoderUpdate?trained.retrievalHead:baselineMemoryRetrievalHead(baseEncoder);
   const selectedQueryDecisionHead=acceptEncoderUpdate?finalQueryDecisionHead:baselineQueryDecisionHead;
@@ -655,15 +745,14 @@ export function trainNarrativeNeuralJointMemory(
     candidateEncoderModelVersion:encoder.encoderModelVersion,
     classificationHeads:selectedEncoder.classificationHeadsCompatible?"compatible":"invalidated-requires-retraining",
     encoderSelection:Object.freeze({
-      calibrationGateApplied:!synthetic,
-      selected:acceptEncoderUpdate?"adapted":"baseline",
-      reason:synthetic?"synthetic-fixture-path":acceptEncoderUpdate?"calibration-non-regression":"calibration-regression-rejected",
-      baseline:Object.freeze({status:baselineDecisionCalibration.status,
-        macroPositiveF2NegativeF1:baselineDecisionCalibration.macroPositiveF2NegativeF1,
-        balancedAccuracy:baselineDecisionCalibration.balancedAccuracy}),
-      candidate:Object.freeze({status:finalDecisionCalibration.status,
-        macroPositiveF2NegativeF1:finalDecisionCalibration.macroPositiveF2NegativeF1,
-        balancedAccuracy:finalDecisionCalibration.balancedAccuracy})
+      calibrationGateApplied:!synthetic,selectionSplit:"calibration",
+      selectionMethod:"work-grouped-3-fold-calibration-cross-validation-v1",
+      foldsRequested:3,foldsEvaluated:Math.min(baselineWorkCrossValidation.foldsEvaluated,candidateWorkCrossValidation.foldsEvaluated),
+      testUsedForSelection:false,selected:acceptEncoderUpdate?"adapted":"baseline",
+      reason:synthetic?"synthetic-fixture-path":acceptEncoderUpdate?"work-grouped-calibration-non-regression":"work-grouped-calibration-regression-rejected",
+      baseline:Object.freeze(baselineWorkCrossValidation),candidate:Object.freeze(candidateWorkCrossValidation),
+      baselineFullCalibration:Object.freeze(baselineDecisionCalibration),
+      candidateFullCalibration:Object.freeze(finalDecisionCalibration)
     }),
     trainingQueries:training.length,calibrationQueries:calibration.length,testQueries:test.length,
     weakLabelTrainingQueries:weak?training.filter(x=>x.annotation.status==="weak-label").length:0,

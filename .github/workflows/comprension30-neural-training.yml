@@ -66,6 +66,11 @@ jobs:
           const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
           const expectedContextStrategies = report.continuityExamplesWithPrior > 0
             ? ["recent-tail-v1", "global-plus-recent-v2"] : ["recent-tail-v1"];
+          const memoryTestPairs = Object.keys(report.memoryRetrieval?.test?.byLanguageVariant ?? {});
+          const narrativeEvaluationPairs = [...new Set(Object.keys(
+            report.evaluationByTaskLanguageVariantWeakLabels ?? {}
+          ).map(key => key.split("/").slice(1).join("/")))];
+          const missingMemoryTestPairs = narrativeEvaluationPairs.filter(pair => !memoryTestPairs.includes(pair));
           const provenanceDiagnostics = {
             schemaVersion:report.schemaVersion,documentsRead:report.documentsRead,
             trainingExamples:report.trainingExamples,calibrationExamples:report.calibrationExamples,
@@ -81,6 +86,12 @@ jobs:
             memoryContextVisibilityPreflight:report.memoryContextVisibilityPreflight,
             memoryRetrieval:{
               status:report.memoryRetrieval?.status,
+              encoderSelection:report.memoryRetrieval?.encoderSelection,
+              initialEncoderModelVersion:report.memoryRetrieval?.initialEncoderModelVersion,
+              updatedEncoderModelVersion:report.memoryRetrieval?.updatedEncoderModelVersion,
+              candidateEncoderModelVersion:report.memoryRetrieval?.candidateEncoderModelVersion,
+              languageCount:Object.keys(report.memoryRetrieval?.test?.byLanguage??{}).length,
+              languageVariantCount:memoryTestPairs.length,missingMemoryTestPairs,
               availableBySplit:report.memoryRetrieval?.availableBySplit,
               generatedBySplit:report.memoryRetrieval?.generatedBySplit,
               trainingPositiveQueries:report.memoryRetrieval?.trainingPositiveQueries,
@@ -147,8 +158,22 @@ jobs:
               report.hyperparameterSelectionObjective !== "macro positive-class F2 and positive recall primary; macro balanced accuracy, balanced F1, macro F1, task accuracy and micro accuracy safeguards; calibration-only" ||
               report.decisionThresholdCalibration?.method !== "per-task calibration-only recall-aware F2; macro-F1 and balanced accuracy safeguards; ties prefer recall" ||
               !report.memoryRetrieval || report.memoryRetrieval.status !== "joint-retrieval-to-encoder-bptt-completed" ||
-              report.memoryRetrieval.runtimeArtifactCompatibility !== true ||
+              report.memoryRetrieval.encoderSelection?.calibrationGateApplied !== true ||
+              !["baseline","adapted"].includes(report.memoryRetrieval.encoderSelection?.selected) ||
+              report.memoryRetrieval.updatedEncoderModelVersion !==
+                (report.memoryRetrieval.encoderSelection?.selected === "baseline"
+                  ? report.memoryRetrieval.initialEncoderModelVersion
+                  : report.memoryRetrieval.candidateEncoderModelVersion) ||
+              (report.memoryRetrieval.encoderSelection?.selected === "adapted" &&
+                (report.memoryRetrieval.encoderSelection?.candidate?.status !== "feasible" ||
+                 report.memoryRetrieval.encoderSelection?.candidate?.balancedAccuracy + 1e-12 <
+                   report.memoryRetrieval.encoderSelection?.baseline?.balancedAccuracy ||
+                 report.memoryRetrieval.encoderSelection?.candidate?.macroPositiveF2NegativeF1 + 1e-12 <
+                   report.memoryRetrieval.encoderSelection?.baseline?.macroPositiveF2NegativeF1)) ||
+              !report.memoryRetrieval.runtimeArtifactCompatibility ||
               Object.keys(report.memoryRetrieval.test?.byLanguage ?? {}).length !== 30 ||
+              memoryTestPairs.length < 96 || narrativeEvaluationPairs.length !== 97 ||
+              missingMemoryTestPairs.length > 1 ||
               Object.keys(report.memoryRetrieval.test?.byLanguageVariant ?? {}).length !== 97 ||
               report.memoryRetrieval.labelQuality !== "weak-label" ||
               report.memoryRetrieval.goldEvaluation !== false || report.memoryRetrieval.productionEligible !== false ||

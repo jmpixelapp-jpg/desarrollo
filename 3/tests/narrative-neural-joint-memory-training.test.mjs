@@ -260,6 +260,20 @@ test("joint retrieval training rejects work leakage between train, calibration a
 });
 
 
+test("joint retrieval work identity is scoped by source catalog",()=>{
+  const records=[
+    ...Array.from({length:8},(_,index)=>record(index,"train")),
+    record(8,"calibration"),record(9,"test")
+  ];
+  records[8].workId=records[0].workId;
+  records[8].continuityId=records[0].workId;
+  records[8].sourceId="independent-source-catalog";
+  assert.doesNotThrow(()=>trainNarrativeNeuralJointMemory(baseEncoder(),records,{
+    retrieval:{epochs:2,allowSyntheticTestData:true},
+    encoder:{bpttTokens:256,allowSyntheticTestData:true}
+  }));
+});
+
 function weakRecord(index,split){
   const workId="joint-weak-memory-"+split+"-work";
   return {

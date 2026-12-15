@@ -156,3 +156,13 @@ La presencia de los 30 idiomas en el manifiesto no equivale a cobertura suficien
 - [DATA-30 autoregressive neural LM smoke #49504868915](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49504868915): sigue **in_progress**. Su ejecución no se usa como prueba de consumo Tatoeba/Wikisource; no mezclarla con la anterior.
 
 **Decisión operativa:** no modificar ni cancelar el job de adquisición/entrenamiento mientras sigue activo, para evitar invalidar su descarga. El siguiente cierre requiere revisar su resultado, recibos privados/artefactos y contadores reales por fuente, idioma y variante; si falla, corregir la causa dentro de `2/` y volver a ejecutar.
+
+
+### Cambio de fase confirmado — 2026-12-15 09:20 UTC
+
+Nueva consulta del job de [DATA-30 fresh Tatoeba CC0 neural training #49504080557](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49504080557):
+
+- El paso `Train autoregressive models with Tatoeba, Wikisource and IndicCorpV2 in the actual feed` aparece **in_progress**. Por tanto, la ejecución ya avanzó más allá de la adquisición de Wikisource y entró en el entrenamiento autoregresivo con las tres fuentes configuradas.
+- El paso `Verify actual source consumption and held-out metrics` sigue **pending**; no se puede afirmar todavía cuántas muestras de cada fuente alcanzaron el optimizador ni que exista una mejora held-out.
+- La publicación de checkpoints/informe agregado y la limpieza de textos/artefactos privados también siguen pendientes.
+- El job no ha terminado; mantener la ejecución intacta hasta obtener su resultado y validar el recibo final.

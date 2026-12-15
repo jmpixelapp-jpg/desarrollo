@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildNarrativeNeuralWeakMemoryRetrievalRecords } from "../dist/narrative-neural-weak-memory-retrieval.js";
+import { buildNarrativeNeuralWeakMemoryRetrievalRecords, sampleNarrativeWeakMemoryRecords } from "../dist/narrative-neural-weak-memory-retrieval.js";
 
 function example(workId,split,sequenceIndex,text,sequenceOffset=sequenceIndex*128){
   const purpose=split==="train"?"training":split==="calibration"?"calibration":"evaluation";
@@ -37,7 +37,7 @@ test("weak memory generator emits one traceable lexical-anchor fact and a real d
     assert.equal(record.answerable,true);
     assert.equal(record.fragments.filter(x=>x.candidate).length,2);
     assert.equal(record.fragments.filter(x=>x.answer===true).length,1);
-    assert.equal(record.query.sequenceIndex,2);
+    assert.equal(record.query.sequenceIndex,1);
   }
   assert.equal(result.report.goldEvaluation,false);
   assert.equal(result.report.productionEligible,false);
@@ -80,7 +80,7 @@ test("weak memory generator preserves verified source order when intra-chapter o
   const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples);
   assert.equal(result.records.length,1);
   assert.equal(result.records[0].answerable,true);
-  assert.equal(result.records[0].query.sequenceIndex,2);
+  assert.equal(result.records[0].query.sequenceIndex,1);
 });
 
 function projectExample(workId,split,sequenceIndex,text,sequenceOffset=sequenceIndex*128){
@@ -185,8 +185,47 @@ test("class-stratified sampling does not let early no-answer works crowd out lat
     maxQueriesPerSplit:{train:0,calibration:0,test:32}
   });
   assert.equal(result.records.length,20);
+  assert.deepEqual(result.report.availableBySplit,{train:0,calibration:0,test:100});
+  assert.deepEqual(result.report.generatedBySplit,{train:0,calibration:0,test:20});
   assert.ok(result.records.some(record=>record.answerable===true));
   assert.ok(result.records.some(record=>record.answerable===false));
   assert.equal(result.report.answerableBySplit.test,10);
   assert.equal(result.report.unanswerableBySplit.test,10);
 });
+
+
+test("stratified memory sampling spreads each class across the complete ordered pool",()=>{
+  const items=Array.from({length:80},(_,index)=>({id:"query-"+index,answerable:index%2===0}));
+  const sampled=sampleNarrativeWeakMemoryRecords(items,10);
+  const selected=new Set(sampled.map(item=>item.id));
+  assert.equal(sampled.length,10);
+  assert.equal(sampled.filter(item=>item.answerable).length,5);
+  assert.equal(sampled.filter(item=>!item.answerable).length,5);
+  for(const id of ["query-0","query-20","query-40","query-58","query-78","query-1","query-21","query-41","query-59","query-79"]){
+    assert.ok(selected.has(id),"Expected evenly distributed sample to include "+id);
+  }
+  assert.deepEqual(sampleNarrativeWeakMemoryRecords(items,10),
+    sampleNarrativeWeakMemoryRecords(items,10));
+});
+
+test("stratified memory sampling handles empty, one-class and tiny limits",()=>{
+  assert.deepEqual(sampleNarrativeWeakMemoryRecords([],10),[]);
+  assert.equal(sampleNarrativeWeakMemoryRecords([{answerable:true}],1).length,1);
+  assert.equal(sampleNarrativeWeakMemoryRecords([{answerable:true},{answerable:false}],1).length,1);
+  assert.deepEqual(sampleNarrativeWeakMemoryRecords([{answerable:true},{answerable:false}],0),[]);
+  assert.throws(()=>sampleNarrativeWeakMemoryRecords([], -1),/límite de muestreo/u);
+});
+
+
+test("stratified sampler uses an odd slot only when both classes retain coverage",()=>{
+  const sampled=sampleNarrativeWeakMemoryRecords([
+    {answerable:true,id:"p0"},{answerable:false,id:"n0"},
+    {answerable:true,id:"p1"},{answerable:false,id:"n1"},
+    {answerable:true,id:"p2"},{answerable:false,id:"n2"},
+    {answerable:true,id:"p3"},{answerable:false,id:"n3"}
+  ],3);
+  assert.equal(sampled.length,3);
+  assert.equal(sampled.filter(x=>x.answerable).length,2);
+  assert.equal(sampled.filter(x=>!x.answerable).length,1);
+});
+

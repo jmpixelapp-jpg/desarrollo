@@ -32,7 +32,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: comprension30-neural-training
+  group: comprension30-neural-training-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -57,6 +57,7 @@ jobs:
           COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-private
         run: node 3/scripts/train-narrative-neural-multitask.mjs
       - name: Verify training provenance and publish only aggregate metrics
+        if: steps.human-corpus.outputs.authorized == 'true'
         shell: bash
         run: |
           node --input-type=module - "$RUNNER_TEMP/comprension30-private/comprension30-neural-training-report.json" <<'NODE' >> "$GITHUB_STEP_SUMMARY"
@@ -184,6 +185,7 @@ jobs:
           console.log("Las métricas son concordancia con supervisión débil del proyecto; no son gold humano ni comprensión certificada.");
           NODE
       - name: Publish aggregate report only
+        if: steps.human-corpus.outputs.authorized == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: comprension30-data77-neural-training-report

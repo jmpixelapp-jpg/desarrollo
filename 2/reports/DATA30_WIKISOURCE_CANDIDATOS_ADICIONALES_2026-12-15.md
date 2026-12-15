@@ -1,42 +1,57 @@
-# DATA-30 — ampliación de candidatos Wikisource y verificación de CI
+# DATA-30 — ampliación y admisión de obras Wikisource
 
 **Fecha:** 2026-12-15  
-**Ámbito de cambios:** exclusivamente `2/`  
-**Commit de catálogo:** `a605ca8bf02e0ba99981317a2ca57f8e5700e171`
+**Ámbito:** exclusivamente `2/`  
+**Commit de descubrimiento:** `51d98892484c4f1e4873f9e71470bfe1fd542ac5`  
+**Commit de manifiesto:** `406baa7376e019f007b8a86841ed5d34357a2976`
 
-## Cambio práctico realizado
+## Descubrimiento metadata-only completado
 
-Se amplió `2/data/source-corpus-intake/wikisource-multilingual-candidate-catalog-2026-12-08.json` de 1 a 5 candidatos, añadiendo cuatro obras distintas en bengalí, urdu, francés e italiano:
+El workflow [DATA-148 #49533823844](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49533823844) terminó correctamente. Sus pruebas, descarga de metadatos, verificación de ausencia de texto y carga del artefacto finalizaron sin error.
 
-| Idioma | Candidato | Obra / autor | Estado |
-|---|---|---|---|
-| bn | `bn-kopalkundala-1870` | কপালকুণ্ডলা — Bankim Chandra Chattopadhyay | Pendiente de pin y revisión |
-| ur | `ur-bagh-o-bahar-1802` | باغ و بہار — Mir Amman Dihlavi | Pendiente de pin y revisión |
-| fr | `fr-notre-dame-de-paris-1831` | Notre-Dame de Paris — Victor Hugo | Pendiente de pin y revisión |
-| it | `it-pinocchio-1881` | Le avventure di Pinocchio — Carlo Collodi | Pendiente de pin y revisión |
+- 5 candidatos resueltos en 5 idiomas.
+- 5/5 con pageId y revisionId exactos.
+- 0 discrepancias con la licencia de transcripción esperada.
+- No se descargó texto y no se autorizó entrenamiento durante el descubrimiento.
+- Artefacto metadata-only: [16877416751](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49533823844/artifacts/16877416751).
 
-Se seleccionaron porque el inventario actual de Wikisource tiene una sola obra independiente para estos idiomas. Las páginas públicas de Wikisource permiten verificar la existencia de los textos:
-- Bengali: https://bn.wikisource.org/wiki/কপালকুণ্ডলা_(বঙ্কিমচন্দ্র_চট্টোপাধ্যায়,_১৮৭০)
-- Urdu: https://ur.wikisource.org/wiki/باغ_و_بہار/مقدمہ_میر_امن_دہلوی
-- French: https://fr.wikisource.org/wiki/Notre-Dame_de_Paris
-- Italian: https://it.wikisource.org/wiki/Le_avventure_di_Pinocchio
+Pins descubiertos:
+| Candidato | Idioma | pageId | revisionId | Licencia |
+|---|---|---:|---:|---|
+| bn-kopalkundala-1870 | bn | 830148 | 1971732 | CC-BY-SA-4.0 |
+| fr-notre-dame-de-paris-1831 | fr | 6950 | 12888284 | CC-BY-SA-4.0 |
+| it-pinocchio-1881 | it | 1907 | 3814252 | CC-BY-SA-3.0 |
+| ur-bagh-o-bahar-1802 | ur | 474 | 2092 | CC-BY-SA-4.0 |
+| ar-bukhala-1905 | ar | 2986 | 506357 | CC-BY-SA-4.0 |
 
-## Salvaguardas conservadas
+## Revisión de derechos y cambios en el manifiesto
 
-- Los cuatro registros permanecen en estado `candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review`.
-- El cambio no descarga texto, no añade páginas al manifiesto de entrenamiento y no autoriza consumo por optimizadores.
-- La siguiente compuerta debe obtener pageId/revisionId exactos, cotejar licencia de transcripción y revisar derechos de la obra/edición por separado.
-- El candidato italiano requiere atención especial: la página muestra una licencia de transcripción específica CC BY-SA 3.0 en su ficha, por lo que no debe forzarse la licencia predeterminada CC BY-SA 4.0 sin comprobar el metadato exacto.
+Se admitieron tres obras nuevas, con revisión asistida por IA de la obra subyacente, edición identificada, plazo patrimonial en Brasil y licencia independiente de la transcripción:
 
-## CI observado después del cambio
+1. **Bengalí — কপালকুণ্ডলা (1870).** Bankim Chandra Chattopadhyay (1838–1894). La obra subyacente queda fuera del plazo patrimonial brasileño; la transcripción está fijada como CC BY-SA 4.0.
+2. **Francés — Notre-Dame de Paris (edición textual de 1904).** Victor Hugo (1802–1885), con texto establecido por Paul Meurice (1818–1905). Ambos plazos patrimoniales ya expiraron en Brasil. La transcripción está fijada como CC BY-SA 4.0; cualquier paratexto de terceros no identificado debe excluirse o quedar en cuarentena.
+3. **Italiano — Le avventure di Pinocchio (1881–1883).** Carlo Collodi (1826–1890). La obra subyacente es de dominio público en Brasil. La página declara CC BY-SA 3.0 y GFDL; se usa **CC BY-SA 3.0** como licencia de transcripción específica, sin sustituirla por el valor general del sitio. Las ilustraciones y demás activos no textuales quedan excluidos.
 
-- [Area 2-3 narrative integration #49533649421](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49533649421): pendiente al consultar, asociado al commit del catálogo.
-- [Area 3 Literary Analysis Quality #49533520839](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49533520839): falló en una rama/commit colaborativo distinto. Los 2 fallos fueron pruebas en `3/` relacionadas con el bloqueo operativo de corpus externos en COMPRENSIÓN-30. No se modificó Área 3 ni se cambió su política desde esta tanda.
-- Los runs de integración del HEAD siguiente fueron cancelados por commits posteriores; no se consideran aprobados.
-- El smoke autoregresivo de DATA-77 en PR #842 seguía en ejecución, sin resultado final. No se cuenta como entrenamiento DATA-30.
+La regla aplicada es el artículo 41 de la Ley brasileña 9.610/1998: 70 años desde el 1 de enero siguiente al fallecimiento. El expediente registra explícitamente que la revisión fue asistida por IA, no una revisión humana independiente ni certificación jurídica.
 
-## Próxima acción
+La entrada italiana mantiene `declaredTranscriptionLicenseId=cc-by-sa-3.0`, `licenseEvidenceUrl` y `transcriptionLicenseOptions`; esto evita confundir la licencia específica de la página con el valor por defecto del wiki.
 
-Ejecutar la fase de descubrimiento metadata-only para los cuatro candidatos y procesar únicamente aquellos que devuelvan pins exactos y licencia coincidente. Después, realizar revisión asistida por IA por obra y edición. Solo entonces se podrán incorporar páginas al manifiesto de adquisición y ejecutar la ruta de entrenamiento multifuente.
+## Candidatos que permanecen fuera del manifiesto
 
-**Resultado:** el inventario de candidatos aumentó de 1 a 5 (+4). La adquisición y el entrenamiento no aumentan todavía; no se atribuye cobertura ni mejora neuronal por el mero descubrimiento de candidatos.
+- **Urdu — باغ و بہار:** la Bibliothèque nationale de France registra a Mir Amman como activo entre 1801 y 1806, pero no acredita un año de fallecimiento. Se trasladó a `heldCandidates`; no se afirma que muriera en 1806 y no se autoriza entrenamiento hasta obtener evidencia biográfica suficiente.
+- **Árabe — البخلاء:** sigue pendiente de revisión final de la capa editorial y de la edición concreta. El autor clásico es de dominio público, pero eso no resuelve automáticamente los derechos de la edición/transcripción.
+
+## Manifiesto actualizado y entrenamiento disparado
+
+Se actualizó `2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json`:
+
+- Versión: `2026-12-15-multilingual-wikisource-50-pages-39-works`.
+- Páginas fijadas: 50 (antes 47).
+- Obras independientes declaradas: 39 (antes 36).
+- Se añadieron los tres registros con pageId, revisionId y licencias exactas.
+
+La modificación activó [DATA-30 fresh Tatoeba CC0 neural training #49534162108](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49534162108). Al actualizar este informe, el run seguía **pending**, sin job asignado. Por tanto, los tres textos están autorizados y declarados en el manifiesto, pero todavía no se contabilizan como descargados, preparados ni consumidos por el optimizador.
+
+## Próxima validación obligatoria
+
+El entrenamiento debe completar la adquisición de las 50 páginas, validar texto y licencias, convertir el paquete neural, consumir muestras de Tatoeba/Wikisource/IndicCorpV2, y producir métricas held-out comparables. Solo los contadores del optimizador permiten contabilizar consumo efectivo.

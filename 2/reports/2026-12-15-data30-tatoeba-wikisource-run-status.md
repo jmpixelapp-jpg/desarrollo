@@ -334,3 +334,22 @@ Como evidencia experimental independiente, [smoke autoregresivo #49513176095](ht
 - La ejecución [DATA-30 fresh Tatoeba CC0 neural training #49513719300](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49513719300) seguía activa en adquisición Wikisource, con entrenamiento conjunto y evaluación aún pendientes en la última consulta.
 
 Conclusión de calidad: las validaciones específicas de DATA-30 en esta tanda pasaron. El estado global de integración no es verde por un fallo de Área 3. No se debe ocultar ni adjudicar ese fallo a `2/`; la suite de DATA-30 es success, pero el entrenamiento Tatoeba/Wikisource sigue sin recibo final.
+
+## Observación de la rama DATA-30 — 2026-12-15 16:16 UTC
+
+Ejecución específica: [DATA-30 fresh Tatoeba CC0 neural training #49585170161](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49585170161), ejecutada desde el commit `3a9a239ac3c853c06a2cd4b3b360e2aa14e0880b).
+
+| Etapa | Estado verificado |
+|---|---|
+| Instalación y pruebas de política/importación Tatoeba | success |
+| Descarga de exportación oficial Tatoeba CC0 y preparación train-only | success |
+| Adquisición de páginas Wikisource fijadas, sin claves API | in_progress |
+| Conversión de Wikisource al contrato estricto | pending |
+| Entrenamiento con Tatoeba + Wikisource + IndicCorpV2 | pending |
+| Conciliación de consumo por fuente y evaluación held-out | pending |
+| Publicación de checkpoints/informe y limpieza | pending |
+
+La adquisición/preparación de Tatoeba ya terminó en este job. **No se contabiliza como consumida por el optimizador** hasta que finalicen el entrenamiento y los recibos de cada arquitectura. Tampoco se contabiliza Wikisource como adquirido mientras su paso siga en ejecución. No se atribuyen muestras ni mejoras held-out a esta combinación todavía.
+
+La suite de Folder 2 y las integraciones ejecutadas en el commit posterior `453d6985e6ba84280b07290793add975c14f3c35` terminaron en success; eso valida código/pruebas de esa revisión, pero no sustituye el entrenamiento multifuente pendiente.
+

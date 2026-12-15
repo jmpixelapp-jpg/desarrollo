@@ -2,7 +2,7 @@
 
 **Fecha:** 15 de diciembre de 2026  
 **Área:** 2 — DATA-30 / motor neuronal propio  
-**Commit de implementación:** `ac3dde79c8a414bfad3a08b09c45300c84fc6e63`
+**Commits de implementación:** `ac3dde79c8a414bfad3a08b09c45300c84fc6e63`, `40c1613187504113cc9f231fc1ac72363d7c9497`
 
 ## Cambio práctico
 
@@ -32,7 +32,7 @@ Para solicitar otro número de épocas dentro del rango validado por el entrenad
 DATA30_TRAINING_EPOCHS=4 npm --prefix 2 run train:data30-neural-motor
 ```
 
-La ruta de artefactos se crea en un directorio temporal privado si no se configura `DATA30_NEURAL_ARTIFACT_DIR`. Para conservar checkpoints entre ejecuciones, establecer esa variable a un directorio privado persistente fuera del repositorio. No ubicar pesos, textos ni checkpoints en Git.
+La ruta predeterminada de artefactos ahora es el directorio privado persistente `~/.data30-neural-artifacts` (en Windows, bajo el perfil del usuario). Así los checkpoints sobreviven entre ejecuciones sin configurar secretos ni variables. Se puede cambiar con `DATA30_NEURAL_ARTIFACT_DIR` a otro directorio privado fuera del repositorio. No ubicar pesos, textos ni checkpoints en Git. El directorio temporal solo se usa cuando se solicita explícitamente una salida temporal mediante la API del entrenador.
 
 ## Estado de validación
 
@@ -45,3 +45,8 @@ Este commit acredita el cambio de código y la configuración de reanudación, n
 - La cobertura de evaluación 30/97 no implica competencia lingüística validada.
 - G-DATA-30 y G-EXTRACT-30 siguen en sus estados previos; este cambio no altera gates ni admisión a producto/runtime.
 - La adquisición externa conserva revisión de licencia, procedencia, privacidad y manifiesto por fuente/release; esta entrega no activa pipelines históricos bloqueados.
+
+
+## Corrección DATA-187 — persistencia por defecto
+
+La primera versión solo podía reanudar automáticamente si se configuraba una ruta de artefactos persistente; el directorio temporal predeterminado se perdía al terminar el proceso. DATA-187 cambia el valor predeterminado a `~/.data30-neural-artifacts`, mantiene permisos privados y la prohibición de guardar artefactos en el repositorio. Esto convierte la reanudación por época en comportamiento recuperable entre invocaciones normales. No se afirma que el entrenamiento haya sido ejecutado en este commit.

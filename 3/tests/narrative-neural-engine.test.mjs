@@ -102,13 +102,17 @@ test("reports abstention, selective accuracy and per-task exact-variant evaluati
   assert.equal(selective.byTask.character.abstained + selective.byTask.character.accepted, 3);
   assert.throws(() => engine.evaluate(holdout, { abstentionThreshold: 1.1 }), /abstentionThreshold/u);
 });
-test("blocks external examples without verifiable rights and license", () => {
+test("blocks external examples in the core engine even when their rights metadata claims verification", () => {
   const invalid = example("bad-rights", "character", "Una persona cambia.", "character-centered");
   const external = {
     ...invalid,
-    provenance: { ...invalid.provenance, origin: "external-corpus", rightsVerified: false, licenseId: "unknown" }
+    provenance: {
+      ...invalid.provenance, origin: "external-corpus", rightsVerified: true,
+      licenseId: "CC0-1.0", rightsEvidenceUrl: "https://example.org/license"
+    }
   };
-  assert.throws(() => NarrativeNeuralEngine.train([external, training[1]]), /derechos, licencia/u);
+  assert.throws(() => NarrativeNeuralEngine.train([external, training[1]]),
+    /bloquea corpus externos en entrenamiento, calibración y evaluación/u);
 });
 
 test("requires two classes per task and rejects duplicate IDs", () => {

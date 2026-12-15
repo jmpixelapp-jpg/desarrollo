@@ -136,11 +136,11 @@ test("DATA-206 pins the Arabic medieval work and its CC BY-SA transcription", as
 
 test("DATA-206 source snapshot contains all 30 base languages without inferred regional tags", async () => {
   const manifest = JSON.parse(await readFile(new URL("../data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json", import.meta.url), "utf8"));
-  assert.equal(manifest.datasetVersion, "2026-12-14-multilingual-wikisource-47-pages-30-languages-36-works");
-  assert.equal(manifest.pages.length, 47);
+  assert.equal(manifest.datasetVersion, "2026-12-15-multilingual-wikisource-50-pages-39-works");
+  assert.equal(manifest.pages.length, 50);
   assert.equal(new Set(manifest.pages.map(page => page.baseLanguage)).size, 30);
-  assert.equal(manifest.pages.filter(page => page.expectedTranscriptionLicenseId === "cc-by-sa-4.0").length, 46);
-  assert.equal(manifest.pages.filter(page => page.expectedTranscriptionLicenseId === "cc-by-sa-3.0").length, 1);
+  assert.equal(manifest.pages.filter(page => page.expectedTranscriptionLicenseId === "cc-by-sa-4.0").length, 48);
+  assert.equal(manifest.pages.filter(page => page.expectedTranscriptionLicenseId === "cc-by-sa-3.0").length, 2);
   assert.equal(manifest.pages.some(page => page.languageTag !== page.baseLanguage), false);
 });
 
@@ -167,7 +167,7 @@ test("DATA-216 pins three additional works and retains Hebrew text coverage with
     assert.match(page.rightsReview.reviewBasis, /no es certificación jurídica|no es certificación jurídica|not legal certification/iu, item.page);
   }
   assert.equal(manifest.pages.length, 47);
-  assert.equal(new Set(manifest.pages.map(page => page.sourceEdition + "|" + page.creator + "|" + page.pageTitle.split("/")[0])).size, 36);
+  assert.equal(new Set(manifest.pages.map(page => page.sourceEdition + "|" + page.creator + "|" + page.pageTitle.split("/")[0])).size, 39);
   assert.equal(manifest.pages.some(page => page.baseLanguage === "he" && page.pageTitle === "אל הציפור"), false);
   assert.equal(manifest.pages.some(page => page.baseLanguage === "he" && page.pageTitle === "אל הציפור (ביאליק)"), true);
   assert.equal(manifest.pages.some(page => page.baseLanguage === "he" && page.pageTitle === "המתמיד"), true);

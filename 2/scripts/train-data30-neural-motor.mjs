@@ -20,6 +20,14 @@ const HERE=dirname(fileURLToPath(import.meta.url)),DEFAULT_PROJECT_ROOT=resolve(
 export const EXPECTED_DOCUMENT_COUNT=1940;
 const DATASET_ID="AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",AUTHORSHIP_CLASS="assistant-generated-original-project-writing";
 function invariant(v,m){if(!v)throw new Error("DATA-30 standalone neural motor: "+m);}
+function positiveIntegerOption(name,fallback,{min=1,max=100000}={}){
+ const raw=process.env[name];
+ if(raw===undefined||raw==="")return fallback;
+ const value=Number(raw);
+ invariant(Number.isSafeInteger(value)&&value>=min&&value<=max,
+  name+" must be an integer between "+min+" and "+max+".");
+ return value;
+}
 function sha256(v){return createHash("sha256").update(v,"utf8").digest("hex");}
 function within(root,candidate){const rel=relative(root,candidate);return rel===""||(rel!==".."&&!rel.startsWith(".."+sep)&&!isAbsolute(rel));}
 function coverage(docs){return {baseLanguages:new Set(docs.map(x=>x.baseLanguage??x.language)).size,variantTags:new Set(docs.map(x=>x.variantTag??x.variant)).size};}
@@ -81,12 +89,20 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
   documentId:d.documentId,sourceId:DATASET_ID,sourceVersion:"1.0.0",sourceLicense:"project-original-no-third-party",provenanceId:d.sourceId});
  const train=trainRows.map(mapDoc),validation=validationRows.map(mapDoc),testDocs=testRows.map(mapDoc);
  const out=await privateOutput(outputDirectory??process.env.DATA30_NEURAL_ARTIFACT_DIR??join(homedir(),".data30-neural-artifacts"),root);
+ const epochs=positiveIntegerOption("DATA30_TRAINING_EPOCHS",3,{min:1,max:100});
+ const maxSamples=positiveIntegerOption("DATA30_MAX_TRAINING_SAMPLES",2400,{min:100,max:100000});
+ const perDocumentLimit=positiveIntegerOption("DATA30_PER_DOCUMENT_LIMIT",20,{min:1,max:1000});
+ const perLocaleSampleLimit=positiveIntegerOption("DATA30_PER_LOCALE_SAMPLE_LIMIT",32,{min:1,max:1000});
+ const perLanguageSampleLimit=positiveIntegerOption("DATA30_PER_LANGUAGE_SAMPLE_LIMIT",120,{min:1,max:10000});
+ const embeddingSize=positiveIntegerOption("DATA30_EMBEDDING_SIZE",8,{min:2,max:512});
+ const hiddenSize=positiveIntegerOption("DATA30_HIDDEN_SIZE",16,{min:2,max:2048});
+ const contextLength=positiveIntegerOption("DATA30_CONTEXT_LENGTH",4,{min:1,max:256});
  const opts={
   tokenizer:{maxVocabulary:768,maxMergeOperations:128,minPairFrequency:2,...(trainingOptions.tokenizer??{})},
-  mlp:{embeddingSize:8,hiddenSize:16,contextLength:4,epochs:Number(process.env.DATA30_TRAINING_EPOCHS??3),learningRate:0.025,maxSamples:2400,
-   perDocumentLimit:20,perLocaleSampleLimit:32,perLanguageSampleLimit:120,seed:30121501,...(trainingOptions.mlp??{})},
-  transformer:{embeddingSize:8,hiddenSize:16,contextLength:4,epochs:Number(process.env.DATA30_TRAINING_EPOCHS??3),learningRate:0.015,maxSamples:2400,
-   perDocumentLimit:20,perLocaleSampleLimit:32,perLanguageSampleLimit:120,seed:30121502,...(trainingOptions.transformer??{})},
+  mlp:{embeddingSize,hiddenSize,contextLength,epochs,learningRate:0.025,maxSamples,
+   perDocumentLimit,perLocaleSampleLimit,perLanguageSampleLimit,seed:30121501,...(trainingOptions.mlp??{})},
+  transformer:{embeddingSize,hiddenSize,contextLength,epochs,learningRate:0.015,maxSamples,
+   perDocumentLimit,perLocaleSampleLimit,perLanguageSampleLimit,seed:30121502,...(trainingOptions.transformer??{})},
   evaluation:{maxSamples:6000,perDocumentLimit:8,perLocaleSampleLimit:64,perLanguageSampleLimit:300,...(trainingOptions.evaluation??{})}
  };
  const tokenizer=trainMultilingualSubwordTokenizer(train,opts.tokenizer);
@@ -120,6 +136,11 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
   trainingPolicy:{trainingSources:[DATASET_ID],externalSourcesUsed:[],rawTextPublished:false,humanGold:false,productionEligible:false,
    data30OwnedCorpusEffect:"none; this run trains an experimental model checkpoint only"},
   targetCoverage:{baseLanguageCount:30,exactVariantTagCount:97,train:summarizeSplit(trainRows),validation:summarizeSplit(validationRows),test:summarizeSplit(testRows)},
+  trainingConfiguration:{epochs:opts.transformer.epochs,maxSamples:opts.transformer.maxSamples,
+   perDocumentLimit:opts.transformer.perDocumentLimit,perLocaleSampleLimit:opts.transformer.perLocaleSampleLimit,
+   perLanguageSampleLimit:opts.transformer.perLanguageSampleLimit,embeddingSize:opts.transformer.embeddingSize,
+   hiddenSize:opts.transformer.hiddenSize,contextLength:opts.transformer.contextLength,
+   configurationSource:"environment-overrides-with-bounded-validation; explicit trainingOptions take precedence"},
   tokenizer:{format:tokenizer.format,version:tokenizer.version,vocabularySize:tokenizer.vocabulary.length,mergeOperations:tokenizer.merges.length,
    training:tokenizer.training,artifact:{file:"data30-tokenizer.json",sha256:tokenizerHash,bytes:Buffer.byteLength(tokenizerText+"\n","utf8")}},
   models:{

@@ -42,3 +42,25 @@ export function reportTrainingStage(phase, training) {
   console.log(JSON.stringify(event));
   return event;
 }
+
+/**
+ * A reporting defect must never abort model optimization after a checkpoint
+ * has been durably saved. Invalid checkpoint metadata is surfaced as a
+ * privacy-safe warning; the strict builder remains available for tests.
+ */
+export function reportTrainingEpochSafely(phase, checkpoint) {
+  try {
+    return reportTrainingEpoch(phase, checkpoint);
+  } catch {
+    const safePhase = typeof phase === "string" && /^[a-z0-9-]{1,80}$/u.test(phase)
+      ? phase : "unknown";
+    const event = Object.freeze({
+      event: "data30-training-progress-warning",
+      phase: safePhase,
+      reason: "invalid-checkpoint-progress-metadata",
+      checkpointSaved: true
+    });
+    console.log(JSON.stringify(event));
+    return null;
+  }
+}

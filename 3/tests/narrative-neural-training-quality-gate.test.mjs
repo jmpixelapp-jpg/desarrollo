@@ -10,6 +10,8 @@ function metrics({
   negativeTruePositive=8,
   positiveSupport=10,
   negativeSupport=10,
+  positivePredicted=10,
+  negativePredicted=10,
   accuracy
 }={}) {
   const examples=positiveSupport+negativeSupport;
@@ -17,8 +19,8 @@ function metrics({
     examples,
     accuracy:accuracy??(positiveTruePositive+negativeTruePositive)/examples,
     byLabel:{
-      "signal-present":{support:positiveSupport,truePositive:positiveTruePositive},
-      "signal-absent":{support:negativeSupport,truePositive:negativeTruePositive}
+      "signal-present":{support:positiveSupport,predicted:positivePredicted,truePositive:positiveTruePositive},
+      "signal-absent":{support:negativeSupport,predicted:negativePredicted,truePositive:negativeTruePositive}
     }
   };
 }
@@ -38,7 +40,9 @@ test("rejects high raw accuracy when a head predicts only the majority class",()
     positiveTruePositive:0,
     negativeTruePositive:90,
     positiveSupport:10,
-    negativeSupport:90
+    negativeSupport:90,
+    positivePredicted:0,
+    negativePredicted:100
   }));
   const result=evaluateNarrativeNeuralWeakLabelQualityGate(rows);
   assert.equal(result.passed,false);
@@ -56,6 +60,19 @@ test("accepts a useful minority-class detector even when raw accuracy is below m
   assert.equal(result.passed,true);
 });
 
+test("rejects high recall when positive precision does not beat prevalence by 1.5x",()=>{
+  const result=evaluateNarrativeNeuralWeakLabelQualityGate(allTasks(metrics({
+    positiveTruePositive:8,
+    negativeTruePositive:20,
+    positiveSupport:10,
+    negativeSupport:90,
+    positivePredicted:80,
+    negativePredicted:20
+  })));
+  assert.equal(result.passed,false);
+  assert.ok(result.failures.some(message=>message.startsWith("memory: precision positiva insuficiente")));
+});
+
 test("rejects chance-level balanced accuracy and incomplete task coverage",()=>{
   const rows=allTasks(metrics({positiveTruePositive:0,negativeTruePositive:10}));
   delete rows.coherence;
@@ -63,6 +80,13 @@ test("rejects chance-level balanced accuracy and incomplete task coverage",()=>{
   assert.equal(result.passed,false);
   assert.ok(result.failures.some(message=>message.includes("balanced accuracy")));
   assert.ok(result.failures.some(message=>message.startsWith("coherence: faltan métricas")));
+});
+
+test("rejects inconsistent predicted counts instead of trusting aggregate accuracy",()=>{
+  const rows=allTasks(metrics({positivePredicted:9,negativePredicted:10}));
+  const result=evaluateNarrativeNeuralWeakLabelQualityGate(rows);
+  assert.equal(result.passed,false);
+  assert.ok(result.failures.some(message=>message.startsWith("character: soporte o conteos")));
 });
 
 test("rejects inconsistent per-class counts instead of trusting aggregate accuracy",()=>{

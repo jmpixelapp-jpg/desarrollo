@@ -1,3 +1,11 @@
+## DATA-193 — diagnóstico de regresiones del experimento emparejado (2026-12-15)
+
+- Primera medición real en CI #49608647877 (commit de experimento `8eb9f726`): mismo held-out; baseline 5.41310560 bits/byte con 1.920 muestras y 3 épocas; candidato 4.85311787 con 3.840 muestras y 4 épocas; delta −0.55998773.
+- Resultado por grupos: 27/30 idiomas y 83/97 variantes mejoraron; 3 idiomas y 14 variantes regresaron. No asumir mejora homogénea.
+- La prueba ahora publica etiquetas exactas y deltas de los grupos regresados, ordenados por severidad, sin exponer textos ni documentos. Commit del diagnóstico: `3884e20a`; documentación de resultados: `6e1d6d48`.
+- La suite de Área 2 en ese job: 1.610/1.610 aprobadas, 0 fallos. Auditoría técnica del corpus IA: 291 documentos, 30/97, 291 observaciones completas; no equivale a gold ni validación nativa. Workflow transversal aún pendiente de su cierre al momento del registro.
+- Detalle: [DATA-193](docs/DATA_193_PAIRED_NEURAL_RUN_COMPARISON.md).
+
 ## DATA-193 — evaluación emparejada del motor neuronal (2026-12-15)
 
 - **Experimento emparejado en CI:** la prueba de integración ahora entrena un candidato real de mayor presupuesto (4 épocas / hasta 4.800 muestras) en un workspace privado separado y lo compara contra el baseline con el mismo fingerprint held-out. La salida prevista contiene solo deltas agregados por 30/97; el resultado numérico se acepta únicamente después del workflow verde. [Protocolo DATA-193](docs/DATA_193_PAIRED_NEURAL_RUN_COMPARISON.md). Código: `8eb9f726`.

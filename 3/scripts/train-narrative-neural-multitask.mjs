@@ -3,7 +3,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS, NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/narrative-neural-sequence-engine.js";
 import { scoreNarrativeNeuralCalibration, compareNarrativeNeuralCalibrationScores } from "../dist/narrative-neural-calibration-scoring.js";
-import { annotateArea2OriginalWriting, rebalanceArea2OriginalWritingSplits } from "../dist/narrative-neural-corpus-supervision.js";
+import { annotateArea2OriginalWriting, rebalanceArea2OriginalWritingSplits, summarizeNarrativeWeakLabelSupportBySplit } from "../dist/narrative-neural-corpus-supervision.js";
 import { hasNarrativeWeakSignal } from "../dist/narrative-neural-corpus-supervision.js";
 import { augmentTrainingExamplesWithWeakEvidenceWindows } from "./narrative-neural-weak-evidence-windows.mjs";
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "../dist/multilingual-corpus-target-variants.js";
@@ -215,6 +215,7 @@ const contextSamplingAblationTestByCandidate=candidateTestMetrics.map(candidate=
   name:candidate.config.priorContextSamplingStrategy,
   selectedByCalibration:candidate.engine===selectedCandidateEngine,
   priorContextSamplingStrategy:candidate.config.priorContextSamplingStrategy,
+  inputLevelContextSamplingComparison:candidate.engine.exportArtifact().training.contextSamplingInputComparison,
   calibrationScore:candidate.calibrationScore,
   trainingSampling:{
     sampledExamples:candidate.engine.exportArtifact().training.sampledExamples,
@@ -226,6 +227,9 @@ const contextSamplingAblationTestByCandidate=candidateTestMetrics.map(candidate=
   },
   optimizer:{
     gradientClipNorm:candidate.engine.exportArtifact().training.gradientClipNorm,
+    recurrentCarryRate:candidate.engine.exportArtifact().training.recurrentCarryRate,
+    temporalGradientNormByLag:candidate.engine.exportArtifact().training.temporalGradientNormByLag,
+    temporalStateGradientNormByLag:candidate.engine.exportArtifact().training.temporalStateGradientNormByLag,
     gradientClippedSteps:candidate.engine.exportArtifact().training.gradientClippedSteps,
     meanGradientNorm:candidate.engine.exportArtifact().training.meanGradientNorm,
     maximumGradientNorm:candidate.engine.exportArtifact().training.maximumGradientNorm,
@@ -241,6 +245,17 @@ const contextSamplingAblationTestByCandidate=candidateTestMetrics.map(candidate=
   testByLanguageVariant:Object.fromEntries(Object.entries(candidate.testMetrics.byLanguageVariant).map(([key,metric])=>
     [key,{examples:metric.examples,accuracy:metric.accuracy}]))
 }));
+const contextSamplingInputComparisonByCandidate=contextSamplingAblationTestByCandidate.map(candidate=>({
+  strategy:candidate.priorContextSamplingStrategy,...candidate.inputLevelContextSamplingComparison
+}));
+const contextSamplingHasEffectiveDifferences=contextSamplingInputComparisonByCandidate.length===2&&
+  contextSamplingInputComparisonByCandidate.every(item=>item.examplesWithPrior>0&&item.differingExamples>0);
+const contextSamplingAblationStatus=!contextSamplingExperimentEligible
+  ?"not-applicable-no-prior-context"
+  :contextSamplingInputComparisonByCandidate.length<2
+    ?"not-compared-single-candidate"
+    :contextSamplingHasEffectiveDifferences
+      ?"compared-effective-input-differences":"compared-no-effective-input-differences";
 // Build and train a separate recurrent retrieval model from ordered paragraphs
 // in DATA-77. It uses project-original weak labels only; test/calibration works
 // remain disjoint and are never used to update recurrent weights.
@@ -446,6 +461,9 @@ if (model.training.examplesSeen !== trainingForModel.length ||
     sumCounts(augmentedTrainingLabelCounts) !== trainingForModel.length) {
   throw new Error("El motor no consumió exactamente todos los ejemplos aumentados reconciliados.");
 }
+const partitionWeakLabelSupport=summarizeNarrativeWeakLabelSupportBySplit([
+  ...training,...calibrationSupported,...evaluationSupported
+]);
 const positiveClassSupportByTask=Object.fromEntries(tasks.map(task=>[task,{
   trainingPositive:trainingForModel.filter(x=>x.task===task&&x.label==="signal-present").length,
   trainingPositiveOriginal:training.filter(x=>x.task===task&&x.label==="signal-present").length,
@@ -532,13 +550,13 @@ const report={
   calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
   trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateCount:candidates.length,candidateEpochs:candidates.map(candidate=>candidate.config.epochs),candidateContextSamplingProfiles:candidates.map(candidate=>candidate.config.priorContextSamplingStrategy),contextSamplingAblation:"recent-tail-v1-vs-global-plus-recent-v2-only-when-prior-context-is-truncated",windowPolicy:"preserve-current-paragraph-where-possible-and-reserve-up-to-one-third-of-content-window-for-prior-context"},
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,
-  positiveClassSupportByTask,positiveClassSupportByTaskLanguageVariant,calibrationPositiveSupportReadyByTask,calibrationMinimumPositiveSupport:5,
+  positiveClassSupportByTask,positiveClassSupportByTaskLanguageVariant,partitionWeakLabelSupport,calibrationPositiveSupportReadyByTask,calibrationMinimumPositiveSupport:5,
   calibrationDiscriminationByTask,evaluationDiscriminationByTask,trainingLoss:model.training.finalTrainingLoss,
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,
   hyperparameterSelectionObjective:"macro positive-class F2 and positive recall primary; macro balanced accuracy, balanced F1, macro F1, task accuracy and micro accuracy safeguards; calibration-only",
-  classLossWeighting:{selectionBasis:"global-baseline-exponent-0.5; per-task-overrides-reverted-after-diagnostic-regression",
-    overrideStatus:"disabled-after-lower-macro-f1-and-balanced-accuracy",exponent:model.training.classLossWeightExponent,
+  classLossWeighting:{selectionBasis:"global-baseline-exponent-0.5; memory-specific-exponent-1.0-experiment-rejected-after-test-regression",
+    overrideStatus:"reverted-after-memory-head-regression",exponent:model.training.classLossWeightExponent,
     exponentByTask:model.training.classLossWeightExponentByTask,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
   selectedCalibrationScore:selected.calibrationScore,
   hyperparameterCandidates:candidates.map(x=>({config:x.config,calibrationAccuracyWeakLabels:x.metrics.accuracy,
@@ -571,6 +589,9 @@ const report={
   untrainedVariantAbstention:{unsupportedVariantTags:unsupportedEvaluationPairs.length,evaluationExamples:evaluationUnsupported.length,pairs:unsupportedEvaluationPairs,policy:"selectNarrativeNeuralSequenceEngineForDocument returns undefined; inference abstains"},
   optimizer:{algorithm:"online-sgd-global-l2-gradient-clipping-v1",
     gradientClipNorm:model.training.gradientClipNorm,
+    recurrentCarryRate:model.training.recurrentCarryRate,
+    temporalGradientNormByLag:model.training.temporalGradientNormByLag,
+    temporalStateGradientNormByLag:model.training.temporalStateGradientNormByLag,
     gradientClippedSteps:model.training.gradientClippedSteps,
     meanGradientNorm:model.training.meanGradientNorm,
     maximumGradientNorm:model.training.maximumGradientNorm,
@@ -581,7 +602,8 @@ const report={
   continuityUnit:"ordered-paragraph-or-dialogue-turn-within-one-original-document",
   memoryRetrieval:memoryTrainingReport,
   contextSamplingAblationProtocol:{
-    status:candidates.length>1?"compared":contextSamplingExperimentEligible?"not-applicable-no-prior-context-truncation":"not-applicable-no-prior-context",
+    status:contextSamplingAblationStatus,effectiveInputDifferencesObserved:contextSamplingHasEffectiveDifferences,
+    inputComparisonByCandidate:contextSamplingInputComparisonByCandidate,
     parameter:"priorContextSamplingStrategy",
     candidates:candidates.map(candidate=>candidate.config.priorContextSamplingStrategy),
     sharedSeed:3012026,

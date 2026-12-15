@@ -818,17 +818,21 @@ const subwordModel = trainNeuralSubwordLanguageModel(subwordTokenizer, subwordTr
 const subwordTrainingSourceCoverage = summarizeTrainingSampleSourceCoverage(
   subwordTrainingDocuments, subwordModel.training
 );
+const subwordRequiredExternalSources = [
+  ...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []),
+  ...(externalDocuments.length > 0 ? ["wikimedia-wikisource"] : [])
+];
+const subwordExternalSourceSamples = assertRequiredTrainingSources(
+  subwordModel.training, subwordRequiredExternalSources,
+  { modelName: "BPE-MLP", minimumSamples: 1 }
+);
 const indicMlpSamples = indicRequested
   ? assertIndicCorpTrainingSamples(subwordModel.training, "BPE-MLP")
   : { samples: 0, byLanguage: emptyIndicLanguageCounts() };
 // External BPE training must consume a materially larger sample set and both licensed sources.
-if (tatoebaDocuments.length > 0 && externalDocuments.length > 0) {
-  const sourceSamples = subwordModel.training.samplesBySource;
-  if (subwordModel.training.samples < 5000 ||
-      !(sourceSamples["tatoeba-cc0"] > 0) ||
-      !(sourceSamples["wikimedia-wikisource"] > 0)) {
-    throw new Error("El entrenamiento BPE externo requiere al menos 5.000 muestras reales y contribución de Tatoeba CC0 y Wikisource.");
-  }
+if (tatoebaDocuments.length > 0 && externalDocuments.length > 0 &&
+    subwordModel.training.samples < 5000) {
+  throw new Error("El entrenamiento BPE externo requiere al menos 5.000 muestras reales y contribución de Tatoeba CC0 y Wikisource.");
 }
 const motMlpSamplesByLanguage =
   subwordTrainingSourceCoverage.bySource["multilingual-open-text-mot"]?.samplesByLanguage ?? {};
@@ -1037,6 +1041,7 @@ const subwordTrainingEvidence = {
   trainingSamples: subwordModel.training.samples,
   trainingSamplesByLanguage: subwordModel.training.samplesByLanguage,
   trainingSamplesBySource: subwordModel.training.samplesBySource,
+  requiredExternalSourceSamples: subwordExternalSourceSamples,
   trainingSamplesBySourceFamily: subwordModel.training.samplesBySourceFamily ?? null,
   trainingSamplesByLocale: subwordModel.training.samplesByLocale,
   trainingSamplesByLocaleAndSource: subwordModel.training.samplesByLocaleAndSource,

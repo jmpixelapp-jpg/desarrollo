@@ -31,20 +31,20 @@
       "baseLanguage": "ur",
       "languageTag": "ur",
       "sourceEdition": "ur",
-      "pageTitle": "فسانۂ عجائب",
-      "workTitle": "فسانۂ عجائب (edition and transcription lineage pending)",
+      "pageTitle": "فسانۂ عجائب/آغاز داستان",
+      "workTitle": "فسانۂ عجائب — آغاز داستان (opening narrative chapter; exact print edition pending)",
       "creator": "مرزا رجب علی بیگ سرور",
       "publicationYear": 1856,
       "authorDeathYear": 1869,
-      "sourceWorkEvidenceUrl": "https://ur.wikisource.org/wiki/فسانۂ_عجائب",
+      "sourceWorkEvidenceUrl": "https://ur.wikisource.org/wiki/فسانۂ_عجائب/آغاز_داستان",
       "authorEvidenceUrl": "https://www.rekhta.org/ebooks/detail/fasana-e-ajaib-rajab-ali-beg-suroor-ebooks-17",
       "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
-      "rightsBasisSummary": "Discovery candidate only. Urdu Wikisource exposes the work page and chapter tree for Fasana-e-Ajaib. Rekhta catalogs an Urdu 1856 edition and reports Rajab Ali Beg Suroor as 1786–1869; other bibliographic accounts differ on chronology, and the Wikisource page does not itself identify the precise print edition underlying the transcription. The author death year is therefore a reported lead, not a verified rights finding. Exact page/revision and API transcription-license metadata must be pinned; edition lineage and the author's death-year discrepancy must be resolved before any rights approval. No source text is downloaded and no training is authorized at discovery stage.",
+      "rightsBasisSummary": "Discovery candidate only. The root Wikisource work page has a contents tree; its separate مقدمہ page is explicitly authored by سید محمد محمود رضوی مخمور اکبرآبادی and dated 7 March 1928, so that modern paratext is excluded from this candidate. The selected page فسانۂ عجائب/آغاز داستان contains the opening narrative body attributed to Mirza Rajab Ali Beg Suroor. Rekhta catalogs an Urdu 1856 edition and reports Suroor as 1786–1869, but the precise print edition underlying this Wikisource transcription is not established and bibliographic accounts differ on chronology. The reported author death year is a lead, not a verified rights finding. Exact page/revision and API transcription-license metadata must be pinned; edition lineage and the death-year discrepancy must be resolved before any rights approval. No source text is downloaded and no training is authorized at discovery stage.",
       "chapterOrder": 1,
       "expectedTranscriptionLicenseId": "CC-BY-SA-4.0",
       "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review",
       "trainingDecision": "hold-source-edition-and-author-date-review",
-      "trainingDecisionReason": "La página raíz de Wikisource no identifica por sí sola la edición impresa que originó la transcripción. Rekhta informa una edición de 1856 y una fecha de fallecimiento de 1869, pero existen referencias bibliográficas con cronologías divergentes. Mantener fuera del manifiesto hasta fijar pageId/revisionId/licencia y resolver ambas evidencias."
+      "trainingDecisionReason": "Se sustituyó la página raíz (solo índice) por el capítulo narrativo inicial, que sí contiene texto de la obra. Se excluye expresamente el paratexto مقدمہ, firmado por Mahmud Rizvi y fechado en 1928. La edición exacta de la transcripción y la fecha de fallecimiento del autor siguen sin resolverse; mantener fuera del manifiesto."
     }
   ],
   "lastMetadataDiscoveryRequest": {

@@ -78,3 +78,24 @@ La integración y las pruebas automatizadas de Folder 2 están estables en `main
 ### Impacto y límites
 
 Se amplía la protección automatizada del camino de adquisición y preparación de Tatoeba, en particular los idiomas con menos volumen como zh, bn y ta. Esto mejora detección de regresiones, pero no aumenta por sí solo el corpus descargado ni certifica entrenamiento neuronal. El siguiente cierre requiere observar la ejecución CI y luego verificar recibos reales de adquisición/consumo y métricas held-out.
+
+
+## Seguimiento operativo — 2026-12-15 09:07 UTC
+
+### Cambio de código en el entrenador
+
+- Commit `031d1b3e9ab91d4d57a15bedb934494b1611ee9b`: el entrenador ahora exige que Tatoeba CC0 y Wikisource, cuando han sido admitidos, aporten muestras también al optimizador **BPE Transformer**. Si ambas fuentes están habilitadas, exige además un mínimo de 5.000 muestras del Transformer. La ausencia de consumo provoca un error explícito; no se contabiliza una fuente solo por haber sido descargada o preparada.
+- El recibo de cobertura por fuente/locale ya concilia las muestras del optimizador con cada locale seleccionado; el nuevo guard complementa ese control en el Transformer y evita depender únicamente de la comprobación del modelo de caracteres y del BPE-MLP.
+
+### CI y adquisición observados
+
+- [Area 2-3 narrative integration #49503691188](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49503691188), commit `fdd53139`: **success**. La suite de Folder 2 había completado correctamente y también pasaron la suite de Folder 3 y las pruebas de integración Folder 2 → Folder 3.
+- [Cross-area contract integration #49503691136](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49503691136), commit `fdd53139`: seguía en ejecución durante esta observación; Folder 2 había completado su suite.
+- [DATA-30 fresh Tatoeba CC0 neural training #49504080557](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49504080557), commit `031d1b3`: verificación de política/importación y descarga/preparación del export oficial Tatoeba CC0 **completadas**; adquisición de páginas Wikisource fijadas todavía **en ejecución**. El paso que invoca el entrenador con Tatoeba + Wikisource + IndicCorpV2 aún no había comenzado.
+- [DATA-30 autoregressive neural LM smoke #49504080535](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49504080535), commit `031d1b3`: entrenamiento de candidatos sobre DATA-77 únicamente **en ejecución**; no acredita consumo de fuentes externas.
+- [Area 2-3 narrative integration #49504080590](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49504080590), commit `031d1b3`: suite de Folder 2 **en ejecución**. La validación del nuevo guard aún no se declara superada en CI.
+- [Cross-area contract integration #49504080572](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49504080572), commit `031d1b3`: **en ejecución/cola**.
+
+### Criterio de reporte
+
+Tatoeba está adquirido y preparado en la ejecución indicada, pero no se cuenta como consumido por ningún optimizador hasta que el paso de entrenamiento y sus recibos terminen. Wikisource sigue pendiente de adquisición en esa ejecución. No se publican aquí textos fuente, IDs de registros, checkpoints privados ni métricas no verificadas.

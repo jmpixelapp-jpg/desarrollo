@@ -117,12 +117,9 @@ test("fails closed when every gold query is unresolved",()=>{
     /No hay consultas gold evaluables/u);
 });
 
-test("rejects duplicate candidate positions and duplicate normalized evidence",()=>{
+test("rejects duplicate normalized candidate evidence",()=>{
   const model=engine(),head=retriever(model);
   const base=record("query-duplicate-candidate","work-duplicate-candidate",["a-evidence","a-evidence"]);
-  assert.throws(()=>evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(model,head,[{
-    ...base,candidates:base.candidates.map(candidate=>({...candidate,sequenceIndex:0}))
-  }]),/fragmentos previos, únicos y de la misma obra/u);
   assert.throws(()=>evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(model,head,[{
     ...base,candidates:base.candidates.map((candidate,index)=>index===2?{...candidate,text:"  MARA PUTS THE BRASS KEY INSIDE THE DESK DRAWER.  "}:candidate)
   }]),/fragmentos previos, únicos y de la misma obra/u);

@@ -442,6 +442,12 @@ test("calibration gate rejects non-recall regressions even when baseline misses 
     {status:"feasible",macroPositiveF2NegativeF1:0.56,balancedAccuracy:0.56}),false);
 });
 
+test("calibration gate accepts an exactly non-regressing feasible candidate",()=>{
+  const baseline={status:"infeasible-diagnostic-only",macroPositiveF2NegativeF1:0.55,balancedAccuracy:0.57};
+  const candidate={status:"feasible",macroPositiveF2NegativeF1:0.55,balancedAccuracy:0.57};
+  assert.equal(shouldAdoptNarrativeNeuralMemoryEncoderUpdate(baseline,candidate),true);
+});
+
 test("calibration gate permits a feasible candidate to replace an infeasible baseline",()=>{
   assert.equal(shouldAdoptNarrativeNeuralMemoryEncoderUpdate(
     {status:"infeasible-diagnostic-only",macroPositiveF2NegativeF1:0.2,balancedAccuracy:0.4},

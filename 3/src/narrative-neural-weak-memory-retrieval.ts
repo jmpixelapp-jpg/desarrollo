@@ -58,12 +58,30 @@ function tokens(text:string,locale:string):string[]{
 function invariant(ok:unknown,message:string):asserts ok{if(!ok)throw new TypeError(message);}
 type Split="train"|"calibration"|"test";
 type WorkGroup={first:NarrativeNeuralExample;items:Array<{example:NarrativeNeuralExample;inputOrder:number}>};
-function stableSample<T extends {answerable:boolean}>(items:T[],limit:number):T[]{
-  if(items.length<=limit)return items;
-  const positives=items.filter(x=>x.answerable),negatives=items.filter(x=>!x.answerable);
-  const each=Math.min(positives.length,negatives.length,Math.floor(limit/2));
-  if(each>0)return [...positives.slice(0,each),...negatives.slice(0,each)].slice(0,limit);
-  return items.slice(0,limit);
+/**
+ * Deterministically samples both retrieval classes across their full input order.
+ * Equal class quotas prevent prevalence skew; evenly spaced indices avoid
+ * systematically selecting only the earliest works in a sorted manifest.
+ */
+export function sampleNarrativeWeakMemoryRecords<T extends {readonly answerable:boolean}>(
+  items:readonly T[],limit:number
+):readonly T[]{
+  invariant(Array.isArray(items)&&Number.isSafeInteger(limit)&&limit>=0,
+    "Lista o límite de muestreo de memoria inválido.");
+  if(items.length<=limit)return Object.freeze([...items]);
+  const positives=items.filter(item=>item.answerable);
+  const negatives=items.filter(item=>!item.answerable);
+  const evenly=(pool:readonly T[],count:number):T[]=>{
+    if(count<=0)return [];
+    if(count>=pool.length)return [...pool];
+    if(count===1)return [pool[Math.floor((pool.length-1)/2)]!];
+    return Array.from({length:count},(_,index)=>
+      pool[Math.round(index*(pool.length-1)/(count-1))]!);
+  };
+  if(positives.length===0||negatives.length===0)return Object.freeze(evenly(items,limit));
+  const perClass=Math.min(positives.length,negatives.length,Math.floor(limit/2));
+  if(perClass===0)return Object.freeze(evenly(items,limit));
+  return Object.freeze([...evenly(positives,perClass),...evenly(negatives,perClass)]);
 }
 export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
   examples:readonly NarrativeNeuralExample[],
@@ -215,7 +233,7 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
     const splitItems=candidates.filter(x=>x.split===split);
     const limit=options.maxQueriesPerSplit?.[split]??Number.MAX_SAFE_INTEGER;
     invariant(Number.isSafeInteger(limit)&&limit>=0&&limit<=Number.MAX_SAFE_INTEGER,"Límite de consultas por partición inválido.");
-    for(const record of stableSample(splitItems,limit)){
+    for(const record of sampleNarrativeWeakMemoryRecords(splitItems,limit)){
       records.push(record);generatedBySplit[split]+=1;
       if(record.answerable)answerableBySplit[split]+=1;else unanswerableBySplit[split]+=1;
       if(record.fragments.some(fragment=>fragment.sourceWorkId!==record.workId))crossWorkDistractorsBySplit[split]+=1;

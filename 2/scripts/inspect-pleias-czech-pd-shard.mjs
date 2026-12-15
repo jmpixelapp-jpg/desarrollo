@@ -121,6 +121,9 @@ export async function inspectCzechPdShard({
   expectedSha256 = CZECH_PD_SOURCE.sha256,
   revision = CZECH_PD_SOURCE.revision
 } = {}) {
+  if (revision !== CZECH_PD_SOURCE.revision) {
+    fail("la revisión debe coincidir exactamente con el commit inmutable fijado.");
+  }
   if (!Number.isSafeInteger(sampleRows) || sampleRows < 1 || sampleRows > 2000) {
     throw new RangeError("sampleRows debe estar entre 1 y 2000.");
   }

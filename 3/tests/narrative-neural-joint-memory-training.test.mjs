@@ -368,6 +368,8 @@ test("project-original weak retrieval updates the recurrent encoder only with ex
   assert.ok(Number.isFinite(result.report.baselineNoAnswerThreshold));
   assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
   assert.equal(result.report.marginAblation.signal,"top1-minus-top2-score");
+  assert.equal(result.report.marginAblation.selectionSplit,"calibration-threshold-fit-only");
+  assert.equal(result.report.marginAblation.testUsedForSelection,false);
   assert.equal(result.report.marginAblation.runtimeBehaviorChanged,false);
   assert.equal(result.report.marginAblation.promotionIndependent,true);
   assert.equal(result.report.marginAblation.promotion.source,"calibration-only");

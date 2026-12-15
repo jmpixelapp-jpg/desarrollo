@@ -30,3 +30,14 @@ Salida predeterminada: `2/reports/wikisource-manifest-language-balance.json`.
 ## Próximo trabajo
 
 Priorizar la adquisición de páginas adicionales en los 29 idiomas con menos de dos páginas, con revisión de obra, edición, licencia de transcripción y pins exactos antes de incluir texto. Mantener separadas las métricas de adquisición, preparación y consumo real en entrenamiento.
+
+## Endurecimiento del manifiesto — 2026-12-15
+
+- Commit de implementación: `20bde24b8c0b3fdb510e1a1e3ab4fef136a29e0b`.
+- Commit de regresión: `ea5bcae68d29dfa87ad82bdb6d40a2ed9c8260a0`.
+- El auditor ahora rechaza pins duplicados de página (`sourceEdition/pageId`) y de revisión (`sourceEdition/revisionId`). Esto evita que repetir una misma página infle artificialmente los conteos de cobertura por idioma.
+- El informe agrega `uniquePinnedPageCount` y `uniquePinnedRevisionCount`, con la misma cardinalidad que el conjunto validado.
+- Se añadió una prueba que verifica el rechazo de ambos tipos de duplicado.
+- Validación CI: [Area 2-3 narrative integration #49516845876](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49516845876) y [Cross-area contract integration #49516845903](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49516845903) están `pending` y aún sin jobs asignados al momento de esta anotación. Por tanto, el cambio está implementado pero no se declara aprobado hasta que termine CI.
+
+El cambio endurece integridad y calidad del manifiesto; no añade páginas ni aumenta corpus. La ejecución multifuente [#49513719300](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49513719300) permanece activa en adquisición Wikisource; entrenamiento conjunto y verificación held-out siguen pendientes.

@@ -930,3 +930,14 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - No se ejecuta ese workflow sin paquete DATA-30 revisado. La custodia de `2/` sigue pendiente; no se extraen ni alteran datos privados de esa área.
 - Próximo paso bloqueante: recibir el handoff DATA-148/DATA-30 privado y comprobar que contiene obras separadas entre train/calibration/test, privacidad por obra, derechos por capa, checksums, idioma explícito y revisión regional cuando corresponda. Después activar el workflow privado y exigir ejemplos externos reales en train y test de al menos dos obras distintas.
 - La cobertura declarada de 30 idiomas y 97 variantes en catálogos/pruebas no implica entrenamiento independiente de cada variante ni validación gold humana.
+
+
+## 2026-12-15 — cierre de bypasses de corpus externos en motores neuronales
+
+- Revisión del HEAD y políticas vigentes: la adenda de 2026-12-12 de `PROJECT_PERMISSIONS.md` y la política de Área 3 bloquean descargar/importar/procesar como corpus y usar textos externos en entrenamiento, calibración, fixtures, datasets o evaluación. La autorización general anterior no prevalece sobre esa adenda.
+- Se detectó que el motor base `NarrativeNeuralEngine` y el RNN secuencial 0.7.0 aún aceptaban `external-corpus` si un manifiesto afirmaba derechos verificados. Ambos ahora fallan cerrados en sus entradas directas; el motor de pares ya tenía el bloqueo.
+- El pipeline `train-narrative-neural-sequence-from-external-package.mjs` quedó deshabilitado antes de lectura de archivos, parseo o escritura de checkpoints. Sus pruebas verifican que no procesa entradas ni toca rutas.
+- Se eliminaron pruebas obsoletas que entrenaban el RNN con ejemplos externos o seleccionaban un especialista externo; se conservaron pruebas de selección por idioma/variante para modelos propios.
+- Un CI intermedio del commit `596c0ba` completó type-check, pero falló la suite con 2/3.090 pruebas: un test heredado esperaba entrenar un paquete externo y otro esperaba el mensaje antiguo de derechos. Los tests y el pipeline fueron corregidos en commits posteriores; el CI del HEAD corregido aún está pendiente de ejecución.
+- No se ejecutó entrenamiento con corpus externos, no se generó checkpoint externo y no se publicaron textos. El baseline propio DATA-77 no demuestra memoria entre capítulos: el registro anterior contabiliza cero ejemplos con continuidad y F1 de memoria 0.
+- El siguiente criterio técnico es ejecutar suite/build e integración sobre el HEAD corregido; después continuar el entrenamiento/evaluación del RNN únicamente cuando existan datos originales admitidos con continuidad real, manteniendo las particiones aisladas por obra.

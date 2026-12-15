@@ -242,7 +242,7 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
   mlp:{embeddingSize,hiddenSize,contextLength,epochs,learningRate:0.025,maxSamples,
    perDocumentLimit,perLocaleSampleLimit,perLanguageSampleLimit,seed:30121501,...(trainingOptions.mlp??{}),balanceSourceFamilies:externalTrainingDocuments.length>0},
   transformer:{embeddingSize,hiddenSize,contextLength,epochs,learningRate:0.015,maxSamples,
-   perDocumentLimit,perLocaleSampleLimit,perLanguageSampleLimit,seed:30121502,...(trainingOptions.transformer??{}),balanceSourceFamilies:externalFeed.documents.length>0},
+   perDocumentLimit,perLocaleSampleLimit,perLanguageSampleLimit,seed:30121502,...(trainingOptions.transformer??{}),balanceSourceFamilies:externalTrainingDocuments.length>0},
   evaluation:{maxSamples:6000,perDocumentLimit:8,perLocaleSampleLimit:64,perLanguageSampleLimit:300,...(trainingOptions.evaluation??{})}
  };
  const tokenizer=trainMultilingualSubwordTokenizer(train,opts.tokenizer);

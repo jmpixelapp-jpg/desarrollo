@@ -609,6 +609,25 @@ test("samples distant and recent prior evidence without increasing the token bud
     /[Ee]strategia|muestreo inválido/u);
 });
 
+test("reports real token-level differences between context sampling strategies during training",()=>{
+  const examples=[
+    {id:"synthetic-context-a",task:"dialogue",text:"current alpha beta",label:"signal-present",language:"en",variant:"en-US",
+      provenance:{origin:"project-original",workId:"synthetic-context-work-a",documentId:"synthetic-context-doc-a"},
+      continuity:{continuityId:"synthetic-context-group-a",sequenceIndex:1}},
+    {id:"synthetic-context-b",task:"dialogue",text:"current gamma delta",label:"signal-absent",language:"en",variant:"en-US",
+      provenance:{origin:"project-original",workId:"synthetic-context-work-b",documentId:"synthetic-context-doc-b"},
+      continuity:{continuityId:"synthetic-context-group-b",sequenceIndex:1}}
+  ];
+  const prior=Array.from({length:24},(_,index=>"history"+index).join(" "));
+  const withPrior=examples.map(example=>({...example,continuity:{...example.continuity,sequenceIndex:1}}));
+  const config={tokenSize:8,hiddenSize:6,maxTokens:12,epochs:1,seed:3012026,allowSyntheticTestData:true};
+  const recent=NarrativeNeuralSequenceEngine.train(withPrior.map(example=>({...example,text:example.id==="synthetic-context-a"?prior+" "+example.text:example.text})),config);
+  assert.equal(recent.training.contextSamplingInputComparison.strategyCompared,"global-plus-recent-v2");
+  assert.ok(recent.training.contextSamplingInputComparison.examplesWithPrior>0);
+  assert.ok(recent.training.contextSamplingInputComparison.differingExamples>0);
+  assert.ok(recent.training.contextSamplingInputComparison.differingTokenPositions>0);
+});
+
 test("rejects empty current spans and invalid context windows",()=>{
   assert.throws(()=>sampleNarrativeContextTokens("prior text","   ",8),/Contexto o límite/u);
   assert.throws(()=>sampleNarrativeContextTokens("prior text","current text",1),/Contexto o límite/u);

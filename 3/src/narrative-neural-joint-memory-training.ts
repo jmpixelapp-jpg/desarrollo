@@ -442,14 +442,14 @@ export function evaluateNarrativeNeuralMemoryQueryDecisionByWorkCrossValidation(
     bucket.positive+=work.positive;bucket.negative+=work.negative;bucket.queries+=work.total;}
   const foldOfWork=new Map<string,number>();
   buckets.forEach((bucket,index)=>bucket.works.forEach(workId=>foldOfWork.set(workId,index)));
-  let tp=0,fp=0,fn=0,tn=0,foldsEvaluated=0,thresholdInfeasible=false;
+  let tp=0,fp=0,fn=0,tn=0,foldsEvaluated=0;
   for(let fold=0;fold<folds;fold++){
     const validation=rows.filter(row=>foldOfWork.get(row.workId)===fold);
     const fitting=rows.filter(row=>foldOfWork.get(row.workId)!==fold);
     if(validation.length===0||!validation.some(row=>row.answer)||!validation.some(row=>!row.answer)||
-      !fitting.some(row=>row.answer)||!fitting.some(row=>!row.answer)){thresholdInfeasible=true;continue;}
+      !fitting.some(row=>row.answer)||!fitting.some(row=>!row.answer)){continue;}
     const threshold=selectNarrativeNeuralMemoryQueryDecision(fitting,minimumAnswerableRecall,minimumUnanswerableRecall);
-    if(threshold.status!=="feasible"){thresholdInfeasible=true;continue;}
+    if(threshold.status!=="feasible")continue;
     foldsEvaluated++;
     for(const row of validation){const predicted=row.probability>=threshold.noAnswerThreshold&&row.margin>=threshold.marginThreshold;
       if(row.answer){if(predicted)tp++;else fn++;}else{if(predicted)fp++;else tn++;}}

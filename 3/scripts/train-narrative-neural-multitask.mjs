@@ -127,16 +127,15 @@ const continuityExamplesWithPrior=trainingForModel.filter(example=>{
   });
 }).length;
 const contextSamplingExperimentEligible=continuityExamplesWithPrior>0;
-// Keep the established global exponent after the per-task override experiment
-// reduced macro-F1 and balanced accuracy. Only checkpoint/threshold selection
-// changes in this iteration, and those decisions use calibration data only.
-const candidateContextSamplingProfiles=contextSamplingExperimentEligible
-  ? [
-      {name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"},
-      {name:"global-plus-recent-v2",priorContextSamplingStrategy:"global-plus-recent-v2"}
-    ]
-  : [{name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"}];
-const candidateEpochs=candidateContextSamplingProfiles.map(()=>2);
+// The previous per-task override sweep reduced macro-F1 and balanced
+// accuracy. Keep the global exponent as the baseline and test one stronger
+// global positive-class weighting value. Both candidates share the same seed,
+// data, partitions, epochs and context policy; selection remains calibration-only.
+const candidateTrainingProfiles=[
+  {name:"class-weight-exponent-0.5",priorContextSamplingStrategy:"recent-tail-v1",classLossWeightExponent:0.5},
+  {name:"class-weight-exponent-0.75",priorContextSamplingStrategy:"recent-tail-v1",classLossWeightExponent:0.75}
+];
+const candidateEpochs=candidateTrainingProfiles.map(()=>2);
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   trainingExamples:trainingForModel.length,
@@ -147,9 +146,9 @@ const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   targetMaxTokens:96,
   minimumMaxTokens:32
 });
-const configs=candidateContextSamplingProfiles.map((profile,index)=>({
+const configs=candidateTrainingProfiles.map((profile,index)=>({
   tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:0.025,
-  seed:3012026,gradientClipNorm:1000,classLossWeightExponent:0.5,
+  seed:3012026,gradientClipNorm:1000,classLossWeightExponent:profile.classLossWeightExponent,
   priorContextSamplingStrategy:profile.priorContextSamplingStrategy,
   ...(profile.classLossWeightExponentByTask
     ? {classLossWeightExponentByTask:profile.classLossWeightExponentByTask} : {})
@@ -169,11 +168,8 @@ for(const config of configs){
   if(!selected||compareNarrativeNeuralCalibrationScores(calibrationScore,selected.calibrationScore)>0){
     selected={engine:calibratedCandidate,metrics,preThresholdMetrics,calibrationScore,config};
   }
-  // The global-plus-recent ablation is informative only if the control
-  // actually truncates prior history. Otherwise both strategies receive the
-  // same complete context and the second training run is a no-op comparison.
-  if(config.priorContextSamplingStrategy==="recent-tail-v1" &&
-      trainingSampling.sampledPriorContextExamples===0) break;
+  // Both candidates intentionally use the same context policy. This isolates
+  // the global class-weight exponent without changing the training budget.
 }
 if(!selected)throw new Error("No se pudo seleccionar un RNN mediante la partición validation.");
 const preThresholdCalibrationMetrics=selected.preThresholdMetrics;
@@ -211,8 +207,9 @@ const discriminationByTask = evaluation => Object.fromEntries(tasks.map(task => 
 const calibrationDiscriminationByTask=discriminationByTask(thresholdFitCalibrationMetrics);
 const evaluationDiscriminationByTask=discriminationByTask(metrics);
 const contextSamplingAblationTestByCandidate=candidateTestMetrics.map(candidate=>({
-  name:candidate.config.priorContextSamplingStrategy,
+  name:"class-loss-weight-exponent-"+candidate.config.classLossWeightExponent,
   selectedByCalibration:candidate.engine===engine,
+  classLossWeightExponent:candidate.config.classLossWeightExponent,
   priorContextSamplingStrategy:candidate.config.priorContextSamplingStrategy,
   calibrationScore:candidate.calibrationScore,
   trainingSampling:{
@@ -482,7 +479,7 @@ const report={
   evaluationDocuments:new Set(evaluation.map(x=>x.provenance.workId)).size,
   trainingExamples:trainingForModel.length,trainingExamplesOriginal:training.length,weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,modelConsumedTrainingExamples:model.training.examplesSeen,augmentedLabelExampleCount,weakEvidenceWindowsByTask:weakEvidenceAugmentation.byTask,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
   calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
-  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateCount:candidates.length,candidateEpochs:candidates.map(candidate=>candidate.config.epochs),candidateContextSamplingProfiles:candidates.map(candidate=>candidate.config.priorContextSamplingStrategy),contextSamplingAblation:"recent-tail-v1-vs-global-plus-recent-v2-only-when-prior-context-is-truncated",windowPolicy:"preserve-current-paragraph-where-possible-and-reserve-up-to-one-third-of-content-window-for-prior-context"},
+  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateCount:candidates.length,candidateEpochs:candidates.map(candidate=>candidate.config.epochs),candidateTrainingProfiles:candidates.map(candidate=>candidate.config.classLossWeightExponent),classLossWeightExponentComparison:"0.5-vs-0.75-same-seed-data-splits-epochs-and-context-policy",windowPolicy:"preserve-current-paragraph-where-possible-and-reserve-up-to-one-third-of-content-window-for-prior-context"},
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,
   positiveClassSupportByTask,positiveClassSupportByTaskLanguageVariant,calibrationPositiveSupportReadyByTask,calibrationMinimumPositiveSupport:5,
   calibrationDiscriminationByTask,evaluationDiscriminationByTask,
@@ -534,9 +531,9 @@ const report={
   continuityUnit:"ordered-paragraph-or-dialogue-turn-within-one-original-document",
   memoryRetrieval:memoryTrainingReport,
   contextSamplingAblationProtocol:{
-    status:candidates.length>1?"compared":contextSamplingExperimentEligible?"not-applicable-no-prior-context-truncation":"not-applicable-no-prior-context",
+    status:"not-run-in-this-iteration",
     parameter:"priorContextSamplingStrategy",
-    candidates:candidates.map(candidate=>candidate.config.priorContextSamplingStrategy),
+    candidates:[],
     sharedSeed:3012026,
     selectionSplit:"calibration",
     testUsedForSelection:false,
@@ -546,6 +543,23 @@ const report={
     trainingExamples:trainingForModel.length,
     calibrationExamples:calibrationSupported.length,
     testExamples:evaluationSupported.length
+  },
+  classWeightExponentComparison:{
+    status:"compared",
+    parameter:"classLossWeightExponent",
+    candidates:candidateTestMetrics.map(candidate=>({
+      exponent:candidate.config.classLossWeightExponent,
+      selectedByCalibration:candidate.engine===engine,
+      calibrationScore:candidate.calibrationScore,
+      test:discriminationByTask(candidate.testMetrics)
+    })),
+    selectionSplit:"calibration",
+    testUsedForSelection:false,
+    sharedSeed:3012026,
+    sameTrainingData:true,
+    samePartitions:true,
+    sameEpochs:true,
+    sameContextSampling:true
   },
   contextSamplingAblationTestByCandidate,
   sequence:{maxTokens:model.maxTokens,sampling:"uniform-ordered-document-wide",samplingVersion:"uniform-stride-v1",

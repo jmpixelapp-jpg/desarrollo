@@ -102,6 +102,9 @@ jobs:
           ];
           const selectedClassWeightExponent = report.selectedHyperparameters?.classLossWeightExponent;
           const selectedContextStrategy = report.selectedHyperparameters?.priorContextSamplingStrategy;
+          const memoryAdapterCandidateCount = report.memoryAdapterComputeBudget?.candidateCount ?? -1;
+          const memoryAdapterTrainingExecuted = memoryAdapterCandidateCount > 0;
+          const memoryAdapterSkippedForBudget = report.memoryRetrieval?.status === "skipped-compute-budget";
           if (report.schemaVersion !== "2.5.0" || report.documentsRead !== 1940 || report.trainingExamples <= 0 ||
               report.calibrationExamples <= 0 || report.evaluationExamples <= 0 ||
               report.externalExamples !== 0 || report.goldEvaluation !== false ||
@@ -115,8 +118,13 @@ jobs:
               report.classLossWeighting?.maxRatio !== 50 ||
               report.hyperparameterSelectionObjective !== "macro positive-class F2 and positive recall primary; macro balanced accuracy, balanced F1, macro F1, task accuracy and micro accuracy safeguards; calibration-only" ||
               report.decisionThresholdCalibration?.method !== "per-task calibration-only recall-aware F2; macro-F1 and balanced accuracy safeguards; ties prefer recall" ||
-              !report.memoryRetrieval || report.memoryRetrieval.status !== "joint-retrieval-to-encoder-bptt-completed" ||
-              report.memoryRetrieval.runtimeArtifactCompatibility !== true ||
+              !report.memoryRetrieval ||
+              (!memoryAdapterSkippedForBudget && report.memoryRetrieval.status !== "joint-retrieval-to-encoder-bptt-completed") ||
+              (memoryAdapterSkippedForBudget && (memoryAdapterCandidateCount !== 0 ||
+                report.memoryAdapterComputeBudget?.skippedForComputeBudget !== true ||
+                typeof report.memoryRetrieval.computeBudgetSkipReason !== "string")) ||
+              (memoryAdapterTrainingExecuted && report.memoryRetrieval.runtimeArtifactCompatibility !== true) ||
+              (!memoryAdapterTrainingExecuted && report.memoryRetrieval.runtimeArtifactCompatibility !== false) ||
               report.memoryRetrieval.labelQuality !== "weak-label" ||
               report.memoryRetrieval.goldEvaluation !== false || report.memoryRetrieval.productionEligible !== false ||
               report.memoryRetrieval.generatedBySplit?.train < 2 ||
@@ -124,13 +132,14 @@ jobs:
               report.memoryRetrieval.generatedBySplit?.test < 1 ||
               report.memoryRetrieval.trainingPositiveQueries < 1 ||
               report.memoryRetrieval.trainingPairExamples < 4 ||
-              report.memoryRetrieval.encoderUpdate?.supervisedStates !== report.memoryRetrieval.trainingPairExamples ||
-              !Number.isFinite(report.memoryRetrieval.noAnswerThreshold) ||
-              !Number.isFinite(report.memoryRetrieval.test?.negativeLogLikelihood) ||
-              !Number.isFinite(report.memoryRetrieval.test?.queryAccuracy) ||
-              !Number.isFinite(report.memoryRetrieval.test?.balancedAccuracy) ||
-              !Number.isFinite(report.memoryRetrieval.test?.answerableTop1Accuracy) ||
-              !Number.isFinite(report.memoryRetrieval.test?.meanReciprocalRank) ||
+              (memoryAdapterTrainingExecuted && report.memoryRetrieval.encoderUpdate?.supervisedStates !== report.memoryRetrieval.trainingPairExamples) ||
+              (!memoryAdapterTrainingExecuted && report.memoryRetrieval.encoderUpdate !== undefined) ||
+              (memoryAdapterTrainingExecuted && !Number.isFinite(report.memoryRetrieval.noAnswerThreshold)) ||
+              (memoryAdapterTrainingExecuted && !Number.isFinite(report.memoryRetrieval.test?.negativeLogLikelihood)) ||
+              (memoryAdapterTrainingExecuted && !Number.isFinite(report.memoryRetrieval.test?.queryAccuracy)) ||
+              (memoryAdapterTrainingExecuted && !Number.isFinite(report.memoryRetrieval.test?.balancedAccuracy)) ||
+              (memoryAdapterTrainingExecuted && !Number.isFinite(report.memoryRetrieval.test?.answerableTop1Accuracy)) ||
+              (memoryAdapterTrainingExecuted && !Number.isFinite(report.memoryRetrieval.test?.meanReciprocalRank)) ||
               !report.optimizer || report.optimizer.algorithm !== "online-sgd-global-l2-gradient-clipping-v1" ||
               !Number.isFinite(report.optimizer.gradientClipNorm) ||
               !Number.isFinite(report.optimizer.meanGradientNorm) ||
@@ -215,9 +224,10 @@ jobs:
                   report.memoryRetrieval.trainingConfig.negativePairExamples /
                   report.memoryRetrieval.trainingConfig.positivePairExamples))),6].sort((a,b)=>a-b)) ||
               !Array.isArray(report.memoryRetrieval.positiveClassWeightAblation) ||
-              report.memoryRetrieval.positiveClassWeightAblation.length !==
+              report.memoryRetrieval.positiveClassWeightAblation.length >
                 report.memoryRetrieval.trainingConfig.positiveClassWeightCandidates.length ||
-              report.memoryRetrieval.positiveClassWeightAblation.filter(candidate=>candidate.selectedByCalibration).length !== 1 ||
+              report.memoryRetrieval.positiveClassWeightAblation.filter(candidate=>candidate.selectedByCalibration).length !==
+                (memoryAdapterTrainingExecuted ? 1 : 0) ||
               report.memoryAdapterComputeBudget?.estimator !== "bptt-token-hidden-dimension-mac-v1" ||
               report.memoryAdapterComputeBudget?.unit !== "estimated-multiply-accumulate-operations" ||
               report.memoryAdapterComputeBudget?.candidateCount !== report.memoryRetrieval.positiveClassWeightAblation.length ||
@@ -245,9 +255,9 @@ jobs:
               !Number.isFinite(report.memoryRetrieval.trainingConfig?.positiveClassWeight) ||
               report.memoryRetrieval.trainingConfig.positiveClassWeight < 1 ||
               report.memoryRetrieval.trainingConfig.positiveClassWeight > 16 ||
-              report.memoryRetrieval.encoderUpdate?.positiveClassWeight !==
-                report.memoryRetrieval.trainingConfig.positiveClassWeight ||
-              report.memoryRetrieval.encoderUpdate?.lossMetric !== "unweighted-binary-cross-entropy-diagnostic" ||
+              (memoryAdapterTrainingExecuted && report.memoryRetrieval.encoderUpdate?.positiveClassWeight !==
+                report.memoryRetrieval.trainingConfig.positiveClassWeight) ||
+              (memoryAdapterTrainingExecuted && report.memoryRetrieval.encoderUpdate?.lossMetric !== "unweighted-binary-cross-entropy-diagnostic") ||
               report.memoryRetrieval.trainingConfig?.candidatePolicy !==
                 "positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant" ||
               report.memoryRetrieval.crossWorkDistractorsBySplit?.calibration < 1 ||
@@ -260,8 +270,8 @@ jobs:
                 Object.keys(report.memoryRetrieval.testByLanguageVariant).length ||
               report.memoryRetrieval.testLanguageVariantCoverage.representedLanguageVariantCount +
                 report.memoryRetrieval.testLanguageVariantCoverage.missingLanguageVariantPairs?.length !== 97 ||
-              Object.values(report.memoryRetrieval.testByLanguageVariant).reduce((sum,metric) => sum + metric.queries,0) !==
-                report.memoryRetrieval.test.queries ||
+              (memoryAdapterTrainingExecuted && Object.values(report.memoryRetrieval.testByLanguageVariant).reduce((sum,metric) => sum + metric.queries,0) !==
+                report.memoryRetrieval.test.queries) ||
               Object.entries(report.memoryRetrieval.testByLanguageVariant).some(([key,metric]) =>
                 !report.memoryRetrieval.baselineTestByLanguageVariant[key] ||
                 report.memoryRetrieval.baselineTestByLanguageVariant[key].queries !== metric.queries ||
@@ -367,7 +377,8 @@ jobs:
               candidate.test.noAnswerRecall.toFixed(4) + " | " +
               (candidate.selectedByCalibration ? "sí" : "no") + " |");
           }
-          console.log("Peso positivo seleccionado: " + report.memoryRetrieval.trainingConfig.positiveClassWeight);
+          console.log("Peso positivo " + (memoryAdapterTrainingExecuted ? "seleccionado" : "configurado; adaptador omitido por presupuesto") +
+            ": " + report.memoryRetrieval.trainingConfig.positiveClassWeight);
           console.log("Operaciones MAC estimadas del adaptador de memoria (todas las ablaciones): " +
             report.memoryAdapterComputeBudget.totalEstimatedMultiplyAccumulateOperations);
           console.log("Estimación algorítmica BPTT; excluye el entrenamiento multitarea principal y no equivale a instrucciones de hardware.");

@@ -70,8 +70,8 @@ test("paired comparison admits licensed external train-only candidates without c
     sources:[{sourceId:"indiccorp-v2",documents:4500,license:"CC0-1.0",release:"pinned-commit"}]
   };
   candidate.optimizerConsumption={
-    mlp:{samples:120,samplesBySource:{"owned-original":80,"indiccorp-v2":40}},
-    transformer:{samples:100,samplesBySource:{"owned-original":60,"indiccorp-v2":40}}
+    mlp:{samples:120,samplesBySource:{"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":80,"indiccorp-v2":40}},
+    transformer:{samples:100,samplesBySource:{"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":60,"indiccorp-v2":40}}
   };
   const result=compareData30NeuralRuns(baseline,candidate);
   assert.equal(result.sameHeldOutDocuments,true);
@@ -149,7 +149,7 @@ test("paired comparison rejects an admitted external source with zero optimizer 
   candidate.status="experimental-trained-owned-original-corpus-plus-approved-external-train-only";
   candidate.trainingPolicy={externalSourcesUsed:["indiccorp-v2"],externalTrainingDocuments:4500};
   candidate.externalTrainingData={enabled:true,documents:4500,split:"train-only",evaluationUse:false,regionalVariantInference:false,sources:[{sourceId:"indiccorp-v2",documents:4500,license:"CC0-1.0",release:"pinned-commit"}]};
-  candidate.optimizerConsumption={mlp:{samples:120,samplesBySource:{"owned-original":120}},transformer:{samples:100,samplesBySource:{"owned-original":100}}};
+  candidate.optimizerConsumption={mlp:{samples:120,samplesBySource:{"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":120}},transformer:{samples:100,samplesBySource:{"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":100}}};
   assert.throws(()=>compareData30NeuralRuns(baseline,candidate),/not demonstrably consumed by MLP/u);
 });
 
@@ -159,7 +159,7 @@ test("paired comparison rejects source-consumption totals that disagree with opt
   candidate.status="experimental-trained-owned-original-corpus-plus-approved-external-train-only";
   candidate.trainingPolicy={externalSourcesUsed:["indiccorp-v2"],externalTrainingDocuments:4500};
   candidate.externalTrainingData={enabled:true,documents:4500,split:"train-only",evaluationUse:false,regionalVariantInference:false,sources:[{sourceId:"indiccorp-v2",documents:4500,license:"CC0-1.0",release:"pinned-commit"}]};
-  candidate.optimizerConsumption={mlp:{samples:120,samplesBySource:{"owned-original":80,"indiccorp-v2":30}},transformer:{samples:100,samplesBySource:{"owned-original":60,"indiccorp-v2":40}}};
+  candidate.optimizerConsumption={mlp:{samples:120,samplesBySource:{"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":80,"indiccorp-v2":30}},transformer:{samples:100,samplesBySource:{"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":60,"indiccorp-v2":40}}};
   assert.throws(()=>compareData30NeuralRuns(baseline,candidate),/source-consumption receipt totals/u);
 });
 

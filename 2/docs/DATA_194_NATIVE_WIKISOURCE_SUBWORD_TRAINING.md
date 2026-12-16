@@ -79,7 +79,7 @@ Se añade una prueba sobre el manifiesto real para fijar estos conteos y evitar 
 
 - El entrenador admite ahora `DATA30_TATOEBA_PREPARED` y vuelve a validar el JSONL preparado con la política de Área 2 antes de construir el feed.
 - Se rechazan versiones mezcladas, filas no CC0, URLs/IDs que no corresponden a la sentencia oficial, hashes alterados, tags regionales inferidos, registros con audio o metadatos de hablantes y duplicados/rechazos en la segunda validación.
-- Los registros admitidos se convierten en documentos `train-only` con `sourceId: tatoeba-cc0`, versión, licencia, ID de registro y SHA-256. El MLP y el Transformer deben demostrar consumo independiente de Tatoeba cuando la fuente se habilita.
+- Los registros admitidos se convierten en documentos `train-only` con `sourceId: tatoeba-cc0`, versión, licencia, ID de registro y SHA-256. Se aceptan los formatos de fecha y timestamp que admite el importador oficial, con fecha real validada. El MLP y el Transformer deben demostrar consumo independiente de Tatoeba cuando la fuente se habilita.
 - El informe registra conteos por idioma y tag base y declara cero variantes regionales explícitas. La evaluación sigue usando exclusivamente el split de prueba propio.
 - Pruebas nuevas: `tests/tatoeba-native-subword-training-intake.test.mjs`; cubren admisión CC0, conciliación de idiomas base y rechazo de drift de procedencia/licencia/hash/variante.
 - Esta conexión de código y sus pruebas no demuestran que el archivo privado exista ni que el optimizador ya haya consumido Tatoeba. El cierre exige ejecutar el entrypoint con un snapshot real y revisar ambos contadores `samplesBySource.tatoeba-cc0` en el recibo privado.

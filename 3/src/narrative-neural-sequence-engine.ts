@@ -758,8 +758,11 @@ export class NarrativeNeuralSequenceEngine {
       const head=heads[task]!,previous=artifact.heads[task];
       if(previous&&head.labels.every(label=>previous.labels.includes(label))&&
         previous.labels.length===head.labels.length){
-        head.weights=head.labels.map(label=>[...previous.weights[previous.labels.indexOf(label)!]!]);
-        head.bias=head.labels.map(label=>previous.bias[previous.labels.indexOf(label)!]!);
+        heads[task]={
+          labels:head.labels,
+          weights:head.labels.map(label=>[...previous.weights[previous.labels.indexOf(label)!]!]),
+          bias:head.labels.map(label=>previous.bias[previous.labels.indexOf(label)!]!)
+        };
         warmStartedHeads++;
       }else{
         for(let row=0;row<head.weights.length;row++)for(let column=0;column<artifact.hiddenSize;column++)

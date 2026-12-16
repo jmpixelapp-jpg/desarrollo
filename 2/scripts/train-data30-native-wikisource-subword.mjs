@@ -360,11 +360,9 @@ export async function prepareOptionalData30IndicCorpFeed({ prepare, hasFallbackS
   invariant(typeof prepare === "function", "prepare IndicCorp debe ser una función.");
   invariant(typeof hasFallbackSource === "boolean", "hasFallbackSource debe ser booleano.");
   invariant(typeof warn === "function", "warn debe ser una función.");
+  let result;
   try {
-    const result = await prepare();
-    invariant(result && Array.isArray(result.documents) && result.report,
-      "IndicCorpV2 debe devolver documentos y un informe de adquisición.");
-    return { documents: result.documents, report: result.report, warning: null };
+    result = await prepare();
   } catch (error) {
     if (!hasFallbackSource) throw error;
     const warning = "DATA-30 source warning: IndicCorpV2 unavailable; continue with another admitted external source. " +
@@ -372,6 +370,9 @@ export async function prepareOptionalData30IndicCorpFeed({ prepare, hasFallbackS
     warn(warning);
     return { documents: [], report: null, warning };
   }
+  invariant(result && Array.isArray(result.documents) && result.report,
+    "IndicCorpV2 debe devolver documentos y un informe de adquisición.");
+  return { documents: result.documents, report: result.report, warning: null };
 }
 
 export async function runData30NativeWikisourceTraining({ outputDirectory, trainingOptions = {},

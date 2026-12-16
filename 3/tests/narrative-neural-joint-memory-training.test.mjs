@@ -357,3 +357,33 @@ test("joint memory rejects incomplete language, source and annotation identity b
     }),/Consulta de memoria inválida o incompleta/u);
   }
 });
+
+test("joint memory rejects blank source-work identity and invalid fragment split metadata",()=>{
+  const cases=[
+    rows=>{rows[0].fragments[0].sourceWorkId="   ";},
+    rows=>{rows[0].fragments[0].sourceSplit="validation";}
+  ];
+  for(const mutate of cases){
+    const rows=[
+      ...Array.from({length:8},(_,index)=>record(index,"train")),
+      record(8,"calibration"),record(9,"test")
+    ];
+    mutate(rows);
+    assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),rows,{
+      retrieval:{epochs:2,allowSyntheticTestData:true},
+      encoder:{bpttTokens:256,allowSyntheticTestData:true}
+    }),/Fragmentos de memoria inválidos/u);
+  }
+});
+
+test("joint memory rejects duplicate query identities across partitions",()=>{
+  const rows=[
+    ...Array.from({length:8},(_,index)=>record(index,"train")),
+    record(8,"calibration"),record(9,"test")
+  ];
+  rows[8].queryId=rows[0].queryId;
+  assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),rows,{
+    retrieval:{epochs:2,allowSyntheticTestData:true},
+    encoder:{bpttTokens:256,allowSyntheticTestData:true}
+  }),/ID de consulta duplicado/u);
+});

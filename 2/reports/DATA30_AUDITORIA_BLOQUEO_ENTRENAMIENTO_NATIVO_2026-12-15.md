@@ -91,3 +91,41 @@ La diferencia del candidato fue **−0,55998773 bits por byte** respecto al base
 Los artefactos privados de esta prueba se generaron en directorios temporales de CI y el test los elimina al terminar; este resultado demuestra entrenamiento y evaluación reproducibles, pero no deja un checkpoint persistente listo para producción. Tampoco demuestra comprensión semántica general ni suficiencia de datos para cada variedad regional.
 
 **CI de esta rama:** [Cross-area contract integration #49630321191](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49630321191) = success. El workflow separado llamado DATA-30 autoregressive neural LM smoke training #49630321195 usa DATA-77 y no se cuenta como evidencia de este motor.
+
+
+## Actualización — integración directa Tatoeba CC0 al trainer BPE nativo (2026-12-16)
+
+Se identificó que el trainer nativo de la PR #904 combinaba IndicCorpV2 y Wikisource, pero no leía el JSONL Tatoeba CC0 preparado por el importador oficial. La existencia de un recibo de descarga Tatoeba anterior no demostraba consumo por este optimizador BPE.
+
+Cambios implementados en la rama `data30/native-wikisource-subword-integration-20261216`:
+
+- `train-data30-native-wikisource-subword.mjs` admite ahora `DATA30_TATOEBA_PREPARED`.
+- Antes del entrenamiento vuelve a validar la versión de exportación y la política CC0 de Área 2, IDs numéricos, URL oficial de cada sentencia, fecha/timestamp de modificación, licencia, hash SHA-256, texto, código de idioma ISO-639-3, tag base, ausencia de audio/metadatos de hablantes y deduplicación.
+- No infiere variantes regionales desde Tatoeba: conserva solo tags base y lo informa explícitamente.
+- Los documentos se etiquetan `train-only`; ambos optimizadores deben registrar consumo de `tatoeba-cc0` cuando la fuente está habilitada. El test held-out sigue siendo únicamente el corpus propio.
+- Si IndicCorpV2 no está disponible, el flujo puede continuar con Tatoeba y/o Wikisource ya admitidos; falla si no queda ninguna fuente externa autorizada.
+- Pruebas añadidas: `2/tests/tatoeba-native-subword-training-intake.test.mjs` y ampliación de `train-data30-native-wikisource-subword.test.mjs`.
+
+**Límite actual:** implementación y regresiones añadidas, pero no se ha ejecutado aún este trainer con un JSONL Tatoeba privado fresco. El smoke workflow denominado DATA-30 autoregressive neural LM sigue ejecutando el candidato DATA-77 legacy, no este entrypoint BPE. La aceptación exige una ejecución explícita de `npm run train:wikisource-native` con `DATA30_TATOEBA_PREPARED` y/o el feed Wikisource, y un recibo que muestre `optimizerConsumption.mlp.samplesBySource.tatoeba-cc0 > 0` y `optimizerConsumption.transformer.samplesBySource.tatoeba-cc0 > 0` cuando Tatoeba esté habilitado.
+
+No se cuenta esta conexión como adquisición ni entrenamiento completados, y no se atribuye mejora de métricas ni comprensión semántica.
+
+
+## Actualización de evidencia CI del head Tatoeba/BPE (16-12-2026)
+
+Consulta de GitHub Actions para el head `c65250978c18a5e93eabacb2b47010b5869e667c` de la PR #904:
+
+- Run `49814518808`, Cross-area contract integration: **success**; su job completó build independiente y suite de Área 2, además de los contratos de integración.
+- Run `49814518731`, Area 2-3 narrative integration: **success**; su job completó la suite de Área 2 y validaciones de productores/consumidores.
+- Run `49814519152`, COMPRENSIÓN-30 neural multitask training — DATA-77 baseline: **success**; no es el trainer BPE nativo de DATA-30.
+- Run `49814518990`, DATA-30 autoregressive neural LM smoke training: seguía **in_progress** en la última consulta y ejecuta DATA-77-only. No demuestra consumo de Tatoeba/Wikisource por el optimizador BPE.
+- Las auditorías LitBank y StorySparkQA aparecen como `skipped`; no se cuentan como auditorías completadas.
+
+El compare `main...data30/native-wikisource-subword-integration-20261216` informa 17 archivos modificados y **cero archivos fuera de `2/`** (88 commits ahead, 72 behind). La PR #904 continúa abierta, no fusionada y mergeable. La ejecución real del BPE con feed externo privado sigue pendiente; no se declaran métricas nuevas, cobertura regional adicional ni comprensión semántica.
+
+
+## Prueba hermética del optimizador nativo (16-12-2026)
+
+Se incorporó una prueba de integración que ejecuta el entrypoint real BPE de Área 2 con un fixture Tatoeba CC0 determinista de 192 sentencias, distribuido entre cuatro idiomas. La descarga IndicCorpV2 se sustituye por un fetch que falla deliberadamente, para garantizar que el test no depende de red ni de credenciales. La prueba exige consumo Tatoeba > 0 en MLP y Transformer, persistencia del recibo, y holdout propio con 30 idiomas/97 tags; limpia los artefactos privados temporales.
+
+Esto cierra la brecha de **prueba funcional del cableado del optimizador** en CI, no la brecha de adquisición/entrenamiento con el snapshot real Tatoeba. El recibo de CI con fixture no se presentará como métrica de corpus real ni como evidencia de generalización semántica.

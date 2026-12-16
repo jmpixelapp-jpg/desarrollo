@@ -80,13 +80,12 @@ const training=examples.filter(x=>x.provenance.split==="train");
 const calibration=examples.filter(x=>x.provenance.split==="calibration");
 const evaluation=examples.filter(x=>x.provenance.split==="test");
 const tasks=["character","memory","event","dialogue","reference","temporal","causal","coherence"];
-// Run 4208 tests one contextual causal view (160 chars, stride 80,
-// maximum one window per positive paragraph) after 64-char windows collapsed
-// calibration. Other tasks retain the shared 240/120/3 policy; only original
-// positive train spans are augmented, with no calibration/test derivatives.
+// Run 4209 tests the intermediate 128-char causal context (stride 64,
+// maximum one window per positive paragraph) against 4208's 160-char result.
+// Other tasks retain 240/120/3; only original positive train spans are augmented.
 const weakEvidenceAugmentation=augmentTrainingExamplesWithWeakEvidenceWindows(training,{
   windowChars:240,stride:120,maxWindowsPerExample:3,
-  taskOverrides:{causal:{windowChars:160,stride:80,maxWindowsPerExample:1}},
+  taskOverrides:{causal:{windowChars:128,stride:64,maxWindowsPerExample:1}},
   signalDetector:hasNarrativeWeakSignal
 });
 const trainingForModel=weakEvidenceAugmentation.examples;

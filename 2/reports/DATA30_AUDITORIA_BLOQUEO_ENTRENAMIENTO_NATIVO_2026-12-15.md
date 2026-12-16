@@ -122,3 +122,10 @@ Consulta de GitHub Actions para el head `c65250978c18a5e93eabacb2b47010b5869e667
 - Las auditorías LitBank y StorySparkQA aparecen como `skipped`; no se cuentan como auditorías completadas.
 
 El compare `main...data30/native-wikisource-subword-integration-20261216` informa 17 archivos modificados y **cero archivos fuera de `2/`** (88 commits ahead, 72 behind). La PR #904 continúa abierta, no fusionada y mergeable. La ejecución real del BPE con feed externo privado sigue pendiente; no se declaran métricas nuevas, cobertura regional adicional ni comprensión semántica.
+
+
+## Prueba hermética del optimizador nativo (16-12-2026)
+
+Se incorporó una prueba de integración que ejecuta el entrypoint real BPE de Área 2 con un fixture Tatoeba CC0 determinista de 192 sentencias, distribuido entre cuatro idiomas. La descarga IndicCorpV2 se sustituye por un fetch que falla deliberadamente, para garantizar que el test no depende de red ni de credenciales. La prueba exige consumo Tatoeba > 0 en MLP y Transformer, persistencia del recibo, y holdout propio con 30 idiomas/97 tags; limpia los artefactos privados temporales.
+
+Esto cierra la brecha de **prueba funcional del cableado del optimizador** en CI, no la brecha de adquisición/entrenamiento con el snapshot real Tatoeba. El recibo de CI con fixture no se presentará como métrica de corpus real ni como evidencia de generalización semántica.

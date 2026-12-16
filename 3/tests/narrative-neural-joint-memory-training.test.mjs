@@ -257,6 +257,60 @@ function projectWeakRecord(index,split){
     query:{text:"Mara recuerda la llave de bronce.",sequenceIndex:2}
   };
 }
+
+function localizedProjectWeakRecord(index,split,locale,answerable){
+  const record=projectWeakRecord(index,split);
+  const prefix=locale.language+"-"+split+"-"+index;
+  record.queryId=prefix+"-query";
+  record.workId=prefix+"-work";
+  record.continuityId=record.workId;
+  record.language=locale.language;
+  record.variant=locale.variant;
+  record.fragments=record.fragments.map((fragment,fragmentIndex)=>({
+    ...fragment,
+    fragmentId:prefix+"-fragment-"+fragmentIndex,
+    evidenceId:prefix+"-evidence-"+fragmentIndex,
+    sourceWorkId:record.workId,
+    sourceSplit:split,
+    answer:answerable&&fragmentIndex===0
+  }));
+  return record;
+}
+
+test("memory retrieval reports class support and diagnostics for each exact language-variant pair",()=>{
+  const locales=[{language:"es",variant:"es-ES"},{language:"en",variant:"en-US"}];
+  const records=[];
+  for(const locale of locales){
+    for(let index=0;index<8;index++)
+      records.push(localizedProjectWeakRecord(index,"train",locale,index%2===0));
+    records.push(localizedProjectWeakRecord(8,"calibration",locale,true));
+    records.push(localizedProjectWeakRecord(9,"calibration",locale,false));
+    records.push(localizedProjectWeakRecord(10,"test",locale,true));
+    records.push(localizedProjectWeakRecord(11,"test",locale,false));
+  }
+  const result=trainNarrativeNeuralJointMemory(baseEncoder(),records,{
+    allowWeakLabels:true,
+    retrieval:{epochs:2,learningRate:0.005,seed:301217,allowWeakLabels:true},
+    encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,allowWeakLabels:true}
+  });
+  assert.equal(result.report.testMetricsUsedForSelection,false);
+  assert.equal(result.report.testLanguageVariantCoverage.targetLanguageVariantCount,97);
+  assert.equal(result.report.testLanguageVariantCoverage.representedLanguageVariantCount,2);
+  assert.equal(result.report.testLanguageVariantCoverage.missingLanguageVariantPairs.length,95);
+  for(const key of ["en/en-US","es/es-ES"]){
+    const metrics=result.report.testByLanguageVariant[key];
+    const baseline=result.report.baselineTestByLanguageVariant[key];
+    assert.equal(metrics.queries,2);
+    assert.equal(metrics.answerableQueries,1);
+    assert.equal(metrics.unanswerableQueries,1);
+    assert.ok(Number.isFinite(metrics.balancedAccuracy));
+    assert.ok(Number.isFinite(metrics.answerableRecall));
+    assert.ok(Number.isFinite(metrics.noAnswerRecall));
+    assert.equal(baseline.queries,2);
+    assert.equal(baseline.answerableQueries+baseline.unanswerableQueries,baseline.queries);
+  }
+});
+
 test("project-original weak retrieval updates the recurrent encoder only with explicit weak-label opt-ins",()=>{
   const records=[
     ...Array.from({length:8},(_,index)=>projectWeakRecord(index,"train")),

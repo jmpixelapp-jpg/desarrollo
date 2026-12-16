@@ -33,6 +33,29 @@ test("maps ISO-639-1/3 and never invents a regional tag", () => {
   assert.equal(mapExternalLanguage("xx", catalog), null);
 });
 
+test("maps ISO-639-3 source codes for all 30 DATA-30 base languages without inventing variants", () => {
+  const aliases = [
+    ["eng","en"],["cmn","zh"],["spa","es"],["fra","fr"],["deu","de"],
+    ["rus","ru"],["jpn","ja"],["por","pt"],["ita","it"],["ara","ar"],
+    ["kor","ko"],["nld","nl"],["hin","hi"],["ben","bn"],["urd","ur"],
+    ["tur","tr"],["pol","pl"],["swe","sv"],["fas","fa"],["ind","id"],
+    ["vie","vi"],["ell","el"],["heb","he"],["ukr","uk"],["ron","ro"],
+    ["ces","cs"],["tha","th"],["dan","da"],["nob","no"],["tam","ta"]
+  ];
+  const allTargets = aliases.map(([, baseLanguage]) => ({baseLanguage,languageTag:baseLanguage}));
+  const allPackages = new Map(aliases.map(([, baseLanguage]) => [baseLanguage,{targetVariantTags:[baseLanguage]}]));
+  const allLanguageCatalog = {targets:allTargets,packages:allPackages};
+  for (const [sourceCode,baseLanguage] of aliases) {
+    assert.deepEqual(mapExternalLanguage(sourceCode,allLanguageCatalog),
+      {baseLanguage,languageTag:baseLanguage,exactTag:false},sourceCode);
+  }
+  assert.deepEqual(mapExternalLanguage("nno",allLanguageCatalog),
+    {baseLanguage:"no",languageTag:"no",exactTag:false});
+  assert.equal(mapExternalLanguage("tam-LK",allLanguageCatalog).languageTag,"ta");
+  assert.equal(mapExternalLanguage("pt-BR",allLanguageCatalog),null,
+    "a regional tag absent from the catalog must not be invented");
+});
+
 test("license screening defaults to Public Domain and CC0 only", () => {
   assert.equal(classifyExternalLicense("Public Domain").status, "approved");
   assert.equal(classifyExternalLicense("CC0-1.0").status, "approved");

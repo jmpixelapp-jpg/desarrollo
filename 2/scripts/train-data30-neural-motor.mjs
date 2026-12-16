@@ -286,7 +286,7 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
   mlp:{embeddingSize,hiddenSize,contextLength,epochs,learningRate:0.025,maxSamples,
    perDocumentLimit,perLocaleSampleLimit,perLanguageSampleLimit,seed:30121501,
    balanceSourceFamilies:admittedExternalTraining.length>0,...(trainingOptions.mlp??{})},
-  transformer:{embeddingSize,hiddenSize,contextLength,epochs,learningRate:0.015,maxSamples,
+  transformer:{embeddingSize,hiddenSize,contextLength,epochs,learningRate:0.015,gradientClipNorm:1,maxSamples,
    perDocumentLimit,perLocaleSampleLimit,perLanguageSampleLimit,seed:30121502,
    balanceSourceFamilies:admittedExternalTraining.length>0,...(trainingOptions.transformer??{})},
   evaluation:{maxSamples:6000,perDocumentLimit:8,perLocaleSampleLimit:64,perLanguageSampleLimit:300,...(trainingOptions.evaluation??{})}

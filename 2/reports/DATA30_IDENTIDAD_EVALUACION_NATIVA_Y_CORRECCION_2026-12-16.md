@@ -153,3 +153,4 @@ Esta puerta no convierte etiquetas presentes en corpus en evidencia de aprendiza
 
 - Extensión de la PR #913: también se valida el split propio `test` antes de generar la identidad SHA-256. `assertData30NativeEvaluationCoverage` exige cobertura exacta de los 97 locales, rechaza filas fuera de `test` y registra documentos por locale en `ownedCorpus.heldOutEvaluationCoverage`. Así, la evaluación no puede parecer completa por tener simplemente 97 documentos concentrados en unos pocos idiomas.
 - Prueba adicional: cobertura held-out completa, locale ausente, locale inesperado y partición incorrecta. Commits de esta extensión: `720564de18829aa59d9ff16315218dfa2e7b31b7` (runner) y `19b50b40ca241835a2ddf56a35997bf104dbf7f0` (tests).
+- Regresión de integración añadida: verifica que la puerta held-out se ejecuta antes de calcular la huella de evaluación y que su recibo queda incluido en el informe agregado. Commit: `d8564b57dc8952a38dfd59f2b0720716c35b4a5a`.

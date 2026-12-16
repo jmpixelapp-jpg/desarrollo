@@ -36,7 +36,8 @@ function pageKey(edition, pageId, revisionId) {
  */
 export function admitNativeWikisourceTrainingRecords(input, manifest, {
   minimumCodePoints = 120,
-  targetTagsByLanguage = null
+  targetTagsByLanguage = null,
+  excludedTextQualityStatuses = ["unproofread-transcription"]
 } = {}) {
   invariant(manifest?.schemaVersion === "1.0.0" &&
     manifest.datasetId === WIKISOURCE_NATIVE_SOURCE_ID &&
@@ -48,6 +49,9 @@ export function admitNativeWikisourceTrainingRecords(input, manifest, {
   "el manifiesto debe conservar la declaración de revisión asistida por IA.");
   invariant(Number.isSafeInteger(minimumCodePoints) && minimumCodePoints >= 1,
     "minimumCodePoints inválido.");
+  invariant(Array.isArray(excludedTextQualityStatuses) &&
+    excludedTextQualityStatuses.every(status => typeof status === "string" && status.length > 0),
+    "excludedTextQualityStatuses debe ser una lista de estados no vacíos.");
 
   const specs = new Map();
   for (const [index, spec] of manifest.pages.entries()) {
@@ -77,7 +81,7 @@ export function admitNativeWikisourceTrainingRecords(input, manifest, {
   const seenPages = new Set();
   const seenText = new Set();
   const documents = [];
-  const rejected = { duplicateText: 0 };
+  const rejected = { duplicateText: 0, textQualityStatus: {} };
   const byLanguage = {};
   const byVariant = {};
   const textQualityStatusByAdmittedDocument = {};
@@ -136,6 +140,12 @@ export function admitNativeWikisourceTrainingRecords(input, manifest, {
         typeof vr.reviewedAt === "string" && isHttps(vr.evidenceUrl),
       "la variante regional carece de revisión específica del tag.");
     }
+    const qualityStatus = spec.sourceTextQualityStatus ?? "not-recorded";
+    if (excludedTextQualityStatuses.includes(qualityStatus)) {
+      rejected.textQualityStatus[qualityStatus] =
+        (rejected.textQualityStatus[qualityStatus] ?? 0) + 1;
+      continue;
+    }
     const textHash = sha256(row.text.normalize("NFC"));
     if (seenText.has(row.languageTag + ":" + textHash)) {
       rejected.duplicateText += 1;
@@ -160,7 +170,6 @@ export function admitNativeWikisourceTrainingRecords(input, manifest, {
     });
     byLanguage[row.baseLanguage] = (byLanguage[row.baseLanguage] ?? 0) + 1;
     byVariant[row.languageTag] = (byVariant[row.languageTag] ?? 0) + 1;
-    const qualityStatus = spec.sourceTextQualityStatus ?? "not-recorded";
     textQualityStatusByAdmittedDocument[qualityStatus] =
       (textQualityStatusByAdmittedDocument[qualityStatus] ?? 0) + 1;
   }
@@ -180,6 +189,8 @@ export function admitNativeWikisourceTrainingRecords(input, manifest, {
       byLanguage: Object.freeze(byLanguage),
       byVariant: Object.freeze(byVariant),
       textQualityStatusByAdmittedDocument: Object.freeze(textQualityStatusByAdmittedDocument),
+      excludedByTextQualityStatus: Object.freeze(rejected.textQualityStatus),
+      excludedTextQualityStatuses: Object.freeze([...excludedTextQualityStatuses]),
       duplicateTextRejected: rejected.duplicateText,
       split: "train-only",
       rawTextPublished: false

@@ -142,6 +142,43 @@ test("requires every observed task and language-variant cell to pass the weak-la
   assert.ok(failed.failures.some(message=>message.startsWith("memory [pt/pt-BR]: recall positivo cero")));
 });
 
+test("retains single-class variant cells in coverage and aggregate reconstruction without inventing balanced accuracy",()=>{
+  const oneClass=(label)=>({
+    examples:10,accuracy:0.8,
+    byLabel:{
+      [label]:{support:10,predicted:10,truePositive:8}
+    }
+  });
+  const rows=allTasks(metrics());
+  const cells=Object.fromEntries(NARRATIVE_NEURAL_QUALITY_GATE_TASKS.flatMap(task=>[
+    [task+"/es/es-ES",oneClass("signal-present")],
+    [task+"/pt/pt-BR",oneClass("signal-absent")]
+  ]));
+  const result=evaluateNarrativeNeuralWeakLabelQualityGate(rows,cells,["es/es-ES","pt/pt-BR"]);
+  assert.equal(result.passed,true);
+  assert.equal(result.languageVariantCellsEvaluated,0);
+  assert.equal(result.languageVariantCellsObserved,16);
+  assert.equal(result.languageVariantCellsSingleClass,16);
+});
+
+test("counts predicted minority labels in a single-gold-class cell when reconstructing aggregate confusion",()=>{
+  const rows=allTasks(metrics());
+  const cells=Object.fromEntries(NARRATIVE_NEURAL_QUALITY_GATE_TASKS.flatMap(task=>[
+    [task+"/es/es-ES",{examples:10,accuracy:0.8,byLabel:{
+      "signal-present":{support:10,predicted:8,truePositive:8},
+      "signal-absent":{support:0,predicted:2,truePositive:0}
+    }}],
+    [task+"/pt/pt-BR",{examples:10,accuracy:0.8,byLabel:{
+      "signal-present":{support:0,predicted:2,truePositive:0},
+      "signal-absent":{support:10,predicted:8,truePositive:8}
+    }}]
+  ]));
+  const result=evaluateNarrativeNeuralWeakLabelQualityGate(rows,cells,["es/es-ES","pt/pt-BR"]);
+  assert.equal(result.passed,true);
+  assert.equal(result.languageVariantCellsObserved,16);
+  assert.equal(result.languageVariantCellsSingleClass,16);
+});
+
 test("rejects malformed task-language-variant groups and empty cell coverage",()=>{
   const empty=evaluateNarrativeNeuralWeakLabelQualityGate(allTasks(metrics()),{},["es/es-ES","pt/pt-BR"]);
   assert.equal(empty.passed,false);

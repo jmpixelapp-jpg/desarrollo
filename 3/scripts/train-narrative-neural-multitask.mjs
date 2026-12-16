@@ -351,10 +351,18 @@ const memoryUnanswerableCoverageTotal=Object.values(memorySelectedUnanswerableQu
 const memoryVariantCoverageTotal=Object.values(memorySelectedQueriesByLanguageVariant).reduce((sum,count)=>sum+count,0);
 const memoryLanguagesMissingAnswerableCoverage=Object.entries(memorySelectedAnswerableQueriesByLanguage)
   .filter(([,count])=>count===0).map(([language])=>language);
+const memoryExpectedBaseLanguages=Object.keys(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE).sort();
+const memorySelectedBaseLanguages=Object.keys(memorySelectedAnswerableQueriesByLanguage).sort();
+const memoryExpectedLanguageVariantPairs=new Set(Object.entries(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE)
+  .flatMap(([language,variants])=>variants.map(variant=>language+"/"+variant)));
+const memorySelectedUnsupportedLanguageVariantPairs=Object.keys(memorySelectedQueriesByLanguageVariant)
+  .filter(pair=>!memoryExpectedLanguageVariantPairs.has(pair));
 if(memorySelectedPairExamples!==298||
    memorySelectedQueryIds.length!==new Set(memorySelectedQueryIds).size||
    memorySelectedLanguageCount!==30||
    Object.keys(memorySelectedAnswerableQueriesByLanguage).length!==30||
+   memorySelectedBaseLanguages.join("\\0")!==memoryExpectedBaseLanguages.join("\\0")||
+   memorySelectedUnsupportedLanguageVariantPairs.length!==0||
    memoryLanguagesMissingAnswerableCoverage.length!==0||
    memoryAnswerableCoverageTotal!==memoryTrainingTargetAnswerableQueries||
    memoryUnanswerableCoverageTotal!==memoryTrainingTargetUnanswerableQueries||

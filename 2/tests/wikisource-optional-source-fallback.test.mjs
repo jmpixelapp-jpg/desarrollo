@@ -2,11 +2,19 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { isOptionalWikisourceAvailabilityFailure } from "../scripts/wikisource-optional-source-fallback.mjs";
 
-test("permits fallback for explicit HTTP availability failures", () => {
-  for (const status of [404, 429, 500, 502, 503, 504]) {
+test("permits fallback only for transient HTTP availability failures", () => {
+  for (const status of [408, 425, 429, 500, 502, 503, 504, 599]) {
     assert.equal(isOptionalWikisourceAvailabilityFailure(Object.assign(
       new Error("Wikisource HTTP failure"), { status }
     )), true, "HTTP " + status);
+  }
+});
+
+test("does not skip pinned-page, access-control or malformed-request HTTP failures", () => {
+  for (const status of [400, 401, 403, 404, 405, 410, 422]) {
+    assert.equal(isOptionalWikisourceAvailabilityFailure(Object.assign(
+      new Error("Wikisource HTTP failure"), { status }
+    )), false, "HTTP " + status);
   }
 });
 

@@ -17,7 +17,7 @@ import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catal
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_MANIFEST = resolve(HERE, "../data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json");
-export const DEFAULT_REPORT = resolve(HERE, "../.private-training-corpus/wikisource-report.json");
+export const DEFAULT_REPORT = resolve(DEFAULT_PRIVATE_ROOT, "wikisource-report.json");
 const MAX_METADATA_BYTES = 4 * 1024 * 1024;
 const MAX_HTML_BYTES = 64 * 1024 * 1024;
 const EDITION_CODE = /^[a-z]{2,3}$/u;

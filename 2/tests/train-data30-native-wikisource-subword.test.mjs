@@ -1,10 +1,38 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { createData30NativeEvaluationIdentity, assertData30NativeOptimizerCoverage } from "../scripts/train-data30-native-wikisource-subword.mjs";
+import { createData30NativeEvaluationIdentity, assertData30NativeOptimizerCoverage, assertData30NativeTrainingInputCoverage } from "../scripts/train-data30-native-wikisource-subword.mjs";
 
 const runner = await readFile(new URL("../scripts/train-data30-native-wikisource-subword.mjs", import.meta.url), "utf8");
 const wrapper = await readFile(new URL("../scripts/train-wikisource-native-multisource.mjs", import.meta.url), "utf8");
+
+test("native training input preflight rejects missing and unexpected locales before optimization", () => {
+  const targets = {
+    packages: new Map([["en", {}], ["zh", {}]]),
+    targets: [
+      { baseLanguage: "en", languageTag: "en" },
+      { baseLanguage: "en", languageTag: "en-GB" },
+      { baseLanguage: "zh", languageTag: "zh" }
+    ]
+  };
+  const rows = [
+    { language: "en", variant: "en", text: "English training text.", split: "train" },
+    { language: "en", variant: "en-GB", text: "British English training text.", split: "train" },
+    { language: "zh", variant: "zh", text: "中文训练文本。", split: "train" }
+  ];
+  const receipt = assertData30NativeTrainingInputCoverage(rows, targets);
+  assert.equal(receipt.baseLanguagesPresent, 2);
+  assert.equal(receipt.targetLocalesPresent, 3);
+  assert.equal(receipt.documentsByLocale["en/en-GB"], 1);
+  assert.throws(() => assertData30NativeTrainingInputCoverage(rows.slice(0, 2), targets),
+    /no cubre exactamente los locales.*zh\/zh/u);
+  assert.throws(() => assertData30NativeTrainingInputCoverage([
+    ...rows, { language: "en", variant: "en-AU", text: "Unexpected locale.", split: "train" }
+  ], targets), /inesperados: en\/en-AU/u);
+  assert.throws(() => assertData30NativeTrainingInputCoverage([
+    ...rows, { language: "en", variant: "en", text: "Not train.", split: "test" }
+  ], targets), /partición train válida/u);
+});
 
 test("native optimizer coverage requires consumed samples for every catalog language and locale", () => {
   const targets = {

@@ -57,6 +57,34 @@ export function createData30NativeEvaluationIdentity(rows) {
 
 const invariant = (value, message) => { if (!value) throw new Error("DATA-30 native multi-source feed: " + message); };
 
+export function assertData30NativeTrainingInputCoverage(rows, targets) {
+  invariant(Array.isArray(rows) && targets && targets.packages instanceof Map &&
+    Array.isArray(targets.targets),
+  "el feed de entrenamiento o el catálogo DATA-30 no es válido.");
+  const expected = targets.targets.map(target => target.baseLanguage + "/" + target.languageTag).sort();
+  const counts = new Map();
+  for (const row of rows) {
+    invariant(row && typeof row.language === "string" && typeof row.variant === "string" &&
+      typeof row.text === "string" && row.text.trim().length > 0 && row.split === "train",
+    "el feed contiene una fila sin idioma, variante, texto o partición train válida.");
+    const locale = row.language + "/" + row.variant;
+    counts.set(locale, (counts.get(locale) ?? 0) + 1);
+  }
+  const observed = [...counts.keys()].sort();
+  const missing = expected.filter(locale => !counts.has(locale));
+  const unexpected = observed.filter(locale => !expected.includes(locale));
+  invariant(missing.length === 0 && unexpected.length === 0,
+    "el corpus de entrada no cubre exactamente los locales del catálogo (" + expected.length + "); faltan: " +
+    (missing.join(", ") || "ninguno") + "; inesperados: " + (unexpected.join(", ") || "ninguno") + ".");
+  return Object.freeze({
+    baseLanguagesPresent: new Set(rows.map(row => row.language)).size,
+    targetLocalesPresent: observed.length,
+    expectedBaseLanguages: targets.packages.size,
+    expectedTargetLocales: expected.length,
+    documentsByLocale: Object.freeze(Object.fromEntries([...counts].sort((a, b) => a[0].localeCompare(b[0]))))
+  });
+}
+
 export function assertData30NativeOptimizerCoverage(model, targets, modelName = "optimizador") {
   invariant(model && model.training && targets && targets.packages instanceof Map &&
     Array.isArray(targets.targets),
@@ -263,6 +291,7 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     "ninguna fuente externa autorizada produjo documentos para el optimizador.");
   invariant(new Set(train.map(row => row.documentId)).size === train.length,
     "hay identificadores de documento duplicados entre fuentes.");
+  const trainingInputCoverage = assertData30NativeTrainingInputCoverage(train, targets);
 
   const tokenizer = trainMultilingualSubwordTokenizer(train, {
     maxVocabulary: 768, maxMergeOperations: 128, minPairFrequency: 2,
@@ -412,6 +441,7 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     ownedCorpus: { trainDocuments: ownedTrain.length, heldOutDocuments: ownedTest.length,
       humanAuthored: false, goldEvaluation: false },
     combinedTrainingInputDocuments: train.length,
+    trainingInputCoverage,
     optimizerConsumption: {
       mlp: { samples: mlp.training.samples, samplesBySource: mlp.training.samplesBySource,
         samplesBySourceFamily: mlp.training.samplesBySourceFamily,

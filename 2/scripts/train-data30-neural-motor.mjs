@@ -219,7 +219,7 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
  const transformer=trainNeuralSubwordTransformer(tokenizer,train,{...opts.transformer,encodedDocuments:encodedTrainingDocuments,
   checkpointId:transformerEpochCheckpointId,resumeCheckpoint:store.load(transformerEpochCheckpointId),
   onEpochCheckpoint:checkpoint=>store.save(transformerEpochCheckpointId,checkpoint)});
- invariant(transformer.training.gradientClipNorm===opts.transformer.gradientClipNorm&&
+ invariant(transformer.training.gradientClipNorm===(opts.transformer.gradientClipNorm??1)&&
   transformer.training.gradientNormByEpoch.length===transformer.training.completedEpochs&&
   transformer.training.clippedStepsByEpoch.length===transformer.training.completedEpochs&&
   transformer.training.gradientNormByEpoch.every(item=>item===null||

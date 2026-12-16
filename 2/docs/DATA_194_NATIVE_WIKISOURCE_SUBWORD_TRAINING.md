@@ -106,3 +106,17 @@ Para permitir esta prueba hermética, el entrypoint exportado acepta ahora una d
 ## Consumo por idioma/variante y fuente
 
 El recibo `optimizerConsumption.mlp.samplesByLocaleAndSource` y su equivalente Transformer exponen el número de muestras realmente seleccionadas por el optimizador para cada clave `idioma/variante|fuente`. Esto permite distinguir que una fuente haya sido consumida en conjunto de que haya aportado muestras a un idioma concreto. La prueba hermética de Tatoeba exige que ambos optimizadores consuman muestras de cada uno de los cuatro idiomas del fixture (inglés, mandarín, bengalí y tamil). Estos contadores son muestras de entrenamiento, no documentos ni pruebas de cobertura de variantes regionales.
+
+
+## Prueba de consumo simultáneo multifuente (16-12-2026)
+
+Se amplió la integración hermética del entrenador para invocar el mismo runner BPE nativo con dos feeds externos preparados a la vez: Tatoeba CC0 (192 filas deterministas en inglés, mandarín, bengalí y tamil) y un registro Wikisource de fixture con pin, revisión, licencia de transcripción, derechos, NFC y SHA-256 verificados por el intake. IndicCorpV2 se desactiva de forma explícita en esta prueba para comprobar la ruta de continuidad con dos fuentes alternativas.
+
+La prueba exige, por separado en MLP y Transformer:
+- consumo no nulo de tatoeba-cc0 y wikimedia-wikisource;
+- muestras de Tatoeba en los cuatro idiomas del fixture;
+- muestras Wikisource en cs/cs;
+- evaluación held-out exclusivamente con documentos propios y cobertura estructural de 30 idiomas/97 tags;
+- recibo persistido y ausencia de afirmaciones de comprensión o preparación para producción.
+
+Esta prueba es determinista y no descarga textos externos; el registro Wikisource es un fixture de integración, no una nueva adquisición. **No reemplaza** la ejecución con el manifiesto público pinneado ni demuestra consumo de un snapshot real de Tatoeba/Wikisource. La evidencia de entrenamiento real debe proceder de un recibo privado de la ejecución oficial.

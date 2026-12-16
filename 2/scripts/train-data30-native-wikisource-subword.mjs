@@ -56,6 +56,20 @@ export function createData30NativeEvaluationIdentity(rows) {
   });
 }
 
+/**
+ * CLI continuation target. Checkpoints store the completed epoch count, so
+ * increasing this value resumes from the saved epoch instead of restarting.
+ * Keep the default conservative; CI/operators can explicitly request epochs 1-4.
+ */
+export function resolveData30NativeTrainingOptionsFromEnvironment(env = process.env) {
+  const raw = env.DATA30_NATIVE_TARGET_EPOCHS;
+  if (raw === undefined || raw === null || raw === "") return Object.freeze({ model: Object.freeze({ epochs: 2 }) });
+  if (typeof raw !== "string" || !/^[1-4]$/u.test(raw)) {
+    throw new RangeError("DATA30_NATIVE_TARGET_EPOCHS debe ser un entero entre 1 y 4.");
+  }
+  return Object.freeze({ model: Object.freeze({ epochs: Number(raw) }) });
+}
+
 const invariant = (value, message) => { if (!value) throw new Error("DATA-30 native multi-source feed: " + message); };
 
 export function assertData30NativeEvaluationCoverage(rows, targets) {
@@ -719,7 +733,8 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
 }
 
 async function main() {
-  const result = await runData30NativeWikisourceTraining();
+  const trainingOptions = resolveData30NativeTrainingOptionsFromEnvironment();
+  const result = await runData30NativeWikisourceTraining({ trainingOptions });
   process.stdout.write(JSON.stringify({ outputDirectory: result.outputDirectory,
     status: result.report.status, source: result.report.source, additionalSources: result.report.additionalSources,
     optimizerConsumption: result.report.optimizerConsumption,

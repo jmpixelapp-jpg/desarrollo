@@ -203,34 +203,21 @@ export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument
           // NaN; leave this task neutral and use the stable tie-breaker.
           if (totalPoolSpans > 0) {
             const prevalence = totalPositive[task] / totalPoolSpans;
-            if (calibrationWorkTarget[task] === 1 && selectedPositiveWorks[task] === 0 && counts[task] > 0) {
-              // When only one positive work can enter calibration, choose it
-              // against the expected *final paragraph prevalence*, accounting
-              // for the remaining slots being filled from task-negative works.
-              // This avoids preferring a one-paragraph hit when a multi-paragraph
-              // work gives a closer final calibration ratio.
-              const remainingSlots = totalCalibration - selected.size - 1;
-              const negativeCandidates = pool.filter(candidate =>
-                !selected.has(candidate.documentId) && candidate.documentId !== document.documentId &&
-                spanCounts.get(candidate.documentId)![task] === 0);
-              const meanNegativeSpans = negativeCandidates.length
-                ? negativeCandidates.reduce((sum, candidate) => sum + area2WeakLabelSpans(candidate).length, 0) / negativeCandidates.length
-                : 1;
-              const projectedSpans = nextSpanCount + remainingSlots * meanNegativeSpans;
-              const projectedPrevalence = projectedSpans > 0
-                ? (selectedPositive[task] + counts[task]) / projectedSpans : 0;
-              score -= Math.abs(projectedPrevalence - prevalence) * 10;
-            } else {
+            const singleWorkSupportPending = calibrationWorkTarget[task] === 1 &&
+              selectedPositiveWorks[task] === 0 && counts[task] > 0;
+            if (!singleWorkSupportPending) {
               const beforeError = Math.abs(selectedPositive[task] - prevalence * selectedCalibrationSpans);
               const afterError = Math.abs(selectedPositive[task] + counts[task] - prevalence * nextSpanCount);
               score += (beforeError - afterError) / Math.sqrt(Math.max(1, totalPositive[task]));
             }
           }
           if (calibrationWorkTarget[task] > selectedPositiveWorks[task] && counts[task] > 0) {
-            // Calibration support is a minimum coverage constraint, not a
-            // weak tie-breaker: satisfy available rare-task work targets before
-            // optimizing the residual prevalence drift.
-            score += 2;
+            // Meet sparse calibration support with the smallest positive work
+            // first. This keeps one multi-paragraph source from dominating the
+            // paragraph-level prevalence of a small calibration partition.
+            score += calibrationWorkTarget[task] === 1
+              ? 2 - counts[task] * 10
+              : 2;
           }
         }
         const tie = stableSplitRank(plan.key + ":calibration:" + document.sourceId);

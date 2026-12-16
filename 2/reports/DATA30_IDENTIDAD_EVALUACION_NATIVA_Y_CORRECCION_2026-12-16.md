@@ -32,6 +32,10 @@ En el SHA anterior de la rama:
 
 La corrección está registrada, pero aún no hay una ejecución de CI confirmada para el nuevo commit. No se declara validada hasta que las Actions vuelvan a ejecutar y pasar la suite completa.
 
+## Endurecimiento adicional del comparador
+
+Se añadieron pruebas de regresión en `2/tests/compare-data30-neural-runs.test.mjs` para garantizar que el comparador rechaza: (1) informes con la misma huella pero distinto número de documentos reservados; (2) recibos externos cuyos totales de documentos no cuadran con la suma por fuente; y (3) fuentes externas marcadas indebidamente como usadas en evaluación. Commit: `9e0e3191327394af6b6edaa2c28e9756b183a059`. Estas son pruebas añadidas al repositorio; su ejecución queda pendiente de CI.
+
 ## Límites y estado real
 
 Este cambio aporta trazabilidad y comparación experimental reproducible; no demuestra por sí solo adquisición efectiva de corpus externos, entrenamiento con corpus públicos, comprensión lingüística, cobertura efectiva de 97 variantes ni aptitud de producción. No se publican textos de corpus ni checkpoints privados. El entrenamiento real y sus recibos deben ejecutarse y verificarse por separado.

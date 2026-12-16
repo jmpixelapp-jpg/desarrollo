@@ -118,3 +118,28 @@ test("accepts the exact minimum 1.5x positive-precision enrichment boundary",()=
   const result=evaluateNarrativeNeuralWeakLabelQualityGate(rows);
   assert.equal(result.passed,true);
 });
+
+function allTaskLanguageVariantCells(value) {
+  return Object.fromEntries(NARRATIVE_NEURAL_QUALITY_GATE_TASKS.flatMap(task=>
+    ["es-ES","pt-BR"].map(pair=>[task+"/"+pair,value])));
+}
+
+test("requires every observed task and language-variant cell to pass the weak-label gate",()=>{
+  const result=evaluateNarrativeNeuralWeakLabelQualityGate(
+    allTasks(metrics()),allTaskLanguageVariantCells(metrics()));
+  assert.equal(result.passed,true);
+  assert.equal(result.languageVariantCellsEvaluated,16);
+  const rows=allTaskLanguageVariantCells(metrics());
+  rows["memory/pt-BR"]=metrics({positiveTruePositive:0,negativeTruePositive:10});
+  const failed=evaluateNarrativeNeuralWeakLabelQualityGate(allTasks(metrics()),rows);
+  assert.equal(failed.passed,false);
+  assert.ok(failed.failures.some(message=>message.startsWith("memory [pt-BR]: recall positivo cero")));
+});
+
+test("rejects malformed task-language-variant groups and empty cell coverage",()=>{
+  const empty=evaluateNarrativeNeuralWeakLabelQualityGate(allTasks(metrics()),{});
+  assert.equal(empty.passed,false);
+  const malformed=evaluateNarrativeNeuralWeakLabelQualityGate(allTasks(metrics()),{"unknown/es-ES":metrics()});
+  assert.equal(malformed.passed,false);
+  assert.ok(malformed.failures.some(message=>message.includes("Grupo tarea/idioma-variante inválido")));
+});

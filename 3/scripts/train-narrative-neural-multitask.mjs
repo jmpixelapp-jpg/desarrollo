@@ -525,10 +525,10 @@ const report={
   trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*Math.max(0,totalCandidateEpochs-selected.config.epochs),
     memoryAdapterEstimatedOperations:memoryAdapterComputeBudget.totalEstimatedMultiplyAccumulateOperations,
     combinedEstimatedOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs+
-      trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs+
+      trainingForModel.length*selected.config.maxTokens*16*(24+16)*Math.max(0,totalCandidateEpochs-selected.config.epochs)+
       memoryAdapterComputeBudget.totalEstimatedMultiplyAccumulateOperations,
     combinedWithinBudget:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs+
-      trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs+
+      trainingForModel.length*selected.config.maxTokens*16*(24+16)*Math.max(0,totalCandidateEpochs-selected.config.epochs)+
       memoryAdapterComputeBudget.totalEstimatedMultiplyAccumulateOperations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
     maxTokens:selected.config.maxTokens,candidateCount:candidates.length,candidateEpochs:candidates.map(candidate=>candidate.config.epochs),candidateTrainingProfiles:candidates.map(candidate=>({classLossWeightExponent:candidate.config.classLossWeightExponent,priorContextSamplingStrategy:candidate.config.priorContextSamplingStrategy})),classLossWeightExponentComparison:"0.75-vs-1.0-same-seed-data-splits-epochs-and-recent-tail-context",contextSamplingComparison:"recent-tail-v1-vs-global-plus-recent-v2-at-exponent-0.75",windowPolicy:"preserve-current-paragraph-where-possible-and-reserve-up-to-one-third-of-content-window-for-prior-context"},
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,

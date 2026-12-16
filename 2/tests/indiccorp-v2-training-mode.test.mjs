@@ -55,6 +55,10 @@ test("standalone IndicCorpV2 command is wired and its runner parses", async () =
   assert.match(runnerSource, /family-balanced-external-feed-v1\.1/u);
   assert.match(runnerSource, /round-robin-by-base-language-family-with-available-sample-cap-v6/u);
   assert.match(runnerSource, /immutable-commit-path-blob-sha1-size-sha256;tree-sha-pinned-provenance/u);
+  assert.match(runnerSource, /DATA30_INDICCORP_ARTIFACT_DIR/u);
+  assert.match(runnerSource, /DATA30_NEURAL_CHECKPOINT_DIR: checkpointDirectory/u);
+  assert.match(runnerSource, /if \(!retainedDirectory\)/u);
+  assert.match(runnerSource, /artifactsRetained: Boolean\(retainedDirectory\)/u);
   const syntax = spawnSync(process.execPath, ["--check", runnerPath], {
     cwd: projectRoot,
     encoding: "utf8"

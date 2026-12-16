@@ -143,7 +143,9 @@ export function trainNarrativeNeuralJointMemory(
   for(const record of records){
     invariant(record&&typeof record==="object"&&typeof record.queryId==="string"&&record.queryId.length>0&&
       typeof record.workId==="string"&&record.workId.length>0&&["train","calibration","test"].includes(record.split)&&
-      typeof record.query?.text==="string"&&record.query.text.trim().length>0&&Array.isArray(record.fragments)&&record.fragments.length>=2,
+      typeof record.query?.text==="string"&&record.query.text.trim().length>0&&
+      Number.isSafeInteger(record.query.sequenceIndex)&&record.query.sequenceIndex>=0&&
+      Array.isArray(record.fragments)&&record.fragments.length>=2,
       "Consulta de memoria inválida.");
     invariant(!queryIds.has(record.queryId),"ID de consulta duplicado.");queryIds.add(record.queryId);
     const previous=workSplits.get(record.workId);
@@ -162,11 +164,19 @@ export function trainNarrativeNeuralJointMemory(
       "Los datos sintéticos requieren opt-in explícito en recuperación y codificador.");
     if(record.annotation.status==="weak-label")invariant(typeof record.annotation.ruleId==="string"&&record.annotation.ruleId.trim().length>0,
       "La supervisión débil externa requiere opt-in explícito y regla trazable.");
-    invariant(record.fragments.every((fragment:NarrativeNeuralMemoryFragment)=>typeof fragment.text==="string"&&fragment.text.trim().length>0&&
-      typeof fragment.answer==="boolean"&&fragment.candidate===true&&typeof fragment.evidenceId==="string"&&fragment.evidenceId.length>0&&
+    invariant(record.fragments.every((fragment:NarrativeNeuralMemoryFragment)=>typeof fragment.fragmentId==="string"&&fragment.fragmentId.trim().length>0&&
+      typeof fragment.text==="string"&&fragment.text.trim().length>0&&
+      Number.isSafeInteger(fragment.sequenceIndex)&&fragment.sequenceIndex>=0&&
+      typeof fragment.answer==="boolean"&&fragment.candidate===true&&typeof fragment.evidenceId==="string"&&fragment.evidenceId.trim().length>0&&
       (fragment.sourceWorkId===undefined||(typeof fragment.sourceWorkId==="string"&&fragment.sourceWorkId.length>0))&&
       (fragment.sourceSplit===undefined||fragment.sourceSplit===record.split)),
       "Fragmentos de memoria inválidos o distractor fuera de su partición.");
+    invariant(new Set(record.fragments.map(fragment=>fragment.fragmentId)).size===record.fragments.length&&
+      new Set(record.fragments.map(fragment=>fragment.evidenceId)).size===record.fragments.length,
+      "Los IDs de fragmento y evidencia deben ser únicos dentro de cada consulta.");
+    invariant(record.fragments.every(fragment=>(fragment.sourceWorkId??record.workId)!==record.workId||
+      fragment.sequenceIndex<record.query.sequenceIndex),
+      "La evidencia de la misma obra debe preceder temporalmente a la consulta.");
     invariant(record.fragments.filter((fragment:NarrativeNeuralMemoryFragment)=>fragment.answer).length<=1,"Una consulta no puede tener más de una respuesta positiva.");
     for(const fragment of record.fragments){
       const sourceWorkId=fragment.sourceWorkId??record.workId;

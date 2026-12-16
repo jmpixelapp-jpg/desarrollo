@@ -117,6 +117,10 @@ jobs:
               report.optimizer.temporalStateGradientNormByLag["lag-16-plus"].tokens <= 0 ||
               !Number.isFinite(report.optimizer.temporalStateGradientNormByLag["lag-16-plus"].relativeToLagZero) ||
               report.optimizer.temporalStateGradientNormByLag["lag-16-plus"].relativeToLagZero <= 0.001 ||
+              !Number.isSafeInteger(report.optimizer.temporalGradientNormByLag?.["lag-16-plus"]?.tokens) ||
+              report.optimizer.temporalGradientNormByLag["lag-16-plus"].tokens <= 0 ||
+              !Number.isFinite(report.optimizer.temporalGradientNormByLag["lag-16-plus"].relativeToLagZero) ||
+              report.optimizer.temporalGradientNormByLag["lag-16-plus"].relativeToLagZero <= 0 ||
               report.optimizer.gradientClipNorm !== 1000 ||
               report.optimizer.gradientClippedSteps < 0 ||
               report.optimizer.gradientClippedSteps > report.optimizer.trainingSteps ||

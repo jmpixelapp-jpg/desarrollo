@@ -216,3 +216,10 @@ Se detectó una brecha en la puerta de integridad: el validador conciliaba los c
 - Se añadió una regresión que elimina ambos mapas de familia y comprueba que el Transformer no puede pasar la puerta. Se conserva también la prueba de recibo parcialmente ausente.
 - Commits de código y prueba: `8f2440badbebdb8e80d3b833e4210024f6309e3f` y `3bee42ded43f38710ce288de74f5d20f4076a4cc`.
 - Pendiente de CI en el HEAD actualizado de PR #915. No se afirma entrenamiento público, mejora lingüística ni comprensión.
+
+
+## Rechazo de recibos de cobertura con contadores inválidos — 2026-12-16
+
+Se encontró que `assertData30NativeOptimizerCoverage` filtraba los contadores inválidos antes de comparar las claves. Esto hacía que entradas extra con valor cero o negativo desaparecieran del análisis en lugar de invalidar el recibo. Ahora ambos mapas (`samplesByLanguage` y `samplesByLocale`) deben ser objetos válidos y cada clave debe tener un entero seguro estrictamente positivo; no se descartan silenciosamente valores inválidos. Se añadieron regresiones para locale extra con cero, idioma con cero y mapa de locales de tipo incorrecto.
+
+Este endurecimiento no cambia los datos de entrenamiento ni afirma mejor calidad lingüística; impide que un recibo malformado sea aceptado como cobertura válida. Pendiente de CI sobre el HEAD actualizado de PR #915. Cambios exclusivamente dentro de `2/`.

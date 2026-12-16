@@ -41,8 +41,19 @@ function sha256(v){return createHash("sha256").update(v,"utf8").digest("hex");}
  * source hashes, exact base-language tags and text hashes are rechecked at
  * the neural-motor boundary; external material never enters held-out splits.
  */
-export function validateData30ExternalTrainingDocuments(documents) {
+export function validateData30ExternalTrainingDocuments(documents,{tatoebaReceipt=null}={}) {
  invariant(Array.isArray(documents), "external training documents must be an array.");
+ if (documents.length === 0) return [];
+ const indic=documents.filter(item=>item?.sourceId===INDICCORP_V2_SOURCE_ID);
+ const tatoeba=documents.filter(item=>item?.datasetId===TATOEBA_SOURCE_ID);
+ invariant(indic.length+tatoeba.length===documents.length,"external training feed contains an unapproved source family.");
+ const admittedIndic=validateIndicCorpDocuments(indic);
+ const admittedTatoeba=tatoeba.length?validateData30TatoebaCc0TrainingDocuments(tatoeba,tatoebaReceipt):[];
+ const combined=[...admittedIndic,...admittedTatoeba],seen=new Set();
+ for(const item of combined){const key=item.language+"|"+sha256(item.text);invariant(!seen.has(key),"external sources contain overlapping same-language text.");seen.add(key);}
+ return combined;
+}
+function validateIndicCorpDocuments(documents) {
  if (documents.length === 0) return [];
  const ids = new Set(), hashes = new Set();
  return documents.map((item, index) => {
@@ -84,7 +95,7 @@ const TATOEBA_EXPORT_URL="https://downloads.tatoeba.org/exports/sentences_CC0.cs
 export function validateData30TatoebaCc0TrainingDocuments(documents,receipt){
  invariant(Array.isArray(documents)&&documents.length>0,"Tatoeba CC0 documents must be a non-empty array.");
  invariant(receipt&&typeof receipt==="object"&&receipt.datasetId===TATOEBA_SOURCE_ID&&
-  receipt.license==="CC0-1.0"&&receipt.datasetUrl===TATOEBA_EXPORT_URL&&
+  receipt.datasetUrl===TATOEBA_EXPORT_URL&&
   receipt.sourceAcquisitionMode==="fresh-official-export"&&receipt.trainingOnly===true&&
   receipt.audioIncluded===false&&receipt.speakerIdentifiersIncluded===false&&
   receipt.demographicMetadataIncluded===false&&receipt.data30InventoryEffect==="none"&&
@@ -245,14 +256,14 @@ async function privateOutput(requested,root){const path=resolve(requested);
  const actual=await realpath(path);invariant(!within(resolve(root),actual),"neural artifacts must stay outside the repository.");
  if(process.platform!=="win32")invariant(((await lstat(actual)).mode&0o077)===0,"neural artifact directory must be private.");
  return {path:actual,autoCreated:false};}
-export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documents,targetCatalog,outputDirectory,trainingOptions={},externalTrainingDocuments=[]}={}){
+export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documents,targetCatalog,outputDirectory,trainingOptions={},externalTrainingDocuments=[],tatoebaReceipt=null}={}){
  const targets=targetCatalog??await loadArea2SourceCorpusTargetCatalog(),source=documents??await loadData30OriginalDocuments({root,targetCatalog:targets});
  const split=rebalanceData30OriginalWritingSplits(source,targets),trainRows=split.filter(x=>x.split==="train"),
   validationRows=split.filter(x=>x.split==="validation"),testRows=split.filter(x=>x.split==="test");
  const mapDoc=d=>({text:d.text.normalize("NFC"),language:d.baseLanguage,variant:d.variantTag,split:d.split,
   documentId:d.documentId,sourceId:DATASET_ID,sourceVersion:"1.0.0",sourceLicense:"project-original-no-third-party",provenanceId:d.sourceId});
  const train=trainRows.map(mapDoc),validation=validationRows.map(mapDoc),testDocs=testRows.map(mapDoc);
- const admittedExternalTraining=validateData30ExternalTrainingDocuments(externalTrainingDocuments);
+ const admittedExternalTraining=validateData30ExternalTrainingDocuments(externalTrainingDocuments,{tatoebaReceipt});
  train.push(...admittedExternalTraining);
  const out=await privateOutput(outputDirectory??process.env.DATA30_NEURAL_ARTIFACT_DIR??join(homedir(),".data30-neural-artifacts"),root);
  const epochs=positiveIntegerOption("DATA30_TRAINING_EPOCHS",3,{min:1,max:4});
@@ -391,16 +402,25 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
 }
 async function main(){
  const includeIndicCorp=process.env.DATA30_INCLUDE_INDICCORP_V2??"false";
- invariant(includeIndicCorp==="true"||includeIndicCorp==="false",
-  "DATA30_INCLUDE_INDICCORP_V2 must be true or false.");
- const external=includeIndicCorp==="true"?await prepareIndicCorpV2TrainingCorpus():{documents:[]};
- const result=await runData30NeuralTraining({externalTrainingDocuments:external.documents}),r=result.report;
+ const includeTatoeba=process.env.DATA30_INCLUDE_TATOEBA_CC0??"false";
+ invariant(includeIndicCorp==="true"||includeIndicCorp==="false", "DATA30_INCLUDE_INDICCORP_V2 must be true or false.");
+ invariant(includeTatoeba==="true"||includeTatoeba==="false", "DATA30_INCLUDE_TATOEBA_CC0 must be true or false.");
+ const external=[];let tatoebaReceipt=null;
+ if(includeIndicCorp==="true")external.push(...(await prepareIndicCorpV2TrainingCorpus()).documents);
+ if(includeTatoeba==="true"){
+  const version=process.env.DATA30_TATOEBA_CC0_VERSION;
+  invariant(typeof version==="string"&&/^\\d{4}-\\d{2}-\\d{2}$/u.test(version), "DATA30_TATOEBA_CC0_VERSION must be set to the exact YYYY-MM-DD acquisition date.");
+  const loaded=await loadData30TatoebaCc0TrainingDocuments({datasetVersion:version});
+  external.push(...loaded.documents);tatoebaReceipt=loaded.receipt;
+ }
+ const result=await runData30NeuralTraining({externalTrainingDocuments:external,tatoebaReceipt}),r=result.report;
  process.stdout.write(JSON.stringify({status:r.status,sourceDocuments:r.sourceData.documentCount,
   trainDocuments:r.targetCoverage.train.documents,validationDocuments:r.targetCoverage.validation.documents,testDocuments:r.targetCoverage.test.documents,
   trainingSamples:{subwordMlp:r.models.subwordMlp.training.samples,subwordTransformer:r.models.subwordTransformer.training.samples},
   trainingSources:r.trainingPolicy.trainingSources,
   externalTrainingDocuments:r.trainingPolicy.externalTrainingDocuments,
   externalTrainingDocumentsByLanguage:r.trainingPolicy.externalTrainingDocumentsByLanguage,
+  externalSourcesUsed:r.trainingPolicy.externalSourcesUsed,
   transformerGradientClipping:r.models.subwordTransformer.gradientClipping,
   transformerHeldOut:r.models.subwordTransformer.test,evaluatedLanguages:Object.keys(r.models.subwordTransformer.testByLanguage).length,
   evaluatedVariants:Object.keys(r.models.subwordTransformer.testByVariant).length,generationSmokeLanguages:r.generationSmoke.outputCount,

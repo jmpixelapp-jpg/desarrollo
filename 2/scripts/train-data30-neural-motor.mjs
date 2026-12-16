@@ -222,10 +222,10 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
  invariant(transformer.training.gradientClipNorm===opts.transformer.gradientClipNorm&&
   transformer.training.gradientNormByEpoch.length===transformer.training.completedEpochs&&
   transformer.training.clippedStepsByEpoch.length===transformer.training.completedEpochs&&
-  transformer.training.gradientNormByEpoch.every(item=>Number.isFinite(item.mean)&&
-   Number.isFinite(item.maximum)&&item.maximum>=item.mean)&&
-  transformer.training.clippedStepsByEpoch.every(count=>Number.isSafeInteger(count)&&
-   count>=0&&count<=transformer.training.samples),
+  transformer.training.gradientNormByEpoch.every(item=>item===null||
+   (Number.isFinite(item.mean)&&Number.isFinite(item.maximum)&&item.maximum>=item.mean))&&
+  transformer.training.clippedStepsByEpoch.every(count=>count===null||
+   (Number.isSafeInteger(count)&&count>=0&&count<=transformer.training.samples)),
   "Transformer gradient-clipping telemetry is incomplete or invalid.");
  const validationOptions={...opts.evaluation,encodedDocuments:encodedValidationDocuments};
  const testOptions={...opts.evaluation,encodedDocuments:encodedTestDocuments};
@@ -298,7 +298,8 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
     gradientClipping:{maximumNorm:transformer.training.gradientClipNorm,
      gradientNormByEpoch:transformer.training.gradientNormByEpoch,
      clippedStepsByEpoch:transformer.training.clippedStepsByEpoch,
-     totalClippedSteps:transformer.training.clippedStepsByEpoch.reduce((sum,count)=>sum+count,0)},
+     totalClippedSteps:transformer.training.clippedStepsByEpoch.reduce((sum,count)=>sum+(count??0),0),
+     epochsWithoutHistoricalTelemetry:transformer.training.clippedStepsByEpoch.filter(count=>count===null).length},
     validation:summarizeMetric(trVal),test:summarizeMetric(trTest),
     testByLanguage:Object.fromEntries(Object.entries(byLang).map(([k,v])=>[k,summarizeMetric(v)])),
     testByVariant:Object.fromEntries(Object.entries(byVariant).map(([k,v])=>[k,summarizeMetric(v)])),

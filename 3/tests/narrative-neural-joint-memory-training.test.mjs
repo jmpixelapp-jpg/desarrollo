@@ -451,7 +451,11 @@ test("memory pair training applies a bounded positive-class weight and rejects i
   const result=baseEncoder().trainMemoryPairAdapter(pairs,{
     epochs:1,seed:301218,positiveClassWeight:3
   });
+  const unweighted=baseEncoder().trainMemoryPairAdapter(pairs,{
+    epochs:1,seed:301218,positiveClassWeight:1
+  });
   assert.equal(result.report.positiveClassWeight,3);
+  assert.notDeepEqual(result.retrievalHead.weights,unweighted.retrievalHead.weights);
   assert.ok(Number.isFinite(result.report.finalLoss));
   assert.throws(()=>baseEncoder().trainMemoryPairAdapter(pairs,{
     epochs:1,positiveClassWeight:0

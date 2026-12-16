@@ -4,7 +4,7 @@ Este procedimiento compara un checkpoint COMPRENSIÓN-30 con anotaciones humanas
 
 ## 1. Preparar el entorno privado
 
-Usa Node.js 22.13 o posterior. Mantén el checkpoint, el JSONL de anotaciones y el informe fuera del repositorio. En sistemas POSIX, el directorio debe tener permisos `0700` y los archivos `0600`; no se admiten enlaces simbólicos ni rutas dentro del repositorio.
+Usa Node.js 22.13 o posterior. Mantén el checkpoint, el JSONL de anotaciones y el informe fuera del repositorio. En sistemas POSIX, el directorio debe tener permisos `0700` y los archivos `0600`; no se admiten enlaces simbólicos, archivos con enlaces duros ni rutas dentro del repositorio. El CLI abre checkpoints y corpus mediante descriptores de archivo verificados y comprueba que el informe no comparta inode con otro archivo antes de truncarlo.
 
 El directorio privado debe contener el checkpoint con este nombre exacto:
 

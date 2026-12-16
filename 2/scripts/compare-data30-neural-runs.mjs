@@ -65,9 +65,12 @@ function validateReport(report,label) {
         }
         return sum + count;
       },0);
-      if (consumedTotal !== modelReceipt.samples ||
-          external.sources.some(source => !Number.isSafeInteger(bySource[source.sourceId]) ||
-            bySource[source.sourceId] < 1)) {
+      if (consumedTotal !== modelReceipt.samples) {
+        fail(label + " " + modelName.toUpperCase() +
+          " source-consumption receipt totals do not equal optimizer samples.");
+      }
+      if (external.sources.some(source => !Number.isSafeInteger(bySource[source.sourceId]) ||
+          bySource[source.sourceId] < 1)) {
         fail(label + " external sources were admitted but not demonstrably consumed by " +
           modelName.toUpperCase() + ".");
       }

@@ -91,6 +91,7 @@ export function evaluateNarrativeNeuralWeakLabelQualityGate(
   const failures: string[] = [];
   let tasksEvaluated = 0;
   let languageVariantCellsEvaluated = 0;
+  const examplesByTaskLanguageVariant = new Map<string, number>();
   if (!byTask || typeof byTask !== "object" || Array.isArray(byTask)) {
     return Object.freeze({
       passed: false,
@@ -119,6 +120,15 @@ export function evaluateNarrativeNeuralWeakLabelQualityGate(
         }
         if (validateTaskMetric(metric, task + " [" + pair + "]", failures)) {
           languageVariantCellsEvaluated += 1;
+          examplesByTaskLanguageVariant.set(task,
+            (examplesByTaskLanguageVariant.get(task) ?? 0) + metric.examples);
+        }
+      }
+      for (const task of NARRATIVE_NEURAL_QUALITY_GATE_TASKS) {
+        const aggregate = byTask[task];
+        if (aggregate && Number.isSafeInteger(aggregate.examples) && aggregate.examples > 0 &&
+            examplesByTaskLanguageVariant.get(task) !== aggregate.examples) {
+          failures.push(task + ": cobertura idioma-variante incompleta; las celdas válidas no particionan todos los ejemplos agregados.");
         }
       }
     }

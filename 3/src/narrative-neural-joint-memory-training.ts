@@ -179,7 +179,7 @@ export function trainNarrativeNeuralJointMemory(
       "Los datos sintéticos requieren opt-in explícito en recuperación y codificador.");
     if(record.annotation.reviewerReferences!==undefined){
       invariant(Array.isArray(record.annotation.reviewerReferences)&&
-        record.annotation.reviewerReferences.every(reference=>typeof reference==="string"&&reference.length>0&&reference===reference.trim())&&
+        record.annotation.reviewerReferences.every((reference: string)=>typeof reference==="string"&&reference.length>0&&reference===reference.trim())&&
         new Set(record.annotation.reviewerReferences).size===record.annotation.reviewerReferences.length,
         "Las referencias de revisión deben ser únicas y no vacías.");
     }
@@ -198,8 +198,8 @@ export function trainNarrativeNeuralJointMemory(
       (fragment.sourceSplit===undefined||(["train","calibration","test"].includes(fragment.sourceSplit)&&fragment.sourceSplit===record.split))&&
       ((fragment.sourceWorkId===undefined)===(fragment.sourceSplit===undefined))),
       "Fragmentos de memoria inválidos o distractor fuera de su partición.");
-    invariant(new Set(record.fragments.map(fragment=>fragment.fragmentId)).size===record.fragments.length&&
-      new Set(record.fragments.map(fragment=>fragment.evidenceId)).size===record.fragments.length,
+    invariant(new Set(record.fragments.map((fragment: NarrativeNeuralMemoryFragment)=>fragment.fragmentId)).size===record.fragments.length&&
+      new Set(record.fragments.map((fragment: NarrativeNeuralMemoryFragment)=>fragment.evidenceId)).size===record.fragments.length,
       "Los IDs de fragmento y evidencia deben ser únicos dentro de cada consulta.");
     for(const fragment of record.fragments){
       invariant(!fragmentIds.has(fragment.fragmentId)&&!evidenceIds.has(fragment.evidenceId),
@@ -207,7 +207,7 @@ export function trainNarrativeNeuralJointMemory(
       fragmentIds.add(fragment.fragmentId);
       evidenceIds.add(fragment.evidenceId);
     }
-    invariant(record.fragments.every(fragment=>(fragment.sourceWorkId??record.workId)!==record.workId||
+    invariant(record.fragments.every((fragment: NarrativeNeuralMemoryFragment)=>(fragment.sourceWorkId??record.workId)!==record.workId||
       fragment.sequenceIndex<record.query.sequenceIndex),
       "La evidencia de la misma obra debe preceder temporalmente a la consulta.");
     invariant(record.fragments.filter((fragment:NarrativeNeuralMemoryFragment)=>fragment.answer).length<=1,"Una consulta no puede tener más de una respuesta positiva.");

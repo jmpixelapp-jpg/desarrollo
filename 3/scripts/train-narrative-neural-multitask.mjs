@@ -346,9 +346,19 @@ const countMemoryRecordsBy=(records,keyOf)=>{
 const memorySelectedAnswerableQueriesByLanguage=countMemoryRecordsBy(sampledAnswerableRecords,record=>record.language);
 const memorySelectedUnanswerableQueriesByLanguage=countMemoryRecordsBy(sampledUnanswerableRecords,record=>record.language);
 const memorySelectedQueriesByLanguageVariant=countMemoryRecordsBy(selectedMemoryTrainingRecords,record=>record.language+"/"+record.variant);
+const memoryAnswerableCoverageTotal=Object.values(memorySelectedAnswerableQueriesByLanguage).reduce((sum,count)=>sum+count,0);
+const memoryUnanswerableCoverageTotal=Object.values(memorySelectedUnanswerableQueriesByLanguage).reduce((sum,count)=>sum+count,0);
+const memoryVariantCoverageTotal=Object.values(memorySelectedQueriesByLanguageVariant).reduce((sum,count)=>sum+count,0);
+const memoryLanguagesMissingAnswerableCoverage=Object.entries(memorySelectedAnswerableQueriesByLanguage)
+  .filter(([,count])=>count===0).map(([language])=>language);
 if(memorySelectedPairExamples!==298||
    memorySelectedQueryIds.length!==new Set(memorySelectedQueryIds).size||
    memorySelectedLanguageCount!==30||
+   Object.keys(memorySelectedAnswerableQueriesByLanguage).length!==30||
+   memoryLanguagesMissingAnswerableCoverage.length!==0||
+   memoryAnswerableCoverageTotal!==memoryTrainingTargetAnswerableQueries||
+   memoryUnanswerableCoverageTotal!==memoryTrainingTargetUnanswerableQueries||
+   memoryVariantCoverageTotal!==selectedMemoryTrainingRecords.length||
    selectedMemoryTrainingRecords.filter(record=>record.answerable).length!==120||
    selectedMemoryTrainingRecords.filter(record=>!record.answerable).length!==29||
    sampledAnswerableRecords.some(record=>record.fragments.filter(fragment=>fragment.answer).length!==1||

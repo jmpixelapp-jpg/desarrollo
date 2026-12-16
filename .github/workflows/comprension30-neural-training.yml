@@ -91,6 +91,7 @@ jobs:
               report.classLossWeighting?.selectionBasis !== "pre-registered per-task inverse-frequency exponents; checkpoint selection remains calibration-only" ||
               !Number.isFinite(report.classLossWeighting?.exponent) ||
               !report.classLossWeighting?.exponentByTask ||
+              // Run 4146 isolates event weighting; every other head stays at its 0.35 baseline.
               JSON.stringify(report.classLossWeighting.exponentByTask) !== JSON.stringify({
                 character: 0.35, memory: 0.35, event: 0.65, dialogue: 0.5,
                 reference: 0.35, temporal: 0.35, causal: 0.35, coherence: 0.35

@@ -126,13 +126,14 @@ const continuityExamplesWithPrior=trainingForModel.filter(example=>{
        prior.sequenceOffset!==undefined&&prior.sequenceOffset<current.sequenceOffset);
   });
 }).length;
-// The previous per-task override sweep reduced macro-F1 and balanced
-// accuracy. Keep the global exponent as the baseline and test one stronger
-// global positive-class weighting value. Both candidates share the same seed,
-// data, partitions, epochs and context policy; selection remains calibration-only.
+// The previous 0.75-vs-1.0 sweep selected 0.75, but held-out weak-label
+// diagnostics still show missed positive evidence in several heads. Preserve
+// 0.75 as the control and test stronger global weighting at 1.0. Both
+// candidates share seed, data, partitions, epochs and context policy;
+// selection remains calibration-only and test remains diagnostic-only.
 const candidateTrainingProfiles=[
-  {name:"class-weight-exponent-0.5",priorContextSamplingStrategy:"recent-tail-v1",classLossWeightExponent:0.5},
-  {name:"class-weight-exponent-0.75",priorContextSamplingStrategy:"recent-tail-v1",classLossWeightExponent:0.75}
+  {name:"class-weight-exponent-0.75",priorContextSamplingStrategy:"recent-tail-v1",classLossWeightExponent:0.75},
+  {name:"class-weight-exponent-1.0",priorContextSamplingStrategy:"recent-tail-v1",classLossWeightExponent:1.0}
 ];
 const candidateEpochs=candidateTrainingProfiles.map(()=>2);
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
@@ -477,7 +478,7 @@ const report={
   evaluationDocuments:new Set(evaluation.map(x=>x.provenance.workId)).size,
   trainingExamples:trainingForModel.length,trainingExamplesOriginal:training.length,weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,modelConsumedTrainingExamples:model.training.examplesSeen,augmentedLabelExampleCount,weakEvidenceWindowsByTask:weakEvidenceAugmentation.byTask,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
   calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
-  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateCount:candidates.length,candidateEpochs:candidates.map(candidate=>candidate.config.epochs),candidateTrainingProfiles:candidates.map(candidate=>candidate.config.classLossWeightExponent),classLossWeightExponentComparison:"0.5-vs-0.75-same-seed-data-splits-epochs-and-context-policy",windowPolicy:"preserve-current-paragraph-where-possible-and-reserve-up-to-one-third-of-content-window-for-prior-context"},
+  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateCount:candidates.length,candidateEpochs:candidates.map(candidate=>candidate.config.epochs),candidateTrainingProfiles:candidates.map(candidate=>candidate.config.classLossWeightExponent),classLossWeightExponentComparison:"0.75-vs-1.0-same-seed-data-splits-epochs-and-context-policy",windowPolicy:"preserve-current-paragraph-where-possible-and-reserve-up-to-one-third-of-content-window-for-prior-context"},
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,
   positiveClassSupportByTask,positiveClassSupportByTaskLanguageVariant,calibrationPositiveSupportReadyByTask,calibrationMinimumPositiveSupport:5,
   calibrationDiscriminationByTask,evaluationDiscriminationByTask,
@@ -486,7 +487,7 @@ const report={
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,
   hyperparameterSelectionObjective:"macro positive-class F2 and positive recall primary; macro balanced accuracy, balanced F1, macro F1, task accuracy and micro accuracy safeguards; calibration-only",
-  classLossWeighting:{selectionBasis:"global-class-loss-exponent-calibration-sweep-0.5-vs-0.75; no per-task overrides",
+  classLossWeighting:{selectionBasis:"global-class-loss-exponent-calibration-sweep-0.75-vs-1.0; no per-task overrides",
     overrideStatus:"per-task-overrides-disabled-after-diagnostic-regression",exponent:model.training.classLossWeightExponent,
     exponentByTask:model.training.classLossWeightExponentByTask,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
   selectedCalibrationScore:selected.calibrationScore,

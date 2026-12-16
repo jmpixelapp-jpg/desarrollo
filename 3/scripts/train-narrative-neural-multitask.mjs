@@ -185,13 +185,14 @@ const contextSamplingExperimentEligible=continuityExamplesWithPrior>0;
 // while testing only the revised causal calibration-work quota.
 // Runs 4164/4169 show full causal shared-BPTT (scale 1) recovers some
 // causal positives but interferes with event/coherence and other heads.
-// Run 4170 tests a conservative 0.2 causal recurrent-gradient contribution;
-// keep event isolated and retain rare-head weighting (memory/causal 0.7).
-// Causal lexical supervision returns to the pre-4169 baseline so the gradient
-// scale is the only changed variable relative to run 4164.
+// Run 4176's partial causal gradient (0.2) avoids the collapse seen at 0,
+// but memory/causal positive precision remains below the 1.5x prevalence floor.
+// Run 4188 holds the architecture, split, seed and recurrent scales fixed while
+// reducing only rare-head exponents from 0.7 to 0.5 to limit false-positive
+// flooding. Causal lexical supervision remains at the DATA-77 baseline.
 const classLossWeightExponentByTask=Object.freeze({
-  character:0.35,memory:0.7,event:0.35,dialogue:0.5,
-  reference:0.35,temporal:0.35,causal:0.7,coherence:0.35
+  character:0.35,memory:0.5,event:0.35,dialogue:0.5,
+  reference:0.35,temporal:0.35,causal:0.5,coherence:0.35
 });
 // Run 4138 isolated tokenSize=32 under recent-tail and lost causal/coherence
 // recall. Restore the best measured 24-dimensional representation while

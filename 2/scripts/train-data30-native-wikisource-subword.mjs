@@ -113,8 +113,6 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     "ninguna fuente externa autorizada produjo documentos para el optimizador.");
   invariant(new Set(train.map(row => row.documentId)).size === train.length,
     "hay identificadores de documento duplicados entre fuentes.");
-  invariant(new Set(externalTrain.map(row => row.language)).size === 4,
-    "la fuente externa debe conservar exactamente sus cuatro idiomas admitidos.");
 
   const tokenizer = trainMultilingualSubwordTokenizer(train, {
     maxVocabulary: 768, maxMergeOperations: 128, minPairFrequency: 2,

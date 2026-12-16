@@ -17,8 +17,8 @@ export interface NarrativeNeuralWeakMemoryRecord {
   readonly variant: string;
   readonly continuityId: string;
   readonly split: "train" | "calibration" | "test";
-  readonly origin: "project-original";
-  readonly rightsVerified: true;
+  readonly origin: "project-original" | "synthetic-test";
+  readonly rightsVerified?: true;
   readonly rightsEvidenceUrl?: string;
   readonly licenseId?: string;
   readonly annotation: {
@@ -43,6 +43,7 @@ export interface NarrativeNeuralWeakMemoryRetrievalReport {
 }
 export interface NarrativeNeuralWeakMemoryRetrievalOptions {
   readonly allowProjectOriginalWeakLabels?: boolean;
+  readonly allowSyntheticTestFixtures?: boolean;
   readonly maxQueriesPerSplit?: Partial<Record<"train"|"calibration"|"test",number>>;
 }
 type NarrativeNeuralExample={readonly id:string;readonly text:string;readonly language:string;readonly variant:string;readonly task:string;readonly label:string;readonly provenance:{readonly origin:string;readonly sourceId:string;readonly workId:string;readonly split:string;readonly rightsVerified?:boolean;readonly rightsEvidenceUrl?:string;readonly licenseId?:string;readonly sequenceOrderKnown?:boolean};readonly continuity?:{readonly continuityId:string;readonly sequenceIndex:number;readonly sequenceOffset?:number}};
@@ -101,7 +102,9 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
         "La supervisión interna requiere la colección original del proyecto y derechos verificados.");
     }else if(ex.provenance.origin==="synthetic-test"){
       invariant(options.allowSyntheticTestFixtures===true&&
-        ex.provenance.sourceId==="synthetic-test:weak-memory-generator-fixture",
+        ex.provenance.sourceId==="synthetic-test:weak-memory-generator-fixture"&&
+        ex.provenance.rightsVerified!==true&&ex.provenance.rightsEvidenceUrl===undefined&&
+        ex.provenance.licenseId===undefined,
         "Los fixtures sintéticos requieren opt-in explícito y procedencia sintética identificada.");
     }else throw new TypeError("El generador de memoria no admite orígenes desconocidos.");
     invariant(p.sequenceOrderKnown!==false,"El orden de la secuencia no está verificado.");

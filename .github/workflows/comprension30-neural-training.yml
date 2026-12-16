@@ -197,6 +197,21 @@ jobs:
               report.memoryRetrieval.trainingConfig?.thresholdCalibration !== "query-level-balanced-accuracy-positive-recall-tiebreak-v1" ||
               report.memoryRetrieval.trainingConfig?.positiveWeightingRule !== "sqrt-negative-to-positive-pair-count-v1" ||
               report.memoryRetrieval.trainingConfig?.positiveWeightingScope !== "train-split-pair-labels-only" ||
+              report.memoryRetrieval.trainingConfig?.positiveClassWeightSelection !==
+                "calibration-balanced-accuracy-then-answerable-recall-tiebreak-v1" ||
+              JSON.stringify(report.memoryRetrieval.trainingConfig?.positiveClassWeightCandidates) !==
+                JSON.stringify([1,Math.min(16,Math.max(1,Math.sqrt(
+                  report.memoryRetrieval.trainingConfig.negativePairExamples /
+                  report.memoryRetrieval.trainingConfig.positivePairExamples))),6].sort((a,b)=>a-b)) ||
+              !Array.isArray(report.memoryRetrieval.positiveClassWeightAblation) ||
+              report.memoryRetrieval.positiveClassWeightAblation.length !==
+                report.memoryRetrieval.trainingConfig.positiveClassWeightCandidates.length ||
+              report.memoryRetrieval.positiveClassWeightAblation.filter(candidate=>candidate.selectedByCalibration).length !== 1 ||
+              report.memoryRetrieval.positiveClassWeightAblation.some((candidate,index) =>
+                candidate.positiveClassWeight !== report.memoryRetrieval.trainingConfig.positiveClassWeightCandidates[index] ||
+                !candidate.calibration || !candidate.test ||
+                candidate.selectedByCalibration !==
+                  (candidate.positiveClassWeight === report.memoryRetrieval.trainingConfig.positiveClassWeight)) ||
               report.memoryRetrieval.trainingConfig?.positivePairExamples < 1 ||
               report.memoryRetrieval.trainingConfig?.negativePairExamples < 1 ||
               report.memoryRetrieval.trainingConfig?.positivePairExamples +
@@ -204,9 +219,6 @@ jobs:
               !Number.isFinite(report.memoryRetrieval.trainingConfig?.positiveClassWeight) ||
               report.memoryRetrieval.trainingConfig.positiveClassWeight < 1 ||
               report.memoryRetrieval.trainingConfig.positiveClassWeight > 16 ||
-              Math.abs(report.memoryRetrieval.trainingConfig.positiveClassWeight -
-                Math.min(16,Math.max(1,Math.sqrt(report.memoryRetrieval.trainingConfig.negativePairExamples /
-                  report.memoryRetrieval.trainingConfig.positivePairExamples)))) > 1e-9 ||
               report.memoryRetrieval.encoderUpdate?.positiveClassWeight !==
                 report.memoryRetrieval.trainingConfig.positiveClassWeight ||
               report.memoryRetrieval.encoderUpdate?.lossMetric !== "unweighted-binary-cross-entropy-diagnostic" ||

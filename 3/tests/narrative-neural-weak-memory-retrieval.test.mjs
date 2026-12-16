@@ -231,7 +231,10 @@ test("weak memory generator uses verified offsets to query a later span in the s
   assert.equal(result.records.length,1);
   assert.equal(result.records[0].answerable,true);
   assert.equal(result.records[0].query.sequenceIndex,1);
+  assert.equal(result.records[0].query.sourceSequenceIndex,0);
+  assert.equal(result.records[0].query.sequenceOffset,128);
   assert.equal(result.records[0].fragments[0].sequenceIndex,0);
+  assert.equal(result.records[0].fragments[0].sequenceOffset,0);
 });
 test("weak memory generator fails closed for external corpus",()=>{
   const blocked=example("blocked-external-work","train",0,"Mara guarda la llave de bronce.");

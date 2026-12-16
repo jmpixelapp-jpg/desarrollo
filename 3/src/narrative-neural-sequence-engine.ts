@@ -199,10 +199,13 @@ export interface NarrativeNeuralClassificationHeadRetrainingConfig {
   readonly seed?:number;
   readonly allowSyntheticTestData?:boolean;
   readonly resetTasks?:readonly NarrativeNeuralTask[];
+  readonly epochsByTask?:Partial<Record<NarrativeNeuralTask,number>>;
+  readonly learningRateByTask?:Partial<Record<NarrativeNeuralTask,number>>;
 }
 export interface NarrativeNeuralClassificationHeadRetrainingReport {
   readonly examples:number;
   readonly epochs:number;
+  readonly epochsByTask:Readonly<Record<string,number>>;
   readonly initialLoss:number;
   readonly finalLoss:number;
   readonly gradientClippedSteps:number;
@@ -717,6 +720,18 @@ export class NarrativeNeuralSequenceEngine {
     invariant(Array.isArray(resetTasks)&&resetTasks.every(task=>NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task))&&
       new Set(resetTasks).size===resetTasks.length,
       "resetTasks contiene tareas duplicadas o no admitidas.");
+    const epochsByTask:Record<string,number>={},learningRateByTask:Record<string,number>={};
+    for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
+      const taskEpochs=config.epochsByTask?.[task]??epochs;
+      const taskLearningRate=config.learningRateByTask?.[task]??learningRate;
+      invariant(Number.isSafeInteger(taskEpochs)&&taskEpochs>=1&&taskEpochs<=200&&
+        Number.isFinite(taskLearningRate)&&taskLearningRate>0&&taskLearningRate<=0.5,
+        "Hiperparámetros por tarea inválidos: "+task);
+      epochsByTask[task]=taskEpochs;learningRateByTask[task]=taskLearningRate;
+    }
+    invariant(Object.keys(config.epochsByTask??{}).every(task=>NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task as NarrativeNeuralTask))&&
+      Object.keys(config.learningRateByTask??{}).every(task=>NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task as NarrativeNeuralTask)),
+      "Hiperparámetros declarados para una tarea no admitida.");
     const ids=new Set<string>(),labels=new Map<NarrativeNeuralTask,Set<string>>();
     const taskCounts:Record<string,number>={},labelCounts:Record<string,number>={};
     const contexts=buildContinuityContexts(examples);
@@ -790,26 +805,29 @@ export class NarrativeNeuralSequenceEngine {
       return total/examples.length;
     };
     const initialLoss=loss();let finalLoss=initialLoss,clipped=0,normSum=0,maxNorm=0,steps=0;
-    for(let epoch=0;epoch<epochs;epoch++){
-      const order=examples.map((_,index)=>index);
-      for(let i=order.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[order[i],order[j]]=[order[j]!,order[i]!];}
-      for(const index of order){
-        const example=examples[index]!,head=heads[example.task]!,state=states[index]!;
-        const logits=head.weights.map((row,k)=>row.reduce((sum,weight,h)=>sum+weight*state[h]!,head.bias[k]!));
-        const probabilities=softmax(logits),target=head.labels.indexOf(example.label);
-        const sampleWeight=weightsByLabel[example.task+":"+example.label]!;
-        const delta=probabilities.map((probability,k)=>(probability-(k===target?1:0))*sampleWeight);
-        let normSquared=0;
-        for(let k=0;k<delta.length;k++){
-          normSquared+=delta[k]!*delta[k]!;
-          for(let h=0;h<artifact.hiddenSize;h++)normSquared+=(delta[k]!*state[h]!)**2;
-        }
-        const norm=Math.sqrt(normSquared);normSum+=norm;maxNorm=Math.max(maxNorm,norm);steps++;
-        const scale=norm>gradientClipNorm?gradientClipNorm/norm:1;if(scale<1)clipped++;
-        for(let k=0;k<delta.length;k++){
-          const update=delta[k]!*scale;
-          for(let h=0;h<artifact.hiddenSize;h++)head.weights[k]![h]=head.weights[k]![h]!-learningRate*update*state[h]!;
-          head.bias[k]=head.bias[k]!-learningRate*update;
+    for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
+      const order=examples.map((example,index)=>example.task===task?index:-1).filter(index=>index>=0);
+      for(let epoch=0;epoch<epochsByTask[task]!;epoch++){
+        for(let i=order.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[order[i],order[j]]=[order[j]!,order[i]!];}
+        for(const index of order){
+          const example=examples[index]!,head=heads[task]!,state=states[index]!;
+          const logits=head.weights.map((row,k)=>row.reduce((sum,weight,h)=>sum+weight*state[h]!,head.bias[k]!));
+          const probabilities=softmax(logits),target=head.labels.indexOf(example.label);
+          const sampleWeight=weightsByLabel[task+":"+example.label]!;
+          const delta=probabilities.map((probability,k)=>(probability-(k===target?1:0))*sampleWeight);
+          let normSquared=0;
+          for(let k=0;k<delta.length;k++){
+            normSquared+=delta[k]!*delta[k]!;
+            for(let h=0;h<artifact.hiddenSize;h++)normSquared+=(delta[k]!*state[h]!)**2;
+          }
+          const norm=Math.sqrt(normSquared);normSum+=norm;maxNorm=Math.max(maxNorm,norm);steps++;
+          const scale=norm>gradientClipNorm?gradientClipNorm/norm:1;if(scale<1)clipped++;
+          const taskLearningRate=learningRateByTask[task]!;
+          for(let k=0;k<delta.length;k++){
+            const update=delta[k]!*scale;
+            for(let h=0;h<artifact.hiddenSize;h++)head.weights[k]![h]=head.weights[k]![h]!-taskLearningRate*update*state[h]!;
+            head.bias[k]=head.bias[k]!-taskLearningRate*update;
+          }
         }
       }
       finalLoss=loss();
@@ -826,7 +844,7 @@ export class NarrativeNeuralSequenceEngine {
       row.examples++;if(matched)row.correct++;row.accuracy=row.correct/row.examples;trainingAccuracyByTask[example.task]=row;
     }
     const report:NarrativeNeuralClassificationHeadRetrainingReport=Object.freeze({
-      examples:examples.length,epochs,initialLoss,finalLoss,gradientClippedSteps:clipped,
+      examples:examples.length,epochs:Math.max(...Object.values(epochsByTask)),epochsByTask:Object.freeze({...epochsByTask}),initialLoss,finalLoss,gradientClippedSteps:clipped,
       meanGradientNorm:steps?normSum/steps:0,maximumGradientNorm:maxNorm,
       taskCounts:Object.freeze({...taskCounts}),labelCounts:Object.freeze({...labelCounts}),encoderFrozen:true,warmStartedHeads,
       reinitializedTasks:Object.freeze([...reinitializedTasks])

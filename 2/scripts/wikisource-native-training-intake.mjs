@@ -80,6 +80,7 @@ export function admitNativeWikisourceTrainingRecords(input, manifest, {
   const rejected = { duplicateText: 0 };
   const byLanguage = {};
   const byVariant = {};
+  const textQualityStatusByAdmittedDocument = {};
 
   for (const [index, row] of rows.entries()) {
     const meta = row?.wikisource;
@@ -159,6 +160,9 @@ export function admitNativeWikisourceTrainingRecords(input, manifest, {
     });
     byLanguage[row.baseLanguage] = (byLanguage[row.baseLanguage] ?? 0) + 1;
     byVariant[row.languageTag] = (byVariant[row.languageTag] ?? 0) + 1;
+    const qualityStatus = spec.sourceTextQualityStatus ?? "not-recorded";
+    textQualityStatusByAdmittedDocument[qualityStatus] =
+      (textQualityStatusByAdmittedDocument[qualityStatus] ?? 0) + 1;
   }
   invariant(seenPages.size === specs.size,
     "faltan páginas del manifiesto en el corpus preparado.");
@@ -175,6 +179,7 @@ export function admitNativeWikisourceTrainingRecords(input, manifest, {
       variantCount: Object.keys(byVariant).length,
       byLanguage: Object.freeze(byLanguage),
       byVariant: Object.freeze(byVariant),
+      textQualityStatusByAdmittedDocument: Object.freeze(textQualityStatusByAdmittedDocument),
       duplicateTextRejected: rejected.duplicateText,
       split: "train-only",
       rawTextPublished: false

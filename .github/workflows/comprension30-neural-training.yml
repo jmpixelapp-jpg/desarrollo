@@ -159,6 +159,23 @@ jobs:
               report.memoryRetrieval.trainingConfig?.candidatePolicy !==
                 "positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant" ||
               report.memoryRetrieval.crossWorkDistractorsBySplit?.calibration < 1 ||
+              !report.memoryRetrieval.testByLanguageVariant ||
+              !report.memoryRetrieval.baselineTestByLanguageVariant ||
+              !report.memoryRetrieval.testLanguageVariantCoverage ||
+              report.memoryRetrieval.testMetricsUsedForSelection !== false ||
+              report.memoryRetrieval.testLanguageVariantCoverage.targetLanguageVariantCount !== 97 ||
+              report.memoryRetrieval.testLanguageVariantCoverage.representedLanguageVariantCount !==
+                Object.keys(report.memoryRetrieval.testByLanguageVariant).length ||
+              report.memoryRetrieval.testLanguageVariantCoverage.representedLanguageVariantCount +
+                report.memoryRetrieval.testLanguageVariantCoverage.missingLanguageVariantPairs?.length !== 97 ||
+              Object.entries(report.memoryRetrieval.testByLanguageVariant).some(([key,metric]) =>
+                !report.memoryRetrieval.baselineTestByLanguageVariant[key] ||
+                !Number.isSafeInteger(metric.queries) || metric.queries <= 0 ||
+                metric.answerableQueries + metric.unanswerableQueries !== metric.queries ||
+                !Number.isFinite(metric.queryAccuracy) ||
+                (metric.balancedAccuracy !== null && !Number.isFinite(metric.balancedAccuracy)) ||
+                (metric.answerableRecall !== null && !Number.isFinite(metric.answerableRecall)) ||
+                (metric.noAnswerRecall !== null && !Number.isFinite(metric.noAnswerRecall))) ||
               report.contextSamplingAblationProtocol?.candidates?.join(",") !== expectedContextStrategies.join(",")) {
             throw new Error("DATA-77-only training report failed provenance, split, continuity-eligibility, or optimizer-telemetry checks.");
           }
@@ -168,6 +185,8 @@ jobs:
           console.log("|---|---:|");
           console.log("| Escritos de proyecto | " + report.documentsRead + " |");
           console.log("| Ejemplos train / calibration / test | " + report.trainingExamples + " / " + report.calibrationExamples + " / " + report.evaluationExamples + " |");
+          console.log("| Memoria: variantes idioma/variante con consultas test | " +
+            report.memoryRetrieval.testLanguageVariantCoverage.representedLanguageVariantCount + "/97 |");
           console.log("| Tareas neuronales | " + Object.keys(report.evaluationByTaskWeakLabels ?? {}).length + " |");
           console.log("| Recall positivo medio (etiquetas débiles) | " +
             (100 * Object.values(report.evaluationByTaskWeakLabels ?? {}).reduce((sum, task) =>

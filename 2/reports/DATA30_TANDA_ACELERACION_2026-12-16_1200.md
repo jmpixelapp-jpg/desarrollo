@@ -119,3 +119,17 @@ Cambios publicados exclusivamente en `2/`:
 - La consulta de Actions para el commit de pruebas encontró el workflow `Cross-area contract integration` #49842399714 creado para ese SHA, todavía `pending` y sin jobs publicados en la última lectura. No se declara la corrección validada por CI hasta que concluya.
 
 La corrección desbloquea la validación del identificador de snapshot, pero no descarga Tatoeba ni inicia entrenamiento por sí sola. La adquisición real y el recibo de consumo de ambos optimizadores siguen siendo el siguiente criterio de evidencia.
+
+
+## Resultado final de CI de la corrección Tatoeba — 16-12-2026
+
+La última consulta confirmó que ambos workflows del commit `055059c77d23dbe5059cb7182df6151c4f49f6e7` terminaron correctamente:
+
+- [Cross-area contract integration #49842504041](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49842504041): `completed / success`. Incluyó build independiente de `2/`, verificación de paquetes y muestras de los 30 idiomas, auditoría de 30 idiomas/97 variantes, suite de `2/` y contratos de integración.
+- [Area 2-3 narrative integration #49842504128](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49842504128): `completed / success`. Incluyó build y suite de `2/`, auditoría del intake externo, control de calidad del corpus propio y pruebas de integración.
+
+La regresión de fecha quedó integrada en CI y los dos workflows finalizaron en éxito. Esto valida código, pruebas y contratos; **no** demuestra una descarga nueva de Tatoeba ni consumo de sus sentencias por MLP/Transformer.
+
+### Reconciliación de PRs tras la CI
+
+En la consulta más reciente, PR #875 y PR #904 siguen abiertos y sin merge; GitHub informa `mergeable=true` para ambos. #875 continúa siendo el primer paso de la secuencia y #904 depende de él. No se ejecutó ningún merge ni se modificó ninguna rama colaborativa. Antes de integrar, revisar de nuevo los heads y sus checks, porque `mergeable` es un estado dinámico.

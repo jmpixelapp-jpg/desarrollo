@@ -833,6 +833,10 @@ test("preserves a measurable BPTT path beyond sixteen tokens on DATA-77-compatib
     assert.ok(Number.isSafeInteger(candidate.tokens)&&candidate.tokens>0, "missing candidate-gradient samples for "+bucket);
     assert.ok(Number.isFinite(state.meanNorm)&&state.meanNorm>=0, "invalid state-gradient norm for "+bucket);
     assert.ok(Number.isFinite(candidate.meanNorm)&&candidate.meanNorm>=0, "invalid candidate-gradient norm for "+bucket);
+    assert.ok(Number.isFinite(state.relativeToLagZero)&&state.relativeToLagZero>=0,
+      "invalid state-gradient ratio for "+bucket);
+    assert.ok(Number.isFinite(candidate.relativeToLagZero)&&candidate.relativeToLagZero>=0,
+      "invalid candidate-gradient ratio for "+bucket);
   }
   assert.ok(model.advanceMemory(longTrain[0].text,"es","es-ES").hiddenState.every(
     value=>Number.isFinite(value)&&value>=-1&&value<=1

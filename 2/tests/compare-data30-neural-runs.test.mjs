@@ -79,6 +79,8 @@ test("paired comparison admits licensed external train-only candidates without c
   assert.deepEqual(result.trainingComparison.candidateExternalSources,["indiccorp-v2"]);
   assert.equal(result.trainingComparison.candidateExternalSamplesConsumed.mlp["indiccorp-v2"],40);
   assert.equal(result.trainingComparison.candidateExternalSamplesConsumed.transformer["indiccorp-v2"],40);
+  assert.equal(result.trainingComparison.candidateExternalSampleShareByModel.mlp["indiccorp-v2"],0.333333);
+  assert.equal(result.trainingComparison.candidateExternalSampleShareByModel.transformer["indiccorp-v2"],0.4);
 });
 test("paired comparison rejects external candidate without train-only provenance",()=>{
   const candidate=report(5.1);

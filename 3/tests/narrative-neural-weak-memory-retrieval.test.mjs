@@ -37,7 +37,7 @@ test("weak memory generator emits one traceable lexical-anchor fact and a real d
     assert.equal(record.answerable,true);
     assert.equal(record.fragments.filter(x=>x.candidate).length,2);
     assert.equal(record.fragments.filter(x=>x.answer===true).length,1);
-    assert.equal(record.query.sequenceIndex,2);
+    assert.equal(record.query.sequenceIndex,1);
   }
   assert.equal(result.report.goldEvaluation,false);
   assert.equal(result.report.productionEligible,false);

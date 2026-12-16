@@ -216,7 +216,11 @@ export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument
             // first. This keeps one multi-paragraph source from dominating the
             // paragraph-level prevalence of a small calibration partition.
             score += calibrationWorkTarget[task] === 1
-              ? 2 - counts[task] * 10
+              // A sparse memory quota is a hard stratification priority, not
+              // a weak bonus that unrelated task-prevalence gains can cancel.
+              // Prefer the smallest positive work to avoid paragraph-heavy
+              // sources overwhelming a small calibration partition.
+              ? 1_000 - counts[task] * 100
               : 2;
           }
         }

@@ -168,9 +168,9 @@ test("receipt integrity validates counters emitted by a real BPE MLP optimizer r
 test("receipt integrity validates counters emitted by a real BPE Transformer optimizer run", () => {
   const rows = [];
   for (const [language, variant, sourceId, text] of [
-    ["en", "en", "owned", "English project-authored language modeling sample with enough context and repeated words. "],
+    ["en", "en", "AREA2-original-written-corpus", "English project-authored language modeling sample with enough context and repeated words. "],
     ["en", "en", "tatoeba-cc0", "English public-domain parallel sentence sample with enough context and repeated words. "],
-    ["zh", "zh", "owned", "中文项目原创语言模型训练样本，包含足够的上下文和重复词语。"],
+    ["zh", "zh", "AREA2-original-written-corpus", "中文项目原创语言模型训练样本，包含足够的上下文和重复词语。"],
     ["zh", "zh", "tatoeba-cc0", "中文公开许可平行句子训练样本，包含足够的上下文和重复词语。"]
   ]) {
     for (let index = 0; index < 8; index += 1) rows.push({
@@ -188,7 +188,7 @@ test("receipt integrity validates counters emitted by a real BPE Transformer opt
   assert.equal(receipt.samples, model.training.samples);
   assert.equal(receipt.sourcesConsumed, 2);
   assert.equal(receipt.localesConsumed, 2);
-  assert.ok(model.training.samplesBySource["owned"] > 0);
+  assert.ok(model.training.samplesBySource["AREA2-original-written-corpus"] > 0);
   assert.ok(model.training.samplesBySource["tatoeba-cc0"] > 0);
   assert.equal(Object.values(model.training.samplesByLocaleAndSource).reduce((sum, count) => sum + count, 0),
     model.training.samples);

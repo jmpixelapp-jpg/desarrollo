@@ -251,3 +251,8 @@ Commits de esta tanda de fallback: `c9db7c8f848af00d71fdc5408fde956b5bac6c70`, `
 ## Trazabilidad del resultado de adquisición IndicCorpV2 — 2026-12-16
 
 Se corrigió una pérdida de trazabilidad: aunque el fallback opcional emitía una advertencia por stderr, el recibo final no conservaba el resultado de esa adquisición. El informe agregado ahora incluye `sourceAcquisition.indicCorpV2` con estado explícito (`admitted-and-used-for-training` o `skipped-after-warning`), cantidad de documentos preparados y advertencia asociada. Esto evita que una ejecución con fuente omitida parezca equivalente a una ejecución que realmente la incorporó. La función de fallback ya tiene pruebas para fallo con alternativa, fallo sin alternativa, respuesta válida y respuesta incompleta; las comprobaciones de CI para esta nueva revisión aún deben ejecutarse.
+
+
+## Validación unitaria del recibo de adquisición de fuentes — 2026-12-16
+
+Se aisló la construcción del estado de adquisición en `createData30SourceAcquisitionReceipt`. La función impide dos estados ambiguos: declarar admitida una fuente sin documentos o marcarla como omitida mientras conserva documentos como si fueran consumidos. También exige advertencia no vacía para omisiones y devuelve un recibo inmutable con estado, cantidad y advertencia. Se añadieron pruebas positivas para admisión y omisión, y negativas para documentos faltantes, documentos inesperados y advertencia ausente. El runner usa ahora esta función al formar el informe final. El cambio permite verificar por separado la política de fallback; no sustituye una ejecución de entrenamiento con datos descargados.

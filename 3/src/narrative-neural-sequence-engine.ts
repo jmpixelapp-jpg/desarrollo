@@ -1064,7 +1064,9 @@ export class NarrativeNeuralSequenceEngine {
         "Cuando los ejemplos incluyen continuidad por obra e índice, BPTT incorpora los fragmentos anteriores disponibles; sin esos metadatos, cada ejemplo se procesa de forma independiente.",
         "Las etiquetas débiles no equivalen a anotación narrativa gold ni a comprensión humana.",
         "El preprocesamiento reutiliza vectores hash Unicode idénticos mediante una caché acotada a 65.536 tokens; los contadores de aciertos y entradas permiten verificar la reutilización sin alterar los valores del modelo.",
-        "La pérdida y los gradientes usan ponderación inversa a la frecuencia por tarea y por clase (raíz cuadrada, normalizada a media 1) para reducir el dominio de tareas y clases sobrerrepresentadas.",
+        "La pérdida y los gradientes usan ponderación inversa a la frecuencia por tarea y por clase, con exponente configurable y registrado por tarea (" +
+          NARRATIVE_NEURAL_SEQUENCE_TASKS.map(task=>task+":"+(classLossWeightExponentByTask[task]??classLossWeightExponent)).join(", ") +
+          "); los pesos se normalizan a media 1 y se limitan a una razón máxima de 50:1.",
         "Cada paso aplica clipping por norma L2 global al gradiente conjunto de las ocho cabezas y del RNN; el informe registra frecuencia y magnitud previa al clipping.",
         "La cobertura real corresponde solo a idiomas y variantes presentes en los ejemplos."
       ]

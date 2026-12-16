@@ -302,3 +302,28 @@ test("keeps reference cues token-bounded and avoids Latin substring collisions",
   assert.equal(hasNarrativeWeakSignal("reference", "Ele voltou para casa."), true);
   assert.equal(hasNarrativeWeakSignal("reference", "Kemarin dia kembali ke rumah."), true);
 });
+
+
+test("recognizes high-precision memory morphology in Dutch, Polish, Swedish, Danish, Norwegian and Romanian", () => {
+  const positives = [
+    "Zij herinnerde zich de belofte en vergat die nooit.",
+    "On pamiętał obietnicę i wspominał tamten wieczór.",
+    "Hon mindes löftet och glömde aldrig den kvällen.",
+    "Hun huskede løftet og glemte aldrig den aften.",
+    "Hun husket løftet og minnes fortsatt den kvelden.",
+    "Ea și-a amintit promisiunea și nu a uitat-o."
+  ];
+  for (const text of positives) {
+    assert.equal(hasNarrativeWeakSignal("memory", text), true, text);
+  }
+  const negatives = [
+    "De deur stond open en de straat was stil.",
+    "Droga była pusta, a dom pozostawał zamknięty.",
+    "Huset låg vid vägen och lampan lyste.",
+    "Huset lå ved veien og døren var åpen.",
+    "Casa era lângă drum, iar fereastra era deschisă."
+  ];
+  for (const text of negatives) {
+    assert.equal(hasNarrativeWeakSignal("memory", text), false, text);
+  }
+});

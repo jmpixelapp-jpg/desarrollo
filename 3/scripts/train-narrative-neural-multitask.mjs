@@ -187,9 +187,9 @@ const classLossWeightExponentByTask=Object.freeze({
   character:0.35,memory:0.35,event:0.35,dialogue:0.5,
   reference:0.35,temporal:0.35,causal:0.35,coherence:0.35
 });
-// Controlled follow-up to run 4132: hold context sampling fixed at the
-// previously stronger recent-tail baseline so tokenSize is not confounded
-// with calibration selecting a different context strategy.
+// Run 4138 isolated tokenSize=32 under recent-tail and lost causal/coherence
+// recall. Restore the best measured 24-dimensional representation while
+// keeping the single-profile recent-tail control and causal 8/5 split.
 const candidateContextSamplingProfiles=[
   {name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"}
 ];
@@ -197,15 +197,15 @@ const candidateEpochs=candidateContextSamplingProfiles.map(()=>2);
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   trainingExamples:trainingForModel.length,
-  tokenSize:32,
+  tokenSize:24,
   hiddenSize:16,
   candidateEpochs,
   maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
-  targetMaxTokens:66,
+  targetMaxTokens:79,
   minimumMaxTokens:32
 });
 const configs=candidateContextSamplingProfiles.map((profile,index)=>({
-  tokenSize:32,hiddenSize:16,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:0.025,
+  tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:0.025,
   seed:3012026,gradientClipNorm:1000,classLossWeightExponent:0.5,
   classLossWeightExponentByTask,
   priorContextSamplingStrategy:profile.priorContextSamplingStrategy

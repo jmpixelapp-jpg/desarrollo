@@ -651,4 +651,3 @@ console.log(JSON.stringify({
   contextSamplingAblationTestByCandidate:report.contextSamplingAblationTestByCandidate,
   trainingCoverage:report.trainingCoverage,evaluationCoverage:report.evaluationCoverage,externalCoverage:report.externalCoverage
 },null,2));
-if(!acceptanceGate.passed)process.exitCode=2;

@@ -618,7 +618,7 @@ const report={
   ]
 };
 const acceptanceGate=evaluateNarrativeNeuralWeakLabelQualityGate(
-  report.evaluationByTaskWeakLabels,report.evaluationByTaskLanguageVariantWeakLabels);
+  report.evaluationByTaskWeakLabels,report.evaluationByTaskLanguageVariantWeakLabels,[...targetLanguageVariantPairs]);
 report.acceptanceGate=acceptanceGate;
 await mkdir(outputDir,{recursive:true,mode:privateArtifacts?0o700:0o755});
 const modelPath=join(outputDir,"comprension30-neural-model.json");

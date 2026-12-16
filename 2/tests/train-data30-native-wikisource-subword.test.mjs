@@ -50,7 +50,7 @@ test("optional IndicCorp intake only falls back when another admitted feed exist
   assert.equal(skipped.report, null);
   assert.match(skipped.warning, /IndicCorpV2 unavailable/u);
   assert.equal(warnings.length, 1);
-  assert.match(warnings[0], /pinned source unavailable/u);
+  assert.match(warnings[0], /HTTP 503 from pinned source/u);
 
   await assert.rejects(() => prepareOptionalData30IndicCorpFeed({
     hasFallbackSource: false,

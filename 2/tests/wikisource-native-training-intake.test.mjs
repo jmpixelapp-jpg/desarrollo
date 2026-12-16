@@ -161,3 +161,30 @@ test("rejects decomposed Unicode text before train-only admission", () => {
     /NFC/u
   );
 });
+
+test("rejects malformed or contradictory text-quality policy configuration", () => {
+  assert.throws(
+    () => admitNativeWikisourceTrainingRecords([row()], manifest, {
+      allowedTextQualityStatuses: ["not-recorded", ""]
+    }),
+    /lista única de estados no vacíos/u
+  );
+  assert.throws(
+    () => admitNativeWikisourceTrainingRecords([row()], manifest, {
+      allowedTextQualityStatuses: ["not-recorded", "not-recorded"]
+    }),
+    /lista única de estados no vacíos/u
+  );
+  assert.throws(
+    () => admitNativeWikisourceTrainingRecords([row()], manifest, {
+      excludedTextQualityStatuses: ["unclassified"]
+    }),
+    /debe ser un subconjunto/u
+  );
+  assert.throws(
+    () => admitNativeWikisourceTrainingRecords([row()], manifest, {
+      excludedTextQualityStatuses: ["not-recorded", "not-recorded"]
+    }),
+    /debe ser un subconjunto/u
+  );
+});

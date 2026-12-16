@@ -850,22 +850,41 @@ function transformerTrainStep(model, sample, learningRate) {
       }
     }
   }
+  // Clip the complete Transformer gradient. A single outlier in one script
+  // must not destabilize embeddings, attention and feed-forward weights.
+  const gradientArrays = [dX, dOutputWeights, dLogits, dFeedForwardOut,
+    dFeedForwardOutBias, dFeedForwardIn, dFeedForwardBias,
+    dQueryWeights, dKeyWeights, dValueWeights];
+  let gradientNormSquared = 0;
+  for (const values of gradientArrays) {
+    for (const value of values) gradientNormSquared += value * value;
+  }
+  const gradientNorm = Math.sqrt(gradientNormSquared);
+  const clipScale = Number.isFinite(model.config.gradientClipNorm) && model.config.gradientClipNorm > 0
+    ? Math.min(1, model.config.gradientClipNorm / Math.max(gradientNorm, 1e-12))
+    : 1;
+  const apply = (parameter, gradient) => {
+    for (let i = 0; i < parameter.length; i += 1) {
+      parameter[i] -= learningRate * gradient[i] * clipScale;
+    }
+  };
   for (let p = 0; p < t; p += 1) {
     const tokenOffset = context[p] * d;
     for (let j = 0; j < d; j += 1) {
-      model.embeddings[tokenOffset + j] -= learningRate * dX[p * d + j];
-      model.positionEmbeddings[p * d + j] -= learningRate * dX[p * d + j];
+      const gradient = dX[p * d + j] * clipScale;
+      model.embeddings[tokenOffset + j] -= learningRate * gradient;
+      model.positionEmbeddings[p * d + j] -= learningRate * gradient;
     }
   }
-  for (let i = 0; i < model.outputWeights.length; i += 1) model.outputWeights[i] -= learningRate * dOutputWeights[i];
-  for (let i = 0; i < model.outputBias.length; i += 1) model.outputBias[i] -= learningRate * dLogits[i];
-  for (let i = 0; i < model.feedForwardOut.length; i += 1) model.feedForwardOut[i] -= learningRate * dFeedForwardOut[i];
-  for (let i = 0; i < d; i += 1) model.feedForwardOutBias[i] -= learningRate * dFeedForwardOutBias[i];
-  for (let i = 0; i < model.feedForwardIn.length; i += 1) model.feedForwardIn[i] -= learningRate * dFeedForwardIn[i];
-  for (let i = 0; i < ff; i += 1) model.feedForwardBias[i] -= learningRate * dFeedForwardBias[i];
-  for (let i = 0; i < model.queryWeights.length; i += 1) model.queryWeights[i] -= learningRate * dQueryWeights[i];
-  for (let i = 0; i < model.keyWeights.length; i += 1) model.keyWeights[i] -= learningRate * dKeyWeights[i];
-  for (let i = 0; i < model.valueWeights.length; i += 1) model.valueWeights[i] -= learningRate * dValueWeights[i];
+  apply(model.outputWeights, dOutputWeights);
+  apply(model.outputBias, dLogits);
+  apply(model.feedForwardOut, dFeedForwardOut);
+  apply(model.feedForwardOutBias, dFeedForwardOutBias);
+  apply(model.feedForwardIn, dFeedForwardIn);
+  apply(model.feedForwardBias, dFeedForwardBias);
+  apply(model.queryWeights, dQueryWeights);
+  apply(model.keyWeights, dKeyWeights);
+  apply(model.valueWeights, dValueWeights);
   return loss;
 }
 export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, options = {}) {
@@ -877,7 +896,8 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
   const config = {
     embeddingSize: options.embeddingSize ?? 8, hiddenSize: options.hiddenSize ?? 16,
     contextLength: options.contextLength ?? 4, epochs: options.epochs ?? 1,
-    learningRate: options.learningRate ?? 0.015, maxSamples: options.maxSamples ?? 3000,
+    learningRate: options.learningRate ?? 0.015, gradientClipNorm: options.gradientClipNorm ?? 1,
+    maxSamples: options.maxSamples ?? 3000,
     perDocumentLimit: options.perDocumentLimit ?? 8, perLocaleSampleLimit: options.perLocaleSampleLimit ?? 40,
     perLanguageSampleLimit: options.perLanguageSampleLimit ?? options.maxSamples ?? 3000,
     seed: options.seed ?? 30121027,
@@ -887,6 +907,8 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
   assert(Number.isSafeInteger(config.hiddenSize) && config.hiddenSize >= 8 && config.hiddenSize <= 64, "hiddenSize inválido.");
   assert(Number.isSafeInteger(config.contextLength) && config.contextLength >= 2 && config.contextLength <= 8, "contextLength inválido.");
   assert(Number.isSafeInteger(config.epochs) && config.epochs >= 1 && config.epochs <= 4, "epochs inválidos.");
+  assert(Number.isFinite(config.gradientClipNorm) && config.gradientClipNorm > 0 &&
+    config.gradientClipNorm <= 100, "gradientClipNorm debe estar entre 0 y 100.");
   assert(Number.isSafeInteger(config.perLanguageSampleLimit) && config.perLanguageSampleLimit >= 1 &&
     config.perLanguageSampleLimit <= 100000, "perLanguageSampleLimit inválido.");
   const checkpointOptions = assertCheckpointOptions(options, "data30-neural-subword-transformer");

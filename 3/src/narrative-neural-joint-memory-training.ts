@@ -311,7 +311,7 @@ export function trainNarrativeNeuralJointMemory(
     "answerableTop1Accuracy","meanReciprocalRank","noAnswerRecall"] as const;
   const pairedCalibrationDelta=Object.freeze(Object.fromEntries(calibrationMetricNames.map(metric=>[
     metric,finalCalibrationQueryMetrics[metric]-baselineCalibrationQueryMetrics[metric]
-  ])));
+  ])) as Record<typeof calibrationMetricNames[number],number>);
   const calibrationGateFailures=calibrationMetricNames.filter(metric=>
     pairedCalibrationDelta[metric]<-1e-12);
   const calibrationGate=Object.freeze({

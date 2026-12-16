@@ -105,10 +105,10 @@ test("DATA-30 tiny causal self-attention Transformer trains BPE IDs and generate
   });
   const model = trainNeuralSubwordTransformer(tokenizer, train, {
     embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 1,
-    learningRate: 0.01, gradientClipNorm: 0.5, maxSamples: 256, perDocumentLimit: 64,
+    learningRate: 0.01, gradientClipNorm: 1e-6, maxSamples: 256, perDocumentLimit: 64,
     perLocaleSampleLimit: 64, seed: 27
   });
-  assert.equal(model.config.gradientClipNorm, 0.5,
+  assert.equal(model.config.gradientClipNorm, 1e-6,
     "the Transformer must persist its global gradient-clipping threshold");
   assert.match(model.architecture, /causal-self-attention/u);
   assert.ok(model.training.samples >= 100);
@@ -116,7 +116,12 @@ test("DATA-30 tiny causal self-attention Transformer trains BPE IDs and generate
     model.training.samples);
   assert.ok(Object.keys(model.training.samplesByLocaleAndSource).length > 0);
   assert.ok(model.training.lossByEpoch.every(Number.isFinite));
-  const parameterKeys = ["embeddings", "positionEmbeddings", "queryWeights", "keyWeights",
+  assert.equal(model.training.clippedStepsByEpoch.length, 1);
+  assert.ok(model.training.clippedStepsByEpoch[0] > 0,
+    "the low clipping threshold must actually clip optimizer steps");
+  assert.ok(model.training.gradientNormByEpoch.every(item =>
+    Number.isFinite(item.mean) && Number.isFinite(item.maximum) && item.maximum >= item.mean));
+  const parameterKeys = ["embeddings", "positionEmbeddings", "queryWeights", "keyWeights,
     "valueWeights", "feedForwardIn", "feedForwardOut", "outputWeights"];
   for (const key of parameterKeys) {
     assert.ok(Array.from(model[key]).every(Number.isFinite), key + " must remain finite after clipped updates");

@@ -737,6 +737,7 @@ export class NarrativeNeuralSequenceEngine {
         "Hiperparámetros por tarea inválidos: "+task);
       epochsByTask[task]=taskEpochs;learningRateByTask[task]=taskLearningRate;
     }
+    const artifact=this.#artifact;
     const suppliedTaskExponents=config.classLossWeightExponentByTask??{};
     invariant(suppliedTaskExponents&&typeof suppliedTaskExponents==="object"&&!Array.isArray(suppliedTaskExponents)&&
       Object.entries(suppliedTaskExponents).every(([task,exponent])=>
@@ -764,7 +765,7 @@ export class NarrativeNeuralSequenceEngine {
     }
     const missing=NARRATIVE_NEURAL_SEQUENCE_TASKS.filter(task=>!labels.has(task)||labels.get(task)!.size<2);
     invariant(missing.length===0,"Faltan clases para reentrenar cabezas: "+missing.join(", "));
-    const artifact=this.#artifact,tokenCache=new Map<string,number[]>();
+    const tokenCache=new Map<string,number[]>();
     const vectorize=(token:string):number[]=>{
       const cached=tokenCache.get(token);if(cached)return cached;
       const vector=tokenVector(token,artifact.tokenSize,artifact.seed);

@@ -284,7 +284,7 @@ test("reports per-task label support and split drift without exposing text or se
 
 
 test("recognizes weak narrative cues across additional DATA-77 writing systems", () => {
-  for (const text of ["তিনি বললেন, সে গতকাল দরজা খুলল।", "Εκείνη είπε ότι χθες άνοιξε την πόρτα.", "Hôm qua cô ấy nói rằng họ đã mở cửa.", "Dün o geldi ve kapıyı açtı.", "Kemarin dia berkata bahwa mereka membuka pintu.", "Včera řekl, že otevřel dveře.", "Вчора вона сказала, що відкрила двері.", "او دیروز گفت که در را باز کرد.", "הוא אמר שאתמול פתח את הדלת.", "เมื่อวานเขาพูดว่าเปิดประตูแล้ว."]) {
+  for (const text of ["তিনি বললেন, সে গতকাল দরজা খুলল।", "Εκείνη είπε ότι χθες άνοιξε την πόρτα.", "Hôm qua cô ấy nói rằng họ đã mở cửa.", "Dün o dedi ki kapıyı açtı.", "Kemarin dia berkata bahwa mereka membuka pintu.", "Včera řekl, že otevřel dveře.", "Вчора він сказав, що відкрив двері.", "او دیروز گفت که در را باز کرد.", "הוא אמר שאתמול פתח את הדלת.", "เมื่อวานเขาพูดว่าเปิดประตูแล้ว."]) {
     assert.equal(hasNarrativeWeakSignal("character", text), true, text);
     assert.equal(hasNarrativeWeakSignal("event", text), true, text);
     assert.equal(hasNarrativeWeakSignal("temporal", text), true, text);

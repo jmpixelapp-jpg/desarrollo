@@ -533,7 +533,8 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
     selectedTrainingPairs:memorySelectedPairExamples,
     bpttTokens:memoryTrainingBpttTokens,epochs:memoryTrainingEpochs,
     calibrationAndTestUnchanged:true,
-    selectionUsesCalibrationOrTest:false
+    selectionSplit:"calibration",
+    testUsedForSelection:false
   }),
   trainingConfig:selectedMemoryTrainingConfig,
   positiveClassWeightAblation:memoryPositiveWeightAblation,

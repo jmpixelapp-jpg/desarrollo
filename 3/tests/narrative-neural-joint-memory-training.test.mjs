@@ -288,3 +288,27 @@ test("class-balances retrieval pair gradients when each query has multiple negat
   assert.equal(result.report.goldEvaluation,false);
   assert.equal(result.report.productionEligible,false);
 });
+
+
+test("joint memory rejects same-work evidence that occurs after its query",()=>{
+  const records=[
+    ...Array.from({length:8},(_,index)=>record(index,"train")),
+    record(8,"calibration"),record(9,"test")
+  ];
+  records[0].fragments[0].sequenceIndex=3;
+  assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),records,{
+    retrieval:{epochs:2,allowSyntheticTestData:true},
+    encoder:{bpttTokens:256,allowSyntheticTestData:true}
+  }),/debe preceder temporalmente a la consulta/u);
+});
+test("joint memory rejects duplicate fragment or evidence identities within a query",()=>{
+  const records=[
+    ...Array.from({length:8},(_,index)=>record(index,"train")),
+    record(8,"calibration"),record(9,"test")
+  ];
+  records[0].fragments[1].fragmentId=records[0].fragments[0].fragmentId;
+  assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),records,{
+    retrieval:{epochs:2,allowSyntheticTestData:true},
+    encoder:{bpttTokens:256,allowSyntheticTestData:true}
+  }),/IDs de fragmento y evidencia deben ser únicos/u);
+});

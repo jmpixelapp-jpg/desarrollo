@@ -4025,3 +4025,13 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - El recibo MLP y Transformer expone disponibilidad, selección real, cuota y presupuesto no utilizado. La política `per-language-availability-round-robin-v2` permanece incluida en el fingerprint de checkpoints.
 - Archivos modificados: `scripts/neural-subword-language-model.mjs`, `tests/neural-subword-language-model.test.mjs`.
 - Validación: el commit de la prueba MLP+Transformer y la aclaración de política se publicaron en `main`; CI del HEAD final sigue pendiente. No se afirma que la regresión ya haya pasado.
+
+## 2026-12-16 — integridad verificable del presupuesto real de muestras
+
+- Se endureció `assertData30NativeOptimizerCoverage`: cuando el modelo incluye los diagnósticos del muestreador v2, ahora valida que disponibilidad, selección y cuotas cubran exactamente los idiomas del catálogo y que los conteos sean positivos.
+- La selección declarada debe coincidir con `samplesByLanguage`; la cuota de cada idioma debe ser exactamente el mínimo entre su disponibilidad, el límite configurado y el presupuesto global por idioma.
+- El recibo también comprueba que `samples + unusedSampleBudget` coincide con `config.maxSamples`. Así, una cuota falsificada, un consumo no conciliado o un presupuesto residual incorrecto bloquean el informe.
+- El informe multifuente ahora conserva para MLP y Transformer `availableSamplesByLanguage`, `selectedSamplesByLanguage`, `perLanguageSampleQuotas` y `unusedSampleBudget`, permitiendo localizar dónde falta corpus sin confundir disponibilidad con consumo efectivo.
+- Se añadieron regresiones negativas para cuotas, selección y presupuesto manipulados. Los fixtures históricos sin diagnósticos v2 siguen siendo válidos para las pruebas unitarias de compatibilidad.
+- Archivos modificados: `scripts/train-data30-native-wikisource-subword.mjs`, `tests/train-data30-native-wikisource-subword.test.mjs`.
+- Validación: los workflows anteriores del commit `5946646` finalizaron correctamente; los cambios de esta tanda aún requieren la ejecución de CI en el nuevo HEAD. No se afirma todavía que las nuevas pruebas hayan pasado.

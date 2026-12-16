@@ -297,7 +297,7 @@ test("recognizes weak narrative cues across additional DATA-77 writing systems",
 
 
 test("keeps reference cues token-bounded and avoids Latin substring collisions", () => {
-  assert.equal(hasNarrativeWeakSignal("reference", "The door opened on a quiet road."), false);
+  assert.equal(hasNarrativeWeakSignal("reference", "The wooden door opened beside the road."), false);
   assert.equal(hasNarrativeWeakSignal("reference", "Dün o dedi ki kapıyı açtı."), true);
   assert.equal(hasNarrativeWeakSignal("reference", "Ele voltou para casa."), true);
   assert.equal(hasNarrativeWeakSignal("reference", "Kemarin dia kembali ke rumah."), true);

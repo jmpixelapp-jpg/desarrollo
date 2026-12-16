@@ -71,6 +71,19 @@ test("prefers calibration thresholds meeting the positive precision-enrichment f
   assert.ok((recall+negativeRecall)/2>0.5,"La selección no debe sacrificar el baseline balanceado.");
 });
 
+test("normalizes extreme finite calibration weights without changing the selected threshold",()=>{
+  const rows=[
+    {probability:0.95,positive:true,weight:1e308},
+    {probability:0.80,positive:true,weight:5e307},
+    {probability:0.70,positive:false,weight:1e307},
+    {probability:0.20,positive:false,weight:1e308},
+    {probability:0.10,positive:false,weight:1e308}
+  ];
+  const scaled=rows.map(row=>({...row,weight:row.weight/1e308}));
+  assert.equal(selectNarrativeNeuralRecallAwareThreshold(rows),
+    selectNarrativeNeuralRecallAwareThreshold(scaled));
+});
+
 test("undoes weighted-cross-entropy class-prior bias at inference", () => {
   const probabilities=correctClassWeightedProbabilities(
     ["signal-absent","signal-present"],[0,0],"memory",

@@ -59,6 +59,9 @@ test("native held-out fingerprint is stable, order-independent and sensitive to 
   const first = createData30NativeEvaluationIdentity(rows);
   const reversed = createData30NativeEvaluationIdentity([...rows].reverse());
   assert.deepEqual(first, reversed);
+  const canonicalEquivalent = rows.map(row => ({ ...row, text: row.text.replace("é", "e\u0301") }));
+  assert.deepEqual(createData30NativeEvaluationIdentity(canonicalEquivalent), first,
+    "la huella debe tratar como idénticos los textos Unicode canónicamente equivalentes (NFC).");
   assert.match(first.testSplitFingerprint, /^[a-f0-9]{64}$/u);
   assert.equal(first.testDocuments, 97);
   const changedText = rows.map(row => ({ ...row }));

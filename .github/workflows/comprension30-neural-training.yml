@@ -169,6 +169,7 @@ jobs:
                   report.memoryRetrieval.trainingConfig.positivePairExamples)))) > 1e-9 ||
               report.memoryRetrieval.encoderUpdate?.positiveClassWeight !==
                 report.memoryRetrieval.trainingConfig.positiveClassWeight ||
+              report.memoryRetrieval.encoderUpdate?.lossMetric !== "unweighted-binary-cross-entropy-diagnostic" ||
               report.memoryRetrieval.trainingConfig?.candidatePolicy !==
                 "positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant" ||
               report.memoryRetrieval.crossWorkDistractorsBySplit?.calibration < 1 ||

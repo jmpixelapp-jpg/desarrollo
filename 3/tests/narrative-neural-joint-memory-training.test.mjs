@@ -119,6 +119,14 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(result.report.encoderUpdate.bpttTokens,256);
   assert.ok(Number.isSafeInteger(result.report.encoderUpdate.estimatedMultiplyAccumulateOperations));
   assert.ok(result.report.encoderUpdate.estimatedMultiplyAccumulateOperations>0);
+  assert.ok(Number.isFinite(result.report.encoderUpdate.meanGradientNorm));
+  assert.ok(result.report.encoderUpdate.meanGradientNorm>0);
+  assert.ok(Number.isFinite(result.report.encoderUpdate.maximumGradientNorm));
+  assert.ok(result.report.encoderUpdate.maximumGradientNorm>0);
+  assert.ok(Number.isFinite(result.report.initialRetrievalTrainingLoss));
+  assert.ok(Number.isFinite(result.report.finalRetrievalTrainingLoss));
+  assert.ok(result.report.finalRetrievalTrainingLoss<result.report.initialRetrievalTrainingLoss,
+    "El fixture sintético debe demostrar una reducción efectiva de la pérdida de recuperación.");
   assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
   assert.equal(result.retrieval.exportArtifact().encoderModelVersion,result.encoder.encoderModelVersion);
   const retrieved=result.retrieval.retrieve(result.encoder,"¿Dónde guarda Mara la llave de bronce?",[

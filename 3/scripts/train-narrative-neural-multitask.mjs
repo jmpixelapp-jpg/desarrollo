@@ -257,11 +257,14 @@ const memoryTrainingPositivePairExamples=memoryTrainRecords.reduce((sum,record)=
 const memoryTrainingNegativePairExamples=memoryTrainingPairExamples-memoryTrainingPositivePairExamples;
 const memoryPositiveClassWeight=memoryTrainingPositivePairExamples>0
   ?Math.min(16,Math.max(1,Math.sqrt(memoryTrainingNegativePairExamples/memoryTrainingPositivePairExamples))):1;
+const memoryPositiveClassWeightCandidates=[...new Set([1,memoryPositiveClassWeight,6])].sort((a,b)=>a-b);
 const memoryTrainingConfig=Object.freeze({
   epochs:8,retrievalLearningRate:0.005,encoderLearningRate:0.0003,gradientClipNorm:5,bpttTokens:256,seed:301214,
   positivePairExamples:memoryTrainingPositivePairExamples,negativePairExamples:memoryTrainingNegativePairExamples,
   positiveClassWeight:memoryPositiveClassWeight,positiveWeightingRule:"sqrt-negative-to-positive-pair-count-v1",
   positiveWeightingScope:"train-split-pair-labels-only",
+  positiveClassWeightCandidates:memoryPositiveClassWeightCandidates,
+  positiveClassWeightSelection:"calibration-balanced-accuracy-then-answerable-recall-tiebreak-v1",
   labelSource:"project-original-weak-lexical-anchor",
   queryUnit:"ordered-sentence-paragraph-or-dialogue-turn",
   querySegmentation:"locale-aware-sentence-only-with-verified-source-offset",
@@ -271,17 +274,37 @@ const memoryTrainingConfig=Object.freeze({
   trainingSplitOnly:true,
   calibrationUsedOnlyForThreshold:true,testUsedForGradientUpdates:false
 });
-let memoryTraining=null;
+const memoryTrainingCandidates=[];
 if(memoryTrainRecords.length>=2&&memoryTrainingPositiveQueries>0&&
    memoryDataset.records.some(record=>record.split==="calibration")&&
    memoryDataset.records.some(record=>record.split==="test")){
-  memoryTraining=trainNarrativeNeuralJointMemory(engine,memoryDataset.records,{
-    allowWeakLabels:true,
-    retrieval:{epochs:memoryTrainingConfig.epochs,learningRate:memoryTrainingConfig.retrievalLearningRate,seed:memoryTrainingConfig.seed,allowWeakLabels:true},
-    encoder:{learningRate:memoryTrainingConfig.encoderLearningRate,gradientClipNorm:memoryTrainingConfig.gradientClipNorm,
-      bpttTokens:memoryTrainingConfig.bpttTokens,positiveClassWeight:memoryTrainingConfig.positiveClassWeight,allowWeakLabels:true}
-  });
+  for(const positiveClassWeight of memoryPositiveClassWeightCandidates){
+    const trainedCandidate=trainNarrativeNeuralJointMemory(engine,memoryDataset.records,{
+      allowWeakLabels:true,
+      retrieval:{epochs:memoryTrainingConfig.epochs,learningRate:memoryTrainingConfig.retrievalLearningRate,seed:memoryTrainingConfig.seed,allowWeakLabels:true},
+      encoder:{learningRate:memoryTrainingConfig.encoderLearningRate,gradientClipNorm:memoryTrainingConfig.gradientClipNorm,
+        bpttTokens:memoryTrainingConfig.bpttTokens,positiveClassWeight,allowWeakLabels:true}
+    });
+    memoryTrainingCandidates.push({positiveClassWeight,...trainedCandidate});
+  }
 }
+const memoryTrainingCandidatesByCalibration=[...memoryTrainingCandidates].sort((a,b)=>
+  b.report.calibration.balancedAccuracy-a.report.calibration.balancedAccuracy ||
+  b.report.calibration.answerableRecall-a.report.calibration.answerableRecall ||
+  a.positiveClassWeight-b.positiveClassWeight);
+const memoryTraining=memoryTrainingCandidatesByCalibration[0]??null;
+const memoryPositiveWeightAblation=memoryTrainingCandidates.map(candidate=>({
+  positiveClassWeight:candidate.positiveClassWeight,
+  selectedByCalibration:candidate===memoryTraining,
+  calibration:candidate.report.calibration,
+  test:candidate.report.test,
+  pairedTestDelta:candidate.report.pairedTestDelta,
+  noAnswerThreshold:candidate.retrieval.exportArtifact().noAnswerThreshold,
+  encoderUpdate:candidate.report.encoderUpdate
+}));
+const selectedMemoryTrainingConfig=Object.freeze({...memoryTrainingConfig,
+  positiveClassWeight:memoryTraining?.positiveClassWeight??memoryTrainingConfig.positiveClassWeight
+});
 const memoryEncoderArtifact=memoryTraining?.encoder.exportArtifact()??null;
 const memoryRetrievalArtifact=memoryTraining?.retrieval.exportArtifact()??null;
 let memoryRuntimeArtifactCompatible=false;
@@ -298,7 +321,7 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
   trainingPositiveQueries:memoryTrainingPositiveQueries,
   trainingUnanswerableQueries:memoryTrainingUnanswerableQueries,
   trainingPairExamples:memoryTrainingPairExamples,
-  trainingConfig:memoryTrainingConfig,
+  trainingConfig:selectedMemoryTrainingConfig,\n  positiveClassWeightAblation:memoryPositiveWeightAblation,
   labelQuality:memoryTraining.report.labelQuality,
   goldEvaluation:memoryTraining.report.goldEvaluation,
   productionEligible:memoryTraining.report.productionEligible,

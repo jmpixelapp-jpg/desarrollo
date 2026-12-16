@@ -61,6 +61,13 @@ export function diagnoseNarrativeNeuralTask(
   if(!metrics||!Number.isSafeInteger(metrics.examples)||metrics.examples<=0||
     !Number.isSafeInteger(metrics.positiveSupport)||metrics.positiveSupport<0||
     metrics.positiveSupport>metrics.examples||
+    !Number.isSafeInteger(metrics.positiveTruePositive)||metrics.positiveTruePositive<0||
+    metrics.positiveTruePositive>metrics.positiveSupport||
+    !Number.isSafeInteger(metrics.positivePredicted)||metrics.positivePredicted<metrics.positiveTruePositive||
+    metrics.positivePredicted>metrics.examples||
+    !Number.isSafeInteger(metrics.negativeSupport)||metrics.negativeSupport!==metrics.examples-metrics.positiveSupport||
+    !Number.isSafeInteger(metrics.negativeTruePositive)||metrics.negativeTruePositive<0||
+    metrics.negativeTruePositive>metrics.negativeSupport||
     !unitInterval(metrics.positivePrevalence)||
     !unitInterval(metrics.positivePrecision)||
     !unitInterval(metrics.positiveRecall)||
@@ -97,7 +104,7 @@ export function diagnoseNarrativeNeuralTask(
   const balancedAccuracyLower95=Math.max(
     0,metrics.balancedAccuracy-Z_BALANCED_99*balancedAccuracyStandardError
   );
-  const positiveSignalDetected=predictedPositive>0&&
+  const positiveSignalDetected=metrics.positivePredicted>0&&
     positivePrecisionLower95>metrics.positivePrevalence&&metrics.positiveRecall>0;
   const balancedAccuracyAboveChance=balancedAccuracyLower95>0.5;
   const status:NarrativeNeuralTaskDiagnosticStatus=positiveSignalDetected

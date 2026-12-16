@@ -106,6 +106,8 @@ export function validateData30TatoebaCc0TrainingDocuments(documents,receipt){
  invariant(receipt.downloadUrl===TATOEBA_EXPORT_URL&&receipt.finalDownloadHost==="downloads.tatoeba.org"&&
   Number.isSafeInteger(receipt.sourceBytes)&&receipt.sourceBytes>0&&
   receipt.downloadedSourceBytes===receipt.sourceBytes&&/^[a-f0-9]{64}$/u.test(receipt.sourceSha256??"")&&
+  Number.isSafeInteger(receipt.preparedBytes)&&receipt.preparedBytes>0&&
+  /^[a-f0-9]{64}$/u.test(receipt.preparedSha256??"")&&
   receipt.acceptedDocuments===documents.length&&receipt.licenses?.["cc0-1.0"]===documents.length,
   "Tatoeba receipt export hash, byte count, license or accepted-document count is inconsistent.");
  const ids=new Set(),hashes=new Set();
@@ -156,7 +158,11 @@ export async function loadData30TatoebaCc0TrainingDocuments({datasetVersion}={})
   receipt.datasetVersion===datasetVersion&&receipt.sourceSha256===createHash("sha256").update(raw).digest("hex")&&
   receipt.sourceBytes===raw.byteLength&&receipt.downloadedSourceBytes===raw.byteLength,
   "Tatoeba raw export does not match the private preparation receipt.");
- const lines=(await readFile(preparedPath,"utf8")).split(/\r?\n/u).filter(Boolean);
+ const preparedBytes=await readFile(preparedPath);
+ invariant(preparedBytes.byteLength===receipt.preparedBytes&&
+  createHash("sha256").update(preparedBytes).digest("hex")===receipt.preparedSha256,
+  "Tatoeba prepared JSONL does not match its private preparation receipt.");
+ const lines=preparedBytes.toString("utf8").split(/\r?\n/u).filter(Boolean);
  const documents=lines.map((line,index)=>{try{const item=JSON.parse(line);return {...item,variant:item.languageTag,split:"train"};}
   catch{throw new SyntaxError("Tatoeba prepared JSONL invalid on line "+(index+1)+".");}});
  return {documents:validateData30TatoebaCc0TrainingDocuments(documents,receipt),receipt};

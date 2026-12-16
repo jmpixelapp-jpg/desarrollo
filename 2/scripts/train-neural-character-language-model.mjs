@@ -1,5 +1,6 @@
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
+import { admitNativeWikisourceTrainingRecords } from "./wikisource-native-training-intake.mjs";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
@@ -395,6 +396,11 @@ if (tatoebaPreparedPath || tatoebaReportPath) {
 
 let externalExamples = [];
 let externalDocuments = [];
+let nativeWikisourceMetadata = null;
+const nativeWikisourcePreparedPath = process.env.DATA30_WIKISOURCE_PREPARED;
+if (nativeWikisourcePreparedPath && externalPackagePath) {
+  throw new Error("DATA-30 native Wikisource intake and legacy external package are mutually exclusive; do not route text through the Area 3 bridge.");
+}
 if (externalPackagePath) {
   const privatePath = await resolvePrivateNarrativeCorpusFile(externalPackagePath, root);
   const rows = parseJsonl(await readFile(privatePath, "utf8"), "Paquete externo");
@@ -413,13 +419,56 @@ if (externalPackagePath) {
     });
   }
 }
+if (nativeWikisourcePreparedPath) {
+  const preparedPath = await resolvePrivateNarrativeCorpusFile(nativeWikisourcePreparedPath, root);
+  const manifestPath = resolve(process.env.DATA30_WIKISOURCE_MANIFEST ||
+    join(root, "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"));
+  const manifestRelative = relative(root, manifestPath);
+  if (manifestRelative === ".." || manifestRelative.startsWith(".." + sep) || isAbsolute(manifestRelative)) {
+    throw new Error("El manifiesto Wikisource debe permanecer dentro del repositorio DATA-30.");
+  }
+  const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+  assertArea2ExternalDatasetAllowed("wikimedia-wikisource", "training", {
+    datasetVersion: manifest.datasetVersion
+  });
+  const rows = parseJsonl(await readFile(preparedPath, "utf8"), "Wikisource DATA-30 nativo preparado");
+  const admitted = admitNativeWikisourceTrainingRecords(rows, manifest, {
+    targetTagsByLanguage: TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE
+  });
+  const existingHashes = new Set([
+    ...ownedTraining, ...supplementTrainingDocuments, ...tatoebaDocuments
+  ].map(item => sha256(item.text.normalize("NFC"))));
+  const heldOutHashes = new Set([
+    ...calibrationDocuments, ...heldOut, ...supplementHeldOutDocuments
+  ].map(item => sha256(item.text.normalize("NFC"))));
+  let duplicates = 0;
+  let overlaps = 0;
+  for (const item of admitted.documents) {
+    const digest = sha256(item.text.normalize("NFC"));
+    if (heldOutHashes.has(digest)) { overlaps += 1; continue; }
+    if (existingHashes.has(digest)) { duplicates += 1; continue; }
+    existingHashes.add(digest);
+    externalDocuments.push(item);
+  }
+  nativeWikisourceMetadata = {
+    ...admitted.metadata,
+    admittedDocumentsBeforeCrossSourceDeduplication: admitted.metadata.admittedDocuments,
+    admittedDocuments: externalDocuments.filter(item => item.sourceId === "wikimedia-wikisource").length,
+    duplicateTrainingTextsRejected: admitted.metadata.duplicateTextRejected + duplicates,
+    calibrationOrTestOverlapRejected: overlaps
+  };
+  if (nativeWikisourceMetadata.admittedDocuments <= 0) {
+    throw new Error("Wikisource fue preparado pero no aportó ningún documento train-only único al feed DATA-30.");
+  }
+}
+
 // MOT v1.11 audits nine SHA-pinned archives (~2.8 GB) with bounded pairs of downloads.
 // Do not make every IndicCorp-only smoke repeat that expensive acquisition.
 // Keep the optional path available when a rights-reviewed narrative package is
 // already present; operators can also request a mandatory MOT-only attempt.
 const motTrainingPolicy = resolveMotTrainingPolicy({
   requestedValue: process.env.DATA30_INCLUDE_MOT_TRAINING,
-  externalCorpusPresent: Boolean(externalPackagePath)
+  externalCorpusPresent: Boolean(externalPackagePath || nativeWikisourcePreparedPath)
 });
 const includeMotTraining = motTrainingPolicy.enabled;
 let motDocuments = [];
@@ -1779,6 +1828,7 @@ const report = {
   ),
   supplementHeldOutEvaluation,
   externalTrainingExamples: externalExamples.length,
+  nativeWikisourceTraining: nativeWikisourceMetadata,
   tatoebaTrainingDocuments: tatoebaDocuments.length,
   tatoebaLanguageCount: tatoebaMetadata?.languageCount ?? 0,
   tatoebaDatasetVersion: tatoebaMetadata?.datasetVersion ?? null,

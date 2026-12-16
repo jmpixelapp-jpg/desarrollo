@@ -196,7 +196,11 @@ const discriminationByTask = evaluation => Object.fromEntries(tasks.map(task => 
   const prevalence=positive.support/item.examples;
   return [task,{
     examples:item.examples,
-    positiveSupport:positive.support,\n    positiveTruePositive:positive.truePositive,\n    positivePredicted:positive.predicted,\n    negativeSupport:negative.support,\n    negativeTruePositive:negative.truePositive,
+    positiveSupport:positive.support,
+    positiveTruePositive:positive.truePositive,
+    positivePredicted:positive.predicted,
+    negativeSupport:negative.support,
+    negativeTruePositive:negative.truePositive,
     positivePrevalence:prevalence,
     positivePrecision:positive.precision,
     positiveRecall:positive.recall,

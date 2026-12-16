@@ -93,17 +93,12 @@ test("native DATA-30 BPE trainer resumes both optimizers after a persisted epoch
   const catalog = await loadArea2SourceCorpusTargetCatalog();
   const version = "2026-12-16";
   const rows = Array.from({ length: 48 }, (_, index) => ({
-    schemaVersion: "1.0.0", datasetId: "tatoeba-cc0", datasetVersion: version,
-    sourceRecordId: String(510000 + index),
-    documentId: "tatoeba-cc0-" + version + "-" + (510000 + index),
-    sourceUrl: "https://tatoeba.org/en/sentences/show/" + (510000 + index),
-    sourceDateModified: "2026-12-15", license: "cc0-1.0", textType: "sentence",
-    audioIncluded: false, speakerMetadataIncluded: false, attributionRequired: false,
-    attribution: null, languageTagWasExplicit: false, languageTag: "en", baseLanguage: "en",
-    sourceLanguageCode: "eng",
+    language: "eng",
     text: "A recoverable English training sentence " + index + " describes a distinct observation.",
-    textSha256: (await import("node:crypto")).createHash("sha256")
-      .update("A recoverable English training sentence " + index + " describes a distinct observation.", "utf8").digest("hex")
+    license: "CC0-1.0",
+    sourceUrl: "https://tatoeba.org/en/sentences/show/" + (510000 + index),
+    sourceRecordId: String(510000 + index),
+    sourceDateModified: "2026-12-15"
   }));
   const tempRoot = await mkdtemp(join(tmpdir(), "data30-native-resume-ci-"));
   const feedPath = join(tempRoot, "tatoeba-prepared.jsonl");
@@ -123,7 +118,8 @@ test("native DATA-30 BPE trainer resumes both optimizers after a persisted epoch
       datasetId: "tatoeba-cc0", datasetVersion: version, allowAttribution: false, catalog
     });
     assert.equal(catalogued.accepted.length, 48);
-    await writeFile(feedPath, catalogued.accepted.map(row => JSON.stringify(row)).join("\\n") + "\\n", { mode: 0o600 });
+    assert.equal(catalogued.rejected.length, 0);
+    await writeFile(feedPath, catalogued.accepted.map(row => JSON.stringify(row)).join("\n") + "\n", { mode: "0o600" });
     const interruptions = [];
     await assert.rejects(runData30NativeWikisourceTraining({
       ...options,

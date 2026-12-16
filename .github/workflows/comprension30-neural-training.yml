@@ -131,7 +131,15 @@ jobs:
                 candidate.optimizer.gradientClipNorm !== 1000 ||
                 !Number.isFinite(candidate.optimizer.recurrentCarryRate) || candidate.optimizer.recurrentCarryRate < 0.05 || candidate.optimizer.recurrentCarryRate > 0.99 ||
                 !candidate.optimizer.temporalStateGradientNormByLag?.["lag-16-plus"] ||
+                !Number.isSafeInteger(candidate.optimizer.temporalStateGradientNormByLag["lag-16-plus"].tokens) ||
+                candidate.optimizer.temporalStateGradientNormByLag["lag-16-plus"].tokens <= 0 ||
+                !Number.isFinite(candidate.optimizer.temporalStateGradientNormByLag["lag-16-plus"].relativeToLagZero) ||
                 candidate.optimizer.temporalStateGradientNormByLag["lag-16-plus"].relativeToLagZero <= 0.001 ||
+                !candidate.optimizer.temporalGradientNormByLag?.["lag-16-plus"] ||
+                !Number.isSafeInteger(candidate.optimizer.temporalGradientNormByLag["lag-16-plus"].tokens) ||
+                candidate.optimizer.temporalGradientNormByLag["lag-16-plus"].tokens <= 0 ||
+                !Number.isFinite(candidate.optimizer.temporalGradientNormByLag["lag-16-plus"].relativeToLagZero) ||
+                candidate.optimizer.temporalGradientNormByLag["lag-16-plus"].relativeToLagZero <= 0 ||
                 !candidate.testByTaskLanguageVariant ||
                 Object.keys(candidate.testByTaskLanguageVariant).length === 0 ||
                 !candidate.testByLanguageVariant ||

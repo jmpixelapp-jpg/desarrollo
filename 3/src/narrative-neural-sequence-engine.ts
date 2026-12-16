@@ -715,6 +715,8 @@ export class NarrativeNeuralSequenceEngine {
     const contexts=buildContinuityContexts(examples);
     for(const example of examples){
       validate(example,"train");
+      invariant(this.supportsLanguageVariant(example.language,example.variant),
+        "El reentrenamiento no puede introducir una pareja idioma/variante ausente del encoder: "+example.language+"/"+example.variant);
       invariant(!ids.has(example.id),"ID duplicado en reentrenamiento: "+example.id);ids.add(example.id);
       invariant(example.provenance.origin!=="synthetic-test"||config.allowSyntheticTestData===true,
         "Los datos sintéticos requieren allowSyntheticTestData=true y solo son válidos en pruebas.");
@@ -812,7 +814,8 @@ export class NarrativeNeuralSequenceEngine {
       trainingAccuracyByTask:Object.freeze(trainingAccuracyByTask),taskCounts:Object.freeze({...taskCounts}),
       labelCounts:Object.freeze({...labelCounts}),classLossWeights:Object.freeze({...weightsByLabel}),headRetraining:report});
     const {decisionThresholds:_discardThresholds,...withoutThresholds}=artifact;
-    const updated=new NarrativeNeuralSequenceEngine({...withoutThresholds,heads,
+    const trainingWorkHashes=[...new Set([...artifact.trainingWorkHashes,...examples.map(example=>workHash(example.provenance.workId))])].sort();
+    const updated=new NarrativeNeuralSequenceEngine({...withoutThresholds,heads,trainingWorkHashes,
       headCompatibility:"compatible",training});
     return Object.freeze({engine:updated,report});
   }

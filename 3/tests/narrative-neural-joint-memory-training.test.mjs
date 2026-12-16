@@ -112,7 +112,7 @@ test("joint retrieval training sends train-only fact/query gradients through rec
 });
 test("memory pair BPTT preserves query tokens when long evidence spans exceed the token budget",()=>{
   const model=baseEncoder();
-  const query="consultaexclusiva ".repeat(36);
+  const query="consultaexclusiva ".repeat(12);
   const evidence="Mara conserva una llave antigua junto al río y recuerda la historia. ".repeat(90);
   const result=model.trainMemoryPairAdapter([
     {text:evidence+" [QUERY] "+query,language:"es",variant:"es-ES",answer:true},

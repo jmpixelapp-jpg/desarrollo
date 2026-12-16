@@ -14,7 +14,8 @@ El motor independiente `scripts/train-data30-neural-motor.mjs` ahora admite el c
 4. Revalida la policy vigente de Tatoeba, URL oficial, host final, CC0-1.0, número de registros y licencia.
 5. Revalida cada registro: ID numérico, URL de sentencia, hash de texto NFC, idioma base exacto, ausencia de metadatos de audio/participante y split `train`.
 6. No infiere variantes regionales: los registros Tatoeba solo se admiten con `languageTag === baseLanguage`.
-7. La fuente entra al mismo conjunto de entrenamiento que consume el tokenizer, MLP y Transformer. El balanceo por familias de fuente queda activo si hay datos externos.
+7. El texto Tatoeba se normaliza a NFC durante la preparación y se vuelve a comprobar en la frontera del entrenador. Se excluyen coincidencias exactas con cualquier documento propio (incluidos validation/test) y se informa el total excluido.
+8. La fuente entra al mismo conjunto de entrenamiento que consume el tokenizer, MLP y Transformer. El balanceo por familias de fuente queda activo si hay datos externos.
 8. Los conjuntos propios de validación y test se reconstruyen y conservan sin material externo. El recibo conserva el fingerprint del test y reporta el consumo externo por fuente e idioma.
 
 IndicCorpV2 y Tatoeba pueden activarse conjuntamente. El informe del entrenamiento ahora registra fuentes múltiples, documentos por fuente/idioma y hash/bytes del export Tatoeba, sin publicar el texto privado.
@@ -49,7 +50,7 @@ El entrenamiento debe producir un recibo con `tatoeba-cc0` en `trainingPolicy.ex
 - Prueba integrada de consumo por ambos optimizadores con fixtures sintéticos de IndicCorpV2 y Tatoeba.
 - Comprobación de que el fingerprint del conjunto propio de test permanece idéntico al baseline.
 
-Los fixtures de integración prueban el camino de software, no cuentan como corpus descargado ni como evidencia de mejora lingüística.
+Los fixtures de integración prueban el camino de software, no cuentan como corpus descargado ni como evidencia de mejora lingüística. La integración no se considera verificada hasta que CI complete estas pruebas en el commit más reciente.
 
 ## Límites y siguientes validaciones
 

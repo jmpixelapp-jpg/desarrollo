@@ -156,7 +156,7 @@ export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument
     const positiveWorks = totalPositiveWorks[task];
     // Keep at least five independent positive works in train; calibration
     // support is capped by the available positive-work count.
-    const calibrationWorkCap = task === "memory" && positiveWorks <= 6 ? 1 : Math.min(positiveWorks <= 24 ? 6 : 10, positiveWorks - 5);
+    const calibrationWorkCap = task === "memory" && totalPositive[task] <= positiveWorks && (positiveWorks <= 7 || (pool.length <= 24 && positiveWorks <= 10)) ? 1 : Math.min(positiveWorks <= 24 ? 6 : 10, positiveWorks - 5);
     return [task, positiveWorks < 7 ? 0 : Math.min(calibrationWorkCap, positiveWorks - 5)];
   })) as Record<NarrativeNeuralTask, number>;
   const totalPoolSpans = pool.reduce((sum, document) => sum + area2WeakLabelSpans(document).length, 0);

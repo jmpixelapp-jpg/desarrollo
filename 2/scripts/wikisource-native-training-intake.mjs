@@ -151,6 +151,10 @@ export function admitNativeWikisourceTrainingRecords(input, manifest, {
       split: "train",
       documentId: row.documentId,
       sourceId: WIKISOURCE_NATIVE_SOURCE_ID,
+      sourceVersion: row.datasetVersion,
+      sourceLicense: row.license,
+      sourceRecordId: pageKey(meta.sourceEdition, meta.pageId, meta.revisionId),
+      sourceSha256: row.textSha256,
       sampleLimit: 96
     });
     byLanguage[row.baseLanguage] = (byLanguage[row.baseLanguage] ?? 0) + 1;

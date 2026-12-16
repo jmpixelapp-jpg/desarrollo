@@ -58,3 +58,27 @@ Revisa, como mínimo:
 - Métricas del motor frente a las etiquetas humanas aceptadas, por tarea y clase.
 
 Una ejecución válida del evaluador demuestra que el protocolo se ejecutó; no demuestra por sí sola calidad suficiente. Este informe **no habilita producción**. La decisión de despliegue requiere un protocolo independiente de suficiencia, cobertura, revisión humana y seguridad, fuera del alcance de este CLI.
+
+
+## 5. Evaluación gold de recuperación de memoria
+
+La evaluación de recuperación de memoria usa un CLI y un esquema distintos del evaluador de clasificación por tareas descrito arriba. Requiere un codificador recurrente ya adaptado mediante pares de memoria y su cabeza de recuperación correspondiente; ambos archivos deben permanecer en el directorio privado:
+
+- `comprension30-neural-memory-encoder.json`
+- `comprension30-neural-memory-retriever.json`
+
+El JSONL se proporciona mediante `COMPRENSION30_MEMORY_GOLD_JSONL`. Cada registro contiene `queryId`, `documentId`, procedencia interna con derechos verificados (`split: "test"`, `purpose: "evaluation"`), idioma y variante exactos, una consulta con `sequenceIndex`, al menos dos candidatos anteriores de la misma obra y partición, y exactamente dos anotaciones humanas independientes. Cada anotación decide un ID de candidato o `no-answer`.
+
+Si los revisores discrepan, una tercera persona humana debe adjudicar con una justificación de al menos 20 caracteres. La persona adjudicadora debe ser distinta de todos los revisores del conjunto, no solo de los dos revisores de esa consulta. Consultas sin adjudicación se excluyen; si no queda ninguna consulta evaluable, la ejecución falla.
+
+La identidad de documento y de obra/fuente/release/variante debe ser biyectiva: no se combinan identidades distintas bajo un `documentId`, ni se divide una identidad entre varios documentos. Los candidatos deben ser únicos, proceder de la misma obra y estar antes de la consulta. El evaluador calcula recuperación, ranking y abstención; no mide comprensión narrativa general.
+
+Configura `COMPRENSION30_PRIVATE_ARTIFACT_DIR` y `COMPRENSION30_MEMORY_GOLD_JSONL` con rutas absolutas privadas fuera del repositorio. Ejecuta desde `3/`:
+
+```sh
+COMPRENSION30_PRIVATE_ARTIFACT_DIR=/ruta/privada/comprension30 \
+COMPRENSION30_MEMORY_GOLD_JSONL=/ruta/privada/comprension30/memory-gold.jsonl \
+npm run eval:memory-human-gold
+```
+
+El informe `comprension30-neural-human-gold-memory-report.json` se escribe en el directorio privado con permisos `0600`; la consola publica únicamente métricas agregadas y limitaciones. El informe mantiene `productionEligible: false`, incluso si todas las pruebas del CLI pasan.

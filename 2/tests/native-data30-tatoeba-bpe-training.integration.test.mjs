@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -21,10 +21,10 @@ test("native DATA-30 BPE trainer consumes a prepared Tatoeba feed in both optimi
   ];
   const tsv = languageRows.flatMap(([language, makeText], languageIndex) =>
     Array.from({ length: 48 }, (_, index) =>
-      (310000 + languageIndex * 1000 + index) + "\\t" + language + "\\t" +
-      makeText(index + 1) + "\\t2026-12-15"
+      (310000 + languageIndex * 1000 + index) + "\t" + language + "\t" +
+      makeText(index + 1) + "\t2026-12-15"
     )
-  ).join("\\n");
+  ).join("\n");
   const parsed = parseTatoebaCc0Tsv(tsv, { datasetVersion: version });
   const prepared = prepareExternalTrainingRecords(parsed, {
     datasetId: "tatoeba-cc0", datasetVersion: version, allowAttribution: false, catalog
@@ -36,7 +36,7 @@ test("native DATA-30 BPE trainer consumes a prepared Tatoeba feed in both optimi
   const tempRoot = await mkdtemp(join(tmpdir(), "data30-native-bpe-ci-"));
   const feedPath = join(tempRoot, "tatoeba-prepared.jsonl");
   const outputDirectory = join(tempRoot, "private-artifacts");
-  await writeFile(feedPath, prepared.accepted.map(row => JSON.stringify(row)).join("\\n") + "\\n", { mode: 0o600 });
+  await writeFile(feedPath, prepared.accepted.map(row => JSON.stringify(row)).join("\n") + "\n", { mode: 0o600 });
   try {
     const result = await runData30NativeWikisourceTraining({
       outputDirectory,

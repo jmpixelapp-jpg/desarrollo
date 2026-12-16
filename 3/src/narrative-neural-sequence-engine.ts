@@ -197,12 +197,12 @@ export interface NarrativeNeuralMemoryPairExample {
 export interface NarrativeNeuralMemoryPairTrainingConfig {
   readonly epochs?:number; readonly learningRate?:number; readonly encoderLearningRate?:number;
   readonly retrievalLearningRate?:number; readonly gradientClipNorm?:number; readonly seed?:number;
-  readonly bpttTokens?:number;
+  readonly bpttTokens?:number; readonly positiveClassWeight?:number;
 }
 export interface NarrativeNeuralMemoryPairTrainingResult {
   readonly engine:NarrativeNeuralSequenceEngine;
   readonly retrievalHead:Readonly<{weights:readonly number[];bias:number}>;
-  readonly report:Readonly<{initialLoss:number;finalLoss:number;supervisedStates:number;bpttTokens:number;gradientClippedSteps:number;meanGradientNorm:number;maximumGradientNorm:number;truncatedSequences:number;queryTokensAvailable:number;queryTokensRetained:number;queryTokenCoverage:number}>;
+  readonly report:Readonly<{initialLoss:number;finalLoss:number;supervisedStates:number;bpttTokens:number;positiveClassWeight:number;gradientClippedSteps:number;meanGradientNorm:number;maximumGradientNorm:number;truncatedSequences:number;queryTokensAvailable:number;queryTokensRetained:number;queryTokenCoverage:number}>;
 }
 export interface NarrativeNeuralSequenceMemoryState {
   readonly modelVersion: string;
@@ -587,12 +587,13 @@ export class NarrativeNeuralSequenceEngine {
     const encoderLearningRate=config.encoderLearningRate??config.learningRate??0.001;
     const retrievalLearningRate=config.retrievalLearningRate??config.learningRate??0.001;
     const gradientClipNorm=config.gradientClipNorm??5,seed=config.seed??301214;
-    const bpttTokens=config.bpttTokens??256;
+    const bpttTokens=config.bpttTokens??256,positiveClassWeight=config.positiveClassWeight??1;
     invariant(Number.isSafeInteger(epochs)&&epochs>=1&&epochs<=100&&
       Number.isFinite(encoderLearningRate)&&encoderLearningRate>0&&encoderLearningRate<=0.5&&
       Number.isFinite(retrievalLearningRate)&&retrievalLearningRate>0&&retrievalLearningRate<=0.5&&
       Number.isFinite(gradientClipNorm)&&gradientClipNorm>0&&gradientClipNorm<=1000&&Number.isSafeInteger(seed)&&
-      Number.isSafeInteger(bpttTokens)&&bpttTokens>=16&&bpttTokens<=256,
+      Number.isSafeInteger(bpttTokens)&&bpttTokens>=16&&bpttTokens<=256&&
+      Number.isFinite(positiveClassWeight)&&positiveClassWeight>=1&&positiveClassWeight<=16,
       "Configuración de adaptación de memoria inválida.");
     const artifact=this.#artifact,hiddenSize=artifact.hiddenSize,tokenSize=artifact.tokenSize;
     const random=rng(seed);
@@ -658,7 +659,7 @@ export class NarrativeNeuralSequenceEngine {
         const logit=retrievalWeights.reduce((sum,w,h)=>sum+w*finalState[h]!,retrievalBias);
         const probability=1/(1+Math.exp(-Math.max(-40,Math.min(40,logit))));
         epochLoss-=sequence.target*Math.log(Math.max(probability,1e-12))+(1-sequence.target)*Math.log(Math.max(1-probability,1e-12));
-        const outputDelta=probability-sequence.target;
+        const outputDelta=(probability-sequence.target)*(sequence.target?positiveClassWeight:1);
         const gradRetrieval=retrievalWeights.map((_,h)=>outputDelta*finalState[h]!);
         const gradInput=Array.from({length:hiddenSize},()=>new Array<number>(tokenSize).fill(0));
         const gradRecurrent=Array.from({length:hiddenSize},()=>new Array<number>(hiddenSize).fill(0));
@@ -695,7 +696,7 @@ export class NarrativeNeuralSequenceEngine {
     }
     const updated=new NarrativeNeuralSequenceEngine({...artifact,inputWeights,recurrentWeights,recurrentBias,headCompatibility:"requires-retraining"});
     return Object.freeze({engine:updated,retrievalHead:Object.freeze({weights:Object.freeze([...retrievalWeights]),bias:retrievalBias}),
-      report:Object.freeze({initialLoss,finalLoss:lossOnCurrent(),supervisedStates:examples.length,bpttTokens,
+      report:Object.freeze({initialLoss,finalLoss:lossOnCurrent(),supervisedStates:examples.length,bpttTokens,positiveClassWeight,
         gradientClippedSteps:clipped,meanGradientNorm:steps?normSum/steps:0,maximumGradientNorm:maxNorm,truncatedSequences,
         queryTokensAvailable:sequences.reduce((sum,sequence)=>sum+sequence.queryTokensAvailable,0),
         queryTokensRetained:sequences.reduce((sum,sequence)=>sum+sequence.queryTokensRetained,0),

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { createData30NativeEvaluationIdentity, assertData30NativeOptimizerCoverage, assertData30NativeTrainingInputCoverage, assertData30NativeEvaluationCoverage } from "../scripts/train-data30-native-wikisource-subword.mjs";
+import { createData30NativeEvaluationIdentity, assertData30NativeOptimizerCoverage, assertData30NativeOptimizerReceiptIntegrity, assertData30NativeTrainingInputCoverage, assertData30NativeEvaluationCoverage } from "../scripts/train-data30-native-wikisource-subword.mjs";
 
 const runner = await readFile(new URL("../scripts/train-data30-native-wikisource-subword.mjs", import.meta.url), "utf8");
 const wrapper = await readFile(new URL("../scripts/train-wikisource-native-multisource.mjs", import.meta.url), "utf8");
@@ -111,6 +111,33 @@ test("native optimizer coverage requires consumed samples for every catalog lang
     /variantes.*inesperadas: en\/en-AU/u);
 });
 
+test("native optimizer receipt reconciles source, locale and locale-source sample totals", () => {
+  const rows = [
+    { language: "en", variant: "en", sourceId: "owned", text: "English owned", split: "train" },
+    { language: "en", variant: "en", sourceId: "tatoeba-cc0", text: "English public", split: "train" },
+    { language: "zh", variant: "zh", sourceId: "owned", text: "中文自有", split: "train" }
+  ];
+  const model = { training: {
+    samples: 7, samplesBySource: { owned: 5, "tatoeba-cc0": 2 },
+    samplesByLocale: { "en/en": 4, "zh/zh": 3 },
+    samplesByLocaleAndSource: { "en/en|owned": 2, "en/en|tatoeba-cc0": 2, "zh/zh|owned": 3 }
+  } };
+  assert.deepEqual(assertData30NativeOptimizerReceiptIntegrity(model, rows, "fixture"), {
+    samples: 7, sourcesConsumed: 2, localesConsumed: 2, localeSourcePairsConsumed: 3
+  });
+  assert.throws(() => assertData30NativeOptimizerReceiptIntegrity({
+    training: { ...model.training, samplesBySource: { owned: 4, "tatoeba-cc0": 2 } }
+  }, rows, "fixture"), /samplesBySource que no concilia/u);
+  assert.throws(() => assertData30NativeOptimizerReceiptIntegrity({
+    training: { ...model.training, samples: 8 }
+  }, rows, "fixture"), /total de muestras que no concilia/u);
+  assert.throws(() => assertData30NativeOptimizerReceiptIntegrity({
+    training: { ...model.training, samplesByLocaleAndSource: { ...model.training.samplesByLocaleAndSource, "fr/fr|unknown-source": 1 } }
+  }, rows, "fixture"), /par locale\\|fuente ausente en las entradas/u);
+  assert.throws(() => assertData30NativeOptimizerReceiptIntegrity({
+    training: { ...model.training, samplesBySource: { owned: 5 } }
+  }, rows, "fixture"), /faltan: tatoeba-cc0/u);
+});
 test("Wikisource and Tatoeba training use the independent Area 2 BPE MLP and Transformer", () => {
   assert.equal(runner.includes("../../3/"), false);
   assert.equal(runner.includes("COMPRENSION30_"), false);

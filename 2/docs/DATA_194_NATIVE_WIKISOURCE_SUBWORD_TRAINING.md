@@ -61,6 +61,7 @@ El snapshot `2026-12-15-multilingual-wikisource-50-pages-39-works` contiene 50 p
 - 49 registros no declaran `sourceTextQualityStatus`; uno está marcado `unproofread-transcription`. La ausencia del campo no se interpreta como texto revisado o probado.
 - El intake y el recibo del entrenamiento conservan `textQualityStatusByAdmittedDocument`; los documentos sin clasificación aparecen como `not-recorded`, sin transformarlos en material verificado.
 - Los registros marcados explícitamente como `unproofread-transcription` se excluyen por defecto del optimizador y quedan contados en `excludedByTextQualityStatus`. La exclusión puede cambiarse de forma explícita mediante `excludedTextQualityStatuses`; la falta de etiqueta no se interpreta como prueba de revisión.
+- La admisión falla de forma cerrada ante cualquier nuevo estado de calidad no incluido en `allowedTextQualityStatuses`. El recibo registra tanto la lista permitida como la lista excluida, y una ampliación requiere clasificación explícita y pruebas.
 - El informe de balance marca `trainingAuthorization: false` y `optimizerConsumption: not-measured`. La autorización efectiva y el consumo solo se demuestran en la ejecución y su recibo.
 
 Se añade una prueba sobre el manifiesto real para fijar estos conteos y evitar que futuras actualizaciones presenten cobertura base como cobertura regional o entrenamiento consumido. La prueba no sustituye la validación textual ni una revisión humana de derechos.

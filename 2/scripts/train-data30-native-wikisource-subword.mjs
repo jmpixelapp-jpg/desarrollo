@@ -24,6 +24,7 @@ import {
   serializeNeuralSubwordTransformer
 } from "./neural-subword-language-model.mjs";
 import { createNeuralTrainingCheckpointStore } from "./neural-training-checkpoint-store.mjs";
+import { getNeuralCharacterSourceFamily } from "./neural-character-language-model.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "../..");
@@ -183,6 +184,32 @@ export function assertData30NativeOptimizerReceiptIntegrity(model, trainingRows,
   const total = [...bySource.values()].reduce((sum, count) => sum + count, 0);
   invariant(Number.isSafeInteger(model.training.samples) && model.training.samples === total,
     modelName + " tiene un total de muestras que no concilia con su desglose por fuente.");
+  const hasSourceFamilyReceipt = model.training.samplesBySourceFamily !== undefined ||
+    model.training.samplesByLocaleAndSourceFamily !== undefined;
+  if (hasSourceFamilyReceipt) {
+    invariant(model.training.samplesBySourceFamily !== undefined &&
+      model.training.samplesByLocaleAndSourceFamily !== undefined,
+    modelName + " tiene un recibo de familias de fuente incompleto.");
+    const byFamily = positiveMap(model.training.samplesBySourceFamily, "samplesBySourceFamily");
+    const byLocaleAndFamily = positiveMap(model.training.samplesByLocaleAndSourceFamily,
+      "samplesByLocaleAndSourceFamily");
+    const expectedFamilyTotals = new Map(), expectedLocaleFamilyTotals = new Map();
+    for (const [source, count] of bySource) {
+      const family = getNeuralCharacterSourceFamily(source);
+      expectedFamilyTotals.set(family, (expectedFamilyTotals.get(family) ?? 0) + count);
+    }
+    for (const [pair, count] of byLocaleAndSource) {
+      const separator = pair.lastIndexOf("|");
+      const locale = pair.slice(0, separator), source = pair.slice(separator + 1);
+      const family = getNeuralCharacterSourceFamily(source);
+      const key = locale + "|" + family;
+      expectedLocaleFamilyTotals.set(key, (expectedLocaleFamilyTotals.get(key) ?? 0) + count);
+    }
+    invariant(sameCounts(expectedFamilyTotals, byFamily),
+      modelName + " tiene samplesBySourceFamily que no concilia con las fuentes consumidas.");
+    invariant(sameCounts(expectedLocaleFamilyTotals, byLocaleAndFamily),
+      modelName + " tiene samplesByLocaleAndSourceFamily que no concilia con los pares consumidos.");
+  }
   return Object.freeze({ samples: total, sourcesConsumed: bySource.size, localesConsumed: byLocale.size, localeSourcePairsConsumed: byLocaleAndSource.size });
 }
 export function admitTatoebaCc0TrainingRecords(input, { catalog } = {}) {

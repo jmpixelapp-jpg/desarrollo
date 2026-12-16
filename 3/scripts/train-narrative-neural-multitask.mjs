@@ -534,8 +534,11 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
     selectedTrainingPairs:memorySelectedPairExamples,
     bpttTokens:memoryTrainingBpttTokens,epochs:memoryTrainingEpochs,
     calibrationAndTestUnchanged:true,
+    candidateCount:memoryPositiveClassWeightCandidates.length,
+    candidateSelectionPerformed:false,
     selectionSplit:"not-applicable-single-train-derived-candidate",
     selectionObjective:"single-train-derived-class-balance-heuristic-no-calibration-sweep-v1",
+    calibrationUsedOnlyForThreshold:true,
     testUsedForSelection:false
   }),
   trainingConfig:selectedMemoryTrainingConfig,

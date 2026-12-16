@@ -60,6 +60,15 @@ Los fixtures de integración prueban el camino de software, no cuentan como corp
 - El límite de descarga de 512 MiB y la validación del host oficial permanecen como barreras deliberadas.
 - La cobertura regional 97/97 sigue dependiendo del corpus propio y de evidencia exacta por variante.
 
+## Resultado de validación CI (actualización 2026-12-16)
+
+La ejecución [Area 2-3 narrative integration #16695](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49797689261), sobre el commit `ef26adf6e72e863f41f9ff0da8d59a3fb8d3cbc9`, terminó con conclusión `success`. El job completó correctamente compilación y type-check independientes de las carpetas 2 y 3, auditoría de cobertura del corpus externo, auditoría del corpus original, suite unitaria de la carpeta 2, suite unitaria de la carpeta 3 y pruebas reales de integración 2→3. Las etapas de adquisición humana opcionales aparecen como omitidas, no como adquisiciones realizadas.
+
+Ese commit también hace explícito `gradientClipNorm: 1` en la configuración del Transformer standalone y prueba que el límite declarado coincide con el máximo norm observado en el recibo. Es una corrección de contrato/configuración del optimizador; no incorpora datos ni demuestra mejora lingüística.
+
+**Límite de evidencia:** esta CI verifica código y fixtures. No demuestra que el motor DATA-30 independiente haya descargado Tatoeba, consumido muestras reales, entrenado checkpoints con esa fuente ni mejorado métricas. La ejecución paralela de adquisición Tatoeba observada en esta fecha ya completó descarga/preparación CC0, pero aún tenía pendiente la adquisición pública de Wikisource y, después, el entrenamiento/medición de su flujo separado. Ese flujo usa otro entrenador y no se contabiliza como entrenamiento del motor DATA-30 independiente.
+
+
 ## Validación CI
 
 Los commits de esta integración disparan nuevos workflows de Área 2/3. El resultado se debe comprobar en GitHub Actions antes de marcar la suite como aprobada. Un estado `in_progress` o `pending` no equivale a éxito.

@@ -8,6 +8,23 @@ const valid = {
   authorshipClass: "assistant-generated-original-project-writing", origin: "project-created",
   humanAuthored: false, thirdPartyContentUsed: false, goldStatus: "not-gold"
 };
+test("recognizes explicit reason and purpose clauses in original DATA-77 narratives", () => {
+  const examples = [
+    "El acceso norte permanecerá cerrado por una revisión del mecanismo de la puerta.",
+    "L’entrée nord sera fermée pour le contrôle du mécanisme de la porte.",
+    "扉の点検のため、北側入口は通行できません。",
+    "A entrada norte estará fechada para verificação do mecanismo da porta.",
+    "L’ingresso nord resterà chiuso per il controllo del meccanismo della porta.",
+    "سيُغلق المدخل الشمالي لإجراء فحص لآلية الباب.",
+    "Afastei as caixas do chão para evitar novos danos.",
+    "Deixei a anotação no livro de turno para evitar que alguém misture as peças."
+  ];
+  for (const text of examples) {
+    assert.equal(hasNarrativeWeakSignal("causal", text), true, text);
+  }
+  assert.equal(hasNarrativeWeakSignal("causal", "La revisión del mecanismo está programada para el lunes."), false);
+});
+
 test("recognizes explicit causative predicates in additional DATA-77 language families", () => {
   const examples = [
     "La pluie a causé des dégâts importants.",

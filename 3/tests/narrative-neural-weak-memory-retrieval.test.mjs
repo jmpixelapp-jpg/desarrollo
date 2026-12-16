@@ -5,7 +5,7 @@ import { buildNarrativeNeuralWeakMemoryRetrievalRecords } from "../dist/narrativ
 function example(workId,split,sequenceIndex,text,sequenceOffset=sequenceIndex*128){
   const purpose=split==="train"?"training":split==="calibration"?"calibration":"evaluation";
   return {
-    id:"weak-memory-example-"+workId+"-"+sequenceIndex,task:"memory",text,label:"signal-absent",
+    id:"weak-memory-example-"+workId+"-"+sequenceIndex+"-"+(sequenceOffset===null?text:sequenceOffset),task:"memory",text,label:"signal-absent",
     language:"es",variant:"es-ES",
     provenance:{origin:"external-corpus",sourceId:"weak-memory-generator-fixture",workId,
       canonicalWorkId:"canonical-"+workId,release:"fixture-release",licenseId:"CC0",

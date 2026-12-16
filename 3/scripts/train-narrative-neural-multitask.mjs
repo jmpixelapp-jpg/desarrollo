@@ -324,10 +324,10 @@ if(sampledAnswerableRecords.length!==memoryTrainingTargetAnswerableQueries||
 const selectedMemoryTrainingRecords=[
   ...sampledAnswerableRecords.map(record=>({...record,fragments:[
     [...record.fragments].filter(fragment=>fragment.answer).sort((a,b)=>a.fragmentId<b.fragmentId?-1:a.fragmentId>b.fragmentId?1:0)[0],
-    [...record.fragments].filter(fragment=>!fragment.answer).sort((a,b)=>a.fragmentId.localeCompare(b.fragmentId))[0]
+    [...record.fragments].filter(fragment=>!fragment.answer).sort((a,b)=>a.fragmentId<b.fragmentId?-1:a.fragmentId>b.fragmentId?1:0)[0]
   ]})),
   ...sampledUnanswerableRecords.map(record=>({...record,fragments:
-    [...record.fragments].filter(fragment=>!fragment.answer).sort((a,b)=>a.fragmentId.localeCompare(b.fragmentId)).slice(0,2)}))
+    [...record.fragments].filter(fragment=>!fragment.answer).sort((a,b)=>a.fragmentId<b.fragmentId?-1:a.fragmentId>b.fragmentId?1:0).slice(0,2)}))
 ];
 const memoryTrainingRecords=memoryDataset.records.map(record=>
   record.split==="train"?undefined:record).filter(Boolean).concat(selectedMemoryTrainingRecords);

@@ -504,8 +504,28 @@ const memoryEncoderArtifact=memoryTraining?.encoder.exportArtifact()??null;
 const memoryRetrievalArtifact=memoryTraining?.retrieval.exportArtifact()??null;
 let memoryRuntimeArtifactCompatible=false;
 if(memoryEncoderArtifact&&memoryRetrievalArtifact){
-  const loadedMemoryRuntime=loadNarrativeNeuralJointMemory(memoryEncoderArtifact,memoryRetrievalArtifact);
-  memoryRuntimeArtifactCompatible=loadedMemoryRuntime.encoder.encoderModelVersion===memoryRetrievalArtifact.encoderModelVersion;
+  const serializedMemoryEncoder=JSON.parse(JSON.stringify(memoryEncoderArtifact));
+  const serializedMemoryRetrieval=JSON.parse(JSON.stringify(memoryRetrievalArtifact));
+  const loadedMemoryRuntime=loadNarrativeNeuralJointMemory(serializedMemoryEncoder,serializedMemoryRetrieval);
+  const compatibilityProbe=selectedMemoryTrainingRecords[0];
+  const compatibilityCandidates=compatibilityProbe.fragments.map(fragment=>({
+    id:fragment.fragmentId,text:fragment.text
+  }));
+  const originalPrediction=memoryTraining.retrieval.retrieve(memoryTraining.encoder,
+    compatibilityProbe.query.text,compatibilityCandidates,compatibilityProbe.language,compatibilityProbe.variant);
+  const loadedPrediction=loadedMemoryRuntime.retrieval.retrieve(loadedMemoryRuntime.encoder,
+    compatibilityProbe.query.text,compatibilityCandidates,compatibilityProbe.language,compatibilityProbe.variant);
+  const predictionSignature=prediction=>JSON.stringify({
+    ranked:prediction.ranked.map(item=>({id:item.id,score:item.score})),
+    answerable:prediction.answerable,abstained:prediction.abstained,
+    noAnswerThreshold:prediction.noAnswerThreshold
+  });
+  memoryRuntimeArtifactCompatible=
+    loadedMemoryRuntime.encoder.encoderModelVersion===serializedMemoryRetrieval.encoderModelVersion&&
+    predictionSignature(loadedPrediction)===predictionSignature(originalPrediction);
+  if(!memoryRuntimeArtifactCompatible){
+    throw new Error("COMPRENSION30_MEMORY_ARTIFACT_ROUNDTRIP_MISMATCH: la serialización y recarga no preservan las predicciones del adaptador.");
+  }
 }
 const memoryTargetLanguageVariantPairs=Object.entries(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE)
   .flatMap(([language,variants])=>variants.map(variant=>language+"/"+variant)).sort();

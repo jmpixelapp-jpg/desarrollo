@@ -19,7 +19,7 @@ export interface NarrativeNeuralJointMemoryConfig {
   readonly retrieval?:{readonly epochs?:number;readonly learningRate?:number;readonly seed?:number;
     readonly allowSyntheticTestData?:boolean;readonly allowWeakLabels?:boolean};
   readonly encoder?:{readonly learningRate?:number;readonly gradientClipNorm?:number;readonly bpttTokens?:number;
-    readonly allowSyntheticTestData?:boolean;readonly allowWeakLabels?:boolean};
+    readonly positiveClassWeight?:number;readonly allowSyntheticTestData?:boolean;readonly allowWeakLabels?:boolean};
 }
 export interface NarrativeNeuralJointMemoryArtifact {
   readonly format:"comprension30-joint-narrative-memory";
@@ -220,7 +220,7 @@ export function trainNarrativeNeuralJointMemory(
     encoderLearningRate:encoderConfig.learningRate??0.001,
     retrievalLearningRate:retrievalConfig.learningRate??0.005,
     gradientClipNorm:encoderConfig.gradientClipNorm??5,seed:retrievalConfig.seed??301214,
-    bpttTokens:encoderConfig.bpttTokens??256
+    bpttTokens:encoderConfig.bpttTokens??256,positiveClassWeight:encoderConfig.positiveClassWeight??1
   });
   const encoder=trained.engine;
   const scoreWithUpdatedEncoder=(record:NarrativeNeuralJointMemoryRecord,fragment:NarrativeNeuralMemoryFragment):number=>{
@@ -350,6 +350,7 @@ export function trainNarrativeNeuralJointMemory(
     humanAdjudicatedTrainingQueries:training.filter(x=>x.annotation.status!=="weak-label"&&x.annotation.status!=="synthetic-fixture").length,
     initialRetrievalTrainingLoss:trained.report.initialLoss,finalRetrievalTrainingLoss:trained.report.finalLoss,
     encoderUpdate:Object.freeze({sequences:training.length,supervisedStates:pairs.length,bpttTokens:trained.report.bpttTokens,
+      positiveClassWeight:trained.report.positiveClassWeight,
       gradientClippedSteps:trained.report.gradientClippedSteps,meanGradientNorm:trained.report.meanGradientNorm,
       maximumGradientNorm:trained.report.maximumGradientNorm}),
     baselineNoAnswerThreshold,finalNoAnswerThreshold:retrievalArtifact.noAnswerThreshold,

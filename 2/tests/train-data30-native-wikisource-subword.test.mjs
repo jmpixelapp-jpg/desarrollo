@@ -162,7 +162,7 @@ test("native optimizer coverage requires consumed samples for every catalog lang
     samples: 6,
     samplesByLanguage: { en: 4, zh: 2 },
     samplesByLocale: { "en/en": 2, "en/en-GB": 2, "zh/zh": 2 },
-    availableSamplesByLanguage: { en: 8, zh: 5 },
+    availableSamplesByLanguage: { en: 4, zh: 2 },
     selectedSamplesByLanguage: { en: 4, zh: 2 },
     perLanguageSampleQuotas: { en: 4, zh: 2 },
     configuredPerLanguageSampleLimit: 8, globalLanguageSampleBudget: 5,

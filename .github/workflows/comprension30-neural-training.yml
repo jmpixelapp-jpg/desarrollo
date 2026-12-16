@@ -157,6 +157,7 @@ jobs:
               report.memoryRetrieval.trainingConfig?.weakSupervisionRule !== "ordered-sentence-paragraph-idf-anchor-with-split-matched-distractor-v8" ||
               report.memoryRetrieval.trainingConfig?.thresholdCalibration !== "query-level-balanced-accuracy-positive-recall-tiebreak-v1" ||
               report.memoryRetrieval.trainingConfig?.positiveWeightingRule !== "sqrt-negative-to-positive-pair-count-v1" ||
+              report.memoryRetrieval.trainingConfig?.positiveWeightingScope !== "train-split-pair-labels-only" ||
               report.memoryRetrieval.trainingConfig?.positivePairExamples < 1 ||
               report.memoryRetrieval.trainingConfig?.negativePairExamples < 1 ||
               report.memoryRetrieval.trainingConfig?.positivePairExamples +

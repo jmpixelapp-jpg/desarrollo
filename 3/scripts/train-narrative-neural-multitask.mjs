@@ -227,13 +227,15 @@ if(!selected)throw new Error("No se pudo seleccionar un RNN mediante la partici�
 const preThresholdCalibrationMetrics=selected.preThresholdMetrics;
 const engine=selected.engine;
 const thresholdFitCalibrationMetrics=selected.metrics;
+// Keep the held-out test blind during candidate comparison. Only the
+// calibration-selected checkpoint is evaluated on test, exactly once.
+const selectedCandidate=candidates.find(candidate=>candidate.engine===engine);
+if(!selectedCandidate)throw new Error("El candidato seleccionado no tiene evaluación test.");
+const metrics=engine.evaluate(evaluationSupported,"test");
 const candidateTestMetrics=candidates.map(candidate=>({
   ...candidate,
-  testMetrics:candidate.engine.evaluate(evaluationSupported,"test")
+  testMetrics:candidate.engine===engine?metrics:undefined
 }));
-const selectedCandidate=candidateTestMetrics.find(candidate=>candidate.engine===engine);
-if(!selectedCandidate)throw new Error("El candidato seleccionado no tiene evaluación test.");
-const metrics=selectedCandidate.testMetrics;
 for(const task of tasks)if(!metrics.byTask[task]||metrics.byTask[task].examples===0)throw new Error("Evaluación vacía para "+task);
 if(Object.keys(metrics.byLanguage).length!==30||Object.keys(metrics.byVariant).length!==trainingVariants.size)throw new Error("El test puntuado no cubre exactamente los pares idioma/variante entrenados.");
 const unsupportedEvaluationPairs=[...new Set(evaluationUnsupported.map(x=>x.language+"/"+x.variant))].sort();
@@ -274,14 +276,15 @@ const contextSamplingAblationTestByCandidate=candidateTestMetrics.map(candidate=
     maximumGradientNorm:candidate.engine.exportArtifact().training.maximumGradientNorm,
     trainingSteps:candidate.engine.exportArtifact().training.examplesSeen*candidate.engine.exportArtifact().training.epochs
   },
-  test:discriminationByTask(candidate.testMetrics),
-  testByTaskLanguageVariant:Object.fromEntries(Object.entries(candidate.testMetrics.byTaskLanguageVariant).map(([key,metric])=>{
+  testEvaluation:candidate.testMetrics?"selected-candidate-only":"not-run-test-reserved-for-selected-candidate",
+  test:candidate.testMetrics?discriminationByTask(candidate.testMetrics):null,
+  testByTaskLanguageVariant:Object.fromEntries(Object.entries(candidate.testMetrics?.byTaskLanguageVariant??{}).map(([key,metric])=>{
     const positive=metric.byLabel["signal-present"]??{support:0,predicted:0,precision:0,recall:0,f1:0};
     return [key,{examples:metric.examples,macroF1:metric.macroF1,balancedAccuracy:metric.balancedAccuracy,
       positiveSupport:positive.support,positivePredicted:positive.predicted,
       positivePrecision:positive.precision,positiveRecall:positive.recall,positiveF1:positive.f1}];
   })),
-  testByLanguageVariant:Object.fromEntries(Object.entries(candidate.testMetrics.byLanguageVariant).map(([key,metric])=>
+  testByLanguageVariant:Object.fromEntries(Object.entries(candidate.testMetrics?.byLanguageVariant??{}).map(([key,metric])=>
     [key,{examples:metric.examples,accuracy:metric.accuracy}]))
 }));
 const contextSamplingInputComparisonByCandidate=contextSamplingAblationTestByCandidate.map(candidate=>({

@@ -179,8 +179,14 @@ const continuityExamplesWithPrior=trainingForModel.filter(example=>{
   });
 }).length;
 const contextSamplingExperimentEligible=continuityExamplesWithPrior>0;
-// Calibration-only comparison: a 0.75 memory exponent reduced macro positive
-// F2 (0.3786 to 0.2926) without improving macro balanced accuracy; retain 0.5.
+// DATA-77 has a positive minority in seven heads and severe false-positive
+// pressure. Reduce inverse-frequency amplification for those heads while
+// retaining the balanced dialogue weighting; compare context samplers only
+// after applying the same pre-registered task-specific weighting to both.
+const classLossWeightExponentByTask=Object.freeze({
+  character:0.35,memory:0.35,event:0.35,dialogue:0.5,
+  reference:0.35,temporal:0.35,causal:0.35,coherence:0.35
+});
 const candidateContextSamplingProfiles=contextSamplingExperimentEligible
   ? [
       {name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"},
@@ -201,9 +207,8 @@ const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
 const configs=candidateContextSamplingProfiles.map((profile,index)=>({
   tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:0.025,
   seed:3012026,gradientClipNorm:1000,classLossWeightExponent:0.5,
-  priorContextSamplingStrategy:profile.priorContextSamplingStrategy,
-  ...(profile.classLossWeightExponentByTask
-    ? {classLossWeightExponentByTask:profile.classLossWeightExponentByTask} : {})
+  classLossWeightExponentByTask,
+  priorContextSamplingStrategy:profile.priorContextSamplingStrategy
 }));
 const candidates=[];let selected;
 for(const config of configs){
@@ -524,9 +529,9 @@ const report={
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,
   hyperparameterSelectionObjective:"macro positive-class F2 and positive recall primary; macro balanced accuracy, balanced F1, macro F1, task accuracy and micro accuracy safeguards; calibration-only",
-  classLossWeighting:{selectionBasis:"calibration-selected inverse-frequency exponent; actual exponent and per-task values are recorded below",
+  classLossWeighting:{selectionBasis:"pre-registered per-task inverse-frequency exponents; checkpoint selection remains calibration-only",
     overrideStatus:Object.entries(model.training.classLossWeightExponentByTask).some(([,value])=>value!==model.training.classLossWeightExponent)
-      ?"per-task exponent override selected":"no per-task exponent override selected",
+      ?"per-task exponent override active":"no per-task exponent override active",
     exponent:model.training.classLossWeightExponent,
     exponentByTask:model.training.classLossWeightExponentByTask,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
   selectedCalibrationScore:selected.calibrationScore,

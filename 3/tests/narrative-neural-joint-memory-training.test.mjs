@@ -137,7 +137,9 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.ok(retrieved.ranked.every(item=>Number.isFinite(item.score)&&item.score>=0&&item.score<=1));
   assert.equal(retrieved.ranked[0].id,"key");
   assert.equal(retrieved.abstained,!retrieved.answerable);
-  const loaded=loadNarrativeNeuralJointMemory(result.encoder.exportArtifact(),result.retrieval.exportArtifact());
+  const serializedEncoderArtifact=JSON.parse(JSON.stringify(result.encoder.exportArtifact()));
+  const serializedRetrievalArtifact=JSON.parse(JSON.stringify(result.retrieval.exportArtifact()));
+  const loaded=loadNarrativeNeuralJointMemory(serializedEncoderArtifact,serializedRetrievalArtifact);
   assert.equal(loaded.encoder.encoderModelVersion,result.encoder.encoderModelVersion);
   assert.equal(loaded.encoder.classificationHeadsCompatible,false);
   assert.equal(loaded.retrieval.exportArtifact().encoderModelVersion,result.encoder.encoderModelVersion);

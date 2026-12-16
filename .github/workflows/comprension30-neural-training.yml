@@ -141,8 +141,15 @@ jobs:
               report.classWeightExponentComparison?.status !== "compared" ||
               report.classWeightExponentComparison?.parameter !== "classLossWeightExponent" ||
               report.classWeightExponentComparison?.candidates?.length !== 2 ||
+              report.classWeightExponentComparison?.candidates?.some((candidate,index) =>
+                candidate.exponent !== expectedClassWeightExponents[index] ||
+                candidate.selectedByCalibration !== (candidate.exponent === selectedClassWeightExponent)) ||
               report.classWeightExponentComparison?.selectionSplit !== "calibration" ||
               report.classWeightExponentComparison?.testUsedForSelection !== false ||
+              report.classWeightExponentComparison?.sameTrainingData !== true ||
+              report.classWeightExponentComparison?.samePartitions !== true ||
+              report.classWeightExponentComparison?.sameEpochs !== true ||
+              report.classWeightExponentComparison?.sameContextSampling !== true ||
               report.contextSamplingAblationProtocol?.status !== "not-run-in-this-iteration" ||
               report.contextSamplingAblationProtocol?.parameter !== "priorContextSamplingStrategy" ||
               report.contextSamplingAblationProtocol?.candidates?.length !== 0 ||
@@ -219,7 +226,9 @@ jobs:
           console.log("| Norma gradiente media / máxima (antes de clipping) | " + report.optimizer.meanGradientNorm.toFixed(6) + " / " + report.optimizer.maximumGradientNorm.toFixed(6) + " |");
           console.log("");
           console.log("## Comparación controlada de ponderación positiva");
-          if (report.contextSamplingAblationProtocol.status === "not-applicable-no-prior-context") {
+          if (report.contextSamplingAblationProtocol.status === "not-run-in-this-iteration") {
+            console.log("La ablación de muestreo de contexto queda pendiente; esta tanda aísla la ponderación de clase.");
+          } else if (report.contextSamplingAblationProtocol.status === "not-applicable-no-prior-context") {
             console.log("Ablación no aplicable: DATA-77 no contiene ejemplos train con historial previo.");
           } else if (report.contextSamplingAblationProtocol.status === "not-applicable-no-prior-context-truncation") {
             console.log("Ablación no aplicable: el contexto previo cabe completo; ambas estrategias seleccionarían los mismos tokens.");

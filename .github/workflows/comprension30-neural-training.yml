@@ -117,6 +117,7 @@ jobs:
               report.memoryRetrieval.classificationHeadRefresh.status !== "completed" ||
               report.memoryRetrieval.classificationHeadRefresh.encoderFrozen !== true ||
               report.memoryRetrieval.classificationHeadRefresh.training?.encoderFrozen !== true ||
+              report.memoryRetrieval.classificationHeadRefresh.training?.warmStartedHeads !== 8 ||
               report.memoryRetrieval.classificationHeadRefresh.training?.examples <= 0 ||
               report.memoryRetrieval.classificationHeadRefresh.thresholdsCalibratedOn !== "calibration-only" ||
               report.memoryRetrieval.classificationHeadRefresh.testUsedForTraining !== false ||

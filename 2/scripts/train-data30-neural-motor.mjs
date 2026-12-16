@@ -271,9 +271,10 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
     .map(language=>[language,admittedExternalTraining.filter(item=>item.language===language).length])),
    split:"train-only",evaluationUse:false,regionalVariantInference:false,
    sourceTreeSha:admittedExternalTraining.length?INDICCORP_V2_TREE_SHA:null,
-   sourceFiles:admittedExternalTraining.length?Object.entries(INDICCORP_V2_LANGUAGES).map(([language,spec])=>({
-    language,path:spec.path,blobSha1:spec.blobSha1,sha256:spec.sha256,sizeBytes:spec.sizeBytes
-   })):[]
+   sourceFiles:admittedExternalTraining.length?Object.entries(INDICCORP_V2_LANGUAGES)
+    .filter(([language])=>admittedExternalTraining.some(item=>item.language===language))
+    .map(([language,spec])=>({language,path:spec.path,blobSha1:spec.blobSha1,
+     sha256:spec.sha256,sizeBytes:spec.sizeBytes})):[]
   },
   targetCoverage:{baseLanguageCount:30,exactVariantTagCount:97,train:summarizeSplit(trainRows),validation:summarizeSplit(validationRows),test:summarizeSplit(testRows)},
   tokenizationReuse:{encodedDocumentsBySplit:{train:encodedTrainingDocuments.length,

@@ -287,7 +287,8 @@ if(memoryTrainRecords.length>=2&&memoryTrainingPositiveQueries>0&&
   for(const positiveClassWeight of memoryPositiveClassWeightCandidates){
     let trainedCandidate;
     try{
-      trainedCandidate=trainNarrativeNeuralJointMemory(engine,memoryDataset.records,{
+      trainedCandidate=trainNarrativeNeuralJointMemory(
+        NarrativeNeuralSequenceEngine.fromArtifact(engine.exportArtifact()),memoryDataset.records,{
         allowWeakLabels:true,
         retrieval:{epochs:memoryTrainingConfig.epochs,learningRate:memoryTrainingConfig.retrievalLearningRate,seed:memoryTrainingConfig.seed,allowWeakLabels:true},
         encoder:{learningRate:memoryTrainingConfig.encoderLearningRate,gradientClipNorm:memoryTrainingConfig.gradientClipNorm,

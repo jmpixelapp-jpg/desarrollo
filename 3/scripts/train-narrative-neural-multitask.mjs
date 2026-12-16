@@ -541,6 +541,10 @@ const report={
     sharedSeed:3012026,
     selectionSplit:"calibration",
     testUsedForSelection:false,
+    sameTrainingData:true,
+    samePartitions:true,
+    sameEpochs:true,
+    sameClassWeightExponent:true,
     continuityTrainingExamples,
     continuityGroups,
     continuityExamplesWithPrior,
@@ -551,7 +555,7 @@ const report={
   classWeightExponentComparison:{
     status:"compared",
     parameter:"classLossWeightExponent",
-    candidates:candidateTestMetrics.map(candidate=>({
+    candidates:candidateTestMetrics.filter(candidate=>candidate.config.priorContextSamplingStrategy==="recent-tail-v1").map(candidate=>({
       exponent:candidate.config.classLossWeightExponent,
       selectedByCalibration:candidate.engine===engine,
       calibrationScore:candidate.calibrationScore,
@@ -563,7 +567,7 @@ const report={
     sameTrainingData:true,
     samePartitions:true,
     sameEpochs:true,
-    sameClassWeightExponent:true
+    sameContextSampling:true
   },
   classWeightExponentTestByCandidate,
   contextSamplingAblationTestByCandidate:candidateTestMetrics.filter(candidate=>candidate.config.classLossWeightExponent===0.75).map(candidate=>({

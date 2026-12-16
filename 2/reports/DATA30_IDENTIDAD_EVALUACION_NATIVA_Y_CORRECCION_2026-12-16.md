@@ -83,3 +83,16 @@ La inspección del workflow `.github/workflows/area2-external-corpus-intake.yml`
 
 En la ejecución #49875744240, Tatoeba CC0 se descargó y preparó correctamente; Wikisource seguía en el paso de adquisición al último sondeo. No hay aún resultado de entrenamiento ni recibo final. Este workflow no se contabiliza como entrenamiento DATA-30 nativo. La corrección del workflow requeriría modificar un archivo de raíz `.github/workflows/`, expresamente fuera del alcance autorizado de esta tarea; no se alteró.
 
+
+### Reconciliación CI posterior — 2026-12-16
+
+Se completó la validación post-merge de la identidad de evaluación:
+- [Area 2-3 narrative integration #49875743743](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49875743743): **success**. Pasaron build/type-check de Área 2, auditoría de unión externa 30 idiomas, preparación y auditoría del intake privado, calidad del corpus propio, suite de Área 2, auditoría QA 30/97, suite de Área 3 e integración real Área 2 → Área 3.
+- [Cross-area contract integration #49875744096](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49875744096): **success**. Pasaron las compilaciones y suites de Áreas 1, 2 y 3, la auditoría QA 30/97 y las pruebas reales de contratos entre áreas.
+- [Area 2-3 narrative integration #49876168602](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49876168602), sobre el commit documental `3600247f36b802040892081a05d1c8f622cf389a`: **success**, con los mismos controles de Área 2/3, auditorías de corpus y suite de integración.
+
+La validación nueva [Cross-area contract integration #49876168730](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49876168730) seguía en curso en el último sondeo: build/type-check de las tres áreas, ingesta local original y verificaciones iniciales ya habían pasado; la suite de pruebas de Área 2 estaba ejecutándose. No se anticipa su resultado.
+
+La ejecución [DATA-30 fresh Tatoeba CC0 neural training #49875744240](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49875744240) seguía en el paso de adquisición Wikisource. Tatoeba CC0 descargado/preparado y pruebas de política/importación pasaron; los pasos de conversión, optimización, verificación de consumo, checkpoints y recibo final aún no habían comenzado. Además, ese workflow permanece enlazado al entrenador legacy de caracteres descrito arriba; por tanto, no es evidencia del entrenamiento BPE nativo aunque complete sus pasos.
+
+**Conclusión de esta tanda:** CI general post-merge validado en las dos integraciones originales y en la integración narrativa posterior. Build, suites y contratos de Área 2/3 pasan en esos runs. La adquisición Wikisource de esta ejecución sigue activa; el entrenamiento BPE MLP/Transformer con fuentes externas, sus checkpoints y una comparación pareada todavía no están acreditados. No se atribuye mejora de capacidad neuronal ni comprensión lingüística a los resultados de CI.

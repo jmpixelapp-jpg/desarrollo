@@ -57,3 +57,32 @@ Commits de esta tanda:
 - `a4f2141b0e424fac7ef0b2cf6dc2f7e3c92e5ab6` — limpieza del resultado consumido por el optimizador.
 
 Validación CI de estos commits: pendiente de ejecución/confirmación al redactar esta actualización.
+
+
+## Tercera tanda: telemetría de clipping realmente aplicado (16-12-2026)
+
+El paso de entrenamiento del Transformer ahora devuelve la pérdida y las
+mediciones del gradiente de cada actualización. El entrenador agrega por época:
+
+- media de la norma global;
+- norma global máxima observada;
+- cantidad de pasos en los que el gradiente superó el umbral y fue recortado.
+
+La telemetría se guarda dentro de `model.training`, por lo que también queda
+incluida en los checkpoints y en los informes de entrenamiento que serializan
+el estado de entrenamiento. Al reanudar checkpoints previos que no tengan
+estos campos, las series se inicializan vacías y continúan sin inventar
+mediciones históricas.
+
+La prueba focalizada reduce el umbral a `1e-6` y exige que al menos una
+actualización real sea recortada; además comprueba que las normas agregadas
+sean finitas y que el recuento por época esté presente. Esto evita confundir
+la mera configuración del clipping con evidencia de que se aplicó.
+
+Commits:
+- `335e4ff73e6acab0b844c1a70f6202fd2e60eaed` — telemetría por época en el entrenador Transformer.
+- `656734921147d0015aecb5cbb02e06be07f45394` — aserciones de pasos recortados reales.
+- `3644a2dec5390416fe6ffc75dcd772c81f7c6b1d` — corrección de la lista de parámetros del test.
+
+La suite de CI debe confirmar la regresión de entrenamiento y la compatibilidad
+de checkpoints antes de considerar validada esta tanda.

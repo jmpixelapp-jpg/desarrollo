@@ -861,3 +861,29 @@ test("classification-head refresh rejects calibration or test examples",()=>{
     {allowSyntheticTestData:true,epochs:1}
   ),/Partición incorrecta|train/u);
 });
+
+
+test("preserves frozen non-memory decision thresholds when refreshing only the memory head",()=>{
+  const base=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:4481
+  });
+  const calibrationRows=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+    ...Array.from({length:6},(_,index)=>example("refresh-cal-"+task+"-absent-"+index,task,"class-a","calibration","refresh-cal-work-"+task+"-absent-"+index)),
+    ...Array.from({length:2},(_,index)=>example("refresh-cal-"+task+"-present-"+index,task,"class-b","calibration","refresh-cal-work-"+task+"-present-"+index))
+  ]).map(item=>({...item,provenance:{...item.provenance,origin:"project-original"}}));
+  const calibrated=base.calibrateDecisionThresholds(calibrationRows);
+  const before=calibrated.exportArtifact().decisionThresholds;
+  const refreshed=calibrated.retrainClassificationHeads(train,{
+    allowSyntheticTestData:true,epochs:1,learningRate:0.02,seed:4482,
+    resetTasks:["memory"],
+    skipTasks:["character","event","dialogue","reference","temporal","causal","coherence"]
+  }).engine.calibrateDecisionThresholds(calibrationRows,undefined,["memory"]);
+  const after=refreshed.exportArtifact().decisionThresholds;
+  for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS.filter(task=>task!=="memory")){
+    assert.equal(after[task],before[task],task+" conserva su umbral calibrado");
+    for(const item of holdout.filter(item=>item.task===task)){
+      assert.deepEqual(refreshed.predict(task,item.text),calibrated.predict(task,item.text),
+        task+" conserva sus predicciones individuales");
+    }
+  }
+});

@@ -130,7 +130,8 @@ async function privateOutput(requested) {
 export async function runData30NativeWikisourceTraining({ outputDirectory, trainingOptions = {},
   wikisourcePreparedPath = process.env.DATA30_WIKISOURCE_PREPARED,
   wikisourceManifestPath = process.env.DATA30_WIKISOURCE_MANIFEST,
-  tatoebaPreparedPath = process.env.DATA30_TATOEBA_PREPARED } = {}) {
+  tatoebaPreparedPath = process.env.DATA30_TATOEBA_PREPARED,
+  indicCorpFetchImpl = fetch } = {}) {
   const targets = await loadArea2SourceCorpusTargetCatalog();
   const owned = await loadData30OriginalDocuments({ root: ROOT, targetCatalog: targets });
   const ownedSplit = rebalanceData30OriginalWritingSplits(owned, targets);
@@ -147,7 +148,9 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
   let indicCorpReport = null;
   let externalTrain = [];
   try {
-    const external = await prepareIndicCorpV2TrainingCorpus({ maxDocumentsPerLanguage: 1024 });
+    const external = await prepareIndicCorpV2TrainingCorpus({
+      fetchImpl: indicCorpFetchImpl, maxDocumentsPerLanguage: 1024
+    });
     invariant(external.report.datasetVersion === DATASET_VERSION &&
       external.report.sourceTreeSha === TREE_SHA && external.report.license === "cc0-1.0",
     "el manifiesto de IndicCorpV2 no coincide con el pin CC0 aprobado.");

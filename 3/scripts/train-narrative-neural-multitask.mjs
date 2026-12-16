@@ -205,9 +205,15 @@ const discriminationByTask = evaluation => Object.fromEntries(tasks.map(task => 
 }));
 const calibrationDiscriminationByTask=discriminationByTask(thresholdFitCalibrationMetrics);
 const evaluationDiscriminationByTask=discriminationByTask(metrics);
-const classWeightExponentTestByCandidate=candidateTestMetrics.filter(candidate=>candidate.config.priorContextSamplingStrategy==="recent-tail-v1").map(candidate=>({
+const classWeightExponentCandidates=candidateTestMetrics.filter(candidate=>candidate.config.priorContextSamplingStrategy==="recent-tail-v1");
+const bestClassWeightExponentCandidate=classWeightExponentCandidates.reduce((best,candidate)=>
+  !best||compareNarrativeNeuralCalibrationScores(candidate.calibrationScore,best.calibrationScore)>0?candidate:best,null);
+const contextSamplingCandidates=candidateTestMetrics.filter(candidate=>candidate.config.classLossWeightExponent===0.75);
+const bestContextSamplingCandidate=contextSamplingCandidates.reduce((best,candidate)=>
+  !best||compareNarrativeNeuralCalibrationScores(candidate.calibrationScore,best.calibrationScore)>0?candidate:best,null);
+const classWeightExponentTestByCandidate=classWeightExponentCandidates.map(candidate=>({
   name:"class-loss-weight-exponent-"+candidate.config.classLossWeightExponent,
-  selectedByCalibration:candidate.engine===engine,
+  selectedByCalibration:candidate.engine===bestClassWeightExponentCandidate.engine,
   classLossWeightExponent:candidate.config.classLossWeightExponent,
   priorContextSamplingStrategy:candidate.config.priorContextSamplingStrategy,
   calibrationScore:candidate.calibrationScore,
@@ -534,7 +540,7 @@ const report={
     parameter:"priorContextSamplingStrategy",
     candidates:candidateTestMetrics.filter(candidate=>candidate.config.classLossWeightExponent===0.75).map(candidate=>({
       strategy:candidate.config.priorContextSamplingStrategy,
-      selectedByCalibration:candidate.engine===engine,
+      selectedByCalibration:candidate.engine===bestContextSamplingCandidate.engine,
       calibrationScore:candidate.calibrationScore,
       test:discriminationByTask(candidate.testMetrics)
     })),
@@ -555,7 +561,7 @@ const report={
   classWeightExponentComparison:{
     status:"compared",
     parameter:"classLossWeightExponent",
-    candidates:candidateTestMetrics.filter(candidate=>candidate.config.priorContextSamplingStrategy==="recent-tail-v1").map(candidate=>({
+    candidates:classWeightExponentCandidates.map(candidate=>({
       exponent:candidate.config.classLossWeightExponent,
       selectedByCalibration:candidate.engine===engine,
       calibrationScore:candidate.calibrationScore,
@@ -570,9 +576,9 @@ const report={
     sameContextSampling:true
   },
   classWeightExponentTestByCandidate,
-  contextSamplingAblationTestByCandidate:candidateTestMetrics.filter(candidate=>candidate.config.classLossWeightExponent===0.75).map(candidate=>({
+  contextSamplingAblationTestByCandidate:contextSamplingCandidates.map(candidate=>({
     name:candidate.config.priorContextSamplingStrategy,
-    selectedByCalibration:candidate.engine===engine,
+    selectedByCalibration:candidate.engine===bestContextSamplingCandidate.engine,
     calibrationScore:candidate.calibrationScore,
     test:discriminationByTask(candidate.testMetrics),
     trainingSampling:{sampledPriorContextExamples:candidate.engine.exportArtifact().training.sampledPriorContextExamples,

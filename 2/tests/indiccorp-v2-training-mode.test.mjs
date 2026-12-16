@@ -59,6 +59,9 @@ test("standalone IndicCorpV2 command is wired and its runner parses", async () =
   assert.match(runnerSource, /DATA30_NEURAL_CHECKPOINT_DIR: checkpointDirectory/u);
   assert.match(runnerSource, /if \(!retainedDirectory\)/u);
   assert.match(runnerSource, /artifactsRetained: Boolean\(retainedDirectory\)/u);
+  assert.match(runnerSource, /checkpointsWrittenDuringRun: true/u);
+  assert.match(runnerSource, /checkpointsRetainedForResume: Boolean\(retainedDirectory\)/u);
+  assert.doesNotMatch(runnerSource, /resumableCheckpointsEnabled: true/u);
   assert.match(runnerSource, /training\.completedEpochs !== 3/u);
   assert.match(runnerSource, /training\.resumedFromEpoch/u);
   assert.match(runnerSource, /training\.checkpointFingerprint/u);

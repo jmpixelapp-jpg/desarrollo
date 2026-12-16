@@ -37,6 +37,7 @@ function pageKey(edition, pageId, revisionId) {
 export function admitNativeWikisourceTrainingRecords(input, manifest, {
   minimumCodePoints = 120,
   targetTagsByLanguage = null,
+  allowedTextQualityStatuses = ["not-recorded", "unproofread-transcription"],
   excludedTextQualityStatuses = ["unproofread-transcription"]
 } = {}) {
   invariant(manifest?.schemaVersion === "1.0.0" &&
@@ -49,9 +50,15 @@ export function admitNativeWikisourceTrainingRecords(input, manifest, {
   "el manifiesto debe conservar la declaración de revisión asistida por IA.");
   invariant(Number.isSafeInteger(minimumCodePoints) && minimumCodePoints >= 1,
     "minimumCodePoints inválido.");
+  invariant(Array.isArray(allowedTextQualityStatuses) &&
+    allowedTextQualityStatuses.every(status => typeof status === "string" && status.length > 0) &&
+    new Set(allowedTextQualityStatuses).size === allowedTextQualityStatuses.length,
+    "allowedTextQualityStatuses debe ser una lista única de estados no vacíos.");
   invariant(Array.isArray(excludedTextQualityStatuses) &&
-    excludedTextQualityStatuses.every(status => typeof status === "string" && status.length > 0),
-    "excludedTextQualityStatuses debe ser una lista de estados no vacíos.");
+    excludedTextQualityStatuses.every(status => typeof status === "string" && status.length > 0) &&
+    new Set(excludedTextQualityStatuses).size === excludedTextQualityStatuses.length &&
+    excludedTextQualityStatuses.every(status => allowedTextQualityStatuses.includes(status)),
+    "excludedTextQualityStatuses debe ser un subconjunto de los estados permitidos.");
 
   const specs = new Map();
   for (const [index, spec] of manifest.pages.entries()) {
@@ -144,6 +151,8 @@ export function admitNativeWikisourceTrainingRecords(input, manifest, {
     invariant(!allowedTags || allowedTags.includes(row.languageTag),
       "tag fuera del catálogo DATA-30.");
     const qualityStatus = spec.sourceTextQualityStatus ?? "not-recorded";
+    invariant(allowedTextQualityStatuses.includes(qualityStatus),
+      "estado de calidad de texto desconocido o no autorizado: " + qualityStatus);
     if (excludedTextQualityStatuses.includes(qualityStatus)) {
       rejected.textQualityStatus[qualityStatus] =
         (rejected.textQualityStatus[qualityStatus] ?? 0) + 1;
@@ -190,6 +199,7 @@ export function admitNativeWikisourceTrainingRecords(input, manifest, {
       byVariant: Object.freeze(byVariant),
       textQualityStatusByAdmittedDocument: Object.freeze(textQualityStatusByAdmittedDocument),
       excludedByTextQualityStatus: Object.freeze(rejected.textQualityStatus),
+      allowedTextQualityStatuses: Object.freeze([...allowedTextQualityStatuses]),
       excludedTextQualityStatuses: Object.freeze([...excludedTextQualityStatuses]),
       duplicateTextRejected: rejected.duplicateText,
       split: "train-only",

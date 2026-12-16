@@ -49,7 +49,7 @@ const holdout=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
   example("test-"+task+"-b",task,"class-b","test","holdout-work-b")
 ]);
 
-test("uses collision-resistant 64-bit work identities for partition isolation",()=>{
+test("uses 64-bit work identities to avoid legacy 32-bit partition collisions",()=>{
   const legacyHash=value=>{
     let hash=2166136261;
     for(let index=0;index<value.length;index+=1){

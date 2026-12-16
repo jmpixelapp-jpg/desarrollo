@@ -35,6 +35,14 @@ function positiveIntegerOption(name,fallback,{min=1,max=100000}={}){
  return value;
 }
 function sha256(v){return createHash("sha256").update(v,"utf8").digest("hex");}
+export function validateData30TatoebaDatasetVersion(value){
+ invariant(typeof value==="string"&&/^\d{4}-\d{2}-\d{2}$/u.test(value),
+  "DATA30_TATOEBA_CC0_VERSION must be set to the exact YYYY-MM-DD acquisition date.");
+ const parsed=new Date(value+"T00:00:00.000Z");
+ invariant(!Number.isNaN(parsed.getTime())&&parsed.toISOString().slice(0,10)===value,
+  "DATA30_TATOEBA_CC0_VERSION must be a real calendar date in YYYY-MM-DD format.");
+ return value;
+}
 
 /**
  * Admit only source-specific, provenance-checked CC0 documents into train.
@@ -425,8 +433,7 @@ async function main(){
  const external=[];let tatoebaReceipt=null;
  if(includeIndicCorp==="true")external.push(...(await prepareIndicCorpV2TrainingCorpus()).documents);
  if(includeTatoeba==="true"){
-  const version=process.env.DATA30_TATOEBA_CC0_VERSION;
-  invariant(typeof version==="string"&&/^\\d{4}-\\d{2}-\\d{2}$/u.test(version), "DATA30_TATOEBA_CC0_VERSION must be set to the exact YYYY-MM-DD acquisition date.");
+  const version=validateData30TatoebaDatasetVersion(process.env.DATA30_TATOEBA_CC0_VERSION);
   const loaded=await loadData30TatoebaCc0TrainingDocuments({datasetVersion:version});
   external.push(...loaded.documents);tatoebaReceipt=loaded.receipt;
  }

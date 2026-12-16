@@ -111,6 +111,21 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   }
   assert.equal(result.report.test.queries,1);
 });
+test("memory pair BPTT preserves query tokens when long evidence spans exceed the token budget",()=>{
+  const model=baseEncoder();
+  const query="consultaexclusiva ".repeat(12);
+  const evidence="Mara conserva una llave antigua junto al río y recuerda la historia. ".repeat(90);
+  const result=model.trainMemoryPairAdapter([
+    {text:evidence+" [QUERY] "+query,language:"es",variant:"es-ES",answer:true},
+    {text:"Luis camina por el sendero junto al río. [QUERY] "+query,language:"es",variant:"es-ES",answer:false}
+  ],{epochs:2,bpttTokens:64,seed:301216});
+  assert.ok(result.report.truncatedSequences>0);
+  assert.ok(result.report.queryTokensAvailable>0);
+  assert.equal(result.report.queryTokenCoverage,1,
+    "La consulta corta debe conservarse completa aunque el fragmento de evidencia sea largo.");
+  assert.equal(result.report.queryTokensRetained,result.report.queryTokensAvailable);
+});
+
 test("memory encoder honors the configured BPTT token budget and reports truncation",()=>{
   const model=baseEncoder();
   const longPositive=("Mara guarda la llave de bronce en el cajón cerrado. ").repeat(80);

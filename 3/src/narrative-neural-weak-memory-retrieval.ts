@@ -254,7 +254,7 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
           evidenceId:"memory-evidence-"+sourceKey+"-"+index,answer:answerable&&index===0,
           sourceWorkId:span.workId,sourceSplit:p.split as Split
         }))),
-        query:Object.freeze({text:queryItem.example.text,sequenceIndex:sequence+1,
+        query:Object.freeze({text:queryItem.example.text,sequenceIndex:sequence,
           ...(sourceOffset!==undefined?{sequenceOffset:sourceOffset}:{})}),
         answerable
       }));

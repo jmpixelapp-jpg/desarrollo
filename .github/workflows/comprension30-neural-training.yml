@@ -118,6 +118,8 @@ jobs:
               report.memoryRetrieval.classificationHeadRefresh.encoderFrozen !== true ||
               report.memoryRetrieval.classificationHeadRefresh.training?.encoderFrozen !== true ||
               report.memoryRetrieval.classificationHeadRefresh.training?.warmStartedHeads !== 7 ||
+              report.memoryRetrieval.classificationHeadRefresh.training?.epochsByTask?.memory !== 12 ||
+              Object.values(report.memoryRetrieval.classificationHeadRefresh.training?.epochsByTask ?? {}).filter(value => value === 2).length !== 7 ||
               !report.memoryRetrieval.classificationHeadRefresh.training?.reinitializedTasks?.includes("memory") ||
               report.memoryRetrieval.classificationHeadRefresh.memoryHeadSupervision !== "project-original-train-same-work-query-candidate-pairs" ||
               report.memoryRetrieval.classificationHeadRefresh.memoryPairSameWorkOnly !== true ||

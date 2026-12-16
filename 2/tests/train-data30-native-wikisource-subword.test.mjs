@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { createData30NativeEvaluationIdentity } from "../scripts/train-data30-native-wikisource-subword.mjs";
 
 const runner = await readFile(new URL("../scripts/train-data30-native-wikisource-subword.mjs", import.meta.url), "utf8");
 const wrapper = await readFile(new URL("../scripts/train-wikisource-native-multisource.mjs", import.meta.url), "utf8");
@@ -45,4 +46,28 @@ test("Wikisource entrypoint invokes only the native DATA-30 subword trainer", ()
   assert.match(wrapper, /train-data30-native-wikisource-subword\.mjs/u);
   assert.equal(wrapper.includes("train-neural-character-language-model.mjs"), false);
   assert.equal(wrapper.includes("COMPRENSION30_"), false);
+});
+
+test("native held-out fingerprint is stable, order-independent and sensitive to text or locale changes", () => {
+  const rows = Array.from({ length: 97 }, (_, index) => ({
+    documentId: "heldout-" + String(index).padStart(3, "0"),
+    language: "lang-" + String(index % 30).padStart(2, "0"),
+    variant: "variant-" + String(index % 97).padStart(3, "0"),
+    text: "Original held-out sample " + index + "。"
+  }));
+  const first = createData30NativeEvaluationIdentity(rows);
+  const reversed = createData30NativeEvaluationIdentity([...rows].reverse());
+  assert.deepEqual(first, reversed);
+  assert.match(first.testSplitFingerprint, /^[a-f0-9]{64}$/u);
+  assert.equal(first.testDocuments, 97);
+  const changedText = rows.map(row => ({ ...row }));
+  changedText[0].text += " changed";
+  assert.notEqual(createData30NativeEvaluationIdentity(changedText).testSplitFingerprint,
+    first.testSplitFingerprint);
+  const changedLocale = rows.map(row => ({ ...row }));
+  changedLocale[0].variant += "-changed";
+  assert.notEqual(createData30NativeEvaluationIdentity(changedLocale).testSplitFingerprint,
+    first.testSplitFingerprint);
+  assert.throws(() => createData30NativeEvaluationIdentity([...rows, rows[0]]), /IDs de documento duplicados/u);
+  assert.throws(() => createData30NativeEvaluationIdentity(rows.slice(0, 96)), /al menos 97 documentos/u);
 });

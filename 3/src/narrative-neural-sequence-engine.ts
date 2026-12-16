@@ -625,10 +625,14 @@ export class NarrativeNeuralSequenceEngine {
         queryTokensAvailable:sampled.queryTokensAvailable,queryTokensRetained:sampled.queryTokensRetained};
     });
     const sequenceTokenCount=sequences.reduce((sum,sequence)=>sum+sequence.vectors.length,0);
-    // One forward and one backward/update pass per epoch, plus two forward
-    // passes for initial/final loss. This is an algorithmic MAC estimate,
-    // not a hardware-instruction counter.
-    const estimatedMultiplyAccumulateOperations=sequenceTokenCount*hiddenSize*(tokenSize+hiddenSize)*(epochs*2+2);
+    // Count the dominant dense products separately: forward propagation
+    // (input + recurrent), BPTT gradients (input + recurrent) and recurrent
+    // error propagation. Add the two diagnostic forward passes. This remains
+    // an algorithmic MAC estimate, not a hardware-instruction counter.
+    const forwardMacsPerToken=hiddenSize*(tokenSize+hiddenSize);
+    const backwardMacsPerToken=hiddenSize*(tokenSize+2*hiddenSize);
+    const estimatedMultiplyAccumulateOperations=sequenceTokenCount*(
+      epochs*(forwardMacsPerToken+backwardMacsPerToken)+2*forwardMacsPerToken);
     invariant(Number.isSafeInteger(estimatedMultiplyAccumulateOperations),
       "La estimación de operaciones de adaptación de memoria excede el rango entero seguro.");
     let initialLoss=0,finalLoss=0,clipped=0,normSum=0,maxNorm=0,steps=0;

@@ -355,7 +355,8 @@ test("uses newly covered memory morphology during development/calibration strati
   const calibration = split.filter(document => document.partition === "validation");
   const testRows = split.filter(document => document.partition === "test");
   assert.equal(calibration.length, 4);
-  assert.ok(calibration.every(document => hasNarrativeWeakSignal("memory", document.text)));
+  assert.ok(calibration.some(document => hasNarrativeWeakSignal("memory", document.text)));
+  assert.ok(calibration.filter(document => hasNarrativeWeakSignal("memory", document.text)).length <= 1);
   assert.ok(training.filter(document => hasNarrativeWeakSignal("memory", document.text)).length >= 5);
   assert.deepEqual(testRows, [holdout]);
 });

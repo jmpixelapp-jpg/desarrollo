@@ -375,6 +375,13 @@ const primaryTrainingEstimatedOperations=trainingForModel.length*selected.config
   trainingForModel.length*selected.config.maxTokens*16*(24+16)*Math.max(0,totalCandidateEpochs-selected.config.epochs);
 const memoryOperationsRemaining=Math.max(0,NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS-primaryTrainingEstimatedOperations);
 const memoryOperationsPerCandidate=Math.floor(memoryOperationsRemaining/Math.max(1,memoryPositiveClassWeightCandidates.length));
+const memoryForwardMacsPerToken=selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize);
+const memoryBackwardMacsPerToken=selected.config.hiddenSize*(selected.config.tokenSize+2*selected.config.hiddenSize);
+const memoryTrainingWorstCaseOperations=memorySelectedPairExamples*memoryTrainingBpttTokens*(
+  memoryTrainingEpochs*(memoryForwardMacsPerToken+memoryBackwardMacsPerToken)+2*memoryForwardMacsPerToken);
+if(memoryTrainingWorstCaseOperations>memoryOperationsPerCandidate){
+  throw new Error("COMPRENSION30_MEMORY_BUDGET_PREFLIGHT_FAILED: la cota superior del subconjunto excede el presupuesto restante; no se inicia BPTT.");
+}
 let memoryTrainingSkipReason=null;
 if(memoryTrainRecords.length>=2&&memoryTrainingPositiveQueries>0&&
    memoryDataset.records.some(record=>record.split==="calibration")&&
@@ -422,6 +429,7 @@ const memoryAdapterComputeBudget=Object.freeze({
   skippedForComputeBudget:memoryTrainingSkipReason!==null,
   skipReason:memoryTrainingSkipReason,
   perCandidateOperationAllowance:memoryOperationsPerCandidate,
+  selectedTrainingWorstCaseOperations:memoryTrainingWorstCaseOperations,
   primaryTrainingEstimatedOperations,
   includesPrimaryMultitaskTraining:false,
   hardwareInstructionCount:false

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * DATA-30 Wikisource acquisition + native Area 2 subword training.
+ * DATA-30 resilient public-source intake + native Area 2 subword training.
  * This entrypoint never invokes the legacy Area 3-linked character trainer.
  */
 import { mkdir, readFile, stat } from "node:fs/promises";
@@ -111,7 +111,7 @@ else process.stdout.write(JSON.stringify({
   wikisourceTextQualityStatus: admission?.metadata.textQualityStatusByAdmittedDocument ?? {},
   wikisourceAllowedTextQualityStatuses: admission?.metadata.allowedTextQualityStatuses ?? [],
   wikisourceExcludedByTextQualityStatus: admission?.metadata.excludedByTextQualityStatus ?? {},
-  wikisourceSplit: "train-only",
+  wikisourceSplit: admission ? "train-only" : null,
   trainingReceiptDirectory: artifactDirectory,
   tatoebaPreparedFeedIncluded: Boolean(tatoebaFeed),
   tatoebaDatasetVersion: tatoebaFeed?.datasetVersion ?? null,

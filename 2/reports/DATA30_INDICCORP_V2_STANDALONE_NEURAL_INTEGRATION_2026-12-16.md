@@ -2,7 +2,7 @@
 
 **Fecha:** 16 de diciembre de 2026  
 **Ámbito:** exclusivamente `2/`; motor neuronal propio DATA-30.  
-**Estado:** implementación y pruebas de admisión añadidas; validación CI pendiente. No se afirma todavía una descarga completa ni una mejora de métricas.
+**Estado:** implementación y pruebas de admisión añadidas; CI de integración completada con éxito en el commit `4950b83e84b698dba51620cfe7dd3ec1b7f2e7f5` (run `49794866095`, conclusión `success`). No se afirma todavía una descarga completa ni una mejora de métricas.
 
 ## Cambio funcional
 
@@ -99,4 +99,4 @@ Los checkpoints anteriores a la telemetría no contienen mediciones históricas.
 
 ## CI
 
-El workflow anterior detectó el error del umbral efectivo del clipping en el entrenador principal. La corrección está en `b8eaf94`; la validación de esa corrección y del nuevo camino IndicCorpV2 debe observarse en los workflows del commit posterior. Los workflows intermedios cancelados por nuevos commits no se cuentan como éxitos.
+El workflow anterior detectó el error del umbral efectivo del clipping en el entrenador principal. La corrección está en `b8eaf94`; el workflow `Area 2-3 narrative integration` del commit `4950b83` terminó con éxito. Se completaron build independiente de `2/`, auditoría de unión externa, build de `3/`, auditoría de intake y calidad del corpus original, suite unitaria de `2/`, auditoría QA, suite unitaria de `3/` y pruebas reales de integración `2/`→`3/`. Los pasos de adquisición DATA-101/DATA-110 y la exportación DATA-149 se omitieron por sus condiciones de ejecución; no se contabilizan como adquisición.

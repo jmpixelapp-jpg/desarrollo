@@ -59,6 +59,11 @@ test("standalone IndicCorpV2 command is wired and its runner parses", async () =
   assert.match(runnerSource, /DATA30_NEURAL_CHECKPOINT_DIR: checkpointDirectory/u);
   assert.match(runnerSource, /if \(!retainedDirectory\)/u);
   assert.match(runnerSource, /artifactsRetained: Boolean\(retainedDirectory\)/u);
+  assert.match(runnerSource, /training\.completedEpochs !== 3/u);
+  assert.match(runnerSource, /training\.resumedFromEpoch/u);
+  assert.match(runnerSource, /training\.checkpointFingerprint/u);
+  assert.match(runnerSource, /samplesByLanguageAndSource: report\.subwordNeuralModel\.training\.samplesByLanguageAndSource/u);
+  assert.match(runnerSource, /samplesByLanguageAndSource: report\.subwordTransformer\.training\.samplesByLanguageAndSource/u);
   const syntax = spawnSync(process.execPath, ["--check", runnerPath], {
     cwd: projectRoot,
     encoding: "utf8"

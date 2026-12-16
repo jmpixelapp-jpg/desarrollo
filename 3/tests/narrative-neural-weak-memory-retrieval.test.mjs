@@ -210,7 +210,9 @@ test("weak memory IDs remain unique across language variants of the same work an
   const variants=["es-ES","es-MX"];
   const examples=variants.flatMap(variant=>[
     {...base,id:base.id+"-"+variant,variant},
-    {...later,id:later.id+"-"+variant,variant}
+    {...later,id:later.id+"-"+variant,variant},
+    {...projectExample("parallel-variant-distractor","train",0,"El violinista ensaya una melodía nueva.",0),
+      id:"parallel-variant-distractor-"+variant,variant}
   ]);
   const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples,{allowProjectOriginalWeakLabels:true});
   assert.equal(result.records.length,2);

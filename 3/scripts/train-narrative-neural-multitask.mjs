@@ -350,6 +350,8 @@ if(memoryTraining){
     memoryPairCrossWorkPairsExcluded:memoryTrainingPairExamples-memoryPairHeadExamples.length,
     memoryPairLabelCounts,
     memoryPairLanguageVariants:[...new Set(memoryPairHeadExamples.map(example=>example.language+"/"+example.variant))].sort(),
+    memoryPairLanguageCount:new Set(memoryPairHeadExamples.map(example=>example.language)).size,
+    memoryPairVariantCount:new Set(memoryPairHeadExamples.map(example=>example.language+"/"+example.variant)).size,
     memoryHeadSupervision:"project-original-train-same-work-query-candidate-pairs",
     memoryPairSameWorkOnly:true,
     thresholdsCalibratedOn:"calibration-only",

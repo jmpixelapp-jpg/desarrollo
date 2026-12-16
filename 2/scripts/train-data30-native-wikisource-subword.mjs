@@ -63,17 +63,28 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     split: "test", documentId: row.documentId, sourceId: "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"
   }));
 
-  const external = await prepareIndicCorpV2TrainingCorpus({ maxDocumentsPerLanguage: 1024 });
-  invariant(external.report.datasetVersion === DATASET_VERSION &&
-    external.report.sourceTreeSha === TREE_SHA && external.report.license === "cc0-1.0",
-  "el manifiesto de IndicCorpV2 no coincide con el pin CC0 aprobado.");
-  invariant(external.documents.length >= 512, "la adquisición externa produjo menos de 512 documentos.");
-  const externalTrain = external.documents.map(row => ({
-    text: row.text.normalize("NFC"), language: row.language, variant: row.variant,
-    split: "train", documentId: row.documentId, sourceId: SOURCE_ID,
-    sourceVersion: DATASET_VERSION, sourceLicense: "cc0-1.0",
-    sourceRecordId: row.sourceRecordId, sourceSha256: row.textSha256
-  }));
+  let indicCorpReport = null;
+  let externalTrain = [];
+  try {
+    const external = await prepareIndicCorpV2TrainingCorpus({ maxDocumentsPerLanguage: 1024 });
+    invariant(external.report.datasetVersion === DATASET_VERSION &&
+      external.report.sourceTreeSha === TREE_SHA && external.report.license === "cc0-1.0",
+    "el manifiesto de IndicCorpV2 no coincide con el pin CC0 aprobado.");
+    invariant(external.documents.length >= 512, "la adquisición externa produjo menos de 512 documentos.");
+    externalTrain = external.documents.map(row => ({
+      text: row.text.normalize("NFC"), language: row.language, variant: row.variant,
+      split: "train", documentId: row.documentId, sourceId: SOURCE_ID,
+      sourceVersion: DATASET_VERSION, sourceLicense: "cc0-1.0",
+      sourceRecordId: row.sourceRecordId, sourceSha256: row.textSha256
+    }));
+    indicCorpReport = external.report;
+    invariant(new Set(externalTrain.map(row => row.language)).size === 4,
+      "IndicCorpV2 debe conservar exactamente sus cuatro idiomas admitidos.");
+  } catch (error) {
+    if (!wikisourcePreparedPath) throw error;
+    process.stderr.write("DATA-30 source warning: IndicCorpV2 unavailable; continue with admitted Wikisource. " +
+      String(error?.message ?? error) + "\\n");
+  }
   let wikisourceAdmission = null;
   if (wikisourcePreparedPath) {
     invariant(typeof wikisourceManifestPath === "string" && wikisourceManifestPath.length > 0,
@@ -96,7 +107,7 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
   }
   const wikisourceTrain = wikisourceAdmission?.documents ?? [];
   const train = [...ownedTrain, ...externalTrain, ...wikisourceTrain];
-  invariant(new Set(train.map(row => row.documentId)).size === train.length,
+  invariant(externalTrain.length + wikisourceTrain.length > 0,\n    "ninguna fuente externa autorizada produjo documentos para el optimizador.");\n  invariant(new Set(train.map(row => row.documentId)).size === train.length,
     "hay identificadores de documento duplicados entre fuentes.");
   invariant(new Set(externalTrain.map(row => row.language)).size === 4,
     "la fuente externa debe conservar exactamente sus cuatro idiomas admitidos.");
@@ -120,10 +131,12 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
   });
   for (const [name, model] of [["MLP", mlp], ["Transformer", transformer]]) {
     invariant(model.training.samples >= 100, name + " no alcanzó 100 muestras reales de optimizador.");
-    invariant((model.training.samplesBySource?.[SOURCE_ID] ?? 0) > 0,
-      name + " no consumió muestras IndicCorpV2.");
     invariant((model.training.samplesBySourceFamily?.["licensed-external"] ?? 0) > 0,
       name + " no registró consumo de la familia externa licenciada.");
+    if (externalTrain.length > 0) invariant(
+      (model.training.samplesBySource?.[SOURCE_ID] ?? 0) > 0,
+      name + " no consumió muestras IndicCorpV2."
+    );
     if (wikisourceTrain.length > 0) invariant(
       (model.training.samplesBySource?.["wikimedia-wikisource"] ?? 0) > 0,
       name + " no consumió muestras Wikisource en el optimizador."
@@ -154,13 +167,13 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     runId: "DATA30-NATIVE-MULTISOURCE-SUBWORD-" + new Date().toISOString(),
     status: "experimental-native-area2-multisource-trained-and-held-out-evaluated",
     architectureScope: "DATA-30 native BPE MLP and Transformer; no Area 3 imports or bridge",
-    source: {
+    source: indicCorpReport ? {
       datasetId: SOURCE_ID, datasetVersion: DATASET_VERSION, sourceTreeSha: TREE_SHA,
-      license: "cc0-1.0", integrityVerification: external.report.integrityVerification,
-      preparedDocuments: external.documents.length,
-      preparedDocumentsByLanguage: external.report.trainingDocumentsPreparedByLanguage,
+      license: "cc0-1.0", integrityVerification: indicCorpReport.integrityVerification,
+      preparedDocuments: indicCorpReport.trainingDocumentsPrepared,
+      preparedDocumentsByLanguage: indicCorpReport.trainingDocumentsPreparedByLanguage,
       trainOnly: true, rawTextPublished: false, documentIdsPublished: false
-    },
+    } : null,
     additionalSources: wikisourceAdmission ? [{
       datasetId: wikisourceAdmission.metadata.datasetId,
       datasetVersion: wikisourceAdmission.metadata.datasetVersion,

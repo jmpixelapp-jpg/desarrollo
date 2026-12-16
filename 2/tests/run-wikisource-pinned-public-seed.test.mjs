@@ -151,6 +151,7 @@ test("downloads every pinned page, prepares all languages and writes aggregate r
       progress: event => progressEvents.push(event),
       manifestPath,
       reportPath,
+      outputRoot: join(directory, "private-wikisource"),
       curlImpl: async url => {
         curlCalls.push(url);
         const page = pages.find(item => url === buildWikisourceBareUrl(item) || url === buildWikisourceRevisionHtmlUrl(item));
@@ -195,7 +196,7 @@ test("downloads every pinned page, prepares all languages and writes aggregate r
     assert.ok(progressEvents.every(event => !Object.hasOwn(event, "title") &&
       !Object.hasOwn(event, "url") && !Object.hasOwn(event, "text")));
     assert.deepEqual(result.expectedByLanguage, { cs: 1, uk: 1 });
-    assert.ok(result.privateTextPath.includes(join("2", ".private-training-corpus")));
+    assert.ok(result.privateTextPath.startsWith(join(directory, "private-wikisource")));
     assert.ok(result.privateTextPath.endsWith(join("wikimedia-wikisource", manifest.datasetVersion, "prepared-training.jsonl")));
     assert.equal(result.report.pagesPrepared, 2);
     assert.equal(result.metadataSummary.length, 2);

@@ -1,6 +1,6 @@
 # DATA-194 — entrenamiento Wikisource con el optimizador neuronal nativo de DATA-30
 
-**Estado:** implementación propuesta en PR; pendiente de CI y de una ejecución real con recibo de consumo.  
+**Estado:** implementación y pruebas de integración de Área 2/3 aprobadas en el head `3a121ee69e50619947c6eb5528a62424f3a083cf`; pendiente de ejecutar el entrenador nativo con snapshots públicos reales y conservar el recibo de consumo.  
 **Ámbito:** exclusivamente `2/`.  
 **Fecha:** 2026-12-16.
 
@@ -120,3 +120,14 @@ La prueba exige, por separado en MLP y Transformer:
 - recibo persistido y ausencia de afirmaciones de comprensión o preparación para producción.
 
 Esta prueba es determinista y no descarga textos externos; el registro Wikisource es un fixture de integración, no una nueva adquisición. **No reemplaza** la ejecución con el manifiesto público pinneado ni demuestra consumo de un snapshot real de Tatoeba/Wikisource. La evidencia de entrenamiento real debe proceder de un recibo privado de la ejecución oficial.
+
+
+## Revalidación de CI en head 3a121ee (16-12-2026)
+
+La PR #904 fue revalidada después de incorporar la prueba hermética de consumo simultáneo Tatoeba + Wikisource:
+
+- [Area 2-3 narrative integration, run 49829266891](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49829266891): **success**. Build independiente de Área 2, auditoría de unión externa para 30 idiomas, preparación/auditoría de intake, auditoría de calidad del corpus propio, suite completa de Área 2, QA de 30 idiomas/97 tags, suite de Área 3 e integración real Área 2→3.
+- [Cross-area contract integration, run 49829266829](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49829266829): **success**. Builds independientes de Áreas 1/2/3, auditoría de paquetes propios de 30 idiomas, suites unitarias de las tres áreas y pruebas reales de contratos entre áreas.
+- [DATA-30 autoregressive neural LM smoke training, run 49829267033](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49829267033): **in_progress** al momento de esta actualización. Aunque el nombre menciona DATA-30, este workflow no se considera evidencia de ejecución del entrypoint BPE nativo descrito aquí.
+
+Los dos primeros workflows concluyeron con todos sus pasos obligatorios en éxito. La prueba de dos fuentes es un fixture de integración y solo valida que los optimizadores consumen ambas fuentes cuando se les entregan; no es una adquisición pública. La aceptación de DATA-194 sigue bloqueada hasta ejecutar `npm run train:wikisource-native` con el manifiesto público y un corpus externo real, comprobar los contadores `samplesBySource` de MLP y Transformer, y conservar el informe/checkpoints privados fuera del repositorio.

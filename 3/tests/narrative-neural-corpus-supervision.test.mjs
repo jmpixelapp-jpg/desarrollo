@@ -281,3 +281,16 @@ test("reports per-task label support and split drift without exposing text or se
     {task:"memory",label:"unknown",provenance:{split:"train"}}
   ]),/Etiqueta débil inválida/u);
 });
+
+
+test("recognizes weak narrative cues across additional DATA-77 writing systems", () => {
+  for (const text of ["তিনি বললেন, সে গতকাল দরজা খুলল।", "Εκείνη είπε ότι χθες άνοιξε την πόρτα.", "Hôm qua cô ấy nói rằng họ đã mở cửa.", "Dün o geldi ve kapıyı açtı.", "Kemarin dia berkata bahwa mereka membuka pintu.", "Včera řekl, že otevřel dveře.", "Вчора вона сказала, що відкрила двері.", "او دیروز گفت که در را باز کرد.", "הוא אמר שאתמול פתח את הדלת.", "เมื่อวานเขาพูดว่าเปิดประตูแล้ว."]) {
+    assert.equal(hasNarrativeWeakSignal("character", text), true, text);
+    assert.equal(hasNarrativeWeakSignal("event", text), true, text);
+    assert.equal(hasNarrativeWeakSignal("temporal", text), true, text);
+  }
+  for (const text of ["তবে সে ফিরে এল।", "Ωστόσο εκείνος επέστρεψε.", "Tuy nhiên, anh ấy đã quay lại.", "Ancak o geri döndü.", "Namun dia kembali.", "עם זאת הוא חזר.", "อย่างไรก็ตามเขากลับมาแล้ว."]) {
+    assert.equal(hasNarrativeWeakSignal("coherence", text), true, text);
+    assert.equal(hasNarrativeWeakSignal("reference", text), true, text);
+  }
+});

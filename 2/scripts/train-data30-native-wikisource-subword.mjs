@@ -57,6 +57,38 @@ export function createData30NativeEvaluationIdentity(rows) {
 
 const invariant = (value, message) => { if (!value) throw new Error("DATA-30 native multi-source feed: " + message); };
 
+export function assertData30NativeOptimizerCoverage(model, targets, modelName = "optimizador") {
+  invariant(model && model.training && targets && targets.packages instanceof Map &&
+    Array.isArray(targets.targets),
+  modelName + " no tiene métricas de entrenamiento o catálogo DATA-30 válido.");
+  const expectedLanguages = [...targets.packages.keys()].sort();
+  const expectedLocales = targets.targets
+    .map(target => target.baseLanguage + "/" + target.languageTag).sort();
+  const positiveEntries = value => Object.entries(value ?? {})
+    .filter(([, count]) => Number.isSafeInteger(count) && count > 0)
+    .map(([key]) => key).sort();
+  const consumedLanguages = positiveEntries(model.training.samplesByLanguage);
+  const consumedLocales = positiveEntries(model.training.samplesByLocale);
+  const missingLanguages = expectedLanguages.filter(language => !consumedLanguages.includes(language));
+  const missingLocales = expectedLocales.filter(locale => !consumedLocales.includes(locale));
+  const unexpectedLanguages = consumedLanguages.filter(language => !expectedLanguages.includes(language));
+  const unexpectedLocales = consumedLocales.filter(locale => !expectedLocales.includes(locale));
+  invariant(missingLanguages.length === 0 && unexpectedLanguages.length === 0,
+    modelName + " no consumió muestras de los 30 idiomas del catálogo; faltan: " +
+    (missingLanguages.join(", ") || "ninguno") + "; inesperados: " +
+    (unexpectedLanguages.join(", ") || "ninguno") + ".");
+  invariant(missingLocales.length === 0 && unexpectedLocales.length === 0,
+    modelName + " no consumió muestras de las 97 variantes del catálogo; faltan: " +
+    (missingLocales.join(", ") || "ninguna") + "; inesperadas: " +
+    (unexpectedLocales.join(", ") || "ninguna") + ".");
+  return Object.freeze({
+    baseLanguagesConsumed: consumedLanguages.length,
+    targetLocalesConsumed: consumedLocales.length,
+    expectedBaseLanguages: expectedLanguages.length,
+    expectedTargetLocales: expectedLocales.length
+  });
+}
+
 export function admitTatoebaCc0TrainingRecords(input, { catalog } = {}) {
   invariant(typeof input === "string" && input.trim().length > 0,
     "el feed preparado Tatoeba está vacío.");
@@ -283,6 +315,9 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     );
   }
 
+  const mlpCoverage = assertData30NativeOptimizerCoverage(mlp, targets, "MLP");
+  const transformerCoverage = assertData30NativeOptimizerCoverage(transformer, targets, "Transformer");
+
   const mlpHeldOut = evaluateNeuralSubwordLanguageModel(tokenizer, mlp, ownedTest, {
     maxSamples: 6000, perDocumentLimit: 8, perLocaleSampleLimit: 64, perLanguageSampleLimit: 300
   });
@@ -381,10 +416,12 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
       mlp: { samples: mlp.training.samples, samplesBySource: mlp.training.samplesBySource,
         samplesBySourceFamily: mlp.training.samplesBySourceFamily,
         samplesByLanguage: mlp.training.samplesByLanguage,
+        samplesByLocale: mlp.training.samplesByLocale, coverage: mlpCoverage,
         samplesByLocaleAndSource: mlp.training.samplesByLocaleAndSource },
       transformer: { samples: transformer.training.samples, samplesBySource: transformer.training.samplesBySource,
         samplesBySourceFamily: transformer.training.samplesBySourceFamily,
         samplesByLanguage: transformer.training.samplesByLanguage,
+        samplesByLocale: transformer.training.samplesByLocale, coverage: transformerCoverage,
         samplesByLocaleAndSource: transformer.training.samplesByLocaleAndSource }
     },
     heldOutEvaluation: { source: "project-owned-test-split-only", externalExamplesUsed: 0,

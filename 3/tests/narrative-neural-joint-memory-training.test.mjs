@@ -402,6 +402,19 @@ test("runtime joint retrieval rejects future, cross-work, cross-split and unorde
 });
 
 
+test("joint runtime retrieval rejects sparse candidate arrays",()=>{
+  const model=baseEncoder();
+  const head=new NarrativeNeuralJointMemoryRetriever({
+    format:"comprension30-joint-narrative-memory",encoderModelVersion:model.encoderModelVersion,
+    weights:new Array(8).fill(0),bias:0,noAnswerThreshold:0.5,
+    training:{labelQuality:"synthetic-fixture",queries:2,supervision:"train-only"}
+  });
+  const sparse=new Array(2);
+  sparse[0]={id:"sparse-first",text:"Mara guarda la llave de bronce.",sourceWorkId:"runtime-sparse-work",
+    sourceSplit:"test",sequenceIndex:0,sequenceOffset:32};
+  assert.throws(()=>head.retrieve(model,"¿Dónde está la llave?",sparse,"es","es-ES",
+    {workId:"runtime-sparse-work",split:"test",sequenceIndex:1,sequenceOffset:64}),/evidencia única/u);
+});
 test("joint runtime retrieval rejects blank locale and work context",()=>{
   const model=baseEncoder();
   const head=new NarrativeNeuralJointMemoryRetriever({

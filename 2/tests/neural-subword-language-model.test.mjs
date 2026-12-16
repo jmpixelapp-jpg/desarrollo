@@ -10,8 +10,28 @@ import {
   trainNeuralSubwordTransformer,
   evaluateNeuralSubwordTransformer,
   evaluateNeuralSubwordTransformerGroups,
-  generateNeuralSubwordTransformerText
+  generateNeuralSubwordTransformerText,
+  measureGlobalGradientClip
 } from "../scripts/neural-subword-language-model.mjs";
+
+test("global Transformer gradient clipping uses one finite norm and preserves relative layer scale", () => {
+  const first = new Float64Array([3, 4]);
+  const second = new Float64Array([0, 12]);
+  const result = measureGlobalGradientClip([first, second], 6.5);
+  assert.equal(result.gradientNorm, 13);
+  assert.equal(result.clipScale, 0.5);
+  assert.equal(result.clipped, true);
+  assert.deepEqual(Array.from(first), [3, 4], "measurement must not mutate gradient buffers");
+  assert.deepEqual(Array.from(second), [0, 12], "measurement must not mutate gradient buffers");
+
+  const belowThreshold = measureGlobalGradientClip([first, second], 20);
+  assert.equal(belowThreshold.clipScale, 1);
+  assert.equal(belowThreshold.clipped, false);
+  assert.throws(() => measureGlobalGradientClip([new Float64Array([1, Number.NaN])], 1),
+    /gradiente global.*no es finito/u);
+  assert.throws(() => measureGlobalGradientClip([new Float64Array([1])], 0),
+    /umbral.*positivo y finito/u);
+});
 
 test("DATA-30 BPE model optimizes tokenizer IDs and evaluates multilingual held-out text", () => {
   const train = [];

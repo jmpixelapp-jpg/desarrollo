@@ -53,6 +53,14 @@ La muestra LitBank centralizada en 2/data/external-litbank/ y los informes de ev
 - El análisis de ciclos en dependencias explícitas identifica candidatos para revisión editorial; un ciclo anotado no demuestra por sí solo incoherencia narrativa ni causalidad.
 - La identidad interdocumental requiere revisores distintos, conserva desacuerdos para adjudicación y no fusiona personajes automáticamente: [contrato de quorum](docs/NARRATIVE_CROSS_DOCUMENT_IDENTITY_QUORUM.md).
 
+## Evaluación neuronal con anotaciones humanas
+
+El evaluador de las ocho tareas narrativas exige dos anotaciones humanas independientes por ejemplo, procedencia de test/evaluation y adjudicación explícita de desacuerdos. No acepta etiquetas débiles ni ejemplos sintéticos como gold. El CLI guarda el informe y el checkpoint en almacenamiento privado y mantiene `productionEligible: false`.
+
+- [Protocolo operativo, formato JSONL y ejecución](docs/NARRATIVE_NEURAL_HUMAN_GOLD_EVALUATION.md)
+- Comando desde `3/`: `npm run eval:sequence-human-gold`
+- Variables requeridas: `COMPRENSION30_PRIVATE_ARTIFACT_DIR` y `COMPRENSION30_SEQUENCE_GOLD_JSONL`.
+
 ## Punto de entrada
 
 - [Índice operativo](INDICE_OPERATIVO.md)

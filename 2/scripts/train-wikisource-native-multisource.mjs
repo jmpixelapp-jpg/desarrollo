@@ -70,6 +70,8 @@ else process.stdout.write(JSON.stringify({
   wikisourceAdmittedDocuments: admission.metadata.admittedDocuments,
   wikisourceByLanguage: admission.metadata.byLanguage,
   wikisourceByVariant: admission.metadata.byVariant,
+  wikisourceTextQualityStatus: admission.metadata.textQualityStatusByAdmittedDocument,
+  wikisourceExcludedByTextQualityStatus: admission.metadata.excludedByTextQualityStatus,
   wikisourceSplit: "train-only",
   trainingReceiptDirectory: artifactDirectory,
   preparationCountsAsTraining: false,

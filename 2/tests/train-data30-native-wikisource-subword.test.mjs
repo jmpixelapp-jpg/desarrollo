@@ -23,7 +23,8 @@ test("Wikisource and Tatoeba training use the independent Area 2 BPE MLP and Tra
   assert.match(runner, /excludedByTextQualityStatus: wikisourceAdmission\.metadata\.excludedByTextQualityStatus/u);
   assert.match(runner, /allowedTextQualityStatuses: wikisourceAdmission\.metadata\.allowedTextQualityStatuses/u);
   assert.match(runner, /if \(!wikisourcePreparedPath && !tatoebaPreparedPath\) throw error/u);
-  assert.match(runner, /externalTrain\.length \+ tatoebaTrain\.length \+ wikisourceTrain\.length > 0/u);
+  assert.match(runner, /const externalCandidates = \\[\\.\\.\\.externalTrain, \\.\\.\\.tatoebaTrain, \\.\\.\\.wikisourceTrain\\]/u);
+  assert.match(runner, /invariant\\(admittedExternalTrain\\.length > 0/u);
 });
 
 test("external sources remain train-only and held-out evaluation uses owned data only", () => {

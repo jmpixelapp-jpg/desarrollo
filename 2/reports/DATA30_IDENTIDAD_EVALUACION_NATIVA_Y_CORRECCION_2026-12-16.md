@@ -264,3 +264,8 @@ La primera ejecución de CI de la PR #916 detectó dos pruebas fallidas en la su
 
 
 La prueba negativa se reforzó para comprobar además que una respuesta malformada no llama al callback de advertencia: no debe transformarse en un fallback silencioso. La indisponibilidad de la operación de adquisición sí puede activar fallback cuando hay otra fuente admitida; la corrupción o inconsistencia del resultado no.
+
+
+## Separación de indisponibilidad de transporte y rechazo de integridad — 2026-12-16
+
+Se endureció el fallback opcional de IndicCorpV2. Antes, cualquier excepción lanzada durante la preparación podía tratarse como indisponibilidad si existía otra fuente; eso podía ocultar un hash incorrecto, un manifiesto inválido o un fallo de calidad. Ahora el fallback solo acepta el tipo explícito `Data30OptionalSourceUnavailableError`, creado alrededor de errores de transporte de la petición y respuestas HTTP no satisfactorias. Los errores de integridad, decodificación UTF-8, licencia, metadatos, manifiesto o calidad permanecen fatales y no generan advertencia de omisión. Se añadieron pruebas que diferencian HTTP/indisponibilidad de una discrepancia SHA-256 y comprueban que esta última no active el fallback. El cambio está en la rama `data30-fallback-transport-integrity-boundary`; todavía requiere CI y revisión antes de integrarse. No acredita una nueva descarga ni un entrenamiento.

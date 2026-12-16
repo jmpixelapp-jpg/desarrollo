@@ -330,3 +330,31 @@ test("recognizes high-precision memory morphology in Dutch, Polish, Swedish, Dan
     assert.equal(hasNarrativeWeakSignal("memory", text), false, text);
   }
 });
+
+
+test("uses newly covered memory morphology during development/calibration stratification and preserves test", () => {
+  const development = Array.from({ length: 20 }, (_, index) => ({
+    documentId: "sv-memory-" + index,
+    sourceId: "sv-memory-source-" + index,
+    baseLanguage: "sv",
+    variantTag: "sv",
+    partition: "development",
+    text: index < 10 ? "Hon mindes löftet från den gamla resan." : "Huset låg vid vägen och lampan lyste."
+  }));
+  const holdout = {
+    documentId: "sv-memory-test",
+    sourceId: "sv-memory-test-source",
+    baseLanguage: "sv",
+    variantTag: "sv",
+    partition: "test",
+    text: "Hon mindes löftet från den gamla resan."
+  };
+  const split = rebalanceArea2OriginalWritingSplits([...development, holdout]);
+  const training = split.filter(document => document.partition === "development");
+  const calibration = split.filter(document => document.partition === "validation");
+  const testRows = split.filter(document => document.partition === "test");
+  assert.equal(calibration.length, 4);
+  assert.ok(calibration.every(document => hasNarrativeWeakSignal("memory", document.text)));
+  assert.ok(training.filter(document => hasNarrativeWeakSignal("memory", document.text)).length >= 5);
+  assert.deepEqual(testRows, [holdout]);
+});

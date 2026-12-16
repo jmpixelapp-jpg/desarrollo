@@ -49,6 +49,29 @@ function validateReport(report,label) {
         external.sources.reduce((sum,source) => sum + source.documents,0) !== external.documents) {
       fail(label + " external source receipts do not reconcile.");
     }
+    // Admission is not proof of optimizer use: reconcile every admitted source
+    // against both independent optimizers before accepting an external run.
+    const consumption = report.optimizerConsumption;
+    for (const modelName of ["mlp","transformer"]) {
+      const modelReceipt = consumption?.[modelName];
+      const bySource = modelReceipt?.samplesBySource;
+      if (!obj(modelReceipt) || !Number.isSafeInteger(modelReceipt.samples) ||
+          modelReceipt.samples < 1 || !obj(bySource)) {
+        fail(label + " has no " + modelName.toUpperCase() + " source-consumption receipt.");
+      }
+      const consumedTotal = Object.values(bySource).reduce((sum,count) => {
+        if (!Number.isSafeInteger(count) || count < 1) {
+          fail(label + " has invalid " + modelName.toUpperCase() + " source sample counts.");
+        }
+        return sum + count;
+      },0);
+      if (consumedTotal !== modelReceipt.samples ||
+          external.sources.some(source => !Number.isSafeInteger(bySource[source.sourceId]) ||
+            bySource[source.sourceId] < 1)) {
+        fail(label + " external sources were admitted but not demonstrably consumed by " +
+          modelName.toUpperCase() + ".");
+      }
+    }
   }
   const identity = report.evaluationIdentity;
   if (!obj(identity) || !/^[a-f0-9]{64}$/u.test(identity.testSplitFingerprint ?? "") ||
@@ -73,7 +96,9 @@ function validateReport(report,label) {
           !Number.isSafeInteger(row.samples) || row.samples < 1) fail(label + " has invalid " + group + " metric: " + key);
     }
   }
-  return { identity, model, languages, variants };
+  return { identity, model, languages, variants,
+    optimizerConsumption: report.optimizerConsumption ?? null,
+    externalSources: report.externalTrainingData?.sources ?? [] };
 }
 export function compareData30NeuralRuns(baseline,candidate) {
   const a = validateReport(baseline,"baseline");
@@ -115,7 +140,11 @@ export function compareData30NeuralRuns(baseline,candidate) {
     architecture:a.model.architecture,
     trainingComparison:{baselineStatus:baseline.status,candidateStatus:candidate.status,
       candidateExternalTrainingDocuments:candidate.externalTrainingData?.documents??0,
-      candidateExternalSources:candidate.trainingPolicy?.externalSourcesUsed??[]},
+      candidateExternalSources:candidate.trainingPolicy?.externalSourcesUsed??[],
+      candidateExternalSamplesConsumed:{
+        mlp:candidate.optimizerConsumption?.mlp?.samplesBySource??{},
+        transformer:candidate.optimizerConsumption?.transformer?.samplesBySource??{}
+      }},
     overall:{
       baselineBitsPerByte:a.model.test.bitsPerByte,
       candidateBitsPerByte:b.model.test.bitsPerByte,

@@ -34,7 +34,7 @@ La corrección está registrada, pero aún no hay una ejecución de CI confirmad
 
 ## Endurecimiento adicional del comparador
 
-Se añadieron pruebas de regresión en `2/tests/compare-data30-neural-runs.test.mjs` para garantizar que el comparador rechaza: (1) informes con la misma huella pero distinto número de documentos reservados; (2) recibos externos cuyos totales de documentos no cuadran con la suma por fuente; y (3) fuentes externas marcadas indebidamente como usadas en evaluación. Commit: `9e0e3191327394af6b6edaa2c28e9756b183a059`. Estas son pruebas añadidas al repositorio; su ejecución queda pendiente de CI.
+Se añadieron pruebas de regresión en `2/tests/compare-data30-neural-runs.test.mjs` para garantizar que el comparador rechaza: (1) informes con la misma huella pero distinto número de documentos reservados; (2) recibos externos cuyos totales de documentos no cuadran con la suma por fuente; y (3) fuentes externas marcadas indebidamente como usadas en evaluación. Commit: `9e0e3191327394af6b6edaa2c28e9756b183a059`. Estas son pruebas añadidas al repositorio; su ejecución queda pendiente de CI. El comparador `2/scripts/compare-data30-neural-runs.mjs` también exige ahora totales externos enteros positivos e IDs de fuente únicos tanto en la política como en los recibos. Se añadieron dos pruebas para rechazar IDs de fuente duplicados y cantidades fraccionarias. Commits: `5b49aab0103f9e60928b23bb6d908e85caf34246` (validador) y `1c8fdaeb185bc4d08bdfbb56c66fd5cbba12dd53` (tests).
 
 ## Límites y estado real
 

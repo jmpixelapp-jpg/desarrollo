@@ -1,0 +1,43 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { isOptionalWikisourceAvailabilityFailure } from "../scripts/wikisource-optional-source-fallback.mjs";
+
+test("permits fallback for explicit HTTP availability failures", () => {
+  for (const status of [404, 429, 500, 502, 503, 504]) {
+    assert.equal(isOptionalWikisourceAvailabilityFailure(Object.assign(
+      new Error("Wikisource HTTP failure"), { status }
+    )), true, "HTTP " + status);
+  }
+});
+
+test("permits fallback for known transient transport failures", () => {
+  for (const code of ["ECONNRESET", "ETIMEDOUT", "EAI_AGAIN", "ENOTFOUND",
+    "ABORT_ERR", "UND_ERR_CONNECT_TIMEOUT", "UND_ERR_SOCKET",
+    "UND_ERR_HEADERS_TIMEOUT", "UND_ERR_ABORTED"]) {
+    assert.equal(isOptionalWikisourceAvailabilityFailure(
+      new Error("request failed", { cause: Object.assign(new Error("network"), { code }) })
+    ), true, code);
+  }
+  assert.equal(isOptionalWikisourceAvailabilityFailure(new Error("timed out", { cause: { name: "TimeoutError" } })), true);
+});
+
+test("does not convert integrity, pin, rights, decoding or quality failures into fallback", () => {
+  for (const message of [
+    "pinned SHA-256 mismatch",
+    "revisionId differs from reviewed pin",
+    "transcription license mismatch",
+    "invalid UTF-8 input",
+    "unknown text quality status",
+    "manifest is malformed",
+    "redirect target is outside the approved HTTPS source origin"
+  ]) {
+    assert.equal(isOptionalWikisourceAvailabilityFailure(new Error(message)), false, message);
+  }
+});
+
+test("does not treat arbitrary error codes or local configuration failures as availability", () => {
+  assert.equal(isOptionalWikisourceAvailabilityFailure(
+    Object.assign(new Error("unsafe private output path"), { code: "ERR_INVALID_ARG_VALUE" })
+  ), false);
+  assert.equal(isOptionalWikisourceAvailabilityFailure(new Error("catalog schema mismatch")), false);
+});

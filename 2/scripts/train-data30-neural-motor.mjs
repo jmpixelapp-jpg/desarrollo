@@ -251,7 +251,7 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
   status:admittedExternalTraining.length
    ?"experimental-trained-owned-original-corpus-plus-approved-external-train-only"
    :"experimental-trained-owned-original-corpus-only",
-  architectureScope:"DATA-30 standalone; no Area 3 runtime or external text bridge",
+  architectureScope:"DATA-30 standalone; no Area 3 runtime or Area 3 text bridge",
   sourceData:{datasetId:DATASET_ID,documentCount:source.length,authorshipClass:AUTHORSHIP_CLASS,humanAuthored:false,thirdPartyContentUsed:false,translationSourceCount:0,goldStatus:"not-gold"},
   trainingPolicy:{trainingSources:[DATASET_ID,...(admittedExternalTraining.length?[INDICCORP_V2_SOURCE_ID]:[])],
    externalSourcesUsed:admittedExternalTraining.length?[INDICCORP_V2_SOURCE_ID]:[],

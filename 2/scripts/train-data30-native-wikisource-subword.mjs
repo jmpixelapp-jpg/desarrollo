@@ -170,7 +170,7 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     source: indicCorpReport ? {
       datasetId: SOURCE_ID, datasetVersion: DATASET_VERSION, sourceTreeSha: TREE_SHA,
       license: "cc0-1.0", integrityVerification: indicCorpReport.integrityVerification,
-      preparedDocuments: indicCorpReport.trainingDocumentsPrepared,
+      preparedDocuments: externalTrain.length,
       preparedDocumentsByLanguage: indicCorpReport.trainingDocumentsPreparedByLanguage,
       trainOnly: true, rawTextPublished: false, documentIdsPublished: false
     } : null,

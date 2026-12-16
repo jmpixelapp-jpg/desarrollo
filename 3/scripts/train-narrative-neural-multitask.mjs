@@ -262,8 +262,8 @@ const memoryPositiveClassWeight=memoryTrainingPositivePairExamples>0
 // Each selected query contributes exactly two candidate pairs; BPTT is capped
 // at 16 tokens and one epoch. This is a deliberate compute-constrained pilot,
 // not a claim of full-corpus memory training.
-const memoryTrainingTargetAnswerableQueries=40;
-const memoryTrainingTargetUnanswerableQueries=5;
+const memoryTrainingTargetAnswerableQueries=120;
+const memoryTrainingTargetUnanswerableQueries=29;
 const memoryTrainingBpttTokens=16;
 const memoryTrainingEpochs=1;
 const selectRoundRobinByVariant=(records,count)=>{
@@ -319,7 +319,7 @@ const sampledUnanswerableRecords=selectRoundRobinByVariant(
 );
 if(sampledAnswerableRecords.length!==memoryTrainingTargetAnswerableQueries||
    sampledUnanswerableRecords.length!==memoryTrainingTargetUnanswerableQueries){
-  throw new Error("COMPRENSION30_MEMORY_BUDGET_SAMPLE_UNAVAILABLE: no se puede formar un subconjunto balanceado reproducible de 40 consultas respondibles y 5 no respondibles.");
+  throw new Error("COMPRENSION30_MEMORY_BUDGET_SAMPLE_UNAVAILABLE: no se puede formar un subconjunto reproducible de 120 consultas respondibles y 29 no respondibles.");
 }
 const selectedMemoryTrainingRecords=[
   ...sampledAnswerableRecords.map(record=>({...record,fragments:[
@@ -332,10 +332,10 @@ const selectedMemoryTrainingRecords=[
 const memoryTrainingRecords=memoryDataset.records.map(record=>
   record.split==="train"?undefined:record).filter(Boolean).concat(selectedMemoryTrainingRecords);
 const memorySelectedPairExamples=selectedMemoryTrainingRecords.reduce((sum,record)=>sum+record.fragments.length,0);
-if(memorySelectedPairExamples!==90||
+if(memorySelectedPairExamples!==298||
    new Set(sampledAnswerableRecords.map(record=>record.language)).size!==30||
-   selectedMemoryTrainingRecords.filter(record=>record.answerable).length!==40||
-   selectedMemoryTrainingRecords.filter(record=>!record.answerable).length!==5||
+   selectedMemoryTrainingRecords.filter(record=>record.answerable).length!==120||
+   selectedMemoryTrainingRecords.filter(record=>!record.answerable).length!==29||
    selectedMemoryTrainingRecords.some(record=>record.fragments.length!==2)){
   throw new Error("COMPRENSION30_MEMORY_BUDGET_SAMPLE_INVALID: el subconjunto no conserva la cuota positiva/negativa esperada.");
 }

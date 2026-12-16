@@ -428,8 +428,10 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
   runtimeArtifactCompatibility:memoryRuntimeArtifactCompatible,
   ...memoryDataset.report,
   status:memoryTraining.report.status,
-  trainingPositiveQueries:memoryTrainingPositiveQueries,
-  trainingUnanswerableQueries:memoryTrainingUnanswerableQueries,
+  sourceTrainingPositiveQueries:memoryTrainingPositiveQueries,
+  sourceTrainingUnanswerableQueries:memoryTrainingUnanswerableQueries,
+  selectedTrainingPositiveQueries:sampledAnswerableRecords.length,
+  selectedTrainingUnanswerableQueries:sampledUnanswerableRecords.length,
   trainingPairExamples:memorySelectedPairExamples,
   sourceTrainingPairExamples:memoryTrainingPairExamples,
   trainingSampling:Object.freeze({
@@ -474,8 +476,10 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
 }):Object.freeze({
   ...memoryDataset.report,status:memoryTrainingSkipReason?"skipped-compute-budget":"not-applicable-insufficient-positive-train-memory-queries",
   computeBudgetSkipReason:memoryTrainingSkipReason,runtimeArtifactCompatibility:false,
-  trainingPositiveQueries:memoryTrainingPositiveQueries,
-  trainingUnanswerableQueries:memoryTrainingUnanswerableQueries,
+  sourceTrainingPositiveQueries:memoryTrainingPositiveQueries,
+  sourceTrainingUnanswerableQueries:memoryTrainingUnanswerableQueries,
+  selectedTrainingPositiveQueries:sampledAnswerableRecords.length,
+  selectedTrainingUnanswerableQueries:sampledUnanswerableRecords.length,
   trainingPairExamples:memorySelectedPairExamples,
   sourceTrainingPairExamples:memoryTrainingPairExamples,
   trainingSampling:Object.freeze({

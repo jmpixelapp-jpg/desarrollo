@@ -860,6 +860,7 @@ function transformerTrainStep(model, sample, learningRate) {
     for (const value of values) gradientNormSquared += value * value;
   }
   const gradientNorm = Math.sqrt(gradientNormSquared);
+  assert(Number.isFinite(gradientNorm), "El gradiente global del Transformer no es finito.");
   const clipScale = Number.isFinite(model.config.gradientClipNorm) && model.config.gradientClipNorm > 0
     ? Math.min(1, model.config.gradientClipNorm / Math.max(gradientNorm, 1e-12))
     : 1;

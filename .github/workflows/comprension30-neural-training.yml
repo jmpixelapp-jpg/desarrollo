@@ -132,6 +132,17 @@ jobs:
               report.memoryRetrieval.generatedBySplit?.test < 1 ||
               report.memoryRetrieval.trainingPositiveQueries < 1 ||
               report.memoryRetrieval.trainingPairExamples < 4 ||
+              report.memoryAdapterIsolation?.strategy !== "independent-clone-per-positive-class-weight-candidate-v1" ||
+              report.memoryAdapterIsolation?.primaryClassificationHeadsCompatible !== true ||
+              report.memoryAdapterIsolation?.primaryEncoderPreserved !== true ||
+              report.memoryAdapterIsolation?.candidateBaseEncoderModelVersion !==
+                report.memoryAdapterIsolation?.primaryEncoderModelVersionAfterMemoryTraining ||
+              (memoryAdapterTrainingExecuted &&
+                (!report.memoryAdapterIsolation?.selectedMemoryEncoderModelVersion ||
+                 report.memoryAdapterIsolation.selectedMemoryEncoderModelVersion ===
+                   report.memoryAdapterIsolation.candidateBaseEncoderModelVersion)) ||
+              (!memoryAdapterTrainingExecuted &&
+                report.memoryAdapterIsolation?.selectedMemoryEncoderModelVersion !== null) ||
               (memoryAdapterTrainingExecuted && report.memoryRetrieval.encoderUpdate?.supervisedStates !== report.memoryRetrieval.trainingPairExamples) ||
               (!memoryAdapterTrainingExecuted && report.memoryRetrieval.encoderUpdate !== undefined) ||
               (memoryAdapterTrainingExecuted && !Number.isFinite(report.memoryRetrieval.noAnswerThreshold)) ||

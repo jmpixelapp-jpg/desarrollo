@@ -132,6 +132,23 @@ export function assertData30NativeOptimizerCoverage(model, targets, modelName = 
   };
   const consumedLanguages = positiveEntries(model.training.samplesByLanguage, "samplesByLanguage");
   const consumedLocales = positiveEntries(model.training.samplesByLocale, "samplesByLocale");
+  const languageTotalsFromLocales = new Map();
+  for (const locale of consumedLocales) {
+    const separator = locale.indexOf("/");
+    invariant(separator > 0 && separator < locale.length - 1,
+      modelName + " contiene una clave locale inválida en samplesByLocale: " + locale + ".");
+    const language = locale.slice(0, separator);
+    const count = model.training.samplesByLocale[locale];
+    languageTotalsFromLocales.set(language, (languageTotalsFromLocales.get(language) ?? 0) + count);
+  }
+  const languageReceipt = new Map(Object.entries(model.training.samplesByLanguage));
+  invariant(languageTotalsFromLocales.size === languageReceipt.size &&
+    [...languageReceipt].every(([language, count]) => languageTotalsFromLocales.get(language) === count),
+  modelName + " tiene samplesByLanguage que no concilia con la suma de sus variantes en samplesByLocale.");
+  const localeSampleTotal = Object.values(model.training.samplesByLocale)
+    .reduce((sum, count) => sum + count, 0);
+  invariant(Number.isSafeInteger(model.training.samples) && model.training.samples === localeSampleTotal,
+    modelName + " tiene samples que no concilia con el total por locale.");
   const missingLanguages = expectedLanguages.filter(language => !consumedLanguages.includes(language));
   const missingLocales = expectedLocales.filter(locale => !consumedLocales.includes(locale));
   const unexpectedLanguages = consumedLanguages.filter(language => !expectedLanguages.includes(language));

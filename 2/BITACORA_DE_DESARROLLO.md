@@ -4004,3 +4004,14 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - El registro del HEAD endurece la validación de estados de adquisición: fuentes admitidas con documentos, fuentes omitidas con advertencia y respuestas IndicCorp malformadas rechazadas sin fallback silencioso.
 - Se añadió el informe [DATA30_VERIFICACION_MAIN_2026-12-16](reports/DATA30_VERIFICACION_MAIN_2026-12-16.md) y su referencia en el índice operativo.
 - Estado: CI y entrenamiento neuronal propio verificados; entrenamiento BPE externo real, comparación pareada con fingerprint idéntico, mejoras por variante y comprensión/fluidez general siguen pendientes. DATA-30 continúa abierto.
+
+
+## 2026-12-16 — eliminar el cuello de botella global de idiomas con baja disponibilidad
+
+- Auditoría de `makeSamples` en `neural-subword-language-model.mjs`: el cupo común se calculaba con el mínimo de muestras disponibles entre todos los idiomas. Un solo idioma con poca disponibilidad reducía innecesariamente el entrenamiento de los otros 29, aunque tuvieran muestras válidas sin usar.
+- Corrección aplicada a MLP y Transformer: ahora cada idioma tiene su propio cupo `min(perLanguageLimit, globalLanguageBudget, availableSamples)`; la asignación sigue siendo round-robin y nunca duplica ni sobre-muestrea ejemplos. Si un idioma agota sus muestras, los demás pueden consumir el presupuesto restante hasta su propio límite.
+- Los recibos de ambos optimizadores ahora registran `selectedSamplesByLanguage`, `perLanguageSampleQuotas` y `unusedSampleBudget`, además de la disponibilidad previa. Se conserva `commonLanguageSampleQuota` como métrica diagnóstica de compatibilidad, no como límite global.
+- Se versionó la política como `per-language-availability-round-robin-v2` dentro de la configuración que entra en el fingerprint del checkpoint; los checkpoints generados con la política anterior no se reanudan silenciosamente como si tuvieran la misma selección de muestras.
+- Nueva regresión: una lengua de baja disponibilidad aporta sus 4 muestras reales mientras dos lenguas con capacidad aportan 100 cada una; se espera aprovechar 204 muestras en lugar de limitar las tres a 4 cada una. La prueba también comprueba que el recibo declara las muestras seleccionadas y el presupuesto no utilizado.
+- Archivos: `scripts/neural-subword-language-model.mjs`, `tests/neural-subword-language-model.test.mjs`.
+- Estado de validación: cambios publicados en `main`; CI del HEAD final pendiente. No se declara el nuevo comportamiento aprobado hasta que finalice la suite.

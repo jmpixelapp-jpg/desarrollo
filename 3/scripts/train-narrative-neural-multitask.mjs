@@ -257,14 +257,77 @@ const memoryTrainingPositivePairExamples=memoryTrainRecords.reduce((sum,record)=
 const memoryTrainingNegativePairExamples=memoryTrainingPairExamples-memoryTrainingPositivePairExamples;
 const memoryPositiveClassWeight=memoryTrainingPositivePairExamples>0
   ?Math.min(16,Math.max(1,Math.sqrt(memoryTrainingNegativePairExamples/memoryTrainingPositivePairExamples))):1;
-const memoryPositiveClassWeightCandidates=[...new Set([1,memoryPositiveClassWeight,6])].sort((a,b)=>a-b);
+// Fit a reproducible, label-balanced training subset into the remaining
+// project compute budget. Calibration/test queries remain complete and untouched.
+// Each selected query contributes exactly two candidate pairs; BPTT is capped
+// at 16 tokens and one epoch. This is a deliberate compute-constrained pilot,
+// not a claim of full-corpus memory training.
+const memoryTrainingTargetAnswerableQueries=40;
+const memoryTrainingTargetUnanswerableQueries=5;
+const memoryTrainingBpttTokens=16;
+const memoryTrainingEpochs=1;
+const selectRoundRobinByVariant=(records,count)=>{
+  const groups=new Map();
+  for(const record of records){
+    const key=record.language+"/"+record.variant;
+    const group=groups.get(key)??[];
+    group.push(record);groups.set(key,group);
+  }
+  for(const group of groups.values())group.sort((a,b)=>a.queryId.localeCompare(b.queryId));
+  const keys=[...groups.keys()].sort();
+  const selected=[];
+  while(selected.length<count){
+    let progressed=false;
+    for(const key of keys){
+      const record=groups.get(key)?.shift();
+      if(record){selected.push(record);progressed=true;if(selected.length===count)break;}
+    }
+    if(!progressed)break;
+  }
+  return selected;
+};
+const sampledAnswerableRecords=selectRoundRobinByVariant(
+  memoryTrainRecords.filter(record=>record.answerable&&
+    record.fragments.some(fragment=>fragment.answer)&&record.fragments.some(fragment=>!fragment.answer)),
+  memoryTrainingTargetAnswerableQueries
+);
+const sampledUnanswerableRecords=selectRoundRobinByVariant(
+  memoryTrainRecords.filter(record=>!record.answerable&&record.fragments.filter(fragment=>!fragment.answer).length>=2),
+  memoryTrainingTargetUnanswerableQueries
+);
+if(sampledAnswerableRecords.length!==memoryTrainingTargetAnswerableQueries||
+   sampledUnanswerableRecords.length!==memoryTrainingTargetUnanswerableQueries){
+  throw new Error("COMPRENSION30_MEMORY_BUDGET_SAMPLE_UNAVAILABLE: no se puede formar un subconjunto balanceado reproducible de 40 consultas respondibles y 5 no respondibles.");
+}
+const selectedMemoryTrainingRecords=[
+  ...sampledAnswerableRecords.map(record=>({...record,fragments:[
+    [...record.fragments].filter(fragment=>fragment.answer).sort((a,b)=>a.fragmentId.localeCompare(b.fragmentId))[0],
+    [...record.fragments].filter(fragment=>!fragment.answer).sort((a,b)=>a.fragmentId.localeCompare(b.fragmentId))[0]
+  ]})),
+  ...sampledUnanswerableRecords.map(record=>({...record,fragments:
+    [...record.fragments].filter(fragment=>!fragment.answer).sort((a,b)=>a.fragmentId.localeCompare(b.fragmentId)).slice(0,2)}))
+];
+const memoryTrainingRecords=memoryDataset.records.map(record=>
+  record.split==="train"?undefined:record).filter(Boolean).concat(selectedMemoryTrainingRecords);
+const memorySelectedPairExamples=selectedMemoryTrainingRecords.reduce((sum,record)=>sum+record.fragments.length,0);
+if(memorySelectedPairExamples!==90||
+   selectedMemoryTrainingRecords.filter(record=>record.answerable).length!==40||
+   selectedMemoryTrainingRecords.filter(record=>!record.answerable).length!==5||
+   selectedMemoryTrainingRecords.some(record=>record.fragments.length!==2)){
+  throw new Error("COMPRENSION30_MEMORY_BUDGET_SAMPLE_INVALID: el subconjunto no conserva la cuota positiva/negativa esperada.");
+}
+const memoryPositiveClassWeightCandidates=[memoryPositiveClassWeight];
 const memoryTrainingConfig=Object.freeze({
-  epochs:8,retrievalLearningRate:0.005,encoderLearningRate:0.0003,gradientClipNorm:5,bpttTokens:256,seed:301214,
-  positivePairExamples:memoryTrainingPositivePairExamples,negativePairExamples:memoryTrainingNegativePairExamples,
+  epochs:memoryTrainingEpochs,retrievalLearningRate:0.005,encoderLearningRate:0.0003,gradientClipNorm:5,
+  bpttTokens:memoryTrainingBpttTokens,seed:301214,
+  positivePairExamples:selectedMemoryTrainingRecords.reduce((sum,record)=>sum+record.fragments.filter(fragment=>fragment.answer).length,0),
+  negativePairExamples:selectedMemoryTrainingRecords.reduce((sum,record)=>sum+record.fragments.filter(fragment=>!fragment.answer).length,0),
+  sourcePositivePairExamples:memoryTrainingPositivePairExamples,sourceNegativePairExamples:memoryTrainingNegativePairExamples,
+  selectedTrainingQueries:selectedMemoryTrainingRecords.length,selectedTrainingPairs:memorySelectedPairExamples,
   positiveClassWeight:memoryPositiveClassWeight,positiveWeightingRule:"sqrt-negative-to-positive-pair-count-v1",
-  positiveWeightingScope:"train-split-pair-labels-only",
+  positiveWeightingScope:"selected-train-split-pair-labels-only",
   positiveClassWeightCandidates:memoryPositiveClassWeightCandidates,
-  positiveClassWeightSelection:"calibration-balanced-accuracy-then-answerable-recall-tiebreak-v1",
+  positiveClassWeightSelection:"single-train-derived-class-balance-heuristic-no-calibration-sweep-v1",
   labelSource:"project-original-weak-lexical-anchor",
   queryUnit:"ordered-sentence-paragraph-or-dialogue-turn",
   querySegmentation:"locale-aware-sentence-only-with-verified-source-offset",
@@ -290,7 +353,7 @@ if(memoryTrainRecords.length>=2&&memoryTrainingPositiveQueries>0&&
     let trainedCandidate;
     try{
       trainedCandidate=trainNarrativeNeuralJointMemory(
-        NarrativeNeuralSequenceEngine.fromArtifact(engine.exportArtifact()),memoryDataset.records,{
+        NarrativeNeuralSequenceEngine.fromArtifact(engine.exportArtifact()),memoryTrainingRecords,{
         allowWeakLabels:true,
         retrieval:{epochs:memoryTrainingConfig.epochs,learningRate:memoryTrainingConfig.retrievalLearningRate,seed:memoryTrainingConfig.seed,allowWeakLabels:true},
         encoder:{learningRate:memoryTrainingConfig.encoderLearningRate,gradientClipNorm:memoryTrainingConfig.gradientClipNorm,
@@ -360,7 +423,20 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
   status:memoryTraining.report.status,
   trainingPositiveQueries:memoryTrainingPositiveQueries,
   trainingUnanswerableQueries:memoryTrainingUnanswerableQueries,
-  trainingPairExamples:memoryTrainingPairExamples,
+  trainingPairExamples:memorySelectedPairExamples,
+  sourceTrainingPairExamples:memoryTrainingPairExamples,
+  trainingSampling:Object.freeze({
+    strategy:"round-robin-exact-language-variant;two-pairs-per-query;train-only-v1",
+    sourceTrainingQueries:memoryTrainRecords.length,
+    selectedTrainingQueries:selectedMemoryTrainingRecords.length,
+    selectedAnswerableQueries:sampledAnswerableRecords.length,
+    selectedUnanswerableQueries:sampledUnanswerableRecords.length,
+    sourceTrainingPairs:memoryTrainingPairExamples,
+    selectedTrainingPairs:memorySelectedPairExamples,
+    bpttTokens:memoryTrainingBpttTokens,epochs:memoryTrainingEpochs,
+    calibrationAndTestUnchanged:true,
+    selectionUsesCalibrationOrTest:false
+  }),
   trainingConfig:selectedMemoryTrainingConfig,
   positiveClassWeightAblation:memoryPositiveWeightAblation,
   labelQuality:memoryTraining.report.labelQuality,
@@ -393,7 +469,20 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
   computeBudgetSkipReason:memoryTrainingSkipReason,runtimeArtifactCompatibility:false,
   trainingPositiveQueries:memoryTrainingPositiveQueries,
   trainingUnanswerableQueries:memoryTrainingUnanswerableQueries,
-  trainingPairExamples:memoryTrainingPairExamples,
+  trainingPairExamples:memorySelectedPairExamples,
+  sourceTrainingPairExamples:memoryTrainingPairExamples,
+  trainingSampling:Object.freeze({
+    strategy:"round-robin-exact-language-variant;two-pairs-per-query;train-only-v1",
+    sourceTrainingQueries:memoryTrainRecords.length,
+    selectedTrainingQueries:selectedMemoryTrainingRecords.length,
+    selectedAnswerableQueries:sampledAnswerableRecords.length,
+    selectedUnanswerableQueries:sampledUnanswerableRecords.length,
+    sourceTrainingPairs:memoryTrainingPairExamples,
+    selectedTrainingPairs:memorySelectedPairExamples,
+    bpttTokens:memoryTrainingBpttTokens,epochs:memoryTrainingEpochs,
+    calibrationAndTestUnchanged:true,
+    selectionUsesCalibrationOrTest:false
+  }),
   trainingConfig:selectedMemoryTrainingConfig,
   positiveClassWeightAblation:memoryPositiveWeightAblation,
   baselineTestByLanguageVariant:Object.freeze({}),

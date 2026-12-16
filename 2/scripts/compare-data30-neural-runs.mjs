@@ -18,8 +18,35 @@ const keysOf = (value,count,label) => {
   return keys;
 };
 function validateReport(report,label) {
+  const ownedOnly = "experimental-trained-owned-original-corpus-only";
+  const externalTrainOnly = "experimental-trained-owned-original-corpus-plus-approved-external-train-only";
   if (!obj(report) || report.schemaVersion !== "1.0.0" ||
-      report.status !== "experimental-trained-owned-original-corpus-only") fail(label + " is not a supported DATA-30 neural report.");
+      ![ownedOnly,externalTrainOnly].includes(report.status)) {
+    fail(label + " is not a supported DATA-30 neural report.");
+  }
+  if (report.status === externalTrainOnly) {
+    const policy = report.trainingPolicy;
+    const external = report.externalTrainingData;
+    if (!obj(policy) || !Array.isArray(policy.externalSourcesUsed) ||
+        policy.externalSourcesUsed.length === 0 ||
+        policy.externalTrainingDocuments !== external?.documents ||
+        !obj(external) || external.enabled !== true ||
+        external.split !== "train-only" || external.evaluationUse !== false ||
+        external.regionalVariantInference !== false ||
+        external.documents < 1 || !Array.isArray(external.sources) ||
+        external.sources.length !== policy.externalSourcesUsed.length ||
+        external.sources.some(source => typeof source?.sourceId !== "string" ||
+          !source.sourceId || !Number.isSafeInteger(source.documents) ||
+          source.documents < 1 || typeof source.license !== "string" ||
+          !source.license || typeof source.release !== "string" || !source.release)) {
+      fail(label + " has incomplete or unsafe external train-only provenance.");
+    }
+    const sourceIds = external.sources.map(source => source.sourceId).sort();
+    if (sourceIds.some((sourceId,index) => sourceId !== [...policy.externalSourcesUsed].sort()[index]) ||
+        external.sources.reduce((sum,source) => sum + source.documents,0) !== external.documents) {
+      fail(label + " external source receipts do not reconcile.");
+    }
+  }
   const identity = report.evaluationIdentity;
   if (!obj(identity) || !/^[a-f0-9]{64}$/u.test(identity.testSplitFingerprint ?? "") ||
       identity.method !== "sha256 of sorted held-out document IDs, exact locale tags and normalized text hashes" ||
@@ -83,6 +110,9 @@ export function compareData30NeuralRuns(baseline,candidate) {
     testSplitFingerprint:a.identity.testSplitFingerprint,
     testDocuments:a.identity.testDocuments,
     architecture:a.model.architecture,
+    trainingComparison:{baselineStatus:baseline.status,candidateStatus:candidate.status,
+      candidateExternalTrainingDocuments:candidate.externalTrainingData?.documents??0,
+      candidateExternalSources:candidate.trainingPolicy?.externalSourcesUsed??[]},
     overall:{
       baselineBitsPerByte:a.model.test.bitsPerByte,
       candidateBitsPerByte:b.model.test.bitsPerByte,

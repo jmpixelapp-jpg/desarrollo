@@ -117,7 +117,12 @@ jobs:
               report.memoryRetrieval.classificationHeadRefresh.status !== "completed" ||
               report.memoryRetrieval.classificationHeadRefresh.encoderFrozen !== true ||
               report.memoryRetrieval.classificationHeadRefresh.training?.encoderFrozen !== true ||
-              report.memoryRetrieval.classificationHeadRefresh.training?.warmStartedHeads !== 8 ||
+              report.memoryRetrieval.classificationHeadRefresh.training?.warmStartedHeads !== 7 ||
+              !report.memoryRetrieval.classificationHeadRefresh.training?.reinitializedTasks?.includes("memory") ||
+              report.memoryRetrieval.classificationHeadRefresh.memoryHeadSupervision !== "project-original-train-query-candidate-pairs" ||
+              report.memoryRetrieval.classificationHeadRefresh.memoryPairTrainingExamples <= 0 ||
+              report.memoryRetrieval.classificationHeadRefresh.memoryPairLabelCounts?.["memory:signal-present"] <= 0 ||
+              report.memoryRetrieval.classificationHeadRefresh.memoryPairLabelCounts?.["memory:signal-absent"] <= 0 ||
               report.memoryRetrieval.classificationHeadRefresh.training?.examples <= 0 ||
               report.memoryRetrieval.classificationHeadRefresh.thresholdsCalibratedOn !== "calibration-only" ||
               report.memoryRetrieval.classificationHeadRefresh.testUsedForTraining !== false ||

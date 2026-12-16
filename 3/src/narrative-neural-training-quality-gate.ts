@@ -35,7 +35,7 @@ export function evaluateNarrativeNeuralWeakLabelQualityGate(
 ): NarrativeNeuralWeakLabelQualityGate {
   const failures: string[] = [];
   let tasksEvaluated = 0;
-  if (!byTask || typeof byTask !== "object") {
+  if (!byTask || typeof byTask !== "object" || Array.isArray(byTask)) {
     return Object.freeze({
       passed: false,
       failures: Object.freeze(["No se proporcionaron métricas por tarea."]),
@@ -44,9 +44,9 @@ export function evaluateNarrativeNeuralWeakLabelQualityGate(
   }
   for (const task of NARRATIVE_NEURAL_QUALITY_GATE_TASKS) {
     const metric = byTask[task];
-    if (!metric || !Number.isSafeInteger(metric.examples) || metric.examples <= 0 ||
+    if (!metric || typeof metric !== "object" || Array.isArray(metric) || !Number.isSafeInteger(metric.examples) || metric.examples <= 0 ||
         !Number.isFinite(metric.accuracy) || metric.accuracy < 0 || metric.accuracy > 1 ||
-        !metric.byLabel || typeof metric.byLabel !== "object") {
+        !metric.byLabel || typeof metric.byLabel !== "object" || Array.isArray(metric.byLabel)) {
       failures.push(task + ": faltan métricas de evaluación válidas.");
       continue;
     }

@@ -176,8 +176,8 @@ export function trainNarrativeNeuralJointMemory(
       typeof fragment.text==="string"&&fragment.text.trim().length>0&&
       Number.isSafeInteger(fragment.sequenceIndex)&&fragment.sequenceIndex>=0&&
       typeof fragment.answer==="boolean"&&fragment.candidate===true&&typeof fragment.evidenceId==="string"&&fragment.evidenceId.trim().length>0&&
-      (fragment.sourceWorkId===undefined||(typeof fragment.sourceWorkId==="string"&&fragment.sourceWorkId.length>0))&&
-      (fragment.sourceSplit===undefined||fragment.sourceSplit===record.split)),
+      (fragment.sourceWorkId===undefined||(typeof fragment.sourceWorkId==="string"&&fragment.sourceWorkId.trim().length>0))&&
+      (fragment.sourceSplit===undefined||(["train","calibration","test"].includes(fragment.sourceSplit)&&fragment.sourceSplit===record.split))),
       "Fragmentos de memoria inválidos o distractor fuera de su partición.");
     invariant(new Set(record.fragments.map(fragment=>fragment.fragmentId)).size===record.fragments.length&&
       new Set(record.fragments.map(fragment=>fragment.evidenceId)).size===record.fragments.length,

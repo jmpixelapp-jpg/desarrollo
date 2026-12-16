@@ -331,6 +331,29 @@ async function privateOutput(requested) {
   return actual;
 }
 
+/**
+ * Run the pinned IndicCorp intake as an optional independent feed.
+ * A failed source may be skipped only when another admitted feed is configured;
+ * without a fallback, the original error remains fatal.
+ */
+export async function prepareOptionalData30IndicCorpFeed({ prepare, hasFallbackSource, warn = () => {} }) {
+  invariant(typeof prepare === "function", "prepare IndicCorp debe ser una función.");
+  invariant(typeof hasFallbackSource === "boolean", "hasFallbackSource debe ser booleano.");
+  invariant(typeof warn === "function", "warn debe ser una función.");
+  try {
+    const result = await prepare();
+    invariant(result && Array.isArray(result.documents) && result.report,
+      "IndicCorpV2 debe devolver documentos y un informe de adquisición.");
+    return { documents: result.documents, report: result.report, warning: null };
+  } catch (error) {
+    if (!hasFallbackSource) throw error;
+    const warning = "DATA-30 source warning: IndicCorpV2 unavailable; continue with another admitted external source. " +
+      String(error?.message ?? error);
+    warn(warning);
+    return { documents: [], report: null, warning };
+  }
+}
+
 export async function runData30NativeWikisourceTraining({ outputDirectory, trainingOptions = {},
   wikisourcePreparedPath = process.env.DATA30_WIKISOURCE_PREPARED,
   wikisourceManifestPath = process.env.DATA30_WIKISOURCE_MANIFEST,
@@ -353,32 +376,30 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
   const ownedEvaluationCoverage = assertData30NativeEvaluationCoverage(ownedTest, targets);
   const evaluationIdentity = createData30NativeEvaluationIdentity(ownedTest);
 
-  let indicCorpReport = null;
-  let externalTrain = [];
-  try {
-    const external = await prepareIndicCorpV2TrainingCorpus({
-      fetchImpl: indicCorpFetchImpl, maxDocumentsPerLanguage: 1024
-    });
-    invariant(external.report.datasetVersion === DATASET_VERSION &&
-      external.report.sourceTreeSha === TREE_SHA && external.report.license === "cc0-1.0",
-    "el manifiesto de IndicCorpV2 no coincide con el pin CC0 aprobado.");
-    invariant(external.documents.length >= 512, "la adquisición externa produjo menos de 512 documentos.");
-    externalTrain = external.documents.map(row => ({
-      text: row.text.normalize("NFC"), language: row.language, variant: row.variant,
-      split: "train", documentId: row.documentId, sourceId: SOURCE_ID,
-      sourceVersion: DATASET_VERSION, sourceLicense: "cc0-1.0",
-      sourceRecordId: row.sourceRecordId, sourceSha256: row.textSha256
-    }));
-    indicCorpReport = external.report;
-    invariant(new Set(externalTrain.map(row => row.language)).size === 4,
-      "IndicCorpV2 debe conservar exactamente sus cuatro idiomas admitidos.");
-  } catch (error) {
-    externalTrain = [];
-    indicCorpReport = null;
-    if (!wikisourcePreparedPath && !tatoebaPreparedPath) throw error;
-    process.stderr.write("DATA-30 source warning: IndicCorpV2 unavailable; continue with another admitted external source. " +
-      String(error?.message ?? error) + "\n");
-  }
+  const indicCorp = await prepareOptionalData30IndicCorpFeed({
+    hasFallbackSource: Boolean(wikisourcePreparedPath || tatoebaPreparedPath),
+    warn: warning => process.stderr.write(warning + "\\n"),
+    prepare: async () => {
+      const external = await prepareIndicCorpV2TrainingCorpus({
+        fetchImpl: indicCorpFetchImpl, maxDocumentsPerLanguage: 1024
+      });
+      invariant(external.report.datasetVersion === DATASET_VERSION &&
+        external.report.sourceTreeSha === TREE_SHA && external.report.license === "cc0-1.0",
+      "el manifiesto de IndicCorpV2 no coincide con el pin CC0 aprobado.");
+      invariant(external.documents.length >= 512, "la adquisición externa produjo menos de 512 documentos.");
+      const documents = external.documents.map(row => ({
+        text: row.text.normalize("NFC"), language: row.language, variant: row.variant,
+        split: "train", documentId: row.documentId, sourceId: SOURCE_ID,
+        sourceVersion: DATASET_VERSION, sourceLicense: "cc0-1.0",
+        sourceRecordId: row.sourceRecordId, sourceSha256: row.textSha256
+      }));
+      invariant(new Set(documents.map(row => row.language)).size === 4,
+        "IndicCorpV2 debe conservar exactamente sus cuatro idiomas admitidos.");
+      return { documents, report: external.report };
+    }
+  });
+  const externalTrain = indicCorp.documents;
+  const indicCorpReport = indicCorp.report;
   let tatoebaAdmission = null;
   if (tatoebaPreparedPath) {
     tatoebaAdmission = admitTatoebaCc0TrainingRecords(

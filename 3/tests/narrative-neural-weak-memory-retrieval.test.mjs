@@ -190,3 +190,30 @@ test("class-stratified sampling does not let early no-answer works crowd out lat
   assert.equal(result.report.answerableBySplit.test,10);
   assert.equal(result.report.unanswerableBySplit.test,10);
 });
+
+
+test("weak memory generator preserves non-contiguous query sequence indexes exactly",()=>{
+  const workId="non-contiguous-memory-sequence";
+  const examples=[
+    projectExample(workId,"train",4,"Mara guarda la llave de bronce.",0),
+    projectExample(workId,"train",11,"Mara recuerda la llave de bronce al regresar.",128)
+  ];
+  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples,{allowProjectOriginalWeakLabels:true});
+  assert.equal(result.records.length,1);
+  assert.equal(result.records[0].query.sequenceIndex,11);
+  assert.ok(result.records[0].fragments.every(fragment=>fragment.sequenceIndex<result.records[0].query.sequenceIndex));
+});
+test("weak memory IDs remain unique across language variants of the same work and paragraph",()=>{
+  const workId="parallel-variant-memory-work";
+  const base=projectExample(workId,"train",0,"Mara guarda la llave de bronce.",0);
+  const later=projectExample(workId,"train",1,"Mara recuerda la llave de bronce al regresar.",128);
+  const variants=["es-ES","es-MX"];
+  const examples=variants.flatMap(variant=>[
+    {...base,id:base.id+"-"+variant,variant},
+    {...later,id:later.id+"-"+variant,variant}
+  ]);
+  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples,{allowProjectOriginalWeakLabels:true});
+  assert.equal(result.records.length,2);
+  assert.equal(new Set(result.records.map(record=>record.queryId)).size,2);
+  assert.equal(new Set(result.records.flatMap(record=>record.fragments.map(fragment=>fragment.fragmentId))).size,4);
+});

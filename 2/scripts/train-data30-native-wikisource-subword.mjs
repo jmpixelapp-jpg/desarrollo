@@ -149,6 +149,39 @@ export function assertData30NativeOptimizerCoverage(model, targets, modelName = 
     .reduce((sum, count) => sum + count, 0);
   invariant(Number.isSafeInteger(model.training.samples) && model.training.samples === localeSampleTotal,
     modelName + " tiene samples que no concilia con el total por locale.");
+  // Reconcile v2 sampler diagnostics with actual optimizer consumption.
+  const samplingFields = ["availableSamplesByLanguage", "selectedSamplesByLanguage", "perLanguageSampleQuotas"];
+  if (samplingFields.some(field => model.training[field] !== undefined)) {
+    for (const field of samplingFields) {
+      const map = model.training[field];
+      invariant(map && typeof map === "object" && !Array.isArray(map),
+        modelName + " no incluye " + field + " como mapa válido.");
+      invariant(Object.keys(map).sort().join("|") === expectedLanguages.join("|") &&
+        Object.values(map).every(count => Number.isSafeInteger(count) && count > 0),
+      modelName + " tiene cobertura o conteos inválidos en " + field + ".");
+    }
+    const available = model.training.availableSamplesByLanguage;
+    const selected = model.training.selectedSamplesByLanguage;
+    const quotas = model.training.perLanguageSampleQuotas;
+    const configuredLimit = model.training.configuredPerLanguageSampleLimit;
+    const globalBudget = model.training.globalLanguageSampleBudget;
+    const maxSamples = model.config?.maxSamples;
+    invariant(Number.isSafeInteger(configuredLimit) && configuredLimit > 0 &&
+      Number.isSafeInteger(globalBudget) && globalBudget > 0 &&
+      Number.isSafeInteger(maxSamples) && maxSamples > 0,
+    modelName + " no conserva los límites efectivos del muestreador.");
+    for (const language of expectedLanguages) {
+      const consumed = model.training.samplesByLanguage[language];
+      const expectedQuota = Math.min(configuredLimit, globalBudget, available[language]);
+      invariant(selected[language] === consumed && quotas[language] === expectedQuota &&
+        selected[language] <= quotas[language] && quotas[language] <= available[language],
+      modelName + " tiene una cuota o selección incoherente para " + language + ".");
+    }
+    invariant(Number.isSafeInteger(model.training.unusedSampleBudget) &&
+      model.training.unusedSampleBudget >= 0 &&
+      model.training.samples + model.training.unusedSampleBudget === maxSamples,
+    modelName + " no concilia el presupuesto de muestras no utilizado.");
+  }
   const missingLanguages = expectedLanguages.filter(language => !consumedLanguages.includes(language));
   const missingLocales = expectedLocales.filter(locale => !consumedLocales.includes(locale));
   const unexpectedLanguages = consumedLanguages.filter(language => !expectedLanguages.includes(language));
@@ -621,12 +654,22 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
       mlp: { samples: mlp.training.samples, samplesBySource: mlp.training.samplesBySource,
         samplesBySourceFamily: mlp.training.samplesBySourceFamily,
         samplesByLanguage: mlp.training.samplesByLanguage,
-        samplesByLocale: mlp.training.samplesByLocale, coverage: mlpCoverage, receiptIntegrity: mlpReceiptIntegrity,
+        samplesByLocale: mlp.training.samplesByLocale,
+        availableSamplesByLanguage: mlp.training.availableSamplesByLanguage,
+        selectedSamplesByLanguage: mlp.training.selectedSamplesByLanguage,
+        perLanguageSampleQuotas: mlp.training.perLanguageSampleQuotas,
+        unusedSampleBudget: mlp.training.unusedSampleBudget,
+        coverage: mlpCoverage, receiptIntegrity: mlpReceiptIntegrity,
         samplesByLocaleAndSource: mlp.training.samplesByLocaleAndSource },
       transformer: { samples: transformer.training.samples, samplesBySource: transformer.training.samplesBySource,
         samplesBySourceFamily: transformer.training.samplesBySourceFamily,
         samplesByLanguage: transformer.training.samplesByLanguage,
-        samplesByLocale: transformer.training.samplesByLocale, coverage: transformerCoverage, receiptIntegrity: transformerReceiptIntegrity,
+        samplesByLocale: transformer.training.samplesByLocale,
+        availableSamplesByLanguage: transformer.training.availableSamplesByLanguage,
+        selectedSamplesByLanguage: transformer.training.selectedSamplesByLanguage,
+        perLanguageSampleQuotas: transformer.training.perLanguageSampleQuotas,
+        unusedSampleBudget: transformer.training.unusedSampleBudget,
+        coverage: transformerCoverage, receiptIntegrity: transformerReceiptIntegrity,
         samplesByLocaleAndSource: transformer.training.samplesByLocaleAndSource }
     },
     heldOutEvaluation: { source: "project-owned-test-split-only", externalExamplesUsed: 0,

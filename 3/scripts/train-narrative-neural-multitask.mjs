@@ -533,7 +533,7 @@ if(memoryEncoderArtifact&&memoryRetrievalArtifact){
   const predictionSignature=prediction=>JSON.stringify({
     ranked:prediction.ranked.map(item=>({id:item.id,score:item.score})),
     answerable:prediction.answerable,abstained:prediction.abstained,
-    noAnswerThreshold:prediction.noAnswerThreshold
+    selectedId:prediction.selectedId,noAnswerThreshold:prediction.noAnswerThreshold
   });
   memoryRuntimeArtifactCompatible=
     loadedMemoryRuntime.encoder.encoderModelVersion===serializedMemoryRetrieval.encoderModelVersion&&

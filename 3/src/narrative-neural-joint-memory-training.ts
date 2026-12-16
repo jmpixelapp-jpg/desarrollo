@@ -181,7 +181,10 @@ export function trainNarrativeNeuralJointMemory(
       "La calidad de supervisión debe coincidir en todos los registros.");
     if(labelQuality==="human-adjudicated"){
       const reviewers=record.annotation.reviewerReferences;
-      invariant(record.origin==="project-original"&&Array.isArray(reviewers)&&reviewers.length>=2&&
+      invariant(record.origin==="project-original"&&record.sourceId==="AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"&&
+        record.rightsVerified===true&&typeof record.licenseId==="string"&&record.licenseId.trim().length>0,
+        "La supervisión humana requiere procedencia original canónica, derechos verificados y licencia identificada.");
+      invariant(Array.isArray(reviewers)&&reviewers.length>=2&&
         reviewers.every(reference=>typeof reference==="string"&&reference.trim().length>0)&&new Set(reviewers).size===reviewers.length,
         "La supervisión humana requiere dos referencias independientes y distintas por consulta original.");
     }

@@ -329,13 +329,12 @@ if(memoryTraining){
     ...evaluationSupported.filter(example=>example.task!=="memory"),
     ...memoryPairTestExamples
   ];
-  // Refresh all heads on train only. Seven compatible heads are warm-started;
-  // the memory head is reinitialized because its supervision unit changed
-  // from standalone weak labels to same-work query/candidate evidence pairs.
+  // Refresh only memory on train-only same-work pairs. Preserve the other seven
+  // pretrained heads byte-for-byte: the previous all-head refresh regressed dialogue.
   const refreshed=memoryTraining.encoder.retrainClassificationHeads(memoryHeadTrainingExamples,{
     epochs:12,learningRate:0.02,gradientClipNorm:5,seed:301215,resetTasks:["memory"],
-    epochsByTask:{character:2,event:2,dialogue:2,reference:2,temporal:2,causal:2,coherence:2,memory:12},
-    learningRateByTask:{character:0.01,event:0.01,dialogue:0.01,reference:0.01,temporal:0.01,causal:0.01,coherence:0.01,memory:0.02}
+    skipTasks:["character","event","dialogue","reference","temporal","causal","coherence"],
+    epochsByTask:{memory:12},learningRateByTask:{memory:0.02}
   });
   const baselineHeadRefreshTest=engine.evaluate(testForHeadRefresh,"test");
   memoryClassificationEngine=refreshed.engine.calibrateDecisionThresholds(

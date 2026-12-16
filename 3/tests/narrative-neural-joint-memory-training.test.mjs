@@ -5,6 +5,7 @@ import {
   NARRATIVE_NEURAL_SEQUENCE_TASKS
 } from "../dist/narrative-neural-stateful-sequence-engine.js";
 import { trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory, NarrativeNeuralJointMemoryRetriever } from "../dist/narrative-neural-stateful-sequence-engine.js";
+import { summarizeMemoryBudgetLanguageCoverage } from "../scripts/narrative-neural-memory-budget-sample.mjs";
 
 function baseEncoder(){
   const examples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap((task,taskIndex)=>
@@ -584,4 +585,22 @@ test("joint memory chronology accepts earlier sentences in the same source parag
   future[0].fragments[0].sequenceOffset=100;
   assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),future,options),
     /índice y el offset de origen/u);
+});
+
+test("memory budget language coverage accepts 29 answerable languages when combined sample covers all 30",()=>{
+  const languages=Array.from({length:30},(_,index)=>"lang-"+String(index).padStart(2,"0"));
+  const answerableRecords=Array.from({length:120},(_,index)=>({
+    language:languages[index%29]
+  }));
+  const unanswerableRecords=languages.slice(0,29).map(language=>({language}));
+  const selectedRecords=[...answerableRecords,...unanswerableRecords,{language:languages[29]}];
+  const coverage=summarizeMemoryBudgetLanguageCoverage({
+    answerableRecords,unanswerableRecords,selectedRecords,
+    expectedBaseLanguages:languages,expectedAnswerableQueries:120
+  });
+  assert.equal(coverage.selectedLanguageCount,30);
+  assert.equal(coverage.answerableLanguageCount,29);
+  assert.equal(coverage.canonicalLanguageSet,true);
+  assert.equal(coverage.answerableCoverage,true);
+  assert.deepEqual(coverage.selectedBaseLanguages,languages);
 });

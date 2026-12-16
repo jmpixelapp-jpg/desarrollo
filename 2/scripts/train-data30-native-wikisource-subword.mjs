@@ -228,7 +228,8 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     resumeCheckpoint: store.load(mlpEpochCheckpointId),
     onEpochCheckpoint: checkpoint => {
       store.save(mlpEpochCheckpointId, checkpoint);
-      onEpochCheckpoint?.({ modelType: "mlp", checkpoint });
+      onEpochCheckpoint?.({ modelType: "mlp", nextEpoch: checkpoint.nextEpoch,
+        trainingFingerprint: checkpoint.trainingFingerprint });
     }
   });
   const transformer = trainNeuralSubwordTransformer(tokenizer, train, {
@@ -237,7 +238,8 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     resumeCheckpoint: store.load(transformerEpochCheckpointId),
     onEpochCheckpoint: checkpoint => {
       store.save(transformerEpochCheckpointId, checkpoint);
-      onEpochCheckpoint?.({ modelType: "transformer", checkpoint });
+      onEpochCheckpoint?.({ modelType: "transformer", nextEpoch: checkpoint.nextEpoch,
+        trainingFingerprint: checkpoint.trainingFingerprint });
     }
   });
   for (const [name, model] of [["MLP", mlp], ["Transformer", transformer]]) {

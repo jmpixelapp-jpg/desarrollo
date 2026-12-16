@@ -26,6 +26,8 @@ on:
       - "3/src/index.ts"
       - "3/tests/narrative-neural-joint-memory-training.test.mjs"
       - "3/tests/narrative-neural-human-gold-memory-evaluation.test.mjs"
+      - "3/scripts/evaluate-narrative-neural-human-gold.mjs"
+      - "3/tests/narrative-neural-human-gold-memory-cli.test.mjs"
       - "3/tests/narrative-neural-external-package.test.mjs"
       - "3/scripts/narrative-neural-weak-evidence-windows.mjs"
       - "3/tests/narrative-neural-weak-evidence-windows.test.mjs"

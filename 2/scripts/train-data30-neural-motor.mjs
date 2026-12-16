@@ -159,7 +159,7 @@ export async function loadData30TatoebaCc0TrainingDocuments({datasetVersion}={})
   receipt.sourceBytes===raw.byteLength&&receipt.downloadedSourceBytes===raw.byteLength,
   "Tatoeba raw export does not match the private preparation receipt.");
  const lines=(await readFile(preparedPath,"utf8")).split(/\r?\n/u).filter(Boolean);
- const documents=lines.map((line,index)=>{try{return {...JSON.parse(line),split:"train"};}
+ const documents=lines.map((line,index)=>{try{const item=JSON.parse(line);return {...item,variant:item.languageTag,split:"train"};}
   catch{throw new SyntaxError("Tatoeba prepared JSONL invalid on line "+(index+1)+".");}});
  return {documents:validateData30TatoebaCc0TrainingDocuments(documents,receipt),receipt};
 }
@@ -334,6 +334,10 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
  const tokenizerText=JSON.stringify(tokenizer),tokenizerHash=sha256(tokenizerText);
  await writeFile(join(out.path,"data30-tokenizer.json"),tokenizerText+"\n",{encoding:"utf8",mode:0o600});
  const testSplitFingerprint=sha256(JSON.stringify(testDocs.map(d=>({documentId:d.documentId,language:d.language,variant:d.variant,textSha256:sha256(d.text)})).sort((a,b)=>a.documentId.localeCompare(b.documentId))));
+ const externalSourceIds=[...new Set(admittedExternalTraining.map(item=>item.sourceId))].sort();
+ const externalByLanguage=Object.fromEntries([...new Set(admittedExternalTraining.map(item=>item.language))].sort()
+  .map(language=>[language,admittedExternalTraining.filter(item=>item.language===language).length]));
+ const externalBySource=Object.fromEntries(externalSourceIds.map(sourceId=>[sourceId,admittedExternalTraining.filter(item=>item.sourceId===sourceId).length]));
  const report={schemaVersion:"1.0.0",runId:"DATA30-OWNED-CORPUS-NEURAL-MOTOR-BASELINE",createdAt:new Date().toISOString(),
   evaluationIdentity:{testSplitFingerprint,method:"sha256 of sorted held-out document IDs, exact locale tags and normalized text hashes",testDocuments:testDocs.length},
   status:admittedExternalTraining.length
@@ -341,28 +345,33 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
    :"experimental-trained-owned-original-corpus-only",
   architectureScope:"DATA-30 standalone; no Area 3 runtime or Area 3 text bridge",
   sourceData:{datasetId:DATASET_ID,documentCount:source.length,authorshipClass:AUTHORSHIP_CLASS,humanAuthored:false,thirdPartyContentUsed:false,translationSourceCount:0,goldStatus:"not-gold"},
-  trainingPolicy:{trainingSources:[DATASET_ID,...(admittedExternalTraining.length?[INDICCORP_V2_SOURCE_ID]:[])],
-   externalSourcesUsed:admittedExternalTraining.length?[INDICCORP_V2_SOURCE_ID]:[],
-   externalTrainingDocuments:admittedExternalTraining.length,
-   externalTrainingDocumentsByLanguage:Object.fromEntries([...new Set(admittedExternalTraining.map(item=>item.language))].sort()
-    .map(language=>[language,admittedExternalTraining.filter(item=>item.language===language).length])),
-   externalTrainingLicense:admittedExternalTraining.length?INDICCORP_V2_LICENSE:null,
-   externalTrainingRelease:admittedExternalTraining.length?INDICCORP_V2_COMMIT:null,
+  trainingPolicy:{trainingSources:[DATASET_ID,...externalSourceIds],
+   externalSourcesUsed:externalSourceIds,externalTrainingDocuments:admittedExternalTraining.length,
+   externalTrainingDocumentsByLanguage:externalByLanguage,externalTrainingDocumentsBySource:externalBySource,
+   externalTrainingLicense:admittedExternalTraining.length?"cc0-1.0":null,
+   externalTrainingRelease:externalSourceIds.length===1?admittedExternalTraining[0].sourceVersion:null,
    rawTextPublished:false,humanGold:false,productionEligible:false,
    data30OwnedCorpusEffect:"none; external material is train-only auxiliary data and never enters the owned-corpus inventory"},
   externalTrainingData:{
-   enabled:admittedExternalTraining.length>0,datasetId:admittedExternalTraining.length?INDICCORP_V2_SOURCE_ID:null,
-   datasetVersion:admittedExternalTraining.length?INDICCORP_V2_COMMIT:null,
-   license:admittedExternalTraining.length?INDICCORP_V2_LICENSE:null,
-   documents:admittedExternalTraining.length,
-   documentsByLanguage:Object.fromEntries([...new Set(admittedExternalTraining.map(item=>item.language))].sort()
-    .map(language=>[language,admittedExternalTraining.filter(item=>item.language===language).length])),
+   enabled:admittedExternalTraining.length>0,
+   datasetId:externalSourceIds.length===1?externalSourceIds[0]:externalSourceIds.length?"multiple":null,
+   datasetVersion:externalSourceIds.length===1?admittedExternalTraining[0].sourceVersion:null,
+   license:admittedExternalTraining.length?"cc0-1.0":null,
+   documents:admittedExternalTraining.length,documentsByLanguage:externalByLanguage,documentsBySource:externalBySource,
+   sources:externalSourceIds.map(sourceId=>({sourceId,documents:externalBySource[sourceId],
+    languageCount:new Set(admittedExternalTraining.filter(item=>item.sourceId===sourceId).map(item=>item.language)).size,
+    license:"cc0-1.0",release:admittedExternalTraining.find(item=>item.sourceId===sourceId).sourceVersion})),
    split:"train-only",evaluationUse:false,regionalVariantInference:false,
-   sourceTreeSha:admittedExternalTraining.length?INDICCORP_V2_TREE_SHA:null,
-   sourceFiles:admittedExternalTraining.length?Object.entries(INDICCORP_V2_LANGUAGES)
-    .filter(([language])=>admittedExternalTraining.some(item=>item.language===language))
+   sourceTreeSha:externalSourceIds.includes(INDICCORP_V2_SOURCE_ID)?INDICCORP_V2_TREE_SHA:null,
+   sourceFiles:externalSourceIds.includes(INDICCORP_V2_SOURCE_ID)?Object.entries(INDICCORP_V2_LANGUAGES)
+    .filter(([language])=>admittedExternalTraining.some(item=>item.sourceId===INDICCORP_V2_SOURCE_ID&&item.language===language))
     .map(([language,spec])=>({language,path:spec.path,blobSha1:spec.blobSha1,
-     sha256:spec.sha256,sizeBytes:spec.sizeBytes})):[]
+     sha256:spec.sha256,sizeBytes:spec.sizeBytes})):[],
+   sourceExport:externalSourceIds.includes(TATOEBA_SOURCE_ID)?{
+    datasetVersion:tatoebaReceipt.datasetVersion,sourceSha256:tatoebaReceipt.sourceSha256,
+    sourceBytes:tatoebaReceipt.sourceBytes,downloadUrl:TATOEBA_EXPORT_URL,
+    acquisitionMode:tatoebaReceipt.sourceAcquisitionMode,trainingOnly:true
+   }:null
   },
   targetCoverage:{baseLanguageCount:30,exactVariantTagCount:97,train:summarizeSplit(trainRows),validation:summarizeSplit(validationRows),test:summarizeSplit(testRows)},
   tokenizationReuse:{encodedDocumentsBySplit:{train:encodedTrainingDocuments.length,

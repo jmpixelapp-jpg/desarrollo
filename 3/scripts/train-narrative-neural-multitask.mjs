@@ -270,7 +270,38 @@ if(memoryTrainRecords.length>=2&&memoryTrainingPositiveQueries>0&&
       bpttTokens:memoryTrainingConfig.bpttTokens,allowWeakLabels:true}
   });
 }
-const memoryEncoderArtifact=memoryTraining?.encoder.exportArtifact()??null;
+let memoryClassificationRefresh=null;
+let memoryClassificationEngine=null;
+let memoryClassificationTest=null;
+if(memoryTraining){
+  // Memory adaptation changes recurrent representations. Refresh every task
+  // head on the original train partition only, freeze the adapted encoder,
+  // then fit decision thresholds on calibration and score test once.
+  const refreshed=memoryTraining.encoder.retrainClassificationHeads(trainingForModel,{
+    epochs:12,learningRate:0.02,gradientClipNorm:5,seed:301215
+  });
+  memoryClassificationEngine=refreshed.engine.calibrateDecisionThresholds(
+    calibrationSupported,
+    training.filter(example=>example.provenance.origin==="project-original")
+  );
+  memoryClassificationTest=memoryClassificationEngine.evaluate(evaluationSupported,"test");
+  memoryClassificationRefresh=Object.freeze({
+    status:"completed",encoderFrozen:refreshed.report.encoderFrozen,
+    training:refreshed.report,
+    thresholdsCalibratedOn:"calibration-only",
+    testUsedForTraining:false,testUsedForThresholdSelection:false,
+    baselineTestByTask:engine.evaluate(evaluationSupported,"test").byTask,
+    refreshedTestByTask:memoryClassificationTest.byTask,
+    pairedDeltaByTask:Object.fromEntries(tasks.map(task=>[task,{
+      accuracy:memoryClassificationTest.byTask[task].accuracy-engine.evaluate(evaluationSupported,"test").byTask[task].accuracy,
+      macroF1:memoryClassificationTest.byTask[task].macroF1-engine.evaluate(evaluationSupported,"test").byTask[task].macroF1,
+      balancedAccuracy:memoryClassificationTest.byTask[task].balancedAccuracy-engine.evaluate(evaluationSupported,"test").byTask[task].balancedAccuracy,
+      positiveRecall:(memoryClassificationTest.byTask[task].byLabel["signal-present"]?.recall??0)-
+        (engine.evaluate(evaluationSupported,"test").byTask[task].byLabel["signal-present"]?.recall??0)
+    }]))
+  });
+}
+const memoryEncoderArtifact=memoryClassificationEngine?.exportArtifact()??memoryTraining?.encoder.exportArtifact()??null;
 const memoryRetrievalArtifact=memoryTraining?.retrieval.exportArtifact()??null;
 let memoryRuntimeArtifactCompatible=false;
 if(memoryEncoderArtifact&&memoryRetrievalArtifact){
@@ -294,6 +325,7 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
   initialEncoderModelVersion:memoryTraining.report.initialEncoderModelVersion,
   updatedEncoderModelVersion:memoryTraining.report.updatedEncoderModelVersion,
   classificationHeads:memoryTraining.report.classificationHeads,
+  classificationHeadRefresh:memoryClassificationRefresh,
   initialRetrievalTrainingLoss:memoryTraining.report.initialRetrievalTrainingLoss,
   finalRetrievalTrainingLoss:memoryTraining.report.finalRetrievalTrainingLoss,
   encoderUpdate:memoryTraining.report.encoderUpdate,
@@ -307,7 +339,7 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
   test:memoryTraining.report.test,
   pairedTestDelta:memoryTraining.report.pairedTestDelta
 }):Object.freeze({
-  ...memoryDataset.report,status:"not-applicable-insufficient-positive-train-memory-queries",runtimeArtifactCompatibility:false,
+  ...memoryDataset.report,status:"not-applicable-insufficient-positive-train-memory-queries",runtimeArtifactCompatibility:false,classificationHeadRefresh:{status:"not-run-insufficient-memory-training"},
   trainingPositiveQueries:memoryTrainingPositiveQueries,
   trainingUnanswerableQueries:memoryTrainingUnanswerableQueries,
   trainingPairExamples:memoryTrainingPairExamples,

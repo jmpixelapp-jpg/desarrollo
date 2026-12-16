@@ -464,3 +464,36 @@ test("memory pair training applies a bounded positive-class weight and rejects i
     epochs:1,positiveClassWeight:17
   }),/Configuración de adaptación de memoria inválida/u);
 });
+
+
+test("human-adjudicated memory supervision requires canonical original provenance and verified rights",()=>{
+  const makeRecords=()=>{
+    const records=[
+      ...Array.from({length:8},(_,index)=>projectWeakRecord(index,"train")),
+      projectWeakRecord(8,"calibration"),projectWeakRecord(9,"test")
+    ];
+    for(const record of records){
+      record.annotation.status="human-adjudicated";
+      record.annotation.reviewerReferences=["independent-reviewer-a","independent-reviewer-b"];
+    }
+    return records;
+  };
+  const options={
+    retrieval:{epochs:2,allowWeakLabels:true},
+    encoder:{bpttTokens:256,allowWeakLabels:true}
+  };
+  const missingRights=makeRecords();
+  missingRights[0].rightsVerified=false;
+  assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),missingRights,options),
+    /procedencia original canónica, derechos verificados y licencia identificada/u);
+
+  const missingLicense=makeRecords();
+  missingLicense[0].licenseId="  ";
+  assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),missingLicense,options),
+    /procedencia original canónica, derechos verificados y licencia identificada/u);
+
+  const nonCanonicalSource=makeRecords();
+  nonCanonicalSource[0].sourceId="unverified-source";
+  assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),nonCanonicalSource,options),
+    /procedencia original canónica, derechos verificados y licencia identificada/u);
+});

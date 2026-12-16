@@ -75,7 +75,10 @@ test("weak memory generator preserves verified source order when intra-chapter o
   const examples=[
     example(workId,"train",0,"Mara guarda la llave de bronce.",null),
     example(workId,"train",0,"El barco cruza el océano.",null),
-    example(workId,"train",1,"Mara recuerda la llave de bronce.",null)
+    example(workId,"train",1,"Mara recuerda la llave de bronce.",null),
+    // The two-span path requires a distractor from another work in the
+    // same split, language and variant; without it the generator skips query.
+    example("weak-memory-no-offset-distractor","train",0,"El violinista ensaya una melodía nueva.",null)
   ];
   const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples);
   assert.equal(result.records.length,1);

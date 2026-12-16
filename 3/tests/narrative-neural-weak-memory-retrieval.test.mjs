@@ -277,7 +277,7 @@ test("weak memory generator rejects duplicate input IDs and noncanonical provena
   assert.throws(()=>buildNarrativeNeuralWeakMemoryRetrievalRecords([malformed]),/procedencia e identidad de continuidad deben ser canónicas/u);
   const badLocale=example("canonical-locale-work","train",0,"Mara guarda la llave de bronce.");
   badLocale.language=" es ";
-  assert.throws(()=>buildNarrativeNeuralWeakMemoryRetrievalRecords([badLocale]),/idioma y variante canónicos/u);
+  assert.throws(()=>buildNarrativeNeuralWeakMemoryRetrievalRecords([badLocale]),/idioma y variante no vacíos y canónicos/u);
 });
 
 test("weak memory generator rejects a source work reused across data partitions",()=>{

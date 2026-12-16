@@ -51,6 +51,9 @@ test("maps ISO-639-3 source codes for all 30 DATA-30 base languages without inve
   }
   assert.deepEqual(mapExternalLanguage("nno",allLanguageCatalog),
     {baseLanguage:"no",languageTag:"no",exactTag:false});
+  assert.deepEqual(mapExternalLanguage("pes",allLanguageCatalog),
+    {baseLanguage:"fa",languageTag:"fa",exactTag:false},
+    "ISO-639-3 Iranian Persian must map to the project's Farsi base language");
   assert.equal(mapExternalLanguage("tam-LK",allLanguageCatalog).languageTag,"ta");
   assert.deepEqual(mapExternalLanguage("pt-BR",allLanguageCatalog),
     {baseLanguage:"pt",languageTag:"pt",exactTag:false},

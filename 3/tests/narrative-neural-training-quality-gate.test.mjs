@@ -143,3 +143,11 @@ test("rejects malformed task-language-variant groups and empty cell coverage",()
   assert.equal(malformed.passed,false);
   assert.ok(malformed.failures.some(message=>message.includes("Grupo tarea/idioma-variante inválido")));
 });
+
+test("rejects missing task-language-variant cells that do not partition aggregate examples",()=>{
+  const cells=allTaskLanguageVariantCells(metrics());
+  delete cells["coherence/pt-BR"];
+  const result=evaluateNarrativeNeuralWeakLabelQualityGate(allTasks(metrics()),cells);
+  assert.equal(result.passed,false);
+  assert.ok(result.failures.some(message=>message.startsWith("coherence: cobertura idioma-variante incompleta")));
+});

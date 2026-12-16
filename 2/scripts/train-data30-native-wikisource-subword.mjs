@@ -161,8 +161,8 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
   } catch (error) {
     externalTrain = [];
     indicCorpReport = null;
-    if (!wikisourcePreparedPath) throw error;
-    process.stderr.write("DATA-30 source warning: IndicCorpV2 unavailable; continue with admitted Wikisource. " +
+    if (!wikisourcePreparedPath && !tatoebaPreparedPath) throw error;
+    process.stderr.write("DATA-30 source warning: IndicCorpV2 unavailable; continue with another admitted external source. " +
       String(error?.message ?? error) + "\n");
   }
   let tatoebaAdmission = null;

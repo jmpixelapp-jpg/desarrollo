@@ -63,3 +63,12 @@ Commit de documentación: `8443f3650eb34a267daff691cc97da45983ed445`.
 - En el head `b11c3915`, el workflow [Area 2-3 narrative integration #49846922806](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49846922806) completó instalación y build/type-check independiente de Área 2 correctamente; continuaba con build de Área 3 antes de llegar a la suite de Área 2.
 - En el head final `8443f365`, [Area 2-3 narrative integration #49846968086](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49846968086) y [Cross-area contract integration #49846968130](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49846968130) quedaron en cola al tomar esta lectura.
 - El PR #907 permanece abierto y sin fusionar. No se han modificado las ramas de #875/#904 ni se ha forzado ningún merge.
+
+
+## Corrección de regresión detectada por CI (16-12-2026)
+
+El workflow [Area 2-3 narrative integration #49846922806](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49846922806) ejecutó la suite de Área 2 y detectó una aserción estática desactualizada en `train-data30-native-wikisource-subword.test.mjs`: seguía esperando la antigua suma de arrays `externalTrain + tatoebaTrain + wikisourceTrain`, aunque el entrenador ya consolidaba las fuentes en `externalCandidates` y aplicaba deduplicación global en `admittedExternalTrain`. El fallo era de la prueba de estructura, no un fallo observado del optimizador ni una medición de entrenamiento.
+
+Se actualizó la aserción para comprobar el nuevo contrato real: unión de las tres fuentes y admisión de al menos un documento externo después de deduplicar. Commit: `a7961c8405776be65228c40ebf007e3e7337bba4`. El nuevo CI de este commit debe completar para confirmar la corrección; no se declara todavía aprobado.
+
+En el head anterior, la misma suite terminó con **3.078 pruebas, 3.078 correctas y 1 fallida** (la aserción desactualizada descrita arriba). Build/type-check de Área 2, auditoría de corpus externo, build de Área 3, suite de Área 3 (19/19) e integración Área 2→3 finalizaron correctamente. La corrección queda pendiente de validación CI posterior.

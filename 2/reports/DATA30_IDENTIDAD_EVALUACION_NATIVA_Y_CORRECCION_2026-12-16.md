@@ -173,3 +173,65 @@ Nota de estado: PR #913 quedó integrada en `main`; las secciones históricas an
 - Tras el merge se iniciaron las integraciones post-merge [Cross-area contract integration #49887554048](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49887554048) y [Area 2-3 narrative integration #49887553850](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49887553850); ambas estaban en curso al redactar esta nota. No se anticipan sus resultados.
 
 **Límite de evidencia:** la PR y sus dos suites de integración pasaron; esto valida código, pruebas y coherencia de recibos simulados/estructurales. No se ha ejecutado aún el runner BPE nativo con un feed público descargado y pesos producidos en esta tanda. No se declara consumo real externo, mejora de loss, comprensión, generalización ni aptitud de producción.
+## Prueba de integración del recibo con salida real del optimizador BPE — PR #915 — 2026-12-16
+
+Se añadió una prueba offline que construye un pequeño corpus de prueba con dos idiomas, dos locales y dos fuentes, entrena el MLP BPE real (`trainNeuralSubwordLanguageModel`) y pasa el objeto de modelo producido directamente al validador `assertData30NativeOptimizerReceiptIntegrity`. La prueba exige que el recibo real concilie total de muestras, muestras por fuente y por locale, y que ambas fuentes estén presentes en el muestreo.
+
+Esto cierra la brecha entre la prueba previa con recibos construidos manualmente y el esquema que realmente emite el optimizador. La prueba no descarga ni incorpora corpus público y no acredita entrenamiento DATA-30 de producción; su objetivo es verificar la integración de código entre muestreador, optimizador y validador.
+
+PR: [#915](https://github.com/jmpixelapp-jpg/desarrollo/pull/915). Cambios limitados a `2/`. Pendiente de CI antes de integrar.
+
+## Prueba de recibo del Transformer con salida real del optimizador — 2026-12-16
+
+Se amplió la cobertura de integración del recibo en la rama de PR #915: además del MLP, ahora se entrena el Transformer BPE real con un fixture determinista offline de dos idiomas/locales y dos fuentes. El modelo resultante se entrega directamente a `assertData30NativeOptimizerReceiptIntegrity`; la prueba concilia el total de muestras con los desgloses por fuente, locale y par locale-fuente, y exige consumo positivo de ambas fuentes.
+
+Esta prueba valida la ruta de instrumentación del Transformer, no la calidad lingüística ni el aprendizaje con corpus público real. El fixture es sintético y pequeño; no equivale a una ejecución DATA-30 completa. PR #915 debe volver a superar CI en el nuevo SHA antes de integrarse. Cambios exclusivamente dentro de `2/`.
+
+
+## Corrección detectada por CI en el recibo Transformer — 2026-12-16
+
+La primera ejecución de CI del test con salida real del optimizador Transformer detectó que el fixture etiquetaba el corpus propio con `sourceId: "owned"`. El clasificador de familias exige que los identificadores propios comiencen por `AREA2-`; de lo contrario, rechaza correctamente la procedencia desconocida en vez de promoverla a corpus propio. Se corrigió el fixture para usar `AREA2-original-written-corpus`, manteniendo `tatoeba-cc0` como fuente externa admitida. No se relajó la política de admisión ni la validación del recibo.
+
+- Fallo observado en CI: test «receipt integrity validates counters emitted by a real BPE Transformer optimizer run»; error «sourceId externo sin admisión explícita para entrenamiento: owned».
+- Corrección enviada a la misma rama de PR #915: `5fc28f6bcccb03bc7aa4bd3ac7e048c9852390a1`.
+- La corrección queda pendiente de nueva ejecución CI sobre el HEAD actualizado. No se declara aprobada ni se fusiona hasta verificarla.
+
+
+## Integridad de recibos de familia de fuente BPE — 2026-12-16
+
+Se amplió la comprobación del recibo de consumo para validar también los contadores que emite el Transformer cuando se activa el balanceo por familias de procedencia. Antes se conciliaban las muestras totales, por fuente, por locale y por pareja locale/fuente; ahora, si el modelo incluye los campos de familia, se exige que estén ambos y que sus sumas coincidan con las fuentes y parejas reales, clasificadas mediante la misma política de procedencia del motor.
+
+- Nuevos controles: `samplesBySourceFamily` y `samplesByLocaleAndSourceFamily`.
+- Rechaza recibos incompletos y totales manipulados o incongruentes.
+- Añadidas pruebas negativas sobre el resultado real del optimizador Transformer BPE.
+- Cambios enviados a la rama de PR #915: script `bfad0c0e6267661d74fd60865f4254f9ee5b0ba1`; pruebas `a2a89c1905413919b65902d3b029c46a5cb4886b`.
+- Pendiente de CI sobre el HEAD actualizado. Esto fortalece la trazabilidad de lo consumido; no demuestra por sí solo aprendizaje lingüístico ni comprensión.
+
+
+## Recibo de familia obligatorio para el Transformer BPE — 2026-12-16
+
+Se detectó una brecha en la puerta de integridad: el validador conciliaba los contadores de familia cuando existían, pero permitía que un recibo Transformer omitiera ambos mapas de familia. El runner nativo entrena el Transformer con `balanceSourceFamilies: true`, por lo que la ausencia completa de esos contadores debe bloquear la evaluación, igual que un recibo incompleto o incongruente.
+
+- `assertData30NativeOptimizerReceiptIntegrity` acepta ahora `requireSourceFamilyReceipt`; el runner lo activa obligatoriamente para el Transformer y lo deja opcional para MLP.
+- Se añadió una regresión que elimina ambos mapas de familia y comprueba que el Transformer no puede pasar la puerta. Se conserva también la prueba de recibo parcialmente ausente.
+- Commits de código y prueba: `8f2440badbebdb8e80d3b833e4210024f6309e3f` y `3bee42ded43f38710ce288de74f5d20f4076a4cc`.
+- Pendiente de CI en el HEAD actualizado de PR #915. No se afirma entrenamiento público, mejora lingüística ni comprensión.
+
+
+## Rechazo de recibos de cobertura con contadores inválidos — 2026-12-16
+
+Se encontró que `assertData30NativeOptimizerCoverage` filtraba los contadores inválidos antes de comparar las claves. Esto hacía que entradas extra con valor cero o negativo desaparecieran del análisis en lugar de invalidar el recibo. Ahora ambos mapas (`samplesByLanguage` y `samplesByLocale`) deben ser objetos válidos y cada clave debe tener un entero seguro estrictamente positivo; no se descartan silenciosamente valores inválidos. Se añadieron regresiones para locale extra con cero, idioma con cero y mapa de locales de tipo incorrecto.
+
+Este endurecimiento no cambia los datos de entrenamiento ni afirma mejor calidad lingüística; impide que un recibo malformado sea aceptado como cobertura válida. Pendiente de CI sobre el HEAD actualizado de PR #915. Cambios exclusivamente dentro de `2/`.
+
+
+## Conciliación aritmética idioma/variante del recibo BPE — 2026-12-16
+
+Se endureció `assertData30NativeOptimizerCoverage`: además de exigir presencia exacta de los 30 idiomas y 97 locales con conteos positivos, ahora suma los documentos consumidos por variante y exige que el resultado coincida exactamente con `samplesByLanguage`. También exige que la suma de `samplesByLocale` coincida con `training.samples`. Esto evita aceptar recibos cuyos mapas tienen todas las claves esperadas, pero declaran cantidades contradictorias entre niveles.
+
+Se añadieron pruebas negativas para totales por idioma alterados y total general que no coincide con los locales. La validación se aplica a MLP y Transformer en la ejecución nativa antes de evaluar y guardar el informe. Pendiente de CI del HEAD actualizado; no se afirma todavía entrenamiento público real ni comprensión.
+
+
+## Ajuste de fixtures a la conciliación de totales — 2026-12-16
+
+Al revisar los fixtures existentes después de añadir la conciliación aritmética, se detectó que los casos válidos y el caso de locale inesperado no incluían (o no reconciliaban) el campo `training.samples` y los totales por idioma. Se ajustaron los datos de prueba para que cada escenario alcance la condición que pretende probar: los casos válidos y de locale faltante concilian a seis muestras; el caso de locale inesperado concilia a siete y conserva la variante adicional para que el rechazo sea por catálogo, no por una inconsistencia anterior. Este cambio corrige fixtures, no los datos de producción. CI debe validar el nuevo HEAD antes de integrar.

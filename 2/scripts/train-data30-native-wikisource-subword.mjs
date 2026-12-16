@@ -24,6 +24,7 @@ import {
   serializeNeuralSubwordTransformer
 } from "./neural-subword-language-model.mjs";
 import { createNeuralTrainingCheckpointStore } from "./neural-training-checkpoint-store.mjs";
+import { getNeuralCharacterSourceFamily } from "./neural-character-language-model.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "../..");
@@ -120,11 +121,34 @@ export function assertData30NativeOptimizerCoverage(model, targets, modelName = 
   const expectedLanguages = [...targets.packages.keys()].sort();
   const expectedLocales = targets.targets
     .map(target => target.baseLanguage + "/" + target.languageTag).sort();
-  const positiveEntries = value => Object.entries(value ?? {})
-    .filter(([, count]) => Number.isSafeInteger(count) && count > 0)
-    .map(([key]) => key).sort();
-  const consumedLanguages = positiveEntries(model.training.samplesByLanguage);
-  const consumedLocales = positiveEntries(model.training.samplesByLocale);
+  const positiveEntries = (value, label) => {
+    invariant(value && typeof value === "object" && !Array.isArray(value),
+      modelName + " no incluye " + label + " como mapa válido.");
+    const entries = Object.entries(value);
+    invariant(entries.every(([key, count]) => typeof key === "string" && key.length > 0 &&
+      Number.isSafeInteger(count) && count > 0),
+    modelName + " contiene conteos no positivos o inválidos en " + label + ".");
+    return entries.map(([key]) => key).sort();
+  };
+  const consumedLanguages = positiveEntries(model.training.samplesByLanguage, "samplesByLanguage");
+  const consumedLocales = positiveEntries(model.training.samplesByLocale, "samplesByLocale");
+  const languageTotalsFromLocales = new Map();
+  for (const locale of consumedLocales) {
+    const separator = locale.indexOf("/");
+    invariant(separator > 0 && separator < locale.length - 1,
+      modelName + " contiene una clave locale inválida en samplesByLocale: " + locale + ".");
+    const language = locale.slice(0, separator);
+    const count = model.training.samplesByLocale[locale];
+    languageTotalsFromLocales.set(language, (languageTotalsFromLocales.get(language) ?? 0) + count);
+  }
+  const languageReceipt = new Map(Object.entries(model.training.samplesByLanguage));
+  invariant(languageTotalsFromLocales.size === languageReceipt.size &&
+    [...languageReceipt].every(([language, count]) => languageTotalsFromLocales.get(language) === count),
+  modelName + " tiene samplesByLanguage que no concilia con la suma de sus variantes en samplesByLocale.");
+  const localeSampleTotal = Object.values(model.training.samplesByLocale)
+    .reduce((sum, count) => sum + count, 0);
+  invariant(Number.isSafeInteger(model.training.samples) && model.training.samples === localeSampleTotal,
+    modelName + " tiene samples que no concilia con el total por locale.");
   const missingLanguages = expectedLanguages.filter(language => !consumedLanguages.includes(language));
   const missingLocales = expectedLocales.filter(locale => !consumedLocales.includes(locale));
   const unexpectedLanguages = consumedLanguages.filter(language => !expectedLanguages.includes(language));
@@ -145,7 +169,7 @@ export function assertData30NativeOptimizerCoverage(model, targets, modelName = 
   });
 }
 
-export function assertData30NativeOptimizerReceiptIntegrity(model, trainingRows, modelName = "optimizador") {
+export function assertData30NativeOptimizerReceiptIntegrity(model, trainingRows, modelName = "optimizador", { requireSourceFamilyReceipt = false } = {}) {
   invariant(model?.training && Array.isArray(trainingRows) && trainingRows.length > 0,
     modelName + " no tiene un recibo de consumo o entradas de entrenamiento válidas.");
   const positiveMap = (value, label) => {
@@ -183,6 +207,34 @@ export function assertData30NativeOptimizerReceiptIntegrity(model, trainingRows,
   const total = [...bySource.values()].reduce((sum, count) => sum + count, 0);
   invariant(Number.isSafeInteger(model.training.samples) && model.training.samples === total,
     modelName + " tiene un total de muestras que no concilia con su desglose por fuente.");
+  const hasSourceFamilyReceipt = model.training.samplesBySourceFamily !== undefined ||
+    model.training.samplesByLocaleAndSourceFamily !== undefined;
+  invariant(!requireSourceFamilyReceipt || hasSourceFamilyReceipt,
+    modelName + " requiere un recibo de familias de fuente, pero no está presente.");
+  if (hasSourceFamilyReceipt) {
+    invariant(model.training.samplesBySourceFamily !== undefined &&
+      model.training.samplesByLocaleAndSourceFamily !== undefined,
+    modelName + " tiene un recibo de familias de fuente incompleto.");
+    const byFamily = positiveMap(model.training.samplesBySourceFamily, "samplesBySourceFamily");
+    const byLocaleAndFamily = positiveMap(model.training.samplesByLocaleAndSourceFamily,
+      "samplesByLocaleAndSourceFamily");
+    const expectedFamilyTotals = new Map(), expectedLocaleFamilyTotals = new Map();
+    for (const [source, count] of bySource) {
+      const family = getNeuralCharacterSourceFamily(source);
+      expectedFamilyTotals.set(family, (expectedFamilyTotals.get(family) ?? 0) + count);
+    }
+    for (const [pair, count] of byLocaleAndSource) {
+      const separator = pair.lastIndexOf("|");
+      const locale = pair.slice(0, separator), source = pair.slice(separator + 1);
+      const family = getNeuralCharacterSourceFamily(source);
+      const key = locale + "|" + family;
+      expectedLocaleFamilyTotals.set(key, (expectedLocaleFamilyTotals.get(key) ?? 0) + count);
+    }
+    invariant(sameCounts(expectedFamilyTotals, byFamily),
+      modelName + " tiene samplesBySourceFamily que no concilia con las fuentes consumidas.");
+    invariant(sameCounts(expectedLocaleFamilyTotals, byLocaleAndFamily),
+      modelName + " tiene samplesByLocaleAndSourceFamily que no concilia con los pares consumidos.");
+  }
   return Object.freeze({ samples: total, sourcesConsumed: bySource.size, localesConsumed: byLocale.size, localeSourcePairsConsumed: byLocaleAndSource.size });
 }
 export function admitTatoebaCc0TrainingRecords(input, { catalog } = {}) {
@@ -417,7 +469,7 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
   }
 
   const mlpReceiptIntegrity = assertData30NativeOptimizerReceiptIntegrity(mlp, train, "MLP");
-  const transformerReceiptIntegrity = assertData30NativeOptimizerReceiptIntegrity(transformer, train, "Transformer");
+  const transformerReceiptIntegrity = assertData30NativeOptimizerReceiptIntegrity(transformer, train, "Transformer", { requireSourceFamilyReceipt: true });
   const mlpCoverage = assertData30NativeOptimizerCoverage(mlp, targets, "MLP");
   const transformerCoverage = assertData30NativeOptimizerCoverage(transformer, targets, "Transformer");
 

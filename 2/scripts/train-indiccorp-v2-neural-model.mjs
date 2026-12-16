@@ -137,7 +137,8 @@ try {
     const receipt = {
       status: "indiccorp-v2-trained-consumed-and-ablated",
       artifactsRetained: Boolean(retainedDirectory),
-      resumableCheckpointsEnabled: true,
+      checkpointsWrittenDuringRun: true,
+      checkpointsRetainedForResume: Boolean(retainedDirectory),
       sourceId,
       datasetVersion: report.indicDatasetVersion,
       sourceTreeSha: report.indicSourceTreeSha,

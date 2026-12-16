@@ -240,14 +240,13 @@ export function assertData30NativeOptimizerReceiptIntegrity(model, trainingRows,
   const sameCounts = (actual, expected) => actual.size === expected.size && [...expected].every(([key, count]) => actual.get(key) === count);
   invariant(sameCounts(sourceTotals, bySource), modelName + " tiene samplesBySource que no concilia con samplesByLocaleAndSource.");
   invariant(sameCounts(localeTotals, byLocale), modelName + " tiene samplesByLocale que no concilia con samplesByLocaleAndSource.");
-  const languageSourceTotals = new Map(), languageTotals = new Map();
+  const languageSourceTotals = new Map();
   for (const [pair, count] of byLanguageAndSource) {
     const separator = pair.lastIndexOf("|");
     invariant(separator > 0, modelName + " contiene una clave language|source inválida.");
     const language = pair.slice(0, separator), source = pair.slice(separator + 1);
     invariant(expectedLanguageSourcePairs.has(pair), modelName + " registró consumo de un par idioma/fuente ausente en las entradas: " + pair + ".");
     languageSourceTotals.set(source, (languageSourceTotals.get(source) ?? 0) + count);
-    languageTotals.set(language, (languageTotals.get(language) ?? 0) + count);
   }
   const expectedLanguageTotals = new Map();
   for (const [localeSource, count] of byLocaleAndSource) {

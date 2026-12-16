@@ -75,6 +75,9 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(result.report.thresholdSelection.testUsedForSelection,false);
   assert.ok(result.report.thresholdSelection.candidateThresholdCount>=1);
   assert.ok(result.report.thresholdSelection.feasibleThresholdCount>=0);
+  assert.ok(result.report.thresholdSelection.feasibleThresholdCount<=
+    result.report.thresholdSelection.candidateThresholdCount);
+  assert.ok(Number.isFinite(result.report.calibrationGate.passed?1:0));
   assert.ok(["calibration-paired-non-regression",
     "calibration-query-positive-f2-negative-f1-fallback"].includes(result.report.thresholdSelection.method));
   assert.deepEqual(result.report.calibrationGate.nonRegressionMetrics,[

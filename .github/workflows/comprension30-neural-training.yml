@@ -121,6 +121,8 @@ jobs:
               !report.memoryRetrieval.classificationHeadRefresh.training?.reinitializedTasks?.includes("memory") ||
               report.memoryRetrieval.classificationHeadRefresh.memoryHeadSupervision !== "project-original-train-same-work-query-candidate-pairs" ||
               report.memoryRetrieval.classificationHeadRefresh.memoryPairSameWorkOnly !== true ||
+              report.memoryRetrieval.classificationHeadRefresh.memoryPairLanguageCount !== 30 ||
+              report.memoryRetrieval.classificationHeadRefresh.memoryPairVariantCount <= 0 ||
               report.memoryRetrieval.classificationHeadRefresh.memoryPairCrossWorkPairsExcluded <= 0 ||
               report.memoryRetrieval.classificationHeadRefresh.memoryPairTrainingExamples <= 0 ||
               report.memoryRetrieval.classificationHeadRefresh.memoryPairCalibrationExamples <= 0 ||

@@ -399,7 +399,7 @@ export function parseTatoebaCc0Tsv(tsv, { datasetVersion }) {
       license: "CC0-1.0",
       creator: "Tatoeba CC0 contributors",
       title: "Tatoeba CC0 sentence " + id,
-      text: text.trim(),
+      text: text.trim().normalize("NFC"),
       collection: "cc0-original-sentence",
       sourceDateModified: modified
     });

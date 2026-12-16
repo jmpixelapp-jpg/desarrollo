@@ -234,6 +234,24 @@ test("rejects stitching task labels from different document identities into one 
 });
 
 
+test("rejects splitting one source work into multiple document IDs to inflate narrative coverage", () => {
+  const engine = trainedEngine();
+  const first = {
+    documentId: "gold-work-document-a",
+    example: example("gold-work-document-a", "event", "class-a", "test", "same-source-work"),
+    annotations: annotationPair("class-a", "class-a")
+  };
+  const second = {
+    documentId: "gold-work-document-b",
+    example: example("gold-work-document-b", "memory", "class-a", "test", "same-source-work"),
+    annotations: annotationPair("class-a", "class-a")
+  };
+  assert.throws(
+    () => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [first, second]),
+    /único documentId gold/u
+  );
+});
+
 test("rejects a gold record tagged with a non-target locale instead of silently counting regional coverage", () => {
   const engine = trainedEngine();
   const base = {

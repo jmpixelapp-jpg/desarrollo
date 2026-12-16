@@ -79,3 +79,31 @@ test("paired comparison rejects external candidate without train-only provenance
   candidate.status="experimental-trained-owned-original-corpus-plus-approved-external-train-only";
   assert.throws(()=>compareData30NeuralRuns(report(5.4),candidate),/external train-only provenance/u);
 });
+
+test("paired neural comparison rejects a different held-out document count even with the same fingerprint",()=>{
+  const candidate=report(5.1);
+  candidate.evaluationIdentity.testDocuments=581;
+  assert.throws(()=>compareData30NeuralRuns(report(5.4),candidate),/held-out test split differs/u);
+});
+test("paired comparison rejects external source receipts whose document totals do not reconcile",()=>{
+  const candidate=report(5.1);
+  candidate.status="experimental-trained-owned-original-corpus-plus-approved-external-train-only";
+  candidate.trainingPolicy={externalSourcesUsed:["indiccorp-v2"],externalTrainingDocuments:4500};
+  candidate.externalTrainingData={
+    enabled:true,documents:4500,split:"train-only",evaluationUse:false,
+    regionalVariantInference:false,
+    sources:[{sourceId:"indiccorp-v2",documents:4499,license:"CC0-1.0",release:"pinned-commit"}]
+  };
+  assert.throws(()=>compareData30NeuralRuns(report(5.4),candidate),/external source receipts do not reconcile/u);
+});
+test("paired comparison rejects external data marked as evaluation input",()=>{
+  const candidate=report(5.1);
+  candidate.status="experimental-trained-owned-original-corpus-plus-approved-external-train-only";
+  candidate.trainingPolicy={externalSourcesUsed:["indiccorp-v2"],externalTrainingDocuments:4500};
+  candidate.externalTrainingData={
+    enabled:true,documents:4500,split:"train-only",evaluationUse:true,
+    regionalVariantInference:false,
+    sources:[{sourceId:"indiccorp-v2",documents:4500,license:"CC0-1.0",release:"pinned-commit"}]
+  };
+  assert.throws(()=>compareData30NeuralRuns(report(5.4),candidate),/incomplete or unsafe external train-only provenance/u);
+});

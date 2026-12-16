@@ -64,7 +64,7 @@ const outputPath=join(artifactDirectory,"comprension30-neural-human-gold-memory-
 try{
   const existing=await lstat(outputPath);
   if(existing.isSymbolicLink()||!existing.isFile()||
-    (process.platform!=="win32"&&((existing.mode&0o077)!==0||existing.nlink!==1)){
+    (process.platform!=="win32"&&((existing.mode&0o077)!==0||existing.nlink!==1))){
     throw new TypeError("El informe gold existente debe ser un archivo regular con permisos privados 0600.");
   }
 }catch(error){

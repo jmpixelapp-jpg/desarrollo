@@ -233,7 +233,8 @@ export function trainNarrativeNeuralJointMemory(
     retrievalLearningRate:retrievalConfig.learningRate??0.005,
     gradientClipNorm:encoderConfig.gradientClipNorm??5,seed:retrievalConfig.seed??301214,
     bpttTokens:encoderConfig.bpttTokens??256,positiveClassWeight:encoderConfig.positiveClassWeight??1,
-    maxEstimatedMultiplyAccumulateOperations:encoderConfig.maxEstimatedMultiplyAccumulateOperations
+    ...(encoderConfig.maxEstimatedMultiplyAccumulateOperations!==undefined
+      ?{maxEstimatedMultiplyAccumulateOperations:encoderConfig.maxEstimatedMultiplyAccumulateOperations}:{})
   });
   const encoder=trained.engine;
   const scoreWithUpdatedEncoder=(record:NarrativeNeuralJointMemoryRecord,fragment:NarrativeNeuralMemoryFragment):number=>{

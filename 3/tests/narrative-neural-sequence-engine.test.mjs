@@ -762,6 +762,7 @@ test("re-trains all eight classification heads after recurrent memory adaptation
   assert.notEqual(refreshed.engine.memoryModelVersion,adapted.engine.memoryModelVersion,
     "The full checkpoint identity must still include refreshed classification heads.");
   assert.equal(refreshed.report.encoderFrozen,true);
+  assert.equal(refreshed.report.warmStartedHeads,8);
   assert.equal(refreshed.report.examples,train.length);
   assert.equal(Object.keys(refreshed.report.taskCounts).length,8);
   assert.ok(refreshed.report.finalLoss<refreshed.report.initialLoss);

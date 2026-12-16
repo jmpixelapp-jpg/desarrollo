@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { mkdtemp,readFile,readdir,rm,stat } from "node:fs/promises";
@@ -6,7 +7,7 @@ import { join,resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { compareData30NeuralRuns } from "../scripts/compare-data30-neural-runs.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "../scripts/source-corpus-target-catalog.mjs";
-import { loadData30OriginalDocuments,rebalanceData30OriginalWritingSplits,runData30NeuralTraining,summarizeData30TrainingBalance,validateData30ExternalTrainingDocuments } from "../scripts/train-data30-neural-motor.mjs";
+import { loadData30OriginalDocuments,rebalanceData30OriginalWritingSplits,runData30NeuralTraining,summarizeData30TrainingBalance,validateData30ExternalTrainingDocuments,validateData30TatoebaCc0TrainingDocuments } from "../scripts/train-data30-neural-motor.mjs";
 import { INDICCORP_V2_LANGUAGES,prepareIndicCorpV2LanguageRecords } from "../scripts/prepare-indiccorp-v2-training-corpus.mjs";
 const ROOT=resolve(fileURLToPath(new URL("../../",import.meta.url)));
 test("DATA-30 admits only pinned IndicCorpV2 CC0 records into the external train-only feed",()=>{
@@ -32,6 +33,36 @@ test("DATA-30 admits only pinned IndicCorpV2 CC0 records into the external train
  const wrongLicense=prepared.documents.map(item=>({...item}));
  wrongLicense[0].license="cc-by-4.0";
  assert.throws(()=>validateData30ExternalTrainingDocuments(wrongLicense),/pinned IndicCorpV2 CC0 source manifest/u);
+});
+test("DATA-30 admits only receipt-verified Tatoeba CC0 base-language sentences into train",()=>{
+ const text="This is a Tatoeba CC0 English sentence for the neural training feed.";
+ const textSha256=createHash("sha256").update(text,"utf8").digest("hex");
+ const version="2026-12-16",id="123456789";
+ const receipt={datasetId:"tatoeba-cc0",datasetVersion:version,datasetUrl:"https://downloads.tatoeba.org/exports/sentences_CC0.csv",
+  downloadUrl:"https://downloads.tatoeba.org/exports/sentences_CC0.csv",finalDownloadHost:"downloads.tatoeba.org",
+  license:"CC0-1.0",sourceAcquisitionMode:"fresh-official-export",trainingOnly:true,
+  audioIncluded:false,speakerIdentifiersIncluded:false,demographicMetadataIncluded:false,
+  data30InventoryEffect:"none",productCorpusEffect:"none",gateEffect:"none",auxiliaryProfileTrainingSkipped:true,
+  sourceBytes:123,downloadedSourceBytes:123,sourceSha256:"a".repeat(64),acceptedDocuments:1,licenses:{"cc0-1.0":1}};
+ const record={schemaVersion:"1.0.0",datasetId:"tatoeba-cc0",datasetVersion:version,baseLanguage:"en",
+  languageTag:"en",languageTagWasExplicit:false,sourceLanguageCode:"eng",textType:"sentence",
+  title:"Tatoeba CC0 sentence "+id,creator:"Tatoeba CC0 contributors",sourceRecordId:id,
+  documentId:"tatoeba-cc0-"+version+"-"+id,sourceUrl:"https://tatoeba.org/en/sentences/show/"+id,
+  license:"cc0-1.0",attributionRequired:false,audioIncluded:false,speakerMetadataIncluded:false,
+  textSha256,text,variant:"en",split:"train"};
+ const admitted=validateData30TatoebaCc0TrainingDocuments([record],receipt);
+ assert.equal(admitted.length,1);
+ assert.equal(admitted[0].sourceId,"tatoeba-cc0");
+ assert.equal(admitted[0].split,"train");
+ assert.equal(admitted[0].variant,"en");
+ const wrongSplit={...record,split:"validation"};
+ assert.throws(()=>validateData30TatoebaCc0TrainingDocuments([wrongSplit],receipt),/train-only schema/u);
+ const inferredVariant={...record,languageTag:"en-US",variant:"en-US",baseLanguage:"en"};
+ assert.throws(()=>validateData30TatoebaCc0TrainingDocuments([inferredVariant],receipt),/exact base-language tag/u);
+ const tampered={...record,text:text+" changed"};
+ assert.throws(()=>validateData30TatoebaCc0TrainingDocuments([tampered],receipt),/text\/hash integrity/u);
+ const badReceipt={...receipt,license:"CC-BY-4.0"};
+ assert.throws(()=>validateData30TatoebaCc0TrainingDocuments([record],badReceipt),/receipt is not an approved/u);
 });
 test("training balance receipt flags a real corpus bottleneck but not a configured quota",()=>{
  const languages=Array.from({length:30},(_,index)=>"lang-"+String(index).padStart(2,"0"));

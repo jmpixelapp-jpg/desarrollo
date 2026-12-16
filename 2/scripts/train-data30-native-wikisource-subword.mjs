@@ -217,9 +217,11 @@ export function assertData30NativeOptimizerReceiptIntegrity(model, trainingRows,
   };
   const expectedSources = new Set(trainingRows.map(row => row.sourceId ?? "unspecified"));
   const expectedPairs = new Set(trainingRows.map(row => row.language + "/" + row.variant + "|" + (row.sourceId ?? "unspecified")));
+  const expectedLanguageSourcePairs = new Set(trainingRows.map(row => row.language + "|" + (row.sourceId ?? "unspecified")));
   const bySource = positiveMap(model.training.samplesBySource, "samplesBySource");
   const byLocale = positiveMap(model.training.samplesByLocale, "samplesByLocale");
   const byLocaleAndSource = positiveMap(model.training.samplesByLocaleAndSource, "samplesByLocaleAndSource");
+  const byLanguageAndSource = positiveMap(model.training.samplesByLanguageAndSource, "samplesByLanguageAndSource");
   const unexpectedSources = [...bySource.keys()].filter(source => !expectedSources.has(source));
   const missingSources = [...expectedSources].filter(source => !bySource.has(source));
   invariant(missingSources.length === 0 && unexpectedSources.length === 0,
@@ -238,6 +240,27 @@ export function assertData30NativeOptimizerReceiptIntegrity(model, trainingRows,
   const sameCounts = (actual, expected) => actual.size === expected.size && [...expected].every(([key, count]) => actual.get(key) === count);
   invariant(sameCounts(sourceTotals, bySource), modelName + " tiene samplesBySource que no concilia con samplesByLocaleAndSource.");
   invariant(sameCounts(localeTotals, byLocale), modelName + " tiene samplesByLocale que no concilia con samplesByLocaleAndSource.");
+  const languageSourceTotals = new Map(), languageTotals = new Map();
+  for (const [pair, count] of byLanguageAndSource) {
+    const separator = pair.lastIndexOf("|");
+    invariant(separator > 0, modelName + " contiene una clave language|source inválida.");
+    const language = pair.slice(0, separator), source = pair.slice(separator + 1);
+    invariant(expectedLanguageSourcePairs.has(pair), modelName + " registró consumo de un par idioma/fuente ausente en las entradas: " + pair + ".");
+    languageSourceTotals.set(source, (languageSourceTotals.get(source) ?? 0) + count);
+    languageTotals.set(language, (languageTotals.get(language) ?? 0) + count);
+  }
+  const expectedLanguageTotals = new Map();
+  for (const [localeSource, count] of byLocaleAndSource) {
+    const separator = localeSource.lastIndexOf("|");
+    const language = localeSource.slice(0, localeSource.indexOf("/"));
+    const source = localeSource.slice(separator + 1);
+    const key = language + "|" + source;
+    expectedLanguageTotals.set(key, (expectedLanguageTotals.get(key) ?? 0) + count);
+  }
+  invariant(sameCounts(expectedLanguageTotals, byLanguageAndSource),
+    modelName + " tiene samplesByLanguageAndSource que no concilia con samplesByLocaleAndSource.");
+  invariant(sameCounts(languageSourceTotals, bySource),
+    modelName + " tiene samplesByLanguageAndSource que no concilia con samplesBySource.");
   const total = [...bySource.values()].reduce((sum, count) => sum + count, 0);
   invariant(Number.isSafeInteger(model.training.samples) && model.training.samples === total,
     modelName + " tiene un total de muestras que no concilia con su desglose por fuente.");

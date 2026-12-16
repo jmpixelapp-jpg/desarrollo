@@ -8,6 +8,26 @@ const valid = {
   authorshipClass: "assistant-generated-original-project-writing", origin: "project-created",
   humanAuthored: false, thirdPartyContentUsed: false, goldStatus: "not-gold"
 };
+test("recognizes explicit causative predicates in additional DATA-77 language families", () => {
+  const examples = [
+    "La pluie a causé des dégâts importants.",
+    "Der Sturm verursachte schwere Schäden.",
+    "La tempesta causò gravi danni.",
+    "Пожар вызвал серьёзные повреждения.",
+    "Пожежа спричинила значні руйнування.",
+    "أدى الحريق إلى أضرار كبيرة.",
+    "Trận bão gây ra thiệt hại lớn.",
+    "Badai menyebabkan kerusakan besar.",
+    "Fırtına büyük hasara yol açtı.",
+    "Η καταιγίδα προκάλεσε μεγάλες ζημιές.",
+    "הסערה גרמה לנזק כבד.",
+    "बारिश की वजह से बाढ़ आई।"
+  ];
+  for (const text of examples) {
+    assert.equal(hasNarrativeWeakSignal("causal", text), true, text);
+  }
+});
+
 test("recognizes explicit causative verbs as weak causal evidence across English, Spanish and Portuguese", () => {
   const examples = [
     "The storm caused the bridge to collapse.",

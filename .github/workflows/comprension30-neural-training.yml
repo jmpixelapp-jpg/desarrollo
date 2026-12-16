@@ -10,6 +10,10 @@ on:
       - "3/src/narrative-neural-external-package.ts"
       - "3/src/narrative-neural-calibration-scoring.ts"
       - "3/src/narrative-neural-corpus-supervision.ts"
+      - "3/src/narrative-neural-training-quality-gate.ts"
+      - "3/src/narrative-neural-weak-memory-retrieval.ts"
+      - "3/tests/narrative-neural-training-quality-gate.test.mjs"
+      - "3/tests/narrative-neural-weak-memory-retrieval.test.mjs"
       - "3/tests/narrative-neural-sequence-engine.test.mjs"
       - "3/tests/narrative-neural-calibration-scoring.test.mjs"
       - "3/tests/narrative-neural-corpus-supervision.test.mjs"
@@ -155,8 +159,10 @@ jobs:
                     Object.keys(candidate.testByLanguageVariant).length === 0)
                   : (candidate.test !== null || Object.keys(candidate.testByTaskLanguageVariant).length !== 0 ||
                     Object.keys(candidate.testByLanguageVariant).length !== 0))) ||
-              report.contextSamplingAblationProtocol?.status !==
-                (report.continuityExamplesWithPrior > 0 ? "compared" : "not-applicable-no-prior-context") ||
+              (report.continuityExamplesWithPrior > 0
+                ? !["compared-effective-input-differences","compared-no-effective-input-differences","not-compared-single-candidate"]
+                  .includes(report.contextSamplingAblationProtocol?.status)
+                : report.contextSamplingAblationProtocol?.status !== "not-applicable-no-prior-context") ||
               report.contextSamplingAblationProtocol?.parameter !== "priorContextSamplingStrategy" ||
               report.contextSamplingAblationProtocol?.selectionSplit !== "calibration" ||
               report.contextSamplingAblationProtocol?.testUsedForSelection !== false ||

@@ -281,21 +281,27 @@ if(memoryTraining){
   const sourceByWork=new Map(projectExamples.filter(example=>example.provenance.origin==="project-original")
     .map(example=>[example.provenance.workId,example]));
   const memoryPairHeadExamples=memoryTrainRecords.flatMap(record=>{
-    const source=sourceByWork.get(record.workId);
-    if(!source)throw new Error("No existe procedencia original para memoria train: "+record.workId);
-    return record.fragments.map(fragment=>({
+    // A single example must never merge candidate text from one work with a
+    // query from another: retain same-work evidence pairs only.
+    const sameWorkFragments=record.fragments.filter(fragment=>(fragment.sourceWorkId??record.workId)===record.workId);
+    return sameWorkFragments.map(fragment=>{
+      const sourceWorkId=fragment.sourceWorkId??record.workId;
+      const source=sourceByWork.get(sourceWorkId);
+      if(!source)throw new Error("No existe procedencia original para memoria train: "+sourceWorkId);
+      return {
       id:"memory-pair-head:"+record.queryId+":"+fragment.fragmentId,
       task:"memory",
       text:fragment.text+" [QUERY] "+record.query.text,
       label:fragment.answer?"signal-present":"signal-absent",
       language:record.language,variant:record.variant,
       provenance:{
-        origin:"project-original",sourceId:source.provenance.sourceId,workId:record.workId,
+        origin:"project-original",sourceId:source.provenance.sourceId,workId:sourceWorkId,
         release:source.provenance.release,licenseId:source.provenance.licenseId,
         rightsVerified:source.provenance.rightsVerified,rightsEvidenceUrl:source.provenance.rightsEvidenceUrl,
         purpose:"training",split:"train"
       }
-    }));
+    };
+    });
   });
   if(!memoryPairHeadExamples.some(example=>example.label==="signal-present")||
      !memoryPairHeadExamples.some(example=>example.label==="signal-absent")){
@@ -323,6 +329,7 @@ if(memoryTraining){
     status:"completed",encoderFrozen:refreshed.report.encoderFrozen,
     training:refreshed.report,
     memoryPairTrainingExamples:memoryPairHeadExamples.length,
+    memoryPairCrossWorkPairsExcluded:memoryTrainingPairExamples-memoryPairHeadExamples.length,
     memoryPairLabelCounts,
     memoryPairLanguageVariants:[...new Set(memoryPairHeadExamples.map(example=>example.language+"/"+example.variant))].sort(),
     memoryHeadSupervision:"project-original-train-query-candidate-pairs",

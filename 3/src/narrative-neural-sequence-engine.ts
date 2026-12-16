@@ -1401,9 +1401,9 @@ export class NarrativeNeuralSequenceEngine {
     }
     const thresholds: Partial<Record<NarrativeNeuralTask, number>> = {};
     for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
-      const rows = scores.get(task) ?? [];
-      thresholds[task] = selectNarrativeNeuralRecallAwareThreshold(rows);
-
+      thresholds[task] = tasksToCalibrate.includes(task)
+        ? selectNarrativeNeuralRecallAwareThreshold(scores.get(task) ?? [])
+        : this.#artifact.decisionThresholds?.[task] ?? 0.5;
     }
     return new NarrativeNeuralSequenceEngine({
       ...this.#artifact,

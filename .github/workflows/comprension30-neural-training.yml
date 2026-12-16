@@ -87,13 +87,13 @@ jobs:
               report.productionEligible !== false ||
               report.testMetricsReviewedForEngineeringDiagnostics !== true ||
               report.evaluationStatus !== "development-diagnostic-selected-checkpoint-only" ||
-              report.classLossWeighting?.selectionBasis !== "calibration-selected inverse-frequency exponent; actual exponent and per-task values are recorded below" ||
+              report.classLossWeighting?.selectionBasis !== "pre-registered per-task inverse-frequency exponents; checkpoint selection remains calibration-only" ||
               !Number.isFinite(report.classLossWeighting?.exponent) ||
               !report.classLossWeighting?.exponentByTask ||
               Object.values(report.classLossWeighting.exponentByTask).some(value => !Number.isFinite(value)) ||
               report.classLossWeighting?.overrideStatus !==
                 (Object.values(report.classLossWeighting.exponentByTask).some(value => value !== report.classLossWeighting.exponent)
-                  ? "per-task exponent override selected" : "no per-task exponent override selected") ||
+                  ? "per-task exponent override active" : "no per-task exponent override active") ||
               report.classLossWeighting?.maxRatio !== 50 ||
               report.hyperparameterSelectionObjective !== "macro positive-class F2 and positive recall primary; macro balanced accuracy, balanced F1, macro F1, task accuracy and micro accuracy safeguards; calibration-only" ||
               report.decisionThresholdCalibration?.method !== "per-task calibration-only recall-aware F2; macro-F1 and balanced accuracy safeguards; ties prefer recall" ||

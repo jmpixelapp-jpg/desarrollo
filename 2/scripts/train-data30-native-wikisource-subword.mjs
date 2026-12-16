@@ -13,6 +13,8 @@ import { homedir } from "node:os";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 import { loadData30OriginalDocuments, rebalanceData30OriginalWritingSplits } from "./train-data30-neural-motor.mjs";
 import { prepareIndicCorpV2TrainingCorpus } from "./prepare-indiccorp-v2-training-corpus.mjs";
+import { assertArea2ExternalDatasetAllowed } from "./external-training-source-policy.mjs";
+import { prepareExternalTrainingRecords } from "./prepare-external-training-corpus.mjs";
 import { admitNativeWikisourceTrainingRecords } from "./wikisource-native-training-intake.mjs";
 import { trainMultilingualSubwordTokenizer } from "./multilingual-subword-tokenizer.mjs";
 import {
@@ -30,6 +32,79 @@ const DATASET_VERSION = "cc702752758fc4ee2c62ce0bdd1e7a0acbb8b0eb";
 const TREE_SHA = "ba983aa616ed26c2e59691043ad01b3cdb429e2f";
 const sha256 = value => createHash("sha256").update(value, "utf8").digest("hex");
 const invariant = (value, message) => { if (!value) throw new Error("DATA-30 native multi-source feed: " + message); };
+
+export function admitTatoebaCc0TrainingRecords(input, { catalog } = {}) {
+  invariant(typeof input === "string" && input.trim().length > 0,
+    "el feed preparado Tatoeba está vacío.");
+  invariant(catalog && Array.isArray(catalog.targets) && catalog.packages instanceof Map,
+    "el catálogo de idiomas es obligatorio para admitir Tatoeba.");
+  const records = input.split(/\\r?\\n/u).filter(line => line.trim()).map((line, index) => {
+    let row;
+    try { row = JSON.parse(line); } catch { throw new Error("Tatoeba JSONL inválido en línea " + (index + 1) + "."); }
+    invariant(row && typeof row === "object" && !Array.isArray(row),
+      "registro Tatoeba inválido en línea " + (index + 1) + ".");
+    return row;
+  });
+  invariant(records.length > 0, "el feed preparado Tatoeba no contiene registros.");
+  const versions = new Set(records.map(row => row.datasetVersion));
+  invariant(versions.size === 1, "Tatoeba mezcla versiones de exportación.");
+  const datasetVersion = records[0].datasetVersion;
+  assertArea2ExternalDatasetAllowed("tatoeba-cc0", "training", { datasetVersion });
+  const rawRows = records.map((row, index) => {
+    const sourceRecordId = String(row.sourceRecordId ?? "");
+    invariant(row.schemaVersion === "1.0.0" && row.datasetId === "tatoeba-cc0" &&
+      row.datasetVersion === datasetVersion && row.license === "cc0-1.0" &&
+      row.textType === "sentence" && row.audioIncluded === false &&
+      row.speakerMetadataIncluded === false && row.attributionRequired === false &&
+      row.attribution === null && row.languageTagWasExplicit === false &&
+      row.languageTag === row.baseLanguage &&
+      /^[1-9]\\d{0,15}$/u.test(sourceRecordId) &&
+      row.documentId === "tatoeba-cc0-" + datasetVersion + "-" + sourceRecordId &&
+      row.sourceUrl === "https://tatoeba.org/en/sentences/show/" + sourceRecordId &&
+      typeof row.text === "string" && row.text.trim().length >= 4 &&
+      row.textSha256 === sha256(row.text),
+    "procedencia, licencia, idioma base, URL o SHA-256 inválido en Tatoeba línea " + (index + 1) + ".");
+    return {
+      language: row.sourceLanguageCode, text: row.text, license: "CC0-1.0",
+      sourceUrl: row.sourceUrl, sourceRecordId, title: row.title, creator: row.creator,
+      sourceDateModified: row.sourceDateModified
+    };
+  });
+  const validated = prepareExternalTrainingRecords(rawRows, {
+    datasetId: "tatoeba-cc0", datasetVersion, allowAttribution: false, catalog
+  });
+  invariant(validated.accepted.length === records.length &&
+    validated.rejected.length === 0 && validated.duplicates.length === 0,
+  "Tatoeba contiene filas que no superan la validación de importación CC0.");
+  const documents = validated.accepted.map((row, index) => {
+    const original = records[index];
+    invariant(row.documentId === original.documentId &&
+      row.baseLanguage === original.baseLanguage && row.languageTag === original.languageTag &&
+      row.textSha256 === original.textSha256,
+    "la normalización de Tatoeba no concilia con su recibo original.");
+    return Object.freeze({
+      text: row.text.normalize("NFC"), language: row.baseLanguage, variant: row.languageTag,
+      split: "train", documentId: row.documentId, sourceId: "tatoeba-cc0",
+      sourceVersion: datasetVersion, sourceLicense: "cc0-1.0",
+      sourceRecordId: row.sourceRecordId, sourceSha256: row.textSha256
+    });
+  });
+  const byLanguage = {}, byVariant = {};
+  for (const row of documents) {
+    byLanguage[row.language] = (byLanguage[row.language] ?? 0) + 1;
+    byVariant[row.variant] = (byVariant[row.variant] ?? 0) + 1;
+  }
+  return Object.freeze({
+    documents: Object.freeze(documents),
+    metadata: Object.freeze({
+      datasetId: "tatoeba-cc0", datasetVersion, license: "cc0-1.0",
+      preparedDocuments: records.length, admittedDocuments: documents.length,
+      byLanguage: Object.freeze(byLanguage), byVariant: Object.freeze(byVariant),
+      explicitRegionalVariantDocuments: 0, baseLanguageTagsOnly: true,
+      split: "train-only", rawTextPublished: false
+    })
+  });
+}
 const within = (root, candidate) => {
   const value = relative(root, candidate);
   return value === "" || (value !== ".." && !value.startsWith(".." + sep) && !isAbsolute(value));
@@ -51,7 +126,8 @@ async function privateOutput(requested) {
 
 export async function runData30NativeWikisourceTraining({ outputDirectory, trainingOptions = {},
   wikisourcePreparedPath = process.env.DATA30_WIKISOURCE_PREPARED,
-  wikisourceManifestPath = process.env.DATA30_WIKISOURCE_MANIFEST } = {}) {
+  wikisourceManifestPath = process.env.DATA30_WIKISOURCE_MANIFEST,
+  tatoebaPreparedPath = process.env.DATA30_TATOEBA_PREPARED } = {}) {
   const targets = await loadArea2SourceCorpusTargetCatalog();
   const owned = await loadData30OriginalDocuments({ root: ROOT, targetCatalog: targets });
   const ownedSplit = rebalanceData30OriginalWritingSplits(owned, targets);
@@ -89,6 +165,13 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     process.stderr.write("DATA-30 source warning: IndicCorpV2 unavailable; continue with admitted Wikisource. " +
       String(error?.message ?? error) + "\n");
   }
+  let tatoebaAdmission = null;
+  if (tatoebaPreparedPath) {
+    tatoebaAdmission = admitTatoebaCc0TrainingRecords(
+      await readFile(tatoebaPreparedPath, "utf8"), { catalog: targets }
+    );
+  }
+  const tatoebaTrain = tatoebaAdmission?.documents ?? [];
   let wikisourceAdmission = null;
   if (wikisourcePreparedPath) {
     invariant(typeof wikisourceManifestPath === "string" && wikisourceManifestPath.length > 0,
@@ -110,8 +193,8 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     "Wikisource contiene un documento fuera de train-only o sin licencia aprobada.");
   }
   const wikisourceTrain = wikisourceAdmission?.documents ?? [];
-  const train = [...ownedTrain, ...externalTrain, ...wikisourceTrain];
-  invariant(externalTrain.length + wikisourceTrain.length > 0,
+  const train = [...ownedTrain, ...externalTrain, ...tatoebaTrain, ...wikisourceTrain];
+  invariant(externalTrain.length + tatoebaTrain.length + wikisourceTrain.length > 0,
     "ninguna fuente externa autorizada produjo documentos para el optimizador.");
   invariant(new Set(train.map(row => row.documentId)).size === train.length,
     "hay identificadores de documento duplicados entre fuentes.");
@@ -137,10 +220,12 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     invariant(model.training.samples >= 100, name + " no alcanzó 100 muestras reales de optimizador.");
     invariant((model.training.samplesBySourceFamily?.["licensed-external"] ?? 0) > 0,
       name + " no registró consumo de la familia externa licenciada.");
-    if (externalTrain.length > 0) invariant(
-      (model.training.samplesBySource?.[SOURCE_ID] ?? 0) > 0,
-      name + " no consumió muestras IndicCorpV2."
-    );
+    for (const [sourceId, sourceRows] of [[SOURCE_ID, externalTrain], ["tatoeba-cc0", tatoebaTrain]]) {
+      if (sourceRows.length > 0) invariant(
+        (model.training.samplesBySource?.[sourceId] ?? 0) > 0,
+        name + " no consumió muestras de " + sourceId + "."
+      );
+    }
     if (wikisourceTrain.length > 0) invariant(
       (model.training.samplesBySource?.["wikimedia-wikisource"] ?? 0) > 0,
       name + " no consumió muestras Wikisource en el optimizador."
@@ -178,7 +263,13 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
       preparedDocumentsByLanguage: indicCorpReport.trainingDocumentsPreparedByLanguage,
       trainOnly: true, rawTextPublished: false, documentIdsPublished: false
     } : null,
-    additionalSources: wikisourceAdmission ? [{
+    additionalSources: [
+      ...(tatoebaAdmission ? [{
+        ...tatoebaAdmission.metadata,
+        rightsReviewAssurance: "fresh official CC0 export; validated against Area 2 source policy",
+        preparationCountsAsTraining: false
+      }] : []),
+      ...(wikisourceAdmission ? [{
       datasetId: wikisourceAdmission.metadata.datasetId,
       datasetVersion: wikisourceAdmission.metadata.datasetVersion,
       licensePolicy: wikisourceAdmission.metadata.licensePolicy,
@@ -194,7 +285,8 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
       duplicateTextRejected: wikisourceAdmission.metadata.duplicateTextRejected,
       split: "train-only",
       rawTextPublished: false
-    }] : [],
+      }] : [])
+    ],
     ownedCorpus: { trainDocuments: ownedTrain.length, heldOutDocuments: ownedTest.length,
       humanAuthored: false, goldEvaluation: false },
     combinedTrainingInputDocuments: train.length,

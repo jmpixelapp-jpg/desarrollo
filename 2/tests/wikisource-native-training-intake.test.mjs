@@ -134,6 +134,23 @@ test("allows an explicitly opted-in unproofread status while preserving its qual
   assert.deepEqual(result.metadata.excludedByTextQualityStatus, {});
 });
 
+test("fails closed on an unknown text-quality status until explicitly classified", () => {
+  const reviewedSpec = { ...spec, sourceTextQualityStatus: "unreviewed-but-unrecognized" };
+  const reviewedManifest = { ...manifest, pages: [reviewedSpec] };
+  assert.throws(
+    () => admitNativeWikisourceTrainingRecords([row()], reviewedManifest),
+    /estado de calidad de texto desconocido o no autorizado/u
+  );
+  const explicitlyClassified = admitNativeWikisourceTrainingRecords([row()], reviewedManifest, {
+    allowedTextQualityStatuses: ["not-recorded", "unproofread-transcription", "unreviewed-but-unrecognized"],
+    excludedTextQualityStatuses: []
+  });
+  assert.equal(explicitlyClassified.documents.length, 1);
+  assert.deepEqual(explicitlyClassified.metadata.textQualityStatusByAdmittedDocument, {
+    "unreviewed-but-unrecognized": 1
+  });
+});
+
 test("rejects decomposed Unicode text before train-only admission", () => {
   const decomposed = "Cafe\u0301 transcription with decomposed accents. ".repeat(5);
   const invalid = row();

@@ -86,7 +86,8 @@ function validateTaskMetric(
 
 export function evaluateNarrativeNeuralWeakLabelQualityGate(
   byTask: Readonly<Record<string, NarrativeNeuralWeakLabelTaskMetrics>>,
-  byTaskLanguageVariant?: Readonly<Record<string, NarrativeNeuralWeakLabelTaskMetrics>>
+  byTaskLanguageVariant?: Readonly<Record<string, NarrativeNeuralWeakLabelTaskMetrics>>,
+  expectedLanguageVariantPairs?: readonly string[]
 ): NarrativeNeuralWeakLabelQualityGate {
   const failures: string[] = [];
   let tasksEvaluated = 0;
@@ -105,6 +106,14 @@ export function evaluateNarrativeNeuralWeakLabelQualityGate(
     if (validateTaskMetric(metric, task, failures)) tasksEvaluated += 1;
   }
   if (byTaskLanguageVariant !== undefined) {
+    const expectedPairs = expectedLanguageVariantPairs;
+    const validExpectedPairs = Array.isArray(expectedPairs) && expectedPairs.length > 0 &&
+      expectedPairs.every(pair => typeof pair === "string" && pair.length > 0 && pair === pair.trim() &&
+        pair.split("/").length === 2 && pair.split("/").every(part => part.length > 0 && part === part.trim())) &&
+      new Set(expectedPairs).size === expectedPairs.length;
+    if (!validExpectedPairs) {
+      failures.push("El catálogo esperado de pares idioma-variante debe ser explícito, canónico y sin duplicados.");
+    }
     if (!byTaskLanguageVariant || typeof byTaskLanguageVariant !== "object" ||
         Array.isArray(byTaskLanguageVariant) || Object.keys(byTaskLanguageVariant).length === 0) {
       failures.push("No se proporcionaron métricas válidas por tarea e idioma-variante.");
@@ -123,6 +132,21 @@ export function evaluateNarrativeNeuralWeakLabelQualityGate(
           languageVariantCellsEvaluated += 1;
           examplesByTaskLanguageVariant.set(task,
             (examplesByTaskLanguageVariant.get(task) ?? 0) + metric.examples);
+        }
+      }
+      if (validExpectedPairs) {
+        const expectedKeys = NARRATIVE_NEURAL_QUALITY_GATE_TASKS.flatMap(task =>
+          expectedPairs!.map(pair => task + "/" + pair));
+        const actualKeys = Object.keys(byTaskLanguageVariant);
+        for (const key of expectedKeys) {
+          if (!Object.prototype.hasOwnProperty.call(byTaskLanguageVariant, key)) {
+            failures.push("Falta celda obligatoria tarea/idioma-variante: " + key + ".");
+          }
+        }
+        for (const key of actualKeys) {
+          if (!expectedKeys.includes(key)) {
+            failures.push("Celda tarea/idioma-variante fuera del catálogo objetivo: " + key + ".");
+          }
         }
       }
       for (const task of NARRATIVE_NEURAL_QUALITY_GATE_TASKS) {

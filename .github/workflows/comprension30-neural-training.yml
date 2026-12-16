@@ -168,8 +168,11 @@ jobs:
                 Object.keys(report.memoryRetrieval.testByLanguageVariant).length ||
               report.memoryRetrieval.testLanguageVariantCoverage.representedLanguageVariantCount +
                 report.memoryRetrieval.testLanguageVariantCoverage.missingLanguageVariantPairs?.length !== 97 ||
+              Object.values(report.memoryRetrieval.testByLanguageVariant).reduce((sum,metric) => sum + metric.queries,0) !==
+                report.memoryRetrieval.test.queries ||
               Object.entries(report.memoryRetrieval.testByLanguageVariant).some(([key,metric]) =>
                 !report.memoryRetrieval.baselineTestByLanguageVariant[key] ||
+                report.memoryRetrieval.baselineTestByLanguageVariant[key].queries !== metric.queries ||
                 !Number.isSafeInteger(metric.queries) || metric.queries <= 0 ||
                 metric.answerableQueries + metric.unanswerableQueries !== metric.queries ||
                 !Number.isFinite(metric.queryAccuracy) ||

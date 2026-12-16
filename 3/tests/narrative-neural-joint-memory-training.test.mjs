@@ -146,6 +146,12 @@ test("joint retrieval training sends train-only fact/query gradients through rec
     {id:"road",text:"Luis camina por el sendero junto al río."}
   ],"es","es-ES");
   assert.equal(loadedPrediction.ranked[0].id,"key");
+  assert.deepEqual(loadedPrediction.ranked.map(item=>({id:item.id,score:item.score})),
+    retrieved.ranked.map(item=>({id:item.id,score:item.score})),
+    "La recarga debe preservar exactamente el ranking y las puntuaciones del runtime exportado.");
+  assert.equal(loadedPrediction.answerable,retrieved.answerable);
+  assert.equal(loadedPrediction.abstained,retrieved.abstained);
+  assert.equal(loadedPrediction.noAnswerThreshold,retrieved.noAnswerThreshold);
   assert.throws(()=>loadNarrativeNeuralJointMemory(result.encoder.exportArtifact(),{
     ...result.retrieval.exportArtifact(),encoderModelVersion:"mismatched-memory-encoder"
   }),/versiones neuronales distintas/u);

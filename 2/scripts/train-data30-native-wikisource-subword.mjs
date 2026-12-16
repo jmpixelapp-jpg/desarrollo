@@ -131,7 +131,9 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
   wikisourcePreparedPath = process.env.DATA30_WIKISOURCE_PREPARED,
   wikisourceManifestPath = process.env.DATA30_WIKISOURCE_MANIFEST,
   tatoebaPreparedPath = process.env.DATA30_TATOEBA_PREPARED,
-  indicCorpFetchImpl = fetch } = {}) {
+  indicCorpFetchImpl = fetch, onEpochCheckpoint } = {}) {
+  invariant(onEpochCheckpoint === undefined || typeof onEpochCheckpoint === "function",
+    "onEpochCheckpoint debe ser una función.");
   const targets = await loadArea2SourceCorpusTargetCatalog();
   const owned = await loadData30OriginalDocuments({ root: ROOT, targetCatalog: targets });
   const ownedSplit = rebalanceData30OriginalWritingSplits(owned, targets);
@@ -224,13 +226,19 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     ...common, learningRate: 0.025, seed: 30121511,
     checkpointId: mlpEpochCheckpointId,
     resumeCheckpoint: store.load(mlpEpochCheckpointId),
-    onEpochCheckpoint: checkpoint => store.save(mlpEpochCheckpointId, checkpoint)
+    onEpochCheckpoint: checkpoint => {
+      store.save(mlpEpochCheckpointId, checkpoint);
+      onEpochCheckpoint?.({ modelType: "mlp", checkpoint });
+    }
   });
   const transformer = trainNeuralSubwordTransformer(tokenizer, train, {
     ...common, learningRate: 0.015, seed: 30121512,
     checkpointId: transformerEpochCheckpointId,
     resumeCheckpoint: store.load(transformerEpochCheckpointId),
-    onEpochCheckpoint: checkpoint => store.save(transformerEpochCheckpointId, checkpoint)
+    onEpochCheckpoint: checkpoint => {
+      store.save(transformerEpochCheckpointId, checkpoint);
+      onEpochCheckpoint?.({ modelType: "transformer", checkpoint });
+    }
   });
   for (const [name, model] of [["MLP", mlp], ["Transformer", transformer]]) {
     invariant(model.training.samples >= 100, name + " no alcanzó 100 muestras reales de optimizador.");
@@ -317,6 +325,16 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     heldOutEvaluation: { source: "project-owned-test-split-only", externalExamplesUsed: 0,
       mlp: mlpHeldOut, transformer: transformerHeldOut,
       transformerByLanguage: byLanguage, transformerByVariant: byVariant },
+    optimizerTraining: {
+      mlp: { resumedFromEpoch: mlp.training.resumedFromEpoch,
+        completedEpochs: mlp.training.completedEpochs,
+        checkpointingEnabled: mlp.training.checkpointingEnabled,
+        checkpointFingerprint: mlp.training.checkpointFingerprint },
+      transformer: { resumedFromEpoch: transformer.training.resumedFromEpoch,
+        completedEpochs: transformer.training.completedEpochs,
+        checkpointingEnabled: transformer.training.checkpointingEnabled,
+        checkpointFingerprint: transformer.training.checkpointFingerprint }
+    },
     training: { epochs: common.epochs, sourceFamilyBalancing: true,
       strategy: transformer.training.samplingStrategy },
     humanGold: false, comprehensionProven: false, productionEligible: false

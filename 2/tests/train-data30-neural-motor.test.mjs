@@ -84,6 +84,7 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
  for(const name of ["train","validation","test"]){const rows=split.filter(x=>x.split===name);
   assert.equal(new Set(rows.map(x=>x.baseLanguage)).size,30);assert.equal(new Set(rows.map(x=>x.variantTag)).size,97);}
  const output=await mkdtemp(join(tmpdir(),"data30-neural-motor-test-baseline-"));
+ const externalOutput=await mkdtemp(join(tmpdir(),"data30-neural-motor-test-external-"));
  const candidateOutput=await mkdtemp(join(tmpdir(),"data30-neural-motor-test-candidate-"));
  const contextOutput=await mkdtemp(join(tmpdir(),"data30-neural-motor-test-context-"));
  try{const result=await runData30NeuralTraining({root:ROOT,documents,targetCatalog:targets,outputDirectory:output}),r=result.report;
@@ -102,7 +103,7 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.equal(r.tokenizationReuse.groupEvaluationReusedTestTokens,true);
   assert.equal(r.tokenizationReuse.rawTextPersisted,false);
   assert.deepEqual(r.trainingConfiguration,{epochs:3,maxSamples:2400,perDocumentLimit:20,
-   perLocaleSampleLimit:32,perLanguageSampleLimit:120,embeddingSize:8,hiddenSize:16,contextLength:4,
+   perLocaleSampleLimit:32,perLanguageSampleLimit:120,balanceSourceFamilies:false,embeddingSize:8,hiddenSize:16,contextLength:4,
    configurationSource:"environment-overrides-with-bounded-validation; explicit trainingOptions take precedence"});
   for(const [name,balance] of Object.entries(r.trainingBalance)){
    assert.equal(balance.baseLanguageCount,30,name+" must expose all base languages");
@@ -122,6 +123,7 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
     balance.minimumAvailableSamplesPerLanguage<balance.effectiveConfiguredQuotaPerLanguage);
   }
   assert.equal(r.trainingPolicy.externalSourcesUsed.length,0);assert.equal(r.trainingPolicy.humanGold,false);assert.equal(r.trainingPolicy.productionEligible,false);
+  assert.equal(r.externalTrainingData.enabled,false);
   assert.equal(r.targetCoverage.train.baseLanguageCount,30);assert.equal(r.targetCoverage.train.exactVariantTagCount,97);
   assert.equal(r.targetCoverage.validation.exactVariantTagCount,97);assert.equal(r.targetCoverage.test.exactVariantTagCount,97);
   assert.ok(r.models.subwordMlp.training.samples>=100);assert.ok(r.models.subwordTransformer.training.samples>=100);
@@ -152,6 +154,42 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.deepEqual(rr.models.subwordTransformer.training.clippedStepsByEpoch,
    r.models.subwordTransformer.training.clippedStepsByEpoch);
   assert.equal(rr.sourceData.documentCount,r.sourceData.documentCount);
+  // Exercise the real external-data admission path without network access.
+  // The fixture uses the pinned IndicCorp schema, but remains a unit fixture,
+  // not an assertion that the public corpus was downloaded in this test.
+  const indicSpec=INDICCORP_V2_LANGUAGES.bn;
+  const indicText=Array.from({length:128},(_,index)=>
+   ("বাংলা ভাষার নমুনা পাঠ এবং তথ্যের বিবরণ সূচি "+index+"। ").repeat(8)).join("\n");
+  const indicFixture=prepareIndicCorpV2LanguageRecords(indicText,{
+   language:"bn",sourceBlobSha1:indicSpec.blobSha1,sourceFileSha256:indicSpec.sha256,
+   maxDocumentsPerLanguage:128,expectedNonemptyLines:128
+  }).documents;
+  const externalRun=await runData30NeuralTraining({root:ROOT,documents,targetCatalog:targets,
+   outputDirectory:externalOutput,externalTrainingDocuments:indicFixture,
+   trainingOptions:{
+    tokenizer:{maxVocabulary:300,maxMergeOperations:32},
+    mlp:{epochs:1,maxSamples:120,perDocumentLimit:4,perLocaleSampleLimit:4,
+     perLanguageSampleLimit:4,embeddingSize:4,hiddenSize:8,contextLength:2},
+    transformer:{epochs:1,maxSamples:120,perDocumentLimit:4,perLocaleSampleLimit:4,
+     perLanguageSampleLimit:4,embeddingSize:4,hiddenSize:8,contextLength:2},
+    evaluation:{maxSamples:120,perDocumentLimit:4,perLocaleSampleLimit:4,perLanguageSampleLimit:4}
+   }});
+  const externalReport=externalRun.report;
+  assert.equal(externalReport.status,"experimental-trained-owned-original-corpus-plus-approved-external-train-only");
+  assert.deepEqual(externalReport.trainingPolicy.externalSourcesUsed,["ai4bharat-indiccorp-v2-5k"]);
+  assert.equal(externalReport.externalTrainingData.documents,128);
+  assert.equal(externalReport.externalTrainingData.documentsByLanguage.bn,128);
+  assert.equal(externalReport.externalTrainingData.split,"train-only");
+  assert.equal(externalReport.externalTrainingData.evaluationUse,false);
+  assert.equal(externalReport.trainingBalance.subwordTransformer.sourceFamilyBalancingEnabled,true);
+  assert.ok(externalReport.models.subwordTransformer.training.samplesBySource["ai4bharat-indiccorp-v2-5k"]>0,
+   "the external source must reach the Transformer optimizer");
+  assert.ok(externalReport.models.subwordMlp.training.samplesBySource["ai4bharat-indiccorp-v2-5k"]>0,
+   "the external source must reach the MLP optimizer");
+  assert.equal(externalReport.evaluationIdentity.testSplitFingerprint,r.evaluationIdentity.testSplitFingerprint,
+   "external train-only data must not alter the owned held-out split");
+  assert.equal(Object.keys(externalReport.models.subwordTransformer.testByLanguage).length,30);
+  assert.equal(Object.keys(externalReport.models.subwordTransformer.testByVariant).length,97);
   // Train a second, higher-budget candidate on the identical documents and
   // compare it against the baseline on the exact same held-out fingerprint.
   const candidate=await runData30NeuralTraining({root:ROOT,documents,targetCatalog:targets,outputDirectory:candidateOutput,
@@ -218,7 +256,7 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
    mlpSamples:r.models.subwordMlp.training.samples,transformerSamples:r.models.subwordTransformer.training.samples,
    heldOutBitsPerByte:r.models.subwordTransformer.test.bitsPerByte,heldOutPerplexity:r.models.subwordTransformer.test.perplexity,
    evaluatedLanguages:Object.keys(r.models.subwordTransformer.testByLanguage).length,evaluatedVariants:Object.keys(r.models.subwordTransformer.testByVariant).length}));
- }finally{await Promise.all([rm(output,{recursive:true,force:true}),rm(candidateOutput,{recursive:true,force:true}),rm(contextOutput,{recursive:true,force:true})]);}
+ }finally{await Promise.all([rm(output,{recursive:true,force:true}),rm(externalOutput,{recursive:true,force:true}),rm(candidateOutput,{recursive:true,force:true}),rm(contextOutput,{recursive:true,force:true})]);}
 });
 test("DATA-30 standalone motor has no Area 3 imports or external-text bridge",async()=>{
  const source=await readFile(new URL("../scripts/train-data30-neural-motor.mjs",import.meta.url),"utf8");

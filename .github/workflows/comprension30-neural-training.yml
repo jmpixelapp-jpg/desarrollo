@@ -71,12 +71,15 @@ jobs:
           if (report.schemaVersion !== "2.5.0" || report.documentsRead !== 1940 ||
               !report.acceptanceGate || typeof report.acceptanceGate.passed !== "boolean" ||
               !Array.isArray(report.acceptanceGate.failures) || report.acceptanceGate.tasksEvaluated !== 8 ||
+              !Number.isSafeInteger(report.acceptanceGate.languageVariantCellsEvaluated) ||
+              report.acceptanceGate.languageVariantCellsEvaluated <= 0 ||
+              report.acceptanceGate.languageVariantCellsEvaluated !== Object.keys(report.evaluationByTaskLanguageVariantWeakLabels ?? {}).length ||
               report.trainingExamples <= 0 ||
               report.calibrationExamples <= 0 || report.evaluationExamples <= 0 ||
               report.externalExamples !== 0 || report.goldEvaluation !== false ||
               report.productionEligible !== false ||
               report.testMetricsReviewedForEngineeringDiagnostics !== true ||
-              report.evaluationStatus !== "development-diagnostic-not-final-independent-holdout" ||
+              report.evaluationStatus !== "development-diagnostic-selected-checkpoint-only" ||
               report.classLossWeighting?.selectionBasis !== "calibration-selected inverse-frequency exponent; actual exponent and per-task values are recorded below" ||
               !Number.isFinite(report.classLossWeighting?.exponent) ||
               !report.classLossWeighting?.exponentByTask ||
@@ -142,9 +145,16 @@ jobs:
                 !Number.isFinite(candidate.optimizer.temporalGradientNormByLag["lag-16-plus"].relativeToLagZero) ||
                 candidate.optimizer.temporalGradientNormByLag["lag-16-plus"].relativeToLagZero <= 0 ||
                 !candidate.testByTaskLanguageVariant ||
-                Object.keys(candidate.testByTaskLanguageVariant).length === 0 ||
-                !candidate.testByLanguageVariant ||
-                Object.keys(candidate.testByLanguageVariant).length === 0) ||
+                !candidate.testByLanguageVariant) ||
+              report.contextSamplingAblationTestByCandidate.filter(candidate => candidate.selectedByCalibration).length !== 1 ||
+              report.contextSamplingAblationTestByCandidate.some(candidate =>
+                candidate.testEvaluation !== (candidate.selectedByCalibration
+                  ? "selected-candidate-only" : "not-run-test-reserved-for-selected-candidate") ||
+                (candidate.selectedByCalibration
+                  ? (!candidate.test || Object.keys(candidate.testByTaskLanguageVariant).length === 0 ||
+                    Object.keys(candidate.testByLanguageVariant).length === 0)
+                  : (candidate.test !== null || Object.keys(candidate.testByTaskLanguageVariant).length !== 0 ||
+                    Object.keys(candidate.testByLanguageVariant).length !== 0))) ||
               report.contextSamplingAblationProtocol?.status !==
                 (report.continuityExamplesWithPrior > 0 ? "compared" : "not-applicable-no-prior-context") ||
               report.contextSamplingAblationProtocol?.parameter !== "priorContextSamplingStrategy" ||
@@ -166,6 +176,7 @@ jobs:
           console.log("## Compuerta de aceptación neuronal");
           console.log("Resultado: " + (report.acceptanceGate.passed ? "APROBADA" : "RECHAZADA") +
             "; tareas evaluadas: " + report.acceptanceGate.tasksEvaluated +
+            "; celdas tarea/idioma/variante: " + report.acceptanceGate.languageVariantCellsEvaluated +
             "; causas: " + report.acceptanceGate.failures.length);
           for (const failure of report.acceptanceGate.failures) console.log("- " + failure);
           console.log("");

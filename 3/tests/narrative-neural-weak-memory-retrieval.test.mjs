@@ -7,9 +7,9 @@ function example(workId,split,sequenceIndex,text,sequenceOffset=sequenceIndex*12
   return {
     id:"weak-memory-example-"+workId+"-"+sequenceIndex,task:"memory",text,label:"signal-absent",
     language:"es",variant:"es-ES",
-    provenance:{origin:"external-corpus",sourceId:"weak-memory-generator-fixture",workId,
-      canonicalWorkId:"canonical-"+workId,release:"fixture-release",licenseId:"CC0",
-      rightsVerified:true,rightsEvidenceUrl:"https://example.invalid/rights",sequenceOrderKnown:true,
+    provenance:{origin:"project-original",sourceId:"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",workId,
+      release:"DATA-77-1940",licenseId:"project-created-internal",
+      rightsVerified:true,sequenceOrderKnown:true,
       purpose,split},
     continuity:{continuityId:workId,sequenceIndex,...(sequenceOffset===null?{}:{sequenceOffset})}
   };
@@ -30,7 +30,7 @@ test("weak memory generator emits one traceable lexical-anchor fact and a real d
   assert.deepEqual(result.report.answerableBySplit,{train:1,calibration:1,test:1});
   assert.deepEqual(result.report.unanswerableBySplit,{train:0,calibration:0,test:0});
   for(const record of result.records){
-    assert.equal(record.origin,"external-corpus");
+    assert.equal(record.origin,"project-original");
     assert.equal(record.annotation.status,"weak-label");
     assert.equal(record.annotation.ruleId,"ordered-paragraph-idf-anchor-with-split-matched-distractor-v7");
     assert.equal(record.annotation.reviewerReferences.length,0);
@@ -55,7 +55,7 @@ test("weak memory generator marks no-answer queries and skips ambiguous lexical 
     example("ambiguous-work","calibration",0,"Mara esconde la llave de plata en su caja antigua.",128),
     example("ambiguous-work","calibration",1,"Mara recuerda la llave y la caja antigua cuando regresa.",0)
   ];
-  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords([...noAnswer,...ambiguous]);
+  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords([...noAnswer,...ambiguous],{allowProjectOriginalWeakLabels:true});
   assert.equal(result.records.length,1);
   assert.equal(result.records[0].answerable,false);
   assert.equal(result.records[0].fragments.filter(x=>x.candidate).length,2);
@@ -66,7 +66,7 @@ test("weak memory generator refuses ordered spans without per-work rights eviden
   const bad=example("bad-rights-work","train",0,"Mara guarda la llave de bronce.");
   bad.provenance.rightsVerified=false;
   assert.throws(()=>buildNarrativeNeuralWeakMemoryRetrievalRecords([bad]),
-    /derechos revisados y evidencia HTTPS/u);
+    /colección original del proyecto y derechos verificados/u);
 });
 
 
@@ -182,7 +182,7 @@ test("class-stratified sampling does not let early no-answer works crowd out lat
     );
   }
   const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples,{
-    maxQueriesPerSplit:{train:0,calibration:0,test:32}
+    allowProjectOriginalWeakLabels:true,maxQueriesPerSplit:{train:0,calibration:0,test:32}
   });
   assert.equal(result.records.length,20);
   assert.ok(result.records.some(record=>record.answerable===true));
@@ -218,4 +218,25 @@ test("weak memory generator keeps multi-anchor evidence and excludes distractors
   assert.ok(record.fragments.find(fragment=>fragment.answer));
   assert.ok(record.fragments.every(fragment=>fragment.sourceWorkId!=="distractor-two-anchor-work"));
   assert.equal(record.annotation.ruleId,"ordered-paragraph-idf-anchor-with-split-matched-distractor-v7");
+});
+
+
+test("weak memory generator uses verified offsets to query a later paragraph in the same chapter",()=>{
+  const workId="same-chapter-memory-work";
+  const examples=[
+    example(workId,"train",0,"Mara guarda la llave de bronce en el cajón cerrado.",0),
+    example(workId,"train",0,"Mara recuerda la llave de bronce al regresar.",128),
+    example("same-chapter-distractor","train",0,"El barco cruza el océano durante la noche.",0)
+  ];
+  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples,{allowProjectOriginalWeakLabels:true});
+  assert.equal(result.records.length,1);
+  assert.equal(result.records[0].answerable,true);
+  assert.equal(result.records[0].query.sequenceIndex,1);
+  assert.equal(result.records[0].fragments[0].sequenceIndex,0);
+});
+test("weak memory generator fails closed for external corpus even when rights metadata is supplied",()=>{
+  const blocked=example("blocked-external-work","train",0,"Mara guarda la llave de bronce.");
+  blocked.provenance.origin="external-corpus";
+  assert.throws(()=>buildNarrativeNeuralWeakMemoryRetrievalRecords([blocked],{allowProjectOriginalWeakLabels:true}),
+    /corpus externos están bloqueados por la política vigente/u);
 });

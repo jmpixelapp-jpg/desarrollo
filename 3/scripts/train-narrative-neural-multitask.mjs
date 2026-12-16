@@ -120,6 +120,11 @@ const modelEvaluationLanguages=new Set(evaluationSupported.map(x=>x.language));
 const modelEvaluationVariants=new Set(evaluationSupported.map(x=>x.variant));
 const targetLanguages=Object.keys(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE);
 const targetVariantTags=[...new Set(Object.values(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE).flat())].sort();
+const targetLanguageVariantPairs=new Set(Object.entries(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE)
+  .flatMap(([language,variants])=>variants.map(variant=>language+"/"+variant)));
+const observedLanguageVariantPairs=rows=>new Set(rows.map(example=>example.language+"/"+example.variant));
+const missingLanguageVariantPairs=rows=>[...targetLanguageVariantPairs]
+  .filter(pair=>!observedLanguageVariantPairs(rows).has(pair)).sort();
 const externalLanguageVariantCounts=externalExamples.reduce((counts,example)=>{
   const key=example.language+"/"+example.variant;
   counts[key]=(counts[key]??0)+1;
@@ -142,10 +147,19 @@ for(const example of externalExamples){
   }
 }
 const missingTrainingVariants=targetVariantTags.filter(tag=>!trainingVariants.has(tag));
-if(targetLanguages.length!==30||targetVariantTags.length!==97)throw new Error("El catálogo objetivo debe conservar 30 idiomas y 97 tags.");
-if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.size!==30||
-  calibrationVariants.size!==97||evaluationLanguages.size!==30||evaluationVariants.size!==97){
-  throw new Error("DATA-77 no acredita cobertura train/calibration/test de 30 idiomas y 97 tags.");
+const missingTrainingPairs=missingLanguageVariantPairs(training);
+const missingCalibrationPairs=missingLanguageVariantPairs(calibration);
+const missingEvaluationPairs=missingLanguageVariantPairs(evaluation);
+if(targetLanguages.length!==30||targetVariantTags.length!==97||targetLanguageVariantPairs.size!==97)
+  throw new Error("El catálogo objetivo debe conservar 30 idiomas, 97 tags y 97 pares idioma-variante exactos.");
+if(trainingLanguages.size!==30||trainingVariants.size!==97||calibrationLanguages.size!==30||
+  calibrationVariants.size!==97||evaluationLanguages.size!==30||evaluationVariants.size!==97||
+  missingTrainingPairs.length||missingCalibrationPairs.length||missingEvaluationPairs.length){
+  const summarize=items=>items.length?items.slice(0,12).join(", ")+(items.length>12?" …":""):"ninguno";
+  throw new Error("DATA-77 no acredita cobertura exacta de 30 idiomas y 97 pares en train/calibration/test. " +
+    "Faltantes train: "+summarize(missingTrainingPairs)+". " +
+    "Faltantes calibration: "+summarize(missingCalibrationPairs)+". " +
+    "Faltantes test: "+summarize(missingEvaluationPairs)+".");
 }
 // DATA-77 consists of independent writings. Only compare history strategies
 // when the admitted training partition actually contains prior continuity spans.

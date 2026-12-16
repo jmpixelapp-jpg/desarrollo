@@ -64,6 +64,9 @@ test("standalone IndicCorpV2 command is wired and its runner parses", async () =
   assert.doesNotMatch(runnerSource, /resumableCheckpointsEnabled: true/u);
   assert.match(runnerSource, /training\.completedEpochs !== 3/u);
   assert.match(runnerSource, /training\.resumedFromEpoch/u);
+  assert.match(runnerSource, /training\.resumedFromEpoch >= training\.completedEpochs/u);
+  assert.match(runnerSource, /epochsTrainedThisRun: report\.subwordNeuralModel\.training\.completedEpochs/u);
+  assert.match(runnerSource, /epochsTrainedThisRun: report\.subwordTransformer\.training\.completedEpochs/u);
   assert.match(runnerSource, /training\.checkpointFingerprint/u);
   assert.match(runnerSource, /samplesByLanguageAndSource: report\.subwordNeuralModel\.training\.samplesByLanguageAndSource/u);
   assert.match(runnerSource, /samplesByLanguageAndSource: report\.subwordTransformer\.training\.samplesByLanguageAndSource/u);

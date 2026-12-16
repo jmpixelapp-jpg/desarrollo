@@ -285,15 +285,24 @@ if(memoryTrainRecords.length>=2&&memoryTrainingPositiveQueries>0&&
    memoryDataset.records.some(record=>record.split==="calibration")&&
    memoryDataset.records.some(record=>record.split==="test")){
   for(const positiveClassWeight of memoryPositiveClassWeightCandidates){
-    const trainedCandidate=trainNarrativeNeuralJointMemory(engine,memoryDataset.records,{
-      allowWeakLabels:true,
-      retrieval:{epochs:memoryTrainingConfig.epochs,learningRate:memoryTrainingConfig.retrievalLearningRate,seed:memoryTrainingConfig.seed,allowWeakLabels:true},
-      encoder:{learningRate:memoryTrainingConfig.encoderLearningRate,gradientClipNorm:memoryTrainingConfig.gradientClipNorm,
-        bpttTokens:memoryTrainingConfig.bpttTokens,positiveClassWeight,allowWeakLabels:true}
-    });
+    let trainedCandidate;
+    try{
+      trainedCandidate=trainNarrativeNeuralJointMemory(engine,memoryDataset.records,{
+        allowWeakLabels:true,
+        retrieval:{epochs:memoryTrainingConfig.epochs,learningRate:memoryTrainingConfig.retrievalLearningRate,seed:memoryTrainingConfig.seed,allowWeakLabels:true},
+        encoder:{learningRate:memoryTrainingConfig.encoderLearningRate,gradientClipNorm:memoryTrainingConfig.gradientClipNorm,
+          bpttTokens:memoryTrainingConfig.bpttTokens,positiveClassWeight,
+          maxEstimatedMultiplyAccumulateOperations:memoryOperationsPerCandidate,allowWeakLabels:true}
+      });
+    }catch(error){
+      if(String(error?.message??error).includes("COMPRENSION30_MEMORY_COMPUTE_BUDGET_EXCEEDED")){
+        memoryTrainingSkipReason=String(error.message);
+        break;
+      }
+      throw error;
+    }
     memoryTrainingCandidates.push({positiveClassWeight,...trainedCandidate});
-  }
-}
+  }}
 const memoryTrainingCandidatesByCalibration=[...memoryTrainingCandidates].sort((a,b)=>
   b.report.calibration.balancedAccuracy-a.report.calibration.balancedAccuracy ||
   b.report.calibration.answerableRecall-a.report.calibration.answerableRecall ||
@@ -309,6 +318,10 @@ const memoryAdapterComputeBudget=Object.freeze({
   })),
   totalEstimatedMultiplyAccumulateOperations:memoryTrainingCandidates.reduce((sum,candidate)=>
     sum+candidate.report.encoderUpdate.estimatedMultiplyAccumulateOperations,0),
+  skippedForComputeBudget:memoryTrainingSkipReason!==null,
+  skipReason:memoryTrainingSkipReason,
+  perCandidateOperationAllowance:memoryOperationsPerCandidate,
+  primaryTrainingEstimatedOperations,
   includesPrimaryMultitaskTraining:false,
   hardwareInstructionCount:false
 });
@@ -368,7 +381,8 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
   testMetricsUsedForSelection:memoryTraining.report.testMetricsUsedForSelection,
   pairedTestDelta:memoryTraining.report.pairedTestDelta
 }):Object.freeze({
-  ...memoryDataset.report,status:"not-applicable-insufficient-positive-train-memory-queries",runtimeArtifactCompatibility:false,
+  ...memoryDataset.report,status:memoryTrainingSkipReason?"skipped-compute-budget":"not-applicable-insufficient-positive-train-memory-queries",
+  computeBudgetSkipReason:memoryTrainingSkipReason,runtimeArtifactCompatibility:false,
   trainingPositiveQueries:memoryTrainingPositiveQueries,
   trainingUnanswerableQueries:memoryTrainingUnanswerableQueries,
   trainingPairExamples:memoryTrainingPairExamples,
@@ -530,6 +544,8 @@ const report={
   calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
   trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*Math.max(0,totalCandidateEpochs-selected.config.epochs),
     memoryAdapterEstimatedOperations:memoryAdapterComputeBudget.totalEstimatedMultiplyAccumulateOperations,
+    memoryAdapterSkippedForComputeBudget:memoryAdapterComputeBudget.skippedForComputeBudget,
+    memoryAdapterSkipReason:memoryAdapterComputeBudget.skipReason,
     combinedEstimatedOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs+
       trainingForModel.length*selected.config.maxTokens*16*(24+16)*Math.max(0,totalCandidateEpochs-selected.config.epochs)+
       memoryAdapterComputeBudget.totalEstimatedMultiplyAccumulateOperations,

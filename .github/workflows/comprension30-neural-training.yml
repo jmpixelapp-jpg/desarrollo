@@ -66,21 +66,21 @@ jobs:
           COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-private
         run: node 3/scripts/train-narrative-neural-multitask.mjs
       - name: Verify training provenance and publish only aggregate metrics
+        id: verify
         if: ${{ always() && steps.train.outcome != 'skipped' }}
         shell: bash
         run: |
           node --input-type=module - "$RUNNER_TEMP/comprension30-private/comprension30-neural-training-report.json" <<'NODE' >> "$GITHUB_STEP_SUMMARY"
-          import { readFileSync } from "node:fs";
+          import { readFileSync, appendFileSync } from "node:fs";
           const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
           const expectedContextStrategies = report.continuityExamplesWithPrior > 0
             ? ["recent-tail-v1", "global-plus-recent-v2"] : ["recent-tail-v1"];
           if (report.schemaVersion !== "2.5.0" || report.documentsRead !== 1940 ||
-              !report.acceptanceGate || report.acceptanceGate.passed !== true ||
-              !Array.isArray(report.acceptanceGate.failures) || report.acceptanceGate.failures.length !== 0 ||
+              !report.acceptanceGate || typeof report.acceptanceGate.passed !== "boolean" ||
+              !Array.isArray(report.acceptanceGate.failures) ||
               report.acceptanceGate.tasksEvaluated !== 8 ||
               !Number.isSafeInteger(report.acceptanceGate.languageVariantCellsEvaluated) ||
-              report.acceptanceGate.languageVariantCellsEvaluated !== 776 ||
-              report.acceptanceGate.languageVariantCellsEvaluated !== Object.keys(report.evaluationByTaskLanguageVariantWeakLabels ?? {}).length ||
+              Object.keys(report.evaluationByTaskLanguageVariantWeakLabels ?? {}).length !== 776 ||
               report.trainingExamples <= 0 ||
               report.calibrationExamples <= 0 || report.evaluationExamples <= 0 ||
               report.externalExamples !== 0 || report.goldEvaluation !== false ||
@@ -188,6 +188,12 @@ jobs:
             "; celdas tarea/idioma/variante: " + report.acceptanceGate.languageVariantCellsEvaluated +
             "; causas: " + report.acceptanceGate.failures.length);
           for (const failure of report.acceptanceGate.failures) console.log("- " + failure);
+          const acceptancePassed = report.acceptanceGate.passed === true &&
+            report.acceptanceGate.tasksEvaluated === 8 &&
+            report.acceptanceGate.languageVariantCellsEvaluated === 776 &&
+            report.acceptanceGate.failures.length === 0;
+          appendFileSync(process.env.GITHUB_OUTPUT,
+            "acceptance_passed=" + acceptancePassed + "\\n");
           console.log("");
           console.log("## COMPRENSIÓN-30 — entrenamiento propio DATA-77");
           console.log("");
@@ -257,9 +263,10 @@ jobs:
         if: ${{ always() }}
         env:
           TRAIN_OUTCOME: ${{ steps.train.outcome }}
+          ACCEPTANCE_PASSED: ${{ steps.verify.outputs.acceptance_passed }}
         run: |
-          if [[ "$TRAIN_OUTCOME" != "success" ]]; then
-            echo "::error::Entrenamiento o compuerta de aceptación neuronal no superados."
+          if [[ "$TRAIN_OUTCOME" != "success" || "$ACCEPTANCE_PASSED" != "true" ]]; then
+            echo "::error::Entrenamiento, procedencia o compuerta de aceptación neuronal no superados."
             exit 1
           fi
       - name: Remove private model checkpoint and report

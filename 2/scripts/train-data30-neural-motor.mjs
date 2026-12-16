@@ -248,7 +248,10 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
  const testSplitFingerprint=sha256(JSON.stringify(testDocs.map(d=>({documentId:d.documentId,language:d.language,variant:d.variant,textSha256:sha256(d.text)})).sort((a,b)=>a.documentId.localeCompare(b.documentId))));
  const report={schemaVersion:"1.0.0",runId:"DATA30-OWNED-CORPUS-NEURAL-MOTOR-BASELINE",createdAt:new Date().toISOString(),
   evaluationIdentity:{testSplitFingerprint,method:"sha256 of sorted held-out document IDs, exact locale tags and normalized text hashes",testDocuments:testDocs.length},
-  status:"experimental-trained-owned-original-corpus-only",architectureScope:"DATA-30 standalone; no Area 3 runtime or external text bridge",
+  status:admittedExternalTraining.length
+   ?"experimental-trained-owned-original-corpus-plus-approved-external-train-only"
+   :"experimental-trained-owned-original-corpus-only",
+  architectureScope:"DATA-30 standalone; no Area 3 runtime or external text bridge",
   sourceData:{datasetId:DATASET_ID,documentCount:source.length,authorshipClass:AUTHORSHIP_CLASS,humanAuthored:false,thirdPartyContentUsed:false,translationSourceCount:0,goldStatus:"not-gold"},
   trainingPolicy:{trainingSources:[DATASET_ID,...(admittedExternalTraining.length?[INDICCORP_V2_SOURCE_ID]:[])],
    externalSourcesUsed:admittedExternalTraining.length?[INDICCORP_V2_SOURCE_ID]:[],

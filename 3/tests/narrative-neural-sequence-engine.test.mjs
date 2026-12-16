@@ -777,6 +777,31 @@ test("re-trains all eight classification heads after recurrent memory adaptation
   assert.equal(memoryReset.report.epochsByTask.character,2);
   assert.deepEqual(memoryReset.report.reinitializedTasks,["memory"]);
 });
+test("classification-head refresh can preserve seven heads exactly while training memory only",()=>{
+  const base=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:8861
+  });
+  const adapted=base.trainMemoryPairAdapter([
+    {text:"Mara guarda la llave de bronce.",language:"es",variant:"es-ES",answer:true},
+    {text:"El barco cruza el océano.",language:"es",variant:"es-ES",answer:false}
+  ],{epochs:1,bpttTokens:16,seed:8862});
+  const before=adapted.engine.exportArtifact().heads;
+  const refreshed=adapted.engine.retrainClassificationHeads(train,{
+    allowSyntheticTestData:true,epochs:2,seed:8863,resetTasks:["memory"],
+    skipTasks:["character","event","dialogue","reference","temporal","causal","coherence"],
+    epochsByTask:{memory:2}
+  });
+  const after=refreshed.engine.exportArtifact().heads;
+  for(const task of ["character","event","dialogue","reference","temporal","causal","coherence"]){
+    assert.deepEqual(after[task],before[task],task+" head must remain unchanged");
+    assert.equal(refreshed.report.epochsByTask[task],0);
+  }
+  assert.equal(refreshed.report.skippedTasks.length,7);
+  assert.equal(refreshed.report.epochsByTask.memory,2);
+  assert.deepEqual(refreshed.report.reinitializedTasks,["memory"]);
+  assert.equal(refreshed.engine.classificationHeadsCompatible,true);
+});
+
 test("classification-head refresh records every newly admitted training work",()=>{
   const base=NarrativeNeuralSequenceEngine.train(train,{
     allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:8841

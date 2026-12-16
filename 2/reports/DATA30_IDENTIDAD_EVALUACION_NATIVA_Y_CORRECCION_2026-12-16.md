@@ -223,3 +223,10 @@ Se detectó una brecha en la puerta de integridad: el validador conciliaba los c
 Se encontró que `assertData30NativeOptimizerCoverage` filtraba los contadores inválidos antes de comparar las claves. Esto hacía que entradas extra con valor cero o negativo desaparecieran del análisis en lugar de invalidar el recibo. Ahora ambos mapas (`samplesByLanguage` y `samplesByLocale`) deben ser objetos válidos y cada clave debe tener un entero seguro estrictamente positivo; no se descartan silenciosamente valores inválidos. Se añadieron regresiones para locale extra con cero, idioma con cero y mapa de locales de tipo incorrecto.
 
 Este endurecimiento no cambia los datos de entrenamiento ni afirma mejor calidad lingüística; impide que un recibo malformado sea aceptado como cobertura válida. Pendiente de CI sobre el HEAD actualizado de PR #915. Cambios exclusivamente dentro de `2/`.
+
+
+## Conciliación aritmética idioma/variante del recibo BPE — 2026-12-16
+
+Se endureció `assertData30NativeOptimizerCoverage`: además de exigir presencia exacta de los 30 idiomas y 97 locales con conteos positivos, ahora suma los documentos consumidos por variante y exige que el resultado coincida exactamente con `samplesByLanguage`. También exige que la suma de `samplesByLocale` coincida con `training.samples`. Esto evita aceptar recibos cuyos mapas tienen todas las claves esperadas, pero declaran cantidades contradictorias entre niveles.
+
+Se añadieron pruebas negativas para totales por idioma alterados y total general que no coincide con los locales. La validación se aplica a MLP y Transformer en la ejecución nativa antes de evaluar y guardar el informe. Pendiente de CI del HEAD actualizado; no se afirma todavía entrenamiento público real ni comprensión.

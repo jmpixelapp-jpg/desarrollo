@@ -8,8 +8,10 @@ import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  DEFAULT_PRIVATE_ROOT,
   fetchWikisourceResponse,
-  prepareWikisourceTrainingCorpus
+  prepareWikisourceTrainingCorpus,
+  resolveWikisourcePrivateOutputRoot
 } from "./prepare-wikisource-training-corpus.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
@@ -208,6 +210,7 @@ export function expectedLanguageCounts(manifest) {
 export async function runWikisourcePinnedPublicSeed({
   manifestPath = DEFAULT_MANIFEST,
   reportPath = DEFAULT_REPORT,
+  outputRoot = DEFAULT_PRIVATE_ROOT,
   curlImpl = defaultCurl,
   prepareImpl = prepareWikisourceTrainingCorpus,
   catalogLoader = loadArea2SourceCorpusTargetCatalog,
@@ -219,6 +222,7 @@ export async function runWikisourcePinnedPublicSeed({
     typeof sleepImpl === "function" && typeof progress === "function" &&
     Number.isSafeInteger(delayMs) && delayMs >= 0 && delayMs <= 10_000,
     "dependencias de ejecución o delay inválidos.");
+  const privateOutputRoot = resolveWikisourcePrivateOutputRoot(outputRoot, resolve(HERE, "../.."));
   const manifestText = await readFile(manifestPath, "utf8");
   const manifest = validateWikisourceSeedManifest(JSON.parse(manifestText));
   const snapshots = [];
@@ -288,6 +292,7 @@ export async function runWikisourcePinnedPublicSeed({
     minCodePoints: 120,
     delayMs: 0,
     maxPages: manifest.pages.length,
+    outputRoot: privateOutputRoot,
     catalog: await catalogLoader(),
     fetchImpl: createPinnedSnapshotFetch(snapshots)
   });
@@ -311,7 +316,7 @@ export async function runWikisourcePinnedPublicSeed({
     report,
     metadataSummary,
     expectedByLanguage,
-    privateTextPath: resolve(HERE, "../.private-training-corpus/wikimedia-wikisource", manifest.datasetVersion, "prepared-training.jsonl")
+    privateTextPath: resolve(privateOutputRoot, "wikimedia-wikisource", manifest.datasetVersion, "prepared-training.jsonl")
   };
 }
 

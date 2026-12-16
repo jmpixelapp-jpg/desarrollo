@@ -187,6 +187,7 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
       admittedDocuments: wikisourceAdmission.metadata.admittedDocuments,
       byLanguage: wikisourceAdmission.metadata.byLanguage,
       byVariant: wikisourceAdmission.metadata.byVariant,
+      textQualityStatusByAdmittedDocument: wikisourceAdmission.metadata.textQualityStatusByAdmittedDocument,
       duplicateTextRejected: wikisourceAdmission.metadata.duplicateTextRejected,
       split: "train-only",
       rawTextPublished: false

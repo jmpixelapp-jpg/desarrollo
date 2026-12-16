@@ -11,6 +11,34 @@ const EOS = 2;
 function assert(condition, message) {
   if (!condition) throw new TypeError(message);
 }
+
+/**
+ * Compute one global clipping factor for every Transformer gradient tensor.
+ * The returned scale is shared by all layers, preserving their relative
+ * directions; the helper never mutates parameters or gradient buffers.
+ */
+export function measureGlobalGradientClip(gradientArrays, maximumNorm = 1) {
+  assert(Array.isArray(gradientArrays) && gradientArrays.length > 0,
+    "Se requieren tensores de gradiente para clipping global.");
+  assert(Number.isFinite(maximumNorm) && maximumNorm > 0,
+    "El umbral de clipping global debe ser positivo y finito.");
+  let normSquared = 0;
+  for (const values of gradientArrays) {
+    assert(ArrayBuffer.isView(values) && !(values instanceof DataView),
+      "Cada gradiente global debe ser un arreglo numérico tipado.");
+    for (const value of values) {
+      assert(Number.isFinite(value), "El gradiente global del Transformer no es finito.");
+      normSquared += value * value;
+    }
+  }
+  const gradientNorm = Math.sqrt(normSquared);
+  assert(Number.isFinite(gradientNorm), "La norma global del gradiente del Transformer no es finita.");
+  return {
+    gradientNorm,
+    clipScale: Math.min(1, maximumNorm / Math.max(gradientNorm, 1e-12)),
+    clipped: gradientNorm > maximumNorm
+  };
+}
 function randomGenerator(seed) {
   let state = (seed >>> 0) || 1;
   const random = () => {
@@ -855,15 +883,9 @@ function transformerTrainStep(model, sample, learningRate) {
   const gradientArrays = [dX, dOutputWeights, dLogits, dFeedForwardOut,
     dFeedForwardOutBias, dFeedForwardIn, dFeedForwardBias,
     dQueryWeights, dKeyWeights, dValueWeights];
-  let gradientNormSquared = 0;
-  for (const values of gradientArrays) {
-    for (const value of values) gradientNormSquared += value * value;
-  }
-  const gradientNorm = Math.sqrt(gradientNormSquared);
-  assert(Number.isFinite(gradientNorm), "El gradiente global del Transformer no es finito.");
-  const clipScale = Number.isFinite(model.config.gradientClipNorm) && model.config.gradientClipNorm > 0
-    ? Math.min(1, model.config.gradientClipNorm / Math.max(gradientNorm, 1e-12))
-    : 1;
+  const { gradientNorm, clipScale } = measureGlobalGradientClip(
+    gradientArrays, model.config.gradientClipNorm
+  );
   const apply = (parameter, gradient) => {
     for (let i = 0; i < parameter.length; i += 1) {
       parameter[i] -= learningRate * gradient[i] * clipScale;

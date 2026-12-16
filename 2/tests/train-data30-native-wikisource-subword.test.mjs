@@ -54,7 +54,7 @@ test("native held-out fingerprint is stable, order-independent and sensitive to 
     documentId: "heldout-" + String(index).padStart(3, "0"),
     language: "lang-" + String(index % 30).padStart(2, "0"),
     variant: "variant-" + String(index % 97).padStart(3, "0"),
-    text: "Original held-out sample " + index + "。"
+    text: "Café held-out sample " + index + "。"
   }));
   const first = createData30NativeEvaluationIdentity(rows);
   const reversed = createData30NativeEvaluationIdentity([...rows].reverse());

@@ -37,9 +37,9 @@ function record(index,split){
       {fragmentId:"fact-key-"+index,text:"Mara guarda la llave de bronce en el cajón cerrado.",
         sequenceIndex:0,candidate:true,evidenceId:"evidence-key-"+index,answer:true},
       {fragmentId:"fact-road-"+index,text:"Luis camina por el sendero junto al río.",
-        sequenceIndex:1,candidate:true,evidenceId:"evidence-road-"+index,answer:false}
+        sequenceIndex:1,sequenceOffset:64,candidate:true,evidenceId:"evidence-road-"+index,answer:false}
     ],
-    query:{text:"¿Dónde guarda Mara la llave de bronce?",sequenceIndex:2}
+    query:{text:"¿Dónde guarda Mara la llave de bronce?",sequenceIndex:2,sourceSequenceIndex:1,sequenceOffset:128}
   };
 }
 test("joint retrieval training sends train-only fact/query gradients through recurrent BPTT and re-encodes",()=>{
@@ -331,4 +331,13 @@ test("joint memory training rejects future fragments, duplicate candidates and u
     retrieval:{epochs:2,allowSyntheticTestData:true},
     encoder:{bpttTokens:256,allowSyntheticTestData:true}
   }),/pareja exacta idioma\/variante/u);
+});
+
+test("joint memory validates source offsets for candidates in the query's same sequence",()=>{
+  const records=[...Array.from({length:8},(_,index)=>record(index,"train")),record(8,"calibration"),record(9,"test")];
+  records[0].fragments[1].sequenceOffset=160;
+  assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),records,{
+    retrieval:{epochs:2,allowSyntheticTestData:true},
+    encoder:{bpttTokens:256,allowSyntheticTestData:true}
+  }),/anteriores a la consulta según índice y offset/u);
 });

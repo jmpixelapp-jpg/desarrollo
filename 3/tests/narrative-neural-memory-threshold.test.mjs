@@ -40,3 +40,36 @@ test("memory threshold prioritizes balanced accuracy and breaks ties toward answ
   const threshold=selectNarrativeNeuralMemoryThreshold(rows);
   assert.ok(threshold>=0.7&&threshold<=0.8);
 });
+
+
+test("memory threshold resolves equal balanced-accuracy ties toward positive recall",()=>{
+  const rows=[
+    {probability:0.1,answer:true},
+    {probability:0.1,answer:false}
+  ];
+  // Threshold 0.1 predicts both positive (recall 1/0); threshold 0.5
+  // predicts both negative (recall 0/1). Balanced accuracy ties at 0.5.
+  assert.equal(selectNarrativeNeuralMemoryThreshold(rows),0.1);
+});
+
+test("memory threshold selection is deterministic and does not mutate calibration rows",()=>{
+  const rows=[
+    {probability:0.91,answer:true},
+    {probability:0.72,answer:true},
+    {probability:0.71,answer:false},
+    {probability:0.22,answer:false}
+  ];
+  const before=structuredClone(rows);
+  const first=selectNarrativeNeuralMemoryThreshold(rows);
+  const second=selectNarrativeNeuralMemoryThreshold(rows);
+  assert.equal(first,second);
+  assert.deepEqual(rows,before);
+});
+
+test("memory threshold rejects malformed rows instead of silently defaulting",()=>{
+  assert.throws(()=>selectNarrativeNeuralMemoryThreshold([null]),
+    /probabilidades de calibración/u);
+  assert.throws(()=>selectNarrativeNeuralMemoryThreshold([
+    {probability:0.8,answer:"yes"}
+  ]),/probabilidades de calibración/u);
+});

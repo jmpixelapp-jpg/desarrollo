@@ -96,7 +96,7 @@ export function diagnoseNarrativeNeuralTask(
   const positivePrecisionLower95=wilsonLowerBound(metrics.positiveTruePositive,metrics.positivePredicted);
   const balancedAccuracyStandardError=0.5*Math.sqrt(
     metrics.positiveRecall*(1-metrics.positiveRecall)/Math.max(1,metrics.positiveSupport)+
-    negativeRecall*(1-negativeRecall)/Math.max(1,negativeSupport)
+    negativeRecall*(1-negativeRecall)/Math.max(1,metrics.negativeSupport)
   );
   // Use a 99% one-sided normal lower bound for balanced accuracy, alongside
   // the conservative Wilson lower bound for precision. Bonferroni leaves

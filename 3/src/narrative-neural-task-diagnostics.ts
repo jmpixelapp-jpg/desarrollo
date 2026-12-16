@@ -1,6 +1,6 @@
 export interface NarrativeNeuralTaskDiagnosticMetrics {
   readonly examples:number;
-  readonly positiveSupport:number;
+  readonly positiveSupport:number;\n  readonly positiveTruePositive:number;\n  readonly positivePredicted:number;\n  readonly negativeSupport:number;\n  readonly negativeTruePositive:number;
   readonly positivePrevalence:number;
   readonly positivePrecision:number;
   readonly positiveRecall:number;
@@ -22,7 +22,7 @@ export interface NarrativeNeuralTaskDiagnostic {
   readonly positivePrecisionLower95:number;
   readonly balancedAccuracyLower95:number;
   readonly confidenceLevel:0.95;
-  readonly confidenceMethod:"wilson-positive-precision-and-99pct-normal-balanced-accuracy";
+  readonly confidenceMethod:"wilson-exact-confusion-counts-and-99pct-normal-balanced-accuracy";
   readonly positiveRecall:number;
   readonly positiveF1:number;
   readonly labelQuality:"weak-label";
@@ -66,24 +66,23 @@ export function diagnoseNarrativeNeuralTask(
     throw new TypeError("Las métricas de diagnóstico neuronal deben ser finitas y estar dentro de sus rangos.");
   }
   const expectedPrevalence=metrics.positiveSupport/metrics.examples;
-  const expectedLift=metrics.positivePrecision-metrics.positivePrevalence;
-  const expectedF1=metrics.positivePrecision+metrics.positiveRecall===0?0:
-    2*metrics.positivePrecision*metrics.positiveRecall/(metrics.positivePrecision+metrics.positiveRecall);
+  const expectedPrecision=metrics.positivePredicted===0?0:metrics.positiveTruePositive/metrics.positivePredicted;
+  const expectedRecall=metrics.positiveSupport===0?0:metrics.positiveTruePositive/metrics.positiveSupport;
+  const negativeRecall=metrics.negativeSupport===0?0:metrics.negativeTruePositive/metrics.negativeSupport;
+  const expectedBalancedAccuracy=(expectedRecall+negativeRecall)/2;
+  const expectedF1=expectedPrecision+expectedRecall===0?0:
+    2*expectedPrecision*expectedRecall/(expectedPrecision+expectedRecall);
+  const expectedLift=expectedPrecision-expectedPrevalence;
   if(Math.abs(metrics.positivePrevalence-expectedPrevalence)>TOLERANCE||
-    Math.abs(metrics.precisionLift-expectedLift)>TOLERANCE||
+    Math.abs(metrics.positivePrecision-expectedPrecision)>TOLERANCE||
+    Math.abs(metrics.positiveRecall-expectedRecall)>TOLERANCE||
     Math.abs(metrics.positiveF1-expectedF1)>TOLERANCE||
-    (metrics.positivePrecision===0&&metrics.positiveRecall>0)){
+    Math.abs(metrics.precisionLift-expectedLift)>TOLERANCE||
+    Math.abs(metrics.balancedAccuracy-expectedBalancedAccuracy)>TOLERANCE){
     throw new TypeError("Las métricas de diagnóstico neuronal son internamente inconsistentes.");
   }
 
-  const negativeRecall=2*metrics.balancedAccuracy-metrics.positiveRecall;
-  if(negativeRecall < -TOLERANCE||negativeRecall>1+TOLERANCE){
-    throw new TypeError("La exactitud balanceada no concuerda con la recuperación positiva.");
-  }
-  const truePositive=metrics.positiveSupport*metrics.positiveRecall;
-  const predictedPositive=metrics.positivePrecision>0?truePositive/metrics.positivePrecision:0;
-  const positivePrecisionLower95=wilsonLowerBound(truePositive,predictedPositive);
-  const negativeSupport=metrics.examples-metrics.positiveSupport;
+  const positivePrecisionLower95=wilsonLowerBound(metrics.positiveTruePositive,metrics.positivePredicted);
   const balancedAccuracyStandardError=0.5*Math.sqrt(
     metrics.positiveRecall*(1-metrics.positiveRecall)/Math.max(1,metrics.positiveSupport)+
     negativeRecall*(1-negativeRecall)/Math.max(1,negativeSupport)
@@ -109,7 +108,7 @@ export function diagnoseNarrativeNeuralTask(
     status,positiveSignalDetected,balancedAccuracyAboveChance,
     positivePrecisionLift:metrics.precisionLift,positivePrecisionLower95,
     balancedAccuracyLower95,confidenceLevel:0.95,
-    confidenceMethod:"wilson-positive-precision-and-99pct-normal-balanced-accuracy",
+    confidenceMethod:"wilson-exact-confusion-counts-and-99pct-normal-balanced-accuracy",
     positiveRecall:metrics.positiveRecall,positiveF1:metrics.positiveF1,
     labelQuality:"weak-label",humanGoldValidated:false,productionEligible:false,
     interpretation

@@ -26,6 +26,10 @@ function baseEncoder(){
     epochs:1,learningRate:0.01,seed:301214,gradientClipNorm:100
   });
 }
+function unanswerableRecord(index,split){
+  const source=record(index,split);
+  return {...source,fragments:source.fragments.map(fragment=>({...fragment,answer:false}))};
+}
 function record(index,split){
   const workId="joint-memory-"+split+"-work-"+index;
   return {
@@ -45,7 +49,7 @@ function record(index,split){
 test("joint retrieval training sends train-only fact/query gradients through recurrent BPTT and re-encodes",()=>{
   const records=[
     ...Array.from({length:8},(_,index)=>record(index,"train")),
-    record(8,"calibration"),record(9,"test")
+    record(8,"calibration"),unanswerableRecord(10,"calibration"),record(9,"test")
   ];
   const result=trainNarrativeNeuralJointMemory(baseEncoder(),records,{
     retrieval:{epochs:8,learningRate:0.005,seed:301214,allowSyntheticTestData:true},
@@ -62,11 +66,15 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.throws(()=>result.encoder.predict("memory","Mara recuerda la llave.",0),
     /Las cabezas de clasificación quedaron invalidadas/u);
   assert.equal(result.report.trainingQueries,8);
-  assert.equal(result.report.calibrationQueries,1);
+  assert.equal(result.report.calibrationQueries,2);
   assert.equal(result.report.testQueries,1);
   assert.equal(result.report.calibrationThresholdFit,true);
   assert.equal(result.report.calibrationMetricsAreInSample,true);
-  assert.equal(result.report.calibration.queries,1);
+  assert.equal(result.report.calibration.queries,2);
+  assert.equal(result.report.thresholdCalibration.minimumAnswerableRecall,0.5);
+  assert.equal(result.report.thresholdCalibration.fitOn,"calibration-only");
+  assert.ok(result.report.calibration.answerableRecall>=0.5,
+    "La calibración no debe sacrificar más de la mitad de las consultas con evidencia.");
   assert.ok(Number.isFinite(result.report.calibration.balancedAccuracy));
   assert.ok(Number.isFinite(result.report.baselineCalibration.balancedAccuracy));
   assert.equal(result.report.encoderUpdate.sequences,8);

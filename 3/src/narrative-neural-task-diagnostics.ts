@@ -1,6 +1,10 @@
 export interface NarrativeNeuralTaskDiagnosticMetrics {
   readonly examples:number;
-  readonly positiveSupport:number;\n  readonly positiveTruePositive:number;\n  readonly positivePredicted:number;\n  readonly negativeSupport:number;\n  readonly negativeTruePositive:number;
+  readonly positiveSupport:number;
+  readonly positiveTruePositive:number;
+  readonly positivePredicted:number;
+  readonly negativeSupport:number;
+  readonly negativeTruePositive:number;
   readonly positivePrevalence:number;
   readonly positivePrecision:number;
   readonly positiveRecall:number;

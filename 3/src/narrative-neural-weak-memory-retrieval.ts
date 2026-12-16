@@ -89,7 +89,7 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
       "El desplazamiento de secuencia debe ser un entero seguro no negativo.");
     invariant(typeof ex.language==="string"&&ex.language.length>0&&ex.language===ex.language.trim()&&
       typeof ex.variant==="string"&&ex.variant.length>0&&ex.variant===ex.variant.trim(),
-      "La identidad lingüística de memoria requiere idioma y variante canónicos.");
+      "La identidad lingüística de memoria requiere idioma y variante no vacíos y canónicos.");
     const p=ex.provenance as typeof ex.provenance & {sequenceOrderKnown?:boolean};
     if(ex.provenance.origin==="external-corpus"){
       invariant(ex.provenance.rightsVerified===true&&typeof ex.provenance.rightsEvidenceUrl==="string"&&

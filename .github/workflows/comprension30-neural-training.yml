@@ -207,6 +207,21 @@ jobs:
               report.memoryRetrieval.positiveClassWeightAblation.length !==
                 report.memoryRetrieval.trainingConfig.positiveClassWeightCandidates.length ||
               report.memoryRetrieval.positiveClassWeightAblation.filter(candidate=>candidate.selectedByCalibration).length !== 1 ||
+              report.memoryAdapterComputeBudget?.estimator !== "bptt-token-hidden-dimension-mac-v1" ||
+              report.memoryAdapterComputeBudget?.unit !== "estimated-multiply-accumulate-operations" ||
+              report.memoryAdapterComputeBudget?.candidateCount !== report.memoryRetrieval.positiveClassWeightAblation.length ||
+              report.memoryAdapterComputeBudget?.includesPrimaryMultitaskTraining !== false ||
+              report.memoryAdapterComputeBudget?.hardwareInstructionCount !== false ||
+              !Array.isArray(report.memoryAdapterComputeBudget?.candidateOperations) ||
+              report.memoryAdapterComputeBudget.candidateOperations.length !== report.memoryAdapterComputeBudget.candidateCount ||
+              report.memoryAdapterComputeBudget.candidateOperations.some((candidate,index) =>
+                candidate.positiveClassWeight !== report.memoryRetrieval.positiveClassWeightAblation[index].positiveClassWeight ||
+                !Number.isSafeInteger(candidate.estimatedMultiplyAccumulateOperations) ||
+                candidate.estimatedMultiplyAccumulateOperations <= 0) ||
+              !Number.isSafeInteger(report.memoryAdapterComputeBudget.totalEstimatedMultiplyAccumulateOperations) ||
+              report.memoryAdapterComputeBudget.totalEstimatedMultiplyAccumulateOperations !==
+                report.memoryAdapterComputeBudget.candidateOperations.reduce((sum,candidate)=>
+                  sum+candidate.estimatedMultiplyAccumulateOperations,0) ||
               report.memoryRetrieval.positiveClassWeightAblation.some((candidate,index) =>
                 candidate.positiveClassWeight !== report.memoryRetrieval.trainingConfig.positiveClassWeightCandidates[index] ||
                 !candidate.calibration || !candidate.test ||
@@ -337,6 +352,9 @@ jobs:
               (candidate.selectedByCalibration ? "sí" : "no") + " |");
           }
           console.log("Peso positivo seleccionado: " + report.memoryRetrieval.trainingConfig.positiveClassWeight);
+          console.log("Operaciones MAC estimadas del adaptador de memoria (todas las ablaciones): " +
+            report.memoryAdapterComputeBudget.totalEstimatedMultiplyAccumulateOperations);
+          console.log("Estimación algorítmica BPTT; excluye el entrenamiento multitarea principal y no equivale a instrucciones de hardware.");
           console.log("");
           console.log("Las métricas son concordancia con supervisión débil del proyecto; no son gold humano ni comprensión certificada.");
           NODE

@@ -169,6 +169,14 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
  const transformer=trainNeuralSubwordTransformer(tokenizer,train,{...opts.transformer,encodedDocuments:encodedTrainingDocuments,
   checkpointId:transformerEpochCheckpointId,resumeCheckpoint:store.load(transformerEpochCheckpointId),
   onEpochCheckpoint:checkpoint=>store.save(transformerEpochCheckpointId,checkpoint)});
+ invariant(transformer.training.gradientClipNorm===opts.transformer.gradientClipNorm&&
+  transformer.training.gradientNormByEpoch.length===transformer.training.completedEpochs&&
+  transformer.training.clippedStepsByEpoch.length===transformer.training.completedEpochs&&
+  transformer.training.gradientNormByEpoch.every(item=>Number.isFinite(item.mean)&&
+   Number.isFinite(item.maximum)&&item.maximum>=item.mean)&&
+  transformer.training.clippedStepsByEpoch.every(count=>Number.isSafeInteger(count)&&
+   count>=0&&count<=transformer.training.samples),
+  "Transformer gradient-clipping telemetry is incomplete or invalid.");
  const validationOptions={...opts.evaluation,encodedDocuments:encodedValidationDocuments};
  const testOptions={...opts.evaluation,encodedDocuments:encodedTestDocuments};
  const mlpVal=evaluateNeuralSubwordLanguageModel(tokenizer,mlp,validation,validationOptions),mlpTest=evaluateNeuralSubwordLanguageModel(tokenizer,mlp,testDocs,testOptions);
@@ -214,7 +222,12 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
   models:{
    subwordMlp:{format:mlp.format,version:mlp.version,architecture:mlp.architecture,training:mlp.training,validation:summarizeMetric(mlpVal),test:summarizeMetric(mlpTest),
     checkpoint:{file:"data30-subword-mlp.json",...mlpSaved}},
-   subwordTransformer:{format:transformer.format,version:transformer.version,architecture:transformer.architecture,training:transformer.training,
+   subwordTransformer:{format:transformer.format,version:transformer.version,architecture:transformer.architecture,
+    training:transformer.training,
+    gradientClipping:{maximumNorm:transformer.training.gradientClipNorm,
+     gradientNormByEpoch:transformer.training.gradientNormByEpoch,
+     clippedStepsByEpoch:transformer.training.clippedStepsByEpoch,
+     totalClippedSteps:transformer.training.clippedStepsByEpoch.reduce((sum,count)=>sum+count,0)},
     validation:summarizeMetric(trVal),test:summarizeMetric(trTest),
     testByLanguage:Object.fromEntries(Object.entries(byLang).map(([k,v])=>[k,summarizeMetric(v)])),
     testByVariant:Object.fromEntries(Object.entries(byVariant).map(([k,v])=>[k,summarizeMetric(v)])),

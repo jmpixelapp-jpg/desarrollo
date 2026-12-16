@@ -192,6 +192,21 @@ test("receipt integrity validates counters emitted by a real BPE Transformer opt
   assert.ok(model.training.samplesBySource["tatoeba-cc0"] > 0);
   assert.equal(Object.values(model.training.samplesByLocaleAndSource).reduce((sum, count) => sum + count, 0),
     model.training.samples);
+  assert.ok(model.training.samplesBySourceFamily["project-original"] > 0);
+  assert.ok(model.training.samplesBySourceFamily["licensed-external"] > 0);
+  assert.throws(() => assertData30NativeOptimizerReceiptIntegrity({
+    ...model, training: { ...model.training, samplesBySourceFamily: {
+      ...model.training.samplesBySourceFamily, "project-original": model.training.samplesBySourceFamily["project-original"] + 1
+    } }
+  }, rows, "Transformer family fixture"), /samplesBySourceFamily que no concilia/u);
+  assert.throws(() => assertData30NativeOptimizerReceiptIntegrity({
+    ...model, training: { ...model.training, samplesByLocaleAndSourceFamily: {
+      ...model.training.samplesByLocaleAndSourceFamily, "en/en|licensed-external": 1
+    } }
+  }, rows, "Transformer locale-family fixture"), /samplesByLocaleAndSourceFamily que no concilia/u);
+  assert.throws(() => assertData30NativeOptimizerReceiptIntegrity({
+    ...model, training: { ...model.training, samplesBySourceFamily: undefined }
+  }, rows, "Transformer incomplete-family fixture"), /recibo de familias de fuente incompleto/u);
 });
 test("Wikisource and Tatoeba training use the independent Area 2 BPE MLP and Transformer", () => {
   assert.equal(runner.includes("../../3/"), false);

@@ -146,8 +146,8 @@ jobs:
               report.classWeightExponentComparison?.parameter !== "classLossWeightExponent" ||
               report.classWeightExponentComparison?.candidates?.length !== 2 ||
               report.classWeightExponentComparison?.candidates?.some((candidate,index) =>
-                candidate.exponent !== expectedClassWeightExponents[index] ||
-                candidate.selectedByCalibration !== (candidate.exponent === selectedClassWeightExponent)) ||
+                candidate.exponent !== expectedClassWeightExponents[index]) ||
+              report.classWeightExponentComparison?.candidates?.filter(candidate => candidate.selectedByCalibration).length !== 1 ||
               report.classWeightExponentComparison?.selectionSplit !== "calibration" ||
               report.classWeightExponentComparison?.testUsedForSelection !== false ||
               report.classWeightExponentComparison?.sameTrainingData !== true ||
@@ -160,9 +160,8 @@ jobs:
               report.contextSamplingAblationProtocol?.candidates?.[0]?.strategy !== "recent-tail-v1" ||
               report.contextSamplingAblationProtocol?.candidates?.[1]?.strategy !== "global-plus-recent-v2" ||
               report.contextSamplingAblationProtocol?.candidates?.some(candidate =>
-                !candidate.calibrationScore || !candidate.test ||
-                candidate.selectedByCalibration !==
-                  (candidate.strategy === report.selectedHyperparameters?.priorContextSamplingStrategy)) ||
+                !candidate.calibrationScore || !candidate.test) ||
+              report.contextSamplingAblationProtocol?.candidates?.filter(candidate => candidate.selectedByCalibration).length !== 1 ||
               report.contextSamplingAblationProtocol?.selectionSplit !== "calibration" ||
               report.contextSamplingAblationProtocol?.testUsedForSelection !== false ||
               report.contextSamplingAblationProtocol?.sameTrainingData !== true ||

@@ -7,9 +7,8 @@ function example(workId,split,sequenceIndex,text,sequenceOffset=sequenceIndex*12
   return {
     id:"weak-memory-example-"+workId+"-"+sequenceIndex,task:"memory",text,label:"signal-absent",
     language:"es",variant:"es-ES",
-    provenance:{origin:"project-original",sourceId:"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",workId,
-      release:"DATA-77-1940",licenseId:"project-created-internal",
-      rightsVerified:true,sequenceOrderKnown:true,
+    provenance:{origin:"synthetic-test",sourceId:"synthetic-test:weak-memory-generator-fixture",workId,
+      release:"synthetic-fixture-v1",sequenceOrderKnown:true,
       purpose,split},
     continuity:{continuityId:workId,sequenceIndex,...(sequenceOffset===null?{}:{sequenceOffset})}
   };
@@ -24,14 +23,14 @@ test("weak memory generator emits one traceable lexical-anchor fact and a real d
       example(workId,split,1,"Mara recuerda la llave de bronce al volver a casa.",0)
     );
   }
-  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples,{allowProjectOriginalWeakLabels:true});
+  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples,{allowSyntheticTestFixtures:true});
   assert.equal(result.records.length,3);
   assert.deepEqual(result.report.generatedBySplit,{train:1,calibration:1,test:1});
   assert.deepEqual(result.report.answerableBySplit,{train:1,calibration:1,test:1});
   assert.deepEqual(result.report.unanswerableBySplit,{train:0,calibration:0,test:0});
   for(const record of result.records){
-    assert.equal(record.origin,"project-original");
-    assert.equal(record.annotation.status,"weak-label");
+    assert.equal(record.origin,"synthetic-test");
+    assert.equal(record.annotation.status,"synthetic-fixture");
     assert.equal(record.annotation.ruleId,"ordered-paragraph-idf-anchor-with-split-matched-distractor-v7");
     assert.equal(record.annotation.reviewerReferences.length,0);
     assert.equal(record.answerable,true);
@@ -55,7 +54,7 @@ test("weak memory generator marks no-answer queries and skips ambiguous lexical 
     example("ambiguous-work","calibration",0,"Mara esconde la llave de plata en su caja antigua.",128),
     example("ambiguous-work","calibration",1,"Mara recuerda la llave y la caja antigua cuando regresa.",0)
   ];
-  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords([...noAnswer,...ambiguous],{allowProjectOriginalWeakLabels:true});
+  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords([...noAnswer,...ambiguous],{allowSyntheticTestFixtures:true});
   assert.equal(result.records.length,1);
   assert.equal(result.records[0].answerable,false);
   assert.equal(result.records[0].fragments.filter(x=>x.candidate).length,2);
@@ -65,7 +64,7 @@ test("weak memory generator marks no-answer queries and skips ambiguous lexical 
 test("weak memory generator refuses ordered spans without per-work rights evidence",()=>{
   const bad=example("bad-rights-work","train",0,"Mara guarda la llave de bronce.");
   bad.provenance.rightsVerified=false;
-  assert.throws(()=>buildNarrativeNeuralWeakMemoryRetrievalRecords([bad],{allowProjectOriginalWeakLabels:true}),
+  assert.throws(()=>buildNarrativeNeuralWeakMemoryRetrievalRecords([bad],{allowSyntheticTestFixtures:true}),
     /colección original del proyecto y derechos verificados/u);
 });
 
@@ -77,7 +76,7 @@ test("weak memory generator preserves verified source order when intra-chapter o
     example(workId,"train",0,"El barco cruza el océano.",null),
     example(workId,"train",1,"Mara recuerda la llave de bronce.",null)
   ];
-  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples,{allowProjectOriginalWeakLabels:true});
+  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples,{allowSyntheticTestFixtures:true});
   assert.equal(result.records.length,1);
   assert.equal(result.records[0].answerable,true);
   assert.equal(result.records[0].query.sequenceIndex,2);
@@ -101,7 +100,7 @@ test("two-span works use a same-split cross-work distractor without leaking posi
     projectExample("cross-work-b","train",0,"El barco cruza el océano durante la noche.",0),
     projectExample("cross-work-b","train",1,"El violinista ensaya una melodía nueva.",128)
   ];
-  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples,{allowProjectOriginalWeakLabels:true});
+  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples,{allowSyntheticTestFixtures:true});
   assert.equal(result.records.length,2);
   const answerable=result.records.find(record=>record.answerable);
   const unanswerable=result.records.find(record=>!record.answerable);
@@ -124,7 +123,7 @@ test("project-original weak retrieval is opt-in, work-separated, rights-scoped a
     );
   }
   assert.equal(buildNarrativeNeuralWeakMemoryRetrievalRecords(examples).records.length,0);
-  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples,{allowProjectOriginalWeakLabels:true});
+  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples,{allowSyntheticTestFixtures:true});
   assert.equal(result.records.length,3);
   for(const record of result.records){
     assert.equal(record.origin,"project-original");
@@ -150,7 +149,7 @@ test("deduplicates task-labeled paragraphs before generating one ordered memory 
     ...projectExample(workId,"train",sequenceIndex,text,sequenceIndex*128),
     id:"multi-task-"+task+"-"+sequenceIndex,task
   })));
-  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples,{allowProjectOriginalWeakLabels:true});
+  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples,{allowSyntheticTestFixtures:true});
   assert.equal(result.records.length,1);
   assert.equal(result.records[0].answerable,true);
   assert.equal(result.records[0].fragments.length,2);
@@ -159,7 +158,7 @@ test("deduplicates task-labeled paragraphs before generating one ordered memory 
 test("project-original weak retrieval rejects any noncanonical or unverified internal source",()=>{
   const bad=projectExample("bad-project-memory","train",0,"Mara guarda la llave de bronce.");
   bad.provenance.licenseId="CC-BY-SA";
-  assert.throws(()=>buildNarrativeNeuralWeakMemoryRetrievalRecords([bad],{allowProjectOriginalWeakLabels:true}),
+  assert.throws(()=>buildNarrativeNeuralWeakMemoryRetrievalRecords([bad],{allowSyntheticTestFixtures:true}),
     /colección original del proyecto/u);
 });
 
@@ -182,7 +181,7 @@ test("class-stratified sampling does not let early no-answer works crowd out lat
     );
   }
   const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples,{
-    allowProjectOriginalWeakLabels:true,maxQueriesPerSplit:{train:0,calibration:0,test:32}
+    allowSyntheticTestFixtures:true,maxQueriesPerSplit:{train:0,calibration:0,test:32}
   });
   assert.equal(result.records.length,20);
   assert.ok(result.records.some(record=>record.answerable===true));
@@ -198,7 +197,7 @@ test("weak memory generator abstains when a two-span query shares only one lexic
     example("single-anchor-work","train",1,"Mara regresa antes del anochecer.",128),
     example("single-anchor-distractor","train",0,"El barco permanece junto al faro.",0)
   ];
-  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples,{allowProjectOriginalWeakLabels:true});
+  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples,{allowSyntheticTestFixtures:true});
   assert.equal(result.records.length,0);
   assert.equal(result.report.ambiguousQueries,1);
   assert.equal(result.report.generatedBySplit.train,0);
@@ -211,7 +210,7 @@ test("weak memory generator keeps multi-anchor evidence and excludes distractors
     example("distractor-two-anchor-work","train",0,"Mara encuentra una llave de plata.",0),
     example("distractor-clean-work","train",0,"El barco cruza el océano.",0)
   ];
-  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples,{allowProjectOriginalWeakLabels:true});
+  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples,{allowSyntheticTestFixtures:true});
   const record=result.records.find(item=>item.workId==="multi-anchor-work");
   assert.ok(record);
   assert.equal(record.answerable,true);
@@ -221,14 +220,14 @@ test("weak memory generator keeps multi-anchor evidence and excludes distractors
 });
 
 
-test("weak memory generator uses verified offsets to query a later paragraph in the same chapter",()=>{
+test("weak memory generator uses verified offsets to query a later span in the same sequence",()=>{
   const workId="same-chapter-memory-work";
   const examples=[
     example(workId,"train",0,"Mara guarda la llave de bronce en el cajón cerrado.",0),
     example(workId,"train",0,"Mara recuerda la llave de bronce al regresar.",128),
     example("same-chapter-distractor","train",0,"El barco cruza el océano durante la noche.",0)
   ];
-  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples,{allowProjectOriginalWeakLabels:true});
+  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples,{allowSyntheticTestFixtures:true});
   assert.equal(result.records.length,1);
   assert.equal(result.records[0].answerable,true);
   assert.equal(result.records[0].query.sequenceIndex,1);
@@ -237,11 +236,11 @@ test("weak memory generator uses verified offsets to query a later paragraph in 
 test("weak memory generator fails closed for external corpus even when rights metadata is supplied",()=>{
   const blocked=example("blocked-external-work","train",0,"Mara guarda la llave de bronce.");
   blocked.provenance.origin="external-corpus";
-  assert.throws(()=>buildNarrativeNeuralWeakMemoryRetrievalRecords([blocked],{allowProjectOriginalWeakLabels:true}),
+  assert.throws(()=>buildNarrativeNeuralWeakMemoryRetrievalRecords([blocked],{allowSyntheticTestFixtures:true}),
     /corpus externos están bloqueados por la política vigente/u);
 });
 
-test("weak memory query evidence identifiers remain unique for multiple paragraphs in one chapter",()=>{
+test("weak memory query evidence identifiers remain unique for multiple spans in one sequence",()=>{
   const workId="same-chapter-multiple-query-work";
   const examples=[
     example(workId,"train",0,"Mara guarda la llave de bronce en el sótano.",0),
@@ -249,17 +248,17 @@ test("weak memory query evidence identifiers remain unique for multiple paragrap
     example(workId,"train",0,"Elena esconde el compás de plata tras la cortina.",256),
     example("same-chapter-multiple-distractor","train",0,"El barco cruza el océano durante la noche.",0)
   ];
-  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples,{allowProjectOriginalWeakLabels:true});
+  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples,{allowSyntheticTestFixtures:true});
   assert.equal(result.records.length,2);
   assert.equal(new Set(result.records.map(record=>record.queryId)).size,2);
   assert.equal(new Set(result.records.map(record=>record.annotation.queryEvidenceId)).size,2);
 });
 
-test("weak memory generator abstains when same-chapter source offsets are incomplete",()=>{
+test("weak memory generator abstains when same-sequence source offsets are incomplete",()=>{
   const workId="mixed-offset-memory-work";
   const first=example(workId,"train",0,"Mara guarda la llave de bronce.",0);
   const second=example(workId,"train",0,"Mara recuerda la llave de bronce.",null);
   const distractor=example("mixed-offset-distractor","train",0,"El barco cruza el océano.",0);
-  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords([first,second,distractor],{allowProjectOriginalWeakLabels:true});
+  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords([first,second,distractor],{allowSyntheticTestFixtures:true});
   assert.equal(result.records.length,0);
 });

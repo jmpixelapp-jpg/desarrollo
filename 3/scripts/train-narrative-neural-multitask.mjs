@@ -617,7 +617,8 @@ const report={
     "La aceptación mínima exige que cada cabeza supere el baseline de clase mayoritaria y recupere positivos; esta compuerta no equivale a gold humano."
   ]
 };
-const acceptanceGate=evaluateNarrativeNeuralWeakLabelQualityGate(report.evaluationByTaskWeakLabels);
+const acceptanceGate=evaluateNarrativeNeuralWeakLabelQualityGate(
+  report.evaluationByTaskWeakLabels,report.evaluationByTaskLanguageVariantWeakLabels);
 report.acceptanceGate=acceptanceGate;
 await mkdir(outputDir,{recursive:true,mode:privateArtifacts?0o700:0o755});
 const modelPath=join(outputDir,"comprension30-neural-model.json");

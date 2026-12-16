@@ -60,6 +60,7 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.equal(new Set(rows.map(x=>x.baseLanguage)).size,30);assert.equal(new Set(rows.map(x=>x.variantTag)).size,97);}
  const output=await mkdtemp(join(tmpdir(),"data30-neural-motor-test-baseline-"));
  const candidateOutput=await mkdtemp(join(tmpdir(),"data30-neural-motor-test-candidate-"));
+ const contextOutput=await mkdtemp(join(tmpdir(),"data30-neural-motor-test-context-"));
  try{const result=await runData30NeuralTraining({root:ROOT,documents,targetCatalog:targets,outputDirectory:output}),r=result.report;
   assert.equal(r.status,"experimental-trained-owned-original-corpus-only");assert.equal(r.sourceData.documentCount,1940);
   assert.match(r.evaluationIdentity.testSplitFingerprint,/^[a-f0-9]{64}$/u);
@@ -141,6 +142,39 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
    regressedLanguageTags:paired.byLanguage.worstRegressions,
    improvedVariants:paired.byVariant.improved,regressedVariants:paired.byVariant.regressed,
    regressedVariantTags:paired.byVariant.worstRegressions
+  }));
+  // Isolate context-window capacity from the already measured higher-sample candidate.
+  // The candidate keeps the exact training data, sample budget, epochs and seed;
+  // only contextLength changes from four to eight.
+  const contextCandidate=await runData30NeuralTraining({root:ROOT,documents,targetCatalog:targets,outputDirectory:contextOutput,
+   trainingOptions:{
+    mlp:{epochs:4,maxSamples:4800,perDocumentLimit:32,perLocaleSampleLimit:64,perLanguageSampleLimit:240,contextLength:8},
+    transformer:{epochs:4,maxSamples:4800,perDocumentLimit:32,perLocaleSampleLimit:64,perLanguageSampleLimit:240,contextLength:8}
+   }});
+  const contextPaired=compareData30NeuralRuns(candidate.report,contextCandidate.report);
+  assert.equal(contextPaired.sameHeldOutDocuments,true);
+  assert.equal(contextPaired.testSplitFingerprint,r.evaluationIdentity.testSplitFingerprint);
+  assert.equal(contextPaired.byLanguage.count,30);
+  assert.equal(contextPaired.byVariant.count,97);
+  assert.equal(contextCandidate.report.trainingConfiguration.contextLength,8);
+  assert.equal(candidate.report.trainingConfiguration.contextLength,4);
+  assert.equal(contextCandidate.report.models.subwordTransformer.training.samples,
+   candidate.report.models.subwordTransformer.training.samples);
+  console.log("DATA30_NEURAL_CONTEXT_COMPARISON "+JSON.stringify({
+   samples:contextCandidate.report.models.subwordTransformer.training.samples,
+   epochs:contextCandidate.report.models.subwordTransformer.training.completedEpochs,
+   baselineContextLength:candidate.report.trainingConfiguration.contextLength,
+   candidateContextLength:contextCandidate.report.trainingConfiguration.contextLength,
+   sameHeldOutDocuments:contextPaired.sameHeldOutDocuments,
+   baselineBitsPerByte:contextPaired.overall.baselineBitsPerByte,
+   candidateBitsPerByte:contextPaired.overall.candidateBitsPerByte,
+   deltaBitsPerByte:contextPaired.overall.deltaBitsPerByte,
+   improvedLanguages:contextPaired.byLanguage.improved,
+   regressedLanguages:contextPaired.byLanguage.regressed,
+   regressedLanguageTags:contextPaired.byLanguage.worstRegressions,
+   improvedVariants:contextPaired.byVariant.improved,
+   regressedVariants:contextPaired.byVariant.regressed,
+   regressedVariantTags:contextPaired.byVariant.worstRegressions
   }));
   console.log("DATA30_NEURAL_MOTOR_RUN "+JSON.stringify({sourceDocuments:r.sourceData.documentCount,
    trainDocuments:r.targetCoverage.train.documents,validationDocuments:r.targetCoverage.validation.documents,testDocuments:r.targetCoverage.test.documents,

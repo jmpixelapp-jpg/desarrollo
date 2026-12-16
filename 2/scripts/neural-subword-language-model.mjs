@@ -1018,8 +1018,12 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
         epochs: config.epochs,
         gradientClipNorm: config.gradientClipNorm,
         lossByEpoch: [...saved.training.lossByEpoch],
-        gradientNormByEpoch: [...(saved.training.gradientNormByEpoch ?? [])],
-        clippedStepsByEpoch: [...(saved.training.clippedStepsByEpoch ?? [])]
+        gradientNormByEpoch: Array.isArray(saved.training.gradientNormByEpoch)
+          ? [...saved.training.gradientNormByEpoch]
+          : Array(saved.training.lossByEpoch.length).fill(null),
+        clippedStepsByEpoch: Array.isArray(saved.training.clippedStepsByEpoch)
+          ? [...saved.training.clippedStepsByEpoch]
+          : Array(saved.training.lossByEpoch.length).fill(null)
       }
     };
     random.setState(checkpointOptions.resumeCheckpoint.randomState);

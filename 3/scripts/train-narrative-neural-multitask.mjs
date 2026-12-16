@@ -369,6 +369,7 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
   calibration:memoryTraining.report.calibration,
   pairedCalibrationDelta:memoryTraining.report.pairedCalibrationDelta,
   calibrationGate:memoryTraining.report.calibrationGate,
+  thresholdSelection:memoryTraining.report.thresholdSelection,
   baselineTest:memoryTraining.report.baselineTest,
   test:memoryTraining.report.test,
   pairedTestDelta:memoryTraining.report.pairedTestDelta

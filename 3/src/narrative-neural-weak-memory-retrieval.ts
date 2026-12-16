@@ -3,6 +3,7 @@ export interface NarrativeNeuralWeakMemoryFragment {
   readonly fragmentId: string;
   readonly text: string;
   readonly sequenceIndex: number;
+  readonly sequenceOffset?: number;
   readonly candidate: boolean;
   readonly evidenceId: string;
   readonly answer: boolean;

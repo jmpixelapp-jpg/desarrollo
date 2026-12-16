@@ -358,6 +358,8 @@ export function trainNarrativeNeuralJointMemory(
     calibration:Object.freeze({queries:calibration.length,...finalCalibrationMetrics,labelQuality,goldEvaluation:false}),
     baselineTest:Object.freeze({queries:test.length,negativeLogLikelihood:baselineLoss,...baselineQueryMetrics,labelQuality,goldEvaluation:false}),
     test:Object.freeze({queries:test.length,negativeLogLikelihood:finalLoss,...finalQueryMetrics,labelQuality,goldEvaluation:false}),
+    baselineTestByLanguageVariant,testByLanguageVariant,testLanguageVariantCoverage,
+    testMetricsUsedForSelection:false,
     pairedTestDelta:Object.freeze({
       negativeLogLikelihood:finalLoss-baselineLoss,
       queryAccuracy:finalQueryMetrics.queryAccuracy-baselineQueryMetrics.queryAccuracy,

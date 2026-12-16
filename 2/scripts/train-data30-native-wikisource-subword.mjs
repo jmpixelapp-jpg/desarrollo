@@ -121,11 +121,17 @@ export function assertData30NativeOptimizerCoverage(model, targets, modelName = 
   const expectedLanguages = [...targets.packages.keys()].sort();
   const expectedLocales = targets.targets
     .map(target => target.baseLanguage + "/" + target.languageTag).sort();
-  const positiveEntries = value => Object.entries(value ?? {})
-    .filter(([, count]) => Number.isSafeInteger(count) && count > 0)
-    .map(([key]) => key).sort();
-  const consumedLanguages = positiveEntries(model.training.samplesByLanguage);
-  const consumedLocales = positiveEntries(model.training.samplesByLocale);
+  const positiveEntries = (value, label) => {
+    invariant(value && typeof value === "object" && !Array.isArray(value),
+      modelName + " no incluye " + label + " como mapa válido.");
+    const entries = Object.entries(value);
+    invariant(entries.every(([key, count]) => typeof key === "string" && key.length > 0 &&
+      Number.isSafeInteger(count) && count > 0),
+    modelName + " contiene conteos no positivos o inválidos en " + label + ".");
+    return entries.map(([key]) => key).sort();
+  };
+  const consumedLanguages = positiveEntries(model.training.samplesByLanguage, "samplesByLanguage");
+  const consumedLocales = positiveEntries(model.training.samplesByLocale, "samplesByLocale");
   const missingLanguages = expectedLanguages.filter(language => !consumedLanguages.includes(language));
   const missingLocales = expectedLocales.filter(locale => !consumedLocales.includes(locale));
   const unexpectedLanguages = consumedLanguages.filter(language => !expectedLanguages.includes(language));

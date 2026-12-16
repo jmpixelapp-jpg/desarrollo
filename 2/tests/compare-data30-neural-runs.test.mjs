@@ -70,8 +70,10 @@ test("paired comparison admits licensed external train-only candidates without c
     sources:[{sourceId:"indiccorp-v2",documents:4500,license:"CC0-1.0",release:"pinned-commit"}]
   };
   candidate.optimizerConsumption={
-    mlp:{samples:120,samplesBySource:{"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":80,"indiccorp-v2":40}},
-    transformer:{samples:100,samplesBySource:{"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":60,"indiccorp-v2":40}}
+    mlp:{samples:120,samplesBySource:{"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":80,"indiccorp-v2":40},
+      samplesByLanguageAndSource:{"en|AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":40,"en|indiccorp-v2":20,"es|AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":40,"es|indiccorp-v2":20}},
+    transformer:{samples:100,samplesBySource:{"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":60,"indiccorp-v2":40},
+      samplesByLanguageAndSource:{"en|AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":30,"en|indiccorp-v2":20,"es|AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":30,"es|indiccorp-v2":20}}
   };
   const result=compareData30NeuralRuns(baseline,candidate);
   assert.equal(result.sameHeldOutDocuments,true);
@@ -81,6 +83,8 @@ test("paired comparison admits licensed external train-only candidates without c
   assert.equal(result.trainingComparison.candidateExternalSamplesConsumed.transformer["indiccorp-v2"],40);
   assert.equal(result.trainingComparison.candidateExternalSampleShareByModel.mlp["indiccorp-v2"],0.333333);
   assert.equal(result.trainingComparison.candidateExternalSampleShareByModel.transformer["indiccorp-v2"],0.4);
+  assert.equal(result.trainingComparison.candidateExternalSampleShareByLanguageAndModel.mlp.en["indiccorp-v2"],0.333333);
+  assert.equal(result.trainingComparison.candidateExternalSampleShareByLanguageAndModel.transformer.es["indiccorp-v2"],0.4);
 });
 test("paired comparison rejects external candidate without train-only provenance",()=>{
   const candidate=report(5.1);
@@ -149,8 +153,22 @@ test("paired comparison rejects an admitted external source with zero optimizer 
   candidate.status="experimental-trained-owned-original-corpus-plus-approved-external-train-only";
   candidate.trainingPolicy={externalSourcesUsed:["indiccorp-v2"],externalTrainingDocuments:4500};
   candidate.externalTrainingData={enabled:true,documents:4500,split:"train-only",evaluationUse:false,regionalVariantInference:false,sources:[{sourceId:"indiccorp-v2",documents:4500,license:"CC0-1.0",release:"pinned-commit"}]};
-  candidate.optimizerConsumption={mlp:{samples:120,samplesBySource:{"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":120}},transformer:{samples:100,samplesBySource:{"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":100}}};
+  candidate.optimizerConsumption={mlp:{samples:120,samplesBySource:{"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":120},samplesByLanguageAndSource:{"en|AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":120}},transformer:{samples:100,samplesBySource:{"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":100},samplesByLanguageAndSource:{"en|AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":100}}};
   assert.throws(()=>compareData30NeuralRuns(baseline,candidate),/not demonstrably consumed by MLP/u);
+});
+
+test("paired comparison rejects language-source receipts that do not reconcile with source totals",()=>{
+  const candidate=report(5.1);
+  candidate.status="experimental-trained-owned-original-corpus-plus-approved-external-train-only";
+  candidate.trainingPolicy={externalSourcesUsed:["indiccorp-v2"],externalTrainingDocuments:4500};
+  candidate.externalTrainingData={enabled:true,documents:4500,split:"train-only",evaluationUse:false,regionalVariantInference:false,sources:[{sourceId:"indiccorp-v2",documents:4500,license:"CC0-1.0",release:"pinned-commit"}]};
+  candidate.optimizerConsumption={
+    mlp:{samples:120,samplesBySource:{"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":80,"indiccorp-v2":40},
+      samplesByLanguageAndSource:{"en|AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":80,"en|indiccorp-v2":30}},
+    transformer:{samples:100,samplesBySource:{"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":60,"indiccorp-v2":40},
+      samplesByLanguageAndSource:{"en|AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":60,"en|indiccorp-v2":40}}
+  };
+  assert.throws(()=>compareData30NeuralRuns(report(5.4),candidate),/language-source receipt does not reconcile/u);
 });
 
 test("paired comparison rejects source-consumption totals that disagree with optimizer samples",()=>{
@@ -159,7 +177,7 @@ test("paired comparison rejects source-consumption totals that disagree with opt
   candidate.status="experimental-trained-owned-original-corpus-plus-approved-external-train-only";
   candidate.trainingPolicy={externalSourcesUsed:["indiccorp-v2"],externalTrainingDocuments:4500};
   candidate.externalTrainingData={enabled:true,documents:4500,split:"train-only",evaluationUse:false,regionalVariantInference:false,sources:[{sourceId:"indiccorp-v2",documents:4500,license:"CC0-1.0",release:"pinned-commit"}]};
-  candidate.optimizerConsumption={mlp:{samples:120,samplesBySource:{"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":80,"indiccorp-v2":30}},transformer:{samples:100,samplesBySource:{"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":60,"indiccorp-v2":40}}};
+  candidate.optimizerConsumption={mlp:{samples:120,samplesBySource:{"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":80,"indiccorp-v2":30},samplesByLanguageAndSource:{"en|AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":80,"en|indiccorp-v2":30}},transformer:{samples:100,samplesBySource:{"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":60,"indiccorp-v2":40},samplesByLanguageAndSource:{"en|AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":60,"en|indiccorp-v2":40}}};
   assert.throws(()=>compareData30NeuralRuns(baseline,candidate),/source-consumption receipt totals/u);
 });
 
@@ -170,8 +188,10 @@ test("paired comparison rejects undeclared optimizer source consumption",()=>{
   candidate.trainingPolicy={externalSourcesUsed:["indiccorp-v2"],externalTrainingDocuments:4500};
   candidate.externalTrainingData={enabled:true,documents:4500,split:"train-only",evaluationUse:false,regionalVariantInference:false,sources:[{sourceId:"indiccorp-v2",documents:4500,license:"CC0-1.0",release:"pinned-commit"}]};
   candidate.optimizerConsumption={
-    mlp:{samples:120,samplesBySource:{"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":70,"indiccorp-v2":40,"unreviewed-source":10}},
-    transformer:{samples:100,samplesBySource:{"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":60,"indiccorp-v2":40}}
+    mlp:{samples:120,samplesBySource:{"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":70,"indiccorp-v2":40,"unreviewed-source":10},
+      samplesByLanguageAndSource:{"en|AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":70,"en|indiccorp-v2":40,"en|unreviewed-source":10}},
+    transformer:{samples:100,samplesBySource:{"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":60,"indiccorp-v2":40},
+      samplesByLanguageAndSource:{"en|AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":60,"en|indiccorp-v2":40}}
   };
   assert.throws(()=>compareData30NeuralRuns(report(5.4),candidate),/undeclared or unapproved sources/u);
 });
@@ -182,8 +202,10 @@ test("paired comparison rejects unsafe integer overflow in source sample totals"
   candidate.trainingPolicy={externalSourcesUsed:["indiccorp-v2"],externalTrainingDocuments:4500};
   candidate.externalTrainingData={enabled:true,documents:4500,split:"train-only",evaluationUse:false,regionalVariantInference:false,sources:[{sourceId:"indiccorp-v2",documents:4500,license:"CC0-1.0",release:"pinned-commit"}]};
   candidate.optimizerConsumption={
-    mlp:{samples:Number.MAX_SAFE_INTEGER,samplesBySource:{"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":Number.MAX_SAFE_INTEGER-1,"indiccorp-v2":2}},
-    transformer:{samples:100,samplesBySource:{"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":60,"indiccorp-v2":40}}
+    mlp:{samples:Number.MAX_SAFE_INTEGER,samplesBySource:{"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":Number.MAX_SAFE_INTEGER-1,"indiccorp-v2":2},
+      samplesByLanguageAndSource:{"en|AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":Number.MAX_SAFE_INTEGER-1,"en|indiccorp-v2":2}},
+    transformer:{samples:100,samplesBySource:{"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":60,"indiccorp-v2":40},
+      samplesByLanguageAndSource:{"en|AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":60,"en|indiccorp-v2":40}}
   };
   assert.throws(()=>compareData30NeuralRuns(report(5.4),candidate),/unsafe .*source sample totals/u);
 });

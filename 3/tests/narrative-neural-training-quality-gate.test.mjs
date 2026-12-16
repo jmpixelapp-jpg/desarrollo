@@ -119,18 +119,24 @@ test("accepts the exact minimum 1.5x positive-precision enrichment boundary",()=
   assert.equal(result.passed,true);
 });
 
-function allTaskLanguageVariantCells(value) {
+function allTaskLanguageVariantCells() {
+  const value=metrics({
+    positiveTruePositive:4,
+    negativeTruePositive:4,
+    positiveSupport:5,
+    negativeSupport:5
+  });
   return Object.fromEntries(NARRATIVE_NEURAL_QUALITY_GATE_TASKS.flatMap(task=>
     ["es-ES","pt-BR"].map(pair=>[task+"/"+pair,value])));
 }
 
 test("requires every observed task and language-variant cell to pass the weak-label gate",()=>{
   const result=evaluateNarrativeNeuralWeakLabelQualityGate(
-    allTasks(metrics()),allTaskLanguageVariantCells(metrics()),["es-ES","pt-BR"]);
+    allTasks(metrics()),allTaskLanguageVariantCells(),["es-ES","pt-BR"]);
   assert.equal(result.passed,true);
   assert.equal(result.languageVariantCellsEvaluated,16);
-  const rows=allTaskLanguageVariantCells(metrics());
-  rows["memory/pt-BR"]=metrics({positiveTruePositive:0,negativeTruePositive:10});
+  const rows=allTaskLanguageVariantCells();
+  rows["memory/pt-BR"]=metrics({positiveTruePositive:0,negativeTruePositive:5,positiveSupport:5,negativeSupport:5});
   const failed=evaluateNarrativeNeuralWeakLabelQualityGate(allTasks(metrics()),rows,["es-ES","pt-BR"]);
   assert.equal(failed.passed,false);
   assert.ok(failed.failures.some(message=>message.startsWith("memory [pt-BR]: recall positivo cero")));
@@ -145,7 +151,7 @@ test("rejects malformed task-language-variant groups and empty cell coverage",()
 });
 
 test("rejects missing task-language-variant cells that do not partition aggregate examples",()=>{
-  const cells=allTaskLanguageVariantCells(metrics());
+  const cells=allTaskLanguageVariantCells();
   delete cells["coherence/pt-BR"];
   const result=evaluateNarrativeNeuralWeakLabelQualityGate(allTasks(metrics()),cells,["es-ES","pt-BR"]);
   assert.equal(result.passed,false);
@@ -153,7 +159,7 @@ test("rejects missing task-language-variant cells that do not partition aggregat
 });
 
 test("requires an explicit exact target-pair catalog and rejects missing or extra cells",()=>{
-  const rows=allTaskLanguageVariantCells(metrics());
+  const rows=allTaskLanguageVariantCells();
   const missingCatalog=evaluateNarrativeNeuralWeakLabelQualityGate(allTasks(metrics()),rows);
   assert.equal(missingCatalog.passed,false);
   assert.ok(missingCatalog.failures.some(message=>message.includes("catálogo esperado")));

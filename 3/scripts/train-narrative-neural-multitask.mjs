@@ -385,10 +385,11 @@ if(memorySelectedPairExamples!==298||
    memoryVariantCoverageTotal!==selectedMemoryTrainingRecords.length||
    selectedMemoryTrainingRecords.filter(record=>record.answerable).length!==120||
    selectedMemoryTrainingRecords.filter(record=>!record.answerable).length!==29||
-   sampledAnswerableRecords.some(record=>record.fragments.filter(fragment=>fragment.answer).length!==1||
-     record.fragments.filter(fragment=>!fragment.answer).length!==1)||
-   sampledUnanswerableRecords.some(record=>record.fragments.length!==2||record.fragments.some(fragment=>fragment.answer))||
-   selectedMemoryTrainingRecords.some(record=>record.fragments.length!==2)){
+   selectedMemoryTrainingRecords.some(record=>record.fragments.length!==2||
+     (record.answerable
+       ?record.fragments.filter(fragment=>fragment.answer).length!==1||
+        record.fragments.filter(fragment=>!fragment.answer).length!==1
+       :record.fragments.some(fragment=>fragment.answer)))){
   throw new Error("COMPRENSION30_MEMORY_BUDGET_SAMPLE_INVALID: cuotas, identidades, cobertura lingüística o pares positivos/negativos no válidos.");
 }
 const memorySelectedPositivePairExamples=selectedMemoryTrainingRecords.reduce((sum,record)=>

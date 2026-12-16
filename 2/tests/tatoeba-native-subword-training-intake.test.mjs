@@ -44,6 +44,7 @@ test("native DATA-30 intake rejects Tatoeba provenance, license, hash and inferr
     row => ({ ...row, sourceUrl: "https://example.org/sentence/" + row.sourceRecordId }),
     row => ({ ...row, license: "cc-by-4.0" }),
     row => ({ ...row, textSha256: "0".repeat(64) }),
+    row => ({ ...row, sourceDateModified: "2026-13-45 99:99:99" }),
     row => ({ ...row, languageTagWasExplicit: true, languageTag: "en-US" })
   ];
   for (const mutate of mutations) {

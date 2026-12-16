@@ -73,19 +73,23 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
   invariant(Array.isArray(examples),"Los ejemplos de memoria deben ser una lista.");
   invariant(options&&typeof options==="object"&&!Array.isArray(options),"Opciones de memoria inválidas.");
   const groups=new Map<string,WorkGroup>();
+  const inputIds=new Set<string>();
   for(let index=0;index<examples.length;index++){
     const ex=examples[index]!;
-    invariant(ex&&typeof ex==="object"&&typeof ex.text==="string"&&ex.text.trim().length>0&&ex.text.length<=16384,
+    invariant(ex&&typeof ex==="object"&&typeof ex.id==="string"&&ex.id.length>0&&ex.id===ex.id.trim()&&
+      typeof ex.text==="string"&&ex.text.trim().length>0&&ex.text.length<=16384,
       "Ejemplo de memoria vacío o inválido.");
+    invariant(!inputIds.has(ex.id),"ID de ejemplo de memoria duplicado: "+ex.id);
+    inputIds.add(ex.id);
     invariant(ex.provenance&&["train","calibration","test"].includes(ex.provenance.split),"Partición de memoria inválida.");
     invariant(ex.continuity&&ex.continuity.continuityId===ex.provenance.workId&&
       Number.isSafeInteger(ex.continuity.sequenceIndex)&&ex.continuity.sequenceIndex>=0,"La secuencia requiere continuidad y orden de obra verificados.");
     invariant(ex.continuity.sequenceOffset===undefined||
       (Number.isSafeInteger(ex.continuity.sequenceOffset)&&ex.continuity.sequenceOffset>=0),
       "El desplazamiento de secuencia debe ser un entero seguro no negativo.");
-    invariant(typeof ex.language==="string"&&ex.language.trim().length>0&&
-      typeof ex.variant==="string"&&ex.variant.trim().length>0,
-      "La identidad lingüística de memoria requiere idioma y variante no vacíos.");
+    invariant(typeof ex.language==="string"&&ex.language.length>0&&ex.language===ex.language.trim()&&
+      typeof ex.variant==="string"&&ex.variant.length>0&&ex.variant===ex.variant.trim(),
+      "La identidad lingüística de memoria requiere idioma y variante canónicos.");
     const p=ex.provenance as typeof ex.provenance & {sequenceOrderKnown?:boolean};
     if(ex.provenance.origin==="external-corpus"){
       invariant(ex.provenance.rightsVerified===true&&typeof ex.provenance.rightsEvidenceUrl==="string"&&
@@ -97,9 +101,13 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
         "La supervisión interna requiere la colección original del proyecto y derechos verificados.");
     }else throw new TypeError("El generador de memoria no admite datos sintéticos ni orígenes desconocidos.");
     invariant(p.sequenceOrderKnown!==false,"El orden de la secuencia no está verificado.");
-    invariant(typeof ex.provenance.sourceId==="string"&&ex.provenance.sourceId.trim().length>0&&
-      typeof ex.provenance.workId==="string"&&ex.provenance.workId.trim().length>0,
-      "La procedencia de la obra es incompleta.");
+    invariant(typeof ex.provenance.sourceId==="string"&&ex.provenance.sourceId.length>0&&
+      ex.provenance.sourceId===ex.provenance.sourceId.trim()&&
+      typeof ex.provenance.workId==="string"&&ex.provenance.workId.length>0&&
+      ex.provenance.workId===ex.provenance.workId.trim()&&
+      typeof ex.continuity.continuityId==="string"&&ex.continuity.continuityId.length>0&&
+      ex.continuity.continuityId===ex.continuity.continuityId.trim(),
+      "La procedencia e identidad de continuidad deben ser canónicas.");
     const key=stableTupleKey([ex.provenance.sourceId,ex.provenance.workId,ex.provenance.split,ex.language,ex.variant]);
     let group=groups.get(key);
     if(!group){group={first:ex,items:[]};groups.set(key,group);}

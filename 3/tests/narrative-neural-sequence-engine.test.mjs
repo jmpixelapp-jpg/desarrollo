@@ -777,6 +777,25 @@ test("re-trains all eight classification heads after recurrent memory adaptation
   assert.equal(memoryReset.report.epochsByTask.character,2);
   assert.deepEqual(memoryReset.report.reinitializedTasks,["memory"]);
 });
+test("task-scoped calibration preserves every non-target decision threshold",()=>{
+  const trained=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:8871
+  });
+  const thresholds=Object.fromEntries(NARRATIVE_NEURAL_SEQUENCE_TASKS.map((task,index)=>[task,0.11+index*0.07]));
+  const configured=NarrativeNeuralSequenceEngine.fromArtifact({
+    ...trained.exportArtifact(),decisionThresholds:thresholds
+  });
+  const calibration=[
+    example("memory-threshold-cal-a","memory","class-a","calibration","memory-cal-work-a"),
+    example("memory-threshold-cal-b","memory","class-b","calibration","memory-cal-work-b")
+  ];
+  const calibrated=configured.calibrateDecisionThresholds(calibration,undefined,["memory"]);
+  const after=calibrated.exportArtifact().decisionThresholds;
+  for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
+    if(task!=="memory")assert.equal(after[task],thresholds[task],task+" threshold must remain unchanged");
+  }
+});
+
 test("classification-head refresh can preserve seven heads exactly while training memory only",()=>{
   const base=NarrativeNeuralSequenceEngine.train(train,{
     allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:8861

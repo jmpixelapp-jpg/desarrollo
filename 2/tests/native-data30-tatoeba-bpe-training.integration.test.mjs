@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -8,6 +9,7 @@ import {
   prepareExternalTrainingRecords
 } from "../scripts/prepare-external-training-corpus.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "../scripts/source-corpus-target-catalog.mjs";
+import { loadData30OriginalDocuments } from "../scripts/train-data30-neural-motor.mjs";
 import { runData30NativeWikisourceTraining } from "../scripts/train-data30-native-wikisource-subword.mjs";
 import { createNeuralTrainingCheckpointStore } from "../scripts/neural-training-checkpoint-store.mjs";
 
@@ -33,12 +35,20 @@ test("native DATA-30 BPE trainer consumes a prepared Tatoeba feed in both optimi
   assert.equal(prepared.rejected.length, 0);
   assert.equal(prepared.duplicates.length, 0);
   assert.equal(prepared.accepted.length, 192);
+  // Deliberately inject one public-source duplicate of an owned document. The
+  // native trainer must exclude it before either optimizer sees the feed.
+  const ownedDocuments = await loadData30OriginalDocuments({ targetCatalog: catalog });
+  const ownedEnglishText = ownedDocuments.find(row => row.baseLanguage === "en").text;
+  const preparedRowsWithOwnedDuplicate = prepared.accepted.map((row, index) => index === 0
+    ? { ...row, text: ownedEnglishText,
+        textSha256: createHash("sha256").update(ownedEnglishText, "utf8").digest("hex") }
+    : row);
 
   const tempRoot = await mkdtemp(join(tmpdir(), "data30-native-bpe-ci-"));
   const feedPath = join(tempRoot, "tatoeba-prepared.jsonl");
   const outputDirectory = join(tempRoot, "private-artifacts");
   try {
-    await writeFile(feedPath, prepared.accepted.map(row => JSON.stringify(row)).join("\n") + "\n", { mode: 0o600 });
+    await writeFile(feedPath, preparedRowsWithOwnedDuplicate.map(row => JSON.stringify(row)).join("\n") + "\n", { mode: 0o600 });
     const result = await runData30NativeWikisourceTraining({
       outputDirectory,
       tatoebaPreparedPath: feedPath,
@@ -55,6 +65,9 @@ test("native DATA-30 BPE trainer consumes a prepared Tatoeba feed in both optimi
     assert.equal(report.source, null);
     assert.equal(report.additionalSources[0].datasetId, "tatoeba-cc0");
     assert.equal(report.additionalSources[0].admittedDocuments, 192);
+    assert.equal(report.additionalSources[0].trainingDocumentsUsed, 191);
+    assert.equal(report.additionalSources[0].duplicateTrainingDocumentsExcluded, 1);
+    assert.equal(report.duplicateTrainingDocumentsExcludedBySource["tatoeba-cc0"], 1);
     assert.equal(report.additionalSources[0].baseLanguageTagsOnly, true);
     assert.ok(report.optimizerConsumption.mlp.samplesBySource["tatoeba-cc0"] > 0);
     assert.ok(report.optimizerConsumption.transformer.samplesBySource["tatoeba-cc0"] > 0);

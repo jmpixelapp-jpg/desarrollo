@@ -548,7 +548,7 @@ const report={
     thresholds:model.decisionThresholds,fitAccuracyWeakLabels:thresholdFitCalibrationMetrics.accuracy,
     fitByTaskWeakLabels:thresholdFitCalibrationMetrics.byTask,fitMetricsAreInSample:true},
   testMetricsReviewedForEngineeringDiagnostics:true,
-  evaluationStatus:"development-diagnostic-not-final-independent-holdout",
+  evaluationStatus:"development-diagnostic-selected-checkpoint-only",
   evaluationAccuracyWeakLabels:metrics.accuracy,evaluationByTaskWeakLabels:metrics.byTask,
   evaluationByTaskLanguageVariantWeakLabels:metrics.byTaskLanguageVariant,
   evaluationByLanguageWeakLabels:metrics.byLanguage,evaluationByVariantWeakLabels:metrics.byVariant,

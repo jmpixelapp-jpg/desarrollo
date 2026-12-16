@@ -463,3 +463,29 @@ test("abstains safely when distinct event occurrences have identical evidence te
   assert.equal(result.abstainedCount, 6);
   assert.ok(result.results.every(item => item.prediction.relationPresent === null));
 });
+
+
+test("rejects malformed snapshot identity fields with controlled validation errors",()=>{
+  const engine=NarrativeNeuralRelationPairEngine.train(trainingRows(),{
+    featureSize:24,hiddenSize:16,epochs:1,seed:74032
+  });
+  const snapshot={
+    projectId:"project-safe",documentId:"chapter-safe",revision:1,language:"es",
+    text:"La lluvia comenzó. El camino se mojó."
+  };
+  const signalReport={
+    projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,
+    language:snapshot.language,eventCandidateCount:0,eventCandidates:[]
+  };
+  for(const malformed of [
+    {...snapshot,projectId:null},
+    {...snapshot,projectId:17},
+    {...snapshot,documentId:null},
+    {...snapshot,documentId:{}},
+    {...snapshot,language:null}
+  ]) {
+    assert.throws(()=>classifyNarrativeEventRelationsWithNeuralEngine({
+      snapshot:malformed,signalReport,variant:"es",engine
+    }),RangeError);
+  }
+});

@@ -211,7 +211,7 @@ export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument
             // Calibration support is a minimum coverage constraint, not a
             // weak tie-breaker: satisfy available rare-task work targets before
             // optimizing the residual prevalence drift.
-            score += 2;
+            score += 0.05;
           }
         }
         const tie = stableSplitRank(plan.key + ":calibration:" + document.sourceId);

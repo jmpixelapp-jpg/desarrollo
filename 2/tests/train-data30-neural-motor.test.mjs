@@ -161,6 +161,8 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.equal(r.targetCoverage.train.baseLanguageCount,30);assert.equal(r.targetCoverage.train.exactVariantTagCount,97);
   assert.equal(r.targetCoverage.validation.exactVariantTagCount,97);assert.equal(r.targetCoverage.test.exactVariantTagCount,97);
   assert.ok(r.models.subwordMlp.training.samples>=100);assert.ok(r.models.subwordTransformer.training.samples>=100);
+ assert.equal(r.models.subwordTransformer.training.gradientClipNorm,1);
+ assert.equal(r.models.subwordTransformer.gradientClipping.maximumNorm,1);
   assert.equal(r.models.subwordTransformer.gradientClipping.maximumNorm,
    r.models.subwordTransformer.training.gradientClipNorm);
   assert.equal(r.models.subwordTransformer.gradientClipping.clippedStepsByEpoch.length,

@@ -154,6 +154,16 @@ test("Wikisource entrypoint invokes only the native DATA-30 subword trainer", ()
   assert.equal(wrapper.includes("COMPRENSION30_"), false);
 });
 
+test("native wrapper routes stable private artifact storage into the actual trainer", () => {
+  assert.match(wrapper, /DATA30_NATIVE_ARTIFACT_DIRECTORY \|\|\s*join\(privateRoot, "neural-artifacts", artifactKey\)/u);
+  assert.match(wrapper, /const artifactKey = "native-multisource-"/u);
+  assert.match(wrapper, /DATA30_INDICCORP_ARTIFACT_DIR: artifactDirectory/u);
+  assert.match(wrapper, /cwd: ROOT, env, stdio: "inherit"/u);
+  assert.match(runner, /process\.env\.DATA30_INDICCORP_ARTIFACT_DIR/u);
+  assert.match(runner, /invariant\(!within\(ROOT, actual\)/u);
+  assert.match(runner, /mode: 0o700/u);
+});
+
 test("native held-out fingerprint is stable, order-independent and sensitive to text or locale changes", () => {
   const rows = Array.from({ length: 97 }, (_, index) => ({
     documentId: "heldout-" + String(index).padStart(3, "0"),

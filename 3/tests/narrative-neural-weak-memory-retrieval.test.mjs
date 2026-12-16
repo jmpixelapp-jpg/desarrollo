@@ -91,6 +91,28 @@ test("weak memory generator preserves verified source order when intra-chapter o
   assert.equal(result.report.crossWorkDistractorsBySplit.train,1);
 });
 
+test("weak memory identifiers remain unique when source and work IDs contain separators",()=>{
+  const first=example("one","train",0,"Mara guarda la llave de bronce.",0);
+  const firstQuery=example("one","train",1,"Mara recuerda la llave de bronce.",0);
+  const firstDistractor=example("distractor-a","train",0,"El violinista ensaya una melodía nueva.",0);
+  first.provenance.sourceId="source--work";
+  firstQuery.provenance.sourceId="source--work";
+  firstDistractor.provenance.sourceId="source--work";
+  const second=example("work--one","train",0,"Lucía guarda el reloj antiguo.",0);
+  const secondQuery=example("work--one","train",1,"Lucía recuerda el reloj antiguo.",0);
+  const secondDistractor=example("distractor-b","train",0,"El pianista interpreta jazz moderno.",0);
+  second.provenance.sourceId="source";
+  secondQuery.provenance.sourceId="source";
+  secondDistractor.provenance.sourceId="source";
+  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords([
+    first,firstQuery,firstDistractor,second,secondQuery,secondDistractor
+  ]);
+  assert.equal(result.records.length,2);
+  assert.equal(new Set(result.records.map(record=>record.queryId)).size,2);
+  assert.equal(new Set(result.records.map(record=>record.annotation.queryEvidenceId)).size,2);
+  assert.equal(new Set(result.records.flatMap(record=>record.fragments.map(fragment=>fragment.fragmentId))).size,4);
+});
+
 function projectExample(workId,split,sequenceIndex,text,sequenceOffset=sequenceIndex*128){
   const purpose=split==="train"?"training":split==="calibration"?"calibration":"evaluation";
   return {

@@ -3993,3 +3993,14 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Corrección aplicada: muestreo determinista estratificado de hasta 24 ejemplos por obra/tarea, con selección equilibrada de positivos y negativos y conservación de positivos raros cuando no superan el cupo. Máximo teórico: 5.184 ejemplos externos; el informe conserva cantidades anteriores y posteriores al muestreo.
 - Se añadieron pruebas de determinismo, balance y conservación de positivos, y el workflow ahora concilia ejemplos, etiquetas, límite y presupuesto antes de entrenar.
 - Calidad de Área 3 pasó con los cambios del builder; el nuevo workflow 48060966042 está repitiendo la adquisición. Todavía no se registran métricas de entrenamiento de este paquete.
+
+
+## 2026-12-16 — verificación del HEAD main y evidencia del motor neuronal DATA-30
+
+- HEAD auditado: `1401e8eca718240a966f1fd76ad29bd897d2974b` (`DATA-30: validate source acquisition outcome receipts (#916)`).
+- Los workflows [Cross-area contract integration #49903598254](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49903598254) y [Area 2-3 narrative integration #49903598179](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49903598179) finalizaron `success`. La suite de Área 2 registró 3.078 pruebas aprobadas y cero fallidas.
+- El log de CI ejecutó realmente el motor neuronal independiente sobre 1.940 escritos originales asistidos por IA: 1.164 train, 194 validation y 582 test; MLP y Transformer consumieron 1.920 muestras cada uno; el holdout registró 5,5600068632 bits/byte y perplejidad 262,6345119762. La evaluación técnica cubrió 30/30 idiomas y 97/97 variantes.
+- Los datos de esta ejecución son corpus propio asistido por IA, no autoría humana ni gold. No hay evidencia en estos workflows de que el entrenador BPE multifuente haya consumido snapshots públicos frescos; los fixtures de integración prueban el cableado, no sustituyen el recibo de una adquisición real.
+- El registro del HEAD endurece la validación de estados de adquisición: fuentes admitidas con documentos, fuentes omitidas con advertencia y respuestas IndicCorp malformadas rechazadas sin fallback silencioso.
+- Se añadió el informe [DATA30_VERIFICACION_MAIN_2026-12-16](reports/DATA30_VERIFICACION_MAIN_2026-12-16.md) y su referencia en el índice operativo.
+- Estado: CI y entrenamiento neuronal propio verificados; entrenamiento BPE externo real, comparación pareada con fingerprint idéntico, mejoras por variante y comprensión/fluidez general siguen pendientes. DATA-30 continúa abierto.

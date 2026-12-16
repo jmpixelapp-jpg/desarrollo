@@ -135,6 +135,16 @@ jobs:
               !Number.isFinite(report.optimizer.meanGradientNorm) ||
               !Number.isFinite(report.optimizer.maximumGradientNorm) ||
               report.optimizer.gradientClipNorm !== 1000 ||
+              !Number.isSafeInteger(report.trainingComputeBudget?.memoryAdapterEstimatedOperations) ||
+              report.trainingComputeBudget.memoryAdapterEstimatedOperations !==
+                report.memoryAdapterComputeBudget?.totalEstimatedMultiplyAccumulateOperations ||
+              !Number.isSafeInteger(report.trainingComputeBudget?.combinedEstimatedOperations) ||
+              report.trainingComputeBudget.combinedEstimatedOperations !==
+                report.trainingComputeBudget.selectedModelOperations +
+                report.trainingComputeBudget.hyperparameterSelectionOperations +
+                report.trainingComputeBudget.memoryAdapterEstimatedOperations ||
+              report.trainingComputeBudget.combinedWithinBudget !==
+                (report.trainingComputeBudget.combinedEstimatedOperations <= report.trainingComputeBudget.maxOperations) ||
               report.trainingComputeBudget?.candidateTrainingProfiles?.length !== expectedTrainingProfiles.length ||
               report.trainingComputeBudget?.candidateTrainingProfiles?.some((profile,index) =>
                 profile.classLossWeightExponent !== expectedTrainingProfiles[index].classLossWeightExponent ||
@@ -280,6 +290,11 @@ jobs:
               Math.max(1, Object.keys(report.evaluationByTaskWeakLabels ?? {}).length)).toFixed(2) + "% |");
           console.log("| Calibración positiva | F" + report.decisionThresholdCalibration.positiveClassFbeta + " |");
           console.log("| Clipping L2 global | " + report.optimizer.gradientClipNorm + " |");
+          console.log("| MAC estimadas entrenamiento principal + memoria | " +
+            report.trainingComputeBudget.combinedEstimatedOperations + " / " +
+            report.trainingComputeBudget.maxOperations + " |");
+          console.log("| Presupuesto combinado respetado | " +
+            (report.trainingComputeBudget.combinedWithinBudget ? "sí" : "no; requiere reducción de barrido") + " |");
           console.log("| Pasos recortados / pasos totales | " + report.optimizer.gradientClippedSteps + " / " + report.optimizer.trainingSteps + " |");
           console.log("| Norma gradiente media / máxima (antes de clipping) | " + report.optimizer.meanGradientNorm.toFixed(6) + " / " + report.optimizer.maximumGradientNorm.toFixed(6) + " |");
           console.log("");

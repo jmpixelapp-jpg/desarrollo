@@ -8,6 +8,21 @@ const valid = {
   authorshipClass: "assistant-generated-original-project-writing", origin: "project-created",
   humanAuthored: false, thirdPartyContentUsed: false, goldStatus: "not-gold"
 };
+test("recognizes explicit causative verbs as weak causal evidence across English, Spanish and Portuguese", () => {
+  const examples = [
+    "The storm caused the bridge to collapse.",
+    "Repeated delays triggered the investigation.",
+    "La tormenta provocó el derrumbe del puente.",
+    "El fallo causó una interrupción prolongada.",
+    "A falha causou uma interrupção prolongada.",
+    "A chuva provocou o cancelamento da viagem."
+  ];
+  for (const text of examples) {
+    assert.equal(hasNarrativeWeakSignal("causal", text), true, text);
+  }
+  assert.equal(hasNarrativeWeakSignal("causal", "The cause of the delay remained unknown."), false);
+});
+
 test("creates all eight weakly supervised tasks from verified project-original writing", () => {
   const examples = annotateArea2OriginalWriting(valid);
   assert.equal(examples.length, 8);

@@ -73,8 +73,9 @@ jobs:
           node --input-type=module - "$RUNNER_TEMP/comprension30-private/comprension30-neural-training-report.json" <<'NODE' >> "$GITHUB_STEP_SUMMARY"
           import { readFileSync, appendFileSync } from "node:fs";
           const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
-          const expectedContextStrategies = report.continuityExamplesWithPrior > 0
-            ? ["recent-tail-v1", "global-plus-recent-v2"] : ["recent-tail-v1"];
+          const singleProfileControl = report.contextSamplingAblationProtocol?.mode === "single-profile-control";
+          const expectedContextStrategies = singleProfileControl || report.continuityExamplesWithPrior === 0
+            ? ["recent-tail-v1"] : ["recent-tail-v1", "global-plus-recent-v2"];
           if (report.schemaVersion !== "2.5.0" || report.documentsRead !== 1940 ||
               !report.acceptanceGate || typeof report.acceptanceGate.passed !== "boolean" ||
               !Array.isArray(report.acceptanceGate.failures) ||
@@ -172,6 +173,9 @@ jobs:
                 ? !["compared-effective-input-differences","compared-no-effective-input-differences","not-compared-single-candidate"]
                   .includes(report.contextSamplingAblationProtocol?.status)
                 : report.contextSamplingAblationProtocol?.status !== "not-applicable-no-prior-context") ||
+              !["two-profile-ablation","single-profile-control"].includes(report.contextSamplingAblationProtocol?.mode) ||
+              (singleProfileControl && report.contextSamplingAblationProtocol?.status !== "not-compared-single-candidate") ||
+              (singleProfileControl && report.contextSamplingAblationProtocol?.candidates?.join(",") !== "recent-tail-v1") ||
               report.contextSamplingAblationProtocol?.parameter !== "priorContextSamplingStrategy" ||
               report.contextSamplingAblationProtocol?.selectionSplit !== "calibration" ||
               report.contextSamplingAblationProtocol?.testUsedForSelection !== false ||

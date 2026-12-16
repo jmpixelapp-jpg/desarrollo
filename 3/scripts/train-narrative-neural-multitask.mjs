@@ -280,32 +280,38 @@ if(memoryTraining){
   // candidate evidence pairs generated from the same original works.
   const sourceByWork=new Map(projectExamples.filter(example=>example.provenance.origin==="project-original")
     .map(example=>[example.provenance.workId,example]));
-  const memoryPairHeadExamples=memoryTrainRecords.flatMap(record=>{
+  const buildMemoryPairHeadExamples=(records,split,purpose)=>records.flatMap(record=>{
     // A single example must never merge candidate text from one work with a
     // query from another: retain same-work evidence pairs only.
     const sameWorkFragments=record.fragments.filter(fragment=>(fragment.sourceWorkId??record.workId)===record.workId);
     return sameWorkFragments.map(fragment=>{
       const sourceWorkId=fragment.sourceWorkId??record.workId;
       const source=sourceByWork.get(sourceWorkId);
-      if(!source)throw new Error("No existe procedencia original para memoria train: "+sourceWorkId);
+      if(!source)throw new Error("No existe procedencia original para memoria "+split+": "+sourceWorkId);
       return {
-      id:"memory-pair-head:"+record.queryId+":"+fragment.fragmentId,
-      task:"memory",
-      text:fragment.text+" [QUERY] "+record.query.text,
-      label:fragment.answer?"signal-present":"signal-absent",
-      language:record.language,variant:record.variant,
-      provenance:{
-        origin:"project-original",sourceId:source.provenance.sourceId,workId:sourceWorkId,
-        release:source.provenance.release,licenseId:source.provenance.licenseId,
-        rightsVerified:source.provenance.rightsVerified,rightsEvidenceUrl:source.provenance.rightsEvidenceUrl,
-        purpose:"training",split:"train"
-      }
-    };
+        id:"memory-pair-head:"+split+":"+record.queryId+":"+fragment.fragmentId,
+        task:"memory",
+        text:fragment.text+" [QUERY] "+record.query.text,
+        label:fragment.answer?"signal-present":"signal-absent",
+        language:record.language,variant:record.variant,
+        provenance:{
+          origin:"project-original",sourceId:source.provenance.sourceId,workId:sourceWorkId,
+          release:source.provenance.release,licenseId:source.provenance.licenseId,
+          rightsVerified:source.provenance.rightsVerified,rightsEvidenceUrl:source.provenance.rightsEvidenceUrl,
+          purpose,split
+        }
+      };
     });
   });
-  if(!memoryPairHeadExamples.some(example=>example.label==="signal-present")||
-     !memoryPairHeadExamples.some(example=>example.label==="signal-absent")){
-    throw new Error("La memoria necesita pares positivos y negativos originales en train.");
+  const memoryPairHeadExamples=buildMemoryPairHeadExamples(memoryTrainRecords,"train","training");
+  const memoryPairCalibrationExamples=buildMemoryPairHeadExamples(
+    memoryDataset.records.filter(record=>record.split==="calibration"),"calibration","calibration");
+  const memoryPairTestExamples=buildMemoryPairHeadExamples(
+    memoryDataset.records.filter(record=>record.split==="test"),"test","evaluation");
+  for(const [name,rows] of [["train",memoryPairHeadExamples],["calibration",memoryPairCalibrationExamples],["test",memoryPairTestExamples]]){
+    if(!rows.some(example=>example.label==="signal-present")||!rows.some(example=>example.label==="signal-absent")){
+      throw new Error("La memoria necesita pares positivos y negativos originales en "+name+".");
+    }
   }
   memoryHeadTrainingExamples=[
     ...trainingForModel.filter(example=>example.task!=="memory"),
@@ -314,21 +320,31 @@ if(memoryTraining){
   const memoryPairLabelCounts=memoryPairHeadExamples.reduce((counts,example)=>{
     const key=example.task+":"+example.label;counts[key]=(counts[key]??0)+1;return counts;
   },{});
+  const calibrationForHeadRefresh=[
+    ...calibrationSupported.filter(example=>example.task!=="memory"),
+    ...memoryPairCalibrationExamples
+  ];
+  const testForHeadRefresh=[
+    ...evaluationSupported.filter(example=>example.task!=="memory"),
+    ...memoryPairTestExamples
+  ];
   // Refresh all heads on train only. Seven compatible heads are warm-started;
   // the memory head is reinitialized because its supervision unit changed
-  // from standalone weak labels to query/candidate evidence pairs.
+  // from standalone weak labels to same-work query/candidate evidence pairs.
   const refreshed=memoryTraining.encoder.retrainClassificationHeads(memoryHeadTrainingExamples,{
     epochs:12,learningRate:0.02,gradientClipNorm:5,seed:301215,resetTasks:["memory"]
   });
+  const baselineHeadRefreshTest=engine.evaluate(testForHeadRefresh,"test");
   memoryClassificationEngine=refreshed.engine.calibrateDecisionThresholds(
-    calibrationSupported,
-    training.filter(example=>example.provenance.origin==="project-original")
+    calibrationForHeadRefresh,memoryHeadTrainingExamples
   );
-  memoryClassificationTest=memoryClassificationEngine.evaluate(evaluationSupported,"test");
+  memoryClassificationTest=memoryClassificationEngine.evaluate(testForHeadRefresh,"test");
   memoryClassificationRefresh=Object.freeze({
     status:"completed",encoderFrozen:refreshed.report.encoderFrozen,
     training:refreshed.report,
     memoryPairTrainingExamples:memoryPairHeadExamples.length,
+    memoryPairCalibrationExamples:memoryPairCalibrationExamples.length,
+    memoryPairTestExamples:memoryPairTestExamples.length,
     memoryPairCrossWorkPairsExcluded:memoryTrainingPairExamples-memoryPairHeadExamples.length,
     memoryPairLabelCounts,
     memoryPairLanguageVariants:[...new Set(memoryPairHeadExamples.map(example=>example.language+"/"+example.variant))].sort(),
@@ -336,14 +352,14 @@ if(memoryTraining){
     memoryPairSameWorkOnly:true,
     thresholdsCalibratedOn:"calibration-only",
     testUsedForTraining:false,testUsedForThresholdSelection:false,
-    baselineTestByTask:metrics.byTask,
+    baselineTestByTask:baselineHeadRefreshTest.byTask,
     refreshedTestByTask:memoryClassificationTest.byTask,
     pairedDeltaByTask:Object.fromEntries(tasks.map(task=>[task,{
-      accuracy:memoryClassificationTest.byTask[task].accuracy-metrics.byTask[task].accuracy,
-      macroF1:memoryClassificationTest.byTask[task].macroF1-metrics.byTask[task].macroF1,
-      balancedAccuracy:memoryClassificationTest.byTask[task].balancedAccuracy-metrics.byTask[task].balancedAccuracy,
+      accuracy:memoryClassificationTest.byTask[task].accuracy-baselineHeadRefreshTest.byTask[task].accuracy,
+      macroF1:memoryClassificationTest.byTask[task].macroF1-baselineHeadRefreshTest.byTask[task].macroF1,
+      balancedAccuracy:memoryClassificationTest.byTask[task].balancedAccuracy-baselineHeadRefreshTest.byTask[task].balancedAccuracy,
       positiveRecall:(memoryClassificationTest.byTask[task].byLabel["signal-present"]?.recall??0)-
-        (metrics.byTask[task].byLabel["signal-present"]?.recall??0)
+        (baselineHeadRefreshTest.byTask[task].byLabel["signal-present"]?.recall??0)
     }]))
   });
 }

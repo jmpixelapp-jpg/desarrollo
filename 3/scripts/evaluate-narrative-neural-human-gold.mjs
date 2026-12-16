@@ -19,12 +19,17 @@ const goldPath=await resolvePrivateNarrativeCorpusFile(
 
 async function readPrivateArtifact(filename){
   const path=join(artifactDirectory,filename);
-  const metadata=await lstat(path);
-  if(metadata.isSymbolicLink()||!metadata.isFile()||
-    (process.platform!=="win32"&&(metadata.mode&0o077)!==0)){
-    throw new TypeError("El checkpoint neuronal debe ser un archivo regular con permisos privados 0600.");
+  const flags=constants.O_RDONLY|(process.platform!=="win32"?(constants.O_NOFOLLOW??0):0);
+  const handle=await open(path,flags);
+  try{
+    const metadata=await handle.stat();
+    if(!metadata.isFile()||(process.platform!=="win32"&&(metadata.mode&0o077)!==0)){
+      throw new TypeError("El checkpoint neuronal debe ser un archivo regular con permisos privados 0600.");
+    }
+    return JSON.parse(await handle.readFile("utf8"));
+  }finally{
+    await handle.close();
   }
-  return JSON.parse(await readFile(path,"utf8"));
 }
 
 const [encoderArtifact,retrievalArtifact,goldText]=await Promise.all([

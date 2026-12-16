@@ -63,7 +63,7 @@ export function createData30NativeEvaluationIdentity(rows) {
  */
 export function resolveData30NativeTrainingOptionsFromEnvironment(env = process.env) {
   const raw = env.DATA30_NATIVE_TARGET_EPOCHS;
-  if (raw === undefined || raw === null || raw === "") return Object.freeze({ model: Object.freeze({ epochs: 2 }) });
+  if (raw === undefined || raw === null || raw === "") return Object.freeze({ model: Object.freeze({ epochs: 4 }) });
   if (typeof raw !== "string" || !/^[1-4]$/u.test(raw)) {
     throw new RangeError("DATA30_NATIVE_TARGET_EPOCHS debe ser un entero entre 1 y 4.");
   }

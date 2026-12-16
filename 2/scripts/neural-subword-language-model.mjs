@@ -305,19 +305,26 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
   const availableSamplesByLanguage = Object.fromEntries(languages.map(language => [
     language, languageSamples.get(language).length
   ]));
-  const minimumAvailableByLanguage = Math.min(...Object.values(availableSamplesByLanguage));
-  // Never oversample a low-resource language. The availability receipt shows
-  // whether a corpus gap, rather than the configured optimizer budget, is the
-  // actual limiter. New approved data should raise the weakest language first.
-  const quota = Math.min(perLanguageLimit, globalLanguageBudget, minimumAvailableByLanguage);
+  // Cap each language independently. A single low-resource language must
+  // never impose its availability as the ceiling for all other languages:
+  // allocate round-robin up to each language's own supply and the global
+  // per-language budget, then let well-resourced languages use the remaining
+  // optimizer capacity without duplicating/oversampling scarce examples.
+  const perLanguageSampleQuotas = Object.fromEntries(languages.map(language => [
+    language, Math.min(perLanguageLimit, globalLanguageBudget,
+      availableSamplesByLanguage[language])
+  ]));
+  const commonLanguageQuota = Math.min(...Object.values(perLanguageSampleQuotas));
   const selected = [];
+  const selectedSamplesByLanguage = Object.fromEntries(languages.map(language => [language, 0]));
   for (let cursor = 0; selected.length < maxSamples; cursor += 1) {
     let added = false;
     for (const language of languages) {
-      if (cursor >= quota) continue;
+      if (cursor >= perLanguageSampleQuotas[language]) continue;
       const sample = languageSamples.get(language)[cursor];
       if (!sample) continue;
       selected.push(sample);
+      selectedSamplesByLanguage[language] += 1;
       added = true;
       if (selected.length >= maxSamples) break;
     }
@@ -326,10 +333,13 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
   return {
     samples: selected,
     availableSamplesByLanguage,
+    selectedSamplesByLanguage,
+    perLanguageSampleQuotas,
+    unusedSampleBudget: Math.max(0, maxSamples - selected.length),
     localeCountByLanguage: Object.fromEntries([...localeCountByLanguage].sort((a,b)=>a[0].localeCompare(b[0]))),
     sourceFamilyBucketCountByLanguage: Object.fromEntries([...sourceFamilyBucketCountByLanguage]
       .sort((a,b)=>a[0].localeCompare(b[0]))),
-    commonLanguageQuota: quota,
+    commonLanguageQuota,
     globalLanguageBudget,
     perLocaleSampleQuotasByLanguage: localeSampleQuotasByLanguage,
     configuredPerLocaleSampleLimit: perLocaleLimit,

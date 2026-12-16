@@ -179,17 +179,17 @@ const continuityExamplesWithPrior=trainingForModel.filter(example=>{
   });
 }).length;
 const contextSamplingExperimentEligible=continuityExamplesWithPrior>0;
-// Keep the established global exponent after the per-task override experiment
-// reduced macro-F1 and balanced accuracy. Only checkpoint/threshold selection
-// changes in this iteration, and those decisions use calibration data only.
+// Test a moderate memory-positive loss exponent on calibration only. Keep the
+// same per-task weighting in both context profiles so their ablation remains controlled.
 const candidateContextSamplingProfiles=contextSamplingExperimentEligible
   ? [
       {name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1",
-        /* memory exponent override reverted after DATA-77 test regression */},
+        classLossWeightExponentByTask:{memory:0.75}},
       {name:"global-plus-recent-v2",priorContextSamplingStrategy:"global-plus-recent-v2",
-        /* memory exponent override reverted after DATA-77 test regression */}
+        classLossWeightExponentByTask:{memory:0.75}}
     ]
-  : [{name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"}];
+  : [{name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1",
+      classLossWeightExponentByTask:{memory:0.75}}];
 const candidateEpochs=candidateContextSamplingProfiles.map(()=>2);
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({

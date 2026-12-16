@@ -171,7 +171,8 @@ export function evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(
     const result=retriever.retrieve(encoder,record.query.text,
       record.candidates.map(candidate=>({
         id:candidate.id,text:candidate.text,sourceWorkId:candidate.sourceWorkId,
-        sourceSplit:candidate.sourceSplit,sequenceIndex:candidate.sequenceIndex,sequenceOffset:candidate.sequenceOffset
+        sourceSplit:candidate.sourceSplit,sequenceIndex:candidate.sequenceIndex,
+        ...(candidate.sequenceOffset===undefined?{}:{sequenceOffset:candidate.sequenceOffset})
       })),record.language,record.variant,{
         workId:record.provenance.workId,split:record.provenance.split,
         sequenceIndex:record.query.sourceSequenceIndex??record.query.sequenceIndex,

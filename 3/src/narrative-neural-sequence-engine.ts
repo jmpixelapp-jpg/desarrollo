@@ -786,7 +786,7 @@ export class NarrativeNeuralSequenceEngine {
         const scale=norm>gradientClipNorm?gradientClipNorm/norm:1;if(scale<1)clipped++;
         for(let k=0;k<delta.length;k++){
           const update=delta[k]!*scale;
-          for(let h=0;h<artifact.hiddenSize;h++)head.weights[k]![h]-=learningRate*update*state[h]!;
+          for(let h=0;h<artifact.hiddenSize;h++)head.weights[k]![h]=head.weights[k]![h]!-learningRate*update*state[h]!;
           head.bias[k]=head.bias[k]!-learningRate*update;
         }
       }

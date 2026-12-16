@@ -42,3 +42,24 @@ El workflow [DATA-30 fresh Tatoeba CC0 neural training #49846315081](https://git
 ## Límites
 
 Los tests offline usan fixtures deterministas: demuestran el cableado, la admisión y el consumo del feed por los optimizadores; no equivalen a adquisición pública real. No se afirma que el nuevo entrenador haya sido ejecutado sobre snapshots públicos ni que exista una mejora de calidad. Comprensión, generalización humana y aptitud de producción siguen sin demostrarse.
+
+
+## Corrección adicional antes de ejecutar sobre datos públicos
+
+En la revisión del contrato de admisión se detectó que la nueva ruta no excluía explícitamente un texto externo idéntico a un documento del corpus propio. Se corrigió antes de ejecutar el entrenador nativo:
+
+- Ahora se calcula SHA-256 sobre el texto NFC de **todas** las particiones propias, no solo train.
+- Se excluye cualquier registro externo que coincida con cualquier texto propio (incluidos validation y test).
+- También se deduplican coincidencias exactas entre fuentes externas antes de formar el feed del optimizador.
+- El informe distingue documentos preparados/admitidos de documentos realmente usados y publica solo el agregado `duplicateTrainingDocumentsExcludedBySource`.
+- La prueba de integración inserta deliberadamente una sentencia Tatoeba idéntica a un documento propio y exige 191 documentos externos usados de 192 admitidos, con una exclusión registrada. Esto es una fixture offline, no una descarga real.
+
+Commit de la corrección: `b63d45bf5d887c8807c165055b3ab870cd722817`.  
+Commit de la prueba anti-solapamiento: `b11c3915ca0adfe915013e61609088c6ec259963`.  
+Commit de documentación: `8443f3650eb34a267daff691cc97da45983ed445`.
+
+## Estado de validación posterior
+
+- En el head `b11c3915`, el workflow [Area 2-3 narrative integration #49846922806](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49846922806) completó instalación y build/type-check independiente de Área 2 correctamente; continuaba con build de Área 3 antes de llegar a la suite de Área 2.
+- En el head final `8443f365`, [Area 2-3 narrative integration #49846968086](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49846968086) y [Cross-area contract integration #49846968130](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49846968130) quedaron en cola al tomar esta lectura.
+- El PR #907 permanece abierto y sin fusionar. No se han modificado las ramas de #875/#904 ni se ha forzado ningún merge.

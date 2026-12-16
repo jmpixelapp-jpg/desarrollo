@@ -9,6 +9,8 @@ import { chmod, lstat, mkdir, readFile, readdir, realpath, writeFile } from "nod
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { homedir } from "node:os";
+import { PRIVATE_ROOT as EXTERNAL_PRIVATE_ROOT } from "./prepare-external-training-corpus.mjs";
+import { assertArea2ExternalDatasetAllowed } from "./external-training-source-policy.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 import { trainMultilingualSubwordTokenizer } from "./multilingual-subword-tokenizer.mjs";
 import { encodeNeuralSubwordDocuments,encodeNeuralSubwordTrainingDocuments,trainNeuralSubwordLanguageModel,evaluateNeuralSubwordLanguageModel,evaluateNeuralSubwordLanguageModelGroups,
@@ -76,6 +78,81 @@ export function validateData30ExternalTrainingDocuments(documents) {
  });
 }
 function within(root,candidate){const rel=relative(root,candidate);return rel===""||(rel!==".."&&!rel.startsWith(".."+sep)&&!isAbsolute(rel));}
+const TATOEBA_SOURCE_ID="tatoeba-cc0";
+const TATOEBA_EXPORT_URL="https://downloads.tatoeba.org/exports/sentences_CC0.csv";
+/** Recheck the official Tatoeba CC0 receipt and each private record at the optimizer boundary. */
+export function validateData30TatoebaCc0TrainingDocuments(documents,receipt){
+ invariant(Array.isArray(documents)&&documents.length>0,"Tatoeba CC0 documents must be a non-empty array.");
+ invariant(receipt&&typeof receipt==="object"&&receipt.datasetId===TATOEBA_SOURCE_ID&&
+  receipt.license==="CC0-1.0"&&receipt.datasetUrl===TATOEBA_EXPORT_URL&&
+  receipt.sourceAcquisitionMode==="fresh-official-export"&&receipt.trainingOnly===true&&
+  receipt.audioIncluded===false&&receipt.speakerIdentifiersIncluded===false&&
+  receipt.demographicMetadataIncluded===false&&receipt.data30InventoryEffect==="none"&&
+  receipt.productCorpusEffect==="none"&&receipt.gateEffect==="none"&&
+  receipt.auxiliaryProfileTrainingSkipped===true,
+  "Tatoeba receipt is not an approved fresh CC0 text-only training receipt.");
+ const version=receipt.datasetVersion;
+ assertArea2ExternalDatasetAllowed(TATOEBA_SOURCE_ID,"training",{datasetVersion:version});
+ invariant(receipt.downloadUrl===TATOEBA_EXPORT_URL&&receipt.finalDownloadHost==="downloads.tatoeba.org"&&
+  Number.isSafeInteger(receipt.sourceBytes)&&receipt.sourceBytes>0&&
+  receipt.downloadedSourceBytes===receipt.sourceBytes&&/^[a-f0-9]{64}$/u.test(receipt.sourceSha256??"")&&
+  receipt.acceptedDocuments===documents.length&&receipt.licenses?.["cc0-1.0"]===documents.length,
+  "Tatoeba receipt export hash, byte count, license or accepted-document count is inconsistent.");
+ const ids=new Set(),hashes=new Set();
+ return documents.map((item,index)=>{
+  const where="Tatoeba CC0 document "+(index+1);
+  invariant(item&&typeof item==="object"&&!Array.isArray(item)&&
+   item.datasetId===TATOEBA_SOURCE_ID&&item.datasetVersion===version&&item.license==="cc0-1.0"&&
+   item.textType==="sentence"&&item.audioIncluded===false&&item.speakerMetadataIncluded===false&&
+   item.attributionRequired===false&&item.split==="train",
+   where+" is outside the exact CC0 train-only schema.");
+  invariant(typeof item.baseLanguage==="string"&&item.languageTag===item.baseLanguage&&
+   item.variant===item.baseLanguage&&typeof item.sourceLanguageCode==="string"&&
+   item.languageTagWasExplicit!==true,
+   where+" must use an exact base-language tag; regional variants cannot be inferred.");
+  invariant(typeof item.sourceRecordId==="string"&&/^\d+$/u.test(item.sourceRecordId)&&
+   item.documentId===TATOEBA_SOURCE_ID+"-"+version+"-"+item.sourceRecordId&&
+   item.sourceUrl==="https://tatoeba.org/en/sentences/show/"+item.sourceRecordId,
+   where+" has invalid Tatoeba record provenance.");
+  invariant(typeof item.text==="string"&&item.text===item.text.normalize("NFC").trim()&&
+   Array.from(item.text).length>=4&&item.textSha256===sha256(item.text),
+   where+" failed normalized text/hash integrity.");
+  invariant(!ids.has(item.documentId)&&!hashes.has(item.baseLanguage+"|"+item.textSha256),
+   where+" duplicates an external ID or same-language text.");
+  ids.add(item.documentId);hashes.add(item.baseLanguage+"|"+item.textSha256);
+  return {text:item.text,language:item.baseLanguage,variant:item.baseLanguage,split:"train",
+   documentId:item.documentId,sourceId:TATOEBA_SOURCE_ID,sourceVersion:version,
+   sourceLicense:"cc0-1.0",provenanceId:item.sourceRecordId};
+ });
+}
+/** Load only the private output of the official downloader and verify the raw export SHA-256. */
+export async function loadData30TatoebaCc0TrainingDocuments({datasetVersion}={}){
+ invariant(typeof datasetVersion==="string"&&/^\d{4}-\d{2}-\d{2}$/u.test(datasetVersion),
+  "DATA30_TATOEBA_CC0_VERSION must be an ISO retrieval date.");
+ assertArea2ExternalDatasetAllowed(TATOEBA_SOURCE_ID,"training",{datasetVersion});
+ const base=resolve(EXTERNAL_PRIVATE_ROOT,TATOEBA_SOURCE_ID,datasetVersion);
+ const baseInfo=await lstat(base);invariant(!baseInfo.isSymbolicLink()&&baseInfo.isDirectory(),
+  "Tatoeba private dataset directory must be a real directory.");
+ const root=await realpath(EXTERNAL_PRIVATE_ROOT),actual=await realpath(base);
+ invariant(within(root,actual)&&actual===base,"Tatoeba private dataset path escaped its approved workspace.");
+ const receiptPath=join(actual,"preparation-report.json");
+ const preparedPath=join(actual,"prepared-training.jsonl");
+ const rawPath=join(actual,"sentences_CC0.tsv");
+ for(const path of [receiptPath,preparedPath,rawPath]){
+  const info=await lstat(path);invariant(!info.isSymbolicLink()&&info.isFile(),"Tatoeba private artifact must be a regular non-symlink file.");
+ }
+ const receipt=JSON.parse(await readFile(receiptPath,"utf8"));
+ const raw=await readFile(rawPath);
+ invariant(receipt.rawExportPath===rawPath&&receipt.preparedPath===preparedPath&&
+  receipt.datasetVersion===datasetVersion&&receipt.sourceSha256===createHash("sha256").update(raw).digest("hex")&&
+  receipt.sourceBytes===raw.byteLength&&receipt.downloadedSourceBytes===raw.byteLength,
+  "Tatoeba raw export does not match the private preparation receipt.");
+ const lines=(await readFile(preparedPath,"utf8")).split(/\r?\n/u).filter(Boolean);
+ const documents=lines.map((line,index)=>{try{return {...JSON.parse(line),split:"train"};}
+  catch{throw new SyntaxError("Tatoeba prepared JSONL invalid on line "+(index+1)+".");}});
+ return {documents:validateData30TatoebaCc0TrainingDocuments(documents,receipt),receipt};
+}
+
 function coverage(docs){return {baseLanguages:new Set(docs.map(x=>x.baseLanguage??x.language)).size,variantTags:new Set(docs.map(x=>x.variantTag??x.variant)).size};}
 function parseJsonl(content,label){const lines=content.split(/\r?\n/u).filter(Boolean);invariant(lines.length>0,label+" is empty.");
  return lines.map((line,i)=>{try{return JSON.parse(line);}catch{throw new SyntaxError(label+" has invalid JSON on line "+(i+1)+".");}});}

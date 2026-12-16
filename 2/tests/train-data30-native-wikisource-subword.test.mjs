@@ -28,7 +28,7 @@ test("Wikisource records preserve revision/license provenance and stay train-onl
   assert.match(runner, /wikisourceAdmission\?\.documents/u);
   assert.match(runner, /split === "train"/u);
   assert.match(runner, /project-owned-test-split-only/u);
-  assert.match(runner, /externalExamplesUsed: 0/u);
+  assert.match(runner, /externalExamplesUsed: 0/u);\n  assert.match(runner, /project-owned-test-split-only/u);
   assert.match(runner, /comprehensionProven: false/u);
   assert.match(runner, /productionEligible: false/u);
 });

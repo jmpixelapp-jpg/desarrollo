@@ -26,6 +26,30 @@ function baseEncoder(){
     epochs:1,learningRate:0.01,seed:301214,gradientClipNorm:100
   });
 }
+
+function baseEncoderWithEnglish(){
+  const examples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap((task,taskIndex)=>
+    ["es","en"].flatMap(language=>["signal-absent","signal-present"].map((label,labelIndex)=>{
+      const sequenceIndex=taskIndex*4+(language==="en"?2:0)+labelIndex;
+      const workId="joint-memory-multilocale-"+language+"-"+task;
+      return {
+        id:"joint-memory-multilocale-"+language+"-"+task+"-"+label,task,
+        text:language==="es"
+          ?"Mara conserva la llave y recuerda la promesa del relato "+sequenceIndex+"."
+          :"Mara keeps the key and remembers the promise in the story "+sequenceIndex+".",
+        label,language,variant:language==="es"?"es-ES":"en-US",
+        annotation:{status:"synthetic-fixture",reviewerReferences:[]},
+        provenance:{origin:"synthetic-test",sourceId:"joint-memory-multilocale-fixture",
+          workId,release:"1.0.0",licenseId:"project-fixture",
+          rightsVerified:false,purpose:"training",split:"train"},
+        continuity:{continuityId:workId,sequenceIndex,sequenceOffset:sequenceIndex*96}
+      };
+    })));
+  return NarrativeNeuralSequenceEngine.train(examples,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,bpttTokens:32,
+    epochs:1,learningRate:0.01,seed:301214,gradientClipNorm:100
+  });
+}
 function record(index,split){
   const workId="joint-memory-"+split+"-work-"+index;
   return {
@@ -289,7 +313,7 @@ test("memory retrieval reports class support and diagnostics for each exact lang
     records.push(localizedProjectWeakRecord(10,"test",locale,true));
     records.push(localizedProjectWeakRecord(11,"test",locale,false));
   }
-  const result=trainNarrativeNeuralJointMemory(baseEncoder(),records,{
+  const result=trainNarrativeNeuralJointMemory(baseEncoderWithEnglish(),records,{
     allowWeakLabels:true,
     retrieval:{epochs:2,learningRate:0.005,seed:301217,allowWeakLabels:true},
     encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,allowWeakLabels:true}

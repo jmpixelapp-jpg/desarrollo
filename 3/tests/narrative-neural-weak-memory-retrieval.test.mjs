@@ -69,7 +69,7 @@ test("weak memory generator refuses ordered spans without per-work rights eviden
 });
 
 
-test("weak memory generator preserves verified source order when intra-chapter offsets are absent",()=>{
+test("weak memory generator requires offsets for same-index order but preserves later sequence order",()=>{
   const workId="weak-memory-no-offset-work";
   const examples=[
     example(workId,"train",0,"Mara guarda la llave de bronce.",null),
@@ -302,4 +302,10 @@ test("multi-span positive memory abstains if every available distractor shares a
   ];
   const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples,{allowSyntheticTestFixtures:true});
   assert.equal(result.records.some(item=>item.workId===workId&&item.query.text.includes("recuerda")),false);
+});
+
+test("weak memory generator rejects synthetic fixtures without explicit opt-in",()=>{
+  const fixture=example("synthetic-opt-in-work","train",0,"Mara guarda la llave de bronce.");
+  assert.throws(()=>buildNarrativeNeuralWeakMemoryRetrievalRecords([fixture]),
+    /fixtures sintéticos requieren opt-in explícito/u);
 });

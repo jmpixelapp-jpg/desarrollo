@@ -75,9 +75,9 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
   assert.equal(result.retrieval.exportArtifact().encoderModelVersion,result.encoder.encoderModelVersion);
   const retrieved=result.retrieval.retrieve(result.encoder,"¿Dónde guarda Mara la llave de bronce?",[
-    {id:"key",text:"Mara guarda la llave de bronce en el cajón cerrado."},
-    {id:"road",text:"Luis camina por el sendero junto al río."}
-  ],"es","es-ES");
+    {id:"key",text:"Mara guarda la llave de bronce en el cajón cerrado.",sourceWorkId:"runtime-work",sourceSplit:"test",sequenceIndex:0,sequenceOffset:0},
+    {id:"road",text:"Luis camina por el sendero junto al río.",sourceWorkId:"runtime-work",sourceSplit:"test",sequenceIndex:0,sequenceOffset:64}
+  ],"es","es-ES",{workId:"runtime-work",split:"test",sequenceIndex:1,sequenceOffset:128});
   assert.equal(retrieved.ranked.length,2);
   assert.ok(retrieved.ranked.every(item=>Number.isFinite(item.score)&&item.score>=0&&item.score<=1));
   assert.equal(retrieved.ranked[0].id,"key");
@@ -87,9 +87,9 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(loaded.encoder.classificationHeadsCompatible,false);
   assert.equal(loaded.retrieval.exportArtifact().encoderModelVersion,result.encoder.encoderModelVersion);
   const loadedPrediction=loaded.retrieval.retrieve(loaded.encoder,"¿Dónde guarda Mara la llave de bronce?",[
-    {id:"key",text:"Mara guarda la llave de bronce en el cajón cerrado."},
-    {id:"road",text:"Luis camina por el sendero junto al río."}
-  ],"es","es-ES");
+    {id:"key",text:"Mara guarda la llave de bronce en el cajón cerrado.",sourceWorkId:"runtime-work",sourceSplit:"test",sequenceIndex:0,sequenceOffset:0},
+    {id:"road",text:"Luis camina por el sendero junto al río.",sourceWorkId:"runtime-work",sourceSplit:"test",sequenceIndex:0,sequenceOffset:64}
+  ],"es","es-ES",{workId:"runtime-work",split:"test",sequenceIndex:1,sequenceOffset:128});
   assert.equal(loadedPrediction.ranked[0].id,"key");
   const refreshExamples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap((task,taskIndex)=>
     ["signal-absent","signal-present"].map((label,labelIndex)=>{
@@ -118,9 +118,9 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(loadedAfterRefresh.encoder.classificationHeadsCompatible,true);
   assert.equal(loadedAfterRefresh.retrieval.exportArtifact().encoderModelVersion,loadedAfterRefresh.encoder.encoderModelVersion);
   const retrievedAfterRefresh=loadedAfterRefresh.retrieval.retrieve(loadedAfterRefresh.encoder,"¿Dónde guarda Mara la llave de bronce?",[
-    {id:"key",text:"Mara guarda la llave de bronce en el cajón cerrado."},
-    {id:"road",text:"Luis camina por el sendero junto al río."}
-  ],"es","es-ES");
+    {id:"key",text:"Mara guarda la llave de bronce en el cajón cerrado.",sourceWorkId:"runtime-work",sourceSplit:"test",sequenceIndex:0,sequenceOffset:0},
+    {id:"road",text:"Luis camina por el sendero junto al río.",sourceWorkId:"runtime-work",sourceSplit:"test",sequenceIndex:0,sequenceOffset:64}
+  ],"es","es-ES",{workId:"runtime-work",split:"test",sequenceIndex:1,sequenceOffset:128});
   assert.equal(retrievedAfterRefresh.ranked[0].id,"key");
   assert.throws(()=>loadNarrativeNeuralJointMemory(result.encoder.exportArtifact(),{
     ...result.retrieval.exportArtifact(),encoderModelVersion:"mismatched-memory-encoder"
@@ -165,9 +165,9 @@ test("joint memory retrieval resolves tied scores deterministically by candidate
     training:{labelQuality:"synthetic-fixture",queries:2,supervision:"train-only"}
   });
   const result=head.retrieve(model,"Mara recuerda la llave.",[
-    {id:"z-candidate",text:"Luis camina junto al río."},
-    {id:"a-candidate",text:"El barco cruza el océano."}
-  ],"es","es-ES");
+    {id:"z-candidate",text:"Luis camina junto al río.",sourceWorkId:"runtime-tie-work",sourceSplit:"test",sequenceIndex:0,sequenceOffset:0},
+    {id:"a-candidate",text:"El barco cruza el océano.",sourceWorkId:"runtime-tie-work",sourceSplit:"test",sequenceIndex:0,sequenceOffset:64}
+  ],"es","es-ES",{workId:"runtime-tie-work",split:"test",sequenceIndex:1,sequenceOffset:128});
   assert.deepEqual(result.ranked.map(item=>item.id),["a-candidate","z-candidate"]);
 });
 
@@ -371,4 +371,32 @@ test("joint memory validates source offsets for candidates in the query's same s
     retrieval:{epochs:2,allowSyntheticTestData:true},
     encoder:{bpttTokens:256,allowSyntheticTestData:true}
   }),/anteriores a la consulta según índice y offset/u);
+});
+
+
+test("runtime joint retrieval rejects future, cross-work, cross-split and unordered same-position evidence",()=>{
+  const model=baseEncoder();
+  const head=new NarrativeNeuralJointMemoryRetriever({
+    format:"comprension30-joint-narrative-memory",encoderModelVersion:model.encoderModelVersion,
+    weights:new Array(8).fill(0),bias:0,noAnswerThreshold:0.5,
+    training:{labelQuality:"synthetic-fixture",queries:2,supervision:"train-only"}
+  });
+  const queryPosition={workId:"chronology-work",split:"test",sequenceIndex:2,sequenceOffset:128};
+  const candidate={id:"prior",text:"Mara guarda la llave de bronce.",sourceWorkId:"chronology-work",sourceSplit:"test",sequenceIndex:1,sequenceOffset:64};
+  assert.equal(head.retrieve(model,"¿Dónde está la llave?",[candidate],"es","es-ES",queryPosition).ranked.length,1);
+  assert.throws(()=>head.retrieve(model,"¿Dónde está la llave?",[
+    {...candidate,sequenceIndex:3,sequenceOffset:192}
+  ],"es","es-ES",queryPosition),/estrictamente anterior/u);
+  assert.throws(()=>head.retrieve(model,"¿Dónde está la llave?",[
+    {...candidate,sourceWorkId:"another-work"}
+  ],"es","es-ES",queryPosition),/misma obra y partición/u);
+  assert.throws(()=>head.retrieve(model,"¿Dónde está la llave?",[
+    {...candidate,sourceSplit:"train"}
+  ],"es","es-ES",queryPosition),/misma obra y partición/u);
+  assert.throws(()=>head.retrieve(model,"¿Dónde está la llave?",[
+    {...candidate,sequenceIndex:2,sequenceOffset:undefined}
+  ],"es","es-ES",queryPosition),/estrictamente anterior/u);
+  assert.throws(()=>head.retrieve(model,"¿Dónde está la llave?",[
+    {...candidate,sequenceIndex:2,sequenceOffset:128}
+  ],"es","es-ES",queryPosition),/estrictamente anterior/u);
 });

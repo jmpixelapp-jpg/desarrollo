@@ -775,6 +775,31 @@ test("re-trains all eight classification heads after recurrent memory adaptation
   assert.equal(memoryReset.report.warmStartedHeads,7);
   assert.deepEqual(memoryReset.report.reinitializedTasks,["memory"]);
 });
+test("classification-head refresh records every newly admitted training work",()=>{
+  const base=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:8841
+  });
+  const adapted=base.trainMemoryPairAdapter([
+    {text:"Mara guarda la llave de bronce.",language:"es",variant:"es-ES",answer:true},
+    {text:"El barco cruza el océano.",language:"es",variant:"es-ES",answer:false}
+  ],{epochs:1,bpttTokens:16,seed:8842});
+  const before=adapted.engine.exportArtifact().trainingWorkHashes.length;
+  const extraWorks=train.map(example=>({...example,provenance:{...example.provenance,workId:"refresh-only-"+example.task}}));
+  const refreshed=adapted.engine.retrainClassificationHeads(extraWorks,{allowSyntheticTestData:true,epochs:1,seed:8843});
+  assert.equal(refreshed.engine.exportArtifact().trainingWorkHashes.length,before+8);
+});
+test("classification-head refresh refuses a language variant absent from the frozen encoder",()=>{
+  const base=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:8851
+  });
+  const adapted=base.trainMemoryPairAdapter([
+    {text:"Mara guarda la llave de bronce.",language:"es",variant:"es-ES",answer:true},
+    {text:"El barco cruza el océano.",language:"es",variant:"es-ES",answer:false}
+  ],{epochs:1,bpttTokens:16,seed:8852});
+  const unsupported=train.map(example=>({...example,variant:"es-MX"}));
+  assert.throws(()=>adapted.engine.retrainClassificationHeads(unsupported,{allowSyntheticTestData:true,epochs:1}),
+    /ausente del encoder/u);
+});
 test("classification-head refresh rejects calibration or test examples",()=>{
   const base=NarrativeNeuralSequenceEngine.train(train,{
     allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:8831

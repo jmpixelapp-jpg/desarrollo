@@ -52,8 +52,9 @@ test("maps ISO-639-3 source codes for all 30 DATA-30 base languages without inve
   assert.deepEqual(mapExternalLanguage("nno",allLanguageCatalog),
     {baseLanguage:"no",languageTag:"no",exactTag:false});
   assert.equal(mapExternalLanguage("tam-LK",allLanguageCatalog).languageTag,"ta");
-  assert.equal(mapExternalLanguage("pt-BR",allLanguageCatalog),null,
-    "a regional tag absent from the catalog must not be invented");
+  assert.deepEqual(mapExternalLanguage("pt-BR",allLanguageCatalog),
+    {baseLanguage:"pt",languageTag:"pt",exactTag:false},
+    "a regional tag absent from the catalog must fall back to its base language, not be invented");
 });
 
 test("license screening defaults to Public Domain and CC0 only", () => {

@@ -17,7 +17,7 @@ import { encodeNeuralSubwordDocuments,encodeNeuralSubwordTrainingDocuments,train
 } from "./neural-subword-language-model.mjs";
 import { createNeuralTrainingCheckpointStore } from "./neural-training-checkpoint-store.mjs";
 import {
- INDICCORP_V2_COMMIT, INDICCORP_V2_LANGUAGES, INDICCORP_V2_LICENSE,
+ INDICCORP_V2_COMMIT, INDICCORP_V2_LANGUAGES, INDICCORP_V2_LICENSE, INDICCORP_V2_TREE_SHA,
  INDICCORP_V2_SOURCE_ID, prepareIndicCorpV2TrainingCorpus
 } from "./prepare-indiccorp-v2-training-corpus.mjs";
 const HERE=dirname(fileURLToPath(import.meta.url)),DEFAULT_PROJECT_ROOT=resolve(HERE,"../..");
@@ -270,7 +270,10 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
    documentsByLanguage:Object.fromEntries([...new Set(admittedExternalTraining.map(item=>item.language))].sort()
     .map(language=>[language,admittedExternalTraining.filter(item=>item.language===language).length])),
    split:"train-only",evaluationUse:false,regionalVariantInference:false,
-   sourceTreeSha:admittedExternalTraining.length?"ba983aa616ed26c2e59691043ad01b3cdb429e2f":null
+   sourceTreeSha:admittedExternalTraining.length?INDICCORP_V2_TREE_SHA:null,
+   sourceFiles:admittedExternalTraining.length?Object.entries(INDICCORP_V2_LANGUAGES).map(([language,spec])=>({
+    language,path:spec.path,blobSha1:spec.blobSha1,sha256:spec.sha256,sizeBytes:spec.sizeBytes
+   })):[]
   },
   targetCoverage:{baseLanguageCount:30,exactVariantTagCount:97,train:summarizeSplit(trainRows),validation:summarizeSplit(validationRows),test:summarizeSplit(testRows)},
   tokenizationReuse:{encodedDocumentsBySplit:{train:encodedTrainingDocuments.length,

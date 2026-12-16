@@ -47,6 +47,7 @@ export interface NarrativeNeuralWeakMemoryRetrievalOptions {
 }
 type NarrativeNeuralExample={readonly id:string;readonly text:string;readonly language:string;readonly variant:string;readonly task:string;readonly label:string;readonly provenance:{readonly origin:string;readonly sourceId:string;readonly workId:string;readonly split:string;readonly rightsVerified?:boolean;readonly rightsEvidenceUrl?:string;readonly licenseId?:string;readonly sequenceOrderKnown?:boolean};readonly continuity?:{readonly continuityId:string;readonly sequenceIndex:number;readonly sequenceOffset?:number}};
 const RULE="ordered-paragraph-idf-anchor-with-split-matched-distractor-v6";
+function stableTupleKey(parts:readonly string[]):string{return JSON.stringify(parts);}
 const STOP=new Set(["a","al","de","del","el","la","las","los","un","una","unos","unas","y","o","en","por","para","con","sin","que","se","su","sus","the","a","an","and","or","of","to","in","on","at","is","was","were","be","as","it","he","she","they","his","her","their","this","that","by"]);
 function tokens(text:string,locale:string):string[]{
   const normalized=text.normalize("NFKC").toLocaleLowerCase("und");
@@ -93,7 +94,7 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
     invariant(typeof ex.provenance.sourceId==="string"&&ex.provenance.sourceId.trim().length>0&&
       typeof ex.provenance.workId==="string"&&ex.provenance.workId.trim().length>0,
       "La procedencia de la obra es incompleta.");
-    const key=[ex.provenance.sourceId,ex.provenance.workId,ex.provenance.split,ex.language,ex.variant].join("\u0000");
+    const key=stableTupleKey([ex.provenance.sourceId,ex.provenance.workId,ex.provenance.split,ex.language,ex.variant]);
     let group=groups.get(key);
     if(!group){group={first:ex,items:[]};groups.set(key,group);}
     group.items.push({example:ex,inputOrder:index});
@@ -121,7 +122,7 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
     });
     prepared.push({group,ordered});
     const first=group.first,p=first.provenance;
-    const poolKey=[p.sourceId,p.split,first.language,first.variant].join("\u0000");
+    const poolKey=stableTupleKey([p.sourceId,p.split,first.language,first.variant]);
     const pool=spanPools.get(poolKey)??[];
     for(const item of ordered)pool.push({item,workId:p.workId});
     spanPools.set(poolKey,pool);
@@ -131,7 +132,7 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
   for(const preparedGroup of prepared){
     const {group,ordered}=preparedGroup;
     const first=group.first,p=first.provenance;
-    const poolKey=[p.sourceId,p.split,first.language,first.variant].join("\u0000");
+    const poolKey=stableTupleKey([p.sourceId,p.split,first.language,first.variant]);
     const pool=spanPools.get(poolKey)??[];
     for(let queryIndex=1;queryIndex<ordered.length;queryIndex++){
       const queryItem=ordered[queryIndex]!;
@@ -188,8 +189,7 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
       const sequence=queryItem.example.continuity!.sequenceIndex;
       // Include the full grouping identity: one work can have parallel language/variant
       // annotations, and generated record/evidence IDs must remain unique across them.
-      const sourceKey=[p.sourceId,p.workId,p.split,first.language,first.variant,String(sequence)]
-        .map(part=>encodeURIComponent(part)).join("--");
+      const sourceKey=encodeURIComponent(stableTupleKey([p.sourceId,p.workId,p.split,first.language,first.variant,String(sequence)]));
       candidates.push(Object.freeze({
         queryId:"weak-memory-query-"+sourceKey,sourceId:p.sourceId,workId:p.workId,
         language:first.language,variant:first.variant,continuityId:first.continuity!.continuityId,

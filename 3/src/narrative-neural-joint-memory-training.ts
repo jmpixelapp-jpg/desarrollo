@@ -10,8 +10,8 @@ export interface NarrativeNeuralJointMemoryRecord {
   readonly rightsVerified?:boolean; readonly rightsEvidenceUrl?:string; readonly licenseId?:string;
   readonly annotation:{readonly status:"weak-label"|"synthetic-fixture"|"human-adjudicated";readonly ruleId?:string;readonly reviewerReferences?:readonly string[]};
   readonly fragments:readonly {readonly fragmentId:string;readonly text:string;readonly sequenceIndex:number;
-    readonly candidate:boolean;readonly evidenceId:string;readonly answer:boolean;readonly sourceWorkId?:string;readonly sourceSplit?:"train"|"calibration"|"test"}[];
-  readonly query:{readonly text:string;readonly sequenceIndex:number};
+    readonly candidate:boolean;readonly evidenceId:string;readonly answer:boolean;readonly sequenceOffset?:number;readonly sourceWorkId?:string;readonly sourceSplit?:"train"|"calibration"|"test"}[];
+  readonly query:{readonly text:string;readonly sequenceIndex:number;readonly sourceSequenceIndex?:number;readonly sequenceOffset?:number};
 }
 type NarrativeNeuralMemoryFragment=NarrativeNeuralJointMemoryRecord["fragments"][number];
 export interface NarrativeNeuralJointMemoryConfig {
@@ -149,6 +149,8 @@ export function trainNarrativeNeuralJointMemory(
       typeof record.language==="string"&&typeof record.variant==="string"&&
       typeof record.query?.text==="string"&&record.query.text.trim().length>0&&
       Number.isSafeInteger(record.query.sequenceIndex)&&record.query.sequenceIndex>0&&
+      (record.query.sourceSequenceIndex===undefined||(Number.isSafeInteger(record.query.sourceSequenceIndex)&&record.query.sourceSequenceIndex>=0))&&
+      (record.query.sequenceOffset===undefined||(Number.isSafeInteger(record.query.sequenceOffset)&&record.query.sequenceOffset>=0))&&
       Array.isArray(record.fragments)&&record.fragments.length>=2,
       "Consulta de memoria inválida.");
     const allowedVariants=TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[record.language as keyof typeof TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE];
@@ -181,6 +183,7 @@ export function trainNarrativeNeuralJointMemory(
     invariant(record.fragments.every((fragment:NarrativeNeuralMemoryFragment)=>typeof fragment.fragmentId==="string"&&fragment.fragmentId.length>0&&
       typeof fragment.text==="string"&&fragment.text.trim().length>0&&typeof fragment.sequenceIndex==="number"&&
       Number.isSafeInteger(fragment.sequenceIndex)&&fragment.sequenceIndex>=0&&
+      (fragment.sequenceOffset===undefined||(Number.isSafeInteger(fragment.sequenceOffset)&&fragment.sequenceOffset>=0))&&
       typeof fragment.answer==="boolean"&&fragment.candidate===true&&typeof fragment.evidenceId==="string"&&fragment.evidenceId.length>0&&
       (fragment.sourceWorkId===undefined||(typeof fragment.sourceWorkId==="string"&&fragment.sourceWorkId.length>0))&&
       (fragment.sourceSplit===undefined||fragment.sourceSplit===record.split))&&
@@ -190,8 +193,12 @@ export function trainNarrativeNeuralJointMemory(
     for(const fragment of record.fragments){
       const sourceWorkId=fragment.sourceWorkId??record.workId;
       const sourceSplit=fragment.sourceSplit??record.split;
-      invariant(sourceWorkId!==record.workId||fragment.sequenceIndex<record.query.sequenceIndex,
-        "Los fragmentos de la misma obra deben ser anteriores a la consulta.");
+      const querySourceSequenceIndex=record.query.sourceSequenceIndex??record.query.sequenceIndex;
+      const precedesQuery=fragment.sequenceIndex<querySourceSequenceIndex||
+        (fragment.sequenceIndex===querySourceSequenceIndex&&fragment.sequenceOffset!==undefined&&
+          record.query.sequenceOffset!==undefined&&fragment.sequenceOffset<record.query.sequenceOffset);
+      invariant(sourceWorkId!==record.workId||precedesQuery,
+        "Los fragmentos de la misma obra deben ser anteriores a la consulta según índice y offset de origen.");
       const knownSourceSplit=workSplits.get(sourceWorkId);
       invariant(!knownSourceSplit||knownSourceSplit===sourceSplit,"Fuga de obra en fragmento candidato: "+sourceWorkId);
       workSplits.set(sourceWorkId,sourceSplit);

@@ -140,7 +140,32 @@ test("native optimizer receipt reconciles source, locale and locale-source sampl
     training: { ...model.training, samplesBySource: { owned: 5 } }
   }, rows, "fixture"), /faltan: tatoeba-cc0/u);
 });
-test("receipt integrity validates counters emitted by a real BPE MLP optimizer run", () => {\n  const rows = [];\n  for (const [language, variant, sourceId, text] of [\n    ["en", "en", "owned", "English project-authored language modeling sample with enough context and repeated words. "],\n    ["en", "en", "tatoeba-cc0", "English public-domain parallel sentence sample with enough context and repeated words. "],\n    ["zh", "zh", "owned", "中文项目原创语言模型训练样本，包含足够的上下文和重复词语。"],\n    ["zh", "zh", "tatoeba-cc0", "中文公开许可平行句子训练样本，包含足够的上下文和重复词语。"]\n  ]) {\n    for (let index = 0; index < 8; index += 1) rows.push({\n      language, variant, sourceId, split: "train", documentId: sourceId + "-" + language + "-" + index,\n      text: (text + " ").repeat(12)\n    });\n  }\n  const tokenizer = trainMultilingualSubwordTokenizer(rows, { maxVocabulary: 300, maxMergeOperations: 0 });\n  const model = trainNeuralSubwordLanguageModel(tokenizer, rows, {\n    maxSamples: 1000, perDocumentLimit: 12, perLocaleSampleLimit: 64,\n    perLanguageSampleLimit: 1000, epochs: 1, contextLength: 4, seed: 30121616\n  });\n  const receipt = assertData30NativeOptimizerReceiptIntegrity(model, rows, "MLP fixture");\n  assert.equal(receipt.samples, model.training.samples);\n  assert.equal(receipt.sourcesConsumed, 2);\n  assert.equal(receipt.localesConsumed, 2);\n  assert.ok(model.training.samplesBySource["owned"] > 0);\n  assert.ok(model.training.samplesBySource["tatoeba-cc0"] > 0);\n});\ntest("Wikisource and Tatoeba training use the independent Area 2 BPE MLP and Transformer", () => {
+test("receipt integrity validates counters emitted by a real BPE MLP optimizer run", () => {
+  const rows = [];
+  for (const [language, variant, sourceId, text] of [
+    ["en", "en", "owned", "English project-authored language modeling sample with enough context and repeated words. "],
+    ["en", "en", "tatoeba-cc0", "English public-domain parallel sentence sample with enough context and repeated words. "],
+    ["zh", "zh", "owned", "中文项目原创语言模型训练样本，包含足够的上下文和重复词语。"],
+    ["zh", "zh", "tatoeba-cc0", "中文公开许可平行句子训练样本，包含足够的上下文和重复词语。"]
+  ]) {
+    for (let index = 0; index < 8; index += 1) rows.push({
+      language, variant, sourceId, split: "train", documentId: sourceId + "-" + language + "-" + index,
+      text: (text + " ").repeat(12)
+    });
+  }
+  const tokenizer = trainMultilingualSubwordTokenizer(rows, { maxVocabulary: 300, maxMergeOperations: 0 });
+  const model = trainNeuralSubwordLanguageModel(tokenizer, rows, {
+    maxSamples: 1000, perDocumentLimit: 12, perLocaleSampleLimit: 64,
+    perLanguageSampleLimit: 1000, epochs: 1, contextLength: 4, seed: 30121616
+  });
+  const receipt = assertData30NativeOptimizerReceiptIntegrity(model, rows, "MLP fixture");
+  assert.equal(receipt.samples, model.training.samples);
+  assert.equal(receipt.sourcesConsumed, 2);
+  assert.equal(receipt.localesConsumed, 2);
+  assert.ok(model.training.samplesBySource["owned"] > 0);
+  assert.ok(model.training.samplesBySource["tatoeba-cc0"] > 0);
+});
+test("Wikisource and Tatoeba training use the independent Area 2 BPE MLP and Transformer", () => {
   assert.equal(runner.includes("../../3/"), false);
   assert.equal(runner.includes("COMPRENSION30_"), false);
   assert.match(runner, /admitNativeWikisourceTrainingRecords/u);

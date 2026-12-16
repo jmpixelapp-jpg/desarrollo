@@ -3,7 +3,7 @@
  * DATA-30 Wikisource acquisition + native Area 2 subword training.
  * This entrypoint never invokes the legacy Area 3-linked character trainer.
  */
-import { lstat, mkdir, readFile, readdir, realpath, stat } from "node:fs/promises";
+import { lstat, mkdir, readFile, realpath, stat } from "node:fs/promises";
 import { basename, dirname, join, relative, resolve, sep, isAbsolute } from "node:path";
 import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";

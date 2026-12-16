@@ -329,8 +329,24 @@ const selectedMemoryTrainingRecords=[
   ...sampledUnanswerableRecords.map(record=>({...record,fragments:
     [...record.fragments].filter(fragment=>!fragment.answer).sort((a,b)=>a.fragmentId<b.fragmentId?-1:a.fragmentId>b.fragmentId?1:0).slice(0,2)}))
 ];
-const memoryTrainingRecords=memoryDataset.records.map(record=>
-  record.split==="train"?undefined:record).filter(Boolean).concat(selectedMemoryTrainingRecords);
+const memoryNonTrainingRecords=memoryDataset.records.filter(record=>record.split!=="train");
+const memoryTrainingRecords=memoryNonTrainingRecords.concat(selectedMemoryTrainingRecords);
+const sortMemoryQueryIds=records=>records.map(record=>record.queryId)
+  .sort((a,b)=>a<b?-1:a>b?1:0);
+const expectedNonTrainingQueryIds=sortMemoryQueryIds(memoryNonTrainingRecords);
+const actualNonTrainingQueryIds=sortMemoryQueryIds(memoryTrainingRecords.filter(record=>record.split!=="train"));
+const expectedSelectedTrainingQueryIds=sortMemoryQueryIds(selectedMemoryTrainingRecords);
+const actualTrainingQueryIds=sortMemoryQueryIds(memoryTrainingRecords.filter(record=>record.split==="train"));
+const memoryCalibrationRecordCount=memoryDataset.records.filter(record=>record.split==="calibration").length;
+const memoryTestRecordCount=memoryDataset.records.filter(record=>record.split==="test").length;
+if(selectedMemoryTrainingRecords.some(record=>record.split!=="train")||
+   memoryTrainingRecords.filter(record=>record.split==="calibration").length!==memoryCalibrationRecordCount||
+   memoryTrainingRecords.filter(record=>record.split==="test").length!==memoryTestRecordCount||
+   expectedNonTrainingQueryIds.join("\\0")!==actualNonTrainingQueryIds.join("\\0")||
+   expectedSelectedTrainingQueryIds.join("\\0")!==actualTrainingQueryIds.join("\\0")||
+   memoryTrainingRecords.length!==memoryNonTrainingRecords.length+selectedMemoryTrainingRecords.length){
+  throw new Error("COMPRENSION30_MEMORY_SPLIT_PRESERVATION_FAILED: el subconjunto no conserva íntegros calibración/test o incluye registros de entrenamiento no seleccionados.");
+}
 const memorySelectedPairExamples=selectedMemoryTrainingRecords.reduce((sum,record)=>sum+record.fragments.length,0);
 const memorySelectedQueryIds=selectedMemoryTrainingRecords.map(record=>record.queryId);
 const memorySelectedLanguageCount=new Set(sampledAnswerableRecords.map(record=>record.language)).size;

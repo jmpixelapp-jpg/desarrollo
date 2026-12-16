@@ -182,7 +182,7 @@ export function trainNarrativeNeuralJointMemory(
     if(labelQuality==="human-adjudicated"){
       const reviewers=record.annotation.reviewerReferences;
       invariant(record.origin==="project-original"&&record.sourceId==="AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"&&
-        record.rightsVerified===true&&typeof record.licenseId==="string"&&record.licenseId.trim().length>0,
+        record.rightsVerified===true&&record.licenseId==="project-created-internal",
         "La supervisión humana requiere procedencia original canónica, derechos verificados y licencia identificada.");
       invariant(Array.isArray(reviewers)&&reviewers.length>=2&&
         reviewers.every(reference=>typeof reference==="string"&&reference.trim().length>0)&&new Set(reviewers).size===reviewers.length,

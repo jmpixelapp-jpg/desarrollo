@@ -62,6 +62,16 @@ test("native training input preflight rejects missing and unexpected locales bef
 });
 
 
+test("native runner validates all held-out locales before fingerprinting and reports the receipt", () => {
+  const heldOutGate = runner.indexOf("assertData30NativeEvaluationCoverage(ownedTest, targets)");
+  const fingerprint = runner.indexOf("createData30NativeEvaluationIdentity(ownedTest)");
+  const reportReceipt = runner.indexOf("heldOutEvaluationCoverage: ownedEvaluationCoverage");
+  assert.ok(heldOutGate >= 0 && fingerprint > heldOutGate,
+    "held-out coverage must be validated before evaluation identity is created");
+  assert.ok(reportReceipt > fingerprint,
+    "the aggregate report must retain the held-out coverage receipt");
+});
+
 test("native runner requires the owned project corpus to cover all 97 locales independently", () => {
   const ownedGate = runner.indexOf("assertData30NativeTrainingInputCoverage(ownedTrain, targets)");
   const externalUnion = runner.indexOf("const train = [...ownedTrain, ...externalTrain, ...tatoebaTrain, ...wikisourceTrain]");

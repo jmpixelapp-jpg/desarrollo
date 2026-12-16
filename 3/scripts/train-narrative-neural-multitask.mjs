@@ -275,6 +275,12 @@ const memoryTrainingConfig=Object.freeze({
   calibrationUsedOnlyForThreshold:true,testUsedForGradientUpdates:false
 });
 const memoryTrainingCandidates=[];
+const primaryTrainingEstimatedOperations=trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*
+  (selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs+
+  trainingForModel.length*selected.config.maxTokens*16*(24+16)*Math.max(0,totalCandidateEpochs-selected.config.epochs);
+const memoryOperationsRemaining=Math.max(0,NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS-primaryTrainingEstimatedOperations);
+const memoryOperationsPerCandidate=Math.floor(memoryOperationsRemaining/Math.max(1,memoryPositiveClassWeightCandidates.length));
+let memoryTrainingSkipReason=null;
 if(memoryTrainRecords.length>=2&&memoryTrainingPositiveQueries>0&&
    memoryDataset.records.some(record=>record.split==="calibration")&&
    memoryDataset.records.some(record=>record.split==="test")){

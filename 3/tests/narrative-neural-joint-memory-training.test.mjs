@@ -67,6 +67,19 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(result.report.trainingQueries,8);
   assert.equal(result.report.calibrationQueries,1);
   assert.equal(result.report.testQueries,1);
+  assert.equal(result.report.baselineCalibration.queries,1);
+  assert.equal(result.report.calibration.queries,1);
+  assert.equal(result.report.calibrationGate.selectionSplit,"calibration-only");
+  assert.equal(result.report.calibrationGate.testUsedForSelection,false);
+  assert.deepEqual(result.report.calibrationGate.nonRegressionMetrics,[
+    "queryAccuracy","balancedAccuracy","answerableRecall","answerableTop1Accuracy","meanReciprocalRank","noAnswerRecall"
+  ]);
+  for(const metric of result.report.calibrationGate.nonRegressionMetrics){
+    assert.ok(Number.isFinite(result.report.baselineCalibration[metric]));
+    assert.ok(Number.isFinite(result.report.calibration[metric]));
+    assert.equal(result.report.pairedCalibrationDelta[metric],
+      result.report.calibration[metric]-result.report.baselineCalibration[metric]);
+  }
   assert.equal(result.report.encoderUpdate.sequences,8);
   assert.equal(result.report.encoderUpdate.positivePairs,8);
   assert.equal(result.report.encoderUpdate.negativePairs,8);

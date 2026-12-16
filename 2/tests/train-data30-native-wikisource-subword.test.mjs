@@ -14,6 +14,7 @@ test("Wikisource training is routed to the independent Area 2 BPE MLP and Transf
   assert.match(runner, /trainNeuralSubwordLanguageModel/u);
   assert.match(runner, /trainNeuralSubwordTransformer/u);
   assert.match(runner, /samplesBySource\?\.\["wikimedia-wikisource"\]/u);
+  assert.match(runner, /textQualityStatusByAdmittedDocument: wikisourceAdmission\.metadata\.textQualityStatusByAdmittedDocument/u);
   assert.match(runner, /if \(!wikisourcePreparedPath\) throw error/u);
   assert.match(runner, /externalTrain = \[\]/u);
   assert.match(runner, /externalTrain\.length \+ wikisourceTrain\.length > 0/u);

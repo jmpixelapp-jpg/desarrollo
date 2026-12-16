@@ -53,8 +53,14 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   // all-negative classifier despite available positive calibration evidence.
   const thresholds = [...new Set([0, 0.5, 1, ...rows.map(row => row.probability)])]
     .sort((a, b) => a - b);
-  const totalWeight = rows.reduce((sum, row) => sum + (row.weight ?? 1), 0);
-  const positiveWeight = rows.reduce((sum, row) => sum + (row.positive ? (row.weight ?? 1) : 0), 0);
+  // Normalize before accumulation: individually finite calibration weights can
+  // still overflow their sum (for example, several values near Number.MAX_VALUE).
+  // A common positive scale preserves every weighted metric and threshold choice.
+  const maximumWeight = rows.reduce((maximum, row) => Math.max(maximum, row.weight ?? 1), 0);
+  const normalizedWeight = (row: NarrativeNeuralThresholdCalibrationRow) =>
+    (row.weight ?? 1) / maximumWeight;
+  const totalWeight = rows.reduce((sum, row) => sum + normalizedWeight(row), 0);
+  const positiveWeight = rows.reduce((sum, row) => sum + (row.positive ? normalizedWeight(row) : 0), 0);
   const weightedPositivePrevalence = positiveWeight / totalWeight;
   const minimumPrecision = 1.5 * weightedPositivePrevalence;
   let bestThreshold = 0.5, bestScore = -1, bestF2 = -1, bestBalanced = -1, bestMacroF1 = -1, bestPrecision = -1;
@@ -65,7 +71,7 @@ export function selectNarrativeNeuralRecallAwareThreshold(
     let tp = 0, fp = 0, tn = 0, fn = 0;
     for (const row of rows) {
       const predicted = row.probability >= threshold;
-      const weight = row.weight ?? 1;
+      const weight = normalizedWeight(row);
       if (row.positive && predicted) tp += weight;
       else if (row.positive) fn += weight;
       else if (predicted) fp += weight;

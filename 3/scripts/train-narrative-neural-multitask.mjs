@@ -279,14 +279,27 @@ const selectRoundRobinByVariant=(records,count)=>{
   for(const variants of languages.values())for(const group of variants.values())
     group.sort((a,b)=>a.queryId.localeCompare(b.queryId));
   const languageKeys=[...languages.keys()].sort();
+  const variantKeysByLanguage=new Map(languageKeys.map(language=>
+    [language,[...languages.get(language).keys()].sort()]));
+  const variantCursorByLanguage=new Map(languageKeys.map(language=>[language,0]));
   const selected=[];
   while(selected.length<count){
     let progressed=false;
     for(const language of languageKeys){
       const variants=languages.get(language);
-      const variantKey=[...variants.keys()].sort().find(key=>variants.get(key).length>0);
-      if(variantKey!==undefined){
-        selected.push(variants.get(variantKey).shift());
+      const variantKeys=variantKeysByLanguage.get(language);
+      let cursor=variantCursorByLanguage.get(language)??0;
+      let chosenKey;
+      for(let offset=0;offset<variantKeys.length;offset++){
+        const index=(cursor+offset)%variantKeys.length;
+        if(variants.get(variantKeys[index]).length>0){
+          chosenKey=variantKeys[index];
+          variantCursorByLanguage.set(language,(index+1)%variantKeys.length);
+          break;
+        }
+      }
+      if(chosenKey!==undefined){
+        selected.push(variants.get(chosenKey).shift());
         progressed=true;
         if(selected.length===count)break;
       }

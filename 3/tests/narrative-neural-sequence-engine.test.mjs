@@ -824,6 +824,16 @@ test("preserves a measurable BPTT path beyond sixteen tokens on DATA-77-compatib
   assert.ok(artifact.training.temporalStateGradientNormByLag["lag-16-plus"].tokens>0);
   assert.ok(artifact.training.temporalStateGradientNormByLag["lag-16-plus"].relativeToLagZero>0.001);
   assert.ok(artifact.training.temporalGradientNormByLag["lag-16-plus"].tokens>0);
+  assert.ok(artifact.training.temporalGradientNormByLag["lag-16-plus"].relativeToLagZero>0,
+    "candidate-state BPTT must carry a nonzero gradient beyond sixteen tokens");
+  for(const bucket of ["lag-0","lag-1","lag-2-3","lag-4-7","lag-8-15","lag-16-plus"]){
+    const state=artifact.training.temporalStateGradientNormByLag[bucket];
+    const candidate=artifact.training.temporalGradientNormByLag[bucket];
+    assert.ok(Number.isSafeInteger(state.tokens)&&state.tokens>0, "missing state-gradient samples for "+bucket);
+    assert.ok(Number.isSafeInteger(candidate.tokens)&&candidate.tokens>0, "missing candidate-gradient samples for "+bucket);
+    assert.ok(Number.isFinite(state.meanNorm)&&state.meanNorm>=0, "invalid state-gradient norm for "+bucket);
+    assert.ok(Number.isFinite(candidate.meanNorm)&&candidate.meanNorm>=0, "invalid candidate-gradient norm for "+bucket);
+  }
   assert.ok(model.advanceMemory(longTrain[0].text,"es","es-ES").hiddenState.every(
     value=>Number.isFinite(value)&&value>=-1&&value<=1
   ));

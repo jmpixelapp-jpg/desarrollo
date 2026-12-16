@@ -28,7 +28,7 @@ test("native optimizer coverage requires consumed samples for every catalog lang
     samplesByLocale: { "en/en": 4, "zh/zh": 2 }
   } };
   assert.throws(() => assertData30NativeOptimizerCoverage(missingLocale, targets, "fixture"),
-    /no consumió muestras de las 97 variantes.*en-GB/u);
+    /no consumió muestras de todas las variantes del catálogo \(3\).*en-GB/u);
   const unexpectedLocale = { training: {
     samplesByLanguage: { en: 4, zh: 2 },
     samplesByLocale: { "en/en": 2, "en/en-GB": 2, "zh/zh": 2, "en/en-AU": 1 }

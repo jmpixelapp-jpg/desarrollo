@@ -154,11 +154,21 @@ jobs:
               report.classWeightExponentComparison?.samePartitions !== true ||
               report.classWeightExponentComparison?.sameEpochs !== true ||
               report.classWeightExponentComparison?.sameContextSampling !== true ||
-              report.contextSamplingAblationProtocol?.status !== "not-run-in-this-iteration" ||
+              report.contextSamplingAblationProtocol?.status !== "compared" ||
               report.contextSamplingAblationProtocol?.parameter !== "priorContextSamplingStrategy" ||
-              report.contextSamplingAblationProtocol?.candidates?.length !== 0 ||
+              report.contextSamplingAblationProtocol?.candidates?.length !== 2 ||
+              report.contextSamplingAblationProtocol?.candidates?.[0]?.strategy !== "recent-tail-v1" ||
+              report.contextSamplingAblationProtocol?.candidates?.[1]?.strategy !== "global-plus-recent-v2" ||
+              report.contextSamplingAblationProtocol?.candidates?.some(candidate =>
+                !candidate.calibrationScore || !candidate.test ||
+                candidate.selectedByCalibration !==
+                  (candidate.strategy === report.selectedHyperparameters?.priorContextSamplingStrategy)) ||
               report.contextSamplingAblationProtocol?.selectionSplit !== "calibration" ||
               report.contextSamplingAblationProtocol?.testUsedForSelection !== false ||
+              report.contextSamplingAblationProtocol?.sameTrainingData !== true ||
+              report.contextSamplingAblationProtocol?.samePartitions !== true ||
+              report.contextSamplingAblationProtocol?.sameEpochs !== true ||
+              report.contextSamplingAblationProtocol?.sameClassWeightExponent !== true ||
               report.contextSamplingAblationProtocol?.sharedSeed !== 3012026 ||
               report.contextSamplingAblationProtocol?.continuityTrainingExamples !== report.continuityTrainingExamples ||
               report.contextSamplingAblationProtocol?.continuityGroups !== report.continuityGroups ||
@@ -206,7 +216,7 @@ jobs:
                 (metric.balancedAccuracy !== null && !Number.isFinite(metric.balancedAccuracy)) ||
                 (metric.answerableRecall !== null && !Number.isFinite(metric.answerableRecall)) ||
                 (metric.noAnswerRecall !== null && !Number.isFinite(metric.noAnswerRecall))) ||
-              report.contextSamplingAblationProtocol?.candidates?.length !== 0) {
+              report.contextSamplingAblationProtocol?.candidates?.length !== 2) {
             throw new Error("DATA-77-only training report failed provenance, split, continuity-eligibility, or optimizer-telemetry checks.");
           }
           console.log("## COMPRENSIÓN-30 — entrenamiento propio DATA-77");

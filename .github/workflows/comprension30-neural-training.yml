@@ -91,16 +91,16 @@ jobs:
               report.classLossWeighting?.selectionBasis !== "pre-registered per-task inverse-frequency exponents; checkpoint selection remains calibration-only" ||
               !Number.isFinite(report.classLossWeighting?.exponent) ||
               !report.classLossWeighting?.exponentByTask ||
-              // Run 4150 freezes event gradients into the shared recurrent encoder.
+              // Keep event isolated; restore causal shared recurrent learning in the 4162 policy.
               JSON.stringify(report.classLossWeighting.exponentByTask) !== JSON.stringify({
-                character: 0.35, memory: 0.35, event: 0.35, dialogue: 0.5,
-                reference: 0.35, temporal: 0.35, causal: 0.35, coherence: 0.35
+                character: 0.35, memory: 0.7, event: 0.35, dialogue: 0.5,
+                reference: 0.35, temporal: 0.35, causal: 0.7, coherence: 0.35
               }) ||
               JSON.stringify(report.optimizer?.recurrentGradientScaleByTask) !== JSON.stringify({
                 character: 1, memory: 1, event: 0, dialogue: 1,
-                reference: 1, temporal: 1, causal: 0, coherence: 1
+                reference: 1, temporal: 1, causal: 1, coherence: 1
               }) ||
-              JSON.stringify(report.selectedHyperparameters?.recurrentGradientScaleByTask) !== JSON.stringify({event: 0, causal: 0}) ||
+              JSON.stringify(report.selectedHyperparameters?.recurrentGradientScaleByTask) !== JSON.stringify({event: 0, causal: 1}) ||
               JSON.stringify(report.selectedHyperparameters?.classLossWeightExponentByTask) !==
                 JSON.stringify(report.classLossWeighting.exponentByTask) ||
               Object.values(report.classLossWeighting.exponentByTask).some(value => !Number.isFinite(value)) ||

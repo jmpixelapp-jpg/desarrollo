@@ -61,7 +61,7 @@ export class NarrativeNeuralJointMemoryRetriever {
       typeof language==="string"&&language.trim().length>0&&
       typeof variant==="string"&&variant.trim().length>0&&
       Array.isArray(candidates)&&candidates.length>0&&
-      candidates.every(item=>item&&typeof item.id==="string"&&item.id.trim().length>0&&
+      candidates.every(item=>item&&typeof item.id==="string"&&item.id.length>0&&item.id===item.id.trim()&&
         typeof item.text==="string"&&item.text.trim().length>0)&&
       new Set(candidates.map(item=>item.id)).size===candidates.length,
       "Consulta, identidad lingüística o candidatos de memoria inválidos.");
@@ -149,9 +149,9 @@ export function trainNarrativeNeuralJointMemory(
   const workSplits=new Map<string,string>(),queryIds=new Set<string>();
   const fragmentIds=new Set<string>(),evidenceIds=new Set<string>();
   for(const record of records){
-    invariant(record&&typeof record==="object"&&typeof record.queryId==="string"&&record.queryId.trim().length>0&&
-      typeof record.sourceId==="string"&&record.sourceId.trim().length>0&&
-      typeof record.workId==="string"&&record.workId.trim().length>0&&
+    invariant(record&&typeof record==="object"&&typeof record.queryId==="string"&&record.queryId.length>0&&record.queryId===record.queryId.trim()&&
+      typeof record.sourceId==="string"&&record.sourceId.length>0&&record.sourceId===record.sourceId.trim()&&
+      typeof record.workId==="string"&&record.workId.length>0&&record.workId===record.workId.trim()&&
       typeof record.language==="string"&&record.language.trim().length>0&&
       typeof record.variant==="string"&&record.variant.trim().length>0&&
       ["train","calibration","test"].includes(record.split)&&
@@ -189,10 +189,11 @@ export function trainNarrativeNeuralJointMemory(
     }
     if(record.annotation.status==="weak-label")invariant(typeof record.annotation.ruleId==="string"&&record.annotation.ruleId.trim().length>0,
       "La supervisión débil externa requiere opt-in explícito y regla trazable.");
-    invariant(record.fragments.every((fragment:NarrativeNeuralMemoryFragment)=>typeof fragment.fragmentId==="string"&&fragment.fragmentId.trim().length>0&&
+    invariant(record.fragments.every((fragment:NarrativeNeuralMemoryFragment)=>typeof fragment.fragmentId==="string"&&fragment.fragmentId.length>0&&fragment.fragmentId===fragment.fragmentId.trim()&&
       typeof fragment.text==="string"&&fragment.text.trim().length>0&&
       Number.isSafeInteger(fragment.sequenceIndex)&&fragment.sequenceIndex>=0&&
-      typeof fragment.answer==="boolean"&&fragment.candidate===true&&typeof fragment.evidenceId==="string"&&fragment.evidenceId.trim().length>0&&
+      typeof fragment.answer==="boolean"&&fragment.candidate===true&&typeof fragment.evidenceId==="string"&&
+      fragment.evidenceId.length>0&&fragment.evidenceId===fragment.evidenceId.trim()&&
       (fragment.sourceWorkId===undefined||(typeof fragment.sourceWorkId==="string"&&fragment.sourceWorkId.trim().length>0))&&
       (fragment.sourceSplit===undefined||(["train","calibration","test"].includes(fragment.sourceSplit)&&fragment.sourceSplit===record.split))&&
       ((fragment.sourceWorkId===undefined)===(fragment.sourceSplit===undefined))),

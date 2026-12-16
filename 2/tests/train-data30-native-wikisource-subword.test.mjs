@@ -111,6 +111,24 @@ test("native optimizer coverage requires consumed samples for every catalog lang
   } };
   assert.throws(() => assertData30NativeOptimizerCoverage(unexpectedLocale, targets, "fixture"),
     /variantes.*inesperadas: en\/en-AU/u);
+  const zeroUnexpectedLocale = { training: {
+    samplesByLanguage: { en: 4, zh: 2 },
+    samplesByLocale: { "en/en": 2, "en/en-GB": 2, "zh/zh": 2, "en/en-AU": 0 }
+  } };
+  assert.throws(() => assertData30NativeOptimizerCoverage(zeroUnexpectedLocale, targets, "fixture"),
+    /conteos no positivos o inválidos en samplesByLocale/u);
+  const invalidLanguageCount = { training: {
+    samplesByLanguage: { en: 4, zh: 0 },
+    samplesByLocale: { "en/en": 2, "en/en-GB": 2, "zh/zh": 2 }
+  } };
+  assert.throws(() => assertData30NativeOptimizerCoverage(invalidLanguageCount, targets, "fixture"),
+    /conteos no positivos o inválidos en samplesByLanguage/u);
+  const invalidLocaleMap = { training: {
+    samplesByLanguage: { en: 4, zh: 2 },
+    samplesByLocale: ["en/en", "en/en-GB", "zh/zh"]
+  } };
+  assert.throws(() => assertData30NativeOptimizerCoverage(invalidLocaleMap, targets, "fixture"),
+    /samplesByLocale como mapa válido/u);
 });
 
 test("native optimizer receipt reconciles source, locale and locale-source sample totals", () => {

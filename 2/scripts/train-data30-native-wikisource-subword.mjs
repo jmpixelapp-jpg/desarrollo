@@ -378,7 +378,7 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
 
   const indicCorp = await prepareOptionalData30IndicCorpFeed({
     hasFallbackSource: Boolean(wikisourcePreparedPath || tatoebaPreparedPath),
-    warn: warning => process.stderr.write(warning + "\\n"),
+    warn: warning => process.stderr.write(warning + "\n"),
     prepare: async () => {
       const external = await prepareIndicCorpV2TrainingCorpus({
         fetchImpl: indicCorpFetchImpl, maxDocumentsPerLanguage: 1024

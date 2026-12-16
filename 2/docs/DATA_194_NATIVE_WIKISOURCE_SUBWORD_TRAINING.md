@@ -13,8 +13,8 @@ El punto de entrada histórico `train-wikisource-native-multisource.mjs` admití
 1. `run-wikisource-pinned-public-seed.mjs` obtiene solo páginas/revisiones fijadas en el manifiesto y genera corpus privado preparado.
 2. `wikisource-native-training-intake.mjs` vuelve a validar edición, página, revisión, licencia de transcripción, evidencia de derechos, NFC, SHA-256, idioma/tag y duplicados.
 3. El intake conserva en cada documento `sourceId`, `sourceVersion`, `sourceLicense`, `sourceRecordId` (edición/página/revisión) y `sourceSha256`.
-4. `train-data30-native-wikisource-subword.mjs` mezcla esos documentos train-only con el feed CC0 fijado de IndicCorpV2 cuando esté disponible y el corpus propio de DATA-30. Si IndicCorpV2 falla, puede continuar con Wikisource ya admitido; no puede continuar si no queda ninguna fuente externa autorizada. Entrena el MLP BPE y el Transformer BPE implementados en Área 2, sin importar `3/dist`.
-5. La ejecución exige que ambos optimizadores registren muestras de `wikimedia-wikisource` en `training.samplesBySource`; la mera preparación no satisface el gate.
+4. `train-data30-native-wikisource-subword.mjs` mezcla esos documentos train-only con el feed CC0 fijado de IndicCorpV2 cuando esté disponible, Tatoeba CC0 preparado opcionalmente y el corpus propio de DATA-30. Tatoeba se vuelve a validar desde su JSONL privado: release/fecha, política de fuente, CC0, URL e ID de sentencia, hash SHA-256, texto, locale base y ausencia de audio/metadatos de hablantes. Si IndicCorpV2 falla, puede continuar con Wikisource o Tatoeba ya admitidos; no puede continuar si no queda ninguna fuente externa autorizada. Entrena el MLP BPE y el Transformer BPE implementados en Área 2, sin importar `3/dist`.
+5. La ejecución exige que ambos optimizadores registren muestras de cada fuente externa que haya sido admitida (`ai4bharat-indiccorp-v2-5k`, `tatoeba-cc0`, `wikimedia-wikisource`) en `training.samplesBySource`; la mera preparación no satisface el gate.
 6. La evaluación se mantiene exclusivamente en el split held-out del corpus propio. Ningún ejemplo externo entra en evaluación.
 7. Los checkpoints e informes permanecen en un directorio privado fuera del repositorio. El informe marca explícitamente que no demuestra comprensión ni habilita producción.
 
@@ -29,8 +29,9 @@ npm run train:wikisource-native
 Opcionales:
 - `DATA30_WIKISOURCE_MANIFEST`: manifiesto exacto a adquirir.
 - `DATA30_WIKISOURCE_PRIVATE_ROOT`: directorio privado para informes/checkpoints.
+- `DATA30_TATOEBA_PREPARED`: ruta opcional al JSONL privado de Tatoeba ya descargado y preparado, por ejemplo `2/.private-training-corpus/tatoeba-cc0/2026-12-16/prepared-training.jsonl`. No se debe seleccionar un snapshot por aproximación ni moverlo a Git.
 
-El corpus preparado permanece en `2/.private-training-corpus` según el contrato de adquisición existente; no debe versionarse ni publicarse.
+El corpus preparado permanece en `2/.private-training-corpus` según el contrato de adquisición existente; no debe versionarse ni publicarse. Para generar una nueva exportación oficial CC0, ejecutar `npm run download:tatoeba-cc0-training -- --dataset-version YYYY-MM-DD` desde `2/` y pasar después la ruta exacta mediante `DATA30_TATOEBA_PREPARED`. Tatoeba se etiqueta solo con tags base inferidos desde su código de idioma; no acredita variantes regionales.
 
 ## Alcance de CI y evidencia
 
@@ -72,3 +73,13 @@ El snapshot `2026-12-15-multilingual-wikisource-50-pages-39-works` contiene 50 p
 
 Se añade una prueba sobre el manifiesto real para fijar estos conteos y evitar que futuras actualizaciones presenten cobertura base como cobertura regional o entrenamiento consumido. La prueba no sustituye la validación textual ni una revisión humana de derechos.
 
+
+
+## Integración Tatoeba CC0 en el optimizador nativo (16-12-2026)
+
+- El entrenador admite ahora `DATA30_TATOEBA_PREPARED` y vuelve a validar el JSONL preparado con la política de Área 2 antes de construir el feed.
+- Se rechazan versiones mezcladas, filas no CC0, URLs/IDs que no corresponden a la sentencia oficial, hashes alterados, tags regionales inferidos, registros con audio o metadatos de hablantes y duplicados/rechazos en la segunda validación.
+- Los registros admitidos se convierten en documentos `train-only` con `sourceId: tatoeba-cc0`, versión, licencia, ID de registro y SHA-256. El MLP y el Transformer deben demostrar consumo independiente de Tatoeba cuando la fuente se habilita.
+- El informe registra conteos por idioma y tag base y declara cero variantes regionales explícitas. La evaluación sigue usando exclusivamente el split de prueba propio.
+- Pruebas nuevas: `tests/tatoeba-native-subword-training-intake.test.mjs`; cubren admisión CC0, conciliación de idiomas base y rechazo de drift de procedencia/licencia/hash/variante.
+- Esta conexión de código y sus pruebas no demuestran que el archivo privado exista ni que el optimizador ya haya consumido Tatoeba. El cierre exige ejecutar el entrypoint con un snapshot real y revisar ambos contadores `samplesBySource.tatoeba-cc0` en el recibo privado.

@@ -150,3 +150,6 @@ Esta puerta no convierte etiquetas presentes en corpus en evidencia de aprendiza
 - Prueba añadida para verificar que la puerta del corpus propio ocurre antes de construir la unión externa.
 - Commit de código/prueba inicial: `36f33b342c4db7a651754bcebbb3f6d31bf72445`. La validación CI de PR #913 está en curso; no se declara aprobada ni integrada todavía.
 - Esta puerta valida presencia de documentos originales por locale; no acredita su calidad humana, consumo por el optimizador, comprensión ni capacidad de producción.
+
+- Extensión de la PR #913: también se valida el split propio `test` antes de generar la identidad SHA-256. `assertData30NativeEvaluationCoverage` exige cobertura exacta de los 97 locales, rechaza filas fuera de `test` y registra documentos por locale en `ownedCorpus.heldOutEvaluationCoverage`. Así, la evaluación no puede parecer completa por tener simplemente 97 documentos concentrados en unos pocos idiomas.
+- Prueba adicional: cobertura held-out completa, locale ausente, locale inesperado y partición incorrecta. Commits de esta extensión: `720564de18829aa59d9ff16315218dfa2e7b31b7` (runner) y `19b50b40ca241835a2ddf56a35997bf104dbf7f0` (tests).

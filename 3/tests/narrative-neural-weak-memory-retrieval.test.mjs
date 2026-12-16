@@ -242,3 +242,27 @@ test("sentence-level memory spans expose ordered within-paragraph evidence with 
   assert.equal(result.report.goldEvaluation,false);
   assert.equal(result.report.productionEligible,false);
 });
+
+test("weak memory anchors preserve Turkish and Azerbaijani locale-specific I casing",()=>{
+  for(const locale of [
+    {language:"tr",variant:"tr-TR"},
+    {language:"az",variant:"az-Latn-AZ"}
+  ]){
+    const localized=(workId,split,sequenceIndex,text)=>{
+      const item=example(workId,split,sequenceIndex,text);
+      item.language=locale.language;
+      item.variant=locale.variant;
+      return item;
+    };
+    const workId="locale-memory-"+locale.language;
+    const result=buildNarrativeNeuralWeakMemoryRetrievalRecords([
+      localized(workId,"train",0,"IĞDIR İZMİR"),
+      localized(workId,"train",1,"ığdır izmir"),
+      localized("locale-memory-distractor-"+locale.language,"train",0,"ANKARA BURSA")
+    ]);
+    const record=result.records.find(item=>item.workId===workId);
+    assert.ok(record,"locale-specific uppercase and lowercase anchors must match for "+locale.variant);
+    assert.equal(record.answerable,true);
+    assert.equal(record.fragments[0].text,"IĞDIR İZMİR");
+  }
+});

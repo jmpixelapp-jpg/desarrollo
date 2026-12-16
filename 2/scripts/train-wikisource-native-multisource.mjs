@@ -14,6 +14,8 @@ import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catal
 import { discoverFreshTatoebaPreparedFeed } from "./tatoeba-prepared-feed-discovery.mjs";
 import { resolveWikisourcePrivateOutputRoot } from "./prepare-wikisource-training-corpus.mjs";
 
+import { isOptionalWikisourceAvailabilityFailure } from "./wikisource-optional-source-fallback.mjs";
+
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "../..");
 const privateRoot = resolveWikisourcePrivateOutputRoot(
@@ -51,7 +53,8 @@ try {
         throw new Error("Wikisource acquisition did not produce a non-empty prepared corpus.");
       }
     } catch (error) {
-      process.stderr.write("DATA-30 source warning: Wikisource unavailable; continuing with other authorized sources: " +
+      if (!isOptionalWikisourceAvailabilityFailure(error)) throw error;
+      process.stderr.write("DATA-30 source warning: Wikisource transport/HTTP availability failure; continuing with other authorized sources: " +
         (error instanceof Error ? error.message : String(error)) + "\n");
     }
   }
@@ -70,12 +73,9 @@ try {
     process.stderr.write("DATA-30 source warning: no prepared Wikisource feed; continuing with other authorized sources.\n");
   }
 } catch (error) {
-  process.stderr.write("DATA-30 source warning: Wikisource manifest/intake unavailable; continuing with other authorized sources: " +
-    (error instanceof Error ? error.message : String(error)) + "\n");
-  manifest = null;
-  manifestPath = null;
-  preparedPath = null;
-  admission = null;
+  // Configuration, rights, pin, hash, UTF-8, quality and admission failures are
+  // not source outages. Never silently train around a corrupted/unauthorized feed.
+  throw error;
 }
 
 const tatoebaFeed = process.env.DATA30_TATOEBA_PREPARED

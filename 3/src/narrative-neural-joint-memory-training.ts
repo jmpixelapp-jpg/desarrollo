@@ -2,6 +2,13 @@ import { NarrativeNeuralSequenceEngine } from "./narrative-neural-sequence-engin
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
 type NarrativeNeuralMemoryPairExample={readonly text:string;readonly language:string;readonly variant:string;readonly answer:boolean};
 
+export interface NarrativeNeuralJointMemoryQueryPosition {
+  readonly workId:string;
+  readonly split:"train"|"calibration"|"test";
+  readonly sequenceIndex:number;
+  readonly sequenceOffset?:number;
+}
+
 export interface NarrativeNeuralJointMemoryRecord {
   readonly queryId:string; readonly sourceId:string; readonly workId:string;
   readonly language:string; readonly variant:string; readonly continuityId:string;
@@ -49,16 +56,30 @@ export class NarrativeNeuralJointMemoryRetriever {
   retrieve(
     encoder:NarrativeNeuralSequenceEngine,
     query:string,
-    candidates:readonly {readonly id:string;readonly text:string}[],
+    candidates:readonly {readonly id:string;readonly text:string;readonly sourceWorkId:string;
+      readonly sourceSplit:"train"|"calibration"|"test";readonly sequenceIndex:number;readonly sequenceOffset?:number}[],
     language:string,
-    variant:string
+    variant:string,
+    queryPosition:NarrativeNeuralJointMemoryQueryPosition
   ):Readonly<{ranked:readonly {id:string;score:number}[];answerable:boolean;abstained:boolean;selectedId:string|null}>{
     invariant(encoder.encoderModelVersion===this.#artifact.encoderModelVersion,
       "El recuperador y el codificador deben compartir la misma versión neuronal.");
+    invariant(queryPosition&&typeof queryPosition.workId==="string"&&queryPosition.workId.length>0&&
+      ["train","calibration","test"].includes(queryPosition.split)&&
+      Number.isSafeInteger(queryPosition.sequenceIndex)&&queryPosition.sequenceIndex>0&&
+      (queryPosition.sequenceOffset===undefined||
+        (Number.isSafeInteger(queryPosition.sequenceOffset)&&queryPosition.sequenceOffset>=0)),
+      "La posición cronológica de la consulta de memoria es inválida.");
     invariant(typeof query==="string"&&query.trim().length>0&&Array.isArray(candidates)&&candidates.length>0&&
-      candidates.every(item=>typeof item.id==="string"&&item.id.length>0&&typeof item.text==="string"&&item.text.trim().length>0)&&
+      candidates.every(item=>typeof item.id==="string"&&item.id.length>0&&typeof item.text==="string"&&item.text.trim().length>0&&
+        item.sourceWorkId===queryPosition.workId&&item.sourceSplit===queryPosition.split&&
+        Number.isSafeInteger(item.sequenceIndex)&&item.sequenceIndex>=0&&
+        (item.sequenceOffset===undefined||(Number.isSafeInteger(item.sequenceOffset)&&item.sequenceOffset>=0))&&
+        (item.sequenceIndex<queryPosition.sequenceIndex||
+          (item.sequenceIndex===queryPosition.sequenceIndex&&item.sequenceOffset!==undefined&&
+            queryPosition.sequenceOffset!==undefined&&item.sequenceOffset<queryPosition.sequenceOffset)))&&
       new Set(candidates.map(item=>item.id)).size===candidates.length,
-      "Consulta o candidatos de memoria inválidos.");
+      "Los candidatos de memoria deben ser evidencia única, de la misma obra y partición, y estrictamente anterior a la consulta.");
     const ranked=candidates.map(candidate=>{
       const state=encoder.advanceMemory(pairText(candidate.text,query),language,variant);
       return Object.freeze({id:candidate.id,score:this.score(state.hiddenState)});

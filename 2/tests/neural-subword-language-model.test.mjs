@@ -505,25 +505,25 @@ test("DATA-30 BPE MLP and Transformer resume exactly from fingerprinted epoch ch
     let checkpoint = null;
     const options = { ...shared, learningRate: candidate.learningRate };
     const firstEpoch = candidate.trainModel(tokenizer, train, {
-      ...options, epochs: 1, checkpointId: candidate.id,
+      ...options, epochs: 3, checkpointId: candidate.id,
       onEpochCheckpoint: value => { checkpoint = value; }
     });
     assert.ok(checkpoint, candidate.id + " must emit an epoch checkpoint");
-    assert.equal(checkpoint.nextEpoch, 1);
-    assert.equal(firstEpoch.training.completedEpochs, 1);
+    assert.equal(checkpoint.nextEpoch, 3);
+    assert.equal(firstEpoch.training.completedEpochs, 3);
     assert.equal(firstEpoch.training.checkpointingEnabled, true);
 
-    const uninterrupted = candidate.trainModel(tokenizer, train, { ...options, epochs: 2 });
+    const uninterrupted = candidate.trainModel(tokenizer, train, { ...options, epochs: 6 });
     const resumed = candidate.trainModel(tokenizer, train, {
-      ...options, epochs: 2, checkpointId: candidate.id, resumeCheckpoint: checkpoint
+      ...options, epochs: 6, checkpointId: candidate.id, resumeCheckpoint: checkpoint
     });
     for (const key of candidate.weightKeys) {
       assert.deepEqual(Array.from(resumed[key]), Array.from(uninterrupted[key]),
         candidate.id + " must reproduce " + key + " exactly after resume");
     }
     assert.deepEqual(resumed.training.lossByEpoch, uninterrupted.training.lossByEpoch);
-    assert.equal(resumed.training.resumedFromEpoch, 1);
-    assert.equal(resumed.training.completedEpochs, 2);
+    assert.equal(resumed.training.resumedFromEpoch, 3);
+    assert.equal(resumed.training.completedEpochs, 6);
     assert.equal(resumed.training.checkpointingEnabled, true);
   }
 });

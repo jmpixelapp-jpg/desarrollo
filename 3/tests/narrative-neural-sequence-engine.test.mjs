@@ -741,3 +741,40 @@ test("clips the complete BPTT gradient by one global norm and reports unclipped 
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,gradientClipNorm:1001
   }),/gradientClipNorm/u);
 });
+
+
+test("re-trains all eight classification heads after recurrent memory adaptation while freezing the encoder",()=>{
+  const base=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:8821
+  });
+  const adapted=base.trainMemoryPairAdapter([
+    {text:"Mara guarda la llave de bronce en el cajón.",language:"es",variant:"es-ES",answer:true},
+    {text:"El barco cruza el océano durante la noche.",language:"es",variant:"es-ES",answer:false}
+  ],{epochs:1,bpttTokens:16,seed:8822});
+  assert.equal(adapted.engine.classificationHeadsCompatible,false);
+  assert.throws(()=>adapted.engine.predict("memory","Mara recuerda la llave."),/deben reentrenarse/u);
+  const refreshed=adapted.engine.retrainClassificationHeads(train,{
+    allowSyntheticTestData:true,epochs:3,learningRate:0.02,seed:8823
+  });
+  assert.equal(refreshed.engine.classificationHeadsCompatible,true);
+  assert.equal(refreshed.report.encoderFrozen,true);
+  assert.equal(refreshed.report.examples,train.length);
+  assert.equal(Object.keys(refreshed.report.taskCounts).length,8);
+  assert.ok(refreshed.report.finalLoss<refreshed.report.initialLoss);
+  assert.ok(refreshed.engine.predict("memory","Mara recuerda la llave de bronce.").alternatives.length>=2);
+  assert.equal(refreshed.engine.exportArtifact().decisionThresholds,undefined);
+  assert.ok(refreshed.engine.exportArtifact().training.headRetraining);
+});
+test("classification-head refresh rejects calibration or test examples",()=>{
+  const base=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:8831
+  });
+  const adapted=base.trainMemoryPairAdapter([
+    {text:"Mara guarda la llave de bronce.",language:"es",variant:"es-ES",answer:true},
+    {text:"El barco cruza el océano.",language:"es",variant:"es-ES",answer:false}
+  ],{epochs:1,bpttTokens:16,seed:8832});
+  assert.throws(()=>adapted.engine.retrainClassificationHeads(
+    train.map(example=>({...example,provenance:{...example.provenance,split:"calibration",purpose:"calibration"}})),
+    {allowSyntheticTestData:true,epochs:1}
+  ),/train/u);
+});

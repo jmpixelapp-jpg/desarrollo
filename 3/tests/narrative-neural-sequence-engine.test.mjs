@@ -609,6 +609,12 @@ test("includes predicted-only classes in macro-F1 while balancing recall over go
   assert.equal(exactVariant.byLabel["class-a"].support+exactVariant.byLabel["class-b"].support,2);
 });
 
+test("applies locale-specific Unicode lowercase mappings before recurrent tokenization",()=>{
+  assert.deepEqual(sampleNarrativeSequenceTokens("I İ",8,"tr"),["ı","i"]);
+  assert.deepEqual(sampleNarrativeSequenceTokens("I İ",8,"az"),["ı","i"]);
+  assert.deepEqual(sampleNarrativeSequenceTokens("I İ",8,"en"),["i","i̇"]);
+});
+
 test("segments CJK, Japanese, Thai and Myanmar narratives with exact locale word boundaries",()=>{
   const cases=[
     {locale:"zh-Hans",text:"他走进房间，然后关上门。",expected:"走进"},

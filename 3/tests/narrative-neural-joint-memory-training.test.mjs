@@ -262,6 +262,7 @@ function localizedProjectWeakRecord(index,split,locale,answerable){
   const record=projectWeakRecord(index,split);
   const prefix=locale.language+"-"+split+"-"+index;
   record.queryId=prefix+"-query";
+  record.annotation.queryEvidenceId=prefix+"-query-evidence";
   record.workId=prefix+"-work";
   record.continuityId=record.workId;
   record.language=locale.language;

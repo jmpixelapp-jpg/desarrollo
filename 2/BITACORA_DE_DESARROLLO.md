@@ -4100,3 +4100,12 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Se ampliaron las pruebas con casos de discrepancia y pares no admitidos. La prueba de balance de familias comprueba el desglose por idioma/fuente en MLP y Transformer.
 - Esto mejora la trazabilidad del entrenamiento y permite detectar, por idioma, qué fuentes externas llegaron realmente a cada optimizador. No incorpora datos nuevos por sí mismo ni demuestra calidad lingüística.
 - Estado de ejecución: los cambios están publicados en `main`; la validación de GitHub Actions para el HEAD final debe comprobarse por separado. No se declara un nuevo entrenamiento ni una mejora de métricas hasta disponer de un artefacto generado por ese HEAD.
+
+## 2026-12-16 — Comparación de consumo externo por idioma (MLP y Transformer)
+
+- Se amplió `compare-data30-neural-runs.mjs`: para aceptar una ejecución con fuentes externas ya no basta con que cada fuente aparezca en el total global del optimizador. El informe debe incluir también `samplesByLanguageAndSource` y sus sumas deben conciliar exactamente con `samplesBySource` y el total de muestras de ese optimizador.
+- Se rechazan claves idioma/fuente mal formadas, conteos no positivos/no seguros y fuentes no declaradas en el recibo por idioma. Se conserva la exigencia de que cada fuente externa admitida tenga consumo demostrable tanto en MLP como en Transformer.
+- El comparador ahora publica la proporción de muestras externas por idioma y por optimizador, además del porcentaje global. Esto permite identificar si una fuente externa solo alimentó algunos idiomas sin confundir admisión global con cobertura lingüística.
+- Se añadieron regresiones para conciliación idioma/fuente, y se amplió la prueba de comparación válida para verificar porcentajes por idioma en ambos modelos.
+- Alcance: diagnóstico del consumo real registrado por los optimizadores; no fuerza cobertura externa 30/30 cuando una fuente no ofrece esos idiomas, no sustituye adquisición adicional y no demuestra comprensión ni calidad generativa.
+- Estado: cambios publicados en `main`; workflows de integración y suite completa deben terminar sobre el HEAD final antes de declarar validación aprobada. No se ejecutó un nuevo entrenamiento en esta tanda.

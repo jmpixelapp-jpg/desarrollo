@@ -169,7 +169,14 @@ export function evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(
   let exact=0,answerable=0,noAnswer=0,answerableFound=0,noAnswerFound=0,top1=0,rr=0;
   for(const {record,decision} of accepted){
     const result=retriever.retrieve(encoder,record.query.text,
-      record.candidates.map(candidate=>({id:candidate.id,text:candidate.text})),record.language,record.variant);
+      record.candidates.map(candidate=>({
+        id:candidate.id,text:candidate.text,sourceWorkId:candidate.sourceWorkId,
+        sourceSplit:candidate.sourceSplit,sequenceIndex:candidate.sequenceIndex,sequenceOffset:candidate.sequenceOffset
+      })),record.language,record.variant,{
+        workId:record.provenance.workId,split:record.provenance.split,
+        sequenceIndex:record.query.sourceSequenceIndex??record.query.sequenceIndex,
+        sequenceOffset:record.query.sequenceOffset
+      });
     const isAnswerable=decision!==NO_ANSWER;
     const locale=byLocale.get(record.language+"/"+record.variant)!;
     locale.evaluated+=1;

@@ -46,7 +46,7 @@ export interface NarrativeNeuralWeakMemoryRetrievalOptions {
   readonly maxQueriesPerSplit?: Partial<Record<"train"|"calibration"|"test",number>>;
 }
 type NarrativeNeuralExample={readonly id:string;readonly text:string;readonly language:string;readonly variant:string;readonly task:string;readonly label:string;readonly provenance:{readonly origin:string;readonly sourceId:string;readonly workId:string;readonly split:string;readonly rightsVerified?:boolean;readonly rightsEvidenceUrl?:string;readonly licenseId?:string;readonly sequenceOrderKnown?:boolean};readonly continuity?:{readonly continuityId:string;readonly sequenceIndex:number;readonly sequenceOffset?:number}};
-const RULE="ordered-paragraph-idf-anchor-with-split-matched-distractor-v6";
+const RULE="ordered-paragraph-idf-anchor-with-split-matched-distractor-v7";
 const STOP=new Set(["a","al","de","del","el","la","las","los","un","una","unos","unas","y","o","en","por","para","con","sin","que","se","su","sus","the","a","an","and","or","of","to","in","on","at","is","was","were","be","as","it","he","she","they","his","her","their","this","that","by"]);
 function tokens(text:string,locale:string):string[]{
   const normalized=text.normalize("NFKC").toLocaleLowerCase("und");
@@ -150,11 +150,16 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
         // another work in the same split, language and exact variant.
         const priorItem=prior[0]!;
         const priorTokens=new Set(tokens(priorItem.example.text,priorItem.example.variant));
-        answerable=[...queryTokens].some(token=>priorTokens.has(token));
+        const overlapCount=[...queryTokens].filter(token=>priorTokens.has(token)).length;
+        // A single shared word (often a character name or generic noun) is
+        // not sufficient evidence that a prior paragraph answers a query.
+        // Ambiguous one-anchor pairs are omitted rather than mislabeled.
+        if(overlapCount===1){ambiguousQueries+=1;continue;}
+        answerable=overlapCount>=2;
         const distractor=pool.find(candidate=>{
           if(candidate.workId===p.workId)return false;
           const candidateTokens=new Set(tokens(candidate.item.example.text,candidate.item.example.variant));
-          return ![...queryTokens].some(token=>candidateTokens.has(token));
+          return [...queryTokens].filter(token=>candidateTokens.has(token)).length<2;
         });
         if(!distractor)continue;
         selected=[{item:priorItem,workId:p.workId},distractor];
@@ -166,11 +171,12 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
           const tokenSet=priorTokenSets[index]!;
           const overlap=[...queryTokens].filter(token=>tokenSet.has(token));
           const score=overlap.reduce((sum,token)=>sum+Math.log((prior.length+1)/((documentFrequency.get(token)??0)+1))+1,0);
-          return {item,score};
+          return {item,score,overlapCount:overlap.length};
         }).sort((a,b)=>b.score-a.score);
         const best=scored[0]!,runnerUp=scored[1]!;
         const hasAnchor=best.score>0;
-        const uniqueAnchor=hasAnchor&&(!runnerUp||runnerUp.score===0||
+        if(hasAnchor&&best.overlapCount<2){ambiguousQueries+=1;continue;}
+        const uniqueAnchor=hasAnchor&&best.overlapCount>=2&&(!runnerUp||runnerUp.score===0||
           (best.score>=runnerUp.score*1.25&&best.score-runnerUp.score>=0.5));
         if(hasAnchor&&!uniqueAnchor){ambiguousQueries+=1;continue;}
         answerable=uniqueAnchor;

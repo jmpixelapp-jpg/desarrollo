@@ -76,7 +76,7 @@ jobs:
               !report.acceptanceGate || typeof report.acceptanceGate.passed !== "boolean" ||
               !Array.isArray(report.acceptanceGate.failures) || report.acceptanceGate.tasksEvaluated !== 8 ||
               !Number.isSafeInteger(report.acceptanceGate.languageVariantCellsEvaluated) ||
-              report.acceptanceGate.languageVariantCellsEvaluated <= 0 ||
+              report.acceptanceGate.languageVariantCellsEvaluated !== 776 ||
               report.acceptanceGate.languageVariantCellsEvaluated !== Object.keys(report.evaluationByTaskLanguageVariantWeakLabels ?? {}).length ||
               report.trainingExamples <= 0 ||
               report.calibrationExamples <= 0 || report.evaluationExamples <= 0 ||

@@ -59,6 +59,9 @@ test("native DATA-30 BPE trainer consumes a prepared Tatoeba feed in both optimi
     assert.ok(report.optimizerConsumption.mlp.samplesBySource["tatoeba-cc0"] > 0);
     assert.ok(report.optimizerConsumption.transformer.samplesBySource["tatoeba-cc0"] > 0);
     for (const optimizer of ["mlp", "transformer"]) {
+      assert.equal(report.optimizerConsumption[optimizer].coverage.baseLanguagesConsumed, 30);
+      assert.equal(report.optimizerConsumption[optimizer].coverage.targetLocalesConsumed, 97);
+      assert.equal(Object.keys(report.optimizerConsumption[optimizer].samplesByLocale).length, 97);
       const consumedTatoebaLanguages = Object.keys(
         report.optimizerConsumption[optimizer].samplesByLocaleAndSource
       ).filter(key => key.endsWith("|tatoeba-cc0")).map(key => key.split("/", 1)[0]);

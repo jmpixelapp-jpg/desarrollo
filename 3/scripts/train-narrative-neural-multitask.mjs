@@ -126,14 +126,15 @@ const continuityExamplesWithPrior=trainingForModel.filter(example=>{
        prior.sequenceOffset!==undefined&&prior.sequenceOffset<current.sequenceOffset);
   });
 }).length;
-// The previous 0.75-vs-1.0 sweep selected 0.75, but held-out weak-label
-// diagnostics still show missed positive evidence in several heads. Preserve
-// 0.75 as the control and test stronger global weighting at 1.0. Both
-// candidates share seed, data, partitions, epochs and context policy;
-// selection remains calibration-only and test remains diagnostic-only.
+// The 0.75-vs-1.0 sweep retained 0.75. Keep that class-weight comparison
+// and add a paired context-window ablation at exponent 0.75. This isolates
+// whether global-plus-recent context helps recover long-range narrative clues.
+// All candidates share seed, data, partitions and epochs; selection is
+// calibration-only and test remains diagnostic-only.
 const candidateTrainingProfiles=[
   {name:"class-weight-exponent-0.75",priorContextSamplingStrategy:"recent-tail-v1",classLossWeightExponent:0.75},
-  {name:"class-weight-exponent-1.0",priorContextSamplingStrategy:"recent-tail-v1",classLossWeightExponent:1.0}
+  {name:"class-weight-exponent-1.0",priorContextSamplingStrategy:"recent-tail-v1",classLossWeightExponent:1.0},
+  {name:"context-global-plus-recent-exponent-0.75",priorContextSamplingStrategy:"global-plus-recent-v2",classLossWeightExponent:0.75}
 ];
 const candidateEpochs=candidateTrainingProfiles.map(()=>2);
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
@@ -167,8 +168,7 @@ for(const config of configs){
   if(!selected||compareNarrativeNeuralCalibrationScores(calibrationScore,selected.calibrationScore)>0){
     selected={engine:calibratedCandidate,metrics,preThresholdMetrics,calibrationScore,config};
   }
-  // Both candidates intentionally use the same context policy. This isolates
-  // the global class-weight exponent without changing the training budget.
+  // The paired profiles isolate one factor at a time against the shared 0.75/recent-tail control.
 }
 if(!selected)throw new Error("No se pudo seleccionar un RNN mediante la partición validation.");
 const preThresholdCalibrationMetrics=selected.preThresholdMetrics;
@@ -205,7 +205,7 @@ const discriminationByTask = evaluation => Object.fromEntries(tasks.map(task => 
 }));
 const calibrationDiscriminationByTask=discriminationByTask(thresholdFitCalibrationMetrics);
 const evaluationDiscriminationByTask=discriminationByTask(metrics);
-const classWeightExponentTestByCandidate=candidateTestMetrics.map(candidate=>({
+const classWeightExponentTestByCandidate=candidateTestMetrics.filter(candidate=>candidate.config.priorContextSamplingStrategy==="recent-tail-v1").map(candidate=>({
   name:"class-loss-weight-exponent-"+candidate.config.classLossWeightExponent,
   selectedByCalibration:candidate.engine===engine,
   classLossWeightExponent:candidate.config.classLossWeightExponent,
@@ -478,7 +478,7 @@ const report={
   evaluationDocuments:new Set(evaluation.map(x=>x.provenance.workId)).size,
   trainingExamples:trainingForModel.length,trainingExamplesOriginal:training.length,weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,modelConsumedTrainingExamples:model.training.examplesSeen,augmentedLabelExampleCount,weakEvidenceWindowsByTask:weakEvidenceAugmentation.byTask,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
   calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
-  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateCount:candidates.length,candidateEpochs:candidates.map(candidate=>candidate.config.epochs),candidateTrainingProfiles:candidates.map(candidate=>candidate.config.classLossWeightExponent),classLossWeightExponentComparison:"0.75-vs-1.0-same-seed-data-splits-epochs-and-context-policy",windowPolicy:"preserve-current-paragraph-where-possible-and-reserve-up-to-one-third-of-content-window-for-prior-context"},
+  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateCount:candidates.length,candidateEpochs:candidates.map(candidate=>candidate.config.epochs),candidateTrainingProfiles:candidates.map(candidate=>({classLossWeightExponent:candidate.config.classLossWeightExponent,priorContextSamplingStrategy:candidate.config.priorContextSamplingStrategy})),classLossWeightExponentComparison:"0.75-vs-1.0-same-seed-data-splits-epochs-and-recent-tail-context",contextSamplingComparison:"recent-tail-v1-vs-global-plus-recent-v2-at-exponent-0.75",windowPolicy:"preserve-current-paragraph-where-possible-and-reserve-up-to-one-third-of-content-window-for-prior-context"},
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,
   positiveClassSupportByTask,positiveClassSupportByTaskLanguageVariant,calibrationPositiveSupportReadyByTask,calibrationMinimumPositiveSupport:5,
   calibrationDiscriminationByTask,evaluationDiscriminationByTask,
@@ -530,9 +530,14 @@ const report={
   continuityUnit:"ordered-paragraph-or-dialogue-turn-within-one-original-document",
   memoryRetrieval:memoryTrainingReport,
   contextSamplingAblationProtocol:{
-    status:"not-run-in-this-iteration",
+    status:"compared",
     parameter:"priorContextSamplingStrategy",
-    candidates:[],
+    candidates:candidateTestMetrics.filter(candidate=>candidate.config.classLossWeightExponent===0.75).map(candidate=>({
+      strategy:candidate.config.priorContextSamplingStrategy,
+      selectedByCalibration:candidate.engine===engine,
+      calibrationScore:candidate.calibrationScore,
+      test:discriminationByTask(candidate.testMetrics)
+    })),
     sharedSeed:3012026,
     selectionSplit:"calibration",
     testUsedForSelection:false,
@@ -558,10 +563,19 @@ const report={
     sameTrainingData:true,
     samePartitions:true,
     sameEpochs:true,
-    sameContextSampling:true
+    sameClassWeightExponent:true
   },
   classWeightExponentTestByCandidate,
-  contextSamplingAblationTestByCandidate:classWeightExponentTestByCandidate,
+  contextSamplingAblationTestByCandidate:candidateTestMetrics.filter(candidate=>candidate.config.classLossWeightExponent===0.75).map(candidate=>({
+    name:candidate.config.priorContextSamplingStrategy,
+    selectedByCalibration:candidate.engine===engine,
+    calibrationScore:candidate.calibrationScore,
+    test:discriminationByTask(candidate.testMetrics),
+    trainingSampling:{sampledPriorContextExamples:candidate.engine.exportArtifact().training.sampledPriorContextExamples,
+      totalPriorContextTokens:candidate.engine.exportArtifact().training.totalPriorContextTokens,
+      retainedPriorContextTokens:candidate.engine.exportArtifact().training.retainedPriorContextTokens,
+      averageTokenCoverage:candidate.engine.exportArtifact().training.averageTokenCoverage}
+  })),
   sequence:{maxTokens:model.maxTokens,sampling:"uniform-ordered-document-wide",samplingVersion:"uniform-stride-v1",
     priorContextSamplingStrategy:model.training.priorContextSamplingStrategy,
     sampledTrainingExamples:model.training.sampledExamples,

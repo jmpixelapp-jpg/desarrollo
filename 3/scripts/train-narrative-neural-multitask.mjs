@@ -183,12 +183,14 @@ const contextSamplingExperimentEligible=continuityExamplesWithPrior>0;
 // discrimination for memory, reference, coherence and character than the
 // mixed 0.35/0.5 profile in run 4116. Keep the original per-task policy fixed
 // while testing only the revised causal calibration-work quota.
-// Runs 4145-4151 exposed event/causal interference in the shared recurrent encoder.
-// Run 4152 keeps baseline class weights and isolates both heads from shared BPTT updates.
-// Their task heads still learn; all other tasks retain recurrent-gradient scale 1.
+// Runs 4151-4161 showed that fully isolating causal from shared BPTT
+// collapses its positive recall. Restore causal encoder learning and raise
+// inverse-frequency weighting for the two rarest heads (memory 23, causal 8
+// original positives) while keeping event isolated after its measured
+// cross-task interference. Calibration still selects the decision thresholds.
 const classLossWeightExponentByTask=Object.freeze({
-  character:0.35,memory:0.35,event:0.35,dialogue:0.5,
-  reference:0.35,temporal:0.35,causal:0.35,coherence:0.35
+  character:0.35,memory:0.7,event:0.35,dialogue:0.5,
+  reference:0.35,temporal:0.35,causal:0.7,coherence:0.35
 });
 // Run 4138 isolated tokenSize=32 under recent-tail and lost causal/coherence
 // recall. Restore the best measured 24-dimensional representation while
@@ -211,7 +213,7 @@ const configs=candidateContextSamplingProfiles.map((profile,index)=>({
   tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:0.025,
   seed:3012026,gradientClipNorm:1000,classLossWeightExponent:0.5,
   classLossWeightExponentByTask,
-  recurrentGradientScaleByTask:{event:0,causal:0},
+  recurrentGradientScaleByTask:{event:0,causal:1},
   priorContextSamplingStrategy:profile.priorContextSamplingStrategy
 }));
 const candidates=[];let selected;

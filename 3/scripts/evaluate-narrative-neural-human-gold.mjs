@@ -23,7 +23,7 @@ async function readPrivateArtifact(filename){
   const handle=await open(path,flags);
   try{
     const metadata=await handle.stat();
-    if(!metadata.isFile()||(process.platform!=="win32"&&(metadata.mode&0o077)!==0)){
+    if(!metadata.isFile()||(process.platform!=="win32"&&((metadata.mode&0o077)!==0||metadata.nlink!==1))){
       throw new TypeError("El checkpoint neuronal debe ser un archivo regular con permisos privados 0600.");
     }
     return JSON.parse(await handle.readFile("utf8"));
@@ -38,7 +38,7 @@ async function readPrivateGoldCorpus(path){
   try{
     const metadata=await handle.stat();
     if(!metadata.isFile()||metadata.size<2||metadata.size>512*1024*1024||
-      (process.platform!=="win32"&&(metadata.mode&0o077)!==0)){
+      (process.platform!=="win32"&&((metadata.mode&0o077)!==0||metadata.nlink!==1))){
       throw new TypeError("El corpus gold debe ser un archivo regular, privado y de hasta 512 MiB.");
     }
     return await handle.readFile("utf8");
@@ -64,16 +64,21 @@ const outputPath=join(artifactDirectory,"comprension30-neural-human-gold-memory-
 try{
   const existing=await lstat(outputPath);
   if(existing.isSymbolicLink()||!existing.isFile()||
-    (process.platform!=="win32"&&(existing.mode&0o077)!==0)){
+    (process.platform!=="win32"&&((existing.mode&0o077)!==0||existing.nlink!==1)){
     throw new TypeError("El informe gold existente debe ser un archivo regular con permisos privados 0600.");
   }
 }catch(error){
   if(error?.code!=="ENOENT")throw error;
 }
-const outputFlags=constants.O_WRONLY|constants.O_CREAT|constants.O_TRUNC|
+const outputFlags=constants.O_WRONLY|constants.O_CREAT|
   (process.platform!=="win32"?(constants.O_NOFOLLOW??0):0);
 const outputHandle=await open(outputPath,outputFlags,0o600);
 try{
+  const outputMetadata=await outputHandle.stat();
+  if(!outputMetadata.isFile()||(process.platform!=="win32"&&outputMetadata.nlink!==1)){
+    throw new TypeError("El informe gold debe ser un archivo regular sin enlaces duros.");
+  }
+  await outputHandle.truncate(0);
   await outputHandle.writeFile(JSON.stringify(report,null,2)+"\n");
   await outputHandle.chmod(0o600);
 }finally{

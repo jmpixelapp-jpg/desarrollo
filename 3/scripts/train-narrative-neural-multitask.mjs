@@ -183,6 +183,7 @@ const contextSamplingExperimentEligible=continuityExamplesWithPrior>0;
 // discrimination for memory, reference, coherence and character than the
 // mixed 0.35/0.5 profile in run 4116. Keep the original per-task policy fixed
 // while testing only the revised causal calibration-work quota.
+// Run 4162 tests rare-head weighting and causal shared-BPTT recovery against the same DATA-77 partitions.
 // Runs 4151-4161 showed that fully isolating causal from shared BPTT
 // collapses its positive recall. Restore causal encoder learning and raise
 // inverse-frequency weighting for the two rarest heads (memory 23, causal 8

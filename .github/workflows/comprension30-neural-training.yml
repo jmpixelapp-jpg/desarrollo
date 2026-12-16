@@ -11,6 +11,8 @@ on:
       - "3/src/narrative-neural-calibration-scoring.ts"
       - "3/src/narrative-neural-corpus-supervision.ts"
       - "3/src/narrative-neural-training-quality-gate.ts"
+      - "3/src/narrative-neural-joint-memory-training.ts"
+      - "3/tests/narrative-neural-joint-memory-training.test.mjs"
       - "3/src/narrative-neural-weak-memory-retrieval.ts"
       - "3/tests/narrative-neural-training-quality-gate.test.mjs"
       - "3/tests/narrative-neural-weak-memory-retrieval.test.mjs"

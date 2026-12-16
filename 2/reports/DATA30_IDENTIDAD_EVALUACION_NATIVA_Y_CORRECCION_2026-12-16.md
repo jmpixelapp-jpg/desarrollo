@@ -230,3 +230,8 @@ Este endurecimiento no cambia los datos de entrenamiento ni afirma mejor calidad
 Se endureció `assertData30NativeOptimizerCoverage`: además de exigir presencia exacta de los 30 idiomas y 97 locales con conteos positivos, ahora suma los documentos consumidos por variante y exige que el resultado coincida exactamente con `samplesByLanguage`. También exige que la suma de `samplesByLocale` coincida con `training.samples`. Esto evita aceptar recibos cuyos mapas tienen todas las claves esperadas, pero declaran cantidades contradictorias entre niveles.
 
 Se añadieron pruebas negativas para totales por idioma alterados y total general que no coincide con los locales. La validación se aplica a MLP y Transformer en la ejecución nativa antes de evaluar y guardar el informe. Pendiente de CI del HEAD actualizado; no se afirma todavía entrenamiento público real ni comprensión.
+
+
+## Ajuste de fixtures a la conciliación de totales — 2026-12-16
+
+Al revisar los fixtures existentes después de añadir la conciliación aritmética, se detectó que los casos válidos y el caso de locale inesperado no incluían (o no reconciliaban) el campo `training.samples` y los totales por idioma. Se ajustaron los datos de prueba para que cada escenario alcance la condición que pretende probar: los casos válidos y de locale faltante concilian a seis muestras; el caso de locale inesperado concilia a siete y conserva la variante adicional para que el rechazo sea por catálogo, no por una inconsistencia anterior. Este cambio corrige fixtures, no los datos de producción. CI debe validar el nuevo HEAD antes de integrar.

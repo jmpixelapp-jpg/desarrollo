@@ -91,3 +91,21 @@ La diferencia del candidato fue **−0,55998773 bits por byte** respecto al base
 Los artefactos privados de esta prueba se generaron en directorios temporales de CI y el test los elimina al terminar; este resultado demuestra entrenamiento y evaluación reproducibles, pero no deja un checkpoint persistente listo para producción. Tampoco demuestra comprensión semántica general ni suficiencia de datos para cada variedad regional.
 
 **CI de esta rama:** [Cross-area contract integration #49630321191](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49630321191) = success. El workflow separado llamado DATA-30 autoregressive neural LM smoke training #49630321195 usa DATA-77 y no se cuenta como evidencia de este motor.
+
+
+## Actualización — integración directa Tatoeba CC0 al trainer BPE nativo (2026-12-16)
+
+Se identificó que el trainer nativo de la PR #904 combinaba IndicCorpV2 y Wikisource, pero no leía el JSONL Tatoeba CC0 preparado por el importador oficial. La existencia de un recibo de descarga Tatoeba anterior no demostraba consumo por este optimizador BPE.
+
+Cambios implementados en la rama `data30/native-wikisource-subword-integration-20261216`:
+
+- `train-data30-native-wikisource-subword.mjs` admite ahora `DATA30_TATOEBA_PREPARED`.
+- Antes del entrenamiento vuelve a validar la versión de exportación y la política CC0 de Área 2, IDs numéricos, URL oficial de cada sentencia, fecha/timestamp de modificación, licencia, hash SHA-256, texto, código de idioma ISO-639-3, tag base, ausencia de audio/metadatos de hablantes y deduplicación.
+- No infiere variantes regionales desde Tatoeba: conserva solo tags base y lo informa explícitamente.
+- Los documentos se etiquetan `train-only`; ambos optimizadores deben registrar consumo de `tatoeba-cc0` cuando la fuente está habilitada. El test held-out sigue siendo únicamente el corpus propio.
+- Si IndicCorpV2 no está disponible, el flujo puede continuar con Tatoeba y/o Wikisource ya admitidos; falla si no queda ninguna fuente externa autorizada.
+- Pruebas añadidas: `2/tests/tatoeba-native-subword-training-intake.test.mjs` y ampliación de `train-data30-native-wikisource-subword.test.mjs`.
+
+**Límite actual:** implementación y regresiones añadidas, pero no se ha ejecutado aún este trainer con un JSONL Tatoeba privado fresco. El smoke workflow denominado DATA-30 autoregressive neural LM sigue ejecutando el candidato DATA-77 legacy, no este entrypoint BPE. La aceptación exige una ejecución explícita de `npm run train:wikisource-native` con `DATA30_TATOEBA_PREPARED` y/o el feed Wikisource, y un recibo que muestre `optimizerConsumption.mlp.samplesBySource.tatoeba-cc0 > 0` y `optimizerConsumption.transformer.samplesBySource.tatoeba-cc0 > 0` cuando Tatoeba esté habilitado.
+
+No se cuenta esta conexión como adquisición ni entrenamiento completados, y no se atribuye mejora de métricas ni comprensión semántica.

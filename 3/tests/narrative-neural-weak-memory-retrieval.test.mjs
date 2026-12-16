@@ -190,3 +190,32 @@ test("class-stratified sampling does not let early no-answer works crowd out lat
   assert.equal(result.report.answerableBySplit.test,10);
   assert.equal(result.report.unanswerableBySplit.test,10);
 });
+
+
+test("weak memory generator abstains when a two-span query shares only one lexical anchor",()=>{
+  const examples=[
+    example("single-anchor-work","train",0,"Mara cruza el jardín al amanecer.",0),
+    example("single-anchor-work","train",1,"Mara regresa antes del anochecer.",128),
+    example("single-anchor-distractor","train",0,"El barco permanece junto al faro.",0)
+  ];
+  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples);
+  assert.equal(result.records.length,0);
+  assert.equal(result.report.ambiguousQueries,1);
+  assert.equal(result.report.generatedBySplit.train,0);
+});
+
+test("weak memory generator keeps multi-anchor evidence and excludes distractors with two or more anchors",()=>{
+  const examples=[
+    example("multi-anchor-work","train",0,"Mara guarda la llave de bronce en el cajón.",0),
+    example("multi-anchor-work","train",1,"Mara recuerda la llave de bronce al regresar.",128),
+    example("distractor-two-anchor-work","train",0,"Mara encuentra una llave de plata.",0),
+    example("distractor-clean-work","train",0,"El barco cruza el océano.",0)
+  ];
+  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples);
+  const record=result.records.find(item=>item.workId==="multi-anchor-work");
+  assert.ok(record);
+  assert.equal(record.answerable,true);
+  assert.ok(record.fragments.find(fragment=>fragment.answer));
+  assert.ok(record.fragments.every(fragment=>fragment.sourceWorkId!=="distractor-two-anchor-work"));
+  assert.equal(record.annotation.ruleId,"ordered-paragraph-idf-anchor-with-split-matched-distractor-v7");
+});

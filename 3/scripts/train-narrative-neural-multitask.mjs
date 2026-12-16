@@ -179,13 +179,14 @@ const continuityExamplesWithPrior=trainingForModel.filter(example=>{
   });
 }).length;
 const contextSamplingExperimentEligible=continuityExamplesWithPrior>0;
-// DATA-77 has a positive minority in seven heads and severe false-positive
-// pressure. Reduce inverse-frequency amplification for those heads while
-// retaining the balanced dialogue weighting; compare context samplers only
-// after applying the same pre-registered task-specific weighting to both.
+// Calibration diagnostics for the 0.35 profile showed weak event recovery
+// (positive recall 0.20; F2 0.206) and no causal recovery (six calibration
+// positives, zero detected). Keep the conservative exponent for heads where
+// it retained discrimination, but restore the neutral 0.5 control for event
+// and causal; compare both context samplers under this identical task policy.
 const classLossWeightExponentByTask=Object.freeze({
-  character:0.35,memory:0.35,event:0.35,dialogue:0.5,
-  reference:0.35,temporal:0.35,causal:0.35,coherence:0.35
+  character:0.35,memory:0.35,event:0.5,dialogue:0.5,
+  reference:0.35,temporal:0.35,causal:0.5,coherence:0.35
 });
 const candidateContextSamplingProfiles=contextSamplingExperimentEligible
   ? [

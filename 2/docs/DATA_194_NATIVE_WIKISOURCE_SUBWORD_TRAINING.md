@@ -44,3 +44,18 @@ El corpus preparado permanece en `2/.private-training-corpus` según el contrato
 - [ ] Sin importaciones de Área 3 en la ruta de entrenamiento.
 
 **Limitación conocida:** la revisión de derechos del manifiesto es asistida por IA y no constituye certificación legal ni revisión humana independiente. Los datos externos no se cuentan como escritos propios ni como cobertura gold de 30 idiomas/97 variantes.
+
+
+## Cobertura real del manifiesto fijado (auditoría 16-12-2026)
+
+El snapshot `2026-12-15-multilingual-wikisource-50-pages-39-works` contiene 50 páginas fijadas y 39 obras agrupadas en los 30 idiomas base. Esto **no** significa 30 idiomas equilibrados ni cobertura de 97 variantes:
+
+- 20 de los 30 idiomas tienen menos de dos páginas fijadas.
+- 22 de los 30 idiomas tienen menos de dos obras distintas.
+- Bengalí concentra 12 páginas y 3 obras; es el máximo del snapshot.
+- El manifiesto solo contiene tags base; la cobertura regional de 97 variantes no está medida ni acreditada.
+- 49 registros no declaran `sourceTextQualityStatus`; uno está marcado `unproofread-transcription`. La ausencia del campo no se interpreta como texto revisado o probado.
+- El informe de balance marca `trainingAuthorization: false` y `optimizerConsumption: not-measured`. La autorización efectiva y el consumo solo se demuestran en la ejecución y su recibo.
+
+Se añade una prueba sobre el manifiesto real para fijar estos conteos y evitar que futuras actualizaciones presenten cobertura base como cobertura regional o entrenamiento consumido. La prueba no sustituye la validación textual ni una revisión humana de derechos.
+

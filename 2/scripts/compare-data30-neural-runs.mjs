@@ -33,12 +33,15 @@ function validateReport(report,label) {
         !obj(external) || external.enabled !== true ||
         external.split !== "train-only" || external.evaluationUse !== false ||
         external.regionalVariantInference !== false ||
-        external.documents < 1 || !Array.isArray(external.sources) ||
+        !Number.isSafeInteger(external.documents) || external.documents < 1 ||
+        !Array.isArray(external.sources) ||
         external.sources.length !== policy.externalSourcesUsed.length ||
+        new Set(policy.externalSourcesUsed).size !== policy.externalSourcesUsed.length ||
         external.sources.some(source => typeof source?.sourceId !== "string" ||
           !source.sourceId || !Number.isSafeInteger(source.documents) ||
           source.documents < 1 || typeof source.license !== "string" ||
-          !source.license || typeof source.release !== "string" || !source.release)) {
+          !source.license || typeof source.release !== "string" || !source.release) ||
+        new Set(external.sources.map(source => source.sourceId)).size !== external.sources.length) {
       fail(label + " has incomplete or unsafe external train-only provenance.");
     }
     const sourceIds = external.sources.map(source => source.sourceId).sort();

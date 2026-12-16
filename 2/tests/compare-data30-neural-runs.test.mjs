@@ -162,3 +162,28 @@ test("paired comparison rejects source-consumption totals that disagree with opt
   candidate.optimizerConsumption={mlp:{samples:120,samplesBySource:{"owned-original":80,"indiccorp-v2":30}},transformer:{samples:100,samplesBySource:{"owned-original":60,"indiccorp-v2":40}}};
   assert.throws(()=>compareData30NeuralRuns(baseline,candidate),/source-consumption receipt totals/u);
 });
+
+
+test("paired comparison rejects undeclared optimizer source consumption",()=>{
+  const candidate=report(5.1);
+  candidate.status="experimental-trained-owned-original-corpus-plus-approved-external-train-only";
+  candidate.trainingPolicy={externalSourcesUsed:["indiccorp-v2"],externalTrainingDocuments:4500};
+  candidate.externalTrainingData={enabled:true,documents:4500,split:"train-only",evaluationUse:false,regionalVariantInference:false,sources:[{sourceId:"indiccorp-v2",documents:4500,license:"CC0-1.0",release:"pinned-commit"}]};
+  candidate.optimizerConsumption={
+    mlp:{samples:120,samplesBySource:{"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":70,"indiccorp-v2":40,"unreviewed-source":10}},
+    transformer:{samples:100,samplesBySource:{"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":60,"indiccorp-v2":40}}
+  };
+  assert.throws(()=>compareData30NeuralRuns(report(5.4),candidate),/undeclared or unapproved sources/u);
+});
+
+test("paired comparison rejects unsafe integer overflow in source sample totals",()=>{
+  const candidate=report(5.1);
+  candidate.status="experimental-trained-owned-original-corpus-plus-approved-external-train-only";
+  candidate.trainingPolicy={externalSourcesUsed:["indiccorp-v2"],externalTrainingDocuments:4500};
+  candidate.externalTrainingData={enabled:true,documents:4500,split:"train-only",evaluationUse:false,regionalVariantInference:false,sources:[{sourceId:"indiccorp-v2",documents:4500,license:"CC0-1.0",release:"pinned-commit"}]};
+  candidate.optimizerConsumption={
+    mlp:{samples:Number.MAX_SAFE_INTEGER,samplesBySource:{"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":Number.MAX_SAFE_INTEGER-1,"indiccorp-v2":2}},
+    transformer:{samples:100,samplesBySource:{"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":60,"indiccorp-v2":40}}
+  };
+  assert.throws(()=>compareData30NeuralRuns(report(5.4),candidate),/unsafe .*source sample totals/u);
+});

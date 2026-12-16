@@ -373,9 +373,9 @@ const memorySelectedQueriesByLanguageVariant=countMemoryRecordsBy(selectedMemory
 const memoryAnswerableCoverageTotal=Object.values(memorySelectedAnswerableQueriesByLanguage).reduce((sum,count)=>sum+count,0);
 const memoryUnanswerableCoverageTotal=Object.values(memorySelectedUnanswerableQueriesByLanguage).reduce((sum,count)=>sum+count,0);
 const memoryVariantCoverageTotal=Object.values(memorySelectedQueriesByLanguageVariant).reduce((sum,count)=>sum+count,0);
-const memoryLanguagesMissingAnswerableCoverage=Object.entries(memorySelectedAnswerableQueriesByLanguage)
-  .filter(([,count])=>count===0).map(([language])=>language);
 const memoryExpectedBaseLanguages=Object.keys(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE).sort();
+const memoryLanguagesMissingAnswerableCoverage=memoryExpectedBaseLanguages
+  .filter(language=>!Object.hasOwn(memorySelectedAnswerableQueriesByLanguage,language));
 const memorySelectedBaseLanguages=memoryLanguageCoverage.selectedBaseLanguages;
 const memoryExpectedLanguageVariantPairs=new Set(Object.entries(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE)
   .flatMap(([language,variants])=>variants.map(variant=>language+"/"+variant)));

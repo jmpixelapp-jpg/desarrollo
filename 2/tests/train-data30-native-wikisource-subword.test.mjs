@@ -139,6 +139,12 @@ test("native runner validates all held-out locales before fingerprinting and rep
     "held-out coverage must be validated before evaluation identity is created");
   assert.ok(reportReceipt > fingerprint,
     "the aggregate report must retain the held-out coverage receipt");
+  for (const model of ["mlp", "transformer"]) {
+    assert.ok(runner.includes("availableSamplesByLanguage: " + model + ".training.availableSamplesByLanguage"));
+    assert.ok(runner.includes("selectedSamplesByLanguage: " + model + ".training.selectedSamplesByLanguage"));
+    assert.ok(runner.includes("perLanguageSampleQuotas: " + model + ".training.perLanguageSampleQuotas"));
+    assert.ok(runner.includes("unusedSampleBudget: " + model + ".training.unusedSampleBudget"));
+  }
 });
 
 test("native runner requires the owned project corpus to cover all 97 locales independently", () => {

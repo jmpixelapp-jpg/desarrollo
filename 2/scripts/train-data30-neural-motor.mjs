@@ -259,6 +259,16 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
    externalTrainingRelease:admittedExternalTraining.length?INDICCORP_V2_COMMIT:null,
    rawTextPublished:false,humanGold:false,productionEligible:false,
    data30OwnedCorpusEffect:"none; external material is train-only auxiliary data and never enters the owned-corpus inventory"},
+  externalTrainingData:{
+   enabled:admittedExternalTraining.length>0,datasetId:admittedExternalTraining.length?INDICCORP_V2_SOURCE_ID:null,
+   datasetVersion:admittedExternalTraining.length?INDICCORP_V2_COMMIT:null,
+   license:admittedExternalTraining.length?INDICCORP_V2_LICENSE:null,
+   documents:admittedExternalTraining.length,
+   documentsByLanguage:Object.fromEntries([...new Set(admittedExternalTraining.map(item=>item.language))].sort()
+    .map(language=>[language,admittedExternalTraining.filter(item=>item.language===language).length])),
+   split:"train-only",evaluationUse:false,regionalVariantInference:false,
+   sourceTreeSha:admittedExternalTraining.length?"ba983aa616ed26c2e59691043ad01b3cdb429e2f":null
+  },
   targetCoverage:{baseLanguageCount:30,exactVariantTagCount:97,train:summarizeSplit(trainRows),validation:summarizeSplit(validationRows),test:summarizeSplit(testRows)},
   tokenizationReuse:{encodedDocumentsBySplit:{train:encodedTrainingDocuments.length,
     validation:encodedValidationDocuments.length,test:encodedTestDocuments.length},
@@ -267,7 +277,8 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
    eachSplitTokenizedOnce:true,groupEvaluationReusedTestTokens:true,rawTextPersisted:false},
   trainingConfiguration:{epochs:opts.transformer.epochs,maxSamples:opts.transformer.maxSamples,
    perDocumentLimit:opts.transformer.perDocumentLimit,perLocaleSampleLimit:opts.transformer.perLocaleSampleLimit,
-   perLanguageSampleLimit:opts.transformer.perLanguageSampleLimit,embeddingSize:opts.transformer.embeddingSize,
+   perLanguageSampleLimit:opts.transformer.perLanguageSampleLimit,
+   balanceSourceFamilies:opts.transformer.balanceSourceFamilies,embeddingSize:opts.transformer.embeddingSize,
    hiddenSize:opts.transformer.hiddenSize,contextLength:opts.transformer.contextLength,
    configurationSource:"environment-overrides-with-bounded-validation; explicit trainingOptions take precedence"},
   tokenizer:{format:tokenizer.format,version:tokenizer.version,vocabularySize:tokenizer.vocabulary.length,mergeOperations:tokenizer.merges.length,

@@ -48,10 +48,15 @@ test("runs private memory human-gold evaluation without publishing source annota
     trainingExample("train-"+task+"-a",task,"class-a"),
     trainingExample("train-"+task+"-b",task,"class-b")
   ]);
-  const encoder=NarrativeNeuralSequenceEngine.train(training,{tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:9902});
+  const baseEncoder=NarrativeNeuralSequenceEngine.train(training,{tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:9902});
+  const adapted=baseEncoder.trainMemoryPairAdapter([
+    {text:"Mara hides the brass key. [QUERY] Mara remembers the brass key.",language:"en",variant:"en-US",answer:true},
+    {text:"The ship crosses the ocean. [QUERY] Mara remembers the brass key.",language:"en",variant:"en-US",answer:false}
+  ],{epochs:1,bpttTokens:16,seed:9903});
+  const encoder=adapted.engine;
   const retriever=new NarrativeNeuralJointMemoryRetriever({
     format:"comprension30-joint-narrative-memory",encoderModelVersion:encoder.encoderModelVersion,
-    weights:new Array(8).fill(0),bias:0,noAnswerThreshold:0.5,
+    weights:adapted.retrievalHead.weights,bias:adapted.retrievalHead.bias,noAnswerThreshold:0.5,
     training:{labelQuality:"human-adjudicated",queries:2,supervision:"train-only"}
   });
   const encoderPath=join(artifacts,"comprension30-neural-memory-encoder.json");

@@ -293,6 +293,19 @@ const memoryTrainingCandidatesByCalibration=[...memoryTrainingCandidates].sort((
   b.report.calibration.answerableRecall-a.report.calibration.answerableRecall ||
   a.positiveClassWeight-b.positiveClassWeight);
 const memoryTraining=memoryTrainingCandidatesByCalibration[0]??null;
+const memoryAdapterComputeBudget=Object.freeze({
+  estimator:"bptt-token-hidden-dimension-mac-v1",
+  unit:"estimated-multiply-accumulate-operations",
+  candidateCount:memoryTrainingCandidates.length,
+  candidateOperations:memoryTrainingCandidates.map(candidate=>({
+    positiveClassWeight:candidate.positiveClassWeight,
+    estimatedMultiplyAccumulateOperations:candidate.report.encoderUpdate.estimatedMultiplyAccumulateOperations
+  })),
+  totalEstimatedMultiplyAccumulateOperations:memoryTrainingCandidates.reduce((sum,candidate)=>
+    sum+candidate.report.encoderUpdate.estimatedMultiplyAccumulateOperations,0),
+  includesPrimaryMultitaskTraining:false,
+  hardwareInstructionCount:false
+});
 const memoryPositiveWeightAblation=memoryTrainingCandidates.map(candidate=>({
   positiveClassWeight:candidate.positiveClassWeight,
   selectedByCalibration:candidate===memoryTraining,
@@ -560,6 +573,7 @@ const report={
   continuityExamplesWithPrior,
   continuityUnit:"ordered-paragraph-or-dialogue-turn-within-one-original-document",
   memoryRetrieval:memoryTrainingReport,
+  memoryAdapterComputeBudget,
   contextSamplingAblationProtocol:{
     status:"compared",
     parameter:"priorContextSamplingStrategy",
@@ -669,6 +683,7 @@ console.log(JSON.stringify({
   taskDiagnosticReadiness:report.taskDiagnosticReadiness,
   contextSamplingAblationProtocol:report.contextSamplingAblationProtocol,
   memoryRetrieval:report.memoryRetrieval,
+  memoryAdapterComputeBudget:report.memoryAdapterComputeBudget,
   memoryPairClassBalance:{
     positivePairExamples:report.memoryRetrieval.trainingConfig.positivePairExamples,
     negativePairExamples:report.memoryRetrieval.trainingConfig.negativePairExamples,

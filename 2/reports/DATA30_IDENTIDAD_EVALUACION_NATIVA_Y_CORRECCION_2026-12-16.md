@@ -43,3 +43,9 @@ Este cambio aporta trazabilidad y comparación experimental reproducible; no dem
 ## Siguiente paso
 
 Reejecutar y revisar las Actions sobre el commit de corrección; si todas las verificaciones obligatorias pasan, revisar la comparación pareada baseline/candidato antes de integrar la PR.
+
+## Canonicalización Unicode de la identidad de evaluación
+
+Se añadió una regresión que construye dos conjuntos held-out con contenido Unicode canónicamente equivalente (caracteres precompuestos frente a secuencias descompuestas) y exige la misma huella. Esto protege la identidad del split ante diferencias de representación Unicode sin borrar la distinción entre idiomas, variantes, IDs ni cambios reales de texto. La huella continúa calculándose sobre el texto normalizado NFC; la prueba forma parte de la suite nativa de Área 2 y queda sometida a la nueva ejecución de CI.
+
+Estado de esta ampliación: cambio de test y documentación enviado a la rama; no se declara aprobado hasta que Actions confirme el nuevo HEAD.

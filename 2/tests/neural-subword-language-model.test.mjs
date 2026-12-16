@@ -33,6 +33,42 @@ test("global Transformer gradient clipping uses one finite norm and preserves re
     /umbral.*positivo y finito/u);
 });
 
+
+test("a low-resource language no longer caps the optimizer sample budget for every language", () => {
+  const train = [
+    { language: "en", variant: "en", sourceId: "AREA2-DATA30-ORIGINAL", split: "train",
+      documentId: "en-scarce", text: "abc" },
+    ...Array.from({ length: 4 }, (_, index) => ({
+      language: "es", variant: "es", sourceId: "AREA2-DATA30-ORIGINAL", split: "train",
+      documentId: "es-" + index,
+      text: "La historia continúa con palabras y contexto suficientes para entrenar el modelo. ".repeat(8)
+    })),
+    ...Array.from({ length: 4 }, (_, index) => ({
+      language: "zh", variant: "zh", sourceId: "AREA2-DATA30-ORIGINAL", split: "train",
+      documentId: "zh-" + index,
+      text: "故事继续发展，包含足够的文字和上下文用于训练模型。".repeat(8)
+    }))
+  ];
+  const tokenizer = trainMultilingualSubwordTokenizer(train, {
+    maxVocabulary: 300, maxMergeOperations: 0
+  });
+  const model = trainNeuralSubwordLanguageModel(tokenizer, train, {
+    embeddingSize: 2, hiddenSize: 4, contextLength: 2, epochs: 1,
+    learningRate: 0.01, maxSamples: 30, perDocumentLimit: 10,
+    perLocaleSampleLimit: 10, perLanguageSampleLimit: 10, seed: 30121617
+  });
+  assert.equal(model.training.samplesByLanguage.en, 4,
+    "the scarce language must use only the samples it actually has");
+  assert.equal(model.training.samplesByLanguage.es, 10);
+  assert.equal(model.training.samplesByLanguage.zh, 10);
+  assert.equal(model.training.samples, 24,
+    "available capacity from stronger languages must not be discarded because English is scarce");
+  assert.equal(model.training.sampling.selectedSamplesByLanguage.en, 4);
+  assert.equal(model.training.sampling.selectedSamplesByLanguage.es, 10);
+  assert.equal(model.training.sampling.selectedSamplesByLanguage.zh, 10);
+  assert.equal(model.training.sampling.unusedSampleBudget, 6);
+});
+
 test("DATA-30 BPE model optimizes tokenizer IDs and evaluates multilingual held-out text", () => {
   const train = [];
   const heldOut = [];

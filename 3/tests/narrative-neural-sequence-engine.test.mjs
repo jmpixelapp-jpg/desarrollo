@@ -912,3 +912,32 @@ test("clips the complete BPTT gradient by one global norm and reports unclipped 
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,gradientClipNorm:1001
   }),/gradientClipNorm/u);
 });
+test("isolates task-head learning from shared recurrent BPTT gradients",()=>{
+  const imbalancedTraining=[
+    ...train,
+    ...Array.from({length:6},(_,index)=>example("event-extra-negative-"+index,"event","class-b"))
+  ];
+  const frozenScales=Object.fromEntries(NARRATIVE_NEURAL_SEQUENCE_TASKS.map(task=>[task,0]));
+  const common={
+    tokenSize:16,hiddenSize:8,maxTokens:8,epochs:1,learningRate:0.025,seed:301215,
+    allowSyntheticTestData:true,recurrentGradientScaleByTask:frozenScales
+  };
+  const baseline=NarrativeNeuralSequenceEngine.train(imbalancedTraining,{
+    ...common,classLossWeightExponentByTask:{event:0.35}
+  }).exportArtifact();
+  const reweighted=NarrativeNeuralSequenceEngine.train(imbalancedTraining,{
+    ...common,classLossWeightExponentByTask:{event:0.65}
+  }).exportArtifact();
+  assert.deepEqual(reweighted.inputWeights,baseline.inputWeights);
+  assert.deepEqual(reweighted.recurrentWeights,baseline.recurrentWeights);
+  assert.deepEqual(reweighted.recurrentBias,baseline.recurrentBias);
+  assert.deepEqual(reweighted.recurrentCarryBias,baseline.recurrentCarryBias);
+  assert.deepEqual(reweighted.recurrentCarryInputWeights,baseline.recurrentCarryInputWeights);
+  assert.notDeepEqual(reweighted.heads.event.weights,baseline.heads.event.weights,
+    "La cabeza de evento debe seguir aprendiendo aunque su gradiente recurrente esté aislado.");
+  assert.deepEqual(reweighted.training.recurrentGradientScaleByTask,frozenScales);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,recurrentGradientScaleByTask:{event:1.5}
+  }),/entre 0 y 1/u);
+});
+

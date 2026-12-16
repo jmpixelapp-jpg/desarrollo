@@ -53,7 +53,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: comprension30-neural-training
+  # Isolate PR branches so parallel area work cannot cancel a pending DATA-77 run.
+  group: comprension30-neural-training-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:

@@ -71,3 +71,15 @@ Estado de esta ampliación: cambio de test y documentación enviado a la rama; n
 5. Comparar el recibo candidato con el baseline mediante `npm --prefix 2 run compare:data30-neural-runs -- BASELINE_REPORT CANDIDATE_REPORT`.
 
 **Estado actualizado:** identidad de evaluación integrada en main; descarga Tatoeba CC0 iniciada por workflow, pero la ejecución activa usa el entrenador legacy de caracteres. Entrenamiento público real del optimizador BPE DATA-30 y comparación pareada siguen sin acreditarse.
+
+
+### Hallazgo adicional: workflow de adquisición aún usa rutas antiguas
+
+La inspección del workflow `.github/workflows/area2-external-corpus-intake.yml` revela una segunda incompatibilidad posterior al aislamiento privado:
+- El workflow crea `2/.private-training-corpus` y después espera leer el JSONL preparado desde esa ruta.
+- El código integrado en #910 cambió el valor predeterminado de `DEFAULT_PRIVATE_ROOT` a `~/.data30-wikisource-private`, fuera del repositorio.
+- El paso de adquisición del workflow no pasa explícitamente `outputRoot` y el paso de conversión continúa leyendo la ruta antigua dentro de `2/`. Por tanto, el workflow no está alineado con el nuevo contrato de almacenamiento privado y puede fallar al convertir la adquisición.
+- Además, aunque se corrigiera esa ruta, el paso de entrenamiento sigue invocando el entrenador de caracteres `train-neural-character-language-model.mjs`, no el runner BPE nativo `train:wikisource-native`.
+
+En la ejecución #49875744240, Tatoeba CC0 se descargó y preparó correctamente; Wikisource seguía en el paso de adquisición al último sondeo. No hay aún resultado de entrenamiento ni recibo final. Este workflow no se contabiliza como entrenamiento DATA-30 nativo. La corrección del workflow requeriría modificar un archivo de raíz `.github/workflows/`, expresamente fuera del alcance autorizado de esta tarea; no se alteró.
+

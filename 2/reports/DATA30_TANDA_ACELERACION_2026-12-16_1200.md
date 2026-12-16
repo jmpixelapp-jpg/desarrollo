@@ -87,3 +87,22 @@ El PR #904 declara que depende de [PR #875](https://github.com/jmpixelapp-jpg/de
 La ejecución [DATA-30 autoregressive neural LM smoke #49838001510](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49838001510) sigue en curso en el registro consultado, pero su paso ejecuta el entrenador legacy de caracteres con DATA-77 y dependencias de Área 3. El propio workflow lo declara `train-and-evaluate-data77-only`. **No** es ejecución del entrenador BPE nativo DATA-30 y no se contabiliza como consumo de Tatoeba, Wikisource o IndicCorpV2.
 
 La ejecución nativa real continúa pendiente del comando `npm run train:wikisource-native` desde `2/`, con feeds privados oficiales preparados, y de un recibo privado que muestre muestras efectivas por fuente en ambos optimizadores. No se publican textos, checkpoints ni identificadores privados.
+
+
+## Reconciliación de estado GitHub — consulta posterior (16-12-2026)
+
+Esta sección sustituye la fotografía anterior de mergeabilidad, que ya había quedado desactualizada:
+
+- PR [#875](https://github.com/jmpixelapp-jpg/desarrollo/pull/875): sigue `open` y `merged=false`, pero GitHub informa ahora `mergeable=true`. Su head es la rama `data30/audit-native-training-boundary-20261215`.
+- PR [#904](https://github.com/jmpixelapp-jpg/desarrollo/pull/904): sigue `open` y `merged=false`, y GitHub informa `mergeable=true`. Su descripción mantiene la dependencia de secuencia: integrar #875 antes de #904. No se ejecutó ningún merge.
+- En el head exacto de #904 (`918d06d8e313c6433581dd256663fa27db5d5e99`), los workflows [Area 2-3 narrative integration #49838001813](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49838001813) y [Cross-area contract integration #49838001692](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49838001692) terminaron `completed/success`. El estado combinado de commit no ofrece checks adicionales (`total_count=0`); la evidencia concreta son esos dos workflows.
+- La rama `main` consultada conserva el entrenador standalone de DATA-30 para IndicCorpV2/Tatoeba, pero el archivo `2/scripts/train-data30-native-wikisource-subword.mjs` no existe en `main` (404). La integración BPE nativa Wikisource/Tatoeba descrita en #904 todavía no está incorporada a la rama principal.
+- El PR #904 añade pruebas de integración con fixtures deterministas para consumo multifuente, reanudación y trazabilidad por locale. Esas pruebas no equivalen a descarga oficial ni a entrenamiento con snapshots públicos reales.
+
+### Estado de aprendizaje y adquisición
+
+No se encontró en esta consulta un recibo privado de una ejecución real del nuevo trainer BPE con Tatoeba/Wikisource/IndicCorpV2. Por tanto, los valores de consumo externo real, épocas, checkpoints nuevos y mejora pareada siguen **sin medir**. La referencia previa de 1.920 muestras por optimizador continúa siendo el baseline documentado con corpus propio, no un resultado externo nuevo.
+
+### Acción técnica segura
+
+Se conserva intacta la rama colaborativa y no se fuerza la integración. La secuencia de integración sigue siendo #875 y luego #904, tras revisar la dependencia y la CI del head que se vaya a fusionar. La siguiente evidencia que cierra la brecha no es otro fixture: es una ejecución con exportaciones oficiales preparadas en almacenamiento privado y recibos MLP/Transformer con `samplesBySource` y `samplesByLocaleAndSource` no nulos, seguida de comparación contra el mismo fingerprint held-out.

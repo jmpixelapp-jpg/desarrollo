@@ -97,6 +97,8 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(result.report.encoderUpdate.sequences,8);
   assert.ok(result.report.encoderUpdate.supervisedStates>=16);
   assert.equal(result.report.encoderUpdate.bpttTokens,256);
+  assert.ok(Number.isSafeInteger(result.report.encoderUpdate.estimatedMultiplyAccumulateOperations));
+  assert.ok(result.report.encoderUpdate.estimatedMultiplyAccumulateOperations>0);
   assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
   assert.equal(result.retrieval.exportArtifact().encoderModelVersion,result.encoder.encoderModelVersion);
   const retrieved=result.retrieval.retrieve(result.encoder,"¿Dónde guarda Mara la llave de bronce?",[
@@ -159,6 +161,7 @@ test("memory encoder honors the configured BPTT token budget and reports truncat
     {text:longNegative,language:"es",variant:"es-ES",answer:false}
   ],{epochs:1,bpttTokens:16,seed:301214});
   assert.equal(adapted.report.bpttTokens,16);
+  assert.ok(adapted.report.estimatedMultiplyAccumulateOperations>0);
   assert.equal(adapted.report.truncatedSequences,2);
   assert.throws(()=>model.trainMemoryPairAdapter([
     {text:longPositive,language:"es",variant:"es-ES",answer:true},

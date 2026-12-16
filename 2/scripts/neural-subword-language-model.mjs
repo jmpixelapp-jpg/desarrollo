@@ -883,7 +883,7 @@ function transformerTrainStep(model, sample, learningRate) {
   const gradientArrays = [dX, dOutputWeights, dLogits, dFeedForwardOut,
     dFeedForwardOutBias, dFeedForwardIn, dFeedForwardBias,
     dQueryWeights, dKeyWeights, dValueWeights];
-  const { gradientNorm, clipScale } = measureGlobalGradientClip(
+  const { clipScale } = measureGlobalGradientClip(
     gradientArrays, model.config.gradientClipNorm
   );
   const apply = (parameter, gradient) => {

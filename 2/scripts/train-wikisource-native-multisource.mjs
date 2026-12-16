@@ -64,7 +64,7 @@ const result = spawnSync(process.execPath, [
 if (result.error) throw result.error;
 if (result.status !== 0) process.exitCode = result.status ?? 1;
 else process.stdout.write(JSON.stringify({
-  status: "experimental-native-area2-wikisource-and-indiccorp-trained",
+  status: "experimental-native-area2-wikisource-subword-trained",
   datasetVersion: manifest.datasetVersion,
   wikisourcePreparedDocuments: admission.metadata.preparedDocuments,
   wikisourceAdmittedDocuments: admission.metadata.admittedDocuments,

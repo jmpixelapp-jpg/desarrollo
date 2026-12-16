@@ -661,7 +661,8 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
         perLanguageSampleQuotas: mlp.training.perLanguageSampleQuotas,
         unusedSampleBudget: mlp.training.unusedSampleBudget,
         coverage: mlpCoverage, receiptIntegrity: mlpReceiptIntegrity,
-        samplesByLocaleAndSource: mlp.training.samplesByLocaleAndSource },
+        samplesByLocaleAndSource: mlp.training.samplesByLocaleAndSource,
+        samplesByLanguageAndSource: mlp.training.samplesByLanguageAndSource },
       transformer: { samples: transformer.training.samples, samplesBySource: transformer.training.samplesBySource,
         samplesBySourceFamily: transformer.training.samplesBySourceFamily,
         samplesByLanguage: transformer.training.samplesByLanguage,
@@ -671,7 +672,8 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
         perLanguageSampleQuotas: transformer.training.perLanguageSampleQuotas,
         unusedSampleBudget: transformer.training.unusedSampleBudget,
         coverage: transformerCoverage, receiptIntegrity: transformerReceiptIntegrity,
-        samplesByLocaleAndSource: transformer.training.samplesByLocaleAndSource }
+        samplesByLocaleAndSource: transformer.training.samplesByLocaleAndSource,
+        samplesByLanguageAndSource: transformer.training.samplesByLanguageAndSource }
     },
     heldOutEvaluation: { source: "project-owned-test-split-only", externalExamplesUsed: 0,
       mlp: mlpHeldOut, transformer: transformerHeldOut,

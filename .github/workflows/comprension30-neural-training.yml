@@ -152,7 +152,9 @@ jobs:
               report.contextSamplingAblationProtocol?.continuityGroups !== report.continuityGroups ||
               report.contextSamplingAblationProtocol?.continuityExamplesWithPrior !== report.continuityExamplesWithPrior ||
               report.continuityUnit !== "ordered-paragraph-or-dialogue-turn-within-one-original-document" ||
-              report.memoryRetrieval.trainingConfig?.queryUnit !== "ordered-sentence-paragraph-or-dialogue-turn" ||\n              report.memoryRetrieval.trainingConfig?.querySegmentation !== "locale-aware-sentence-only-with-verified-source-offset" ||\n              report.memoryRetrieval.trainingConfig?.weakSupervisionRule !== "ordered-sentence-paragraph-idf-anchor-with-split-matched-distractor-v8" ||
+              report.memoryRetrieval.trainingConfig?.queryUnit !== "ordered-sentence-paragraph-or-dialogue-turn" ||
+              report.memoryRetrieval.trainingConfig?.querySegmentation !== "locale-aware-sentence-only-with-verified-source-offset" ||
+              report.memoryRetrieval.trainingConfig?.weakSupervisionRule !== "ordered-sentence-paragraph-idf-anchor-with-split-matched-distractor-v8" ||
               report.memoryRetrieval.trainingConfig?.thresholdCalibration !== "query-level-balanced-accuracy-positive-recall-tiebreak-v1" ||
               report.memoryRetrieval.trainingConfig?.candidatePolicy !==
                 "positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant" ||

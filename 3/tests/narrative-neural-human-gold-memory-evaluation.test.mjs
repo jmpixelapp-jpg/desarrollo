@@ -164,3 +164,18 @@ test("reserves no-answer exclusively for abstention decisions",()=>{
     ...base,candidates:base.candidates.map((candidate,index)=>index===0?{...candidate,id:"no-answer"}:candidate)
   }]),/fragmentos previos, únicos y de la misma obra/u);
 });
+
+
+test("rejects splitting one memory gold work identity across multiple document IDs",()=>{
+  const model=engine(),head=retriever(model);
+  const first=record("query-same-work-a","same-source-work",[ "a-evidence","a-evidence" ]);
+  const second={
+    ...record("query-same-work-b","same-source-work",[ "c-evidence","c-evidence" ]),
+    documentId:"different-document-id"
+  };
+  second.query={text:"Mara remembers the key after the journey.",sequenceIndex:4};
+  assert.throws(
+    ()=>evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(model,head,[first,second]),
+    /debe mapear a un único documentId/u
+  );
+});

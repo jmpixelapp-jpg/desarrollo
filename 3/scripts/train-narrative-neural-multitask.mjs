@@ -183,11 +183,11 @@ const contextSamplingExperimentEligible=continuityExamplesWithPrior>0;
 // discrimination for memory, reference, coherence and character than the
 // mixed 0.35/0.5 profile in run 4116. Keep the original per-task policy fixed
 // while testing only the revised causal calibration-work quota.
-// Run 4147 isolated event weighting: recall rose, but memory collapsed.
-// Test an intermediate event exponent while restoring all other heads to baseline.
-// Threshold fitting and checkpoint selection remain calibration-only.
+// Runs 4145-4149 exposed interference: event weighting degraded memory.
+// Run 4150 keeps baseline class weights and isolates event from shared BPTT updates.
+// The event head still learns; its shared recurrent-gradient multiplier is zero.
 const classLossWeightExponentByTask=Object.freeze({
-  character:0.35,memory:0.35,event:0.5,dialogue:0.5,
+  character:0.35,memory:0.35,event:0.35,dialogue:0.5,
   reference:0.35,temporal:0.35,causal:0.35,coherence:0.35
 });
 // Run 4138 isolated tokenSize=32 under recent-tail and lost causal/coherence
@@ -211,6 +211,7 @@ const configs=candidateContextSamplingProfiles.map((profile,index)=>({
   tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:0.025,
   seed:3012026,gradientClipNorm:1000,classLossWeightExponent:0.5,
   classLossWeightExponentByTask,
+  recurrentGradientScaleByTask:{event:0},
   priorContextSamplingStrategy:profile.priorContextSamplingStrategy
 }));
 const candidates=[];let selected;
@@ -568,6 +569,7 @@ const report={
   optimizer:{algorithm:"online-sgd-global-l2-gradient-clipping-v1",
     gradientClipNorm:model.training.gradientClipNorm,
     recurrentCarryRate:model.training.recurrentCarryRate,
+    recurrentGradientScaleByTask:model.training.recurrentGradientScaleByTask,
     temporalGradientNormByLag:model.training.temporalGradientNormByLag,
     temporalStateGradientNormByLag:model.training.temporalStateGradientNormByLag,
     gradientClippedSteps:model.training.gradientClippedSteps,

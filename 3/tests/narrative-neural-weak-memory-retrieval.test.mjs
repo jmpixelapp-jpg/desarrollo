@@ -280,3 +280,11 @@ test("weak memory generator rejects duplicate input IDs and noncanonical provena
   badLocale.language=" es ";
   assert.throws(()=>buildNarrativeNeuralWeakMemoryRetrievalRecords([badLocale]),/idioma y variante canónicos/u);
 });
+
+test("weak memory generator rejects a source work reused across data partitions",()=>{
+  const train=example("partition-leak-work","train",0,"Mara guarda la llave de bronce.");
+  const evaluation=example("partition-leak-work","test",1,"Mara encuentra la llave de bronce.");
+  evaluation.id="weak-memory-example-partition-leak-work-test-1";
+  assert.throws(()=>buildNarrativeNeuralWeakMemoryRetrievalRecords([train,evaluation]),
+    /Fuga de obra entre particiones en generador de memoria/u);
+});

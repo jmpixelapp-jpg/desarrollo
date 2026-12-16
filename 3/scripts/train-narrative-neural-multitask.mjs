@@ -464,11 +464,10 @@ if(memoryTrainingCandidates.length>0&&
     engine.encoderModelVersion!==primaryEncoderModelVersionBeforeMemoryTraining)){
   throw new Error("COMPRENSION30_MEMORY_PRIMARY_ENCODER_MUTATED: el adaptador de memoria alteró el codificador o invalidó las ocho cabezas principales.");
 }
-const memoryTrainingCandidatesByCalibration=[...memoryTrainingCandidates].sort((a,b)=>
-  b.report.calibration.balancedAccuracy-a.report.calibration.balancedAccuracy ||
-  b.report.calibration.answerableRecall-a.report.calibration.answerableRecall ||
-  a.positiveClassWeight-b.positiveClassWeight);
-const memoryTraining=memoryTrainingCandidatesByCalibration[0]??null;
+if(memoryPositiveClassWeightCandidates.length!==1){
+  throw new Error("COMPRENSION30_MEMORY_CANDIDATE_POLICY_MISMATCH: el piloto admite exactamente un peso positivo derivado de train, sin búsqueda por calibración/test.");
+}
+const memoryTraining=memoryTrainingCandidates[0]??null;
 const memoryAdapterComputeBudget=Object.freeze({
   estimator:"bptt-token-hidden-dimension-mac-v1",
   unit:"estimated-multiply-accumulate-operations",
@@ -609,10 +608,23 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
     selectedTrainingPairs:memorySelectedPairExamples,
     bpttTokens:memoryTrainingBpttTokens,epochs:memoryTrainingEpochs,
     calibrationAndTestUnchanged:true,
-    selectionUsesCalibrationOrTest:false
+    candidateCount:memoryPositiveClassWeightCandidates.length,
+    candidateSelectionPerformed:false,
+    selectionSplit:"not-applicable-no-trained-candidate",
+    selectionObjective:"single-train-derived-class-balance-heuristic-no-calibration-sweep-v1",
+    calibrationUsedOnlyForThreshold:true,
+    testUsedForSelection:false
   }),
   trainingConfig:selectedMemoryTrainingConfig,
   positiveClassWeightAblation:memoryPositiveWeightAblation,
+  trainingSampling:Object.freeze({
+    candidateCount:memoryPositiveClassWeightCandidates.length,
+    candidateSelectionPerformed:false,
+    selectionSplit:"not-applicable-no-trained-candidate",
+    selectionObjective:"single-train-derived-class-balance-heuristic-no-calibration-sweep-v1",
+    calibrationUsedOnlyForThreshold:true,
+    testUsedForSelection:false
+  }),
   baselineTestByLanguageVariant:Object.freeze({}),
   testByLanguageVariant:Object.freeze({}),
   testLanguageVariantCoverage:Object.freeze({targetLanguageVariantCount:memoryTargetLanguageVariantPairs.length,
@@ -830,7 +842,7 @@ const report={
   memoryRetrieval:memoryTrainingReport,
   memoryAdapterComputeBudget,
   memoryAdapterIsolation:Object.freeze({
-    strategy:"independent-clone-per-positive-class-weight-candidate-v1",
+    strategy:"isolated-memory-encoder-clone-single-train-derived-candidate-v2",
     candidateBaseEncoderModelVersion:primaryEncoderModelVersionBeforeMemoryTraining,
     selectedMemoryEncoderModelVersion:memoryTraining?.encoder.encoderModelVersion??null,
     primaryEncoderModelVersionAfterMemoryTraining:engine.encoderModelVersion,

@@ -87,9 +87,9 @@ function nll(rows:readonly {probability:number;answer:boolean}[]):number{
  * the calibration sample; positive recall is the first tie-breaker.
  */
 export function selectNarrativeNeuralMemoryThreshold(rows:readonly {probability:number;answer:boolean}[]):number{
-  if(rows.length===0||!rows.some(x=>x.answer)||!rows.some(x=>!x.answer))return 0.5;
-  invariant(rows.every(row=>Number.isFinite(row.probability)&&row.probability>=0&&row.probability<=1&&typeof row.answer==="boolean"),
+  invariant(Array.isArray(rows)&&rows.every(row=>Number.isFinite(row.probability)&&row.probability>=0&&row.probability<=1&&typeof row.answer==="boolean"),
     "Las probabilidades de calibración deben estar entre cero y uno.");
+  if(rows.length===0||!rows.some(x=>x.answer)||!rows.some(x=>!x.answer))return 0.5;
   const thresholds=[...new Set([0,0.5,1,...rows.map(x=>x.probability)])].sort((a,b)=>a-b);
   let best=0.5,bestBalancedAccuracy=-1,bestPositiveRecall=-1;
   for(const threshold of thresholds){

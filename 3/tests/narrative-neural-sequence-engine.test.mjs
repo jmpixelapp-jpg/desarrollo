@@ -757,6 +757,10 @@ test("re-trains all eight classification heads after recurrent memory adaptation
     allowSyntheticTestData:true,epochs:3,learningRate:0.02,seed:8823
   });
   assert.equal(refreshed.engine.classificationHeadsCompatible,true);
+  assert.equal(refreshed.engine.encoderModelVersion,adapted.engine.encoderModelVersion,
+    "Classifier refresh must not change the recurrent encoder identity.");
+  assert.notEqual(refreshed.engine.memoryModelVersion,adapted.engine.memoryModelVersion,
+    "The full checkpoint identity must still include refreshed classification heads.");
   assert.equal(refreshed.report.encoderFrozen,true);
   assert.equal(refreshed.report.examples,train.length);
   assert.equal(Object.keys(refreshed.report.taskCounts).length,8);

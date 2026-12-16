@@ -14,6 +14,25 @@ import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catal
 import { discoverFreshTatoebaPreparedFeed } from "./tatoeba-prepared-feed-discovery.mjs";
 import { resolveWikisourcePrivateOutputRoot } from "./prepare-wikisource-training-corpus.mjs";
 
+const OPTIONAL_WIKISOURCE_TRANSPORT_CODES = new Set([
+  "ECONNRESET", "ETIMEDOUT", "EAI_AGAIN", "ENOTFOUND", "ABORT_ERR",
+  "UND_ERR_CONNECT_TIMEOUT", "UND_ERR_SOCKET", "UND_ERR_HEADERS_TIMEOUT", "UND_ERR_ABORTED"
+]);
+
+/**
+ * Only a failed source request may be skipped in a multi-source run.
+ * Manifest, pin, license, UTF-8, hash, quality and admission failures remain fatal.
+ */
+export function isOptionalWikisourceAvailabilityFailure(error) {
+  const status = Number(error?.status);
+  if (Number.isSafeInteger(status) && status >= 400 && status <= 599) return true;
+  const cause = error?.cause;
+  const code = cause?.code ?? error?.code;
+  return OPTIONAL_WIKISOURCE_TRANSPORT_CODES.has(code) ||
+    error?.name === "TimeoutError" || error?.name === "AbortError" ||
+    cause?.name === "TimeoutError" || cause?.name === "AbortError";
+}
+
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "../..");
 const privateRoot = resolveWikisourcePrivateOutputRoot(
@@ -51,7 +70,8 @@ try {
         throw new Error("Wikisource acquisition did not produce a non-empty prepared corpus.");
       }
     } catch (error) {
-      process.stderr.write("DATA-30 source warning: Wikisource unavailable; continuing with other authorized sources: " +
+      if (!isOptionalWikisourceAvailabilityFailure(error)) throw error;
+      process.stderr.write("DATA-30 source warning: Wikisource transport/HTTP availability failure; continuing with other authorized sources: " +
         (error instanceof Error ? error.message : String(error)) + "\n");
     }
   }

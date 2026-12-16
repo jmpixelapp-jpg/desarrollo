@@ -89,6 +89,16 @@ jobs:
           node --input-type=module - "$RUNNER_TEMP/comprension30-private/comprension30-neural-training-report.json" <<'NODE' >> "$GITHUB_STEP_SUMMARY"
           import { readFileSync } from "node:fs";
           const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
+          const memoryClassWeightSelection = report.memoryRetrieval?.classificationHeadRefresh?.classLossWeightSelection;
+          const expectedMemoryClassWeightExponents = [0.5, 0.75, 1.0];
+          const validMemoryClassWeightSelection = memoryClassWeightSelection?.split === "calibration-only" &&
+            memoryClassWeightSelection.testUsedForSelection === false &&
+            expectedMemoryClassWeightExponents.every(exponent =>
+              memoryClassWeightSelection.candidates?.some(candidate => candidate.exponent === exponent &&
+                Number.isFinite(candidate.macroTaskPositiveF2) &&
+                Number.isFinite(candidate.macroTaskBalancedAccuracy))) &&
+            expectedMemoryClassWeightExponents.includes(memoryClassWeightSelection.selectedExponent) &&
+            memoryClassWeightSelection.selectedArtifactExponent === memoryClassWeightSelection.selectedExponent;
           const expectedContextStrategies = report.contextSamplingAblationProtocol?.status === "compared"
             ? ["recent-tail-v1", "global-plus-recent-v2"] : ["recent-tail-v1"];
           const expectedContextStatus = expectedContextStrategies.length > 1
@@ -130,6 +140,7 @@ jobs:
               Object.values(report.memoryRetrieval.classificationHeadRefresh.training?.epochsByTask ?? {}).filter(value => value === 0).length !== 7 ||
               report.memoryRetrieval.classificationHeadRefresh.training?.skippedTasks?.length !== 7 ||
               !report.memoryRetrieval.classificationHeadRefresh.training?.reinitializedTasks?.includes("memory") ||
+              !validMemoryClassWeightSelection ||
               report.memoryRetrieval.classificationHeadRefresh.memoryHeadSupervision !== "project-original-train-same-work-query-candidate-pairs" ||
               report.memoryRetrieval.classificationHeadRefresh.memoryPairSameWorkOnly !== true ||
               report.memoryRetrieval.classificationHeadRefresh.memoryPairLanguageCount !== 30 ||

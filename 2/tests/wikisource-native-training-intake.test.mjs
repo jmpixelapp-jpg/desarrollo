@@ -106,7 +106,7 @@ test("deduplicates identical text while retaining a truthful admitted count", ()
 });
 
 test("rejects decomposed Unicode text before train-only admission", () => {
-  const decomposed = "Cafe\\u0301 transcription with decomposed accents. ".repeat(5);
+  const decomposed = "Cafe\u0301 transcription with decomposed accents. ".repeat(5);
   const invalid = row();
   invalid.text = decomposed;
   invalid.textSha256 = hash(decomposed);

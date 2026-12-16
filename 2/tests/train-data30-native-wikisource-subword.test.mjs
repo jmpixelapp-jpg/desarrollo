@@ -1,12 +1,45 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { createData30NativeEvaluationIdentity, assertData30NativeOptimizerCoverage, assertData30NativeOptimizerReceiptIntegrity, assertData30NativeTrainingInputCoverage, assertData30NativeEvaluationCoverage } from "../scripts/train-data30-native-wikisource-subword.mjs";
+import { createData30NativeEvaluationIdentity, assertData30NativeOptimizerCoverage, assertData30NativeOptimizerReceiptIntegrity, assertData30NativeTrainingInputCoverage, assertData30NativeEvaluationCoverage, prepareOptionalData30IndicCorpFeed } from "../scripts/train-data30-native-wikisource-subword.mjs";
 import { trainMultilingualSubwordTokenizer } from "../scripts/multilingual-subword-tokenizer.mjs";
 import { trainNeuralSubwordLanguageModel, trainNeuralSubwordTransformer } from "../scripts/neural-subword-language-model.mjs";
 
 const runner = await readFile(new URL("../scripts/train-data30-native-wikisource-subword.mjs", import.meta.url), "utf8");
 const wrapper = await readFile(new URL("../scripts/train-wikisource-native-multisource.mjs", import.meta.url), "utf8");
+
+test("optional IndicCorp intake only falls back when another admitted feed exists", async () => {
+  const sourceFailure = new Error("pinned source unavailable");
+  const warnings = [];
+  const skipped = await prepareOptionalData30IndicCorpFeed({
+    hasFallbackSource: true,
+    prepare: async () => { throw sourceFailure; },
+    warn: message => warnings.push(message)
+  });
+  assert.deepEqual(skipped.documents, []);
+  assert.equal(skipped.report, null);
+  assert.match(skipped.warning, /IndicCorpV2 unavailable/u);
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0], /pinned source unavailable/u);
+
+  await assert.rejects(() => prepareOptionalData30IndicCorpFeed({
+    hasFallbackSource: false,
+    prepare: async () => { throw sourceFailure; }
+  }), error => error === sourceFailure);
+
+  const admitted = await prepareOptionalData30IndicCorpFeed({
+    hasFallbackSource: false,
+    prepare: async () => ({ documents: [{ language: "hi", text: "नमस्ते" }], report: { license: "cc0-1.0" } })
+  });
+  assert.equal(admitted.documents.length, 1);
+  assert.equal(admitted.report.license, "cc0-1.0");
+  assert.equal(admitted.warning, null);
+
+  await assert.rejects(() => prepareOptionalData30IndicCorpFeed({
+    hasFallbackSource: true,
+    prepare: async () => ({ documents: [], report: null })
+  }), /debe devolver documentos y un informe/u);
+});
 
 test("native held-out evaluation requires exact 30/97 locale coverage", () => {
   const targets = {

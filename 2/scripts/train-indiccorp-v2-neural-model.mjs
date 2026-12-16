@@ -81,12 +81,22 @@ try {
       const expectedStrategy = key === "subwordNeuralModel"
         ? "round-robin-by-base-language-source-family-across-variants-tokenized-bpe-v4"
         : "round-robin-by-base-language-source-family-across-variants-tokenized-bpe-transformer-v4";
+      const training = model?.training;
       if (model?.sourceFamilyBalancing !== true ||
           model.samplingStrategy !== expectedStrategy ||
           !(model.trainingSamplesBySourceFamily?.["licensed-external"] > 0) ||
-          !(model.trainingSamplesBySource?.[sourceId] > 0)) return false;
+          !(model.trainingSamplesBySource?.[sourceId] > 0) ||
+          !training?.checkpointingEnabled ||
+          !Number.isSafeInteger(training.completedEpochs) || training.completedEpochs !== 3 ||
+          !Number.isSafeInteger(training.resumedFromEpoch) ||
+          training.resumedFromEpoch < 0 || training.resumedFromEpoch > training.completedEpochs ||
+          !/^[a-f0-9]{64}$/u.test(training.checkpointFingerprint ?? "") ||
+          !training.samplesByLanguageAndSource ||
+          Object.values(training.samplesByLanguageAndSource).some(count =>
+            !Number.isSafeInteger(count) || count <= 0)) return false;
       return requiredLanguages.every(language =>
-        (model.trainingSamplesByLocaleAndSource?.[language + "/" + language + "|" + sourceId] ?? 0) > 0
+        (model.trainingSamplesByLocaleAndSource?.[language + "/" + language + "|" + sourceId] ?? 0) > 0 &&
+        (training.samplesByLanguageAndSource[language + "|" + sourceId] ?? 0) > 0
       );
     });
     const ablation = report.indicSourceAblation;
@@ -143,12 +153,20 @@ try {
         mlp: {
           strategy: report.subwordNeuralModel.samplingStrategy,
           samplesBySourceFamily: report.subwordNeuralModel.trainingSamplesBySourceFamily,
-          samplesBySource: report.subwordNeuralModel.trainingSamplesBySource
+          samplesBySource: report.subwordNeuralModel.trainingSamplesBySource,
+          samplesByLanguageAndSource: report.subwordNeuralModel.training.samplesByLanguageAndSource,
+          completedEpochs: report.subwordNeuralModel.training.completedEpochs,
+          resumedFromEpoch: report.subwordNeuralModel.training.resumedFromEpoch,
+          checkpointFingerprint: report.subwordNeuralModel.training.checkpointFingerprint
         },
         transformer: {
           strategy: report.subwordTransformer.samplingStrategy,
           samplesBySourceFamily: report.subwordTransformer.trainingSamplesBySourceFamily,
-          samplesBySource: report.subwordTransformer.trainingSamplesBySource
+          samplesBySource: report.subwordTransformer.trainingSamplesBySource,
+          samplesByLanguageAndSource: report.subwordTransformer.training.samplesByLanguageAndSource,
+          completedEpochs: report.subwordTransformer.training.completedEpochs,
+          resumedFromEpoch: report.subwordTransformer.training.resumedFromEpoch,
+          checkpointFingerprint: report.subwordTransformer.training.checkpointFingerprint
         }
       },
       selectedSamplingStrategy: report.samplingStrategy,

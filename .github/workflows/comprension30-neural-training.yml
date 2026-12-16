@@ -230,6 +230,25 @@ jobs:
               report.memoryRetrieval.trainingConfig?.positiveWeightingScope !== "selected-train-split-pair-labels-only" ||
               report.memoryRetrieval.trainingConfig?.positiveClassWeightSelection !==
                 "single-train-derived-class-balance-heuristic-no-calibration-sweep-v1" ||
+              report.memoryRetrieval.trainingConfig?.selectedTrainingQueries !== 149 ||
+              report.memoryRetrieval.trainingConfig?.selectedTrainingPairs !== 298 ||
+              report.memoryRetrieval.trainingConfig?.positivePairExamples !== 120 ||
+              report.memoryRetrieval.trainingConfig?.negativePairExamples !== 178 ||
+              report.memoryRetrieval.trainingSampling?.selectedTrainingQueries !== 149 ||
+              report.memoryRetrieval.trainingSampling?.selectedAnswerableQueries !== 120 ||
+              report.memoryRetrieval.trainingSampling?.selectedUnanswerableQueries !== 29 ||
+              report.memoryRetrieval.trainingSampling?.selectedBaseLanguages !== 30 ||
+              report.memoryRetrieval.trainingSampling?.selectedTrainingPairs !== 298 ||
+              report.memoryRetrieval.trainingSampling?.bpttTokens !== 16 ||
+              report.memoryRetrieval.trainingSampling?.epochs !== 1 ||
+              report.memoryRetrieval.trainingSampling?.calibrationAndTestUnchanged !== true ||
+              report.memoryRetrieval.trainingSampling?.candidateCount !== 1 ||
+              report.memoryRetrieval.trainingSampling?.candidateSelectionPerformed !== false ||
+              report.memoryRetrieval.trainingSampling?.selectionSplit !== "not-applicable-single-train-derived-candidate" ||
+              report.memoryRetrieval.trainingSampling?.calibrationUsedOnlyForThreshold !== true ||
+              report.memoryRetrieval.trainingSampling?.testUsedForSelection !== false ||
+              report.memoryRetrieval.trainingConfig?.calibrationUsedOnlyForThreshold !== true ||
+              report.memoryRetrieval.trainingConfig?.testUsedForSelection !== false ||
               JSON.stringify(report.memoryRetrieval.trainingConfig?.positiveClassWeightCandidates) !==
                 JSON.stringify([Math.min(16,Math.max(1,Math.sqrt(
                   report.memoryRetrieval.trainingConfig.negativePairExamples /
@@ -267,6 +286,19 @@ jobs:
               report.memoryAdapterComputeBudget.totalEstimatedMultiplyAccumulateOperations !==
                 report.memoryAdapterComputeBudget.candidateOperations.reduce((sum,candidate)=>
                   sum+candidate.estimatedMultiplyAccumulateOperations,0) ||
+              !Number.isSafeInteger(report.memoryAdapterComputeBudget.selectedTrainingWorstCaseOperations) ||
+              report.memoryAdapterComputeBudget.selectedTrainingWorstCaseOperations >
+                report.memoryAdapterComputeBudget.perCandidateOperationAllowance ||
+              report.memoryAdapterComputeBudget.totalEstimatedMultiplyAccumulateOperations >
+                report.memoryAdapterComputeBudget.selectedTrainingWorstCaseOperations ||
+              report.memoryPairClassBalance?.remainingOperationAllowance !== Math.max(0,
+                report.memoryAdapterComputeBudget.perCandidateOperationAllowance -
+                report.memoryAdapterComputeBudget.totalEstimatedMultiplyAccumulateOperations) ||
+              report.memoryPairClassBalance?.weightingScope !== "selected-train-split-pair-labels-only" ||
+              report.memoryPairClassBalance?.selectedPositiveClassWeight !==
+                report.memoryRetrieval.trainingConfig.positiveClassWeight ||
+              report.memoryPairClassBalance?.sourceTrainingPositiveClassWeight !==
+                report.memoryRetrieval.trainingConfig.sourceTrainingPositiveClassWeight ||
               report.memoryRetrieval.positiveClassWeightCandidateDiagnostics.some((candidate,index) =>
                 candidate.positiveClassWeight !== report.memoryRetrieval.trainingConfig.positiveClassWeightCandidates[index] ||
                 !candidate.calibration || !candidate.test ||

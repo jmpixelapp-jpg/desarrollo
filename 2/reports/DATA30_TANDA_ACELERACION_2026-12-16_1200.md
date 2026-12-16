@@ -133,3 +133,32 @@ La regresión de fecha quedó integrada en CI y los dos workflows finalizaron en
 ### Reconciliación de PRs tras la CI
 
 En la consulta más reciente, PR #875 y PR #904 siguen abiertos y sin merge; GitHub informa `mergeable=true` para ambos. #875 continúa siendo el primer paso de la secuencia y #904 depende de él. No se ejecutó ningún merge ni se modificó ninguna rama colaborativa. Antes de integrar, revisar de nuevo los heads y sus checks, porque `mergeable` es un estado dinámico.
+
+
+## Nueva tanda: cobertura ISO-639-3 y auditoría de la ruta de adquisición — 16-12-2026
+
+### Cambios funcionales dentro de `2/`
+
+- Commit `98d626961ac1aef8b15489e9eaecc272de82f6c0`: amplía las pruebas de `mapExternalLanguage` para los códigos ISO-639-3 correspondientes a los 30 idiomas base, incluidos cmn (mandarín), ben (bengalí), tam (tamil), nob/nno (noruego) y la regla de fallback a idioma base sin inventar un tag regional.
+- Commit `c4bfc3713f35513faa3fb32951fd06a185389d23`: corrige la expectativa de la prueba para un tag regional no presente en el catálogo: debe degradar al idioma base, no producir un tag regional nuevo.
+- Commit `1bd0b5d242d2c870e2debd0cb2c568fae7f21637`: incorpora el código ISO-639-3 `pes` (persa iraní) al mapeo del idioma farsi (`fa`).
+- Commit `5545eb09cf892e3c99a2e2d1a8b154b267ca4163`: añade prueba explícita de `pes`.
+
+### Evidencia de Actions y adquisición
+
+- [DATA-30 fresh Tatoeba CC0 neural training #49844953483](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49844953483), commit `1bd0b5d`: dependencias y pruebas de política/importación terminaron en `success`; la descarga oficial CC0 y la preparación train-only también terminaron en `success`. La adquisición pública de Wikisource estaba en ejecución en la última consulta. Aún no se ha publicado recibo de consumo por optimizador.
+- [DATA-30 — Common Voice v27 public locale catalog discovery #49844953453](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49844953453): `completed / success`; produjo el artefacto de metadatos `data30-common-voice-v27-public-catalog` (1.348 bytes). Es descubrimiento de catálogo, no descarga ni entrenamiento de Common Voice.
+- [Area 2-3 narrative integration #49844953597](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49844953597) estaba en ejecución; [Cross-area contract integration #49844953484](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49844953484) fue cancelado por un push posterior y no se cuenta como aprobado.
+- Los workflows disparados por el commit `5545eb09cf892e3c99a2e2d1a8b154b267ca4163` estaban pendientes en la última consulta: [Area 2-3 narrative integration #49844969407](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49844969407) y [Cross-area contract integration #49844969353](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49844969353).
+
+### Hallazgo crítico: el workflow de adquisición no ejecuta el motor DATA-30 standalone
+
+La inspección de `.github/workflows/area2-external-corpus-intake.yml` (fuera del ámbito modificable solicitado) confirma que el paso de entrenamiento llama a `2/scripts/train-neural-character-language-model.mjs`, el entrenador de carácter de la ruta COMPRENSIÓN-30, no a `2/scripts/train-data30-neural-motor.mjs` ni al BPE MLP/Transformer standalone. Además, el paso anterior llama a `2/scripts/build-wikisource-neural-training-package.mjs`, que en `main` está bloqueado explícitamente por la política de no transferir texto DATA-30 a COMPRENSIÓN-30. Por tanto, aunque Tatoeba se descargue y Wikisource se prepare, esa ejecución no acredita entrenamiento del motor propio DATA-30; la ruta actual probablemente se detendrá en el adaptador bloqueado. No se cambia `.github/` porque el encargo vigente limita los cambios a `2/`.
+
+### Siguiente integración nativa
+
+La ruta correcta ya está desarrollada parcialmente en los PR colaborativos #875 y #904: #875 añade `wikisource-native-training-intake.mjs`; #904 añade `train-data30-native-wikisource-subword.mjs`, que alimenta directamente los optimizadores BPE MLP/Transformer y exige `samplesBySource` positivo para Wikisource/Tatoeba. Ambos PR siguen abiertos y su estado de mergeabilidad aparece como `unknown` en la consulta actual; no se fusionaron ni se alteraron sus ramas. La integración de esa ruta en `main` debe hacerse respetando la dependencia #875 → #904 y revisando la evidencia de CI.
+
+### Límite de esta tanda
+
+La cobertura de mapeo y el intake Tatoeba quedan mejor protegidos, y la descarga CC0 se observó completada en Actions. Todavía no hay prueba de que el motor BPE standalone haya consumido ese snapshot, ni nuevo checkpoint BPE, ni mejora de bits/byte o perplexity pareada. No se cuentan como entrenamiento DATA-30 ni el modelo de caracteres de COMPRENSIÓN-30 ni el catálogo de metadatos Common Voice.

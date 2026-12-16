@@ -17,9 +17,9 @@ test("Wikisource training is routed to the independent Area 2 BPE MLP and Transf
 });
 
 test("Wikisource records preserve revision/license provenance and stay train-only", () => {
-  assert.match(runner, /row\\.sourceVersion === manifest\\.datasetVersion/u);
-  assert.match(runner, /row\\.sourceLicense\\)/u);
-  assert.match(runner, /wikisourceAdmission\\?\\.documents/u);
+  assert.match(runner, /row\.sourceVersion === manifest\.datasetVersion/u);
+  assert.match(runner, /row\.sourceLicense\)/u);
+  assert.match(runner, /wikisourceAdmission\?\.documents/u);
   assert.match(runner, /split === "train"/u);
   assert.match(runner, /project-owned-test-split-only/u);
   assert.match(runner, /externalExamplesUsed: 0/u);

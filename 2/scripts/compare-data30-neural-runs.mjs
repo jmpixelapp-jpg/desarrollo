@@ -59,9 +59,18 @@ function validateReport(report,label) {
           modelReceipt.samples < 1 || !obj(bySource)) {
         fail(label + " has no " + modelName.toUpperCase() + " source-consumption receipt.");
       }
+      const allowedConsumedSources = new Set(["AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS", ...external.sources.map(source => source.sourceId)]);
+      const unexpectedConsumedSources = Object.keys(bySource).filter(sourceId => !allowedConsumedSources.has(sourceId));
+      if (unexpectedConsumedSources.length > 0) {
+        fail(label + " " + modelName.toUpperCase() +
+          " consumed samples from undeclared or unapproved sources: " + unexpectedConsumedSources.join(", ") + ".");
+      }
+      if (!Object.hasOwn(bySource, "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS")) {
+        fail(label + " " + modelName.toUpperCase() + " receipt omits the project-owned DATA-30 training source.");
+      }
       const consumedTotal = Object.values(bySource).reduce((sum,count) => {
-        if (!Number.isSafeInteger(count) || count < 1) {
-          fail(label + " has invalid " + modelName.toUpperCase() + " source sample counts.");
+        if (!Number.isSafeInteger(count) || count < 1 || !Number.isSafeInteger(sum + count)) {
+          fail(label + " has invalid or unsafe " + modelName.toUpperCase() + " source sample totals.");
         }
         return sum + count;
       },0);

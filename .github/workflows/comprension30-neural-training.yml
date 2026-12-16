@@ -89,23 +89,18 @@ jobs:
           node --input-type=module - "$RUNNER_TEMP/comprension30-private/comprension30-neural-training-report.json" <<'NODE' >> "$GITHUB_STEP_SUMMARY"
           import { readFileSync } from "node:fs";
           const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
-          const expectedContextStrategies = report.contextSamplingAblationProtocol?.status === "compared"
-            ? ["recent-tail-v1", "global-plus-recent-v2"] : ["recent-tail-v1"];
-          const expectedContextStatus = expectedContextStrategies.length > 1
-            ? "compared" : report.continuityExamplesWithPrior > 0
-              ? "not-applicable-no-prior-context-truncation" : "not-applicable-no-prior-context";
+          const expectedClassWeightExponents = [0.5, 0.75];
+          const selectedClassWeightExponent = report.selectedHyperparameters?.classLossWeightExponent;
           if (report.schemaVersion !== "2.5.0" || report.documentsRead !== 1940 || report.trainingExamples <= 0 ||
               report.calibrationExamples <= 0 || report.evaluationExamples <= 0 ||
               report.externalExamples !== 0 || report.goldEvaluation !== false ||
               report.productionEligible !== false ||
               report.testMetricsReviewedForEngineeringDiagnostics !== true ||
               report.evaluationStatus !== "development-diagnostic-not-final-independent-holdout" ||
-              report.classLossWeighting?.selectionBasis !== "global-baseline-exponent-0.5; per-task-overrides-reverted-after-diagnostic-regression" ||
-              report.classLossWeighting?.overrideStatus !== "disabled-after-lower-macro-f1-and-balanced-accuracy" ||
-              report.classLossWeighting?.exponentByTask?.memory !== 0.5 ||
-              report.classLossWeighting?.exponentByTask?.event !== 0.5 ||
-              report.classLossWeighting?.exponentByTask?.temporal !== 0.5 ||
-              report.classLossWeighting?.exponentByTask?.coherence !== 0.5 ||
+              report.classLossWeighting?.selectionBasis !== "global-class-loss-exponent-calibration-sweep-0.5-vs-0.75; no per-task overrides" ||
+              report.classLossWeighting?.overrideStatus !== "per-task-overrides-disabled-after-diagnostic-regression" ||
+              !expectedClassWeightExponents.includes(selectedClassWeightExponent) ||
+              Object.values(report.classLossWeighting?.exponentByTask ?? {}).some(value => value !== selectedClassWeightExponent) ||
               report.classLossWeighting?.maxRatio !== 50 ||
               report.hyperparameterSelectionObjective !== "macro positive-class F2 and positive recall primary; macro balanced accuracy, balanced F1, macro F1, task accuracy and micro accuracy safeguards; calibration-only" ||
               report.decisionThresholdCalibration?.method !== "per-task calibration-only recall-aware F2; macro-F1 and balanced accuracy safeguards; ties prefer recall" ||
@@ -133,18 +128,24 @@ jobs:
               report.optimizer.gradientClippedSteps < 0 ||
               report.optimizer.gradientClippedSteps > report.optimizer.trainingSteps ||
               !Array.isArray(report.contextSamplingAblationTestByCandidate) ||
-              report.contextSamplingAblationTestByCandidate.length !== expectedContextStrategies.length ||
+              report.contextSamplingAblationTestByCandidate.length !== expectedClassWeightExponents.length ||
               report.contextSamplingAblationTestByCandidate.some((candidate,index) =>
-                candidate.priorContextSamplingStrategy !== expectedContextStrategies[index] ||
+                candidate.classLossWeightExponent !== expectedClassWeightExponents[index] ||
+                candidate.priorContextSamplingStrategy !== "recent-tail-v1" ||
                 candidate.optimizer.gradientClipNorm !== 1000 ||
                 !candidate.trainingSampling ||
-                (expectedContextStrategies.length > 1 && candidate.trainingSampling.sampledPriorContextExamples <= 0) ||
                 !candidate.testByTaskLanguageVariant ||
                 Object.keys(candidate.testByTaskLanguageVariant).length === 0 ||
                 !candidate.testByLanguageVariant ||
                 Object.keys(candidate.testByLanguageVariant).length === 0) ||
-              report.contextSamplingAblationProtocol?.status !== expectedContextStatus ||
+              report.classWeightExponentComparison?.status !== "compared" ||
+              report.classWeightExponentComparison?.parameter !== "classLossWeightExponent" ||
+              report.classWeightExponentComparison?.candidates?.length !== 2 ||
+              report.classWeightExponentComparison?.selectionSplit !== "calibration" ||
+              report.classWeightExponentComparison?.testUsedForSelection !== false ||
+              report.contextSamplingAblationProtocol?.status !== "not-run-in-this-iteration" ||
               report.contextSamplingAblationProtocol?.parameter !== "priorContextSamplingStrategy" ||
+              report.contextSamplingAblationProtocol?.candidates?.length !== 0 ||
               report.contextSamplingAblationProtocol?.selectionSplit !== "calibration" ||
               report.contextSamplingAblationProtocol?.testUsedForSelection !== false ||
               report.contextSamplingAblationProtocol?.sharedSeed !== 3012026 ||
@@ -194,7 +195,7 @@ jobs:
                 (metric.balancedAccuracy !== null && !Number.isFinite(metric.balancedAccuracy)) ||
                 (metric.answerableRecall !== null && !Number.isFinite(metric.answerableRecall)) ||
                 (metric.noAnswerRecall !== null && !Number.isFinite(metric.noAnswerRecall))) ||
-              report.contextSamplingAblationProtocol?.candidates?.join(",") !== expectedContextStrategies.join(",")) {
+              report.contextSamplingAblationProtocol?.candidates?.length !== 0) {
             throw new Error("DATA-77-only training report failed provenance, split, continuity-eligibility, or optimizer-telemetry checks.");
           }
           console.log("## COMPRENSIÓN-30 — entrenamiento propio DATA-77");
@@ -217,7 +218,7 @@ jobs:
           console.log("| Pasos recortados / pasos totales | " + report.optimizer.gradientClippedSteps + " / " + report.optimizer.trainingSteps + " |");
           console.log("| Norma gradiente media / máxima (antes de clipping) | " + report.optimizer.meanGradientNorm.toFixed(6) + " / " + report.optimizer.maximumGradientNorm.toFixed(6) + " |");
           console.log("");
-          console.log("## Cobertura de memoria de contexto previo");
+          console.log("## Comparación controlada de ponderación positiva");
           if (report.contextSamplingAblationProtocol.status === "not-applicable-no-prior-context") {
             console.log("Ablación no aplicable: DATA-77 no contiene ejemplos train con historial previo.");
           } else if (report.contextSamplingAblationProtocol.status === "not-applicable-no-prior-context-truncation") {
@@ -230,6 +231,7 @@ jobs:
             report.continuityTrainingExamples + " / " + report.continuityExamplesWithPrior);
           for (const candidate of report.contextSamplingAblationTestByCandidate) {
             console.log("### " + candidate.name + (candidate.selectedByCalibration ? " — seleccionado por calibration" : ""));
+            console.log("Exponente de ponderación: " + candidate.classLossWeightExponent);
             console.log("Contexto previo truncado: " + candidate.trainingSampling.sampledPriorContextExamples +
               " ejemplos; tokens previos retenidos: " + candidate.trainingSampling.retainedPriorContextTokens +
               " / " + candidate.trainingSampling.totalPriorContextTokens +

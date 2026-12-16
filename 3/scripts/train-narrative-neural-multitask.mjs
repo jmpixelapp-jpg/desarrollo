@@ -364,6 +364,10 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
   encoderUpdate:memoryTraining.report.encoderUpdate,
   retrievalPairLossObjective:memoryTraining.report.encoderUpdate.lossObjective,
   noAnswerThreshold:memoryRetrievalArtifact.noAnswerThreshold,
+  baselineCalibration:memoryTraining.report.baselineCalibration,
+  calibration:memoryTraining.report.calibration,
+  pairedCalibrationDelta:memoryTraining.report.pairedCalibrationDelta,
+  calibrationGate:memoryTraining.report.calibrationGate,
   baselineTest:memoryTraining.report.baselineTest,
   test:memoryTraining.report.test,
   pairedTestDelta:memoryTraining.report.pairedTestDelta

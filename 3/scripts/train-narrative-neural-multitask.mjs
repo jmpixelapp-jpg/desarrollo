@@ -373,24 +373,38 @@ const memoryExpectedLanguageVariantPairs=new Set(Object.entries(TARGET_CORPUS_VA
   .flatMap(([language,variants])=>variants.map(variant=>language+"/"+variant)));
 const memorySelectedUnsupportedLanguageVariantPairs=Object.keys(memorySelectedQueriesByLanguageVariant)
   .filter(pair=>!memoryExpectedLanguageVariantPairs.has(pair));
-if(memorySelectedPairExamples!==298||
-   memorySelectedQueryIds.length!==new Set(memorySelectedQueryIds).size||
-   memorySelectedLanguageCount!==30||
-   Object.keys(memorySelectedAnswerableQueriesByLanguage).length!==30||
-   memorySelectedBaseLanguages.join("\\0")!==memoryExpectedBaseLanguages.join("\\0")||
-   memorySelectedUnsupportedLanguageVariantPairs.length!==0||
-   memoryLanguagesMissingAnswerableCoverage.length!==0||
-   memoryAnswerableCoverageTotal!==memoryTrainingTargetAnswerableQueries||
-   memoryUnanswerableCoverageTotal!==memoryTrainingTargetUnanswerableQueries||
-   memoryVariantCoverageTotal!==selectedMemoryTrainingRecords.length||
-   selectedMemoryTrainingRecords.filter(record=>record.answerable).length!==120||
-   selectedMemoryTrainingRecords.filter(record=>!record.answerable).length!==29||
-   selectedMemoryTrainingRecords.some(record=>record.fragments.length!==2||
-     (record.answerable
-       ?record.fragments.filter(fragment=>fragment.answer).length!==1||
-        record.fragments.filter(fragment=>!fragment.answer).length!==1
-       :record.fragments.some(fragment=>fragment.answer)))){
-  throw new Error("COMPRENSION30_MEMORY_BUDGET_SAMPLE_INVALID: cuotas, identidades, cobertura lingüística o pares positivos/negativos no válidos.");
+const memorySampleValidation={
+  pairCount:memorySelectedPairExamples===298,
+  uniqueQueryIds:memorySelectedQueryIds.length===new Set(memorySelectedQueryIds).size,
+  selectedLanguageCount:memorySelectedLanguageCount===30,
+  answerableLanguageCount:Object.keys(memorySelectedAnswerableQueriesByLanguage).length===30,
+  canonicalLanguageSet:memorySelectedBaseLanguages.join("\\0")===memoryExpectedBaseLanguages.join("\\0"),
+  supportedLanguageVariants:memorySelectedUnsupportedLanguageVariantPairs.length===0,
+  answerableCoverage:memoryLanguagesMissingAnswerableCoverage.length===0&&memoryAnswerableCoverageTotal===memoryTrainingTargetAnswerableQueries,
+  unanswerableCoverage:memoryUnanswerableCoverageTotal===memoryTrainingTargetUnanswerableQueries,
+  variantCoverage:memoryVariantCoverageTotal===selectedMemoryTrainingRecords.length,
+  answerableQueryCount:selectedMemoryTrainingRecords.filter(record=>record.answerable).length===120,
+  unanswerableQueryCount:selectedMemoryTrainingRecords.filter(record=>!record.answerable).length===29,
+  validSelectedPairs:!selectedMemoryTrainingRecords.some(record=>record.fragments.length!==2||
+    (record.answerable
+      ?record.fragments.filter(fragment=>fragment.answer).length!==1||
+       record.fragments.filter(fragment=>!fragment.answer).length!==1
+      :record.fragments.some(fragment=>fragment.answer)))
+};
+if(Object.values(memorySampleValidation).some(valid=>!valid)){
+  throw new Error("COMPRENSION30_MEMORY_BUDGET_SAMPLE_INVALID: "+JSON.stringify({
+    validation:memorySampleValidation,
+    selectedPairExamples:memorySelectedPairExamples,
+    selectedLanguageCount:memorySelectedLanguageCount,
+    answerableByLanguage:memorySelectedAnswerableQueriesByLanguage,
+    unanswerableByLanguage:memorySelectedUnanswerableQueriesByLanguage,
+    selectedQueriesByLanguageVariant:memorySelectedQueriesByLanguageVariant,
+    unsupportedLanguageVariants:memorySelectedUnsupportedLanguageVariantPairs,
+    missingAnswerableLanguages:memoryLanguagesMissingAnswerableCoverage,
+    answerableCoverageTotal:memoryAnswerableCoverageTotal,
+    unanswerableCoverageTotal:memoryUnanswerableCoverageTotal,
+    variantCoverageTotal:memoryVariantCoverageTotal
+  }));
 }
 const memorySelectedPositivePairExamples=selectedMemoryTrainingRecords.reduce((sum,record)=>
   sum+record.fragments.filter(fragment=>fragment.answer).length,0);

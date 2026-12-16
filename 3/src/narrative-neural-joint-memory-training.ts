@@ -142,12 +142,19 @@ export function trainNarrativeNeuralJointMemory(
   const workSplits=new Map<string,string>(),queryIds=new Set<string>();
   const fragmentIds=new Set<string>(),evidenceIds=new Set<string>();
   for(const record of records){
-    invariant(record&&typeof record==="object"&&typeof record.queryId==="string"&&record.queryId.length>0&&
-      typeof record.workId==="string"&&record.workId.length>0&&["train","calibration","test"].includes(record.split)&&
+    invariant(record&&typeof record==="object"&&typeof record.queryId==="string"&&record.queryId.trim().length>0&&
+      typeof record.sourceId==="string"&&record.sourceId.trim().length>0&&
+      typeof record.workId==="string"&&record.workId.trim().length>0&&
+      typeof record.language==="string"&&record.language.trim().length>0&&
+      typeof record.variant==="string"&&record.variant.trim().length>0&&
+      ["train","calibration","test"].includes(record.split)&&
+      ["synthetic-test","external-corpus","project-original"].includes(record.origin)&&
+      record.annotation&&typeof record.annotation==="object"&&
+      ["weak-label","human-adjudicated","synthetic-fixture"].includes(record.annotation.status)&&
       typeof record.query?.text==="string"&&record.query.text.trim().length>0&&
       Number.isSafeInteger(record.query.sequenceIndex)&&record.query.sequenceIndex>=0&&
       Array.isArray(record.fragments)&&record.fragments.length>=2,
-      "Consulta de memoria inválida.");
+      "Consulta de memoria inválida o incompleta.");
     invariant(!queryIds.has(record.queryId),"ID de consulta duplicado.");queryIds.add(record.queryId);
     const previous=workSplits.get(record.workId);
     invariant(!previous||previous===record.split,"Fuga de obra train/calibration: "+record.workId);

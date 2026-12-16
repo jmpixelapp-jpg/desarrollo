@@ -242,6 +242,13 @@ jobs:
               report.memoryAdapterComputeBudget?.estimator !== "bptt-token-hidden-dimension-mac-v1" ||
               report.memoryAdapterComputeBudget?.unit !== "estimated-multiply-accumulate-operations" ||
               report.memoryAdapterComputeBudget?.candidateCount !== report.memoryRetrieval.positiveClassWeightAblation.length ||
+              report.memoryAdapterComputeBudget?.primaryTrainingEstimatedOperations !==
+                report.trainingComputeBudget.selectedModelOperations +
+                report.trainingComputeBudget.hyperparameterSelectionOperations ||
+              report.memoryAdapterComputeBudget?.perCandidateOperationAllowance !==
+                Math.floor(Math.max(0,report.trainingComputeBudget.maxOperations -
+                  report.memoryAdapterComputeBudget.primaryTrainingEstimatedOperations) /
+                  Math.max(1,report.memoryRetrieval.trainingConfig?.positiveClassWeightCandidates?.length ?? 0)) ||
               report.memoryAdapterComputeBudget?.skippedForComputeBudget !==
                 (typeof report.memoryAdapterComputeBudget?.skipReason === "string") ||
               (!report.memoryAdapterComputeBudget?.skippedForComputeBudget &&

@@ -31,6 +31,30 @@ const SOURCE_ID = "ai4bharat-indiccorp-v2-5k";
 const DATASET_VERSION = "cc702752758fc4ee2c62ce0bdd1e7a0acbb8b0eb";
 const TREE_SHA = "ba983aa616ed26c2e59691043ad01b3cdb429e2f";
 const sha256 = value => createHash("sha256").update(value, "utf8").digest("hex");
+export function createData30NativeEvaluationIdentity(rows) {
+  invariant(Array.isArray(rows) && rows.length >= 97,
+    "el test propio debe contener al menos 97 documentos para identificar la evaluación.");
+  const seen = new Set();
+  const identityRows = rows.map(row => {
+    invariant(row && typeof row.documentId === "string" && row.documentId.length > 0 &&
+      typeof row.language === "string" && row.language.length > 0 &&
+      typeof row.variant === "string" && row.variant.length > 0 &&
+      typeof row.text === "string" && row.text.length > 0,
+    "un documento del test carece de ID, idioma, variante o texto.");
+    invariant(!seen.has(row.documentId), "el test propio contiene IDs de documento duplicados.");
+    seen.add(row.documentId);
+    return {
+      documentId: row.documentId, language: row.language, variant: row.variant,
+      textSha256: sha256(row.text.normalize("NFC"))
+    };
+  }).sort((a, b) => a.documentId.localeCompare(b.documentId));
+  return Object.freeze({
+    testSplitFingerprint: sha256(JSON.stringify(identityRows)),
+    method: "sha256 of sorted held-out document IDs, exact locale tags and normalized text hashes",
+    testDocuments: identityRows.length
+  });
+}
+
 const invariant = (value, message) => { if (!value) throw new Error("DATA-30 native multi-source feed: " + message); };
 
 export function admitTatoebaCc0TrainingRecords(input, { catalog } = {}) {
@@ -146,14 +170,7 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     text: row.text.normalize("NFC"), language: row.baseLanguage, variant: row.variantTag,
     split: "test", documentId: row.documentId, sourceId: "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"
   }));
-  const evaluationIdentity = {
-    testSplitFingerprint: sha256(JSON.stringify(ownedTest.map(row => ({
-      documentId: row.documentId, language: row.language, variant: row.variant,
-      textSha256: sha256(row.text)
-    })).sort((a, b) => a.documentId.localeCompare(b.documentId)))),
-    method: "sha256 of sorted held-out document IDs, exact locale tags and normalized text hashes",
-    testDocuments: ownedTest.length
-  };
+  const evaluationIdentity = createData30NativeEvaluationIdentity(ownedTest);
 
   let indicCorpReport = null;
   let externalTrain = [];

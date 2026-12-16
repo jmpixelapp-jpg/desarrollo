@@ -152,7 +152,7 @@ test("rejects malformed task-language-variant groups and empty cell coverage",()
 
 test("rejects missing task-language-variant cells that do not partition aggregate examples",()=>{
   const cells=allTaskLanguageVariantCells();
-  delete cells["coherence/pt-BR"];
+  delete cells["coherence/pt/pt-BR"];
   const result=evaluateNarrativeNeuralWeakLabelQualityGate(allTasks(metrics()),cells,["es/es-ES","pt/pt-BR"]);
   assert.equal(result.passed,false);
   assert.ok(result.failures.some(message=>message.startsWith("coherence: cobertura idioma-variante incompleta")));
@@ -176,7 +176,7 @@ test("requires an explicit exact target-pair catalog and rejects missing or extr
 
 test("rejects per-variant class totals that do not reconstruct aggregate confusion counts",()=>{
   const cells=allTaskLanguageVariantCells();
-  cells["event/pt-BR"]=metrics({
+  cells["event/pt/pt-BR"]=metrics({
     positiveTruePositive:3,
     negativeTruePositive:4,
     positiveSupport:5,

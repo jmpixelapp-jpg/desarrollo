@@ -1,3 +1,11 @@
+## 2026-12-16 — DATA-30: precisión del recibo de persistencia de checkpoints IndicCorpV2
+
+- Auditoría del ejecutor detectó que `resumableCheckpointsEnabled: true` podía interpretarse como persistencia entre ejecuciones incluso cuando no se configuraba `DATA30_INDICCORP_ARTIFACT_DIR` y el directorio temporal se eliminaba al finalizar.
+- Se sustituyó por dos hechos distintos: `checkpointsWrittenDuringRun: true` y `checkpointsRetainedForResume: Boolean(retainedDirectory)`. El recibo ya distingue escritura durante la ejecución de conservación efectiva para reanudar posteriormente.
+- Se corrigió también el comentario inicial del ejecutor, que todavía describía únicamente el flujo temporal aunque ya existía la opción de almacenamiento persistente.
+- La prueba contractual ahora exige ambos campos y prohíbe volver a emitir el indicador ambiguo.
+- No se ejecutó entrenamiento nuevo. Esta mejora corrige la semántica de evidencia y evita contabilizar checkpoints temporales como capacidad de reanudación persistente.
+
 ## 2026-12-16 — DATA-30: recibo de reanudación y distribución IndicCorpV2 por idioma
 
 - Se endureció el ejecutor aislado de IndicCorpV2: el recibo solo acepta los modelos BPE MLP y Transformer cuando ambos declaran checkpointing activo, tres épocas completadas, una época de reanudación válida y una huella SHA-256 del entrenamiento.

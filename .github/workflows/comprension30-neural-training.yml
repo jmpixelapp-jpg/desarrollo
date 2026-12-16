@@ -134,6 +134,7 @@ jobs:
               report.memoryRetrieval.classificationHeadRefresh.memoryPairLabelCounts?.["memory:signal-absent"] <= 0 ||
               report.memoryRetrieval.classificationHeadRefresh.training?.examples <= 0 ||
               report.memoryRetrieval.classificationHeadRefresh.thresholdsCalibratedOn !== "calibration-only" ||
+              report.memoryRetrieval.classificationHeadRefresh.thresholdsCalibratedTasks?.join(",") !== "memory" ||
               report.memoryRetrieval.classificationHeadRefresh.calibrationMetricsAreInSample !== true ||
               Object.keys(report.memoryRetrieval.classificationHeadRefresh.calibrationByTask ?? {}).length !== 8 ||
               report.memoryRetrieval.classificationHeadRefresh.testUsedForTraining !== false ||

@@ -170,7 +170,7 @@ test("accepts prior evidence spans in the same source sequence when offsets prov
   const base=record("query-same-sequence","work-same-sequence",["a-evidence","a-evidence"]);
   const result=evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(model,head,[{
     ...base,
-    query:{...base.query,sourceSequenceIndex:0,sequenceOffset:256},
+    query:{...base.query,sequenceIndex:1,sourceSequenceIndex:0,sequenceOffset:256},
     candidates:base.candidates.map((candidate,index)=>({...candidate,sequenceIndex:0,sequenceOffset:index*64}))
   }]);
   assert.equal(result.evaluatedQueries,1);

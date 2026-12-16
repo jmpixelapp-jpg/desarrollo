@@ -251,7 +251,7 @@ const memoryTrainingPositiveQueries=memoryTrainRecords.filter(record=>record.ans
 const memoryTrainingUnanswerableQueries=memoryTrainRecords.filter(record=>!record.answerable).length;
 const memoryTrainingPairExamples=memoryTrainRecords.reduce((sum,record)=>sum+record.fragments.length,0);
 const memoryTrainingConfig=Object.freeze({
-  epochs:8,retrievalLearningRate:0.005,encoderLearningRate:0.0003,gradientClipNorm:5,bpttTokens:256,seed:301214,
+  epochs:8,retrievalLearningRate:0.005,encoderLearningRate:0.0001,gradientClipNorm:5,bpttTokens:256,seed:301214,
   labelSource:"project-original-weak-lexical-anchor",
   queryUnit:"ordered-paragraph-or-dialogue-turn",
   thresholdCalibration:"query-level-positive-f2-negative-f1",
@@ -273,6 +273,7 @@ if(memoryTrainRecords.length>=2&&memoryTrainingPositiveQueries>0&&
 let memoryClassificationRefresh=null;
 let memoryClassificationEngine=null;
 let memoryClassificationTest=null;
+let memoryClassificationCalibration=null;
 let memoryHeadTrainingExamples=null;
 if(memoryTraining){
   // The generic memory label stream has only ten positive examples in this
@@ -338,6 +339,7 @@ if(memoryTraining){
   memoryClassificationEngine=refreshed.engine.calibrateDecisionThresholds(
     calibrationForHeadRefresh,memoryHeadTrainingExamples
   );
+  memoryClassificationCalibration=memoryClassificationEngine.evaluate(calibrationForHeadRefresh,"calibration");
   memoryClassificationTest=memoryClassificationEngine.evaluate(testForHeadRefresh,"test");
   memoryClassificationRefresh=Object.freeze({
     status:"completed",encoderFrozen:refreshed.report.encoderFrozen,
@@ -351,6 +353,9 @@ if(memoryTraining){
     memoryHeadSupervision:"project-original-train-same-work-query-candidate-pairs",
     memoryPairSameWorkOnly:true,
     thresholdsCalibratedOn:"calibration-only",
+    calibrationByTask:memoryClassificationCalibration.byTask,
+    calibrationScore:scoreNarrativeNeuralCalibration(memoryClassificationCalibration),
+    calibrationMetricsAreInSample:true,
     testUsedForTraining:false,testUsedForThresholdSelection:false,
     baselineTestByTask:baselineHeadRefreshTest.byTask,
     refreshedTestByTask:memoryClassificationTest.byTask,

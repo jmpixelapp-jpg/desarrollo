@@ -196,7 +196,8 @@ test("weak memory generator preserves non-contiguous query sequence indexes exac
   const workId="non-contiguous-memory-sequence";
   const examples=[
     projectExample(workId,"train",4,"Mara guarda la llave de bronce.",0),
-    projectExample(workId,"train",11,"Mara recuerda la llave de bronce al regresar.",128)
+    projectExample(workId,"train",11,"Mara recuerda la llave de bronce al regresar.",128),
+    projectExample("non-contiguous-distractor","train",0,"El violinista ensaya una melodía nueva.",0)
   ];
   const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples,{allowProjectOriginalWeakLabels:true});
   assert.equal(result.records.length,1);

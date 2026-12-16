@@ -83,3 +83,14 @@ Se añade una prueba sobre el manifiesto real para fijar estos conteos y evitar 
 - El informe registra conteos por idioma y tag base y declara cero variantes regionales explícitas. La evaluación sigue usando exclusivamente el split de prueba propio.
 - Pruebas nuevas: `tests/tatoeba-native-subword-training-intake.test.mjs`; cubren admisión CC0, conciliación de idiomas base y rechazo de drift de procedencia/licencia/hash/variante.
 - Esta conexión de código y sus pruebas no demuestran que el archivo privado exista ni que el optimizador ya haya consumido Tatoeba. El cierre exige ejecutar el entrypoint con un snapshot real y revisar ambos contadores `samplesBySource.tatoeba-cc0` en el recibo privado.
+
+
+## Estado de CI verificado para el head `c65250978c18a5e93eabacb2b47010b5869e667c` (16-12-2026)
+
+- `Cross-area contract integration` run `49814518808`: **success**. Incluyó build independiente de Área 2, suite de Área 2 y pruebas reales de integración entre áreas.
+- `Area 2-3 narrative integration` run `49814518731`: **success**. Incluyó build/suite de Área 2 y validación de productores/consumidores.
+- `COMPRENSIÓN-30 neural multitask training — DATA-77 baseline` run `49814519152`: **success**, pero corresponde al baseline DATA-77, no al trainer BPE nativo de DATA-30.
+- `DATA-30 autoregressive neural LM smoke training` run `49814518990`: seguía **in_progress** al consultar; su job declara explícitamente entrenamiento DATA-77-only. No se usa como evidencia de consumo del BPE nativo.
+- Las auditorías LitBank y StorySparkQA terminaron `skipped`; no se cuentan como validaciones de esas fuentes.
+
+La CI confirma que las pruebas de Área 2 y las integraciones de la rama pasan en este head. **No confirma todavía una ejecución real del entrypoint BPE con Tatoeba/Wikisource ni la persistencia de checkpoints**. El cierre de esa brecha sigue dependiendo de un feed privado preparado y de los recibos MLP/Transformer.

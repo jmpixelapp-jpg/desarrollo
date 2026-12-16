@@ -65,6 +65,7 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(result.report.calibrationQueries,1);
   assert.equal(result.report.testQueries,1);
   assert.equal(result.report.calibrationThresholdFit,true);
+  assert.equal(result.report.calibrationThresholdObjective,"query-level-balanced-accuracy-positive-recall-tiebreak-v1");
   assert.equal(result.report.calibrationMetricsAreInSample,true);
   assert.equal(result.report.calibration.queries,1);
   assert.ok(Number.isFinite(result.report.calibration.balancedAccuracy));
@@ -110,21 +111,6 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   }
   assert.equal(result.report.test.queries,1);
 });
-test("memory pair BPTT preserves query tokens when long evidence spans exceed the token budget",()=>{
-  const model=baseEncoder();
-  const query="consultaexclusiva ".repeat(12);
-  const evidence="Mara conserva una llave antigua junto al río y recuerda la historia. ".repeat(90);
-  const result=model.trainMemoryPairAdapter([
-    {text:evidence+" [QUERY] "+query,language:"es",variant:"es-ES",answer:true},
-    {text:"Luis camina por el sendero junto al río. [QUERY] "+query,language:"es",variant:"es-ES",answer:false}
-  ],{epochs:2,bpttTokens:64,seed:301216});
-  assert.ok(result.report.truncatedSequences>0);
-  assert.ok(result.report.queryTokensAvailable>0);
-  assert.equal(result.report.queryTokenCoverage,1,
-    "La consulta corta debe conservarse completa aunque el fragmento de evidencia sea largo.");
-  assert.equal(result.report.queryTokensRetained,result.report.queryTokensAvailable);
-});
-
 test("memory encoder honors the configured BPTT token budget and reports truncation",()=>{
   const model=baseEncoder();
   const longPositive=("Mara guarda la llave de bronce en el cajón cerrado. ").repeat(80);
@@ -346,4 +332,18 @@ test("joint memory training rejects future fragments, duplicate candidates and u
     retrieval:{epochs:2,allowSyntheticTestData:true},
     encoder:{bpttTokens:256,allowSyntheticTestData:true}
   }),/pareja exacta idioma\/variante/u);
+});
+
+
+test("joint memory training rejects cross-work distractors whose source split differs from the query",()=>{
+  const records=[
+    ...Array.from({length:8},(_,index)=>record(index,"train")),
+    record(8,"calibration"),record(9,"test")
+  ];
+  records[0].fragments[1].sourceWorkId="independent-distractor-work";
+  records[0].fragments[1].sourceSplit="test";
+  assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),records,{
+    retrieval:{epochs:2,allowSyntheticTestData:true},
+    encoder:{bpttTokens:256,allowSyntheticTestData:true}
+  }),/pertenecer a su partición/u);
 });

@@ -32,12 +32,11 @@ test("weak memory generator emits one traceable lexical-anchor fact and a real d
   for(const record of result.records){
     assert.equal(record.origin,"external-corpus");
     assert.equal(record.annotation.status,"weak-label");
-    assert.equal(record.annotation.ruleId,"ordered-paragraph-idf-anchor-with-split-matched-distractor-v8");
+    assert.equal(record.annotation.ruleId,"ordered-sentence-paragraph-idf-anchor-with-split-matched-distractor-v8");
     assert.equal(record.annotation.reviewerReferences.length,0);
-    assert.equal(record.answerable,true);
     assert.equal(record.fragments.filter(x=>x.candidate).length,2);
-    assert.equal(record.fragments.filter(x=>x.answer===true).length,1);
-    assert.equal(record.query.sequenceIndex,1);
+    assert.equal(record.fragments.filter(x=>x.answer===true).length,record.answerable?1:0);
+    assert.equal(record.query.sequenceIndex,2);
   }
   assert.equal(result.report.goldEvaluation,false);
   assert.equal(result.report.productionEligible,false);
@@ -80,7 +79,7 @@ test("weak memory generator preserves verified source order when intra-chapter o
   const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples);
   assert.equal(result.records.length,1);
   assert.equal(result.records[0].answerable,true);
-  assert.equal(result.records[0].query.sequenceIndex,1);
+  assert.equal(result.records[0].query.sequenceIndex,2);
 });
 
 function projectExample(workId,split,sequenceIndex,text,sequenceOffset=sequenceIndex*128){
@@ -217,5 +216,53 @@ test("weak memory generator keeps multi-anchor evidence and excludes distractors
   assert.equal(record.answerable,true);
   assert.ok(record.fragments.find(fragment=>fragment.answer));
   assert.ok(record.fragments.every(fragment=>fragment.sourceWorkId!=="distractor-two-anchor-work"));
-  assert.equal(record.annotation.ruleId,"ordered-paragraph-idf-anchor-with-split-matched-distractor-v8");
+  assert.equal(record.annotation.ruleId,"ordered-sentence-paragraph-idf-anchor-with-split-matched-distractor-v8");
+});
+
+
+test("sentence-level memory spans expose ordered within-paragraph evidence with exact source offsets",()=>{
+  const paragraph="Mara guarda la llave de bronce en el cajón cerrado. Después, Mara recuerda la llave de bronce al regresar a casa.";
+  const examples=[
+    projectExample("sentence-memory-work","train",0,paragraph,100),
+    projectExample("sentence-memory-distractor","train",0,"El barco cruza el océano durante la noche.",500)
+  ];
+  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples,{allowProjectOriginalWeakLabels:true});
+  const record=result.records.find(item=>item.workId==="sentence-memory-work");
+  assert.ok(record);
+  assert.equal(record.answerable,true);
+  assert.equal(record.annotation.ruleId,"ordered-sentence-paragraph-idf-anchor-with-split-matched-distractor-v8");
+  assert.equal(record.fragments[0].sequenceIndex,0);
+  assert.equal(record.fragments[0].sequenceOffset,100);
+  assert.equal(record.query.sequenceIndex,1);
+  assert.ok(record.query.sequenceOffset>100);
+  assert.equal(record.fragments[0].text,"Mara guarda la llave de bronce en el cajón cerrado.");
+  assert.equal(record.query.text,"Después, Mara recuerda la llave de bronce al regresar a casa.");
+  assert.equal(result.report.generatedBySplit.train,1);
+  assert.equal(result.report.answerableBySplit.train,1);
+  assert.equal(result.report.goldEvaluation,false);
+  assert.equal(result.report.productionEligible,false);
+});
+
+test("weak memory anchors preserve Turkish and Azerbaijani locale-specific I casing",()=>{
+  for(const locale of [
+    {language:"tr",variant:"tr-TR"},
+    {language:"az",variant:"az-Latn-AZ"}
+  ]){
+    const localized=(workId,split,sequenceIndex,text)=>{
+      const item=example(workId,split,sequenceIndex,text);
+      item.language=locale.language;
+      item.variant=locale.variant;
+      return item;
+    };
+    const workId="locale-memory-"+locale.language;
+    const result=buildNarrativeNeuralWeakMemoryRetrievalRecords([
+      localized(workId,"train",0,"IĞDIR İZMİR"),
+      localized(workId,"train",1,"ığdır izmir"),
+      localized("locale-memory-distractor-"+locale.language,"train",0,"ANKARA BURSA")
+    ]);
+    const record=result.records.find(item=>item.workId===workId);
+    assert.ok(record,"locale-specific uppercase and lowercase anchors must match for "+locale.variant);
+    assert.equal(record.answerable,true);
+    assert.equal(record.fragments[0].text,"IĞDIR İZMİR");
+  }
 });

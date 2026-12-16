@@ -780,5 +780,5 @@ test("classification-head refresh rejects calibration or test examples",()=>{
   assert.throws(()=>adapted.engine.retrainClassificationHeads(
     train.map(example=>({...example,provenance:{...example.provenance,split:"calibration",purpose:"calibration"}})),
     {allowSyntheticTestData:true,epochs:1}
-  ),/train/u);
+  ),/Partición incorrecta|train/u);
 });

@@ -111,6 +111,16 @@ test("runs private memory human-gold evaluation without publishing source annota
     });
     assert.notEqual(checkpointSymlinkAttempt.status,0);
     assert.equal(await readFile(checkpointSentinel,"utf8"),"checkpoint-target-untouched");
+    await rm(encoderPath);
+    await writeFile(encoderPath,JSON.stringify(encoder.exportArtifact()),{mode:0o600});
+    await rm(goldPath);
+    await symlink(checkpointSentinel,goldPath);
+    const goldSymlinkAttempt=spawnSync(process.execPath,[script.pathname],{
+      encoding:"utf8",env:{...process.env,COMPRENSION30_PRIVATE_ARTIFACT_DIR:artifacts,
+        COMPRENSION30_MEMORY_GOLD_JSONL:goldPath}
+    });
+    assert.notEqual(goldSymlinkAttempt.status,0);
+    assert.equal(await readFile(checkpointSentinel,"utf8"),"checkpoint-target-untouched");
   }
 });
 

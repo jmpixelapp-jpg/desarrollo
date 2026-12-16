@@ -72,3 +72,10 @@ El workflow [Area 2-3 narrative integration #49846922806](https://github.com/jmp
 Se actualizó la aserción para comprobar el nuevo contrato real: unión de las tres fuentes y admisión de al menos un documento externo después de deduplicar. Commit: `a7961c8405776be65228c40ebf007e3e7337bba4`. El nuevo CI de este commit debe completar para confirmar la corrección; no se declara todavía aprobado.
 
 En el head anterior, la misma suite terminó con **3.078 pruebas, 3.078 correctas y 1 fallida** (la aserción desactualizada descrita arriba). Build/type-check de Área 2, auditoría de corpus externo, build de Área 3, suite de Área 3 (19/19) e integración Área 2→3 finalizaron correctamente. La corrección queda pendiente de validación CI posterior.
+
+
+## Segunda corrección de la prueba estática y nuevo CI (16-12-2026)
+
+La ejecución posterior sobre el commit `a7961c8405776be65228c40ebf007e3e7337bba4` mostró que la aserción nueva había quedado con escapes excesivos en la expresión regular. Se corrigió la expresión para comprobar literalmente la unión `externalCandidates` y la condición `admittedExternalTrain.length > 0`, sin cambiar el código del optimizador ni el filtro antisolapamiento.
+
+Commit correctivo: `eb4c445d65622e59ee1c4672ff825fb71e50416d`. El nuevo workflow de integración de Área 2-3 para ese head está pendiente; hasta que finalice no se declara que la suite haya pasado. La ejecución previa fallida no valida este último commit.

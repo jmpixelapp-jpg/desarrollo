@@ -74,6 +74,7 @@ export class NarrativeNeuralJointMemoryRetriever {
         (Number.isSafeInteger(queryPosition.sequenceOffset)&&queryPosition.sequenceOffset>=0)),
       "La posición cronológica de la consulta de memoria es inválida.");
     invariant(typeof query==="string"&&query.trim().length>0&&Array.isArray(candidates)&&candidates.length>0&&
+      Array.from({length:candidates.length},(_,index)=>Object.hasOwn(candidates,index)).every(Boolean)&&
       candidates.every(item=>typeof item.id==="string"&&item.id.trim().length>0&&typeof item.text==="string"&&item.text.trim().length>0&&
         item.sourceWorkId===queryPosition.workId&&item.sourceSplit===queryPosition.split&&
         Number.isSafeInteger(item.sequenceIndex)&&item.sequenceIndex>=0&&

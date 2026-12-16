@@ -32,3 +32,28 @@ El smoke de entrenamiento previo `49790897479` sigue detenido en la etapa de ent
 ## Criterio para aceptar la optimización
 
 Comparar el mismo corpus, partición holdout, tokenizador, semilla, muestra, épocas y arquitectura con umbral anterior y clipping global. Conservar el cambio solo si las pruebas pasan, no aparecen valores no finitos y la evaluación no empeora de forma sistemática en los idiomas o variantes de menor cobertura. El clipping es una salvaguarda de estabilidad, no evidencia de comprensión lingüística.
+
+
+## Segunda tanda: clipping global verificable por contrato (16-12-2026)
+
+Se extrajo el cálculo de norma global a `measureGlobalGradientClip` en
+`2/scripts/neural-subword-language-model.mjs`. El optimizador Transformer y
+la prueba unitaria consumen la misma función. El helper:
+
+- valida que todos los tensores sean arreglos tipados y que cada gradiente sea finito;
+- calcula una única norma L2 conjunta, no una norma independiente por capa;
+- devuelve un único factor de escala común y un indicador `clipped`;
+- no modifica los tensores durante la medición, de modo que la aplicación del
+  factor sigue centralizada en el paso de actualización.
+
+La nueva prueba usa tensores con norma conjunta conocida (13), verifica el
+factor exacto (0,5 para umbral 6,5), verifica el caso sin clipping y rechaza
+NaN y umbral inválido. Esto prueba matemáticamente el mecanismo; no sustituye
+una comparación de bits/byte ni una evaluación lingüística del modelo.
+
+Commits de esta tanda:
+- `cd1cdc87b8b81b6d61469bb38f167c6fa880b051` — helper reutilizable y conectado al optimizador.
+- `83cc889944d7ef99f073f8b95d10df92b57163c6` — prueba directa de norma, escala y entradas inválidas.
+- `a4f2141b0e424fac7ef0b2cf6dc2f7e3c92e5ab6` — limpieza del resultado consumido por el optimizador.
+
+Validación CI de estos commits: pendiente de ejecución/confirmación al redactar esta actualización.

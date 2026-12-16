@@ -234,6 +234,32 @@ test("rejects stitching task labels from different document identities into one 
 });
 
 
+test("requires project-original provenance, verified rights and an identified license", () => {
+  const engine = trainedEngine();
+  const base = {
+    documentId: "gold-provenance-check",
+    example: example("gold-provenance-check", "event", "class-a", "test", "gold-work-provenance"),
+    annotations: annotationPair("class-a", "class-a")
+  };
+  const invalidProvenance = [
+    { origin: "external-package" },
+    { rightsVerified: false },
+    { licenseId: "" }
+  ];
+  for (const mutation of invalidProvenance) {
+    assert.throws(
+      () => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+        ...base,
+        example: {
+          ...base.example,
+          provenance: { ...base.example.provenance, ...mutation }
+        }
+      }]),
+      /material original del proyecto con derechos verificados/u
+    );
+  }
+});
+
 test("rejects empty example IDs and empty source spans", () => {
   const engine = trainedEngine();
   const base = {

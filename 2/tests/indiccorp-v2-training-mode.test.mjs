@@ -56,13 +56,16 @@ test("standalone IndicCorpV2 command is wired and its runner parses", async () =
   assert.match(runnerSource, /round-robin-by-base-language-family-with-available-sample-cap-v6/u);
   assert.match(runnerSource, /immutable-commit-path-blob-sha1-size-sha256;tree-sha-pinned-provenance/u);
   assert.match(runnerSource, /DATA30_INDICCORP_ARTIFACT_DIR/u);
+  assert.match(runnerSource, /DATA30_INDICCORP_BPE_EPOCHS/u);
+  assert.match(runnerSource, /targetBpeEpochs/u);
   assert.match(runnerSource, /DATA30_NEURAL_CHECKPOINT_DIR: checkpointDirectory/u);
+  assert.match(runnerSource, /DATA30_INDICCORP_BPE_EPOCHS: String\(targetBpeEpochs\)/u);
   assert.match(runnerSource, /if \(!retainedDirectory\)/u);
   assert.match(runnerSource, /artifactsRetained: Boolean\(retainedDirectory\)/u);
   assert.match(runnerSource, /checkpointsWrittenDuringRun: true/u);
   assert.match(runnerSource, /checkpointsRetainedForResume: Boolean\(retainedDirectory\)/u);
   assert.doesNotMatch(runnerSource, /resumableCheckpointsEnabled: true/u);
-  assert.match(runnerSource, /training\.completedEpochs !== 3/u);
+  assert.match(runnerSource, /training\.completedEpochs !== targetBpeEpochs/u);
   assert.match(runnerSource, /training\.resumedFromEpoch/u);
   assert.match(runnerSource, /training\.resumedFromEpoch >= training\.completedEpochs/u);
   assert.match(runnerSource, /epochsTrainedThisRun: report\.subwordNeuralModel\.training\.completedEpochs/u);

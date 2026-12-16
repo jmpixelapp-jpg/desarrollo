@@ -264,3 +264,13 @@ La primera ejecución de CI de la PR #916 detectó dos pruebas fallidas en la su
 
 
 La prueba negativa se reforzó para comprobar además que una respuesta malformada no llama al callback de advertencia: no debe transformarse en un fallback silencioso. La indisponibilidad de la operación de adquisición sí puede activar fallback cuando hay otra fuente admitida; la corrupción o inconsistencia del resultado no.
+
+
+## Separación de indisponibilidad de transporte y rechazo de integridad — 2026-12-16
+
+Se endureció el fallback opcional de IndicCorpV2. Antes, cualquier excepción lanzada durante la preparación podía tratarse como indisponibilidad si existía otra fuente; eso podía ocultar un hash incorrecto, un manifiesto inválido o un fallo de calidad. Ahora el fallback solo acepta el tipo explícito `Data30OptionalSourceUnavailableError`, creado alrededor de errores de transporte de la petición y respuestas HTTP no satisfactorias. Los errores de integridad, decodificación UTF-8, licencia, metadatos, manifiesto o calidad permanecen fatales y no generan advertencia de omisión. Se añadieron pruebas que diferencian HTTP/indisponibilidad de una discrepancia SHA-256 y comprueban que esta última no active el fallback. El cambio está en la rama `data30-fallback-transport-integrity-boundary`; todavía requiere CI y revisión antes de integrarse. No acredita una nueva descarga ni un entrenamiento.
+
+
+### Ajuste tras CI de PR #917
+
+La primera ejecución de CI de la PR #917 encontró una aserción de prueba obsoleta: el caso de indisponibilidad simulaba el mensaje `pinned source unavailable`, pero el fixture nuevo usa un fallo HTTP explícito (`HTTP 503 from pinned source`). La lógica de fallback y las pruebas de rechazo de integridad se ejecutaron; el fallo fue la expectativa textual de esa prueba. Se actualizó la aserción para comprobar el mensaje HTTP real. El job DATA-77 de COMPRENSIÓN-30 terminó correctamente, pero no constituye entrenamiento DATA-30. Los flujos de integración fallaron por la misma prueba DATA-30 incluida en la suite de carpeta 2. La corrección del test está en el commit `09e2f630aed21bfe556a6c2d2841ce8b9701730e`; a la hora de documentar, GitHub todavía no había asociado nuevas ejecuciones de CI a ese head. PR #917 permanece sin fusionar.

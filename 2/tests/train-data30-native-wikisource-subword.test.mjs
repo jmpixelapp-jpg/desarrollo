@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { createData30NativeEvaluationIdentity, assertData30NativeOptimizerCoverage, assertData30NativeOptimizerReceiptIntegrity, assertData30NativeTrainingInputCoverage, assertData30NativeEvaluationCoverage, prepareOptionalData30IndicCorpFeed, createData30SourceAcquisitionReceipt } from "../scripts/train-data30-native-wikisource-subword.mjs";
+import { createData30NativeEvaluationIdentity, assertData30NativeOptimizerCoverage, assertData30NativeOptimizerReceiptIntegrity, assertData30NativeTrainingInputCoverage, assertData30NativeEvaluationCoverage, prepareOptionalData30IndicCorpFeed, createData30SourceAcquisitionReceipt, Data30OptionalSourceUnavailableError } from "../scripts/train-data30-native-wikisource-subword.mjs";
 import { trainMultilingualSubwordTokenizer } from "../scripts/multilingual-subword-tokenizer.mjs";
 import { trainNeuralSubwordLanguageModel, trainNeuralSubwordTransformer } from "../scripts/neural-subword-language-model.mjs";
 
@@ -39,7 +39,7 @@ test("source acquisition receipt distinguishes admitted feeds from skipped feeds
 });
 
 test("optional IndicCorp intake only falls back when another admitted feed exists", async () => {
-  const sourceFailure = new Error("pinned source unavailable");
+  const sourceFailure = new Data30OptionalSourceUnavailableError("HTTP 503 from pinned source");
   const warnings = [];
   const skipped = await prepareOptionalData30IndicCorpFeed({
     hasFallbackSource: true,
@@ -50,12 +50,22 @@ test("optional IndicCorp intake only falls back when another admitted feed exist
   assert.equal(skipped.report, null);
   assert.match(skipped.warning, /IndicCorpV2 unavailable/u);
   assert.equal(warnings.length, 1);
-  assert.match(warnings[0], /pinned source unavailable/u);
+  assert.match(warnings[0], /HTTP 503 from pinned source/u);
 
   await assert.rejects(() => prepareOptionalData30IndicCorpFeed({
     hasFallbackSource: false,
     prepare: async () => { throw sourceFailure; }
   }), error => error === sourceFailure);
+
+  const integrityFailure = new Error("pinned SHA-256 mismatch");
+  const integrityWarnings = [];
+  await assert.rejects(() => prepareOptionalData30IndicCorpFeed({
+    hasFallbackSource: true,
+    prepare: async () => { throw integrityFailure; },
+    warn: message => integrityWarnings.push(message)
+  }), error => error === integrityFailure);
+  assert.deepEqual(integrityWarnings, [],
+    "una falla de integridad no debe ocultarse como indisponibilidad recuperable.");
 
   const admitted = await prepareOptionalData30IndicCorpFeed({
     hasFallbackSource: false,

@@ -1,3 +1,12 @@
+## 2026-12-16 — DATA-30: continuación incremental real de MLP y Transformer BPE
+
+- Se identificó una limitación del flujo persistente: después de guardar un checkpoint con tres épocas, una nueva invocación volvía a fijar el objetivo en tres y no podía ejecutar más optimización. La validación estricta evitaba contar trabajo ficticio, pero faltaba un mecanismo para continuar de forma incremental.
+- Se incorporó `DATA30_INDICCORP_BPE_EPOCHS`, entero entre 1 y 100, como objetivo acumulado de épocas. El entrenador aplica el mismo objetivo al MLP BPE y al Transformer BPE; la huella de entrenamiento excluye deliberadamente el número de épocas, por lo que un checkpoint compatible puede continuar con un objetivo superior.
+- El ejecutor aislado transmite el valor al proceso de entrenamiento y verifica que ambos modelos alcancen exactamente ese objetivo y hayan ejecutado al menos una época en la invocación actual.
+- La prueba de reanudación se amplió: entrena tres épocas, restaura el checkpoint y continúa hasta seis; compara los pesos y el historial de pérdidas con una ejecución ininterrumpida de seis épocas para ambas arquitecturas.
+- Para usarlo: conservar los artefactos con `DATA30_INDICCORP_ARTIFACT_DIR`; primera ejecución con el objetivo predeterminado de 3; siguiente ejecución con `DATA30_INDICCORP_BPE_EPOCHS=6`. El valor es acumulado, no “épocas adicionales”. No se debe repetir el objetivo 3 cuando el checkpoint ya alcanzó 3.
+- No se ejecutó entrenamiento real en este entorno. El cambio habilita y prueba en código la continuación reproducible; el consumo de IndicCorpV2 y el avance de métricas deben confirmarse en la ejecución del usuario/CI con el corpus preparado.
+
 ## 2026-12-16 — DATA-30: exigir épocas realmente ejecutadas en cada invocación
 
 - La auditoría de reanudación encontró que un checkpoint BPE con `nextEpoch=3` podía restaurarse con objetivo de tres épocas, no ejecutar ningún paso adicional y aun así superar el recibo que solo comprobaba `completedEpochs=3`.

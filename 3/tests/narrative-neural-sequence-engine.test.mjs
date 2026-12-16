@@ -629,6 +629,9 @@ test("reports real token-level differences between context sampling strategies d
   assert.equal(model.training.contextSamplingInputComparison.examplesWithPrior,8);
   assert.equal(model.training.contextSamplingInputComparison.differingExamples,8);
   assert.ok(model.training.contextSamplingInputComparison.differingTokenPositions>0);
+  assert.ok(model.training.contextSamplingInputComparison.differingTokenPositions >=
+    model.training.contextSamplingInputComparison.differingExamples,
+  "each affected example must contribute at least one changed token position");
 });
 
 test("rejects empty current spans and invalid context windows",()=>{

@@ -491,3 +491,9 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Se documentó una investigación de fuentes oficiales: NBdigital, Aozora Bunko, Wikisource, PleIAs Common Corpus y Project Gutenberg.
 - La ficha distingue catálogo/metadata de adquisición efectiva, fija las verificaciones por obra y anota el conflicto entre permisos históricos DATA-159/163 y la política raíz vigente.
 - No se descargó ni procesó material externo; los adaptadores bloqueados no se eludieron. Ficha: [DATA-187](docs/DATA_187_INTERNET_SOURCE_DISCOVERY_AND_LICENSE_BOUNDARIES_2026-12-05.md).
+
+
+## DATA-30 — verificación de main y entrenamiento propio (2026-12-16)
+
+- [Verificación de main, CI y recibo de entrenamiento neuronal propio](reports/DATA30_VERIFICACION_MAIN_2026-12-16.md): HEAD `1401e8e`, dos workflows CI `success`, suite de Área 2 con 3.078 pruebas aprobadas y entrenamiento del motor propio con 1.940 escritos, 1.920 muestras por optimizador y evaluación técnica 30/30 idiomas + 97/97 variantes.
+- Límite explícito: el entrenamiento con corpus propio está verificado; el entrenamiento BPE con snapshots públicos frescos, la mejora pareada y la comprensión/fluidez general siguen pendientes de evidencia.

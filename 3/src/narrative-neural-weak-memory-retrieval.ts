@@ -48,7 +48,7 @@ export interface NarrativeNeuralWeakMemoryRetrievalOptions {
   readonly maxQueriesPerSplit?: Partial<Record<"train"|"calibration"|"test",number>>;
 }
 type NarrativeNeuralExample={readonly id:string;readonly text:string;readonly language:string;readonly variant:string;readonly task:string;readonly label:string;readonly provenance:{readonly origin:string;readonly sourceId:string;readonly workId:string;readonly split:string;readonly rightsVerified?:boolean;readonly rightsEvidenceUrl?:string;readonly licenseId?:string;readonly sequenceOrderKnown?:boolean};readonly continuity?:{readonly continuityId:string;readonly sequenceIndex:number;readonly sequenceOffset?:number}};
-const RULE="ordered-paragraph-idf-anchor-with-split-matched-distractor-v7";
+const RULE="ordered-paragraph-idf-anchor-zero-overlap-distractor-v8";
 const STOP=new Set(["a","al","de","del","el","la","las","los","un","una","unos","unas","y","o","en","por","para","con","sin","que","se","su","sus","the","a","an","and","or","of","to","in","on","at","is","was","were","be","as","it","he","she","they","his","her","their","this","that","by"]);
 function tokens(text:string,locale:string):string[]{
   const normalized=text.normalize("NFKC").toLocaleLowerCase("und");
@@ -178,7 +178,7 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
         const distractor=pool.find(candidate=>{
           if(candidate.workId===p.workId)return false;
           const candidateTokens=new Set(tokens(candidate.item.example.text,candidate.item.example.variant));
-          return [...queryTokens].filter(token=>candidateTokens.has(token)).length<2;
+          return [...queryTokens].every(token=>!candidateTokens.has(token));
         });
         if(!distractor)continue;
         selected=[{item:priorItem,workId:p.workId},distractor];
@@ -200,7 +200,7 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
         if(hasAnchor&&!uniqueAnchor){ambiguousQueries+=1;continue;}
         answerable=uniqueAnchor;
         if(answerable){
-          const distractor=scored.find(candidate=>candidate.item!==best.item);
+          const distractor=scored.find(candidate=>candidate.item!==best.item&&candidate.overlapCount===0);
           if(!distractor)continue;
           selected=[
             {item:best.item,workId:p.workId},

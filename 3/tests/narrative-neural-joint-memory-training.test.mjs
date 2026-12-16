@@ -263,9 +263,9 @@ test("class-balances retrieval pair gradients when each query has multiple negat
       const item=projectWeakRecord(index,"train");
       item.fragments.push(
         {fragmentId:"project-weak-extra-a-"+index,text:"Luis deja el abrigo junto a la ventana abierta.",
-          sequenceIndex:2,candidate:true,evidenceId:"project-weak-extra-a-evidence-"+index,answer:false},
+          sequenceIndex:0,candidate:true,evidenceId:"project-weak-extra-a-evidence-"+index,answer:false,sourceWorkId:"project-weak-extra-a-"+index,sourceSplit:"train"},
         {fragmentId:"project-weak-extra-b-"+index,text:"El tren cruza el puente al amanecer.",
-          sequenceIndex:3,candidate:true,evidenceId:"project-weak-extra-b-evidence-"+index,answer:false}
+          sequenceIndex:0,candidate:true,evidenceId:"project-weak-extra-b-evidence-"+index,answer:false,sourceWorkId:"project-weak-extra-b-"+index,sourceSplit:"train"}
       );
       return item;
     }),
@@ -397,7 +397,7 @@ test("joint memory rejects non-canonical whitespace around record and candidate 
 test("joint memory rejects non-canonical source and annotation provenance strings",()=>{
   for(const mutate of [
     rows=>{rows[0].fragments[0].sourceWorkId=" source-work ";rows[0].fragments[0].sourceSplit="train";},
-    rows=>{rows[0].annotation.ruleId=" weak-rule ";},
+    rows=>{rows[0].annotation.status="weak-label";rows[0].annotation.ruleId=" weak-rule ";},
     rows=>{rows[0].annotation.reviewerReferences=[" reviewer-1 "];rows[0].annotation.status="human-adjudicated";}
   ]){
     const rows=[
@@ -406,8 +406,9 @@ test("joint memory rejects non-canonical source and annotation provenance string
     ];
     mutate(rows);
     assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),rows,{
-      retrieval:{epochs:2,allowSyntheticTestData:true},
-      encoder:{bpttTokens:256,allowSyntheticTestData:true}
+      allowWeakLabels:true,
+      retrieval:{epochs:2,allowSyntheticTestData:true,allowWeakLabels:true},
+      encoder:{bpttTokens:256,allowSyntheticTestData:true,allowWeakLabels:true}
     }),/Fragmentos de memoria inválidos|regla trazable|referencias de revisión/u);
   }
 });

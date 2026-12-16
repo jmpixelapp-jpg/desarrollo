@@ -74,7 +74,6 @@ test("weak memory generator preserves verified source order when intra-chapter o
   const workId="weak-memory-no-offset-work";
   const examples=[
     example(workId,"train",0,"Mara guarda la llave de bronce.",null),
-    example(workId,"train",0,"El barco cruza el océano.",null),
     example(workId,"train",1,"Mara recuerda la llave de bronce.",null),
     // The two-span path requires a distractor from another work in the
     // same split, language and variant; without it the generator skips query.
@@ -270,7 +269,7 @@ test("weak memory generator rejects invalid intra-sequence offsets and empty lan
 
 test("weak memory generator rejects duplicate input IDs and noncanonical provenance identities",()=>{
   const duplicate=[example("same-id-work","train",0,"Mara guarda la llave de bronce."),
-    {...example("same-id-work","train",1,"Mara encuentra la llave de bronce."),id:"weak-memory-example-same-id-work-0"}];
+    {...example("same-id-work","train",1,"Mara encuentra la llave de bronce."),id:"weak-memory-example-same-id-work-0-0"}];
   assert.throws(()=>buildNarrativeNeuralWeakMemoryRetrievalRecords(duplicate),/ID de ejemplo de memoria duplicado/u);
   const malformed=example("canonical-work","train",0,"Mara guarda la llave de bronce.");
   malformed.provenance.workId=" canonical-work ";

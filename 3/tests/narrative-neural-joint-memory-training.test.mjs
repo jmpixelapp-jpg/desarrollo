@@ -105,6 +105,15 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   const refreshed=result.encoder.retrainClassificationHeads(refreshExamples,{allowSyntheticTestData:true,epochs:2,seed:301216});
   assert.equal(refreshed.engine.classificationHeadsCompatible,true);
   assert.equal(refreshed.engine.encoderModelVersion,result.encoder.encoderModelVersion);
+  // Production training keeps the classifier encoder independent from the
+  // jointly adapted retrieval encoder; head refresh must not inherit retrieval drift.
+  const independentClassifier=baseEncoder();
+  const independentRefresh=independentClassifier.retrainClassificationHeads(refreshExamples,{
+    allowSyntheticTestData:true,epochs:2,seed:301217
+  });
+  assert.equal(independentRefresh.engine.encoderModelVersion,independentClassifier.encoderModelVersion);
+  assert.notEqual(independentRefresh.engine.encoderModelVersion,result.encoder.encoderModelVersion);
+  assert.equal(independentRefresh.report.encoderFrozen,true);
   const loadedAfterRefresh=loadNarrativeNeuralJointMemory(refreshed.engine.exportArtifact(),result.retrieval.exportArtifact());
   assert.equal(loadedAfterRefresh.encoder.classificationHeadsCompatible,true);
   assert.equal(loadedAfterRefresh.retrieval.exportArtifact().encoderModelVersion,loadedAfterRefresh.encoder.encoderModelVersion);

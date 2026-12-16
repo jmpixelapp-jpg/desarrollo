@@ -4015,3 +4015,13 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Nueva regresión: una lengua de baja disponibilidad aporta sus 4 muestras reales mientras dos lenguas con capacidad aportan 100 cada una; se espera aprovechar 204 muestras en lugar de limitar las tres a 4 cada una. La prueba también comprueba que el recibo declara las muestras seleccionadas y el presupuesto no utilizado.
 - Archivos: `scripts/neural-subword-language-model.mjs`, `tests/neural-subword-language-model.test.mjs`.
 - Estado de validación: cambios publicados en `main`; CI del HEAD final pendiente. No se declara el nuevo comportamiento aprobado hasta que finalice la suite.
+
+
+## 2026-12-16 — regresión ampliada de cupos por idioma en MLP y Transformer
+
+- Se amplió la prueba de disponibilidad desigual para ejecutar también el Transformer con los mismos documentos y límites que el MLP.
+- La prueba verifica en ambos optimizadores: inglés con 4 muestras disponibles y seleccionadas; español con 100; chino con 100; total 204; presupuesto máximo 300 y 96 no usados; cuotas declaradas exactamente `{ en: 4, es: 100, zh: 100 }`.
+- Se aclaró el criterio del algoritmo: el presupuesto se divide por igual entre idiomas base para proteger el balance. Si un idioma no dispone de todas sus muestras, esa falta no reduce las cuotas de los demás; el remanente queda deliberadamente sin usar en lugar de sobreponderar idiomas con más recursos. La prioridad es incorporar nuevos datos al idioma escaso, no repetir datos abundantes.
+- El recibo MLP y Transformer expone disponibilidad, selección real, cuota y presupuesto no utilizado. La política `per-language-availability-round-robin-v2` permanece incluida en el fingerprint de checkpoints.
+- Archivos modificados: `scripts/neural-subword-language-model.mjs`, `tests/neural-subword-language-model.test.mjs`.
+- Validación: el commit de la prueba MLP+Transformer y la aclaración de política se publicaron en `main`; CI del HEAD final sigue pendiente. No se afirma que la regresión ya haya pasado.

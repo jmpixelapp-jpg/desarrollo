@@ -563,7 +563,7 @@ const report={
     parameter:"classLossWeightExponent",
     candidates:classWeightExponentCandidates.map(candidate=>({
       exponent:candidate.config.classLossWeightExponent,
-      selectedByCalibration:candidate.engine===engine,
+      selectedByCalibration:candidate.engine===bestClassWeightExponentCandidate.engine,
       calibrationScore:candidate.calibrationScore,
       test:discriminationByTask(candidate.testMetrics)
     })),

@@ -605,6 +605,15 @@ const report={
   continuityUnit:"ordered-paragraph-or-dialogue-turn-within-one-original-document",
   memoryRetrieval:memoryTrainingReport,
   memoryAdapterComputeBudget,
+  memoryAdapterIsolation:Object.freeze({
+    strategy:"independent-clone-per-positive-class-weight-candidate-v1",
+    candidateBaseEncoderModelVersion:engine.encoderModelVersion,
+    selectedMemoryEncoderModelVersion:memoryTraining?.encoder.encoderModelVersion??null,
+    primaryEncoderModelVersionAfterMemoryTraining:engine.encoderModelVersion,
+    primaryClassificationHeadsCompatible:engine.classificationHeadsCompatible,
+    primaryEncoderPreserved:engine.classificationHeadsCompatible&&
+      engine.encoderModelVersion===selected.engine.encoderModelVersion
+  }),
   contextSamplingAblationProtocol:{
     status:"compared",
     parameter:"priorContextSamplingStrategy",

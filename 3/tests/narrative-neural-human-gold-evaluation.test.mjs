@@ -234,6 +234,27 @@ test("rejects stitching task labels from different document identities into one 
 });
 
 
+test("rejects empty example IDs and empty source spans", () => {
+  const engine = trainedEngine();
+  const base = {
+    documentId: "gold-invalid-example",
+    example: example("gold-valid-example", "event", "class-a", "test", "gold-invalid-work"),
+    annotations: annotationPair("class-a", "class-a")
+  };
+  assert.throws(
+    () => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+      ...base, example: { ...base.example, id: " " }
+    }]),
+    /ID y un fragmento de texto no vacío/u
+  );
+  assert.throws(
+    () => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+      ...base, example: { ...base.example, text: "   " }
+    }]),
+    /ID y un fragmento de texto no vacío/u
+  );
+});
+
 test("rejects splitting one source work into multiple document IDs to inflate narrative coverage", () => {
   const engine = trainedEngine();
   const first = {

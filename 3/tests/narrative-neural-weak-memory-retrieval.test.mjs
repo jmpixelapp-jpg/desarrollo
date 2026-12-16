@@ -31,7 +31,7 @@ test("weak memory generator emits one traceable lexical-anchor fact and a real d
   for(const record of result.records){
     assert.equal(record.origin,"synthetic-test");
     assert.equal(record.annotation.status,"synthetic-fixture");
-    assert.equal(record.annotation.ruleId,"ordered-paragraph-idf-anchor-with-split-matched-distractor-v7");
+    assert.equal(record.annotation.ruleId,"ordered-paragraph-idf-anchor-zero-overlap-distractor-v8");
     assert.equal(record.annotation.reviewerReferences.length,0);
     assert.equal(record.answerable,true);
     assert.equal(record.fragments.filter(x=>x.candidate).length,2);
@@ -216,7 +216,7 @@ test("weak memory generator keeps multi-anchor evidence and excludes distractors
   assert.equal(record.answerable,true);
   assert.ok(record.fragments.find(fragment=>fragment.answer));
   assert.ok(record.fragments.every(fragment=>fragment.sourceWorkId!=="distractor-two-anchor-work"));
-  assert.equal(record.annotation.ruleId,"ordered-paragraph-idf-anchor-with-split-matched-distractor-v7");
+  assert.equal(record.annotation.ruleId,"ordered-paragraph-idf-anchor-zero-overlap-distractor-v8");
 });
 
 
@@ -264,4 +264,42 @@ test("weak memory generator abstains when same-sequence source offsets are incom
   const distractor=example("mixed-offset-distractor","train",0,"El barco cruza el océano.",0);
   const result=buildNarrativeNeuralWeakMemoryRetrievalRecords([first,second,distractor],{allowSyntheticTestFixtures:true});
   assert.equal(result.records.length,0);
+});
+
+test("two-span positive memory requires a zero-overlap cross-work distractor",()=>{
+  const examples=[
+    example("strict-two-span-work","train",0,"Mara guarda la llave de bronce en el cajón cerrado.",0),
+    example("strict-two-span-work","train",1,"Mara recuerda la llave de bronce al volver a casa.",128),
+    example("one-anchor-distractor","train",0,"Mara encuentra un reloj antiguo.",0),
+    example("zero-anchor-distractor","train",0,"El barco cruza el océano durante la noche.",0)
+  ];
+  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples,{allowSyntheticTestFixtures:true});
+  const record=result.records.find(item=>item.workId==="strict-two-span-work");
+  assert.ok(record);
+  assert.ok(record.fragments.some(fragment=>fragment.sourceWorkId==="zero-anchor-distractor"));
+  assert.ok(record.fragments.every(fragment=>fragment.sourceWorkId!=="one-anchor-distractor"));
+});
+test("multi-span positive memory never labels a one-anchor prior as a negative distractor",()=>{
+  const workId="strict-multi-span-work";
+  const examples=[
+    example(workId,"train",0,"Mara guarda la llave de bronce en el cajón cerrado.",0),
+    example(workId,"train",1,"Mara encuentra un reloj antiguo.",128),
+    example(workId,"train",2,"El barco cruza el océano durante la noche.",256),
+    example(workId,"train",3,"Mara recuerda la llave de bronce al volver a casa.",384)
+  ];
+  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples,{allowSyntheticTestFixtures:true});
+  const record=result.records.find(item=>item.workId===workId&&item.query.text.includes("recuerda"));
+  assert.ok(record);
+  assert.ok(record.fragments.some(fragment=>fragment.text.includes("barco cruza")));
+  assert.ok(record.fragments.every(fragment=>!fragment.text.includes("reloj antiguo")));
+});
+test("multi-span positive memory abstains if every available distractor shares an anchor",()=>{
+  const workId="no-clean-distractor-work";
+  const examples=[
+    example(workId,"train",0,"Mara guarda la llave de bronce en el cajón cerrado.",0),
+    example(workId,"train",1,"Mara encuentra un reloj antiguo.",128),
+    example(workId,"train",2,"Mara recuerda la llave de bronce al volver a casa.",256)
+  ];
+  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples,{allowSyntheticTestFixtures:true});
+  assert.equal(result.records.some(item=>item.workId===workId&&item.query.text.includes("recuerda")),false);
 });

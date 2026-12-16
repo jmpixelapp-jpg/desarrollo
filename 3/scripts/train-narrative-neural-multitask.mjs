@@ -345,6 +345,19 @@ if(memoryTraining){
   memoryClassificationCalibration=memoryClassificationEngine.evaluate(calibrationForHeadRefresh,"calibration");
   memoryClassificationTest=memoryClassificationEngine.evaluate(testForHeadRefresh,"test");
   const nonMemoryTasks=tasks.filter(task=>task!=="memory");
+  let nonMemoryPredictionParityExamples=0;
+  for(const example of testForHeadRefresh){
+    if(example.task==="memory")continue;
+    const before=engine.predict(example.task,example.text);
+    const after=memoryClassificationEngine.predict(example.task,example.text);
+    if(JSON.stringify(before)!==JSON.stringify(after)){
+      throw new Error("La actualización de memoria alteró una predicción individual de "+example.task+".");
+    }
+    nonMemoryPredictionParityExamples++;
+  }
+  if(nonMemoryPredictionParityExamples<=0){
+    throw new Error("No existen predicciones individuales para verificar la paridad de las siete tareas.");
+  }
   if(memoryClassificationEngine.encoderModelVersion!==engine.encoderModelVersion||
       nonMemoryTasks.some(task=>
         memoryClassificationTest.byTask[task].accuracy!==baselineHeadRefreshTest.byTask[task].accuracy||
@@ -360,6 +373,7 @@ if(memoryTraining){
   memoryClassificationRefresh=Object.freeze({
     status:"completed",encoderFrozen:refreshed.report.encoderFrozen,
     classificationEncoderUnchanged:true,retrievalEncoderIsolated:true,
+    nonMemoryPredictionParity:true,nonMemoryPredictionParityExamples,
     classificationEncoderModelVersion:memoryClassificationEngine.encoderModelVersion,
     retrievalEncoderModelVersion:memoryTraining.encoder.encoderModelVersion,
     training:refreshed.report,

@@ -2,9 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { augmentTrainingExamplesWithWeakEvidenceWindows } from "../scripts/narrative-neural-weak-evidence-windows.mjs";
 
-function example(id, { split = "train", origin = "project-original", label = "signal-present", text = "" } = {}) {
+function example(id, { task = "causal", split = "train", origin = "project-original", label = "signal-present", text = "" } = {}) {
   return {
-    id, task: "causal", text, label, language: "en", variant: "en",
+    id, task, text, label, language: "en", variant: "en",
     provenance: { origin, split, workId: "work-" + id, sourceId: "source-" + id }
   };
 }
@@ -35,6 +35,31 @@ test("adds bounded local evidence windows only for positive project-original tra
   assert.ok(windows.every(item => item.text.length > 0 && item.text === item.text.trim() && item.text.includes("CAUSE")));
   assert.ok(windows.every(item => item.provenance.split === "train"));
   assert.equal(new Set(result.examples.map(item => item.id)).size, result.examples.length);
+});
+
+test("applies task-specific window geometry without changing other tasks or held-out splits", () => {
+  const text = "neutral ".repeat(12) + "CAUSE " + "neutral ".repeat(12);
+  const inputs = [
+    example("causal-short", { task: "causal", text }),
+    example("event-short", { task: "event", text }),
+    example("causal-calibration", { task: "causal", split: "calibration", text })
+  ];
+  const result = augmentTrainingExamplesWithWeakEvidenceWindows(inputs, {
+    windowChars: 240,
+    stride: 120,
+    maxWindowsPerExample: 3,
+    taskOverrides: { causal: { windowChars: 64, stride: 32, maxWindowsPerExample: 2 } },
+    signalDetector: (task, window) => task === "causal" && window.includes("CAUSE")
+  });
+  const windows = result.examples.filter(item => item.id.includes(":weak-window:"));
+  assert.ok(windows.length > 0);
+  assert.ok(windows.every(item => item.task === "causal" && item.text.includes("CAUSE")));
+  assert.equal(result.examples.filter(item => item.id.startsWith("event-short")).length, 1);
+  assert.equal(result.examples.filter(item => item.id.startsWith("causal-calibration")).length, 1);
+  assert.deepEqual(result.policy.taskOverrides.causal, {
+    windowChars: 64, stride: 32, maxWindowsPerExample: 2
+  });
+  assert.equal(result.policy.calibrationAndTestModified, false);
 });
 
 test("does not duplicate short examples or invent windows without a local weak signal", () => {

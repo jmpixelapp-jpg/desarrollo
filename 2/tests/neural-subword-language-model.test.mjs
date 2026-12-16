@@ -67,6 +67,17 @@ test("a low-resource language no longer caps the optimizer sample budget for eve
   assert.equal(model.training.selectedSamplesByLanguage.es, 100);
   assert.equal(model.training.selectedSamplesByLanguage.zh, 100);
   assert.equal(model.training.unusedSampleBudget, 96);
+  assert.deepEqual(model.training.perLanguageSampleQuotas, { en: 4, es: 100, zh: 100 });
+
+  const transformer = trainNeuralSubwordTransformer(tokenizer, train, {
+    embeddingSize: 4, hiddenSize: 8, contextLength: 2, epochs: 1,
+    learningRate: 0.01, maxSamples: 300, perDocumentLimit: 10,
+    perLocaleSampleLimit: 100, perLanguageSampleLimit: 100, seed: 30121617
+  });
+  assert.equal(transformer.training.samples, 204);
+  assert.deepEqual(transformer.training.selectedSamplesByLanguage, { en: 4, es: 100, zh: 100 });
+  assert.deepEqual(transformer.training.perLanguageSampleQuotas, { en: 4, es: 100, zh: 100 });
+  assert.equal(transformer.training.unusedSampleBudget, 96);
 });
 
 

@@ -181,6 +181,20 @@ test("stratifies rare memory and causal positives into calibration without consu
   assert.equal(testRows[0].documentId,"strat-test");
 });
 
+test("keeps the minimum causal calibration support while retaining additional positive works in training",()=>{
+  const docs=Array.from({length:100},(_,i)=>({
+    documentId:"causal-support-"+i,sourceId:"causal-support-source-"+i,
+    baseLanguage:"en",variantTag:"en-US",partition:"development",
+    text:i<13?"Because the bridge collapsed, they turned back.":"The road was quiet."
+  }));
+  const split=rebalanceArea2OriginalWritingSplits(docs);
+  const calibration=split.filter(x=>x.partition==="validation");
+  const training=split.filter(x=>x.partition==="development");
+  const countCausal=rows=>rows.filter(x=>hasNarrativeWeakSignal("causal",x.text)).length;
+  assert.equal(countCausal(calibration),5);
+  assert.equal(countCausal(training),8);
+});
+
 test("calibration stratification is deterministic when original text is unavailable",()=>{
   const docs=Array.from({length:12},(_,i)=>({
     documentId:"no-text-"+i,sourceId:"no-text-source-"+i,baseLanguage:"en",variantTag:"en-US",partition:"development"

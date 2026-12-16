@@ -216,6 +216,7 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
    speakerIdentifiersIncluded:false,demographicMetadataIncluded:false,data30InventoryEffect:"none",
    productCorpusEffect:"none",gateEffect:"none",auxiliaryProfileTrainingSkipped:true,
    sourceBytes:4096,downloadedSourceBytes:4096,sourceSha256:"b".repeat(64),
+   preparedBytes:8192,preparedSha256:"c".repeat(64),
    acceptedDocuments:128,licenses:{"cc0-1.0":128}};
   const externalRun=await runData30NeuralTraining({root:ROOT,documents,targetCatalog:targets,
    outputDirectory:externalOutput,externalTrainingDocuments:[...indicFixture,...tatoebaFixture],tatoebaReceipt,

@@ -338,7 +338,7 @@ if(memoryTraining){
   });
   const baselineHeadRefreshTest=engine.evaluate(testForHeadRefresh,"test");
   memoryClassificationEngine=refreshed.engine.calibrateDecisionThresholds(
-    calibrationForHeadRefresh,memoryHeadTrainingExamples
+    calibrationForHeadRefresh,memoryHeadTrainingExamples,["memory"]
   );
   memoryClassificationCalibration=memoryClassificationEngine.evaluate(calibrationForHeadRefresh,"calibration");
   memoryClassificationTest=memoryClassificationEngine.evaluate(testForHeadRefresh,"test");
@@ -356,6 +356,7 @@ if(memoryTraining){
     memoryHeadSupervision:"project-original-train-same-work-query-candidate-pairs",
     memoryPairSameWorkOnly:true,
     thresholdsCalibratedOn:"calibration-only",
+    thresholdsCalibratedTasks:["memory"],
     calibrationByTask:memoryClassificationCalibration.byTask,
     calibrationScore:scoreNarrativeNeuralCalibration(memoryClassificationCalibration),
     calibrationMetricsAreInSample:true,

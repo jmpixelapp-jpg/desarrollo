@@ -145,6 +145,46 @@ export function assertData30NativeOptimizerCoverage(model, targets, modelName = 
   });
 }
 
+export function assertData30NativeOptimizerReceiptIntegrity(model, trainingRows, modelName = "optimizador") {
+  invariant(model?.training && Array.isArray(trainingRows) && trainingRows.length > 0,
+    modelName + " no tiene un recibo de consumo o entradas de entrenamiento válidas.");
+  const positiveMap = (value, label) => {
+    invariant(value && typeof value === "object" && !Array.isArray(value),
+      modelName + " no incluye " + label + " como mapa válido.");
+    const entries = Object.entries(value);
+    invariant(entries.every(([key, count]) => typeof key === "string" && key.length > 0 &&
+      Number.isSafeInteger(count) && count > 0),
+    modelName + " contiene conteos no positivos o inválidos en " + label + ".");
+    return new Map(entries);
+  };
+  const expectedSources = new Set(trainingRows.map(row => row.sourceId ?? "unspecified"));
+  const expectedPairs = new Set(trainingRows.map(row => row.language + "/" + row.variant + "|" + (row.sourceId ?? "unspecified")));
+  const bySource = positiveMap(model.training.samplesBySource, "samplesBySource");
+  const byLocale = positiveMap(model.training.samplesByLocale, "samplesByLocale");
+  const byLocaleAndSource = positiveMap(model.training.samplesByLocaleAndSource, "samplesByLocaleAndSource");
+  const unexpectedSources = [...bySource.keys()].filter(source => !expectedSources.has(source));
+  const missingSources = [...expectedSources].filter(source => !bySource.has(source));
+  invariant(missingSources.length === 0 && unexpectedSources.length === 0,
+    modelName + " no concilia las fuentes consumidas con las entradas; faltan: " +
+    (missingSources.join(", ") || "ninguna") + "; inesperadas: " +
+    (unexpectedSources.join(", ") || "ninguna") + ".");
+  const sourceTotals = new Map(), localeTotals = new Map();
+  for (const [pair, count] of byLocaleAndSource) {
+    const separator = pair.lastIndexOf("|");
+    invariant(separator > 0, modelName + " contiene una clave locale|source inválida.");
+    const locale = pair.slice(0, separator), source = pair.slice(separator + 1);
+    invariant(expectedPairs.has(pair), modelName + " registró consumo de un par locale/fuente ausente en las entradas: " + pair + ".");
+    sourceTotals.set(source, (sourceTotals.get(source) ?? 0) + count);
+    localeTotals.set(locale, (localeTotals.get(locale) ?? 0) + count);
+  }
+  const sameCounts = (actual, expected) => actual.size === expected.size && [...expected].every(([key, count]) => actual.get(key) === count);
+  invariant(sameCounts(sourceTotals, bySource), modelName + " tiene samplesBySource que no concilia con samplesByLocaleAndSource.");
+  invariant(sameCounts(localeTotals, byLocale), modelName + " tiene samplesByLocale que no concilia con samplesByLocaleAndSource.");
+  const total = [...bySource.values()].reduce((sum, count) => sum + count, 0);
+  invariant(Number.isSafeInteger(model.training.samples) && model.training.samples === total,
+    modelName + " tiene un total de muestras que no concilia con su desglose por fuente.");
+  return Object.freeze({ samples: total, sourcesConsumed: bySource.size, localesConsumed: byLocale.size, localeSourcePairsConsumed: byLocaleAndSource.size });
+}
 export function admitTatoebaCc0TrainingRecords(input, { catalog } = {}) {
   invariant(typeof input === "string" && input.trim().length > 0,
     "el feed preparado Tatoeba está vacío.");
@@ -376,6 +416,8 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     );
   }
 
+  const mlpReceiptIntegrity = assertData30NativeOptimizerReceiptIntegrity(mlp, train, "MLP");
+  const transformerReceiptIntegrity = assertData30NativeOptimizerReceiptIntegrity(transformer, train, "Transformer");
   const mlpCoverage = assertData30NativeOptimizerCoverage(mlp, targets, "MLP");
   const transformerCoverage = assertData30NativeOptimizerCoverage(transformer, targets, "Transformer");
 
@@ -481,12 +523,12 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
       mlp: { samples: mlp.training.samples, samplesBySource: mlp.training.samplesBySource,
         samplesBySourceFamily: mlp.training.samplesBySourceFamily,
         samplesByLanguage: mlp.training.samplesByLanguage,
-        samplesByLocale: mlp.training.samplesByLocale, coverage: mlpCoverage,
+        samplesByLocale: mlp.training.samplesByLocale, coverage: mlpCoverage, receiptIntegrity: mlpReceiptIntegrity,
         samplesByLocaleAndSource: mlp.training.samplesByLocaleAndSource },
       transformer: { samples: transformer.training.samples, samplesBySource: transformer.training.samplesBySource,
         samplesBySourceFamily: transformer.training.samplesBySourceFamily,
         samplesByLanguage: transformer.training.samplesByLanguage,
-        samplesByLocale: transformer.training.samplesByLocale, coverage: transformerCoverage,
+        samplesByLocale: transformer.training.samplesByLocale, coverage: transformerCoverage, receiptIntegrity: transformerReceiptIntegrity,
         samplesByLocaleAndSource: transformer.training.samplesByLocaleAndSource }
     },
     heldOutEvaluation: { source: "project-owned-test-split-only", externalExamplesUsed: 0,

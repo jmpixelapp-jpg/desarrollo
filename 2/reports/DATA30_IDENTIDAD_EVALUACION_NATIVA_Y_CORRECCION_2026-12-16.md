@@ -155,3 +155,13 @@ Esta puerta no convierte etiquetas presentes en corpus en evidencia de aprendiza
 - Prueba adicional: cobertura held-out completa, locale ausente, locale inesperado y partición incorrecta. Commits de esta extensión: `720564de18829aa59d9ff16315218dfa2e7b31b7` (runner) y `19b50b40ca241835a2ddf56a35997bf104dbf7f0` (tests).
 - Regresión de integración añadida: verifica que la puerta held-out se ejecuta antes de calcular la huella de evaluación y que su recibo queda incluido en el informe agregado. Commit: `d8564b57dc8952a38dfd59f2b0720716c35b4a5a`.
 - Regresión de integración del almacenamiento: la prueba confirma que la entrada nativa pasa el directorio privado estable al proceso entrenador, que el runner lo consume, que los artefactos quedan fuera del repositorio y que se exige modo privado `0700`. Esto protege la persistencia de checkpoints entre reejecuciones y evita publicar pesos en el repositorio. Commit: `abd7e5264b19718663425cc743999b120985a49d`.
+
+## Integridad cruzada del recibo de consumo del optimizador — PR #914 — 2026-12-16
+
+Tras integrar PR #913 (squash `54ef723951d77ad971b057a6ef5db7a1a4e78f79`), se añade una comprobación al runner BPE nativo: los desgloses `samplesBySource`, `samplesByLocale` y `samplesByLocaleAndSource` deben conciliar exactamente entre sí y con el total de muestras del optimizador. El validador también rechaza fuentes no presentes en las entradas, fuentes esperadas sin consumo y pares locale/fuente que no existían en el feed.
+
+La comprobación se aplica independientemente al MLP y al Transformer y el informe guarda el recibo de integridad de cada uno. Las pruebas cubren conciliación correcta, totales alterados, pares no presentes en el feed y fuentes esperadas sin consumo.
+
+Este control valida coherencia interna del recibo; no sustituye la ejecución del entrenamiento, ni acredita por sí mismo calidad lingüística, comprensión o generalización. Los artefactos de entrenamiento siguen siendo privados y el workflow raíz no se modifica.
+
+Nota de estado: PR #913 quedó integrada en `main`; las secciones históricas anteriores que describen su validación pendiente deben leerse como registros del momento en que fueron escritas, no como estado actual.

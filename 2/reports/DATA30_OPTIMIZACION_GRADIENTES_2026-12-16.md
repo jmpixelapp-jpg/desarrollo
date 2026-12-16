@@ -12,13 +12,14 @@ Se incorporó clipping por norma global al paso de actualización del Transforme
 
 ## Prueba añadida
 
-`2/tests/neural-subword-language-model.test.mjs` ahora entrena el Transformer de prueba con `gradientClipNorm: 0.5`, verifica que el umbral quede persistido y comprueba que los parámetros principales sigan siendo finitos después de la actualización.
+`2/tests/neural-subword-language-model.test.mjs` ahora entrena el Transformer de prueba con `gradientClipNorm: 0.5`, verifica que el umbral quede persistido, comprueba que los parámetros principales sigan siendo finitos y compara una segunda ejecución determinista con umbral 100 para demostrar que el clipping cambia efectivamente la actualización del optimizador.
 
 ## Commits
 
 - `0c1f2f7fe9ba461c316f7581ee435913a249be5c` — clipping global.
 - `7a23d6cd20b0e2a37755f0aa7d60dcb2cf490f21` — prueba de estabilidad.
 - `fc9dd093c33ec916c891f58fb4d4a986159e1002` — rechazo de gradientes no finitos.
+- `18671457d3c9e96773a5f84046f653658a09a6e2` — prueba de que el clipping modifica la actualización respecto al control de umbral alto.
 
 Todos los archivos modificados están dentro de `2/`.
 

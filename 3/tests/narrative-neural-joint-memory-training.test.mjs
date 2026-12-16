@@ -496,4 +496,9 @@ test("human-adjudicated memory supervision requires canonical original provenanc
   nonCanonicalSource[0].sourceId="unverified-source";
   assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),nonCanonicalSource,options),
     /procedencia original canónica, derechos verificados y licencia identificada/u);
+
+  const nonInternalLicense=makeRecords();
+  nonInternalLicense[0].licenseId="CC-BY-SA-4.0";
+  assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),nonInternalLicense,options),
+    /procedencia original canónica, derechos verificados y licencia identificada/u);
 });

@@ -42,7 +42,10 @@ export class NarrativeNeuralJointMemoryRetriever {
   }
   exportArtifact():NarrativeNeuralJointMemoryArtifact{return this.#artifact;}
   score(hiddenState:readonly number[]):number{
-    const logit=this.#artifact.weights.reduce((sum,w,index)=>sum+w*(hiddenState[index]??0),this.#artifact.bias);
+    invariant(Array.isArray(hiddenState)&&hiddenState.length===this.#artifact.weights.length&&
+      hiddenState.every(value=>Number.isFinite(value)),
+      "El estado oculto no coincide con la dimensión de la cabeza de recuperación.");
+    const logit=this.#artifact.weights.reduce((sum,w,index)=>sum+w*hiddenState[index]!,this.#artifact.bias);
     return 1/(1+Math.exp(-Math.max(-40,Math.min(40,logit))));
   }
   retrieve(
@@ -54,10 +57,14 @@ export class NarrativeNeuralJointMemoryRetriever {
   ):Readonly<{ranked:readonly {id:string;score:number}[];answerable:boolean;abstained:boolean;selectedId:string|null}>{
     invariant(encoder.encoderModelVersion===this.#artifact.encoderModelVersion,
       "El recuperador y el codificador deben compartir la misma versión neuronal.");
-    invariant(typeof query==="string"&&query.trim().length>0&&Array.isArray(candidates)&&candidates.length>0&&
-      candidates.every(item=>typeof item.id==="string"&&item.id.length>0&&typeof item.text==="string"&&item.text.trim().length>0)&&
+    invariant(typeof query==="string"&&query.trim().length>0&&
+      typeof language==="string"&&language.trim().length>0&&
+      typeof variant==="string"&&variant.trim().length>0&&
+      Array.isArray(candidates)&&candidates.length>0&&
+      candidates.every(item=>item&&typeof item.id==="string"&&item.id.trim().length>0&&
+        typeof item.text==="string"&&item.text.trim().length>0)&&
       new Set(candidates.map(item=>item.id)).size===candidates.length,
-      "Consulta o candidatos de memoria inválidos.");
+      "Consulta, identidad lingüística o candidatos de memoria inválidos.");
     const ranked=candidates.map(candidate=>{
       const state=encoder.advanceMemory(pairText(candidate.text,query),language,variant);
       return Object.freeze({id:candidate.id,score:this.score(state.hiddenState)});

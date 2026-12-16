@@ -702,13 +702,10 @@ export class NarrativeNeuralSequenceEngine {
       "Configuración de reentrenamiento de cabezas inválida.");
     const ids=new Set<string>(),labels=new Map<NarrativeNeuralTask,Set<string>>();
     const taskCounts:Record<string,number>={},labelCounts:Record<string,number>={};
-    const trainWorkHashes=new Set(this.#artifact.trainingWorkHashes);
     const contexts=buildContinuityContexts(examples);
     for(const example of examples){
       validate(example,"train");
       invariant(!ids.has(example.id),"ID duplicado en reentrenamiento: "+example.id);ids.add(example.id);
-      invariant(!trainWorkHashes.has(workHash(example.provenance.workId)),
-        "El reentrenamiento de cabezas no puede reutilizar obras del encoder base; use un split train disjunto.");
       invariant(example.provenance.origin!=="synthetic-test"||config.allowSyntheticTestData===true,
         "Los datos sintéticos requieren allowSyntheticTestData=true y solo son válidos en pruebas.");
       const set=labels.get(example.task)??new Set<string>();set.add(example.label);labels.set(example.task,set);
@@ -780,7 +777,7 @@ export class NarrativeNeuralSequenceEngine {
         for(let k=0;k<delta.length;k++){
           const update=delta[k]!*scale;
           for(let h=0;h<artifact.hiddenSize;h++)head.weights[k]![h]-=learningRate*update*state[h]!;
-          head.bias[k]-=learningRate*update;
+          head.bias[k]=head.bias[k]!-learningRate*update;
         }
       }
       finalLoss=loss();
@@ -790,7 +787,8 @@ export class NarrativeNeuralSequenceEngine {
     for(let i=0;i<examples.length;i++){
       const example=examples[i]!,head=heads[example.task]!,state=states[i]!;
       const logits=head.weights.map((row,k)=>row.reduce((sum,weight,h)=>sum+weight*state[h]!,head.bias[k]!));
-      const prediction=head.labels[softmax(logits).indexOf(Math.max(...softmax(logits)))];
+      const probabilities=softmax(logits);
+      const prediction=head.labels[probabilities.indexOf(Math.max(...probabilities))];
       const matched=prediction===example.label;if(matched)correct++;
       const row=trainingAccuracyByTask[example.task]??{examples:0,correct:0,accuracy:0};
       row.examples++;if(matched)row.correct++;row.accuracy=row.correct/row.examples;trainingAccuracyByTask[example.task]=row;

@@ -400,3 +400,20 @@ test("runtime joint retrieval rejects future, cross-work, cross-split and unorde
     {...candidate,sequenceIndex:2,sequenceOffset:128}
   ],"es","es-ES",queryPosition),/estrictamente anterior/u);
 });
+
+
+test("joint runtime retrieval rejects duplicate chronological candidate positions",()=>{
+  const model=baseEncoder();
+  const head=new NarrativeNeuralJointMemoryRetriever({
+    format:"comprension30-joint-narrative-memory",encoderModelVersion:model.encoderModelVersion,
+    weights:new Array(8).fill(0),bias:0,noAnswerThreshold:0.5,
+    training:{labelQuality:"synthetic-fixture",queries:2,supervision:"train-only"}
+  });
+  const candidates=[
+    {id:"duplicate-a",text:"Mara guarda la llave de bronce.",sourceWorkId:"runtime-duplicate-work",sourceSplit:"test",sequenceIndex:0,sequenceOffset:32},
+    {id:"duplicate-b",text:"Mara encuentra la llave de bronce.",sourceWorkId:"runtime-duplicate-work",sourceSplit:"test",sequenceIndex:0,sequenceOffset:32}
+  ];
+  assert.throws(()=>head.retrieve(model,"¿Dónde está la llave?",candidates,"es","es-ES",{
+    workId:"runtime-duplicate-work",split:"test",sequenceIndex:1,sequenceOffset:64
+  }),/evidencia única, de la misma obra y partición/u);
+});

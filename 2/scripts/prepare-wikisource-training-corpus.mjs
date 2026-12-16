@@ -12,11 +12,12 @@ import { createHash } from "node:crypto";
 import { lstat, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { homedir } from "node:os";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const EXTERNAL_SOURCE_REGISTRY_PATH = resolve(HERE, "../data/external-training-sources/registry.json");
-export const DEFAULT_PRIVATE_ROOT = resolve(HERE, "../.private-training-corpus");
+export const DEFAULT_PRIVATE_ROOT = resolve(homedir(), ".data30-wikisource-private");
 export const WIKISOURCE_DATASET_ID = "wikimedia-wikisource";
 export const WIKISOURCE_DATASET_URL = "https://wikisource.org/wiki/Main_Page";
 export const WIKISOURCE_EXTRACTOR_VERSION = "0.3.0";

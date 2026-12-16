@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { chmod, mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile } from "node:fs/promises";
+import { chmod, link, mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
@@ -120,6 +120,26 @@ test("runs private memory human-gold evaluation without publishing source annota
         COMPRENSION30_MEMORY_GOLD_JSONL:goldPath}
     });
     assert.notEqual(goldSymlinkAttempt.status,0);
+    assert.equal(await readFile(checkpointSentinel,"utf8"),"checkpoint-target-untouched");
+    await rm(encoderPath);
+    await writeFile(encoderPath,JSON.stringify(encoder.exportArtifact()),{mode:0o600});
+    await rm(reportPath);
+    const reportHardlinkSentinel=join(temporary,"report-hardlink-target.txt");
+    await writeFile(reportHardlinkSentinel,"hardlink-target-untouched",{mode:0o600});
+    await link(reportHardlinkSentinel,reportPath);
+    const reportHardlinkAttempt=spawnSync(process.execPath,[script.pathname],{
+      encoding:"utf8",env:{...process.env,COMPRENSION30_PRIVATE_ARTIFACT_DIR:artifacts,
+        COMPRENSION30_MEMORY_GOLD_JSONL:goldPath}
+    });
+    assert.notEqual(reportHardlinkAttempt.status,0);
+    assert.equal(await readFile(reportHardlinkSentinel,"utf8"),"hardlink-target-untouched");
+    await rm(reportPath);
+    await link(checkpointSentinel,encoderPath);
+    const checkpointHardlinkAttempt=spawnSync(process.execPath,[script.pathname],{
+      encoding:"utf8",env:{...process.env,COMPRENSION30_PRIVATE_ARTIFACT_DIR:artifacts,
+        COMPRENSION30_MEMORY_GOLD_JSONL:goldPath}
+    });
+    assert.notEqual(checkpointHardlinkAttempt.status,0);
     assert.equal(await readFile(checkpointSentinel,"utf8"),"checkpoint-target-untouched");
   }
 });

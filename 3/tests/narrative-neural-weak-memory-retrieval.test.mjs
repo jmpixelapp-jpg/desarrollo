@@ -250,3 +250,20 @@ test("weak memory IDs remain unique across language variants of the same work an
   assert.equal(new Set(result.records.map(record=>record.queryId)).size,2);
   assert.equal(new Set(result.records.flatMap(record=>record.fragments.map(fragment=>fragment.fragmentId))).size,4);
 });
+
+
+test("weak memory generator rejects invalid intra-sequence offsets and empty language identities",()=>{
+  for(const sequenceOffset of [Number.NaN,Number.POSITIVE_INFINITY,-1,1.5,Number.MAX_SAFE_INTEGER+1]){
+    const invalid=example("invalid-sequence-offset-work","train",0,"Mara guarda la llave de bronce.",sequenceOffset);
+    assert.throws(()=>buildNarrativeNeuralWeakMemoryRetrievalRecords([invalid]),
+      /desplazamiento de secuencia debe ser un entero seguro no negativo/u);
+  }
+  const emptyLanguage=example("empty-language-work","train",0,"Mara guarda la llave de bronce.");
+  emptyLanguage.language=" ";
+  assert.throws(()=>buildNarrativeNeuralWeakMemoryRetrievalRecords([emptyLanguage]),
+    /identidad lingüística de memoria requiere idioma y variante no vacíos/u);
+  const emptyVariant=example("empty-variant-work","train",0,"Mara guarda la llave de bronce.");
+  emptyVariant.variant="";
+  assert.throws(()=>buildNarrativeNeuralWeakMemoryRetrievalRecords([emptyVariant]),
+    /identidad lingüística de memoria requiere idioma y variante no vacíos/u);
+});

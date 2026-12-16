@@ -329,9 +329,11 @@ if(memoryTraining){
     ...evaluationSupported.filter(example=>example.task!=="memory"),
     ...memoryPairTestExamples
   ];
-  // Refresh only memory on train-only same-work pairs. Preserve the other seven
-  // pretrained heads byte-for-byte: the previous all-head refresh regressed dialogue.
-  const refreshed=memoryTraining.encoder.retrainClassificationHeads(memoryHeadTrainingExamples,{
+  // Keep the retrieval encoder isolated from the eight-head classifier encoder.
+  // Joint retrieval BPTT updates memoryTraining.encoder; reusing it for classification
+  // silently changes all seven frozen heads' representations. Refresh memory on the
+  // original classifier encoder so seven task predictions remain byte-for-byte stable.
+  const refreshed=engine.retrainClassificationHeads(memoryHeadTrainingExamples,{
     epochs:12,learningRate:0.02,gradientClipNorm:5,seed:301215,resetTasks:["memory"],
     skipTasks:["character","event","dialogue","reference","temporal","causal","coherence"],
     epochsByTask:{memory:12},learningRateByTask:{memory:0.02}
@@ -372,7 +374,10 @@ if(memoryTraining){
     }]))
   });
 }
-const memoryEncoderArtifact=memoryClassificationEngine?.exportArtifact()??memoryTraining?.encoder.exportArtifact()??null;
+// The retrieval artifact must stay paired with its jointly adapted encoder. The
+// separately refreshed classification checkpoint retains the original classifier encoder.
+const memoryEncoderArtifact=memoryTraining?.encoder.exportArtifact()??null;
+const memoryClassifierArtifact=memoryClassificationEngine?.exportArtifact()??null;
 const memoryRetrievalArtifact=memoryTraining?.retrieval.exportArtifact()??null;
 let memoryRuntimeArtifactCompatible=false;
 if(memoryEncoderArtifact&&memoryRetrievalArtifact){
@@ -668,9 +673,14 @@ await writeFile(reportPath,JSON.stringify(report,null,2)+"\n",{mode:externalExam
 if(memoryEncoderArtifact&&memoryRetrievalArtifact){
   const memoryEncoderPath=join(outputDir,"comprension30-neural-memory-encoder.json");
   const memoryRetrievalPath=join(outputDir,"comprension30-neural-memory-retriever.json");
+  const memoryClassifierPath=join(outputDir,"comprension30-neural-memory-classifier.json");
   await writeFile(memoryEncoderPath,JSON.stringify(memoryEncoderArtifact,null,2)+"\n",{mode:privateArtifacts?0o600:0o644});
   await writeFile(memoryRetrievalPath,JSON.stringify(memoryRetrievalArtifact,null,2)+"\n",{mode:privateArtifacts?0o600:0o644});
-  if(privateArtifacts){await chmod(memoryEncoderPath,0o600);await chmod(memoryRetrievalPath,0o600);}
+  if(memoryClassifierArtifact)await writeFile(memoryClassifierPath,JSON.stringify(memoryClassifierArtifact,null,2)+"\n",{mode:privateArtifacts?0o600:0o644});
+  if(privateArtifacts){
+    await chmod(memoryEncoderPath,0o600);await chmod(memoryRetrievalPath,0o600);
+    if(memoryClassifierArtifact)await chmod(memoryClassifierPath,0o600);
+  }
 }
 if(privateArtifacts){await chmod(modelPath,0o600);await chmod(reportPath,0o600);await chmod(outputDir,0o700);}
 console.log(JSON.stringify({

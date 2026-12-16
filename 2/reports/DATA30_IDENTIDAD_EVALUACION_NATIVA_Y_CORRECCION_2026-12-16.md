@@ -186,3 +186,12 @@ PR: [#915](https://github.com/jmpixelapp-jpg/desarrollo/pull/915). Cambios limit
 Se amplió la cobertura de integración del recibo en la rama de PR #915: además del MLP, ahora se entrena el Transformer BPE real con un fixture determinista offline de dos idiomas/locales y dos fuentes. El modelo resultante se entrega directamente a `assertData30NativeOptimizerReceiptIntegrity`; la prueba concilia el total de muestras con los desgloses por fuente, locale y par locale-fuente, y exige consumo positivo de ambas fuentes.
 
 Esta prueba valida la ruta de instrumentación del Transformer, no la calidad lingüística ni el aprendizaje con corpus público real. El fixture es sintético y pequeño; no equivale a una ejecución DATA-30 completa. PR #915 debe volver a superar CI en el nuevo SHA antes de integrarse. Cambios exclusivamente dentro de `2/`.
+
+
+## Corrección detectada por CI en el recibo Transformer — 2026-12-16
+
+La primera ejecución de CI del test con salida real del optimizador Transformer detectó que el fixture etiquetaba el corpus propio con `sourceId: "owned"`. El clasificador de familias exige que los identificadores propios comiencen por `AREA2-`; de lo contrario, rechaza correctamente la procedencia desconocida en vez de promoverla a corpus propio. Se corrigió el fixture para usar `AREA2-original-written-corpus`, manteniendo `tatoeba-cc0` como fuente externa admitida. No se relajó la política de admisión ni la validación del recibo.
+
+- Fallo observado en CI: test «receipt integrity validates counters emitted by a real BPE Transformer optimizer run»; error «sourceId externo sin admisión explícita para entrenamiento: owned».
+- Corrección enviada a la misma rama de PR #915: `5fc28f6bcccb03bc7aa4bd3ac7e048c9852390a1`.
+- La corrección queda pendiente de nueva ejecución CI sobre el HEAD actualizado. No se declara aprobada ni se fusiona hasta verificarla.

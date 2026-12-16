@@ -770,9 +770,11 @@ test("re-trains all eight classification heads after recurrent memory adaptation
   assert.equal(refreshed.engine.exportArtifact().decisionThresholds,undefined);
   assert.ok(refreshed.engine.exportArtifact().training.headRetraining);
   const memoryReset=adapted.engine.retrainClassificationHeads(train,{
-    allowSyntheticTestData:true,epochs:2,learningRate:0.02,seed:8824,resetTasks:["memory"]
+    allowSyntheticTestData:true,epochs:2,learningRate:0.02,seed:8824,resetTasks:["memory"],epochsByTask:{memory:1}
   });
   assert.equal(memoryReset.report.warmStartedHeads,7);
+  assert.equal(memoryReset.report.epochsByTask.memory,1);
+  assert.equal(memoryReset.report.epochsByTask.character,2);
   assert.deepEqual(memoryReset.report.reinitializedTasks,["memory"]);
 });
 test("classification-head refresh records every newly admitted training work",()=>{

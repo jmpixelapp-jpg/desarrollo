@@ -127,9 +127,9 @@ jobs:
               report.optimizer.gradientClipNorm !== 1000 ||
               report.optimizer.gradientClippedSteps < 0 ||
               report.optimizer.gradientClippedSteps > report.optimizer.trainingSteps ||
-              !Array.isArray(report.contextSamplingAblationTestByCandidate) ||
-              report.contextSamplingAblationTestByCandidate.length !== expectedClassWeightExponents.length ||
-              report.contextSamplingAblationTestByCandidate.some((candidate,index) =>
+              !Array.isArray(report.classWeightExponentTestByCandidate) ||
+              report.classWeightExponentTestByCandidate.length !== expectedClassWeightExponents.length ||
+              report.classWeightExponentTestByCandidate.some((candidate,index) =>
                 candidate.classLossWeightExponent !== expectedClassWeightExponents[index] ||
                 candidate.priorContextSamplingStrategy !== "recent-tail-v1" ||
                 candidate.optimizer.gradientClipNorm !== 1000 ||
@@ -229,7 +229,7 @@ jobs:
           }
           console.log("Ejemplos con continuidad / con historial previo: " +
             report.continuityTrainingExamples + " / " + report.continuityExamplesWithPrior);
-          for (const candidate of report.contextSamplingAblationTestByCandidate) {
+          for (const candidate of report.classWeightExponentTestByCandidate) {
             console.log("### " + candidate.name + (candidate.selectedByCalibration ? " — seleccionado por calibration" : ""));
             console.log("Exponente de ponderación: " + candidate.classLossWeightExponent);
             console.log("Contexto previo truncado: " + candidate.trainingSampling.sampledPriorContextExamples +

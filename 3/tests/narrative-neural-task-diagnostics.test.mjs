@@ -8,4 +8,10 @@ const metrics = overrides => ({
   positivePrecision: 0.5, positiveRecall: 0.6, positiveF1: 0.5454545454545454,
   precisionLift: 0.25, balancedAccuracy: 0.65, ...overrides
 });
-\n\ntest("rejects inconsistent exact confusion counts instead of estimating fractional Wilson samples",()=>{\n  assert.throws(()=>diagnoseNarrativeNeuralTask(metrics({positiveTruePositive:501})),/métricas de diagnóstico/u);\n  assert.throws(()=>diagnoseNarrativeNeuralTask(metrics({positivePredicted:250})),/métricas de diagnóstico/u);\n  assert.throws(()=>diagnoseNarrativeNeuralTask(metrics({negativeSupport:1499})),/métricas de diagnóstico/u);\n});\n
+
+
+test("rejects inconsistent exact confusion counts instead of estimating fractional Wilson samples",()=>{
+  assert.throws(()=>diagnoseNarrativeNeuralTask(metrics({positiveTruePositive:501})),/métricas de diagnóstico/u);
+  assert.throws(()=>diagnoseNarrativeNeuralTask(metrics({positivePredicted:250})),/métricas de diagnóstico/u);
+  assert.throws(()=>diagnoseNarrativeNeuralTask(metrics({negativeSupport:1499})),/métricas de diagnóstico/u);
+});

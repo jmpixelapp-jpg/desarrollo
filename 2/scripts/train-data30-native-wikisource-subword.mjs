@@ -61,6 +61,9 @@ export function admitTatoebaCc0TrainingRecords(input, { catalog } = {}) {
       /^[1-9]\d{0,15}$/u.test(sourceRecordId) &&
       row.documentId === "tatoeba-cc0-" + datasetVersion + "-" + sourceRecordId &&
       row.sourceUrl === "https://tatoeba.org/en/sentences/show/" + sourceRecordId &&
+      typeof row.sourceDateModified === "string" && /^\\d{4}-\\d{2}-\\d{2}$/u.test(row.sourceDateModified) &&
+      Number.isFinite(Date.parse(row.sourceDateModified + "T00:00:00.000Z")) &&
+      new Date(row.sourceDateModified + "T00:00:00.000Z").toISOString().slice(0, 10) === row.sourceDateModified &&
       typeof row.text === "string" && row.text.trim().length >= 4 &&
       row.textSha256 === sha256(row.text),
     "procedencia, licencia, idioma base, URL o SHA-256 inválido en Tatoeba línea " + (index + 1) + ".");

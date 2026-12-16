@@ -57,6 +57,34 @@ export function createData30NativeEvaluationIdentity(rows) {
 
 const invariant = (value, message) => { if (!value) throw new Error("DATA-30 native multi-source feed: " + message); };
 
+export function assertData30NativeEvaluationCoverage(rows, targets) {
+  invariant(Array.isArray(rows) && targets && targets.packages instanceof Map &&
+    Array.isArray(targets.targets),
+  "el conjunto held-out o el catálogo DATA-30 no es válido.");
+  const expected = targets.targets.map(target => target.baseLanguage + "/" + target.languageTag).sort();
+  const counts = new Map();
+  for (const row of rows) {
+    invariant(row && typeof row.language === "string" && typeof row.variant === "string" &&
+      typeof row.text === "string" && row.text.trim().length > 0 && row.split === "test",
+    "el conjunto held-out contiene una fila sin idioma, variante, texto o partición test válida.");
+    const locale = row.language + "/" + row.variant;
+    counts.set(locale, (counts.get(locale) ?? 0) + 1);
+  }
+  const observed = [...counts.keys()].sort();
+  const missing = expected.filter(locale => !counts.has(locale));
+  const unexpected = observed.filter(locale => !expected.includes(locale));
+  invariant(missing.length === 0 && unexpected.length === 0,
+    "la evaluación held-out no cubre exactamente los locales del catálogo (" + expected.length + "); faltan: " +
+    (missing.join(", ") || "ninguno") + "; inesperados: " + (unexpected.join(", ") || "ninguno") + ".");
+  return Object.freeze({
+    baseLanguagesPresent: new Set(rows.map(row => row.language)).size,
+    targetLocalesPresent: observed.length,
+    expectedBaseLanguages: targets.packages.size,
+    expectedTargetLocales: expected.length,
+    documentsByLocale: Object.freeze(Object.fromEntries([...counts].sort((a, b) => a[0].localeCompare(b[0]))))
+  });
+}
+
 export function assertData30NativeTrainingInputCoverage(rows, targets) {
   invariant(Array.isArray(rows) && targets && targets.packages instanceof Map &&
     Array.isArray(targets.targets),
@@ -230,6 +258,7 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     text: row.text.normalize("NFC"), language: row.baseLanguage, variant: row.variantTag,
     split: "test", documentId: row.documentId, sourceId: "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"
   }));
+  const ownedEvaluationCoverage = assertData30NativeEvaluationCoverage(ownedTest, targets);
   const evaluationIdentity = createData30NativeEvaluationIdentity(ownedTest);
 
   let indicCorpReport = null;
@@ -442,6 +471,8 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
       }] : [])
     ],
     ownedCorpus: { trainDocuments: ownedTrain.length, heldOutDocuments: ownedTest.length,
+      trainingInputCoverage: ownedTrainingInputCoverage,
+      heldOutEvaluationCoverage: ownedEvaluationCoverage,
       humanAuthored: false, goldEvaluation: false },
     combinedTrainingInputDocuments: train.length,
     ownedTrainingInputCoverage,

@@ -737,7 +737,8 @@ test("balances minority labels within each recurrent task without changing each 
   assert.ok(weights["event:class-b"]>weights["event:class-a"]);
   assert.equal(artifact.training.classLossWeightExponent,NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT);
   assert.equal(artifact.training.classLossWeightMaxRatio,NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO);
-  assert.ok(artifact.training.limitations.some(message=>message.includes("event:0.85")),
+  assert.ok(artifact.training.limitations.some(message=>message.includes(
+    "event:"+artifact.training.classLossWeightExponentByTask.event)),
     "the training report must disclose the effective per-task class-loss exponent");
   const counts=artifact.training.labelCounts;
   const ratio=weights["event:class-b"]/weights["event:class-a"];

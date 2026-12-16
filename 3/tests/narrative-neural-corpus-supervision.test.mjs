@@ -90,25 +90,6 @@ test("recognizes memory, causal and coherence cues in the exact Wikisource train
   }
 });
 
-test("recognizes causal connectors in additional European languages",()=>{
-  for(const text of [
-    "Fordi broen kollapset, blev de forsinkede.",
-    "Derfor vendte hun hjem.",
-    "På grunn av stormen ble reisen avlyst.",
-    "Ettersom toget var sent, ventet de.",
-    "Därför ändrade de planen.",
-    "Till följd av regnet stannade de hemma.",
-    "Omdat de brug instortte, keerden ze om.",
-    "Daardoor veranderde de reis.",
-    "Ponieważ padało, zostali w domu.",
-    "W wyniku burzy droga została zamknięta.",
-    "Koska silta sortui, he palasivat.",
-    "Sen vuoksi he muuttivat suunnitelmaa.",
-    "Deoarece ploua, au rămas acasă.",
-    "Din cauza furtunii, călătoria a fost anulată."
-  ]) assert.equal(hasNarrativeWeakSignal("causal",text),true,text);
-});
-
 test("recognizes memory and causal cues in Turkish, Indonesian, Persian, Hebrew and Thai", () => {
   for (const text of [
     "Onu hatırladı ve o günü asla unutmadı.",

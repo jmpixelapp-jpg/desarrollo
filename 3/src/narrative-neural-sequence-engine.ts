@@ -860,7 +860,7 @@ export class NarrativeNeuralSequenceEngine {
       trainingAccuracyByTask:Object.freeze(trainingAccuracyByTask),taskCounts:Object.freeze({...taskCounts}),
       labelCounts:Object.freeze({...labelCounts}),classLossWeights:Object.freeze({...weightsByLabel}),headRetraining:report});
     const trainingWorkHashes=[...new Set([...artifact.trainingWorkHashes,...examples.map(example=>workHash(example.provenance.workId))])].sort();
-    const updated=new NarrativeNeuralSequenceEngine({...withoutThresholds,heads,trainingWorkHashes,
+    const updated=new NarrativeNeuralSequenceEngine({...artifact,heads,trainingWorkHashes,
       headCompatibility:"compatible",training});
     return Object.freeze({engine:updated,report});
   }

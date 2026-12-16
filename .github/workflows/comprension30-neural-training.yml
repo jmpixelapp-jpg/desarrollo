@@ -98,9 +98,9 @@ jobs:
               }) ||
               JSON.stringify(report.optimizer?.recurrentGradientScaleByTask) !== JSON.stringify({
                 character: 1, memory: 1, event: 0, dialogue: 1,
-                reference: 1, temporal: 1, causal: 1, coherence: 1
+                reference: 1, temporal: 1, causal: 0, coherence: 1
               }) ||
-              JSON.stringify(report.selectedHyperparameters?.recurrentGradientScaleByTask) !== JSON.stringify({event: 0}) ||
+              JSON.stringify(report.selectedHyperparameters?.recurrentGradientScaleByTask) !== JSON.stringify({event: 0, causal: 0}) ||
               JSON.stringify(report.selectedHyperparameters?.classLossWeightExponentByTask) !==
                 JSON.stringify(report.classLossWeighting.exponentByTask) ||
               Object.values(report.classLossWeighting.exponentByTask).some(value => !Number.isFinite(value)) ||
@@ -113,6 +113,9 @@ jobs:
               !report.memoryRetrieval || report.memoryRetrieval.status !== "joint-retrieval-to-encoder-bptt-completed" ||
               report.memoryRetrieval.runtimeArtifactCompatibility !== true ||
               report.memoryRetrieval.labelQuality !== "weak-label" ||
+              report.memoryRetrieval.calibrationGate?.selectionSplit !== "calibration-only" ||
+              report.memoryRetrieval.calibrationGate?.testUsedForSelection !== false ||
+              !report.memoryRetrieval.baselineCalibration || !report.memoryRetrieval.calibration ||
               report.memoryRetrieval.goldEvaluation !== false || report.memoryRetrieval.productionEligible !== false ||
               report.memoryRetrieval.generatedBySplit?.train < 2 ||
               report.memoryRetrieval.generatedBySplit?.calibration < 1 ||

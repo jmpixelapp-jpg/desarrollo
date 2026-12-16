@@ -201,6 +201,8 @@ export interface NarrativeNeuralClassificationHeadRetrainingConfig {
   readonly resetTasks?:readonly NarrativeNeuralTask[];
   readonly epochsByTask?:Partial<Record<NarrativeNeuralTask,number>>;
   readonly learningRateByTask?:Partial<Record<NarrativeNeuralTask,number>>;
+  /** Optional per-head inverse-frequency exponent; chosen only on calibration data. */
+  readonly classLossWeightExponentByTask?:Partial<Record<NarrativeNeuralTask,number>>;
   /** Preserve selected pretrained heads exactly; only their peers are optimized. */
   readonly skipTasks?:readonly NarrativeNeuralTask[];
 }
@@ -735,9 +737,17 @@ export class NarrativeNeuralSequenceEngine {
         "Hiperparámetros por tarea inválidos: "+task);
       epochsByTask[task]=taskEpochs;learningRateByTask[task]=taskLearningRate;
     }
+    const suppliedTaskExponents=config.classLossWeightExponentByTask??{};
+    invariant(suppliedTaskExponents&&typeof suppliedTaskExponents==="object"&&!Array.isArray(suppliedTaskExponents)&&
+      Object.entries(suppliedTaskExponents).every(([task,exponent])=>
+        NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task as NarrativeNeuralTask)&&
+        typeof exponent==="number"&&Number.isFinite(exponent)&&exponent>=0&&exponent<=2),
+      "classLossWeightExponentByTask contiene una tarea o exponente no admitido.");
     invariant(Object.keys(config.epochsByTask??{}).every(task=>NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task as NarrativeNeuralTask))&&
       Object.keys(config.learningRateByTask??{}).every(task=>NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task as NarrativeNeuralTask)),
       "Hiperparámetros declarados para una tarea no admitida.");
+    const effectiveClassLossWeightExponentByTask={...artifact.training.classLossWeightExponentByTask,
+      ...suppliedTaskExponents};
     const ids=new Set<string>(),labels=new Map<NarrativeNeuralTask,Set<string>>();
     const taskCounts:Record<string,number>={},labelCounts:Record<string,number>={};
     const contexts=buildContinuityContexts(examples);
@@ -772,7 +782,7 @@ export class NarrativeNeuralSequenceEngine {
     for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
       const taskLabels=[...labels.get(task)!].sort();
       const total=taskCounts[task]!;
-      const raw=taskLabels.map(label=>Math.pow(total/(taskLabels.length*labelCounts[task+":"+label]!),artifact.training.classLossWeightExponentByTask[task]??artifact.training.classLossWeightExponent));
+      const raw=taskLabels.map(label=>Math.pow(total/(taskLabels.length*labelCounts[task+":"+label]!),effectiveClassLossWeightExponentByTask[task]??artifact.training.classLossWeightExponent));
       const max=Math.max(...raw),min=max/NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO;
       const capped=raw.map(value=>Math.max(value,min));
       const mean=taskLabels.reduce((sum,label,index)=>sum+labelCounts[task+":"+label]!*capped[index]!,0)/total;
@@ -858,7 +868,8 @@ export class NarrativeNeuralSequenceEngine {
     });
     const training=Object.freeze({...artifact.training,trainingAccuracy:correct/examples.length,
       trainingAccuracyByTask:Object.freeze(trainingAccuracyByTask),taskCounts:Object.freeze({...taskCounts}),
-      labelCounts:Object.freeze({...labelCounts}),classLossWeights:Object.freeze({...weightsByLabel}),headRetraining:report});
+      labelCounts:Object.freeze({...labelCounts}),classLossWeights:Object.freeze({...weightsByLabel}),
+      classLossWeightExponentByTask:Object.freeze({...effectiveClassLossWeightExponentByTask}),headRetraining:report});
     const trainingWorkHashes=[...new Set([...artifact.trainingWorkHashes,...examples.map(example=>workHash(example.provenance.workId))])].sort();
     const updated=new NarrativeNeuralSequenceEngine({...artifact,heads,trainingWorkHashes,
       headCompatibility:"compatible",training});

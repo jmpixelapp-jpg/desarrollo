@@ -65,6 +65,7 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(result.report.calibrationQueries,1);
   assert.equal(result.report.testQueries,1);
   assert.equal(result.report.calibrationThresholdFit,true);
+  assert.equal(result.report.calibrationThresholdObjective,"query-level-balanced-accuracy-positive-recall-tiebreak-v1");
   assert.equal(result.report.calibrationMetricsAreInSample,true);
   assert.equal(result.report.calibration.queries,1);
   assert.ok(Number.isFinite(result.report.calibration.balancedAccuracy));
@@ -331,4 +332,18 @@ test("joint memory training rejects future fragments, duplicate candidates and u
     retrieval:{epochs:2,allowSyntheticTestData:true},
     encoder:{bpttTokens:256,allowSyntheticTestData:true}
   }),/pareja exacta idioma\/variante/u);
+});
+
+
+test("joint memory training rejects cross-work distractors whose source split differs from the query",()=>{
+  const records=[
+    ...Array.from({length:8},(_,index)=>record(index,"train")),
+    record(8,"calibration"),record(9,"test")
+  ];
+  records[0].fragments[1].sourceWorkId="independent-distractor-work";
+  records[0].fragments[1].sourceSplit="test";
+  assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),records,{
+    retrieval:{epochs:2,allowSyntheticTestData:true},
+    encoder:{bpttTokens:256,allowSyntheticTestData:true}
+  }),/pertenecer a su partición/u);
 });

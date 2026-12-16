@@ -23,7 +23,7 @@ Cada línea es un objeto `IndependentHumanGoldRecord` con:
 - `annotations`: exactamente dos anotaciones de personas distintas, ambas declaradas independientes y humanas. Cada una contiene `annotatorId`, `annotatorType: "human"`, `independent: true` y `label`.
 - `adjudication` (opcional): para desacuerdos, decisión justificada de una tercera persona con `adjudicatorId`, `adjudicatorType: "human"`, `decision` y `rationale`. La decisión debe coincidir con una de las dos etiquetas originales y la justificación debe contener al menos 20 caracteres sustantivos.
 
-La procedencia del ejemplo debe identificar `split: "test"`, `purpose: "evaluation"`, `sourceId`, `workId` y `release`. El idioma y la variante deben ser una pareja exacta del catálogo de 30 idiomas/97 variantes. Los IDs de ejemplo no se pueden repetir. No combines obras, fuentes, releases o variantes bajo un mismo `documentId`.
+La procedencia del ejemplo debe identificar `split: "test"`, `purpose: "evaluation"`, `sourceId`, `workId` y `release`. El idioma y la variante deben ser una pareja exacta del catálogo de 30 idiomas/97 variantes. Los IDs de ejemplo no se pueden repetir. No combines obras, fuentes, releases o variantes bajo un mismo `documentId`, ni dividas una misma obra/fuente/release/variante entre varios `documentId`: la relación debe ser uno a uno.
 
 Las dos anotaciones coincidentes se aceptan. Un desacuerdo sin adjudicación se excluye; un desacuerdo adjudicado se acepta solo con la decisión de la tercera persona. El evaluador exige dos anotadores independientes por ejemplo y mantiene pares estables por tarea/variante para calcular acuerdo. Kappa se omite cuando no se puede estimar sin mezclar pares distintos.
 

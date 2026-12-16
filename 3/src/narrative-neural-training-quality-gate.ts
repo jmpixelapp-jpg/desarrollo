@@ -102,7 +102,6 @@ export function evaluateNarrativeNeuralWeakLabelQualityGate(
       languageVariantCellsEvaluated
     });
   }
-  const expectedTaskKeys = [...NARRATIVE_NEURAL_QUALITY_GATE_TASKS].sort();
   const actualTaskKeys = Object.keys(byTask).sort();
   for (const key of actualTaskKeys) {
     if (!NARRATIVE_NEURAL_QUALITY_GATE_TASKS.includes(key as typeof NARRATIVE_NEURAL_QUALITY_GATE_TASKS[number])) {

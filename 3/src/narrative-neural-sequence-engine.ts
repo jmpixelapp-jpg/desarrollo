@@ -919,7 +919,7 @@ export class NarrativeNeuralSequenceEngine {
       let loss=0;
       for(const sampleIndex of order){
         const ex=examples[sampleIndex]!, sequence=vectors[sampleIndex]!, head=heads[ex.task]!;
-        const recurrentGradientScale=recurrentGradientScaleByTask[ex.task]!;
+        const recurrentGradientScale=recurrentGradientScaleByTask[ex.task as NarrativeNeuralTask]!;
         const states:number[][]=[],candidateStates:number[][]=[],carryRates:number[][]=[];
         let previous=new Array<number>(hiddenSize).fill(0);
         for(const x of sequence){

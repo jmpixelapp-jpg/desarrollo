@@ -10,6 +10,8 @@ on:
       - "3/src/narrative-neural-external-package.ts"
       - "3/src/narrative-neural-calibration-scoring.ts"
       - "3/src/narrative-neural-corpus-supervision.ts"
+      - "3/scripts/evaluate-narrative-neural-sequence-human-gold.mjs"
+      - "3/tests/narrative-neural-sequence-human-gold-cli.test.mjs"
       - "3/tests/narrative-neural-sequence-engine.test.mjs"
       - "3/tests/narrative-neural-calibration-scoring.test.mjs"
       - "3/tests/narrative-neural-corpus-supervision.test.mjs"

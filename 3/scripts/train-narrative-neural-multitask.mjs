@@ -275,6 +275,8 @@ const memoryTrainingConfig=Object.freeze({
   calibrationUsedOnlyForThreshold:true,testUsedForGradientUpdates:false
 });
 const memoryTrainingCandidates=[];
+const primaryEncoderModelVersionBeforeMemoryTraining=engine.encoderModelVersion;
+const primaryClassificationHeadsCompatibleBeforeMemoryTraining=engine.classificationHeadsCompatible;
 const primaryTrainingEstimatedOperations=trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*
   (selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs+
   trainingForModel.length*selected.config.maxTokens*16*(24+16)*Math.max(0,totalCandidateEpochs-selected.config.epochs);
@@ -304,6 +306,11 @@ if(memoryTrainRecords.length>=2&&memoryTrainingPositiveQueries>0&&
     }
     memoryTrainingCandidates.push({positiveClassWeight,...trainedCandidate});
   }}
+if(memoryTrainingCandidates.length>0&&
+   (!primaryClassificationHeadsCompatibleBeforeMemoryTraining||!engine.classificationHeadsCompatible||
+    engine.encoderModelVersion!==primaryEncoderModelVersionBeforeMemoryTraining)){
+  throw new Error("COMPRENSION30_MEMORY_PRIMARY_ENCODER_MUTATED: el adaptador de memoria alteró el codificador o invalidó las ocho cabezas principales.");
+}
 const memoryTrainingCandidatesByCalibration=[...memoryTrainingCandidates].sort((a,b)=>
   b.report.calibration.balancedAccuracy-a.report.calibration.balancedAccuracy ||
   b.report.calibration.answerableRecall-a.report.calibration.answerableRecall ||
@@ -607,12 +614,12 @@ const report={
   memoryAdapterComputeBudget,
   memoryAdapterIsolation:Object.freeze({
     strategy:"independent-clone-per-positive-class-weight-candidate-v1",
-    candidateBaseEncoderModelVersion:engine.encoderModelVersion,
+    candidateBaseEncoderModelVersion:primaryEncoderModelVersionBeforeMemoryTraining,
     selectedMemoryEncoderModelVersion:memoryTraining?.encoder.encoderModelVersion??null,
     primaryEncoderModelVersionAfterMemoryTraining:engine.encoderModelVersion,
     primaryClassificationHeadsCompatible:engine.classificationHeadsCompatible,
-    primaryEncoderPreserved:engine.classificationHeadsCompatible&&
-      engine.encoderModelVersion===selected.engine.encoderModelVersion
+    primaryEncoderPreserved:primaryClassificationHeadsCompatibleBeforeMemoryTraining&&
+      engine.classificationHeadsCompatible&&engine.encoderModelVersion===primaryEncoderModelVersionBeforeMemoryTraining
   }),
   contextSamplingAblationProtocol:{
     status:"compared",

@@ -58,6 +58,13 @@ export function createData30NativeEvaluationIdentity(rows) {
 
 const invariant = (value, message) => { if (!value) throw new Error("DATA-30 native multi-source feed: " + message); };
 
+export class Data30OptionalSourceUnavailableError extends Error {
+  constructor(message, options) {
+    super(message, options);
+    this.name = "Data30OptionalSourceUnavailableError";
+  }
+}
+
 export function assertData30NativeEvaluationCoverage(rows, targets) {
   invariant(Array.isArray(rows) && targets && targets.packages instanceof Map &&
     Array.isArray(targets.targets),
@@ -364,7 +371,7 @@ export async function prepareOptionalData30IndicCorpFeed({ prepare, hasFallbackS
   try {
     result = await prepare();
   } catch (error) {
-    if (!hasFallbackSource) throw error;
+    if (!(error instanceof Data30OptionalSourceUnavailableError) || !hasFallbackSource) throw error;
     const warning = "DATA-30 source warning: IndicCorpV2 unavailable; continue with another admitted external source. " +
       String(error?.message ?? error);
     warn(warning);
@@ -402,7 +409,22 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     warn: warning => process.stderr.write(warning + "\n"),
     prepare: async () => {
       const external = await prepareIndicCorpV2TrainingCorpus({
-        fetchImpl: indicCorpFetchImpl, maxDocumentsPerLanguage: 1024
+        fetchImpl: async (...args) => {
+          let response;
+          try {
+            response = await indicCorpFetchImpl(...args);
+          } catch (error) {
+            throw new Data30OptionalSourceUnavailableError(
+              "IndicCorpV2 transport failed: " + String(error?.message ?? error), { cause: error }
+            );
+          }
+          if (!response?.ok) {
+            throw new Data30OptionalSourceUnavailableError(
+              "IndicCorpV2 endpoint returned HTTP " + String(response?.status ?? "unknown") + "."
+            );
+          }
+          return response;
+        }, maxDocumentsPerLanguage: 1024
       });
       invariant(external.report.datasetVersion === DATASET_VERSION &&
         external.report.sourceTreeSha === TREE_SHA && external.report.license === "cc0-1.0",

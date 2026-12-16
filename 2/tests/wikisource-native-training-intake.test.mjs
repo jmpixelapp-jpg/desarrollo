@@ -49,6 +49,10 @@ test("admits exact pinned Wikisource rows as native train-only DATA-30 documents
   assert.equal(result.documents.length, 1);
   assert.equal(result.documents[0].sourceId, "wikimedia-wikisource");
   assert.equal(result.documents[0].split, "train");
+  assert.equal(result.documents[0].sourceVersion, manifest.datasetVersion);
+  assert.equal(result.documents[0].sourceLicense, "cc-by-sa-4.0");
+  assert.equal(result.documents[0].sourceRecordId, "en:17:29");
+  assert.equal(result.documents[0].sourceSha256, hash(text));
   assert.equal(result.metadata.admittedDocuments, 1);
   assert.equal(result.metadata.rightsReviewAssurance,
     "assistant-ai-reviewed-not-human-or-legal-certification");

@@ -45,6 +45,7 @@ El recibo ahora distingue:
 - fuentes externas realmente admitidas;
 - documentos externos por idioma;
 - release y licencia;
+- hashes SHA-1/SHA-256, tamaños y rutas de los archivos fuente realmente representados;
 - política train-only y ausencia de uso en evaluación;
 - estado de balanceo por familias.
 
@@ -54,7 +55,7 @@ La cobertura 30/97 publicada sigue describiendo las particiones propias original
 
 La huella SHA-256 del test se calcula sobre los documentos propios retenidos. El lote externo no modifica esa huella ni participa en validación o test. Esto permite comparar baseline propio y candidato con datos externos sobre exactamente los mismos documentos retenidos.
 
-El estado del modelo cambia a `experimental-trained-owned-original-corpus-plus-approved-external-train-only` cuando la ejecución realmente admite datos externos. El baseline sin fuente externa conserva su etiqueta anterior.
+El estado del modelo cambia a `experimental-trained-owned-original-corpus-plus-approved-external-train-only` cuando la ejecución realmente admite datos externos. El baseline sin fuente externa conserva su etiqueta anterior. El informe aclara que el motor sigue siendo independiente de COMPRENSIÓN-30 y no activa ningún puente hacia Área 3.
 
 ## Pruebas añadidas
 
@@ -64,8 +65,15 @@ El estado del modelo cambia a `experimental-trained-owned-original-corpus-plus-a
 - Rechazo de licencias distintas de CC0.
 - Prueba de integración que exige que IndicCorpV2 aporte muestras efectivas tanto al optimizador MLP como al Transformer.
 - La prueba compara la huella held-out del candidato con la del baseline y comprueba que siguen presentes los 30 idiomas y 97 tags de evaluación.
+- Verificación del recibo de archivos fuente, mostrando únicamente los manifiestos correspondientes a idiomas efectivamente admitidos.
 
 El fixture es sintético y solo prueba el contrato: **no cuenta como adquisición pública ni como entrenamiento con IndicCorpV2 real**.
+
+## Correcciones de compatibilidad del Transformer
+
+La CI detectó dos problemas durante la instrumentación del clipping global. Primero, los arrays de telemetría se habían inicializado en el constructor MLP en lugar del constructor Transformer; se corrigió el lugar de inicialización. Segundo, el recibo del entrenador comparaba el umbral persistido con una opción opcional sin aplicar el valor predeterminado 1.0; ahora compara contra el valor efectivo.
+
+Los checkpoints anteriores a la telemetría no contienen mediciones históricas. Al reanudarlos, las épocas antiguas se representan explícitamente con `null` en las series de telemetría, sin inventar datos; las épocas nuevas registran mediciones reales. El recibo cuenta esas épocas históricas sin telemetría.
 
 ## Límites que permanecen
 
@@ -84,3 +92,11 @@ El fixture es sintético y solo prueba el contrato: **no cuenta como adquisició
 - `5cbb6f6089c47ce6c09707ee6eaa7264bc472c06` — estado del modelo distingue ejecución con/sin fuente externa.
 - `20a2456b0c39fe94630b93fa55711598d2682e44` — integración de prueba: ambas arquitecturas deben consumir muestras externas.
 - `75fcc0f84770849f8603263d7fdd787940c1071d` — corrección de inicialización y reanudación de telemetría de clipping del Transformer.
+- `7866a984ced9bdf82ab9dff29455aff21261ab3f` — compatibilidad de checkpoints previos a telemetría.
+- `8b39eeabececcdac83ef870725d02fa05c0df8b7` — recibo permite señalar épocas antiguas sin telemetría.
+- `b8eaf94ebf79201896ecfb8c284052569eb2672b` — corrección del umbral efectivo por defecto del clipping.
+- `4950b83e84b698dba51620cfe7dd3ec1b7f2e7f5` — precisión del alcance standalone DATA-30 / no puente Área 3.
+
+## CI
+
+El workflow anterior detectó el error del umbral efectivo del clipping en el entrenador principal. La corrección está en `b8eaf94`; la validación de esa corrección y del nuevo camino IndicCorpV2 debe observarse en los workflows del commit posterior. Los workflows intermedios cancelados por nuevos commits no se cuentan como éxitos.

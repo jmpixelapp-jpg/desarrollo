@@ -110,6 +110,30 @@ test("deduplicates identical text while retaining a truthful admitted count", ()
   assert.equal(result.metadata.duplicateTextRejected, 1);
 });
 
+test("excludes explicitly unproofread transcriptions by default and records the exclusion", () => {
+  const reviewedSpec = { ...spec, sourceTextQualityStatus: "unproofread-transcription" };
+  const reviewedManifest = { ...manifest, pages: [reviewedSpec] };
+  const result = admitNativeWikisourceTrainingRecords([row()], reviewedManifest);
+  assert.equal(result.documents.length, 0);
+  assert.equal(result.metadata.admittedDocuments, 0);
+  assert.deepEqual(result.metadata.textQualityStatusByAdmittedDocument, {});
+  assert.deepEqual(result.metadata.excludedByTextQualityStatus, { "unproofread-transcription": 1 });
+  assert.deepEqual(result.metadata.excludedTextQualityStatuses, ["unproofread-transcription"]);
+});
+
+test("allows an explicitly opted-in unproofread status while preserving its quality label", () => {
+  const reviewedSpec = { ...spec, sourceTextQualityStatus: "unproofread-transcription" };
+  const reviewedManifest = { ...manifest, pages: [reviewedSpec] };
+  const result = admitNativeWikisourceTrainingRecords([row()], reviewedManifest, {
+    excludedTextQualityStatuses: []
+  });
+  assert.equal(result.documents.length, 1);
+  assert.deepEqual(result.metadata.textQualityStatusByAdmittedDocument, {
+    "unproofread-transcription": 1
+  });
+  assert.deepEqual(result.metadata.excludedByTextQualityStatus, {});
+});
+
 test("rejects decomposed Unicode text before train-only admission", () => {
   const decomposed = "Cafe\u0301 transcription with decomposed accents. ".repeat(5);
   const invalid = row();

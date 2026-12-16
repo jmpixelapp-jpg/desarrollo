@@ -117,6 +117,8 @@ jobs:
               report.memoryRetrieval.calibrationGate?.testUsedForSelection !== false ||
               report.memoryRetrieval.thresholdSelection?.selectionSplit !== "calibration-only" ||
               report.memoryRetrieval.thresholdSelection?.testUsedForSelection !== false ||
+              !["calibration-paired-non-regression",
+                "calibration-query-positive-f2-negative-f1-fallback"].includes(report.memoryRetrieval.thresholdSelection?.method) ||
               !Number.isSafeInteger(report.memoryRetrieval.thresholdSelection?.candidateThresholdCount) ||
               !Number.isSafeInteger(report.memoryRetrieval.thresholdSelection?.feasibleThresholdCount) ||
               !report.memoryRetrieval.baselineCalibration || !report.memoryRetrieval.calibration ||

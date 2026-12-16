@@ -204,7 +204,8 @@ export interface NarrativeNeuralMemoryPairTrainingResult {
   readonly retrievalHead:Readonly<{weights:readonly number[];bias:number}>;
   readonly report:Readonly<{initialLoss:number;finalLoss:number;supervisedStates:number;bpttTokens:number;positiveClassWeight:number;
     lossMetric:"unweighted-binary-cross-entropy-diagnostic";gradientClippedSteps:number;meanGradientNorm:number;
-    maximumGradientNorm:number;truncatedSequences:number;queryTokensAvailable:number;queryTokensRetained:number;queryTokenCoverage:number}>;
+    maximumGradientNorm:number;truncatedSequences:number;queryTokensAvailable:number;queryTokensRetained:number;queryTokenCoverage:number;
+    estimatedMultiplyAccumulateOperations:number}>;
 }
 export interface NarrativeNeuralSequenceMemoryState {
   readonly modelVersion: string;
@@ -623,6 +624,13 @@ export class NarrativeNeuralSequenceEngine {
       return {vectors:tokens.map(token=>tokenVector(token,tokenSize,artifact.seed)),target:example.answer?1:0,
         queryTokensAvailable:sampled.queryTokensAvailable,queryTokensRetained:sampled.queryTokensRetained};
     });
+    const sequenceTokenCount=sequences.reduce((sum,sequence)=>sum+sequence.vectors.length,0);
+    // One forward and one backward/update pass per epoch, plus two forward
+    // passes for initial/final loss. This is an algorithmic MAC estimate,
+    // not a hardware-instruction counter.
+    const estimatedMultiplyAccumulateOperations=sequenceTokenCount*hiddenSize*(tokenSize+hiddenSize)*(epochs*2+2);
+    invariant(Number.isSafeInteger(estimatedMultiplyAccumulateOperations),
+      "La estimación de operaciones de adaptación de memoria excede el rango entero seguro.");
     let initialLoss=0,finalLoss=0,clipped=0,normSum=0,maxNorm=0,steps=0;
     const lossOnCurrent=():number=>{
       let loss=0;
@@ -706,6 +714,7 @@ export class NarrativeNeuralSequenceEngine {
       report:Object.freeze({initialLoss,finalLoss:lossOnCurrent(),supervisedStates:examples.length,bpttTokens,positiveClassWeight,
         lossMetric:"unweighted-binary-cross-entropy-diagnostic",
         gradientClippedSteps:clipped,meanGradientNorm:steps?normSum/steps:0,maximumGradientNorm:maxNorm,truncatedSequences,
+        estimatedMultiplyAccumulateOperations,
         queryTokensAvailable:sequences.reduce((sum,sequence)=>sum+sequence.queryTokensAvailable,0),
         queryTokensRetained:sequences.reduce((sum,sequence)=>sum+sequence.queryTokensRetained,0),
         queryTokenCoverage:(()=>{const available=sequences.reduce((sum,sequence)=>sum+sequence.queryTokensAvailable,0);

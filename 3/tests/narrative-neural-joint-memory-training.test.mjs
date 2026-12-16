@@ -394,6 +394,24 @@ test("joint memory rejects non-canonical whitespace around record and candidate 
   }
 });
 
+test("joint memory rejects non-canonical source and annotation provenance strings",()=>{
+  for(const mutate of [
+    rows=>{rows[0].fragments[0].sourceWorkId=" source-work ";rows[0].fragments[0].sourceSplit="train";},
+    rows=>{rows[0].annotation.ruleId=" weak-rule ";},
+    rows=>{rows[0].annotation.reviewerReferences=[" reviewer-1 "];rows[0].annotation.status="human-adjudicated";}
+  ]){
+    const rows=[
+      ...Array.from({length:8},(_,index)=>record(index,"train")),
+      record(8,"calibration"),record(9,"test")
+    ];
+    mutate(rows);
+    assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),rows,{
+      retrieval:{epochs:2,allowSyntheticTestData:true},
+      encoder:{bpttTokens:256,allowSyntheticTestData:true}
+    }),/Fragmentos de memoria inválidos|regla trazable|referencias de revisión/u);
+  }
+});
+
 test("joint memory requires fragment source work and split metadata as a pair",()=>{
   for(const mutate of [
     rows=>{rows[0].fragments[0].sourceWorkId="declared-source-work";},

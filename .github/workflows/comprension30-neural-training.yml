@@ -140,6 +140,13 @@ jobs:
               report.memoryRetrieval.classificationHeadRefresh.testUsedForTraining !== false ||
               report.memoryRetrieval.classificationHeadRefresh.testUsedForThresholdSelection !== false ||
               Object.keys(report.memoryRetrieval.classificationHeadRefresh.refreshedTestByTask ?? {}).length !== 8 ||
+              report.memoryRetrieval.classificationHeadRefresh.pairedDeltaByTask?.memory?.macroF1 <= 0 ||
+              report.memoryRetrieval.classificationHeadRefresh.pairedDeltaByTask?.memory?.balancedAccuracy <= 0 ||
+              ["character","event","dialogue","reference","temporal","causal","coherence"].some(task =>
+                report.memoryRetrieval.classificationHeadRefresh.pairedDeltaByTask?.[task]?.accuracy !== 0 ||
+                report.memoryRetrieval.classificationHeadRefresh.pairedDeltaByTask?.[task]?.macroF1 !== 0 ||
+                report.memoryRetrieval.classificationHeadRefresh.pairedDeltaByTask?.[task]?.balancedAccuracy !== 0 ||
+                report.memoryRetrieval.classificationHeadRefresh.pairedDeltaByTask?.[task]?.positiveRecall !== 0) ||
               report.memoryRetrieval.generatedBySplit?.train < 2 ||
               report.memoryRetrieval.generatedBySplit?.calibration < 1 ||
               report.memoryRetrieval.generatedBySplit?.test < 1 ||

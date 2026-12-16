@@ -149,7 +149,7 @@ export function trainNarrativeNeuralJointMemory(
       typeof record.language==="string"&&typeof record.variant==="string"&&
       typeof record.query?.text==="string"&&record.query.text.trim().length>0&&
       Number.isSafeInteger(record.query.sequenceIndex)&&record.query.sequenceIndex>0&&
-      (record.query.sourceSequenceIndex===undefined||(Number.isSafeInteger(record.query.sourceSequenceIndex)&&record.query.sourceSequenceIndex>=0))&&
+      (record.query.sourceSequenceIndex===undefined||(Number.isSafeInteger(record.query.sourceSequenceIndex)&&record.query.sourceSequenceIndex>=0&&record.query.sequenceIndex===record.query.sourceSequenceIndex+1))&&
       (record.query.sequenceOffset===undefined||(Number.isSafeInteger(record.query.sequenceOffset)&&record.query.sequenceOffset>=0))&&
       Array.isArray(record.fragments)&&record.fragments.length>=2,
       "Consulta de memoria inválida.");

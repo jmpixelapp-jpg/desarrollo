@@ -452,8 +452,9 @@ if(memoryTrainRecords.length>=2&&memoryTrainingPositiveQueries>0&&
       const actualMemoryOperations=trainedCandidate.report.encoderUpdate.estimatedMultiplyAccumulateOperations;
       const memoryUpdate=trainedCandidate.report.encoderUpdate;
       if(!Number.isSafeInteger(actualMemoryOperations)||actualMemoryOperations<=0||
-         actualMemoryOperations>memoryTrainingWorstCaseOperations){
-        throw new Error("COMPRENSION30_MEMORY_PREFLIGHT_UNDERESTIMATED: el coste BPTT medido no es válido o excede la cota superior previa; el candidato se descarta.");
+         actualMemoryOperations>memoryTrainingWorstCaseOperations||
+         actualMemoryOperations>memoryOperationsPerCandidate){
+        throw new Error("COMPRENSION30_MEMORY_PREFLIGHT_UNDERESTIMATED: el coste BPTT medido no es válido o excede la cota superior o el presupuesto disponible; el candidato se descarta.");
       }
       if(trainedCandidate.report.status!=="joint-retrieval-to-encoder-bptt-completed"||
          trainedCandidate.report.initialEncoderModelVersion===trainedCandidate.report.updatedEncoderModelVersion||

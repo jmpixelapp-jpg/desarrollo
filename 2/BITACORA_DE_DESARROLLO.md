@@ -1,3 +1,18 @@
+## 2026-12-16 — DATA-30: conservar artefactos privados y checkpoints reanudables de IndicCorpV2
+
+- El ejecutor aislado `train:indiccorp-v2` ahora admite `DATA30_INDICCORP_ARTIFACT_DIR` para guardar los modelos y reportes fuera del repositorio en una ubicación privada elegida por el operador.
+- Los checkpoints reanudables se escriben en el subdirectorio `checkpoints/` mediante `DATA30_NEURAL_CHECKPOINT_DIR`; antes se dependía de la ruta predeterminada dentro del workspace y el directorio de artefactos temporal se eliminaba al terminar.
+- Sin la variable nueva, se conserva el comportamiento anterior: directorio temporal con permisos privados y eliminación automática. Con ella, el directorio y los checkpoints permanecen para una ejecución posterior.
+- La ruta persistente pasa por la validación de almacenamiento privado del entrenador (directorio real, fuera del repositorio y permisos restrictivos); el ejecutor rechaza que la ruta final sea un enlace simbólico.
+- El recibo agregado indica `artifactsRetained` y `resumableCheckpointsEnabled`; no publica textos, IDs de documentos ni la ruta local.
+- Prueba estática/contractual añadida para la configuración persistente, la ruta de checkpoints y la limpieza condicional. CI de este commit pendiente; no se afirma entrenamiento IndicCorpV2 real en esta tanda.
+
+**Uso en PowerShell (ruta local privada):**
+```powershell
+$env:DATA30_INDICCORP_ARTIFACT_DIR = "$env:LOCALAPPDATA\DATA30\indiccorp-v2"
+npm --prefix 2 run train:indiccorp-v2
+```
+
 ## 2026-12-04 — CI aprobada: DATA-30 → COMPRENSIÓN-30 y correcciones de límites
 
 - Workflow Área 2→3 #47460481106 terminó success. Build independiente de carpetas 2 y 3, suite completa de Área 2, suite completa de Área 3 e integración real 2→3 aprobadas.

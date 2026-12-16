@@ -277,7 +277,7 @@ const selectRoundRobinByVariant=(records,count)=>{
     group.push(record);variants.set(record.variant,group);languages.set(record.language,variants);
   }
   for(const variants of languages.values())for(const group of variants.values())
-    group.sort((a,b)=>a.queryId.localeCompare(b.queryId));
+    group.sort((a,b)=>a.queryId<b.queryId?-1:a.queryId>b.queryId?1:0);
   const languageKeys=[...languages.keys()].sort();
   const variantKeysByLanguage=new Map(languageKeys.map(language=>
     [language,[...languages.get(language).keys()].sort()]));
@@ -323,7 +323,7 @@ if(sampledAnswerableRecords.length!==memoryTrainingTargetAnswerableQueries||
 }
 const selectedMemoryTrainingRecords=[
   ...sampledAnswerableRecords.map(record=>({...record,fragments:[
-    [...record.fragments].filter(fragment=>fragment.answer).sort((a,b)=>a.fragmentId.localeCompare(b.fragmentId))[0],
+    [...record.fragments].filter(fragment=>fragment.answer).sort((a,b)=>a.fragmentId<b.fragmentId?-1:a.fragmentId>b.fragmentId?1:0)[0],
     [...record.fragments].filter(fragment=>!fragment.answer).sort((a,b)=>a.fragmentId.localeCompare(b.fragmentId))[0]
   ]})),
   ...sampledUnanswerableRecords.map(record=>({...record,fragments:

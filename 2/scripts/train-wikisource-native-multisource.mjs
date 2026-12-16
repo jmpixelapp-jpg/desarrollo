@@ -12,11 +12,14 @@ import { runWikisourcePinnedPublicSeed, DEFAULT_MANIFEST } from "./run-wikisourc
 import { admitNativeWikisourceTrainingRecords } from "./wikisource-native-training-intake.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 import { discoverFreshTatoebaPreparedFeed } from "./tatoeba-prepared-feed-discovery.mjs";
+import { resolveWikisourcePrivateOutputRoot } from "./prepare-wikisource-training-corpus.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "../..");
-const privateRoot = resolve(process.env.DATA30_WIKISOURCE_PRIVATE_ROOT ||
-  join(homedir(), ".data30-wikisource-native"));
+const privateRoot = resolveWikisourcePrivateOutputRoot(
+  process.env.DATA30_WIKISOURCE_PRIVATE_ROOT || join(homedir(), ".data30-wikisource-native"), ROOT
+);
+const wikisourceOutputRoot = join(privateRoot, "prepared-corpus");
 await mkdir(privateRoot, { recursive: true, mode: 0o700 });
 
 async function exists(path) {
@@ -35,13 +38,13 @@ try {
       !/^[a-z0-9][a-z0-9._-]{0,127}$/iu.test(manifest.datasetVersion)) {
     throw new Error("Wikisource manifest datasetVersion is missing or unsafe.");
   }
-  preparedPath = join(ROOT, "2/.private-training-corpus", "wikimedia-wikisource",
+  preparedPath = join(wikisourceOutputRoot, "wikimedia-wikisource",
     manifest.datasetVersion, "prepared-training.jsonl");
   const reportPath = join(privateRoot, "wikisource-acquisition-" + manifest.datasetVersion + ".json");
   if (!await exists(preparedPath)) {
     try {
       const acquired = await runWikisourcePinnedPublicSeed({
-        manifestPath, reportPath,
+        manifestPath, reportPath, outputRoot: wikisourceOutputRoot,
         progress: event => process.stderr.write("DATA-30 Wikisource: " + JSON.stringify(event) + "\n")
       });
       if (acquired.report.pagesPrepared <= 0 || !await exists(preparedPath)) {

@@ -157,7 +157,9 @@ export function evaluateNarrativeNeuralWeakLabelQualityGate(
       passed: false,
       failures: Object.freeze(["No se proporcionaron métricas por tarea."]),
       tasksEvaluated,
-      languageVariantCellsEvaluated
+      languageVariantCellsEvaluated,
+      languageVariantCellsObserved,
+      languageVariantCellsSingleClass
     });
   }
   const actualTaskKeys = Object.keys(byTask).sort();
@@ -193,31 +195,29 @@ export function evaluateNarrativeNeuralWeakLabelQualityGate(
           failures.push("Grupo tarea/idioma-variante inválido: " + key + ".");
           continue;
         }
-        if (validateTaskMetric(metric, task + " [" + pair + "]", failures)) {
-          const cell = validateLanguageVariantMetric(metric, task + " [" + pair + "]", failures);
-          if (cell) {
-            languageVariantCellsObserved += 1;
-            if (cell.hasBothClasses) {
-              languageVariantCellsEvaluated += 1;
-              validateTaskMetric(metric, task + " [" + pair + "]", failures);
-            } else {
-              // A one-class cell cannot define balanced accuracy or positive-class lift.
-              // It still contributes all counts to coverage and aggregate reconstruction.
-              languageVariantCellsSingleClass += 1;
-            }
-            examplesByTaskLanguageVariant.set(task,
-              (examplesByTaskLanguageVariant.get(task) ?? 0) + cell.examples);
-            const classTotals = classCountsByTaskLanguageVariant.get(task) ?? new Map();
-            for (const label of ["signal-present", "signal-absent"]) {
-              const current = classTotals.get(label) ?? { support: 0, predicted: 0, truePositive: 0 };
-              const classCell = cell.counts.get(label)!;
-              current.support += classCell.support;
-              current.predicted += classCell.predicted;
-              current.truePositive += classCell.truePositive;
-              classTotals.set(label, current);
-            }
-            classCountsByTaskLanguageVariant.set(task, classTotals);
+        const cell = validateLanguageVariantMetric(metric, task + " [" + pair + "]", failures);
+        if (cell) {
+          languageVariantCellsObserved += 1;
+          if (cell.hasBothClasses) {
+            languageVariantCellsEvaluated += 1;
+            validateTaskMetric(metric, task + " [" + pair + "]", failures);
+          } else {
+            // A one-class cell cannot define balanced accuracy or positive-class lift.
+            // It still contributes all counts to coverage and aggregate reconstruction.
+            languageVariantCellsSingleClass += 1;
           }
+          examplesByTaskLanguageVariant.set(task,
+            (examplesByTaskLanguageVariant.get(task) ?? 0) + cell.examples);
+          const classTotals = classCountsByTaskLanguageVariant.get(task) ?? new Map();
+          for (const label of ["signal-present", "signal-absent"]) {
+            const current = classTotals.get(label) ?? { support: 0, predicted: 0, truePositive: 0 };
+            const classCell = cell.counts.get(label)!;
+            current.support += classCell.support;
+            current.predicted += classCell.predicted;
+            current.truePositive += classCell.truePositive;
+            classTotals.set(label, current);
+          }
+          classCountsByTaskLanguageVariant.set(task, classTotals);
         }
       }
       if (validExpectedPairs) {
@@ -258,9 +258,11 @@ export function evaluateNarrativeNeuralWeakLabelQualityGate(
   }
   return Object.freeze({
     passed: failures.length === 0 && tasksEvaluated === NARRATIVE_NEURAL_QUALITY_GATE_TASKS.length &&
-      (byTaskLanguageVariant === undefined || languageVariantCellsEvaluated === Object.keys(byTaskLanguageVariant).length),
+      (byTaskLanguageVariant === undefined || languageVariantCellsObserved === Object.keys(byTaskLanguageVariant).length),
     failures: Object.freeze(failures),
     tasksEvaluated,
-    languageVariantCellsEvaluated
+    languageVariantCellsEvaluated,
+    languageVariantCellsObserved,
+    languageVariantCellsSingleClass
   });
 }

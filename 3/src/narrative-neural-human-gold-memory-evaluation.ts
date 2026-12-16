@@ -162,6 +162,8 @@ export function evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(
     }
     accepted.push({record,decision});
   }
+  invariant([...adjudicatorIds].every(id=>!annotatorIds.has(id)),
+    "La tercera persona adjudicadora debe ser independiente de todas las personas revisoras del conjunto gold.");
   invariant(accepted.length>0,
     "No hay consultas gold evaluables: todas las discrepancias requieren adjudicación humana independiente antes de calcular métricas.");
   let exact=0,answerable=0,noAnswer=0,answerableFound=0,noAnswerFound=0,top1=0,rr=0;

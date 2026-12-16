@@ -8,7 +8,7 @@
  * directory outside the repository and deleted after an aggregate receipt is
  * emitted. No raw external text or per-document identifiers are published.
  */
-import { chmod, mkdtemp, rm } from "node:fs/promises";
+import { chmod, lstat, mkdir, mkdtemp, rm } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -17,8 +17,19 @@ import { fileURLToPath } from "node:url";
 const area2Root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const repositoryRoot = resolve(area2Root, "..");
 const trainerPath = join(area2Root, "scripts", "train-neural-character-language-model.mjs");
-const privateDirectory = await mkdtemp(join(tmpdir(), "data30-indiccorp-v2-"));
+const retainedDirectory = process.env.DATA30_INDICCORP_ARTIFACT_DIR?.trim();
+const privateDirectory = retainedDirectory
+  ? resolve(retainedDirectory)
+  : await mkdtemp(join(tmpdir(), "data30-indiccorp-v2-"));
+if (retainedDirectory) {
+  await mkdir(privateDirectory, { recursive: true, mode: 0o700 });
+  const metadata = await lstat(privateDirectory);
+  if (metadata.isSymbolicLink() || !metadata.isDirectory()) {
+    throw new Error("DATA30_INDICCORP_ARTIFACT_DIR must be a real directory, not a symlink.");
+  }
+}
 await chmod(privateDirectory, 0o700);
+const checkpointDirectory = join(privateDirectory, "checkpoints");
 
 function fail(message, code = 1) {
   process.stderr.write(message.endsWith("\n") ? message : message + "\n");
@@ -30,7 +41,8 @@ try {
     ...process.env,
     DATA30_ENABLE_INDICCORP_V2_TRAINING: "1",
     DATA30_INCLUDE_MOT_TRAINING: "false",
-    COMPRENSION30_PRIVATE_ARTIFACT_DIR: privateDirectory
+    COMPRENSION30_PRIVATE_ARTIFACT_DIR: privateDirectory,
+    DATA30_NEURAL_CHECKPOINT_DIR: checkpointDirectory
   };
   // Guarantee this run is independent of any stale combined-corpus variables.
   delete environment.COMPRENSION30_TATOEBA_PREPARED;
@@ -114,6 +126,8 @@ try {
 
     const receipt = {
       status: "indiccorp-v2-trained-consumed-and-ablated",
+      artifactsRetained: Boolean(retainedDirectory),
+      resumableCheckpointsEnabled: true,
       sourceId,
       datasetVersion: report.indicDatasetVersion,
       sourceTreeSha: report.indicSourceTreeSha,
@@ -190,5 +204,7 @@ try {
 } catch (error) {
   fail("DATA-30 IndicCorpV2 runner error: " + (error instanceof Error ? error.message : String(error)));
 } finally {
-  await rm(privateDirectory, { recursive: true, force: true });
+  if (!retainedDirectory) {
+    await rm(privateDirectory, { recursive: true, force: true });
+  }
 }

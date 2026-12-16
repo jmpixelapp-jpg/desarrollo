@@ -4092,3 +4092,11 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Las regresiones verifican que la suma por idioma × fuente coincide con el total de muestras y que Tatoeba CC0 aparece en el consumo efectivo de cada idioma del fixture.
 - La métrica permite localizar brechas de consumo por idioma y orientar la adquisición siguiente. No altera el muestreo ni implica que una fuente cubra idiomas que no contiene.
 - Validación CI pendiente; no se ejecutó entrenamiento nuevo en esta tanda.
+
+## 2026-12-16 — Consumo por idioma y fuente: paridad MLP/Transformer y validación cruzada
+
+- Se corrigió una asimetría real detectada al revisar los recibos: el MLP emitía `samplesByLanguageAndSource`, pero el Transformer no. Ambos optimizadores generan ahora el mismo desglose a partir de las muestras efectivamente seleccionadas para entrenamiento.
+- La integridad del recibo exige ahora ese mapa y comprueba tres conciliaciones: (1) idioma/fuente contra los pares locale/fuente realmente consumidos, (2) totales por fuente contra `samplesBySource`, y (3) que no aparezcan pares idioma/fuente ajenos a las entradas admitidas.
+- Se ampliaron las pruebas con casos de discrepancia y pares no admitidos. La prueba de balance de familias comprueba el desglose por idioma/fuente en MLP y Transformer.
+- Esto mejora la trazabilidad del entrenamiento y permite detectar, por idioma, qué fuentes externas llegaron realmente a cada optimizador. No incorpora datos nuevos por sí mismo ni demuestra calidad lingüística.
+- Estado de ejecución: los cambios están publicados en `main`; la validación de GitHub Actions para el HEAD final debe comprobarse por separado. No se declara un nuevo entrenamiento ni una mejora de métricas hasta disponer de un artefacto generado por ese HEAD.

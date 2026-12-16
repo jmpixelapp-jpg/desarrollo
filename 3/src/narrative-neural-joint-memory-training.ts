@@ -240,7 +240,8 @@ export function trainNarrativeNeuralJointMemory(
     const logit=trained.retrievalHead.weights.reduce((sum,weight,index)=>sum+weight*state.hiddenState[index]!,trained.retrievalHead.bias);
     return 1/(1+Math.exp(-Math.max(-40,Math.min(40,logit))));
   };
-  const calibrationQueryRows=calibration.map(record=>{
+  type CalibrationQueryRow={probability:number;answer:boolean;top1Correct:boolean;reciprocalRank:number};
+  const calibrationQueryRows:CalibrationQueryRow[]=calibration.map(record=>{
     const ranked=record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>({
       probability:scoreWithUpdatedEncoder(record,fragment),answer:fragment.answer
     })).sort((a,b)=>b.probability-a.probability);
@@ -249,7 +250,7 @@ export function trainNarrativeNeuralJointMemory(
     return {probability:ranked[0]!.probability,answer:Boolean(gold),
       top1Correct:Boolean(gold&&goldRank===1),reciprocalRank:goldRank?1/goldRank:0};
   });
-  const baselineCalibrationQueryRows=calibration.map(record=>{
+  const baselineCalibrationQueryRows:CalibrationQueryRow[]=calibration.map(record=>{
     const ranked=record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>({
       probability:positiveProbability(baseEncoder,pairText(fragment.text,record.query.text),record.language,record.variant),
       answer:fragment.answer
@@ -261,7 +262,7 @@ export function trainNarrativeNeuralJointMemory(
   });
   // No-answer is a query-level decision: calibrate on each query's best candidate,
   // not on individual candidate pairs, otherwise multi-candidate queries skew recall.
-  const summarizeCalibrationQueries=(rows:typeof calibrationQueryRows,threshold:number)=>{
+  const summarizeCalibrationQueries=(rows:readonly CalibrationQueryRow[],threshold:number)=>{
     let correct=0,answerableTotal=0,answerableFound=0,noAnswerTotal=0,noAnswerCorrect=0;
     let answerableTop1Correct=0,reciprocalRankSum=0;
     for(const row of rows){

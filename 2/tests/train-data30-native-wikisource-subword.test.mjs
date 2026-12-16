@@ -65,10 +65,14 @@ test("optional IndicCorp intake only falls back when another admitted feed exist
   assert.equal(admitted.report.license, "cc0-1.0");
   assert.equal(admitted.warning, null);
 
+  const malformedWarnings = [];
   await assert.rejects(() => prepareOptionalData30IndicCorpFeed({
     hasFallbackSource: true,
-    prepare: async () => ({ documents: [], report: null })
+    prepare: async () => ({ documents: [], report: null }),
+    warn: message => malformedWarnings.push(message)
   }), /debe devolver documentos y un informe/u);
+  assert.deepEqual(malformedWarnings, [],
+    "una respuesta malformada no debe convertirse en fallback silencioso.");
 });
 
 test("native held-out evaluation requires exact 30/97 locale coverage", () => {

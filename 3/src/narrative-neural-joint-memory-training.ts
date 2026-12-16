@@ -64,14 +64,17 @@ export class NarrativeNeuralJointMemoryRetriever {
   ):Readonly<{ranked:readonly {id:string;score:number}[];answerable:boolean;abstained:boolean;selectedId:string|null}>{
     invariant(encoder.encoderModelVersion===this.#artifact.encoderModelVersion,
       "El recuperador y el codificador deben compartir la misma versión neuronal.");
-    invariant(queryPosition&&typeof queryPosition.workId==="string"&&queryPosition.workId.length>0&&
+    invariant(typeof language==="string"&&language.trim().length>0&&
+      typeof variant==="string"&&variant.trim().length>0,
+      "El idioma y la variante de la consulta de memoria deben estar definidos.");
+    invariant(queryPosition&&typeof queryPosition.workId==="string"&&queryPosition.workId.trim().length>0&&
       ["train","calibration","test"].includes(queryPosition.split)&&
       Number.isSafeInteger(queryPosition.sequenceIndex)&&queryPosition.sequenceIndex>=0&&
       (queryPosition.sequenceOffset===undefined||
         (Number.isSafeInteger(queryPosition.sequenceOffset)&&queryPosition.sequenceOffset>=0)),
       "La posición cronológica de la consulta de memoria es inválida.");
     invariant(typeof query==="string"&&query.trim().length>0&&Array.isArray(candidates)&&candidates.length>0&&
-      candidates.every(item=>typeof item.id==="string"&&item.id.length>0&&typeof item.text==="string"&&item.text.trim().length>0&&
+      candidates.every(item=>typeof item.id==="string"&&item.id.trim().length>0&&typeof item.text==="string"&&item.text.trim().length>0&&
         item.sourceWorkId===queryPosition.workId&&item.sourceSplit===queryPosition.split&&
         Number.isSafeInteger(item.sequenceIndex)&&item.sequenceIndex>=0&&
         (item.sequenceOffset===undefined||(Number.isSafeInteger(item.sequenceOffset)&&item.sequenceOffset>=0))&&

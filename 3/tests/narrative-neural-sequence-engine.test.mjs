@@ -635,6 +635,13 @@ test("reports real token-level differences between context sampling strategies d
     examples.push(makeExample(0,prior,"signal-absent"));
     examples.push(makeExample(1,"current alpha beta group"+group,"signal-present"));
   }
+  for(const task of ["character","memory","event","reference","temporal","causal","coherence"]){
+    const workId="synthetic-context-extra-"+task;
+    examples.push(
+      {...example(workId+"-negative",task,"signal-absent","train",workId),language:"en",variant:"en-US"},
+      {...example(workId+"-positive",task,"signal-present","train",workId),language:"en",variant:"en-US"}
+    );
+  }
   const model=NarrativeNeuralSequenceEngine.train(examples,{
     allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:12,epochs:1,seed:3012026
   });

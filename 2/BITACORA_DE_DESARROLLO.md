@@ -4083,3 +4083,12 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Se corrigió el estado a `admitted-for-training`. El consumo real continúa acreditándose únicamente después del entrenamiento mediante `samplesBySource`, `samplesByLocaleAndSource` y las validaciones del comparador de corridas.
 - Se actualizó la prueba de contrato para impedir que el recibo de adquisición afirme entrenamiento anticipadamente. La distinción es deliberada: preparado/admitido no equivale a usado; usado no equivale a mejora de calidad.
 - Validación CI de este cambio: pendiente. No se ejecutó un nuevo entrenamiento en esta tanda.
+
+
+## 2026-12-16 — trazabilidad del consumo externo por idioma
+
+- El muestreador registraba muestras por idioma, variante y fuente, pero no exponía directamente el cruce idioma × fuente. Esto dificultaba detectar si un corpus externo estaba siendo consumido solo en idiomas de alta disponibilidad mientras otros seguían dependiendo exclusivamente del corpus propio.
+- Se añadió `samplesByLanguageAndSource` a la telemetría de MLP y Transformer y a sus recibos de entrenamiento. Los conteos reflejan muestras seleccionadas por cada optimizador, no documentos admitidos.
+- Las regresiones verifican que la suma por idioma × fuente coincide con el total de muestras y que Tatoeba CC0 aparece en el consumo efectivo de cada idioma del fixture.
+- La métrica permite localizar brechas de consumo por idioma y orientar la adquisición siguiente. No altera el muestreo ni implica que una fuente cubra idiomas que no contiene.
+- Validación CI pendiente; no se ejecutó entrenamiento nuevo en esta tanda.

@@ -167,7 +167,8 @@ export function assertData30NativeOptimizerCoverage(model, targets, modelName = 
     const globalBudget = model.training.globalLanguageSampleBudget;
     const maxSamples = model.config?.maxSamples;
     invariant(Number.isSafeInteger(configuredLimit) && configuredLimit > 0 &&
-      Number.isSafeInteger(globalBudget) && globalBudget > 0 &&
+      Number.isSafeInteger(globalBudget) &&
+      globalBudget === Math.max(1, Math.floor(maxSamples / expectedLanguages.length)) &&
       Number.isSafeInteger(maxSamples) && maxSamples > 0,
     modelName + " no conserva los límites efectivos del muestreador.");
     for (const language of expectedLanguages) {

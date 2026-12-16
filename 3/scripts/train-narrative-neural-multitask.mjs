@@ -250,8 +250,15 @@ const memoryTrainRecords=memoryDataset.records.filter(record=>record.split==="tr
 const memoryTrainingPositiveQueries=memoryTrainRecords.filter(record=>record.answerable).length;
 const memoryTrainingUnanswerableQueries=memoryTrainRecords.filter(record=>!record.answerable).length;
 const memoryTrainingPairExamples=memoryTrainRecords.reduce((sum,record)=>sum+record.fragments.length,0);
+const memoryTrainingPositivePairExamples=memoryTrainRecords.reduce((sum,record)=>
+  sum+record.fragments.filter(fragment=>fragment.answer).length,0);
+const memoryTrainingNegativePairExamples=memoryTrainingPairExamples-memoryTrainingPositivePairExamples;
+const memoryPositiveClassWeight=memoryTrainingPositivePairExamples>0
+  ?Math.min(16,Math.max(1,Math.sqrt(memoryTrainingNegativePairExamples/memoryTrainingPositivePairExamples))):1;
 const memoryTrainingConfig=Object.freeze({
   epochs:8,retrievalLearningRate:0.005,encoderLearningRate:0.0003,gradientClipNorm:5,bpttTokens:256,seed:301214,
+  positivePairExamples:memoryTrainingPositivePairExamples,negativePairExamples:memoryTrainingNegativePairExamples,
+  positiveClassWeight:memoryPositiveClassWeight,positiveWeightingRule:"sqrt-negative-to-positive-pair-count-v1",
   labelSource:"project-original-weak-lexical-anchor",
   queryUnit:"ordered-sentence-paragraph-or-dialogue-turn",
   querySegmentation:"locale-aware-sentence-only-with-verified-source-offset",
@@ -269,7 +276,7 @@ if(memoryTrainRecords.length>=2&&memoryTrainingPositiveQueries>0&&
     allowWeakLabels:true,
     retrieval:{epochs:memoryTrainingConfig.epochs,learningRate:memoryTrainingConfig.retrievalLearningRate,seed:memoryTrainingConfig.seed,allowWeakLabels:true},
     encoder:{learningRate:memoryTrainingConfig.encoderLearningRate,gradientClipNorm:memoryTrainingConfig.gradientClipNorm,
-      bpttTokens:memoryTrainingConfig.bpttTokens,allowWeakLabels:true}
+      bpttTokens:memoryTrainingConfig.bpttTokens,positiveClassWeight:memoryTrainingConfig.positiveClassWeight,allowWeakLabels:true}
   });
 }
 const memoryEncoderArtifact=memoryTraining?.encoder.exportArtifact()??null;

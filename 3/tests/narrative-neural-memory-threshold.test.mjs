@@ -23,6 +23,8 @@ test("memory threshold is invariant to answerable/no-answer prevalence",()=>{
 test("memory threshold rejects invalid probabilities and falls back for a one-class calibration set",()=>{
   assert.equal(selectNarrativeNeuralMemoryThreshold([]),0.5);
   assert.equal(selectNarrativeNeuralMemoryThreshold([{probability:0.9,answer:true}]),0.5);
+  assert.throws(()=>selectNarrativeNeuralMemoryThreshold([{probability:1.1,answer:true}]),
+    /probabilidades de calibración/u);
   assert.throws(()=>selectNarrativeNeuralMemoryThreshold([
     {probability:1.1,answer:true},{probability:0.1,answer:false}
   ]),/probabilidades de calibración/u);

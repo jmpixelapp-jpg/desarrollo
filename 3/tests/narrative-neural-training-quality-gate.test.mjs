@@ -173,3 +173,26 @@ test("requires an explicit exact target-pair catalog and rejects missing or extr
   const duplicateCatalog=evaluateNarrativeNeuralWeakLabelQualityGate(allTasks(metrics()),rows,["es-ES","es-ES"]);
   assert.ok(duplicateCatalog.failures.some(message=>message.includes("catálogo esperado")));
 });
+
+test("rejects per-variant class totals that do not reconstruct aggregate confusion counts",()=>{
+  const cells=allTaskLanguageVariantCells();
+  cells["event/pt-BR"]=metrics({
+    positiveTruePositive:3,
+    negativeTruePositive:4,
+    positiveSupport:5,
+    negativeSupport:5
+  });
+  const result=evaluateNarrativeNeuralWeakLabelQualityGate(
+    allTasks(metrics()),cells,["es-ES","pt-BR"]);
+  assert.equal(result.passed,false);
+  assert.ok(result.failures.some(message=>
+    message.startsWith("event: la matriz por variante no reconstruye los conteos agregados de signal-present")));
+});
+
+test("rejects aggregate task keys outside the eight-head catalog",()=>{
+  const rows={...allTasks(metrics()),unexpected:metrics()};
+  const result=evaluateNarrativeNeuralWeakLabelQualityGate(rows);
+  assert.equal(result.passed,false);
+  assert.ok(result.failures.some(message=>
+    message.includes("Tarea agregada fuera del catálogo: unexpected")));
+});

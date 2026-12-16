@@ -179,17 +179,14 @@ const continuityExamplesWithPrior=trainingForModel.filter(example=>{
   });
 }).length;
 const contextSamplingExperimentEligible=continuityExamplesWithPrior>0;
-// Test a moderate memory-positive loss exponent on calibration only. Keep the
-// same per-task weighting in both context profiles so their ablation remains controlled.
+// Calibration-only comparison: a 0.75 memory exponent reduced macro positive
+// F2 (0.3786 to 0.2926) without improving macro balanced accuracy; retain 0.5.
 const candidateContextSamplingProfiles=contextSamplingExperimentEligible
   ? [
-      {name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1",
-        classLossWeightExponentByTask:{memory:0.75}},
-      {name:"global-plus-recent-v2",priorContextSamplingStrategy:"global-plus-recent-v2",
-        classLossWeightExponentByTask:{memory:0.75}}
+      {name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"},
+      {name:"global-plus-recent-v2",priorContextSamplingStrategy:"global-plus-recent-v2"}
     ]
-  : [{name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1",
-      classLossWeightExponentByTask:{memory:0.75}}];
+  : [{name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"}];
 const candidateEpochs=candidateContextSamplingProfiles.map(()=>2);
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({

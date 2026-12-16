@@ -145,6 +145,7 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
   const trainedLabels = engine.exportArtifact().heads;
   const exampleIds = new Set<string>();
   const documentIdentityById = new Map<string, string>();
+  const documentIdByIdentity = new Map<string, string>();
   const accepted: NarrativeNeuralExample[] = [];
   const submittedTasksByDocument = new Map<string, Set<NarrativeNeuralTask>>();
   const acceptedTasksByDocument = new Map<string, Set<NarrativeNeuralTask>>();
@@ -188,6 +189,13 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
       establishedDocumentIdentity === documentIdentity,
       "Un documentId gold no puede combinar obras, fuentes, releases ni variantes distintas.");
     documentIdentityById.set(record.documentId, documentIdentity);
+    const establishedDocumentId = documentIdByIdentity.get(documentIdentity);
+    invariant(establishedDocumentId === undefined || establishedDocumentId === record.documentId,
+      "Una misma obra, fuente, release e idioma/variante debe conservar un único documentId gold.");
+    documentIdByIdentity.set(documentIdentity, record.documentId);
+    invariant(canonical(record.example.id) && typeof record.example.text === "string" &&
+      record.example.text.trim().length > 0,
+      "Cada ejemplo gold requiere un ID y un fragmento de texto no vacío.");
     const allowedVariants = TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[
       record.example.language as keyof typeof TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE
     ];

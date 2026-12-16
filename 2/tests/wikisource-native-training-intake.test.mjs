@@ -54,6 +54,7 @@ test("admits exact pinned Wikisource rows as native train-only DATA-30 documents
   assert.equal(result.documents[0].sourceRecordId, "en:17:29");
   assert.equal(result.documents[0].sourceSha256, hash(text));
   assert.equal(result.metadata.admittedDocuments, 1);
+  assert.deepEqual(result.metadata.textQualityStatusByAdmittedDocument, { "not-recorded": 1 });
   assert.equal(result.metadata.rightsReviewAssurance,
     "assistant-ai-reviewed-not-human-or-legal-certification");
 });

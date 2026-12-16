@@ -181,7 +181,7 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
    mlpSamples:r.models.subwordMlp.training.samples,transformerSamples:r.models.subwordTransformer.training.samples,
    heldOutBitsPerByte:r.models.subwordTransformer.test.bitsPerByte,heldOutPerplexity:r.models.subwordTransformer.test.perplexity,
    evaluatedLanguages:Object.keys(r.models.subwordTransformer.testByLanguage).length,evaluatedVariants:Object.keys(r.models.subwordTransformer.testByVariant).length}));
- }finally{await Promise.all([rm(output,{recursive:true,force:true}),rm(candidateOutput,{recursive:true,force:true})]);}
+ }finally{await Promise.all([rm(output,{recursive:true,force:true}),rm(candidateOutput,{recursive:true,force:true}),rm(contextOutput,{recursive:true,force:true})]);}
 });
 test("DATA-30 standalone motor has no Area 3 imports or external-text bridge",async()=>{
  const source=await readFile(new URL("../scripts/train-data30-neural-motor.mjs",import.meta.url),"utf8");

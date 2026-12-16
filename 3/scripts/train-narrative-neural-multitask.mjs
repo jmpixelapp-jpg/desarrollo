@@ -193,6 +193,7 @@ for(const pair of unsupportedEvaluationPairs){const [language,variant]=pair.spli
 const discriminationByTask = evaluation => Object.fromEntries(tasks.map(task => {
   const item=evaluation.byTask[task];
   const positive=item.byLabel["signal-present"];
+  const negative=item.byLabel["signal-absent"];
   const prevalence=positive.support/item.examples;
   return [task,{
     examples:item.examples,

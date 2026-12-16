@@ -270,10 +270,11 @@ export function trainNarrativeNeuralJointMemory(
     answer:fragment.answer
   })));
   const finalLoss=nll(testRows),baselineLoss=nll(baselineRows);
-  const evaluateQueries=(source:NarrativeNeuralSequenceEngine,final:boolean,threshold:number)=>{
+  const evaluateQueries=(source:NarrativeNeuralSequenceEngine,final:boolean,threshold:number,
+    queryRecords:readonly NarrativeNeuralJointMemoryRecord[]=test)=>{
     let correct=0,answerableTotal=0,answerableFound=0,noAnswerTotal=0,noAnswerCorrect=0;
     let answerableTop1Correct=0,reciprocalRankSum=0;
-    for(const record of test){
+    for(const record of queryRecords){
       const ranked:Array<{id:string;probability:number;answer:boolean}>=record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>{
         const text=pairText(fragment.text,record.query.text);
         let probability:number;
@@ -297,13 +298,29 @@ export function trainNarrativeNeuralJointMemory(
     }
     const answerableRecall=answerableTotal?answerableFound/answerableTotal:0;
     const noAnswerRecall=noAnswerTotal?noAnswerCorrect/noAnswerTotal:0;
-    return Object.freeze({queryAccuracy:correct/test.length,
+    return Object.freeze({queryAccuracy:queryRecords.length?correct/queryRecords.length:0,
       balancedAccuracy:(answerableRecall+noAnswerRecall)/2,
       answerableRecall,
       answerableTop1Accuracy:answerableTotal?answerableTop1Correct/answerableTotal:0,
       meanReciprocalRank:answerableTotal?reciprocalRankSum/answerableTotal:0,
       noAnswerRecall});
   };
+  const finalCalibrationQueryMetrics=evaluateQueries(encoder,true,finalNoAnswerThreshold,calibration);
+  const baselineCalibrationQueryMetrics=evaluateQueries(baseEncoder,false,baselineNoAnswerThreshold,calibration);
+  const calibrationMetricNames=["queryAccuracy","balancedAccuracy","answerableRecall",
+    "answerableTop1Accuracy","meanReciprocalRank","noAnswerRecall"] as const;
+  const pairedCalibrationDelta=Object.freeze(Object.fromEntries(calibrationMetricNames.map(metric=>[
+    metric,finalCalibrationQueryMetrics[metric]-baselineCalibrationQueryMetrics[metric]
+  ])));
+  const calibrationGateFailures=calibrationMetricNames.filter(metric=>
+    pairedCalibrationDelta[metric]<-1e-12);
+  const calibrationGate=Object.freeze({
+    passed:calibrationGateFailures.length===0,
+    selectionSplit:"calibration-only",
+    testUsedForSelection:false,
+    nonRegressionMetrics:calibrationMetricNames,
+    failures:calibrationGateFailures.map(metric=>metric+" regressed by "+pairedCalibrationDelta[metric].toFixed(6))
+  });
   const finalQueryMetrics=evaluateQueries(encoder,true,finalNoAnswerThreshold);
   const baselineQueryMetrics=evaluateQueries(baseEncoder,false,baselineNoAnswerThreshold);
   const report=Object.freeze({
@@ -322,6 +339,9 @@ export function trainNarrativeNeuralJointMemory(
       gradientClippedSteps:trained.report.gradientClippedSteps,meanGradientNorm:trained.report.meanGradientNorm,
       maximumGradientNorm:trained.report.maximumGradientNorm}),
     baselineNoAnswerThreshold,finalNoAnswerThreshold:retrievalArtifact.noAnswerThreshold,
+    baselineCalibration:Object.freeze({queries:calibration.length,...baselineCalibrationQueryMetrics,labelQuality,goldEvaluation:false}),
+    calibration:Object.freeze({queries:calibration.length,...finalCalibrationQueryMetrics,labelQuality,goldEvaluation:false}),
+    pairedCalibrationDelta,calibrationGate,
     baselineTest:Object.freeze({queries:test.length,negativeLogLikelihood:baselineLoss,...baselineQueryMetrics,labelQuality,goldEvaluation:false}),
     test:Object.freeze({queries:test.length,negativeLogLikelihood:finalLoss,...finalQueryMetrics,labelQuality,goldEvaluation:false}),
     pairedTestDelta:Object.freeze({negativeLogLikelihood:finalLoss-baselineLoss})

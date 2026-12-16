@@ -146,6 +146,14 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     text: row.text.normalize("NFC"), language: row.baseLanguage, variant: row.variantTag,
     split: "test", documentId: row.documentId, sourceId: "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"
   }));
+  const evaluationIdentity = {
+    testSplitFingerprint: sha256(JSON.stringify(ownedTest.map(row => ({
+      documentId: row.documentId, language: row.language, variant: row.variant,
+      textSha256: sha256(row.text)
+    })).sort((a, b) => a.documentId.localeCompare(b.documentId)))),
+    method: "sha256 of sorted held-out document IDs, exact locale tags and normalized text hashes",
+    testDocuments: ownedTest.length
+  };
 
   let indicCorpReport = null;
   let externalTrain = [];
@@ -275,10 +283,48 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
   await writeFile(join(output, "data30-native-multisource-tokenizer.json"), tokenizerText + "\n", { mode: 0o600 });
   store.save("data30-native-multisource-subword-mlp", JSON.parse(serializeNeuralSubwordLanguageModel(mlp)));
   store.save("data30-native-multisource-subword-transformer", JSON.parse(serializeNeuralSubwordTransformer(transformer)));
+  const externalSources = [
+    ...(indicCorpReport ? [{
+      sourceId: SOURCE_ID, documents: externalTrain.length, license: "CC0-1.0",
+      release: DATASET_VERSION
+    }] : []),
+    ...(tatoebaAdmission ? [{
+      sourceId: tatoebaAdmission.metadata.datasetId,
+      documents: tatoebaAdmission.metadata.admittedDocuments,
+      license: "CC0-1.0", release: tatoebaAdmission.metadata.datasetVersion
+    }] : []),
+    ...(wikisourceAdmission ? [{
+      sourceId: wikisourceAdmission.metadata.datasetId,
+      documents: wikisourceAdmission.metadata.admittedDocuments,
+      license: wikisourceAdmission.metadata.licensePolicy,
+      release: wikisourceAdmission.metadata.datasetVersion
+    }] : [])
+  ];
+  const externalTrainingDocuments = externalSources.reduce((sum, source) => sum + source.documents, 0);
+  invariant(externalSources.length > 0 && externalTrainingDocuments > 0,
+    "el recibo de fuentes externas no puede estar vacío.");
   const report = {
     schemaVersion: "1.0.0",
     runId: "DATA30-NATIVE-MULTISOURCE-SUBWORD-" + new Date().toISOString(),
-    status: "experimental-native-area2-multisource-trained-and-held-out-evaluated",
+    status: "experimental-trained-owned-original-corpus-plus-approved-external-train-only",
+    nativeRunStatus: "experimental-native-area2-multisource-trained-and-held-out-evaluated",
+    evaluationIdentity,
+    trainingPolicy: {
+      externalSourcesUsed: externalSources.map(source => source.sourceId),
+      externalTrainingDocuments
+    },
+    externalTrainingData: {
+      enabled: true, documents: externalTrainingDocuments, split: "train-only",
+      evaluationUse: false, regionalVariantInference: false, sources: externalSources
+    },
+    models: {
+      subwordTransformer: {
+        architecture: transformer.architecture,
+        test: transformerHeldOut,
+        testByLanguage: byLanguage,
+        testByVariant: byVariant
+      }
+    },
     architectureScope: "DATA-30 native BPE MLP and Transformer; no Area 3 imports or bridge",
     source: indicCorpReport ? {
       datasetId: SOURCE_ID, datasetVersion: DATASET_VERSION, sourceTreeSha: TREE_SHA,

@@ -201,9 +201,27 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     "Wikisource contiene un documento fuera de train-only o sin licencia aprobada.");
   }
   const wikisourceTrain = wikisourceAdmission?.documents ?? [];
-  const train = [...ownedTrain, ...externalTrain, ...tatoebaTrain, ...wikisourceTrain];
-  invariant(externalTrain.length + tatoebaTrain.length + wikisourceTrain.length > 0,
+  const externalCandidates = [...externalTrain, ...tatoebaTrain, ...wikisourceTrain];
+  invariant(externalCandidates.length > 0,
     "ninguna fuente externa autorizada produjo documentos para el optimizador.");
+  // No external text may overlap any owned partition (train, validation or test),
+  // and identical text from multiple external sources is consumed only once.
+  const ownedTextHashes = new Set(owned.map(row => sha256(row.text.normalize("NFC"))));
+  const seenExternalTextHashes = new Set();
+  const duplicateTrainingDocumentsExcludedBySource = {};
+  const admittedExternalTrain = externalCandidates.filter(row => {
+    const textHash = sha256(row.text.normalize("NFC"));
+    if (ownedTextHashes.has(textHash) || seenExternalTextHashes.has(textHash)) {
+      duplicateTrainingDocumentsExcludedBySource[row.sourceId] =
+        (duplicateTrainingDocumentsExcludedBySource[row.sourceId] ?? 0) + 1;
+      return false;
+    }
+    seenExternalTextHashes.add(textHash);
+    return true;
+  });
+  invariant(admittedExternalTrain.length > 0,
+    "todas las fuentes externas coinciden con textos propios o duplicados entre sí.");
+  const train = [...ownedTrain, ...admittedExternalTrain];
   invariant(new Set(train.map(row => row.documentId)).size === train.length,
     "hay identificadores de documento duplicados entre fuentes.");
 
@@ -246,13 +264,14 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     invariant(model.training.samples >= 100, name + " no alcanzó 100 muestras reales de optimizador.");
     invariant((model.training.samplesBySourceFamily?.["licensed-external"] ?? 0) > 0,
       name + " no registró consumo de la familia externa licenciada.");
-    for (const [sourceId, sourceRows] of [[SOURCE_ID, externalTrain], ["tatoeba-cc0", tatoebaTrain]]) {
+    for (const sourceId of [SOURCE_ID, "tatoeba-cc0"]) {
+      const sourceRows = admittedExternalTrain.filter(row => row.sourceId === sourceId);
       if (sourceRows.length > 0) invariant(
         (model.training.samplesBySource?.[sourceId] ?? 0) > 0,
         name + " no consumió muestras de " + sourceId + "."
       );
     }
-    if (wikisourceTrain.length > 0) invariant(
+    if (admittedExternalTrain.some(row => row.sourceId === "wikimedia-wikisource")) invariant(
       (model.training.samplesBySource?.["wikimedia-wikisource"] ?? 0) > 0,
       name + " no consumió muestras Wikisource en el optimizador."
     );
@@ -284,6 +303,8 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
       datasetId: SOURCE_ID, datasetVersion: DATASET_VERSION, sourceTreeSha: TREE_SHA,
       license: "cc0-1.0", integrityVerification: indicCorpReport.integrityVerification,
       preparedDocuments: externalTrain.length,
+      trainingDocumentsUsed: admittedExternalTrain.filter(row => row.sourceId === SOURCE_ID).length,
+      duplicateTrainingDocumentsExcluded: duplicateTrainingDocumentsExcludedBySource[SOURCE_ID] ?? 0,
       preparedDocumentsByLanguage: indicCorpReport.trainingDocumentsPreparedByLanguage,
       trainOnly: true, rawTextPublished: false, documentIdsPublished: false
     } : null,
@@ -291,7 +312,9 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
       ...(tatoebaAdmission ? [{
         ...tatoebaAdmission.metadata,
         rightsReviewAssurance: "fresh official CC0 export; validated against Area 2 source policy",
-        preparationCountsAsTraining: false
+        preparationCountsAsTraining: false,
+        trainingDocumentsUsed: admittedExternalTrain.filter(row => row.sourceId === "tatoeba-cc0").length,
+        duplicateTrainingDocumentsExcluded: duplicateTrainingDocumentsExcludedBySource["tatoeba-cc0"] ?? 0
       }] : []),
       ...(wikisourceAdmission ? [{
       datasetId: wikisourceAdmission.metadata.datasetId,
@@ -308,12 +331,15 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
       excludedTextQualityStatuses: wikisourceAdmission.metadata.excludedTextQualityStatuses,
       duplicateTextRejected: wikisourceAdmission.metadata.duplicateTextRejected,
       split: "train-only",
-      rawTextPublished: false
+      rawTextPublished: false,
+      trainingDocumentsUsed: admittedExternalTrain.filter(row => row.sourceId === "wikimedia-wikisource").length,
+      duplicateTrainingDocumentsExcluded: duplicateTrainingDocumentsExcludedBySource["wikimedia-wikisource"] ?? 0
       }] : [])
     ],
     ownedCorpus: { trainDocuments: ownedTrain.length, heldOutDocuments: ownedTest.length,
       humanAuthored: false, goldEvaluation: false },
     combinedTrainingInputDocuments: train.length,
+    duplicateTrainingDocumentsExcludedBySource,
     optimizerConsumption: {
       mlp: { samples: mlp.training.samples, samplesBySource: mlp.training.samplesBySource,
         samplesBySourceFamily: mlp.training.samplesBySourceFamily,

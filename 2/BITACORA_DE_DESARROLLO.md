@@ -4035,3 +4035,5 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Se añadieron regresiones negativas para cuotas, selección y presupuesto manipulados. Los fixtures históricos sin diagnósticos v2 siguen siendo válidos para las pruebas unitarias de compatibilidad.
 - Archivos modificados: `scripts/train-data30-native-wikisource-subword.mjs`, `tests/train-data30-native-wikisource-subword.test.mjs`.
 - Validación: los workflows anteriores del commit `5946646` finalizaron correctamente; los cambios de esta tanda aún requieren la ejecución de CI en el nuevo HEAD. No se afirma todavía que las nuevas pruebas hayan pasado.
+- Ampliación de la puerta de integridad: el presupuesto global por idioma debe coincidir con `max(1, floor(maxSamples / idiomas))`; además, la prueba del runner comprueba que MLP y Transformer publican los cuatro diagnósticos de muestreo.
+- La ejecución de CI del HEAD anterior `5946646` terminó con éxito en ambos workflows de integración. Los workflows del nuevo HEAD están en cola; esa validación no se extrapola a los commits nuevos.

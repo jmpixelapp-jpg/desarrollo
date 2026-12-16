@@ -17,7 +17,7 @@ export interface NarrativeNeuralWeakMemoryRecord {
   readonly variant: string;
   readonly continuityId: string;
   readonly split: "train" | "calibration" | "test";
-  readonly origin: "external-corpus" | "project-original";
+  readonly origin: "project-original";
   readonly rightsVerified: true;
   readonly rightsEvidenceUrl?: string;
   readonly licenseId?: string;
@@ -56,6 +56,17 @@ function tokens(text:string,locale:string):string[]{
   }catch{return normalized.match(/[\p{L}\p{M}\p{N}]{2,}/gu)??[];}
 }
 function invariant(ok:unknown,message:string):asserts ok{if(!ok)throw new TypeError(message);}
+function followsInSourceOrder(
+  previous:{example:NarrativeNeuralExample;inputOrder:number},
+  current:{example:NarrativeNeuralExample;inputOrder:number}
+):boolean{
+  const a=previous.example.continuity!,b=current.example.continuity!;
+  if(a.sequenceIndex!==b.sequenceIndex)return b.sequenceIndex>a.sequenceIndex;
+  if(a.sequenceOffset===undefined||b.sequenceOffset===undefined){
+    return a.sequenceOffset===undefined&&b.sequenceOffset===undefined&&current.inputOrder>previous.inputOrder;
+  }
+  return b.sequenceOffset>a.sequenceOffset;
+}
 type Split="train"|"calibration"|"test";
 type WorkGroup={first:NarrativeNeuralExample;items:Array<{example:NarrativeNeuralExample;inputOrder:number}>};
 function stableSample<T extends {answerable:boolean}>(items:T[],limit:number):T[]{
@@ -81,9 +92,9 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
       Number.isSafeInteger(ex.continuity.sequenceIndex)&&ex.continuity.sequenceIndex>=0,"La secuencia requiere continuidad y orden de obra verificados.");
     const p=ex.provenance as typeof ex.provenance & {sequenceOrderKnown?:boolean};
     if(ex.provenance.origin==="external-corpus"){
-      invariant(ex.provenance.rightsVerified===true&&typeof ex.provenance.rightsEvidenceUrl==="string"&&
-        /^https:\/\//u.test(ex.provenance.rightsEvidenceUrl),"Los fragmentos externos requieren derechos revisados y evidencia HTTPS.");
-    }else if(ex.provenance.origin==="project-original"){
+      throw new TypeError("Los corpus externos están bloqueados por la política vigente de COMPRENSIÓN-30.");
+    }
+    if(ex.provenance.origin==="project-original"){
       if(options.allowProjectOriginalWeakLabels!==true)continue;
       invariant(ex.provenance.sourceId==="AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"&&
         ex.provenance.licenseId==="project-created-internal"&&ex.provenance.rightsVerified===true,
@@ -138,7 +149,7 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
       const previousItem=ordered[queryIndex-1]!;
       // A query is a new ordered paragraph/turn, not merely another chunk
       // from the same source paragraph.
-      if(queryItem.example.continuity!.sequenceIndex<=previousItem.example.continuity!.sequenceIndex)continue;
+      if(!followsInSourceOrder(previousItem,queryItem))continue;
       const prior=ordered.slice(0,queryIndex);
       const queryTokens=new Set(tokens(queryItem.example.text,queryItem.example.variant));
       if(queryTokens.size===0)continue;
@@ -196,9 +207,8 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
       candidates.push(Object.freeze({
         queryId:"weak-memory-query-"+sourceKey,sourceId:p.sourceId,workId:p.workId,
         language:first.language,variant:first.variant,continuityId:first.continuity!.continuityId,
-        split:p.split as Split,origin:p.origin as "external-corpus"|"project-original",rightsVerified:true,
-        ...(p.origin==="external-corpus"&&p.rightsEvidenceUrl?{rightsEvidenceUrl:p.rightsEvidenceUrl}:{}),
-        ...(p.origin==="project-original"?{licenseId:p.licenseId}:{}),
+        split:p.split as Split,origin:"project-original",rightsVerified:true,
+        licenseId:p.licenseId,
         annotation:Object.freeze({status:"weak-label",ruleId:RULE,
           queryEvidenceId:"query-evidence-"+sourceKey,reviewerReferences:Object.freeze([])}),
         fragments:Object.freeze(selected.map((span,index)=>Object.freeze({

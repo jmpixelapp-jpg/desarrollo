@@ -186,7 +186,10 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
         }
       }
       const sequence=queryItem.example.continuity!.sequenceIndex;
-      const sourceKey=p.sourceId+"-"+p.workId+"-"+p.split+"-"+sequence;
+      // Include the full grouping identity: one work can have parallel language/variant
+      // annotations, and generated record/evidence IDs must remain unique across them.
+      const sourceKey=[p.sourceId,p.workId,p.split,first.language,first.variant,String(sequence)]
+        .map(part=>encodeURIComponent(part)).join("--");
       candidates.push(Object.freeze({
         queryId:"weak-memory-query-"+sourceKey,sourceId:p.sourceId,workId:p.workId,
         language:first.language,variant:first.variant,continuityId:first.continuity!.continuityId,
@@ -201,7 +204,7 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
           evidenceId:"memory-evidence-"+sourceKey+"-"+index,answer:answerable&&index===0,
           sourceWorkId:span.workId,sourceSplit:p.split as Split
         }))),
-        query:Object.freeze({text:queryItem.example.text,sequenceIndex:sequence+1}),
+        query:Object.freeze({text:queryItem.example.text,sequenceIndex:sequence}),
         answerable
       }));
     }

@@ -137,6 +137,18 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   }
   assert.equal(result.report.test.queries,1);
 });
+test("memory pair BPTT enforces its operation cap before changing the encoder",()=>{
+  const model=baseEncoder();
+  const originalVersion=model.encoderModelVersion;
+  assert.throws(()=>model.trainMemoryPairAdapter([
+    {text:"Mara guarda la llave. [QUERY] ¿Dónde está?",language:"es",variant:"es-ES",answer:true},
+    {text:"Luis camina junto al río. [QUERY] ¿Dónde está?",language:"es",variant:"es-ES",answer:false}
+  ],{epochs:1,bpttTokens:32,maxEstimatedMultiplyAccumulateOperations:1}),
+  /COMPRENSION30_MEMORY_COMPUTE_BUDGET_EXCEEDED/u);
+  assert.equal(model.encoderModelVersion,originalVersion,
+    "El rechazo por presupuesto debe ocurrir antes de cualquier actualización del codificador.");
+});
+
 test("memory pair BPTT preserves query tokens when long evidence spans exceed the token budget",()=>{
   const model=baseEncoder();
   const query="consultaexclusiva ".repeat(12);

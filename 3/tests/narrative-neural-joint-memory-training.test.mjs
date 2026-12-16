@@ -335,3 +335,25 @@ test("joint retrieval training rejects fragment and evidence identifiers reused 
     encoder:{bpttTokens:256,allowSyntheticTestData:true}
   }),/IDs de fragmento y evidencia deben ser únicos en todo el conjunto/u);
 });
+
+
+test("joint memory rejects incomplete language, source and annotation identity before training",()=>{
+  const invalidCases=[
+    {mutate:rows=>{rows[0].language=" ";}},
+    {mutate:rows=>{rows[0].variant="";}},
+    {mutate:rows=>{rows[0].sourceId="";}},
+    {mutate:rows=>{rows[0].annotation=null;}},
+    {mutate:rows=>{rows[0].annotation.status="unreviewed";}}
+  ];
+  for(const invalidCase of invalidCases){
+    const rows=[
+      ...Array.from({length:8},(_,index)=>record(index,"train")),
+      record(8,"calibration"),record(9,"test")
+    ];
+    invalidCase.mutate(rows);
+    assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),rows,{
+      retrieval:{epochs:2,allowSyntheticTestData:true},
+      encoder:{bpttTokens:256,allowSyntheticTestData:true}
+    }),/Consulta de memoria inválida o incompleta/u);
+  }
+});

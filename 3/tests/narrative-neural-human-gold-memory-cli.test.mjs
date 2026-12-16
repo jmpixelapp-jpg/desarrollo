@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { chmod, mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
@@ -88,6 +88,18 @@ test("runs private memory human-gold evaluation without publishing source annota
   assert.equal(await readFile(goldPath,"utf8"),JSON.stringify(gold)+"\n");
   assert.equal(result.stdout.includes(gold.query.text),false);
   assert.equal(result.stdout.includes(gold.candidates[0].text),false);
+  if(process.platform!=="win32"){
+    const sentinelPath=join(temporary,"report-target-sentinel.txt");
+    await writeFile(sentinelPath,"must-remain-untouched",{mode:0o600});
+    await rm(reportPath);
+    await symlink(sentinelPath,reportPath);
+    const symlinkAttempt=spawnSync(process.execPath,[script.pathname],{
+      encoding:"utf8",env:{...process.env,COMPRENSION30_PRIVATE_ARTIFACT_DIR:artifacts,
+        COMPRENSION30_MEMORY_GOLD_JSONL:goldPath}
+    });
+    assert.notEqual(symlinkAttempt.status,0);
+    assert.equal(await readFile(sentinelPath,"utf8"),"must-remain-untouched");
+  }
 });
 
 test("fails closed when private memory gold inputs are missing",()=>{

@@ -85,15 +85,21 @@ test("DATA-30 tiny causal self-attention Transformer trains BPE IDs and generate
   });
   const model = trainNeuralSubwordTransformer(tokenizer, train, {
     embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 1,
-    learningRate: 0.01, maxSamples: 256, perDocumentLimit: 64,
+    learningRate: 0.01, gradientClipNorm: 0.5, maxSamples: 256, perDocumentLimit: 64,
     perLocaleSampleLimit: 64, seed: 27
   });
+  assert.equal(model.config.gradientClipNorm, 0.5,
+    "the Transformer must persist its global gradient-clipping threshold");
   assert.match(model.architecture, /causal-self-attention/u);
   assert.ok(model.training.samples >= 100);
   assert.equal(Object.values(model.training.samplesByLocaleAndSource).reduce((sum, count) => sum + count, 0),
     model.training.samples);
   assert.ok(Object.keys(model.training.samplesByLocaleAndSource).length > 0);
   assert.ok(model.training.lossByEpoch.every(Number.isFinite));
+  for (const key of ["embeddings", "positionEmbeddings", "queryWeights", "keyWeights",
+    "valueWeights", "feedForwardIn", "feedForwardOut", "outputWeights"]) {
+    assert.ok(Array.from(model[key]).every(Number.isFinite), key + " must remain finite after clipped updates");
+  }
   const evaluation = evaluateNeuralSubwordTransformer(tokenizer, model, heldOut, {
     maxSamples: 256, perDocumentLimit: 32
   });

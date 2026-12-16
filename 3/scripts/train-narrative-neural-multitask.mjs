@@ -332,12 +332,19 @@ const selectedMemoryTrainingRecords=[
 const memoryTrainingRecords=memoryDataset.records.map(record=>
   record.split==="train"?undefined:record).filter(Boolean).concat(selectedMemoryTrainingRecords);
 const memorySelectedPairExamples=selectedMemoryTrainingRecords.reduce((sum,record)=>sum+record.fragments.length,0);
+const memorySelectedQueryIds=selectedMemoryTrainingRecords.map(record=>record.queryId);
+const memorySelectedLanguageCount=new Set(sampledAnswerableRecords.map(record=>record.language)).size;
+const memorySelectedLanguageVariantCount=new Set(selectedMemoryTrainingRecords.map(record=>record.language+"/"+record.variant)).size;
 if(memorySelectedPairExamples!==298||
-   new Set(sampledAnswerableRecords.map(record=>record.language)).size!==30||
+   memorySelectedQueryIds.length!==new Set(memorySelectedQueryIds).size||
+   memorySelectedLanguageCount!==30||
    selectedMemoryTrainingRecords.filter(record=>record.answerable).length!==120||
    selectedMemoryTrainingRecords.filter(record=>!record.answerable).length!==29||
+   sampledAnswerableRecords.some(record=>record.fragments.filter(fragment=>fragment.answer).length!==1||
+     record.fragments.filter(fragment=>!fragment.answer).length!==1)||
+   sampledUnanswerableRecords.some(record=>record.fragments.length!==2||record.fragments.some(fragment=>fragment.answer))||
    selectedMemoryTrainingRecords.some(record=>record.fragments.length!==2)){
-  throw new Error("COMPRENSION30_MEMORY_BUDGET_SAMPLE_INVALID: el subconjunto no conserva la cuota positiva/negativa esperada.");
+  throw new Error("COMPRENSION30_MEMORY_BUDGET_SAMPLE_INVALID: cuotas, identidades, cobertura lingüística o pares positivos/negativos no válidos.");
 }
 const memorySelectedPositivePairExamples=selectedMemoryTrainingRecords.reduce((sum,record)=>
   sum+record.fragments.filter(fragment=>fragment.answer).length,0);
@@ -471,6 +478,8 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
     selectedTrainingQueries:selectedMemoryTrainingRecords.length,
     selectedAnswerableQueries:sampledAnswerableRecords.length,
     selectedUnanswerableQueries:sampledUnanswerableRecords.length,
+    selectedBaseLanguages:memorySelectedLanguageCount,
+    selectedLanguageVariantPairs:memorySelectedLanguageVariantCount,
     sourceTrainingPairs:memoryTrainingPairExamples,
     selectedTrainingPairs:memorySelectedPairExamples,
     bpttTokens:memoryTrainingBpttTokens,epochs:memoryTrainingEpochs,

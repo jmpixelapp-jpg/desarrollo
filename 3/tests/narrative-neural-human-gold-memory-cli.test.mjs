@@ -134,6 +134,7 @@ test("runs private memory human-gold evaluation without publishing source annota
     assert.notEqual(reportHardlinkAttempt.status,0);
     assert.equal(await readFile(reportHardlinkSentinel,"utf8"),"hardlink-target-untouched");
     await rm(reportPath);
+    await rm(encoderPath);
     await link(checkpointSentinel,encoderPath);
     const checkpointHardlinkAttempt=spawnSync(process.execPath,[script.pathname],{
       encoding:"utf8",env:{...process.env,COMPRENSION30_PRIVATE_ARTIFACT_DIR:artifacts,

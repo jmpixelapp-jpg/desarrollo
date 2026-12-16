@@ -777,6 +777,33 @@ test("re-trains all eight classification heads after recurrent memory adaptation
   assert.equal(memoryReset.report.epochsByTask.character,2);
   assert.deepEqual(memoryReset.report.reinitializedTasks,["memory"]);
 });
+test("classification-head refresh applies and records calibration-selected per-task class weighting",()=>{
+  const base=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:8891
+  });
+  const adapted=base.trainMemoryPairAdapter([
+    {text:"Mara guarda la llave de bronce.",language:"es",variant:"es-ES",answer:true},
+    {text:"El barco cruza el océano.",language:"es",variant:"es-ES",answer:false}
+  ],{epochs:1,bpttTokens:16,seed:8892});
+  const refreshed=adapted.engine.retrainClassificationHeads(train,{
+    allowSyntheticTestData:true,epochs:2,seed:8893,resetTasks:["memory"],
+    skipTasks:["character","event","dialogue","reference","temporal","causal","coherence"],
+    classLossWeightExponentByTask:{memory:1.25}
+  });
+  const artifact=refreshed.engine.exportArtifact();
+  assert.equal(artifact.training.classLossWeightExponentByTask.memory,1.25);
+  assert.equal(refreshed.report.skippedTasks.length,7);
+  assert.equal(refreshed.report.epochsByTask.memory,2);
+  assert.equal(refreshed.engine.encoderModelVersion,adapted.engine.encoderModelVersion);
+  assert.throws(()=>adapted.engine.retrainClassificationHeads(train,{
+    allowSyntheticTestData:true,epochs:1,resetTasks:["memory"],
+    classLossWeightExponentByTask:{memory:2.01}
+  }),/classLossWeightExponentByTask/u);
+  assert.throws(()=>adapted.engine.retrainClassificationHeads(train,{
+    allowSyntheticTestData:true,epochs:1,resetTasks:["memory"],
+    classLossWeightExponentByTask:{unknown:0.75}
+  }),/classLossWeightExponentByTask/u);
+});
 test("task-scoped calibration preserves every non-target decision threshold",()=>{
   const trained=NarrativeNeuralSequenceEngine.train(train,{
     allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:8871

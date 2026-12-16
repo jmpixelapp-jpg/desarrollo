@@ -286,6 +286,9 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     "Wikisource contiene un documento fuera de train-only o sin licencia aprobada.");
   }
   const wikisourceTrain = wikisourceAdmission?.documents ?? [];
+  // The owned corpus must independently cover the complete catalog; external feeds
+  // may enrich it but must never conceal a missing project-authored locale.
+  const ownedTrainingInputCoverage = assertData30NativeTrainingInputCoverage(ownedTrain, targets);
   const train = [...ownedTrain, ...externalTrain, ...tatoebaTrain, ...wikisourceTrain];
   invariant(externalTrain.length + tatoebaTrain.length + wikisourceTrain.length > 0,
     "ninguna fuente externa autorizada produjo documentos para el optimizador.");
@@ -441,6 +444,7 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     ownedCorpus: { trainDocuments: ownedTrain.length, heldOutDocuments: ownedTest.length,
       humanAuthored: false, goldEvaluation: false },
     combinedTrainingInputDocuments: train.length,
+    ownedTrainingInputCoverage,
     trainingInputCoverage,
     optimizerConsumption: {
       mlp: { samples: mlp.training.samples, samplesBySource: mlp.training.samplesBySource,

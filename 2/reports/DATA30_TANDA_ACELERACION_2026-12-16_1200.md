@@ -65,3 +65,25 @@ Después de registrar este corte, se consultó el HEAD de `main`:
 - Workflow [Cross-area contract integration #49828374268](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49828374268): `success`; job `Build areas 1-2-3 and verify shared contracts`.
 
 Estos resultados validan el estado de código de ese HEAD en CI. No sustituyen la ejecución externa del entrenamiento IndicCorpV2/Tatoeba ni una comparación pareada nueva; tampoco significan que se hayan ejecutado los pasos opcionales que aparezcan como omitidos en esos workflows.
+
+
+## Auditoría de trabajo paralelo nativo — actualización de esta tanda
+
+Se localizó el PR [#904 — route Wikisource into the native Area 2 subword optimizer](https://github.com/jmpixelapp-jpg/desarrollo/pull/904), cuyo diff está confinado a `2/`. Es una integración relevante para DATA-30 y se deja intacta para no sobrescribir trabajo colaborativo.
+
+Evidencia de su head `918d06d8e313c6433581dd256663fa27db5d5e99`:
+
+- [Area 2-3 narrative integration #49838001813](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49838001813): `success`; el job de verificación Folder 2 producers / Folder 3 consumers terminó correctamente.
+- [Cross-area contract integration #49838001692](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49838001692): `success`.
+- El test de integración nativo incluido en el PR usa feeds deterministas y prueba que MLP y Transformer consuman Tatoeba/Wikisource, que los recibos desglosen fuente/locale y que el holdout propio permanezca separado. Esto valida el cableado del optimizador, no una descarga o entrenamiento con corpus público real.
+- La auditoría del manifiesto real encuentra 50 páginas / 39 obras en 30 idiomas base; 20 idiomas tienen menos de dos páginas, 22 menos de dos obras; 49 páginas no tienen estado de calidad registrado y una está marcada como no corregida. El snapshot no cubre las 97 variantes.
+
+### Bloqueo para integrar
+
+El PR #904 declara que depende de [PR #875](https://github.com/jmpixelapp-jpg/desarrollo/pull/875), que sigue abierto y sin fusionar. Ambos muestran `mergeable=false`; no se forzó un merge ni se modificó la rama colaborativa. El PR #904 continúa abierto.
+
+### No confundir workflows
+
+La ejecución [DATA-30 autoregressive neural LM smoke #49838001510](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49838001510) sigue en curso en el registro consultado, pero su paso ejecuta el entrenador legacy de caracteres con DATA-77 y dependencias de Área 3. El propio workflow lo declara `train-and-evaluate-data77-only`. **No** es ejecución del entrenador BPE nativo DATA-30 y no se contabiliza como consumo de Tatoeba, Wikisource o IndicCorpV2.
+
+La ejecución nativa real continúa pendiente del comando `npm run train:wikisource-native` desde `2/`, con feeds privados oficiales preparados, y de un recibo privado que muestre muestras efectivas por fuente en ambos optimizadores. No se publican textos, checkpoints ni identificadores privados.

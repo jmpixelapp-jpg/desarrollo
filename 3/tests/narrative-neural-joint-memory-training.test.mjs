@@ -502,3 +502,34 @@ test("human-adjudicated memory supervision requires canonical original provenanc
   assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),nonInternalLicense,options),
     /procedencia original canónica, derechos verificados y licencia identificada/u);
 });
+
+test("joint memory chronology accepts earlier sentences in the same source paragraph by offset and rejects future sentences",()=>{
+  const makeRecords=()=>{
+    const records=[
+      ...Array.from({length:8},(_,index)=>projectWeakRecord(index,"train")),
+      projectWeakRecord(8,"calibration"),projectWeakRecord(9,"test")
+    ];
+    for(const item of records){
+      item.query.sequenceIndex=0;
+      item.query.sequenceOffset=100;
+      item.fragments[0].sequenceIndex=0;
+      item.fragments[0].sequenceOffset=10;
+      item.fragments[1].sequenceIndex=0;
+      item.fragments[1].sequenceOffset=40;
+    }
+    return records;
+  };
+  const options={
+    allowWeakLabels:true,
+    retrieval:{epochs:2,allowWeakLabels:true},
+    encoder:{bpttTokens:256,allowWeakLabels:true}
+  };
+  const valid=makeRecords();
+  assert.doesNotThrow(()=>trainNarrativeNeuralJointMemory(baseEncoder(),valid,options),
+    "An earlier sentence in the same paragraph is valid evidence when its verified source offset precedes the query.");
+
+  const future=makeRecords();
+  future[0].fragments[0].sequenceOffset=100;
+  assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),future,options),
+    /índice y el offset de origen/u);
+});

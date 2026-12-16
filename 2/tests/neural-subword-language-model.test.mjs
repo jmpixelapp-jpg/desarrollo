@@ -466,6 +466,12 @@ test("DATA-30 BPE MLP and Transformer resume exactly from fingerprinted epoch ch
         candidate.id + " must reproduce " + key + " exactly after resume");
     }
     assert.deepEqual(resumed.training.lossByEpoch, uninterrupted.training.lossByEpoch);
+    if (candidate.id === "bpe-transformer-resume-test") {
+      assert.equal(firstEpoch.training.gradientClipNorm, options.gradientClipNorm ?? 1);
+      assert.equal(resumed.training.gradientNormByEpoch.length, 2);
+      assert.deepEqual(resumed.training.gradientNormByEpoch, uninterrupted.training.gradientNormByEpoch);
+      assert.deepEqual(resumed.training.clippedStepsByEpoch, uninterrupted.training.clippedStepsByEpoch);
+    }
     assert.equal(resumed.training.resumedFromEpoch, 1);
     assert.equal(resumed.training.completedEpochs, 2);
     assert.equal(resumed.training.checkpointingEnabled, true);

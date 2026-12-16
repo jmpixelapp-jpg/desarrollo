@@ -30,9 +30,9 @@ export interface IndependentHumanMemoryGoldRecord {
   };
   readonly language:string;
   readonly variant:string;
-  readonly query:{readonly text:string;readonly sequenceIndex:number};
+  readonly query:{readonly text:string;readonly sequenceIndex:number;readonly sourceSequenceIndex?:number;readonly sequenceOffset?:number};
   readonly candidates:readonly {
-    readonly id:string;readonly text:string;readonly sequenceIndex:number;
+    readonly id:string;readonly text:string;readonly sequenceIndex:number;readonly sequenceOffset?:number;
     readonly sourceWorkId:string;readonly sourceSplit:"test";
   }[];
   readonly annotations:readonly IndependentHumanMemoryAnnotation[];
@@ -101,7 +101,9 @@ export function evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(
       p.licenseId==="project-created-internal"&&p.rightsVerified===true&&p.split==="test"&&p.purpose==="evaluation",
       "El gold de memoria requiere procedencia original interna, derechos verificados y partición test/evaluation.");
     invariant(canonical(record.language)&&canonical(record.variant)&&canonical(record.query?.text)&&
-      Number.isSafeInteger(record.query.sequenceIndex)&&record.query.sequenceIndex>0,
+      Number.isSafeInteger(record.query.sequenceIndex)&&record.query.sequenceIndex>0&&
+      (record.query.sourceSequenceIndex===undefined||(Number.isSafeInteger(record.query.sourceSequenceIndex)&&record.query.sourceSequenceIndex>=0&&record.query.sequenceIndex===record.query.sourceSequenceIndex+1))&&
+      (record.query.sequenceOffset===undefined||(Number.isSafeInteger(record.query.sequenceOffset)&&record.query.sequenceOffset>=0)),
       "Consulta gold de memoria inválida.");
     const normalizedQuery=record.query.text.normalize("NFKC").replace(/\s+/gu," ").trim().toLocaleLowerCase(record.language);
     const queryIdentity=JSON.stringify([record.language,record.variant,p.workId,normalizedQuery]);
@@ -121,9 +123,13 @@ export function evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(
     invariant(Array.isArray(candidates)&&candidates.length>=2&&
       candidates.every((candidate:IndependentHumanMemoryGoldRecord["candidates"][number])=>canonical(candidate.id)&&candidate.id!==NO_ANSWER&&canonical(candidate.text)&&
         Number.isSafeInteger(candidate.sequenceIndex)&&candidate.sequenceIndex>=0&&
-        candidate.sequenceIndex<record.query.sequenceIndex&&candidate.sourceWorkId===p.workId&&candidate.sourceSplit==="test")&&
+        (candidate.sequenceOffset===undefined||(Number.isSafeInteger(candidate.sequenceOffset)&&candidate.sequenceOffset>=0))&&
+        (candidate.sequenceIndex<(record.query.sourceSequenceIndex??record.query.sequenceIndex)||
+          (candidate.sequenceIndex===(record.query.sourceSequenceIndex??record.query.sequenceIndex)&&
+            candidate.sequenceOffset!==undefined&&record.query.sequenceOffset!==undefined&&candidate.sequenceOffset<record.query.sequenceOffset))&&
+        candidate.sourceWorkId===p.workId&&candidate.sourceSplit==="test")&&
       new Set(candidates.map((candidate:IndependentHumanMemoryGoldRecord["candidates"][number])=>candidate.id)).size===candidates.length&&
-      new Set(candidates.map((candidate:IndependentHumanMemoryGoldRecord["candidates"][number])=>candidate.sequenceIndex)).size===candidates.length&&
+      new Set(candidates.map((candidate:IndependentHumanMemoryGoldRecord["candidates"][number])=>JSON.stringify([candidate.sequenceIndex,candidate.sequenceOffset??null]))).size===candidates.length&&
       new Set(candidates.map((candidate:IndependentHumanMemoryGoldRecord["candidates"][number])=>candidate.text.normalize("NFKC").replace(/\s+/gu," ").trim().toLocaleLowerCase(record.language))).size===candidates.length,
       "Los candidatos gold deben ser fragmentos previos, únicos y de la misma obra/partición.");
     invariant(Array.isArray(record.annotations)&&record.annotations.length===2,
@@ -163,7 +169,15 @@ export function evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(
   let exact=0,answerable=0,noAnswer=0,answerableFound=0,noAnswerFound=0,top1=0,rr=0;
   for(const {record,decision} of accepted){
     const result=retriever.retrieve(encoder,record.query.text,
-      record.candidates.map(candidate=>({id:candidate.id,text:candidate.text})),record.language,record.variant);
+      record.candidates.map(candidate=>({
+        id:candidate.id,text:candidate.text,sourceWorkId:candidate.sourceWorkId,
+        sourceSplit:candidate.sourceSplit,sequenceIndex:candidate.sequenceIndex,
+        ...(candidate.sequenceOffset===undefined?{}:{sequenceOffset:candidate.sequenceOffset})
+      })),record.language,record.variant,{
+        workId:record.provenance.workId,split:record.provenance.split,
+        sequenceIndex:record.query.sourceSequenceIndex??record.query.sequenceIndex,
+        ...(record.query.sequenceOffset===undefined?{}:{sequenceOffset:record.query.sequenceOffset})
+      });
     const isAnswerable=decision!==NO_ANSWER;
     const locale=byLocale.get(record.language+"/"+record.variant)!;
     locale.evaluated+=1;

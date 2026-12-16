@@ -2,6 +2,13 @@ import { NarrativeNeuralSequenceEngine } from "./narrative-neural-sequence-engin
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
 type NarrativeNeuralMemoryPairExample={readonly text:string;readonly language:string;readonly variant:string;readonly answer:boolean};
 
+export interface NarrativeNeuralJointMemoryQueryPosition {
+  readonly workId:string;
+  readonly split:"train"|"calibration"|"test";
+  readonly sequenceIndex:number;
+  readonly sequenceOffset?:number;
+}
+
 export interface NarrativeNeuralJointMemoryRecord {
   readonly queryId:string; readonly sourceId:string; readonly workId:string;
   readonly language:string; readonly variant:string; readonly continuityId:string;
@@ -10,8 +17,8 @@ export interface NarrativeNeuralJointMemoryRecord {
   readonly rightsVerified?:boolean; readonly rightsEvidenceUrl?:string; readonly licenseId?:string;
   readonly annotation:{readonly status:"weak-label"|"synthetic-fixture"|"human-adjudicated";readonly ruleId?:string;readonly reviewerReferences?:readonly string[]};
   readonly fragments:readonly {readonly fragmentId:string;readonly text:string;readonly sequenceIndex:number;
-    readonly candidate:boolean;readonly evidenceId:string;readonly answer:boolean;readonly sourceWorkId?:string;readonly sourceSplit?:"train"|"calibration"|"test"}[];
-  readonly query:{readonly text:string;readonly sequenceIndex:number};
+    readonly candidate:boolean;readonly evidenceId:string;readonly answer:boolean;readonly sequenceOffset?:number;readonly sourceWorkId?:string;readonly sourceSplit?:"train"|"calibration"|"test"}[];
+  readonly query:{readonly text:string;readonly sequenceIndex:number;readonly sourceSequenceIndex?:number;readonly sequenceOffset?:number};
 }
 type NarrativeNeuralMemoryFragment=NarrativeNeuralJointMemoryRecord["fragments"][number];
 export interface NarrativeNeuralJointMemoryConfig {
@@ -49,16 +56,35 @@ export class NarrativeNeuralJointMemoryRetriever {
   retrieve(
     encoder:NarrativeNeuralSequenceEngine,
     query:string,
-    candidates:readonly {readonly id:string;readonly text:string}[],
+    candidates:readonly {readonly id:string;readonly text:string;readonly sourceWorkId:string;
+      readonly sourceSplit:"train"|"calibration"|"test";readonly sequenceIndex:number;readonly sequenceOffset?:number}[],
     language:string,
-    variant:string
+    variant:string,
+    queryPosition:NarrativeNeuralJointMemoryQueryPosition
   ):Readonly<{ranked:readonly {id:string;score:number}[];answerable:boolean;abstained:boolean;selectedId:string|null}>{
     invariant(encoder.encoderModelVersion===this.#artifact.encoderModelVersion,
       "El recuperador y el codificador deben compartir la misma versión neuronal.");
+    invariant(typeof language==="string"&&language.trim().length>0&&
+      typeof variant==="string"&&variant.trim().length>0,
+      "El idioma y la variante de la consulta de memoria deben estar definidos.");
+    invariant(queryPosition&&typeof queryPosition.workId==="string"&&queryPosition.workId.trim().length>0&&
+      ["train","calibration","test"].includes(queryPosition.split)&&
+      Number.isSafeInteger(queryPosition.sequenceIndex)&&queryPosition.sequenceIndex>=0&&
+      (queryPosition.sequenceOffset===undefined||
+        (Number.isSafeInteger(queryPosition.sequenceOffset)&&queryPosition.sequenceOffset>=0)),
+      "La posición cronológica de la consulta de memoria es inválida.");
     invariant(typeof query==="string"&&query.trim().length>0&&Array.isArray(candidates)&&candidates.length>0&&
-      candidates.every(item=>typeof item.id==="string"&&item.id.length>0&&typeof item.text==="string"&&item.text.trim().length>0)&&
-      new Set(candidates.map(item=>item.id)).size===candidates.length,
-      "Consulta o candidatos de memoria inválidos.");
+      Array.from({length:candidates.length},(_,index)=>Object.hasOwn(candidates,index)).every(Boolean)&&
+      candidates.every(item=>typeof item.id==="string"&&item.id.trim().length>0&&typeof item.text==="string"&&item.text.trim().length>0&&
+        item.sourceWorkId===queryPosition.workId&&item.sourceSplit===queryPosition.split&&
+        Number.isSafeInteger(item.sequenceIndex)&&item.sequenceIndex>=0&&
+        (item.sequenceOffset===undefined||(Number.isSafeInteger(item.sequenceOffset)&&item.sequenceOffset>=0))&&
+        (item.sequenceIndex<queryPosition.sequenceIndex||
+          (item.sequenceIndex===queryPosition.sequenceIndex&&item.sequenceOffset!==undefined&&
+            queryPosition.sequenceOffset!==undefined&&item.sequenceOffset<queryPosition.sequenceOffset)))&&
+      new Set(candidates.map(item=>item.id)).size===candidates.length&&
+      new Set(candidates.map(item=>JSON.stringify([item.sequenceIndex,item.sequenceOffset??null]))).size===candidates.length,
+      "Los candidatos de memoria deben ser evidencia única, de la misma obra y partición, y estrictamente anterior a la consulta.");
     const ranked=candidates.map(candidate=>{
       const state=encoder.advanceMemory(pairText(candidate.text,query),language,variant);
       return Object.freeze({id:candidate.id,score:this.score(state.hiddenState)});
@@ -113,8 +139,9 @@ export function loadNarrativeNeuralJointMemory(
   retrievalArtifact:NarrativeNeuralJointMemoryArtifact
 ):Readonly<{encoder:NarrativeNeuralSequenceEngine;retrieval:NarrativeNeuralJointMemoryRetriever}>{
   const encoder=NarrativeNeuralSequenceEngine.fromArtifact(encoderArtifact);
-  invariant(encoder.classificationHeadsCompatible===false,
-    "El codificador de memoria debe declarar sus cabezas de clasificación invalidadas.");
+  invariant(encoder.classificationHeadsCompatible===false||
+    encoder.exportArtifact().training.headRetraining?.encoderFrozen===true,
+    "El codificador de memoria debe declarar las cabezas invalidadas o demostrar su reentrenamiento con encoder congelado.");
   invariant(retrievalArtifact.encoderModelVersion===encoder.encoderModelVersion,
     "El recuperador y el codificador pertenecen a versiones neuronales distintas.");
   invariant(retrievalArtifact.weights.length===encoderArtifact.hiddenSize,
@@ -149,6 +176,8 @@ export function trainNarrativeNeuralJointMemory(
       typeof record.language==="string"&&typeof record.variant==="string"&&
       typeof record.query?.text==="string"&&record.query.text.trim().length>0&&
       Number.isSafeInteger(record.query.sequenceIndex)&&record.query.sequenceIndex>0&&
+      (record.query.sourceSequenceIndex===undefined||(Number.isSafeInteger(record.query.sourceSequenceIndex)&&record.query.sourceSequenceIndex>=0&&record.query.sequenceIndex===record.query.sourceSequenceIndex+1))&&
+      (record.query.sequenceOffset===undefined||(Number.isSafeInteger(record.query.sequenceOffset)&&record.query.sequenceOffset>=0))&&
       Array.isArray(record.fragments)&&record.fragments.length>=2,
       "Consulta de memoria inválida.");
     const allowedVariants=TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[record.language as keyof typeof TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE];
@@ -181,6 +210,7 @@ export function trainNarrativeNeuralJointMemory(
     invariant(record.fragments.every((fragment:NarrativeNeuralMemoryFragment)=>typeof fragment.fragmentId==="string"&&fragment.fragmentId.length>0&&
       typeof fragment.text==="string"&&fragment.text.trim().length>0&&typeof fragment.sequenceIndex==="number"&&
       Number.isSafeInteger(fragment.sequenceIndex)&&fragment.sequenceIndex>=0&&
+      (fragment.sequenceOffset===undefined||(Number.isSafeInteger(fragment.sequenceOffset)&&fragment.sequenceOffset>=0))&&
       typeof fragment.answer==="boolean"&&fragment.candidate===true&&typeof fragment.evidenceId==="string"&&fragment.evidenceId.length>0&&
       (fragment.sourceWorkId===undefined||(typeof fragment.sourceWorkId==="string"&&fragment.sourceWorkId.length>0))&&
       (fragment.sourceSplit===undefined||fragment.sourceSplit===record.split))&&
@@ -190,8 +220,12 @@ export function trainNarrativeNeuralJointMemory(
     for(const fragment of record.fragments){
       const sourceWorkId=fragment.sourceWorkId??record.workId;
       const sourceSplit=fragment.sourceSplit??record.split;
-      invariant(sourceWorkId!==record.workId||fragment.sequenceIndex<record.query.sequenceIndex,
-        "Los fragmentos de la misma obra deben ser anteriores a la consulta.");
+      const querySourceSequenceIndex=record.query.sourceSequenceIndex??record.query.sequenceIndex;
+      const precedesQuery=fragment.sequenceIndex<querySourceSequenceIndex||
+        (fragment.sequenceIndex===querySourceSequenceIndex&&fragment.sequenceOffset!==undefined&&
+          record.query.sequenceOffset!==undefined&&fragment.sequenceOffset<record.query.sequenceOffset);
+      invariant(sourceWorkId!==record.workId||precedesQuery,
+        "Los fragmentos de la misma obra deben ser anteriores a la consulta según índice y offset de origen.");
       const knownSourceSplit=workSplits.get(sourceWorkId);
       invariant(!knownSourceSplit||knownSourceSplit===sourceSplit,"Fuga de obra en fragmento candidato: "+sourceWorkId);
       workSplits.set(sourceWorkId,sourceSplit);

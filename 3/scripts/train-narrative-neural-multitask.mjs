@@ -42,7 +42,7 @@ const training=examples.filter(x=>x.provenance.split==="train");
 const calibration=examples.filter(x=>x.provenance.split==="calibration");
 const evaluation=examples.filter(x=>x.provenance.split==="test");
 const tasks=["character","memory","event","dialogue","reference","temporal","causal","coherence"];
-const weakEvidenceAugmentation=augmentTrainingExamplesWithWeakEvidenceWindows(training,{windowChars:480,stride:240,maxWindowsPerExample:2,signalDetector:hasNarrativeWeakSignal});
+const weakEvidenceAugmentation=augmentTrainingExamplesWithWeakEvidenceWindows(training,{windowChars:160,stride:80,maxWindowsPerExample:2,signalDetector:hasNarrativeWeakSignal});
 const trainingForModel=weakEvidenceAugmentation.examples;
 const sumCounts = counts => Object.values(counts).reduce((sum,count)=>sum+count,0);
 if (trainingForModel.length !== training.length + weakEvidenceAugmentation.addedExamples) {
@@ -251,7 +251,7 @@ const memoryTrainingPositiveQueries=memoryTrainRecords.filter(record=>record.ans
 const memoryTrainingUnanswerableQueries=memoryTrainRecords.filter(record=>!record.answerable).length;
 const memoryTrainingPairExamples=memoryTrainRecords.reduce((sum,record)=>sum+record.fragments.length,0);
 const memoryTrainingConfig=Object.freeze({
-  epochs:8,retrievalLearningRate:0.005,encoderLearningRate:0.0003,gradientClipNorm:5,bpttTokens:256,seed:301214,
+  epochs:8,retrievalLearningRate:0.005,encoderLearningRate:0.0001,gradientClipNorm:5,bpttTokens:256,seed:301214,
   labelSource:"project-original-weak-lexical-anchor",
   queryUnit:"ordered-paragraph-or-dialogue-turn",
   thresholdCalibration:"query-level-positive-f2-negative-f1",
@@ -270,7 +270,173 @@ if(memoryTrainRecords.length>=2&&memoryTrainingPositiveQueries>0&&
       bpttTokens:memoryTrainingConfig.bpttTokens,allowWeakLabels:true}
   });
 }
+let memoryClassificationRefresh=null;
+let memoryClassificationEngine=null;
+let memoryClassificationTest=null;
+let memoryClassificationCalibration=null;
+let memoryHeadTrainingExamples=null;
+if(memoryTraining){
+  // The generic memory label stream has only ten positive examples in this
+  // DATA-77 split. Replace that head's supervision with train-only query /
+  // candidate evidence pairs generated from the same original works.
+  const sourceByWork=new Map(projectExamples.filter(example=>example.provenance.origin==="project-original")
+    .map(example=>[example.provenance.workId,example]));
+  const buildMemoryPairHeadExamples=(records,split,purpose)=>records.flatMap(record=>{
+    // A single example must never merge candidate text from one work with a
+    // query from another: retain same-work evidence pairs only.
+    const sameWorkFragments=record.fragments.filter(fragment=>(fragment.sourceWorkId??record.workId)===record.workId);
+    return sameWorkFragments.map(fragment=>{
+      const sourceWorkId=fragment.sourceWorkId??record.workId;
+      const source=sourceByWork.get(sourceWorkId);
+      if(!source)throw new Error("No existe procedencia original para memoria "+split+": "+sourceWorkId);
+      return {
+        id:"memory-pair-head:"+split+":"+record.queryId+":"+fragment.fragmentId,
+        task:"memory",
+        text:fragment.text+" [QUERY] "+record.query.text,
+        label:fragment.answer?"signal-present":"signal-absent",
+        language:record.language,variant:record.variant,
+        provenance:{
+          origin:"project-original",sourceId:source.provenance.sourceId,workId:sourceWorkId,
+          release:source.provenance.release,licenseId:source.provenance.licenseId,
+          rightsVerified:source.provenance.rightsVerified,rightsEvidenceUrl:source.provenance.rightsEvidenceUrl,
+          purpose,split
+        }
+      };
+    });
+  });
+  const memoryPairHeadExamples=buildMemoryPairHeadExamples(memoryTrainRecords,"train","training");
+  const memoryPairCalibrationExamples=buildMemoryPairHeadExamples(
+    memoryDataset.records.filter(record=>record.split==="calibration"),"calibration","calibration");
+  const memoryPairTestExamples=buildMemoryPairHeadExamples(
+    memoryDataset.records.filter(record=>record.split==="test"),"test","evaluation");
+  for(const [name,rows] of [["train",memoryPairHeadExamples],["calibration",memoryPairCalibrationExamples],["test",memoryPairTestExamples]]){
+    if(!rows.some(example=>example.label==="signal-present")||!rows.some(example=>example.label==="signal-absent")){
+      throw new Error("La memoria necesita pares positivos y negativos originales en "+name+".");
+    }
+  }
+  memoryHeadTrainingExamples=[
+    ...trainingForModel.filter(example=>example.task!=="memory"),
+    ...memoryPairHeadExamples
+  ];
+  const memoryPairLabelCounts=memoryPairHeadExamples.reduce((counts,example)=>{
+    const key=example.task+":"+example.label;counts[key]=(counts[key]??0)+1;return counts;
+  },{});
+  const calibrationForHeadRefresh=[
+    ...calibrationSupported.filter(example=>example.task!=="memory"),
+    ...memoryPairCalibrationExamples
+  ];
+  const testForHeadRefresh=[
+    ...evaluationSupported.filter(example=>example.task!=="memory"),
+    ...memoryPairTestExamples
+  ];
+  // Keep the retrieval encoder isolated from the eight-head classifier encoder.
+  // Joint retrieval BPTT updates memoryTraining.encoder; reusing it for classification
+  // silently changes all seven frozen heads' representations. Refresh memory on the
+  // original classifier encoder so seven task predictions remain byte-for-byte stable.
+  const baselineHeadRefreshTest=engine.evaluate(testForHeadRefresh,"test");
+  const memoryClassWeightCandidates=[];
+  for(const exponent of [0.5,0.75,1.0]){
+    const refreshed=engine.retrainClassificationHeads(memoryHeadTrainingExamples,{
+      epochs:12,learningRate:0.02,gradientClipNorm:5,seed:301215,resetTasks:["memory"],
+      skipTasks:["character","event","dialogue","reference","temporal","causal","coherence"],
+      epochsByTask:{memory:12},learningRateByTask:{memory:0.02},
+      classLossWeightExponentByTask:{memory:exponent}
+    });
+    const calibrated=refreshed.engine.calibrateDecisionThresholds(
+      calibrationForHeadRefresh,memoryHeadTrainingExamples,["memory"]
+    );
+    const calibrationMetrics=calibrated.evaluate(calibrationForHeadRefresh,"calibration");
+    const calibrationScore=scoreNarrativeNeuralCalibration(calibrationMetrics);
+    memoryClassWeightCandidates.push({exponent,refreshed,engine:calibrated,calibrationMetrics,calibrationScore});
+  }
+  const selectedMemoryClassWeight=memoryClassWeightCandidates.reduce((best,candidate)=>
+    !best||compareNarrativeNeuralCalibrationScores(candidate.calibrationScore,best.calibrationScore)>0
+      ?candidate:best,undefined);
+  if(!selectedMemoryClassWeight)throw new Error("No se pudo seleccionar el peso de clase de memoria con calibration.");
+  const refreshed=selectedMemoryClassWeight.refreshed;
+  memoryClassificationEngine=selectedMemoryClassWeight.engine;
+  memoryClassificationCalibration=selectedMemoryClassWeight.calibrationMetrics;
+  memoryClassificationTest=memoryClassificationEngine.evaluate(testForHeadRefresh,"test");
+  const nonMemoryTasks=tasks.filter(task=>task!=="memory");
+  let nonMemoryPredictionParityExamples=0;
+  for(const example of testForHeadRefresh){
+    if(example.task==="memory")continue;
+    const before=engine.predict(example.task,example.text);
+    const after=memoryClassificationEngine.predict(example.task,example.text);
+    if(JSON.stringify(before)!==JSON.stringify(after)){
+      throw new Error("La actualización de memoria alteró una predicción individual de "+example.task+".");
+    }
+    nonMemoryPredictionParityExamples++;
+  }
+  if(nonMemoryPredictionParityExamples<=0){
+    throw new Error("No existen predicciones individuales para verificar la paridad de las siete tareas.");
+  }
+  if(memoryClassificationEngine.encoderModelVersion!==engine.encoderModelVersion||
+      nonMemoryTasks.some(task=>
+        memoryClassificationTest.byTask[task].accuracy!==baselineHeadRefreshTest.byTask[task].accuracy||
+        memoryClassificationTest.byTask[task].macroF1!==baselineHeadRefreshTest.byTask[task].macroF1||
+        memoryClassificationTest.byTask[task].balancedAccuracy!==baselineHeadRefreshTest.byTask[task].balancedAccuracy||
+        (memoryClassificationTest.byTask[task].byLabel["signal-present"]?.recall??0)!==
+          (baselineHeadRefreshTest.byTask[task].byLabel["signal-present"]?.recall??0))){
+    throw new Error("El refresco de memoria alteró el encoder o las métricas de una tarea no objetivo.");
+  }
+  if(memoryTraining.encoder.encoderModelVersion===memoryClassificationEngine.encoderModelVersion){
+    throw new Error("La recuperación y el clasificador deben conservar encoders independientes.");
+  }
+  memoryClassificationRefresh=Object.freeze({
+    status:"completed",encoderFrozen:refreshed.report.encoderFrozen,
+    classificationEncoderUnchanged:true,retrievalEncoderIsolated:true,
+    nonMemoryPredictionParity:true,nonMemoryPredictionParityExamples,
+    classificationEncoderModelVersion:memoryClassificationEngine.encoderModelVersion,
+    retrievalEncoderModelVersion:memoryTraining.encoder.encoderModelVersion,
+    training:refreshed.report,
+    classLossWeightSelection:Object.freeze({
+      split:"calibration-only",
+      candidates:memoryClassWeightCandidates.map(candidate=>({
+        exponent:candidate.exponent,
+        macroTaskPositiveF2:candidate.calibrationScore.macroTaskPositiveF2,
+        macroTaskPositiveRecall:candidate.calibrationScore.macroTaskPositiveRecall,
+        macroTaskBalancedAccuracy:candidate.calibrationScore.macroTaskBalancedAccuracy,
+        memoryPositivePrecision:candidate.calibrationMetrics.byTask.memory.byLabel["signal-present"].precision,
+        memoryPositiveRecall:candidate.calibrationMetrics.byTask.memory.byLabel["signal-present"].recall,
+        memoryMacroF1:candidate.calibrationMetrics.byTask.memory.macroF1,
+        memoryBalancedAccuracy:candidate.calibrationMetrics.byTask.memory.balancedAccuracy
+      })),
+      selectedExponent:selectedMemoryClassWeight.exponent,
+      selectedArtifactExponent:memoryClassificationEngine.exportArtifact().training.classLossWeightExponentByTask.memory,
+      testUsedForSelection:false
+    }),
+    memoryPairTrainingExamples:memoryPairHeadExamples.length,
+    memoryPairCalibrationExamples:memoryPairCalibrationExamples.length,
+    memoryPairTestExamples:memoryPairTestExamples.length,
+    memoryPairCrossWorkPairsExcluded:memoryTrainingPairExamples-memoryPairHeadExamples.length,
+    memoryPairLabelCounts,
+    memoryPairLanguageVariants:[...new Set(memoryPairHeadExamples.map(example=>example.language+"/"+example.variant))].sort(),
+    memoryPairLanguageCount:new Set(memoryPairHeadExamples.map(example=>example.language)).size,
+    memoryPairVariantCount:new Set(memoryPairHeadExamples.map(example=>example.language+"/"+example.variant)).size,
+    memoryHeadSupervision:"project-original-train-same-work-query-candidate-pairs",
+    memoryPairSameWorkOnly:true,
+    thresholdsCalibratedOn:"calibration-only",
+    thresholdsCalibratedTasks:["memory"],
+    calibrationByTask:memoryClassificationCalibration.byTask,
+    calibrationScore:scoreNarrativeNeuralCalibration(memoryClassificationCalibration),
+    calibrationMetricsAreInSample:true,
+    testUsedForTraining:false,testUsedForThresholdSelection:false,
+    baselineTestByTask:baselineHeadRefreshTest.byTask,
+    refreshedTestByTask:memoryClassificationTest.byTask,
+    pairedDeltaByTask:Object.fromEntries(tasks.map(task=>[task,{
+      accuracy:memoryClassificationTest.byTask[task].accuracy-baselineHeadRefreshTest.byTask[task].accuracy,
+      macroF1:memoryClassificationTest.byTask[task].macroF1-baselineHeadRefreshTest.byTask[task].macroF1,
+      balancedAccuracy:memoryClassificationTest.byTask[task].balancedAccuracy-baselineHeadRefreshTest.byTask[task].balancedAccuracy,
+      positiveRecall:(memoryClassificationTest.byTask[task].byLabel["signal-present"]?.recall??0)-
+        (baselineHeadRefreshTest.byTask[task].byLabel["signal-present"]?.recall??0)
+    }]))
+  });
+}
+// The retrieval artifact must stay paired with its jointly adapted encoder. The
+// separately refreshed classification checkpoint retains the original classifier encoder.
 const memoryEncoderArtifact=memoryTraining?.encoder.exportArtifact()??null;
+const memoryClassifierArtifact=memoryClassificationEngine?.exportArtifact()??null;
 const memoryRetrievalArtifact=memoryTraining?.retrieval.exportArtifact()??null;
 let memoryRuntimeArtifactCompatible=false;
 if(memoryEncoderArtifact&&memoryRetrievalArtifact){
@@ -294,6 +460,7 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
   initialEncoderModelVersion:memoryTraining.report.initialEncoderModelVersion,
   updatedEncoderModelVersion:memoryTraining.report.updatedEncoderModelVersion,
   classificationHeads:memoryTraining.report.classificationHeads,
+  classificationHeadRefresh:memoryClassificationRefresh,
   initialRetrievalTrainingLoss:memoryTraining.report.initialRetrievalTrainingLoss,
   finalRetrievalTrainingLoss:memoryTraining.report.finalRetrievalTrainingLoss,
   encoderUpdate:memoryTraining.report.encoderUpdate,
@@ -307,7 +474,7 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
   test:memoryTraining.report.test,
   pairedTestDelta:memoryTraining.report.pairedTestDelta
 }):Object.freeze({
-  ...memoryDataset.report,status:"not-applicable-insufficient-positive-train-memory-queries",runtimeArtifactCompatibility:false,
+  ...memoryDataset.report,status:"not-applicable-insufficient-positive-train-memory-queries",runtimeArtifactCompatibility:false,classificationHeadRefresh:{status:"not-run-insufficient-memory-training"},
   trainingPositiveQueries:memoryTrainingPositiveQueries,
   trainingUnanswerableQueries:memoryTrainingUnanswerableQueries,
   trainingPairExamples:memoryTrainingPairExamples,
@@ -565,9 +732,14 @@ await writeFile(reportPath,JSON.stringify(report,null,2)+"\n",{mode:externalExam
 if(memoryEncoderArtifact&&memoryRetrievalArtifact){
   const memoryEncoderPath=join(outputDir,"comprension30-neural-memory-encoder.json");
   const memoryRetrievalPath=join(outputDir,"comprension30-neural-memory-retriever.json");
+  const memoryClassifierPath=join(outputDir,"comprension30-neural-memory-classifier.json");
   await writeFile(memoryEncoderPath,JSON.stringify(memoryEncoderArtifact,null,2)+"\n",{mode:privateArtifacts?0o600:0o644});
   await writeFile(memoryRetrievalPath,JSON.stringify(memoryRetrievalArtifact,null,2)+"\n",{mode:privateArtifacts?0o600:0o644});
-  if(privateArtifacts){await chmod(memoryEncoderPath,0o600);await chmod(memoryRetrievalPath,0o600);}
+  if(memoryClassifierArtifact)await writeFile(memoryClassifierPath,JSON.stringify(memoryClassifierArtifact,null,2)+"\n",{mode:privateArtifacts?0o600:0o644});
+  if(privateArtifacts){
+    await chmod(memoryEncoderPath,0o600);await chmod(memoryRetrievalPath,0o600);
+    if(memoryClassifierArtifact)await chmod(memoryClassifierPath,0o600);
+  }
 }
 if(privateArtifacts){await chmod(modelPath,0o600);await chmod(reportPath,0o600);await chmod(outputDir,0o700);}
 console.log(JSON.stringify({

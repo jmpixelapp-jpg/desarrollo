@@ -741,3 +741,176 @@ test("clips the complete BPTT gradient by one global norm and reports unclipped 
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,gradientClipNorm:1001
   }),/gradientClipNorm/u);
 });
+
+
+test("re-trains all eight classification heads after recurrent memory adaptation while freezing the encoder",()=>{
+  const base=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:8821
+  });
+  const adapted=base.trainMemoryPairAdapter([
+    {text:"Mara guarda la llave de bronce en el cajón.",language:"es",variant:"es-ES",answer:true},
+    {text:"El barco cruza el océano durante la noche.",language:"es",variant:"es-ES",answer:false}
+  ],{epochs:1,bpttTokens:16,seed:8822});
+  assert.equal(adapted.engine.classificationHeadsCompatible,false);
+  assert.throws(()=>adapted.engine.predict("memory","Mara recuerda la llave."),/deben reentrenarse/u);
+  const refreshed=adapted.engine.retrainClassificationHeads(train,{
+    allowSyntheticTestData:true,epochs:3,learningRate:0.02,seed:8823
+  });
+  assert.equal(refreshed.engine.classificationHeadsCompatible,true);
+  assert.equal(refreshed.engine.encoderModelVersion,adapted.engine.encoderModelVersion,
+    "Classifier refresh must not change the recurrent encoder identity.");
+  assert.notEqual(refreshed.engine.memoryModelVersion,adapted.engine.memoryModelVersion,
+    "The full checkpoint identity must still include refreshed classification heads.");
+  assert.equal(refreshed.report.encoderFrozen,true);
+  assert.equal(refreshed.report.warmStartedHeads,8);
+  assert.equal(refreshed.report.examples,train.length);
+  assert.equal(Object.keys(refreshed.report.taskCounts).length,8);
+  assert.ok(refreshed.report.finalLoss<refreshed.report.initialLoss);
+  assert.ok(refreshed.engine.predict("memory","Mara recuerda la llave de bronce.").alternatives.length>=2);
+  assert.equal(refreshed.engine.exportArtifact().decisionThresholds,undefined);
+  assert.ok(refreshed.engine.exportArtifact().training.headRetraining);
+  const memoryReset=adapted.engine.retrainClassificationHeads(train,{
+    allowSyntheticTestData:true,epochs:2,learningRate:0.02,seed:8824,resetTasks:["memory"],epochsByTask:{memory:1}
+  });
+  assert.equal(memoryReset.report.warmStartedHeads,7);
+  assert.equal(memoryReset.report.epochsByTask.memory,1);
+  assert.equal(memoryReset.report.epochsByTask.character,2);
+  assert.deepEqual(memoryReset.report.reinitializedTasks,["memory"]);
+});
+test("classification-head refresh applies and records calibration-selected per-task class weighting",()=>{
+  const base=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:8891
+  });
+  const adapted=base.trainMemoryPairAdapter([
+    {text:"Mara guarda la llave de bronce.",language:"es",variant:"es-ES",answer:true},
+    {text:"El barco cruza el océano.",language:"es",variant:"es-ES",answer:false}
+  ],{epochs:1,bpttTokens:16,seed:8892});
+  const refreshed=adapted.engine.retrainClassificationHeads(train,{
+    allowSyntheticTestData:true,epochs:2,seed:8893,resetTasks:["memory"],
+    skipTasks:["character","event","dialogue","reference","temporal","causal","coherence"],
+    classLossWeightExponentByTask:{memory:1.25}
+  });
+  const artifact=refreshed.engine.exportArtifact();
+  assert.equal(artifact.training.classLossWeightExponentByTask.memory,1.25);
+  assert.equal(refreshed.report.skippedTasks.length,7);
+  assert.equal(refreshed.report.epochsByTask.memory,2);
+  assert.equal(refreshed.engine.encoderModelVersion,adapted.engine.encoderModelVersion);
+  assert.throws(()=>adapted.engine.retrainClassificationHeads(train,{
+    allowSyntheticTestData:true,epochs:1,resetTasks:["memory"],
+    classLossWeightExponentByTask:{memory:2.01}
+  }),/classLossWeightExponentByTask/u);
+  assert.throws(()=>adapted.engine.retrainClassificationHeads(train,{
+    allowSyntheticTestData:true,epochs:1,resetTasks:["memory"],
+    classLossWeightExponentByTask:{unknown:0.75}
+  }),/classLossWeightExponentByTask/u);
+});
+test("task-scoped calibration preserves every non-target decision threshold",()=>{
+  const trained=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:8871
+  });
+  const thresholds=Object.fromEntries(NARRATIVE_NEURAL_SEQUENCE_TASKS.map((task,index)=>[task,0.11+index*0.07]));
+  const configured=NarrativeNeuralSequenceEngine.fromArtifact({
+    ...trained.exportArtifact(),decisionThresholds:thresholds
+  });
+  const calibration=[
+    example("memory-threshold-cal-a","memory","class-a","calibration","memory-cal-work-a"),
+    example("memory-threshold-cal-b","memory","class-b","calibration","memory-cal-work-b")
+  ];
+  const calibrated=configured.calibrateDecisionThresholds(calibration.map(item=>({
+    ...item,provenance:{...item.provenance,origin:"project-original"}
+  })),undefined,["memory"]);
+  const after=calibrated.exportArtifact().decisionThresholds;
+  for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
+    if(task!=="memory")assert.equal(after[task],thresholds[task],task+" threshold must remain unchanged");
+  }
+});
+
+test("classification-head refresh can preserve seven heads exactly while training memory only",()=>{
+  const base=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:8861
+  });
+  const adapted=base.trainMemoryPairAdapter([
+    {text:"Mara guarda la llave de bronce.",language:"es",variant:"es-ES",answer:true},
+    {text:"El barco cruza el océano.",language:"es",variant:"es-ES",answer:false}
+  ],{epochs:1,bpttTokens:16,seed:8862});
+  const before=adapted.engine.exportArtifact().heads;
+  const refreshed=adapted.engine.retrainClassificationHeads(train,{
+    allowSyntheticTestData:true,epochs:2,seed:8863,resetTasks:["memory"],
+    skipTasks:["character","event","dialogue","reference","temporal","causal","coherence"],
+    epochsByTask:{memory:2}
+  });
+  const after=refreshed.engine.exportArtifact().heads;
+  for(const task of ["character","event","dialogue","reference","temporal","causal","coherence"]){
+    assert.deepEqual(after[task],before[task],task+" head must remain unchanged");
+    assert.equal(refreshed.report.epochsByTask[task],0);
+  }
+  assert.equal(refreshed.report.skippedTasks.length,7);
+  assert.equal(refreshed.report.epochsByTask.memory,2);
+  assert.deepEqual(refreshed.report.reinitializedTasks,["memory"]);
+  assert.equal(refreshed.engine.classificationHeadsCompatible,true);
+});
+
+test("classification-head refresh records every newly admitted training work",()=>{
+  const base=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:8841
+  });
+  const adapted=base.trainMemoryPairAdapter([
+    {text:"Mara guarda la llave de bronce.",language:"es",variant:"es-ES",answer:true},
+    {text:"El barco cruza el océano.",language:"es",variant:"es-ES",answer:false}
+  ],{epochs:1,bpttTokens:16,seed:8842});
+  const before=adapted.engine.exportArtifact().trainingWorkHashes.length;
+  const extraWorks=train.map(example=>({...example,provenance:{...example.provenance,workId:"refresh-only-"+example.task}}));
+  const refreshed=adapted.engine.retrainClassificationHeads(extraWorks,{allowSyntheticTestData:true,epochs:1,seed:8843});
+  assert.equal(refreshed.engine.exportArtifact().trainingWorkHashes.length,before+8);
+});
+test("classification-head refresh refuses a language variant absent from the frozen encoder",()=>{
+  const base=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:8851
+  });
+  const adapted=base.trainMemoryPairAdapter([
+    {text:"Mara guarda la llave de bronce.",language:"es",variant:"es-ES",answer:true},
+    {text:"El barco cruza el océano.",language:"es",variant:"es-ES",answer:false}
+  ],{epochs:1,bpttTokens:16,seed:8852});
+  const unsupported=train.map(example=>({...example,variant:"es-MX"}));
+  assert.throws(()=>adapted.engine.retrainClassificationHeads(unsupported,{allowSyntheticTestData:true,epochs:1}),
+    /ausente del encoder/u);
+});
+test("classification-head refresh rejects calibration or test examples",()=>{
+  const base=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:8831
+  });
+  const adapted=base.trainMemoryPairAdapter([
+    {text:"Mara guarda la llave de bronce.",language:"es",variant:"es-ES",answer:true},
+    {text:"El barco cruza el océano.",language:"es",variant:"es-ES",answer:false}
+  ],{epochs:1,bpttTokens:16,seed:8832});
+  assert.throws(()=>adapted.engine.retrainClassificationHeads(
+    train.map(example=>({...example,provenance:{...example.provenance,split:"calibration",purpose:"calibration"}})),
+    {allowSyntheticTestData:true,epochs:1}
+  ),/Partición incorrecta|train/u);
+});
+
+
+test("preserves frozen non-memory decision thresholds when refreshing only the memory head",()=>{
+  const base=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:4481
+  });
+  const calibrationRows=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+    ...Array.from({length:6},(_,index)=>example("refresh-cal-"+task+"-absent-"+index,task,"class-a","calibration","refresh-cal-work-"+task+"-absent-"+index)),
+    ...Array.from({length:2},(_,index)=>example("refresh-cal-"+task+"-present-"+index,task,"class-b","calibration","refresh-cal-work-"+task+"-present-"+index))
+  ]).map(item=>({...item,provenance:{...item.provenance,origin:"project-original"}}));
+  const calibrated=base.calibrateDecisionThresholds(calibrationRows);
+  const before=calibrated.exportArtifact().decisionThresholds;
+  const refreshed=calibrated.retrainClassificationHeads(train,{
+    allowSyntheticTestData:true,epochs:1,learningRate:0.02,seed:4482,
+    resetTasks:["memory"],
+    skipTasks:["character","event","dialogue","reference","temporal","causal","coherence"]
+  }).engine.calibrateDecisionThresholds(calibrationRows,undefined,["memory"]);
+  const after=refreshed.exportArtifact().decisionThresholds;
+  for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS.filter(task=>task!=="memory")){
+    assert.equal(after[task],before[task],task+" conserva su umbral calibrado");
+    for(const item of holdout.filter(item=>item.task===task)){
+      assert.deepEqual(refreshed.predict(task,item.text),calibrated.predict(task,item.text),
+        task+" conserva sus predicciones individuales");
+    }
+  }
+});

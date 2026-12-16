@@ -164,3 +164,15 @@ test("reserves no-answer exclusively for abstention decisions",()=>{
     ...base,candidates:base.candidates.map((candidate,index)=>index===0?{...candidate,id:"no-answer"}:candidate)
   }]),/fragmentos previos, únicos y de la misma obra/u);
 });
+
+test("accepts prior evidence spans in the same source sequence when offsets prove chronology",()=>{
+  const model=engine(),head=retriever(model);
+  const base=record("query-same-sequence","work-same-sequence",["a-evidence","a-evidence"]);
+  const result=evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(model,head,[{
+    ...base,
+    query:{...base.query,sequenceIndex:1,sourceSequenceIndex:0,sequenceOffset:256},
+    candidates:base.candidates.map((candidate,index)=>({...candidate,sequenceIndex:0,sequenceOffset:index*64}))
+  }]);
+  assert.equal(result.evaluatedQueries,1);
+  assert.equal(result.answerableRecall,1);
+});

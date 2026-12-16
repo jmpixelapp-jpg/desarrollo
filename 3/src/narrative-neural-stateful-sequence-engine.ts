@@ -31,5 +31,6 @@ export type {
   NarrativeNeuralJointMemoryArtifact,
   NarrativeNeuralJointMemoryConfig,
   NarrativeNeuralJointMemoryRecord,
+  NarrativeNeuralJointMemoryQueryPosition,
   NarrativeNeuralMemoryEncoderArtifact
 } from "./narrative-neural-joint-memory-training.js";

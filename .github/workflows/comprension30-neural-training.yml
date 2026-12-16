@@ -89,6 +89,16 @@ jobs:
           node --input-type=module - "$RUNNER_TEMP/comprension30-private/comprension30-neural-training-report.json" <<'NODE' >> "$GITHUB_STEP_SUMMARY"
           import { readFileSync } from "node:fs";
           const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
+          const memoryClassWeightSelection = report.memoryRetrieval?.classificationHeadRefresh?.classLossWeightSelection;
+          const expectedMemoryClassWeightExponents = [0.5, 0.75, 1.0];
+          const validMemoryClassWeightSelection = memoryClassWeightSelection?.split === "calibration-only" &&
+            memoryClassWeightSelection.testUsedForSelection === false &&
+            expectedMemoryClassWeightExponents.every(exponent =>
+              memoryClassWeightSelection.candidates?.some(candidate => candidate.exponent === exponent &&
+                Number.isFinite(candidate.macroTaskPositiveF2) &&
+                Number.isFinite(candidate.macroTaskBalancedAccuracy))) &&
+            expectedMemoryClassWeightExponents.includes(memoryClassWeightSelection.selectedExponent) &&
+            memoryClassWeightSelection.selectedArtifactExponent === memoryClassWeightSelection.selectedExponent;
           const expectedContextStrategies = report.contextSamplingAblationProtocol?.status === "compared"
             ? ["recent-tail-v1", "global-plus-recent-v2"] : ["recent-tail-v1"];
           const expectedContextStatus = expectedContextStrategies.length > 1
@@ -113,6 +123,49 @@ jobs:
               report.memoryRetrieval.runtimeArtifactCompatibility !== true ||
               report.memoryRetrieval.labelQuality !== "weak-label" ||
               report.memoryRetrieval.goldEvaluation !== false || report.memoryRetrieval.productionEligible !== false ||
+              !report.memoryRetrieval.classificationHeadRefresh ||
+              report.memoryRetrieval.classificationHeadRefresh.status !== "completed" ||
+              report.memoryRetrieval.classificationHeadRefresh.encoderFrozen !== true ||
+              report.memoryRetrieval.classificationHeadRefresh.training?.encoderFrozen !== true ||
+              report.memoryRetrieval.classificationHeadRefresh.classificationEncoderUnchanged !== true ||
+              report.memoryRetrieval.classificationHeadRefresh.retrievalEncoderIsolated !== true ||
+              report.memoryRetrieval.classificationHeadRefresh.nonMemoryPredictionParity !== true ||
+              report.memoryRetrieval.classificationHeadRefresh.nonMemoryPredictionParityExamples <= 0 ||
+              !report.memoryRetrieval.classificationHeadRefresh.classificationEncoderModelVersion ||
+              !report.memoryRetrieval.classificationHeadRefresh.retrievalEncoderModelVersion ||
+              report.memoryRetrieval.classificationHeadRefresh.classificationEncoderModelVersion ===
+                report.memoryRetrieval.classificationHeadRefresh.retrievalEncoderModelVersion ||
+              report.memoryRetrieval.classificationHeadRefresh.training?.warmStartedHeads !== 7 ||
+              report.memoryRetrieval.classificationHeadRefresh.training?.epochsByTask?.memory !== 12 ||
+              Object.values(report.memoryRetrieval.classificationHeadRefresh.training?.epochsByTask ?? {}).filter(value => value === 0).length !== 7 ||
+              report.memoryRetrieval.classificationHeadRefresh.training?.skippedTasks?.length !== 7 ||
+              !report.memoryRetrieval.classificationHeadRefresh.training?.reinitializedTasks?.includes("memory") ||
+              !validMemoryClassWeightSelection ||
+              report.memoryRetrieval.classificationHeadRefresh.memoryHeadSupervision !== "project-original-train-same-work-query-candidate-pairs" ||
+              report.memoryRetrieval.classificationHeadRefresh.memoryPairSameWorkOnly !== true ||
+              report.memoryRetrieval.classificationHeadRefresh.memoryPairLanguageCount !== 30 ||
+              report.memoryRetrieval.classificationHeadRefresh.memoryPairVariantCount <= 0 ||
+              report.memoryRetrieval.classificationHeadRefresh.memoryPairCrossWorkPairsExcluded <= 0 ||
+              report.memoryRetrieval.classificationHeadRefresh.memoryPairTrainingExamples <= 0 ||
+              report.memoryRetrieval.classificationHeadRefresh.memoryPairCalibrationExamples <= 0 ||
+              report.memoryRetrieval.classificationHeadRefresh.memoryPairTestExamples <= 0 ||
+              report.memoryRetrieval.classificationHeadRefresh.memoryPairLabelCounts?.["memory:signal-present"] <= 0 ||
+              report.memoryRetrieval.classificationHeadRefresh.memoryPairLabelCounts?.["memory:signal-absent"] <= 0 ||
+              report.memoryRetrieval.classificationHeadRefresh.training?.examples <= 0 ||
+              report.memoryRetrieval.classificationHeadRefresh.thresholdsCalibratedOn !== "calibration-only" ||
+              report.memoryRetrieval.classificationHeadRefresh.thresholdsCalibratedTasks?.join(",") !== "memory" ||
+              report.memoryRetrieval.classificationHeadRefresh.calibrationMetricsAreInSample !== true ||
+              Object.keys(report.memoryRetrieval.classificationHeadRefresh.calibrationByTask ?? {}).length !== 8 ||
+              report.memoryRetrieval.classificationHeadRefresh.testUsedForTraining !== false ||
+              report.memoryRetrieval.classificationHeadRefresh.testUsedForThresholdSelection !== false ||
+              Object.keys(report.memoryRetrieval.classificationHeadRefresh.refreshedTestByTask ?? {}).length !== 8 ||
+              report.memoryRetrieval.classificationHeadRefresh.pairedDeltaByTask?.memory?.macroF1 <= 0 ||
+              report.memoryRetrieval.classificationHeadRefresh.pairedDeltaByTask?.memory?.balancedAccuracy <= 0 ||
+              ["character","event","dialogue","reference","temporal","causal","coherence"].some(task =>
+                report.memoryRetrieval.classificationHeadRefresh.pairedDeltaByTask?.[task]?.accuracy !== 0 ||
+                report.memoryRetrieval.classificationHeadRefresh.pairedDeltaByTask?.[task]?.macroF1 !== 0 ||
+                report.memoryRetrieval.classificationHeadRefresh.pairedDeltaByTask?.[task]?.balancedAccuracy !== 0 ||
+                report.memoryRetrieval.classificationHeadRefresh.pairedDeltaByTask?.[task]?.positiveRecall !== 0) ||
               report.memoryRetrieval.generatedBySplit?.train < 2 ||
               report.memoryRetrieval.generatedBySplit?.calibration < 1 ||
               report.memoryRetrieval.generatedBySplit?.test < 1 ||

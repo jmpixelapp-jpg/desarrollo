@@ -196,3 +196,18 @@ test("rejects aggregate task keys outside the eight-head catalog",()=>{
   assert.ok(result.failures.some(message=>
     message.includes("Tarea agregada fuera del catálogo: unexpected")));
 });
+
+test("rejects extra labels in a binary task confusion matrix",()=>{
+  const rows=allTasks(metrics());
+  rows.memory={
+    ...metrics(),
+    byLabel:{
+      ...metrics().byLabel,
+      ambiguous:{support:1,predicted:1,truePositive:1}
+    }
+  };
+  const result=evaluateNarrativeNeuralWeakLabelQualityGate(rows);
+  assert.equal(result.passed,false);
+  assert.ok(result.failures.some(message=>
+    message.startsWith("memory: el catálogo de clases debe contener exactamente")));
+});

@@ -6,8 +6,33 @@ import { join,resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { compareData30NeuralRuns } from "../scripts/compare-data30-neural-runs.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "../scripts/source-corpus-target-catalog.mjs";
-import { loadData30OriginalDocuments,rebalanceData30OriginalWritingSplits,runData30NeuralTraining,summarizeData30TrainingBalance } from "../scripts/train-data30-neural-motor.mjs";
+import { loadData30OriginalDocuments,rebalanceData30OriginalWritingSplits,runData30NeuralTraining,summarizeData30TrainingBalance,validateData30ExternalTrainingDocuments } from "../scripts/train-data30-neural-motor.mjs";
+import { INDICCORP_V2_LANGUAGES,prepareIndicCorpV2LanguageRecords } from "../scripts/prepare-indiccorp-v2-training-corpus.mjs";
 const ROOT=resolve(fileURLToPath(new URL("../../",import.meta.url)));
+test("DATA-30 admits only pinned IndicCorpV2 CC0 records into the external train-only feed",()=>{
+ const spec=INDICCORP_V2_LANGUAGES.bn;
+ const source=Array.from({length:128},(_,index)=>
+  ("বাংলা ভাষার নমুনা পাঠ এবং তথ্যের বিবরণ সূচি "+index+"। ").repeat(8)).join("\n");
+ const prepared=prepareIndicCorpV2LanguageRecords(source,{
+  language:"bn",sourceBlobSha1:spec.blobSha1,sourceFileSha256:spec.sha256,
+  maxDocumentsPerLanguage:128,expectedNonemptyLines:128
+ });
+ const admitted=validateData30ExternalTrainingDocuments(prepared.documents);
+ assert.equal(admitted.length,128);
+ assert.ok(admitted.every(item=>item.language==="bn"&&item.variant==="bn"&&item.split==="train"&&
+  item.sourceId==="ai4bharat-indiccorp-v2-5k"&&item.sourceLicense==="cc0-1.0"&&
+  item.sourceVersion==="cc702752758fc4ee2c62ce0bdd1e7a0acbb8b0eb"));
+ assert.deepEqual(validateData30ExternalTrainingDocuments([]),[]);
+ const wrongSplit=prepared.documents.map(item=>({...item}));
+ wrongSplit[0].split="test";
+ assert.throws(()=>validateData30ExternalTrainingDocuments(wrongSplit),/exact IndicCorp base-language tag and train split/u);
+ const tampered=prepared.documents.map(item=>({...item}));
+ tampered[0].text+="altered";
+ assert.throws(()=>validateData30ExternalTrainingDocuments(tampered),/normalized text\/hash integrity/u);
+ const wrongLicense=prepared.documents.map(item=>({...item}));
+ wrongLicense[0].license="cc-by-4.0";
+ assert.throws(()=>validateData30ExternalTrainingDocuments(wrongLicense),/pinned IndicCorpV2 CC0 source manifest/u);
+});
 test("training balance receipt flags a real corpus bottleneck but not a configured quota",()=>{
  const languages=Array.from({length:30},(_,index)=>"lang-"+String(index).padStart(2,"0"));
  const constrained=Object.fromEntries(languages.map((language,index)=>[language,index===0?12:100]));

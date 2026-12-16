@@ -967,7 +967,7 @@ function subwordMacro(groups) {
 const transformerCheckpointId = "bpe-transformer-selected";
 const priorTransformerCheckpoint = neuralCheckpointStore.load(transformerCheckpointId);
 const transformerModel = trainNeuralSubwordTransformer(subwordTokenizer, subwordTrainingDocuments, {
-  embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 3,
+  embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: configuredBpeEpochs,
   learningRate: 0.015, maxSamples: 48000, perDocumentLimit: 64,
   perLocaleSampleLimit: 1600, perLanguageSampleLimit: 1600, seed: 30121026,
   balanceSourceFamilies: true, encodedDocuments: encodedSubwordTrainingDocuments,

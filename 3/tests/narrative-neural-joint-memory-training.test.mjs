@@ -376,6 +376,36 @@ test("joint memory rejects blank source-work identity and invalid fragment split
   }
 });
 
+test("joint memory requires fragment source work and split metadata as a pair",()=>{
+  for(const mutate of [
+    rows=>{rows[0].fragments[0].sourceWorkId="declared-source-work";},
+    rows=>{rows[0].fragments[0].sourceSplit="train";}
+  ]){
+    const rows=[
+      ...Array.from({length:8},(_,index)=>record(index,"train")),
+      record(8,"calibration"),record(9,"test")
+    ];
+    mutate(rows);
+    assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),rows,{
+      retrieval:{epochs:2,allowSyntheticTestData:true},
+      encoder:{bpttTokens:256,allowSyntheticTestData:true}
+    }),/Fragmentos de memoria inválidos/u);
+  }
+});
+
+test("joint memory requires traceable reviewer references for human-adjudicated labels",()=>{
+  const rows=[
+    ...Array.from({length:8},(_,index)=>record(index,"train")),
+    record(8,"calibration"),record(9,"test")
+  ];
+  rows[0].annotation.status="human-adjudicated";
+  rows[0].annotation.reviewerReferences=[];
+  assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),rows,{
+    retrieval:{epochs:2,allowSyntheticTestData:true},
+    encoder:{bpttTokens:256,allowSyntheticTestData:true}
+  }),/anotación humana exige al menos una referencia de revisión/u);
+});
+
 test("joint memory rejects duplicate query identities across partitions",()=>{
   const rows=[
     ...Array.from({length:8},(_,index)=>record(index,"train")),

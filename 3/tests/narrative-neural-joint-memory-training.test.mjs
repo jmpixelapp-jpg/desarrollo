@@ -376,6 +376,24 @@ test("joint memory rejects blank source-work identity and invalid fragment split
   }
 });
 
+test("joint memory rejects non-canonical whitespace around record and candidate identifiers",()=>{
+  for(const mutate of [
+    rows=>{rows[0].queryId=" "+rows[0].queryId;},
+    rows=>{rows[0].fragments[0].fragmentId=" "+rows[0].fragments[0].fragmentId;},
+    rows=>{rows[0].fragments[0].evidenceId=rows[0].fragments[0].evidenceId+" ";}
+  ]){
+    const rows=[
+      ...Array.from({length:8},(_,index)=>record(index,"train")),
+      record(8,"calibration"),record(9,"test")
+    ];
+    mutate(rows);
+    assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),rows,{
+      retrieval:{epochs:2,allowSyntheticTestData:true},
+      encoder:{bpttTokens:256,allowSyntheticTestData:true}
+    }),/Consulta de memoria inválida o incompleta|Fragmentos de memoria inválidos/u);
+  }
+});
+
 test("joint memory requires fragment source work and split metadata as a pair",()=>{
   for(const mutate of [
     rows=>{rows[0].fragments[0].sourceWorkId="declared-source-work";},

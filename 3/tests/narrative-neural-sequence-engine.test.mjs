@@ -789,7 +789,9 @@ test("task-scoped calibration preserves every non-target decision threshold",()=
     example("memory-threshold-cal-a","memory","class-a","calibration","memory-cal-work-a"),
     example("memory-threshold-cal-b","memory","class-b","calibration","memory-cal-work-b")
   ];
-  const calibrated=configured.calibrateDecisionThresholds(calibration,undefined,["memory"]);
+  const calibrated=configured.calibrateDecisionThresholds(calibration.map(item=>({
+    ...item,provenance:{...item.provenance,origin:"project-original"}
+  })),undefined,["memory"]);
   const after=calibrated.exportArtifact().decisionThresholds;
   for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
     if(task!=="memory")assert.equal(after[task],thresholds[task],task+" threshold must remain unchanged");

@@ -79,3 +79,41 @@ test("paired comparison rejects external candidate without train-only provenance
   candidate.status="experimental-trained-owned-original-corpus-plus-approved-external-train-only";
   assert.throws(()=>compareData30NeuralRuns(report(5.4),candidate),/external train-only provenance/u);
 });
+
+test("paired comparison rejects external source document totals that do not reconcile",()=>{
+  const candidate=report(5.1);
+  candidate.status="experimental-trained-owned-original-corpus-plus-approved-external-train-only";
+  candidate.trainingPolicy={externalSourcesUsed:["indiccorp-v2"],externalTrainingDocuments:4500};
+  candidate.externalTrainingData={enabled:true,documents:4500,split:"train-only",evaluationUse:false,
+    regionalVariantInference:false,sources:[{sourceId:"indiccorp-v2",documents:4499,license:"CC0-1.0",release:"pinned-commit"}]};
+  assert.throws(()=>compareData30NeuralRuns(report(5.4),candidate),/source receipts do not reconcile/u);
+});
+test("paired comparison rejects an external source reused for evaluation",()=>{
+  const candidate=report(5.1);
+  candidate.status="experimental-trained-owned-original-corpus-plus-approved-external-train-only";
+  candidate.trainingPolicy={externalSourcesUsed:["indiccorp-v2"],externalTrainingDocuments:4500};
+  candidate.externalTrainingData={enabled:true,documents:4500,split:"train-only",evaluationUse:true,
+    regionalVariantInference:false,sources:[{sourceId:"indiccorp-v2",documents:4500,license:"CC0-1.0",release:"pinned-commit"}]};
+  assert.throws(()=>compareData30NeuralRuns(report(5.4),candidate),/external train-only provenance/u);
+});
+test("paired comparison rejects a source list that differs from the policy allowlist",()=>{
+  const candidate=report(5.1);
+  candidate.status="experimental-trained-owned-original-corpus-plus-approved-external-train-only";
+  candidate.trainingPolicy={externalSourcesUsed:["indiccorp-v2","wikisource"],externalTrainingDocuments:4500};
+  candidate.externalTrainingData={enabled:true,documents:4500,split:"train-only",evaluationUse:false,
+    regionalVariantInference:false,sources:[{sourceId:"indiccorp-v2",documents:4500,license:"CC0-1.0",release:"pinned-commit"}]};
+  assert.throws(()=>compareData30NeuralRuns(report(5.4),candidate),/external train-only provenance/u);
+});
+test("paired comparison supports multiple independently reconciled external sources",()=>{
+  const candidate=report(5.0);
+  candidate.status="experimental-trained-owned-original-corpus-plus-approved-external-train-only";
+  candidate.trainingPolicy={externalSourcesUsed:["indiccorp-v2","wikimedia-wikisource"],externalTrainingDocuments:5200};
+  candidate.externalTrainingData={enabled:true,documents:5200,split:"train-only",evaluationUse:false,
+    regionalVariantInference:false,sources:[
+      {sourceId:"indiccorp-v2",documents:4500,license:"CC0-1.0",release:"pinned-commit"},
+      {sourceId:"wikimedia-wikisource",documents:700,license:"per-work-reviewed",release:"2026-12-16"}
+    ]};
+  const result=compareData30NeuralRuns(report(5.4),candidate);
+  assert.equal(result.trainingComparison.candidateExternalTrainingDocuments,5200);
+  assert.deepEqual(result.trainingComparison.candidateExternalSources,["indiccorp-v2","wikimedia-wikisource"]);
+});

@@ -80,6 +80,8 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
       sourceRecordId: row.sourceRecordId, sourceSha256: row.textSha256
     }));
     indicCorpReport = external.report;
+    invariant(new Set(externalTrain.map(row => row.language)).size === 4,
+      "IndicCorpV2 debe conservar exactamente sus cuatro idiomas admitidos.");
   } catch (error) {
     if (!wikisourcePreparedPath) throw error;
     process.stderr.write("DATA-30 source warning: IndicCorpV2 unavailable; continue with admitted Wikisource. " +

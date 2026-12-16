@@ -102,7 +102,7 @@ export function evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(
       "El gold de memoria requiere procedencia original interna, derechos verificados y partición test/evaluation.");
     invariant(canonical(record.language)&&canonical(record.variant)&&canonical(record.query?.text)&&
       Number.isSafeInteger(record.query.sequenceIndex)&&record.query.sequenceIndex>0&&
-      (record.query.sourceSequenceIndex===undefined||(Number.isSafeInteger(record.query.sourceSequenceIndex)&&record.query.sourceSequenceIndex>=0))&&
+      (record.query.sourceSequenceIndex===undefined||(Number.isSafeInteger(record.query.sourceSequenceIndex)&&record.query.sourceSequenceIndex>=0&&record.query.sequenceIndex===record.query.sourceSequenceIndex+1))&&
       (record.query.sequenceOffset===undefined||(Number.isSafeInteger(record.query.sequenceOffset)&&record.query.sequenceOffset>=0)),
       "Consulta gold de memoria inválida.");
     const normalizedQuery=record.query.text.normalize("NFKC").replace(/\s+/gu," ").trim().toLocaleLowerCase(record.language);

@@ -158,15 +158,32 @@ test("native optimizer coverage requires consumed samples for every catalog lang
       { baseLanguage: "zh", languageTag: "zh" }
     ]
   };
-  const complete = { training: {
+  const complete = { config: { maxSamples: 10 }, training: {
     samples: 6,
     samplesByLanguage: { en: 4, zh: 2 },
-    samplesByLocale: { "en/en": 2, "en/en-GB": 2, "zh/zh": 2 }
+    samplesByLocale: { "en/en": 2, "en/en-GB": 2, "zh/zh": 2 },
+    availableSamplesByLanguage: { en: 8, zh: 5 },
+    selectedSamplesByLanguage: { en: 4, zh: 2 },
+    perLanguageSampleQuotas: { en: 4, zh: 2 },
+    configuredPerLanguageSampleLimit: 8, globalLanguageSampleBudget: 5,
+    unusedSampleBudget: 4
   } };
   assert.deepEqual(assertData30NativeOptimizerCoverage(complete, targets, "fixture"), {
     baseLanguagesConsumed: 2, targetLocalesConsumed: 3,
     expectedBaseLanguages: 2, expectedTargetLocales: 3
   });
+  const forgedQuota = structuredClone(complete);
+  forgedQuota.training.perLanguageSampleQuotas.en = 7;
+  assert.throws(() => assertData30NativeOptimizerCoverage(forgedQuota, targets, "fixture"),
+    /cuota o selección incoherente para en/u);
+  const forgedSelection = structuredClone(complete);
+  forgedSelection.training.selectedSamplesByLanguage.zh = 3;
+  assert.throws(() => assertData30NativeOptimizerCoverage(forgedSelection, targets, "fixture"),
+    /cuota o selección incoherente para zh/u);
+  const forgedUnusedBudget = structuredClone(complete);
+  forgedUnusedBudget.training.unusedSampleBudget = 3;
+  assert.throws(() => assertData30NativeOptimizerCoverage(forgedUnusedBudget, targets, "fixture"),
+    /presupuesto de muestras no utilizado/u);
   const missingLocale = { training: {
     samples: 6,
     samplesByLanguage: { en: 4, zh: 2 },

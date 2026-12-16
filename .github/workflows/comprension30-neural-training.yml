@@ -2,7 +2,7 @@ name: COMPRENSIÓN-30 neural multitask training — DATA-77 baseline
 
 on:
   push:
-    branches: [main]
+    branches: [main, codex/c30-memory-budget-fit-20261216]
     paths:
       - "2/data/original-written-corpus-30/**"
       - "3/src/narrative-neural-engine.ts"
@@ -435,7 +435,7 @@ jobs:
           }
           console.log("Peso positivo " + (memoryAdapterTrainingExecuted ? "derivado de pares train seleccionados" : "configurado; adaptador no ejecutado") +
             ": " + report.memoryRetrieval.trainingConfig.positiveClassWeight);
-          console.log("Operaciones MAC estimadas del adaptador de memoria (todas las ablaciones): " +
+          console.log("Operaciones MAC estimadas del adaptador de memoria (candidato único del piloto): " +
             report.memoryAdapterComputeBudget.totalEstimatedMultiplyAccumulateOperations);
           console.log("Estimación algorítmica BPTT; excluye el entrenamiento multitarea principal y no equivale a instrucciones de hardware.");
           console.log("");

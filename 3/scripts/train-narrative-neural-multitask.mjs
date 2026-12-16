@@ -333,16 +333,29 @@ if(memoryTraining){
   // Joint retrieval BPTT updates memoryTraining.encoder; reusing it for classification
   // silently changes all seven frozen heads' representations. Refresh memory on the
   // original classifier encoder so seven task predictions remain byte-for-byte stable.
-  const refreshed=engine.retrainClassificationHeads(memoryHeadTrainingExamples,{
-    epochs:12,learningRate:0.02,gradientClipNorm:5,seed:301215,resetTasks:["memory"],
-    skipTasks:["character","event","dialogue","reference","temporal","causal","coherence"],
-    epochsByTask:{memory:12},learningRateByTask:{memory:0.02}
-  });
   const baselineHeadRefreshTest=engine.evaluate(testForHeadRefresh,"test");
-  memoryClassificationEngine=refreshed.engine.calibrateDecisionThresholds(
-    calibrationForHeadRefresh,memoryHeadTrainingExamples,["memory"]
-  );
-  memoryClassificationCalibration=memoryClassificationEngine.evaluate(calibrationForHeadRefresh,"calibration");
+  const memoryClassWeightCandidates=[];
+  for(const exponent of [0.5,0.75,1.0]){
+    const refreshed=engine.retrainClassificationHeads(memoryHeadTrainingExamples,{
+      epochs:12,learningRate:0.02,gradientClipNorm:5,seed:301215,resetTasks:["memory"],
+      skipTasks:["character","event","dialogue","reference","temporal","causal","coherence"],
+      epochsByTask:{memory:12},learningRateByTask:{memory:0.02},
+      classLossWeightExponentByTask:{memory:exponent}
+    });
+    const calibrated=refreshed.engine.calibrateDecisionThresholds(
+      calibrationForHeadRefresh,memoryHeadTrainingExamples,["memory"]
+    );
+    const calibrationMetrics=calibrated.evaluate(calibrationForHeadRefresh,"calibration");
+    const calibrationScore=scoreNarrativeNeuralCalibration(calibrationMetrics);
+    memoryClassWeightCandidates.push({exponent,refreshed,engine:calibrated,calibrationMetrics,calibrationScore});
+  }
+  const selectedMemoryClassWeight=memoryClassWeightCandidates.reduce((best,candidate)=>
+    !best||compareNarrativeNeuralCalibrationScores(candidate.calibrationScore,best.calibrationScore)>0
+      ?candidate:best,undefined);
+  if(!selectedMemoryClassWeight)throw new Error("No se pudo seleccionar el peso de clase de memoria con calibration.");
+  const refreshed=selectedMemoryClassWeight.refreshed;
+  memoryClassificationEngine=selectedMemoryClassWeight.engine;
+  memoryClassificationCalibration=selectedMemoryClassWeight.calibrationMetrics;
   memoryClassificationTest=memoryClassificationEngine.evaluate(testForHeadRefresh,"test");
   const nonMemoryTasks=tasks.filter(task=>task!=="memory");
   let nonMemoryPredictionParityExamples=0;
@@ -377,6 +390,22 @@ if(memoryTraining){
     classificationEncoderModelVersion:memoryClassificationEngine.encoderModelVersion,
     retrievalEncoderModelVersion:memoryTraining.encoder.encoderModelVersion,
     training:refreshed.report,
+    classLossWeightSelection:Object.freeze({
+      split:"calibration-only",
+      candidates:memoryClassWeightCandidates.map(candidate=>({
+        exponent:candidate.exponent,
+        macroTaskPositiveF2:candidate.calibrationScore.macroTaskPositiveF2,
+        macroTaskPositiveRecall:candidate.calibrationScore.macroTaskPositiveRecall,
+        macroTaskBalancedAccuracy:candidate.calibrationScore.macroTaskBalancedAccuracy,
+        memoryPositivePrecision:candidate.calibrationMetrics.byTask.memory.byLabel["signal-present"].precision,
+        memoryPositiveRecall:candidate.calibrationMetrics.byTask.memory.byLabel["signal-present"].recall,
+        memoryMacroF1:candidate.calibrationMetrics.byTask.memory.macroF1,
+        memoryBalancedAccuracy:candidate.calibrationMetrics.byTask.memory.balancedAccuracy
+      })),
+      selectedExponent:selectedMemoryClassWeight.exponent,
+      selectedArtifactExponent:memoryClassificationEngine.exportArtifact().training.classLossWeightExponentByTask.memory,
+      testUsedForSelection:false
+    }),
     memoryPairTrainingExamples:memoryPairHeadExamples.length,
     memoryPairCalibrationExamples:memoryPairCalibrationExamples.length,
     memoryPairTestExamples:memoryPairTestExamples.length,

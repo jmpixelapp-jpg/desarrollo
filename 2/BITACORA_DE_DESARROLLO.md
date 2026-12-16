@@ -4053,3 +4053,12 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - La primera ejecución de CI encontró que la prueba de totales inconsistentes recibía el mensaje de error genérico de fuente no consumida, porque ambas condiciones estaban agrupadas en una sola rama.
 - Se separaron los rechazos: los totales de `samplesBySource` que no igualan `optimizer.samples` ahora generan un error específico; la falta de consumo de una fuente externa mantiene su propio diagnóstico.
 - Esto mejora la precisión del control y permite que la regresión compruebe exactamente la condición que pretende cubrir. La nueva ejecución de CI queda pendiente.
+
+
+## 2026-12-16 — proporción de consumo externo en los optimizadores
+
+- El comparador ahora presenta, además del conteo absoluto de muestras externas, su proporción sobre todas las muestras procesadas por cada optimizador.
+- La proporción se calcula por fuente e independientemente para MLP y Transformer; esto permite ver si una fuente externa tiene presencia marginal o significativa en el lote realmente entrenado, sin confundirla con el volumen de documentos admitidos.
+- Se añadieron aserciones de regresión con proporciones esperadas de 0,333333 y 0,4 en el fixture controlado.
+- Esta métrica describe composición del entrenamiento; no demuestra por sí sola mejora de calidad. La mejora debe seguir midiéndose con el held-out idéntico.
+- Validación CI pendiente para este cambio.

@@ -29,7 +29,7 @@ const ALIASES = Object.freeze({
   hi:"hi",hin:"hi",hindi:"hi",bn:"bn",ben:"bn",bengali:"bn",
   ur:"ur",urd:"ur",urdu:"ur",tr:"tr",tur:"tr",turkish:"tr",
   pl:"pl",pol:"pl",polish:"pl",sv:"sv",swe:"sv",swedish:"sv",
-  fa:"fa",fas:"fa",per:"fa",persian:"fa",id:"id",ind:"id",indonesian:"id",
+  fa:"fa",fas:"fa",per:"fa",pes:"fa",persian:"fa",id:"id",ind:"id",indonesian:"id",
   vi:"vi",vie:"vi",vietnamese:"vi",el:"el",ell:"el",gre:"el",greek:"el",
   he:"he",heb:"he",hebrew:"he",uk:"uk",ukr:"uk",ukrainian:"uk",
   ro:"ro",ron:"ro",rum:"ro",romanian:"ro",cs:"cs",ces:"cs",cze:"cs",czech:"cs",

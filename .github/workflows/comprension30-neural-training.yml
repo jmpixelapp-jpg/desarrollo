@@ -193,7 +193,7 @@ jobs:
             report.acceptanceGate.languageVariantCellsEvaluated === 776 &&
             report.acceptanceGate.failures.length === 0;
           appendFileSync(process.env.GITHUB_OUTPUT,
-            "acceptance_passed=" + acceptancePassed + "\\n");
+            "acceptance_passed=" + acceptancePassed + "\n");
           console.log("");
           console.log("## COMPRENSIÓN-30 — entrenamiento propio DATA-77");
           console.log("");
@@ -226,12 +226,16 @@ jobs:
             console.log("### " + candidate.name + (candidate.selectedByCalibration ? " — seleccionado por calibration" : ""));
             console.log("Celdas tarea/idioma/variante: " + Object.keys(candidate.testByTaskLanguageVariant).length +
               "; pares idioma/variante: " + Object.keys(candidate.testByLanguageVariant).length);
-            console.log("| Tarea | F1 positivo test | Precisión | Recall | Lift precisión |");
-            console.log("|---|---:|---:|---:|---:|");
-            for (const [task, metric] of Object.entries(candidate.test)) {
-              console.log("| " + task + " | " + metric.positiveF1.toFixed(4) + " | " +
-                metric.positivePrecision.toFixed(4) + " | " + metric.positiveRecall.toFixed(4) + " | " +
-                metric.precisionLift.toFixed(4) + " |");
+            if (candidate.test) {
+              console.log("| Tarea | F1 positivo test | Precisión | Recall | Lift precisión |");
+              console.log("|---|---:|---:|---:|---:|");
+              for (const [task, metric] of Object.entries(candidate.test)) {
+                console.log("| " + task + " | " + metric.positiveF1.toFixed(4) + " | " +
+                  metric.positivePrecision.toFixed(4) + " | " + metric.positiveRecall.toFixed(4) + " | " +
+                  metric.precisionLift.toFixed(4) + " |");
+              }
+            } else {
+              console.log("Evaluación test omitida: candidato no seleccionado por calibration.");
             }
             console.log("| Clipping fijo | " + candidate.optimizer.gradientClipNorm + " | Pasos recortados | " +
               candidate.optimizer.gradientClippedSteps + " / " + candidate.optimizer.trainingSteps + " |");

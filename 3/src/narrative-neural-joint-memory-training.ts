@@ -177,6 +177,16 @@ export function trainNarrativeNeuralJointMemory(
       }
     }else invariant(record.origin==="synthetic-test"&&retrievalConfig.allowSyntheticTestData===true&&encoderConfig.allowSyntheticTestData===true,
       "Los datos sintéticos requieren opt-in explícito en recuperación y codificador.");
+    if(record.annotation.reviewerReferences!==undefined){
+      invariant(Array.isArray(record.annotation.reviewerReferences)&&
+        record.annotation.reviewerReferences.every(reference=>typeof reference==="string"&&reference.trim().length>0)&&
+        new Set(record.annotation.reviewerReferences).size===record.annotation.reviewerReferences.length,
+        "Las referencias de revisión deben ser únicas y no vacías.");
+    }
+    if(record.annotation.status==="human-adjudicated"){
+      invariant(Array.isArray(record.annotation.reviewerReferences)&&record.annotation.reviewerReferences.length>0,
+        "La anotación humana exige al menos una referencia de revisión verificable.");
+    }
     if(record.annotation.status==="weak-label")invariant(typeof record.annotation.ruleId==="string"&&record.annotation.ruleId.trim().length>0,
       "La supervisión débil externa requiere opt-in explícito y regla trazable.");
     invariant(record.fragments.every((fragment:NarrativeNeuralMemoryFragment)=>typeof fragment.fragmentId==="string"&&fragment.fragmentId.trim().length>0&&
@@ -184,7 +194,8 @@ export function trainNarrativeNeuralJointMemory(
       Number.isSafeInteger(fragment.sequenceIndex)&&fragment.sequenceIndex>=0&&
       typeof fragment.answer==="boolean"&&fragment.candidate===true&&typeof fragment.evidenceId==="string"&&fragment.evidenceId.trim().length>0&&
       (fragment.sourceWorkId===undefined||(typeof fragment.sourceWorkId==="string"&&fragment.sourceWorkId.trim().length>0))&&
-      (fragment.sourceSplit===undefined||(["train","calibration","test"].includes(fragment.sourceSplit)&&fragment.sourceSplit===record.split))),
+      (fragment.sourceSplit===undefined||(["train","calibration","test"].includes(fragment.sourceSplit)&&fragment.sourceSplit===record.split))&&
+      ((fragment.sourceWorkId===undefined)===(fragment.sourceSplit===undefined))),
       "Fragmentos de memoria inválidos o distractor fuera de su partición.");
     invariant(new Set(record.fragments.map(fragment=>fragment.fragmentId)).size===record.fragments.length&&
       new Set(record.fragments.map(fragment=>fragment.evidenceId)).size===record.fragments.length,

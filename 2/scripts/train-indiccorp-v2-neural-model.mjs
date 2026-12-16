@@ -89,7 +89,7 @@ try {
           !training?.checkpointingEnabled ||
           !Number.isSafeInteger(training.completedEpochs) || training.completedEpochs !== 3 ||
           !Number.isSafeInteger(training.resumedFromEpoch) ||
-          training.resumedFromEpoch < 0 || training.resumedFromEpoch > training.completedEpochs ||
+          training.resumedFromEpoch < 0 || training.resumedFromEpoch >= training.completedEpochs ||
           !/^[a-f0-9]{64}$/u.test(training.checkpointFingerprint ?? "") ||
           !training.samplesByLanguageAndSource ||
           Object.values(training.samplesByLanguageAndSource).some(count =>
@@ -158,6 +158,8 @@ try {
           samplesByLanguageAndSource: report.subwordNeuralModel.training.samplesByLanguageAndSource,
           completedEpochs: report.subwordNeuralModel.training.completedEpochs,
           resumedFromEpoch: report.subwordNeuralModel.training.resumedFromEpoch,
+          epochsTrainedThisRun: report.subwordNeuralModel.training.completedEpochs -
+            report.subwordNeuralModel.training.resumedFromEpoch,
           checkpointFingerprint: report.subwordNeuralModel.training.checkpointFingerprint
         },
         transformer: {
@@ -167,6 +169,8 @@ try {
           samplesByLanguageAndSource: report.subwordTransformer.training.samplesByLanguageAndSource,
           completedEpochs: report.subwordTransformer.training.completedEpochs,
           resumedFromEpoch: report.subwordTransformer.training.resumedFromEpoch,
+          epochsTrainedThisRun: report.subwordTransformer.training.completedEpochs -
+            report.subwordTransformer.training.resumedFromEpoch,
           checkpointFingerprint: report.subwordTransformer.training.checkpointFingerprint
         }
       },

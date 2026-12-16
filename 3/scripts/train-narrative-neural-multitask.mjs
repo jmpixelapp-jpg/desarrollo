@@ -126,7 +126,6 @@ const continuityExamplesWithPrior=trainingForModel.filter(example=>{
        prior.sequenceOffset!==undefined&&prior.sequenceOffset<current.sequenceOffset);
   });
 }).length;
-const contextSamplingExperimentEligible=continuityExamplesWithPrior>0;
 // The previous per-task override sweep reduced macro-F1 and balanced
 // accuracy. Keep the global exponent as the baseline and test one stronger
 // global positive-class weighting value. Both candidates share the same seed,
@@ -163,7 +162,6 @@ for(const config of configs){
   );
   const metrics=calibratedCandidate.evaluate(calibrationSupported,"calibration");
   const calibrationScore=scoreNarrativeNeuralCalibration(metrics);
-  const trainingSampling=calibratedCandidate.exportArtifact().training;
   candidates.push({config,engine:calibratedCandidate,metrics,preThresholdMetrics,calibrationScore});
   if(!selected||compareNarrativeNeuralCalibrationScores(calibrationScore,selected.calibrationScore)>0){
     selected={engine:calibratedCandidate,metrics,preThresholdMetrics,calibrationScore,config};
@@ -206,7 +204,7 @@ const discriminationByTask = evaluation => Object.fromEntries(tasks.map(task => 
 }));
 const calibrationDiscriminationByTask=discriminationByTask(thresholdFitCalibrationMetrics);
 const evaluationDiscriminationByTask=discriminationByTask(metrics);
-const contextSamplingAblationTestByCandidate=candidateTestMetrics.map(candidate=>({
+const classWeightExponentTestByCandidate=candidateTestMetrics.map(candidate=>({
   name:"class-loss-weight-exponent-"+candidate.config.classLossWeightExponent,
   selectedByCalibration:candidate.engine===engine,
   classLossWeightExponent:candidate.config.classLossWeightExponent,
@@ -561,7 +559,8 @@ const report={
     sameEpochs:true,
     sameContextSampling:true
   },
-  contextSamplingAblationTestByCandidate,
+  classWeightExponentTestByCandidate,
+  contextSamplingAblationTestByCandidate:classWeightExponentTestByCandidate,
   sequence:{maxTokens:model.maxTokens,sampling:"uniform-ordered-document-wide",samplingVersion:"uniform-stride-v1",
     priorContextSamplingStrategy:model.training.priorContextSamplingStrategy,
     sampledTrainingExamples:model.training.sampledExamples,
@@ -626,6 +625,6 @@ console.log(JSON.stringify({
     positiveClassWeight:report.memoryRetrieval.trainingConfig.positiveClassWeight,
     lossMetric:report.memoryRetrieval.encoderUpdate.lossMetric
   },
-  contextSamplingAblationTestByCandidate:report.contextSamplingAblationTestByCandidate,
+  classWeightExponentTestByCandidate:report.classWeightExponentTestByCandidate,
   trainingCoverage:report.trainingCoverage,evaluationCoverage:report.evaluationCoverage,externalCoverage:report.externalCoverage
 },null,2));

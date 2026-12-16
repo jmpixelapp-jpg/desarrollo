@@ -146,3 +146,10 @@ Estas pruebas herméticas verifican recuperación y cableado con fixtures CC0; n
 
 Cambios de recuperación e integración: commits `fdd0124`, `e2af95f`, `c917e50`, `5a32597`, `0bf99fa`, `f69a6a3`, `a82a531`, `37a783b`, `f86be53`, `c066063`, `bcd45a5` y `6d8c053`.
 
+
+
+## Protección adicional contra contaminación del holdout
+
+Antes de tokenizar y entrenar, la ruta nativa calcula SHA-256 del texto normalizado de **todo** el corpus propio (train, validation y test). Cualquier registro externo que coincida exactamente con un documento propio se excluye; también se excluye una repetición exacta entre fuentes externas. El reporte agrega `duplicateTrainingDocumentsExcludedBySource` y, por fuente, `trainingDocumentsUsed` para distinguir claramente registros admitidos de registros que realmente pueden alimentar el optimizador.
+
+La prueba de integración incluye deliberadamente un registro Tatoeba cuyo texto coincide con un documento original propio y exige que quede fuera del entrenamiento, sin alterar el test independiente.

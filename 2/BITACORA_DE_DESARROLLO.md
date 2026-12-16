@@ -4075,3 +4075,11 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 
 
 - Ajuste posterior de fixtures: los recibos sintéticos de regresión usan ahora el identificador real de la fuente original de Área 2 (`AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS`), para que las pruebas de fuente externa no declarada y de desbordamiento alcancen las condiciones que pretenden verificar.
+
+
+## 2026-12-16 — separar admisión de corpus y consumo efectivo por el optimizador
+
+- La auditoría detectó que el recibo de adquisición de IndicCorpV2 etiquetaba los documentos admitidos como `admitted-and-used-for-training` antes de ejecutar MLP y Transformer. En ese punto del flujo solo se había preparado y admitido el feed; todavía no existía evidencia de consumo por los optimizadores.
+- Se corrigió el estado a `admitted-for-training`. El consumo real continúa acreditándose únicamente después del entrenamiento mediante `samplesBySource`, `samplesByLocaleAndSource` y las validaciones del comparador de corridas.
+- Se actualizó la prueba de contrato para impedir que el recibo de adquisición afirme entrenamiento anticipadamente. La distinción es deliberada: preparado/admitido no equivale a usado; usado no equivale a mejora de calidad.
+- Validación CI de este cambio: pendiente. No se ejecutó un nuevo entrenamiento en esta tanda.

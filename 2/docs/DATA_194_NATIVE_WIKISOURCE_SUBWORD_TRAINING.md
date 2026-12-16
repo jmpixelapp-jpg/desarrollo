@@ -131,3 +131,10 @@ La PR #904 fue revalidada después de incorporar la prueba hermética de consumo
 - [DATA-30 autoregressive neural LM smoke training, run 49829267033](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49829267033): **in_progress** al momento de esta actualización. Aunque el nombre menciona DATA-30, este workflow no se considera evidencia de ejecución del entrypoint BPE nativo descrito aquí.
 
 Los dos primeros workflows concluyeron con todos sus pasos obligatorios en éxito. La prueba de dos fuentes es un fixture de integración y solo valida que los optimizadores consumen ambas fuentes cuando se les entregan; no es una adquisición pública. La aceptación de DATA-194 sigue bloqueada hasta ejecutar `npm run train:wikisource-native` con el manifiesto público y un corpus externo real, comprobar los contadores `samplesBySource` de MLP y Transformer, y conservar el informe/checkpoints privados fuera del repositorio.
+
+## Reanudación segura por checkpoint de época (16-12-2026)
+
+El entrenador nativo guarda ahora checkpoints privados al finalizar cada época para MLP y Transformer. Antes de iniciar cada optimizador carga su checkpoint compatible; el motor comprueba el fingerprint del conjunto de entrenamiento, la configuración y el tokenizador antes de reanudar. Los checkpoints se escriben de forma atómica y con SHA-256 mediante `neural-training-checkpoint-store.mjs`. Si una ejecución se interrumpe, repetir el mismo comando con los mismos datos y parámetros continúa desde la siguiente época, en vez de descartar las épocas ya completadas. Si cambian los datos/configuración, la validación del fingerprint impide reutilizar un estado incompatible.
+
+La prueba de integración `native-data30-tatoeba-bpe-training.integration.test.mjs` verifica la persistencia de ambos checkpoints de época y sus fingerprints; esta prueba sigue siendo evidencia de recuperación con fixture, no de una adquisición real ni de un entrenamiento completo con Wikisource real.
+

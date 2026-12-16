@@ -14,24 +14,7 @@ import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catal
 import { discoverFreshTatoebaPreparedFeed } from "./tatoeba-prepared-feed-discovery.mjs";
 import { resolveWikisourcePrivateOutputRoot } from "./prepare-wikisource-training-corpus.mjs";
 
-const OPTIONAL_WIKISOURCE_TRANSPORT_CODES = new Set([
-  "ECONNRESET", "ETIMEDOUT", "EAI_AGAIN", "ENOTFOUND", "ABORT_ERR",
-  "UND_ERR_CONNECT_TIMEOUT", "UND_ERR_SOCKET", "UND_ERR_HEADERS_TIMEOUT", "UND_ERR_ABORTED"
-]);
-
-/**
- * Only a failed source request may be skipped in a multi-source run.
- * Manifest, pin, license, UTF-8, hash, quality and admission failures remain fatal.
- */
-export function isOptionalWikisourceAvailabilityFailure(error) {
-  const status = Number(error?.status);
-  if (Number.isSafeInteger(status) && status >= 400 && status <= 599) return true;
-  const cause = error?.cause;
-  const code = cause?.code ?? error?.code;
-  return OPTIONAL_WIKISOURCE_TRANSPORT_CODES.has(code) ||
-    error?.name === "TimeoutError" || error?.name === "AbortError" ||
-    cause?.name === "TimeoutError" || cause?.name === "AbortError";
-}
+import { isOptionalWikisourceAvailabilityFailure } from "./wikisource-optional-source-fallback.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "../..");
@@ -90,12 +73,9 @@ try {
     process.stderr.write("DATA-30 source warning: no prepared Wikisource feed; continuing with other authorized sources.\n");
   }
 } catch (error) {
-  process.stderr.write("DATA-30 source warning: Wikisource manifest/intake unavailable; continuing with other authorized sources: " +
-    (error instanceof Error ? error.message : String(error)) + "\n");
-  manifest = null;
-  manifestPath = null;
-  preparedPath = null;
-  admission = null;
+  // Configuration, rights, pin, hash, UTF-8, quality and admission failures are
+  // not source outages. Never silently train around a corrupted/unauthorized feed.
+  throw error;
 }
 
 const tatoebaFeed = process.env.DATA30_TATOEBA_PREPARED

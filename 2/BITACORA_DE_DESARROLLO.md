@@ -4072,3 +4072,6 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Se añadieron regresiones para consumo desde una fuente no declarada y para desbordamiento de los totales.
 - Esto evita que una ejecución sea presentada como reproducible y conforme cuando el recibo incluye fuentes que no aparecen en su manifiesto de admisión.
 - Validación CI pendiente; no se afirma un nuevo entrenamiento.
+
+
+- Ajuste posterior de fixtures: los recibos sintéticos de regresión usan ahora el identificador real de la fuente original de Área 2 (`AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS`), para que las pruebas de fuente externa no declarada y de desbordamiento alcancen las condiciones que pretenden verificar.

@@ -267,3 +267,15 @@ test("weak memory generator rejects invalid intra-sequence offsets and empty lan
   assert.throws(()=>buildNarrativeNeuralWeakMemoryRetrievalRecords([emptyVariant]),
     /identidad lingüística de memoria requiere idioma y variante no vacíos/u);
 });
+
+test("weak memory generator rejects duplicate input IDs and noncanonical provenance identities",()=>{
+  const duplicate=[example("same-id-work","train",0,"Mara guarda la llave de bronce."),
+    {...example("same-id-work","train",1,"Mara encuentra la llave de bronce."),id:"weak-memory-example-same-id-work-0"}];
+  assert.throws(()=>buildNarrativeNeuralWeakMemoryRetrievalRecords(duplicate),/ID de ejemplo de memoria duplicado/u);
+  const malformed=example("canonical-work","train",0,"Mara guarda la llave de bronce.");
+  malformed.provenance.workId=" canonical-work ";
+  assert.throws(()=>buildNarrativeNeuralWeakMemoryRetrievalRecords([malformed]),/procedencia e identidad de continuidad deben ser canónicas/u);
+  const badLocale=example("canonical-locale-work","train",0,"Mara guarda la llave de bronce.");
+  badLocale.language=" es ";
+  assert.throws(()=>buildNarrativeNeuralWeakMemoryRetrievalRecords([badLocale]),/idioma y variante canónicos/u);
+});

@@ -335,6 +335,17 @@ const memorySelectedPairExamples=selectedMemoryTrainingRecords.reduce((sum,recor
 const memorySelectedQueryIds=selectedMemoryTrainingRecords.map(record=>record.queryId);
 const memorySelectedLanguageCount=new Set(sampledAnswerableRecords.map(record=>record.language)).size;
 const memorySelectedLanguageVariantCount=new Set(selectedMemoryTrainingRecords.map(record=>record.language+"/"+record.variant)).size;
+const countMemoryRecordsBy=(records,keyOf)=>{
+  const counts=new Map();
+  for(const record of records){
+    const key=keyOf(record);
+    counts.set(key,(counts.get(key)??0)+1);
+  }
+  return Object.fromEntries([...counts.entries()].sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0));
+};
+const memorySelectedAnswerableQueriesByLanguage=countMemoryRecordsBy(sampledAnswerableRecords,record=>record.language);
+const memorySelectedUnanswerableQueriesByLanguage=countMemoryRecordsBy(sampledUnanswerableRecords,record=>record.language);
+const memorySelectedQueriesByLanguageVariant=countMemoryRecordsBy(selectedMemoryTrainingRecords,record=>record.language+"/"+record.variant);
 if(memorySelectedPairExamples!==298||
    memorySelectedQueryIds.length!==new Set(memorySelectedQueryIds).size||
    memorySelectedLanguageCount!==30||
@@ -484,6 +495,9 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
     selectedUnanswerableQueries:sampledUnanswerableRecords.length,
     selectedBaseLanguages:memorySelectedLanguageCount,
     selectedLanguageVariantPairs:memorySelectedLanguageVariantCount,
+    selectedAnswerableQueriesByBaseLanguage:memorySelectedAnswerableQueriesByLanguage,
+    selectedUnanswerableQueriesByBaseLanguage:memorySelectedUnanswerableQueriesByLanguage,
+    selectedQueriesByLanguageVariant:memorySelectedQueriesByLanguageVariant,
     sourceTrainingPairs:memoryTrainingPairExamples,
     selectedTrainingPairs:memorySelectedPairExamples,
     bpttTokens:memoryTrainingBpttTokens,epochs:memoryTrainingEpochs,

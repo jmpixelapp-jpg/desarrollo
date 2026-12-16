@@ -74,11 +74,11 @@ export function assertData30NativeOptimizerCoverage(model, targets, modelName = 
   const unexpectedLanguages = consumedLanguages.filter(language => !expectedLanguages.includes(language));
   const unexpectedLocales = consumedLocales.filter(locale => !expectedLocales.includes(locale));
   invariant(missingLanguages.length === 0 && unexpectedLanguages.length === 0,
-    modelName + " no consumió muestras de los 30 idiomas del catálogo; faltan: " +
+    modelName + " no consumió muestras de todos los idiomas del catálogo (" + expectedLanguages.length + "); faltan: " +
     (missingLanguages.join(", ") || "ninguno") + "; inesperados: " +
     (unexpectedLanguages.join(", ") || "ninguno") + ".");
   invariant(missingLocales.length === 0 && unexpectedLocales.length === 0,
-    modelName + " no consumió muestras de las 97 variantes del catálogo; faltan: " +
+    modelName + " no consumió muestras de todas las variantes del catálogo (" + expectedLocales.length + "); faltan: " +
     (missingLocales.join(", ") || "ninguna") + "; inesperadas: " +
     (unexpectedLocales.join(", ") || "ninguna") + ".");
   return Object.freeze({

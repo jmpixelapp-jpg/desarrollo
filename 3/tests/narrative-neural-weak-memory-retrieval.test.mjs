@@ -84,6 +84,11 @@ test("weak memory generator preserves verified source order when intra-chapter o
   assert.equal(result.records.length,1);
   assert.equal(result.records[0].answerable,true);
   assert.equal(result.records[0].query.sequenceIndex,1);
+  assert.equal(result.records[0].fragments.length,2);
+  assert.equal(result.records[0].fragments.filter(fragment=>fragment.answer).length,1);
+  assert.ok(result.records[0].fragments.some(fragment=>
+    fragment.sourceWorkId==="weak-memory-no-offset-distractor"));
+  assert.equal(result.report.crossWorkDistractorsBySplit.train,1);
 });
 
 function projectExample(workId,split,sequenceIndex,text,sequenceOffset=sequenceIndex*128){

@@ -351,6 +351,11 @@ let tatoebaMetadata = null;
 const tatoebaPreparedPath = process.env.COMPRENSION30_TATOEBA_PREPARED;
 const tatoebaReportPath = process.env.COMPRENSION30_TATOEBA_REPORT;
 const indicRequested = isIndicCorpV2TrainingRequested(process.env);
+const configuredBpeEpochs = Number(process.env.DATA30_INDICCORP_BPE_EPOCHS ?? 3);
+if (indicRequested && (!Number.isSafeInteger(configuredBpeEpochs) || configuredBpeEpochs < 1 ||
+    configuredBpeEpochs > 100)) {
+  throw new Error("DATA30_INDICCORP_BPE_EPOCHS debe ser un entero entre 1 y 100.");
+}
 if (tatoebaPreparedPath || tatoebaReportPath) {
   if (!tatoebaPreparedPath || !tatoebaReportPath) throw new Error("Tatoeba requiere el preparado y su recibo agregado.");
   const preparedPath = await resolvePrivateNarrativeCorpusFile(tatoebaPreparedPath, root);
@@ -874,7 +879,7 @@ const encodedSubwordTrainingDocuments = encodeNeuralSubwordTrainingDocuments(
 const subwordCheckpointId = "bpe-mlp-selected";
 const priorSubwordCheckpoint = neuralCheckpointStore.load(subwordCheckpointId);
 const subwordModel = trainNeuralSubwordLanguageModel(subwordTokenizer, subwordTrainingDocuments, {
-  embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 3,
+  embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: configuredBpeEpochs,
   learningRate: 0.025, maxSamples: 48000, perDocumentLimit: 64,
   perLocaleSampleLimit: 1600, perLanguageSampleLimit: 1600, seed: 30121026,
   balanceSourceFamilies: true, encodedDocuments: encodedSubwordTrainingDocuments,

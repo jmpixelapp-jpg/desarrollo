@@ -188,6 +188,11 @@ export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument
         const wouldStarveTraining = TASKS.some(task => counts[task] > 0 &&
           (totalPositiveWorks[task] < 7 || totalPositiveWorks[task] - selectedPositiveWorks[task] - 1 < 5));
         if (wouldStarveTraining) continue;
+        // Once the rare-memory calibration quota is met, keep additional
+        // memory-positive works in train rather than spending every remaining
+        // locale slot on the same sparse signal.
+        if (calibrationWorkTarget.memory > 0 &&
+            selectedPositiveWorks.memory >= calibrationWorkTarget.memory && counts.memory > 0) continue;
         // Minimize calibration-vs-pool prevalence drift, not merely the
         // number of positive spans. This explicitly penalizes multi-turn
         // documents that would overshoot a task's calibration prevalence.

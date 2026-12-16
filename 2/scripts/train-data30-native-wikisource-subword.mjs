@@ -216,11 +216,21 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     maxSamples: 2400, perDocumentLimit: 20, perLocaleSampleLimit: 48,
     perLanguageSampleLimit: 120, ...(trainingOptions.model ?? {}), balanceSourceFamilies: true
   };
+  const output = await privateOutput(outputDirectory);
+  const store = createNeuralTrainingCheckpointStore(output);
+  const mlpEpochCheckpointId = "data30-native-multisource-subword-mlp-epochs";
+  const transformerEpochCheckpointId = "data30-native-multisource-subword-transformer-epochs";
   const mlp = trainNeuralSubwordLanguageModel(tokenizer, train, {
-    ...common, learningRate: 0.025, seed: 30121511
+    ...common, learningRate: 0.025, seed: 30121511,
+    checkpointId: mlpEpochCheckpointId,
+    resumeCheckpoint: store.load(mlpEpochCheckpointId),
+    onEpochCheckpoint: checkpoint => store.save(mlpEpochCheckpointId, checkpoint)
   });
   const transformer = trainNeuralSubwordTransformer(tokenizer, train, {
-    ...common, learningRate: 0.015, seed: 30121512
+    ...common, learningRate: 0.015, seed: 30121512,
+    checkpointId: transformerEpochCheckpointId,
+    resumeCheckpoint: store.load(transformerEpochCheckpointId),
+    onEpochCheckpoint: checkpoint => store.save(transformerEpochCheckpointId, checkpoint)
   });
   for (const [name, model] of [["MLP", mlp], ["Transformer", transformer]]) {
     invariant(model.training.samples >= 100, name + " no alcanzó 100 muestras reales de optimizador.");
@@ -251,8 +261,6 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
   invariant(Object.keys(byLanguage).length === 30 && Object.keys(byVariant).length === 97,
     "la evaluación held-out propia no cubre los 30 idiomas y 97 variantes.");
 
-  const output = await privateOutput(outputDirectory);
-  const store = createNeuralTrainingCheckpointStore(output);
   const tokenizerText = JSON.stringify(tokenizer);
   await writeFile(join(output, "data30-native-multisource-tokenizer.json"), tokenizerText + "\n", { mode: 0o600 });
   store.save("data30-native-multisource-subword-mlp", JSON.parse(serializeNeuralSubwordLanguageModel(mlp)));

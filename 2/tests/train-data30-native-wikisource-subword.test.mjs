@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createData30NativeEvaluationIdentity, assertData30NativeOptimizerCoverage, assertData30NativeOptimizerReceiptIntegrity, assertData30NativeTrainingInputCoverage, assertData30NativeEvaluationCoverage } from "../scripts/train-data30-native-wikisource-subword.mjs";
 import { trainMultilingualSubwordTokenizer } from "../scripts/multilingual-subword-tokenizer.mjs";
-import { trainNeuralSubwordLanguageModel } from "../scripts/neural-subword-language-model.mjs";
+import { trainNeuralSubwordLanguageModel, trainNeuralSubwordTransformer } from "../scripts/neural-subword-language-model.mjs";
 
 const runner = await readFile(new URL("../scripts/train-data30-native-wikisource-subword.mjs", import.meta.url), "utf8");
 const wrapper = await readFile(new URL("../scripts/train-wikisource-native-multisource.mjs", import.meta.url), "utf8");
@@ -164,6 +164,34 @@ test("receipt integrity validates counters emitted by a real BPE MLP optimizer r
   assert.equal(receipt.localesConsumed, 2);
   assert.ok(model.training.samplesBySource["owned"] > 0);
   assert.ok(model.training.samplesBySource["tatoeba-cc0"] > 0);
+});
+test("receipt integrity validates counters emitted by a real BPE Transformer optimizer run", () => {
+  const rows = [];
+  for (const [language, variant, sourceId, text] of [
+    ["en", "en", "owned", "English project-authored language modeling sample with enough context and repeated words. "],
+    ["en", "en", "tatoeba-cc0", "English public-domain parallel sentence sample with enough context and repeated words. "],
+    ["zh", "zh", "owned", "中文项目原创语言模型训练样本，包含足够的上下文和重复词语。"],
+    ["zh", "zh", "tatoeba-cc0", "中文公开许可平行句子训练样本，包含足够的上下文和重复词语。"]
+  ]) {
+    for (let index = 0; index < 8; index += 1) rows.push({
+      language, variant, sourceId, split: "train", documentId: sourceId + "-" + language + "-" + index,
+      text: (text + " ").repeat(12)
+    });
+  }
+  const tokenizer = trainMultilingualSubwordTokenizer(rows, { maxVocabulary: 300, maxMergeOperations: 0 });
+  const model = trainNeuralSubwordTransformer(tokenizer, rows, {
+    maxSamples: 1000, perDocumentLimit: 12, perLocaleSampleLimit: 64,
+    perLanguageSampleLimit: 1000, epochs: 1, contextLength: 4, seed: 30121617,
+    balanceSourceFamilies: true
+  });
+  const receipt = assertData30NativeOptimizerReceiptIntegrity(model, rows, "Transformer fixture");
+  assert.equal(receipt.samples, model.training.samples);
+  assert.equal(receipt.sourcesConsumed, 2);
+  assert.equal(receipt.localesConsumed, 2);
+  assert.ok(model.training.samplesBySource["owned"] > 0);
+  assert.ok(model.training.samplesBySource["tatoeba-cc0"] > 0);
+  assert.equal(Object.values(model.training.samplesByLocaleAndSource).reduce((sum, count) => sum + count, 0),
+    model.training.samples);
 });
 test("Wikisource and Tatoeba training use the independent Area 2 BPE MLP and Transformer", () => {
   assert.equal(runner.includes("../../3/"), false);

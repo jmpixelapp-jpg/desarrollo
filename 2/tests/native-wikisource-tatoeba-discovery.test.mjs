@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { discoverFreshTatoebaPreparedFeed } from "../scripts/train-wikisource-native-multisource.mjs";
+import { discoverFreshTatoebaPreparedFeed } from "../scripts/tatoeba-prepared-feed-discovery.mjs";
 
 test("native Wikisource entrypoint discovers only today's private Tatoeba feed", async () => {
   const privateRoot = await mkdtemp(join(tmpdir(), "data30-tatoeba-discovery-"));

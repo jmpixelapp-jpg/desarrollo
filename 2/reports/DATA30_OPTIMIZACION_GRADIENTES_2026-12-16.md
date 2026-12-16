@@ -110,3 +110,8 @@ Commits:
 - `cba570845acbf229e5b3496c300c5e7197ba6db0` — pruebas de recibo y persistencia de telemetría al reanudar.
 
 Validación CI de la tanda completa: pendiente al redactar esta nota.
+
+
+- `2a948a093f455f1eaafc49b2d264aec7b41f0dfb` — el resumen de consola del
+  entrenador también expone el recibo `transformerGradientClipping`, evitando
+  que la telemetría solo esté disponible dentro del archivo privado.

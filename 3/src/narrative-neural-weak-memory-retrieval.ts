@@ -46,7 +46,7 @@ export interface NarrativeNeuralWeakMemoryRetrievalOptions {
   readonly maxQueriesPerSplit?: Partial<Record<"train"|"calibration"|"test",number>>;
 }
 type NarrativeNeuralExample={readonly id:string;readonly text:string;readonly language:string;readonly variant:string;readonly task:string;readonly label:string;readonly provenance:{readonly origin:string;readonly sourceId:string;readonly workId:string;readonly split:string;readonly rightsVerified?:boolean;readonly rightsEvidenceUrl?:string;readonly licenseId?:string;readonly sequenceOrderKnown?:boolean};readonly continuity?:{readonly continuityId:string;readonly sequenceIndex:number;readonly sequenceOffset?:number}};
-const RULE="ordered-paragraph-idf-anchor-with-split-matched-distractor-v7";
+const RULE="ordered-sentence-paragraph-idf-anchor-with-split-matched-distractor-v8";
 const STOP=new Set(["a","al","de","del","el","la","las","los","un","una","unos","unas","y","o","en","por","para","con","sin","que","se","su","sus","the","a","an","and","or","of","to","in","on","at","is","was","were","be","as","it","he","she","they","his","her","their","this","that","by"]);
 function tokens(text:string,locale:string):string[]{
   const normalized=text.normalize("NFKC").toLocaleLowerCase("und");
@@ -113,12 +113,46 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
     // Eight task labels repeat each paragraph. Deduplicate spans before
     // constructing query/candidate pairs.
     const seenSpans=new Set<string>();
-    const ordered=sorted.filter(item=>{
+    const paragraphs=sorted.filter(item=>{
       const c=item.example.continuity!;
       const key=c.sequenceIndex+":"+(c.sequenceOffset??"none")+":"+item.example.text;
       if(seenSpans.has(key))return false;
       seenSpans.add(key);return true;
     });
+    // A paragraph can contain several independently ordered memory cues.
+    // Split only when the source supplies a verified character offset, and
+    // retain each sentence's exact offset into that source paragraph.
+    const ordered:Array<{example:NarrativeNeuralExample;inputOrder:number}>=[];
+    for(const paragraph of paragraphs){
+      const continuity=paragraph.example.continuity!;
+      let segments:Array<{segment:string;index:number}>=[];
+      if(continuity.sequenceOffset!==undefined){
+        try{
+          segments=Array.from(new Intl.Segmenter(paragraph.example.variant,{granularity:"sentence"})
+            .segment(paragraph.example.text),part=>({segment:part.segment,index:part.index}));
+        }catch{
+          segments=[{segment:paragraph.example.text,index:0}];
+        }
+      }else{
+        segments=[{segment:paragraph.example.text,index:0}];
+      }
+      const meaningful=segments.map(part=>{
+        const leading=part.segment.length-part.segment.trimStart().length;
+        return {text:part.segment.trim(),offset:part.index+leading};
+      }).filter(part=>part.text.length>0);
+      for(const part of meaningful){
+        const sequenceIndex=ordered.length;
+        ordered.push({
+          example:{
+            ...paragraph.example,text:part.text,
+            continuity:{...continuity,sequenceIndex,
+              ...(continuity.sequenceOffset!==undefined
+                ?{sequenceOffset:continuity.sequenceOffset+part.offset}:{})}
+          },
+          inputOrder:paragraph.inputOrder
+        });
+      }
+    }
     prepared.push({group,ordered});
     const first=group.first,p=first.provenance;
     const poolKey=[p.sourceId,p.split,first.language,first.variant].join("\u0000");

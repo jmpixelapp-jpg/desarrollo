@@ -119,7 +119,7 @@ test("native DATA-30 BPE trainer resumes both optimizers after a persisted epoch
     });
     assert.equal(catalogued.accepted.length, 48);
     assert.equal(catalogued.rejected.length, 0);
-    await writeFile(feedPath, catalogued.accepted.map(row => JSON.stringify(row)).join("\n") + "\n", { mode: "0o600" });
+    await writeFile(feedPath, catalogued.accepted.map(row => JSON.stringify(row)).join("\n") + "\n", { mode: 0o600 });
     const interruptions = [];
     await assert.rejects(runData30NativeWikisourceTraining({
       ...options,

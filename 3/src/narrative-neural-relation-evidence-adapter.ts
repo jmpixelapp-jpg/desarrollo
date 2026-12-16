@@ -73,7 +73,9 @@ export function classifyNarrativeEventRelationsWithNeuralEngine(input: {
   const snapshot = input.snapshot;
   const report = input.signalReport;
   if (typeof snapshot.text !== "string" || !snapshot.text.trim() ||
-      !snapshot.projectId.trim() || !snapshot.documentId.trim() ||
+      typeof snapshot.projectId !== "string" || !snapshot.projectId.trim() ||
+      typeof snapshot.documentId !== "string" || !snapshot.documentId.trim() ||
+      typeof snapshot.language !== "string" || !snapshot.language.trim() ||
       !Number.isSafeInteger(snapshot.revision) || snapshot.revision < 0 ||
       snapshot.language === "und" ||
       report.projectId !== snapshot.projectId ||

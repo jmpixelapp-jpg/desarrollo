@@ -49,3 +49,25 @@ Reejecutar y revisar las Actions sobre el commit de corrección; si todas las ve
 Se añadió una regresión que construye dos conjuntos held-out con contenido Unicode canónicamente equivalente (caracteres precompuestos frente a secuencias descompuestas) y exige la misma huella. Esto protege la identidad del split ante diferencias de representación Unicode sin borrar la distinción entre idiomas, variantes, IDs ni cambios reales de texto. La huella continúa calculándose sobre el texto normalizado NFC; la prueba forma parte de la suite nativa de Área 2 y queda sometida a la nueva ejecución de CI.
 
 Estado de esta ampliación: cambio de test y documentación enviado a la rama; no se declara aprobado hasta que Actions confirme el nuevo HEAD.
+
+
+## Actualización operativa tras integrar PR #910 — 2026-12-16
+
+- PR #910 se fusionó en `main` mediante merge commit `75544ae86b9de2e24665d270434c77fa218cea9a`.
+- La integración aporta la identidad SHA-256 del holdout propio, las métricas del Transformer por 30 idiomas/97 variantes y comprobaciones estrictas de conciliación de fuentes externas. No incorpora por sí misma textos ni ejecuta entrenamiento.
+- Los workflows post-merge de `main` quedaron iniciados:
+  - [Area 2-3 narrative integration #49875743743](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49875743743): en curso al realizar esta actualización; la suite de Área 2 estaba ejecutándose.
+  - [Cross-area contract integration #49875744096](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49875744096): en curso; estaba ejecutándose la suite de Área 1.
+- Se disparó también [DATA-30 fresh Tatoeba CC0 neural training #49875744240](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49875744240). La descarga y preparación del export Tatoeba CC0 terminó correctamente; la adquisición Wikisource seguía en curso. **No se contabiliza todavía como entrenamiento DATA-30 BPE.**
+- Auditoría del workflow: `.github/workflows/area2-external-corpus-intake.yml` todavía ejecuta `2/scripts/train-neural-character-language-model.mjs` con variables `COMPRENSION30_*`. Ese paso corresponde al entrenador de caracteres vinculado a otra ruta, no a `npm run train:wikisource-native` ni a los optimizadores BPE MLP/Transformer de DATA-30. Por tanto, incluso si ese workflow termina con éxito, su resultado no prueba consumo multifuente por el motor BPE nativo.
+- La rama colaborativa PR #907 no se fusionó: el compare con `main` informa divergencia (22 commits exclusivos de la rama y 148 exclusivos de main), y GitHub la marca `mergeable=false / dirty`. Aunque varias piezas coinciden con `main`, hay diferencias en el runner y pruebas. No se fuerza la integración ni se sobrescribe esa rama.
+
+## Puerta siguiente de máximo impacto
+
+1. Esperar y registrar los resultados de los workflows post-merge; separar los fallos de integración general de la evidencia DATA-30.
+2. Corregir el despacho de entrenamiento nativo solo dentro del alcance permitido `2/`; no cambiar workflows de raíz porque están fuera del alcance autorizado.
+3. Ejecutar `npm --prefix 2 run train:wikisource-native` en un runner Node 22 con feeds oficiales preparados en almacenamiento privado fuera del repositorio.
+4. Exigir en el recibo muestras positivas por fuente en MLP y Transformer, fingerprint held-out idéntico, checkpoints recuperables y métricas 30/97.
+5. Comparar el recibo candidato con el baseline mediante `npm --prefix 2 run compare:data30-neural-runs -- BASELINE_REPORT CANDIDATE_REPORT`.
+
+**Estado actualizado:** identidad de evaluación integrada en main; descarga Tatoeba CC0 iniciada por workflow, pero la ejecución activa usa el entrenador legacy de caracteres. Entrenamiento público real del optimizador BPE DATA-30 y comparación pareada siguen sin acreditarse.

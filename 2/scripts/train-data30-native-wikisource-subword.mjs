@@ -1,0 +1,387 @@
+#!/usr/bin/env node
+/**
+ * DATA-30 native external-feed experiment.
+ * Mixes the pinned CC0 IndicCorpV2 subset with the owned DATA-30 train split
+ * directly in the Area 2 BPE MLP/Transformer optimizers. No Area 3 imports.
+ * External records remain train-only; held-out evaluation uses owned test data.
+ */
+import { chmod, mkdir, realpath, lstat, readFile, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { dirname, isAbsolute, relative, resolve, sep, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { homedir } from "node:os";
+import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
+import { loadData30OriginalDocuments, rebalanceData30OriginalWritingSplits } from "./train-data30-neural-motor.mjs";
+import { prepareIndicCorpV2TrainingCorpus } from "./prepare-indiccorp-v2-training-corpus.mjs";
+import { assertArea2ExternalDatasetAllowed } from "./external-training-source-policy.mjs";
+import { prepareExternalTrainingRecords } from "./prepare-external-training-corpus.mjs";
+import { admitNativeWikisourceTrainingRecords } from "./wikisource-native-training-intake.mjs";
+import { trainMultilingualSubwordTokenizer } from "./multilingual-subword-tokenizer.mjs";
+import {
+  trainNeuralSubwordLanguageModel, evaluateNeuralSubwordLanguageModel,
+  trainNeuralSubwordTransformer, evaluateNeuralSubwordTransformer,
+  evaluateNeuralSubwordTransformerGroups, serializeNeuralSubwordLanguageModel,
+  serializeNeuralSubwordTransformer
+} from "./neural-subword-language-model.mjs";
+import { createNeuralTrainingCheckpointStore } from "./neural-training-checkpoint-store.mjs";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = resolve(HERE, "../..");
+const SOURCE_ID = "ai4bharat-indiccorp-v2-5k";
+const DATASET_VERSION = "cc702752758fc4ee2c62ce0bdd1e7a0acbb8b0eb";
+const TREE_SHA = "ba983aa616ed26c2e59691043ad01b3cdb429e2f";
+const sha256 = value => createHash("sha256").update(value, "utf8").digest("hex");
+const invariant = (value, message) => { if (!value) throw new Error("DATA-30 native multi-source feed: " + message); };
+
+export function admitTatoebaCc0TrainingRecords(input, { catalog } = {}) {
+  invariant(typeof input === "string" && input.trim().length > 0,
+    "el feed preparado Tatoeba está vacío.");
+  invariant(catalog && Array.isArray(catalog.targets) && catalog.packages instanceof Map,
+    "el catálogo de idiomas es obligatorio para admitir Tatoeba.");
+  const records = input.split(/\r?\n/u).filter(line => line.trim()).map((line, index) => {
+    let row;
+    try { row = JSON.parse(line); } catch { throw new Error("Tatoeba JSONL inválido en línea " + (index + 1) + "."); }
+    invariant(row && typeof row === "object" && !Array.isArray(row),
+      "registro Tatoeba inválido en línea " + (index + 1) + ".");
+    return row;
+  });
+  invariant(records.length > 0, "el feed preparado Tatoeba no contiene registros.");
+  const versions = new Set(records.map(row => row.datasetVersion));
+  invariant(versions.size === 1, "Tatoeba mezcla versiones de exportación.");
+  const datasetVersion = records[0].datasetVersion;
+  assertArea2ExternalDatasetAllowed("tatoeba-cc0", "training", { datasetVersion });
+  const rawRows = records.map((row, index) => {
+    const sourceRecordId = String(row.sourceRecordId ?? "");
+    invariant(row.schemaVersion === "1.0.0" && row.datasetId === "tatoeba-cc0" &&
+      row.datasetVersion === datasetVersion && row.license === "cc0-1.0" &&
+      row.textType === "sentence" && row.audioIncluded === false &&
+      row.speakerMetadataIncluded === false && row.attributionRequired === false &&
+      row.attribution === null && row.languageTagWasExplicit === false &&
+      row.languageTag === row.baseLanguage &&
+      /^[1-9]\d{0,15}$/u.test(sourceRecordId) &&
+      row.documentId === "tatoeba-cc0-" + datasetVersion + "-" + sourceRecordId &&
+      row.sourceUrl === "https://tatoeba.org/en/sentences/show/" + sourceRecordId &&
+      typeof row.sourceDateModified === "string" && /^\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-]\d{2}:?\d{2})?)?$/iu.test(row.sourceDateModified) &&
+      Number.isFinite(Date.parse(row.sourceDateModified.replace(" ", "T"))) &&
+      new Date(row.sourceDateModified.slice(0, 10) + "T00:00:00.000Z").toISOString().slice(0, 10) === row.sourceDateModified.slice(0, 10) &&
+      typeof row.text === "string" && row.text.trim().length >= 4 &&
+      row.textSha256 === sha256(row.text),
+    "procedencia, licencia, idioma base, URL o SHA-256 inválido en Tatoeba línea " + (index + 1) + ".");
+    return {
+      language: row.sourceLanguageCode, text: row.text, license: "CC0-1.0",
+      sourceUrl: row.sourceUrl, sourceRecordId, title: row.title, creator: row.creator,
+      sourceDateModified: row.sourceDateModified
+    };
+  });
+  const validated = prepareExternalTrainingRecords(rawRows, {
+    datasetId: "tatoeba-cc0", datasetVersion, allowAttribution: false, catalog
+  });
+  invariant(validated.accepted.length === records.length &&
+    validated.rejected.length === 0 && validated.duplicates.length === 0,
+  "Tatoeba contiene filas que no superan la validación de importación CC0.");
+  const documents = validated.accepted.map((row, index) => {
+    const original = records[index];
+    invariant(row.documentId === original.documentId &&
+      row.baseLanguage === original.baseLanguage && row.languageTag === original.languageTag &&
+      row.textSha256 === original.textSha256,
+    "la normalización de Tatoeba no concilia con su recibo original.");
+    return Object.freeze({
+      text: row.text.normalize("NFC"), language: row.baseLanguage, variant: row.languageTag,
+      split: "train", documentId: row.documentId, sourceId: "tatoeba-cc0",
+      sourceVersion: datasetVersion, sourceLicense: "cc0-1.0",
+      sourceRecordId: row.sourceRecordId, sourceSha256: row.textSha256
+    });
+  });
+  const byLanguage = {}, byVariant = {};
+  for (const row of documents) {
+    byLanguage[row.language] = (byLanguage[row.language] ?? 0) + 1;
+    byVariant[row.variant] = (byVariant[row.variant] ?? 0) + 1;
+  }
+  return Object.freeze({
+    documents: Object.freeze(documents),
+    metadata: Object.freeze({
+      datasetId: "tatoeba-cc0", datasetVersion, license: "cc0-1.0",
+      preparedDocuments: records.length, admittedDocuments: documents.length,
+      byLanguage: Object.freeze(byLanguage), byVariant: Object.freeze(byVariant),
+      explicitRegionalVariantDocuments: 0, baseLanguageTagsOnly: true,
+      split: "train-only", rawTextPublished: false
+    })
+  });
+}
+const within = (root, candidate) => {
+  const value = relative(root, candidate);
+  return value === "" || (value !== ".." && !value.startsWith(".." + sep) && !isAbsolute(value));
+};
+
+async function privateOutput(requested) {
+  const path = resolve(requested ?? process.env.DATA30_INDICCORP_ARTIFACT_DIR ??
+    join(homedir(), ".data30-native-multisource-artifacts"));
+  await mkdir(path, { recursive: true, mode: 0o700 });
+  await chmod(path, 0o700);
+  const info = await lstat(path);
+  invariant(info.isDirectory() && !info.isSymbolicLink(), "la salida debe ser un directorio privado real.");
+  const actual = await realpath(path);
+  invariant(!within(ROOT, actual), "los artefactos privados no pueden guardarse dentro del repositorio.");
+  if (process.platform !== "win32") invariant(((await lstat(actual)).mode & 0o077) === 0,
+    "el directorio de artefactos debe tener permisos privados.");
+  return actual;
+}
+
+export async function runData30NativeWikisourceTraining({ outputDirectory, trainingOptions = {},
+  wikisourcePreparedPath = process.env.DATA30_WIKISOURCE_PREPARED,
+  wikisourceManifestPath = process.env.DATA30_WIKISOURCE_MANIFEST,
+  tatoebaPreparedPath = process.env.DATA30_TATOEBA_PREPARED,
+  indicCorpFetchImpl = fetch, onEpochCheckpoint } = {}) {
+  invariant(onEpochCheckpoint === undefined || typeof onEpochCheckpoint === "function",
+    "onEpochCheckpoint debe ser una función.");
+  const targets = await loadArea2SourceCorpusTargetCatalog();
+  const owned = await loadData30OriginalDocuments({ root: ROOT, targetCatalog: targets });
+  const ownedSplit = rebalanceData30OriginalWritingSplits(owned, targets);
+  const ownedTrain = ownedSplit.filter(row => row.split === "train").map(row => ({
+    text: row.text.normalize("NFC"), language: row.baseLanguage, variant: row.variantTag,
+    split: "train", documentId: row.documentId, sourceId: "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
+    sourceVersion: "1.0.0", sourceLicense: "project-original-no-third-party"
+  }));
+  const ownedTest = ownedSplit.filter(row => row.split === "test").map(row => ({
+    text: row.text.normalize("NFC"), language: row.baseLanguage, variant: row.variantTag,
+    split: "test", documentId: row.documentId, sourceId: "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"
+  }));
+
+  let indicCorpReport = null;
+  let externalTrain = [];
+  try {
+    const external = await prepareIndicCorpV2TrainingCorpus({
+      fetchImpl: indicCorpFetchImpl, maxDocumentsPerLanguage: 1024
+    });
+    invariant(external.report.datasetVersion === DATASET_VERSION &&
+      external.report.sourceTreeSha === TREE_SHA && external.report.license === "cc0-1.0",
+    "el manifiesto de IndicCorpV2 no coincide con el pin CC0 aprobado.");
+    invariant(external.documents.length >= 512, "la adquisición externa produjo menos de 512 documentos.");
+    externalTrain = external.documents.map(row => ({
+      text: row.text.normalize("NFC"), language: row.language, variant: row.variant,
+      split: "train", documentId: row.documentId, sourceId: SOURCE_ID,
+      sourceVersion: DATASET_VERSION, sourceLicense: "cc0-1.0",
+      sourceRecordId: row.sourceRecordId, sourceSha256: row.textSha256
+    }));
+    indicCorpReport = external.report;
+    invariant(new Set(externalTrain.map(row => row.language)).size === 4,
+      "IndicCorpV2 debe conservar exactamente sus cuatro idiomas admitidos.");
+  } catch (error) {
+    externalTrain = [];
+    indicCorpReport = null;
+    if (!wikisourcePreparedPath && !tatoebaPreparedPath) throw error;
+    process.stderr.write("DATA-30 source warning: IndicCorpV2 unavailable; continue with another admitted external source. " +
+      String(error?.message ?? error) + "\n");
+  }
+  let tatoebaAdmission = null;
+  if (tatoebaPreparedPath) {
+    tatoebaAdmission = admitTatoebaCc0TrainingRecords(
+      await readFile(tatoebaPreparedPath, "utf8"), { catalog: targets }
+    );
+  }
+  const tatoebaTrain = tatoebaAdmission?.documents ?? [];
+  let wikisourceAdmission = null;
+  if (wikisourcePreparedPath) {
+    invariant(typeof wikisourceManifestPath === "string" && wikisourceManifestPath.length > 0,
+      "DATA30_WIKISOURCE_MANIFEST es obligatorio cuando se proporciona el corpus Wikisource.");
+    const manifest = JSON.parse(await readFile(wikisourceManifestPath, "utf8"));
+    const preparedText = await readFile(wikisourcePreparedPath, "utf8");
+    const targetTagsByLanguage = Object.fromEntries(
+      [...targets.packages].map(([language, item]) => [language, item.targetVariantTags])
+    );
+    wikisourceAdmission = admitNativeWikisourceTrainingRecords(preparedText, manifest, {
+      targetTagsByLanguage
+    });
+    invariant(wikisourceAdmission.documents.length > 0,
+      "Wikisource no produjo documentos únicos admitidos para entrenamiento.");
+    invariant(wikisourceAdmission.documents.every(row => row.split === "train" &&
+      row.sourceId === "wikimedia-wikisource" &&
+      row.sourceVersion === manifest.datasetVersion &&
+      ["cc0-1.0", "cc-by-3.0", "cc-by-4.0", "cc-by-sa-3.0", "cc-by-sa-4.0"].includes(row.sourceLicense)),
+    "Wikisource contiene un documento fuera de train-only o sin licencia aprobada.");
+  }
+  const wikisourceTrain = wikisourceAdmission?.documents ?? [];
+  const externalCandidates = [...externalTrain, ...tatoebaTrain, ...wikisourceTrain];
+  invariant(externalCandidates.length > 0,
+    "ninguna fuente externa autorizada produjo documentos para el optimizador.");
+  // No external text may overlap any owned partition (train, validation or test),
+  // and identical text from multiple external sources is consumed only once.
+  const ownedTextHashes = new Set(owned.map(row => sha256(row.text.normalize("NFC"))));
+  const seenExternalTextHashes = new Set();
+  const duplicateTrainingDocumentsExcludedBySource = {};
+  const admittedExternalTrain = externalCandidates.filter(row => {
+    const textHash = sha256(row.text.normalize("NFC"));
+    if (ownedTextHashes.has(textHash) || seenExternalTextHashes.has(textHash)) {
+      duplicateTrainingDocumentsExcludedBySource[row.sourceId] =
+        (duplicateTrainingDocumentsExcludedBySource[row.sourceId] ?? 0) + 1;
+      return false;
+    }
+    seenExternalTextHashes.add(textHash);
+    return true;
+  });
+  invariant(admittedExternalTrain.length > 0,
+    "todas las fuentes externas coinciden con textos propios o duplicados entre sí.");
+  const train = [...ownedTrain, ...admittedExternalTrain];
+  invariant(new Set(train.map(row => row.documentId)).size === train.length,
+    "hay identificadores de documento duplicados entre fuentes.");
+
+  const tokenizer = trainMultilingualSubwordTokenizer(train, {
+    maxVocabulary: 768, maxMergeOperations: 128, minPairFrequency: 2,
+    ...(trainingOptions.tokenizer ?? {})
+  });
+  invariant(tokenizer.training.observedLanguages.length === 30,
+    "el tokenizador no observó los 30 idiomas base.");
+  const common = {
+    embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 2,
+    maxSamples: 2400, perDocumentLimit: 20, perLocaleSampleLimit: 48,
+    perLanguageSampleLimit: 120, ...(trainingOptions.model ?? {}), balanceSourceFamilies: true
+  };
+  const output = await privateOutput(outputDirectory);
+  const store = createNeuralTrainingCheckpointStore(output);
+  const mlpEpochCheckpointId = "data30-native-multisource-subword-mlp-epochs";
+  const transformerEpochCheckpointId = "data30-native-multisource-subword-transformer-epochs";
+  const mlp = trainNeuralSubwordLanguageModel(tokenizer, train, {
+    ...common, learningRate: 0.025, seed: 30121511,
+    checkpointId: mlpEpochCheckpointId,
+    resumeCheckpoint: store.load(mlpEpochCheckpointId),
+    onEpochCheckpoint: checkpoint => {
+      store.save(mlpEpochCheckpointId, checkpoint);
+      onEpochCheckpoint?.({ modelType: "mlp", nextEpoch: checkpoint.nextEpoch,
+        trainingFingerprint: checkpoint.trainingFingerprint });
+    }
+  });
+  const transformer = trainNeuralSubwordTransformer(tokenizer, train, {
+    ...common, learningRate: 0.015, seed: 30121512,
+    checkpointId: transformerEpochCheckpointId,
+    resumeCheckpoint: store.load(transformerEpochCheckpointId),
+    onEpochCheckpoint: checkpoint => {
+      store.save(transformerEpochCheckpointId, checkpoint);
+      onEpochCheckpoint?.({ modelType: "transformer", nextEpoch: checkpoint.nextEpoch,
+        trainingFingerprint: checkpoint.trainingFingerprint });
+    }
+  });
+  for (const [name, model] of [["MLP", mlp], ["Transformer", transformer]]) {
+    invariant(model.training.samples >= 100, name + " no alcanzó 100 muestras reales de optimizador.");
+    invariant((model.training.samplesBySourceFamily?.["licensed-external"] ?? 0) > 0,
+      name + " no registró consumo de la familia externa licenciada.");
+    for (const sourceId of [SOURCE_ID, "tatoeba-cc0"]) {
+      const sourceRows = admittedExternalTrain.filter(row => row.sourceId === sourceId);
+      if (sourceRows.length > 0) invariant(
+        (model.training.samplesBySource?.[sourceId] ?? 0) > 0,
+        name + " no consumió muestras de " + sourceId + "."
+      );
+    }
+    if (admittedExternalTrain.some(row => row.sourceId === "wikimedia-wikisource")) invariant(
+      (model.training.samplesBySource?.["wikimedia-wikisource"] ?? 0) > 0,
+      name + " no consumió muestras Wikisource en el optimizador."
+    );
+  }
+
+  const mlpHeldOut = evaluateNeuralSubwordLanguageModel(tokenizer, mlp, ownedTest, {
+    maxSamples: 6000, perDocumentLimit: 8, perLocaleSampleLimit: 64, perLanguageSampleLimit: 300
+  });
+  const transformerHeldOut = evaluateNeuralSubwordTransformer(tokenizer, transformer, ownedTest, {
+    maxSamples: 6000, perDocumentLimit: 8, perLocaleSampleLimit: 64, perLanguageSampleLimit: 300
+  });
+  const byLanguage = evaluateNeuralSubwordTransformerGroups(tokenizer, transformer, ownedTest,
+    row => row.language, { maxSamplesPerGroup: 128, perDocumentLimit: 8 });
+  const byVariant = evaluateNeuralSubwordTransformerGroups(tokenizer, transformer, ownedTest,
+    row => row.variant, { maxSamplesPerGroup: 64, perDocumentLimit: 8 });
+  invariant(Object.keys(byLanguage).length === 30 && Object.keys(byVariant).length === 97,
+    "la evaluación held-out propia no cubre los 30 idiomas y 97 variantes.");
+
+  const tokenizerText = JSON.stringify(tokenizer);
+  await writeFile(join(output, "data30-native-multisource-tokenizer.json"), tokenizerText + "\n", { mode: 0o600 });
+  store.save("data30-native-multisource-subword-mlp", JSON.parse(serializeNeuralSubwordLanguageModel(mlp)));
+  store.save("data30-native-multisource-subword-transformer", JSON.parse(serializeNeuralSubwordTransformer(transformer)));
+  const report = {
+    schemaVersion: "1.0.0",
+    runId: "DATA30-NATIVE-MULTISOURCE-SUBWORD-" + new Date().toISOString(),
+    status: "experimental-native-area2-multisource-trained-and-held-out-evaluated",
+    architectureScope: "DATA-30 native BPE MLP and Transformer; no Area 3 imports or bridge",
+    source: indicCorpReport ? {
+      datasetId: SOURCE_ID, datasetVersion: DATASET_VERSION, sourceTreeSha: TREE_SHA,
+      license: "cc0-1.0", integrityVerification: indicCorpReport.integrityVerification,
+      preparedDocuments: externalTrain.length,
+      trainingDocumentsUsed: admittedExternalTrain.filter(row => row.sourceId === SOURCE_ID).length,
+      duplicateTrainingDocumentsExcluded: duplicateTrainingDocumentsExcludedBySource[SOURCE_ID] ?? 0,
+      preparedDocumentsByLanguage: indicCorpReport.trainingDocumentsPreparedByLanguage,
+      trainOnly: true, rawTextPublished: false, documentIdsPublished: false
+    } : null,
+    additionalSources: [
+      ...(tatoebaAdmission ? [{
+        ...tatoebaAdmission.metadata,
+        rightsReviewAssurance: "fresh official CC0 export; validated against Area 2 source policy",
+        preparationCountsAsTraining: false,
+        trainingDocumentsUsed: admittedExternalTrain.filter(row => row.sourceId === "tatoeba-cc0").length,
+        duplicateTrainingDocumentsExcluded: duplicateTrainingDocumentsExcludedBySource["tatoeba-cc0"] ?? 0
+      }] : []),
+      ...(wikisourceAdmission ? [{
+      datasetId: wikisourceAdmission.metadata.datasetId,
+      datasetVersion: wikisourceAdmission.metadata.datasetVersion,
+      licensePolicy: wikisourceAdmission.metadata.licensePolicy,
+      rightsReviewAssurance: wikisourceAdmission.metadata.rightsReviewAssurance,
+      preparedDocuments: wikisourceAdmission.metadata.preparedDocuments,
+      admittedDocuments: wikisourceAdmission.metadata.admittedDocuments,
+      byLanguage: wikisourceAdmission.metadata.byLanguage,
+      byVariant: wikisourceAdmission.metadata.byVariant,
+      textQualityStatusByAdmittedDocument: wikisourceAdmission.metadata.textQualityStatusByAdmittedDocument,
+      allowedTextQualityStatuses: wikisourceAdmission.metadata.allowedTextQualityStatuses,
+      excludedByTextQualityStatus: wikisourceAdmission.metadata.excludedByTextQualityStatus,
+      excludedTextQualityStatuses: wikisourceAdmission.metadata.excludedTextQualityStatuses,
+      duplicateTextRejected: wikisourceAdmission.metadata.duplicateTextRejected,
+      split: "train-only",
+      rawTextPublished: false,
+      trainingDocumentsUsed: admittedExternalTrain.filter(row => row.sourceId === "wikimedia-wikisource").length,
+      duplicateTrainingDocumentsExcluded: duplicateTrainingDocumentsExcludedBySource["wikimedia-wikisource"] ?? 0
+      }] : [])
+    ],
+    ownedCorpus: { trainDocuments: ownedTrain.length, heldOutDocuments: ownedTest.length,
+      humanAuthored: false, goldEvaluation: false },
+    combinedTrainingInputDocuments: train.length,
+    duplicateTrainingDocumentsExcludedBySource,
+    optimizerConsumption: {
+      mlp: { samples: mlp.training.samples, samplesBySource: mlp.training.samplesBySource,
+        samplesBySourceFamily: mlp.training.samplesBySourceFamily,
+        samplesByLanguage: mlp.training.samplesByLanguage,
+        samplesByLocaleAndSource: mlp.training.samplesByLocaleAndSource },
+      transformer: { samples: transformer.training.samples, samplesBySource: transformer.training.samplesBySource,
+        samplesBySourceFamily: transformer.training.samplesBySourceFamily,
+        samplesByLanguage: transformer.training.samplesByLanguage,
+        samplesByLocaleAndSource: transformer.training.samplesByLocaleAndSource }
+    },
+    heldOutEvaluation: { source: "project-owned-test-split-only", externalExamplesUsed: 0,
+      mlp: mlpHeldOut, transformer: transformerHeldOut,
+      transformerByLanguage: byLanguage, transformerByVariant: byVariant },
+    optimizerTraining: {
+      mlp: { resumedFromEpoch: mlp.training.resumedFromEpoch,
+        completedEpochs: mlp.training.completedEpochs,
+        checkpointingEnabled: mlp.training.checkpointingEnabled,
+        checkpointFingerprint: mlp.training.checkpointFingerprint },
+      transformer: { resumedFromEpoch: transformer.training.resumedFromEpoch,
+        completedEpochs: transformer.training.completedEpochs,
+        checkpointingEnabled: transformer.training.checkpointingEnabled,
+        checkpointFingerprint: transformer.training.checkpointFingerprint }
+    },
+    training: { epochs: common.epochs, sourceFamilyBalancing: true,
+      strategy: transformer.training.samplingStrategy },
+    humanGold: false, comprehensionProven: false, productionEligible: false
+  };
+  await writeFile(join(output, "report.json"), JSON.stringify(report, null, 2) + "\n", { mode: 0o600 });
+  return { outputDirectory: output, report };
+}
+
+async function main() {
+  const result = await runData30NativeWikisourceTraining();
+  process.stdout.write(JSON.stringify({ outputDirectory: result.outputDirectory,
+    status: result.report.status, source: result.report.source, additionalSources: result.report.additionalSources,
+    optimizerConsumption: result.report.optimizerConsumption,
+    heldOutEvaluation: { mlp: result.report.heldOutEvaluation.mlp,
+      transformer: result.report.heldOutEvaluation.transformer,
+      evaluatedLanguages: Object.keys(result.report.heldOutEvaluation.transformerByLanguage).length,
+      evaluatedVariants: Object.keys(result.report.heldOutEvaluation.transformerByVariant).length },
+    humanGold: false, comprehensionProven: false, productionEligible: false }, null, 2) + "\n");
+}
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch(error => { process.stderr.write(String(error?.stack ?? error) + "\n"); process.exitCode = 1; });
+}

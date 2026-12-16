@@ -1,0 +1,155 @@
+# DATA-194 — entrenamiento Wikisource con el optimizador neuronal nativo de DATA-30
+
+**Estado:** implementación y pruebas de integración de Área 2/3 aprobadas en el head `3a121ee69e50619947c6eb5528a62424f3a083cf`; pendiente de ejecutar el entrenador nativo con snapshots públicos reales y conservar el recibo de consumo.  
+**Ámbito:** exclusivamente `2/`.  
+**Fecha:** 2026-12-16.
+
+## Problema corregido
+
+El punto de entrada histórico `train-wikisource-native-multisource.mjs` admitía y preparaba registros Wikisource en Área 2, pero delegaba el entrenamiento en `train-neural-character-language-model.mjs`. Ese entrenador importa módulos compilados desde `3/dist`, por lo que no demostraba independencia del motor DATA-30.
+
+## Nueva ruta
+
+1. `run-wikisource-pinned-public-seed.mjs` obtiene solo páginas/revisiones fijadas en el manifiesto y genera corpus privado preparado.
+2. `wikisource-native-training-intake.mjs` vuelve a validar edición, página, revisión, licencia de transcripción, evidencia de derechos, NFC, SHA-256, idioma/tag y duplicados.
+3. El intake conserva en cada documento `sourceId`, `sourceVersion`, `sourceLicense`, `sourceRecordId` (edición/página/revisión) y `sourceSha256`.
+4. `train-data30-native-wikisource-subword.mjs` mezcla esos documentos train-only con el feed CC0 fijado de IndicCorpV2 cuando esté disponible, Tatoeba CC0 preparado opcionalmente y el corpus propio de DATA-30. Tatoeba se vuelve a validar desde su JSONL privado: release/fecha, política de fuente, CC0, URL e ID de sentencia, hash SHA-256, texto, locale base y ausencia de audio/metadatos de hablantes. Si IndicCorpV2 falla, puede continuar con Wikisource o Tatoeba ya admitidos; no puede continuar si no queda ninguna fuente externa autorizada. Entrena el MLP BPE y el Transformer BPE implementados en Área 2, sin importar `3/dist`.
+5. La ejecución exige que ambos optimizadores registren muestras de cada fuente externa que haya sido admitida (`ai4bharat-indiccorp-v2-5k`, `tatoeba-cc0`, `wikimedia-wikisource`) en `training.samplesBySource`; la mera preparación no satisface el gate.
+6. La evaluación se mantiene exclusivamente en el split held-out del corpus propio. Ningún ejemplo externo entra en evaluación.
+7. Los checkpoints e informes permanecen en un directorio privado fuera del repositorio. El informe marca explícitamente que no demuestra comprensión ni habilita producción.
+
+## Ejecución
+
+Desde `2/`:
+
+```bash
+npm run train:wikisource-native
+```
+
+Opcionales:
+- `DATA30_WIKISOURCE_MANIFEST`: manifiesto exacto a adquirir.
+- `DATA30_WIKISOURCE_PRIVATE_ROOT`: directorio privado para informes/checkpoints.
+- `DATA30_TATOEBA_PREPARED`: ruta opcional al JSONL privado de Tatoeba ya descargado y preparado, por ejemplo `2/.private-training-corpus/tatoeba-cc0/2026-12-16/prepared-training.jsonl`. No se debe seleccionar un snapshot por aproximación ni moverlo a Git.
+
+El corpus preparado permanece en `2/.private-training-corpus` según el contrato de adquisición existente; no debe versionarse ni publicarse. Para generar una nueva exportación oficial CC0, ejecutar `npm run download:tatoeba-cc0-training -- --dataset-version YYYY-MM-DD` desde `2/` y pasar después la ruta exacta mediante `DATA30_TATOEBA_PREPARED`. Tatoeba se etiqueta solo con tags base inferidos desde su código de idioma; no acredita variantes regionales.
+
+## Alcance de CI y evidencia
+
+El workflow existente llamado `DATA-30 autoregressive neural LM smoke training` no ejecuta este nuevo entrypoint: sus rutas y pasos entrenan el candidato de caracteres legacy con datos DATA-77 y dependencias de Área 3. Por tanto, su estado no se usa como evidencia de ejecución de Wikisource ni de consumo por los optimizadores BPE nativos. Las suites de integración que compilan y prueban Área 2 sí validan el código y sus regresiones, pero la aceptación de este flujo requiere además ejecutar `npm run train:wikisource-native` con el corpus privado preparado y conservar su recibo.
+
+## Regresión de política de calidad (16-12-2026)
+
+La suite de intake también comprueba que la configuración de estados de calidad falle de forma cerrada cuando contiene valores vacíos, duplicados o estados excluidos que no pertenecen a la lista permitida. Esto evita que una modificación accidental de la política convierta etiquetas desconocidas en admisiones silenciosas. La prueba está incluida en el descubrimiento automático de `2/scripts/run-project-tests.mjs`, que recoge los archivos `*.test.mjs` no retirados.
+
+Commit de esta regresión: `54dcebde2ceec60712f87ba849982052dbaa5839`. La ejecución de CI correspondiente está en curso; el resultado de compilación de Área 2 no sustituye la suite completa ni una ejecución real del entrenador.
+
+## Criterios de aceptación
+
+- [ ] Suite de pruebas de intake y del límite del optimizador nativo.
+- [ ] CI de Área 2 y pruebas de integración correctos.
+- [ ] Ejecución real completada con fuentes y licencias registradas.
+- [ ] Muestras Wikisource > 0 en recibos MLP y Transformer.
+- [ ] Hashes, versiones, IDs de revisión y licencias trazables.
+- [ ] Evaluación held-out sin datos externos.
+- [ ] Checkpoints privados recuperables.
+- [ ] Sin importaciones de Área 3 en la ruta de entrenamiento.
+
+**Limitación conocida:** la revisión de derechos del manifiesto es asistida por IA y no constituye certificación legal ni revisión humana independiente. Los datos externos no se cuentan como escritos propios ni como cobertura gold de 30 idiomas/97 variantes.
+
+
+## Cobertura real del manifiesto fijado (auditoría 16-12-2026)
+
+El snapshot `2026-12-15-multilingual-wikisource-50-pages-39-works` contiene 50 páginas fijadas y 39 obras agrupadas en los 30 idiomas base. Esto **no** significa 30 idiomas equilibrados ni cobertura de 97 variantes:
+
+- 20 de los 30 idiomas tienen menos de dos páginas fijadas.
+- 22 de los 30 idiomas tienen menos de dos obras distintas.
+- Bengalí concentra 12 páginas y 3 obras; es el máximo del snapshot.
+- El manifiesto solo contiene tags base; la cobertura regional de 97 variantes no está medida ni acreditada.
+- 49 registros no declaran `sourceTextQualityStatus`; uno está marcado `unproofread-transcription`. La ausencia del campo no se interpreta como texto revisado o probado.
+- El intake y el recibo del entrenamiento conservan `textQualityStatusByAdmittedDocument`; los documentos sin clasificación aparecen como `not-recorded`, sin transformarlos en material verificado.
+- Los registros marcados explícitamente como `unproofread-transcription` se excluyen por defecto del optimizador y quedan contados en `excludedByTextQualityStatus`. La exclusión puede cambiarse de forma explícita mediante `excludedTextQualityStatuses`; la falta de etiqueta no se interpreta como prueba de revisión.
+- La admisión falla de forma cerrada ante cualquier nuevo estado de calidad no incluido en `allowedTextQualityStatuses`. El recibo registra tanto la lista permitida como la lista excluida, y una ampliación requiere clasificación explícita y pruebas.
+- El informe de balance marca `trainingAuthorization: false` y `optimizerConsumption: not-measured`. La autorización efectiva y el consumo solo se demuestran en la ejecución y su recibo.
+
+Se añade una prueba sobre el manifiesto real para fijar estos conteos y evitar que futuras actualizaciones presenten cobertura base como cobertura regional o entrenamiento consumido. La prueba no sustituye la validación textual ni una revisión humana de derechos.
+
+
+
+## Integración Tatoeba CC0 en el optimizador nativo (16-12-2026)
+
+- El entrenador admite ahora `DATA30_TATOEBA_PREPARED` y vuelve a validar el JSONL preparado con la política de Área 2 antes de construir el feed.
+- Se rechazan versiones mezcladas, filas no CC0, URLs/IDs que no corresponden a la sentencia oficial, hashes alterados, tags regionales inferidos, registros con audio o metadatos de hablantes y duplicados/rechazos en la segunda validación.
+- Los registros admitidos se convierten en documentos `train-only` con `sourceId: tatoeba-cc0`, versión, licencia, ID de registro y SHA-256. Se aceptan los formatos de fecha y timestamp que admite el importador oficial, con fecha real validada. El MLP y el Transformer deben demostrar consumo independiente de Tatoeba cuando la fuente se habilita.
+- El informe registra conteos por idioma y tag base y declara cero variantes regionales explícitas. La evaluación sigue usando exclusivamente el split de prueba propio.
+- Pruebas nuevas: `tests/tatoeba-native-subword-training-intake.test.mjs`; cubren admisión CC0, conciliación de idiomas base y rechazo de drift de procedencia/licencia/hash/variante.
+- Esta conexión de código y sus pruebas no demuestran que el archivo privado exista ni que el optimizador ya haya consumido Tatoeba. El cierre exige ejecutar el entrypoint con un snapshot real y revisar ambos contadores `samplesBySource.tatoeba-cc0` en el recibo privado.
+
+
+## Estado de CI verificado para el head `c65250978c18a5e93eabacb2b47010b5869e667c` (16-12-2026)
+
+- `Cross-area contract integration` run `49814518808`: **success**. Incluyó build independiente de Área 2, suite de Área 2 y pruebas reales de integración entre áreas.
+- `Area 2-3 narrative integration` run `49814518731`: **success**. Incluyó build/suite de Área 2 y validación de productores/consumidores.
+- `COMPRENSIÓN-30 neural multitask training — DATA-77 baseline` run `49814519152`: **success**, pero corresponde al baseline DATA-77, no al trainer BPE nativo de DATA-30.
+- `DATA-30 autoregressive neural LM smoke training` run `49814518990`: seguía **in_progress** al consultar; su job declara explícitamente entrenamiento DATA-77-only. No se usa como evidencia de consumo del BPE nativo.
+- Las auditorías LitBank y StorySparkQA terminaron `skipped`; no se cuentan como validaciones de esas fuentes.
+
+La CI confirma que las pruebas de Área 2 y las integraciones de la rama pasan en este head. **No confirma todavía una ejecución real del entrypoint BPE con Tatoeba/Wikisource ni la persistencia de checkpoints**. El cierre de esa brecha sigue dependiendo de un feed privado preparado y de los recibos MLP/Transformer.
+
+
+## Ejecución de integración nativa en CI (16-12-2026)
+
+Se añadió `tests/native-data30-tatoeba-bpe-training.integration.test.mjs`, que invoca la función real `runData30NativeWikisourceTraining` con un feed Tatoeba CC0 determinista de 192 sentencias (48 por idioma: inglés, mandarín, bengalí y tamil). La prueba desactiva explícitamente la red para IndicCorpV2, escribe los artefactos en un directorio temporal privado y elimina ese directorio al terminar. Verifica que MLP y Transformer consuman muestras `tatoeba-cc0`, que el recibo se persista, y que la evaluación held-out siga usando exclusivamente el split propio de 30 idiomas/97 tags.
+
+Para permitir esta prueba hermética, el entrypoint exportado acepta ahora una dependencia opcional `indicCorpFetchImpl`; el ejecutable normal mantiene `fetch` por defecto y no cambia su política de adquisición. Esta prueba valida el cableado real del optimizador con fixture, **no sustituye** una ejecución con exportación Tatoeba real ni demuestra cobertura de 97 variantes por la fuente externa.
+
+
+## Consumo por idioma/variante y fuente
+
+El recibo `optimizerConsumption.mlp.samplesByLocaleAndSource` y su equivalente Transformer exponen el número de muestras realmente seleccionadas por el optimizador para cada clave `idioma/variante|fuente`. Esto permite distinguir que una fuente haya sido consumida en conjunto de que haya aportado muestras a un idioma concreto. La prueba hermética de Tatoeba exige que ambos optimizadores consuman muestras de cada uno de los cuatro idiomas del fixture (inglés, mandarín, bengalí y tamil). Estos contadores son muestras de entrenamiento, no documentos ni pruebas de cobertura de variantes regionales.
+
+
+## Prueba de consumo simultáneo multifuente (16-12-2026)
+
+Se amplió la integración hermética del entrenador para invocar el mismo runner BPE nativo con dos feeds externos preparados a la vez: Tatoeba CC0 (192 filas deterministas en inglés, mandarín, bengalí y tamil) y un registro Wikisource de fixture con pin, revisión, licencia de transcripción, derechos, NFC y SHA-256 verificados por el intake. IndicCorpV2 se desactiva de forma explícita en esta prueba para comprobar la ruta de continuidad con dos fuentes alternativas.
+
+La prueba exige, por separado en MLP y Transformer:
+- consumo no nulo de tatoeba-cc0 y wikimedia-wikisource;
+- muestras de Tatoeba en los cuatro idiomas del fixture;
+- muestras Wikisource en cs/cs;
+- evaluación held-out exclusivamente con documentos propios y cobertura estructural de 30 idiomas/97 tags;
+- recibo persistido y ausencia de afirmaciones de comprensión o preparación para producción.
+
+Esta prueba es determinista y no descarga textos externos; el registro Wikisource es un fixture de integración, no una nueva adquisición. **No reemplaza** la ejecución con el manifiesto público pinneado ni demuestra consumo de un snapshot real de Tatoeba/Wikisource. La evidencia de entrenamiento real debe proceder de un recibo privado de la ejecución oficial.
+
+
+## Revalidación de CI en head 3a121ee (16-12-2026)
+
+La PR #904 fue revalidada después de incorporar la prueba hermética de consumo simultáneo Tatoeba + Wikisource:
+
+- [Area 2-3 narrative integration, run 49829266891](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49829266891): **success**. Build independiente de Área 2, auditoría de unión externa para 30 idiomas, preparación/auditoría de intake, auditoría de calidad del corpus propio, suite completa de Área 2, QA de 30 idiomas/97 tags, suite de Área 3 e integración real Área 2→3.
+- [Cross-area contract integration, run 49829266829](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49829266829): **success**. Builds independientes de Áreas 1/2/3, auditoría de paquetes propios de 30 idiomas, suites unitarias de las tres áreas y pruebas reales de contratos entre áreas.
+- [DATA-30 autoregressive neural LM smoke training, run 49829267033](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49829267033): **in_progress** al momento de esta actualización. Aunque el nombre menciona DATA-30, este workflow no se considera evidencia de ejecución del entrypoint BPE nativo descrito aquí.
+
+Los dos primeros workflows concluyeron con todos sus pasos obligatorios en éxito. La prueba de dos fuentes es un fixture de integración y solo valida que los optimizadores consumen ambas fuentes cuando se les entregan; no es una adquisición pública. La aceptación de DATA-194 sigue bloqueada hasta ejecutar `npm run train:wikisource-native` con el manifiesto público y un corpus externo real, comprobar los contadores `samplesBySource` de MLP y Transformer, y conservar el informe/checkpoints privados fuera del repositorio.
+
+## Reanudación segura por checkpoint de época (16-12-2026)
+
+El entrenador nativo guarda ahora checkpoints privados al finalizar cada época para MLP y Transformer. Antes de iniciar cada optimizador carga su checkpoint compatible; el motor comprueba el fingerprint del conjunto de entrenamiento, la configuración y el tokenizador antes de reanudar. Los checkpoints se escriben de forma atómica y con SHA-256 mediante `neural-training-checkpoint-store.mjs`. Si una ejecución se interrumpe, repetir el mismo comando con los mismos datos y parámetros continúa desde la siguiente época, en vez de descartar las épocas ya completadas. Si cambian los datos/configuración, la validación del fingerprint impide reutilizar un estado incompatible.
+
+El runner acepta ahora un callback de observación que se ejecuta después de persistir el estado privado; expone solo tipo de optimizador, época siguiente y fingerprint, nunca pesos ni texto del corpus. La prueba `native-data30-tatoeba-bpe-training.integration.test.mjs` simula una interrupción después de la primera época del Transformer, confirma que el MLP ya había terminado sus dos épocas, relanza el mismo entrenamiento y exige que el MLP reanude en la época 2 (sin repetir) y el Transformer en la época 1. También comprueba que ambos terminan con dos épocas y fingerprints válidos.
+
+La entrada de producción `train:wikisource-native` descubre automáticamente un feed Tatoeba preparado únicamente cuando su carpeta corresponde a la fecha UTC actual, bajo el almacén privado de Área 2. Un snapshot de otro día no se trata silenciosamente como adquisición fresca; puede pasarse una ruta explícita mediante `DATA30_TATOEBA_PREPARED`. La prueba `native-wikisource-tatoeba-discovery.test.mjs` cubre feed ausente, rechazo de snapshot antiguo y descubrimiento del feed del día.
+
+Wikisource dejó de ser un bloqueo obligatorio: si el manifiesto, la descarga pública o la admisión de sus textos no están disponibles, la entrada registra la advertencia y continúa con Tatoeba CC0 y/o IndicCorpV2 cuando estén admitidos. Si no queda ninguna fuente externa válida, el entrenador falla explícitamente; no simula entrenamiento. La carpeta de artefactos/checkpoints ya no usa el PID del proceso: queda estable por versiones de Wikisource/Tatoeba, permitiendo recuperar una ejecución reiniciada. Se puede cambiar explícitamente con `DATA30_NATIVE_ARTIFACT_DIRECTORY`.
+
+Estas pruebas herméticas verifican recuperación y cableado con fixtures CC0; no equivalen a una adquisición pública ni a un entrenamiento completo con Wikisource real. La ejecución real todavía debe conservar un recibo privado con consumo de fuente de MLP y Transformer.
+
+Cambios de recuperación e integración: commits `fdd0124`, `e2af95f`, `c917e50`, `5a32597`, `0bf99fa`, `f69a6a3`, `a82a531`, `37a783b`, `f86be53`, `c066063`, `bcd45a5` y `6d8c053`.
+
+
+
+## Protección adicional contra contaminación del holdout
+
+Antes de tokenizar y entrenar, la ruta nativa calcula SHA-256 del texto normalizado de **todo** el corpus propio (train, validation y test). Cualquier registro externo que coincida exactamente con un documento propio se excluye; también se excluye una repetición exacta entre fuentes externas. El reporte agrega `duplicateTrainingDocumentsExcludedBySource` y, por fuente, `trainingDocumentsUsed` para distinguir claramente registros admitidos de registros que realmente pueden alimentar el optimizador.
+
+La prueba de integración incluye deliberadamente un registro Tatoeba cuyo texto coincide con un documento original propio y exige que quede fuera del entrenamiento, sin alterar el test independiente.

@@ -253,7 +253,9 @@ const memoryTrainingPairExamples=memoryTrainRecords.reduce((sum,record)=>sum+rec
 const memoryTrainingConfig=Object.freeze({
   epochs:8,retrievalLearningRate:0.005,encoderLearningRate:0.0003,gradientClipNorm:5,bpttTokens:256,seed:301214,
   labelSource:"project-original-weak-lexical-anchor",
-  queryUnit:"ordered-sentence-paragraph-or-dialogue-turn",\n  querySegmentation:"locale-aware-sentence-only-with-verified-source-offset",\n  weakSupervisionRule:"ordered-sentence-paragraph-idf-anchor-with-split-matched-distractor-v8",
+  queryUnit:"ordered-sentence-paragraph-or-dialogue-turn",
+  querySegmentation:"locale-aware-sentence-only-with-verified-source-offset",
+  weakSupervisionRule:"ordered-sentence-paragraph-idf-anchor-with-split-matched-distractor-v8",
   thresholdCalibration:"query-level-balanced-accuracy-positive-recall-tiebreak-v1",
   candidatePolicy:"positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant",
   trainingSplitOnly:true,

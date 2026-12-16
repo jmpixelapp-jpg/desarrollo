@@ -40,7 +40,6 @@ test("paired neural comparison rejects missing locale coverage",()=>{
   delete candidate.models.subwordTransformer.testByVariant.v096;
   assert.throws(()=>compareData30NeuralRuns(report(5.4),candidate),/exactly 97 keys/u);
 });
-
 test("paired neural comparison ranks the strongest language and variant regressions first",()=>{
   const baseline=report(5.4);
   const candidate=report(5.4);
@@ -59,4 +58,24 @@ test("paired neural comparison ranks the strongest language and variant regressi
   ]);
   assert.equal(result.byLanguage.regressed,2);
   assert.equal(result.byVariant.regressed,2);
+});
+test("paired comparison admits licensed external train-only candidates without changing held-out data",()=>{
+  const baseline=report(5.4);
+  const candidate=report(5.1);
+  candidate.status="experimental-trained-owned-original-corpus-plus-approved-external-train-only";
+  candidate.trainingPolicy={externalSourcesUsed:["indiccorp-v2"],externalTrainingDocuments:4500};
+  candidate.externalTrainingData={
+    enabled:true,documents:4500,split:"train-only",evaluationUse:false,
+    regionalVariantInference:false,
+    sources:[{sourceId:"indiccorp-v2",documents:4500,license:"CC0-1.0",release:"pinned-commit"}]
+  };
+  const result=compareData30NeuralRuns(baseline,candidate);
+  assert.equal(result.sameHeldOutDocuments,true);
+  assert.equal(result.trainingComparison.candidateExternalTrainingDocuments,4500);
+  assert.deepEqual(result.trainingComparison.candidateExternalSources,["indiccorp-v2"]);
+});
+test("paired comparison rejects external candidate without train-only provenance",()=>{
+  const candidate=report(5.1);
+  candidate.status="experimental-trained-owned-original-corpus-plus-approved-external-train-only";
+  assert.throws(()=>compareData30NeuralRuns(report(5.4),candidate),/external train-only provenance/u);
 });

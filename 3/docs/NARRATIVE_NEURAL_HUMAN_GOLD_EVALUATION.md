@@ -21,7 +21,7 @@ Cada línea es un objeto `IndependentHumanGoldRecord` con:
 - `documentId`: identificador estable de la obra narrativa; todos los fragmentos de una obra comparten este valor.
 - `example`: ejemplo completo compatible con `NarrativeNeuralExample`, incluyendo `id`, `task`, `text`, `language`, `variant`, `label` y `provenance`.
 - `annotations`: exactamente dos anotaciones de personas distintas, ambas declaradas independientes y humanas. Cada una contiene `annotatorId`, `annotatorType: "human"`, `independent: true` y `label`.
-- `adjudication` (opcional): para desacuerdos, decisión justificada de una tercera persona con `adjudicatorId`, `adjudicatorType: "human"`, `decision` y `rationale`. La decisión debe coincidir con una de las dos etiquetas originales.
+- `adjudication` (opcional): para desacuerdos, decisión justificada de una tercera persona con `adjudicatorId`, `adjudicatorType: "human"`, `decision` y `rationale`. La decisión debe coincidir con una de las dos etiquetas originales y la justificación debe contener al menos 20 caracteres sustantivos.
 
 La procedencia del ejemplo debe identificar `split: "test"`, `purpose: "evaluation"`, `sourceId`, `workId` y `release`. El idioma y la variante deben ser una pareja exacta del catálogo de 30 idiomas/97 variantes. Los IDs de ejemplo no se pueden repetir. No combines obras, fuentes, releases o variantes bajo un mismo `documentId`.
 

@@ -254,3 +254,12 @@ test("weak memory query evidence identifiers remain unique for multiple paragrap
   assert.equal(new Set(result.records.map(record=>record.queryId)).size,2);
   assert.equal(new Set(result.records.map(record=>record.annotation.queryEvidenceId)).size,2);
 });
+
+test("weak memory generator abstains when same-chapter source offsets are incomplete",()=>{
+  const workId="mixed-offset-memory-work";
+  const first=example(workId,"train",0,"Mara guarda la llave de bronce.",0);
+  const second=example(workId,"train",0,"Mara recuerda la llave de bronce.",null);
+  const distractor=example("mixed-offset-distractor","train",0,"El barco cruza el océano.",0);
+  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords([first,second,distractor],{allowProjectOriginalWeakLabels:true});
+  assert.equal(result.records.length,0);
+});

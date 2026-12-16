@@ -434,8 +434,21 @@ if(memoryTrainRecords.length>=2&&memoryTrainingPositiveQueries>0&&
           maxEstimatedMultiplyAccumulateOperations:memoryOperationsPerCandidate,allowWeakLabels:true}
       });
       const actualMemoryOperations=trainedCandidate.report.encoderUpdate.estimatedMultiplyAccumulateOperations;
-      if(!Number.isSafeInteger(actualMemoryOperations)||actualMemoryOperations>memoryTrainingWorstCaseOperations){
-        throw new Error("COMPRENSION30_MEMORY_PREFLIGHT_UNDERESTIMATED: el coste BPTT medido excede la cota superior previa; el candidato se descarta.");
+      const memoryUpdate=trainedCandidate.report.encoderUpdate;
+      if(!Number.isSafeInteger(actualMemoryOperations)||actualMemoryOperations<=0||
+         actualMemoryOperations>memoryTrainingWorstCaseOperations){
+        throw new Error("COMPRENSION30_MEMORY_PREFLIGHT_UNDERESTIMATED: el coste BPTT medido no es válido o excede la cota superior previa; el candidato se descarta.");
+      }
+      if(trainedCandidate.report.status!=="joint-retrieval-to-encoder-bptt-completed"||
+         trainedCandidate.report.initialEncoderModelVersion===trainedCandidate.report.updatedEncoderModelVersion||
+         memoryUpdate.sequences!==selectedMemoryTrainingRecords.length||
+         memoryUpdate.supervisedStates!==memorySelectedPairExamples||
+         memoryUpdate.bpttTokens!==memoryTrainingBpttTokens||
+         !Number.isFinite(trainedCandidate.report.initialRetrievalTrainingLoss)||
+         !Number.isFinite(trainedCandidate.report.finalRetrievalTrainingLoss)||
+         !Number.isFinite(memoryUpdate.meanGradientNorm)||memoryUpdate.meanGradientNorm<=0||
+         !Number.isFinite(memoryUpdate.maximumGradientNorm)||memoryUpdate.maximumGradientNorm<=0){
+        throw new Error("COMPRENSION30_MEMORY_UPDATE_NOT_VERIFIED: el reporte no acredita BPTT, gradientes y cambio efectivo del codificador.");
       }
     }catch(error){
       if(String(error?.message??error).includes("COMPRENSION30_MEMORY_COMPUTE_BUDGET_EXCEEDED")){

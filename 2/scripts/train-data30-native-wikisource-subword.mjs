@@ -545,6 +545,13 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
       enabled: true, documents: externalTrainingDocuments, split: "train-only",
       evaluationUse: false, regionalVariantInference: false, sources: externalSources
     },
+    sourceAcquisition: {
+      indicCorpV2: {
+        status: indicCorpReport ? "admitted-and-used-for-training" : "skipped-after-warning",
+        preparedDocuments: externalTrain.length,
+        warning: indicCorp.warning
+      }
+    },
     models: {
       subwordTransformer: {
         architecture: transformer.architecture,

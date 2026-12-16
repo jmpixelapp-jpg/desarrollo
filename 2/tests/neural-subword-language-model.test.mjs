@@ -259,6 +259,14 @@ test("BPE MLP and Transformer balance licensed feeds against project shards per 
   ];
   for (const model of models) {
     assert.deepEqual(model.training.samplesByLanguage, { en: 50, es: 50 });
+    assert.equal(Object.values(model.training.samplesByLanguageAndSource)
+      .reduce((sum, count) => sum + count, 0), model.training.samples);
+    for (const language of ["en", "es"]) {
+      const sourceCounts = Object.entries(model.training.samplesByLanguageAndSource)
+        .filter(([key]) => key.startsWith(language + "|"));
+      assert.equal(sourceCounts.reduce((sum, [, count]) => sum + count, 0), 50);
+      assert.ok(sourceCounts.some(([key, count]) => key === language + "|tatoeba-cc0" && count > 0));
+    }
     assert.equal(Object.values(model.training.samplesBySourceFamily)
       .reduce((sum, count) => sum + count, 0), 100);
     assert.ok(Math.abs(model.training.samplesBySourceFamily["licensed-external"] -

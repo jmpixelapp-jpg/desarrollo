@@ -206,3 +206,13 @@ Se amplió la comprobación del recibo de consumo para validar también los cont
 - Añadidas pruebas negativas sobre el resultado real del optimizador Transformer BPE.
 - Cambios enviados a la rama de PR #915: script `bfad0c0e6267661d74fd60865f4254f9ee5b0ba1`; pruebas `a2a89c1905413919b65902d3b029c46a5cb4886b`.
 - Pendiente de CI sobre el HEAD actualizado. Esto fortalece la trazabilidad de lo consumido; no demuestra por sí solo aprendizaje lingüístico ni comprensión.
+
+
+## Recibo de familia obligatorio para el Transformer BPE — 2026-12-16
+
+Se detectó una brecha en la puerta de integridad: el validador conciliaba los contadores de familia cuando existían, pero permitía que un recibo Transformer omitiera ambos mapas de familia. El runner nativo entrena el Transformer con `balanceSourceFamilies: true`, por lo que la ausencia completa de esos contadores debe bloquear la evaluación, igual que un recibo incompleto o incongruente.
+
+- `assertData30NativeOptimizerReceiptIntegrity` acepta ahora `requireSourceFamilyReceipt`; el runner lo activa obligatoriamente para el Transformer y lo deja opcional para MLP.
+- Se añadió una regresión que elimina ambos mapas de familia y comprueba que el Transformer no puede pasar la puerta. Se conserva también la prueba de recibo parcialmente ausente.
+- Commits de código y prueba: `8f2440badbebdb8e80d3b833e4210024f6309e3f` y `3bee42ded43f38710ce288de74f5d20f4076a4cc`.
+- Pendiente de CI en el HEAD actualizado de PR #915. No se afirma entrenamiento público, mejora lingüística ni comprensión.

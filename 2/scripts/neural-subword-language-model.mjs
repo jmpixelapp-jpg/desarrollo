@@ -1111,6 +1111,11 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
     const key = sample.locale + "|" + sample.source;
     counts.set(key, (counts.get(key) ?? 0) + 1); return counts;
   }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
+  model.training.samplesByLanguageAndSource = Object.fromEntries([...samples.reduce((counts, sample) => {
+    const language = sample.locale.split("/", 1)[0];
+    const key = language + "|" + sample.source;
+    counts.set(key, (counts.get(key) ?? 0) + 1); return counts;
+  }, new Map())].sort((a, b) => a[0].localeCompare(b[0])));
   if (config.balanceSourceFamilies) {
     model.training.samplesBySourceFamily = Object.fromEntries([...samples.reduce((counts, sample) => {
       const family = getNeuralCharacterSourceFamily(sample.source);

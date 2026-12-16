@@ -576,7 +576,10 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
       configuredPerDocumentSampleLimit: sampleSelection.configuredPerDocumentLimit,
       sourceFamilyBalancingEnabled: sampleSelection.balanceSourceFamilies,
       epochs: config.epochs,
-      lossByEpoch: []
+      gradientClipNorm: config.gradientClipNorm,
+      lossByEpoch: [],
+      gradientNormByEpoch: [],
+      clippedStepsByEpoch: []
     }
   });
   let model = createInitialModel(), startEpoch = 0;
@@ -594,7 +597,14 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
         outputWeights: tokenizer.vocabulary.length * config.hiddenSize,
         outputBias: tokenizer.vocabulary.length
       }, "mlp"),
-      training: { ...saved.training, epochs: config.epochs, lossByEpoch: [...saved.training.lossByEpoch] }
+      training: {
+        ...saved.training,
+        epochs: config.epochs,
+        gradientClipNorm: config.gradientClipNorm,
+        lossByEpoch: [...saved.training.lossByEpoch],
+        gradientNormByEpoch: [...(saved.training.gradientNormByEpoch ?? [])],
+        clippedStepsByEpoch: [...(saved.training.clippedStepsByEpoch ?? [])]
+      }
     };
     random.setState(checkpointOptions.resumeCheckpoint.randomState);
     startEpoch = checkpointOptions.resumeCheckpoint.nextEpoch;
@@ -883,9 +893,10 @@ function transformerTrainStep(model, sample, learningRate) {
   const gradientArrays = [dX, dOutputWeights, dLogits, dFeedForwardOut,
     dFeedForwardOutBias, dFeedForwardIn, dFeedForwardBias,
     dQueryWeights, dKeyWeights, dValueWeights];
-  const { clipScale } = measureGlobalGradientClip(
+  const clipping = measureGlobalGradientClip(
     gradientArrays, model.config.gradientClipNorm
   );
+  const { clipScale } = clipping;
   const apply = (parameter, gradient) => {
     for (let i = 0; i < parameter.length; i += 1) {
       parameter[i] -= learningRate * gradient[i] * clipScale;
@@ -908,7 +919,7 @@ function transformerTrainStep(model, sample, learningRate) {
   apply(model.queryWeights, dQueryWeights);
   apply(model.keyWeights, dKeyWeights);
   apply(model.valueWeights, dValueWeights);
-  return loss;
+  return { loss, gradientNorm: clipping.gradientNorm, clipped: clipping.clipped };
 }
 export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, options = {}) {
   assert(tokenizer?.format === "data30-multilingual-character-bpe-byte-fallback", "Tokenizador BPE DATA-30 inválido.");
@@ -1021,8 +1032,22 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
       [order[i], order[j]] = [order[j], order[i]];
     }
     let loss = 0;
-    for (const index of order) loss += transformerTrainStep(model, samples[index], config.learningRate);
+    let gradientNormTotal = 0;
+    let clippedSteps = 0;
+    let maximumGradientNorm = 0;
+    for (const index of order) {
+      const step = transformerTrainStep(model, samples[index], config.learningRate);
+      loss += step.loss;
+      gradientNormTotal += step.gradientNorm;
+      maximumGradientNorm = Math.max(maximumGradientNorm, step.gradientNorm);
+      if (step.clipped) clippedSteps += 1;
+    }
     model.training.lossByEpoch.push(loss / samples.length);
+    model.training.gradientNormByEpoch.push({
+      mean: gradientNormTotal / samples.length,
+      maximum: maximumGradientNorm
+    });
+    model.training.clippedStepsByEpoch.push(clippedSteps);
     if (checkpointOptions.onEpochCheckpoint) {
       checkpointOptions.onEpochCheckpoint({
         schemaVersion: "data30-neural-subword-epoch-checkpoint/1.0.0",

@@ -344,8 +344,24 @@ if(memoryTraining){
   );
   memoryClassificationCalibration=memoryClassificationEngine.evaluate(calibrationForHeadRefresh,"calibration");
   memoryClassificationTest=memoryClassificationEngine.evaluate(testForHeadRefresh,"test");
+  const nonMemoryTasks=tasks.filter(task=>task!=="memory");
+  if(memoryClassificationEngine.encoderModelVersion!==engine.encoderModelVersion||
+      nonMemoryTasks.some(task=>
+        memoryClassificationTest.byTask[task].accuracy!==baselineHeadRefreshTest.byTask[task].accuracy||
+        memoryClassificationTest.byTask[task].macroF1!==baselineHeadRefreshTest.byTask[task].macroF1||
+        memoryClassificationTest.byTask[task].balancedAccuracy!==baselineHeadRefreshTest.byTask[task].balancedAccuracy||
+        (memoryClassificationTest.byTask[task].byLabel["signal-present"]?.recall??0)!==
+          (baselineHeadRefreshTest.byTask[task].byLabel["signal-present"]?.recall??0))){
+    throw new Error("El refresco de memoria alteró el encoder o las métricas de una tarea no objetivo.");
+  }
+  if(memoryTraining.encoder.encoderModelVersion===memoryClassificationEngine.encoderModelVersion){
+    throw new Error("La recuperación y el clasificador deben conservar encoders independientes.");
+  }
   memoryClassificationRefresh=Object.freeze({
     status:"completed",encoderFrozen:refreshed.report.encoderFrozen,
+    classificationEncoderUnchanged:true,retrievalEncoderIsolated:true,
+    classificationEncoderModelVersion:memoryClassificationEngine.encoderModelVersion,
+    retrievalEncoderModelVersion:memoryTraining.encoder.encoderModelVersion,
     training:refreshed.report,
     memoryPairTrainingExamples:memoryPairHeadExamples.length,
     memoryPairCalibrationExamples:memoryPairCalibrationExamples.length,

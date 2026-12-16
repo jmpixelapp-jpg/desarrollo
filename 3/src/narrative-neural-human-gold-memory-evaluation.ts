@@ -85,7 +85,7 @@ export function evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(
     "Se requiere un conjunto gold de memoria no vacío y acotado.");
   invariant(encoder.encoderModelVersion===retriever.exportArtifact().encoderModelVersion,
     "El recuperador gold y el codificador deben compartir la misma versión.");
-  const queryIds=new Set<string>(),normalizedQueries=new Set<string>(),documentIdentity=new Map<string,string>();
+  const queryIds=new Set<string>(),normalizedQueries=new Set<string>(),documentIdentity=new Map<string,string>(),documentIdByIdentity=new Map<string,string>();
   const documentIds=new Set<string>(),workIds=new Set<string>(),sourceIds=new Set<string>();
   const annotatorIds=new Set<string>(),adjudicatorIds=new Set<string>();
   const byLocale=new Map<string,{submitted:number;evaluated:number;answerable:number;noAnswer:number}>();
@@ -116,7 +116,11 @@ export function evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(
     const previousIdentity=documentIdentity.get(record.documentId);
     invariant(previousIdentity===undefined||previousIdentity===identity,
       "Un documento gold no puede combinar obras, fuentes, releases ni variantes distintas.");
+    const previousDocumentId=documentIdByIdentity.get(identity);
+    invariant(previousDocumentId===undefined||previousDocumentId===record.documentId,
+      "Una misma obra, fuente, release e identidad de variante gold debe mapear a un único documentId.");
     documentIdentity.set(record.documentId,identity);
+    documentIdByIdentity.set(identity,record.documentId);
     const candidates=record.candidates as IndependentHumanMemoryGoldRecord["candidates"];
     invariant(Array.isArray(candidates)&&candidates.length>=2&&
       candidates.every((candidate:IndependentHumanMemoryGoldRecord["candidates"][number])=>canonical(candidate.id)&&candidate.id!==NO_ANSWER&&canonical(candidate.text)&&

@@ -41,6 +41,13 @@ $env:DATA30_INCLUDE_INDICCORP_V2 = "true"
 
 El entrenamiento debe producir un recibo con `tatoeba-cc0` en `trainingPolicy.externalSourcesUsed` y con muestras efectivas en `samplesBySource` para MLP y Transformer. Solo entonces se contará como entrenamiento real de esa fuente.
 
+## Corrección posterior a la primera CI del manifiesto preparado
+
+La primera CI que ejercitó el cambio detectó un fixture de integración desactualizado: la prueba del motor construía un recibo Tatoeba sintético sin los nuevos campos `preparedBytes` y `preparedSha256`. El código de producción y la prueba unitaria del rechazo eran coherentes; falló una prueba de integración que debía modelar el nuevo contrato.
+
+Se actualizó ese recibo de fixture en `2/tests/train-data30-neural-motor.test.mjs`. La ejecución fallida había completado 1.615 pruebas y fallado 1 por ese recibo incompleto; las suites de las carpetas 3 e integración 2→3 sí terminaron correctamente. La nueva CI del commit `5d87d559f860e5ddb643ed3fbf30dd93743ef535` está pendiente, por lo que todavía no se declara verde la validación posterior a la corrección.
+
+
 ## Endurecimiento adicional de integridad del artefacto preparado
 
 La inspección del flujo real encontró que el recibo verificaba el export bruto, pero no fijaba criptográficamente el JSONL ya preparado que consume el entrenador. Se corrigió dentro de `2/`:

@@ -13,7 +13,7 @@ const version = "2026-12-16";
 function preparedFeed() {
   const rows = parseTatoebaCc0Tsv([
     "21001\teng\tAn English sentence for native BPE training.\t2026-12-15",
-    "21002\tcmn\t这是一条用于神经模型训练的中文句子。\t2026-12-15",
+    "21002\tcmn\t这是一条用于神经模型训练的中文句子。\t2026-12-15 06:10:00",
     "21003\tben\tএটি নিউরাল মডেল প্রশিক্ষণের জন্য একটি বাংলা বাক্য।\t2026-12-15",
     "21004\ttam\tஇது நரம்பியல் மாதிரி பயிற்சிக்கான ஒரு தமிழ் வாக்கியம்.\t2026-12-15"
   ].join("\n"), { datasetVersion: version });

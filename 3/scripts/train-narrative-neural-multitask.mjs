@@ -290,14 +290,14 @@ if(memoryTraining){
     training:refreshed.report,
     thresholdsCalibratedOn:"calibration-only",
     testUsedForTraining:false,testUsedForThresholdSelection:false,
-    baselineTestByTask:engine.evaluate(evaluationSupported,"test").byTask,
+    baselineTestByTask:metrics.byTask,
     refreshedTestByTask:memoryClassificationTest.byTask,
     pairedDeltaByTask:Object.fromEntries(tasks.map(task=>[task,{
-      accuracy:memoryClassificationTest.byTask[task].accuracy-engine.evaluate(evaluationSupported,"test").byTask[task].accuracy,
-      macroF1:memoryClassificationTest.byTask[task].macroF1-engine.evaluate(evaluationSupported,"test").byTask[task].macroF1,
-      balancedAccuracy:memoryClassificationTest.byTask[task].balancedAccuracy-engine.evaluate(evaluationSupported,"test").byTask[task].balancedAccuracy,
+      accuracy:memoryClassificationTest.byTask[task].accuracy-metrics.byTask[task].accuracy,
+      macroF1:memoryClassificationTest.byTask[task].macroF1-metrics.byTask[task].macroF1,
+      balancedAccuracy:memoryClassificationTest.byTask[task].balancedAccuracy-metrics.byTask[task].balancedAccuracy,
       positiveRecall:(memoryClassificationTest.byTask[task].byLabel["signal-present"]?.recall??0)-
-        (engine.evaluate(evaluationSupported,"test").byTask[task].byLabel["signal-present"]?.recall??0)
+        (metrics.byTask[task].byLabel["signal-present"]?.recall??0)
     }]))
   });
 }

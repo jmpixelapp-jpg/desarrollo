@@ -94,7 +94,13 @@ jobs:
           import { readFileSync } from "node:fs";
           const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
           const expectedClassWeightExponents = [0.75, 1.0];
+          const expectedTrainingProfiles = [
+            {classLossWeightExponent:0.75,priorContextSamplingStrategy:"recent-tail-v1"},
+            {classLossWeightExponent:1.0,priorContextSamplingStrategy:"recent-tail-v1"},
+            {classLossWeightExponent:0.75,priorContextSamplingStrategy:"global-plus-recent-v2"}
+          ];
           const selectedClassWeightExponent = report.selectedHyperparameters?.classLossWeightExponent;
+          const selectedContextStrategy = report.selectedHyperparameters?.priorContextSamplingStrategy;
           if (report.schemaVersion !== "2.5.0" || report.documentsRead !== 1940 || report.trainingExamples <= 0 ||
               report.calibrationExamples <= 0 || report.evaluationExamples <= 0 ||
               report.externalExamples !== 0 || report.goldEvaluation !== false ||
@@ -129,6 +135,13 @@ jobs:
               !Number.isFinite(report.optimizer.meanGradientNorm) ||
               !Number.isFinite(report.optimizer.maximumGradientNorm) ||
               report.optimizer.gradientClipNorm !== 1000 ||
+              report.trainingComputeBudget?.candidateTrainingProfiles?.length !== expectedTrainingProfiles.length ||
+              report.trainingComputeBudget?.candidateTrainingProfiles?.some((profile,index) =>
+                profile.classLossWeightExponent !== expectedTrainingProfiles[index].classLossWeightExponent ||
+                profile.priorContextSamplingStrategy !== expectedTrainingProfiles[index].priorContextSamplingStrategy) ||
+              !expectedTrainingProfiles.some(profile =>
+                profile.classLossWeightExponent === selectedClassWeightExponent &&
+                profile.priorContextSamplingStrategy === selectedContextStrategy) ||
               report.optimizer.gradientClippedSteps < 0 ||
               report.optimizer.gradientClippedSteps > report.optimizer.trainingSteps ||
               !Array.isArray(report.classWeightExponentTestByCandidate) ||

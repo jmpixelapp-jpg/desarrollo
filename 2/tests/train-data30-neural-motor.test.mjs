@@ -181,6 +181,9 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.equal(externalReport.externalTrainingData.documentsByLanguage.bn,128);
   assert.equal(externalReport.externalTrainingData.split,"train-only");
   assert.equal(externalReport.externalTrainingData.evaluationUse,false);
+  assert.equal(externalReport.externalTrainingData.sourceFiles.length,1);
+  assert.equal(externalReport.externalTrainingData.sourceFiles[0].language,"bn");
+  assert.equal(externalReport.trainingConfiguration.balanceSourceFamilies,true);
   assert.equal(externalReport.trainingBalance.subwordTransformer.sourceFamilyBalancingEnabled,true);
   assert.ok(externalReport.models.subwordTransformer.training.samplesBySource["ai4bharat-indiccorp-v2-5k"]>0,
    "the external source must reach the Transformer optimizer");

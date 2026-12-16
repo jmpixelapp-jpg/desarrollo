@@ -387,3 +387,36 @@ test("joint memory rejects duplicate query identities across partitions",()=>{
     encoder:{bpttTokens:256,allowSyntheticTestData:true}
   }),/ID de consulta duplicado/u);
 });
+
+test("joint memory retriever rejects hidden states with invalid dimensions or non-finite values",()=>{
+  const rows=[
+    ...Array.from({length:8},(_,index)=>record(index,"train")),
+    record(8,"calibration"),record(9,"test")
+  ];
+  const result=trainNarrativeNeuralJointMemory(baseEncoder(),rows,{
+    retrieval:{epochs:2,allowSyntheticTestData:true},
+    encoder:{bpttTokens:256,allowSyntheticTestData:true}
+  });
+  const size=result.retrieval.exportArtifact().weights.length;
+  assert.throws(()=>result.retrieval.score(Array(size-1).fill(0)),/no coincide con la dimensión/u);
+  assert.throws(()=>result.retrieval.score([...Array(size-1).fill(0),Number.NaN]),/no coincide con la dimensión/u);
+  assert.throws(()=>result.retrieval.score([...Array(size-1).fill(0),Number.POSITIVE_INFINITY]),/no coincide con la dimensión/u);
+});
+
+test("joint memory retriever rejects blank candidate IDs and language identities",()=>{
+  const rows=[
+    ...Array.from({length:8},(_,index)=>record(index,"train")),
+    record(8,"calibration"),record(9,"test")
+  ];
+  const result=trainNarrativeNeuralJointMemory(baseEncoder(),rows,{
+    retrieval:{epochs:2,allowSyntheticTestData:true},
+    encoder:{bpttTokens:256,allowSyntheticTestData:true}
+  });
+  const encoder=result.encoder;
+  assert.throws(()=>result.retrieval.retrieve(encoder,"query",[
+    {id:" ",text:"candidate"}
+  ],"es","es-ES"),/identidad lingüística o candidatos/u);
+  assert.throws(()=>result.retrieval.retrieve(encoder,"query",[
+    {id:"candidate",text:"candidate"}
+  ]," ","es-ES"),/identidad lingüística o candidatos/u);
+});

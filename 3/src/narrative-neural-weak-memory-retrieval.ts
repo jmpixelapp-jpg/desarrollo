@@ -203,12 +203,14 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
         }
       }
       const sequence=queryItem.example.continuity!.sequenceIndex;
-      const sourceKey=p.sourceId+"-"+p.workId+"-"+p.split+"-"+sequence;
+      const queryPosition=queryItem.example.continuity!;
+      const sourceKey=p.sourceId+"-"+p.workId+"-"+p.split+"-"+sequence+"-"+
+        (queryPosition.sequenceOffset??queryItem.inputOrder)+"-"+queryItem.inputOrder;
       candidates.push(Object.freeze({
         queryId:"weak-memory-query-"+sourceKey,sourceId:p.sourceId,workId:p.workId,
         language:first.language,variant:first.variant,continuityId:first.continuity!.continuityId,
         split:p.split as Split,origin:"project-original",rightsVerified:true,
-        licenseId:p.licenseId,
+        licenseId:"project-created-internal",
         annotation:Object.freeze({status:"weak-label",ruleId:RULE,
           queryEvidenceId:"query-evidence-"+sourceKey,reviewerReferences:Object.freeze([])}),
         fragments:Object.freeze(selected.map((span,index)=>Object.freeze({

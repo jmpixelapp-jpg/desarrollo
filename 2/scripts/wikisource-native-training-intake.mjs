@@ -140,6 +140,9 @@ export function admitNativeWikisourceTrainingRecords(input, manifest, {
         typeof vr.reviewedAt === "string" && isHttps(vr.evidenceUrl),
       "la variante regional carece de revisión específica del tag.");
     }
+    const allowedTags = targetTagsByLanguage?.[row.baseLanguage];
+    invariant(!allowedTags || allowedTags.includes(row.languageTag),
+      "tag fuera del catálogo DATA-30.");
     const qualityStatus = spec.sourceTextQualityStatus ?? "not-recorded";
     if (excludedTextQualityStatuses.includes(qualityStatus)) {
       rejected.textQualityStatus[qualityStatus] =
@@ -152,9 +155,6 @@ export function admitNativeWikisourceTrainingRecords(input, manifest, {
       continue;
     }
     seenText.add(row.languageTag + ":" + textHash);
-    const allowedTags = targetTagsByLanguage?.[row.baseLanguage];
-    invariant(!allowedTags || allowedTags.includes(row.languageTag),
-      "tag fuera del catálogo DATA-30.");
     documents.push({
       text: row.text,
       language: row.baseLanguage,

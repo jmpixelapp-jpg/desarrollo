@@ -119,6 +119,8 @@ jobs:
               report.memoryRetrieval.classificationHeadRefresh.training?.encoderFrozen !== true ||
               report.memoryRetrieval.classificationHeadRefresh.classificationEncoderUnchanged !== true ||
               report.memoryRetrieval.classificationHeadRefresh.retrievalEncoderIsolated !== true ||
+              report.memoryRetrieval.classificationHeadRefresh.nonMemoryPredictionParity !== true ||
+              report.memoryRetrieval.classificationHeadRefresh.nonMemoryPredictionParityExamples <= 0 ||
               !report.memoryRetrieval.classificationHeadRefresh.classificationEncoderModelVersion ||
               !report.memoryRetrieval.classificationHeadRefresh.retrievalEncoderModelVersion ||
               report.memoryRetrieval.classificationHeadRefresh.classificationEncoderModelVersion ===

@@ -101,3 +101,8 @@ La CI confirma que las pruebas de Área 2 y las integraciones de la rama pasan e
 Se añadió `tests/native-data30-tatoeba-bpe-training.integration.test.mjs`, que invoca la función real `runData30NativeWikisourceTraining` con un feed Tatoeba CC0 determinista de 192 sentencias (48 por idioma: inglés, mandarín, bengalí y tamil). La prueba desactiva explícitamente la red para IndicCorpV2, escribe los artefactos en un directorio temporal privado y elimina ese directorio al terminar. Verifica que MLP y Transformer consuman muestras `tatoeba-cc0`, que el recibo se persista, y que la evaluación held-out siga usando exclusivamente el split propio de 30 idiomas/97 tags.
 
 Para permitir esta prueba hermética, el entrypoint exportado acepta ahora una dependencia opcional `indicCorpFetchImpl`; el ejecutable normal mantiene `fetch` por defecto y no cambia su política de adquisición. Esta prueba valida el cableado real del optimizador con fixture, **no sustituye** una ejecución con exportación Tatoeba real ni demuestra cobertura de 97 variantes por la fuente externa.
+
+
+## Consumo por idioma/variante y fuente
+
+El recibo `optimizerConsumption.mlp.samplesByLocaleAndSource` y su equivalente Transformer exponen el número de muestras realmente seleccionadas por el optimizador para cada clave `idioma/variante|fuente`. Esto permite distinguir que una fuente haya sido consumida en conjunto de que haya aportado muestras a un idioma concreto. La prueba hermética de Tatoeba exige que ambos optimizadores consuman muestras de cada uno de los cuatro idiomas del fixture (inglés, mandarín, bengalí y tamil). Estos contadores son muestras de entrenamiento, no documentos ni pruebas de cobertura de variantes regionales.

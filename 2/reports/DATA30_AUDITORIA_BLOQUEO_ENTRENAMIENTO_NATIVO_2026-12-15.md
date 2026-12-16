@@ -109,3 +109,16 @@ Cambios implementados en la rama `data30/native-wikisource-subword-integration-2
 **Límite actual:** implementación y regresiones añadidas, pero no se ha ejecutado aún este trainer con un JSONL Tatoeba privado fresco. El smoke workflow denominado DATA-30 autoregressive neural LM sigue ejecutando el candidato DATA-77 legacy, no este entrypoint BPE. La aceptación exige una ejecución explícita de `npm run train:wikisource-native` con `DATA30_TATOEBA_PREPARED` y/o el feed Wikisource, y un recibo que muestre `optimizerConsumption.mlp.samplesBySource.tatoeba-cc0 > 0` y `optimizerConsumption.transformer.samplesBySource.tatoeba-cc0 > 0` cuando Tatoeba esté habilitado.
 
 No se cuenta esta conexión como adquisición ni entrenamiento completados, y no se atribuye mejora de métricas ni comprensión semántica.
+
+
+## Actualización de evidencia CI del head Tatoeba/BPE (16-12-2026)
+
+Consulta de GitHub Actions para el head `c65250978c18a5e93eabacb2b47010b5869e667c` de la PR #904:
+
+- Run `49814518808`, Cross-area contract integration: **success**; su job completó build independiente y suite de Área 2, además de los contratos de integración.
+- Run `49814518731`, Area 2-3 narrative integration: **success**; su job completó la suite de Área 2 y validaciones de productores/consumidores.
+- Run `49814519152`, COMPRENSIÓN-30 neural multitask training — DATA-77 baseline: **success**; no es el trainer BPE nativo de DATA-30.
+- Run `49814518990`, DATA-30 autoregressive neural LM smoke training: seguía **in_progress** en la última consulta y ejecuta DATA-77-only. No demuestra consumo de Tatoeba/Wikisource por el optimizador BPE.
+- Las auditorías LitBank y StorySparkQA aparecen como `skipped`; no se cuentan como auditorías completadas.
+
+El compare `main...data30/native-wikisource-subword-integration-20261216` informa 17 archivos modificados y **cero archivos fuera de `2/`** (88 commits ahead, 72 behind). La PR #904 continúa abierta, no fusionada y mergeable. La ejecución real del BPE con feed externo privado sigue pendiente; no se declaran métricas nuevas, cobertura regional adicional ni comprensión semántica.

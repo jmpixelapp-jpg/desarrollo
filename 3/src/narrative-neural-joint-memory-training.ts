@@ -66,7 +66,7 @@ export class NarrativeNeuralJointMemoryRetriever {
       "El recuperador y el codificador deben compartir la misma versión neuronal.");
     invariant(queryPosition&&typeof queryPosition.workId==="string"&&queryPosition.workId.length>0&&
       ["train","calibration","test"].includes(queryPosition.split)&&
-      Number.isSafeInteger(queryPosition.sequenceIndex)&&queryPosition.sequenceIndex>0&&
+      Number.isSafeInteger(queryPosition.sequenceIndex)&&queryPosition.sequenceIndex>=0&&
       (queryPosition.sequenceOffset===undefined||
         (Number.isSafeInteger(queryPosition.sequenceOffset)&&queryPosition.sequenceOffset>=0)),
       "La posición cronológica de la consulta de memoria es inválida.");

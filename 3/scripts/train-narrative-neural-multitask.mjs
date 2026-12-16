@@ -279,6 +279,8 @@ if(memoryEncoderArtifact&&memoryRetrievalArtifact){
   const loadedMemoryRuntime=loadNarrativeNeuralJointMemory(memoryEncoderArtifact,memoryRetrievalArtifact);
   memoryRuntimeArtifactCompatible=loadedMemoryRuntime.encoder.encoderModelVersion===memoryRetrievalArtifact.encoderModelVersion;
 }
+const memoryTargetLanguageVariantPairs=Object.entries(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE)
+  .flatMap(([language,variants])=>variants.map(variant=>language+"/"+variant)).sort();
 const memoryTrainingReport=memoryTraining?Object.freeze({
   runtimeArtifactCompatibility:memoryRuntimeArtifactCompatible,
   ...memoryDataset.report,
@@ -307,6 +309,10 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
   calibration:memoryTraining.report.calibration,
   baselineTest:memoryTraining.report.baselineTest,
   test:memoryTraining.report.test,
+  baselineTestByLanguageVariant:memoryTraining.report.baselineTestByLanguageVariant,
+  testByLanguageVariant:memoryTraining.report.testByLanguageVariant,
+  testLanguageVariantCoverage:memoryTraining.report.testLanguageVariantCoverage,
+  testMetricsUsedForSelection:memoryTraining.report.testMetricsUsedForSelection,
   pairedTestDelta:memoryTraining.report.pairedTestDelta
 }):Object.freeze({
   ...memoryDataset.report,status:"not-applicable-insufficient-positive-train-memory-queries",runtimeArtifactCompatibility:false,
@@ -314,6 +320,11 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
   trainingUnanswerableQueries:memoryTrainingUnanswerableQueries,
   trainingPairExamples:memoryTrainingPairExamples,
   trainingConfig:memoryTrainingConfig,
+  baselineTestByLanguageVariant:Object.freeze({}),
+  testByLanguageVariant:Object.freeze({}),
+  testLanguageVariantCoverage:Object.freeze({targetLanguageVariantCount:memoryTargetLanguageVariantPairs.length,
+    representedLanguageVariantCount:0,missingLanguageVariantPairs:Object.freeze([...memoryTargetLanguageVariantPairs])}),
+  testMetricsUsedForSelection:false,
   labelQuality:"weak-label",goldEvaluation:false,productionEligible:false
 });
 const model=engine.exportArtifact();

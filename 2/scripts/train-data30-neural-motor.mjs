@@ -118,8 +118,7 @@ export function validateData30TatoebaCc0TrainingDocuments(documents,receipt){
    item.attributionRequired===false&&item.split==="train",
    where+" is outside the exact CC0 train-only schema.");
   invariant(typeof item.baseLanguage==="string"&&item.languageTag===item.baseLanguage&&
-   item.variant===item.baseLanguage&&typeof item.sourceLanguageCode==="string"&&
-   true,
+   item.variant===item.baseLanguage&&typeof item.sourceLanguageCode==="string",
    where+" must use an exact base-language tag; regional variants cannot be inferred.");
   invariant(typeof item.sourceRecordId==="string"&&/^\d+$/u.test(item.sourceRecordId)&&
    item.documentId===TATOEBA_SOURCE_ID+"-"+version+"-"+item.sourceRecordId&&

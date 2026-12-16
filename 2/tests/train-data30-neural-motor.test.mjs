@@ -100,6 +100,14 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.equal(r.targetCoverage.train.baseLanguageCount,30);assert.equal(r.targetCoverage.train.exactVariantTagCount,97);
   assert.equal(r.targetCoverage.validation.exactVariantTagCount,97);assert.equal(r.targetCoverage.test.exactVariantTagCount,97);
   assert.ok(r.models.subwordMlp.training.samples>=100);assert.ok(r.models.subwordTransformer.training.samples>=100);
+  assert.equal(r.models.subwordTransformer.gradientClipping.maximumNorm,
+   r.models.subwordTransformer.training.gradientClipNorm);
+  assert.equal(r.models.subwordTransformer.gradientClipping.clippedStepsByEpoch.length,
+   r.models.subwordTransformer.training.completedEpochs);
+  assert.equal(r.models.subwordTransformer.gradientClipping.totalClippedSteps,
+   r.models.subwordTransformer.gradientClipping.clippedStepsByEpoch.reduce((sum,count)=>sum+count,0));
+  assert.ok(r.models.subwordTransformer.gradientClipping.gradientNormByEpoch.every(item=>
+   Number.isFinite(item.mean)&&Number.isFinite(item.maximum)&&item.maximum>=item.mean));
   assert.ok(Number.isFinite(r.models.subwordTransformer.test.bitsPerByte));assert.ok(Number.isFinite(r.models.subwordTransformer.test.perplexity));
   assert.equal(Object.keys(r.models.subwordTransformer.testByLanguage).length,30);
   assert.equal(Object.keys(r.models.subwordTransformer.testByVariant).length,97);
@@ -114,6 +122,10 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.equal(rr.models.subwordTransformer.training.resumedFromEpoch,rr.models.subwordTransformer.training.completedEpochs);
   assert.deepEqual(rr.models.subwordMlp.training.lossByEpoch,r.models.subwordMlp.training.lossByEpoch);
   assert.deepEqual(rr.models.subwordTransformer.training.lossByEpoch,r.models.subwordTransformer.training.lossByEpoch);
+  assert.deepEqual(rr.models.subwordTransformer.training.gradientNormByEpoch,
+   r.models.subwordTransformer.training.gradientNormByEpoch);
+  assert.deepEqual(rr.models.subwordTransformer.training.clippedStepsByEpoch,
+   r.models.subwordTransformer.training.clippedStepsByEpoch);
   assert.equal(rr.sourceData.documentCount,r.sourceData.documentCount);
   // Train a second, higher-budget candidate on the identical documents and
   // compare it against the baseline on the exact same held-out fingerprint.

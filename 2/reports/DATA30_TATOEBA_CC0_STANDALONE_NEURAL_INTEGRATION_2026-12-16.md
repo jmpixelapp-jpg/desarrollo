@@ -1,0 +1,72 @@
+# DATA-30 — Admisión Tatoeba CC0 al motor neuronal independiente
+
+**Fecha:** 2026-12-16  
+**Alcance:** exclusivamente `2/`.  
+**Estado:** implementación y pruebas de contrato añadidas. La descarga oficial y el entrenamiento con datos Tatoeba reales todavía no se han ejecutado en esta entrega.
+
+## Cambio implementado
+
+El motor independiente `scripts/train-data30-neural-motor.mjs` ahora admite el corpus Tatoeba CC0 a través de su staging privado existente, sin usar el modelo auxiliar de perfiles n-grama:
+
+1. `loadData30TatoebaCc0TrainingDocuments` lee solo `2/.private-training-corpus/tatoeba-cc0/<fecha>/`.
+2. Comprueba que el directorio y los tres artefactos son archivos/directorios reales, no enlaces simbólicos.
+3. Recalcula SHA-256 del export bruto y compara ruta, fecha, bytes y hash con `preparation-report.json`.
+4. Revalida la policy vigente de Tatoeba, URL oficial, host final, CC0-1.0, número de registros y licencia.
+5. Revalida cada registro: ID numérico, URL de sentencia, hash de texto NFC, idioma base exacto, ausencia de metadatos de audio/participante y split `train`.
+6. No infiere variantes regionales: los registros Tatoeba solo se admiten con `languageTag === baseLanguage`.
+7. La fuente entra al mismo conjunto de entrenamiento que consume el tokenizer, MLP y Transformer. El balanceo por familias de fuente queda activo si hay datos externos.
+8. Los conjuntos propios de validación y test se reconstruyen y conservan sin material externo. El recibo conserva el fingerprint del test y reporta el consumo externo por fuente e idioma.
+
+IndicCorpV2 y Tatoeba pueden activarse conjuntamente. El informe del entrenamiento ahora registra fuentes múltiples, documentos por fuente/idioma y hash/bytes del export Tatoeba, sin publicar el texto privado.
+
+## Comandos para adquisición y entrenamiento reales
+
+La descarga exige una fecha de recuperación nueva (no reutilizar el snapshot histórico). El export oficial CC0 se limita a 512 MiB en el importador actual y se conserva en el staging privado ignorado por Git.
+
+**PowerShell:**
+
+```powershell
+npm --prefix 2 run download:tatoeba-cc0-training -- --dataset-version 2026-12-16 --skip-profile
+$env:DATA30_INCLUDE_TATOEBA_CC0 = "true"
+$env:DATA30_TATOEBA_CC0_VERSION = "2026-12-16"
+npm --prefix 2 run train:data30-neural-motor
+```
+
+Para entrenar Tatoeba junto con IndicCorpV2, establecer también:
+
+```powershell
+$env:DATA30_INCLUDE_INDICCORP_V2 = "true"
+```
+
+El entrenamiento debe producir un recibo con `tatoeba-cc0` en `trainingPolicy.externalSourcesUsed` y con muestras efectivas en `samplesBySource` para MLP y Transformer. Solo entonces se contará como entrenamiento real de esa fuente.
+
+## Pruebas añadidas
+
+- Aceptación del esquema CC0 y rechazo de splits que no sean `train`.
+- Rechazo de variantes regionales inferidas.
+- Rechazo de texto alterado con hash obsoleto.
+- Rechazo de recibos que no declaran el uso permitido.
+- Prueba integrada de consumo por ambos optimizadores con fixtures sintéticos de IndicCorpV2 y Tatoeba.
+- Comprobación de que el fingerprint del conjunto propio de test permanece idéntico al baseline.
+
+Los fixtures de integración prueban el camino de software, no cuentan como corpus descargado ni como evidencia de mejora lingüística.
+
+## Límites y siguientes validaciones
+
+- Tatoeba cubre solo los idiomas que efectivamente aparezcan en el export aceptado; no se le atribuyen 30 idiomas ni 97 variantes.
+- La fuente no aumenta el inventario de escritos originales DATA-30, no produce gold labels y no se usa en evaluación.
+- No se declara mejora en bits/byte, perplexity o generación hasta ejecutar una comparación real pareada con el mismo fingerprint de test.
+- El límite de descarga de 512 MiB y la validación del host oficial permanecen como barreras deliberadas.
+- La cobertura regional 97/97 sigue dependiendo del corpus propio y de evidencia exacta por variante.
+
+## Validación CI
+
+Los commits de esta integración disparan nuevos workflows de Área 2/3. El resultado se debe comprobar en GitHub Actions antes de marcar la suite como aprobada. Un estado `in_progress` o `pending` no equivale a éxito.
+
+## Archivos modificados
+
+- `2/scripts/train-data30-neural-motor.mjs`
+- `2/tests/train-data30-neural-motor.test.mjs`
+- Este informe, dentro de `2/reports/`
+
+No se modifican carpetas `1/` ni `3/`, ni se incorporan secretos o claves API.

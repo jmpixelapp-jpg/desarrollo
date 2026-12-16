@@ -305,7 +305,9 @@ if(memoryTraining){
     ...trainingForModel.filter(example=>example.task!=="memory"),
     ...memoryPairHeadExamples
   ];
-  const memoryPairLabelCounts=countTrainingLabels(memoryPairHeadExamples);
+  const memoryPairLabelCounts=memoryPairHeadExamples.reduce((counts,example)=>{
+    const key=example.task+":"+example.label;counts[key]=(counts[key]??0)+1;return counts;
+  },{});
   // Refresh all heads on train only. Seven compatible heads are warm-started;
   // the memory head is reinitialized because its supervision unit changed
   // from standalone weak labels to query/candidate evidence pairs.

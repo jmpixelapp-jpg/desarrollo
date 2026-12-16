@@ -316,15 +316,22 @@ if(memorySelectedPairExamples!==90||
    selectedMemoryTrainingRecords.some(record=>record.fragments.length!==2)){
   throw new Error("COMPRENSION30_MEMORY_BUDGET_SAMPLE_INVALID: el subconjunto no conserva la cuota positiva/negativa esperada.");
 }
-const memoryPositiveClassWeightCandidates=[memoryPositiveClassWeight];
+const memorySelectedPositivePairExamples=selectedMemoryTrainingRecords.reduce((sum,record)=>
+  sum+record.fragments.filter(fragment=>fragment.answer).length,0);
+const memorySelectedNegativePairExamples=selectedMemoryTrainingRecords.reduce((sum,record)=>
+  sum+record.fragments.filter(fragment=>!fragment.answer).length,0);
+const memorySelectedPositiveClassWeight=memorySelectedPositivePairExamples>0
+  ?Math.min(16,Math.max(1,Math.sqrt(memorySelectedNegativePairExamples/memorySelectedPositivePairExamples))):1;
+const memoryPositiveClassWeightCandidates=[memorySelectedPositiveClassWeight];
 const memoryTrainingConfig=Object.freeze({
   epochs:memoryTrainingEpochs,retrievalLearningRate:0.005,encoderLearningRate:0.0003,gradientClipNorm:5,
   bpttTokens:memoryTrainingBpttTokens,seed:301214,
-  positivePairExamples:selectedMemoryTrainingRecords.reduce((sum,record)=>sum+record.fragments.filter(fragment=>fragment.answer).length,0),
-  negativePairExamples:selectedMemoryTrainingRecords.reduce((sum,record)=>sum+record.fragments.filter(fragment=>!fragment.answer).length,0),
+  positivePairExamples:memorySelectedPositivePairExamples,
+  negativePairExamples:memorySelectedNegativePairExamples,
   sourcePositivePairExamples:memoryTrainingPositivePairExamples,sourceNegativePairExamples:memoryTrainingNegativePairExamples,
+  sourcePositiveClassWeight:memoryPositiveClassWeight,
   selectedTrainingQueries:selectedMemoryTrainingRecords.length,selectedTrainingPairs:memorySelectedPairExamples,
-  positiveClassWeight:memoryPositiveClassWeight,positiveWeightingRule:"sqrt-negative-to-positive-pair-count-v1",
+  positiveClassWeight:memorySelectedPositiveClassWeight,positiveWeightingRule:"sqrt-negative-to-positive-pair-count-v1",
   positiveWeightingScope:"selected-train-split-pair-labels-only",
   positiveClassWeightCandidates:memoryPositiveClassWeightCandidates,
   positiveClassWeightSelection:"single-train-derived-class-balance-heuristic-no-calibration-sweep-v1",

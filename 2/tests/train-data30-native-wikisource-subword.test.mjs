@@ -133,7 +133,7 @@ test("native optimizer receipt reconciles source, locale and locale-source sampl
   }, rows, "fixture"), /total de muestras que no concilia/u);
   assert.throws(() => assertData30NativeOptimizerReceiptIntegrity({
     training: { ...model.training, samplesByLocaleAndSource: { ...model.training.samplesByLocaleAndSource, "fr/fr|unknown-source": 1 } }
-  }, rows, "fixture"), /par locale\\|fuente ausente en las entradas/u);
+  }, rows, "fixture"), /par locale.*fuente ausente en las entradas/u);;
   assert.throws(() => assertData30NativeOptimizerReceiptIntegrity({
     training: { ...model.training, samplesBySource: { owned: 5 } }
   }, rows, "fixture"), /faltan: tatoeba-cc0/u);

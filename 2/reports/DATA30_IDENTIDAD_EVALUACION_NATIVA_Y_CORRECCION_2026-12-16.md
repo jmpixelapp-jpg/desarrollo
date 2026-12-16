@@ -173,3 +173,10 @@ Nota de estado: PR #913 quedó integrada en `main`; las secciones históricas an
 - Tras el merge se iniciaron las integraciones post-merge [Cross-area contract integration #49887554048](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49887554048) y [Area 2-3 narrative integration #49887553850](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49887553850); ambas estaban en curso al redactar esta nota. No se anticipan sus resultados.
 
 **Límite de evidencia:** la PR y sus dos suites de integración pasaron; esto valida código, pruebas y coherencia de recibos simulados/estructurales. No se ha ejecutado aún el runner BPE nativo con un feed público descargado y pesos producidos en esta tanda. No se declara consumo real externo, mejora de loss, comprensión, generalización ni aptitud de producción.
+## Prueba de integración del recibo con salida real del optimizador BPE — PR #915 — 2026-12-16
+
+Se añadió una prueba offline que construye un pequeño corpus de prueba con dos idiomas, dos locales y dos fuentes, entrena el MLP BPE real (`trainNeuralSubwordLanguageModel`) y pasa el objeto de modelo producido directamente al validador `assertData30NativeOptimizerReceiptIntegrity`. La prueba exige que el recibo real concilie total de muestras, muestras por fuente y por locale, y que ambas fuentes estén presentes en el muestreo.
+
+Esto cierra la brecha entre la prueba previa con recibos construidos manualmente y el esquema que realmente emite el optimizador. La prueba no descarga ni incorpora corpus público y no acredita entrenamiento DATA-30 de producción; su objetivo es verificar la integración de código entre muestreador, optimizador y validador.
+
+PR: [#915](https://github.com/jmpixelapp-jpg/desarrollo/pull/915). Cambios limitados a `2/`. Pendiente de CI antes de integrar.

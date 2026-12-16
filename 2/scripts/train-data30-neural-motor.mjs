@@ -240,6 +240,7 @@ async function main(){const result=await runData30NeuralTraining({}),r=result.re
  process.stdout.write(JSON.stringify({status:r.status,sourceDocuments:r.sourceData.documentCount,
   trainDocuments:r.targetCoverage.train.documents,validationDocuments:r.targetCoverage.validation.documents,testDocuments:r.targetCoverage.test.documents,
   trainingSamples:{subwordMlp:r.models.subwordMlp.training.samples,subwordTransformer:r.models.subwordTransformer.training.samples},
+  transformerGradientClipping:r.models.subwordTransformer.gradientClipping,
   transformerHeldOut:r.models.subwordTransformer.test,evaluatedLanguages:Object.keys(r.models.subwordTransformer.testByLanguage).length,
   evaluatedVariants:Object.keys(r.models.subwordTransformer.testByVariant).length,generationSmokeLanguages:r.generationSmoke.outputCount,
   artifactDirectory:result.outputDirectory},null,2)+"\n");}

@@ -156,6 +156,19 @@ jobs:
               report.memoryRetrieval.trainingConfig?.querySegmentation !== "locale-aware-sentence-only-with-verified-source-offset" ||
               report.memoryRetrieval.trainingConfig?.weakSupervisionRule !== "ordered-sentence-paragraph-idf-anchor-with-split-matched-distractor-v8" ||
               report.memoryRetrieval.trainingConfig?.thresholdCalibration !== "query-level-balanced-accuracy-positive-recall-tiebreak-v1" ||
+              report.memoryRetrieval.trainingConfig?.positiveWeightingRule !== "sqrt-negative-to-positive-pair-count-v1" ||
+              report.memoryRetrieval.trainingConfig?.positivePairExamples < 1 ||
+              report.memoryRetrieval.trainingConfig?.negativePairExamples < 1 ||
+              report.memoryRetrieval.trainingConfig?.positivePairExamples +
+                report.memoryRetrieval.trainingConfig?.negativePairExamples !== report.memoryRetrieval.trainingPairExamples ||
+              !Number.isFinite(report.memoryRetrieval.trainingConfig?.positiveClassWeight) ||
+              report.memoryRetrieval.trainingConfig.positiveClassWeight < 1 ||
+              report.memoryRetrieval.trainingConfig.positiveClassWeight > 16 ||
+              Math.abs(report.memoryRetrieval.trainingConfig.positiveClassWeight -
+                Math.min(16,Math.max(1,Math.sqrt(report.memoryRetrieval.trainingConfig.negativePairExamples /
+                  report.memoryRetrieval.trainingConfig.positivePairExamples)))) > 1e-9 ||
+              report.memoryRetrieval.encoderUpdate?.positiveClassWeight !==
+                report.memoryRetrieval.trainingConfig.positiveClassWeight ||
               report.memoryRetrieval.trainingConfig?.candidatePolicy !==
                 "positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant" ||
               report.memoryRetrieval.crossWorkDistractorsBySplit?.calibration < 1 ||
@@ -190,6 +203,8 @@ jobs:
           console.log("| Ejemplos train / calibration / test | " + report.trainingExamples + " / " + report.calibrationExamples + " / " + report.evaluationExamples + " |");
           console.log("| Memoria: variantes idioma/variante con consultas test | " +
             report.memoryRetrieval.testLanguageVariantCoverage.representedLanguageVariantCount + "/97 |");
+          console.log("| Memoria: peso positivo calculado solo con train | " +
+            report.memoryRetrieval.trainingConfig.positiveClassWeight.toFixed(4) + " |");
           console.log("| Tareas neuronales | " + Object.keys(report.evaluationByTaskWeakLabels ?? {}).length + " |");
           console.log("| Recall positivo medio (etiquetas débiles) | " +
             (100 * Object.values(report.evaluationByTaskWeakLabels ?? {}).reduce((sum, task) =>

@@ -273,12 +273,44 @@ if(memoryTrainRecords.length>=2&&memoryTrainingPositiveQueries>0&&
 let memoryClassificationRefresh=null;
 let memoryClassificationEngine=null;
 let memoryClassificationTest=null;
+let memoryHeadTrainingExamples=null;
 if(memoryTraining){
-  // Memory adaptation changes recurrent representations. Refresh every task
-  // head on the original train partition only, freeze the adapted encoder,
-  // then fit decision thresholds on calibration and score test once.
-  const refreshed=memoryTraining.encoder.retrainClassificationHeads(trainingForModel,{
-    epochs:12,learningRate:0.02,gradientClipNorm:5,seed:301215
+  // The generic memory label stream has only ten positive examples in this
+  // DATA-77 split. Replace that head's supervision with train-only query /
+  // candidate evidence pairs generated from the same original works.
+  const sourceByWork=new Map(projectExamples.filter(example=>example.provenance.origin==="project-original")
+    .map(example=>[example.provenance.workId,example]));
+  const memoryPairHeadExamples=memoryTrainRecords.flatMap(record=>{
+    const source=sourceByWork.get(record.workId);
+    if(!source)throw new Error("No existe procedencia original para memoria train: "+record.workId);
+    return record.fragments.map(fragment=>({
+      id:"memory-pair-head:"+record.queryId+":"+fragment.fragmentId,
+      task:"memory",
+      text:fragment.text+" [QUERY] "+record.query.text,
+      label:fragment.answer?"signal-present":"signal-absent",
+      language:record.language,variant:record.variant,
+      provenance:{
+        origin:"project-original",sourceId:source.provenance.sourceId,workId:record.workId,
+        release:source.provenance.release,licenseId:source.provenance.licenseId,
+        rightsVerified:source.provenance.rightsVerified,rightsEvidenceUrl:source.provenance.rightsEvidenceUrl,
+        purpose:"training",split:"train"
+      }
+    }));
+  });
+  if(!memoryPairHeadExamples.some(example=>example.label==="signal-present")||
+     !memoryPairHeadExamples.some(example=>example.label==="signal-absent")){
+    throw new Error("La memoria necesita pares positivos y negativos originales en train.");
+  }
+  memoryHeadTrainingExamples=[
+    ...trainingForModel.filter(example=>example.task!=="memory"),
+    ...memoryPairHeadExamples
+  ];
+  const memoryPairLabelCounts=countTrainingLabels(memoryPairHeadExamples);
+  // Refresh all heads on train only. Seven compatible heads are warm-started;
+  // the memory head is reinitialized because its supervision unit changed
+  // from standalone weak labels to query/candidate evidence pairs.
+  const refreshed=memoryTraining.encoder.retrainClassificationHeads(memoryHeadTrainingExamples,{
+    epochs:12,learningRate:0.02,gradientClipNorm:5,seed:301215,resetTasks:["memory"]
   });
   memoryClassificationEngine=refreshed.engine.calibrateDecisionThresholds(
     calibrationSupported,
@@ -288,6 +320,10 @@ if(memoryTraining){
   memoryClassificationRefresh=Object.freeze({
     status:"completed",encoderFrozen:refreshed.report.encoderFrozen,
     training:refreshed.report,
+    memoryPairTrainingExamples:memoryPairHeadExamples.length,
+    memoryPairLabelCounts,
+    memoryPairLanguageVariants:[...new Set(memoryPairHeadExamples.map(example=>example.language+"/"+example.variant))].sort(),
+    memoryHeadSupervision:"project-original-train-query-candidate-pairs",
     thresholdsCalibratedOn:"calibration-only",
     testUsedForTraining:false,testUsedForThresholdSelection:false,
     baselineTestByTask:metrics.byTask,

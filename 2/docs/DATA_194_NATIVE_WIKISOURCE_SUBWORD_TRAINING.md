@@ -13,7 +13,7 @@ El punto de entrada histórico `train-wikisource-native-multisource.mjs` admití
 1. `run-wikisource-pinned-public-seed.mjs` obtiene solo páginas/revisiones fijadas en el manifiesto y genera corpus privado preparado.
 2. `wikisource-native-training-intake.mjs` vuelve a validar edición, página, revisión, licencia de transcripción, evidencia de derechos, NFC, SHA-256, idioma/tag y duplicados.
 3. El intake conserva en cada documento `sourceId`, `sourceVersion`, `sourceLicense`, `sourceRecordId` (edición/página/revisión) y `sourceSha256`.
-4. `train-data30-native-wikisource-subword.mjs` mezcla esos documentos train-only con el feed CC0 fijado de IndicCorpV2 y el corpus propio de DATA-30. Entrena el MLP BPE y el Transformer BPE implementados en Área 2, sin importar `3/dist`.
+4. `train-data30-native-wikisource-subword.mjs` mezcla esos documentos train-only con el feed CC0 fijado de IndicCorpV2 cuando esté disponible y el corpus propio de DATA-30. Si IndicCorpV2 falla, puede continuar con Wikisource ya admitido; no puede continuar si no queda ninguna fuente externa autorizada. Entrena el MLP BPE y el Transformer BPE implementados en Área 2, sin importar `3/dist`.
 5. La ejecución exige que ambos optimizadores registren muestras de `wikimedia-wikisource` en `training.samplesBySource`; la mera preparación no satisface el gate.
 6. La evaluación se mantiene exclusivamente en el split held-out del corpus propio. Ningún ejemplo externo entra en evaluación.
 7. Los checkpoints e informes permanecen en un directorio privado fuera del repositorio. El informe marca explícitamente que no demuestra comprensión ni habilita producción.

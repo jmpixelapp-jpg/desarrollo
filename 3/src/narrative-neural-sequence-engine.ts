@@ -530,6 +530,7 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
 export class NarrativeNeuralSequenceEngine {
   readonly #artifact: NarrativeNeuralSequenceArtifact;
   readonly #memoryModelVersion: string;
+  readonly #encoderModelVersion: string;
   private constructor(artifact: NarrativeNeuralSequenceArtifact) {
     this.#artifact = freeze(artifact);
     const identity = JSON.stringify({
@@ -541,10 +542,19 @@ export class NarrativeNeuralSequenceEngine {
     const forward = hash(identity).toString(16).padStart(8, "0");
     const reverse = hash(identity.split("").reverse().join("") + ":" + identity.length).toString(16).padStart(8, "0");
     this.#memoryModelVersion = artifact.version + "@" + forward + reverse;
+    const encoderIdentity=JSON.stringify({
+      version:artifact.version,architecture:artifact.architecture,tokenSize:artifact.tokenSize,
+      hiddenSize:artifact.hiddenSize,maxTokens:artifact.maxTokens,seed:artifact.seed,
+      inputWeights:artifact.inputWeights,recurrentWeights:artifact.recurrentWeights,recurrentBias:artifact.recurrentBias
+    });
+    const encoderForward=hash(encoderIdentity).toString(16).padStart(8,"0");
+    const encoderReverse=hash(encoderIdentity.split("").reverse().join("")+":"+encoderIdentity.length).toString(16).padStart(8,"0");
+    this.#encoderModelVersion=artifact.version+"@"+encoderForward+encoderReverse;
   }
 
   get memoryModelVersion(): string { return this.#memoryModelVersion; }
-  get encoderModelVersion(): string { return this.#memoryModelVersion; }
+  /** Stable across classifier-head refreshes; changes only when recurrent encoder weights change. */
+  get encoderModelVersion(): string { return this.#encoderModelVersion; }
   get classificationHeadsCompatible():boolean {
     return this.#artifact.headCompatibility!=="requires-retraining";
   }

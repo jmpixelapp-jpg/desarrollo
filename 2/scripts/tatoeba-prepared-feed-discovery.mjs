@@ -15,7 +15,7 @@ export async function discoverFreshTatoebaPreparedFeed({
   privateRoot = PRIVATE_ROOT,
   retrievalDate = new Date().toISOString().slice(0, 10)
 } = {}) {
-  if (typeof retrievalDate !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/u.test(retrievalDate) ||
+  if (typeof retrievalDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/u.test(retrievalDate) ||
       new Date(retrievalDate + "T00:00:00.000Z").toISOString().slice(0, 10) !== retrievalDate) {
     throw new Error("DATA-30 Tatoeba discovery requires a real UTC retrieval date.");
   }

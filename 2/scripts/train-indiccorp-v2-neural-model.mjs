@@ -18,6 +18,10 @@ const area2Root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const repositoryRoot = resolve(area2Root, "..");
 const trainerPath = join(area2Root, "scripts", "train-neural-character-language-model.mjs");
 const retainedDirectory = process.env.DATA30_INDICCORP_ARTIFACT_DIR?.trim();
+const targetBpeEpochs = Number(process.env.DATA30_INDICCORP_BPE_EPOCHS ?? 3);
+if (!Number.isSafeInteger(targetBpeEpochs) || targetBpeEpochs < 1 || targetBpeEpochs > 100) {
+  throw new Error("DATA30_INDICCORP_BPE_EPOCHS must be an integer between 1 and 100.");
+}
 const privateDirectory = retainedDirectory
   ? resolve(retainedDirectory)
   : await mkdtemp(join(tmpdir(), "data30-indiccorp-v2-"));
@@ -42,7 +46,8 @@ try {
     DATA30_ENABLE_INDICCORP_V2_TRAINING: "1",
     DATA30_INCLUDE_MOT_TRAINING: "false",
     COMPRENSION30_PRIVATE_ARTIFACT_DIR: privateDirectory,
-    DATA30_NEURAL_CHECKPOINT_DIR: checkpointDirectory
+    DATA30_NEURAL_CHECKPOINT_DIR: checkpointDirectory,
+    DATA30_INDICCORP_BPE_EPOCHS: String(targetBpeEpochs)
   };
   // Guarantee this run is independent of any stale combined-corpus variables.
   delete environment.COMPRENSION30_TATOEBA_PREPARED;
@@ -87,7 +92,7 @@ try {
           !(model.trainingSamplesBySourceFamily?.["licensed-external"] > 0) ||
           !(model.trainingSamplesBySource?.[sourceId] > 0) ||
           !training?.checkpointingEnabled ||
-          !Number.isSafeInteger(training.completedEpochs) || training.completedEpochs !== 3 ||
+          !Number.isSafeInteger(training.completedEpochs) || training.completedEpochs !== targetBpeEpochs ||
           !Number.isSafeInteger(training.resumedFromEpoch) ||
           training.resumedFromEpoch < 0 || training.resumedFromEpoch >= training.completedEpochs ||
           !/^[a-f0-9]{64}$/u.test(training.checkpointFingerprint ?? "") ||
@@ -144,6 +149,7 @@ try {
       sourceTreeSha: report.indicSourceTreeSha,
       integrityVerification: report.indicIntegrityVerification,
       license: report.indicLicense,
+      targetBpeEpochs,
       trainingDocuments: report.indicTrainingDocuments,
       trainingDocumentsByLanguage: report.indicTrainingDocumentsByLanguage,
       tokenizerDocumentsSelected: report.indicTokenizerDocumentsSelected,

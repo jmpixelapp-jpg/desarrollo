@@ -1,3 +1,11 @@
+## 2026-12-16 — DATA-30: exigir épocas realmente ejecutadas en cada invocación
+
+- La auditoría de reanudación encontró que un checkpoint BPE con `nextEpoch=3` podía restaurarse con objetivo de tres épocas, no ejecutar ningún paso adicional y aun así superar el recibo que solo comprobaba `completedEpochs=3`.
+- El ejecutor IndicCorpV2 ahora exige `resumedFromEpoch < completedEpochs` para ambos optimizadores BPE. Si un checkpoint ya completó las tres épocas, la invocación no se presenta como un nuevo entrenamiento completado; debe iniciarse una ejecución limpia o definirse explícitamente una política de continuación con más épocas.
+- El recibo publica `epochsTrainedThisRun = completedEpochs - resumedFromEpoch` por separado para MLP y Transformer. Esto permite distinguir el historial total restaurado del trabajo efectuado en la ejecución actual.
+- Se amplió la prueba contractual para exigir el límite estricto y los dos contadores de épocas de esta ejecución.
+- No se ejecutó entrenamiento en esta modificación. Es una corrección del criterio de evidencia: evita contar como trabajo nuevo una restauración que no realizó pasos de optimización.
+
 ## 2026-12-16 — DATA-30: precisión del recibo de persistencia de checkpoints IndicCorpV2
 
 - Auditoría del ejecutor detectó que `resumableCheckpointsEnabled: true` podía interpretarse como persistencia entre ejecuciones incluso cuando no se configuraba `DATA30_INDICCORP_ARTIFACT_DIR` y el directorio temporal se eliminaba al finalizar.

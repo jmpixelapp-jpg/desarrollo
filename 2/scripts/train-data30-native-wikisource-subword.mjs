@@ -336,15 +336,33 @@ async function privateOutput(requested) {
  * A failed source may be skipped only when another admitted feed is configured;
  * without a fallback, the original error remains fatal.
  */
+export function createData30SourceAcquisitionReceipt(feed) {
+  invariant(feed && typeof feed === "object", "el resultado de adquisición es obligatorio.");
+  invariant(Array.isArray(feed.documents), "los documentos de adquisición deben ser una lista.");
+  const admitted = feed.report !== null && feed.report !== undefined;
+  if (admitted) {
+    invariant(feed.documents.length > 0, "una fuente admitida debe aportar documentos.");
+    invariant(feed.warning === null || feed.warning === undefined,
+      "una fuente admitida no puede conservar una advertencia de omisión.");
+  } else {
+    invariant(feed.documents.length === 0, "una fuente omitida no puede aportar documentos.");
+    invariant(typeof feed.warning === "string" && feed.warning.length > 0,
+      "una fuente omitida debe conservar la advertencia.");
+  }
+  return Object.freeze({
+    status: admitted ? "admitted-and-used-for-training" : "skipped-after-warning",
+    preparedDocuments: feed.documents.length,
+    warning: feed.warning ?? null
+  });
+}
+
 export async function prepareOptionalData30IndicCorpFeed({ prepare, hasFallbackSource, warn = () => {} }) {
   invariant(typeof prepare === "function", "prepare IndicCorp debe ser una función.");
   invariant(typeof hasFallbackSource === "boolean", "hasFallbackSource debe ser booleano.");
   invariant(typeof warn === "function", "warn debe ser una función.");
+  let result;
   try {
-    const result = await prepare();
-    invariant(result && Array.isArray(result.documents) && result.report,
-      "IndicCorpV2 debe devolver documentos y un informe de adquisición.");
-    return { documents: result.documents, report: result.report, warning: null };
+    result = await prepare();
   } catch (error) {
     if (!hasFallbackSource) throw error;
     const warning = "DATA-30 source warning: IndicCorpV2 unavailable; continue with another admitted external source. " +
@@ -352,6 +370,9 @@ export async function prepareOptionalData30IndicCorpFeed({ prepare, hasFallbackS
     warn(warning);
     return { documents: [], report: null, warning };
   }
+  invariant(result && Array.isArray(result.documents) && result.report,
+    "IndicCorpV2 debe devolver documentos y un informe de adquisición.");
+  return { documents: result.documents, report: result.report, warning: null };
 }
 
 export async function runData30NativeWikisourceTraining({ outputDirectory, trainingOptions = {},
@@ -400,6 +421,7 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
   });
   const externalTrain = indicCorp.documents;
   const indicCorpReport = indicCorp.report;
+  const indicCorpAcquisitionReceipt = createData30SourceAcquisitionReceipt(indicCorp);
   let tatoebaAdmission = null;
   if (tatoebaPreparedPath) {
     tatoebaAdmission = admitTatoebaCc0TrainingRecords(
@@ -546,11 +568,7 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
       evaluationUse: false, regionalVariantInference: false, sources: externalSources
     },
     sourceAcquisition: {
-      indicCorpV2: {
-        status: indicCorpReport ? "admitted-and-used-for-training" : "skipped-after-warning",
-        preparedDocuments: externalTrain.length,
-        warning: indicCorp.warning
-      }
+      indicCorpV2: indicCorpAcquisitionReceipt
     },
     models: {
       subwordTransformer: {

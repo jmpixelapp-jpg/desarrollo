@@ -1,12 +1,42 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { createData30NativeEvaluationIdentity, assertData30NativeOptimizerCoverage, assertData30NativeOptimizerReceiptIntegrity, assertData30NativeTrainingInputCoverage, assertData30NativeEvaluationCoverage, prepareOptionalData30IndicCorpFeed } from "../scripts/train-data30-native-wikisource-subword.mjs";
+import { createData30NativeEvaluationIdentity, assertData30NativeOptimizerCoverage, assertData30NativeOptimizerReceiptIntegrity, assertData30NativeTrainingInputCoverage, assertData30NativeEvaluationCoverage, prepareOptionalData30IndicCorpFeed, createData30SourceAcquisitionReceipt } from "../scripts/train-data30-native-wikisource-subword.mjs";
 import { trainMultilingualSubwordTokenizer } from "../scripts/multilingual-subword-tokenizer.mjs";
 import { trainNeuralSubwordLanguageModel, trainNeuralSubwordTransformer } from "../scripts/neural-subword-language-model.mjs";
 
 const runner = await readFile(new URL("../scripts/train-data30-native-wikisource-subword.mjs", import.meta.url), "utf8");
 const wrapper = await readFile(new URL("../scripts/train-wikisource-native-multisource.mjs", import.meta.url), "utf8");
+
+test("source acquisition receipt distinguishes admitted feeds from skipped feeds", () => {
+  const admitted = createData30SourceAcquisitionReceipt({
+    documents: [{ documentId: "doc-1" }],
+    report: { integrityVerification: "passed" },
+    warning: null
+  });
+  assert.deepEqual(admitted, {
+    status: "admitted-and-used-for-training", preparedDocuments: 1, warning: null
+  });
+  assert.equal(Object.isFrozen(admitted), true);
+
+  const skipped = createData30SourceAcquisitionReceipt({
+    documents: [], report: null, warning: "IndicCorpV2 unavailable; Tatoeba fallback used."
+  });
+  assert.deepEqual(skipped, {
+    status: "skipped-after-warning", preparedDocuments: 0,
+    warning: "IndicCorpV2 unavailable; Tatoeba fallback used."
+  });
+
+  assert.throws(() => createData30SourceAcquisitionReceipt({
+    documents: [], report: { integrityVerification: "passed" }, warning: null
+  }), /fuente admitida debe aportar documentos/u);
+  assert.throws(() => createData30SourceAcquisitionReceipt({
+    documents: [{ documentId: "unexpected" }], report: null, warning: "failed"
+  }), /fuente omitida no puede aportar documentos/u);
+  assert.throws(() => createData30SourceAcquisitionReceipt({
+    documents: [], report: null, warning: null
+  }), /debe conservar la advertencia/u);
+});
 
 test("optional IndicCorp intake only falls back when another admitted feed exists", async () => {
   const sourceFailure = new Error("pinned source unavailable");
@@ -35,10 +65,14 @@ test("optional IndicCorp intake only falls back when another admitted feed exist
   assert.equal(admitted.report.license, "cc0-1.0");
   assert.equal(admitted.warning, null);
 
+  const malformedWarnings = [];
   await assert.rejects(() => prepareOptionalData30IndicCorpFeed({
     hasFallbackSource: true,
-    prepare: async () => ({ documents: [], report: null })
+    prepare: async () => ({ documents: [], report: null }),
+    warn: message => malformedWarnings.push(message)
   }), /debe devolver documentos y un informe/u);
+  assert.deepEqual(malformedWarnings, [],
+    "una respuesta malformada no debe convertirse en fallback silencioso.");
 });
 
 test("native held-out evaluation requires exact 30/97 locale coverage", () => {
@@ -298,7 +332,8 @@ test("Wikisource and Tatoeba training use the independent Area 2 BPE MLP and Tra
   assert.match(runner, /textQualityStatusByAdmittedDocument: wikisourceAdmission\.metadata\.textQualityStatusByAdmittedDocument/u);
   assert.match(runner, /excludedByTextQualityStatus: wikisourceAdmission\.metadata\.excludedByTextQualityStatus/u);
   assert.match(runner, /allowedTextQualityStatuses: wikisourceAdmission\.metadata\.allowedTextQualityStatuses/u);
-  assert.match(runner, /if \(!wikisourcePreparedPath && !tatoebaPreparedPath\) throw error/u);
+  assert.match(runner, /prepareOptionalData30IndicCorpFeed/u);
+  assert.match(runner, /hasFallbackSource: Boolean\(wikisourcePreparedPath \|\| tatoebaPreparedPath\)/u);
   assert.match(runner, /externalTrain\.length \+ tatoebaTrain\.length \+ wikisourceTrain\.length > 0/u);
 });
 

@@ -251,3 +251,16 @@ Commits de esta tanda de fallback: `c9db7c8f848af00d71fdc5408fde956b5bac6c70`, `
 ## Trazabilidad del resultado de adquisición IndicCorpV2 — 2026-12-16
 
 Se corrigió una pérdida de trazabilidad: aunque el fallback opcional emitía una advertencia por stderr, el recibo final no conservaba el resultado de esa adquisición. El informe agregado ahora incluye `sourceAcquisition.indicCorpV2` con estado explícito (`admitted-and-used-for-training` o `skipped-after-warning`), cantidad de documentos preparados y advertencia asociada. Esto evita que una ejecución con fuente omitida parezca equivalente a una ejecución que realmente la incorporó. La función de fallback ya tiene pruebas para fallo con alternativa, fallo sin alternativa, respuesta válida y respuesta incompleta; las comprobaciones de CI para esta nueva revisión aún deben ejecutarse.
+
+
+## Validación unitaria del recibo de adquisición de fuentes — 2026-12-16
+
+Se aisló la construcción del estado de adquisición en `createData30SourceAcquisitionReceipt`. La función impide dos estados ambiguos: declarar admitida una fuente sin documentos o marcarla como omitida mientras conserva documentos como si fueran consumidos. También exige advertencia no vacía para omisiones y devuelve un recibo inmutable con estado, cantidad y advertencia. Se añadieron pruebas positivas para admisión y omisión, y negativas para documentos faltantes, documentos inesperados y advertencia ausente. El runner usa ahora esta función al formar el informe final. El cambio permite verificar por separado la política de fallback; no sustituye una ejecución de entrenamiento con datos descargados.
+
+
+## Corrección derivada de CI: fallback no debe ocultar respuestas malformadas — 2026-12-16
+
+La primera ejecución de CI de la PR #916 detectó dos pruebas fallidas en la suite de Folder 2. La prueba de fallback mostró que una respuesta malformada de IndicCorpV2 (sin documentos ni informe) se estaba tratando como si fuera una indisponibilidad recuperable cuando existía otra fuente. Se corrigió el límite de captura: ahora solo un rechazo de la operación de adquisición activa el fallback; la validación del resultado ocurre fuera del `catch` y los manifiestos/respuestas malformados detienen la ejecución. También se actualizó una prueba estática que esperaba la antigua estructura de control en vez del contrato actual del helper. Las 3.078 pruebas de Folder 2 habían mostrado 3.076 éxitos y 2 fallos; la integración narrativa había pasado sus 19 pruebas, aunque el job completo falló por la suite de Folder 2. La revisión corregida aún requiere nueva CI.
+
+
+La prueba negativa se reforzó para comprobar además que una respuesta malformada no llama al callback de advertencia: no debe transformarse en un fallback silencioso. La indisponibilidad de la operación de adquisición sí puede activar fallback cuando hay otra fuente admitida; la corrupción o inconsistencia del resultado no.

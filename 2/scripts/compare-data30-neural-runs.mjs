@@ -134,6 +134,15 @@ export function compareData30NeuralRuns(baseline,candidate) {
     .sort((left,right)=>right[1].deltaBitsPerByte-left[1].deltaBitsPerByte || left[0].localeCompare(right[0]))
     .map(([tag,row])=>({tag,deltaBitsPerByte:row.deltaBitsPerByte}));
   const overallDelta = delta(a.model.test.bitsPerByte,b.model.test.bitsPerByte);
+  const externalIds = candidate.trainingPolicy?.externalSourcesUsed ?? [];
+  const externalSampleShareByModel = Object.fromEntries(["mlp","transformer"].map(modelName => {
+    const receipt = candidate.optimizerConsumption?.[modelName];
+    const total = receipt?.samples ?? 0;
+    const bySource = receipt?.samplesBySource ?? {};
+    return [modelName,Object.fromEntries(externalIds.map(sourceId => [
+      sourceId,total > 0 ? Number((bySource[sourceId] / total).toFixed(6)) : 0
+    ]))];
+  }));
   return {
     schemaVersion:"data30-neural-run-comparison/1.0.0",
     status:"paired-held-out-comparison",
@@ -147,7 +156,8 @@ export function compareData30NeuralRuns(baseline,candidate) {
       candidateExternalSamplesConsumed:{
         mlp:candidate.optimizerConsumption?.mlp?.samplesBySource??{},
         transformer:candidate.optimizerConsumption?.transformer?.samplesBySource??{}
-      }},
+      },
+      candidateExternalSampleShareByModel:externalSampleShareByModel},
     overall:{
       baselineBitsPerByte:a.model.test.bitsPerByte,
       candidateBitsPerByte:b.model.test.bitsPerByte,

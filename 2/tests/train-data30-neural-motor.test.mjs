@@ -7,9 +7,16 @@ import { join,resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { compareData30NeuralRuns } from "../scripts/compare-data30-neural-runs.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "../scripts/source-corpus-target-catalog.mjs";
-import { loadData30OriginalDocuments,rebalanceData30OriginalWritingSplits,runData30NeuralTraining,summarizeData30TrainingBalance,validateData30ExternalTrainingDocuments,validateData30TatoebaCc0TrainingDocuments } from "../scripts/train-data30-neural-motor.mjs";
+import { loadData30OriginalDocuments,rebalanceData30OriginalWritingSplits,runData30NeuralTraining,summarizeData30TrainingBalance,validateData30ExternalTrainingDocuments,validateData30TatoebaCc0TrainingDocuments,validateData30TatoebaDatasetVersion } from "../scripts/train-data30-neural-motor.mjs";
 import { INDICCORP_V2_LANGUAGES,prepareIndicCorpV2LanguageRecords } from "../scripts/prepare-indiccorp-v2-training-corpus.mjs";
 const ROOT=resolve(fileURLToPath(new URL("../../",import.meta.url)));
+test("DATA-30 validates Tatoeba acquisition dates as real ISO calendar dates",()=>{
+ assert.equal(validateData30TatoebaDatasetVersion("2026-12-16"),"2026-12-16");
+ assert.equal(validateData30TatoebaDatasetVersion("2024-02-29"),"2024-02-29");
+ for(const value of ["2026-02-29","2026-04-31","2026-13-01","2026-2-01","not-a-date","\\\\d{4}-\\\\d{2}-\\\\d{2}"]){
+  assert.throws(()=>validateData30TatoebaDatasetVersion(value),/YYYY-MM-DD|real calendar date/u,value);
+ }
+});
 test("DATA-30 admits only pinned IndicCorpV2 CC0 records into the external train-only feed",()=>{
  const spec=INDICCORP_V2_LANGUAGES.bn;
  const source=Array.from({length:128},(_,index)=>

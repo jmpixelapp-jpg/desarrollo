@@ -66,6 +66,26 @@ function record(index,split){
     query:{text:"¿Dónde guarda Mara la llave de bronce?",sequenceIndex:2}
   };
 }
+test("memory adaptation on a cloned encoder preserves the primary eight-head model",()=>{
+  const primary=baseEncoder();
+  const originalVersion=primary.encoderModelVersion;
+  const memoryEncoder=NarrativeNeuralSequenceEngine.fromArtifact(primary.exportArtifact());
+  const records=[
+    ...Array.from({length:8},(_,index)=>record(index,"train")),
+    record(8,"calibration"),record(9,"test")
+  ];
+  const result=trainNarrativeNeuralJointMemory(memoryEncoder,records,{
+    retrieval:{epochs:1,learningRate:0.005,seed:301214,allowSyntheticTestData:true},
+    encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,allowSyntheticTestData:true}
+  });
+  assert.notEqual(result.encoder.encoderModelVersion,originalVersion,
+    "El codificador de memoria debe recibir sus propias actualizaciones.");
+  assert.equal(primary.encoderModelVersion,originalVersion,
+    "La adaptación de memoria no debe modificar el modelo principal.");
+  assert.equal(primary.classificationHeadsCompatible,true,
+    "Las ocho cabezas principales deben permanecer utilizables.");
+});
+
 test("joint retrieval training sends train-only fact/query gradients through recurrent BPTT and re-encodes",()=>{
   const records=[
     ...Array.from({length:8},(_,index)=>record(index,"train")),

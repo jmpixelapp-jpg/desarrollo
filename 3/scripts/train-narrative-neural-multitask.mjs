@@ -255,7 +255,7 @@ const memoryTrainingPairExamples=memoryTrainRecords.reduce((sum,record)=>sum+rec
 const memoryTrainingPositivePairExamples=memoryTrainRecords.reduce((sum,record)=>
   sum+record.fragments.filter(fragment=>fragment.answer).length,0);
 const memoryTrainingNegativePairExamples=memoryTrainingPairExamples-memoryTrainingPositivePairExamples;
-const memoryPositiveClassWeight=memoryTrainingPositivePairExamples>0
+const memorySourceTrainingPositiveClassWeight=memoryTrainingPositivePairExamples>0
   ?Math.min(16,Math.max(1,Math.sqrt(memoryTrainingNegativePairExamples/memoryTrainingPositivePairExamples))):1;
 // Fit a reproducible, label-balanced training subset into the remaining
 // project compute budget. Calibration/test queries remain complete and untouched.
@@ -397,18 +397,18 @@ const memorySelectedNegativePairExamples=selectedMemoryTrainingRecords.reduce((s
   sum+record.fragments.filter(fragment=>!fragment.answer).length,0);
 const memorySelectedPositiveClassWeight=memorySelectedPositivePairExamples>0
   ?Math.min(16,Math.max(1,Math.sqrt(memorySelectedNegativePairExamples/memorySelectedPositivePairExamples))):1;
-const memoryPositiveClassWeightCandidates=[memorySelectedPositiveClassWeight];
+const memorySourceTrainingPositiveClassWeightCandidates=[memorySelectedPositiveClassWeight];
 const memoryTrainingConfig=Object.freeze({
   epochs:memoryTrainingEpochs,retrievalLearningRate:0.005,encoderLearningRate:0.0003,gradientClipNorm:5,
   bpttTokens:memoryTrainingBpttTokens,seed:301214,
   positivePairExamples:memorySelectedPositivePairExamples,
   negativePairExamples:memorySelectedNegativePairExamples,
   sourcePositivePairExamples:memoryTrainingPositivePairExamples,sourceNegativePairExamples:memoryTrainingNegativePairExamples,
-  sourcePositiveClassWeight:memoryPositiveClassWeight,
+  sourceTrainingPositiveClassWeight:memorySourceTrainingPositiveClassWeight,
   selectedTrainingQueries:selectedMemoryTrainingRecords.length,selectedTrainingPairs:memorySelectedPairExamples,
   positiveClassWeight:memorySelectedPositiveClassWeight,positiveWeightingRule:"sqrt-negative-to-positive-pair-count-v1",
   positiveWeightingScope:"selected-train-split-pair-labels-only",
-  positiveClassWeightCandidates:memoryPositiveClassWeightCandidates,
+  positiveClassWeightCandidates:memorySourceTrainingPositiveClassWeightCandidates,
   positiveClassWeightSelection:"single-train-derived-class-balance-heuristic-no-calibration-sweep-v1",
   labelSource:"project-original-weak-lexical-anchor",
   queryUnit:"ordered-sentence-paragraph-or-dialogue-turn",
@@ -426,7 +426,7 @@ const primaryTrainingEstimatedOperations=trainingForModel.length*selected.config
   (selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs+
   trainingForModel.length*selected.config.maxTokens*16*(24+16)*Math.max(0,totalCandidateEpochs-selected.config.epochs);
 const memoryOperationsRemaining=Math.max(0,NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS-primaryTrainingEstimatedOperations);
-const memoryOperationsPerCandidate=Math.floor(memoryOperationsRemaining/Math.max(1,memoryPositiveClassWeightCandidates.length));
+const memoryOperationsPerCandidate=Math.floor(memoryOperationsRemaining/Math.max(1,memorySourceTrainingPositiveClassWeightCandidates.length));
 const memoryForwardMacsPerToken=selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize);
 const memoryBackwardMacsPerToken=selected.config.hiddenSize*(selected.config.tokenSize+2*selected.config.hiddenSize);
 const memoryTrainingWorstCaseOperations=memorySelectedPairExamples*memoryTrainingBpttTokens*(
@@ -438,7 +438,7 @@ let memoryTrainingSkipReason=null;
 if(memoryTrainRecords.length>=2&&memoryTrainingPositiveQueries>0&&
    memoryDataset.records.some(record=>record.split==="calibration")&&
    memoryDataset.records.some(record=>record.split==="test")){
-  for(const positiveClassWeight of memoryPositiveClassWeightCandidates){
+  for(const positiveClassWeight of memorySourceTrainingPositiveClassWeightCandidates){
     let trainedCandidate;
     try{
       trainedCandidate=trainNarrativeNeuralJointMemory(
@@ -480,7 +480,7 @@ if(memoryTrainingCandidates.length>0&&
     engine.encoderModelVersion!==primaryEncoderModelVersionBeforeMemoryTraining)){
   throw new Error("COMPRENSION30_MEMORY_PRIMARY_ENCODER_MUTATED: el adaptador de memoria alteró el codificador o invalidó las ocho cabezas principales.");
 }
-if(memoryPositiveClassWeightCandidates.length!==1){
+if(memorySourceTrainingPositiveClassWeightCandidates.length!==1){
   throw new Error("COMPRENSION30_MEMORY_CANDIDATE_POLICY_MISMATCH: el piloto admite exactamente un peso positivo derivado de train, sin búsqueda por calibración/test.");
 }
 const memoryTraining=memoryTrainingCandidates[0]??null;
@@ -569,7 +569,7 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
     selectedTrainingPairs:memorySelectedPairExamples,
     bpttTokens:memoryTrainingBpttTokens,epochs:memoryTrainingEpochs,
     calibrationAndTestUnchanged:true,
-    candidateCount:memoryPositiveClassWeightCandidates.length,
+    candidateCount:memorySourceTrainingPositiveClassWeightCandidates.length,
     candidateSelectionPerformed:false,
     selectionSplit:"not-applicable-single-train-derived-candidate",
     selectionObjective:"single-train-derived-class-balance-heuristic-no-calibration-sweep-v1",
@@ -624,7 +624,7 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
     selectedTrainingPairs:memorySelectedPairExamples,
     bpttTokens:memoryTrainingBpttTokens,epochs:memoryTrainingEpochs,
     calibrationAndTestUnchanged:true,
-    candidateCount:memoryPositiveClassWeightCandidates.length,
+    candidateCount:memorySourceTrainingPositiveClassWeightCandidates.length,
     candidateSelectionPerformed:false,
     selectionSplit:"not-applicable-no-trained-candidate",
     selectionObjective:"single-train-derived-class-balance-heuristic-no-calibration-sweep-v1",
@@ -634,7 +634,7 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
   trainingConfig:selectedMemoryTrainingConfig,
   positiveClassWeightCandidateDiagnostics:memoryPositiveWeightCandidateDiagnostics,
   trainingSampling:Object.freeze({
-    candidateCount:memoryPositiveClassWeightCandidates.length,
+    candidateCount:memorySourceTrainingPositiveClassWeightCandidates.length,
     candidateSelectionPerformed:false,
     selectionSplit:"not-applicable-no-trained-candidate",
     selectionObjective:"single-train-derived-class-balance-heuristic-no-calibration-sweep-v1",

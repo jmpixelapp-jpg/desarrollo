@@ -113,8 +113,9 @@ export function evaluateNarrativeNeuralWeakLabelQualityGate(
         const separator = key.indexOf("/");
         const task = separator < 0 ? "" : key.slice(0, separator);
         const pair = separator < 0 ? "" : key.slice(separator + 1);
+        const pairParts = pair.split("/");
         if (!NARRATIVE_NEURAL_QUALITY_GATE_TASKS.includes(task as typeof NARRATIVE_NEURAL_QUALITY_GATE_TASKS[number]) ||
-            pair.length === 0 || pair !== pair.trim()) {
+            pairParts.length !== 2 || pairParts.some(part => part.length === 0 || part !== part.trim())) {
           failures.push("Grupo tarea/idioma-variante inválido: " + key + ".");
           continue;
         }

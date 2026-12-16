@@ -997,7 +997,9 @@ console.log(JSON.stringify({
     runtimeArtifactCompatibility:report.memoryRetrieval.runtimeArtifactCompatibility,
     selectedTrainingWorstCaseOperations:report.memoryAdapterComputeBudget.selectedTrainingWorstCaseOperations,
     actualEstimatedMultiplyAccumulateOperations:report.memoryAdapterComputeBudget.totalEstimatedMultiplyAccumulateOperations,
-    remainingOperationAllowance:report.memoryAdapterComputeBudget.perCandidateOperationAllowance,
+    perCandidateOperationAllowance:report.memoryAdapterComputeBudget.perCandidateOperationAllowance,
+    remainingOperationAllowance:Math.max(0,report.memoryAdapterComputeBudget.perCandidateOperationAllowance-
+      report.memoryAdapterComputeBudget.totalEstimatedMultiplyAccumulateOperations),
     skippedForComputeBudget:report.memoryAdapterComputeBudget.skippedForComputeBudget
   },
   classWeightExponentTestByCandidate:report.classWeightExponentTestByCandidate,

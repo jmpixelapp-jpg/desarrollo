@@ -95,3 +95,26 @@ test("rejects inconsistent per-class counts instead of trusting aggregate accura
   assert.equal(result.passed,false);
   assert.ok(result.failures.some(message=>message.startsWith("character: exactitud agregada inconsistente")));
 });
+
+test("rejects array-shaped aggregate and class metrics",()=>{
+  assert.equal(evaluateNarrativeNeuralWeakLabelQualityGate([]).passed,false);
+  const rows=allTasks(metrics());
+  rows.character=[];
+  assert.equal(evaluateNarrativeNeuralWeakLabelQualityGate(rows).passed,false);
+  const malformed=allTasks(metrics());
+  malformed.memory={...metrics(),byLabel:[]};
+  assert.equal(evaluateNarrativeNeuralWeakLabelQualityGate(malformed).passed,false);
+});
+
+test("accepts the exact minimum 1.5x positive-precision enrichment boundary",()=>{
+  const rows=allTasks(metrics({
+    positiveTruePositive:3,
+    negativeTruePositive:17,
+    positiveSupport:10,
+    negativeSupport:90,
+    positivePredicted:20,
+    negativePredicted:80
+  }));
+  const result=evaluateNarrativeNeuralWeakLabelQualityGate(rows);
+  assert.equal(result.passed,true);
+});

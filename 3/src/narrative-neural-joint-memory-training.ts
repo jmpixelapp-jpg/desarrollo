@@ -78,7 +78,8 @@ export class NarrativeNeuralJointMemoryRetriever {
         (item.sequenceIndex<queryPosition.sequenceIndex||
           (item.sequenceIndex===queryPosition.sequenceIndex&&item.sequenceOffset!==undefined&&
             queryPosition.sequenceOffset!==undefined&&item.sequenceOffset<queryPosition.sequenceOffset)))&&
-      new Set(candidates.map(item=>item.id)).size===candidates.length,
+      new Set(candidates.map(item=>item.id)).size===candidates.length&&
+      new Set(candidates.map(item=>JSON.stringify([item.sequenceIndex,item.sequenceOffset??null]))).size===candidates.length,
       "Los candidatos de memoria deben ser evidencia única, de la misma obra y partición, y estrictamente anterior a la consulta.");
     const ranked=candidates.map(candidate=>{
       const state=encoder.advanceMemory(pairText(candidate.text,query),language,variant);

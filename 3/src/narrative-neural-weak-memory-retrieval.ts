@@ -3,6 +3,7 @@ export interface NarrativeNeuralWeakMemoryFragment {
   readonly fragmentId: string;
   readonly text: string;
   readonly sequenceIndex: number;
+  readonly sequenceOffset?: number;
   readonly candidate: boolean;
   readonly evidenceId: string;
   readonly answer: boolean;
@@ -28,7 +29,7 @@ export interface NarrativeNeuralWeakMemoryRecord {
     readonly reviewerReferences: readonly string[];
   };
   readonly fragments: readonly NarrativeNeuralWeakMemoryFragment[];
-  readonly query: { readonly text: string; readonly sequenceIndex: number };
+  readonly query: { readonly text: string; readonly sequenceIndex: number; readonly sourceSequenceIndex?: number; readonly sequenceOffset?: number };
   readonly answerable: boolean;
 }
 export interface NarrativeNeuralWeakMemoryRetrievalReport {
@@ -64,7 +65,7 @@ function followsInSourceOrder(
   const a=previous.example.continuity!,b=current.example.continuity!;
   if(a.sequenceIndex!==b.sequenceIndex)return b.sequenceIndex>a.sequenceIndex;
   if(a.sequenceOffset===undefined||b.sequenceOffset===undefined){
-    return a.sequenceOffset===undefined&&b.sequenceOffset===undefined&&current.inputOrder>previous.inputOrder;
+    return false;
   }
   return b.sequenceOffset>a.sequenceOffset;
 }
@@ -222,11 +223,14 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
           queryEvidenceId:"query-evidence-"+sourceKey,reviewerReferences:Object.freeze([])}),
         fragments:Object.freeze(selected.map((span,index)=>Object.freeze({
           fragmentId:"memory-fragment-"+sourceKey+"-"+index,text:span.item.example.text,
-          sequenceIndex:span.item.example.continuity!.sequenceIndex,candidate:true,
+          sequenceIndex:span.item.example.continuity!.sequenceIndex,
+          ...(span.item.example.continuity!.sequenceOffset===undefined?{}:{sequenceOffset:span.item.example.continuity!.sequenceOffset}),
+          candidate:true,
           evidenceId:"memory-evidence-"+sourceKey+"-"+index,answer:answerable&&index===0,
           sourceWorkId:span.workId,sourceSplit:p.split as Split
         }))),
-        query:Object.freeze({text:queryItem.example.text,sequenceIndex:sequence+1}),
+        query:Object.freeze({text:queryItem.example.text,sequenceIndex:sequence+1,sourceSequenceIndex:sequence,
+          ...(queryPosition.sequenceOffset===undefined?{}:{sequenceOffset:queryPosition.sequenceOffset})}),
         answerable
       }));
     }

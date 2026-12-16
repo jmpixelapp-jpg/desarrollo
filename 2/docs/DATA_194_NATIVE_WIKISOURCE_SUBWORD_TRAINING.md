@@ -32,6 +32,10 @@ Opcionales:
 
 El corpus preparado permanece en `2/.private-training-corpus` según el contrato de adquisición existente; no debe versionarse ni publicarse.
 
+## Alcance de CI y evidencia
+
+El workflow existente llamado `DATA-30 autoregressive neural LM smoke training` no ejecuta este nuevo entrypoint: sus rutas y pasos entrenan el candidato de caracteres legacy con datos DATA-77 y dependencias de Área 3. Por tanto, su estado no se usa como evidencia de ejecución de Wikisource ni de consumo por los optimizadores BPE nativos. Las suites de integración que compilan y prueban Área 2 sí validan el código y sus regresiones, pero la aceptación de este flujo requiere además ejecutar `npm run train:wikisource-native` con el corpus privado preparado y conservar su recibo.
+
 ## Criterios de aceptación
 
 - [ ] Suite de pruebas de intake y del límite del optimizador nativo.

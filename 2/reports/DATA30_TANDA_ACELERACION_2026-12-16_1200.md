@@ -55,3 +55,13 @@ Esta revisión del repositorio no ejecuta procesos Node ni descarga los datasets
 ## Criterio de finalización DATA-30
 
 DATA-30 no está terminado por el mero hecho de tener cobertura nominal de etiquetas o un motor entrenable. La aceptación requiere: corpus y procedencia auditables; preparación y deduplicación; incorporación efectiva de fuentes autorizadas; checkpoints recuperables; comparación pareada sobre el mismo holdout; resultados por 30 idiomas y 97 variantes; y evidencia de generación evaluada sin presentar un smoke técnico como comprensión general.
+
+## Verificación adicional de la rama principal
+
+Después de registrar este corte, se consultó el HEAD de `main`:
+
+- Commit: `c1882b64e5367ad080ca517b5fe9b8b84c4f9310`.
+- Workflow [Area 2-3 narrative integration #49828374127](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49828374127): `success`; job `Verify Folder 2 producers and Folder 3 consumers`.
+- Workflow [Cross-area contract integration #49828374268](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49828374268): `success`; job `Build areas 1-2-3 and verify shared contracts`.
+
+Estos resultados validan el estado de código de ese HEAD en CI. No sustituyen la ejecución externa del entrenamiento IndicCorpV2/Tatoeba ni una comparación pareada nueva; tampoco significan que se hayan ejecutado los pasos opcionales que aparezcan como omitidos en esos workflows.

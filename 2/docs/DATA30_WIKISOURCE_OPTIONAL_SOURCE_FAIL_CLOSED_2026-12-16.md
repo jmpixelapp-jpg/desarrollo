@@ -28,3 +28,7 @@ La omisión por indisponibilidad transitoria sigue siendo posible si otras fuent
 ## Límites de evidencia
 
 Esta corrección endurece el control de flujo; no descarga ni prepara corpus, no aumenta muestras consumidas, no ejecuta entrenamiento y no demuestra mejora neuronal. La validación final depende de GitHub Actions.
+
+## Validación de reanudación BPE
+
+CI encontró una prueba existente que solicitaba seis épocas aunque los optimizadores BPE aceptan de una a cuatro por ejecución. La regresión de checkpoint ahora compara entrenamiento ininterrumpido de cuatro épocas con una ejecución reanudada desde la época dos hasta la cuatro. Se preserva la comparación exacta de pesos y pérdidas, sin cambiar el límite operativo del optimizador. Esta corrección es independiente de la política de fallback de Wikisource.

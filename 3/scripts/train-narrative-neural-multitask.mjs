@@ -387,7 +387,7 @@ const memorySampleValidation={
   selectedLanguageCount:memorySelectedLanguageCount===30,
   canonicalLanguageSet:memorySelectedBaseLanguages.join("\\0")===memoryExpectedBaseLanguages.join("\\0"),
   supportedLanguageVariants:memorySelectedUnsupportedLanguageVariantPairs.length===0,
-  answerableCoverage:memoryLanguagesMissingAnswerableCoverage.length===0&&memoryAnswerableCoverageTotal===memoryTrainingTargetAnswerableQueries,
+  answerableCoverage:memoryAnswerableCoverageTotal===memoryTrainingTargetAnswerableQueries&&memoryLanguageCoverage.answerableCoverage,
   unanswerableCoverage:memoryUnanswerableCoverageTotal===memoryTrainingTargetUnanswerableQueries,
   variantCoverage:memoryVariantCoverageTotal===selectedMemoryTrainingRecords.length,
   answerableQueryCount:selectedMemoryTrainingRecords.filter(record=>record.answerable).length===120,

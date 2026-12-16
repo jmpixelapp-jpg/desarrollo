@@ -140,3 +140,18 @@ Esta puerta no convierte etiquetas presentes en corpus en evidencia de aprendiza
 - El workflow [COMPRENSIÓN-30 neural multitask training #49880678736](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49880678736) terminó **cancelled**; no se contabiliza como entrenamiento DATA-30 ni como validación neuronal.
 
 **Distinción obligatoria:** el preflight confirma la presencia de documentos de entrada en los 97 locales; no prueba consumo por el optimizador. La puerta posterior #911 sigue exigiendo muestras positivas por locale para MLP y Transformer. Tampoco hay todavía recibo de entrenamiento multifuente BPE nativo, checkpoints o comparación pareada acreditados. El despacho del workflow raíz sigue fuera del alcance permitido y no se ha modificado; cualquier ejecución real debe usar el runner nativo y feeds autorizados con almacenamiento privado.
+
+
+## Puerta independiente del corpus original propio 30/97 — PR #913 — 2026-12-16
+
+- PR [#913](https://github.com/jmpixelapp-jpg/desarrollo/pull/913), rama `data30-owned-corpus-97-locale-gate`.
+- El runner nativo ahora valida `ownedTrain` de forma independiente antes de unirlo con IndicCorpV2, Tatoeba o Wikisource. Por tanto, los feeds externos pueden enriquecer el corpus, pero no encubrir un locale ausente del corpus original del proyecto.
+- El informe de ejecución incorpora `ownedTrainingInputCoverage` además de la cobertura del conjunto combinado.
+- Prueba añadida para verificar que la puerta del corpus propio ocurre antes de construir la unión externa.
+- Commit de código/prueba inicial: `36f33b342c4db7a651754bcebbb3f6d31bf72445`. La validación CI de PR #913 está en curso; no se declara aprobada ni integrada todavía.
+- Esta puerta valida presencia de documentos originales por locale; no acredita su calidad humana, consumo por el optimizador, comprensión ni capacidad de producción.
+
+- Extensión de la PR #913: también se valida el split propio `test` antes de generar la identidad SHA-256. `assertData30NativeEvaluationCoverage` exige cobertura exacta de los 97 locales, rechaza filas fuera de `test` y registra documentos por locale en `ownedCorpus.heldOutEvaluationCoverage`. Así, la evaluación no puede parecer completa por tener simplemente 97 documentos concentrados en unos pocos idiomas.
+- Prueba adicional: cobertura held-out completa, locale ausente, locale inesperado y partición incorrecta. Commits de esta extensión: `720564de18829aa59d9ff16315218dfa2e7b31b7` (runner) y `19b50b40ca241835a2ddf56a35997bf104dbf7f0` (tests).
+- Regresión de integración añadida: verifica que la puerta held-out se ejecuta antes de calcular la huella de evaluación y que su recibo queda incluido en el informe agregado. Commit: `d8564b57dc8952a38dfd59f2b0720716c35b4a5a`.
+- Regresión de integración del almacenamiento: la prueba confirma que la entrada nativa pasa el directorio privado estable al proceso entrenador, que el runner lo consume, que los artefactos quedan fuera del repositorio y que se exige modo privado `0700`. Esto protege la persistencia de checkpoints entre reejecuciones y evita publicar pesos en el repositorio. Commit: `abd7e5264b19718663425cc743999b120985a49d`.

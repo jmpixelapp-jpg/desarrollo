@@ -1,10 +1,37 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { createData30NativeEvaluationIdentity, assertData30NativeOptimizerCoverage, assertData30NativeTrainingInputCoverage } from "../scripts/train-data30-native-wikisource-subword.mjs";
+import { createData30NativeEvaluationIdentity, assertData30NativeOptimizerCoverage, assertData30NativeTrainingInputCoverage, assertData30NativeEvaluationCoverage } from "../scripts/train-data30-native-wikisource-subword.mjs";
 
 const runner = await readFile(new URL("../scripts/train-data30-native-wikisource-subword.mjs", import.meta.url), "utf8");
 const wrapper = await readFile(new URL("../scripts/train-wikisource-native-multisource.mjs", import.meta.url), "utf8");
+
+test("native held-out evaluation requires exact 30/97 locale coverage", () => {
+  const targets = {
+    packages: new Map([["en", {}], ["zh", {}]]),
+    targets: [
+      { baseLanguage: "en", languageTag: "en" },
+      { baseLanguage: "en", languageTag: "en-GB" },
+      { baseLanguage: "zh", languageTag: "zh" }
+    ]
+  };
+  const rows = [
+    { language: "en", variant: "en", text: "Held out English.", split: "test" },
+    { language: "en", variant: "en-GB", text: "Held out British English.", split: "test" },
+    { language: "zh", variant: "zh", text: "中文保留测试。", split: "test" }
+  ];
+  const receipt = assertData30NativeEvaluationCoverage(rows, targets);
+  assert.equal(receipt.targetLocalesPresent, 3);
+  assert.equal(receipt.documentsByLocale["zh/zh"], 1);
+  assert.throws(() => assertData30NativeEvaluationCoverage(rows.slice(0, 2), targets),
+    /held-out no cubre exactamente los locales.*zh\/zh/u);
+  assert.throws(() => assertData30NativeEvaluationCoverage([
+    ...rows, { language: "en", variant: "en-AU", text: "Unexpected held out.", split: "test" }
+  ], targets), /inesperados: en\/en-AU/u);
+  assert.throws(() => assertData30NativeEvaluationCoverage([
+    ...rows, { language: "en", variant: "en", text: "Wrong split.", split: "train" }
+  ], targets), /partición test válida/u);
+});
 
 test("native training input preflight rejects missing and unexpected locales before optimization", () => {
   const targets = {
@@ -32,6 +59,25 @@ test("native training input preflight rejects missing and unexpected locales bef
   assert.throws(() => assertData30NativeTrainingInputCoverage([
     ...rows, { language: "en", variant: "en", text: "Not train.", split: "test" }
   ], targets), /partición train válida/u);
+});
+
+
+test("native runner validates all held-out locales before fingerprinting and reports the receipt", () => {
+  const heldOutGate = runner.indexOf("assertData30NativeEvaluationCoverage(ownedTest, targets)");
+  const fingerprint = runner.indexOf("createData30NativeEvaluationIdentity(ownedTest)");
+  const reportReceipt = runner.indexOf("heldOutEvaluationCoverage: ownedEvaluationCoverage");
+  assert.ok(heldOutGate >= 0 && fingerprint > heldOutGate,
+    "held-out coverage must be validated before evaluation identity is created");
+  assert.ok(reportReceipt > fingerprint,
+    "the aggregate report must retain the held-out coverage receipt");
+});
+
+test("native runner requires the owned project corpus to cover all 97 locales independently", () => {
+  const ownedGate = runner.indexOf("assertData30NativeTrainingInputCoverage(ownedTrain, targets)");
+  const externalUnion = runner.indexOf("const train = [...ownedTrain, ...externalTrain, ...tatoebaTrain, ...wikisourceTrain]");
+  assert.ok(ownedGate >= 0, "el corpus propio debe tener una puerta de cobertura independiente");
+  assert.ok(externalUnion > ownedGate, "las fuentes externas no deben ocultar locales ausentes del corpus propio");
+  assert.match(runner, /ownedTrainingInputCoverage,/u);
 });
 
 test("native optimizer coverage requires consumed samples for every catalog language and locale", () => {
@@ -106,6 +152,16 @@ test("Wikisource entrypoint invokes only the native DATA-30 subword trainer", ()
   assert.match(wrapper, /train-data30-native-wikisource-subword\.mjs/u);
   assert.equal(wrapper.includes("train-neural-character-language-model.mjs"), false);
   assert.equal(wrapper.includes("COMPRENSION30_"), false);
+});
+
+test("native wrapper routes stable private artifact storage into the actual trainer", () => {
+  assert.match(wrapper, /DATA30_NATIVE_ARTIFACT_DIRECTORY \|\|\s*join\(privateRoot, "neural-artifacts", artifactKey\)/u);
+  assert.match(wrapper, /const artifactKey = "native-multisource-"/u);
+  assert.match(wrapper, /DATA30_INDICCORP_ARTIFACT_DIR: artifactDirectory/u);
+  assert.match(wrapper, /cwd: ROOT, env, stdio: "inherit"/u);
+  assert.match(runner, /process\.env\.DATA30_INDICCORP_ARTIFACT_DIR/u);
+  assert.match(runner, /invariant\(!within\(ROOT, actual\)/u);
+  assert.match(runner, /mode: 0o700/u);
 });
 
 test("native held-out fingerprint is stable, order-independent and sensitive to text or locale changes", () => {

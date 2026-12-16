@@ -966,8 +966,9 @@ export async function main(argv = process.argv.slice(2)) {
       model.trainingOnly = true;
     }
     const modelPath = model ? resolve(target, "character-ngram-profiles.json") : null;
+    const preparedContent = result.accepted.map(item => JSON.stringify(item)).join("\n") + (result.accepted.length ? "\n" : "");
     await writePrivate(rawPath, text);
-    await writePrivate(preparedPath, result.accepted.map(item => JSON.stringify(item)).join("\n") + (result.accepted.length ? "\n" : ""));
+    await writePrivate(preparedPath, preparedContent);
     if (model) await writePrivate(modelPath, JSON.stringify(model, null, 2) + "\n");
     const report = {
       ...result.report,
@@ -976,6 +977,8 @@ export async function main(argv = process.argv.slice(2)) {
       sourceAcquisitionMode: tatoebaPolicy?.snapshotMode ?? "unclassified",
       sourceBytes: Buffer.byteLength(text, "utf8"),
       sourceSha256: sha256(text),
+      preparedBytes: Buffer.byteLength(preparedContent, "utf8"),
+      preparedSha256: sha256(preparedContent),
       downloadedSourceBytes: bytes.byteLength,
       snapshotReconstruction,
       rawExportPath: rawPath,

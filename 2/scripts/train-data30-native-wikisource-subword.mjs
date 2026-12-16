@@ -38,7 +38,7 @@ export function admitTatoebaCc0TrainingRecords(input, { catalog } = {}) {
     "el feed preparado Tatoeba está vacío.");
   invariant(catalog && Array.isArray(catalog.targets) && catalog.packages instanceof Map,
     "el catálogo de idiomas es obligatorio para admitir Tatoeba.");
-  const records = input.split(/\\r?\\n/u).filter(line => line.trim()).map((line, index) => {
+  const records = input.split(/\r?\n/u).filter(line => line.trim()).map((line, index) => {
     let row;
     try { row = JSON.parse(line); } catch { throw new Error("Tatoeba JSONL inválido en línea " + (index + 1) + "."); }
     invariant(row && typeof row === "object" && !Array.isArray(row),
@@ -58,7 +58,7 @@ export function admitTatoebaCc0TrainingRecords(input, { catalog } = {}) {
       row.speakerMetadataIncluded === false && row.attributionRequired === false &&
       row.attribution === null && row.languageTagWasExplicit === false &&
       row.languageTag === row.baseLanguage &&
-      /^[1-9]\\d{0,15}$/u.test(sourceRecordId) &&
+      /^[1-9]\d{0,15}$/u.test(sourceRecordId) &&
       row.documentId === "tatoeba-cc0-" + datasetVersion + "-" + sourceRecordId &&
       row.sourceUrl === "https://tatoeba.org/en/sentences/show/" + sourceRecordId &&
       typeof row.text === "string" && row.text.trim().length >= 4 &&

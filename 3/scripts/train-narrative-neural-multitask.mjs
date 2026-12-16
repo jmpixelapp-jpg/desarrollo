@@ -13,6 +13,7 @@ import { trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory } from 
 import { calculateNarrativeNeuralTrainingMaxTokens } from "../dist/narrative-neural-training-budget.js";
 import { preparePrivateNarrativeArtifactDirectory } from "./narrative-neural-private-storage.mjs";
 import { assertComprehension30NoExternalNarrativePackage } from "./narrative-neural-training-policy.mjs";
+import { summarizeMemoryBudgetLanguageCoverage } from "./narrative-neural-memory-budget-sample.mjs";
 
 assertComprehension30NoExternalNarrativePackage();
 
@@ -349,7 +350,14 @@ if(selectedMemoryTrainingRecords.some(record=>record.split!=="train")||
 }
 const memorySelectedPairExamples=selectedMemoryTrainingRecords.reduce((sum,record)=>sum+record.fragments.length,0);
 const memorySelectedQueryIds=selectedMemoryTrainingRecords.map(record=>record.queryId);
-const memorySelectedLanguageCount=new Set(sampledAnswerableRecords.map(record=>record.language)).size;
+const memoryLanguageCoverage=summarizeMemoryBudgetLanguageCoverage({
+  answerableRecords:sampledAnswerableRecords,
+  unanswerableRecords:sampledUnanswerableRecords,
+  selectedRecords:selectedMemoryTrainingRecords,
+  expectedBaseLanguages:Object.keys(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE),
+  expectedAnswerableQueries:memoryTrainingTargetAnswerableQueries
+});
+const memorySelectedLanguageCount=memoryLanguageCoverage.selectedLanguageCount;
 const memorySelectedLanguageVariantCount=new Set(selectedMemoryTrainingRecords.map(record=>record.language+"/"+record.variant)).size;
 const countMemoryRecordsBy=(records,keyOf)=>{
   const counts=new Map();
@@ -368,7 +376,7 @@ const memoryVariantCoverageTotal=Object.values(memorySelectedQueriesByLanguageVa
 const memoryLanguagesMissingAnswerableCoverage=Object.entries(memorySelectedAnswerableQueriesByLanguage)
   .filter(([,count])=>count===0).map(([language])=>language);
 const memoryExpectedBaseLanguages=Object.keys(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE).sort();
-const memorySelectedBaseLanguages=Object.keys(memorySelectedAnswerableQueriesByLanguage).sort();
+const memorySelectedBaseLanguages=memoryLanguageCoverage.selectedBaseLanguages;
 const memoryExpectedLanguageVariantPairs=new Set(Object.entries(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE)
   .flatMap(([language,variants])=>variants.map(variant=>language+"/"+variant)));
 const memorySelectedUnsupportedLanguageVariantPairs=Object.keys(memorySelectedQueriesByLanguageVariant)
@@ -377,7 +385,6 @@ const memorySampleValidation={
   pairCount:memorySelectedPairExamples===298,
   uniqueQueryIds:memorySelectedQueryIds.length===new Set(memorySelectedQueryIds).size,
   selectedLanguageCount:memorySelectedLanguageCount===30,
-  answerableLanguageCount:Object.keys(memorySelectedAnswerableQueriesByLanguage).length===30,
   canonicalLanguageSet:memorySelectedBaseLanguages.join("\\0")===memoryExpectedBaseLanguages.join("\\0"),
   supportedLanguageVariants:memorySelectedUnsupportedLanguageVariantPairs.length===0,
   answerableCoverage:memoryLanguagesMissingAnswerableCoverage.length===0&&memoryAnswerableCoverageTotal===memoryTrainingTargetAnswerableQueries,

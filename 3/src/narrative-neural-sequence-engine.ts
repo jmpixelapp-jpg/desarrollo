@@ -201,6 +201,8 @@ export interface NarrativeNeuralClassificationHeadRetrainingConfig {
   readonly resetTasks?:readonly NarrativeNeuralTask[];
   readonly epochsByTask?:Partial<Record<NarrativeNeuralTask,number>>;
   readonly learningRateByTask?:Partial<Record<NarrativeNeuralTask,number>>;
+  /** Preserve selected pretrained heads exactly; only their peers are optimized. */
+  readonly skipTasks?:readonly NarrativeNeuralTask[];
 }
 export interface NarrativeNeuralClassificationHeadRetrainingReport {
   readonly examples:number;
@@ -216,6 +218,7 @@ export interface NarrativeNeuralClassificationHeadRetrainingReport {
   readonly encoderFrozen:true;
   readonly warmStartedHeads:number;
   readonly reinitializedTasks:readonly NarrativeNeuralTask[];
+  readonly skippedTasks:readonly NarrativeNeuralTask[];
 }
 export interface NarrativeNeuralMemoryPairExample {
   readonly text:string; readonly language:string; readonly variant:string; readonly answer:boolean;
@@ -716,15 +719,18 @@ export class NarrativeNeuralSequenceEngine {
       Number.isFinite(gradientClipNorm)&&gradientClipNorm>0&&gradientClipNorm<=100&&
       Number.isSafeInteger(seed)&&seed>=0,
       "Configuración de reentrenamiento de cabezas inválida.");
-    const resetTasks=config.resetTasks??[];
+    const resetTasks=config.resetTasks??[],skipTasks=config.skipTasks??[];
+    invariant(Array.isArray(skipTasks)&&skipTasks.every(task=>NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task))&&
+      new Set(skipTasks).size===skipTasks.length,
+      "skipTasks contiene tareas duplicadas o no admitidas.");
     invariant(Array.isArray(resetTasks)&&resetTasks.every(task=>NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task))&&
       new Set(resetTasks).size===resetTasks.length,
       "resetTasks contiene tareas duplicadas o no admitidas.");
     const epochsByTask:Record<string,number>={},learningRateByTask:Record<string,number>={};
     for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
-      const taskEpochs=config.epochsByTask?.[task]??epochs;
+      const taskEpochs=skipTasks.includes(task)?0:(config.epochsByTask?.[task]??epochs);
       const taskLearningRate=config.learningRateByTask?.[task]??learningRate;
-      invariant(Number.isSafeInteger(taskEpochs)&&taskEpochs>=1&&taskEpochs<=200&&
+      invariant(Number.isSafeInteger(taskEpochs)&&taskEpochs>=(skipTasks.includes(task)?0:1)&&taskEpochs<=200&&
         Number.isFinite(taskLearningRate)&&taskLearningRate>0&&taskLearningRate<=0.5,
         "Hiperparámetros por tarea inválidos: "+task);
       epochsByTask[task]=taskEpochs;learningRateByTask[task]=taskLearningRate;
@@ -806,6 +812,7 @@ export class NarrativeNeuralSequenceEngine {
     };
     const initialLoss=loss();let finalLoss=initialLoss,clipped=0,normSum=0,maxNorm=0,steps=0;
     for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
+      if(skipTasks.includes(task))continue;
       const order=examples.map((example,index)=>example.task===task?index:-1).filter(index=>index>=0);
       for(let epoch=0;epoch<epochsByTask[task]!;epoch++){
         for(let i=order.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[order[i],order[j]]=[order[j]!,order[i]!];}
@@ -847,7 +854,7 @@ export class NarrativeNeuralSequenceEngine {
       examples:examples.length,epochs:Math.max(...Object.values(epochsByTask)),epochsByTask:Object.freeze({...epochsByTask}),initialLoss,finalLoss,gradientClippedSteps:clipped,
       meanGradientNorm:steps?normSum/steps:0,maximumGradientNorm:maxNorm,
       taskCounts:Object.freeze({...taskCounts}),labelCounts:Object.freeze({...labelCounts}),encoderFrozen:true,warmStartedHeads,
-      reinitializedTasks:Object.freeze([...reinitializedTasks])
+      reinitializedTasks:Object.freeze([...reinitializedTasks]),skippedTasks:Object.freeze([...skipTasks])
     });
     const training=Object.freeze({...artifact.training,trainingAccuracy:correct/examples.length,
       trainingAccuracyByTask:Object.freeze(trainingAccuracyByTask),taskCounts:Object.freeze({...taskCounts}),

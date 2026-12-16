@@ -2,7 +2,7 @@ name: COMPRENSIÓN-30 neural multitask training — DATA-77 baseline
 
 on:
   push:
-    branches: [main]
+    branches: [main, fix/c30-neural-training-acceptance-gate-20261215]
     paths:
       - "2/data/original-written-corpus-30/**"
       - "3/src/narrative-neural-engine.ts"
@@ -73,8 +73,9 @@ jobs:
           const expectedContextStrategies = report.continuityExamplesWithPrior > 0
             ? ["recent-tail-v1", "global-plus-recent-v2"] : ["recent-tail-v1"];
           if (report.schemaVersion !== "2.5.0" || report.documentsRead !== 1940 ||
-              !report.acceptanceGate || typeof report.acceptanceGate.passed !== "boolean" ||
-              !Array.isArray(report.acceptanceGate.failures) || report.acceptanceGate.tasksEvaluated !== 8 ||
+              !report.acceptanceGate || report.acceptanceGate.passed !== true ||
+              !Array.isArray(report.acceptanceGate.failures) || report.acceptanceGate.failures.length !== 0 ||
+              report.acceptanceGate.tasksEvaluated !== 8 ||
               !Number.isSafeInteger(report.acceptanceGate.languageVariantCellsEvaluated) ||
               report.acceptanceGate.languageVariantCellsEvaluated !== 776 ||
               report.acceptanceGate.languageVariantCellsEvaluated !== Object.keys(report.evaluationByTaskLanguageVariantWeakLabels ?? {}).length ||

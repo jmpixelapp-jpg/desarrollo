@@ -489,7 +489,8 @@ const memoryAdapterComputeBudget=Object.freeze({
 });
 const memoryPositiveWeightAblation=memoryTrainingCandidates.map(candidate=>({
   positiveClassWeight:candidate.positiveClassWeight,
-  selectedByCalibration:candidate===memoryTraining,
+  selectedByCalibration:false,
+  selectedByTrainDerivedWeight:candidate===memoryTraining,
   calibration:candidate.report.calibration,
   test:candidate.report.test,
   pairedTestDelta:candidate.report.pairedTestDelta,
@@ -533,8 +534,8 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
     selectedTrainingPairs:memorySelectedPairExamples,
     bpttTokens:memoryTrainingBpttTokens,epochs:memoryTrainingEpochs,
     calibrationAndTestUnchanged:true,
-    selectionSplit:"calibration",
-    selectionObjective:"balanced-accuracy;answerable-recall;lower-positive-class-weight-tiebreak-v1",
+    selectionSplit:"not-applicable-single-train-derived-candidate",
+    selectionObjective:"single-train-derived-class-balance-heuristic-no-calibration-sweep-v1",
     testUsedForSelection:false
   }),
   trainingConfig:selectedMemoryTrainingConfig,

@@ -25,19 +25,18 @@ test("weak memory generator emits one traceable lexical-anchor fact and a real d
     );
   }
   const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples);
-  assert.equal(result.records.length,3);
-  assert.deepEqual(result.report.generatedBySplit,{train:1,calibration:1,test:1});
+  assert.equal(result.records.length,6);
+  assert.deepEqual(result.report.generatedBySplit,{train:2,calibration:2,test:2});
   assert.deepEqual(result.report.answerableBySplit,{train:1,calibration:1,test:1});
-  assert.deepEqual(result.report.unanswerableBySplit,{train:0,calibration:0,test:0});
+  assert.deepEqual(result.report.unanswerableBySplit,{train:1,calibration:1,test:1});
   for(const record of result.records){
     assert.equal(record.origin,"external-corpus");
     assert.equal(record.annotation.status,"weak-label");
     assert.equal(record.annotation.ruleId,"ordered-sentence-paragraph-idf-anchor-with-split-matched-distractor-v8");
     assert.equal(record.annotation.reviewerReferences.length,0);
-    assert.equal(record.answerable,true);
     assert.equal(record.fragments.filter(x=>x.candidate).length,2);
-    assert.equal(record.fragments.filter(x=>x.answer===true).length,1);
-    assert.equal(record.query.sequenceIndex,1);
+    assert.equal(record.fragments.filter(x=>x.answer===true).length,record.answerable?1:0);
+    assert.ok([1,2].includes(record.query.sequenceIndex));
   }
   assert.equal(result.report.goldEvaluation,false);
   assert.equal(result.report.productionEligible,false);

@@ -257,16 +257,8 @@ jobs:
           console.log("| Norma gradiente media / máxima (antes de clipping) | " + report.optimizer.meanGradientNorm.toFixed(6) + " / " + report.optimizer.maximumGradientNorm.toFixed(6) + " |");
           console.log("");
           console.log("## Comparación controlada de ponderación positiva");
-          if (report.contextSamplingAblationProtocol.status === "not-run-in-this-iteration") {
-            console.log("La ablación de muestreo de contexto queda pendiente; esta tanda aísla la ponderación de clase.");
-          } else if (report.contextSamplingAblationProtocol.status === "not-applicable-no-prior-context") {
-            console.log("Ablación no aplicable: DATA-77 no contiene ejemplos train con historial previo.");
-          } else if (report.contextSamplingAblationProtocol.status === "not-applicable-no-prior-context-truncation") {
-            console.log("Ablación no aplicable: el contexto previo cabe completo; ambas estrategias seleccionarían los mismos tokens.");
-          } else {
-            console.log("Ablación controlada; selección por " + report.contextSamplingAblationProtocol.selectionSplit +
-              "; test usado para seleccionar: " + report.contextSamplingAblationProtocol.testUsedForSelection);
-          }
+          console.log("Selección independiente por calibración; test solo diagnóstico.");
+          console.log("Exponente global seleccionado: " + report.selectedHyperparameters.classLossWeightExponent);
           console.log("Ejemplos con continuidad / con historial previo: " +
             report.continuityTrainingExamples + " / " + report.continuityExamplesWithPrior);
           for (const candidate of report.classWeightExponentTestByCandidate) {
@@ -287,6 +279,25 @@ jobs:
             }
             console.log("| Clipping fijo | " + candidate.optimizer.gradientClipNorm + " | Pasos recortados | " +
               candidate.optimizer.gradientClippedSteps + " / " + candidate.optimizer.trainingSteps + " |");
+          }
+          console.log("");
+          console.log("## Ablación controlada de muestreo de contexto");
+          console.log("Estrategia seleccionada por calibración: " +
+            report.selectedHyperparameters.priorContextSamplingStrategy +
+            "; el test no interviene en la selección.");
+          for (const candidate of report.contextSamplingAblationTestByCandidate) {
+            console.log("### " + candidate.name +
+              (candidate.selectedByCalibration ? " — mejor contexto por calibration" : ""));
+            console.log("Contexto previo retenido: " + candidate.trainingSampling.retainedPriorContextTokens +
+              " / " + candidate.trainingSampling.totalPriorContextTokens +
+              "; cobertura: " + candidate.trainingSampling.averageTokenCoverage.toFixed(4));
+            console.log("| Tarea | F1 positivo test | Precisión | Recall | Lift precisión |");
+            console.log("|---|---:|---:|---:|---:|");
+            for (const [task, metric] of Object.entries(candidate.test)) {
+              console.log("| " + task + " | " + metric.positiveF1.toFixed(4) + " | " +
+                metric.positivePrecision.toFixed(4) + " | " + metric.positiveRecall.toFixed(4) + " | " +
+                metric.precisionLift.toFixed(4) + " |");
+            }
           }
           console.log("");
           console.log("| Tarea | Recall positivo test | Precisión positiva test | Lift de precisión |");

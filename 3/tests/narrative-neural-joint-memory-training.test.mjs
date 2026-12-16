@@ -316,9 +316,10 @@ test("memory retrieval reports class support and diagnostics for each exact lang
   const result=trainNarrativeNeuralJointMemory(baseEncoderWithEnglish(),records,{
     allowWeakLabels:true,
     retrieval:{epochs:2,learningRate:0.005,seed:301217,allowWeakLabels:true},
-    encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,allowWeakLabels:true}
+    encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,positiveClassWeight:2,allowWeakLabels:true}
   });
   assert.equal(result.report.testMetricsUsedForSelection,false);
+  assert.equal(result.report.encoderUpdate.positiveClassWeight,2);
   assert.equal(result.report.testLanguageVariantCoverage.targetLanguageVariantCount,97);
   assert.equal(result.report.testLanguageVariantCoverage.representedLanguageVariantCount,2);
   assert.equal(result.report.testLanguageVariantCoverage.missingLanguageVariantPairs.length,95);
@@ -440,4 +441,22 @@ test("joint memory training rejects cross-work distractors whose source split di
     retrieval:{epochs:2,allowSyntheticTestData:true},
     encoder:{bpttTokens:256,allowSyntheticTestData:true}
   }),/pertenecer a su partición/u);
+});
+
+test("memory pair training applies a bounded positive-class weight and rejects invalid values",()=>{
+  const pairs=[
+    {text:"Mara remembers the brass key.",language:"es",variant:"es-ES",answer:true},
+    {text:"Luis walks beside the river.",language:"es",variant:"es-ES",answer:false}
+  ];
+  const result=baseEncoder().trainMemoryPairAdapter(pairs,{
+    epochs:1,seed:301218,positiveClassWeight:3
+  });
+  assert.equal(result.report.positiveClassWeight,3);
+  assert.ok(Number.isFinite(result.report.finalLoss));
+  assert.throws(()=>baseEncoder().trainMemoryPairAdapter(pairs,{
+    epochs:1,positiveClassWeight:0
+  }),/Configuración de adaptación de memoria inválida/u);
+  assert.throws(()=>baseEncoder().trainMemoryPairAdapter(pairs,{
+    epochs:1,positiveClassWeight:17
+  }),/Configuración de adaptación de memoria inválida/u);
 });

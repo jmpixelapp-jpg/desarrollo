@@ -73,7 +73,7 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
   invariant(Array.isArray(examples),"Los ejemplos de memoria deben ser una lista.");
   invariant(options&&typeof options==="object"&&!Array.isArray(options),"Opciones de memoria inválidas.");
   const groups=new Map<string,WorkGroup>();
-  const inputIds=new Set<string>();
+  const inputIds=new Set<string>(),workSplits=new Map<string,string>();
   for(let index=0;index<examples.length;index++){
     const ex=examples[index]!;
     invariant(ex&&typeof ex==="object"&&typeof ex.id==="string"&&ex.id.length>0&&ex.id===ex.id.trim()&&
@@ -108,6 +108,11 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
       typeof ex.continuity.continuityId==="string"&&ex.continuity.continuityId.length>0&&
       ex.continuity.continuityId===ex.continuity.continuityId.trim(),
       "La procedencia e identidad de continuidad deben ser canónicas.");
+    const workKey=stableTupleKey([ex.provenance.sourceId,ex.provenance.workId]);
+    const previousSplit=workSplits.get(workKey);
+    invariant(!previousSplit||previousSplit===ex.provenance.split,
+      "Fuga de obra entre particiones en generador de memoria: "+ex.provenance.workId);
+    workSplits.set(workKey,ex.provenance.split);
     const key=stableTupleKey([ex.provenance.sourceId,ex.provenance.workId,ex.provenance.split,ex.language,ex.variant]);
     let group=groups.get(key);
     if(!group){group={first:ex,items:[]};groups.set(key,group);}

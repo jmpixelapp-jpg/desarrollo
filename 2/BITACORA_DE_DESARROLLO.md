@@ -4046,3 +4046,10 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Se agregaron regresiones para fuente declarada pero no consumida y para totales de muestras inconsistentes.
 - Archivos modificados: scripts/compare-data30-neural-runs.mjs, tests/compare-data30-neural-runs.test.mjs.
 - Validación pendiente de CI para este commit; no se afirma ejecución local ni entrenamiento neuronal en esta tanda.
+
+
+## 2026-12-16 — corrección de validación del comparador tras CI
+
+- La primera ejecución de CI encontró que la prueba de totales inconsistentes recibía el mensaje de error genérico de fuente no consumida, porque ambas condiciones estaban agrupadas en una sola rama.
+- Se separaron los rechazos: los totales de `samplesBySource` que no igualan `optimizer.samples` ahora generan un error específico; la falta de consumo de una fuente externa mantiene su propio diagnóstico.
+- Esto mejora la precisión del control y permite que la regresión compruebe exactamente la condición que pretende cubrir. La nueva ejecución de CI queda pendiente.

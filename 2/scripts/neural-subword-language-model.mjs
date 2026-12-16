@@ -300,7 +300,10 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
     }
   }
 
-  // Finally allocate the same maximum number of samples to every base language.
+  // Allocate a separate equal maximum to each base language. Availability
+  // shortages in one language must not reduce another language's quota.
+  // Unused capacity is intentionally left unused rather than over-weighting
+  // high-resource languages; new data should raise the scarce-language cap.
   const languages = [...languageSamples.keys()].sort();
   const availableSamplesByLanguage = Object.fromEntries(languages.map(language => [
     language, languageSamples.get(language).length

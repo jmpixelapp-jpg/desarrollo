@@ -718,7 +718,9 @@ console.log(JSON.stringify({
     positivePairExamples:report.memoryRetrieval.trainingConfig.positivePairExamples,
     negativePairExamples:report.memoryRetrieval.trainingConfig.negativePairExamples,
     positiveClassWeight:report.memoryRetrieval.trainingConfig.positiveClassWeight,
-    lossMetric:report.memoryRetrieval.encoderUpdate.lossMetric
+    lossMetric:report.memoryRetrieval.encoderUpdate?.lossMetric??null,
+    trainingStatus:report.memoryRetrieval.status,
+    skippedForComputeBudget:report.memoryAdapterComputeBudget.skippedForComputeBudget
   },
   classWeightExponentTestByCandidate:report.classWeightExponentTestByCandidate,
   trainingCoverage:report.trainingCoverage,evaluationCoverage:report.evaluationCoverage,externalCoverage:report.externalCoverage

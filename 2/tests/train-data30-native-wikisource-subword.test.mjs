@@ -34,6 +34,15 @@ test("native training input preflight rejects missing and unexpected locales bef
   ], targets), /partición train válida/u);
 });
 
+
+test("native runner requires the owned project corpus to cover all 97 locales independently", () => {
+  const ownedGate = runner.indexOf("assertData30NativeTrainingInputCoverage(ownedTrain, targets)");
+  const externalUnion = runner.indexOf("const train = [...ownedTrain, ...externalTrain, ...tatoebaTrain, ...wikisourceTrain]");
+  assert.ok(ownedGate >= 0, "el corpus propio debe tener una puerta de cobertura independiente");
+  assert.ok(externalUnion > ownedGate, "las fuentes externas no deben ocultar locales ausentes del corpus propio");
+  assert.match(runner, /ownedTrainingInputCoverage,/u);
+});
+
 test("native optimizer coverage requires consumed samples for every catalog language and locale", () => {
   const targets = {
     packages: new Map([["en", {}], ["zh", {}]]),

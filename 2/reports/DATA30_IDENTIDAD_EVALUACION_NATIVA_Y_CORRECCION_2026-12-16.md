@@ -246,3 +246,8 @@ Se añadieron pruebas ejecutables para cuatro situaciones: fallo con alternativa
 PR #915 quedó fusionada en `main` tras éxito de las dos verificaciones requeridas para el HEAD exacto `20c3472d7740ce08ccfd11c1e5b454f188af8e4d`: Cross-area contract integration y Area 2-3 narrative integration. Merge commit: `b29c3126c774a33c2e6859e3086c4023d56c962d`.
 
 Commits de esta tanda de fallback: `c9db7c8f848af00d71fdc5408fde956b5bac6c70`, `273d4730700c43516f1182f19ebed42e1362f4d2` y `6857b64049ae42a90c6ee22fef3adba635e60817`. Pendiente: revisión de CI de esta nueva tanda y validación de la ruta completa de entrenamiento con feeds externos reales.
+
+
+## Trazabilidad del resultado de adquisición IndicCorpV2 — 2026-12-16
+
+Se corrigió una pérdida de trazabilidad: aunque el fallback opcional emitía una advertencia por stderr, el recibo final no conservaba el resultado de esa adquisición. El informe agregado ahora incluye `sourceAcquisition.indicCorpV2` con estado explícito (`admitted-and-used-for-training` o `skipped-after-warning`), cantidad de documentos preparados y advertencia asociada. Esto evita que una ejecución con fuente omitida parezca equivalente a una ejecución que realmente la incorporó. La función de fallback ya tiene pruebas para fallo con alternativa, fallo sin alternativa, respuesta válida y respuesta incompleta; las comprobaciones de CI para esta nueva revisión aún deben ejecutarse.

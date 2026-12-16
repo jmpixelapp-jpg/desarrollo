@@ -179,3 +179,20 @@ test("rejects splitting one memory gold work identity across multiple document I
     /debe mapear a un único documentId/u
   );
 });
+
+
+test("requires adjudicators to remain independent from all annotators across the gold corpus",()=>{
+  const model=engine(),head=retriever(model);
+  const adjudicated=record("query-adjudicator-role","work-adjudicator-role",["a-evidence","no-answer"],{
+    adjudicatorId:"reviewer-c",adjudicatorType:"human",decision:"a-evidence",
+    rationale:"The candidate directly supports the remembered event and its ordering."
+  });
+  const second=record("query-reviewer-role","work-reviewer-role",["reviewer-c","reviewer-c"]);
+  second.candidates[0].id="reviewer-c";
+  second.annotations=[
+    {annotatorId:"reviewer-c",annotatorType:"human",independent:true,decision:"reviewer-c"},
+    {annotatorId:"reviewer-d",annotatorType:"human",independent:true,decision:"reviewer-c"}
+  ];
+  assert.throws(()=>evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(model,head,[adjudicated,second]),
+    /independiente de todas las personas revisoras/u);
+});

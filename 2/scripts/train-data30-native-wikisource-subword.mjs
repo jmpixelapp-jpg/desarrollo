@@ -49,7 +49,9 @@ async function privateOutput(requested) {
   return actual;
 }
 
-export async function runData30NativeWikisourceTraining({ outputDirectory, trainingOptions = {},\n  wikisourcePreparedPath = process.env.DATA30_WIKISOURCE_PREPARED,\n  wikisourceManifestPath = process.env.DATA30_WIKISOURCE_MANIFEST } = {}) {
+export async function runData30NativeWikisourceTraining({ outputDirectory, trainingOptions = {},
+  wikisourcePreparedPath = process.env.DATA30_WIKISOURCE_PREPARED,
+  wikisourceManifestPath = process.env.DATA30_WIKISOURCE_MANIFEST } = {}) {
   const targets = await loadArea2SourceCorpusTargetCatalog();
   const owned = await loadData30OriginalDocuments({ root: ROOT, targetCatalog: targets });
   const ownedSplit = rebalanceData30OriginalWritingSplits(owned, targets);
@@ -78,12 +80,10 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
       sourceRecordId: row.sourceRecordId, sourceSha256: row.textSha256
     }));
     indicCorpReport = external.report;
-    invariant(new Set(externalTrain.map(row => row.language)).size === 4,
-      "IndicCorpV2 debe conservar exactamente sus cuatro idiomas admitidos.");
   } catch (error) {
     if (!wikisourcePreparedPath) throw error;
     process.stderr.write("DATA-30 source warning: IndicCorpV2 unavailable; continue with admitted Wikisource. " +
-      String(error?.message ?? error) + "\\n");
+      String(error?.message ?? error) + "\n");
   }
   let wikisourceAdmission = null;
   if (wikisourcePreparedPath) {
@@ -107,7 +107,9 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
   }
   const wikisourceTrain = wikisourceAdmission?.documents ?? [];
   const train = [...ownedTrain, ...externalTrain, ...wikisourceTrain];
-  invariant(externalTrain.length + wikisourceTrain.length > 0,\n    "ninguna fuente externa autorizada produjo documentos para el optimizador.");\n  invariant(new Set(train.map(row => row.documentId)).size === train.length,
+  invariant(externalTrain.length + wikisourceTrain.length > 0,
+    "ninguna fuente externa autorizada produjo documentos para el optimizador.");
+  invariant(new Set(train.map(row => row.documentId)).size === train.length,
     "hay identificadores de documento duplicados entre fuentes.");
   invariant(new Set(externalTrain.map(row => row.language)).size === 4,
     "la fuente externa debe conservar exactamente sus cuatro idiomas admitidos.");

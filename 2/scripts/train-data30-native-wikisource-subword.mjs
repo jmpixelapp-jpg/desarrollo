@@ -299,10 +299,12 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     optimizerConsumption: {
       mlp: { samples: mlp.training.samples, samplesBySource: mlp.training.samplesBySource,
         samplesBySourceFamily: mlp.training.samplesBySourceFamily,
-        samplesByLanguage: mlp.training.samplesByLanguage },
+        samplesByLanguage: mlp.training.samplesByLanguage,
+        samplesByLocaleAndSource: mlp.training.samplesByLocaleAndSource },
       transformer: { samples: transformer.training.samples, samplesBySource: transformer.training.samplesBySource,
         samplesBySourceFamily: transformer.training.samplesBySourceFamily,
-        samplesByLanguage: transformer.training.samplesByLanguage }
+        samplesByLanguage: transformer.training.samplesByLanguage,
+        samplesByLocaleAndSource: transformer.training.samplesByLocaleAndSource }
     },
     heldOutEvaluation: { source: "project-owned-test-split-only", externalExamplesUsed: 0,
       mlp: mlpHeldOut, transformer: transformerHeldOut,

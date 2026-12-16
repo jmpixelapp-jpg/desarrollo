@@ -10,7 +10,7 @@ const wrapper = await readFile(new URL("../scripts/train-wikisource-native-multi
 
 test("native CLI exposes an explicit cumulative checkpoint epoch target", () => {
   assert.deepEqual(resolveData30NativeTrainingOptionsFromEnvironment({}),
-    { model: { epochs: 2 } });
+    { model: { epochs: 4 } });
   assert.deepEqual(resolveData30NativeTrainingOptionsFromEnvironment({ DATA30_NATIVE_TARGET_EPOCHS: "3" }),
     { model: { epochs: 3 } });
   assert.deepEqual(resolveData30NativeTrainingOptionsFromEnvironment({ DATA30_NATIVE_TARGET_EPOCHS: "4" }),

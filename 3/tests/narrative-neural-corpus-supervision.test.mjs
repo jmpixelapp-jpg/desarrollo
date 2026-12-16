@@ -306,10 +306,13 @@ test("keeps reference cues token-bounded and avoids Latin substring collisions",
 
 test("recognizes high-precision memory morphology in Dutch, Polish, Swedish, Danish, Norwegian and Romanian", () => {
   const positives = [
-    "Zij herinnerde zich de belofte en vergat die nooit.",
+    "Zij herinnerde zich de belofte.",
+    "Hij vergat de afspraak nooit.",
     "On pamiętał obietnicę i wspominał tamten wieczór.",
-    "Hon mindes löftet och glömde aldrig den kvällen.",
-    "Hun huskede løftet og glemte aldrig den aften.",
+    "Hon mindes löftet.",
+    "Hon glömde aldrig löftet.",
+    "Hun huskede løftet.",
+    "Hun glemte aldrig løftet.",
     "Hun husket løftet og minnes fortsatt den kvelden.",
     "Ea și-a amintit promisiunea și nu a uitat-o."
   ];

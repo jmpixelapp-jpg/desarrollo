@@ -528,6 +528,8 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
     selectedTrainingQueries:selectedMemoryTrainingRecords.length,
     selectedAnswerableQueries:sampledAnswerableRecords.length,
     selectedUnanswerableQueries:sampledUnanswerableRecords.length,
+    selectedBaseLanguages:memorySelectedLanguageCount,
+    selectedLanguageVariantPairs:memorySelectedLanguageVariantCount,
     sourceTrainingPairs:memoryTrainingPairExamples,
     selectedTrainingPairs:memorySelectedPairExamples,
     bpttTokens:memoryTrainingBpttTokens,epochs:memoryTrainingEpochs,

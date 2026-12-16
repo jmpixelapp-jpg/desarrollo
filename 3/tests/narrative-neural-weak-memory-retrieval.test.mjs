@@ -32,7 +32,7 @@ test("weak memory generator emits one traceable lexical-anchor fact and a real d
   for(const record of result.records){
     assert.equal(record.origin,"external-corpus");
     assert.equal(record.annotation.status,"weak-label");
-    assert.equal(record.annotation.ruleId,"ordered-paragraph-idf-anchor-with-split-matched-distractor-v6");
+    assert.equal(record.annotation.ruleId,"ordered-paragraph-idf-anchor-with-split-matched-distractor-v7");
     assert.equal(record.annotation.reviewerReferences.length,0);
     assert.equal(record.answerable,true);
     assert.equal(record.fragments.filter(x=>x.candidate).length,2);

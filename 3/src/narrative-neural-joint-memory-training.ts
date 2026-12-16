@@ -179,7 +179,7 @@ export function trainNarrativeNeuralJointMemory(
       "Los datos sintéticos requieren opt-in explícito en recuperación y codificador.");
     if(record.annotation.reviewerReferences!==undefined){
       invariant(Array.isArray(record.annotation.reviewerReferences)&&
-        record.annotation.reviewerReferences.every(reference=>typeof reference==="string"&&reference.trim().length>0)&&
+        record.annotation.reviewerReferences.every(reference=>typeof reference==="string"&&reference.length>0&&reference===reference.trim())&&
         new Set(record.annotation.reviewerReferences).size===record.annotation.reviewerReferences.length,
         "Las referencias de revisión deben ser únicas y no vacías.");
     }
@@ -187,14 +187,14 @@ export function trainNarrativeNeuralJointMemory(
       invariant(Array.isArray(record.annotation.reviewerReferences)&&record.annotation.reviewerReferences.length>0,
         "La anotación humana exige al menos una referencia de revisión verificable.");
     }
-    if(record.annotation.status==="weak-label")invariant(typeof record.annotation.ruleId==="string"&&record.annotation.ruleId.trim().length>0,
+    if(record.annotation.status==="weak-label")invariant(typeof record.annotation.ruleId==="string"&&record.annotation.ruleId.length>0&&record.annotation.ruleId===record.annotation.ruleId.trim(),
       "La supervisión débil externa requiere opt-in explícito y regla trazable.");
     invariant(record.fragments.every((fragment:NarrativeNeuralMemoryFragment)=>typeof fragment.fragmentId==="string"&&fragment.fragmentId.length>0&&fragment.fragmentId===fragment.fragmentId.trim()&&
       typeof fragment.text==="string"&&fragment.text.trim().length>0&&
       Number.isSafeInteger(fragment.sequenceIndex)&&fragment.sequenceIndex>=0&&
       typeof fragment.answer==="boolean"&&fragment.candidate===true&&typeof fragment.evidenceId==="string"&&
       fragment.evidenceId.length>0&&fragment.evidenceId===fragment.evidenceId.trim()&&
-      (fragment.sourceWorkId===undefined||(typeof fragment.sourceWorkId==="string"&&fragment.sourceWorkId.trim().length>0))&&
+      (fragment.sourceWorkId===undefined||(typeof fragment.sourceWorkId==="string"&&fragment.sourceWorkId.length>0&&fragment.sourceWorkId===fragment.sourceWorkId.trim()))&&
       (fragment.sourceSplit===undefined||(["train","calibration","test"].includes(fragment.sourceSplit)&&fragment.sourceSplit===record.split))&&
       ((fragment.sourceWorkId===undefined)===(fragment.sourceSplit===undefined))),
       "Fragmentos de memoria inválidos o distractor fuera de su partición.");

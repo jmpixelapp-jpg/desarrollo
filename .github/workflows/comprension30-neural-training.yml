@@ -115,6 +115,10 @@ jobs:
               report.memoryRetrieval.labelQuality !== "weak-label" ||
               report.memoryRetrieval.calibrationGate?.selectionSplit !== "calibration-only" ||
               report.memoryRetrieval.calibrationGate?.testUsedForSelection !== false ||
+              report.memoryRetrieval.thresholdSelection?.selectionSplit !== "calibration-only" ||
+              report.memoryRetrieval.thresholdSelection?.testUsedForSelection !== false ||
+              !Number.isSafeInteger(report.memoryRetrieval.thresholdSelection?.candidateThresholdCount) ||
+              !Number.isSafeInteger(report.memoryRetrieval.thresholdSelection?.feasibleThresholdCount) ||
               !report.memoryRetrieval.baselineCalibration || !report.memoryRetrieval.calibration ||
               report.memoryRetrieval.goldEvaluation !== false || report.memoryRetrieval.productionEligible !== false ||
               report.memoryRetrieval.generatedBySplit?.train < 2 ||

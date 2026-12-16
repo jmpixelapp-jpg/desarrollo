@@ -22,7 +22,7 @@ export interface NarrativeNeuralWeakMemoryRecord {
   readonly rightsEvidenceUrl?: string;
   readonly licenseId?: string;
   readonly annotation: {
-    readonly status: "weak-label";
+    readonly status: "weak-label" | "synthetic-fixture";
     readonly ruleId: string;
     readonly queryEvidenceId: string;
     readonly reviewerReferences: readonly string[];
@@ -99,7 +99,11 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
       invariant(ex.provenance.sourceId==="AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"&&
         ex.provenance.licenseId==="project-created-internal"&&ex.provenance.rightsVerified===true,
         "La supervisión interna requiere la colección original del proyecto y derechos verificados.");
-    }else throw new TypeError("El generador de memoria no admite datos sintéticos ni orígenes desconocidos.");
+    }else if(ex.provenance.origin==="synthetic-test"){
+      invariant(options.allowSyntheticTestFixtures===true&&
+        ex.provenance.sourceId==="synthetic-test:weak-memory-generator-fixture",
+        "Los fixtures sintéticos requieren opt-in explícito y procedencia sintética identificada.");
+    }else throw new TypeError("El generador de memoria no admite orígenes desconocidos.");
     invariant(p.sequenceOrderKnown!==false,"El orden de la secuencia no está verificado.");
     invariant(typeof ex.provenance.sourceId==="string"&&ex.provenance.sourceId.trim().length>0&&
       typeof ex.provenance.workId==="string"&&ex.provenance.workId.trim().length>0,
@@ -209,9 +213,9 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
       candidates.push(Object.freeze({
         queryId:"weak-memory-query-"+sourceKey,sourceId:p.sourceId,workId:p.workId,
         language:first.language,variant:first.variant,continuityId:first.continuity!.continuityId,
-        split:p.split as Split,origin:"project-original",rightsVerified:true,
-        licenseId:"project-created-internal",
-        annotation:Object.freeze({status:"weak-label",ruleId:RULE,
+        split:p.split as Split,origin:p.origin as "project-original"|"synthetic-test",
+        ...(p.origin==="project-original"?{rightsVerified:true as const,licenseId:"project-created-internal"}:{}),
+        annotation:Object.freeze({status:p.origin==="project-original"?"weak-label" as const:"synthetic-fixture" as const,ruleId:RULE,
           queryEvidenceId:"query-evidence-"+sourceKey,reviewerReferences:Object.freeze([])}),
         fragments:Object.freeze(selected.map((span,index)=>Object.freeze({
           fragmentId:"memory-fragment-"+sourceKey+"-"+index,text:span.item.example.text,

@@ -93,6 +93,7 @@ export function evaluateNarrativeNeuralWeakLabelQualityGate(
   let tasksEvaluated = 0;
   let languageVariantCellsEvaluated = 0;
   const examplesByTaskLanguageVariant = new Map<string, number>();
+  const classCountsByTaskLanguageVariant = new Map<string, Map<string, { support: number; predicted: number; truePositive: number }>>();
   if (!byTask || typeof byTask !== "object" || Array.isArray(byTask)) {
     return Object.freeze({
       passed: false,
@@ -100,6 +101,13 @@ export function evaluateNarrativeNeuralWeakLabelQualityGate(
       tasksEvaluated,
       languageVariantCellsEvaluated
     });
+  }
+  const expectedTaskKeys = [...NARRATIVE_NEURAL_QUALITY_GATE_TASKS].sort();
+  const actualTaskKeys = Object.keys(byTask).sort();
+  for (const key of actualTaskKeys) {
+    if (!NARRATIVE_NEURAL_QUALITY_GATE_TASKS.includes(key as typeof NARRATIVE_NEURAL_QUALITY_GATE_TASKS[number])) {
+      failures.push("Tarea agregada fuera del catálogo: " + key + ".");
+    }
   }
   for (const task of NARRATIVE_NEURAL_QUALITY_GATE_TASKS) {
     const metric = byTask[task];
@@ -132,6 +140,16 @@ export function evaluateNarrativeNeuralWeakLabelQualityGate(
           languageVariantCellsEvaluated += 1;
           examplesByTaskLanguageVariant.set(task,
             (examplesByTaskLanguageVariant.get(task) ?? 0) + metric.examples);
+          const classTotals = classCountsByTaskLanguageVariant.get(task) ?? new Map();
+          for (const label of ["signal-present", "signal-absent"]) {
+            const current = classTotals.get(label) ?? { support: 0, predicted: 0, truePositive: 0 };
+            const cell = metric.byLabel[label]!;
+            current.support += cell.support;
+            current.predicted += cell.predicted;
+            current.truePositive += cell.truePositive;
+            classTotals.set(label, current);
+          }
+          classCountsByTaskLanguageVariant.set(task, classTotals);
         }
       }
       if (validExpectedPairs) {
@@ -151,9 +169,21 @@ export function evaluateNarrativeNeuralWeakLabelQualityGate(
       }
       for (const task of NARRATIVE_NEURAL_QUALITY_GATE_TASKS) {
         const aggregate = byTask[task];
-        if (aggregate && Number.isSafeInteger(aggregate.examples) && aggregate.examples > 0 &&
-            examplesByTaskLanguageVariant.get(task) !== aggregate.examples) {
-          failures.push(task + ": cobertura idioma-variante incompleta; las celdas válidas no particionan todos los ejemplos agregados.");
+        if (aggregate && Number.isSafeInteger(aggregate.examples) && aggregate.examples > 0) {
+          if (examplesByTaskLanguageVariant.get(task) !== aggregate.examples) {
+            failures.push(task + ": cobertura idioma-variante incompleta; las celdas válidas no particionan todos los ejemplos agregados.");
+          }
+          const totals = classCountsByTaskLanguageVariant.get(task);
+          for (const label of ["signal-present", "signal-absent"]) {
+            const expected = aggregate.byLabel?.[label];
+            const actual = totals?.get(label);
+            if (expected && actual &&
+                (actual.support !== expected.support ||
+                 actual.predicted !== expected.predicted ||
+                 actual.truePositive !== expected.truePositive)) {
+              failures.push(task + ": la matriz por variante no reconstruye los conteos agregados de " + label + ".");
+            }
+          }
         }
       }
     }

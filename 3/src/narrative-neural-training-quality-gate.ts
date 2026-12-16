@@ -32,7 +32,7 @@ export const NARRATIVE_NEURAL_QUALITY_GATE_TASKS = Object.freeze([
 ] as const);
 
 function validateTaskMetric(
-  metric: NarrativeNeuralWeakLabelTaskMetrics,
+  metric: NarrativeNeuralWeakLabelTaskMetrics | undefined,
   label: string,
   failures: string[]
 ): boolean {

@@ -32,10 +32,25 @@ async function readPrivateArtifact(filename){
   }
 }
 
+async function readPrivateGoldCorpus(path){
+  const flags=constants.O_RDONLY|(process.platform!=="win32"?(constants.O_NOFOLLOW??0):0);
+  const handle=await open(path,flags);
+  try{
+    const metadata=await handle.stat();
+    if(!metadata.isFile()||metadata.size<2||metadata.size>512*1024*1024||
+      (process.platform!=="win32"&&(metadata.mode&0o077)!==0)){
+      throw new TypeError("El corpus gold debe ser un archivo regular, privado y de hasta 512 MiB.");
+    }
+    return await handle.readFile("utf8");
+  }finally{
+    await handle.close();
+  }
+}
+
 const [encoderArtifact,retrievalArtifact,goldText]=await Promise.all([
   readPrivateArtifact("comprension30-neural-memory-encoder.json"),
   readPrivateArtifact("comprension30-neural-memory-retriever.json"),
-  readFile(goldPath,"utf8")
+  readPrivateGoldCorpus(goldPath)
 ]);
 const goldRecords=goldText.split(/\r?\n/u).filter(line=>line.trim()).map((line,index)=>{
   try{return JSON.parse(line);}

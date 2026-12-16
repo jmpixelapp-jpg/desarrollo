@@ -4037,3 +4037,12 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Validación: los workflows anteriores del commit `5946646` finalizaron correctamente; los cambios de esta tanda aún requieren la ejecución de CI en el nuevo HEAD. No se afirma todavía que las nuevas pruebas hayan pasado.
 - Ampliación de la puerta de integridad: el presupuesto global por idioma debe coincidir con `max(1, floor(maxSamples / idiomas))`; además, la prueba del runner comprueba que MLP y Transformer publican los cuatro diagnósticos de muestreo.
 - La ejecución de CI del HEAD anterior `5946646` terminó con éxito en ambos workflows de integración. Los workflows del nuevo HEAD están en cola; esa validación no se extrapola a los commits nuevos.
+
+## 2026-12-16 — comparación pareada exige consumo externo verificable en ambos optimizadores
+
+- Se cerró una brecha en el comparador de corridas: antes bastaba con que el informe declarara una fuente externa admitida; eso no demostraba por sí solo que sus ejemplos hubieran llegado a los optimizadores.
+- Para toda corrida marcada como entrenamiento externo, el comparador ahora exige recibos samplesBySource válidos tanto para MLP como para Transformer. Cada fuente declarada debe registrar al menos una muestra consumida en ambos modelos y la suma por fuente debe coincidir exactamente con el total de muestras del optimizador.
+- La salida comparativa expone los conteos de muestras externas realmente consumidas por MLP y Transformer, separados de los documentos admitidos. Así no se confunden documentos disponibles, documentos incorporados y muestras procesadas.
+- Se agregaron regresiones para fuente declarada pero no consumida y para totales de muestras inconsistentes.
+- Archivos modificados: scripts/compare-data30-neural-runs.mjs, tests/compare-data30-neural-runs.test.mjs.
+- Validación pendiente de CI para este commit; no se afirma ejecución local ni entrenamiento neuronal en esta tanda.

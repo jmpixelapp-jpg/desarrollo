@@ -55,7 +55,8 @@ El snapshot `2026-12-15-multilingual-wikisource-50-pages-39-works` contiene 50 p
 - Bengalí concentra 12 páginas y 3 obras; es el máximo del snapshot.
 - El manifiesto solo contiene tags base; la cobertura regional de 97 variantes no está medida ni acreditada.
 - 49 registros no declaran `sourceTextQualityStatus`; uno está marcado `unproofread-transcription`. La ausencia del campo no se interpreta como texto revisado o probado.
-- El intake y el recibo del entrenamiento conservan ahora `textQualityStatusByAdmittedDocument`; los documentos sin clasificación aparecen como `not-recorded`, sin transformarlos en material verificado.
+- El intake y el recibo del entrenamiento conservan `textQualityStatusByAdmittedDocument`; los documentos sin clasificación aparecen como `not-recorded`, sin transformarlos en material verificado.
+- Los registros marcados explícitamente como `unproofread-transcription` se excluyen por defecto del optimizador y quedan contados en `excludedByTextQualityStatus`. La exclusión puede cambiarse de forma explícita mediante `excludedTextQualityStatuses`; la falta de etiqueta no se interpreta como prueba de revisión.
 - El informe de balance marca `trainingAuthorization: false` y `optimizerConsumption: not-measured`. La autorización efectiva y el consumo solo se demuestran en la ejecución y su recibo.
 
 Se añade una prueba sobre el manifiesto real para fijar estos conteos y evitar que futuras actualizaciones presenten cobertura base como cobertura regional o entrenamiento consumido. La prueba no sustituye la validación textual ni una revisión humana de derechos.

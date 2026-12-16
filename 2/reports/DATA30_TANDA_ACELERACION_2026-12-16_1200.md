@@ -106,3 +106,16 @@ No se encontró en esta consulta un recibo privado de una ejecución real del nu
 ### Acción técnica segura
 
 Se conserva intacta la rama colaborativa y no se fuerza la integración. La secuencia de integración sigue siendo #875 y luego #904, tras revisar la dependencia y la CI del head que se vaya a fusionar. La siguiente evidencia que cierra la brecha no es otro fixture: es una ejecución con exportaciones oficiales preparadas en almacenamiento privado y recibos MLP/Transformer con `samplesBySource` y `samplesByLocaleAndSource` no nulos, seguida de comparación contra el mismo fingerprint held-out.
+
+
+## Corrección funcional del selector de snapshot Tatoeba — 16-12-2026
+
+La revisión del entrenador standalone encontró que la expresión regular que validaba DATA30_TATOEBA_CC0_VERSION estaba sobre-escapada. El patrón buscaba una secuencia literal de barra invertida y letra `d`, en lugar de dígitos, por lo que podía bloquear una fecha válida antes de abrir el staging de Tatoeba.
+
+Cambios publicados exclusivamente en `2/`:
+
+- Commit `4ff44b1244c346724843ffcf0f9cbe5b217be8f9`: añade `validateData30TatoebaDatasetVersion`, que valida el formato YYYY-MM-DD y confirma que el día existe realmente en el calendario UTC; sustituye la comprobación defectuosa de la entrada CLI.
+- Commit `124856b75ab063cf4f4552fe34bdcd08e10bbf2d`: añade pruebas de regresión para fecha válida, año bisiesto válido, día imposible, mes fuera de rango, formato no canónico y patrón literal mal formado.
+- La consulta de Actions para el commit de pruebas encontró el workflow `Cross-area contract integration` #49842399714 creado para ese SHA, todavía `pending` y sin jobs publicados en la última lectura. No se declara la corrección validada por CI hasta que concluya.
+
+La corrección desbloquea la validación del identificador de snapshot, pero no descarga Tatoeba ni inicia entrenamiento por sí sola. La adquisición real y el recibo de consumo de ambos optimizadores siguen siendo el siguiente criterio de evidencia.

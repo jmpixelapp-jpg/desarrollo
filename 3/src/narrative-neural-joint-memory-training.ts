@@ -241,21 +241,21 @@ export function trainNarrativeNeuralJointMemory(
     return 1/(1+Math.exp(-Math.max(-40,Math.min(40,logit))));
   };
   type CalibrationQueryRow={probability:number;answer:boolean;top1Correct:boolean;reciprocalRank:number};
-  const calibrationQueryRows:CalibrationQueryRow[]=calibration.map(record=>{
-    const ranked=record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>({
+  const calibrationQueryRows:CalibrationQueryRow[]=calibration.map((record:NarrativeNeuralJointMemoryRecord)=>{
+    const ranked:Array<{probability:number;answer:boolean}>=record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>({
       probability:scoreWithUpdatedEncoder(record,fragment),answer:fragment.answer
-    })).sort((a,b)=>b.probability-a.probability);
-    const gold=ranked.find(item=>item.answer);
+    })).sort((a:{probability:number;answer:boolean},b:{probability:number;answer:boolean})=>b.probability-a.probability);
+    const gold=ranked.find((item:{probability:number;answer:boolean})=>item.answer);
     const goldRank=gold?ranked.indexOf(gold)+1:0;
     return {probability:ranked[0]!.probability,answer:Boolean(gold),
       top1Correct:Boolean(gold&&goldRank===1),reciprocalRank:goldRank?1/goldRank:0};
   });
-  const baselineCalibrationQueryRows:CalibrationQueryRow[]=calibration.map(record=>{
-    const ranked=record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>({
+  const baselineCalibrationQueryRows:CalibrationQueryRow[]=calibration.map((record:NarrativeNeuralJointMemoryRecord)=>{
+    const ranked:Array<{probability:number;answer:boolean}>=record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>({
       probability:positiveProbability(baseEncoder,pairText(fragment.text,record.query.text),record.language,record.variant),
       answer:fragment.answer
-    })).sort((a,b)=>b.probability-a.probability);
-    const gold=ranked.find(item=>item.answer);
+    })).sort((a:{probability:number;answer:boolean},b:{probability:number;answer:boolean})=>b.probability-a.probability);
+    const gold=ranked.find((item:{probability:number;answer:boolean})=>item.answer);
     const goldRank=gold?ranked.indexOf(gold)+1:0;
     return {probability:ranked[0]!.probability,answer:Boolean(gold),
       top1Correct:Boolean(gold&&goldRank===1),reciprocalRank:goldRank?1/goldRank:0};

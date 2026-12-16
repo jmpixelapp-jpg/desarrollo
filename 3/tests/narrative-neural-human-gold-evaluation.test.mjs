@@ -269,4 +269,10 @@ test("requires a third human adjudicator and forbids inventing an unannotated la
       decision: "class-c", rationale: "Unsupported third label."
     }
   }]), /no presente/u);
+  assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+    ...base, adjudication: {
+      adjudicatorId: "reviewer-c", adjudicatorType: "human",
+      decision: "class-a", rationale: "because"
+    }
+  }]), /justificación sustantiva/u);
 });

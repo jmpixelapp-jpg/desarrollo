@@ -140,3 +140,13 @@ Esta puerta no convierte etiquetas presentes en corpus en evidencia de aprendiza
 - El workflow [COMPRENSIÓN-30 neural multitask training #49880678736](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49880678736) terminó **cancelled**; no se contabiliza como entrenamiento DATA-30 ni como validación neuronal.
 
 **Distinción obligatoria:** el preflight confirma la presencia de documentos de entrada en los 97 locales; no prueba consumo por el optimizador. La puerta posterior #911 sigue exigiendo muestras positivas por locale para MLP y Transformer. Tampoco hay todavía recibo de entrenamiento multifuente BPE nativo, checkpoints o comparación pareada acreditados. El despacho del workflow raíz sigue fuera del alcance permitido y no se ha modificado; cualquier ejecución real debe usar el runner nativo y feeds autorizados con almacenamiento privado.
+
+
+## Puerta independiente del corpus original propio 30/97 — PR #913 — 2026-12-16
+
+- PR [#913](https://github.com/jmpixelapp-jpg/desarrollo/pull/913), rama `data30-owned-corpus-97-locale-gate`.
+- El runner nativo ahora valida `ownedTrain` de forma independiente antes de unirlo con IndicCorpV2, Tatoeba o Wikisource. Por tanto, los feeds externos pueden enriquecer el corpus, pero no encubrir un locale ausente del corpus original del proyecto.
+- El informe de ejecución incorpora `ownedTrainingInputCoverage` además de la cobertura del conjunto combinado.
+- Prueba añadida para verificar que la puerta del corpus propio ocurre antes de construir la unión externa.
+- Commit de código/prueba inicial: `36f33b342c4db7a651754bcebbb3f6d31bf72445`. La validación CI de PR #913 está en curso; no se declara aprobada ni integrada todavía.
+- Esta puerta valida presencia de documentos originales por locale; no acredita su calidad humana, consumo por el optimizador, comprensión ni capacidad de producción.

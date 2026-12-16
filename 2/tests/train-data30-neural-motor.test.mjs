@@ -61,7 +61,7 @@ test("DATA-30 admits only receipt-verified Tatoeba CC0 base-language sentences i
  assert.throws(()=>validateData30TatoebaCc0TrainingDocuments([inferredVariant],receipt),/exact base-language tag/u);
  const tampered={...record,text:text+" changed"};
  assert.throws(()=>validateData30TatoebaCc0TrainingDocuments([tampered],receipt),/text\/hash integrity/u);
- const badReceipt={...receipt,license:"CC-BY-4.0"};
+ const badReceipt={...receipt,trainingOnly:false};
  assert.throws(()=>validateData30TatoebaCc0TrainingDocuments([record],badReceipt),/receipt is not an approved/u);
 });
 test("training balance receipt flags a real corpus bottleneck but not a configured quota",()=>{
@@ -195,8 +195,27 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
    language:"bn",sourceBlobSha1:indicSpec.blobSha1,sourceFileSha256:indicSpec.sha256,
    maxDocumentsPerLanguage:128,expectedNonemptyLines:128
   }).documents;
+  const tatoebaVersion="2026-12-16";
+  const tatoebaFixture=Array.from({length:128},(_,index)=>{
+   const text="Tatoeba CC0 English sentence fixture number "+index+" with enough text for training.";
+   return {schemaVersion:"1.0.0",datasetId:"tatoeba-cc0",datasetVersion:tatoebaVersion,
+    baseLanguage:"en",languageTag:"en",languageTagWasExplicit:false,sourceLanguageCode:"eng",
+    textType:"sentence",title:"Tatoeba CC0 sentence "+(900000+index),creator:"Tatoeba CC0 contributors",
+    sourceRecordId:String(900000+index),documentId:"tatoeba-cc0-"+tatoebaVersion+"-"+(900000+index),
+    sourceUrl:"https://tatoeba.org/en/sentences/show/"+(900000+index),license:"cc0-1.0",
+    attributionRequired:false,audioIncluded:false,speakerMetadataIncluded:false,
+    textSha256:createHash("sha256").update(text,"utf8").digest("hex"),text,variant:"en",split:"train"};
+  });
+  const tatoebaReceipt={datasetId:"tatoeba-cc0",datasetVersion:tatoebaVersion,
+   datasetUrl:"https://downloads.tatoeba.org/exports/sentences_CC0.csv",
+   downloadUrl:"https://downloads.tatoeba.org/exports/sentences_CC0.csv",finalDownloadHost:"downloads.tatoeba.org",
+   sourceAcquisitionMode:"fresh-official-export",trainingOnly:true,audioIncluded:false,
+   speakerIdentifiersIncluded:false,demographicMetadataIncluded:false,data30InventoryEffect:"none",
+   productCorpusEffect:"none",gateEffect:"none",auxiliaryProfileTrainingSkipped:true,
+   sourceBytes:4096,downloadedSourceBytes:4096,sourceSha256:"b".repeat(64),
+   acceptedDocuments:128,licenses:{"cc0-1.0":128}};
   const externalRun=await runData30NeuralTraining({root:ROOT,documents,targetCatalog:targets,
-   outputDirectory:externalOutput,externalTrainingDocuments:indicFixture,
+   outputDirectory:externalOutput,externalTrainingDocuments:[...indicFixture,...tatoebaFixture],tatoebaReceipt,
    trainingOptions:{
     tokenizer:{maxVocabulary:300,maxMergeOperations:32},
     mlp:{epochs:1,maxSamples:120,perDocumentLimit:4,perLocaleSampleLimit:4,
@@ -207,9 +226,12 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
    }});
   const externalReport=externalRun.report;
   assert.equal(externalReport.status,"experimental-trained-owned-original-corpus-plus-approved-external-train-only");
-  assert.deepEqual(externalReport.trainingPolicy.externalSourcesUsed,["ai4bharat-indiccorp-v2-5k"]);
-  assert.equal(externalReport.externalTrainingData.documents,128);
+  assert.deepEqual(externalReport.trainingPolicy.externalSourcesUsed,["ai4bharat-indiccorp-v2-5k","tatoeba-cc0"]);
+  assert.equal(externalReport.externalTrainingData.documents,256);
+  assert.deepEqual(externalReport.externalTrainingData.documentsBySource,{"ai4bharat-indiccorp-v2-5k":128,"tatoeba-cc0":128});
+  assert.equal(externalReport.externalTrainingData.sourceExport.datasetVersion,tatoebaVersion);
   assert.equal(externalReport.externalTrainingData.documentsByLanguage.bn,128);
+  assert.equal(externalReport.externalTrainingData.documentsByLanguage.en,128);
   assert.equal(externalReport.externalTrainingData.split,"train-only");
   assert.equal(externalReport.externalTrainingData.evaluationUse,false);
   assert.equal(externalReport.externalTrainingData.sourceFiles.length,1);
@@ -220,6 +242,10 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
    "the external source must reach the Transformer optimizer");
   assert.ok(externalReport.models.subwordMlp.training.samplesBySource["ai4bharat-indiccorp-v2-5k"]>0,
    "the external source must reach the MLP optimizer");
+  assert.ok(externalReport.models.subwordTransformer.training.samplesBySource["tatoeba-cc0"]>0,
+   "Tatoeba CC0 must reach the Transformer optimizer");
+  assert.ok(externalReport.models.subwordMlp.training.samplesBySource["tatoeba-cc0"]>0,
+   "Tatoeba CC0 must reach the MLP optimizer");
   assert.equal(externalReport.evaluationIdentity.testSplitFingerprint,r.evaluationIdentity.testSplitFingerprint,
    "external train-only data must not alter the owned held-out split");
   assert.equal(Object.keys(externalReport.models.subwordTransformer.testByLanguage).length,30);

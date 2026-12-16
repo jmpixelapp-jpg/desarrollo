@@ -198,6 +198,7 @@ export interface NarrativeNeuralClassificationHeadRetrainingConfig {
   readonly gradientClipNorm?:number;
   readonly seed?:number;
   readonly allowSyntheticTestData?:boolean;
+  readonly resetTasks?:readonly NarrativeNeuralTask[];
 }
 export interface NarrativeNeuralClassificationHeadRetrainingReport {
   readonly examples:number;
@@ -211,6 +212,7 @@ export interface NarrativeNeuralClassificationHeadRetrainingReport {
   readonly labelCounts:Readonly<Record<string,number>>;
   readonly encoderFrozen:true;
   readonly warmStartedHeads:number;
+  readonly reinitializedTasks:readonly NarrativeNeuralTask[];
 }
 export interface NarrativeNeuralMemoryPairExample {
   readonly text:string; readonly language:string; readonly variant:string; readonly answer:boolean;
@@ -711,6 +713,10 @@ export class NarrativeNeuralSequenceEngine {
       Number.isFinite(gradientClipNorm)&&gradientClipNorm>0&&gradientClipNorm<=100&&
       Number.isSafeInteger(seed)&&seed>=0,
       "Configuración de reentrenamiento de cabezas inválida.");
+    const resetTasks=config.resetTasks??[];
+    invariant(Array.isArray(resetTasks)&&resetTasks.every(task=>NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task))&&
+      new Set(resetTasks).size===resetTasks.length,
+      "resetTasks contiene tareas duplicadas o no admitidas.");
     const ids=new Set<string>(),labels=new Map<NarrativeNeuralTask,Set<string>>();
     const taskCounts:Record<string,number>={},labelCounts:Record<string,number>={};
     const contexts=buildContinuityContexts(examples);
@@ -754,9 +760,10 @@ export class NarrativeNeuralSequenceEngine {
     }
     const random=rng(seed);
     let warmStartedHeads=0;
+    const reinitializedTasks:NarrativeNeuralTask[]=[];
     for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
       const head=heads[task]!,previous=artifact.heads[task];
-      if(previous&&head.labels.every(label=>previous.labels.includes(label))&&
+      if(!resetTasks.includes(task)&&previous&&head.labels.every(label=>previous.labels.includes(label))&&
         previous.labels.length===head.labels.length){
         heads[task]={
           labels:head.labels,
@@ -765,6 +772,7 @@ export class NarrativeNeuralSequenceEngine {
         };
         warmStartedHeads++;
       }else{
+        reinitializedTasks.push(task);
         for(let row=0;row<head.weights.length;row++)for(let column=0;column<artifact.hiddenSize;column++)
           head.weights[row]![column]=(random()*2-1)*0.025;
       }
@@ -820,7 +828,8 @@ export class NarrativeNeuralSequenceEngine {
     const report:NarrativeNeuralClassificationHeadRetrainingReport=Object.freeze({
       examples:examples.length,epochs,initialLoss,finalLoss,gradientClippedSteps:clipped,
       meanGradientNorm:steps?normSum/steps:0,maximumGradientNorm:maxNorm,
-      taskCounts:Object.freeze({...taskCounts}),labelCounts:Object.freeze({...labelCounts}),encoderFrozen:true,warmStartedHeads
+      taskCounts:Object.freeze({...taskCounts}),labelCounts:Object.freeze({...labelCounts}),encoderFrozen:true,warmStartedHeads,
+      reinitializedTasks:Object.freeze([...reinitializedTasks])
     });
     const training=Object.freeze({...artifact.training,trainingAccuracy:correct/examples.length,
       trainingAccuracyByTask:Object.freeze(trainingAccuracyByTask),taskCounts:Object.freeze({...taskCounts}),

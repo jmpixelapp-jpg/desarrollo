@@ -183,11 +183,11 @@ const contextSamplingExperimentEligible=continuityExamplesWithPrior>0;
 // discrimination for memory, reference, coherence and character than the
 // mixed 0.35/0.5 profile in run 4116. Keep the original per-task policy fixed
 // while testing only the revised causal calibration-work quota.
-// Run 4145 showed that a uniform 0.65 exponent regressed six heads.
-// Isolate the event-head response; restore 0.35 for every other minority head.
+// Run 4147 isolated event weighting: recall rose, but memory collapsed.
+// Test an intermediate event exponent while restoring all other heads to baseline.
 // Threshold fitting and checkpoint selection remain calibration-only.
 const classLossWeightExponentByTask=Object.freeze({
-  character:0.35,memory:0.35,event:0.65,dialogue:0.5,
+  character:0.35,memory:0.35,event:0.5,dialogue:0.5,
   reference:0.35,temporal:0.35,causal:0.35,coherence:0.35
 });
 // Run 4138 isolated tokenSize=32 under recent-tail and lost causal/coherence

@@ -122,6 +122,7 @@ export function admitNativeWikisourceTrainingRecords(input, manifest, {
     invariant(JSON.stringify(meta.rightsReview) === JSON.stringify(spec.rightsReview),
       "la revisión de derechos preparada difiere del manifiesto.");
     invariant(typeof row.text === "string" &&
+      row.text.normalize("NFC") === row.text &&
       Array.from(row.text).length >= minimumCodePoints &&
       /^[a-f0-9]{64}$/u.test(row.textSha256) &&
       sha256(row.text) === row.textSha256,

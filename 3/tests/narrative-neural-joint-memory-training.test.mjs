@@ -312,3 +312,26 @@ test("joint memory rejects duplicate fragment or evidence identities within a qu
     encoder:{bpttTokens:256,allowSyntheticTestData:true}
   }),/IDs de fragmento y evidencia deben ser únicos/u);
 });
+
+
+test("joint retrieval training rejects fragment and evidence identifiers reused across queries",()=>{
+  const duplicateFragmentRecords=[
+    ...Array.from({length:8},(_,index)=>record(index,"train")),
+    record(8,"calibration"),record(9,"test")
+  ];
+  duplicateFragmentRecords[1].fragments[0].fragmentId=duplicateFragmentRecords[0].fragments[0].fragmentId;
+  assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),duplicateFragmentRecords,{
+    retrieval:{epochs:2,allowSyntheticTestData:true},
+    encoder:{bpttTokens:256,allowSyntheticTestData:true}
+  }),/IDs de fragmento y evidencia deben ser únicos en todo el conjunto/u);
+
+  const duplicateEvidenceRecords=[
+    ...Array.from({length:8},(_,index)=>record(index,"train")),
+    record(8,"calibration"),record(9,"test")
+  ];
+  duplicateEvidenceRecords[1].fragments[0].evidenceId=duplicateEvidenceRecords[0].fragments[0].evidenceId;
+  assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),duplicateEvidenceRecords,{
+    retrieval:{epochs:2,allowSyntheticTestData:true},
+    encoder:{bpttTokens:256,allowSyntheticTestData:true}
+  }),/IDs de fragmento y evidencia deben ser únicos en todo el conjunto/u);
+});

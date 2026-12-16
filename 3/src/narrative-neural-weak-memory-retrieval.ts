@@ -28,7 +28,7 @@ export interface NarrativeNeuralWeakMemoryRecord {
     readonly reviewerReferences: readonly string[];
   };
   readonly fragments: readonly NarrativeNeuralWeakMemoryFragment[];
-  readonly query: { readonly text: string; readonly sequenceIndex: number };
+  readonly query: { readonly text: string; readonly sequenceIndex: number; readonly sequenceOffset?: number };
   readonly answerable: boolean;
 }
 export interface NarrativeNeuralWeakMemoryRetrievalReport {
@@ -231,7 +231,7 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
         }
       }
       const sequence=queryItem.example.continuity!.sequenceIndex;
-      const sourceKey=p.sourceId+"-"+p.workId+"-"+p.split+"-"+sequence;
+      const sourceOffset=queryItem.example.continuity!.sequenceOffset;\n      const sourceKey=p.sourceId+"-"+p.workId+"-"+p.split+"-"+sequence+"-"+(sourceOffset??"no-offset");
       candidates.push(Object.freeze({
         queryId:"weak-memory-query-"+sourceKey,sourceId:p.sourceId,workId:p.workId,
         language:first.language,variant:first.variant,continuityId:first.continuity!.continuityId,
@@ -242,11 +242,11 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
           queryEvidenceId:"query-evidence-"+sourceKey,reviewerReferences:Object.freeze([])}),
         fragments:Object.freeze(selected.map((span,index)=>Object.freeze({
           fragmentId:"memory-fragment-"+sourceKey+"-"+index,text:span.item.example.text,
-          sequenceIndex:span.item.example.continuity!.sequenceIndex,candidate:true,
+          sequenceIndex:span.item.example.continuity!.sequenceIndex,\n          ...(span.item.example.continuity!.sequenceOffset!==undefined\n            ?{sequenceOffset:span.item.example.continuity!.sequenceOffset}:{}),candidate:true,
           evidenceId:"memory-evidence-"+sourceKey+"-"+index,answer:answerable&&index===0,
           sourceWorkId:span.workId,sourceSplit:p.split as Split
         }))),
-        query:Object.freeze({text:queryItem.example.text,sequenceIndex:sequence+1}),
+        query:Object.freeze({text:queryItem.example.text,sequenceIndex:sequence+1,\n          ...(sourceOffset!==undefined?{sequenceOffset:sourceOffset}:{})}),
         answerable
       }));
     }

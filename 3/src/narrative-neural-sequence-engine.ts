@@ -483,9 +483,9 @@ function freeze<T>(value: T): T {
   }
   return value;
 }
-// Work identity is an isolation boundary, not a feature hash. Use 64-bit FNV-1a
-// so ordinary corpus growth does not make accidental 32-bit collisions a
-// realistic train/calibration/test leakage path. This value is metadata only.
+// Work identity is an isolation boundary, not a feature hash. Use a 64-bit FNV-1a fingerprint
+// to reduce accidental train/calibration/test identity collisions as the
+// corpus grows. This is not a cryptographic integrity primitive. This value is metadata only.
 function workHash(workId: string): string {
   let value = 0xcbf29ce484222325n;
   const prime = 0x100000001b3n;

@@ -94,3 +94,10 @@ Se añade una prueba sobre el manifiesto real para fijar estos conteos y evitar 
 - Las auditorías LitBank y StorySparkQA terminaron `skipped`; no se cuentan como validaciones de esas fuentes.
 
 La CI confirma que las pruebas de Área 2 y las integraciones de la rama pasan en este head. **No confirma todavía una ejecución real del entrypoint BPE con Tatoeba/Wikisource ni la persistencia de checkpoints**. El cierre de esa brecha sigue dependiendo de un feed privado preparado y de los recibos MLP/Transformer.
+
+
+## Ejecución de integración nativa en CI (16-12-2026)
+
+Se añadió `tests/native-data30-tatoeba-bpe-training.integration.test.mjs`, que invoca la función real `runData30NativeWikisourceTraining` con un feed Tatoeba CC0 determinista de 192 sentencias (48 por idioma: inglés, mandarín, bengalí y tamil). La prueba desactiva explícitamente la red para IndicCorpV2, escribe los artefactos en un directorio temporal privado y elimina ese directorio al terminar. Verifica que MLP y Transformer consuman muestras `tatoeba-cc0`, que el recibo se persista, y que la evaluación held-out siga usando exclusivamente el split propio de 30 idiomas/97 tags.
+
+Para permitir esta prueba hermética, el entrypoint exportado acepta ahora una dependencia opcional `indicCorpFetchImpl`; el ejecutable normal mantiene `fetch` por defecto y no cambia su política de adquisición. Esta prueba valida el cableado real del optimizador con fixture, **no sustituye** una ejecución con exportación Tatoeba real ni demuestra cobertura de 97 variantes por la fuente externa.

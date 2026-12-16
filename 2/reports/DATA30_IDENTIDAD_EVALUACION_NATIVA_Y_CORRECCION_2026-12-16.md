@@ -235,3 +235,14 @@ Se añadieron pruebas negativas para totales por idioma alterados y total genera
 ## Ajuste de fixtures a la conciliación de totales — 2026-12-16
 
 Al revisar los fixtures existentes después de añadir la conciliación aritmética, se detectó que los casos válidos y el caso de locale inesperado no incluían (o no reconciliaban) el campo `training.samples` y los totales por idioma. Se ajustaron los datos de prueba para que cada escenario alcance la condición que pretende probar: los casos válidos y de locale faltante concilian a seis muestras; el caso de locale inesperado concilia a siete y conserva la variante adicional para que el rechazo sea por catálogo, no por una inconsistencia anterior. Este cambio corrige fixtures, no los datos de producción. CI debe validar el nuevo HEAD antes de integrar.
+
+
+## Integración explícita y comprobable del fallback IndicCorpV2 — 2026-12-16
+
+Se extrajo la política de fallo opcional de IndicCorpV2 a `prepareOptionalData30IndicCorpFeed`. La fuente fijada sigue siendo la primera adquisición externa de este runner; si su descarga, manifiesto o validación falla, solo se permite continuar cuando se haya configurado otra fuente externa admitida (Tatoeba o Wikisource). Sin alternativa, el error original sigue siendo fatal. La función devuelve un resultado explícito con documentos, informe y advertencia; no convierte una fuente fallida en datos sintéticos ni en una adquisición exitosa.
+
+Se añadieron pruebas ejecutables para cuatro situaciones: fallo con alternativa (se conserva la advertencia y se continúa sin documentos de IndicCorp), fallo sin alternativa (se propaga el mismo error), adquisición correcta y respuesta incompleta inválida. La salida de advertencia conserva salto de línea. Estos cambios mejoran la resiliencia de adquisición, pero todavía no acreditan que la descarga IndicCorp haya ocurrido ni que se haya ejecutado un entrenamiento real.
+
+PR #915 quedó fusionada en `main` tras éxito de las dos verificaciones requeridas para el HEAD exacto `20c3472d7740ce08ccfd11c1e5b454f188af8e4d`: Cross-area contract integration y Area 2-3 narrative integration. Merge commit: `b29c3126c774a33c2e6859e3086c4023d56c962d`.
+
+Commits de esta tanda de fallback: `c9db7c8f848af00d71fdc5408fde956b5bac6c70`, `273d4730700c43516f1182f19ebed42e1362f4d2` y `6857b64049ae42a90c6ee22fef3adba635e60817`. Pendiente: revisión de CI de esta nueva tanda y validación de la ruta completa de entrenamiento con feeds externos reales.

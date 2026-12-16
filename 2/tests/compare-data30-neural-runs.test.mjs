@@ -107,3 +107,29 @@ test("paired comparison rejects external data marked as evaluation input",()=>{
   };
   assert.throws(()=>compareData30NeuralRuns(report(5.4),candidate),/incomplete or unsafe external train-only provenance/u);
 });
+
+test("paired comparison rejects duplicate external source IDs",()=>{
+  const candidate=report(5.1);
+  candidate.status="experimental-trained-owned-original-corpus-plus-approved-external-train-only";
+  candidate.trainingPolicy={externalSourcesUsed:["indiccorp-v2","indiccorp-v2"],externalTrainingDocuments:9000};
+  candidate.externalTrainingData={
+    enabled:true,documents:9000,split:"train-only",evaluationUse:false,
+    regionalVariantInference:false,
+    sources:[
+      {sourceId:"indiccorp-v2",documents:4500,license:"CC0-1.0",release:"pinned-commit"},
+      {sourceId:"indiccorp-v2",documents:4500,license:"CC0-1.0",release:"pinned-commit"}
+    ]
+  };
+  assert.throws(()=>compareData30NeuralRuns(report(5.4),candidate),/incomplete or unsafe external train-only provenance/u);
+});
+test("paired comparison rejects fractional external document totals",()=>{
+  const candidate=report(5.1);
+  candidate.status="experimental-trained-owned-original-corpus-plus-approved-external-train-only";
+  candidate.trainingPolicy={externalSourcesUsed:["indiccorp-v2"],externalTrainingDocuments:4500.5};
+  candidate.externalTrainingData={
+    enabled:true,documents:4500.5,split:"train-only",evaluationUse:false,
+    regionalVariantInference:false,
+    sources:[{sourceId:"indiccorp-v2",documents:4500.5,license:"CC0-1.0",release:"pinned-commit"}]
+  };
+  assert.throws(()=>compareData30NeuralRuns(report(5.4),candidate),/incomplete or unsafe external train-only provenance/u);
+});

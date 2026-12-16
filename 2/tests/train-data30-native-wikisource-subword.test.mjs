@@ -247,7 +247,8 @@ test("native optimizer receipt reconciles source, locale and locale-source sampl
   const model = { training: {
     samples: 7, samplesBySource: { owned: 5, "tatoeba-cc0": 2 },
     samplesByLocale: { "en/en": 4, "zh/zh": 3 },
-    samplesByLocaleAndSource: { "en/en|owned": 2, "en/en|tatoeba-cc0": 2, "zh/zh|owned": 3 }
+    samplesByLocaleAndSource: { "en/en|owned": 2, "en/en|tatoeba-cc0": 2, "zh/zh|owned": 3 },
+    samplesByLanguageAndSource: { "en|owned": 2, "en|tatoeba-cc0": 2, "zh|owned": 3 }
   } };
   assert.deepEqual(assertData30NativeOptimizerReceiptIntegrity(model, rows, "fixture"), {
     samples: 7, sourcesConsumed: 2, localesConsumed: 2, localeSourcePairsConsumed: 3
@@ -258,6 +259,13 @@ test("native optimizer receipt reconciles source, locale and locale-source sampl
   assert.throws(() => assertData30NativeOptimizerReceiptIntegrity({
     training: { ...model.training, samples: 8 }
   }, rows, "fixture"), /total de muestras que no concilia/u);
+  assert.throws(() => assertData30NativeOptimizerReceiptIntegrity({
+    training: { ...model.training, samplesByLanguageAndSource: { ...model.training.samplesByLanguageAndSource, "en|owned": 3 } }
+  }, rows, "fixture"), /samplesByLanguageAndSource que no concilia/u);
+  assert.throws(() => assertData30NativeOptimizerReceiptIntegrity({
+    training: { ...model.training, samplesByLanguageAndSource: { "en|owned": 2, "en|tatoeba-cc0": 2, "fr|owned": 3 } }
+  }, rows, "fixture"), /par idioma\/fuente ausente/u);
+
   assert.throws(() => assertData30NativeOptimizerReceiptIntegrity({
     training: { ...model.training, samplesByLocaleAndSource: { ...model.training.samplesByLocaleAndSource, "fr/fr|unknown-source": 1 } }
   }, rows, "fixture"), /par locale.*fuente ausente en las entradas/u);

@@ -294,8 +294,48 @@ export function trainNarrativeNeuralJointMemory(
       meanReciprocalRank:answerableTotal?reciprocalRankSum/answerableTotal:0,
       noAnswerRecall});
   };
+  const metricsByLanguageVariant=(source:NarrativeNeuralSequenceEngine,final:boolean,threshold:number,
+    queryRecords:readonly NarrativeNeuralJointMemoryRecord[])=>{
+    const grouped=new Map<string,NarrativeNeuralJointMemoryRecord[]>();
+    for(const record of queryRecords){
+      const key=record.language+"/"+record.variant;
+      const group=grouped.get(key)??[];
+      group.push(record);grouped.set(key,group);
+    }
+    const result:Record<string,Readonly<{
+      queries:number;answerableQueries:number;unanswerableQueries:number;queryAccuracy:number;
+      balancedAccuracy:number|null;answerableRecall:number|null;answerableTop1Accuracy:number|null;
+      meanReciprocalRank:number|null;noAnswerRecall:number|null
+    }>>={};
+    for(const key of [...grouped.keys()].sort()){
+      const group=grouped.get(key)!;
+      const answerableQueries=group.filter(record=>record.fragments.some(fragment=>fragment.answer)).length;
+      const unanswerableQueries=group.length-answerableQueries;
+      const metrics=evaluateQueries(source,final,threshold,group);
+      result[key]=Object.freeze({
+        queries:group.length,answerableQueries,unanswerableQueries,
+        queryAccuracy:metrics.queryAccuracy,
+        balancedAccuracy:answerableQueries>0&&unanswerableQueries>0?metrics.balancedAccuracy:null,
+        answerableRecall:answerableQueries>0?metrics.answerableRecall:null,
+        answerableTop1Accuracy:answerableQueries>0?metrics.answerableTop1Accuracy:null,
+        meanReciprocalRank:answerableQueries>0?metrics.meanReciprocalRank:null,
+        noAnswerRecall:unanswerableQueries>0?metrics.noAnswerRecall:null
+      });
+    }
+    return Object.freeze(result);
+  };
   const finalQueryMetrics=evaluateQueries(encoder,true,finalNoAnswerThreshold);
   const baselineQueryMetrics=evaluateQueries(baseEncoder,false,baselineNoAnswerThreshold);
+  const testByLanguageVariant=metricsByLanguageVariant(encoder,true,finalNoAnswerThreshold,test);
+  const baselineTestByLanguageVariant=metricsByLanguageVariant(baseEncoder,false,baselineNoAnswerThreshold,test);
+  const targetLanguageVariantPairs=Object.entries(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE)
+    .flatMap(([language,variants])=>variants.map(variant=>language+"/"+variant)).sort();
+  const representedLanguageVariantPairs=Object.keys(testByLanguageVariant).sort();
+  const testLanguageVariantCoverage=Object.freeze({
+    targetLanguageVariantCount:targetLanguageVariantPairs.length,
+    representedLanguageVariantCount:representedLanguageVariantPairs.length,
+    missingLanguageVariantPairs:Object.freeze(targetLanguageVariantPairs.filter(pair=>!Object.hasOwn(testByLanguageVariant,pair)))
+  });
   // Calibration metrics are explicitly marked in-sample: these same queries
   // selected the thresholds and must never be presented as independent gold.
   const finalCalibrationMetrics=evaluateQueries(encoder,true,finalNoAnswerThreshold,calibration);

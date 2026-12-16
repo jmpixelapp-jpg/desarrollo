@@ -176,7 +176,7 @@ export function evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(
       })),record.language,record.variant,{
         workId:record.provenance.workId,split:record.provenance.split,
         sequenceIndex:record.query.sourceSequenceIndex??record.query.sequenceIndex,
-        sequenceOffset:record.query.sequenceOffset
+        ...(record.query.sequenceOffset===undefined?{}:{sequenceOffset:record.query.sequenceOffset})
       });
     const isAnswerable=decision!==NO_ANSWER;
     const locale=byLocale.get(record.language+"/"+record.variant)!;

@@ -32,3 +32,7 @@ DATA30_NATIVE_TARGET_EPOCHS=4 npm run train:wikisource-native
 ```
 
 La variable no aporta corpus ni eleva el límite máximo admitido por el motor. La continuación solo consume datos train ya admitidos y mantiene el test propio separado. Este cambio habilita una continuación real desde CLI, pero no constituye por sí mismo evidencia de que el comando se haya ejecutado, de que haya habido nuevas muestras consumidas o de que haya mejorado la evaluación. Esas afirmaciones requieren recibos del entrenamiento y comparación pareada sobre el mismo fingerprint held-out.
+
+## Corrección de regresión de reanudación
+
+La ejecución CI detectó que una prueba preexistente pedía reanudar de 3 a 6 épocas, mientras que ambos optimizadores BPE limitan deliberadamente cada ejecución a un máximo de 4 épocas. Se ajustó la prueba para verificar una continuación real de 2 a 4 épocas, dentro del contrato implementado y del límite del optimizador. Se mantiene la comparación exacta entre pesos y pérdidas del entrenamiento ininterrumpido y el reanudado. Esto corrige la incoherencia del test; no amplía el máximo de entrenamiento ni afirma una mejora de calidad.

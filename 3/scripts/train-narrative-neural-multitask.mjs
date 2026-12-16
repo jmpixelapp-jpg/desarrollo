@@ -605,6 +605,12 @@ console.log(JSON.stringify({
   taskDiagnosticReadiness:report.taskDiagnosticReadiness,
   contextSamplingAblationProtocol:report.contextSamplingAblationProtocol,
   memoryRetrieval:report.memoryRetrieval,
+  memoryPairClassBalance:{
+    positivePairExamples:report.memoryRetrieval.trainingConfig.positivePairExamples,
+    negativePairExamples:report.memoryRetrieval.trainingConfig.negativePairExamples,
+    positiveClassWeight:report.memoryRetrieval.trainingConfig.positiveClassWeight,
+    lossMetric:report.memoryRetrieval.encoderUpdate.lossMetric
+  },
   contextSamplingAblationTestByCandidate:report.contextSamplingAblationTestByCandidate,
   trainingCoverage:report.trainingCoverage,evaluationCoverage:report.evaluationCoverage,externalCoverage:report.externalCoverage
 },null,2));

@@ -9,6 +9,7 @@ import {
 } from "../scripts/prepare-external-training-corpus.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "../scripts/source-corpus-target-catalog.mjs";
 import { runData30NativeWikisourceTraining } from "../scripts/train-data30-native-wikisource-subword.mjs";
+import { createNeuralTrainingCheckpointStore } from "../scripts/neural-training-checkpoint-store.mjs";
 
 test("native DATA-30 BPE trainer consumes a prepared Tatoeba feed in both optimizers offline", async () => {
   const catalog = await loadArea2SourceCorpusTargetCatalog();
@@ -71,6 +72,13 @@ test("native DATA-30 BPE trainer consumes a prepared Tatoeba feed in both optimi
     assert.equal(report.productionEligible, false);
     const persisted = JSON.parse(await readFile(join(outputDirectory, "report.json"), "utf8"));
     assert.deepEqual(persisted.optimizerConsumption, report.optimizerConsumption);
+    const checkpointStore = createNeuralTrainingCheckpointStore(outputDirectory);
+    const mlpEpochCheckpoint = checkpointStore.load("data30-native-multisource-subword-mlp-epochs");
+    const transformerEpochCheckpoint = checkpointStore.load("data30-native-multisource-subword-transformer-epochs");
+    assert.equal(mlpEpochCheckpoint.nextEpoch, 1);
+    assert.equal(transformerEpochCheckpoint.nextEpoch, 1);
+    assert.equal(mlpEpochCheckpoint.trainingFingerprint.length, 64);
+    assert.equal(transformerEpochCheckpoint.trainingFingerprint.length, 64);
   } finally {
     await rm(tempRoot, { recursive: true, force: true });
   }

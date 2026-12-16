@@ -37,9 +37,8 @@ function positiveIntegerOption(name,fallback,{min=1,max=100000}={}){
 function sha256(v){return createHash("sha256").update(v,"utf8").digest("hex");}
 
 /**
- * Admit only the pinned, train-only IndicCorpV2 CC0 documents. The immutable
- * source hashes, exact base-language tags and text hashes are rechecked at
- * the neural-motor boundary; external material never enters held-out splits.
+ * Admit only source-specific, provenance-checked CC0 documents into train.
+ * External records never enter the owned validation or held-out test splits.
  */
 export function validateData30ExternalTrainingDocuments(documents,{tatoebaReceipt=null}={}) {
  invariant(Array.isArray(documents), "external training documents must be an array.");
@@ -262,7 +261,10 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
  const mapDoc=d=>({text:d.text.normalize("NFC"),language:d.baseLanguage,variant:d.variantTag,split:d.split,
   documentId:d.documentId,sourceId:DATASET_ID,sourceVersion:"1.0.0",sourceLicense:"project-original-no-third-party",provenanceId:d.sourceId});
  const train=trainRows.map(mapDoc),validation=validationRows.map(mapDoc),testDocs=testRows.map(mapDoc);
- const admittedExternalTraining=validateData30ExternalTrainingDocuments(externalTrainingDocuments,{tatoebaReceipt});
+ const validatedExternalTraining=validateData30ExternalTrainingDocuments(externalTrainingDocuments,{tatoebaReceipt});
+ const ownedTextHashes=new Set(source.map(item=>sha256(item.text.normalize("NFC"))));
+ const duplicateExternalAgainstOwned=validatedExternalTraining.filter(item=>ownedTextHashes.has(sha256(item.text.normalize("NFC")))).length;
+ const admittedExternalTraining=validatedExternalTraining.filter(item=>!ownedTextHashes.has(sha256(item.text.normalize("NFC"))));
  train.push(...admittedExternalTraining);
  const out=await privateOutput(outputDirectory??process.env.DATA30_NEURAL_ARTIFACT_DIR??join(homedir(),".data30-neural-artifacts"),root);
  const epochs=positiveIntegerOption("DATA30_TRAINING_EPOCHS",3,{min:1,max:4});
@@ -356,7 +358,8 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
    datasetId:externalSourceIds.length===1?externalSourceIds[0]:externalSourceIds.length?"multiple":null,
    datasetVersion:externalSourceIds.length===1?admittedExternalTraining[0].sourceVersion:null,
    license:admittedExternalTraining.length?"cc0-1.0":null,
-   documents:admittedExternalTraining.length,documentsByLanguage:externalByLanguage,documentsBySource:externalBySource,
+   documents:admittedExternalTraining.length,duplicatesAgainstOwnedCorpusExcluded:duplicateExternalAgainstOwned,
+   documentsByLanguage:externalByLanguage,documentsBySource:externalBySource,
    sources:externalSourceIds.map(sourceId=>({sourceId,documents:externalBySource[sourceId],
     languageCount:new Set(admittedExternalTraining.filter(item=>item.sourceId===sourceId).map(item=>item.language)).size,
     license:"cc0-1.0",release:admittedExternalTraining.find(item=>item.sourceId===sourceId).sourceVersion})),

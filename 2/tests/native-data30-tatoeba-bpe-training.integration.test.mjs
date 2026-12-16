@@ -79,11 +79,79 @@ test("native DATA-30 BPE trainer consumes a prepared Tatoeba feed in both optimi
     assert.equal(transformerEpochCheckpoint.nextEpoch, 1);
     assert.equal(mlpEpochCheckpoint.trainingFingerprint.length, 64);
     assert.equal(transformerEpochCheckpoint.trainingFingerprint.length, 64);
+    assert.equal(report.optimizerTraining.mlp.resumedFromEpoch, 0);
+    assert.equal(report.optimizerTraining.transformer.resumedFromEpoch, 0);
+    assert.equal(report.optimizerTraining.mlp.completedEpochs, 1);
+    assert.equal(report.optimizerTraining.transformer.completedEpochs, 1);
+  } finally {
+    await rm(tempRoot, { recursive: true, force: true });
+  }
+
+});
+
+test("native DATA-30 BPE trainer resumes both optimizers after a persisted epoch interruption", async () => {
+  const catalog = await loadArea2SourceCorpusTargetCatalog();
+  const version = "2026-12-16";
+  const rows = Array.from({ length: 48 }, (_, index) => ({
+    schemaVersion: "1.0.0", datasetId: "tatoeba-cc0", datasetVersion: version,
+    sourceRecordId: String(510000 + index),
+    documentId: "tatoeba-cc0-" + version + "-" + (510000 + index),
+    sourceUrl: "https://tatoeba.org/en/sentences/show/" + (510000 + index),
+    sourceDateModified: "2026-12-15", license: "cc0-1.0", textType: "sentence",
+    audioIncluded: false, speakerMetadataIncluded: false, attributionRequired: false,
+    attribution: null, languageTagWasExplicit: false, languageTag: "en", baseLanguage: "en",
+    sourceLanguageCode: "eng",
+    text: "A recoverable English training sentence " + index + " describes a distinct observation.",
+    textSha256: (await import("node:crypto")).createHash("sha256")
+      .update("A recoverable English training sentence " + index + " describes a distinct observation.", "utf8").digest("hex")
+  }));
+  const tempRoot = await mkdtemp(join(tmpdir(), "data30-native-resume-ci-"));
+  const feedPath = join(tempRoot, "tatoeba-prepared.jsonl");
+  const outputDirectory = join(tempRoot, "private-artifacts");
+  const options = {
+    outputDirectory, tatoebaPreparedPath: feedPath,
+    wikisourcePreparedPath: null, wikisourceManifestPath: null,
+    indicCorpFetchImpl: async () => { throw new Error("network disabled by deterministic CI fixture"); },
+    trainingOptions: {
+      tokenizer: { maxVocabulary: 512, maxMergeOperations: 64, minPairFrequency: 2 },
+      model: { epochs: 2, maxSamples: 800, perDocumentLimit: 8,
+        perLocaleSampleLimit: 48, perLanguageSampleLimit: 120 }
+    }
+  };
+  try {
+    const catalogued = prepareExternalTrainingRecords(rows, {
+      datasetId: "tatoeba-cc0", datasetVersion: version, allowAttribution: false, catalog
+    });
+    assert.equal(catalogued.accepted.length, 48);
+    await writeFile(feedPath, catalogued.accepted.map(row => JSON.stringify(row)).join("\\n") + "\\n", { mode: 0o600 });
+    const interruptions = [];
+    await assert.rejects(runData30NativeWikisourceTraining({
+      ...options,
+      onEpochCheckpoint: ({ modelType, checkpoint }) => {
+        interruptions.push({ modelType, nextEpoch: checkpoint.nextEpoch });
+        if (modelType === "transformer" && checkpoint.nextEpoch === 1) {
+          throw new Error("simulated process interruption after durable transformer epoch checkpoint");
+        }
+      }
+    }), /simulated process interruption/u);
+    assert.deepEqual(interruptions, [
+      { modelType: "mlp", nextEpoch: 1 },
+      { modelType: "mlp", nextEpoch: 2 },
+      { modelType: "transformer", nextEpoch: 1 }
+    ]);
+    const resumed = await runData30NativeWikisourceTraining(options);
+    assert.equal(resumed.report.optimizerTraining.mlp.resumedFromEpoch, 2);
+    assert.equal(resumed.report.optimizerTraining.mlp.completedEpochs, 2);
+    assert.equal(resumed.report.optimizerTraining.transformer.resumedFromEpoch, 1);
+    assert.equal(resumed.report.optimizerTraining.transformer.completedEpochs, 2);
+    assert.equal(resumed.report.optimizerTraining.mlp.checkpointingEnabled, true);
+    assert.equal(resumed.report.optimizerTraining.transformer.checkpointingEnabled, true);
+    assert.equal(resumed.report.optimizerTraining.mlp.checkpointFingerprint.length, 64);
+    assert.equal(resumed.report.optimizerTraining.transformer.checkpointFingerprint.length, 64);
   } finally {
     await rm(tempRoot, { recursive: true, force: true });
   }
 });
-
 
 test("native DATA-30 BPE trainer consumes Wikisource and Tatoeba together in both optimizers", async () => {
   const { createHash } = await import("node:crypto");

@@ -55,9 +55,10 @@ function validateReport(report,label) {
     for (const modelName of ["mlp","transformer"]) {
       const modelReceipt = consumption?.[modelName];
       const bySource = modelReceipt?.samplesBySource;
+      const byLanguageAndSource = modelReceipt?.samplesByLanguageAndSource;
       if (!obj(modelReceipt) || !Number.isSafeInteger(modelReceipt.samples) ||
-          modelReceipt.samples < 1 || !obj(bySource)) {
-        fail(label + " has no " + modelName.toUpperCase() + " source-consumption receipt.");
+          modelReceipt.samples < 1 || !obj(bySource) || !obj(byLanguageAndSource)) {
+        fail(label + " has no " + modelName.toUpperCase() + " source-consumption receipt by source and language.");
       }
       const allowedConsumedSources = new Set(["AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS", ...external.sources.map(source => source.sourceId)]);
       const unexpectedConsumedSources = Object.keys(bySource).filter(sourceId => !allowedConsumedSources.has(sourceId));
@@ -78,8 +79,29 @@ function validateReport(report,label) {
         fail(label + " " + modelName.toUpperCase() +
           " source-consumption receipt totals do not equal optimizer samples.");
       }
+      const languageSourceTotals = new Map();
+      for (const [pair,count] of Object.entries(byLanguageAndSource)) {
+        const separator = pair.lastIndexOf("|");
+        if (separator < 1 || separator === pair.length - 1 ||
+            !Number.isSafeInteger(count) || count < 1) {
+          fail(label + " has an invalid " + modelName.toUpperCase() + " language-source receipt.");
+        }
+        const sourceId = pair.slice(separator + 1);
+        if (!allowedConsumedSources.has(sourceId)) {
+          fail(label + " " + modelName.toUpperCase() +
+            " language-source receipt contains an undeclared source: " + sourceId + ".");
+        }
+        languageSourceTotals.set(sourceId, (languageSourceTotals.get(sourceId) ?? 0) + count);
+      }
+      if (Object.values(byLanguageAndSource).reduce((sum,count) =>
+        Number.isSafeInteger(count) && count > 0 && Number.isSafeInteger(sum + count) ? sum + count : NaN,0) !== modelReceipt.samples ||
+          languageSourceTotals.size !== Object.keys(bySource).length ||
+          Object.entries(bySource).some(([sourceId,count]) => languageSourceTotals.get(sourceId) !== count)) {
+        fail(label + " " + modelName.toUpperCase() +
+          " language-source receipt does not reconcile with source totals or optimizer samples.");
+      }
       if (external.sources.some(source => !Number.isSafeInteger(bySource[source.sourceId]) ||
-          bySource[source.sourceId] < 1)) {
+          bySource[source.sourceId] < 1 || ![...languageSourceTotals.keys()].includes(source.sourceId))) {
         fail(label + " external sources were admitted but not demonstrably consumed by " +
           modelName.toUpperCase() + ".");
       }
@@ -152,6 +174,23 @@ export function compareData30NeuralRuns(baseline,candidate) {
       sourceId,total > 0 ? Number((bySource[sourceId] / total).toFixed(6)) : 0
     ]))];
   }));
+  const externalSampleShareByLanguageAndModel = Object.fromEntries(["mlp","transformer"].map(modelName => {
+    const byLanguageAndSource = candidate.optimizerConsumption?.[modelName]?.samplesByLanguageAndSource ?? {};
+    const languages = new Map();
+    for (const [pair,count] of Object.entries(byLanguageAndSource)) {
+      const separator = pair.lastIndexOf("|");
+      const language = pair.slice(0,separator), sourceId = pair.slice(separator + 1);
+      const row = languages.get(language) ?? { total: 0, external: {} };
+      row.total += count;
+      if (externalIds.includes(sourceId)) row.external[sourceId] = (row.external[sourceId] ?? 0) + count;
+      languages.set(language,row);
+    }
+    return [modelName,Object.fromEntries([...languages].sort((a,b)=>a[0].localeCompare(b[0])).map(([language,row]) => [
+      language,Object.fromEntries(externalIds.map(sourceId => [
+        sourceId,row.total > 0 ? Number(((row.external[sourceId] ?? 0) / row.total).toFixed(6)) : 0
+      ]))
+    ]))];
+  }));
   return {
     schemaVersion:"data30-neural-run-comparison/1.0.0",
     status:"paired-held-out-comparison",
@@ -166,7 +205,8 @@ export function compareData30NeuralRuns(baseline,candidate) {
         mlp:candidate.optimizerConsumption?.mlp?.samplesBySource??{},
         transformer:candidate.optimizerConsumption?.transformer?.samplesBySource??{}
       },
-      candidateExternalSampleShareByModel:externalSampleShareByModel},
+      candidateExternalSampleShareByModel:externalSampleShareByModel,
+      candidateExternalSampleShareByLanguageAndModel:externalSampleShareByLanguageAndModel},
     overall:{
       baselineBitsPerByte:a.model.test.bitsPerByte,
       candidateBitsPerByte:b.model.test.bitsPerByte,

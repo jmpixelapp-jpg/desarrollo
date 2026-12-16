@@ -379,6 +379,43 @@ export function sampleNarrativeContextTokens(
 function languageConditionTokens(language: string, variant: string): readonly string[] {
   return Object.freeze(["<language:" + language + ">", "<variant:" + variant + ">"]);
 }
+function sampleOrderedTokens(tokens: readonly string[], budget: number): string[] {
+  if (budget <= 0 || tokens.length === 0) return [];
+  if (tokens.length <= budget) return [...tokens];
+  if (budget === 1) return [tokens[tokens.length - 1]!];
+  return Array.from({length: budget}, (_, index) =>
+    tokens[Math.round(index * (tokens.length - 1) / (budget - 1))]!);
+}
+
+/** Preserve the query side of evidence/query pairs when BPTT must truncate. */
+function sampleMemoryPairTokens(text: string, maxTokens: number, locale: string): {
+  readonly tokens: readonly string[];
+  readonly queryTokensAvailable: number;
+  readonly queryTokensRetained: number;
+} {
+  const marker = " [QUERY] ";
+  const markerIndex = text.lastIndexOf(marker);
+  if (markerIndex < 0) {
+    const tokens = sampleNarrativeSequenceTokens(text, maxTokens, locale);
+    return {tokens, queryTokensAvailable: 0, queryTokensRetained: 0};
+  }
+  const evidence = tokenizeComplete(text.slice(0, markerIndex), locale);
+  const query = tokenizeComplete(text.slice(markerIndex + marker.length), locale);
+  const boundary = tokenizeComplete("[QUERY]", locale);
+  const contentBudget = Math.max(0, maxTokens - boundary.length);
+  let queryBudget = Math.min(query.length, Math.max(query.length > 0 ? 1 : 0, Math.ceil(contentBudget / 3)));
+  let evidenceBudget = Math.min(evidence.length, contentBudget - queryBudget);
+  let remaining = contentBudget - queryBudget - evidenceBudget;
+  const extraQuery = Math.min(remaining, query.length - queryBudget);
+  queryBudget += extraQuery;
+  remaining -= extraQuery;
+  evidenceBudget += Math.min(remaining, evidence.length - evidenceBudget);
+  const tokens = [...sampleOrderedTokens(evidence, evidenceBudget), ...boundary,
+    ...sampleOrderedTokens(query, queryBudget)];
+  return Object.freeze({tokens: Object.freeze(tokens), queryTokensAvailable: query.length,
+    queryTokensRetained: Math.min(query.length, queryBudget)});
+}
+
 export function sampleNarrativeSequenceTokens(text: string, maxTokens: number, locale = "und"): readonly string[] {
   invariant(typeof text === "string" && Number.isSafeInteger(maxTokens) && maxTokens >= 8 && maxTokens <= 256,
     "Texto o límite de muestreo inválido.");
@@ -571,11 +608,12 @@ export class NarrativeNeuralSequenceEngine {
         "Par de memoria inválido o variante no entrenada.");
       const conditions=languageConditionTokens(example.language,example.variant);
       const complete=tokenizeComplete(example.text,example.variant);
-      const content=complete.length<=bpttTokens-conditions.length?complete:
-        sampleNarrativeSequenceTokens(example.text,bpttTokens-conditions.length,example.variant);
+      const sampled=sampleMemoryPairTokens(example.text,bpttTokens-conditions.length,example.variant);
+      const content=sampled.tokens;
       if(content.length<complete.length)truncatedSequences+=1;
       const tokens=[...conditions,...content];
-      return {vectors:tokens.map(token=>tokenVector(token,tokenSize,artifact.seed)),target:example.answer?1:0};
+      return {vectors:tokens.map(token=>tokenVector(token,tokenSize,artifact.seed)),target:example.answer?1:0,
+        queryTokensAvailable:sampled.queryTokensAvailable,queryTokensRetained:sampled.queryTokensRetained};
     });
     let initialLoss=0,finalLoss=0,clipped=0,normSum=0,maxNorm=0,steps=0;
     const lossOnCurrent=():number=>{
@@ -658,7 +696,12 @@ export class NarrativeNeuralSequenceEngine {
     const updated=new NarrativeNeuralSequenceEngine({...artifact,inputWeights,recurrentWeights,recurrentBias,headCompatibility:"requires-retraining"});
     return Object.freeze({engine:updated,retrievalHead:Object.freeze({weights:Object.freeze([...retrievalWeights]),bias:retrievalBias}),
       report:Object.freeze({initialLoss,finalLoss:lossOnCurrent(),supervisedStates:examples.length,bpttTokens,
-        gradientClippedSteps:clipped,meanGradientNorm:steps?normSum/steps:0,maximumGradientNorm:maxNorm,truncatedSequences,encoderLearningRate,retrievalLearningRate})});
+        gradientClippedSteps:clipped,meanGradientNorm:steps?normSum/steps:0,maximumGradientNorm:maxNorm,truncatedSequences,
+        queryTokensAvailable:sequences.reduce((sum,sequence)=>sum+sequence.queryTokensAvailable,0),
+        queryTokensRetained:sequences.reduce((sum,sequence)=>sum+sequence.queryTokensRetained,0),
+        queryTokenCoverage:(()=>{const available=sequences.reduce((sum,sequence)=>sum+sequence.queryTokensAvailable,0);
+          return available?sequences.reduce((sum,sequence)=>sum+sequence.queryTokensRetained,0)/available:1;})(),
+        encoderLearningRate,retrievalLearningRate})});
   }
 
   static train(examples: readonly NarrativeNeuralExample[], config: NarrativeNeuralSequenceConfig = {}): NarrativeNeuralSequenceEngine {

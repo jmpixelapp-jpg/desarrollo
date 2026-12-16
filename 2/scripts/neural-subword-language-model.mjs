@@ -576,10 +576,7 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
       configuredPerDocumentSampleLimit: sampleSelection.configuredPerDocumentLimit,
       sourceFamilyBalancingEnabled: sampleSelection.balanceSourceFamilies,
       epochs: config.epochs,
-      gradientClipNorm: config.gradientClipNorm,
-      lossByEpoch: [],
-      gradientNormByEpoch: [],
-      clippedStepsByEpoch: []
+      lossByEpoch: []
     }
   });
   let model = createInitialModel(), startEpoch = 0;
@@ -597,14 +594,7 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
         outputWeights: tokenizer.vocabulary.length * config.hiddenSize,
         outputBias: tokenizer.vocabulary.length
       }, "mlp"),
-      training: {
-        ...saved.training,
-        epochs: config.epochs,
-        gradientClipNorm: config.gradientClipNorm,
-        lossByEpoch: [...saved.training.lossByEpoch],
-        gradientNormByEpoch: [...(saved.training.gradientNormByEpoch ?? [])],
-        clippedStepsByEpoch: [...(saved.training.clippedStepsByEpoch ?? [])]
-      }
+      training: { ...saved.training, epochs: config.epochs, lossByEpoch: [...saved.training.lossByEpoch] }
     };
     random.setState(checkpointOptions.resumeCheckpoint.randomState);
     startEpoch = checkpointOptions.resumeCheckpoint.nextEpoch;
@@ -996,7 +986,10 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
       configuredPerDocumentSampleLimit: sampleSelection.configuredPerDocumentLimit,
       sourceFamilyBalancingEnabled: sampleSelection.balanceSourceFamilies,
       epochs: config.epochs,
-      lossByEpoch: []
+      gradientClipNorm: config.gradientClipNorm,
+      lossByEpoch: [],
+      gradientNormByEpoch: [],
+      clippedStepsByEpoch: []
     }
   });
   let model = createInitialModel(), startEpoch = 0;
@@ -1020,7 +1013,14 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
         outputWeights: v * d,
         outputBias: v
       }, "transformer"),
-      training: { ...saved.training, epochs: config.epochs, lossByEpoch: [...saved.training.lossByEpoch] }
+      training: {
+        ...saved.training,
+        epochs: config.epochs,
+        gradientClipNorm: config.gradientClipNorm,
+        lossByEpoch: [...saved.training.lossByEpoch],
+        gradientNormByEpoch: [...(saved.training.gradientNormByEpoch ?? [])],
+        clippedStepsByEpoch: [...(saved.training.clippedStepsByEpoch ?? [])]
+      }
     };
     random.setState(checkpointOptions.resumeCheckpoint.randomState);
     startEpoch = checkpointOptions.resumeCheckpoint.nextEpoch;

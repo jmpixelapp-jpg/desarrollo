@@ -268,8 +268,9 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     const decision = record.adjudication;
     invariant(canonical(decision.adjudicatorId) && decision.adjudicatorType === "human" &&
       decision.adjudicatorId !== left.annotatorId && decision.adjudicatorId !== right.annotatorId &&
-      canonical(decision.decision) && canonical(decision.rationale),
-      "La adjudicación debe identificar a una tercera persona y justificar la decisión.");
+      canonical(decision.decision) && canonical(decision.rationale) &&
+      decision.rationale.trim().length >= 20,
+      "La adjudicación debe identificar a una tercera persona y aportar una justificación sustantiva de al menos 20 caracteres.");
     invariant(modelLabels.includes(decision.decision),
       "La adjudicación selecciona una clase no presente en la cabeza entrenada.");
     invariant(decision.decision === left.label || decision.decision === right.label,

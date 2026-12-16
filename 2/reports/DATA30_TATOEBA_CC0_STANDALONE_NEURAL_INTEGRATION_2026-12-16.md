@@ -41,6 +41,17 @@ $env:DATA30_INCLUDE_INDICCORP_V2 = "true"
 
 El entrenamiento debe producir un recibo con `tatoeba-cc0` en `trainingPolicy.externalSourcesUsed` y con muestras efectivas en `samplesBySource` para MLP y Transformer. Solo entonces se contará como entrenamiento real de esa fuente.
 
+## Endurecimiento adicional de integridad del artefacto preparado
+
+La inspección del flujo real encontró que el recibo verificaba el export bruto, pero no fijaba criptográficamente el JSONL ya preparado que consume el entrenador. Se corrigió dentro de `2/`:
+
+- El preparador registra `preparedBytes` y `preparedSha256` del JSONL exacto escrito en el staging privado.
+- El motor standalone vuelve a leer el JSONL como bytes y exige que tamaño y SHA-256 coincidan con el recibo antes de parsear o admitir documentos.
+- El validador rechaza recibos sin ese manifiesto y la prueba negativa cubre la ausencia del hash preparado.
+
+Esto cierra una brecha entre el hash del archivo de origen y el artefacto derivado realmente usado para entrenar. No añade datos ni altera los conjuntos de validación/test.
+
+
 ## Pruebas añadidas
 
 - Aceptación del esquema CC0 y rechazo de splits que no sean `train`.

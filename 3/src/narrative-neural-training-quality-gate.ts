@@ -43,6 +43,11 @@ function validateTaskMetric(
     failures.push(label + ": faltan métricas de evaluación válidas.");
     return false;
   }
+  const classKeys = Object.keys(metric.byLabel).sort();
+  if (classKeys.length !== 2 || classKeys[0] !== "signal-absent" || classKeys[1] !== "signal-present") {
+    failures.push(label + ": el catálogo de clases debe contener exactamente signal-present y signal-absent.");
+    return false;
+  }
   const positive = metric.byLabel["signal-present"];
   const negative = metric.byLabel["signal-absent"];
   const validClass = (value: typeof positive): value is NonNullable<typeof positive> =>

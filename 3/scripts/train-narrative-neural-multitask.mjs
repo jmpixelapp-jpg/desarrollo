@@ -183,9 +183,9 @@ const contextSamplingExperimentEligible=continuityExamplesWithPrior>0;
 // discrimination for memory, reference, coherence and character than the
 // mixed 0.35/0.5 profile in run 4116. Keep the original per-task policy fixed
 // while testing only the revised causal calibration-work quota.
-// Runs 4145-4149 exposed interference: event weighting degraded memory.
-// Run 4150 keeps baseline class weights and isolates event from shared BPTT updates.
-// The event head still learns; its shared recurrent-gradient multiplier is zero.
+// Runs 4145-4151 exposed event/causal interference in the shared recurrent encoder.
+// Run 4152 keeps baseline class weights and isolates both heads from shared BPTT updates.
+// Their task heads still learn; all other tasks retain recurrent-gradient scale 1.
 const classLossWeightExponentByTask=Object.freeze({
   character:0.35,memory:0.35,event:0.35,dialogue:0.5,
   reference:0.35,temporal:0.35,causal:0.35,coherence:0.35
@@ -211,7 +211,7 @@ const configs=candidateContextSamplingProfiles.map((profile,index)=>({
   tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:0.025,
   seed:3012026,gradientClipNorm:1000,classLossWeightExponent:0.5,
   classLossWeightExponentByTask,
-  recurrentGradientScaleByTask:{event:0},
+  recurrentGradientScaleByTask:{event:0,causal:0},
   priorContextSamplingStrategy:profile.priorContextSamplingStrategy
 }));
 const candidates=[];let selected;
@@ -365,6 +365,10 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
   encoderUpdate:memoryTraining.report.encoderUpdate,
   retrievalPairLossObjective:memoryTraining.report.encoderUpdate.lossObjective,
   noAnswerThreshold:memoryRetrievalArtifact.noAnswerThreshold,
+  baselineCalibration:memoryTraining.report.baselineCalibration,
+  calibration:memoryTraining.report.calibration,
+  pairedCalibrationDelta:memoryTraining.report.pairedCalibrationDelta,
+  calibrationGate:memoryTraining.report.calibrationGate,
   baselineTest:memoryTraining.report.baselineTest,
   test:memoryTraining.report.test,
   pairedTestDelta:memoryTraining.report.pairedTestDelta

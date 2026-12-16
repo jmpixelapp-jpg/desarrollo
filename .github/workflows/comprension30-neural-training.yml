@@ -269,8 +269,12 @@ jobs:
           TRAIN_OUTCOME: ${{ steps.train.outcome }}
           ACCEPTANCE_PASSED: ${{ steps.verify.outputs.acceptance_passed }}
         run: |
-          if [[ "$TRAIN_OUTCOME" != "success" || "$ACCEPTANCE_PASSED" != "true" ]]; then
-            echo "::error::Entrenamiento, procedencia o compuerta de aceptación neuronal no superados."
+          if [[ "$TRAIN_OUTCOME" != "success" ]]; then
+            echo "::error::El entrenamiento DATA-77 no terminó correctamente."
+            exit 1
+          fi
+          if [[ "$ACCEPTANCE_PASSED" != "true" ]]; then
+            echo "::error::La compuerta de aceptación neuronal rechazó el modelo; el informe agregado conserva los diagnósticos."
             exit 1
           fi
       - name: Remove private model checkpoint and report

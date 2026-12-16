@@ -78,7 +78,6 @@ test("rejects duplicate input IDs and invalid window configuration", () => {
   }), /Configuración/u);
 });
 
-
 test("normalizes sliced evidence windows to NFC without mutating the source narrative", () => {
   const text = "neutral ".repeat(10) + "CAUSE e\u0301 relation. " + "neutral ".repeat(60);
   const input = example("decomposed-source", { text });
@@ -91,4 +90,33 @@ test("normalizes sliced evidence windows to NFC without mutating the source narr
   assert.ok(windows.length > 0);
   assert.ok(windows.every(item => item.text === item.text.normalize("NFC") && item.text === item.text.trim()));
   assert.equal(input.text, text);
+});
+
+test("creates bounded local weak-evidence windows from short original positive paragraphs",()=>{
+  const text="neutral context. ".repeat(7)+"CAUSE the event happened. "+"more neutral context. ".repeat(4);
+  const input=example("short-positive",{text});
+  const result=augmentTrainingExamplesWithWeakEvidenceWindows([input],{
+    windowChars:480,minimumWindowChars:80,stride:60,maxWindowsPerExample:2,
+    signalDetector:(task,window)=>task==="causal"&&window.includes("CAUSE")
+  });
+  const windows=result.examples.filter(item=>item.id.includes(":weak-window:"));
+  assert.ok(windows.length>0);
+  assert.ok(windows.length<=2);
+  assert.ok(windows.every(item=>item.text.length<=80&&item.text.includes("CAUSE")));
+  assert.equal(windows.every(item=>item.provenance.split==="train"),true);
+  assert.equal(result.policy.labelsRemainWeak,true);
+  assert.equal(input.text,text);
+});
+
+test("fails closed when an eligible source paragraph lacks independent provenance identity",()=>{
+  const missingWork=example("missing-work",{text:"CAUSE "+"neutral ".repeat(100)});
+  delete missingWork.provenance.workId;
+  assert.throws(()=>augmentTrainingExamplesWithWeakEvidenceWindows([missingWork],{
+    signalDetector:(_task,window)=>window.includes("CAUSE")
+  }),/workId y sourceId/u);
+  const missingSource=example("missing-source",{text:"CAUSE "+"neutral ".repeat(100)});
+  delete missingSource.provenance.sourceId;
+  assert.throws(()=>augmentTrainingExamplesWithWeakEvidenceWindows([missingSource],{
+    signalDetector:(_task,window)=>window.includes("CAUSE")
+  }),/workId y sourceId/u);
 });

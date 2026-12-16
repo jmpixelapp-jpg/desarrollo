@@ -74,6 +74,11 @@ test("calibrates per-task decision thresholds from calibration only and stores t
   for(const value of Object.values(thresholds)) assert.ok(Number.isFinite(value)&&value>=0&&value<=1);
   assert.equal(model.exportArtifact().decisionThresholds,undefined);
   assert.notEqual(model.memoryModelVersion,calibrated.memoryModelVersion);
+  const repeatedPositiveWork=calibration.map(item=>item.label==="class-b"
+    ?{...item,provenance:{...item.provenance,workId:"single-positive-work-"+item.task}}
+    :item);
+  assert.throws(()=>model.calibrateDecisionThresholds(repeatedPositiveWork),
+    /al menos 2 obras independientes por clase/u);
   assert.throws(()=>model.calibrateDecisionThresholds(holdout),/calibration|Calibración|Fuga|Finalidad sintética|Partición/u);
 });
 
@@ -330,6 +335,36 @@ test("rejects work-level leakage across train and test",()=>{
   const leaked=example("leaked","event","class-a","test",train[0].provenance.workId);
   assert.throws(()=>model.evaluate([leaked]),/Fuga train\/test por obra/u);
 });
+test("scopes sequence work isolation by source catalog and release",()=>{
+  const extra=example("independent-catalog-event","event","class-a","train",train[0].provenance.workId);
+  extra.provenance={...extra.provenance,sourceId:"independent-catalog"};
+  const model=NarrativeNeuralSequenceEngine.train([...train,extra],{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:4601
+  });
+  assert.equal(model.exportArtifact().trainingWorkHashes.length,17);
+  const independent=example("independent-catalog-holdout","event","class-a","test",train[0].provenance.workId);
+  independent.provenance={...independent.provenance,sourceId:"unseen-independent-catalog"};
+  assert.doesNotThrow(()=>model.evaluate([independent]));
+  const independentReleaseHoldout=example("independent-release-holdout","event","class-a","test",train[0].provenance.workId);
+  independentReleaseHoldout.provenance={...independentReleaseHoldout.provenance,release:"2.0.0"};
+  assert.doesNotThrow(()=>model.evaluate([independentReleaseHoldout]));
+  const leaked=example("same-catalog-holdout","event","class-a","test",train[0].provenance.workId);
+  assert.throws(()=>model.evaluate([leaked]),/Fuga train\/test por obra/u);
+});
+
+test("keeps equal continuity IDs from distinct source catalogs in separate recurrent histories",()=>{
+  const rows=train.map((row,index)=>({
+    ...row,
+    provenance:{...row.provenance,workId:"shared-story",sourceId:index%2===0?"catalog-a":"catalog-b"},
+    continuity:{continuityId:"shared-story",sequenceIndex:Math.floor(index/2)}
+  }));
+  const model=NarrativeNeuralSequenceEngine.train(rows,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:4602
+  });
+  assert.equal(model.exportArtifact().training.continuityGroups,2);
+  assert.equal(model.exportArtifact().training.continuityExamples,16);
+});
+
 test("round-trips a private recurrent checkpoint and rejects corrupted weights",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:47});
   const artifact=JSON.parse(JSON.stringify(model.exportArtifact()));

@@ -7,9 +7,11 @@ export function augmentTrainingExamplesWithWeakEvidenceWindows(examples, options
   const windowChars = options.windowChars ?? 480;
   const stride = options.stride ?? 240;
   const maxWindowsPerExample = options.maxWindowsPerExample ?? 2;
+  const minimumWindowChars = options.minimumWindowChars ?? Math.min(160, windowChars);
   const signalDetector = options.signalDetector;
   if (!Number.isSafeInteger(windowChars) || windowChars < 64 ||
       !Number.isSafeInteger(stride) || stride < 1 || stride > windowChars ||
+      !Number.isSafeInteger(minimumWindowChars) || minimumWindowChars < 64 || minimumWindowChars > windowChars ||
       !Number.isSafeInteger(maxWindowsPerExample) || maxWindowsPerExample < 1 || maxWindowsPerExample > 8 ||
       typeof signalDetector !== "function") throw new RangeError("Configuración de ventanas de evidencia inválida.");
   const ids = new Set();
@@ -24,20 +26,34 @@ export function augmentTrainingExamplesWithWeakEvidenceWindows(examples, options
   let addedExamples = 0;
   for (const example of examples) {
     output.push(example);
-    if (example.provenance?.origin !== "project-original" ||
-        example.provenance?.split !== "train" ||
-        example.label !== "signal-present" ||
-        typeof example.text !== "string" ||
-        example.text.length <= windowChars) continue;
+    const eligibleProjectTrainingPositive =
+      example.provenance?.origin === "project-original" &&
+      example.provenance?.split === "train" &&
+      example.label === "signal-present" &&
+      typeof example.text === "string";
+    if (!eligibleProjectTrainingPositive || example.text.length <= minimumWindowChars) continue;
+    // A derived window is only auditable when its original work and source
+    // identities survive the augmentation. Never silently create anonymous
+    // training material that could later be counted as independent evidence.
+    const { workId, sourceId } = example.provenance;
+    if (typeof workId !== "string" || !workId.trim() ||
+        typeof sourceId !== "string" || !sourceId.trim()) {
+      throw new TypeError("Las ventanas requieren workId y sourceId de procedencia verificables.");
+    }
     const text = example.text;
-    const maxStart = text.length - windowChars;
+    // Short paragraphs were previously skipped entirely, so the intended
+    // train-only evidence augmentation produced zero windows on DATA-77.
+    // Keep the same source text and weak rule, but use bounded local windows
+    // for short positives rather than inventing labels or examples.
+    const activeWindowChars = text.length > windowChars ? windowChars : minimumWindowChars;
+    const maxStart = text.length - activeWindowChars;
     const starts = [];
-    for (let start = 0; start <= maxStart; start += stride) starts.push(start);
+    for (let start = 0; start <= maxStart; start += Math.min(stride, activeWindowChars)) starts.push(start);
     if (starts.at(-1) !== maxStart) starts.push(maxStart);
     const candidates = [];
     const seen = new Set();
     for (const start of starts) {
-      let end = start + windowChars;
+      let end = start + activeWindowChars;
       let safeStart = start;
       if (safeStart > 0 && safeStart < text.length) {
         const code = text.charCodeAt(safeStart);
@@ -79,7 +95,7 @@ export function augmentTrainingExamplesWithWeakEvidenceWindows(examples, options
     addedExamples,
     byTask: Object.freeze({ ...byTask }),
     policy: Object.freeze({
-      windowChars, stride, maxWindowsPerExample,
+      windowChars, minimumWindowChars, stride, maxWindowsPerExample,
       scope: "project-original-positive-train-only",
       normalization: "NFC",
       calibrationAndTestModified: false,

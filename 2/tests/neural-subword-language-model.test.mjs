@@ -313,7 +313,7 @@ test("DATA-30 limits the BPE training budget equally by base language and distri
 
 test("DATA-30 only requires source-family admission when family balancing is enabled", () => {
   const train = [
-    { language: "en", variant: "en-US", text: "A short archival account. ".repeat(20), split: "train", sourceId: "unclassified-fixture" }
+    { language: "en", variant: "en-US", text: "A short archival account. ".repeat(60), split: "train", sourceId: "unclassified-fixture" }
   ];
   const tokenizer = trainMultilingualSubwordTokenizer(train, {
     maxVocabulary: 300, maxMergeOperations: 4, minPairFrequency: 2

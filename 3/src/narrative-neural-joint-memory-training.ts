@@ -81,13 +81,93 @@ function nll(rows:readonly {probability:number;answer:boolean}[]):number{
   return rows.reduce((sum,row)=>sum-(row.answer?Math.log(Math.max(row.probability,1e-12)):
     Math.log(Math.max(1-row.probability,1e-12))),0)/rows.length;
 }
-function selectCalibrationThreshold(rows:readonly {probability:number;answer:boolean}[]):number{
+function memoryWorkIdentity(sourceId:string,workId:string):string{
+  return JSON.stringify([sourceId,workId]);
+}
+function splitCalibrationQueries<T extends {queryId:string;sourceId:string;workId:string;fragments:readonly {answer:boolean}[]}>(records:readonly T[]):Readonly<{
+  thresholdFit:readonly T[];promotionEvaluation:readonly T[];independent:boolean;method:string;
+  minimumQueriesPerClassPerFold:number;minimumWorksPerClassPerFold:number;
+  thresholdFitWorks:number;promotionEvaluationWorks:number;overlappingWorks:number
+}>{
+  // Query-level shuffling can put two queries from the same source work in both folds,
+  // overstating independent evidence. Keep each complete work in exactly one fold and
+  // require two distinct works per answerability class on both sides before promotion.
+  const minimumQueriesPerClassPerFold=2;
+  const minimumWorksPerClassPerFold=2;
+  const hash=(value:string):number=>{
+    let result=2166136261;
+    for(let index=0;index<value.length;index++)result=Math.imul(result^value.charCodeAt(index),16777619);
+    return result>>>0;
+  };
+  const workGroups=new Map<string,T[]>();
+  for(const record of records){
+    if(typeof record.sourceId!=="string"||!record.sourceId.trim()||
+      typeof record.workId!=="string"||!record.workId.trim())throw new TypeError("Cada consulta de calibración requiere sourceId y workId.");
+    const identity=memoryWorkIdentity(record.sourceId,record.workId);
+    const group=workGroups.get(identity)??[];
+    group.push(record);
+    workGroups.set(identity,group);
+  }
+  const groups=[...workGroups].map(([workIdentity,rows])=>({
+    workIdentity,rows,
+    positive:rows.filter(record=>record.fragments.some(fragment=>fragment.answer)).length,
+    negative:rows.filter(record=>!record.fragments.some(fragment=>fragment.answer)).length
+  })).sort((a,b)=>Math.max(b.positive,b.negative)-Math.max(a.positive,a.negative)||
+    hash(a.workIdentity)-hash(b.workIdentity)||(a.workIdentity<b.workIdentity?-1:a.workIdentity>b.workIdentity?1:0));
+  const totalPositive=records.filter(record=>record.fragments.some(fragment=>fragment.answer)).length;
+  const totalNegative=records.length-totalPositive;
+  type CalibrationFold={rows:T[];works:Set<string>;positiveWorks:Set<string>;negativeWorks:Set<string>;positive:number;negative:number};
+  const folds:[CalibrationFold,CalibrationFold]=[
+    {rows:[],works:new Set<string>(),positiveWorks:new Set<string>(),negativeWorks:new Set<string>(),positive:0,negative:0},
+    {rows:[],works:new Set<string>(),positiveWorks:new Set<string>(),negativeWorks:new Set<string>(),positive:0,negative:0}
+  ];
+  for(const group of groups){
+    // Balance independent work counts per class, not just query counts. A
+    // query-heavy work must never monopolize one fold or leak into the other.
+    const score=(fold:typeof folds[number])=>
+      (group.positive>0?fold.positiveWorks.size:0)+
+      (group.negative>0?fold.negativeWorks.size:0);
+    const left=score(folds[0]),right=score(folds[1]);
+    const target=left<right?folds[0]:right<left?folds[1]:
+      folds[0].rows.length<=folds[1].rows.length?folds[0]:folds[1];
+    target.rows.push(...group.rows);
+    target.works.add(group.workIdentity);
+    if(group.positive>0)target.positiveWorks.add(group.workIdentity);
+    if(group.negative>0)target.negativeWorks.add(group.workIdentity);
+    target.positive+=group.positive;
+    target.negative+=group.negative;
+  }
+  const worksForClass=(fold:typeof folds[number],positive:boolean)=>new Set(
+    fold.rows.filter(record=>record.fragments.some(fragment=>fragment.answer)===positive)
+      .map(record=>memoryWorkIdentity(record.sourceId,record.workId))
+  ).size;
+  const enough=folds.every(fold=>fold.positive>=minimumQueriesPerClassPerFold&&
+    fold.negative>=minimumQueriesPerClassPerFold&&
+    worksForClass(fold,true)>=minimumWorksPerClassPerFold&&
+    worksForClass(fold,false)>=minimumWorksPerClassPerFold);
+  const fit=folds[0];
+  const holdout=folds[1];
+  const overlappingWorks=[...fit.works].filter(workId=>holdout.works.has(workId)).length;
+  if(!enough||overlappingWorks>0)return Object.freeze({
+    thresholdFit:Object.freeze([...records]),promotionEvaluation:Object.freeze([]),independent:false,
+    method:overlappingWorks>0?"work-isolation-failed":"insufficient-independent-work-support-fail-closed",
+    minimumQueriesPerClassPerFold,minimumWorksPerClassPerFold,
+    thresholdFitWorks:workGroups.size,promotionEvaluationWorks:0,overlappingWorks
+  });
+  return Object.freeze({thresholdFit:Object.freeze(fit.rows),promotionEvaluation:Object.freeze(holdout.rows),
+    independent:true,method:"deterministic-work-hash-stratified-half-split-v3",
+    minimumQueriesPerClassPerFold,minimumWorksPerClassPerFold,
+    thresholdFitWorks:fit.works.size,promotionEvaluationWorks:holdout.works.size,overlappingWorks});
+}
+export function selectCalibrationThreshold(
+  rows:readonly {probability:number;answer:boolean}[],
+  baselineRows?:readonly {probability:number;answer:boolean}[],
+  baselineThreshold=0.5
+):number{
   if(rows.length===0||!rows.some(x=>x.answer)||!rows.some(x=>!x.answer))return 0.5;
-  const thresholds=[...new Set([0,0.5,1,...rows.map(x=>x.probability)])].sort((a,b)=>a-b);
-  let best=0.5,bestScore=-1;
-  for(const threshold of thresholds){
+  const scoreAt=(observations:readonly {probability:number;answer:boolean}[],threshold:number)=>{
     let tp=0,fp=0,tn=0,fn=0;
-    for(const row of rows){
+    for(const row of observations){
       const predicted=row.probability>=threshold;
       if(row.answer&&predicted)tp++;
       else if(row.answer)fn++;
@@ -96,17 +176,54 @@ function selectCalibrationThreshold(rows:readonly {probability:number;answer:boo
     }
     const precision=tp+fp?tp/(tp+fp):0,recall=tp+fn?tp/(tp+fn):0;
     const negativePrecision=tn+fn?tn/(tn+fn):0,negativeRecall=tn+fp?tn/(tn+fp):0;
+    const accuracy=(tp+tn)/observations.length;
     const betaSquared=4;
     const positiveF2=betaSquared*precision+recall?(1+betaSquared)*precision*recall/(betaSquared*precision+recall):0;
     const negativeF1=negativePrecision+negativeRecall?2*negativePrecision*negativeRecall/(negativePrecision+negativeRecall):0;
-    // Evidence recall is more costly to miss than an extra candidate review.
-    const score=(positiveF2+negativeF1)/2;
-    if(score>bestScore+1e-12||(Math.abs(score-bestScore)<=1e-12&&Math.abs(threshold-0.5)<Math.abs(best-0.5))){
-      best=threshold;bestScore=score;
+    return {score:(positiveF2+negativeF1)/2,accuracy,positiveRecall:recall,negativeRecall};
+  };
+  const baseline=baselineRows?.length
+    ?scoreAt(baselineRows,baselineThreshold):undefined;
+  const thresholds=[...new Set([0,0.5,1,...rows.map(x=>x.probability)])].sort((a,b)=>a-b);
+  let best=baselineThreshold,bestScore=-1,foundNonRegressingThreshold=false;
+  for(const threshold of thresholds){
+    const candidate=scoreAt(rows,threshold);
+    // Threshold fitting must preserve both answerable recall and no-answer
+    // recall, as well as aggregate accuracy. Compare only on the threshold-fit
+    // fold; the independent calibration promotion fold remains untouched.
+    if(baseline&&(candidate.accuracy+1e-12<baseline.accuracy||
+      candidate.positiveRecall+1e-12<baseline.positiveRecall||
+      candidate.negativeRecall+1e-12<baseline.negativeRecall))continue;
+    if(candidate.score>bestScore+1e-12||
+      (Math.abs(candidate.score-bestScore)<=1e-12&&Math.abs(threshold-0.5)<Math.abs(best-0.5))){
+      best=threshold;bestScore=candidate.score;foundNonRegressingThreshold=true;
     }
   }
-  return best;
+  // If no candidate threshold preserves all baseline guardrails on the fit
+  // fold, retain the baseline decision threshold rather than over-promote
+  // either answerability or abstention. The independent promotion gate still decides acceptance.
+  return baseline&&!foundNonRegressingThreshold?baselineThreshold:best;
 }
+
+export interface NarrativeMemoryRetrievalMetrics {
+  readonly queryAccuracy:number; readonly balancedAccuracy:number; readonly answerableRecall:number;
+  readonly answerableTop1Accuracy:number; readonly meanReciprocalRank:number; readonly noAnswerRecall:number;
+}
+/** Calibration-only promotion gate; held-out test metrics are never consulted. */
+export function assessNarrativeMemoryCandidatePromotion(
+  baseline:NarrativeMemoryRetrievalMetrics,candidate:NarrativeMemoryRetrievalMetrics,tolerance=1e-9
+):Readonly<{passed:boolean;source:"calibration-only";checks:Readonly<Record<keyof NarrativeMemoryRetrievalMetrics,boolean>>;reasons:readonly string[]}> {
+  invariant(Number.isFinite(tolerance)&&tolerance>=0&&tolerance<=0.01,
+    "La tolerancia de promoción debe estar entre 0 y 0.01.");
+  const keys=["queryAccuracy","balancedAccuracy","answerableRecall","answerableTop1Accuracy","meanReciprocalRank","noAnswerRecall"] as const;
+  for(const key of keys) invariant(Number.isFinite(baseline[key])&&baseline[key]>=0&&baseline[key]<=1&&
+    Number.isFinite(candidate[key])&&candidate[key]>=0&&candidate[key]<=1,
+    "Las métricas de promoción deben estar normalizadas entre 0 y 1: "+key+".");
+  const checks=Object.freeze(Object.fromEntries(keys.map(key=>[key,candidate[key]+tolerance>=baseline[key]])) as Record<keyof NarrativeMemoryRetrievalMetrics,boolean>);
+  const reasons=keys.filter(key=>!checks[key]).map(key=>"La métrica "+key+" retrocede frente al baseline en calibration.");
+  return Object.freeze({passed:reasons.length===0,source:"calibration-only" as const,checks,reasons:Object.freeze(reasons)});
+}
+
 export type NarrativeNeuralMemoryEncoderArtifact=ReturnType<NarrativeNeuralSequenceEngine["exportArtifact"]>;
 export function loadNarrativeNeuralJointMemory(
   encoderArtifact:NarrativeNeuralMemoryEncoderArtifact,
@@ -155,9 +272,10 @@ export function trainNarrativeNeuralJointMemory(
     invariant(Array.isArray(allowedVariants)&&allowedVariants.includes(record.variant),
       "La consulta de memoria debe usar una pareja exacta idioma/variante del catálogo 30/97.");
     invariant(!queryIds.has(record.queryId),"ID de consulta duplicado.");queryIds.add(record.queryId);
-    const previous=workSplits.get(record.workId);
-    invariant(!previous||previous===record.split,"Fuga de obra train/calibration: "+record.workId);
-    workSplits.set(record.workId,record.split);
+    const workIdentity=memoryWorkIdentity(record.sourceId,record.workId);
+    const previous=workSplits.get(workIdentity);
+    invariant(!previous||previous===record.split,"Fuga de obra train/calibration: "+workIdentity);
+    workSplits.set(workIdentity,record.split);
     invariant(record.continuityId===record.workId,"La continuidad debe coincidir con la identidad de obra.");
     invariant(record.origin!==("external-corpus" as NarrativeNeuralJointMemoryRecord["origin"]),
       "El corpus externo está prohibido para entrenamiento y evaluación neuronal del Área 3.");
@@ -192,9 +310,10 @@ export function trainNarrativeNeuralJointMemory(
       const sourceSplit=fragment.sourceSplit??record.split;
       invariant(sourceWorkId!==record.workId||fragment.sequenceIndex<record.query.sequenceIndex,
         "Los fragmentos de la misma obra deben ser anteriores a la consulta.");
-      const knownSourceSplit=workSplits.get(sourceWorkId);
-      invariant(!knownSourceSplit||knownSourceSplit===sourceSplit,"Fuga de obra en fragmento candidato: "+sourceWorkId);
-      workSplits.set(sourceWorkId,sourceSplit);
+      const sourceIdentity=memoryWorkIdentity(record.sourceId,sourceWorkId);
+      const knownSourceSplit=workSplits.get(sourceIdentity);
+      invariant(!knownSourceSplit||knownSourceSplit===sourceSplit,"Fuga de obra en fragmento candidato: "+sourceIdentity);
+      workSplits.set(sourceIdentity,sourceSplit);
       if(fragment.answer)invariant(sourceWorkId===record.workId,"La evidencia positiva debe proceder de la misma obra que la consulta.");
     }
   }
@@ -219,19 +338,43 @@ export function trainNarrativeNeuralJointMemory(
     const logit=trained.retrievalHead.weights.reduce((sum,weight,index)=>sum+weight*state.hiddenState[index]!,trained.retrievalHead.bias);
     return 1/(1+Math.exp(-Math.max(-40,Math.min(40,logit))));
   };
-  const calibrationQueryRows=calibration.map(record=>{
+  const calibrationPartition=splitCalibrationQueries(calibration);
+  const thresholdFitRecords=calibrationPartition.thresholdFit;
+  const promotionEvaluationRecords=calibrationPartition.promotionEvaluation;
+  const calibrationQueryRows=thresholdFitRecords.map(record=>{
     const probabilities=record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>scoreWithUpdatedEncoder(record,fragment));
     return {probability:Math.max(...probabilities),answer:record.fragments.some((fragment:NarrativeNeuralMemoryFragment)=>fragment.answer)};
   });
-  const baselineCalibrationQueryRows=calibration.map(record=>{
+  const baselineCalibrationQueryRows=thresholdFitRecords.map(record=>{
     const probabilities=record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>
       positiveProbability(baseEncoder,pairText(fragment.text,record.query.text),record.language,record.variant));
     return {probability:Math.max(...probabilities),answer:record.fragments.some((fragment:NarrativeNeuralMemoryFragment)=>fragment.answer)};
   });
-  // No-answer is a query-level decision: calibrate on each query's best candidate,
-  // not on individual candidate pairs, otherwise two-candidate queries skew recall.
-  const finalNoAnswerThreshold=selectCalibrationThreshold(calibrationQueryRows);
+  // Experimental diagnostic: a strong ranking can coexist with poor absolute
+  // answerability calibration. Measure top-1 minus top-2 score on the same
+  // work-disjoint calibration folds without changing runtime decisions.
+  const marginRows=(source:NarrativeNeuralSequenceEngine,final:boolean,queryRecords:readonly NarrativeNeuralJointMemoryRecord[]) =>
+    queryRecords.map(record=>{
+      const probabilities=record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>{
+        if(final)return scoreWithUpdatedEncoder(record,fragment);
+        return positiveProbability(source,pairText(fragment.text,record.query.text),record.language,record.variant);
+      }).sort((a,b)=>b-a);
+      return {probability:probabilities[0]!-(probabilities[1]??0),
+        answer:record.fragments.some((fragment:NarrativeNeuralMemoryFragment)=>fragment.answer)};
+    });
+  const baselineMarginFitRows=marginRows(baseEncoder,false,thresholdFitRecords);
+  const candidateMarginFitRows=marginRows(encoder,true,thresholdFitRecords);
+  const baselineMarginThreshold=selectCalibrationThreshold(baselineMarginFitRows);
+  const candidateMarginThreshold=selectCalibrationThreshold(
+    candidateMarginFitRows,baselineMarginFitRows,baselineMarginThreshold
+  );
+  // Fit both thresholds only on the calibration fit fold. A disjoint, class-stratified
+  // query fold screens promotion; tiny calibration sets fail closed instead of reusing
+  // the threshold-fit observations as if they were independent evidence.
   const baselineNoAnswerThreshold=selectCalibrationThreshold(baselineCalibrationQueryRows);
+  const finalNoAnswerThreshold=selectCalibrationThreshold(
+    calibrationQueryRows,baselineCalibrationQueryRows,baselineNoAnswerThreshold
+  );
   const retrievalArtifact:NarrativeNeuralJointMemoryArtifact=Object.freeze({
     format:"comprension30-joint-narrative-memory",encoderModelVersion:encoder.encoderModelVersion,
     weights:Object.freeze([...trained.retrievalHead.weights]),bias:trained.retrievalHead.bias,
@@ -250,7 +393,7 @@ export function trainNarrativeNeuralJointMemory(
   })));
   const finalLoss=nll(testRows),baselineLoss=nll(baselineRows);
   const evaluateQueries=(source:NarrativeNeuralSequenceEngine,final:boolean,threshold:number,
-    queryRecords:readonly NarrativeNeuralJointMemoryRecord[]=test)=>{
+    queryRecords:readonly NarrativeNeuralJointMemoryRecord[]=test,decisionSignal:"absolute-score"|"top1-margin"="absolute-score")=>{
     let correct=0,answerableTotal=0,answerableFound=0,noAnswerTotal=0,noAnswerCorrect=0;
     let answerableTop1Correct=0,reciprocalRankSum=0;
     for(const record of queryRecords){
@@ -266,7 +409,9 @@ export function trainNarrativeNeuralJointMemory(
       }).sort((a:{id:string;probability:number;answer:boolean},b:{id:string;probability:number;answer:boolean})=>
         b.probability-a.probability||(a.id<b.id?-1:a.id>b.id?1:0));
       const gold=ranked.find((item:{id:string;probability:number;answer:boolean})=>item.answer);
-      const predicted=ranked[0]!.probability>=threshold;
+      const decisionScore=decisionSignal==="top1-margin"
+        ?ranked[0]!.probability-(ranked[1]?.probability??0):ranked[0]!.probability;
+      const predicted=decisionScore>=threshold;
       if(gold){
         answerableTotal++;
         const rank=ranked.findIndex(item=>item.id===gold.id)+1;
@@ -287,10 +432,28 @@ export function trainNarrativeNeuralJointMemory(
   };
   const finalQueryMetrics=evaluateQueries(encoder,true,finalNoAnswerThreshold);
   const baselineQueryMetrics=evaluateQueries(baseEncoder,false,baselineNoAnswerThreshold);
-  // Calibration metrics are explicitly marked in-sample: these same queries
-  // selected the thresholds and must never be presented as independent gold.
-  const finalCalibrationMetrics=evaluateQueries(encoder,true,finalNoAnswerThreshold,calibration);
-  const baselineCalibrationMetrics=evaluateQueries(baseEncoder,false,baselineNoAnswerThreshold,calibration);
+  // Promotion is screened only on calibration queries not used to fit either threshold.
+  // If support is too small for a two-class split, retain descriptive in-sample metrics
+  // but block promotion explicitly.
+  const promotionRecords=calibrationPartition.independent?promotionEvaluationRecords:calibration;
+  const finalCalibrationMetrics=evaluateQueries(encoder,true,finalNoAnswerThreshold,promotionRecords);
+  const baselineCalibrationMetrics=evaluateQueries(baseEncoder,false,baselineNoAnswerThreshold,promotionRecords);
+  const finalMarginTestMetrics=evaluateQueries(encoder,true,candidateMarginThreshold,test,"top1-margin");
+  const baselineMarginTestMetrics=evaluateQueries(baseEncoder,false,baselineMarginThreshold,test,"top1-margin");
+  const finalMarginCalibrationMetrics=evaluateQueries(encoder,true,candidateMarginThreshold,promotionRecords,"top1-margin");
+  const baselineMarginCalibrationMetrics=evaluateQueries(baseEncoder,false,baselineMarginThreshold,promotionRecords,"top1-margin");
+  const marginCandidatePromotion=calibrationPartition.independent
+    ?assessNarrativeMemoryCandidatePromotion(baselineMarginCalibrationMetrics,finalMarginCalibrationMetrics)
+    :Object.freeze({passed:false,source:"calibration-only" as const,
+      checks:Object.freeze({queryAccuracy:false,balancedAccuracy:false,answerableRecall:false,
+        answerableTop1Accuracy:false,meanReciprocalRank:false,noAnswerRecall:false}),
+      reasons:Object.freeze(["Calibración insuficiente para evaluar independientemente el margen top-1; diagnóstico no promocionable."])});
+  const candidatePromotion=calibrationPartition.independent
+    ?assessNarrativeMemoryCandidatePromotion(baselineCalibrationMetrics,finalCalibrationMetrics)
+    :Object.freeze({passed:false,source:"calibration-only" as const,
+      checks:Object.freeze({queryAccuracy:false,balancedAccuracy:false,answerableRecall:false,
+        answerableTop1Accuracy:false,meanReciprocalRank:false,noAnswerRecall:false}),
+      reasons:Object.freeze(["Calibración insuficiente para separar ajuste de umbral y evaluación independiente de promoción; candidato bloqueado."])});
   const report=Object.freeze({
     status:"joint-retrieval-to-encoder-bptt-completed",goldEvaluation:false,productionEligible:false,
     labelQuality,
@@ -304,9 +467,41 @@ export function trainNarrativeNeuralJointMemory(
       gradientClippedSteps:trained.report.gradientClippedSteps,meanGradientNorm:trained.report.meanGradientNorm,
       maximumGradientNorm:trained.report.maximumGradientNorm}),
     baselineNoAnswerThreshold,finalNoAnswerThreshold:retrievalArtifact.noAnswerThreshold,
-    calibrationThresholdFit:true,calibrationMetricsAreInSample:true,
-    baselineCalibration:Object.freeze({queries:calibration.length,...baselineCalibrationMetrics,labelQuality,goldEvaluation:false}),
-    calibration:Object.freeze({queries:calibration.length,...finalCalibrationMetrics,labelQuality,goldEvaluation:false}),
+    calibrationThresholdFit:true,calibrationThresholdFitQueries:thresholdFitRecords.length,
+    calibrationPromotionQueries:calibrationPartition.independent?promotionEvaluationRecords.length:0,
+    calibrationPromotionIndependent:calibrationPartition.independent,
+    calibrationThresholdFitWorks:calibrationPartition.thresholdFitWorks,
+    calibrationPromotionWorks:calibrationPartition.promotionEvaluationWorks,
+    calibrationWorkOverlap:calibrationPartition.overlappingWorks,
+    calibrationPartitionMethod:calibrationPartition.method,
+    calibrationMinimumQueriesPerClassPerFold:calibrationPartition.minimumQueriesPerClassPerFold??2,
+    calibrationMinimumWorksPerClassPerFold:calibrationPartition.minimumWorksPerClassPerFold??2,
+    calibrationMetricsAreInSample:!calibrationPartition.independent,
+    candidatePromotion,
+    marginAblation:Object.freeze({
+      signal:"top1-minus-top2-score",
+      selectionSplit:"calibration-threshold-fit-only",
+      testUsedForSelection:false,
+      thresholdFitQueries:thresholdFitRecords.length,
+      promotionQueries:calibrationPartition.independent?promotionEvaluationRecords.length:0,
+      promotionIndependent:calibrationPartition.independent,
+      baselineThreshold:baselineMarginThreshold,
+      candidateThreshold:candidateMarginThreshold,
+      baselineCalibration:Object.freeze({queries:promotionRecords.length,...baselineMarginCalibrationMetrics,labelQuality,goldEvaluation:false}),
+      candidateCalibration:Object.freeze({queries:promotionRecords.length,...finalMarginCalibrationMetrics,labelQuality,goldEvaluation:false}),
+      promotion:marginCandidatePromotion,
+      baselineTest:Object.freeze({queries:test.length,...baselineMarginTestMetrics,labelQuality,goldEvaluation:false}),
+      candidateTest:Object.freeze({queries:test.length,...finalMarginTestMetrics,labelQuality,goldEvaluation:false}),
+      pairedTestDelta:Object.freeze({
+        queryAccuracy:finalMarginTestMetrics.queryAccuracy-baselineMarginTestMetrics.queryAccuracy,
+        balancedAccuracy:finalMarginTestMetrics.balancedAccuracy-baselineMarginTestMetrics.balancedAccuracy,
+        answerableRecall:finalMarginTestMetrics.answerableRecall-baselineMarginTestMetrics.answerableRecall,
+        noAnswerRecall:finalMarginTestMetrics.noAnswerRecall-baselineMarginTestMetrics.noAnswerRecall
+      }),
+      runtimeBehaviorChanged:false
+    }),
+    baselineCalibration:Object.freeze({queries:promotionRecords.length,...baselineCalibrationMetrics,labelQuality,goldEvaluation:false}),
+    calibration:Object.freeze({queries:promotionRecords.length,...finalCalibrationMetrics,labelQuality,goldEvaluation:false}),
     baselineTest:Object.freeze({queries:test.length,negativeLogLikelihood:baselineLoss,...baselineQueryMetrics,labelQuality,goldEvaluation:false}),
     test:Object.freeze({queries:test.length,negativeLogLikelihood:finalLoss,...finalQueryMetrics,labelQuality,goldEvaluation:false}),
     pairedTestDelta:Object.freeze({

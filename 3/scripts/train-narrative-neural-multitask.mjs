@@ -3,7 +3,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS, NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/narrative-neural-sequence-engine.js";
 import { scoreNarrativeNeuralCalibration, compareNarrativeNeuralCalibrationScores } from "../dist/narrative-neural-calibration-scoring.js";
-import { diagnoseNarrativeNeuralTask } from "../dist/narrative-neural-task-diagnostics.js";
+import { diagnoseNarrativeNeuralTask, summarizeNarrativeNeuralWorkSupport } from "../dist/narrative-neural-task-diagnostics.js";
 import { annotateArea2OriginalWriting, rebalanceArea2OriginalWritingSplits } from "../dist/narrative-neural-corpus-supervision.js";
 import { hasNarrativeWeakSignal } from "../dist/narrative-neural-corpus-supervision.js";
 import { augmentTrainingExamplesWithWeakEvidenceWindows } from "./narrative-neural-weak-evidence-windows.mjs";
@@ -42,15 +42,16 @@ const training=examples.filter(x=>x.provenance.split==="train");
 const calibration=examples.filter(x=>x.provenance.split==="calibration");
 const evaluation=examples.filter(x=>x.provenance.split==="test");
 const tasks=["character","memory","event","dialogue","reference","temporal","causal","coherence"];
-const weakEvidenceAugmentation=augmentTrainingExamplesWithWeakEvidenceWindows(training,{windowChars:480,stride:240,maxWindowsPerExample:2,signalDetector:hasNarrativeWeakSignal});
+const weakEvidenceAugmentation=augmentTrainingExamplesWithWeakEvidenceWindows(training,{windowChars:480,minimumWindowChars:96,stride:240,maxWindowsPerExample:2,signalDetector:hasNarrativeWeakSignal});
 const trainingForModel=weakEvidenceAugmentation.examples;
 const sumCounts = counts => Object.values(counts).reduce((sum,count)=>sum+count,0);
 if (trainingForModel.length !== training.length + weakEvidenceAugmentation.addedExamples) {
   throw new Error("El total de ejemplos fuente + ventanas de evidencia no coincide con el paquete de entrenamiento.");
 }
-const trainingWorks=new Set(training.map(x=>x.provenance.workId));
-const calibrationWorks=new Set(calibration.map(x=>x.provenance.workId));
-const evaluationWorks=new Set(evaluation.map(x=>x.provenance.workId));
+const workIdentity=x=>JSON.stringify([x.provenance.sourceId,x.provenance.workId,x.provenance.release]);
+const trainingWorks=new Set(training.map(workIdentity));
+const calibrationWorks=new Set(calibration.map(workIdentity));
+const evaluationWorks=new Set(evaluation.map(workIdentity));
 if(training.length===0||calibration.length===0||evaluation.length===0)throw new Error("Las tres particiones deben contener ejemplos.");
 for(const work of calibrationWorks)if(trainingWorks.has(work))throw new Error("Fuga train/calibration por obra: "+work);
 for(const work of evaluationWorks)if(trainingWorks.has(work)||calibrationWorks.has(work))throw new Error("Fuga train/test o calibration/test por obra: "+work);
@@ -254,10 +255,13 @@ const memoryTrainingConfig=Object.freeze({
   epochs:8,retrievalLearningRate:0.005,encoderLearningRate:0.0003,gradientClipNorm:5,bpttTokens:256,seed:301214,
   labelSource:"project-original-weak-lexical-anchor",
   queryUnit:"ordered-paragraph-or-dialogue-turn",
-  thresholdCalibration:"query-level-positive-f2-negative-f1",
+  thresholdCalibration:"work-disjoint-fit-preserves-answerable-recall-no-answer-recall-and-accuracy;positive-f2-negative-f1",
+  calibrationPartitionStrategy:"deterministic-work-hash-stratified-half-split-v3",
+  calibrationMinimumQueriesPerClassPerFold:2,
+  promotionEvaluation:"independent-calibration-holdout-only;fail-closed-on-insufficient-support",
   candidatePolicy:"positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant",
   trainingSplitOnly:true,
-  calibrationUsedOnlyForThreshold:true,testUsedForGradientUpdates:false
+  testUsedForGradientUpdates:false
 });
 let memoryTraining=null;
 if(memoryTrainRecords.length>=2&&memoryTrainingPositiveQueries>0&&
@@ -300,7 +304,17 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
   baselineNoAnswerThreshold:memoryTraining.report.baselineNoAnswerThreshold,
   noAnswerThreshold:memoryRetrievalArtifact.noAnswerThreshold,
   calibrationThresholdFit:memoryTraining.report.calibrationThresholdFit,
+  calibrationThresholdFitQueries:memoryTraining.report.calibrationThresholdFitQueries,
+  calibrationPromotionQueries:memoryTraining.report.calibrationPromotionQueries,
+  calibrationPromotionIndependent:memoryTraining.report.calibrationPromotionIndependent,
+  calibrationThresholdFitWorks:memoryTraining.report.calibrationThresholdFitWorks,
+  calibrationPromotionWorks:memoryTraining.report.calibrationPromotionWorks,
+  calibrationWorkOverlap:memoryTraining.report.calibrationWorkOverlap,
+  calibrationPartitionMethod:memoryTraining.report.calibrationPartitionMethod,
+  calibrationMinimumQueriesPerClassPerFold:memoryTraining.report.calibrationMinimumQueriesPerClassPerFold,
+  calibrationMinimumWorksPerClassPerFold:memoryTraining.report.calibrationMinimumWorksPerClassPerFold,
   calibrationMetricsAreInSample:memoryTraining.report.calibrationMetricsAreInSample,
+  candidatePromotion:memoryTraining.report.candidatePromotion,
   baselineCalibration:memoryTraining.report.baselineCalibration,
   calibration:memoryTraining.report.calibration,
   baselineTest:memoryTraining.report.baselineTest,
@@ -414,7 +428,7 @@ const report={
   sourceRelease:externalExamples.length?"DATA-77-1940 + external-manifest-pinned":"DATA-77-1940",
   externalExamples:externalExamples.length,
   externalSourceCount:new Set(externalExamples.map(x=>x.provenance.sourceId)).size,
-  externalWorkCount:new Set(externalExamples.map(x=>x.provenance.workId)).size,
+  externalWorkCount:new Set(externalExamples.map(workIdentity)).size,
   externalAnnotationCounts:externalExamples.reduce((counts,x)=>{const status=x.annotationProvenance.status;counts[status]=(counts[status]??0)+1;return counts;},{}),
   externalExamplesByTask:externalExamples.reduce((counts,x)=>{counts[x.task]=(counts[x.task]??0)+1;return counts;},{}),
   externalTrainingExamplesByTaskAndLabel:externalTrainingLabelCounts,
@@ -446,7 +460,7 @@ const report={
     interpretation:"Coverage is counted only from admitted external examples with exact catalog language/variant pairs; project-original DATA-77 coverage is reported separately."
   },
   externalEvaluationExamples:externalExamples.filter(x=>x.provenance.split==="test").length,
-  externalSourceManifests:[...new Map(externalExamples.map(x=>[JSON.stringify([x.provenance.sourceId,x.provenance.workId]),{
+  externalSourceManifests:[...new Map(externalExamples.map(x=>[JSON.stringify([x.provenance.sourceId,x.provenance.workId,x.provenance.release]),{
     sourceId:x.provenance.sourceId,workId:x.provenance.workId,provider:x.rightsManifest.provider,
     title:x.rightsManifest.title,authorOrRightsholder:x.rightsManifest.authorOrRightsholder,
     sourceUrl:x.rightsManifest.sourceUrl,release:x.rightsManifest.release,
@@ -457,13 +471,20 @@ const report={
   }])).values()],
   externalAdmissionReport,
   documentsRead:docs.length,originalPartitionCounts,trainingSplitStrategy:"variant-and-weak-positive-stratified-development-validation-v3; train-only original-text weak-evidence windows; test remains document-level and unchanged",
-  trainingDocuments:new Set(trainingForModel.map(x=>x.provenance.workId)).size,calibrationDocuments:new Set(calibration.map(x=>x.provenance.workId)).size,
-  evaluationDocuments:new Set(evaluation.map(x=>x.provenance.workId)).size,
+  trainingDocuments:new Set(trainingForModel.map(workIdentity)).size,calibrationDocuments:new Set(calibration.map(workIdentity)).size,
+  evaluationDocuments:new Set(evaluation.map(workIdentity)).size,
   trainingExamples:trainingForModel.length,trainingExamplesOriginal:training.length,weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,modelConsumedTrainingExamples:model.training.examplesSeen,augmentedLabelExampleCount,weakEvidenceWindowsByTask:weakEvidenceAugmentation.byTask,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
   calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
   trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateCount:candidates.length,candidateEpochs:candidates.map(candidate=>candidate.config.epochs),candidateContextSamplingProfiles:candidates.map(candidate=>candidate.config.priorContextSamplingStrategy),contextSamplingAblation:"recent-tail-v1-vs-global-plus-recent-v2-only-when-prior-context-is-truncated",windowPolicy:"preserve-current-paragraph-where-possible-and-reserve-up-to-one-third-of-content-window-for-prior-context"},
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,
   positiveClassSupportByTask,positiveClassSupportByTaskLanguageVariant,calibrationPositiveSupportReadyByTask,calibrationMinimumPositiveSupport:5,
+  // Report independent source works separately from example counts; augmented
+  // windows can increase examples but never increase the number of works.
+  independentWorkSupportBySplit:{
+    training:summarizeNarrativeNeuralWorkSupport(trainingForModel),
+    calibration:summarizeNarrativeNeuralWorkSupport(calibrationSupported),
+    evaluation:summarizeNarrativeNeuralWorkSupport(evaluationSupported)
+  },
   calibrationDiscriminationByTask,evaluationDiscriminationByTask,
   taskDiagnosticReadiness:Object.fromEntries(tasks.map(task=>[task,diagnoseNarrativeNeuralTask(evaluationDiscriminationByTask[task])])),
   trainingLoss:model.training.finalTrainingLoss,

@@ -24,10 +24,13 @@ export type {
 
 export {
   NarrativeNeuralJointMemoryRetriever,
+  assessNarrativeMemoryCandidatePromotion,
+  selectCalibrationThreshold,
   loadNarrativeNeuralJointMemory,
   trainNarrativeNeuralJointMemory
 } from "./narrative-neural-joint-memory-training.js";
 export type {
+  NarrativeMemoryRetrievalMetrics,
   NarrativeNeuralJointMemoryArtifact,
   NarrativeNeuralJointMemoryConfig,
   NarrativeNeuralJointMemoryRecord,

@@ -86,3 +86,27 @@ Commits:
 
 La suite de CI debe confirmar la regresión de entrenamiento y la compatibilidad
 de checkpoints antes de considerar validada esta tanda.
+
+
+## Cuarta tanda: recibo de entrenamiento y reanudación (16-12-2026)
+
+El ejecutor principal `runData30NeuralTraining` ahora valida que el Transformer
+produzca una medición de norma y un recuento de pasos recortados por cada época
+completada. El recibo JSON publica explícitamente:
+
+- `gradientClipping.maximumNorm`;
+- `gradientClipping.gradientNormByEpoch` (media y máximo);
+- `gradientClipping.clippedStepsByEpoch`;
+- `gradientClipping.totalClippedSteps`.
+
+Se añadieron aserciones de integración que comprueban la consistencia del
+resumen y que, al reabrir el mismo directorio privado de artefactos, las series
+de telemetría se conservan idénticas después de reanudar los checkpoints. Así
+el informe de entrenamiento permite distinguir entre clipping configurado y
+clipping efectivamente aplicado.
+
+Commits:
+- `ae38dea0706d44fe568a2bda267524df40267027` — validación y publicación de la telemetría en el recibo del motor DATA-30.
+- `cba570845acbf229e5b3496c300c5e7197ba6db0` — pruebas de recibo y persistencia de telemetría al reanudar.
+
+Validación CI de la tanda completa: pendiente al redactar esta nota.

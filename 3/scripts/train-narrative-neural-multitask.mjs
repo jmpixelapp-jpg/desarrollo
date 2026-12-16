@@ -267,20 +267,29 @@ const memoryTrainingTargetUnanswerableQueries=5;
 const memoryTrainingBpttTokens=16;
 const memoryTrainingEpochs=1;
 const selectRoundRobinByVariant=(records,count)=>{
-  const groups=new Map();
+  // First distribute one query per base language, then rotate through additional
+  // exact variants within each language. This avoids lexical ordering starving
+  // later languages when the budget cannot cover all 97 variants.
+  const languages=new Map();
   for(const record of records){
-    const key=record.language+"/"+record.variant;
-    const group=groups.get(key)??[];
-    group.push(record);groups.set(key,group);
+    const variants=languages.get(record.language)??new Map();
+    const group=variants.get(record.variant)??[];
+    group.push(record);variants.set(record.variant,group);languages.set(record.language,variants);
   }
-  for(const group of groups.values())group.sort((a,b)=>a.queryId.localeCompare(b.queryId));
-  const keys=[...groups.keys()].sort();
+  for(const variants of languages.values())for(const group of variants.values())
+    group.sort((a,b)=>a.queryId.localeCompare(b.queryId));
+  const languageKeys=[...languages.keys()].sort();
   const selected=[];
   while(selected.length<count){
     let progressed=false;
-    for(const key of keys){
-      const record=groups.get(key)?.shift();
-      if(record){selected.push(record);progressed=true;if(selected.length===count)break;}
+    for(const language of languageKeys){
+      const variants=languages.get(language);
+      const variantKey=[...variants.keys()].sort().find(key=>variants.get(key).length>0);
+      if(variantKey!==undefined){
+        selected.push(variants.get(variantKey).shift());
+        progressed=true;
+        if(selected.length===count)break;
+      }
     }
     if(!progressed)break;
   }
@@ -311,6 +320,7 @@ const memoryTrainingRecords=memoryDataset.records.map(record=>
   record.split==="train"?undefined:record).filter(Boolean).concat(selectedMemoryTrainingRecords);
 const memorySelectedPairExamples=selectedMemoryTrainingRecords.reduce((sum,record)=>sum+record.fragments.length,0);
 if(memorySelectedPairExamples!==90||
+   new Set(sampledAnswerableRecords.map(record=>record.language)).size!==30||
    selectedMemoryTrainingRecords.filter(record=>record.answerable).length!==40||
    selectedMemoryTrainingRecords.filter(record=>!record.answerable).length!==5||
    selectedMemoryTrainingRecords.some(record=>record.fragments.length!==2)){

@@ -34,6 +34,11 @@ test("external sources remain train-only and held-out evaluation uses owned data
   assert.match(runner, /externalExamplesUsed: 0/u);
   assert.match(runner, /comprehensionProven: false/u);
   assert.match(runner, /productionEligible: false/u);
+  assert.match(runner, /testSplitFingerprint: sha256\(JSON\.stringify\(ownedTest\.map/u);
+  assert.match(runner, /method: "sha256 of sorted held-out document IDs, exact locale tags and normalized text hashes"/u);
+  assert.match(runner, /externalTrainingData: \{/u);
+  assert.match(runner, /testByLanguage: byLanguage/u);
+  assert.match(runner, /testByVariant: byVariant/u);
 });
 
 test("Wikisource entrypoint invokes only the native DATA-30 subword trainer", () => {

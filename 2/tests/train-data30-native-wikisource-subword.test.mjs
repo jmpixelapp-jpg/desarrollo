@@ -15,7 +15,7 @@ test("source acquisition receipt distinguishes admitted feeds from skipped feeds
     warning: null
   });
   assert.deepEqual(admitted, {
-    status: "admitted-and-used-for-training", preparedDocuments: 1, warning: null
+    status: "admitted-for-training", preparedDocuments: 1, warning: null
   });
   assert.equal(Object.isFrozen(admitted), true);
 

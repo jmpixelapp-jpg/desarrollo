@@ -195,3 +195,14 @@ La primera ejecución de CI del test con salida real del optimizador Transformer
 - Fallo observado en CI: test «receipt integrity validates counters emitted by a real BPE Transformer optimizer run»; error «sourceId externo sin admisión explícita para entrenamiento: owned».
 - Corrección enviada a la misma rama de PR #915: `5fc28f6bcccb03bc7aa4bd3ac7e048c9852390a1`.
 - La corrección queda pendiente de nueva ejecución CI sobre el HEAD actualizado. No se declara aprobada ni se fusiona hasta verificarla.
+
+
+## Integridad de recibos de familia de fuente BPE — 2026-12-16
+
+Se amplió la comprobación del recibo de consumo para validar también los contadores que emite el Transformer cuando se activa el balanceo por familias de procedencia. Antes se conciliaban las muestras totales, por fuente, por locale y por pareja locale/fuente; ahora, si el modelo incluye los campos de familia, se exige que estén ambos y que sus sumas coincidan con las fuentes y parejas reales, clasificadas mediante la misma política de procedencia del motor.
+
+- Nuevos controles: `samplesBySourceFamily` y `samplesByLocaleAndSourceFamily`.
+- Rechaza recibos incompletos y totales manipulados o incongruentes.
+- Añadidas pruebas negativas sobre el resultado real del optimizador Transformer BPE.
+- Cambios enviados a la rama de PR #915: script `bfad0c0e6267661d74fd60865f4254f9ee5b0ba1`; pruebas `a2a89c1905413919b65902d3b029c46a5cb4886b`.
+- Pendiente de CI sobre el HEAD actualizado. Esto fortalece la trazabilidad de lo consumido; no demuestra por sí solo aprendizaje lingüístico ni comprensión.

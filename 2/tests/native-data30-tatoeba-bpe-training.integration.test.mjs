@@ -36,8 +36,8 @@ test("native DATA-30 BPE trainer consumes a prepared Tatoeba feed in both optimi
   const tempRoot = await mkdtemp(join(tmpdir(), "data30-native-bpe-ci-"));
   const feedPath = join(tempRoot, "tatoeba-prepared.jsonl");
   const outputDirectory = join(tempRoot, "private-artifacts");
-  await writeFile(feedPath, prepared.accepted.map(row => JSON.stringify(row)).join("\n") + "\n", { mode: 0o600 });
   try {
+    await writeFile(feedPath, prepared.accepted.map(row => JSON.stringify(row)).join("\n") + "\n", { mode: 0o600 });
     const result = await runData30NativeWikisourceTraining({
       outputDirectory,
       tatoebaPreparedPath: feedPath,

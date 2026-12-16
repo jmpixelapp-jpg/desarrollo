@@ -132,7 +132,7 @@ jobs:
               report.memoryRetrieval.generatedBySplit?.test < 1 ||
               report.memoryRetrieval.trainingPositiveQueries < 1 ||
               report.memoryRetrieval.trainingPairExamples < 4 ||
-              report.memoryAdapterIsolation?.strategy !== "independent-clone-per-positive-class-weight-candidate-v1" ||
+              report.memoryAdapterIsolation?.strategy !== "isolated-memory-encoder-clone-single-train-derived-candidate-v2" ||
               report.memoryAdapterIsolation?.primaryClassificationHeadsCompatible !== true ||
               report.memoryAdapterIsolation?.primaryEncoderPreserved !== true ||
               report.memoryAdapterIsolation?.candidateBaseEncoderModelVersion !==
@@ -227,21 +227,22 @@ jobs:
               report.memoryRetrieval.trainingConfig?.weakSupervisionRule !== "ordered-sentence-paragraph-idf-anchor-with-split-matched-distractor-v8" ||
               report.memoryRetrieval.trainingConfig?.thresholdCalibration !== "query-level-balanced-accuracy-positive-recall-tiebreak-v1" ||
               report.memoryRetrieval.trainingConfig?.positiveWeightingRule !== "sqrt-negative-to-positive-pair-count-v1" ||
-              report.memoryRetrieval.trainingConfig?.positiveWeightingScope !== "train-split-pair-labels-only" ||
+              report.memoryRetrieval.trainingConfig?.positiveWeightingScope !== "selected-train-split-pair-labels-only" ||
               report.memoryRetrieval.trainingConfig?.positiveClassWeightSelection !==
-                "calibration-balanced-accuracy-then-answerable-recall-tiebreak-v1" ||
+                "single-train-derived-class-balance-heuristic-no-calibration-sweep-v1" ||
               JSON.stringify(report.memoryRetrieval.trainingConfig?.positiveClassWeightCandidates) !==
-                JSON.stringify([1,Math.min(16,Math.max(1,Math.sqrt(
+                JSON.stringify([Math.min(16,Math.max(1,Math.sqrt(
                   report.memoryRetrieval.trainingConfig.negativePairExamples /
-                  report.memoryRetrieval.trainingConfig.positivePairExamples))),6].sort((a,b)=>a-b)) ||
-              !Array.isArray(report.memoryRetrieval.positiveClassWeightAblation) ||
-              report.memoryRetrieval.positiveClassWeightAblation.length >
-                report.memoryRetrieval.trainingConfig.positiveClassWeightCandidates.length ||
-              report.memoryRetrieval.positiveClassWeightAblation.filter(candidate=>candidate.selectedByCalibration).length !==
+                  report.memoryRetrieval.trainingConfig.positivePairExamples)))]) ||
+              !Array.isArray(report.memoryRetrieval.positiveClassWeightCandidateDiagnostics) ||
+              report.memoryRetrieval.positiveClassWeightCandidateDiagnostics.length !==
                 (memoryAdapterTrainingExecuted ? 1 : 0) ||
+              report.memoryRetrieval.positiveClassWeightCandidateDiagnostics.some(candidate=>
+                candidate.selectedByCalibration !== false ||
+                candidate.selectedByTrainDerivedWeight !== memoryAdapterTrainingExecuted) ||
               report.memoryAdapterComputeBudget?.estimator !== "bptt-token-hidden-dimension-mac-v1" ||
               report.memoryAdapterComputeBudget?.unit !== "estimated-multiply-accumulate-operations" ||
-              report.memoryAdapterComputeBudget?.candidateCount !== report.memoryRetrieval.positiveClassWeightAblation.length ||
+              report.memoryAdapterComputeBudget?.candidateCount !== report.memoryRetrieval.positiveClassWeightCandidateDiagnostics.length ||
               report.memoryAdapterComputeBudget?.primaryTrainingEstimatedOperations !==
                 report.trainingComputeBudget.selectedModelOperations +
                 report.trainingComputeBudget.hyperparameterSelectionOperations ||
@@ -259,18 +260,18 @@ jobs:
               !Array.isArray(report.memoryAdapterComputeBudget?.candidateOperations) ||
               report.memoryAdapterComputeBudget.candidateOperations.length !== report.memoryAdapterComputeBudget.candidateCount ||
               report.memoryAdapterComputeBudget.candidateOperations.some((candidate,index) =>
-                candidate.positiveClassWeight !== report.memoryRetrieval.positiveClassWeightAblation[index].positiveClassWeight ||
+                candidate.positiveClassWeight !== report.memoryRetrieval.positiveClassWeightCandidateDiagnostics[index].positiveClassWeight ||
                 !Number.isSafeInteger(candidate.estimatedMultiplyAccumulateOperations) ||
                 candidate.estimatedMultiplyAccumulateOperations <= 0) ||
               !Number.isSafeInteger(report.memoryAdapterComputeBudget.totalEstimatedMultiplyAccumulateOperations) ||
               report.memoryAdapterComputeBudget.totalEstimatedMultiplyAccumulateOperations !==
                 report.memoryAdapterComputeBudget.candidateOperations.reduce((sum,candidate)=>
                   sum+candidate.estimatedMultiplyAccumulateOperations,0) ||
-              report.memoryRetrieval.positiveClassWeightAblation.some((candidate,index) =>
+              report.memoryRetrieval.positiveClassWeightCandidateDiagnostics.some((candidate,index) =>
                 candidate.positiveClassWeight !== report.memoryRetrieval.trainingConfig.positiveClassWeightCandidates[index] ||
                 !candidate.calibration || !candidate.test ||
-                candidate.selectedByCalibration !==
-                  (candidate.positiveClassWeight === report.memoryRetrieval.trainingConfig.positiveClassWeight)) ||
+                candidate.selectedByCalibration !== false ||
+                candidate.selectedByTrainDerivedWeight !== true) ||
               report.memoryRetrieval.trainingConfig?.positivePairExamples < 1 ||
               report.memoryRetrieval.trainingConfig?.negativePairExamples < 1 ||
               report.memoryRetrieval.trainingConfig?.positivePairExamples +
@@ -388,19 +389,19 @@ jobs:
           console.log("| F2 positivo macro (calibración) | " + report.selectedCalibrationScore.macroTaskPositiveF2.toFixed(4) + " |");
           console.log("| Recall positivo macro (calibración) | " + report.selectedCalibrationScore.macroTaskPositiveRecall.toFixed(4) + " |");
           console.log("");
-          console.log("## Ablación de ponderación positiva de memoria (selección solo por calibration)");
-          console.log("| Peso positivo | Balance accuracy cal. | Recall contestable cal. | Balance accuracy test | Recall contestable test | Recall no-respuesta test | Seleccionado |");
+          console.log("## Diagnóstico de ponderación positiva de memoria (candidato único derivado de train)");
+          console.log("| Peso positivo | Balance accuracy cal. | Recall contestable cal. | Balance accuracy test | Recall contestable test | Recall no-respuesta test | Derivado de train |");
           console.log("|---:|---:|---:|---:|---:|---:|:---:|");
-          for (const candidate of report.memoryRetrieval.positiveClassWeightAblation ?? []) {
+          for (const candidate of report.memoryRetrieval.positiveClassWeightCandidateDiagnostics ?? []) {
             console.log("| " + candidate.positiveClassWeight.toFixed(4) + " | " +
               candidate.calibration.balancedAccuracy.toFixed(4) + " | " +
               candidate.calibration.answerableRecall.toFixed(4) + " | " +
               candidate.test.balancedAccuracy.toFixed(4) + " | " +
               candidate.test.answerableRecall.toFixed(4) + " | " +
               candidate.test.noAnswerRecall.toFixed(4) + " | " +
-              (candidate.selectedByCalibration ? "sí" : "no") + " |");
+              (candidate.selectedByTrainDerivedWeight ? "sí" : "no") + " |");
           }
-          console.log("Peso positivo " + (memoryAdapterTrainingExecuted ? "seleccionado" : "configurado; adaptador omitido por presupuesto") +
+          console.log("Peso positivo " + (memoryAdapterTrainingExecuted ? "derivado de pares train seleccionados" : "configurado; adaptador no ejecutado") +
             ": " + report.memoryRetrieval.trainingConfig.positiveClassWeight);
           console.log("Operaciones MAC estimadas del adaptador de memoria (todas las ablaciones): " +
             report.memoryAdapterComputeBudget.totalEstimatedMultiplyAccumulateOperations);

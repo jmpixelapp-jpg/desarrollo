@@ -91,6 +91,28 @@ test("joint retrieval training sends train-only fact/query gradients through rec
     {id:"road",text:"Luis camina por el sendero junto al río."}
   ],"es","es-ES");
   assert.equal(loadedPrediction.ranked[0].id,"key");
+  const refreshExamples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap((task,taskIndex)=>
+    ["signal-absent","signal-present"].map((label,labelIndex)=>{
+      const sequenceIndex=taskIndex*2+labelIndex;
+      return {id:"joint-memory-head-refresh-"+task+"-"+label,task,
+        text:"Mara conserva la llave y recuerda la promesa del relato "+sequenceIndex+".",
+        label,language:"es",variant:"es-ES",
+        provenance:{origin:"synthetic-test",sourceId:"joint-memory-head-refresh-fixture",
+          workId:"joint-memory-head-refresh-work",release:"1.0.0",licenseId:"project-fixture",
+          rightsVerified:false,purpose:"training",split:"train"},
+        continuity:{continuityId:"joint-memory-head-refresh-work",sequenceIndex,sequenceOffset:sequenceIndex*96}};
+    }));
+  const refreshed=result.encoder.retrainClassificationHeads(refreshExamples,{allowSyntheticTestData:true,epochs:2,seed:301216});
+  assert.equal(refreshed.engine.classificationHeadsCompatible,true);
+  assert.equal(refreshed.engine.encoderModelVersion,result.encoder.encoderModelVersion);
+  const loadedAfterRefresh=loadNarrativeNeuralJointMemory(refreshed.engine.exportArtifact(),result.retrieval.exportArtifact());
+  assert.equal(loadedAfterRefresh.encoder.classificationHeadsCompatible,true);
+  assert.equal(loadedAfterRefresh.retrieval.exportArtifact().encoderModelVersion,loadedAfterRefresh.encoder.encoderModelVersion);
+  const retrievedAfterRefresh=loadedAfterRefresh.retrieval.retrieve(loadedAfterRefresh.encoder,"¿Dónde guarda Mara la llave de bronce?",[
+    {id:"key",text:"Mara guarda la llave de bronce en el cajón cerrado."},
+    {id:"road",text:"Luis camina por el sendero junto al río."}
+  ],"es","es-ES");
+  assert.equal(retrievedAfterRefresh.ranked[0].id,"key");
   assert.throws(()=>loadNarrativeNeuralJointMemory(result.encoder.exportArtifact(),{
     ...result.retrieval.exportArtifact(),encoderModelVersion:"mismatched-memory-encoder"
   }),/versiones neuronales distintas/u);

@@ -183,6 +183,8 @@ const contextSamplingExperimentEligible=continuityExamplesWithPrior>0;
 // discrimination for memory, reference, coherence and character than the
 // mixed 0.35/0.5 profile in run 4116. Keep the original per-task policy fixed
 // while testing only the revised causal calibration-work quota.
+// Run 4194 adds explicit causative-verb morphology to weak causal labels; the
+// 4192 run showed that changing the causal loss exponent alone does not recover recall.
 // Runs 4164/4169 show full causal shared-BPTT (scale 1) recovers some
 // causal positives but interferes with event/coherence and other heads.
 // Run 4190 shows memory benefits from exponent 0.5 (precision lift 1.56x),

@@ -210,6 +210,7 @@ export interface NarrativeNeuralClassificationHeadRetrainingReport {
   readonly taskCounts:Readonly<Record<string,number>>;
   readonly labelCounts:Readonly<Record<string,number>>;
   readonly encoderFrozen:true;
+  readonly warmStartedHeads:number;
 }
 export interface NarrativeNeuralMemoryPairExample {
   readonly text:string; readonly language:string; readonly variant:string; readonly answer:boolean;
@@ -752,10 +753,18 @@ export class NarrativeNeuralSequenceEngine {
       heads[task]={labels:taskLabels,weights:taskLabels.map(()=>Array.from({length:artifact.hiddenSize},()=>0)),bias:new Array(taskLabels.length).fill(0)};
     }
     const random=rng(seed);
+    let warmStartedHeads=0;
     for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
-      const head=heads[task]!;
-      for(let row=0;row<head.weights.length;row++)for(let column=0;column<artifact.hiddenSize;column++)
-        head.weights[row]![column]=(random()*2-1)*0.025;
+      const head=heads[task]!,previous=artifact.heads[task];
+      if(previous&&head.labels.every(label=>previous.labels.includes(label))&&
+        previous.labels.length===head.labels.length){
+        head.weights=head.labels.map(label=>[...previous.weights[previous.labels.indexOf(label)!]!]);
+        head.bias=head.labels.map(label=>previous.bias[previous.labels.indexOf(label)!]!);
+        warmStartedHeads++;
+      }else{
+        for(let row=0;row<head.weights.length;row++)for(let column=0;column<artifact.hiddenSize;column++)
+          head.weights[row]![column]=(random()*2-1)*0.025;
+      }
     }
     const states=vectors.map(sequence=>thisForward(sequence,artifact.inputWeights,artifact.recurrentWeights,
       artifact.recurrentBias,artifact.hiddenSize));
@@ -808,7 +817,7 @@ export class NarrativeNeuralSequenceEngine {
     const report:NarrativeNeuralClassificationHeadRetrainingReport=Object.freeze({
       examples:examples.length,epochs,initialLoss,finalLoss,gradientClippedSteps:clipped,
       meanGradientNorm:steps?normSum/steps:0,maximumGradientNorm:maxNorm,
-      taskCounts:Object.freeze({...taskCounts}),labelCounts:Object.freeze({...labelCounts}),encoderFrozen:true
+      taskCounts:Object.freeze({...taskCounts}),labelCounts:Object.freeze({...labelCounts}),encoderFrozen:true,warmStartedHeads
     });
     const training=Object.freeze({...artifact.training,trainingAccuracy:correct/examples.length,
       trainingAccuracyByTask:Object.freeze(trainingAccuracyByTask),taskCounts:Object.freeze({...taskCounts}),

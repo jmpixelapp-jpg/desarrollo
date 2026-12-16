@@ -80,7 +80,14 @@ const training=examples.filter(x=>x.provenance.split==="train");
 const calibration=examples.filter(x=>x.provenance.split==="calibration");
 const evaluation=examples.filter(x=>x.provenance.split==="test");
 const tasks=["character","memory","event","dialogue","reference","temporal","causal","coherence"];
-const weakEvidenceAugmentation=augmentTrainingExamplesWithWeakEvidenceWindows(training,{windowChars:240,stride:120,maxWindowsPerExample:3,signalDetector:hasNarrativeWeakSignal});
+// Run 4204 focuses only causal train-positive spans with 64-char evidence windows;
+ // all other heads keep the validated 240-char policy. This is a train-only
+ // augmentation ablation; source works, labels, calibration and test stay fixed.
+const weakEvidenceAugmentation=augmentTrainingExamplesWithWeakEvidenceWindows(training,{
+  windowChars:240,stride:120,maxWindowsPerExample:3,
+  taskOverrides:{causal:{windowChars:64,stride:32,maxWindowsPerExample:2}},
+  signalDetector:hasNarrativeWeakSignal
+});
 const trainingForModel=weakEvidenceAugmentation.examples;
 const sumCounts = counts => Object.values(counts).reduce((sum,count)=>sum+count,0);
 if (trainingForModel.length !== training.length + weakEvidenceAugmentation.addedExamples) {

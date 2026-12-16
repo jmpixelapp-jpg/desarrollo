@@ -121,7 +121,7 @@ test("DATA-30 tiny causal self-attention Transformer trains BPE IDs and generate
     "the low clipping threshold must actually clip optimizer steps");
   assert.ok(model.training.gradientNormByEpoch.every(item =>
     Number.isFinite(item.mean) && Number.isFinite(item.maximum) && item.maximum >= item.mean));
-  const parameterKeys = ["embeddings", "positionEmbeddings", "queryWeights", "keyWeights,
+  const parameterKeys = ["embeddings", "positionEmbeddings", "queryWeights", "keyWeights",
     "valueWeights", "feedForwardIn", "feedForwardOut", "outputWeights"];
   for (const key of parameterKeys) {
     assert.ok(Array.from(model[key]).every(Number.isFinite), key + " must remain finite after clipped updates");

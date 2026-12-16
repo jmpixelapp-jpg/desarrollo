@@ -233,7 +233,9 @@ test("sentence-level memory spans expose ordered within-paragraph evidence with 
   assert.equal(record.answerable,true);
   assert.equal(record.annotation.ruleId,"ordered-sentence-paragraph-idf-anchor-with-split-matched-distractor-v8");
   assert.equal(record.fragments[0].sequenceIndex,0);
-  assert.equal(record.query.sequenceIndex,2);
+  assert.equal(record.fragments[0].sequenceOffset,100);
+  assert.equal(record.query.sequenceIndex,1);
+  assert.ok(record.query.sequenceOffset>100);
   assert.equal(record.fragments[0].text,"Mara guarda la llave de bronce en el cajón cerrado.");
   assert.equal(record.query.text,"Después, Mara recuerda la llave de bronce al regresar a casa.");
   assert.equal(result.report.generatedBySplit.train,1);

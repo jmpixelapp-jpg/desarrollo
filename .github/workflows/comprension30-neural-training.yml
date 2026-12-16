@@ -123,6 +123,8 @@ jobs:
               report.memoryRetrieval.classificationHeadRefresh.memoryPairSameWorkOnly !== true ||
               report.memoryRetrieval.classificationHeadRefresh.memoryPairCrossWorkPairsExcluded <= 0 ||
               report.memoryRetrieval.classificationHeadRefresh.memoryPairTrainingExamples <= 0 ||
+              report.memoryRetrieval.classificationHeadRefresh.memoryPairCalibrationExamples <= 0 ||
+              report.memoryRetrieval.classificationHeadRefresh.memoryPairTestExamples <= 0 ||
               report.memoryRetrieval.classificationHeadRefresh.memoryPairLabelCounts?.["memory:signal-present"] <= 0 ||
               report.memoryRetrieval.classificationHeadRefresh.memoryPairLabelCounts?.["memory:signal-absent"] <= 0 ||
               report.memoryRetrieval.classificationHeadRefresh.training?.examples <= 0 ||

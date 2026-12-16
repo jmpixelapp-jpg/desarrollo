@@ -126,20 +126,20 @@ function allTaskLanguageVariantCells(value) {
 
 test("requires every observed task and language-variant cell to pass the weak-label gate",()=>{
   const result=evaluateNarrativeNeuralWeakLabelQualityGate(
-    allTasks(metrics()),allTaskLanguageVariantCells(metrics()));
+    allTasks(metrics()),allTaskLanguageVariantCells(metrics()),["es-ES","pt-BR"]);
   assert.equal(result.passed,true);
   assert.equal(result.languageVariantCellsEvaluated,16);
   const rows=allTaskLanguageVariantCells(metrics());
   rows["memory/pt-BR"]=metrics({positiveTruePositive:0,negativeTruePositive:10});
-  const failed=evaluateNarrativeNeuralWeakLabelQualityGate(allTasks(metrics()),rows);
+  const failed=evaluateNarrativeNeuralWeakLabelQualityGate(allTasks(metrics()),rows,["es-ES","pt-BR"]);
   assert.equal(failed.passed,false);
   assert.ok(failed.failures.some(message=>message.startsWith("memory [pt-BR]: recall positivo cero")));
 });
 
 test("rejects malformed task-language-variant groups and empty cell coverage",()=>{
-  const empty=evaluateNarrativeNeuralWeakLabelQualityGate(allTasks(metrics()),{});
+  const empty=evaluateNarrativeNeuralWeakLabelQualityGate(allTasks(metrics()),{},["es-ES","pt-BR"]);
   assert.equal(empty.passed,false);
-  const malformed=evaluateNarrativeNeuralWeakLabelQualityGate(allTasks(metrics()),{"unknown/es-ES":metrics()});
+  const malformed=evaluateNarrativeNeuralWeakLabelQualityGate(allTasks(metrics()),{"unknown/es-ES":metrics()},["es-ES","pt-BR"]);
   assert.equal(malformed.passed,false);
   assert.ok(malformed.failures.some(message=>message.includes("Grupo tarea/idioma-variante inválido")));
 });
@@ -147,7 +147,23 @@ test("rejects malformed task-language-variant groups and empty cell coverage",()
 test("rejects missing task-language-variant cells that do not partition aggregate examples",()=>{
   const cells=allTaskLanguageVariantCells(metrics());
   delete cells["coherence/pt-BR"];
-  const result=evaluateNarrativeNeuralWeakLabelQualityGate(allTasks(metrics()),cells);
+  const result=evaluateNarrativeNeuralWeakLabelQualityGate(allTasks(metrics()),cells,["es-ES","pt-BR"]);
   assert.equal(result.passed,false);
   assert.ok(result.failures.some(message=>message.startsWith("coherence: cobertura idioma-variante incompleta")));
+});
+
+test("requires an explicit exact target-pair catalog and rejects missing or extra cells",()=>{
+  const rows=allTaskLanguageVariantCells(metrics());
+  const missingCatalog=evaluateNarrativeNeuralWeakLabelQualityGate(allTasks(metrics()),rows);
+  assert.equal(missingCatalog.passed,false);
+  assert.ok(missingCatalog.failures.some(message=>message.includes("catálogo esperado")));
+  const missingCell={...rows};
+  delete missingCell["memory/pt-BR"];
+  const missing=evaluateNarrativeNeuralWeakLabelQualityGate(allTasks(metrics()),missingCell,["es-ES","pt-BR"]);
+  assert.ok(missing.failures.some(message=>message.includes("Falta celda obligatoria tarea/idioma-variante: memory/pt-BR")));
+  const extra={...rows,"memory/fr-FR":metrics()};
+  const unexpected=evaluateNarrativeNeuralWeakLabelQualityGate(allTasks(metrics()),extra,["es-ES","pt-BR"]);
+  assert.ok(unexpected.failures.some(message=>message.includes("fuera del catálogo objetivo")));
+  const duplicateCatalog=evaluateNarrativeNeuralWeakLabelQualityGate(allTasks(metrics()),rows,["es-ES","es-ES"]);
+  assert.ok(duplicateCatalog.failures.some(message=>message.includes("catálogo esperado")));
 });

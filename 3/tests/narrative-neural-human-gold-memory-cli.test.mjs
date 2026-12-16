@@ -59,7 +59,7 @@ test("runs private memory human-gold evaluation without publishing source annota
   const gold=goldRecord();
   await writeFile(encoderPath,JSON.stringify(encoder.exportArtifact()),{mode:0o600});
   await writeFile(retrieverPath,JSON.stringify(retriever.exportArtifact()),{mode:0o600});
-  await writeFile(goldPath,JSON.stringify(gold)+"\\n",{mode:0o600});
+  await writeFile(goldPath,JSON.stringify(gold)+"\n",{mode:0o600});
   if(process.platform!=="win32"){
     await Promise.all([encoderPath,retrieverPath,goldPath].map(path=>chmod(path,0o600)));
   }
@@ -80,7 +80,7 @@ test("runs private memory human-gold evaluation without publishing source annota
   const report=JSON.parse(await readFile(reportPath,"utf8"));
   assert.equal(report.evaluatedQueries,1);
   if(process.platform!=="win32")assert.equal((await stat(reportPath)).mode&0o077,0);
-  assert.equal(await readFile(goldPath,"utf8"),JSON.stringify(gold)+"\\n");
+  assert.equal(await readFile(goldPath,"utf8"),JSON.stringify(gold)+"\n");
   assert.equal(result.stdout.includes(gold.query.text),false);
   assert.equal(result.stdout.includes(gold.candidates[0].text),false);
 });

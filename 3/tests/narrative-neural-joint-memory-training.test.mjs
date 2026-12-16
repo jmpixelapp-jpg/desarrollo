@@ -64,7 +64,7 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(result.report.trainingQueries,8);
   assert.equal(result.report.calibrationQueries,1);
   assert.equal(result.report.testQueries,1);
-  assert.equal(result.report.calibrationThresholdFit,true);
+  assert.equal(result.report.calibrationThresholdFit,true);\n  assert.equal(result.report.calibrationThresholdObjective,"query-level-balanced-accuracy-positive-recall-tiebreak-v1");
   assert.equal(result.report.calibrationMetricsAreInSample,true);
   assert.equal(result.report.calibration.queries,1);
   assert.ok(Number.isFinite(result.report.calibration.balancedAccuracy));

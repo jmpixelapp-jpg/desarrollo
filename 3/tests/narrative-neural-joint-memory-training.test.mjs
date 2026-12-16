@@ -153,6 +153,7 @@ test("joint retrieval training sends train-only fact/query gradients through rec
     "La recarga debe preservar exactamente el ranking y las puntuaciones del runtime exportado.");
   assert.equal(loadedPrediction.answerable,retrieved.answerable);
   assert.equal(loadedPrediction.abstained,retrieved.abstained);
+  assert.equal(loadedPrediction.selectedId,retrieved.selectedId);
   assert.equal(loadedPrediction.noAnswerThreshold,retrieved.noAnswerThreshold);
   assert.throws(()=>loadNarrativeNeuralJointMemory(result.encoder.exportArtifact(),{
     ...result.retrieval.exportArtifact(),encoderModelVersion:"mismatched-memory-encoder"

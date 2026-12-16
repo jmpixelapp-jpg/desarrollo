@@ -267,10 +267,15 @@ jobs:
         if: ${{ always() }}
         env:
           TRAIN_OUTCOME: ${{ steps.train.outcome }}
+          VERIFY_OUTCOME: ${{ steps.verify.outcome }}
           ACCEPTANCE_PASSED: ${{ steps.verify.outputs.acceptance_passed }}
         run: |
           if [[ "$TRAIN_OUTCOME" != "success" ]]; then
             echo "::error::El entrenamiento DATA-77 no terminó correctamente."
+            exit 1
+          fi
+          if [[ "$VERIFY_OUTCOME" != "success" ]]; then
+            echo "::error::Falló la verificación de procedencia o la publicación del resumen agregado."
             exit 1
           fi
           if [[ "$ACCEPTANCE_PASSED" != "true" ]]; then

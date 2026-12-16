@@ -49,9 +49,14 @@ type NarrativeNeuralExample={readonly id:string;readonly text:string;readonly la
 const RULE="ordered-sentence-paragraph-idf-anchor-with-split-matched-distractor-v8";
 const STOP=new Set(["a","al","de","del","el","la","las","los","un","una","unos","unas","y","o","en","por","para","con","sin","que","se","su","sus","the","a","an","and","or","of","to","in","on","at","is","was","were","be","as","it","he","she","they","his","her","their","this","that","by"]);
 function tokens(text:string,locale:string):string[]{
-  const normalized=text.normalize("NFKC").toLocaleLowerCase("und");
+  const source=text.normalize("NFKC");
+  let canonicalLocale="und";
+  try{canonicalLocale=Intl.getCanonicalLocales(locale)[0]??"und";}catch{/* deterministic Unicode fallback */}
+  let normalized:string;
+  try{normalized=source.toLocaleLowerCase(canonicalLocale);}
+  catch{normalized=source.toLocaleLowerCase("und");}
   try{
-    return Array.from(new Intl.Segmenter(locale,{granularity:"word"}).segment(normalized))
+    return Array.from(new Intl.Segmenter(canonicalLocale,{granularity:"word"}).segment(normalized))
       .filter(part=>part.isWordLike).map(part=>part.segment).filter(token=>Array.from(token).length>1&&!STOP.has(token));
   }catch{return normalized.match(/[\p{L}\p{M}\p{N}]{2,}/gu)??[];}
 }

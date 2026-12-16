@@ -1,61 +1,87 @@
 # DATA-30 — auditoría de equilibrio de Wikisource
 
-Fecha: 2026-12-15
+Fecha de actualización: 2026-12-16  
+Ámbito: exclusivamente `2/`  
+Manifiesto auditado: `data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json`
 
-## Cambio implementado
+## Método y límites
 
-Se añade `scripts/audit-wikisource-manifest-balance.mjs` para medir el reparto real de páginas fijadas por idioma base en el manifiesto aprobado. El auditor valida idioma, tag base explícito, edición, pageId/revisionId y estado de revisión asistida por IA. Emite un JSON agregado sin texto fuente.
+El auditor `scripts/audit-wikisource-manifest-balance.mjs` mide páginas fijadas por idioma base y obras distintas agrupadas por edición Wikisource y primer segmento del título (por ejemplo, capítulos de una misma obra cuentan como páginas distintas, pero una sola obra). Valida idioma/tag base, edición, pageId/revisionId y revisión asistida por IA.
 
-## Qué mide y qué no
+Esta auditoría mide el manifiesto, no el contenido descargado, preparado, admitido ni consumido por el optimizador. No infiere las 97 variantes regionales desde tags base. La agrupación por título es una clave reproducible de inventario, no una certificación bibliográfica.
 
-- Cuenta páginas fijadas por cada uno de los 30 idiomas base.
-- Señala idiomas ausentes y por debajo del mínimo operativo de dos páginas.
-- Calcula mínimo, mediana, máximo y relación máximo/mínimo para exponer concentración.
-- No deduce 97 variantes regionales a partir de los 30 idiomas base.
-- No afirma que los datos hayan sido consumidos por el optimizador, ni concede autorización adicional de entrenamiento ni certificación jurídica independiente.
+## Fotografía vigente del manifiesto
 
-## Línea base comprobada en el manifiesto actual
+- Versión: `2026-12-15-multilingual-wikisource-50-pages-39-works`.
+- 50 páginas fijadas, 39 obras agrupadas y los 30 idiomas base.
+- 20 de 30 idiomas tienen menos de dos páginas.
+- 22 de 30 idiomas tienen menos de dos obras agrupadas.
+- Bengalí concentra 12 páginas, pero solo 3 obras agrupadas.
+- Checo y ucraniano tienen 2 páginas cada uno, pero una sola obra agrupada por idioma.
+- Francés, hebreo, italiano, japonés, tamil, tailandés y chino tienen 2 páginas y 2 obras agrupadas; ningún otro idioma alcanza dos obras.
 
-El manifiesto `2026-12-14-multilingual-wikisource-47-pages-30-languages-36-works` contiene 47 páginas y representa los 30 idiomas base. Sin embargo, la distribución es desigual: bengalí tiene 11 páginas; checo, hebreo, japonés, tamil, tailandés, ucraniano y chino tienen 2 cada uno; los otros 22 idiomas tienen una página cada uno. Por tanto, 29 de 30 idiomas quedan por debajo del mínimo operativo de dos páginas (la excepción es bengalí). Esta medición es de páginas del manifiesto, no de obras independientes ni de muestras consumidas.
+| Tag base | Páginas | Obras agrupadas |
+|---|---:|---:|
+| ar | 1 | 1 |
+| bn | 12 | 3 |
+| cs | 2 | 1 |
+| da | 1 | 1 |
+| de | 1 | 1 |
+| el | 1 | 1 |
+| en | 1 | 1 |
+| es | 1 | 1 |
+| fa | 1 | 1 |
+| fr | 2 | 2 |
+| he | 2 | 2 |
+| hi | 1 | 1 |
+| id | 1 | 1 |
+| it | 2 | 2 |
+| ja | 2 | 2 |
+| ko | 1 | 1 |
+| nl | 1 | 1 |
+| no | 1 | 1 |
+| pl | 1 | 1 |
+| pt | 1 | 1 |
+| ro | 1 | 1 |
+| ru | 1 | 1 |
+| sv | 1 | 1 |
+| ta | 2 | 2 |
+| th | 2 | 2 |
+| tr | 1 | 1 |
+| uk | 2 | 1 |
+| ur | 1 | 1 |
+| vi | 1 | 1 |
+| zh | 2 | 2 |
 
-## Ejecución
+## Calidad de transcripción
 
-```bash
-npm --prefix 2 run audit:wikisource-manifest-balance
-# Alternativa: node 2/scripts/audit-wikisource-manifest-balance.mjs
-```
+- 49 páginas no tienen estado de calidad registrado (`not-recorded`); esto no significa que hayan sido revisadas.
+- 1 página está marcada explícitamente `unproofread-transcription`.
+- El intake nativo excluye por defecto esta última categoría del conjunto de entrenamiento y conserva el recuento de exclusión en los metadatos.
+- Los estados desconocidos fallan cerrados; no se convierten silenciosamente en estados aceptados.
+- La revisión de derechos es asistida por IA y no equivale a revisión humana independiente ni certificación legal.
 
-Salida predeterminada: `2/reports/wikisource-manifest-language-balance.json`.
+## Cobertura regional
 
-## Próximo trabajo
+El manifiesto actual solo contiene tags de idioma base. Por tanto, acredita cero variantes regionales específicas en esta fuente; no debe sumarse a una afirmación de cobertura 97/97.
 
-Priorizar la adquisición de páginas adicionales en los 29 idiomas con menos de dos páginas, con revisión de obra, edición, licencia de transcripción y pins exactos antes de incluir texto. Mantener separadas las métricas de adquisición, preparación y consumo real en entrenamiento.
+## Fuentes complementarias: descubrimiento no es adquisición
 
-## Endurecimiento del manifiesto — 2026-12-15
+El registro externo de Área 2 documenta Common Voice v27.0 con 33 locales publicados coincidentes con el catálogo revisado, pero los 33 están marcados `downloaded: false` e `imported: false` en la evidencia de descubrimiento. Es disponibilidad de catálogo, no corpus adquirido ni entrenamiento. Los paquetes publicados son grandes y la importación debe seguir siendo texto CC0, sin metadatos de hablantes.
 
-- Commit de implementación: `20bde24b8c0b3fdb510e1a1e3ab4fef136a29e0b`.
-- Commit de regresión: `ea5bcae68d29dfa87ad82bdb6d40a2ed9c8260a0`.
-- El auditor ahora rechaza pins duplicados de página (`sourceEdition/pageId`) y de revisión (`sourceEdition/revisionId`). Esto evita que repetir una misma página infle artificialmente los conteos de cobertura por idioma.
-- El informe agrega `uniquePinnedPageCount` y `uniquePinnedRevisionCount`, con la misma cardinalidad que el conjunto validado.
-- Se añadió una prueba que verifica el rechazo de ambos tipos de duplicado.
-- Validación CI: [Area 2-3 narrative integration #49516845876](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49516845876) y [Cross-area contract integration #49516845903](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49516845903) están `pending` y aún sin jobs asignados al momento de esta anotación. Por tanto, el cambio está implementado pero no se declara aprobado hasta que termine CI.
+PleIAs Common Corpus sigue bloqueado para adquisición de texto completo: el endpoint Dataset Viewer rechazó una lectura por límite de row-group; la inspección de footers no es adquisición de filas. No se cuentan sus tokens publicados como datos importados.
 
-El cambio endurece integridad y calidad del manifiesto; no añade páginas ni aumenta corpus. La ejecución multifuente [#49513719300](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49513719300) permanece activa en adquisición Wikisource; entrenamiento conjunto y verificación held-out siguen pendientes.
+## Prioridad operativa siguiente
 
-## Métrica de obras independientes — 2026-12-15
+1. Aumentar obras independientes, no solo capítulos, en los 22 idiomas que están por debajo de dos obras.
+2. Priorizar primero los idiomas con una sola página y una sola obra; no seguir aumentando el volumen bengalí antes de equilibrar el resto.
+3. Incorporar Common Voice únicamente después de descarga verificable, validación de locale exacto, filtro CC0 y recibos privados de importación.
+4. Mantener separados los contadores de descubrimiento, descarga, preparación, admisión y consumo real por fuente/idioma/tag.
+5. Para cada nueva página, exigir pin exacto, evidencia de derechos por obra, licencia de transcripción, hash, NFC y estado de calidad explícito.
+6. Ejecutar el trainer BPE nativo y conservar recibos agregados de consumo por fuente y evaluación held-out antes de atribuir aprendizaje o mejora.
 
-Se amplió el auditor para separar páginas/capítulos de obras distintas:
+## Histórico
 
-- Agrupación determinista por edición Wikisource y primer segmento de la ruta del título (Obra/Capítulo); los subcapítulos se cuentan como una sola obra.
-- El informe conserva los conteos de páginas y añade `uniqueWorkCount`, `worksByBaseLanguage`, `belowMinimumWorksLanguages` y estadísticas de distribución de obras.
-- El umbral operativo independiente es de dos obras por idioma; no implica que el texto haya sido adquirido o consumido por el optimizador.
-- El cálculo sobre el manifiesto actual produce **47 páginas y 36 obras agrupadas**. Solo seis idiomas alcanzan dos obras (bengalí, hebreo, japonés, tamil, tailandés y chino); **24 de 30 idiomas quedan por debajo del mínimo de dos obras**. Checo y ucraniano tienen dos páginas cada uno, pero ambas páginas pertenecen a capítulos de una misma obra. Bengali tiene 11 páginas pero solo dos obras.
-- Esta distinción evita inflar la diversidad literaria contando capítulos como obras independientes. El agrupamiento por título es una clave de inventario reproducible, no una certificación bibliográfica.
+La fotografía anterior de 47 páginas / 36 obras pertenecía al manifiesto `2026-12-14-multilingual-wikisource-47-pages-30-languages-36-works`. Fue reemplazada por la versión de 50 páginas / 39 obras indicada arriba. No mezclar ambas líneas base.
 
-### Implementación y regresión
-
-- Rama de trabajo: `data30-distinct-wikisource-work-balance-20261215`.
-- Commit auditor: `edd2b8311510b7d5df5c4882608e0431068a2664`.
-- Commit test: `0eb7a8b03b03ff75bcf20fad48215a01b4157977`.
-- Prueba añadida: capítulos `Babička/I` y `Babička/II` cuentan como dos páginas, pero una sola obra.
-- Validación automatizada de esta rama: pendiente; no se presenta como aprobada hasta ejecutar la suite correspondiente.
+La auditoría no autoriza por sí sola datos, no aumenta el corpus y no prueba entrenamiento, comprensión ni preparación para producción.

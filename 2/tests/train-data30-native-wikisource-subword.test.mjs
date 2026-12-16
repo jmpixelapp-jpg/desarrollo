@@ -1,10 +1,41 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { createData30NativeEvaluationIdentity } from "../scripts/train-data30-native-wikisource-subword.mjs";
+import { createData30NativeEvaluationIdentity, assertData30NativeOptimizerCoverage } from "../scripts/train-data30-native-wikisource-subword.mjs";
 
 const runner = await readFile(new URL("../scripts/train-data30-native-wikisource-subword.mjs", import.meta.url), "utf8");
 const wrapper = await readFile(new URL("../scripts/train-wikisource-native-multisource.mjs", import.meta.url), "utf8");
+
+test("native optimizer coverage requires consumed samples for every catalog language and locale", () => {
+  const targets = {
+    packages: new Map([["en", {}], ["zh", {}]]),
+    targets: [
+      { baseLanguage: "en", languageTag: "en" },
+      { baseLanguage: "en", languageTag: "en-GB" },
+      { baseLanguage: "zh", languageTag: "zh" }
+    ]
+  };
+  const complete = { training: {
+    samplesByLanguage: { en: 4, zh: 2 },
+    samplesByLocale: { "en/en": 2, "en/en-GB": 2, "zh/zh": 2 }
+  } };
+  assert.deepEqual(assertData30NativeOptimizerCoverage(complete, targets, "fixture"), {
+    baseLanguagesConsumed: 2, targetLocalesConsumed: 3,
+    expectedBaseLanguages: 2, expectedTargetLocales: 3
+  });
+  const missingLocale = { training: {
+    samplesByLanguage: { en: 4, zh: 2 },
+    samplesByLocale: { "en/en": 4, "zh/zh": 2 }
+  } };
+  assert.throws(() => assertData30NativeOptimizerCoverage(missingLocale, targets, "fixture"),
+    /no consumió muestras de las 97 variantes.*en-GB/u);
+  const unexpectedLocale = { training: {
+    samplesByLanguage: { en: 4, zh: 2 },
+    samplesByLocale: { "en/en": 2, "en/en-GB": 2, "zh/zh": 2, "en/en-AU": 1 }
+  } };
+  assert.throws(() => assertData30NativeOptimizerCoverage(unexpectedLocale, targets, "fixture"),
+    /variantes.*inesperadas: en\/en-AU/u);
+});
 
 test("Wikisource and Tatoeba training use the independent Area 2 BPE MLP and Transformer", () => {
   assert.equal(runner.includes("../../3/"), false);

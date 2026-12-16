@@ -198,6 +198,8 @@ export interface NarrativeNeuralMemoryPairTrainingConfig {
   readonly epochs?:number; readonly learningRate?:number; readonly encoderLearningRate?:number;
   readonly retrievalLearningRate?:number; readonly gradientClipNorm?:number; readonly seed?:number;
   readonly bpttTokens?:number; readonly positiveClassWeight?:number;
+  /** Optional hard cap checked after exact tokenization and before any BPTT updates. */
+  readonly maxEstimatedMultiplyAccumulateOperations?:number;
 }
 export interface NarrativeNeuralMemoryPairTrainingResult {
   readonly engine:NarrativeNeuralSequenceEngine;
@@ -601,7 +603,9 @@ export class NarrativeNeuralSequenceEngine {
       Number.isFinite(retrievalLearningRate)&&retrievalLearningRate>0&&retrievalLearningRate<=0.5&&
       Number.isFinite(gradientClipNorm)&&gradientClipNorm>0&&gradientClipNorm<=1000&&Number.isSafeInteger(seed)&&
       Number.isSafeInteger(bpttTokens)&&bpttTokens>=16&&bpttTokens<=256&&
-      Number.isFinite(positiveClassWeight)&&positiveClassWeight>=1&&positiveClassWeight<=16,
+      Number.isFinite(positiveClassWeight)&&positiveClassWeight>=1&&positiveClassWeight<=16&&
+      (config.maxEstimatedMultiplyAccumulateOperations===undefined||
+        Number.isSafeInteger(config.maxEstimatedMultiplyAccumulateOperations)&&config.maxEstimatedMultiplyAccumulateOperations>=0),
       "Configuración de adaptación de memoria inválida.");
     const artifact=this.#artifact,hiddenSize=artifact.hiddenSize,tokenSize=artifact.tokenSize;
     const random=rng(seed);
@@ -635,6 +639,12 @@ export class NarrativeNeuralSequenceEngine {
       epochs*(forwardMacsPerToken+backwardMacsPerToken)+2*forwardMacsPerToken);
     invariant(Number.isSafeInteger(estimatedMultiplyAccumulateOperations),
       "La estimación de operaciones de adaptación de memoria excede el rango entero seguro.");
+    if(config.maxEstimatedMultiplyAccumulateOperations!==undefined){
+      invariant(estimatedMultiplyAccumulateOperations<=config.maxEstimatedMultiplyAccumulateOperations,
+        "COMPRENSION30_MEMORY_COMPUTE_BUDGET_EXCEEDED: estimated="+estimatedMultiplyAccumulateOperations+
+        "; allowed="+config.maxEstimatedMultiplyAccumulateOperations+
+        ". No se ejecutaron actualizaciones BPTT del adaptador de memoria.");
+    }
     let initialLoss=0,finalLoss=0,clipped=0,normSum=0,maxNorm=0,steps=0;
     const lossOnCurrent=():number=>{
       let loss=0;

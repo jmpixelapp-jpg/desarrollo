@@ -140,6 +140,7 @@ export function trainNarrativeNeuralJointMemory(
       "La supervisión débil externa requiere opt-in explícito en los tres niveles.");
   }
   const workSplits=new Map<string,string>(),queryIds=new Set<string>();
+  const fragmentIds=new Set<string>(),evidenceIds=new Set<string>();
   for(const record of records){
     invariant(record&&typeof record==="object"&&typeof record.queryId==="string"&&record.queryId.length>0&&
       typeof record.workId==="string"&&record.workId.length>0&&["train","calibration","test"].includes(record.split)&&
@@ -174,6 +175,12 @@ export function trainNarrativeNeuralJointMemory(
     invariant(new Set(record.fragments.map(fragment=>fragment.fragmentId)).size===record.fragments.length&&
       new Set(record.fragments.map(fragment=>fragment.evidenceId)).size===record.fragments.length,
       "Los IDs de fragmento y evidencia deben ser únicos dentro de cada consulta.");
+    for(const fragment of record.fragments){
+      invariant(!fragmentIds.has(fragment.fragmentId)&&!evidenceIds.has(fragment.evidenceId),
+        "Los IDs de fragmento y evidencia deben ser únicos en todo el conjunto de memoria.");
+      fragmentIds.add(fragment.fragmentId);
+      evidenceIds.add(fragment.evidenceId);
+    }
     invariant(record.fragments.every(fragment=>(fragment.sourceWorkId??record.workId)!==record.workId||
       fragment.sequenceIndex<record.query.sequenceIndex),
       "La evidencia de la misma obra debe preceder temporalmente a la consulta.");

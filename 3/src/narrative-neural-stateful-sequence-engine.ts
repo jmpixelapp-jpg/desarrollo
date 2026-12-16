@@ -25,7 +25,8 @@ export type {
 export {
   NarrativeNeuralJointMemoryRetriever,
   loadNarrativeNeuralJointMemory,
-  trainNarrativeNeuralJointMemory
+  trainNarrativeNeuralJointMemory,
+  selectNarrativeNeuralMemoryThreshold
 } from "./narrative-neural-joint-memory-training.js";
 export type {
   NarrativeNeuralJointMemoryArtifact,

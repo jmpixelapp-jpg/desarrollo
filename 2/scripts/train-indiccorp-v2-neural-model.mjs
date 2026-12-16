@@ -4,9 +4,11 @@
  * IndicCorpV2 CC0 subset added as external text. Tatoeba, Wikisource packages
  * and optional MOT are deliberately excluded from this isolated run.
  *
- * Model checkpoints and detailed reports are written to a mode-0700 temporary
- * directory outside the repository and deleted after an aggregate receipt is
- * emitted. No raw external text or per-document identifiers are published.
+ * By default, model checkpoints and detailed reports use a private temporary
+ * directory and are deleted after an aggregate receipt. Set
+ * DATA30_INDICCORP_ARTIFACT_DIR to retain checkpoints between executions.
+ * Increase DATA30_INDICCORP_BPE_EPOCHS (for example, from 3 to 6) to continue
+ * from retained BPE checkpoints and perform additional optimizer epochs.
  */
 import { chmod, lstat, mkdir, mkdtemp, rm } from "node:fs/promises";
 import { spawnSync } from "node:child_process";

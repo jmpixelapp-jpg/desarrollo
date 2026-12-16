@@ -402,6 +402,20 @@ test("runtime joint retrieval rejects future, cross-work, cross-split and unorde
 });
 
 
+test("joint runtime retrieval rejects blank locale and work context",()=>{
+  const model=baseEncoder();
+  const head=new NarrativeNeuralJointMemoryRetriever({
+    format:"comprension30-joint-narrative-memory",encoderModelVersion:model.encoderModelVersion,
+    weights:new Array(8).fill(0),bias:0,noAnswerThreshold:0.5,
+    training:{labelQuality:"synthetic-fixture",queries:2,supervision:"train-only"}
+  });
+  const candidate={id:"valid-context",text:"Mara guarda la llave de bronce.",sourceWorkId:"runtime-context-work",
+    sourceSplit:"test",sequenceIndex:0,sequenceOffset:32};
+  const position={workId:"runtime-context-work",split:"test",sequenceIndex:1,sequenceOffset:64};
+  assert.throws(()=>head.retrieve(model,"¿Dónde está la llave?",[candidate]," ","es-ES",position),/idioma y la variante/u);
+  assert.throws(()=>head.retrieve(model,"¿Dónde está la llave?",[candidate],"es"," ",position),/idioma y la variante/u);
+  assert.throws(()=>head.retrieve(model,"¿Dónde está la llave?",[candidate],"es","es-ES",{...position,workId:"  "}),/posición cronológica/u);
+});
 test("joint runtime retrieval rejects duplicate chronological candidate positions",()=>{
   const model=baseEncoder();
   const head=new NarrativeNeuralJointMemoryRetriever({

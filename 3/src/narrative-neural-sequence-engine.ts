@@ -202,7 +202,9 @@ export interface NarrativeNeuralMemoryPairTrainingConfig {
 export interface NarrativeNeuralMemoryPairTrainingResult {
   readonly engine:NarrativeNeuralSequenceEngine;
   readonly retrievalHead:Readonly<{weights:readonly number[];bias:number}>;
-  readonly report:Readonly<{initialLoss:number;finalLoss:number;supervisedStates:number;bpttTokens:number;positiveClassWeight:number;gradientClippedSteps:number;meanGradientNorm:number;maximumGradientNorm:number;truncatedSequences:number;queryTokensAvailable:number;queryTokensRetained:number;queryTokenCoverage:number}>;
+  readonly report:Readonly<{initialLoss:number;finalLoss:number;supervisedStates:number;bpttTokens:number;positiveClassWeight:number;
+    lossMetric:"unweighted-binary-cross-entropy-diagnostic";gradientClippedSteps:number;meanGradientNorm:number;
+    maximumGradientNorm:number;truncatedSequences:number;queryTokensAvailable:number;queryTokensRetained:number;queryTokenCoverage:number}>;
 }
 export interface NarrativeNeuralSequenceMemoryState {
   readonly modelVersion: string;
@@ -697,6 +699,7 @@ export class NarrativeNeuralSequenceEngine {
     const updated=new NarrativeNeuralSequenceEngine({...artifact,inputWeights,recurrentWeights,recurrentBias,headCompatibility:"requires-retraining"});
     return Object.freeze({engine:updated,retrievalHead:Object.freeze({weights:Object.freeze([...retrievalWeights]),bias:retrievalBias}),
       report:Object.freeze({initialLoss,finalLoss:lossOnCurrent(),supervisedStates:examples.length,bpttTokens,positiveClassWeight,
+        lossMetric:"unweighted-binary-cross-entropy-diagnostic",
         gradientClippedSteps:clipped,meanGradientNorm:steps?normSum/steps:0,maximumGradientNorm:maxNorm,truncatedSequences,
         queryTokensAvailable:sequences.reduce((sum,sequence)=>sum+sequence.queryTokensAvailable,0),
         queryTokensRetained:sequences.reduce((sum,sequence)=>sum+sequence.queryTokensRetained,0),

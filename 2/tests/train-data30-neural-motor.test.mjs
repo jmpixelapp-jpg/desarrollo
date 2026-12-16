@@ -43,7 +43,8 @@ test("DATA-30 admits only receipt-verified Tatoeba CC0 base-language sentences i
   license:"CC0-1.0",sourceAcquisitionMode:"fresh-official-export",trainingOnly:true,
   audioIncluded:false,speakerIdentifiersIncluded:false,demographicMetadataIncluded:false,
   data30InventoryEffect:"none",productCorpusEffect:"none",gateEffect:"none",auxiliaryProfileTrainingSkipped:true,
-  sourceBytes:123,downloadedSourceBytes:123,sourceSha256:"a".repeat(64),acceptedDocuments:1,licenses:{"cc0-1.0":1}};
+  sourceBytes:123,downloadedSourceBytes:123,sourceSha256:"a".repeat(64),preparedBytes:456,preparedSha256:"b".repeat(64),
+  acceptedDocuments:1,licenses:{"cc0-1.0":1}};
  const record={schemaVersion:"1.0.0",datasetId:"tatoeba-cc0",datasetVersion:version,baseLanguage:"en",
   languageTag:"en",languageTagWasExplicit:false,sourceLanguageCode:"eng",textType:"sentence",
   title:"Tatoeba CC0 sentence "+id,creator:"Tatoeba CC0 contributors",sourceRecordId:id,
@@ -63,6 +64,8 @@ test("DATA-30 admits only receipt-verified Tatoeba CC0 base-language sentences i
  assert.throws(()=>validateData30TatoebaCc0TrainingDocuments([tampered],receipt),/text\/hash integrity/u);
  const badReceipt={...receipt,trainingOnly:false};
  assert.throws(()=>validateData30TatoebaCc0TrainingDocuments([record],badReceipt),/receipt is not an approved/u);
+ const missingPreparedIntegrity={...receipt,preparedSha256:undefined};
+ assert.throws(()=>validateData30TatoebaCc0TrainingDocuments([record],missingPreparedIntegrity),/export hash, byte count, license or accepted-document count is inconsistent/u);
 });
 test("training balance receipt flags a real corpus bottleneck but not a configured quota",()=>{
  const languages=Array.from({length:30},(_,index)=>"lang-"+String(index).padStart(2,"0"));

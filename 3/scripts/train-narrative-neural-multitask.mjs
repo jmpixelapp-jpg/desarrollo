@@ -404,6 +404,10 @@ if(memoryTrainRecords.length>=2&&memoryTrainingPositiveQueries>0&&
           bpttTokens:memoryTrainingConfig.bpttTokens,positiveClassWeight,
           maxEstimatedMultiplyAccumulateOperations:memoryOperationsPerCandidate,allowWeakLabels:true}
       });
+      const actualMemoryOperations=trainedCandidate.report.encoderUpdate.estimatedMultiplyAccumulateOperations;
+      if(!Number.isSafeInteger(actualMemoryOperations)||actualMemoryOperations>memoryTrainingWorstCaseOperations){
+        throw new Error("COMPRENSION30_MEMORY_PREFLIGHT_UNDERESTIMATED: el coste BPTT medido excede la cota superior previa; el candidato se descarta.");
+      }
     }catch(error){
       if(String(error?.message??error).includes("COMPRENSION30_MEMORY_COMPUTE_BUDGET_EXCEEDED")){
         memoryTrainingSkipReason=String(error.message);

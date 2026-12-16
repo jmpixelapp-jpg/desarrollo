@@ -146,7 +146,7 @@ export function assertData30NativeOptimizerCoverage(model, targets, modelName = 
   });
 }
 
-export function assertData30NativeOptimizerReceiptIntegrity(model, trainingRows, modelName = "optimizador") {
+export function assertData30NativeOptimizerReceiptIntegrity(model, trainingRows, modelName = "optimizador", { requireSourceFamilyReceipt = false } = {}) {
   invariant(model?.training && Array.isArray(trainingRows) && trainingRows.length > 0,
     modelName + " no tiene un recibo de consumo o entradas de entrenamiento válidas.");
   const positiveMap = (value, label) => {
@@ -186,6 +186,8 @@ export function assertData30NativeOptimizerReceiptIntegrity(model, trainingRows,
     modelName + " tiene un total de muestras que no concilia con su desglose por fuente.");
   const hasSourceFamilyReceipt = model.training.samplesBySourceFamily !== undefined ||
     model.training.samplesByLocaleAndSourceFamily !== undefined;
+  invariant(!requireSourceFamilyReceipt || hasSourceFamilyReceipt,
+    modelName + " requiere un recibo de familias de fuente, pero no está presente.");
   if (hasSourceFamilyReceipt) {
     invariant(model.training.samplesBySourceFamily !== undefined &&
       model.training.samplesByLocaleAndSourceFamily !== undefined,
@@ -444,7 +446,7 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
   }
 
   const mlpReceiptIntegrity = assertData30NativeOptimizerReceiptIntegrity(mlp, train, "MLP");
-  const transformerReceiptIntegrity = assertData30NativeOptimizerReceiptIntegrity(transformer, train, "Transformer");
+  const transformerReceiptIntegrity = assertData30NativeOptimizerReceiptIntegrity(transformer, train, "Transformer", { requireSourceFamilyReceipt: true });
   const mlpCoverage = assertData30NativeOptimizerCoverage(mlp, targets, "MLP");
   const transformerCoverage = assertData30NativeOptimizerCoverage(transformer, targets, "Transformer");
 

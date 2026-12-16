@@ -91,8 +91,8 @@ jobs:
               !Number.isFinite(report.classLossWeighting?.exponent) ||
               !report.classLossWeighting?.exponentByTask ||
               JSON.stringify(report.classLossWeighting.exponentByTask) !== JSON.stringify({
-                character: 0.35, memory: 0.35, event: 0.5, dialogue: 0.5,
-                reference: 0.35, temporal: 0.35, causal: 0.5, coherence: 0.35
+                character: 0.35, memory: 0.35, event: 0.35, dialogue: 0.5,
+                reference: 0.35, temporal: 0.35, causal: 0.35, coherence: 0.35
               }) ||
               JSON.stringify(report.selectedHyperparameters?.classLossWeightExponentByTask) !==
                 JSON.stringify(report.classLossWeighting.exponentByTask) ||

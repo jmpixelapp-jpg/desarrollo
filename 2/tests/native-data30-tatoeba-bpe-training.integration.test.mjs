@@ -123,9 +123,10 @@ test("native DATA-30 BPE trainer resumes both optimizers after a persisted epoch
     const interruptions = [];
     await assert.rejects(runData30NativeWikisourceTraining({
       ...options,
-      onEpochCheckpoint: ({ modelType, checkpoint }) => {
-        interruptions.push({ modelType, nextEpoch: checkpoint.nextEpoch });
-        if (modelType === "transformer" && checkpoint.nextEpoch === 1) {
+      onEpochCheckpoint: ({ modelType, nextEpoch, trainingFingerprint }) => {
+        interruptions.push({ modelType, nextEpoch });
+        assert.equal(trainingFingerprint.length, 64);
+        if (modelType === "transformer" && nextEpoch === 1) {
           throw new Error("simulated process interruption after durable transformer epoch checkpoint");
         }
       }

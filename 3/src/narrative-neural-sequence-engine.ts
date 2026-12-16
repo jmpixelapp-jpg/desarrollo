@@ -1327,10 +1327,15 @@ export class NarrativeNeuralSequenceEngine {
 
   calibrateDecisionThresholds(
     examples: readonly NarrativeNeuralExample[],
-    referenceExamples?: readonly NarrativeNeuralExample[]
+    referenceExamples?: readonly NarrativeNeuralExample[],
+    tasksToCalibrate:readonly NarrativeNeuralTask[]=NARRATIVE_NEURAL_SEQUENCE_TASKS
   ): NarrativeNeuralSequenceEngine {
     this.#assertClassificationHeadsCompatible();
     invariant(Array.isArray(examples) && examples.length > 0, "Calibración de umbrales vacía.");
+    invariant(Array.isArray(tasksToCalibrate)&&tasksToCalibrate.length>0&&
+      tasksToCalibrate.every(task=>NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task))&&
+      new Set(tasksToCalibrate).size===tasksToCalibrate.length,
+      "tasksToCalibrate contiene tareas duplicadas o no admitidas.");
     validateExternalExamples(examples);
     const trainWorks = new Set(this.#artifact.trainingWorkHashes);
     const referenceByTask = new Map<NarrativeNeuralTask, { positive: number; total: number }>();

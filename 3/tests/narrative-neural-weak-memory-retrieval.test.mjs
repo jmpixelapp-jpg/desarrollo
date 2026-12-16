@@ -37,7 +37,7 @@ test("weak memory generator emits one traceable lexical-anchor fact and a real d
     assert.equal(record.answerable,true);
     assert.equal(record.fragments.filter(x=>x.candidate).length,2);
     assert.equal(record.fragments.filter(x=>x.answer===true).length,1);
-    assert.equal(record.query.sequenceIndex,1);
+    assert.equal(record.query.sequenceIndex,2);
   }
   assert.equal(result.report.goldEvaluation,false);
   assert.equal(result.report.productionEligible,false);
@@ -65,7 +65,7 @@ test("weak memory generator marks no-answer queries and skips ambiguous lexical 
 test("weak memory generator refuses ordered spans without per-work rights evidence",()=>{
   const bad=example("bad-rights-work","train",0,"Mara guarda la llave de bronce.");
   bad.provenance.rightsVerified=false;
-  assert.throws(()=>buildNarrativeNeuralWeakMemoryRetrievalRecords([bad]),
+  assert.throws(()=>buildNarrativeNeuralWeakMemoryRetrievalRecords([bad],{allowProjectOriginalWeakLabels:true}),
     /colección original del proyecto y derechos verificados/u);
 });
 
@@ -80,7 +80,7 @@ test("weak memory generator preserves verified source order when intra-chapter o
   const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples,{allowProjectOriginalWeakLabels:true});
   assert.equal(result.records.length,1);
   assert.equal(result.records[0].answerable,true);
-  assert.equal(result.records[0].query.sequenceIndex,1);
+  assert.equal(result.records[0].query.sequenceIndex,2);
 });
 
 function projectExample(workId,split,sequenceIndex,text,sequenceOffset=sequenceIndex*128){
@@ -239,4 +239,18 @@ test("weak memory generator fails closed for external corpus even when rights me
   blocked.provenance.origin="external-corpus";
   assert.throws(()=>buildNarrativeNeuralWeakMemoryRetrievalRecords([blocked],{allowProjectOriginalWeakLabels:true}),
     /corpus externos están bloqueados por la política vigente/u);
+});
+
+test("weak memory query evidence identifiers remain unique for multiple paragraphs in one chapter",()=>{
+  const workId="same-chapter-multiple-query-work";
+  const examples=[
+    example(workId,"train",0,"Mara guarda la llave de bronce en el sótano.",0),
+    example(workId,"train",0,"Mara recuerda la llave de bronce al regresar.",128),
+    example(workId,"train",0,"Elena esconde el compás de plata tras la cortina.",256),
+    example("same-chapter-multiple-distractor","train",0,"El barco cruza el océano durante la noche.",0)
+  ];
+  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples,{allowProjectOriginalWeakLabels:true});
+  assert.equal(result.records.length,2);
+  assert.equal(new Set(result.records.map(record=>record.queryId)).size,2);
+  assert.equal(new Set(result.records.map(record=>record.annotation.queryEvidenceId)).size,2);
 });

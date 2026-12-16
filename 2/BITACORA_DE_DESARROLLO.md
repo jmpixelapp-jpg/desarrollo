@@ -1,3 +1,12 @@
+## 2026-12-16 — DATA-30: recibo de reanudación y distribución IndicCorpV2 por idioma
+
+- Se endureció el ejecutor aislado de IndicCorpV2: el recibo solo acepta los modelos BPE MLP y Transformer cuando ambos declaran checkpointing activo, tres épocas completadas, una época de reanudación válida y una huella SHA-256 del entrenamiento.
+- El recibo agregado conserva `completedEpochs`, `resumedFromEpoch` y `checkpointFingerprint` para cada arquitectura. Esto permite distinguir una ejecución desde cero de una continuación desde un checkpoint, sin exponer parámetros ni textos.
+- Se incorporó al recibo la distribución `samplesByLanguageAndSource` de cada arquitectura. Se comprueba que Bengali, Hindi, Tamil y Urdu recibieron muestras de IndicCorpV2 en ambos modelos, además de verificar las cuotas agregadas por idioma y fuente.
+- Estas comprobaciones se aplican al recibo del ejecutor y no convierten los resultados en prueba de comprensión lingüística; solo prueban consumo y continuidad de entrenamiento.
+- Se ampliaron las pruebas contractuales para impedir que se quite silenciosamente la validación o se omitan los mapas de consumo por idioma/fuente.
+- Pendiente: ejecutar el comando de entrenamiento con IndicCorpV2 en un entorno con Node y corpus preparado; el acceso GitHub utilizado para esta tanda no ejecuta el entrenamiento ni conserva checkpoints locales. CI de la nueva revisión aún pendiente.
+
 ## 2026-12-16 — DATA-30: conservar artefactos privados y checkpoints reanudables de IndicCorpV2
 
 - El ejecutor aislado `train:indiccorp-v2` ahora admite `DATA30_INDICCORP_ARTIFACT_DIR` para guardar los modelos y reportes fuera del repositorio en una ubicación privada elegida por el operador.

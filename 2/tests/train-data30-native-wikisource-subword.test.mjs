@@ -92,6 +92,7 @@ test("native optimizer coverage requires consumed samples for every catalog lang
     ]
   };
   const complete = { training: {
+    samples: 6,
     samplesByLanguage: { en: 4, zh: 2 },
     samplesByLocale: { "en/en": 2, "en/en-GB": 2, "zh/zh": 2 }
   } };
@@ -100,13 +101,15 @@ test("native optimizer coverage requires consumed samples for every catalog lang
     expectedBaseLanguages: 2, expectedTargetLocales: 3
   });
   const missingLocale = { training: {
+    samples: 6,
     samplesByLanguage: { en: 4, zh: 2 },
     samplesByLocale: { "en/en": 4, "zh/zh": 2 }
   } };
   assert.throws(() => assertData30NativeOptimizerCoverage(missingLocale, targets, "fixture"),
     /no consumió muestras de todas las variantes del catálogo \(3\).*en-GB/u);
   const unexpectedLocale = { training: {
-    samplesByLanguage: { en: 4, zh: 2 },
+    samples: 7,
+    samplesByLanguage: { en: 5, zh: 2 },
     samplesByLocale: { "en/en": 2, "en/en-GB": 2, "zh/zh": 2, "en/en-AU": 1 }
   } };
   assert.throws(() => assertData30NativeOptimizerCoverage(unexpectedLocale, targets, "fixture"),

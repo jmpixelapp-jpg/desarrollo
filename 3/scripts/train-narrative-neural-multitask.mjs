@@ -486,7 +486,7 @@ const memoryAdapterComputeBudget=Object.freeze({
   includesPrimaryMultitaskTraining:false,
   hardwareInstructionCount:false
 });
-const memoryPositiveWeightAblation=memoryTrainingCandidates.map(candidate=>({
+const memoryPositiveWeightCandidateDiagnostics=memoryTrainingCandidates.map(candidate=>({
   positiveClassWeight:candidate.positiveClassWeight,
   selectedByCalibration:false,
   selectedByTrainDerivedWeight:candidate===memoryTraining,
@@ -561,7 +561,7 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
     testUsedForSelection:false
   }),
   trainingConfig:selectedMemoryTrainingConfig,
-  positiveClassWeightAblation:memoryPositiveWeightAblation,
+  positiveClassWeightCandidateDiagnostics:memoryPositiveWeightCandidateDiagnostics,
   labelQuality:memoryTraining.report.labelQuality,
   goldEvaluation:memoryTraining.report.goldEvaluation,
   productionEligible:memoryTraining.report.productionEligible,
@@ -616,7 +616,7 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
     testUsedForSelection:false
   }),
   trainingConfig:selectedMemoryTrainingConfig,
-  positiveClassWeightAblation:memoryPositiveWeightAblation,
+  positiveClassWeightCandidateDiagnostics:memoryPositiveWeightCandidateDiagnostics,
   trainingSampling:Object.freeze({
     candidateCount:memoryPositiveClassWeightCandidates.length,
     candidateSelectionPerformed:false,

@@ -36,7 +36,8 @@ test("weak memory generator emits one traceable lexical-anchor fact and a real d
     assert.equal(record.annotation.reviewerReferences.length,0);
     assert.equal(record.fragments.filter(x=>x.candidate).length,2);
     assert.equal(record.fragments.filter(x=>x.answer===true).length,record.answerable?1:0);
-    assert.equal(record.query.sequenceIndex,2);
+    assert.equal(record.query.sequenceIndex,1,
+      "The query must retain the source paragraph index instead of a synthetic next-sequence index.");
   }
   assert.equal(result.report.goldEvaluation,false);
   assert.equal(result.report.productionEligible,false);
@@ -79,7 +80,8 @@ test("weak memory generator preserves verified source order when intra-chapter o
   const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples);
   assert.equal(result.records.length,1);
   assert.equal(result.records[0].answerable,true);
-  assert.equal(result.records[0].query.sequenceIndex,2);
+  assert.equal(result.records[0].query.sequenceIndex,1,
+    "The query paragraph index must remain the verified source index when offsets are unavailable.");
 });
 
 function projectExample(workId,split,sequenceIndex,text,sequenceOffset=sequenceIndex*128){

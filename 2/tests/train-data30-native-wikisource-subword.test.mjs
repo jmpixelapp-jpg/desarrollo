@@ -1,10 +1,37 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { createData30NativeEvaluationIdentity, assertData30NativeOptimizerCoverage, assertData30NativeTrainingInputCoverage } from "../scripts/train-data30-native-wikisource-subword.mjs";
+import { createData30NativeEvaluationIdentity, assertData30NativeOptimizerCoverage, assertData30NativeTrainingInputCoverage, assertData30NativeEvaluationCoverage } from "../scripts/train-data30-native-wikisource-subword.mjs";
 
 const runner = await readFile(new URL("../scripts/train-data30-native-wikisource-subword.mjs", import.meta.url), "utf8");
 const wrapper = await readFile(new URL("../scripts/train-wikisource-native-multisource.mjs", import.meta.url), "utf8");
+
+test("native held-out evaluation requires exact 30/97 locale coverage", () => {
+  const targets = {
+    packages: new Map([["en", {}], ["zh", {}]]),
+    targets: [
+      { baseLanguage: "en", languageTag: "en" },
+      { baseLanguage: "en", languageTag: "en-GB" },
+      { baseLanguage: "zh", languageTag: "zh" }
+    ]
+  };
+  const rows = [
+    { language: "en", variant: "en", text: "Held out English.", split: "test" },
+    { language: "en", variant: "en-GB", text: "Held out British English.", split: "test" },
+    { language: "zh", variant: "zh", text: "中文保留测试。", split: "test" }
+  ];
+  const receipt = assertData30NativeEvaluationCoverage(rows, targets);
+  assert.equal(receipt.targetLocalesPresent, 3);
+  assert.equal(receipt.documentsByLocale["zh/zh"], 1);
+  assert.throws(() => assertData30NativeEvaluationCoverage(rows.slice(0, 2), targets),
+    /held-out no cubre exactamente los locales.*zh\/zh/u);
+  assert.throws(() => assertData30NativeEvaluationCoverage([
+    ...rows, { language: "en", variant: "en-AU", text: "Unexpected held out.", split: "test" }
+  ], targets), /inesperados: en\/en-AU/u);
+  assert.throws(() => assertData30NativeEvaluationCoverage([
+    ...rows, { language: "en", variant: "en", text: "Wrong split.", split: "train" }
+  ], targets), /partición test válida/u);
+});
 
 test("native training input preflight rejects missing and unexpected locales before optimization", () => {
   const targets = {

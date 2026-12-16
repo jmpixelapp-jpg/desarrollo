@@ -4062,3 +4062,13 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Se añadieron aserciones de regresión con proporciones esperadas de 0,333333 y 0,4 en el fixture controlado.
 - Esta métrica describe composición del entrenamiento; no demuestra por sí sola mejora de calidad. La mejora debe seguir midiéndose con el held-out idéntico.
 - Validación CI pendiente para este cambio.
+
+
+## 2026-12-16 — cierre de fuentes no declaradas en recibos de entrenamiento
+
+- Se endureció el comparador de ejecuciones externas: ahora exige que ambos optimizadores acrediten consumo de la fuente original del proyecto y solo de las fuentes externas declaradas y admitidas en el recibo de procedencia.
+- Se rechazan explícitamente fuentes adicionales no declaradas, incluso si sus conteos hacen cuadrar el total de muestras.
+- Se protege la suma de muestras frente a desbordamientos de enteros seguros de JavaScript.
+- Se añadieron regresiones para consumo desde una fuente no declarada y para desbordamiento de los totales.
+- Esto evita que una ejecución sea presentada como reproducible y conforme cuando el recibo incluye fuentes que no aparecen en su manifiesto de admisión.
+- Validación CI pendiente; no se afirma un nuevo entrenamiento.

@@ -288,8 +288,12 @@ function validate(example: NarrativeNeuralExample, split: "train" | "calibration
 const localeSegmenters = new Map<string, Intl.Segmenter>();
 
 function tokenizeComplete(text: string, locale = "und"): string[] {
-  const normalized = text.normalize("NFKC").toLocaleLowerCase("und");
+  const normalizedText = text.normalize("NFKC");
   try {
+    // Case mapping is language-sensitive (notably Turkish and Azerbaijani).
+    // Use the exact trained locale before segmentation so training and
+    // inference share the same orthographic representation.
+    const normalized = normalizedText.toLocaleLowerCase(locale);
     let segmenter = localeSegmenters.get(locale);
     if (!segmenter) {
       segmenter = new Intl.Segmenter(locale, { granularity: "word" });
@@ -300,8 +304,9 @@ function tokenizeComplete(text: string, locale = "und"): string[] {
     return Array.from(segmenter.segment(normalized), part => part.segment)
       .filter(part => part.trim().length > 0);
   } catch {
-    // Deterministic fallback when a BCP-47 locale is unavailable.
-    return normalized.match(/[\p{L}\p{M}\p{N}]+|[^\s]/gu) ?? [];
+    // Deterministic language-neutral fallback when a BCP-47 locale is unavailable.
+    const fallback = normalizedText.toLocaleLowerCase("und");
+    return fallback.match(/[\p{L}\p{M}\p{N}]+|[^\s]/gu) ?? [];
   }
 }
 function tokenize(text: string, maxTokens: number, locale = "und"): string[] {

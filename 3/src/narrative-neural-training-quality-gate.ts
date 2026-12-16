@@ -21,7 +21,11 @@ export interface NarrativeNeuralWeakLabelQualityGate {
   readonly passed: boolean;
   readonly failures: readonly string[];
   readonly tasksEvaluated: number;
+  /** Cells with both gold classes present; only these admit per-cell discrimination metrics. */
   readonly languageVariantCellsEvaluated: number;
+  /** All observed task/language/variant cells, including single-class cells. */
+  readonly languageVariantCellsObserved: number;
+  readonly languageVariantCellsSingleClass: number;
 }
 
 export const NARRATIVE_NEURAL_MIN_POSITIVE_PRECISION_LIFT_RATIO = 1.5 as const;
@@ -89,6 +93,53 @@ function validateTaskMetric(
   return true;
 }
 
+function validateLanguageVariantMetric(
+  metric: NarrativeNeuralWeakLabelTaskMetrics | undefined,
+  label: string,
+  failures: string[]
+): { examples: number; counts: Map<string, { support: number; predicted: number; truePositive: number }>; hasBothClasses: boolean } | undefined {
+  if (!metric || typeof metric !== "object" || Array.isArray(metric) ||
+      !Number.isSafeInteger(metric.examples) || metric.examples <= 0 ||
+      !Number.isFinite(metric.accuracy) || metric.accuracy < 0 || metric.accuracy > 1 ||
+      !metric.byLabel || typeof metric.byLabel !== "object" || Array.isArray(metric.byLabel)) {
+    failures.push(label + ": faltan métricas de celda válidas.");
+    return undefined;
+  }
+  const counts = new Map<string, { support: number; predicted: number; truePositive: number }>();
+  for (const className of ["signal-present", "signal-absent"]) {
+    counts.set(className, { support: 0, predicted: 0, truePositive: 0 });
+  }
+  for (const [className, value] of Object.entries(metric.byLabel)) {
+    if (!counts.has(className) || !value || typeof value !== "object" || Array.isArray(value) ||
+        !Number.isSafeInteger(value.support) || value.support < 0 ||
+        !Number.isSafeInteger(value.predicted) || value.predicted < 0 || value.predicted > metric.examples ||
+        !Number.isSafeInteger(value.truePositive) || value.truePositive < 0 ||
+        value.truePositive > value.support || value.truePositive > value.predicted) {
+      failures.push(label + ": matriz de confusión de celda inválida.");
+      return undefined;
+    }
+    counts.set(className, {
+      support: value.support,
+      predicted: value.predicted,
+      truePositive: value.truePositive
+    });
+  }
+  const values = [...counts.values()];
+  const supportTotal = values.reduce((sum, value) => sum + value.support, 0);
+  const predictedTotal = values.reduce((sum, value) => sum + value.predicted, 0);
+  const truePositiveTotal = values.reduce((sum, value) => sum + value.truePositive, 0);
+  if (supportTotal !== metric.examples || predictedTotal !== metric.examples ||
+      Math.abs(metric.accuracy - truePositiveTotal / metric.examples) > 1e-9) {
+    failures.push(label + ": la matriz de celda no reconstruye ejemplos, predicciones y exactitud.");
+    return undefined;
+  }
+  return {
+    examples: metric.examples,
+    counts,
+    hasBothClasses: values.every(value => value.support > 0)
+  };
+}
+
 export function evaluateNarrativeNeuralWeakLabelQualityGate(
   byTask: Readonly<Record<string, NarrativeNeuralWeakLabelTaskMetrics>>,
   byTaskLanguageVariant?: Readonly<Record<string, NarrativeNeuralWeakLabelTaskMetrics>>,
@@ -97,6 +148,8 @@ export function evaluateNarrativeNeuralWeakLabelQualityGate(
   const failures: string[] = [];
   let tasksEvaluated = 0;
   let languageVariantCellsEvaluated = 0;
+  let languageVariantCellsObserved = 0;
+  let languageVariantCellsSingleClass = 0;
   const examplesByTaskLanguageVariant = new Map<string, number>();
   const classCountsByTaskLanguageVariant = new Map<string, Map<string, { support: number; predicted: number; truePositive: number }>>();
   if (!byTask || typeof byTask !== "object" || Array.isArray(byTask)) {
@@ -141,19 +194,30 @@ export function evaluateNarrativeNeuralWeakLabelQualityGate(
           continue;
         }
         if (validateTaskMetric(metric, task + " [" + pair + "]", failures)) {
-          languageVariantCellsEvaluated += 1;
-          examplesByTaskLanguageVariant.set(task,
-            (examplesByTaskLanguageVariant.get(task) ?? 0) + metric.examples);
-          const classTotals = classCountsByTaskLanguageVariant.get(task) ?? new Map();
-          for (const label of ["signal-present", "signal-absent"]) {
-            const current = classTotals.get(label) ?? { support: 0, predicted: 0, truePositive: 0 };
-            const cell = metric.byLabel[label]!;
-            current.support += cell.support;
-            current.predicted += cell.predicted;
-            current.truePositive += cell.truePositive;
-            classTotals.set(label, current);
+          const cell = validateLanguageVariantMetric(metric, task + " [" + pair + "]", failures);
+          if (cell) {
+            languageVariantCellsObserved += 1;
+            if (cell.hasBothClasses) {
+              languageVariantCellsEvaluated += 1;
+              validateTaskMetric(metric, task + " [" + pair + "]", failures);
+            } else {
+              // A one-class cell cannot define balanced accuracy or positive-class lift.
+              // It still contributes all counts to coverage and aggregate reconstruction.
+              languageVariantCellsSingleClass += 1;
+            }
+            examplesByTaskLanguageVariant.set(task,
+              (examplesByTaskLanguageVariant.get(task) ?? 0) + cell.examples);
+            const classTotals = classCountsByTaskLanguageVariant.get(task) ?? new Map();
+            for (const label of ["signal-present", "signal-absent"]) {
+              const current = classTotals.get(label) ?? { support: 0, predicted: 0, truePositive: 0 };
+              const classCell = cell.counts.get(label)!;
+              current.support += classCell.support;
+              current.predicted += classCell.predicted;
+              current.truePositive += classCell.truePositive;
+              classTotals.set(label, current);
+            }
+            classCountsByTaskLanguageVariant.set(task, classTotals);
           }
-          classCountsByTaskLanguageVariant.set(task, classTotals);
         }
       }
       if (validExpectedPairs) {
@@ -181,10 +245,10 @@ export function evaluateNarrativeNeuralWeakLabelQualityGate(
           for (const label of ["signal-present", "signal-absent"]) {
             const expected = aggregate.byLabel?.[label];
             const actual = totals?.get(label);
-            if (expected && actual &&
-                (actual.support !== expected.support ||
-                 actual.predicted !== expected.predicted ||
-                 actual.truePositive !== expected.truePositive)) {
+            if (!expected || !actual ||
+                actual.support !== expected.support ||
+                actual.predicted !== expected.predicted ||
+                actual.truePositive !== expected.truePositive) {
               failures.push(task + ": la matriz por variante no reconstruye los conteos agregados de " + label + ".");
             }
           }

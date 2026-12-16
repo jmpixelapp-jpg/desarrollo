@@ -384,7 +384,7 @@ export function createData30SourceAcquisitionReceipt(feed) {
       "una fuente omitida debe conservar la advertencia.");
   }
   return Object.freeze({
-    status: admitted ? "admitted-and-used-for-training" : "skipped-after-warning",
+    status: admitted ? "admitted-for-training" : "skipped-after-warning",
     preparedDocuments: feed.documents.length,
     warning: feed.warning ?? null
   });

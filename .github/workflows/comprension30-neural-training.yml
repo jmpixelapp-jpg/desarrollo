@@ -81,6 +81,10 @@ jobs:
               !Array.isArray(report.acceptanceGate.failures) ||
               report.acceptanceGate.tasksEvaluated !== 8 ||
               !Number.isSafeInteger(report.acceptanceGate.languageVariantCellsEvaluated) ||
+              !Number.isSafeInteger(report.acceptanceGate.languageVariantCellsObserved) ||
+              !Number.isSafeInteger(report.acceptanceGate.languageVariantCellsSingleClass) ||
+              report.acceptanceGate.languageVariantCellsObserved !== 776 ||
+              report.acceptanceGate.languageVariantCellsEvaluated + report.acceptanceGate.languageVariantCellsSingleClass !== 776 ||
               Object.keys(report.evaluationByTaskLanguageVariantWeakLabels ?? {}).length !== 776 ||
               report.trainingExamples <= 0 ||
               report.calibrationExamples <= 0 || report.evaluationExamples <= 0 ||
@@ -210,12 +214,14 @@ jobs:
           console.log("## Compuerta de aceptación neuronal");
           console.log("Resultado: " + (report.acceptanceGate.passed ? "APROBADA" : "RECHAZADA") +
             "; tareas evaluadas: " + report.acceptanceGate.tasksEvaluated +
-            "; celdas tarea/idioma/variante: " + report.acceptanceGate.languageVariantCellsEvaluated +
+            "; celdas evaluables: " + report.acceptanceGate.languageVariantCellsEvaluated +
+            "; celdas observadas: " + report.acceptanceGate.languageVariantCellsObserved +
+            "; celdas de una clase: " + report.acceptanceGate.languageVariantCellsSingleClass +
             "; causas: " + report.acceptanceGate.failures.length);
           for (const failure of report.acceptanceGate.failures) console.log("- " + failure);
           const acceptancePassed = report.acceptanceGate.passed === true &&
             report.acceptanceGate.tasksEvaluated === 8 &&
-            report.acceptanceGate.languageVariantCellsEvaluated === 776 &&
+            report.acceptanceGate.languageVariantCellsObserved === 776 &&
             report.acceptanceGate.failures.length === 0;
           appendFileSync(process.env.GITHUB_OUTPUT,
             "acceptance_passed=" + acceptancePassed + "\n");

@@ -529,7 +529,8 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
     perLocaleSampleLimit: options.perLocaleSampleLimit ?? 64,
     perLanguageSampleLimit: options.perLanguageSampleLimit ?? options.maxSamples ?? 5000,
     seed: options.seed ?? 30121026,
-    balanceSourceFamilies: options.balanceSourceFamilies === true
+    balanceSourceFamilies: options.balanceSourceFamilies === true,
+    samplingPolicyVersion: "per-language-availability-round-robin-v2"
   };
   assert(Number.isSafeInteger(config.embeddingSize) && config.embeddingSize >= 4 && config.embeddingSize <= 32, "embeddingSize inválido.");
   assert(Number.isSafeInteger(config.hiddenSize) && config.hiddenSize >= 8 && config.hiddenSize <= 64, "hiddenSize inválido.");
@@ -938,7 +939,8 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
     perDocumentLimit: options.perDocumentLimit ?? 8, perLocaleSampleLimit: options.perLocaleSampleLimit ?? 40,
     perLanguageSampleLimit: options.perLanguageSampleLimit ?? options.maxSamples ?? 3000,
     seed: options.seed ?? 30121027,
-    balanceSourceFamilies: options.balanceSourceFamilies === true
+    balanceSourceFamilies: options.balanceSourceFamilies === true,
+    samplingPolicyVersion: "per-language-availability-round-robin-v2"
   };
   assert(Number.isSafeInteger(config.embeddingSize) && config.embeddingSize >= 4 && config.embeddingSize <= 32, "embeddingSize inválido.");
   assert(Number.isSafeInteger(config.hiddenSize) && config.hiddenSize >= 8 && config.hiddenSize <= 64, "hiddenSize inválido.");

@@ -141,7 +141,7 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
         return {text:part.segment.trim(),offset:part.index+leading};
       }).filter(part=>part.text.length>0);
       for(const part of meaningful){
-        const sequenceIndex=ordered.length;
+        const sequenceIndex=continuity.sequenceIndex;
         ordered.push({
           example:{
             ...paragraph.example,text:part.text,
@@ -170,9 +170,14 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
     for(let queryIndex=1;queryIndex<ordered.length;queryIndex++){
       const queryItem=ordered[queryIndex]!;
       const previousItem=ordered[queryIndex-1]!;
-      // A query is a new ordered paragraph/turn, not merely another chunk
-      // from the same source paragraph.
-      if(queryItem.example.continuity!.sequenceIndex<=previousItem.example.continuity!.sequenceIndex)continue;
+      // Compare the verified (paragraph index, source offset) tuple so
+      // sentences within one paragraph remain ordered without invented indices.
+      const queryOrder=queryItem.example.continuity!;
+      const previousOrder=previousItem.example.continuity!;
+      if(queryOrder.sequenceIndex<previousOrder.sequenceIndex||
+        (queryOrder.sequenceIndex===previousOrder.sequenceIndex&&
+          (queryOrder.sequenceOffset===undefined||previousOrder.sequenceOffset===undefined||
+           queryOrder.sequenceOffset<=previousOrder.sequenceOffset)))continue;
       const prior=ordered.slice(0,queryIndex);
       const queryTokens=new Set(tokens(queryItem.example.text,queryItem.example.variant));
       if(queryTokens.size===0)continue;

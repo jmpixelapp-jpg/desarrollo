@@ -1,6 +1,6 @@
 # DATA-194 — entrenamiento Wikisource con el optimizador neuronal nativo de DATA-30
 
-**Estado:** implementación y pruebas de integración de Área 2/3 aprobadas en el head `3a121ee69e50619947c6eb5528a62424f3a083cf`; pendiente de ejecutar el entrenador nativo con snapshots públicos reales y conservar el recibo de consumo.  
+**Estado:** ejecución nativa multifuente completada en el run `49953463261`; MLP BPE y Transformer BPE entrenados y evaluados, consumo Tatoeba/IndicCorpV2/Wikisource verificado y artefacto publicado. La selección sigue siendo experimental y no apta para producción; faltan mejorar calidad, profundidad por lengua/variante y resolver el bloqueo aislado de MOT.  
 **Ámbito:** exclusivamente `2/`.  
 **Fecha:** 2026-12-16.
 

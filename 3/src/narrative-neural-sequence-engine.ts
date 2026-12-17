@@ -444,7 +444,7 @@ function tokenVector(token: string, size: number, seed: number): number[] {
   // Shared buckets let numerous character n-grams cancel or dilute the one
   // exact-token feature; independent normalization preserves a stable 80/20
   // lexical/subword contribution without increasing the model's input width.
-  const wordSize = Math.max(1, Math.floor(size * 2 / 3));
+  const wordSize = Math.max(1, Math.floor(size * 5 / 6));
   const subwordSize = size - wordSize;
   const word = new Array<number>(wordSize).fill(0);
   const subword = new Array<number>(subwordSize).fill(0);

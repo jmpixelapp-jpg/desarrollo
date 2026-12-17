@@ -63,6 +63,12 @@ test("CLI writes only the validated, evidence-carrying train feed and a privacy-
     const report = JSON.parse(await readFile(reportPath, "utf8"));
     assert.equal(report.trainingExamples, 1);
     assert.equal(report.recordsBySplit.train, 1);
+    assert.deepEqual(report.examplesByLanguage, { es: 1 });
+    assert.deepEqual(report.examplesByVariant, { "es-ES": 1 });
+    assert.deepEqual(report.examplesByTask, { "character-identity": 0, "character-relation": 0,
+      "event-participant": 0, "event-order": 0, "temporal-change": 0, "pronoun-reference": 0,
+      "causality": 0, "consequence": 0, "intention": 0, "fact-vs-inference": 0,
+      "contradiction": 0, "cross-document": 1, "insufficient-information": 0 });
     assert.equal((await stat(outputPath)).mode & 0o777, 0o600);
   } finally {
     await rm(root, { recursive: true, force: true });

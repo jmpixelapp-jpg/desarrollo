@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { lstat, mkdir, readFile, readdir, realpath, writeFile } from "node:fs/promises";
 import { basename, dirname, resolve, relative, sep, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
+import { data30AcquisitionExitCode } from "./data30-transport-failure-policy.mjs";
 import { assertArea2ExternalDatasetAllowed, assertArea2CommonVoiceLocaleAttestation, assertArea2CommonVoicePreparedRecords } from "./external-training-source-policy.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
@@ -1081,6 +1082,6 @@ export async function main(argv = process.argv.slice(2)) {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().catch(error => {
     process.stderr.write((error instanceof Error ? error.message : "Error de adquisición externa.") + "\n");
-    process.exitCode = 1;
+    process.exitCode = data30AcquisitionExitCode(error);
   });
 }

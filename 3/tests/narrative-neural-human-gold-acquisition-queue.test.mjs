@@ -41,8 +41,9 @@ test("queues low-support cells using training counts only and omits calibration/
   assert.equal(queue.items[1].cell, "event/pt/pt-BR");
   assert.deepEqual(queue.items[1].requestedAdditionalExamples, { positive: 2, negative: 0 });
   assert.equal(queue.selectionBasis, "training-split-only; calibration-and-evaluation-excluded");
-  assert.equal(JSON.stringify(queue).includes("evaluation"), false);
-  assert.equal(JSON.stringify(queue).includes("calibration"), false);
+  assert.equal(Object.hasOwn(queue, "evaluation"), false);
+  assert.equal(Object.hasOwn(queue, "calibration"), false);
+  assert.equal(queue.items.every(item => !Object.hasOwn(item, "evaluationSupport") && !Object.hasOwn(item, "calibrationSupport")), true);
   assert.equal(JSON.stringify(queue).includes("Mara"), false);
 });
 
@@ -52,6 +53,12 @@ test("does not queue cells that meet both training support floors", () => {
     minimumTrainingNegativeSupport: 5
   });
   assert.equal(queue.items.some(item => item.cell === "dialogue/en/en-US"), false);
+});
+
+test("rejects reports from any dataset other than DATA-77", () => {
+  assert.throws(() => buildNarrativeNeuralHumanGoldAcquisitionQueue(report({
+    sourceDataset: "external-corpus"
+  })), /DATA-77-1940/u);
 });
 
 test("rejects external corpus reports", () => {

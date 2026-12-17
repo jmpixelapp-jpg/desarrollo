@@ -2,6 +2,9 @@
  * Held-out narrative QA benchmark utilities.
  * Scores exact answer agreement and paragraph citation overlap; not semantic gold adjudication.
  */
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 const fail = message => { throw new TypeError("DATA-30 narrative evaluation: " + message); };
 const object = value => value !== null && typeof value === "object" && !Array.isArray(value);
 const normalize = value => value.normalize("NFKC").toLocaleLowerCase("und").replace(/\s+/gu, " ").trim();
@@ -104,3 +107,37 @@ export function scoreNarrativePredictions(evaluationSet, predictions) {
   }]))
  };
 }
+
+export async function evaluateNarrativeHeldoutFiles({ datasetPath, predictionsPath, split = "test", trainingStoryIds = [] } = {}) {
+ if (typeof datasetPath !== "string" || !datasetPath || typeof predictionsPath !== "string" || !predictionsPath) {
+  fail("datasetPath and predictionsPath are required.");
+ }
+ const datasetText = await readFile(resolve(datasetPath), "utf8");
+ const predictionText = await readFile(resolve(predictionsPath), "utf8");
+ const records = datasetText.split(/\r?\n/u).filter(line => line.trim()).map((line, index) => {
+  try { return JSON.parse(line); } catch { fail("invalid dataset JSON on line " + (index + 1) + "."); }
+ });
+ let predictions;
+ try { predictions = JSON.parse(predictionText); } catch { fail("predictions file must contain a JSON array."); }
+ const evaluationSet = buildNarrativeEvaluationSet(records, { split, trainingStoryIds });
+ return scoreNarrativePredictions(evaluationSet, predictions);
+}
+
+async function main() {
+ const args = process.argv.slice(2), options = {};
+ for (let index = 0; index < args.length; index += 1) {
+  const key = args[index], value = args[index + 1];
+  if (!["--dataset", "--predictions", "--split", "--training-story-ids"].includes(key) || !value) {
+   fail("usage: node scripts/evaluate-narrative-heldout.mjs --dataset <jsonl> --predictions <json> [--split test|calibration] [--training-story-ids id1,id2]");
+  }
+  index += 1;
+  if (key === "--dataset") options.datasetPath = value;
+  else if (key === "--predictions") options.predictionsPath = value;
+  else if (key === "--split") options.split = value;
+  else options.trainingStoryIds = value.split(",").filter(Boolean);
+ }
+ const report = await evaluateNarrativeHeldoutFiles(options);
+ process.stdout.write(JSON.stringify(report, null, 2) + "\n");
+}
+
+if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) await main();

@@ -10,7 +10,7 @@ export const NARRATIVE_SUPERVISION_TASKS = Object.freeze([
   "character-identity", "character-relation", "event-participant",
   "event-order", "temporal-change", "pronoun-reference", "causality",
   "consequence", "intention", "fact-vs-inference", "contradiction",
-  "cross-document", "insufficient-information"
+  "cross-document", "insufficient-information", "story-continuation"
 ] as const);
 
 export type NarrativeSupervisionTask = typeof NARRATIVE_SUPERVISION_TASKS[number];
@@ -275,7 +275,7 @@ export interface NarrativeSupervisionTrainingExample {
   readonly question: string;
   readonly contextDocuments: readonly NarrativeSupervisionDocument[];
   readonly target: {
-    readonly kind: "answer" | "abstain" | "contradiction";
+    readonly kind: "answer" | "abstain" | "contradiction" | "continuation";
     readonly text: string;
   };
   readonly evidence: readonly NarrativeSupervisionEvidence[];
@@ -329,7 +329,9 @@ export function createNarrativeSupervisionTrainingFeed(
         ? Object.freeze({ kind: "abstain" as const, text: "[INSUFFICIENT_INFORMATION]" })
         : question.answerability === "contradictory"
           ? Object.freeze({ kind: "contradiction" as const, text: question.expectedAnswer as string })
-          : Object.freeze({ kind: "answer" as const, text: question.expectedAnswer as string });
+          : question.task === "story-continuation"
+            ? Object.freeze({ kind: "continuation" as const, text: question.expectedAnswer as string })
+            : Object.freeze({ kind: "answer" as const, text: question.expectedAnswer as string });
 
       examplesByLanguage[record.language] = (examplesByLanguage[record.language] ?? 0) + 1;
       examplesByVariant[record.variantTag] = (examplesByVariant[record.variantTag] ?? 0) + 1;

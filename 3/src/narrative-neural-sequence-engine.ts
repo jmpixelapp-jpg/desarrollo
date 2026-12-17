@@ -652,8 +652,8 @@ export class NarrativeNeuralSequenceEngine {
       const negativeIndex=memoryHead?.labels.indexOf("signal-absent")??-1;
       invariant(memoryHead&&positiveIndex>=0&&negativeIndex>=0,
         "La adaptación query-wise requiere la cabeza neuronal de memoria preentrenada.");
-      const positiveWeight=artifact.training.classLossWeights["memory:signal-present"];
-      const negativeWeight=artifact.training.classLossWeights["memory:signal-absent"];
+      const positiveWeight=artifact.training.classLossWeights["memory:signal-present"]??Number.NaN;
+      const negativeWeight=artifact.training.classLossWeights["memory:signal-absent"]??Number.NaN;
       invariant(Number.isFinite(positiveWeight)&&positiveWeight>0&&Number.isFinite(negativeWeight)&&negativeWeight>0,
         "La inicialización de memoria requiere pesos de clase positivos y finitos.");
       retrievalWeights=memoryHead.weights[positiveIndex]!.map((weight,index)=>

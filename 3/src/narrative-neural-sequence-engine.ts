@@ -413,13 +413,16 @@ function sampleMemoryPairTokens(text: string, maxTokens: number, locale: string)
   readonly queryTokensRetained: number;
   readonly evidenceTokensAvailable:number;
   readonly evidenceTokensRetained:number;
+  readonly evidenceStartIndex:number;
+  readonly evidenceEndIndex:number;
 } {
   const marker = " [QUERY] ";
   const markerIndex = text.lastIndexOf(marker);
   if (markerIndex < 0) {
     const tokens = sampleNarrativeSequenceTokens(text, maxTokens, locale);
     return {tokens, queryTokensAvailable: 0, queryTokensRetained: 0,
-      evidenceTokensAvailable:0,evidenceTokensRetained:0};
+      evidenceTokensAvailable:tokens.length,evidenceTokensRetained:tokens.length,
+      evidenceStartIndex:0,evidenceEndIndex:tokens.length};
   }
   const evidence = tokenizeComplete(text.slice(0, markerIndex), locale);
   const query = tokenizeComplete(text.slice(markerIndex + marker.length), locale);
@@ -436,7 +439,8 @@ function sampleMemoryPairTokens(text: string, maxTokens: number, locale: string)
     ...sampleOrderedTokens(query, queryBudget)];
   return Object.freeze({tokens: Object.freeze(tokens), queryTokensAvailable: query.length,
     queryTokensRetained: Math.min(query.length, queryBudget),
-    evidenceTokensAvailable:evidence.length,evidenceTokensRetained:Math.min(evidence.length,evidenceBudget)});
+    evidenceTokensAvailable:evidence.length,evidenceTokensRetained:Math.min(evidence.length,evidenceBudget),
+    evidenceStartIndex:0,evidenceEndIndex:evidenceBudget});
 }
 
 export function sampleNarrativeSequenceTokens(text: string, maxTokens: number, locale = "und"): readonly string[] {
@@ -646,7 +650,9 @@ export class NarrativeNeuralSequenceEngine {
       return {queryId:example.queryId??"__independent_pair_"+sequenceIndex,
         vectors:tokens.map(token=>tokenVector(token,tokenSize,artifact.seed)),target:example.answer?1:0,
         queryTokensAvailable:sampled.queryTokensAvailable,queryTokensRetained:sampled.queryTokensRetained,
-        evidenceTokensAvailable:sampled.evidenceTokensAvailable,evidenceTokensRetained:sampled.evidenceTokensRetained};
+        evidenceTokensAvailable:sampled.evidenceTokensAvailable,evidenceTokensRetained:sampled.evidenceTokensRetained,
+        evidenceStartIndex:conditions.length+sampled.evidenceStartIndex,
+        evidenceEndIndex:conditions.length+sampled.evidenceEndIndex};
     });
     const sequenceTokenCount=sequences.reduce((sum,sequence)=>sum+sequence.vectors.length,0);
     const queryGroupsById=new Map<string,number[]>();
@@ -689,6 +695,19 @@ export class NarrativeNeuralSequenceEngine {
         ". No se ejecutaron actualizaciones BPTT del adaptador de memoria.");
     }
     let initialLoss=0,finalLoss=0,clipped=0,normSum=0,maxNorm=0,steps=0;
+    const evidencePoolWeight=0.5,queryPoolWeight=0.5;
+    const poolSequenceStates=(sequence:typeof sequences[number],states:readonly number[][]):number[]=>{
+      const start=sequence.evidenceStartIndex,end=sequence.evidenceEndIndex,evidenceCount=end-start;
+      invariant(evidenceCount>0&&start>=0&&end<=states.length,
+        "La representación de memoria necesita tokens de evidencia dentro de la secuencia.");
+      const result=new Array<number>(hiddenSize).fill(0);
+      for(let index=start;index<end;index++)for(let dimension=0;dimension<hiddenSize;dimension++)
+        result[dimension]=result[dimension]!+evidencePoolWeight*states[index]![dimension]!/evidenceCount;
+      const queryState=states[states.length-1]!;
+      for(let dimension=0;dimension<hiddenSize;dimension++)
+        result[dimension]=result[dimension]!+queryPoolWeight*queryState[dimension]!;
+      return result;
+    };
     const lossOnCurrent=():number=>{
       const sigmoid=(value:number)=>1/(1+Math.exp(-Math.max(-40,Math.min(40,value))));
       const softplus=(value:number)=>Math.max(value,0)+Math.log1p(Math.exp(-Math.abs(value)));
@@ -696,8 +715,9 @@ export class NarrativeNeuralSequenceEngine {
         let weightedLoss=0,totalWeight=0;
         for(const group of queryGroups){
           const logits=group.map(index=>{
+            const sequence=sequences[index]!,states:number[][]=[];
             let state=new Array<number>(hiddenSize).fill(0);
-            for(const x of sequences[index]!.vectors){
+            for(const x of sequence.vectors){
               const next=new Array<number>(hiddenSize);
               for(let h=0;h<hiddenSize;h++){
                 let z=recurrentBias[h]!;
@@ -705,9 +725,10 @@ export class NarrativeNeuralSequenceEngine {
                 for(let j=0;j<hiddenSize;j++)z+=recurrentWeights[h]![j]!*state[j]!;
                 next[h]=Math.tanh(z);
               }
-              state=next;
+              states.push(next);state=next;
             }
-            return retrievalWeights.reduce((sum,w,h)=>sum+w*state[h]!,retrievalBias);
+            const feature=poolSequenceStates(sequence,states);
+            return retrievalWeights.reduce((sum,w,h)=>sum+w*feature[h]!,retrievalBias);
           });
           const positiveIndex=group.findIndex(index=>sequences[index]!.target===1);
           let loss=0,weight=unanswerableQueryWeight;
@@ -767,8 +788,9 @@ export class NarrativeNeuralSequenceEngine {
               states.push(state);previous=state;
             }
             const finalState=states[states.length-1]!;
-            const logit=retrievalWeights.reduce((sum,w,h)=>sum+w*finalState[h]!,retrievalBias);
-            return {sequence,states,finalState,logit};
+            const pooledState=poolSequenceStates(sequence,states);
+            const logit=retrievalWeights.reduce((sum,w,h)=>sum+w*pooledState[h]!,retrievalBias);
+            return {sequence,states,finalState,pooledState,logit};
           });
           const logits=forward.map(item=>item.logit);
           const positiveIndex=forward.findIndex(item=>item.sequence.target===1);
@@ -802,12 +824,18 @@ export class NarrativeNeuralSequenceEngine {
           for(let candidateIndex=0;candidateIndex<forward.length;candidateIndex++){
             const item=forward[candidateIndex]!,outputDelta=deltas[candidateIndex]!*groupWeight;
             retrievalBiasGradient+=outputDelta;
-            for(let h=0;h<hiddenSize;h++)gradRetrieval[h]=(gradRetrieval[h]??0)+outputDelta*item.finalState[h]!;
-            const hiddenDelta=retrievalWeights.map(weight=>weight*outputDelta);
+            for(let h=0;h<hiddenSize;h++)gradRetrieval[h]=(gradRetrieval[h]??0)+outputDelta*item.pooledState[h]!;
+            const featureDelta=retrievalWeights.map(weight=>weight*outputDelta);
+            const recurrentDelta=new Float64Array(hiddenSize);
+            const evidenceCount=item.sequence.evidenceEndIndex-item.sequence.evidenceStartIndex;
             for(let t=item.states.length-1;t>=0;t--){
               const state=item.states[t]!,prior=t===0?new Array<number>(hiddenSize).fill(0):item.states[t-1]!;
               const x=item.sequence.vectors[t]!;
-              const delta=hiddenDelta.map((value,h)=>value*(1-state[h]!*state[h]!));
+              const evidencePosition=t>=item.sequence.evidenceStartIndex&&t<item.sequence.evidenceEndIndex;
+              const evidenceScale=evidencePosition?evidencePoolWeight/evidenceCount:0;
+              const queryScale=t===item.states.length-1?queryPoolWeight:0;
+              const delta=featureDelta.map((value,h)=>
+                (recurrentDelta[h]!+value*(evidenceScale+queryScale))*(1-state[h]!*state[h]!));
               for(let h=0;h<hiddenSize;h++){
                 gradBias[h]=(gradBias[h]??0)+delta[h]!;
                 for(let i=0;i<tokenSize;i++)gradInput[h]![i]=(gradInput[h]![i]??0)+delta[h]!*x[i]!;
@@ -816,7 +844,7 @@ export class NarrativeNeuralSequenceEngine {
               const priorDelta=new Float64Array(hiddenSize);
               for(let j=0;j<hiddenSize;j++)for(let h=0;h<hiddenSize;h++)
                 priorDelta[j]=(priorDelta[j]??0)+recurrentWeights[h]![j]!*delta[h]!;
-              for(let j=0;j<hiddenSize;j++)hiddenDelta[j]=priorDelta[j]!;
+              for(let j=0;j<hiddenSize;j++)recurrentDelta[j]=priorDelta[j]!;
             }
           }
           let normSquared=retrievalBiasGradient*retrievalBiasGradient;
@@ -899,6 +927,7 @@ export class NarrativeNeuralSequenceEngine {
     // Reuse post-BPTT pair representations for query-group ranking training.
     // This costs one additional forward pass, included in the compute estimate above.
     const finalStates=sequences.map(sequence=>{
+      const states:number[][]=[];
       let state=new Array<number>(hiddenSize).fill(0);
       for(const x of sequence.vectors){
         const next=new Array<number>(hiddenSize);
@@ -908,14 +937,16 @@ export class NarrativeNeuralSequenceEngine {
           for(let j=0;j<hiddenSize;j++)z+=recurrentWeights[h]![j]!*state[j]!;
           next[h]=Math.tanh(z);
         }
-        state=next;
+        states.push(next);state=next;
       }
-      return Object.freeze(state);
+      return Object.freeze(querywiseRanking?poolSequenceStates(sequence,states):state);
     });
     return Object.freeze({engine:updated,retrievalHead:Object.freeze({weights:Object.freeze([...retrievalWeights]),bias:retrievalBias}),
       finalStates:Object.freeze(finalStates),
       report:Object.freeze({initialLoss,finalLoss:lossOnCurrent(),supervisedStates:examples.length,bpttTokens,positiveClassWeight,
         lossMetric:querywiseRanking?"querywise-listwise-ranking-bptt-v1":"unweighted-binary-cross-entropy-diagnostic",
+        ...(querywiseRanking?{memoryPairRepresentation:"evidence-mean-plus-query-final-v1" as const,
+          evidencePoolWeight,queryPoolWeight}:{}),
         ...(querywiseRanking?{querywiseBptt:Object.freeze({objective:"querywise-listwise-ranking-bptt-v1" as const,
           queries:queryGroups.length,answerableQueries:answerableQueryCount,unanswerableQueries:unanswerableQueryCount,
           answerableQueryWeight,unanswerableQueryWeight})}:{}),

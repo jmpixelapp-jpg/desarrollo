@@ -302,6 +302,7 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
   calibrationThresholdFit:memoryTraining.report.calibrationThresholdFit,
   calibrationThresholdObjective:memoryTraining.report.calibrationThresholdObjective,
   minimumAnswerableRecall:memoryTraining.report.minimumAnswerableRecall,
+  minimumNoAnswerRecall:memoryTraining.report.minimumNoAnswerRecall,
   calibrationMetricsAreInSample:memoryTraining.report.calibrationMetricsAreInSample,
   baselineCalibration:memoryTraining.report.baselineCalibration,
   calibration:memoryTraining.report.calibration,

@@ -227,6 +227,7 @@ test("native runner fits its BPE vocabulary on the balanced 30/97 subset, not on
   assert.match(runner, /documentsByLanguage: tokenizerTrainingDocumentsByLanguage/u);
   assert.match(runner, /documentsByVariant: tokenizerTrainingDocumentsByVariant/u);
   assert.match(runner, /documentsBySourceFamily: tokenizerTrainingDocumentsBySourceFamily/u);
+  assert.match(runner, /documentsByLocaleAndSourceFamily: tokenizerTrainingDocumentsByLocaleAndSourceFamily/u);
   assert.match(runner, /tokenizer\.training\.observedVariants\.length === targets\.targets\.length/u);
 });
 

@@ -30,6 +30,7 @@ import { getNeuralCharacterSourceFamily } from "./neural-character-language-mode
 import { loadData30OwnedTrainingSupplements } from "./data30-owned-training-supplements.mjs";
 import { resolveData30NativeTrainingConfig } from "./data30-native-training-config.mjs";
 import { buildMotAssetSha256Index, prepareMotV111TrainingCorpus, MOT_V111_ASSETS } from "./audit-mot-v1-11-public-corpus.mjs";
+import { createData30NativeSubwordPairedReport } from "./data30-native-subword-paired-report.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "../..");
@@ -1023,12 +1024,30 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
   const externalTrainingDocuments = externalSources.reduce((sum, source) => sum + source.documents, 0);
   invariant(externalSources.length > 0 && externalTrainingDocuments > 0,
     "el recibo de fuentes externas no puede estar vacío.");
+  const data30NativeSubwordPairedRun = createData30NativeSubwordPairedReport({
+    heldOutDocuments: ownedTest,
+    trainingDocuments: train,
+    tokenizerVersion: sha256(tokenizerText),
+    mlp,
+    transformer,
+    mlpEvaluation: mlpHeldOut,
+    mlpByLanguage,
+    mlpByVariant,
+    transformerEvaluation: transformerHeldOut,
+    transformerByLanguage,
+    transformerByVariant
+  });
+  invariant(data30NativeSubwordPairedRun.evaluationIdentity.testSplitFingerprint ===
+    evaluationIdentity.testSplitFingerprint &&
+    data30NativeSubwordPairedRun.evaluationIdentity.testDocuments === evaluationIdentity.testDocuments,
+  "el sobre pareado nativo no conserva la identidad exacta del held-out del informe principal.");
   const report = {
     schemaVersion: "1.0.0",
     runId: "DATA30-NATIVE-MULTISOURCE-SUBWORD-" + new Date().toISOString(),
     status: "experimental-trained-owned-original-corpus-plus-approved-external-train-only",
     nativeRunStatus: "experimental-native-area2-multisource-trained-and-held-out-evaluated",
     evaluationIdentity,
+    data30NativeSubwordPairedRun,
     trainingPolicy: {
       externalSourcesUsed: externalSources.map(source => source.sourceId),
       externalTrainingDocuments

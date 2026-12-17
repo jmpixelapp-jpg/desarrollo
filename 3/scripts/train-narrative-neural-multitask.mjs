@@ -203,9 +203,12 @@ const contextSamplingExperimentEligible=continuityExamplesWithPrior>0;
 // Run 4210 isolates a minimal event encoder update (0.05): run 4209 set its
 // recurrent scale to zero, freezing the shared encoder for that task. Keep every
 // other parameter, seed, split and evidence window fixed; acceptance decides.
+// Run 4212 tests stronger coherence positive supervision (class exponent 0.7)
+// because the prior calibration selected zero positive predictions. All other
+// task weights, architecture, seed, split, windows and optimizer scales stay fixed.
 const classLossWeightExponentByTask=Object.freeze({
   character:0.35,memory:0.5,event:0.35,dialogue:0.5,
-  reference:0.35,temporal:0.35,causal:0.7,coherence:0.35
+  reference:0.35,temporal:0.35,causal:0.7,coherence:0.7
 });
 // Run 4138 isolated tokenSize=32 under recent-tail and lost causal/coherence
 // recall. Restore the best measured 24-dimensional representation while

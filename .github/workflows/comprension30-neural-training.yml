@@ -169,9 +169,14 @@ jobs:
                 candidate.estimatedMultiplyAccumulateOperations <= 0))],[135,Boolean(!Number.isSafeInteger(report.memoryAdapterComputeBudget.totalEstimatedMultiplyAccumulateOperations))],[136,Boolean(report.memoryAdapterComputeBudget.totalEstimatedMultiplyAccumulateOperations !==
                 report.memoryAdapterComputeBudget.candidateOperations.reduce((sum,candidate)=>
                   sum+candidate.estimatedMultiplyAccumulateOperations,0))],[137,Boolean(!Number.isSafeInteger(report.memoryAdapterComputeBudget.selectedTrainingWorstCaseOperations))],[138,Boolean(report.memoryAdapterComputeBudget.selectedTrainingWorstCaseOperations >
-                report.memoryAdapterComputeBudget.perCandidateOperationAllowance)],[139,Boolean(report.memoryAdapterComputeBudget.totalEstimatedMultiplyAccumulateOperations >
-                report.memoryAdapterComputeBudget.selectedTrainingWorstCaseOperations)],[140,Boolean(report.memoryPairClassBalance?.remainingOperationAllowance !== Math.max(0,
-                report.memoryAdapterComputeBudget.perCandidateOperationAllowance -
+                report.memoryAdapterComputeBudget.totalOperationAllowance ||
+              (report.memoryAdapterComputeBudget.candidateCount > 0 &&
+                report.memoryAdapterComputeBudget.perCandidateOperationAllowance <
+                  report.memoryAdapterComputeBudget.selectedTrainingWorstCaseOperations /
+                  report.memoryAdapterComputeBudget.candidateCount))],[139,Boolean(report.memoryAdapterComputeBudget.totalEstimatedMultiplyAccumulateOperations >
+                report.memoryAdapterComputeBudget.selectedTrainingWorstCaseOperations)],[140,Boolean(report.memoryPairClassBalance?.totalOperationAllowance !== report.memoryAdapterComputeBudget.totalOperationAllowance ||
+              report.memoryPairClassBalance?.remainingOperationAllowance !== Math.max(0,
+                report.memoryAdapterComputeBudget.totalOperationAllowance -
                 report.memoryAdapterComputeBudget.totalEstimatedMultiplyAccumulateOperations))],[141,Boolean(report.memoryPairClassBalance?.weightingScope !== "selected-train-split-pair-labels-only")],[142,Boolean(report.memoryPairClassBalance?.selectedPositiveClassWeight !==
                 report.memoryRetrieval.trainingConfig.positiveClassWeight)],[143,Boolean(report.memoryPairClassBalance?.sourceTrainingPositiveClassWeight !==
                 report.memoryRetrieval.trainingConfig.sourceTrainingPositiveClassWeight)],[144,Boolean(report.memoryRetrieval.positiveClassWeightCandidateDiagnostics.some((candidate,index) =>

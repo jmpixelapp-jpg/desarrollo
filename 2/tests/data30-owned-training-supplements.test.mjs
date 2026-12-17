@@ -34,9 +34,15 @@ test("native DATA-30 admits all fixed owned supplements as train-only records wi
   assert.ok(supplements.duplicateTextRecordsExcluded >= 0);
 
   assert.equal(supplements.trainingDocuments.length, supplements.trainingDocumentCount);
+  assert.ok(supplements.inventory.every(item =>
+    Number.isSafeInteger(item.sourceFileBytes) && item.sourceFileBytes > 0 &&
+    /^[a-f0-9]{64}$/u.test(item.sourceFileSha256)
+  ));
   assert.ok(supplements.trainingDocuments.every(row =>
     row.split === "train" &&
     row.sourceId.startsWith("AREA2-DATA") &&
+    row.sourceVersion === "1.0.0" &&
+    row.sourceLicense === "project-original-no-third-party" &&
     typeof row.sourceRecordId === "string" &&
     typeof row.documentId === "string" &&
     row.text === row.text.normalize("NFC")

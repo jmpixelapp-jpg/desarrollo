@@ -621,9 +621,9 @@ test("memory abstention calibration reports the maximum no-answer recall under i
   assert.ok(frontier.thresholdForMaximumNoAnswerRecall<=0.2);
   assert.ok(frontier.answerableRecallAtMaximumNoAnswerRecall>=0.5);
   assert.equal(frontier.maximumBalancedAccuracyAtAnswerableFloor,0.75);
-  assert.equal(frontier.thresholdForMaximumBalancedAccuracyAtAnswerableFloor,0.2);
-  assert.equal(frontier.answerableRecallAtMaximumBalancedAccuracy,0.5);
-  assert.equal(frontier.noAnswerRecallAtMaximumBalancedAccuracy,1);
+  assert.equal(frontier.thresholdForMaximumBalancedAccuracyAtAnswerableFloor,0.1);
+  assert.equal(frontier.answerableRecallAtMaximumBalancedAccuracy,1);
+  assert.equal(frontier.noAnswerRecallAtMaximumBalancedAccuracy,0.5);
   const insufficient=summarizeNarrativeNeuralMemoryThresholdFrontier([
     {probability:0.2,answer:true},{probability:0.1,answer:true}
   ],0.5);

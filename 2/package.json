@@ -89,7 +89,8 @@
     "compare:data30-neural-runs": "node scripts/compare-data30-neural-runs.mjs",
     "train:wikisource-native": "node scripts/train-wikisource-native-multisource.mjs",
     "train:wikisource-native:strict": "node scripts/train-wikisource-native-multisource.mjs --require-wikisource",
-    "train:wikisource-native:mot": "node scripts/train-wikisource-native-multisource.mjs --with-mot-v111"
+    "train:wikisource-native:mot": "node scripts/train-wikisource-native-multisource.mjs --with-mot-v111",
+    "train:wikisource-native:full": "node scripts/train-wikisource-native-multisource.mjs --full-budget"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

@@ -78,6 +78,16 @@
 - [DATA-132: candidato mC4 en hold por derechos y privacidad](docs/DATA_132_MC4_CANDIDATE_HOLD_RIGHTS_REVIEW.md)
 - [DATA-128: informe JSON agregado de adquisición](reports/data30-acquisition-ci-2026-12-03.json)
 
+## Ejecución nativa DATA-30 con presupuesto ampliado (17-12-2026)
+
+Se añade el modo explícito `npm run train:wikisource-native:full` para ejecutar el pipeline nativo BPE multifuente con un perfil de mayor presupuesto, sin activar implícitamente MOT ni modificar el modo conservador por defecto. El perfil fija 48.000 muestras máximas, 3 épocas, 64 muestras por documento y cuotas de 1.600 por locale e idioma; conserva tokenizer, balanceo de familias, checkpointing, huella del perfil y evaluación held-out propios. El identificador `wikisource-native-full-v1` mantiene los checkpoints separados de los experimentos MOT y del perfil predeterminado.
+
+El comando es una capacidad implementada, no evidencia de una ejecución ya realizada. La evidencia de aprendizaje sólo se registra después de ejecutar el comando, comprobar consumo positivo por ambos optimizadores y comparar informes pareados sobre el mismo held-out y perfil.
+
+```bash
+npm run train:wikisource-native:full
+```
+
 ## DATA-114 — cola de revisión CJK por tag integrada
 
 DATA-114 está integrado en `main` mediante PR #113 (`be26e85`). La minería y la cola conservan evidencia train/holdout por los 13 tags CJK y concilian 415 documentos. Con umbrales aplicados por tag hay 16 evidencias n-grama y 21 ICU whole-word; al agrupar por idioma base aparecían 43 y 179, respectivamente. La diferencia identifica candidatos cuya recurrencia depende de mezclar variantes.

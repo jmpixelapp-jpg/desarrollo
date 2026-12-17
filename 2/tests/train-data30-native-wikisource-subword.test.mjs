@@ -15,6 +15,17 @@ const wrapper = await readFile(new URL("../scripts/train-wikisource-native-multi
 const packageJson = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
 const externalPreparer = await readFile(new URL("../scripts/prepare-external-training-corpus.mjs", import.meta.url), "utf8");
 
+test("full-budget native wrapper exposes a separate reproducible 48k training mode", () => {
+  assert.ok(wrapper.includes('process.argv.includes("--full-budget")'));
+  assert.ok(wrapper.includes('wikisource-native-full-v1'));
+  assert.ok(wrapper.includes('DATA30_NATIVE_MAX_SAMPLES ??= "48000"'));
+  assert.ok(wrapper.includes('DATA30_NATIVE_EPOCHS ??= "3"'));
+  assert.ok(wrapper.includes('DATA30_NATIVE_PER_DOCUMENT_LIMIT ??= "64"'));
+  assert.ok(wrapper.includes('DATA30_NATIVE_PER_LOCALE_SAMPLE_LIMIT ??= "1600"'));
+  assert.ok(wrapper.includes('DATA30_NATIVE_PER_LANGUAGE_SAMPLE_LIMIT ??= "1600"'));
+  assert.ok(packageJson.scripts["train:wikisource-native:full"].includes("--full-budget"));
+});
+
 test("native training profile resolves conservative defaults and a stable fingerprint", () => {
   const first = resolveData30NativeTrainingConfig({});
   const second = resolveData30NativeTrainingConfig({});

@@ -203,16 +203,16 @@ const contextSamplingExperimentEligible=continuityExamplesWithPrior>0;
 // Run 4210 isolates a minimal event encoder update (0.05): run 4209 set its
 // recurrent scale to zero, freezing the shared encoder for that task. Keep every
 // other parameter, seed, split and evidence window fixed; acceptance decides.
-// Run 4646's recurrent-gradient ablation reduced aggregate calibration F2
-// (0.4217 -> 0.3942) and did not improve reference F2. Revert those BPTT scales.
-// The next controlled experiment targets false-positive pressure: lower only
-// the positive-class loss exponents for the four heads that miss global precision
-// lift (event/reference/temporal/causal). Keep architecture, BPTT scales, seed,
-// split, token budget and the 1-vs-3 epoch budget fixed. Select on calibration;
-// reserve the untouched test for one post-selection evaluation.
+// Run 4648's reduced positive-class exponents did not clear the acceptance
+// precision floor and lowered calibration macro positive F2 (0.4217 -> 0.3839).
+// Restore the best-known class weighting. Isolate input representation capacity:
+// increase the hashed Unicode token vector from 24 to 32 dimensions; the compute
+// budget will reduce the token window automatically. Keep hidden size, BPTT
+// scales, seed, learning rate, split and 1-vs-3 epochs fixed. Select on calibration
+// only and reserve the untouched test for one post-selection evaluation.
 const classLossWeightExponentByTask=Object.freeze({
-  character:0.35,memory:0.5,event:0.2,dialogue:0.5,
-  reference:0.2,temporal:0.2,causal:0.5,coherence:0.7
+  character:0.35,memory:0.5,event:0.35,dialogue:0.5,
+  reference:0.35,temporal:0.35,causal:0.7,coherence:0.7
 });
 // Run 4636 found no measurable calibration benefit from changing the context
 // sampler. Use a single-profile control so the compute budget can fund four
@@ -224,7 +224,7 @@ const candidateEpochs=[1,3];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   trainingExamples:trainingForModel.length,
-  tokenSize:24,
+  tokenSize:32,
   hiddenSize:16,
   candidateEpochs,
   maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
@@ -232,7 +232,7 @@ const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   minimumMaxTokens:32
 });
 const configs=candidateContextSamplingProfiles.flatMap(profile=>candidateEpochs.map(epochs=>({
-  tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs,learningRate:0.025,
+  tokenSize:32,hiddenSize:16,maxTokens:safeMaxTokens,epochs,learningRate:0.025,
   seed:3012026,gradientClipNorm:1000,classLossWeightExponent:0.5,
   classLossWeightExponentByTask,
   recurrentGradientScaleByTask:{event:0.05,causal:0.2},

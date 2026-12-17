@@ -63,21 +63,30 @@ function parseJsonl(text, label) {
 export async function loadData30OwnedTrainingSupplements({
   root,
   targetCatalog,
+  targetVariantTagsByLanguage: suppliedVariantTagsByLanguage,
   existingDocuments = [],
   readFileImpl = readFile
 } = {}) {
   invariant(typeof root === "string" && root.length > 0, "la raíz del repositorio es obligatoria.");
-  invariant(targetCatalog && Array.isArray(targetCatalog.targets) &&
-    targetCatalog.targets.length === 97 && targetCatalog.packages instanceof Map &&
-    targetCatalog.packages.size === 30,
+  const targetVariantTagsByLanguage = targetCatalog
+    ? Object.fromEntries([...targetCatalog.packages].map(([language, item]) =>
+      [language, item.targetVariantTags]))
+    : suppliedVariantTagsByLanguage;
+  invariant(targetVariantTagsByLanguage && typeof targetVariantTagsByLanguage === "object" &&
+    !Array.isArray(targetVariantTagsByLanguage) &&
+    Object.keys(targetVariantTagsByLanguage).length === 30 &&
+    Object.values(targetVariantTagsByLanguage).reduce((sum, tags) =>
+      sum + (Array.isArray(tags) ? tags.length : 0), 0) === 97 &&
+    new Set(Object.values(targetVariantTagsByLanguage).flat()).size === 97,
   "se requiere el catálogo canónico de 30 idiomas y 97 variantes.");
+  invariant(!targetCatalog || (Array.isArray(targetCatalog.targets) &&
+    targetCatalog.targets.length === 97 && targetCatalog.packages instanceof Map &&
+    targetCatalog.packages.size === 30),
+  "el catálogo de objetivos no concilia con las 30 lenguas y 97 variantes.");
   invariant(Array.isArray(existingDocuments), "existingDocuments debe ser una lista.");
   invariant(typeof readFileImpl === "function", "readFileImpl debe ser una función.");
 
   const repositoryRoot = resolve(root);
-  const targetVariantTagsByLanguage = Object.fromEntries(
-    [...targetCatalog.packages].map(([language, item]) => [language, item.targetVariantTags])
-  );
   const seenDocumentIds = new Set();
   const seenSourceIds = new Set();
   const seenTextHashes = new Set();
@@ -98,6 +107,8 @@ export async function loadData30OwnedTrainingSupplements({
   }
 
   const trainingDocuments = [];
+  const calibrationDocuments = [];
+  const heldOutDocuments = [];
   const inventory = [];
   let preparedDocuments = 0;
   let excludedCalibrationDocuments = 0;
@@ -114,6 +125,7 @@ export async function loadData30OwnedTrainingSupplements({
     const sourceFileSha256 = createHash("sha256").update(bytes).digest("hex");
     const sourceFileBytes = bytes.byteLength;
     const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    invariant(!text.startsWith("\uFEFF"), source.datasetId + " no admite BOM UTF-8.");
     const records = parseJsonl(text, source.datasetId);
     const admitted = admitOwnedOriginalSupplement(records, {
       datasetId: source.datasetId,
@@ -128,12 +140,15 @@ export async function loadData30OwnedTrainingSupplements({
     invariant(admitted.inventory.documents === source.documents,
       source.datasetId + " no concilia con el inventario esperado.");
 
-    trainingDocuments.push(...admitted.trainingDocuments.map(row => ({
+    const withSourceReceipt = row => ({
       ...row,
       text: row.text.normalize("NFC"),
       sourceVersion: "1.0.0",
       sourceLicense: "project-original-no-third-party"
-    })));
+    });
+    trainingDocuments.push(...admitted.trainingDocuments.map(withSourceReceipt));
+    calibrationDocuments.push(...admitted.calibrationDocuments.map(withSourceReceipt));
+    heldOutDocuments.push(...admitted.heldOutDocuments.map(withSourceReceipt));
     preparedDocuments += admitted.inventory.documents;
     excludedCalibrationDocuments += admitted.inventory.calibrationDocuments;
     excludedHeldOutDocuments += admitted.inventory.heldOutDocuments;
@@ -156,12 +171,25 @@ export async function loadData30OwnedTrainingSupplements({
     typeof row.sourceId === "string" && row.sourceId.startsWith("AREA2-DATA")),
   "el feed suplementario contiene filas no originales o fuera de train.");
 
+  invariant(trainingDocuments.length + calibrationDocuments.length +
+    heldOutDocuments.length + duplicateTextRecordsExcluded === preparedDocuments,
+  "las particiones admitidas y los duplicados excluidos no concilian con los bytes preparados.");
+  invariant(calibrationDocuments.length + excludedCalibrationDocuments ===
+    inventory.reduce((sum, row) => sum + row.partitionDocuments.validation, 0) &&
+    heldOutDocuments.length + excludedHeldOutDocuments ===
+    inventory.reduce((sum, row) => sum + row.partitionDocuments.test, 0),
+  "las particiones de calibración/test admitidas no concilian con el inventario.");
+
   return Object.freeze({
     schemaVersion: "data30-owned-training-supplements/1.0.0",
     sourceCount: inventory.length,
     preparedDocuments,
     trainingDocuments: Object.freeze(trainingDocuments),
     trainingDocumentCount: trainingDocuments.length,
+    calibrationDocuments: Object.freeze(calibrationDocuments),
+    calibrationDocumentCount: calibrationDocuments.length,
+    heldOutDocuments: Object.freeze(heldOutDocuments),
+    heldOutDocumentCount: heldOutDocuments.length,
     excludedCalibrationDocuments,
     excludedHeldOutDocuments,
     duplicateTextRecordsExcluded,

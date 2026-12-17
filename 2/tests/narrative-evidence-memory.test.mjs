@@ -16,6 +16,7 @@ test("builds ordered event memory with source paragraph hashes for the train sto
  assert.ok(memory.paragraphs.every(row => /^[a-f0-9]{64}$/u.test(row.sha256)));
  assert.equal(memory.provenance.humanGold, false);
  assert.equal(memory.inferencePolicy.causality, "not-inferred-from-adjacency");
+ assert.equal(memory.inferencePolicy.contradictoryEvidence, "preserve-conflict-and-abstain");
 });
 
 test("retrieves character events and exact paragraph evidence without generating new claims", () => {

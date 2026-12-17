@@ -109,7 +109,9 @@ const result = spawnSync(process.execPath, [
 ], { cwd: ROOT, env, stdio: "inherit" });
 if (result.error) throw result.error;
 if (result.status !== 0) process.exitCode = result.status ?? 1;
-else process.stdout.write(JSON.stringify({
+else {
+  const nativeReport = JSON.parse(await readFile(join(artifactDirectory, "report.json"), "utf8"));
+  process.stdout.write(JSON.stringify({
   status: "experimental-native-area2-multisource-subword-trained",
   wikisourceDatasetVersion: manifest?.datasetVersion ?? null,
   wikisourcePreparedDocuments: admission?.metadata.preparedDocuments ?? 0,
@@ -120,7 +122,7 @@ else process.stdout.write(JSON.stringify({
   wikisourceAllowedTextQualityStatuses: admission?.metadata.allowedTextQualityStatuses ?? [],
   wikisourceExcludedByTextQualityStatus: admission?.metadata.excludedByTextQualityStatus ?? {},
   wikisourceSplit: admission ? "train-only" : null,
-  sourceAcquisition: result.report.sourceAcquisition,
+  sourceAcquisition: nativeReport.sourceAcquisition,
   trainingReceiptDirectory: artifactDirectory,
   tatoebaPreparedFeedIncluded: Boolean(tatoebaFeed),
   tatoebaDatasetVersion: tatoebaFeed?.datasetVersion ?? null,
@@ -129,3 +131,4 @@ else process.stdout.write(JSON.stringify({
   comprehensionProven: false,
   productionEligible: false
 }, null, 2) + "\n");
+}

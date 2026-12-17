@@ -360,3 +360,10 @@ La comprobación de secuencias UTF-16 mal formadas ahora alimenta una única lis
 El informe distingue ahora `sourceDocumentsBeforeUnicodeQuarantine` (registros examinados) de `trainingDocuments` (registros válidos que alimentan el motor). Los originales permanecen intactos. Se conservan las puertas de cobertura 30/97: si la cuarentena deja sin datos un idioma o una variante, la ejecución debe fallar en lugar de declarar cobertura ficticia.
 
 **Validación pendiente:** la CI debe compilar, ejecutar la suite unitaria y completar un entrenamiento con recibo real. No se afirma todavía que el modelo haya aprendido más ni que la nueva tanda haya producido un checkpoint nuevo.
+
+
+## DATA-200 — integridad Unicode también en calibración y evaluación (17-12-2026)
+
+Se amplió la cuarentena a los tres feeds de evaluación del entrenador: calibración (incluidos los suplementos originales), test reservado y test reservado de suplementos. Así, una cadena UTF-16 mal formada no puede convertirse silenciosamente en bytes de reemplazo y alterar la pérdida, bits por byte o métricas por idioma/variante. La limpieza se aplica solo a las listas en memoria; los corpus originales permanecen intactos. El informe registra por separado examinados, aceptados y excluidos para cada partición. La conciliación del inventario de suplementos usa el número examinado antes del filtro, evitando que la cuarentena falsee el balance documental. Las puertas de cobertura 30/97 siguen bloqueando ejecuciones que pierdan locales tras el filtrado.
+
+**Validación pendiente:** esperar CI en la última revisión y comprobar un entrenamiento completo. No hay todavía resultados nuevos de aprendizaje ni checkpoint confirmado para esta modificación.

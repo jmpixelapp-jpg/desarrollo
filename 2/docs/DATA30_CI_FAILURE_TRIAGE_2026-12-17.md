@@ -35,3 +35,31 @@ En el primer workflow también terminaron correctamente la compilación y las su
 ## Restricción de evidencia
 
 Esta nota registra resultados publicados por GitHub Actions. No afirma que se haya ejecutado localmente el entrenamiento ni la suite desde esta sesión. Los informes privados de entrenamiento y checkpoints deben permanecer fuera del repositorio; no publicar texto de corpus, identificadores privados ni secretos.
+
+
+## Actualización tras inspección de logs — 2026-12-17
+
+Se descargaron los logs completos de ambos jobs fallidos. La causa primaria ya está identificada:
+
+- Archivo de prueba: `2/tests/compare-data30-neural-runs.test.mjs`.
+- Primer fallo: test 384, línea 98: `paired neural comparison requires the same effective native training-profile fingerprint`.
+- Excepción: `baseline training-profile fingerprint does not match its effective configuration`.
+- Los tests posteriores de comparación emparejada también fallaban porque la validación del fingerprint detenía la ejecución antes de comprobar sus condiciones específicas. No eran fallos independientes de los modelos.
+- La causa técnica estaba en la reconstrucción del objeto canónico para recalcular el hash: al reconstruirlo se podía alterar el orden de propiedades respecto del objeto serializado por el productor, aunque los valores de configuración fueran los mismos.
+
+### Corrección aplicada
+
+Commit `365ab30fbc85582b0f385317e34049b68963df3f`:
+
+- Se mantiene la validación estricta de esquema, campos, tipos y rangos.
+- El SHA-256 se recalcula sobre el payload de configuración recibido, excluyendo únicamente `profileFingerprint`, preservando el orden serializado que utilizó el productor.
+- No se rebajó la validación ni se aceptan fingerprints arbitrarios.
+
+### Estado posterior
+
+GitHub Actions creó dos ejecuciones para el commit de corrección:
+
+- [Cross-area contract integration](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50093103190)
+- [Area 2-3 narrative integration](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50093103279)
+
+Al redactar esta actualización, ambas ejecuciones todavía estaban pendientes/en cola; por tanto, la corrección está publicada, pero aún no se declara validada por CI. El entrenamiento neuronal DATA-77 también tiene una ejecución independiente en curso y sus resultados no se atribuyen a DATA-30 hasta revisar el artefacto y el informe de entrenamiento.

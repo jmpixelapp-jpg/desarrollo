@@ -146,7 +146,7 @@ export function validateNarrativeSupervisionRecord(value: unknown): NarrativeSup
     const expectedAnswer = raw.expectedAnswer === null ? null :
       requireText(raw.expectedAnswer, "question.expectedAnswer", 16_384);
     const rawEvidence = requireArray(raw.evidence, "question.evidence", MAX_NARRATIVE_SUPERVISION_EVIDENCE,
-      answerability === "answerable" ? 1 : answerability === "contradictory" ? 2 : 0);
+      answerability === "answerable" ? 1 : 0);
     if (answerability === "insufficient" && expectedAnswer !== null) {
       throw new TypeError("Una pregunta insuficiente no puede declarar una respuesta correcta.");
     }

@@ -22,6 +22,10 @@ La entrada de características combina el texto de todos los documentos de la hi
 - Reporta métricas globales, por clase, por idioma y por variante.
 - Aplica pesos de clase acotados para reducir el sesgo de clases mayoritarias.
 
+## Inferencia
+
+El módulo exporta `predictNarrativeResponseMode(model, { question, contextDocuments })`. Valida la estructura del modelo y devuelve la clase y sus cuatro probabilidades. Esta interfaz tampoco genera texto de respuesta ni citas; es exclusivamente un selector de modo.
+
 ## Uso
 
 ```bash

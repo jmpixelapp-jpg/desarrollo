@@ -22,6 +22,10 @@ const NATIVE_OPTIMIZER_DEFAULTS = Object.freeze({
   transformerSeed: 30121512,
   balanceSourceFamilies: true
 });
+const OPTIMIZER_SEED_FIELDS = Object.freeze({
+  mlpSeed: { min: 1, max: 0xffffffff },
+  transformerSeed: { min: 1, max: 0xffffffff }
+});
 
 const DATA_SELECTION_FIELDS = Object.freeze({
   tokenizerDocumentsPerLanguage: {
@@ -92,7 +96,7 @@ export function resolveData30NativeTrainingConfig(environment = process.env, ove
     throw new TypeError("trainingOptions.model contiene opciones sin huella de configuración: " + unknownModelOverrides.join(", ") + ".");
   }
   const unsupportedOverrides = Object.keys(overrides).filter(key =>
-    !["model", "tokenizer", "dataSelection", "mlpLearningRate", "transformerLearningRate"].includes(key));
+    !["model", "tokenizer", "dataSelection", "optimizer", "mlpLearningRate", "transformerLearningRate"].includes(key));
   if (unsupportedOverrides.length > 0) {
     throw new TypeError("Opciones DATA-30 sin huella de configuración: " + unsupportedOverrides.join(", ") + ".");
   }
@@ -143,6 +147,33 @@ export function resolveData30NativeTrainingConfig(environment = process.env, ove
   }
   dataSelection.subwordTrainingDocumentCapPerLanguage = SUBWORD_TRAINING_DOCUMENT_CAP_DEFAULT;
 
+  const optimizerOverrides = overrides.optimizer ?? {};
+  if (!optimizerOverrides || typeof optimizerOverrides !== "object" || Array.isArray(optimizerOverrides)) {
+    throw new TypeError("trainingOptions.optimizer debe ser un objeto.");
+  }
+  const unknownOptimizerOverrides = Object.keys(optimizerOverrides)
+    .filter(key => !["mlpSeed", "transformerSeed", "balanceSourceFamilies"].includes(key));
+  if (unknownOptimizerOverrides.length > 0) {
+    throw new TypeError("trainingOptions.optimizer contiene opciones sin huella de configuración: " +
+      unknownOptimizerOverrides.join(", ") + ".");
+  }
+  const optimizer = { ...NATIVE_OPTIMIZER_DEFAULTS };
+  for (const [key, spec] of Object.entries(OPTIMIZER_SEED_FIELDS)) {
+    if (optimizerOverrides[key] !== undefined) {
+      const value = optimizerOverrides[key];
+      if (!Number.isSafeInteger(value) || value < spec.min || value > spec.max) {
+        throw new RangeError(key + " debe ser un entero entre " + spec.min + " y " + spec.max + ".");
+      }
+      optimizer[key] = value;
+    }
+  }
+  if (optimizerOverrides.balanceSourceFamilies !== undefined) {
+    if (typeof optimizerOverrides.balanceSourceFamilies !== "boolean") {
+      throw new TypeError("balanceSourceFamilies debe ser booleano.");
+    }
+    optimizer.balanceSourceFamilies = optimizerOverrides.balanceSourceFamilies;
+  }
+
   const rates = {};
   for (const [key, spec] of Object.entries(RATE_FIELDS)) {
     const configured = overrides[key] === undefined
@@ -164,7 +195,7 @@ export function resolveData30NativeTrainingConfig(environment = process.env, ove
     model: Object.freeze({ ...model }),
     tokenizer: Object.freeze({ ...tokenizer }),
     dataSelection: Object.freeze({ ...dataSelection }),
-    optimizer: NATIVE_OPTIMIZER_DEFAULTS,
+    optimizer: Object.freeze({ ...optimizer }),
     mlpLearningRate: rates.mlpLearningRate,
     transformerLearningRate: rates.transformerLearningRate
   });

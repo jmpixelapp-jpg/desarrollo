@@ -140,6 +140,9 @@ export function validateNarrativeSupervisionRecord(value: unknown): NarrativeSup
     const question = requireText(raw.question, "question.question", 8_192);
     const rationale = requireText(raw.rationale, "question.rationale", 8_192);
     const answerability = raw.answerability;
+    if (task === "insufficient-information" && answerability !== "insufficient") {
+      throw new TypeError("La tarea insufficient-information debe usar answerability insufficient.");
+    }
     if (answerability !== "answerable" && answerability !== "insufficient" && answerability !== "contradictory") {
       throw new TypeError("question.answerability no es válida.");
     }
@@ -175,6 +178,12 @@ export function validateNarrativeSupervisionRecord(value: unknown): NarrativeSup
       }
       return Object.freeze({ documentId, revision, start, end, excerpt, interpretation: rawItem.interpretation });
     });
+    const evidenceKeys = new Set<string>();
+    for (const item of evidence) {
+      const key = item.documentId + ":" + item.revision + ":" + item.start + ":" + item.end;
+      if (evidenceKeys.has(key)) throw new TypeError("La pregunta contiene spans de evidencia duplicados.");
+      evidenceKeys.add(key);
+    }
     if (evidence.some(item => item.interpretation === "inferred") && evidence.length < 2) {
       throw new TypeError("Una respuesta inferida necesita al menos dos evidencias registradas.");
     }

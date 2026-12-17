@@ -65,7 +65,7 @@ test("rejects duplicate paragraph, event and question identifiers before trainin
 test("rejects event evidence outside its own narrative and non-contiguous chronology",()=>{
  const badEvidence=structuredClone(records);
  badEvidence[0].events[0].evidenceParagraphIds=["missing"];
- assert.throws(()=>adaptNarrativeSupervisionRecords(badEvidence),/invalid chronology or paragraph evidence/u);
+ assert.throws(()=>adaptNarrativeSupervisionRecords(badEvidence),/unique positive order.*local paragraph evidence/u);
  const badOrder=structuredClone(records);
  badOrder[0].events[1].order=8;
  assert.throws(()=>adaptNarrativeSupervisionRecords(badOrder),/contiguous chronological order/u);

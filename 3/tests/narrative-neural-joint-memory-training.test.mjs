@@ -301,6 +301,21 @@ test("memory abstention calibration maximizes balanced accuracy while preserving
   assert.throws(()=>selectNarrativeNeuralMemoryThreshold(rows,1.01),/recall mínimo de evidencia/u);
 });
 
+test("memory abstention calibration enforces both answerable and no-answer recall floors",()=>{
+  const rows=[
+    {probability:0.9,answer:true},
+    {probability:0.8,answer:true},
+    {probability:0.7,answer:false},
+    {probability:0.1,answer:false}
+  ];
+  const threshold=selectNarrativeNeuralMemoryThreshold(rows,0.5,0.75);
+  const answerableRecall=rows.filter(row=>row.answer&&row.probability>=threshold).length/2;
+  const noAnswerRecall=rows.filter(row=>!row.answer&&row.probability<threshold).length/2;
+  assert.ok(answerableRecall>=0.5);
+  assert.ok(noAnswerRecall>=0.75);
+  assert.throws(()=>selectNarrativeNeuralMemoryThreshold(rows,0.5,1.01),/recall mínimo de no-respuesta/u);
+});
+
 test("memory abstention calibration prefers balanced accuracy over maximum no-answer recall",()=>{
   const rows=[
     {probability:0.95,answer:true},

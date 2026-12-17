@@ -168,6 +168,13 @@ jobs:
               report.contextSamplingAblationTestByCandidate.some((candidate,index) =>
                 candidate.priorContextSamplingStrategy !== expectedContextStrategies[durationAblation ? 0 : index] ||
                 (durationAblation && ![1,3].includes(candidate.epochs)) ||
+                !candidate.calibrationByTask || Object.keys(candidate.calibrationByTask).length !== 8 ||
+                Object.values(candidate.calibrationByTask).some(metric =>
+                  !Number.isSafeInteger(metric.examples) || metric.examples < 1 ||
+                  !Number.isSafeInteger(metric.positiveSupport) || metric.positiveSupport < 1 ||
+                  [metric.positivePrevalence,metric.positivePrecision,metric.positiveRecall,
+                    metric.positiveF1,metric.positiveF2,metric.balancedAccuracy,metric.macroF1]
+                    .some(value => !Number.isFinite(value) || value < 0 || value > 1)) ||
                 candidate.optimizer.gradientClipNorm !== 1000 ||
                 !Number.isFinite(candidate.optimizer.recurrentCarryRate) || candidate.optimizer.recurrentCarryRate < 0.05 || candidate.optimizer.recurrentCarryRate > 0.99 ||
                 !candidate.optimizer.temporalStateGradientNormByLag?.["lag-16-plus"] ||

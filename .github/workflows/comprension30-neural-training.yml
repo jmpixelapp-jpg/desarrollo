@@ -235,8 +235,8 @@ jobs:
               report.memoryAdapterIsolation?.candidateBaseEncoderModelVersion !==
                 report.memoryAdapterIsolation?.primaryEncoderModelVersionAfterMemoryTraining ||
               (memoryAdapterTrainingExecuted &&
-                (!["baseline","adapted"].includes(report.memoryAdapterIsolation?.selectedEncoderStrategy) ||
-                 (report.memoryAdapterIsolation.selectedEncoderStrategy === "baseline" &&
+                (!["baseline","adapted","legacy-baseline"].includes(report.memoryAdapterIsolation?.selectedEncoderStrategy) ||
+                 (["baseline","legacy-baseline"].includes(report.memoryAdapterIsolation.selectedEncoderStrategy) &&
                   report.memoryAdapterIsolation.selectedMemoryEncoderModelVersion !==
                     report.memoryAdapterIsolation.candidateBaseEncoderModelVersion) ||
                  (report.memoryAdapterIsolation.selectedEncoderStrategy === "adapted" &&

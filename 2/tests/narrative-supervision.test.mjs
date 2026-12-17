@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { NARRATIVE_SUPERVISION_CONTRACT_VERSION, validateNarrativeSupervisionRecord, validateNarrativeSupervisionDataset, createNarrativeSupervisionTrainingFeed } from "../dist/index.js";
+import { NARRATIVE_SUPERVISION_CONTRACT_VERSION, validateNarrativeSupervisionRecord, validateNarrativeSupervisionDataset, createNarrativeSupervisionTrainingFeed, evaluateNarrativeSupervisionPredictions } from "../dist/index.js";
 
 const firstText = "Mara escondió la llave bajo el puente antes del amanecer.";
 const secondText = "Cuando volvió la tormenta, Leo encontró la llave donde Mara la había dejado.";
@@ -227,4 +227,81 @@ test("keeps coherent story continuation as a generation target, not a factual an
   assert.equal(feed.examples[0].target.text, story.questions[0].expectedAnswer);
   assert.equal(feed.examples[0].contextDocuments.length, 2);
   assert.equal(feed.examplesByTask["story-continuation"], 1);
+});
+
+
+test("scores held-out answerability, strict text, citation support and generation separately", () => {
+  const heldOut = structuredClone(base);
+  heldOut.split = "test";
+  heldOut.questions.push({
+    id: "q-no-answer",
+    task: "insufficient-information",
+    question: "¿Qué hizo Mara después de medianoche?",
+    answerability: "insufficient",
+    expectedAnswer: null,
+    evidence: [],
+    rationale: "La historia no contiene información posterior a medianoche."
+  });
+  heldOut.questions.push({
+    id: "q-generate",
+    task: "story-continuation",
+    question: "Continúa la historia manteniendo la ubicación de la llave.",
+    answerability: "answerable",
+    expectedAnswer: "Leo guardó la llave y prometió devolverla a Mara al terminar la búsqueda.",
+    evidence: [
+      { ...heldOut.questions[0].evidence[0], interpretation: "explicit" },
+      { ...heldOut.questions[0].evidence[1], interpretation: "explicit" }
+    ],
+    rationale: "La continuación debe conservar la ubicación y las relaciones establecidas."
+  });
+  const firstEvidence = heldOut.questions[0].evidence[0];
+  const continuationEvidence = heldOut.questions[2].evidence[1];
+  const report = evaluateNarrativeSupervisionPredictions([heldOut], [
+    { storyId: heldOut.storyId, questionId: "q-cause-1", targetKind: "answer",
+      text: "bajo el puente.", citations: [firstEvidence] },
+    { storyId: heldOut.storyId, questionId: "q-no-answer", targetKind: "abstain",
+      text: null, citations: [] },
+    { storyId: heldOut.storyId, questionId: "q-generate", targetKind: "continuation",
+      text: "Leo tomó la llave y decidió devolvérsela a Mara cuando concluyera la búsqueda.",
+      citations: [continuationEvidence] }
+  ]);
+  assert.equal(report.evaluationSplit, "test");
+  assert.equal(report.storyCount, 1);
+  assert.equal(report.documentCount, 2);
+  assert.equal(report.questionCount, 3);
+  assert.equal(report.metrics.targetKindAccuracy, 1);
+  assert.equal(report.metrics.strictTextMatchAccuracy, 0.5);
+  assert.equal(report.metrics.predictionsWithCitations, 2);
+  assert.equal(report.metrics.citationCoverage, 2 / 3);
+  assert.equal(report.metrics.citations, 2);
+  assert.equal(report.metrics.supportedCitations, 2);
+  assert.equal(report.metrics.citationSupportRate, 1);
+  assert.equal(report.byLanguage.es.examples, 3);
+  assert.equal(report.byVariant["es-ES"].examples, 3);
+  assert.equal(report.byTask["story-continuation"].strictTextMatchAccuracy, 0);
+  assert.ok(report.limitations.some(item => item.includes("semantic equivalence")));
+});
+
+test("held-out evaluator rejects non-test records, missing predictions and duplicate predictions", () => {
+  assert.throws(() => evaluateNarrativeSupervisionPredictions([base], []), /partición test/u);
+  const heldOut = structuredClone(base);
+  heldOut.split = "test";
+  assert.throws(() => evaluateNarrativeSupervisionPredictions([heldOut], []), /una predicción por pregunta/u);
+  const prediction = { storyId: heldOut.storyId, questionId: heldOut.questions[0].id,
+    targetKind: "answer", text: heldOut.questions[0].expectedAnswer, citations: [] };
+  assert.throws(() => evaluateNarrativeSupervisionPredictions([heldOut], [prediction, prediction]), /exactamente una predicción/u);
+});
+
+test("held-out evaluator rejects citations that are not source-exact or revision-bound", () => {
+  const heldOut = structuredClone(base);
+  heldOut.split = "test";
+  const validPrediction = { storyId: heldOut.storyId, questionId: heldOut.questions[0].id,
+    targetKind: "answer", text: heldOut.questions[0].expectedAnswer,
+    citations: [{ ...heldOut.questions[0].evidence[0] }] };
+  const altered = structuredClone(validPrediction);
+  altered.citations[0].excerpt = "texto ajeno";
+  assert.throws(() => evaluateNarrativeSupervisionPredictions([heldOut], [altered]), /no coincide exactamente/u);
+  const stale = structuredClone(validPrediction);
+  stale.citations[0].revision += 1;
+  assert.throws(() => evaluateNarrativeSupervisionPredictions([heldOut], [stale]), /revisión distinta/u);
 });

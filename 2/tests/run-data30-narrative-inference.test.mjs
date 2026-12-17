@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { trainMultilingualSubwordTokenizer } from "../scripts/multilingual-subword-tokenizer.mjs";
@@ -6,7 +7,7 @@ import {
   serializeNeuralSubwordTransformer,
   deserializeNeuralSubwordTransformer
 } from "../scripts/neural-subword-language-model.mjs";
-import { runData30NarrativeInference } from "../scripts/run-data30-narrative-inference.mjs";
+import { runData30NarrativeInference, unwrapData30TransformerCheckpoint } from "../scripts/run-data30-narrative-inference.mjs";
 
 function fixture() {
   const baseText = "Ana llegó a la estación y dejó una carta sobre la mesa. Luis encontró la carta y cerró la puerta. María regresó al día siguiente porque necesitaba hablar con Ana.";
@@ -97,4 +98,19 @@ test("rejects non-adjudicated or non-held-out benchmark rows", () => {
   benchmark.records[0].goldStatus = "weak";
   assert.throws(() => runData30NarrativeInference({ tokenizer, model: hydrated, benchmark }),
     /independently adjudicated gold/u);
+});
+
+test("unwraps the exact SHA-256 checkpoint envelope written by the trainer store", () => {
+  const { model } = fixture();
+  const payload = JSON.parse(serializeNeuralSubwordTransformer(model));
+  const payloadText = JSON.stringify(payload);
+  const envelope = {
+    schemaVersion: "data30-neural-checkpoint-store/1.0.0",
+    payloadSha256: createHash("sha256").update(payloadText, "utf8").digest("hex"),
+    payload
+  };
+  assert.equal(unwrapData30TransformerCheckpoint(JSON.stringify(envelope)), payloadText);
+  envelope.payloadSha256 = "0".repeat(64);
+  assert.throws(() => unwrapData30TransformerCheckpoint(JSON.stringify(envelope)),
+    /SHA-256 verification failed/u);
 });

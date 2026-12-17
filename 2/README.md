@@ -343,7 +343,7 @@ El manifiesto `benchmark.json` debe declarar:
 - `trainingSourceWorkIds` como lista explícita de obras presentes en entrenamiento.
 - `records` con `id, storyId, sourceWorkId, language, variant, task, storyText, question, goldAnswers, goldEvidenceIds, goldStatus: "adjudicated", partition: "held-out"`.
 
-El puente rechaza obras declaradas en entrenamiento, etiquetas no adjudicadas y prompts que exceden la ventana de contexto. No trunca silenciosamente una historia: si no cabe, el registro se rechaza para evitar aparentar comprensión de contexto que el modelo no recibió. El modelo actual es un generador causal de texto; esta inferencia no constituye por sí sola una arquitectura de QA ni prueba comprensión. Las respuestas generadas no incluyen spans de evidencia (`predictedEvidenceIds: []`); por tanto no se reportan métricas de evidencia cuando no hay spans gold.
+El puente rechaza obras declaradas en entrenamiento, identificadores de obra fuente con espacios iniciales/finales (para impedir que una representación no canónica eluda la comparación del split), etiquetas no adjudicadas y prompts que exceden la ventana de contexto. No trunca silenciosamente una historia: si no cabe, el registro se rechaza para evitar aparentar comprensión de contexto que el modelo no recibió. El modelo actual es un generador causal de texto; esta inferencia no constituye por sí sola una arquitectura de QA ni prueba comprensión. Las respuestas generadas no incluyen spans de evidencia (`predictedEvidenceIds: []`); por tanto no se reportan métricas de evidencia cuando no hay spans gold.
 
 
 ### Ventana de contexto narrativa del Transformer

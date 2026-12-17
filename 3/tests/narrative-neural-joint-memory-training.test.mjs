@@ -125,7 +125,19 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.ok(Number.isFinite(result.report.querywiseRanking.finalTrainingLoss));
   assert.ok(Number.isSafeInteger(result.report.querywiseRanking.estimatedMultiplyAccumulateOperations));
   assert.ok(result.report.encoderUpdate.rankingHeadEstimatedMultiplyAccumulateOperations>0);
-  assert.equal(result.report.encoderUpdate.querywiseBptt.objective,"querywise-listwise-ranking-bptt-v1");
+  assert.equal(result.report.memoryPairRepresentation,"evidence-mean-plus-query-final-v1");
+  assert.equal(result.report.encoderUpdate.memoryPairRepresentation,"evidence-mean-plus-query-final-v1");
+  assert.equal(result.retrieval.exportArtifact().pairRepresentation,"evidence-mean-plus-query-final-v1");
+  assert.equal(result.retrieval.exportArtifact().pairTokenWindow,256);
+  const pooledFeatures=result.encoder.encodeMemoryPair(
+    "Mara guarda la llave de bronce en el cajón cerrado. [QUERY] ¿Dónde guarda Mara la llave de bronce?",
+    "es","es-ES",256);
+  assert.equal(pooledFeatures.length,result.retrieval.exportArtifact().weights.length);
+  assert.ok(pooledFeatures.every(Number.isFinite));
+  assert.notDeepEqual(pooledFeatures,result.encoder.advanceMemory(
+    "Mara guarda la llave de bronce en el cajón cerrado. [QUERY] ¿Dónde guarda Mara la llave de bronce?",
+    "es","es-ES").hiddenState);
+    assert.equal(result.report.encoderUpdate.querywiseBptt.objective,"querywise-listwise-ranking-bptt-v1");
   assert.equal(result.report.encoderUpdate.querywiseBptt.queries,8);
   assert.equal(result.report.encoderUpdate.querywiseBptt.answerableQueries,8);
   assert.equal(result.report.encoderUpdate.querywiseBptt.unanswerableQueries,0);

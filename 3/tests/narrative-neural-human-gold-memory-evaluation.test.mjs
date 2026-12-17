@@ -164,3 +164,35 @@ test("reserves no-answer exclusively for abstention decisions",()=>{
     ...base,candidates:base.candidates.map((candidate,index)=>index===0?{...candidate,id:"no-answer"}:candidate)
   }]),/fragmentos previos, únicos y de la misma obra/u);
 });
+
+
+test("rejects splitting one memory gold work identity across multiple document IDs",()=>{
+  const model=engine(),head=retriever(model);
+  const first=record("query-same-work-a","same-source-work",[ "a-evidence","a-evidence" ]);
+  const second={
+    ...record("query-same-work-b","same-source-work",[ "c-evidence","c-evidence" ]),
+    documentId:"different-document-id"
+  };
+  second.query={text:"Mara remembers the key after the journey.",sequenceIndex:4};
+  assert.throws(
+    ()=>evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(model,head,[first,second]),
+    /debe mapear a un único documentId/u
+  );
+});
+
+
+test("requires adjudicators to remain independent from all annotators across the gold corpus",()=>{
+  const model=engine(),head=retriever(model);
+  const adjudicated=record("query-adjudicator-role","work-adjudicator-role",["a-evidence","no-answer"],{
+    adjudicatorId:"reviewer-c",adjudicatorType:"human",decision:"a-evidence",
+    rationale:"The candidate directly supports the remembered event and its ordering."
+  });
+  const second=record("query-reviewer-role","work-reviewer-role",["reviewer-c","reviewer-c"]);
+  second.candidates[0].id="reviewer-c";
+  second.annotations=[
+    {annotatorId:"reviewer-c",annotatorType:"human",independent:true,decision:"reviewer-c"},
+    {annotatorId:"reviewer-d",annotatorType:"human",independent:true,decision:"reviewer-c"}
+  ];
+  assert.throws(()=>evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(model,head,[adjudicated,second]),
+    /independiente de todas las personas revisoras/u);
+});

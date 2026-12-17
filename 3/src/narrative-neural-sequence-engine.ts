@@ -197,12 +197,17 @@ export interface NarrativeNeuralMemoryPairExample {
 export interface NarrativeNeuralMemoryPairTrainingConfig {
   readonly epochs?:number; readonly learningRate?:number; readonly encoderLearningRate?:number;
   readonly retrievalLearningRate?:number; readonly gradientClipNorm?:number; readonly seed?:number;
-  readonly bpttTokens?:number;
+  readonly bpttTokens?:number; readonly positiveClassWeight?:number;
+  /** Optional hard cap checked after exact tokenization and before any BPTT updates. */
+  readonly maxEstimatedMultiplyAccumulateOperations?:number;
 }
 export interface NarrativeNeuralMemoryPairTrainingResult {
   readonly engine:NarrativeNeuralSequenceEngine;
   readonly retrievalHead:Readonly<{weights:readonly number[];bias:number}>;
-  readonly report:Readonly<{initialLoss:number;finalLoss:number;supervisedStates:number;bpttTokens:number;gradientClippedSteps:number;meanGradientNorm:number;maximumGradientNorm:number;truncatedSequences:number;queryTokensAvailable:number;queryTokensRetained:number;queryTokenCoverage:number}>;
+  readonly report:Readonly<{initialLoss:number;finalLoss:number;supervisedStates:number;bpttTokens:number;positiveClassWeight:number;
+    lossMetric:"unweighted-binary-cross-entropy-diagnostic";gradientClippedSteps:number;meanGradientNorm:number;
+    maximumGradientNorm:number;truncatedSequences:number;queryTokensAvailable:number;queryTokensRetained:number;queryTokenCoverage:number;
+    estimatedMultiplyAccumulateOperations:number}>;
 }
 export interface NarrativeNeuralSequenceMemoryState {
   readonly modelVersion: string;
@@ -286,8 +291,12 @@ function validate(example: NarrativeNeuralExample, split: "train" | "calibration
 const localeSegmenters = new Map<string, Intl.Segmenter>();
 
 function tokenizeComplete(text: string, locale = "und"): string[] {
-  const normalized = text.normalize("NFKC").toLocaleLowerCase("und");
+  const normalizedText = text.normalize("NFKC");
   try {
+    // Case mapping is language-sensitive (notably Turkish and Azerbaijani).
+    // Use the exact trained locale before segmentation so training and
+    // inference share the same orthographic representation.
+    const normalized = normalizedText.toLocaleLowerCase(locale);
     let segmenter = localeSegmenters.get(locale);
     if (!segmenter) {
       segmenter = new Intl.Segmenter(locale, { granularity: "word" });
@@ -298,8 +307,9 @@ function tokenizeComplete(text: string, locale = "und"): string[] {
     return Array.from(segmenter.segment(normalized), part => part.segment)
       .filter(part => part.trim().length > 0);
   } catch {
-    // Deterministic fallback when a BCP-47 locale is unavailable.
-    return normalized.match(/[\p{L}\p{M}\p{N}]+|[^\s]/gu) ?? [];
+    // Deterministic language-neutral fallback when a BCP-47 locale is unavailable.
+    const fallback = normalizedText.toLocaleLowerCase("und");
+    return fallback.match(/[\p{L}\p{M}\p{N}]+|[^\s]/gu) ?? [];
   }
 }
 function tokenize(text: string, maxTokens: number, locale = "und"): string[] {
@@ -587,12 +597,15 @@ export class NarrativeNeuralSequenceEngine {
     const encoderLearningRate=config.encoderLearningRate??config.learningRate??0.001;
     const retrievalLearningRate=config.retrievalLearningRate??config.learningRate??0.001;
     const gradientClipNorm=config.gradientClipNorm??5,seed=config.seed??301214;
-    const bpttTokens=config.bpttTokens??256;
+    const bpttTokens=config.bpttTokens??256,positiveClassWeight=config.positiveClassWeight??1;
     invariant(Number.isSafeInteger(epochs)&&epochs>=1&&epochs<=100&&
       Number.isFinite(encoderLearningRate)&&encoderLearningRate>0&&encoderLearningRate<=0.5&&
       Number.isFinite(retrievalLearningRate)&&retrievalLearningRate>0&&retrievalLearningRate<=0.5&&
       Number.isFinite(gradientClipNorm)&&gradientClipNorm>0&&gradientClipNorm<=1000&&Number.isSafeInteger(seed)&&
-      Number.isSafeInteger(bpttTokens)&&bpttTokens>=16&&bpttTokens<=256,
+      Number.isSafeInteger(bpttTokens)&&bpttTokens>=16&&bpttTokens<=256&&
+      Number.isFinite(positiveClassWeight)&&positiveClassWeight>=1&&positiveClassWeight<=16&&
+      (config.maxEstimatedMultiplyAccumulateOperations===undefined||
+        Number.isSafeInteger(config.maxEstimatedMultiplyAccumulateOperations)&&config.maxEstimatedMultiplyAccumulateOperations>=0),
       "Configuración de adaptación de memoria inválida.");
     const artifact=this.#artifact,hiddenSize=artifact.hiddenSize,tokenSize=artifact.tokenSize;
     const random=rng(seed);
@@ -615,6 +628,23 @@ export class NarrativeNeuralSequenceEngine {
       return {vectors:tokens.map(token=>tokenVector(token,tokenSize,artifact.seed)),target:example.answer?1:0,
         queryTokensAvailable:sampled.queryTokensAvailable,queryTokensRetained:sampled.queryTokensRetained};
     });
+    const sequenceTokenCount=sequences.reduce((sum,sequence)=>sum+sequence.vectors.length,0);
+    // Count the dominant dense products separately: forward propagation
+    // (input + recurrent), BPTT gradients (input + recurrent) and recurrent
+    // error propagation. Add the two diagnostic forward passes. This remains
+    // an algorithmic MAC estimate, not a hardware-instruction counter.
+    const forwardMacsPerToken=hiddenSize*(tokenSize+hiddenSize);
+    const backwardMacsPerToken=hiddenSize*(tokenSize+2*hiddenSize);
+    const estimatedMultiplyAccumulateOperations=sequenceTokenCount*(
+      epochs*(forwardMacsPerToken+backwardMacsPerToken)+2*forwardMacsPerToken);
+    invariant(Number.isSafeInteger(estimatedMultiplyAccumulateOperations),
+      "La estimación de operaciones de adaptación de memoria excede el rango entero seguro.");
+    if(config.maxEstimatedMultiplyAccumulateOperations!==undefined){
+      invariant(estimatedMultiplyAccumulateOperations<=config.maxEstimatedMultiplyAccumulateOperations,
+        "COMPRENSION30_MEMORY_COMPUTE_BUDGET_EXCEEDED: estimated="+estimatedMultiplyAccumulateOperations+
+        "; allowed="+config.maxEstimatedMultiplyAccumulateOperations+
+        ". No se ejecutaron actualizaciones BPTT del adaptador de memoria.");
+    }
     let initialLoss=0,finalLoss=0,clipped=0,normSum=0,maxNorm=0,steps=0;
     const lossOnCurrent=():number=>{
       let loss=0;
@@ -658,7 +688,7 @@ export class NarrativeNeuralSequenceEngine {
         const logit=retrievalWeights.reduce((sum,w,h)=>sum+w*finalState[h]!,retrievalBias);
         const probability=1/(1+Math.exp(-Math.max(-40,Math.min(40,logit))));
         epochLoss-=sequence.target*Math.log(Math.max(probability,1e-12))+(1-sequence.target)*Math.log(Math.max(1-probability,1e-12));
-        const outputDelta=probability-sequence.target;
+        const outputDelta=(probability-sequence.target)*(sequence.target?positiveClassWeight:1);
         const gradRetrieval=retrievalWeights.map((_,h)=>outputDelta*finalState[h]!);
         const gradInput=Array.from({length:hiddenSize},()=>new Array<number>(tokenSize).fill(0));
         const gradRecurrent=Array.from({length:hiddenSize},()=>new Array<number>(hiddenSize).fill(0));
@@ -695,8 +725,10 @@ export class NarrativeNeuralSequenceEngine {
     }
     const updated=new NarrativeNeuralSequenceEngine({...artifact,inputWeights,recurrentWeights,recurrentBias,headCompatibility:"requires-retraining"});
     return Object.freeze({engine:updated,retrievalHead:Object.freeze({weights:Object.freeze([...retrievalWeights]),bias:retrievalBias}),
-      report:Object.freeze({initialLoss,finalLoss:lossOnCurrent(),supervisedStates:examples.length,bpttTokens,
+      report:Object.freeze({initialLoss,finalLoss:lossOnCurrent(),supervisedStates:examples.length,bpttTokens,positiveClassWeight,
+        lossMetric:"unweighted-binary-cross-entropy-diagnostic",
         gradientClippedSteps:clipped,meanGradientNorm:steps?normSum/steps:0,maximumGradientNorm:maxNorm,truncatedSequences,
+        estimatedMultiplyAccumulateOperations,
         queryTokensAvailable:sequences.reduce((sum,sequence)=>sum+sequence.queryTokensAvailable,0),
         queryTokensRetained:sequences.reduce((sum,sequence)=>sum+sequence.queryTokensRetained,0),
         queryTokenCoverage:(()=>{const available=sequences.reduce((sum,sequence)=>sum+sequence.queryTokensAvailable,0);

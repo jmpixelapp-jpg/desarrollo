@@ -26,6 +26,30 @@ function baseEncoder(){
     epochs:1,learningRate:0.01,seed:301214,gradientClipNorm:100
   });
 }
+
+function baseEncoderWithEnglish(){
+  const examples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap((task,taskIndex)=>
+    ["es","en"].flatMap(language=>["signal-absent","signal-present"].map((label,labelIndex)=>{
+      const sequenceIndex=taskIndex*4+(language==="en"?2:0)+labelIndex;
+      const workId="joint-memory-multilocale-"+language+"-"+task;
+      return {
+        id:"joint-memory-multilocale-"+language+"-"+task+"-"+label,task,
+        text:language==="es"
+          ?"Mara conserva la llave y recuerda la promesa del relato "+sequenceIndex+"."
+          :"Mara keeps the key and remembers the promise in the story "+sequenceIndex+".",
+        label,language,variant:language==="es"?"es-ES":"en-US",
+        annotation:{status:"synthetic-fixture",reviewerReferences:[]},
+        provenance:{origin:"synthetic-test",sourceId:"joint-memory-multilocale-fixture",
+          workId,release:"1.0.0",licenseId:"project-fixture",
+          rightsVerified:false,purpose:"training",split:"train"},
+        continuity:{continuityId:workId,sequenceIndex,sequenceOffset:sequenceIndex*96}
+      };
+    })));
+  return NarrativeNeuralSequenceEngine.train(examples,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,bpttTokens:32,
+    epochs:1,learningRate:0.01,seed:301214,gradientClipNorm:100
+  });
+}
 function record(index,split){
   const workId="joint-memory-"+split+"-work-"+index;
   return {
@@ -42,6 +66,26 @@ function record(index,split){
     query:{text:"¿Dónde guarda Mara la llave de bronce?",sequenceIndex:2}
   };
 }
+test("memory adaptation on a cloned encoder preserves the primary eight-head model",()=>{
+  const primary=baseEncoder();
+  const originalVersion=primary.encoderModelVersion;
+  const memoryEncoder=NarrativeNeuralSequenceEngine.fromArtifact(primary.exportArtifact());
+  const records=[
+    ...Array.from({length:8},(_,index)=>record(index,"train")),
+    record(8,"calibration"),record(9,"test")
+  ];
+  const result=trainNarrativeNeuralJointMemory(memoryEncoder,records,{
+    retrieval:{epochs:1,learningRate:0.005,seed:301214,allowSyntheticTestData:true},
+    encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,allowSyntheticTestData:true}
+  });
+  assert.notEqual(result.encoder.encoderModelVersion,originalVersion,
+    "El codificador de memoria debe recibir sus propias actualizaciones.");
+  assert.equal(primary.encoderModelVersion,originalVersion,
+    "La adaptación de memoria no debe modificar el modelo principal.");
+  assert.equal(primary.classificationHeadsCompatible,true,
+    "Las ocho cabezas principales deben permanecer utilizables.");
+});
+
 test("joint retrieval training sends train-only fact/query gradients through recurrent BPTT and re-encodes",()=>{
   const records=[
     ...Array.from({length:8},(_,index)=>record(index,"train")),
@@ -65,6 +109,7 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(result.report.calibrationQueries,1);
   assert.equal(result.report.testQueries,1);
   assert.equal(result.report.calibrationThresholdFit,true);
+  assert.equal(result.report.calibrationThresholdObjective,"query-level-balanced-accuracy-positive-recall-tiebreak-v1");
   assert.equal(result.report.calibrationMetricsAreInSample,true);
   assert.equal(result.report.calibration.queries,1);
   assert.ok(Number.isFinite(result.report.calibration.balancedAccuracy));
@@ -72,6 +117,8 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(result.report.encoderUpdate.sequences,8);
   assert.ok(result.report.encoderUpdate.supervisedStates>=16);
   assert.equal(result.report.encoderUpdate.bpttTokens,256);
+  assert.ok(Number.isSafeInteger(result.report.encoderUpdate.estimatedMultiplyAccumulateOperations));
+  assert.ok(result.report.encoderUpdate.estimatedMultiplyAccumulateOperations>0);
   assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
   assert.equal(result.retrieval.exportArtifact().encoderModelVersion,result.encoder.encoderModelVersion);
   const retrieved=result.retrieval.retrieve(result.encoder,"¿Dónde guarda Mara la llave de bronce?",[
@@ -110,6 +157,18 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   }
   assert.equal(result.report.test.queries,1);
 });
+test("memory pair BPTT enforces its operation cap before changing the encoder",()=>{
+  const model=baseEncoder();
+  const originalVersion=model.encoderModelVersion;
+  assert.throws(()=>model.trainMemoryPairAdapter([
+    {text:"Mara guarda la llave. [QUERY] ¿Dónde está?",language:"es",variant:"es-ES",answer:true},
+    {text:"Luis camina junto al río. [QUERY] ¿Dónde está?",language:"es",variant:"es-ES",answer:false}
+  ],{epochs:1,bpttTokens:32,maxEstimatedMultiplyAccumulateOperations:1}),
+  /COMPRENSION30_MEMORY_COMPUTE_BUDGET_EXCEEDED/u);
+  assert.equal(model.encoderModelVersion,originalVersion,
+    "El rechazo por presupuesto debe ocurrir antes de cualquier actualización del codificador.");
+});
+
 test("memory pair BPTT preserves query tokens when long evidence spans exceed the token budget",()=>{
   const model=baseEncoder();
   const query="consultaexclusiva ".repeat(12);
@@ -134,6 +193,7 @@ test("memory encoder honors the configured BPTT token budget and reports truncat
     {text:longNegative,language:"es",variant:"es-ES",answer:false}
   ],{epochs:1,bpttTokens:16,seed:301214});
   assert.equal(adapted.report.bpttTokens,16);
+  assert.ok(adapted.report.estimatedMultiplyAccumulateOperations>0);
   assert.equal(adapted.report.truncatedSequences,2);
   assert.throws(()=>model.trainMemoryPairAdapter([
     {text:longPositive,language:"es",variant:"es-ES",answer:true},
@@ -256,6 +316,62 @@ function projectWeakRecord(index,split){
     query:{text:"Mara recuerda la llave de bronce.",sequenceIndex:2}
   };
 }
+
+function localizedProjectWeakRecord(index,split,locale,answerable){
+  const record=projectWeakRecord(index,split);
+  const prefix=locale.language+"-"+split+"-"+index;
+  record.queryId=prefix+"-query";
+  record.annotation.queryEvidenceId=prefix+"-query-evidence";
+  record.workId=prefix+"-work";
+  record.continuityId=record.workId;
+  record.language=locale.language;
+  record.variant=locale.variant;
+  record.fragments=record.fragments.map((fragment,fragmentIndex)=>({
+    ...fragment,
+    fragmentId:prefix+"-fragment-"+fragmentIndex,
+    evidenceId:prefix+"-evidence-"+fragmentIndex,
+    sourceWorkId:record.workId,
+    sourceSplit:split,
+    answer:answerable&&fragmentIndex===0
+  }));
+  return record;
+}
+
+test("memory retrieval reports class support and diagnostics for each exact language-variant pair",()=>{
+  const locales=[{language:"es",variant:"es-ES"},{language:"en",variant:"en-US"}];
+  const records=[];
+  for(const locale of locales){
+    for(let index=0;index<8;index++)
+      records.push(localizedProjectWeakRecord(index,"train",locale,index%2===0));
+    records.push(localizedProjectWeakRecord(8,"calibration",locale,true));
+    records.push(localizedProjectWeakRecord(9,"calibration",locale,false));
+    records.push(localizedProjectWeakRecord(10,"test",locale,true));
+    records.push(localizedProjectWeakRecord(11,"test",locale,false));
+  }
+  const result=trainNarrativeNeuralJointMemory(baseEncoderWithEnglish(),records,{
+    allowWeakLabels:true,
+    retrieval:{epochs:2,learningRate:0.005,seed:301217,allowWeakLabels:true},
+    encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,positiveClassWeight:2,allowWeakLabels:true}
+  });
+  assert.equal(result.report.testMetricsUsedForSelection,false);
+  assert.equal(result.report.encoderUpdate.positiveClassWeight,2);
+  assert.equal(result.report.testLanguageVariantCoverage.targetLanguageVariantCount,97);
+  assert.equal(result.report.testLanguageVariantCoverage.representedLanguageVariantCount,2);
+  assert.equal(result.report.testLanguageVariantCoverage.missingLanguageVariantPairs.length,95);
+  for(const key of ["en/en-US","es/es-ES"]){
+    const metrics=result.report.testByLanguageVariant[key];
+    const baseline=result.report.baselineTestByLanguageVariant[key];
+    assert.equal(metrics.queries,2);
+    assert.equal(metrics.answerableQueries,1);
+    assert.equal(metrics.unanswerableQueries,1);
+    assert.ok(Number.isFinite(metrics.balancedAccuracy));
+    assert.ok(Number.isFinite(metrics.answerableRecall));
+    assert.ok(Number.isFinite(metrics.noAnswerRecall));
+    assert.equal(baseline.queries,2);
+    assert.equal(baseline.answerableQueries+baseline.unanswerableQueries,baseline.queries);
+  }
+});
+
 test("project-original weak retrieval updates the recurrent encoder only with explicit weak-label opt-ins",()=>{
   const records=[
     ...Array.from({length:8},(_,index)=>projectWeakRecord(index,"train")),
@@ -346,4 +462,109 @@ test("joint memory training rejects future fragments, duplicate candidates and u
     retrieval:{epochs:2,allowSyntheticTestData:true},
     encoder:{bpttTokens:256,allowSyntheticTestData:true}
   }),/pareja exacta idioma\/variante/u);
+});
+
+
+test("joint memory training rejects cross-work distractors whose source split differs from the query",()=>{
+  const records=[
+    ...Array.from({length:8},(_,index)=>record(index,"train")),
+    record(8,"calibration"),record(9,"test")
+  ];
+  records[0].fragments[1].sourceWorkId="independent-distractor-work";
+  records[0].fragments[1].sourceSplit="test";
+  assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),records,{
+    retrieval:{epochs:2,allowSyntheticTestData:true},
+    encoder:{bpttTokens:256,allowSyntheticTestData:true}
+  }),/pertenecer a su partición/u);
+});
+
+test("memory pair training applies a bounded positive-class weight and rejects invalid values",()=>{
+  const pairs=[
+    {text:"Mara remembers the brass key.",language:"es",variant:"es-ES",answer:true},
+    {text:"Luis walks beside the river.",language:"es",variant:"es-ES",answer:false}
+  ];
+  const result=baseEncoder().trainMemoryPairAdapter(pairs,{
+    epochs:1,seed:301218,positiveClassWeight:3
+  });
+  const unweighted=baseEncoder().trainMemoryPairAdapter(pairs,{
+    epochs:1,seed:301218,positiveClassWeight:1
+  });
+  assert.equal(result.report.positiveClassWeight,3);
+  assert.notDeepEqual(result.retrievalHead.weights,unweighted.retrievalHead.weights);
+  assert.ok(Number.isFinite(result.report.finalLoss));
+  assert.throws(()=>baseEncoder().trainMemoryPairAdapter(pairs,{
+    epochs:1,positiveClassWeight:0
+  }),/Configuración de adaptación de memoria inválida/u);
+  assert.throws(()=>baseEncoder().trainMemoryPairAdapter(pairs,{
+    epochs:1,positiveClassWeight:17
+  }),/Configuración de adaptación de memoria inválida/u);
+});
+
+
+test("human-adjudicated memory supervision requires canonical original provenance and verified rights",()=>{
+  const makeRecords=()=>{
+    const records=[
+      ...Array.from({length:8},(_,index)=>projectWeakRecord(index,"train")),
+      projectWeakRecord(8,"calibration"),projectWeakRecord(9,"test")
+    ];
+    for(const record of records){
+      record.annotation.status="human-adjudicated";
+      record.annotation.reviewerReferences=["independent-reviewer-a","independent-reviewer-b"];
+    }
+    return records;
+  };
+  const options={
+    retrieval:{epochs:2,allowWeakLabels:true},
+    encoder:{bpttTokens:256,allowWeakLabels:true}
+  };
+  const missingRights=makeRecords();
+  missingRights[0].rightsVerified=false;
+  assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),missingRights,options),
+    /procedencia original canónica, derechos verificados y licencia identificada/u);
+
+  const missingLicense=makeRecords();
+  missingLicense[0].licenseId="  ";
+  assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),missingLicense,options),
+    /procedencia original canónica, derechos verificados y licencia identificada/u);
+
+  const nonCanonicalSource=makeRecords();
+  nonCanonicalSource[0].sourceId="unverified-source";
+  assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),nonCanonicalSource,options),
+    /procedencia original canónica, derechos verificados y licencia identificada/u);
+
+  const nonInternalLicense=makeRecords();
+  nonInternalLicense[0].licenseId="CC-BY-SA-4.0";
+  assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),nonInternalLicense,options),
+    /procedencia original canónica, derechos verificados y licencia identificada/u);
+});
+
+test("joint memory chronology accepts earlier sentences in the same source paragraph by offset and rejects future sentences",()=>{
+  const makeRecords=()=>{
+    const records=[
+      ...Array.from({length:8},(_,index)=>projectWeakRecord(index,"train")),
+      projectWeakRecord(8,"calibration"),projectWeakRecord(9,"test")
+    ];
+    for(const item of records){
+      item.query.sequenceIndex=0;
+      item.query.sequenceOffset=100;
+      item.fragments[0].sequenceIndex=0;
+      item.fragments[0].sequenceOffset=10;
+      item.fragments[1].sequenceIndex=0;
+      item.fragments[1].sequenceOffset=40;
+    }
+    return records;
+  };
+  const options={
+    allowWeakLabels:true,
+    retrieval:{epochs:2,allowWeakLabels:true},
+    encoder:{bpttTokens:256,allowWeakLabels:true}
+  };
+  const valid=makeRecords();
+  assert.doesNotThrow(()=>trainNarrativeNeuralJointMemory(baseEncoder(),valid,options),
+    "An earlier sentence in the same paragraph is valid evidence when its verified source offset precedes the query.");
+
+  const future=makeRecords();
+  future[0].fragments[0].sequenceOffset=100;
+  assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),future,options),
+    /índice y el offset de origen/u);
 });

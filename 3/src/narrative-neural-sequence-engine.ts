@@ -7,7 +7,7 @@ import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-ta
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.7.0" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.8.0" as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 50 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
@@ -193,16 +193,33 @@ export interface NarrativeNeuralSequenceArtifact {
 }
 export interface NarrativeNeuralMemoryPairExample {
   readonly text:string; readonly language:string; readonly variant:string; readonly answer:boolean;
+  readonly queryId?:string;
 }
 export interface NarrativeNeuralMemoryPairTrainingConfig {
   readonly epochs?:number; readonly learningRate?:number; readonly encoderLearningRate?:number;
   readonly retrievalLearningRate?:number; readonly gradientClipNorm?:number; readonly seed?:number;
-  readonly bpttTokens?:number;
+  readonly bpttTokens?:number; readonly positiveClassWeight?:number;
+  readonly querywiseRanking?:boolean;
+  readonly unanswerableQueryWeight?:number;
+  /** Optional hard cap checked after exact tokenization and before any BPTT updates. */
+  readonly maxEstimatedMultiplyAccumulateOperations?:number;
 }
 export interface NarrativeNeuralMemoryPairTrainingResult {
   readonly engine:NarrativeNeuralSequenceEngine;
   readonly retrievalHead:Readonly<{weights:readonly number[];bias:number}>;
-  readonly report:Readonly<{initialLoss:number;finalLoss:number;supervisedStates:number;bpttTokens:number;gradientClippedSteps:number;meanGradientNorm:number;maximumGradientNorm:number;truncatedSequences:number;queryTokensAvailable:number;queryTokensRetained:number;queryTokenCoverage:number}>;
+  /** Final hidden representations in the same deterministic order as input pairs. */
+  readonly finalStates:readonly (readonly number[])[];
+  readonly report:Readonly<{initialLoss:number;finalLoss:number;supervisedStates:number;bpttTokens:number;positiveClassWeight:number;
+    lossMetric:"unweighted-binary-cross-entropy-diagnostic"|"querywise-listwise-ranking-bptt-v1";
+    querywiseBptt?:Readonly<{objective:"querywise-listwise-ranking-bptt-v1";queries:number;answerableQueries:number;
+      unanswerableQueries:number;answerableQueryWeight:number;unanswerableQueryWeight:number}>;
+    gradientClippedSteps:number;meanGradientNorm:number;maximumGradientNorm:number;truncatedSequences:number;
+    queryTokensAvailable:number;queryTokensRetained:number;queryTokenCoverage:number;
+    evidenceTokensAvailable:number;evidenceTokensRetained:number;evidenceTokenCoverage:number;
+    memoryPairRepresentation?:"evidence-mean-query-interaction-v2";
+    retrievalHeadInitialization?:"transferred-memory-logit-difference-v1"|"seeded-random-v1";
+    evidencePoolWeight?:number;queryPoolWeight?:number;
+    estimatedMultiplyAccumulateOperations:number}>;
 }
 export interface NarrativeNeuralSequenceMemoryState {
   readonly modelVersion: string;
@@ -286,8 +303,12 @@ function validate(example: NarrativeNeuralExample, split: "train" | "calibration
 const localeSegmenters = new Map<string, Intl.Segmenter>();
 
 function tokenizeComplete(text: string, locale = "und"): string[] {
-  const normalized = text.normalize("NFKC").toLocaleLowerCase("und");
+  const normalizedText = text.normalize("NFKC");
   try {
+    // Case mapping is language-sensitive (notably Turkish and Azerbaijani).
+    // Use the exact trained locale before segmentation so training and
+    // inference share the same orthographic representation.
+    const normalized = normalizedText.toLocaleLowerCase(locale);
     let segmenter = localeSegmenters.get(locale);
     if (!segmenter) {
       segmenter = new Intl.Segmenter(locale, { granularity: "word" });
@@ -298,8 +319,9 @@ function tokenizeComplete(text: string, locale = "und"): string[] {
     return Array.from(segmenter.segment(normalized), part => part.segment)
       .filter(part => part.trim().length > 0);
   } catch {
-    // Deterministic fallback when a BCP-47 locale is unavailable.
-    return normalized.match(/[\p{L}\p{M}\p{N}]+|[^\s]/gu) ?? [];
+    // Deterministic language-neutral fallback when a BCP-47 locale is unavailable.
+    const fallback = normalizedText.toLocaleLowerCase("und");
+    return fallback.match(/[\p{L}\p{M}\p{N}]+|[^\s]/gu) ?? [];
   }
 }
 function tokenize(text: string, maxTokens: number, locale = "und"): string[] {
@@ -392,18 +414,28 @@ function sampleMemoryPairTokens(text: string, maxTokens: number, locale: string)
   readonly tokens: readonly string[];
   readonly queryTokensAvailable: number;
   readonly queryTokensRetained: number;
+  readonly evidenceTokensAvailable:number;
+  readonly evidenceTokensRetained:number;
+  readonly evidenceStartIndex:number;
+  readonly evidenceEndIndex:number;
 } {
   const marker = " [QUERY] ";
   const markerIndex = text.lastIndexOf(marker);
   if (markerIndex < 0) {
     const tokens = sampleNarrativeSequenceTokens(text, maxTokens, locale);
-    return {tokens, queryTokensAvailable: 0, queryTokensRetained: 0};
+    return {tokens, queryTokensAvailable: 0, queryTokensRetained: 0,
+      evidenceTokensAvailable:tokens.length,evidenceTokensRetained:tokens.length,
+      evidenceStartIndex:0,evidenceEndIndex:tokens.length};
   }
   const evidence = tokenizeComplete(text.slice(0, markerIndex), locale);
   const query = tokenizeComplete(text.slice(markerIndex + marker.length), locale);
   const boundary = tokenizeComplete("[QUERY]", locale);
   const contentBudget = Math.max(0, maxTokens - boundary.length);
-  let queryBudget = Math.min(query.length, Math.max(query.length > 0 ? 1 : 0, Math.ceil(contentBudget / 3)));
+  // Reserve half of the bounded window for the query when both sides are long.
+  // Keep evidence and query context balanced: the controlled DATA-77 comparison
+  // showed that stronger query priority increased query coverage but degraded
+  // calibration retrieval quality, so do not trade away evidence tokens blindly.
+  let queryBudget = Math.min(query.length, Math.max(query.length > 0 ? 1 : 0, Math.ceil(contentBudget / 2)));
   let evidenceBudget = Math.min(evidence.length, contentBudget - queryBudget);
   let remaining = contentBudget - queryBudget - evidenceBudget;
   const extraQuery = Math.min(remaining, query.length - queryBudget);
@@ -413,7 +445,9 @@ function sampleMemoryPairTokens(text: string, maxTokens: number, locale: string)
   const tokens = [...sampleOrderedTokens(evidence, evidenceBudget), ...boundary,
     ...sampleOrderedTokens(query, queryBudget)];
   return Object.freeze({tokens: Object.freeze(tokens), queryTokensAvailable: query.length,
-    queryTokensRetained: Math.min(query.length, queryBudget)});
+    queryTokensRetained: Math.min(query.length, queryBudget),
+    evidenceTokensAvailable:evidence.length,evidenceTokensRetained:Math.min(evidence.length,evidenceBudget),
+    evidenceStartIndex:0,evidenceEndIndex:evidenceBudget});
 }
 
 export function sampleNarrativeSequenceTokens(text: string, maxTokens: number, locale = "und"): readonly string[] {
@@ -473,7 +507,19 @@ function freeze<T>(value: T): T {
   }
   return value;
 }
-function workHash(workId: string): string { return hash(workId).toString(16).padStart(8,"0"); }
+// Work identity is an isolation boundary, not a feature hash. Use a 64-bit FNV-1a fingerprint
+// to reduce accidental train/calibration/test identity collisions as the corpus grows.
+// This is not a cryptographic integrity primitive; the value is metadata only.
+function workHash(workId: string): string {
+  let value = 0xcbf29ce484222325n;
+  const prime = 0x100000001b3n;
+  const mask = 0xffffffffffffffffn;
+  for (let index = 0; index < workId.length; index += 1) {
+    value ^= BigInt(workId.charCodeAt(index));
+    value = (value * prime) & mask;
+  }
+  return value.toString(16).padStart(16, "0");
+}
 
 function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
   readonly textsById: ReadonlyMap<string, string>;
@@ -587,22 +633,52 @@ export class NarrativeNeuralSequenceEngine {
     const encoderLearningRate=config.encoderLearningRate??config.learningRate??0.001;
     const retrievalLearningRate=config.retrievalLearningRate??config.learningRate??0.001;
     const gradientClipNorm=config.gradientClipNorm??5,seed=config.seed??301214;
-    const bpttTokens=config.bpttTokens??256;
+    const bpttTokens=config.bpttTokens??256,positiveClassWeight=config.positiveClassWeight??1;
+    const querywiseRanking=config.querywiseRanking??false;
+    const unanswerableQueryWeight=config.unanswerableQueryWeight??1;
+    invariant(!querywiseRanking||(examples.every(example=>typeof example.queryId==="string"&&example.queryId.trim().length>0)&&
+      Number.isFinite(unanswerableQueryWeight)&&unanswerableQueryWeight>=0.1&&unanswerableQueryWeight<=16),
+      "El BPTT por consulta necesita queryId y peso de abstención válidos.");
     invariant(Number.isSafeInteger(epochs)&&epochs>=1&&epochs<=100&&
       Number.isFinite(encoderLearningRate)&&encoderLearningRate>0&&encoderLearningRate<=0.5&&
       Number.isFinite(retrievalLearningRate)&&retrievalLearningRate>0&&retrievalLearningRate<=0.5&&
       Number.isFinite(gradientClipNorm)&&gradientClipNorm>0&&gradientClipNorm<=1000&&Number.isSafeInteger(seed)&&
-      Number.isSafeInteger(bpttTokens)&&bpttTokens>=16&&bpttTokens<=256,
+      Number.isSafeInteger(bpttTokens)&&bpttTokens>=16&&bpttTokens<=256&&
+      Number.isFinite(positiveClassWeight)&&positiveClassWeight>=1&&positiveClassWeight<=16&&
+      (config.maxEstimatedMultiplyAccumulateOperations===undefined||
+        Number.isSafeInteger(config.maxEstimatedMultiplyAccumulateOperations)&&config.maxEstimatedMultiplyAccumulateOperations>=0),
       "Configuración de adaptación de memoria inválida.");
     const artifact=this.#artifact,hiddenSize=artifact.hiddenSize,tokenSize=artifact.tokenSize;
     const random=rng(seed);
-    const retrievalWeights=Array.from({length:hiddenSize},()=>((random()*2)-1)*0.04);
+    let retrievalHeadInitialization:"transferred-memory-logit-difference-v1"|"seeded-random-v1"="seeded-random-v1";
+    let retrievalWeights:number[];
     let retrievalBias=0;
+    if(querywiseRanking){
+      // Warm-start the pair retriever from the already trained memory head.
+      // For a binary softmax head, the exact positive-vs-negative logit is
+      // (w+ - w-)·h + (b+ - b-) - log(classWeight+) + log(classWeight-).
+      // This preserves useful memory knowledge instead of discarding it for
+      // a fresh random head before the low-data BPTT adaptation.
+      const memoryHead=artifact.heads.memory;
+      const positiveIndex=memoryHead?.labels.indexOf("signal-present")??-1;
+      const negativeIndex=memoryHead?.labels.indexOf("signal-absent")??-1;
+      invariant(memoryHead&&positiveIndex>=0&&negativeIndex>=0,
+        "La adaptación query-wise requiere la cabeza neuronal de memoria preentrenada.");
+      const positiveWeight=artifact.training.classLossWeights["memory:signal-present"]??Number.NaN;
+      const negativeWeight=artifact.training.classLossWeights["memory:signal-absent"]??Number.NaN;
+      invariant(Number.isFinite(positiveWeight)&&positiveWeight>0&&Number.isFinite(negativeWeight)&&negativeWeight>0,
+        "La inicialización de memoria requiere pesos de clase positivos y finitos.");
+      retrievalWeights=memoryHead.weights[positiveIndex]!.map((weight,index)=>
+        weight-memoryHead.weights[negativeIndex]![index]!);
+      retrievalBias=memoryHead.bias[positiveIndex]!-memoryHead.bias[negativeIndex]!
+        -Math.log(positiveWeight)+Math.log(negativeWeight);
+      retrievalHeadInitialization="transferred-memory-logit-difference-v1";
+    }else retrievalWeights=Array.from({length:hiddenSize},()=>((random()*2)-1)*0.04);
     let inputWeights=artifact.inputWeights.map(row=>[...row]);
     let recurrentWeights=artifact.recurrentWeights.map(row=>[...row]);
     let recurrentBias=[...artifact.recurrentBias];
     let truncatedSequences=0;
-    const sequences=examples.map(example=>{
+    const sequences=examples.map((example,sequenceIndex)=>{
       invariant(example&&typeof example.text==="string"&&example.text.trim().length>0&&example.text.length<=NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS&&
         typeof example.answer==="boolean"&&this.supportsLanguageVariant(example.language,example.variant),
         "Par de memoria inválido o variante no entrenada.");
@@ -612,11 +688,108 @@ export class NarrativeNeuralSequenceEngine {
       const content=sampled.tokens;
       if(content.length<complete.length)truncatedSequences+=1;
       const tokens=[...conditions,...content];
-      return {vectors:tokens.map(token=>tokenVector(token,tokenSize,artifact.seed)),target:example.answer?1:0,
-        queryTokensAvailable:sampled.queryTokensAvailable,queryTokensRetained:sampled.queryTokensRetained};
+      return {queryId:example.queryId??"__independent_pair_"+sequenceIndex,
+        vectors:tokens.map(token=>tokenVector(token,tokenSize,artifact.seed)),target:example.answer?1:0,
+        queryTokensAvailable:sampled.queryTokensAvailable,queryTokensRetained:sampled.queryTokensRetained,
+        evidenceTokensAvailable:sampled.evidenceTokensAvailable,evidenceTokensRetained:sampled.evidenceTokensRetained,
+        evidenceStartIndex:conditions.length+sampled.evidenceStartIndex,
+        evidenceEndIndex:conditions.length+sampled.evidenceEndIndex};
     });
+    const sequenceTokenCount=sequences.reduce((sum,sequence)=>sum+sequence.vectors.length,0);
+    const queryGroupsById=new Map<string,number[]>();
+    if(querywiseRanking){
+      for(let index=0;index<sequences.length;index++){
+        const group=queryGroupsById.get(sequences[index]!.queryId)??[];
+        group.push(index);queryGroupsById.set(sequences[index]!.queryId,group);
+      }
+    }
+    const queryGroups=[...queryGroupsById.values()];
+    let answerableQueryCount=0,unanswerableQueryCount=0;
+    if(querywiseRanking){
+      for(const group of queryGroups){
+        invariant(group.length>=2,"Cada consulta debe tener al menos dos candidatos.");
+        const positives=group.filter(index=>sequences[index]!.target===1).length;
+        invariant(positives<=1,"Cada consulta debe tener como máximo una evidencia positiva.");
+        if(positives===1)answerableQueryCount++;else unanswerableQueryCount++;
+      }
+      invariant(answerableQueryCount>0,
+        "El BPTT por consulta necesita al menos una consulta respondible.");
+    }
+    // Preserve the selected train-query prior instead of forcing 50/50 groups.
+    // The calibration-only head sweep controls abstention separately.
+    const answerableQueryWeight=1;
+    // Count the dominant dense products separately: forward propagation
+    // (input + recurrent), BPTT gradients (input + recurrent) and recurrent
+    // error propagation. Add the two diagnostic forward passes. This remains
+    // an algorithmic MAC estimate, not a hardware-instruction counter.
+    const forwardMacsPerToken=hiddenSize*(tokenSize+hiddenSize);
+    const backwardMacsPerToken=hiddenSize*(tokenSize+2*hiddenSize);
+    const estimatedMultiplyAccumulateOperations=sequenceTokenCount*(
+      epochs*(forwardMacsPerToken+backwardMacsPerToken)+3*forwardMacsPerToken)+
+      (querywiseRanking?sequences.length*hiddenSize*2*epochs:0);
+    invariant(Number.isSafeInteger(estimatedMultiplyAccumulateOperations),
+      "La estimación de operaciones de adaptación de memoria excede el rango entero seguro.");
+    if(config.maxEstimatedMultiplyAccumulateOperations!==undefined){
+      invariant(estimatedMultiplyAccumulateOperations<=config.maxEstimatedMultiplyAccumulateOperations,
+        "COMPRENSION30_MEMORY_COMPUTE_BUDGET_EXCEEDED: estimated="+estimatedMultiplyAccumulateOperations+
+        "; allowed="+config.maxEstimatedMultiplyAccumulateOperations+
+        ". No se ejecutaron actualizaciones BPTT del adaptador de memoria.");
+    }
     let initialLoss=0,finalLoss=0,clipped=0,normSum=0,maxNorm=0,steps=0;
+    const evidencePoolWeight=0.5,queryPoolWeight=0.5;
+    const poolSequenceStates=(sequence:typeof sequences[number],states:readonly number[][]):number[]=>{
+      const start=sequence.evidenceStartIndex,end=sequence.evidenceEndIndex,evidenceCount=end-start;
+      invariant(evidenceCount>0&&start>=0&&end<=states.length,
+        "La representación de memoria necesita tokens de evidencia dentro de la secuencia.");
+      const result=new Array<number>(hiddenSize).fill(0);
+      for(let index=start;index<end;index++)for(let dimension=0;dimension<hiddenSize;dimension++)
+        result[dimension]=result[dimension]!+evidencePoolWeight*states[index]![dimension]!/evidenceCount;
+      const queryState=states[states.length-1]!;
+      for(let dimension=0;dimension<hiddenSize;dimension++){
+        const evidenceMean=result[dimension]!/evidencePoolWeight;
+        const query=queryState[dimension]!;
+        result[dimension]=Math.tanh(result[dimension]!+queryPoolWeight*query+
+          0.5*evidenceMean*query);
+      }
+      return result;
+    };
     const lossOnCurrent=():number=>{
+      const sigmoid=(value:number)=>1/(1+Math.exp(-Math.max(-40,Math.min(40,value))));
+      const softplus=(value:number)=>Math.max(value,0)+Math.log1p(Math.exp(-Math.abs(value)));
+      if(querywiseRanking){
+        let weightedLoss=0,totalWeight=0;
+        for(const group of queryGroups){
+          const logits=group.map(index=>{
+            const sequence=sequences[index]!,states:number[][]=[];
+            let state=new Array<number>(hiddenSize).fill(0);
+            for(const x of sequence.vectors){
+              const next=new Array<number>(hiddenSize);
+              for(let h=0;h<hiddenSize;h++){
+                let z=recurrentBias[h]!;
+                for(let i=0;i<tokenSize;i++)z+=inputWeights[h]![i]!*x[i]!;
+                for(let j=0;j<hiddenSize;j++)z+=recurrentWeights[h]![j]!*state[j]!;
+                next[h]=Math.tanh(z);
+              }
+              states.push(next);state=next;
+            }
+            const feature=poolSequenceStates(sequence,states);
+            return retrievalWeights.reduce((sum,w,h)=>sum+w*feature[h]!,retrievalBias);
+          });
+          const positiveIndex=group.findIndex(index=>sequences[index]!.target===1);
+          let loss=0,weight=unanswerableQueryWeight;
+          if(positiveIndex>=0){
+            const maximum=Math.max(...logits);
+            const logNormalizer=maximum+Math.log(logits.reduce((sum,value)=>sum+Math.exp(value-maximum),0));
+            const positiveScore=logits[positiveIndex]!;
+            const negatives=logits.filter((_,index)=>index!==positiveIndex);
+            loss=logNormalizer-positiveScore+0.25*softplus(-positiveScore)+
+              0.10*negatives.reduce((sum,value)=>sum+softplus(value),0)/negatives.length;
+            weight=answerableQueryWeight;
+          }else loss=logits.reduce((sum,value)=>sum+softplus(value),0)/logits.length;
+          weightedLoss+=weight*loss;totalWeight+=weight;
+        }
+        return totalWeight?weightedLoss/totalWeight:0;
+      }
       let loss=0;
       for(const sequence of sequences){
         let state=new Array<number>(hiddenSize).fill(0);
@@ -631,12 +804,126 @@ export class NarrativeNeuralSequenceEngine {
           state=next;
         }
         const logit=retrievalWeights.reduce((sum,w,h)=>sum+w*state[h]!,retrievalBias);
-        const probability=1/(1+Math.exp(-Math.max(-40,Math.min(40,logit))));
+        const probability=sigmoid(logit);
         loss-=sequence.target*Math.log(Math.max(probability,1e-12))+(1-sequence.target)*Math.log(Math.max(1-probability,1e-12));
       }
       return loss/sequences.length;
     };
     initialLoss=lossOnCurrent();
+    if(querywiseRanking){
+      const sigmoid=(value:number)=>1/(1+Math.exp(-Math.max(-40,Math.min(40,value))));
+      const softplus=(value:number)=>Math.max(value,0)+Math.log1p(Math.exp(-Math.abs(value)));
+      for(let epoch=0;epoch<epochs;epoch++){
+        const order=queryGroups.map((_,index)=>index);
+        for(let i=order.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[order[i],order[j]]=[order[j]!,order[i]!];}
+        let epochWeightedLoss=0,epochTotalWeight=0;
+        for(const groupIndex of order){
+          const group=queryGroups[groupIndex]!;
+          const forward=group.map(sequenceIndex=>{
+            const sequence=sequences[sequenceIndex]!,states:number[][]=[];
+            let previous=new Array<number>(hiddenSize).fill(0);
+            for(const x of sequence.vectors){
+              const state=new Array<number>(hiddenSize);
+              for(let h=0;h<hiddenSize;h++){
+                let z=recurrentBias[h]!;
+                for(let i=0;i<tokenSize;i++)z+=inputWeights[h]![i]!*x[i]!;
+                for(let j=0;j<hiddenSize;j++)z+=recurrentWeights[h]![j]!*previous[j]!;
+                state[h]=Math.tanh(z);
+              }
+              states.push(state);previous=state;
+            }
+            const finalState=states[states.length-1]!;
+            const pooledState=poolSequenceStates(sequence,states);
+            const logit=retrievalWeights.reduce((sum,w,h)=>sum+w*pooledState[h]!,retrievalBias);
+            return {sequence,states,finalState,pooledState,logit};
+          });
+          const logits=forward.map(item=>item.logit);
+          const positiveIndex=forward.findIndex(item=>item.sequence.target===1);
+          const deltas=new Array<number>(group.length).fill(0);
+          let groupLoss=0,groupWeight=unanswerableQueryWeight;
+          if(positiveIndex>=0){
+            const maximum=Math.max(...logits);
+            const expScores=logits.map(value=>Math.exp(value-maximum));
+            const denominator=expScores.reduce((sum,value)=>sum+value,0);
+            const positiveScore=logits[positiveIndex]!,negativeCount=logits.length-1;
+            groupLoss=maximum+Math.log(denominator)-positiveScore+0.25*softplus(-positiveScore);
+            for(let i=0;i<logits.length;i++){
+              deltas[i]=expScores[i]!/denominator-(i===positiveIndex?1:0);
+              if(i===positiveIndex)deltas[i]=(deltas[i]??0)+0.25*(sigmoid(logits[i]!)-1);
+              else{
+                groupLoss+=0.10*softplus(logits[i]!)/negativeCount;
+                deltas[i]=(deltas[i]??0)+0.10*sigmoid(logits[i]!)/negativeCount;
+              }
+            }
+            groupWeight=answerableQueryWeight;
+          }else{
+            groupLoss=logits.reduce((sum,value)=>sum+softplus(value),0)/logits.length;
+            for(let i=0;i<logits.length;i++)deltas[i]=sigmoid(logits[i]!)/logits.length;
+          }
+          epochWeightedLoss+=groupWeight*groupLoss;epochTotalWeight+=groupWeight;
+          const gradRetrieval=new Float64Array(hiddenSize);
+          const gradInput=Array.from({length:hiddenSize},()=>new Float64Array(tokenSize));
+          const gradRecurrent=Array.from({length:hiddenSize},()=>new Float64Array(hiddenSize));
+          const gradBias=new Float64Array(hiddenSize);
+          let retrievalBiasGradient=0;
+          for(let candidateIndex=0;candidateIndex<forward.length;candidateIndex++){
+            const item=forward[candidateIndex]!,outputDelta=deltas[candidateIndex]!*groupWeight;
+            retrievalBiasGradient+=outputDelta;
+            for(let h=0;h<hiddenSize;h++)gradRetrieval[h]=(gradRetrieval[h]??0)+outputDelta*item.pooledState[h]!;
+            const featureDelta=retrievalWeights.map(weight=>weight*outputDelta);
+            const recurrentDelta=new Float64Array(hiddenSize);
+            const evidenceCount=item.sequence.evidenceEndIndex-item.sequence.evidenceStartIndex;
+            const evidenceMean=new Float64Array(hiddenSize);
+            for(let t=item.sequence.evidenceStartIndex;t<item.sequence.evidenceEndIndex;t++)
+              for(let h=0;h<hiddenSize;h++)evidenceMean[h]=(evidenceMean[h]??0)+
+                item.states[t]![h]!/evidenceCount;
+            const queryState=item.states[item.states.length-1]!;
+            for(let t=item.states.length-1;t>=0;t--){
+              const state=item.states[t]!,prior=t===0?new Array<number>(hiddenSize).fill(0):item.states[t-1]!;
+              const x=item.sequence.vectors[t]!;
+              const evidencePosition=t>=item.sequence.evidenceStartIndex&&t<item.sequence.evidenceEndIndex;
+              const evidenceScale=evidencePosition?evidencePoolWeight/evidenceCount:0;
+              const queryScale=t===item.states.length-1?queryPoolWeight:0;
+              // poolSequenceStates includes 0.5 * evidenceMean * queryState before
+              // tanh. Its cross-term contributes gradients to both evidence tokens
+              // and the final query state; omitting it makes BPTT optimize a
+              // different function from the one used by retrieval/inference.
+              const delta=featureDelta.map((value,h)=>{
+                const interactionScale=queryState[h]!*evidenceScale+
+                  evidenceMean[h]!*queryScale;
+                return (recurrentDelta[h]!+value*(evidenceScale+queryScale+interactionScale))*
+                  (1-state[h]!*state[h]!);
+              });
+              for(let h=0;h<hiddenSize;h++){
+                gradBias[h]=(gradBias[h]??0)+delta[h]!;
+                for(let i=0;i<tokenSize;i++)gradInput[h]![i]=(gradInput[h]![i]??0)+delta[h]!*x[i]!;
+                for(let j=0;j<hiddenSize;j++)gradRecurrent[h]![j]=(gradRecurrent[h]![j]??0)+delta[h]!*prior[j]!;
+              }
+              const priorDelta=new Float64Array(hiddenSize);
+              for(let j=0;j<hiddenSize;j++)for(let h=0;h<hiddenSize;h++)
+                priorDelta[j]=(priorDelta[j]??0)+recurrentWeights[h]![j]!*delta[h]!;
+              for(let j=0;j<hiddenSize;j++)recurrentDelta[j]=priorDelta[j]!;
+            }
+          }
+          let normSquared=retrievalBiasGradient*retrievalBiasGradient;
+          for(const value of gradRetrieval)normSquared+=value*value;
+          for(const row of gradInput)for(const value of row)normSquared+=value*value;
+          for(const row of gradRecurrent)for(const value of row)normSquared+=value*value;
+          for(const value of gradBias)normSquared+=value*value;
+          const norm=Math.sqrt(normSquared);invariant(Number.isFinite(norm),"Gradiente BPTT por consulta no finito.");
+          normSum+=norm;steps++;maxNorm=Math.max(maxNorm,norm);
+          const scale=norm>gradientClipNorm?gradientClipNorm/norm:1;if(scale<1)clipped++;
+          for(let h=0;h<hiddenSize;h++){
+            retrievalWeights[h]=retrievalWeights[h]!-retrievalLearningRate*scale*gradRetrieval[h]!;
+            recurrentBias[h]=recurrentBias[h]!-encoderLearningRate*scale*gradBias[h]!;
+            for(let i=0;i<tokenSize;i++)inputWeights[h]![i]=inputWeights[h]![i]!-encoderLearningRate*scale*gradInput[h]![i]!;
+            for(let j=0;j<hiddenSize;j++)recurrentWeights[h]![j]=recurrentWeights[h]![j]!-encoderLearningRate*scale*gradRecurrent[h]![j]!;
+          }
+          retrievalBias-=retrievalLearningRate*scale*retrievalBiasGradient;
+        }
+        finalLoss=epochTotalWeight?epochWeightedLoss/epochTotalWeight:0;
+      }
+    }else{
     for(let epoch=0;epoch<epochs;epoch++){
       let epochLoss=0;
       const order=sequences.map((_,i)=>i);
@@ -658,7 +945,7 @@ export class NarrativeNeuralSequenceEngine {
         const logit=retrievalWeights.reduce((sum,w,h)=>sum+w*finalState[h]!,retrievalBias);
         const probability=1/(1+Math.exp(-Math.max(-40,Math.min(40,logit))));
         epochLoss-=sequence.target*Math.log(Math.max(probability,1e-12))+(1-sequence.target)*Math.log(Math.max(1-probability,1e-12));
-        const outputDelta=probability-sequence.target;
+        const outputDelta=(probability-sequence.target)*(sequence.target?positiveClassWeight:1);
         const gradRetrieval=retrievalWeights.map((_,h)=>outputDelta*finalState[h]!);
         const gradInput=Array.from({length:hiddenSize},()=>new Array<number>(tokenSize).fill(0));
         const gradRecurrent=Array.from({length:hiddenSize},()=>new Array<number>(hiddenSize).fill(0));
@@ -693,14 +980,44 @@ export class NarrativeNeuralSequenceEngine {
       }
       finalLoss=epochLoss/sequences.length;
     }
+    }
     const updated=new NarrativeNeuralSequenceEngine({...artifact,inputWeights,recurrentWeights,recurrentBias,headCompatibility:"requires-retraining"});
+    // Reuse post-BPTT pair representations for query-group ranking training.
+    // This costs one additional forward pass, included in the compute estimate above.
+    const finalStates=sequences.map(sequence=>{
+      const states:number[][]=[];
+      let state=new Array<number>(hiddenSize).fill(0);
+      for(const x of sequence.vectors){
+        const next=new Array<number>(hiddenSize);
+        for(let h=0;h<hiddenSize;h++){
+          let z=recurrentBias[h]!;
+          for(let i=0;i<tokenSize;i++)z+=inputWeights[h]![i]!*x[i]!;
+          for(let j=0;j<hiddenSize;j++)z+=recurrentWeights[h]![j]!*state[j]!;
+          next[h]=Math.tanh(z);
+        }
+        states.push(next);state=next;
+      }
+      return Object.freeze(querywiseRanking?poolSequenceStates(sequence,states):state);
+    });
     return Object.freeze({engine:updated,retrievalHead:Object.freeze({weights:Object.freeze([...retrievalWeights]),bias:retrievalBias}),
-      report:Object.freeze({initialLoss,finalLoss:lossOnCurrent(),supervisedStates:examples.length,bpttTokens,
+      finalStates:Object.freeze(finalStates),
+      report:Object.freeze({initialLoss,finalLoss:lossOnCurrent(),supervisedStates:examples.length,bpttTokens,positiveClassWeight,
+        lossMetric:querywiseRanking?"querywise-listwise-ranking-bptt-v1":"unweighted-binary-cross-entropy-diagnostic",
+        ...(querywiseRanking?{memoryPairRepresentation:"evidence-mean-query-interaction-v2" as const,
+          retrievalHeadInitialization,evidencePoolWeight,queryPoolWeight}:{}),
+        ...(querywiseRanking?{querywiseBptt:Object.freeze({objective:"querywise-listwise-ranking-bptt-v1" as const,
+          queries:queryGroups.length,answerableQueries:answerableQueryCount,unanswerableQueries:unanswerableQueryCount,
+          answerableQueryWeight,unanswerableQueryWeight})}:{}),
         gradientClippedSteps:clipped,meanGradientNorm:steps?normSum/steps:0,maximumGradientNorm:maxNorm,truncatedSequences,
+        estimatedMultiplyAccumulateOperations,
         queryTokensAvailable:sequences.reduce((sum,sequence)=>sum+sequence.queryTokensAvailable,0),
         queryTokensRetained:sequences.reduce((sum,sequence)=>sum+sequence.queryTokensRetained,0),
         queryTokenCoverage:(()=>{const available=sequences.reduce((sum,sequence)=>sum+sequence.queryTokensAvailable,0);
           return available?sequences.reduce((sum,sequence)=>sum+sequence.queryTokensRetained,0)/available:1;})(),
+        evidenceTokensAvailable:sequences.reduce((sum,sequence)=>sum+sequence.evidenceTokensAvailable,0),
+        evidenceTokensRetained:sequences.reduce((sum,sequence)=>sum+sequence.evidenceTokensRetained,0),
+        evidenceTokenCoverage:(()=>{const available=sequences.reduce((sum,sequence)=>sum+sequence.evidenceTokensAvailable,0);
+          return available?sequences.reduce((sum,sequence)=>sum+sequence.evidenceTokensRetained,0)/available:1;})(),
         encoderLearningRate,retrievalLearningRate})});
   }
 
@@ -968,7 +1285,7 @@ export class NarrativeNeuralSequenceEngine {
     invariant(Number.isSafeInteger(artifact.tokenSize)&&artifact.tokenSize>=16&&artifact.tokenSize<=256&&
       Number.isSafeInteger(artifact.hiddenSize)&&artifact.hiddenSize>=8&&artifact.hiddenSize<=256&&
       Number.isSafeInteger(artifact.maxTokens)&&artifact.maxTokens>=8&&artifact.maxTokens<=256,"Dimensiones secuenciales inválidas.");
-    invariant(Array.isArray(artifact.trainingWorkHashes)&&artifact.trainingWorkHashes.every(x=>/^[0-9a-f]{8}$/u.test(x))&&
+    invariant(Array.isArray(artifact.trainingWorkHashes)&&artifact.trainingWorkHashes.every(x=>/^[0-9a-f]{16}$/u.test(x))&&
       new Set(artifact.trainingWorkHashes).size===artifact.trainingWorkHashes.length,"Hashes de obras inválidos.");
     invariant(artifact.decisionThresholds===undefined || Object.entries(artifact.decisionThresholds).every(([task,value])=>
       NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task as NarrativeNeuralTask)&&Number.isFinite(value)&&value>=0&&value<=1),
@@ -1019,6 +1336,55 @@ export class NarrativeNeuralSequenceEngine {
   supportsVariant(variant:string):boolean{return this.#artifact.training.variants.includes(variant);}
   supportsLanguageVariant(language:string,variant:string):boolean{
     return this.#artifact.training.languageVariants.includes(language+"/"+variant);
+  }
+
+  /**
+   * Encodes one retrieval pair with the same bounded evidence/query sampler
+   * used during BPTT, pooling evidence states and the final query state.
+   */
+  encodeMemoryPair(text:string,language:string,variant:string,maxTokens=24):readonly number[]{
+    invariant(this.supportsLanguageVariant(language,variant),
+      "El modelo no cubre el par idioma/variante solicitado.");
+    invariant(typeof text==="string"&&text.trim().length>0&&
+      text.length<=NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS&&
+      Number.isSafeInteger(maxTokens)&&maxTokens>=16&&maxTokens<=256,
+      "Par de memoria o ventana de tokens inválidos.");
+    const conditions=languageConditionTokens(language,variant);
+    invariant(maxTokens-conditions.length>=8,
+      "La ventana de memoria no deja espacio suficiente para evidencia y pregunta.");
+    const sampled=sampleMemoryPairTokens(text,maxTokens-conditions.length,variant);
+    const tokens=[...conditions,...sampled.tokens];
+    const evidenceStart=conditions.length+sampled.evidenceStartIndex;
+    const evidenceEnd=conditions.length+sampled.evidenceEndIndex;
+    invariant(evidenceEnd>evidenceStart,
+      "El par de memoria no contiene tokens de evidencia recuperables.");
+    const operations=tokens.length*this.#artifact.hiddenSize*
+      (this.#artifact.tokenSize+this.#artifact.hiddenSize);
+    invariant(Number.isSafeInteger(operations)&&operations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
+      "El par de memoria excede el presupuesto de inferencia.");
+    const states:number[][]=[];
+    let previous=new Array<number>(this.#artifact.hiddenSize).fill(0);
+    for(const token of tokens){
+      const vector=tokenVector(token,this.#artifact.tokenSize,this.#artifact.seed);
+      const next=new Array<number>(this.#artifact.hiddenSize);
+      for(let h=0;h<this.#artifact.hiddenSize;h++){
+        let z=this.#artifact.recurrentBias[h]!;
+        for(let i=0;i<this.#artifact.tokenSize;i++)
+          z+=this.#artifact.inputWeights[h]![i]!*vector[i]!;
+        for(let j=0;j<this.#artifact.hiddenSize;j++)
+          z+=this.#artifact.recurrentWeights[h]![j]!*previous[j]!;
+        next[h]=Math.tanh(z);
+      }
+      states.push(next);previous=next;
+    }
+    const evidenceCount=evidenceEnd-evidenceStart;
+    const evidenceMean=new Array<number>(this.#artifact.hiddenSize).fill(0);
+    for(let index=evidenceStart;index<evidenceEnd;index++)
+      for(let h=0;h<this.#artifact.hiddenSize;h++)
+        evidenceMean[h]=evidenceMean[h]!+states[index]![h]!/evidenceCount;
+    const queryFinal=states[states.length-1]!;
+    return Object.freeze(evidenceMean.map((value,index)=>
+      Math.tanh(0.5*value+0.5*queryFinal[index]!+0.5*value*queryFinal[index]!)));
   }
 
   createInitialMemoryState(language:string,variant:string):NarrativeNeuralSequenceMemoryState{

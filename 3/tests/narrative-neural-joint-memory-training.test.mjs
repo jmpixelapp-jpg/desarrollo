@@ -373,6 +373,19 @@ test("memory pair BPTT preserves query tokens when long evidence spans exceed th
   assert.equal(result.report.queryTokensRetained,result.report.queryTokensAvailable);
 });
 
+test("memory pair sampler preserves query context when evidence and query are both long",()=>{
+  const model=baseEncoder();
+  const evidence=("Mara guarda la llave de bronce en el cajón cerrado. ").repeat(80);
+  const query=("¿Dónde guarda Mara la llave de bronce y quién conoce el secreto? ").repeat(80);
+  const result=model.trainMemoryPairAdapter([
+    {text:evidence+" [QUERY] "+query,language:"es",variant:"es-ES",answer:true},
+    {text:("Luis camina por el sendero junto al río. ").repeat(80)+" [QUERY] "+query,
+      language:"es",variant:"es-ES",answer:false}
+  ],{epochs:1,bpttTokens:64,seed:301217});
+  assert.ok(result.report.queryTokensRetained>=result.report.evidenceTokensRetained,
+    "query and evidence should receive balanced retained context under a shared token budget");
+});
+
 test("memory encoder honors the configured BPTT token budget and reports truncation",()=>{
   const model=baseEncoder();
   const longPositive=("Mara guarda la llave de bronce en el cajón cerrado. ").repeat(80);

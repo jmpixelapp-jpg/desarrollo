@@ -7,6 +7,7 @@ import { trainNeuralSubwordLanguageModel, trainNeuralSubwordTransformer } from "
 
 const runner = await readFile(new URL("../scripts/train-data30-native-wikisource-subword.mjs", import.meta.url), "utf8");
 const wrapper = await readFile(new URL("../scripts/train-wikisource-native-multisource.mjs", import.meta.url), "utf8");
+const packageJson = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
 
 test("source acquisition receipt distinguishes admitted feeds from skipped feeds", () => {
   const admitted = createData30SourceAcquisitionReceipt({
@@ -398,6 +399,17 @@ test("native wrapper routes stable private artifact storage into the actual trai
   assert.match(runner, /process\.env\.DATA30_INDICCORP_ARTIFACT_DIR/u);
   assert.match(runner, /invariant\(!within\(ROOT, actual\)/u);
   assert.match(runner, /mode: 0o700/u);
+});
+
+
+test("strict native command refuses to train when Wikisource was not admitted", () => {
+  assert.match(wrapper, /const requireWikisource = process\\.argv\\.includes\\("--require-wikisource"\\)/u);
+  assert.match(wrapper, /if \\(requireWikisource && \\(!admission \\|\\| admission\\.documents\\.length <= 0\\)\\)/u);
+  assert.match(wrapper, /at least one authorized Wikisource document admitted to train-only/u);
+  assert.equal(packageJson.scripts["train:wikisource-native:strict"],
+    "node scripts/train-wikisource-native-multisource.mjs --require-wikisource");
+  assert.equal(packageJson.scripts["train:wikisource-native"],
+    "node scripts/train-wikisource-native-multisource.mjs");
 });
 
 test("native held-out fingerprint is stable, order-independent and sensitive to text or locale changes", () => {

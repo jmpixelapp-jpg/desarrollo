@@ -146,7 +146,7 @@ const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   hiddenSize:16,
   candidateEpochs,
   maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
-  targetMaxTokens:96,
+  targetMaxTokens:48,
   minimumMaxTokens:32
 });
 const configs=candidateTrainingProfiles.map((profile,index)=>({
@@ -264,8 +264,8 @@ const memorySourceTrainingPositiveClassWeight=memoryTrainingPositivePairExamples
 // Each selected query contributes exactly two candidate pairs; BPTT is capped
 // at 16 tokens and one epoch. This is a deliberate compute-constrained pilot,
 // not a claim of full-corpus memory training.
-const memoryTrainingTargetAnswerableQueries=75;
-const memoryTrainingTargetUnanswerableQueries=74;
+const memoryTrainingTargetAnswerableQueries=memoryTrainingPositiveQueries;
+const memoryTrainingTargetUnanswerableQueries=memoryTrainingUnanswerableQueries;
 const memoryTrainingBpttTokens=16;
 const memoryTrainingEpochs=1;
 const selectRoundRobinByVariant=(records,count)=>{
@@ -321,7 +321,7 @@ const sampledUnanswerableRecords=selectRoundRobinByVariant(
 );
 if(sampledAnswerableRecords.length!==memoryTrainingTargetAnswerableQueries||
    sampledUnanswerableRecords.length!==memoryTrainingTargetUnanswerableQueries){
-  throw new Error("COMPRENSION30_MEMORY_BUDGET_SAMPLE_UNAVAILABLE: no se puede formar un subconjunto reproducible de 75 consultas respondibles y 74 no respondibles.");
+  throw new Error("COMPRENSION30_MEMORY_BUDGET_SAMPLE_UNAVAILABLE: no se puede seleccionar el conjunto train completo de consultas respondibles y no respondibles.");
 }
 const selectedMemoryTrainingRecords=[
   ...sampledAnswerableRecords.map(record=>({...record,fragments:[
@@ -383,7 +383,7 @@ const memoryExpectedLanguageVariantPairs=new Set(Object.entries(TARGET_CORPUS_VA
 const memorySelectedUnsupportedLanguageVariantPairs=Object.keys(memorySelectedQueriesByLanguageVariant)
   .filter(pair=>!memoryExpectedLanguageVariantPairs.has(pair));
 const memorySampleValidation={
-  pairCount:memorySelectedPairExamples===298,
+  pairCount:memorySelectedPairExamples===selectedMemoryTrainingRecords.length*2,
   uniqueQueryIds:memorySelectedQueryIds.length===new Set(memorySelectedQueryIds).size,
   selectedLanguageCount:memorySelectedLanguageCount===30,
   canonicalLanguageSet:memorySelectedBaseLanguages.join("\\0")===memoryExpectedBaseLanguages.join("\\0"),

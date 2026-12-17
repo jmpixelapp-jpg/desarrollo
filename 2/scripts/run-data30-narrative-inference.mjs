@@ -67,6 +67,17 @@ function validateBenchmark(benchmark, model) {
   }
   const trainingWorks = ids(benchmark.trainingSourceWorkIds, "trainingSourceWorkIds")
     .map((id, index) => canonicalId(id, "trainingSourceWorkIds[" + index + "]"));
+  const checkpointTrainingWorks = model.training.trainingSourceWorkIds;
+  if (!Array.isArray(checkpointTrainingWorks) || checkpointTrainingWorks.length === 0 ||
+      checkpointTrainingWorks.some((id, index) => canonicalId(id,
+        "model.training.trainingSourceWorkIds[" + index + "]") !== id) ||
+      new Set(checkpointTrainingWorks).size !== checkpointTrainingWorks.length) {
+    fail("loaded checkpoint must contain canonical trainingSourceWorkIds from its actual training documents.");
+  }
+  const sortedTrainingWorks = [...trainingWorks].sort();
+  if (JSON.stringify(sortedTrainingWorks) !== JSON.stringify(checkpointTrainingWorks)) {
+    fail("benchmark trainingSourceWorkIds do not match the source works embedded in the loaded checkpoint.");
+  }
   if (!Array.isArray(benchmark.records) || benchmark.records.length === 0 ||
       benchmark.records.length > 10000) fail("benchmark.records must contain 1..10000 rows.");
   const recordIds = new Set();

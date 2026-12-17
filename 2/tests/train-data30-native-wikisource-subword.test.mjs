@@ -633,16 +633,18 @@ test("Wikisource and Tatoeba training use the independent Area 2 BPE MLP and Tra
 });
 
 test("MOT native entrypoint activates only through an explicit command flag", () => {
-  assert.match(wrapper, /process\\.argv\\.includes\\("\\-\\-with-mot-v111"\\)/u);
-  assert.match(wrapper, /process\\.env\\.DATA30_ENABLE_MOT_V111_TRAINING = "1"/u);
+  assert.match(wrapper, /process\.argv\.includes\("--with-mot-v111"\)/u);
+  assert.match(wrapper, /process\.env\.DATA30_ENABLE_MOT_V111_TRAINING = "1"/u);
   assert.equal(packageJson.scripts["train:wikisource-native:mot"],
     "node scripts/train-wikisource-native-multisource.mjs --with-mot-v111");
   assert.match(runner, /DATA30_ENABLE_MOT_V111_TRAINING === "1"/u);
-  assert.match(runner, /buildMotAssetSha256Index\\(prepared\\.report\\)/u);
+  assert.match(runner, /buildMotAssetSha256Index\(prepared\.report\)/u);
   assert.match(runner, /heldOutDocuments: ownedTest/u);
   assert.match(runner, /sourceId: "multilingual-open-text-mot"/u);
-  assert.match(runner, /sourceLicense: "CC-BY-4\\.0"/u);
-});test("external sources remain train-only and held-out evaluation uses owned data only", () => {
+  assert.match(runner, /sourceLicense: "CC-BY-4\.0"/u);
+});
+
+test("external sources remain train-only and held-out evaluation uses owned data only", () => {
   assert.match(runner, /row\.sourceVersion === manifest\.datasetVersion/u);
   assert.match(runner, /row\.sourceLicense\)/u);
   assert.match(runner, /split: "train"/u);

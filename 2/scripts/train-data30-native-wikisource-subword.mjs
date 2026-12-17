@@ -863,11 +863,21 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
   invariant(new Set(train.map(row => row.documentId)).size === train.length,
     "hay identificadores de documento duplicados entre fuentes.");
   const trainingInputCoverage = assertData30NativeTrainingInputCoverage(train, targets);
-  const maxTokenizerDocumentsPerLanguage = 48;
+  const nativeTrainingConfig = resolveData30NativeTrainingConfig(process.env, trainingOptions);
+  const maxTokenizerDocumentsPerLanguage =
+    nativeTrainingConfig.dataSelection.tokenizerDocumentsPerLanguage;
   const tokenizerTrainingDocuments = selectBalancedTokenizerDocuments(train, {
     maxPerLanguage: maxTokenizerDocumentsPerLanguage
   });
   const tokenizerTrainingCoverage = assertData30NativeTrainingInputCoverage(tokenizerTrainingDocuments, targets);
+  const subwordTrainingDocumentCapPerLanguage =
+    nativeTrainingConfig.dataSelection.subwordTrainingDocumentCapPerLanguage;
+  const optimizerTrainingDocuments = subwordTrainingDocumentCapPerLanguage > 0
+    ? selectBalancedTokenizerDocuments(train, { maxPerLanguage: subwordTrainingDocumentCapPerLanguage })
+    : train;
+  const optimizerTrainingCoverage = assertData30NativeTrainingInputCoverage(
+    optimizerTrainingDocuments, targets
+  );
   const tokenizerTrainingDocumentsByLanguage = Object.fromEntries(
     [...tokenizerTrainingDocuments.reduce((counts, row) => {
       counts.set(row.language, (counts.get(row.language) ?? 0) + 1);
@@ -896,14 +906,13 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     }, new Map())].sort((left, right) => left[0].localeCompare(right[0]))
   );
 
-  const nativeTrainingConfig = resolveData30NativeTrainingConfig(process.env, trainingOptions);
   const tokenizer = trainMultilingualSubwordTokenizer(
     tokenizerTrainingDocuments, nativeTrainingConfig.tokenizer
   );
   // Encode each immutable partition once. MLP, Transformer and every grouped
   // held-out report share these validated token IDs instead of re-tokenizing
   // the same documents for each optimizer/evaluation pass.
-  const encodedTrain = encodeNeuralSubwordDocuments(tokenizer, train);
+  const encodedTrain = encodeNeuralSubwordDocuments(tokenizer, optimizerTrainingDocuments);
   const encodedOwnedTest = encodeNeuralSubwordDocuments(tokenizer, ownedTest);
   invariant(tokenizer.training.observedLanguages.length === 30 &&
     tokenizer.training.observedVariants.length === targets.targets.length,
@@ -918,7 +927,7 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
   const checkpointSourceSuffix = motTrain.length > 0 ? "-mot-v111" : "";
   const mlpEpochCheckpointId = "data30-native-multisource-subword-mlp-epochs-owned-supplements-v1" + checkpointSourceSuffix;
   const transformerEpochCheckpointId = "data30-native-multisource-subword-transformer-epochs-owned-supplements-v1" + checkpointSourceSuffix;
-  const mlp = trainNeuralSubwordLanguageModel(tokenizer, train, {
+  const mlp = trainNeuralSubwordLanguageModel(tokenizer, optimizerTrainingDocuments, {
     ...common, learningRate: nativeTrainingConfig.mlpLearningRate, seed: nativeTrainingConfig.optimizer.mlpSeed,
     encodedDocuments: encodedTrain,
     checkpointId: mlpEpochCheckpointId,
@@ -929,7 +938,7 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
         trainingFingerprint: checkpoint.trainingFingerprint });
     }
   });
-  const transformer = trainNeuralSubwordTransformer(tokenizer, train, {
+  const transformer = trainNeuralSubwordTransformer(tokenizer, optimizerTrainingDocuments, {
     ...common, learningRate: nativeTrainingConfig.transformerLearningRate, seed: nativeTrainingConfig.optimizer.transformerSeed,
     encodedDocuments: encodedTrain,
     checkpointId: transformerEpochCheckpointId,
@@ -962,8 +971,8 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     }
   }
 
-  const mlpReceiptIntegrity = assertData30NativeOptimizerReceiptIntegrity(mlp, train, "MLP");
-  const transformerReceiptIntegrity = assertData30NativeOptimizerReceiptIntegrity(transformer, train, "Transformer", { requireSourceFamilyReceipt: true });
+  const mlpReceiptIntegrity = assertData30NativeOptimizerReceiptIntegrity(mlp, optimizerTrainingDocuments, "MLP");
+  const transformerReceiptIntegrity = assertData30NativeOptimizerReceiptIntegrity(transformer, optimizerTrainingDocuments, "Transformer", { requireSourceFamilyReceipt: true });
   const mlpCoverage = assertData30NativeOptimizerCoverage(mlp, targets, "MLP");
   const transformerCoverage = assertData30NativeOptimizerCoverage(transformer, targets, "Transformer");
 
@@ -1049,7 +1058,7 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     "el recibo de fuentes externas no puede estar vacío.");
   const data30NativeSubwordPairedRun = createData30NativeSubwordPairedReport({
     heldOutDocuments: ownedTest,
-    trainingDocuments: train,
+    trainingDocuments: optimizerTrainingDocuments,
     tokenizerVersion: sha256(tokenizerText),
     mlp,
     transformer,
@@ -1154,12 +1163,17 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
       heldOutEvaluationCoverage: ownedEvaluationCoverage,
       humanAuthored: false, goldEvaluation: false },
     combinedTrainingInputDocuments: train.length,
+    optimizerTrainingInputDocuments: optimizerTrainingDocuments.length,
+    optimizerTrainingInputCoverage: optimizerTrainingCoverage,
     ownedTrainingInputCoverage,
     ownedProjectTrainingInputCoverage,
     trainingInputCoverage,
     tokenizerTraining: {
       documents: tokenizerTrainingDocuments.length,
       maxDocumentsPerLanguage: maxTokenizerDocumentsPerLanguage,
+      subwordTrainingDocumentCapPerLanguage,
+      optimizerTrainingDocuments: optimizerTrainingDocuments.length,
+      optimizerTrainingCoverage,
       documentsByLanguage: tokenizerTrainingDocumentsByLanguage,
       documentsByVariant: tokenizerTrainingDocumentsByVariant,
       documentsBySourceFamily: tokenizerTrainingDocumentsBySourceFamily,

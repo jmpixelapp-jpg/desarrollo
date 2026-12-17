@@ -126,26 +126,50 @@ function sentenceCandidates(record: NarrativeSupervisionRecord, question: Narrat
   const queryBigrams = characterBigrams(question.question);
   const candidates: NarrativeEvidenceCandidate[] = [];
   for (const document of record.documents) {
-    let count = 0;
+    const documentAnchors = anchors.filter(anchor =>
+      anchor.documentId === document.documentId && anchor.revision === document.revision);
+    const sentences: {
+      documentId: string; revision: number; start: number; end: number; text: string;
+      baseScore: number; matchedAnchors: NarrativeEvidenceAnchor[];
+    }[] = [];
     for (const part of segmenter.segment(document.text)) {
       const text = part.segment.trim();
       if (!text) continue;
       const leading = part.segment.length - part.segment.trimStart().length;
       const start = part.index + leading;
       const end = start + text.length;
-      const matchedAnchors = anchors.filter(anchor => anchor.documentId === document.documentId &&
-        anchor.revision === document.revision && anchor.start < end && start < anchor.end);
-      const boost = Math.min(0.25, matchedAnchors.length * anchorBoost);
-      candidates.push({
+      sentences.push({
         documentId: document.documentId, revision: document.revision, start, end, text,
-        score: scoreCandidate(queryTokens, queryBigrams, text) + boost, rank: 0,
-        matchedAnchors: Object.freeze(matchedAnchors.map(anchor => Object.freeze({
+        baseScore: scoreCandidate(queryTokens, queryBigrams, text), matchedAnchors: []
+      });
+      if (sentences.length >= maxCandidatesPerDocument) break;
+    }
+    // Sentence intervals are ordered and non-overlapping. Binary search each
+    // anchor's first possible sentence, then visit only actual overlaps.
+    for (const anchor of documentAnchors) {
+      let low = 0;
+      let high = sentences.length;
+      while (low < high) {
+        const middle = Math.floor((low + high) / 2);
+        if (sentences[middle]!.end <= anchor.start) low = middle + 1;
+        else high = middle;
+      }
+      for (let index = low; index < sentences.length && sentences[index]!.start < anchor.end; index += 1) {
+        const sentence = sentences[index]!;
+        if (anchor.start < sentence.end && sentence.start < anchor.end) sentence.matchedAnchors.push(anchor);
+      }
+    }
+    for (const sentence of sentences) {
+      const boost = Math.min(0.25, sentence.matchedAnchors.length * anchorBoost);
+      candidates.push({
+        documentId: sentence.documentId, revision: sentence.revision,
+        start: sentence.start, end: sentence.end, text: sentence.text,
+        score: sentence.baseScore + boost, rank: 0,
+        matchedAnchors: Object.freeze(sentence.matchedAnchors.map(anchor => Object.freeze({
           source: anchor.source, status: anchor.status, start: anchor.start,
           end: anchor.end, excerpt: anchor.excerpt
         })))
       });
-      count += 1;
-      if (count >= maxCandidatesPerDocument) break;
     }
   }
   return candidates.sort((a, b) => b.score - a.score ||

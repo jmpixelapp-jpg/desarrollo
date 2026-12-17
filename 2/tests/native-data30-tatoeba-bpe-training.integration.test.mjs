@@ -77,8 +77,8 @@ test("native DATA-30 BPE trainer consumes a prepared Tatoeba feed in both optimi
     const persisted = JSON.parse(await readFile(join(outputDirectory, "report.json"), "utf8"));
     assert.deepEqual(persisted.optimizerConsumption, report.optimizerConsumption);
     const checkpointStore = createNeuralTrainingCheckpointStore(outputDirectory);
-    const mlpEpochCheckpoint = checkpointStore.load("data30-native-multisource-subword-mlp-epochs");
-    const transformerEpochCheckpoint = checkpointStore.load("data30-native-multisource-subword-transformer-epochs");
+    const mlpEpochCheckpoint = checkpointStore.load("data30-native-multisource-subword-mlp-epochs-owned-supplements-v1");
+    const transformerEpochCheckpoint = checkpointStore.load("data30-native-multisource-subword-transformer-epochs-owned-supplements-v1");
     assert.equal(mlpEpochCheckpoint.nextEpoch, 1);
     assert.equal(transformerEpochCheckpoint.nextEpoch, 1);
     assert.equal(mlpEpochCheckpoint.trainingFingerprint.length, 64);

@@ -164,15 +164,20 @@ export function createData30NativeSubwordPairedReport({
       fail("external source " + sourceId + " was not consumed by both BPE optimizers.");
     }
     const versions = [...new Set(rows.map(row => row.sourceVersion))];
-    const licenses = [...new Set(rows.map(row => row.sourceLicense))];
+    const licenses = [...new Set(rows.map(row => row.sourceLicense))]
+      .filter(value => typeof value === "string" && value.length > 0)
+      .sort((left, right) => left.localeCompare(right));
     if (versions.length !== 1 || typeof versions[0] !== "string" || !versions[0] ||
-        licenses.length !== 1 || typeof licenses[0] !== "string" || !licenses[0]) {
-      fail("external source " + sourceId + " lacks one consistent version and license receipt.");
+        licenses.length === 0 || rows.some(row => typeof row.sourceLicense !== "string" || !row.sourceLicense)) {
+      fail("external source " + sourceId + " lacks a consistent release or complete per-document license receipt.");
     }
     externalSources.push({
       sourceId,
       documents: rows.length,
-      license: licenses[0],
+      // Wikisource can legitimately combine PD, CC-BY and CC-BY-SA works in
+      // the same manifest release. Preserve the full sorted license set.
+      license: licenses.length === 1 ? licenses[0] : licenses.join(" + "),
+      licenses,
       release: versions[0]
     });
   }

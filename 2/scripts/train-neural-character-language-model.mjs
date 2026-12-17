@@ -1790,6 +1790,8 @@ const pairedBpeTrainingDocuments = subwordTrainingDocuments.map(document => ({
   ...document,
   // Some upstream preparers keep the canonical fields as datasetVersion/license;
   // Tatoeba's compact training adapter keeps its version/license in the receipt.
+  // Preserve per-document licenses: a single Wikisource release can combine
+  // public-domain and distinct Creative Commons work licenses.
   sourceVersion: document.sourceVersion ?? document.datasetVersion ??
     (document.sourceId === "tatoeba-cc0" ? tatoebaMetadata?.datasetVersion : undefined),
   sourceLicense: document.sourceLicense ?? document.license ??

@@ -87,6 +87,19 @@ test("native DATA-30 BPE report rejects source receipts that do not reconcile", 
   })),/do not reconcile/u);
 });
 
+test("native DATA-30 BPE report retains multiple legitimate licenses within one source release", () => {
+  const report=createData30NativeSubwordPairedReport(fixture({
+    mutate(input) {
+      input.trainingDocuments.push({
+        documentId:"external-2",language:"de",variant:"de",split:"train",
+        sourceId:EXTERNAL,sourceVersion:"2026-12-17",sourceLicense:"cc-by-4.0",text:"second source work"
+      });
+    }
+  }));
+  assert.deepEqual(report.externalTrainingData.sources[0].licenses,["cc-by-4.0","cc0-1.0"]);
+  assert.equal(report.externalTrainingData.sources[0].license,"cc-by-4.0 + cc0-1.0");
+});
+
 test("native DATA-30 BPE report rejects non-train rows and unlicensed external source metadata", () => {
   assert.throws(() => createData30NativeSubwordPairedReport(fixture({
     mutate(input) { input.trainingDocuments[1].split="test"; }

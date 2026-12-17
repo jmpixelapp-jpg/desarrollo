@@ -70,6 +70,31 @@ test("rejects duplicate evidence paragraph references", () => {
  assert.throws(() => scoreNarrativePredictions(set, predictions), /unique IDs/u);
 });
 
+test("keeps contradicted questions as a distinct abstention class", () => {
+ const source = stories.find(story => story.split === "test");
+ const contradictedStory = {
+  ...source, storyId: "narrative-pilot-contradiction-test", split: "test",
+  questions: [{
+   id: "q-contradiction", task: "contradiction",
+   question: "Can both claims be true?", answer: null,
+   answerability: "contradicted", epistemicStatus: "inferred",
+   evidenceParagraphIds: ["p1", "p2"], requiredEventIds: []
+  }]
+ };
+ const set = buildNarrativeEvaluationSet([...stories, contradictedStory], {
+  split: "test", trainingStoryIds: ["narrative-pilot-es-001"]
+ });
+ const row = set.find(item => item.storyId === contradictedStory.storyId);
+ assert.equal(row.goldAnswer, null);
+ assert.equal(row.goldAnswerability, "contradicted");
+ const score = scoreNarrativePredictions([row], [{
+  id: row.id, answer: null, evidenceParagraphIds: ["p1", "p2"]
+ }]);
+ assert.equal(score.contradictedAbstentions, 1);
+ assert.equal(score.unsupportedAnswers, 0);
+ assert.equal(score.answerabilityAccuracy, 1);
+});
+
 test("requires one prediction for each held-out question and rejects duplicate IDs", () => {
  const set = buildNarrativeEvaluationSet(stories, { split: "test", trainingStoryIds: ["narrative-pilot-es-001"] });
  const complete = set.map(row => ({ id: row.id, answer: row.goldAnswer, evidenceParagraphIds: row.goldEvidenceParagraphIds }));

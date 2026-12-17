@@ -5,7 +5,7 @@ import {
   selectNarrativeNeuralRecallAwareThreshold
 } from "../dist/narrative-neural-sequence-engine.js";
 
-test("F2 calibration lowers the threshold to retain minority positive examples",()=>{
+test("small calibration samples keep the neutral threshold without confidence-backed precision lift",()=>{
   const rows=[
     {probability:0.21,positive:true},
     {probability:0.36,positive:true},
@@ -15,8 +15,7 @@ test("F2 calibration lowers the threshold to retain minority positive examples",
   ];
   const threshold=selectNarrativeNeuralRecallAwareThreshold(rows);
   assert.equal(NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,2);
-  assert.ok(threshold<=0.21);
-  assert.equal(rows.filter(row=>row.positive&&row.probability>=threshold).length,2);
+  assert.equal(threshold,0.5);
 });
 
 test("one-class calibration keeps the neutral threshold",()=>{
@@ -60,7 +59,7 @@ test("searches observed low-probability boundaries when rare positives are genui
 });
 
 
-test("prior-adjusted calibration preserves the recall-first F2 optimum on enriched positives",()=>{
+test("prior-adjusted calibration does not promote a weak precision lift without confidence support",()=>{
   const rows=[
     {probability:0.9,positive:true},{probability:0.65,positive:true},
     {probability:0.45,positive:true},{probability:0.3,positive:true},
@@ -68,18 +67,24 @@ test("prior-adjusted calibration preserves the recall-first F2 optimum on enrich
     {probability:0.5,positive:false},{probability:0.4,positive:false},
     {probability:0.2,positive:false},{probability:0.1,positive:false}
   ];
-  const unweighted=selectNarrativeNeuralRecallAwareThreshold(rows);
   const targetPositivePrior=0.1, calibrationPositivePrior=0.4;
   const weighted=rows.map(row=>({...row,weight:row.positive
     ? targetPositivePrior/calibrationPositivePrior
     : (1-targetPositivePrior)/(1-calibrationPositivePrior)}));
   const adjusted=selectNarrativeNeuralRecallAwareThreshold(weighted);
-  assert.ok(adjusted>=unweighted,
-    "La corrección de prevalencia no debe bajar el umbral cuando los positivos están sobrerrepresentados.");
-  // With F2 as the primary objective, prior weights affect weighted counts but
-  // must not reintroduce the old blended-score preference for high thresholds.
-  assert.equal(unweighted,0.3);
-  assert.equal(adjusted,0.3);
+  assert.equal(adjusted,0.9,
+    "Only the highly precise boundary has enough effective support to clear the confidence guard.");
+});
+
+test("confidence guard accepts a clearly separated positive class with sufficient support",()=>{
+  const rows=[
+    ...Array.from({length:20},()=>({probability:0.9,positive:true})),
+    ...Array.from({length:80},()=>({probability:0.1,positive:false}))
+  ];
+  const threshold=selectNarrativeNeuralRecallAwareThreshold(rows);
+  assert.equal(threshold,0.5);
+  assert.equal(rows.filter(row=>row.positive&&row.probability>=threshold).length,20);
+  assert.equal(rows.filter(row=>!row.positive&&row.probability>=threshold).length,0);
 });
 
 test("rejects invalid importance weights during threshold calibration",()=>{

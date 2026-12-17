@@ -133,6 +133,12 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.match(r.evaluationIdentity.testSplitFingerprint,/^[a-f0-9]{64}$/u);
   assert.equal(r.evaluationIdentity.method,"sha256 of sorted held-out document IDs, exact locale tags and normalized text hashes");
   assert.equal(r.evaluationIdentity.testDocuments,r.targetCoverage.test.documents);
+  const expectedTrainingWorks=split.filter(row=>row.split==="train").map(row=>row.documentId).sort();
+  assert.equal(r.models.transformer.training.trainingSourceWorkProvenanceComplete,true);
+  assert.deepEqual(r.models.transformer.training.trainingSourceWorkIds,expectedTrainingWorks);
+  const heldOutWorks=new Set(split.filter(row=>row.split==="test").map(row=>row.documentId));
+  assert.equal(expectedTrainingWorks.some(id=>heldOutWorks.has(id)),false,
+   "the Transformer checkpoint must retain only source works assigned to train");
   assert.equal(r.sourceData.humanAuthored,false);assert.equal(r.sourceData.thirdPartyContentUsed,false);
   assert.deepEqual(r.tokenizationReuse.encodedDocumentsBySplit,{
    train:r.targetCoverage.train.documents,validation:r.targetCoverage.validation.documents,test:r.targetCoverage.test.documents});

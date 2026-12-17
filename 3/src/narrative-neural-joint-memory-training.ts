@@ -598,7 +598,7 @@ export function trainNarrativeNeuralJointMemory(
   const baselineClassifierCalibrationMetrics=summarizeMemoryCalibrationAtThreshold(
     baselineCalibrationQueryRows,baselineNoAnswerThreshold);
   const baselineClassifierCandidate=Object.freeze({
-    source:"legacy-baseline" as const,encoder:baseEncoder,unanswerableQueryWeight:1,rankingLearningRate,
+    source:"legacy-baseline" as const,encoder:baseEncoder,unanswerableQueryWeight:1,rankingLearningRate:null,
     result:Object.freeze({
       head:Object.freeze({weights:Object.freeze(new Array<number>(hiddenSize).fill(0)),bias:0}),
       report:Object.freeze({objective:"existing-trained-sequence-memory-head-v1",trainingSplit:"train-only",

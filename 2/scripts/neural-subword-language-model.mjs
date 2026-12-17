@@ -70,8 +70,19 @@ function matrix(rows, columns, random, scale) {
   for (let i = 0; i < values.length; i += 1) values[i] = (random() * 2 - 1) * scale;
   return values;
 }
+function tokenizerEncodingFingerprint(tokenizer) {
+  const identity = JSON.stringify({
+    version: tokenizer.version,
+    vocabulary: tokenizer.vocabulary,
+    merges: tokenizer.merges,
+    tokenText: tokenizer.tokenText
+  });
+  return createHash("sha256").update(identity, "utf8").digest("hex");
+}
+
 function encodeDocuments(tokenizer, documents) {
   const encoder = createMultilingualSubwordEncoder(tokenizer);
+  const tokenizerFingerprint = tokenizerEncodingFingerprint(tokenizer);
   const textEncoder = new TextEncoder();
   return documents.map(document => {
     const tokenIds = encoder.encode(document.text, { addSpecialTokens: false });
@@ -83,7 +94,7 @@ function encodeDocuments(tokenizer, documents) {
       assert(typeof rendered === "string", "El token BPE carece de representación UTF-8 verificable.");
       return textEncoder.encode(rendered).length;
     });
-    return { ...document, tokenizerVersion: tokenizer.version, tokenIds, tokenByteLengths };
+    return { ...document, tokenizerFingerprint, tokenIds, tokenByteLengths };
   });
 }
 
@@ -110,12 +121,13 @@ export function encodeNeuralSubwordTrainingDocuments(tokenizer, documents) {
 
 function resolveEncodedDocuments(tokenizer, documents, supplied) {
   if (supplied === undefined) return encodeDocuments(tokenizer, documents);
+  const expectedTokenizerFingerprint = tokenizerEncodingFingerprint(tokenizer);
   assert(Array.isArray(supplied) && supplied.length === documents.length,
     "El cache BPE no coincide con el número de documentos.");
   for (let index = 0; index < documents.length; index += 1) {
     const source = documents[index];
     const encoded = supplied[index];
-    assert(encoded && encoded.tokenizerVersion === tokenizer.version &&
+    assert(encoded && encoded.tokenizerFingerprint === expectedTokenizerFingerprint &&
       encoded.text === source.text &&
       encoded.language === source.language && encoded.variant === source.variant &&
       encoded.split === source.split && encoded.sourceId === source.sourceId &&

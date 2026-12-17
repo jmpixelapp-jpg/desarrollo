@@ -242,6 +242,12 @@ jobs:
                  (report.memoryAdapterIsolation.selectedEncoderStrategy === "adapted" &&
                   report.memoryAdapterIsolation.selectedMemoryEncoderModelVersion ===
                     report.memoryAdapterIsolation.candidateBaseEncoderModelVersion))) ||
+              (memoryAdapterTrainingExecuted &&
+                report.memoryRetrieval.selectedEncoderStrategy !== report.memoryAdapterIsolation.selectedEncoderStrategy) ||
+              (memoryAdapterTrainingExecuted &&
+                (report.memoryAdapterIsolation.selectedEncoderStrategy === "legacy-baseline"
+                  ? report.memoryRetrieval.selectedMemoryPairRepresentation !== "legacy-sequence-classifier-v1"
+                  : report.memoryRetrieval.selectedMemoryPairRepresentation !== "evidence-mean-plus-query-final-v1")) ||
               (!memoryAdapterTrainingExecuted &&
                 (report.memoryAdapterIsolation?.selectedMemoryEncoderModelVersion !== null ||
                  report.memoryAdapterIsolation?.selectedEncoderStrategy !== null)) ||

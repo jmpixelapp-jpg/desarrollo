@@ -73,7 +73,7 @@ test("source acquisition receipt distinguishes admitted feeds from skipped feeds
     documents: [{ documentId: "bn-1" }, { documentId: "hi-1" }],
     report: {
       trainingDocumentsPrepared: 3,
-      trainingDocumentsPreparedByLanguage: { bn: 1, hi: 1, ta: 1 }
+      trainingDocumentsPreparedByLanguage: { bn: 1, hi: 1, ta: 2 }
     },
     warning: null
   }), /subtotales IndicCorpV2 por idioma no concilian/u);

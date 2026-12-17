@@ -30,10 +30,42 @@ const SCRIPT_SIGNALS: Readonly<Partial<Record<NarrativeNeuralTask, RegExp>>> = O
   coherence: /(?:但是|然而|与此同时|尽管如此|相反|随后|首先|接着|最后|また|しかし|その間|それにもかかわらず|その後|最後に|하지만|한편|그럼에도|동시에|이후|먼저|그다음|फिर|हालांकि|इसके बावजूद|इसके अलावा|इस बीच|बाद में|لكن|ومع ذلك|في المقابل|في الوقت نفسه|بعد ذلك|ثم|أخيرا|بالإضافة إلى ذلك|இருப்பினும்|இதற்கிடையில்|அதே நேரத்தில்|பின்னர்|முதலில்|nicméně|mezitím|poté|následně|přesto|nakonec|однак|проте|згодом|потім|водночас|তবে|অন্যদিকে|এদিকে|এরপর|তারপর|তবুও|অবশেষে|একই সময়ে|हालाँकि|दूसरी ओर|अंततः|ஆனால்|அதன்பிறகு|மறுபுறம்|இறுதியில்|ωστόσο|ενώ|παράλληλα|στη συνέχεια|έπειτα|αργότερα|τελικά|tuy nhiên|trong khi đó|mặt khác|sau đó|tiếp theo|cuối cùng|đồng thời|dù vậy)/iu,
 });
 
+function hasTwoSidedNarrativeEvidence(text: string, task: "causal" | "coherence"): boolean {
+  // A connective alone is not a relation. Require evidence on both sides so a
+  // paragraph beginning "however" or "as a result" is not mislabeled as a
+  // complete causal/coherence relation when its antecedent is absent.
+  const match = SIGNALS[task].exec(text);
+  if (!match || match.index === undefined) return false;
+  const before = text.slice(0, match.index).trim();
+  const after = text.slice(match.index + match[0].length).trim();
+  const hasClause = (value: string): boolean => Array.from(value.matchAll(/[\\p{L}\\p{N}]{2,}/gu)).length >= 1;
+  if (hasClause(before) && hasClause(after)) return true;
+
+  // Initial causal connectives can introduce the first clause. Accept them
+  // only when punctuation or a paired result connective separates a second
+  // clause in the same span (e.g. "because X, Y" / "vì X nên Y").
+  if (task === "causal" && !hasClause(before) && hasClause(after)) {
+    const punctuation = /[,;:，；：]/u.exec(after);
+    const paired = /(?<![\\p{L}\\p{N}])(?:so|therefore|thus|hence|por eso|por lo tanto|por isso|então|nên|所以|因此|だから|그结果|그 결과|इसलिए|لذلك|தனால்|அதனால்|จึง|তাই|તેથી)(?![\\p{L}\\p{N}])/iu.exec(after);
+    const boundary = punctuation && paired
+      ? Math.min(punctuation.index, paired.index)
+      : punctuation?.index ?? paired?.index;
+    if (boundary !== undefined) {
+      const firstClause = after.slice(0, boundary).trim();
+      const secondClause = after.slice(boundary + (punctuation?.index === boundary ? 1 : paired?.[0].length ?? 0)).trim();
+      return hasClause(firstClause) && hasClause(secondClause);
+    }
+  }
+  return false;
+}
+
 function hasSignal(task: NarrativeNeuralTask, text: string): boolean {
   // Labels must be inferable from model input; genre metadata is not part of the encoder.
   // Using genre here creates label leakage and makes dialogue/character calibration fail.
-  return SIGNALS[task].test(text) || (SCRIPT_SIGNALS[task]?.test(text) ?? false);
+  const matched = SIGNALS[task].test(text) || (SCRIPT_SIGNALS[task]?.test(text) ?? false);
+  if (!matched) return false;
+  if (task === "causal" || task === "coherence") return hasTwoSidedNarrativeEvidence(text, task);
+  return true;
 }
 
 /** Exposes the deterministic weak-label signal without claiming human annotation. */

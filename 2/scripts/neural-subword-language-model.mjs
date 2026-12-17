@@ -147,14 +147,27 @@ function resolveEncodedDocuments(tokenizer, documents, supplied) {
     // round-trip before any optimizer consumes a caller-supplied cache.
     const roundTripsToSourceText = tokenIdsAreValid &&
       decodeMultilingualSubwordTokens(tokenizer, encoded.tokenIds) === source.text;
-    assert(encoded && encoded.tokenizerFingerprint === expectedTokenizerFingerprint &&
-      encoded.text === source.text &&
-      encoded.language === source.language && encoded.variant === source.variant &&
-      encoded.split === source.split && encoded.sourceId === source.sourceId &&
-      identityMatches && tokenIdsAreValid && tokenByteLengthsAreValid && roundTripsToSourceText &&
-      encoded.tokenIds.length === encoded.tokenByteLengths.length &&
-      encodedByteLength === textEncoder.encode(source.text).byteLength,
-    "El cache BPE no corresponde al documento train original.");
+    const mismatchReasons = [];
+    if (!encoded) mismatchReasons.push("registro-ausente");
+    else {
+      if (encoded.tokenizerFingerprint !== expectedTokenizerFingerprint) mismatchReasons.push("huella-tokenizer");
+      if (encoded.text !== source.text) mismatchReasons.push("texto");
+      if (encoded.language !== source.language) mismatchReasons.push("idioma");
+      if (encoded.variant !== source.variant) mismatchReasons.push("variante");
+      if (encoded.split !== source.split) mismatchReasons.push("particion");
+      if (encoded.sourceId !== source.sourceId) mismatchReasons.push("sourceId");
+      if (!identityMatches) mismatchReasons.push("metadatos-procedencia");
+      if (!tokenIdsAreValid) mismatchReasons.push("ids-token-invalidos");
+      if (!tokenByteLengthsAreValid) mismatchReasons.push("longitudes-byte-invalidas");
+      if (!roundTripsToSourceText) mismatchReasons.push("reconstruccion-texto");
+      if (!Array.isArray(encoded.tokenIds) || !Array.isArray(encoded.tokenByteLengths) ||
+          encoded.tokenIds.length !== encoded.tokenByteLengths.length) mismatchReasons.push("longitudes-de-cache");
+      if (encodedByteLength !== textEncoder.encode(source.text).byteLength) mismatchReasons.push("bytes-utf8");
+    }
+    if (mismatchReasons.length > 0) {
+      throw new TypeError("El cache BPE no corresponde al documento train original (posición " +
+        (index + 1) + "; validaciones fallidas: " + mismatchReasons.join(", ") + ").");
+    }
   }
   return supplied;
 }

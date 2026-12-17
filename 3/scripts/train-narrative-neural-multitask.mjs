@@ -148,7 +148,7 @@ const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   hiddenSize:16,
   candidateEpochs,
   maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
-  targetMaxTokens:46,
+  targetMaxTokens:47,
   minimumMaxTokens:32
 });
 const configs=candidateTrainingProfiles.map((profile,index)=>({

@@ -247,8 +247,10 @@ test("query-wise memory ranking trains explicit no-answer groups and selects los
   assert.equal(result.report.encoderUpdate.querywiseBptt.answerableQueryWeight,1);
   assert.equal(result.report.encoderUpdate.querywiseBptt.unanswerableQueryWeight,1/3,
     "El peso BPTT de no-respuesta debe equilibrar las 2 consultas respondibles frente a las 6 no respondibles.");
-  assert.equal(result.report.querywiseRanking.candidateCount,4);
-  assert.equal(result.report.querywiseRanking.candidates.length,4);
+  assert.equal(result.report.querywiseRanking.candidateCount,8);
+  assert.equal(result.report.querywiseRanking.candidates.length,8);
+  assert.deepEqual(new Set(result.report.querywiseRanking.candidates.map(candidate=>candidate.encoderStrategy)),
+    new Set(["baseline","adapted"]));
   assert.ok([0.25,0.5,1,2].includes(result.report.querywiseRanking.selectedUnanswerableQueryWeight));
   assert.ok(result.report.querywiseRanking.candidates.every(candidate=>
     Number.isFinite(candidate.calibrationMetrics.balancedAccuracy)&&

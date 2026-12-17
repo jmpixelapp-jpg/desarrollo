@@ -57,6 +57,17 @@ test("trains three directed relation heads and exposes class-level metrics",()=>
   assert.ok(prediction.alternatives.length===2);
   assert.ok(prediction.confidence>=0&&prediction.confidence<=1);
   assert.equal(prediction.abstained,false);
+  const restored = NarrativeNeuralRelationPairEngine.fromArtifact(JSON.parse(JSON.stringify(artifact)));
+  assert.deepEqual(restored.predict("causal","La lluvia comenzó.","El camino se mojó.","es","es"),prediction);
+});
+test("rejects corrupted relation checkpoints before inference",()=>{
+  const artifact=NarrativeNeuralRelationPairEngine.train(trainingRows(),{
+    featureSize:24,hiddenSize:16,epochs:2,seed:20261219
+  }).exportArtifact();
+  const corrupted=JSON.parse(JSON.stringify(artifact));
+  corrupted.inputWeights[0].pop();
+  assert.throws(()=>NarrativeNeuralRelationPairEngine.fromArtifact(corrupted),/tensores compartidos/u);
+  assert.throws(()=>NarrativeNeuralRelationPairEngine.fromArtifact({...artifact,version:"0.0.0"}),/versión/u);
 });
 test("abstains on an exact language-variant pair absent from training",()=>{
   const engine=NarrativeNeuralRelationPairEngine.train(trainingRows(),{

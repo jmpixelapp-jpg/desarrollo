@@ -598,7 +598,7 @@ const report={
   calibrationDiscriminationByTask,evaluationDiscriminationByTask,trainingLoss:model.training.finalTrainingLoss,
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,
-  hyperparameterSelectionObjective:"calibration task/language/variant acceptance-pass count primary; task acceptance-pass count and minimum positive precision lift, macro balanced accuracy, positive F2/recall, balanced F1, macro F1, task accuracy and micro accuracy safeguards; calibration-only",
+  hyperparameterSelectionObjective:"calibration accepted-cell minority-class support primary, then task/language/variant acceptance-pass count; task acceptance-pass count and minimum positive precision lift, macro balanced accuracy, positive F2/recall, balanced F1, macro F1, task accuracy and micro accuracy safeguards; calibration-only",
   classLossWeighting:{selectionBasis:"pre-registered per-task inverse-frequency exponents; checkpoint selection remains calibration-only",
     overrideStatus:Object.entries(model.training.classLossWeightExponentByTask).some(([,value])=>value!==model.training.classLossWeightExponent)
       ?"per-task exponent override active":"no per-task exponent override active",

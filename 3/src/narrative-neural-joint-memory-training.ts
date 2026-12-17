@@ -564,6 +564,14 @@ export function trainNarrativeNeuralJointMemory(
     return Object.freeze({source:"baseline" as const,encoder:baseEncoder,result,unanswerableQueryWeight,calibrationRows,threshold,calibrationMetrics});
   });
   const allRankingCandidateResults=[...rankingCandidateResults,...baselineRankingCandidateResults];
+  const bestAdaptedRankingCandidate=rankingCandidateResults.reduce((best,candidate)=>{
+    const a=candidate.calibrationMetrics,b=best.calibrationMetrics;
+    return a.balancedAccuracy>b.balancedAccuracy+1e-12||
+      (Math.abs(a.balancedAccuracy-b.balancedAccuracy)<=1e-12&&
+       (a.noAnswerRecall>b.noAnswerRecall+1e-12||
+        (Math.abs(a.noAnswerRecall-b.noAnswerRecall)<=1e-12&&a.answerableRecall>b.answerableRecall+1e-12)))
+      ?candidate:best;
+  });
   const selectedRankingCandidate=allRankingCandidateResults.reduce((best,candidate)=>{
     const a=candidate.calibrationMetrics,b=best.calibrationMetrics;
     return candidate.calibrationMetrics.balancedAccuracy>b.balancedAccuracy+1e-12||
@@ -748,7 +756,8 @@ export function trainNarrativeNeuralJointMemory(
       minimumAnswerableRecall,fitOn:"calibration-only",
       abstentionFrontier:Object.freeze({
         baseline:summarizeNarrativeNeuralMemoryThresholdFrontier(baselineCalibrationQueryRows,minimumAnswerableRecall),
-        adapted:summarizeNarrativeNeuralMemoryThresholdFrontier(calibrationQueryRows,minimumAnswerableRecall)
+        adapted:summarizeNarrativeNeuralMemoryThresholdFrontier(bestAdaptedRankingCandidate.calibrationRows,minimumAnswerableRecall),
+        selected:summarizeNarrativeNeuralMemoryThresholdFrontier(calibrationQueryRows,minimumAnswerableRecall)
       })}),calibrationMetricsAreInSample:true,
     baselineCalibration:Object.freeze({queries:calibration.length,...baselineCalibrationMetrics,labelQuality,goldEvaluation:false}),
     calibration:Object.freeze({queries:calibration.length,...finalCalibrationMetrics,labelQuality,goldEvaluation:false}),

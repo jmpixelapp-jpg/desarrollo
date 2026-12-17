@@ -564,6 +564,25 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     maxPerLanguage: maxTokenizerDocumentsPerLanguage
   });
   const tokenizerTrainingCoverage = assertData30NativeTrainingInputCoverage(tokenizerTrainingDocuments, targets);
+  const tokenizerTrainingDocumentsByLanguage = Object.fromEntries(
+    [...tokenizerTrainingDocuments.reduce((counts, row) => {
+      counts.set(row.language, (counts.get(row.language) ?? 0) + 1);
+      return counts;
+    }, new Map())].sort((left, right) => left[0].localeCompare(right[0]))
+  );
+  const tokenizerTrainingDocumentsByVariant = Object.fromEntries(
+    [...tokenizerTrainingDocuments.reduce((counts, row) => {
+      counts.set(row.variant, (counts.get(row.variant) ?? 0) + 1);
+      return counts;
+    }, new Map())].sort((left, right) => left[0].localeCompare(right[0]))
+  );
+  const tokenizerTrainingDocumentsBySourceFamily = Object.fromEntries(
+    [...tokenizerTrainingDocuments.reduce((counts, row) => {
+      const family = getNeuralCharacterSourceFamily(row.sourceId ?? "unspecified");
+      counts.set(family, (counts.get(family) ?? 0) + 1);
+      return counts;
+    }, new Map())].sort((left, right) => left[0].localeCompare(right[0]))
+  );
 
   const tokenizer = trainMultilingualSubwordTokenizer(tokenizerTrainingDocuments, {
     maxVocabulary: 768, maxMergeOperations: 128, minPairFrequency: 2,
@@ -753,6 +772,9 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     tokenizerTraining: {
       documents: tokenizerTrainingDocuments.length,
       maxDocumentsPerLanguage: maxTokenizerDocumentsPerLanguage,
+      documentsByLanguage: tokenizerTrainingDocumentsByLanguage,
+      documentsByVariant: tokenizerTrainingDocumentsByVariant,
+      documentsBySourceFamily: tokenizerTrainingDocumentsBySourceFamily,
       coverage: tokenizerTrainingCoverage,
       sampleSelection: "balanced-round-robin-by-base-language-exact-variant-and-source-family"
     },

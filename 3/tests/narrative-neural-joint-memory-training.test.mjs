@@ -4,7 +4,8 @@ import {
   NarrativeNeuralSequenceEngine,
   NARRATIVE_NEURAL_SEQUENCE_TASKS
 } from "../dist/narrative-neural-stateful-sequence-engine.js";
-import { trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory, NarrativeNeuralJointMemoryRetriever } from "../dist/narrative-neural-stateful-sequence-engine.js";
+import { trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory, NarrativeNeuralJointMemoryRetriever, selectNarrativeNeuralMemoryThreshold, summarizeNarrativeNeuralMemoryThresholdFrontier } from "../dist/narrative-neural-stateful-sequence-engine.js";
+import { summarizeMemoryBudgetLanguageCoverage } from "../scripts/narrative-neural-memory-budget-sample.mjs";
 
 function baseEncoder(){
   const examples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap((task,taskIndex)=>
@@ -66,6 +67,15 @@ function record(index,split){
     query:{text:"¿Dónde guarda Mara la llave de bronce?",sequenceIndex:2}
   };
 }
+
+function noAnswerRecord(index,split){
+  const item=record(index,split);
+  item.fragments[0].text="El barco cruza el océano mientras Luis recorre la costa.";
+  item.fragments[0].answer=false;
+  item.query.text="¿Quién construyó la torre del faro?";
+  return item;
+}
+
 test("memory adaptation on a cloned encoder preserves the primary eight-head model",()=>{
   const primary=baseEncoder();
   const originalVersion=primary.encoderModelVersion;
@@ -78,8 +88,9 @@ test("memory adaptation on a cloned encoder preserves the primary eight-head mod
     retrieval:{epochs:1,learningRate:0.005,seed:301214,allowSyntheticTestData:true},
     encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,allowSyntheticTestData:true}
   });
-  assert.notEqual(result.encoder.encoderModelVersion,originalVersion,
-    "El codificador de memoria debe recibir sus propias actualizaciones.");
+  assert.equal(result.encoder.encoderModelVersion===originalVersion,
+    ["baseline","legacy-baseline"].includes(result.report.selectedEncoderStrategy),
+    "El encoder intacto solo se conserva cuando gana la comparación de calibración.");
   assert.equal(primary.encoderModelVersion,originalVersion,
     "La adaptación de memoria no debe modificar el modelo principal.");
   assert.equal(primary.classificationHeadsCompatible,true,
@@ -100,16 +111,73 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(result.report.test.labelQuality,"synthetic-fixture");
   assert.equal(result.report.goldEvaluation,false);
   assert.equal(result.report.productionEligible,false);
-  assert.equal(result.report.classificationHeads,"invalidated-requires-retraining");
-  assert.equal(result.encoder.exportArtifact().headCompatibility,"requires-retraining");
-  assert.equal(result.encoder.classificationHeadsCompatible,false);
-  assert.throws(()=>result.encoder.predict("memory","Mara recuerda la llave.",0),
-    /Las cabezas de clasificación quedaron invalidadas/u);
+  if(result.report.selectedEncoderStrategy==="adapted"){
+    assert.equal(result.report.classificationHeads,"invalidated-requires-retraining");
+    assert.equal(result.encoder.exportArtifact().headCompatibility,"requires-retraining");
+    assert.equal(result.encoder.classificationHeadsCompatible,false);
+    assert.throws(()=>result.encoder.predict("memory","Mara recuerda la llave.",0),
+      /Las cabezas de clasificación quedaron invalidadas/u);
+  }else{
+    assert.equal(result.report.classificationHeads,"preserved-baseline");
+    assert.equal(result.encoder.exportArtifact().headCompatibility,undefined);
+    assert.equal(result.encoder.classificationHeadsCompatible,true);
+    assert.doesNotThrow(()=>result.encoder.predict("memory","Mara recuerda la llave.",0));
+  }
   assert.equal(result.report.trainingQueries,8);
+  assert.equal(result.report.querywiseRanking.objective,"querywise-listwise-ranking-plus-abstention-bce-v1");
+  assert.equal(result.report.querywiseRanking.trainingSplit,"train-only");
+  assert.equal(result.report.querywiseRanking.queries,8);
+  assert.equal(result.report.querywiseRanking.answerableQueries,8);
+  assert.equal(result.report.querywiseRanking.unanswerableQueries,0);
+  assert.ok(Number.isFinite(result.report.querywiseRanking.initialTrainingLoss));
+  assert.ok(Number.isFinite(result.report.querywiseRanking.finalTrainingLoss));
+  assert.ok(Number.isSafeInteger(result.report.querywiseRanking.estimatedMultiplyAccumulateOperations));
+  assert.ok(result.report.encoderUpdate.rankingHeadEstimatedMultiplyAccumulateOperations>0);
+  assert.equal(result.report.memoryPairRepresentation,"evidence-mean-query-interaction-v2");
+  assert.equal(result.report.encoderUpdate.memoryPairRepresentation,"evidence-mean-query-interaction-v2");
+  assert.equal(result.report.encoderUpdate.retrievalHeadInitialization,
+    "transferred-memory-logit-difference-v1",
+    "La adaptación query-wise debe conservar la señal útil de la cabeza de memoria preentrenada.");
+  assert.equal(result.retrieval.exportArtifact().pairRepresentation,
+    result.report.selectedEncoderStrategy==="legacy-baseline"
+      ?"legacy-sequence-classifier-v1":"evidence-mean-query-interaction-v2");
+  assert.equal(result.retrieval.exportArtifact().pairTokenWindow,256);
+  assert.equal(result.retrieval.exportArtifact().training.encoderStrategy,result.report.selectedEncoderStrategy);
+  if(result.report.selectedEncoderStrategy==="legacy-baseline"){
+    assert.throws(()=>result.retrieval.score([0,0,0,0,0,0,0,0]),
+      /baseline de clasificador secuencial puntúa pares completos/u);
+  }
+  const pooledFeatures=result.encoder.encodeMemoryPair(
+    "Mara guarda la llave de bronce en el cajón cerrado. [QUERY] ¿Dónde guarda Mara la llave de bronce?",
+    "es","es-ES",256);
+  assert.equal(pooledFeatures.length,result.retrieval.exportArtifact().weights.length);
+  assert.ok(pooledFeatures.every(Number.isFinite));
+  assert.ok(pooledFeatures.every(value=>value>=-1&&value<=1),
+    "query-conditioned interaction pooling must preserve bounded recurrent features");
+  const alternateQueryFeatures=result.encoder.encodeMemoryPair(
+    "Mara guarda la llave de bronce en el cajón cerrado. [QUERY] ¿Quién guarda la llave de bronce?",
+    "es","es-ES",256);
+  assert.ok(pooledFeatures.some((value,index)=>Math.abs(value-alternateQueryFeatures[index])>1e-9),
+    "the same evidence must receive a query-conditioned representation when its question changes");
+  assert.notDeepEqual(pooledFeatures,result.encoder.advanceMemory(
+    "Mara guarda la llave de bronce en el cajón cerrado. [QUERY] ¿Dónde guarda Mara la llave de bronce?",
+    "es","es-ES").hiddenState);
+    assert.equal(result.report.encoderUpdate.querywiseBptt.objective,"querywise-listwise-ranking-bptt-v1");
+  assert.equal(result.report.encoderUpdate.querywiseBptt.queries,8);
+  assert.equal(result.report.encoderUpdate.querywiseBptt.answerableQueries,8);
+  assert.equal(result.report.encoderUpdate.querywiseBptt.unanswerableQueries,0);
+  assert.ok(result.report.encoderUpdate.queryTokensAvailable>=result.report.encoderUpdate.queryTokensRetained);
+  assert.ok(result.report.encoderUpdate.queryTokenCoverage>0);
+  assert.ok(result.report.encoderUpdate.evidenceTokensAvailable>=result.report.encoderUpdate.evidenceTokensRetained);
+  assert.ok(result.report.encoderUpdate.evidenceTokenCoverage>0);
+  assert.equal(result.report.encoderUpdate.estimatedMultiplyAccumulateOperations,
+    result.report.encoderUpdate.bpttEstimatedMultiplyAccumulateOperations+
+    result.report.encoderUpdate.rankingHeadEstimatedMultiplyAccumulateOperations);
   assert.equal(result.report.calibrationQueries,1);
   assert.equal(result.report.testQueries,1);
   assert.equal(result.report.calibrationThresholdFit,true);
-  assert.equal(result.report.calibrationThresholdObjective,"query-level-balanced-accuracy-positive-recall-tiebreak-v1");
+  assert.equal(result.report.calibrationThresholdObjective,"maximum-no-answer-recall-subject-to-minimum-answerable-recall-v1");
+  assert.equal(result.report.thresholdCalibration.objective,"maximum-no-answer-recall-subject-to-minimum-answerable-recall-v1");
   assert.equal(result.report.calibrationMetricsAreInSample,true);
   assert.equal(result.report.calibration.queries,1);
   assert.ok(Number.isFinite(result.report.calibration.balancedAccuracy));
@@ -119,7 +187,17 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(result.report.encoderUpdate.bpttTokens,256);
   assert.ok(Number.isSafeInteger(result.report.encoderUpdate.estimatedMultiplyAccumulateOperations));
   assert.ok(result.report.encoderUpdate.estimatedMultiplyAccumulateOperations>0);
-  assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
+  assert.ok(Number.isFinite(result.report.encoderUpdate.meanGradientNorm));
+  assert.ok(result.report.encoderUpdate.meanGradientNorm>0);
+  assert.ok(Number.isFinite(result.report.encoderUpdate.maximumGradientNorm));
+  assert.ok(result.report.encoderUpdate.maximumGradientNorm>0);
+  assert.ok(Number.isFinite(result.report.initialRetrievalTrainingLoss));
+  assert.ok(Number.isFinite(result.report.finalRetrievalTrainingLoss));
+  assert.ok(result.report.finalRetrievalTrainingLoss<result.report.initialRetrievalTrainingLoss,
+    "El fixture sintético debe demostrar una reducción efectiva de la pérdida de recuperación.");
+  assert.equal(result.report.updatedEncoderModelVersion,result.encoder.encoderModelVersion);
+  assert.equal(result.report.initialEncoderModelVersion===result.report.updatedEncoderModelVersion,
+    ["baseline","legacy-baseline"].includes(result.report.selectedEncoderStrategy));
   assert.equal(result.retrieval.exportArtifact().encoderModelVersion,result.encoder.encoderModelVersion);
   const retrieved=result.retrieval.retrieve(result.encoder,"¿Dónde guarda Mara la llave de bronce?",[
     {id:"key",text:"Mara guarda la llave de bronce en el cajón cerrado."},
@@ -129,15 +207,24 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.ok(retrieved.ranked.every(item=>Number.isFinite(item.score)&&item.score>=0&&item.score<=1));
   assert.equal(retrieved.ranked[0].id,"key");
   assert.equal(retrieved.abstained,!retrieved.answerable);
-  const loaded=loadNarrativeNeuralJointMemory(result.encoder.exportArtifact(),result.retrieval.exportArtifact());
+  const serializedEncoderArtifact=JSON.parse(JSON.stringify(result.encoder.exportArtifact()));
+  const serializedRetrievalArtifact=JSON.parse(JSON.stringify(result.retrieval.exportArtifact()));
+  const loaded=loadNarrativeNeuralJointMemory(serializedEncoderArtifact,serializedRetrievalArtifact);
   assert.equal(loaded.encoder.encoderModelVersion,result.encoder.encoderModelVersion);
-  assert.equal(loaded.encoder.classificationHeadsCompatible,false);
+  assert.equal(loaded.encoder.classificationHeadsCompatible,result.encoder.classificationHeadsCompatible);
   assert.equal(loaded.retrieval.exportArtifact().encoderModelVersion,result.encoder.encoderModelVersion);
   const loadedPrediction=loaded.retrieval.retrieve(loaded.encoder,"¿Dónde guarda Mara la llave de bronce?",[
     {id:"key",text:"Mara guarda la llave de bronce en el cajón cerrado."},
     {id:"road",text:"Luis camina por el sendero junto al río."}
   ],"es","es-ES");
   assert.equal(loadedPrediction.ranked[0].id,"key");
+  assert.deepEqual(loadedPrediction.ranked.map(item=>({id:item.id,score:item.score})),
+    retrieved.ranked.map(item=>({id:item.id,score:item.score})),
+    "La recarga debe preservar exactamente el ranking y las puntuaciones del runtime exportado.");
+  assert.equal(loadedPrediction.answerable,retrieved.answerable);
+  assert.equal(loadedPrediction.abstained,retrieved.abstained);
+  assert.equal(loadedPrediction.selectedId,retrieved.selectedId);
+  assert.equal(loadedPrediction.noAnswerThreshold,retrieved.noAnswerThreshold);
   assert.throws(()=>loadNarrativeNeuralJointMemory(result.encoder.exportArtifact(),{
     ...result.retrieval.exportArtifact(),encoderModelVersion:"mismatched-memory-encoder"
   }),/versiones neuronales distintas/u);
@@ -157,6 +244,123 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   }
   assert.equal(result.report.test.queries,1);
 });
+
+test("query-wise memory ranking trains explicit no-answer groups and selects loss balance on calibration only",()=>{
+  const records=[
+    ...Array.from({length:2},(_,index)=>record(index,"train")),
+    ...Array.from({length:6},(_,index)=>noAnswerRecord(index+2,"train")),
+    record(8,"calibration"),noAnswerRecord(9,"calibration"),
+    record(10,"test"),noAnswerRecord(11,"test")
+  ];
+  const result=trainNarrativeNeuralJointMemory(baseEncoder(),records,{
+    retrieval:{epochs:1,learningRate:0.005,seed:301214,allowSyntheticTestData:true,
+      rankingEpochs:4,rankingLearningRate:0.001,unanswerableQueryWeightCandidates:[0.25,0.5,1,2]},
+    encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,allowSyntheticTestData:true}
+  });
+  assert.equal(result.report.querywiseRanking.trainingSplit,"train-only");
+  assert.equal(result.report.querywiseRanking.queries,8);
+  assert.equal(result.report.querywiseRanking.answerableQueries,2);
+  assert.equal(result.report.querywiseRanking.unanswerableQueries,6);
+  assert.equal(result.report.querywiseRanking.answerableQueryWeight,1);
+  assert.equal(result.report.encoderUpdate.querywiseBptt.answerableQueryWeight,1);
+  assert.equal(result.report.encoderUpdate.querywiseBptt.unanswerableQueryWeight,1/3,
+    "El peso BPTT de no-respuesta debe equilibrar las 2 consultas respondibles frente a las 6 no respondibles.");
+  assert.equal(result.report.querywiseRanking.candidateCount,9);
+  assert.equal(result.report.querywiseRanking.candidates.length,9);
+  assert.deepEqual(new Set(result.report.querywiseRanking.candidates.map(candidate=>candidate.encoderStrategy)),
+    new Set(["baseline","adapted","legacy-baseline"]));
+  assert.ok([0.25,0.5,1,2].includes(result.report.querywiseRanking.selectedUnanswerableQueryWeight));
+  assert.ok(result.report.querywiseRanking.candidates.every(candidate=>
+    Number.isFinite(candidate.calibrationMetrics.balancedAccuracy)&&
+    candidate.calibrationThreshold>=0&&candidate.calibrationThreshold<=1));
+  assert.equal(result.report.querywiseRanking.selectionSplit,"calibration-only");
+  assert.equal(result.report.querywiseRanking.testUsedForSelection,false);
+  assert.equal(result.report.querywiseRanking.selectionObjective,
+    "one-standard-error-calibration-balanced-accuracy-prefers-simpler-encoder-v1");
+  const selection=result.report.querywiseRanking.selectionDiagnostics;
+  assert.equal(selection.standardErrorMethod,
+    "plug-in-binomial-balanced-accuracy;threshold-fit-uncertainty-not-included");
+  assert.ok(Number.isFinite(selection.bestCandidateStandardError));
+  assert.ok(selection.selectedCandidateWithinOneStandardError);
+  assert.ok(selection.eligibleCandidateCount>=1);
+  assert.ok(selection.selectedCandidateBalancedAccuracy+1e-12>=selection.oneStandardErrorLowerBound);
+  assert.equal(result.report.querywiseRanking.candidates.filter(candidate=>candidate.selectedByCalibration).length,1);
+  assert.equal(result.report.querywiseRanking.candidates.find(candidate=>candidate.selectedByCalibration).encoderStrategy,
+    result.report.selectedEncoderStrategy);
+  assert.equal(result.report.calibrationThresholdFit,true);
+  assert.equal(result.report.testMetricsUsedForSelection,false);
+  assert.equal(result.report.calibration.queries,2);
+  assert.equal(result.report.test.queries,2);
+  assert.ok(Number.isSafeInteger(result.report.encoderUpdate.rankingHeadEstimatedMultiplyAccumulateOperations));
+  assert.ok(result.report.encoderUpdate.rankingHeadEstimatedMultiplyAccumulateOperations>0);
+});
+
+test("query-wise ranking is invariant to test-label changes and never selects from test",()=>{
+  const trainingAndCalibration=[
+    ...Array.from({length:2},(_,index)=>record(index,"train")),
+    ...Array.from({length:6},(_,index)=>noAnswerRecord(index+2,"train")),
+    record(8,"calibration"),noAnswerRecord(9,"calibration")
+  ];
+  const testA=[record(10,"test"),noAnswerRecord(11,"test")];
+  const testB=testA.map(item=>({
+    ...item,
+    fragments:item.fragments.map((fragment,index)=>({...fragment,
+      text:"Contenido de prueba alterado sin cambiar la estructura de candidatos.",
+      answer:index===0?!fragment.answer:fragment.answer
+    }))
+  }));
+  const config={
+    retrieval:{epochs:1,learningRate:0.005,seed:301214,allowSyntheticTestData:true,
+      rankingEpochs:4,rankingLearningRate:0.001,
+      rankingLearningRateCandidates:[0.0005,0.001,0.002,0.004],
+      unanswerableQueryWeightCandidates:[0.25,0.5,1,2]},
+    encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,allowSyntheticTestData:true}
+  };
+  const first=trainNarrativeNeuralJointMemory(baseEncoder(),[...trainingAndCalibration,...testA],config);
+  const second=trainNarrativeNeuralJointMemory(baseEncoder(),[...trainingAndCalibration,...testB],config);
+  assert.deepEqual(second.retrieval.exportArtifact().weights,first.retrieval.exportArtifact().weights,
+    "Cambiar únicamente test no puede cambiar los pesos seleccionados.");
+  assert.equal(second.retrieval.exportArtifact().bias,first.retrieval.exportArtifact().bias);
+  assert.equal(second.retrieval.exportArtifact().noAnswerThreshold,first.retrieval.exportArtifact().noAnswerThreshold,
+    "El umbral se calibra sin consultar test.");
+  assert.equal(second.report.querywiseRanking.selectedUnanswerableQueryWeight,
+    first.report.querywiseRanking.selectedUnanswerableQueryWeight);
+  assert.deepEqual(first.report.querywiseRanking.rankingLearningRateCandidates,[0.0005,0.001,0.002,0.004]);
+  assert.equal(first.report.querywiseRanking.candidateCount,33);
+  if(first.report.selectedEncoderStrategy==="legacy-baseline")
+    assert.equal(first.report.querywiseRanking.selectedRankingLearningRate,null);
+  else assert.ok([0.0005,0.001,0.002,0.004].includes(first.report.querywiseRanking.selectedRankingLearningRate));
+  assert.equal(second.report.querywiseRanking.selectedRankingLearningRate,
+    first.report.querywiseRanking.selectedRankingLearningRate);
+  assert.equal(second.report.selectedEncoderStrategy,first.report.selectedEncoderStrategy,
+    "Cambiar test no puede cambiar el codificador seleccionado.");
+  assert.deepEqual(second.report.querywiseRanking.candidates.map(candidate=>candidate.calibrationMetrics),
+    first.report.querywiseRanking.candidates.map(candidate=>candidate.calibrationMetrics));
+  assert.deepEqual(second.report.querywiseRanking.candidates.map(candidate=>candidate.selectedByCalibration),
+    first.report.querywiseRanking.candidates.map(candidate=>candidate.selectedByCalibration));
+  assert.equal(first.report.testMetricsUsedForSelection,false);
+  assert.equal(second.report.testMetricsUsedForSelection,false);
+});
+
+test("joint query-wise ranking reserves the full candidate-sweep budget before encoder BPTT",()=>{
+  const model=baseEncoder();
+  const originalVersion=model.encoderModelVersion;
+  const records=[
+    record(0,"train"),record(1,"train"),
+    record(2,"calibration"),noAnswerRecord(3,"calibration"),
+    record(4,"test"),noAnswerRecord(5,"test")
+  ];
+  assert.throws(()=>trainNarrativeNeuralJointMemory(model,records,{
+    retrieval:{epochs:1,learningRate:0.005,seed:301214,allowSyntheticTestData:true,
+      rankingEpochs:4,rankingLearningRate:0.001,
+      unanswerableQueryWeightCandidates:[0.25,0.5,1,2]},
+    encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,allowSyntheticTestData:true,
+      maxEstimatedMultiplyAccumulateOperations:1}
+  }),/COMPRENSION30_MEMORY_COMPUTE_BUDGET_EXCEEDED/u);
+  assert.equal(model.encoderModelVersion,originalVersion,
+    "El coste de BPTT más el barrido de cabezas debe rechazarse antes de mutar el encoder.");
+});
+
 test("memory pair BPTT enforces its operation cap before changing the encoder",()=>{
   const model=baseEncoder();
   const originalVersion=model.encoderModelVersion;
@@ -182,6 +386,23 @@ test("memory pair BPTT preserves query tokens when long evidence spans exceed th
   assert.equal(result.report.queryTokenCoverage,1,
     "La consulta corta debe conservarse completa aunque el fragmento de evidencia sea largo.");
   assert.equal(result.report.queryTokensRetained,result.report.queryTokensAvailable);
+});
+
+test("memory pair sampler preserves query context when evidence and query are both long",()=>{
+  const model=baseEncoder();
+  const evidence=("Mara guarda la llave de bronce en el cajón cerrado. ").repeat(80);
+  const query=("¿Dónde guarda Mara la llave de bronce y quién conoce el secreto? ").repeat(80);
+  const result=model.trainMemoryPairAdapter([
+    {text:evidence+" [QUERY] "+query,language:"es",variant:"es-ES",answer:true},
+    {text:("Luis camina por el sendero junto al río. ").repeat(80)+" [QUERY] "+query,
+      language:"es",variant:"es-ES",answer:false}
+  ],{epochs:1,bpttTokens:64,seed:301217});
+  assert.ok(result.report.queryTokensRetained>=result.report.evidenceTokensRetained,
+    "query and evidence should receive balanced retained context under a shared token budget");
+  assert.ok(result.report.queryTokensRetained<result.report.evidenceTokensRetained*1.8,
+    "the sampler must not starve evidence by reserving two thirds of a saturated window for query tokens");
+  assert.ok(result.report.queryTokenCoverage>0 && result.report.evidenceTokenCoverage>0,
+    "both query and evidence must retain non-zero context under truncation");
 });
 
 test("memory encoder honors the configured BPTT token budget and reports truncation",()=>{
@@ -276,9 +497,11 @@ test("weak-label retrieval jointly trains the encoder but never reports gold or 
   assert.equal(result.retrieval.exportArtifact().training.labelQuality,"weak-label");
   assert.equal(result.report.test.labelQuality,"weak-label");
   assert.equal(result.report.test.goldEvaluation,false);
-  assert.equal(result.report.classificationHeads,"invalidated-requires-retraining");
-  assert.equal(result.encoder.exportArtifact().headCompatibility,"requires-retraining");
-  assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
+  assert.ok(["baseline","adapted","legacy-baseline"].includes(result.report.selectedEncoderStrategy));
+  const preservedEncoder=["baseline","legacy-baseline"].includes(result.report.selectedEncoderStrategy);
+  assert.equal(result.report.classificationHeads,preservedEncoder?"preserved-baseline":"invalidated-requires-retraining");
+  assert.equal(result.encoder.classificationHeadsCompatible,preservedEncoder);
+  assert.equal(result.report.initialEncoderModelVersion===result.report.updatedEncoderModelVersion,preservedEncoder);
   assert.ok(Number.isFinite(result.report.pairedTestDelta.negativeLogLikelihood));
 });
 test("weak-label retrieval requires all explicit opt-ins and traceable rules",()=>{
@@ -398,7 +621,23 @@ test("project-original weak retrieval updates the recurrent encoder only with ex
   assert.ok(retrievalArtifact.noAnswerThreshold>=0&&retrievalArtifact.noAnswerThreshold<=1);
   assert.equal(result.report.finalNoAnswerThreshold,retrievalArtifact.noAnswerThreshold);
   assert.ok(Number.isFinite(result.report.baselineNoAnswerThreshold));
-  assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
+  assert.ok(["baseline","adapted","legacy-baseline"].includes(result.report.selectedEncoderStrategy));
+  assert.equal(result.report.querywiseRanking.selectionSplit,"calibration-only");
+  assert.equal(result.report.querywiseRanking.testUsedForSelection,false);
+  assert.equal(result.report.querywiseRanking.candidateCount,3);
+  assert.deepEqual(new Set(result.report.querywiseRanking.candidates.map(candidate=>candidate.encoderStrategy)),
+    new Set(["baseline","adapted","legacy-baseline"]));
+  assert.equal(result.report.updatedEncoderModelVersion,result.encoder.encoderModelVersion);
+  assert.equal(retrievalArtifact.encoderModelVersion,result.encoder.encoderModelVersion);
+  if(["baseline","legacy-baseline"].includes(result.report.selectedEncoderStrategy)){
+    assert.equal(result.encoder.encoderModelVersion,result.report.initialEncoderModelVersion);
+    assert.equal(result.report.classificationHeads,"preserved-baseline");
+    assert.equal(result.encoder.classificationHeadsCompatible,true);
+  }else{
+    assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
+    assert.equal(result.report.classificationHeads,"invalidated-requires-retraining");
+    assert.equal(result.encoder.classificationHeadsCompatible,false);
+  }
 });
 test("project-original weak memory cannot escape the DATA-77 internal provenance gate",()=>{
   const records=[
@@ -567,4 +806,59 @@ test("joint memory chronology accepts earlier sentences in the same source parag
   future[0].fragments[0].sequenceOffset=100;
   assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),future,options),
     /índice y el offset de origen/u);
+});
+
+test("memory budget language coverage accepts 29 answerable languages when combined sample covers all 30",()=>{
+  const languages=Array.from({length:30},(_,index)=>"lang-"+String(index).padStart(2,"0"));
+  const answerableRecords=Array.from({length:120},(_,index)=>({
+    language:languages[index%29]
+  }));
+  const unanswerableRecords=languages.slice(0,29).map(language=>({language}));
+  const selectedRecords=[...answerableRecords,...unanswerableRecords,{language:languages[29]}];
+  const coverage=summarizeMemoryBudgetLanguageCoverage({
+    answerableRecords,unanswerableRecords,selectedRecords,
+    expectedBaseLanguages:languages,expectedAnswerableQueries:120
+  });
+  assert.equal(coverage.selectedLanguageCount,30);
+  assert.equal(coverage.answerableLanguageCount,29);
+  assert.equal(coverage.canonicalLanguageSet,true);
+  assert.equal(coverage.answerableCoverage,true);
+  assert.deepEqual(coverage.selectedBaseLanguages,languages);
+});
+
+test("memory abstention calibration reports the maximum no-answer recall under its evidence floor",()=>{
+  const rows=[
+    {probability:0.2,answer:true},
+    {probability:0.3,answer:true},
+    {probability:0.05,answer:false},
+    {probability:0.1,answer:false}
+  ];
+  const frontier=summarizeNarrativeNeuralMemoryThresholdFrontier(rows,0.5);
+  assert.equal(frontier.status,"compared");
+  assert.equal(frontier.minimumAnswerableRecall,0.5);
+  assert.ok(frontier.feasibleThresholdCount>0);
+  assert.equal(frontier.maximumNoAnswerRecallAtAnswerableFloor,1);
+  assert.ok(frontier.thresholdForMaximumNoAnswerRecall<=0.2);
+  assert.ok(frontier.answerableRecallAtMaximumNoAnswerRecall>=0.5);
+  const insufficient=summarizeNarrativeNeuralMemoryThresholdFrontier([
+    {probability:0.2,answer:true},{probability:0.1,answer:true}
+  ],0.5);
+  assert.equal(insufficient.status,"insufficient-class-support");
+  assert.equal(insufficient.maximumNoAnswerRecallAtAnswerableFloor,null);
+});
+
+test("memory abstention calibration enforces a minimum answerable-recall floor",()=>{
+  const rows=[
+    {probability:0.2,answer:true},
+    {probability:0.3,answer:true},
+    {probability:0.05,answer:false},
+    {probability:0.1,answer:false}
+  ];
+  const threshold=selectNarrativeNeuralMemoryThreshold(rows,0.5);
+  const answerableRecall=rows.filter(row=>row.answer&&row.probability>=threshold).length/2;
+  const noAnswerRecall=rows.filter(row=>!row.answer&&row.probability<threshold).length/2;
+  assert.ok(threshold<=0.3,"the selected threshold must retain at least half of answerable evidence");
+  assert.ok(answerableRecall>=0.5);
+  assert.equal(noAnswerRecall,1);
+  assert.throws(()=>selectNarrativeNeuralMemoryThreshold(rows,1.01),/recall mínimo de evidencia/u);
 });

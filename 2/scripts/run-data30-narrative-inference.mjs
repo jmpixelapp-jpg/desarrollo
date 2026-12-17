@@ -45,6 +45,11 @@ function text(value, label, maximum = 100000) {
   }
   return value;
 }
+function canonicalId(value, label, maximum = 512) {
+  const result = text(value, label, maximum);
+  if (result !== result.trim()) fail(label + " must not contain leading or trailing whitespace.");
+  return result;
+}
 function ids(value, label) {
   if (!Array.isArray(value) || value.length === 0) fail(label + " must be a non-empty array.");
   const result = value.map((item, index) => text(item, label + "[" + index + "]", 256));
@@ -60,7 +65,8 @@ function validateBenchmark(benchmark, model) {
   if (benchmark.modelTrainingFingerprint !== model.training.checkpointFingerprint) {
     fail("benchmark modelTrainingFingerprint does not match the loaded model checkpoint.");
   }
-  const trainingWorks = ids(benchmark.trainingSourceWorkIds, "trainingSourceWorkIds");
+  const trainingWorks = ids(benchmark.trainingSourceWorkIds, "trainingSourceWorkIds")
+    .map((id, index) => canonicalId(id, "trainingSourceWorkIds[" + index + "]"));
   if (!Array.isArray(benchmark.records) || benchmark.records.length === 0 ||
       benchmark.records.length > 10000) fail("benchmark.records must contain 1..10000 rows.");
   const recordIds = new Set();
@@ -73,7 +79,7 @@ function validateBenchmark(benchmark, model) {
     if (recordIds.has(id)) fail(at + ".id must be unique.");
     recordIds.add(id);
     const storyId = text(row.storyId, at + ".storyId", 512);
-    const sourceWorkId = text(row.sourceWorkId, at + ".sourceWorkId", 512);
+    const sourceWorkId = canonicalId(row.sourceWorkId, at + ".sourceWorkId");
     if (trainingWorks.includes(sourceWorkId)) {
       fail(at + ".sourceWorkId overlaps a declared training source work.");
     }

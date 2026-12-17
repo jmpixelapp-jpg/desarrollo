@@ -313,6 +313,18 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
   trainingConfig:memoryTrainingConfig,
   labelQuality:"weak-label",goldEvaluation:false,productionEligible:false
 });
+if(!engine.classificationHeadsCompatible){
+  throw new Error("El checkpoint de clasificación debe conservar cabezas compatibles con su codificador.");
+}
+if(memoryTraining&&memoryTraining.encoder.classificationHeadsCompatible!==false){
+  throw new Error("La adaptación de memoria debe invalidar explícitamente las cabezas ligadas al codificador anterior.");
+}
+const classificationHeadLifecycle=Object.freeze({
+  classifierArtifactCompatible:engine.classificationHeadsCompatible,
+  memoryAdaptedEncoderHeadsCompatible:memoryTraining?memoryTraining.encoder.classificationHeadsCompatible:null,
+  classifierUsesMemoryAdaptedEncoder:false,
+  policy:"separate-classification-and-memory-artifacts; never pair stale classifier heads with the adapted memory encoder"
+});
 const model=engine.exportArtifact();
 // Reconcile source-level train labels with the labels actually consumed by the
 // neural engine. External weak labels must never disappear silently between
@@ -510,6 +522,7 @@ const report={
   continuityExamplesWithPrior,
   continuityUnit:"ordered-paragraph-or-dialogue-turn-within-one-original-document",
   memoryRetrieval:memoryTrainingReport,
+  classificationHeadLifecycle,
   contextSamplingAblationProtocol:{
     status:candidates.length>1?"compared":contextSamplingExperimentEligible?"not-applicable-no-prior-context-truncation":"not-applicable-no-prior-context",
     parameter:"priorContextSamplingStrategy",

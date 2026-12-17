@@ -28,6 +28,10 @@ Aunque los módulos BPE ya permitían recibir `encodedDocuments`, el runner no p
 
 El informe de entrenamiento incluye ahora recibos independientes para IndicCorpV2, Tatoeba CC0 y Wikisource. Cada fuente termina en uno de dos estados verificables: `admitted-for-training` con documentos y metadatos de preparación, o `skipped-after-warning` con cero documentos y una advertencia no vacía. La ausencia de un snapshot Tatoeba del día UTC y la ausencia de un feed Wikisource preparado ya no quedan representadas únicamente por la omisión de una propiedad en el informe.
 
+El entrypoint `npm run train:wikisource-native` ya no depende de que Tatoeba haya sido descargado antes: si no hay un feed preparado para la fecha UTC actual, llama al importador oficial `sentences_CC0.csv`, fija esa fecha como versión de recuperación, guarda el texto únicamente en un directorio privado fuera del repositorio y vuelve a descubrir el feed antes de entrenar. El importador conserva los límites de 512 MiB/1.000.000 registros, valida HTTPS/host y UTF-8, y usa la política Tatoeba CC0-only; nunca sustituye el archivo por el export general CC-BY.
+
+Si falla la descarga, el runner registra el aviso `skipped-after-warning` y puede continuar con Wikisource/IndicCorpV2; si ninguna fuente externa autorizada llega a proporcionar documentos, el optimizador falla sin inventar entrenamiento. La adquisición automática queda cubierta por pruebas de contrato y sintaxis; no equivale a que se haya ejecutado una descarga fresca en esta sesión.
+
 La contabilidad de adquisición se mantiene separada del consumo del optimizador: los campos `samplesBySource`, `samplesByLocaleAndSource` y `samplesBySourceFamily` siguen siendo la evidencia de qué fuente aportó ejemplos al entrenamiento, no solo qué fuente se preparó. Cuando el recibo declara `admittedDocuments` y `preparedDocuments`, ahora se verifica que el total admitido coincida con el feed entregado y que no supere el total preparado.
 
 ## Equilibrio del corpus de entrenamiento del tokenizador

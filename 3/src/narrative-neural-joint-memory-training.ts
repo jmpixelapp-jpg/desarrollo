@@ -536,8 +536,11 @@ export function trainNarrativeNeuralJointMemory(
       answer:fragment.answer
     })))
   }));
+  // Do not transplant the adapted head into the baseline feature space.
+  // Start a fresh, deterministic linear head and learn it only from train pairs.
+  const baselineInitialRetrievalHead=Object.freeze({weights:Object.freeze(new Array<number>(hiddenSize).fill(0)),bias:0});
   const baselineRankingCandidateResults=unanswerableQueryWeightCandidates.map((unanswerableQueryWeight,candidateIndex)=>{
-    const result=trainQuerywiseMemoryHead(trained.retrievalHead,baselineTrainingGroups,{
+    const result=trainQuerywiseMemoryHead(baselineInitialRetrievalHead,baselineTrainingGroups,{
       epochs:rankingEpochs,learningRate:rankingLearningRate,
       seed:(retrievalConfig.seed??301214)+101+candidateIndex,
       gradientClipNorm:encoderConfig.gradientClipNorm??5,unanswerableQueryWeight

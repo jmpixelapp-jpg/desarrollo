@@ -16,8 +16,8 @@ const packageJson = JSON.parse(await readFile(new URL("../package.json", import.
 const externalPreparer = await readFile(new URL("../scripts/prepare-external-training-corpus.mjs", import.meta.url), "utf8");
 
 test("native WikiSource optimizer and held-out paths apply Unicode quarantine before tokenizer and evaluation", () => {
-  assert.match(runner, /filterWellFormedUnicodeDocuments\\(train\\)/u);
-  assert.match(runner, /filterWellFormedUnicodeDocuments\\(ownedTest\\)/u);
+  assert.ok(runner.includes("filterWellFormedUnicodeDocuments(train)"));
+  assert.ok(runner.includes("filterWellFormedUnicodeDocuments(ownedTest)"));
   assert.match(runner, /neuralUnicodeIntegrity:/u);
   assert.match(runner, /evaluationUnicodeIntegrity:/u);
 });

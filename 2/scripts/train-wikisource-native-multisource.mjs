@@ -32,6 +32,9 @@ if (enableMotV111 || enableFullBudget) {
   process.env.DATA30_NATIVE_PER_DOCUMENT_LIMIT ??= "64";
   process.env.DATA30_NATIVE_PER_LOCALE_SAMPLE_LIMIT ??= "1600";
   process.env.DATA30_NATIVE_PER_LANGUAGE_SAMPLE_LIMIT ??= "1600";
+  process.env.DATA30_NATIVE_TOKENIZER_MAX_VOCABULARY ??= "4096";
+  process.env.DATA30_NATIVE_TOKENIZER_MAX_MERGE_OPERATIONS ??= "256";
+  process.env.DATA30_NATIVE_TOKENIZER_DOCUMENTS_PER_LANGUAGE ??= "192";
 }
 const nativeTrainingConfig = resolveData30NativeTrainingConfig(process.env);
 const privateRoot = resolveWikisourcePrivateOutputRoot(

@@ -29,6 +29,9 @@ test("full-budget native wrapper exposes a separate reproducible 48k training mo
   assert.ok(wrapper.includes('DATA30_NATIVE_PER_DOCUMENT_LIMIT ??= "64"'));
   assert.ok(wrapper.includes('DATA30_NATIVE_PER_LOCALE_SAMPLE_LIMIT ??= "1600"'));
   assert.ok(wrapper.includes('DATA30_NATIVE_PER_LANGUAGE_SAMPLE_LIMIT ??= "1600"'));
+  assert.ok(wrapper.includes('DATA30_NATIVE_TOKENIZER_MAX_VOCABULARY ??= "4096"'));
+  assert.ok(wrapper.includes('DATA30_NATIVE_TOKENIZER_MAX_MERGE_OPERATIONS ??= "256"'));
+  assert.ok(wrapper.includes('DATA30_NATIVE_TOKENIZER_DOCUMENTS_PER_LANGUAGE ??= "192"'));
   assert.ok(packageJson.scripts["train:wikisource-native:full"].includes("--full-budget"));
 });
 

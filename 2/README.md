@@ -80,7 +80,7 @@
 
 ## Ejecución nativa DATA-30 con presupuesto ampliado (17-12-2026)
 
-Se añade el modo explícito `npm run train:wikisource-native:full` para ejecutar el pipeline nativo BPE multifuente con un perfil de mayor presupuesto, sin activar implícitamente MOT ni modificar el modo conservador por defecto. El perfil fija 48.000 muestras máximas, 3 épocas, 64 muestras por documento y cuotas de 1.600 por locale e idioma; conserva tokenizer, balanceo de familias, checkpointing, huella del perfil y evaluación held-out propios. El identificador `wikisource-native-full-v1` mantiene los checkpoints separados de los experimentos MOT y del perfil predeterminado.
+Se añade el modo explícito `npm run train:wikisource-native:full` para ejecutar el pipeline nativo BPE multifuente con un perfil de mayor presupuesto, sin activar implícitamente MOT ni modificar el modo conservador por defecto. El perfil fija 48.000 muestras máximas, 3 épocas, 64 muestras por documento y cuotas de 1.600 por locale e idioma, vocabulario BPE de 4.096 tokens, 256 operaciones de merge y hasta 192 documentos por idioma para ajustar el tokenizer; conserva tokenizer, balanceo de familias, checkpointing, huella del perfil y evaluación held-out propios. El identificador `wikisource-native-full-v1` mantiene los checkpoints separados de los experimentos MOT y del perfil predeterminado.
 
 El modo full-budget no habilita por sí mismo MOT v1.11: sólo `--with-mot-v111` o `DATA30_ENABLE_MOT_V111_TRAINING=1` solicita esa fuente opcional. Así se evita descargar/validar MOT cuando el operador sólo quiere el experimento ampliado de Wikisource/Tatoeba.
 

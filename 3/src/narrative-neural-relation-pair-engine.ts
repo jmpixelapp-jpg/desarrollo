@@ -149,7 +149,7 @@ function encodeEvent(text: string, locale: string, size: number, seed: number): 
   }
 
   // Negation changes event polarity; preserve its presence and nearby scope.
-  const negation = /^(?:no|not|never|neither|nunca|jamás|sin|ningún|ninguna|ninguno|pas|ne|plus|kein|keine|nicht|nie|non|mai|нет|не|никогда|没有|不|没|ไม่ได้|ไม่|아니|않|नहीं|मत|لا|لم|لن|இல்லை|அல்ல|không|chưa|tak|tidak|bukan|belum|לא|אין)$/iu;
+  const negation = /^(?:no|not|never|neither|nunca|jamás|sin|ningún|ninguna|ninguno|pas|ne|plus|aucun|aucune|kein|keine|nicht|nie|non|mai|нет|не|никогда|没有|不|没|ไม่ได้|ไม่|아니|않|없|नहीं|मत|لا|لم|لن|ليس|ليست|இல்லை|அல்ல|không|chưa|tak|tidak|bukan|belum|não|nem|nada|não|לא|אין|ない|ません|ぬ)$/iu;
   for (let index = 0; index < tokens.length; index += 1) {
     if (!negation.test(tokens[index]!)) continue;
     add("negation:present", 1.25);

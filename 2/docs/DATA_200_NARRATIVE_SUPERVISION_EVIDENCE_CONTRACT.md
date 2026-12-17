@@ -11,7 +11,7 @@ Definir una unidad versionada de supervisión narrativa que agrupa capítulos de
 - Identidad de historia, idioma base, etiqueta de variante y partición train, calibration o test.
 - Procedencia original/externa e identificador de licencia.
 - Uno o más documentos con ID, revisión y texto completo.
-- Preguntas clasificadas por tarea narrativa: identidad, relaciones, participantes, orden temporal, referencias, causalidad, consecuencias, intenciones, contradicciones, cruce documental e información insuficiente.
+- Preguntas clasificadas por tarea narrativa: identidad, relaciones, participantes, orden temporal, referencias, causalidad, consecuencias, intenciones, contradicciones, cruce documental, información insuficiente y continuación de historias.
 - Evidencia con offsets UTF-16, fragmento exacto, documento y revisión.
 - Distinción explícito/inferido. Las respuestas inferidas requieren al menos dos spans registrados.
 - Revisión humana identificada y fechada. Las etiquetas automáticas no pueden declararse gold.

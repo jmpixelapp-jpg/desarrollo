@@ -102,3 +102,7 @@ La comparación de SHA-256 de MOT contra train propio, otras fuentes y el split 
 ### Identificadores únicos en corpus de referencia (17-12-2026)
 
 La readmisión MOT ahora rechaza corpus de entrenamiento propio, feeds externos o conjuntos held-out que repitan un `documentId` dentro de la misma colección. Los identificadores duplicados hacen ambiguos los recibos y la trazabilidad por documento, aunque el contenido textual difiera. La comprobación se ejecuta antes de comparar hashes por idioma base; los textos iguales entre idiomas distintos siguen siendo admisibles. La prueba de integración usa dos documentos propios con el mismo ID y contenidos diferentes, y exige rechazo explícito. Esta validación de contrato no acredita adquisición ni entrenamiento con assets remotos.
+
+## Colisiones de IDs entre colecciones (17-12-2026)
+
+La admisión MOT compara ahora también la unicidad global de `documentId` entre las colecciones de evaluación reservada, entrenamiento propio y otras fuentes externas. Antes de admitir registros MOT, la suma de IDs únicos de cada colección debe coincidir con el tamaño de la unión; cualquier colisión cruzada aborta la admisión. La regresión cubre un ID reutilizado entre train propio y feed externo, además de los duplicados internos ya comprobados. Esto protege la trazabilidad por documento y evita que el mismo identificador represente procedencias distintas. La prueba es de integridad de entrada y no acredita nueva adquisición ni entrenamiento remoto.

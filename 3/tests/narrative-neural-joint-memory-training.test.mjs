@@ -4,7 +4,7 @@ import {
   NarrativeNeuralSequenceEngine,
   NARRATIVE_NEURAL_SEQUENCE_TASKS
 } from "../dist/narrative-neural-stateful-sequence-engine.js";
-import { trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory, NarrativeNeuralJointMemoryRetriever } from "../dist/narrative-neural-stateful-sequence-engine.js";
+import { trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory, NarrativeNeuralJointMemoryRetriever, selectNarrativeNeuralMemoryThreshold } from "../dist/narrative-neural-stateful-sequence-engine.js";
 import { summarizeMemoryBudgetLanguageCoverage } from "../scripts/narrative-neural-memory-budget-sample.mjs";
 
 function baseEncoder(){
@@ -603,4 +603,20 @@ test("memory budget language coverage accepts 29 answerable languages when combi
   assert.equal(coverage.canonicalLanguageSet,true);
   assert.equal(coverage.answerableCoverage,true);
   assert.deepEqual(coverage.selectedBaseLanguages,languages);
+});
+
+test("memory abstention calibration enforces a minimum answerable-recall floor",()=>{
+  const rows=[
+    {probability:0.2,answer:true},
+    {probability:0.3,answer:true},
+    {probability:0.8,answer:false},
+    {probability:0.9,answer:false}
+  ];
+  const threshold=selectNarrativeNeuralMemoryThreshold(rows,0.5);
+  const answerableRecall=rows.filter(row=>row.answer&&row.probability>=threshold).length/2;
+  const noAnswerRecall=rows.filter(row=>!row.answer&&row.probability<threshold).length/2;
+  assert.equal(threshold,0.3);
+  assert.ok(answerableRecall>=0.5);
+  assert.equal(noAnswerRecall,1);
+  assert.throws(()=>selectNarrativeNeuralMemoryThreshold(rows,1.01),/recall mínimo de evidencia/u);
 });

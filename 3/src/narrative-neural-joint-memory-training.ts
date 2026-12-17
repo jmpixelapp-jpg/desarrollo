@@ -84,7 +84,7 @@ function nll(rows:readonly {probability:number;answer:boolean}[]):number{
 }
 /**
  * Select a query-level abstention threshold using class-conditional recall.
- * Maximize balanced accuracy subject to a minimum answerable-recall floor.
+ * Maximize no-answer recall subject to a minimum answerable-evidence recall floor.
  * Ties prefer answerable recall, then a threshold nearest the neutral midpoint.
  */
 export function selectNarrativeNeuralMemoryThreshold(
@@ -113,12 +113,12 @@ export function selectNarrativeNeuralMemoryThreshold(
     const noAnswerRecall=tn+fp?tn/(tn+fp):0;
     const balancedAccuracy=(answerableRecall+noAnswerRecall)/2;
     if(answerableRecall>=minimumAnswerableRecall&&
-      (balancedAccuracy>bestFeasibleBalancedAccuracy+1e-12||
-       (Math.abs(balancedAccuracy-bestFeasibleBalancedAccuracy)<=1e-12&&
+      (noAnswerRecall>bestFeasibleBalancedAccuracy+1e-12||
+       (Math.abs(noAnswerRecall-bestFeasibleBalancedAccuracy)<=1e-12&&
         (answerableRecall>bestFeasibleRecall+1e-12||
          (Math.abs(answerableRecall-bestFeasibleRecall)<=1e-12&&
           (bestFeasible===undefined||closerToNeutral(threshold,bestFeasible))))))){
-      bestFeasible=threshold;bestFeasibleBalancedAccuracy=balancedAccuracy;bestFeasibleRecall=answerableRecall;
+      bestFeasible=threshold;bestFeasibleBalancedAccuracy=noAnswerRecall;bestFeasibleRecall=answerableRecall;
     }
     if(answerableRecall>bestFallbackRecall+1e-12||
       (Math.abs(answerableRecall-bestFallbackRecall)<=1e-12&&
@@ -437,7 +437,7 @@ export function trainNarrativeNeuralJointMemory(
       maximumGradientNorm:trained.report.maximumGradientNorm,
       estimatedMultiplyAccumulateOperations:trained.report.estimatedMultiplyAccumulateOperations}),
     baselineNoAnswerThreshold,finalNoAnswerThreshold:retrievalArtifact.noAnswerThreshold,
-    calibrationThresholdFit:true,calibrationThresholdObjective:"balanced-accuracy-subject-to-minimum-answerable-recall-v1",
+    calibrationThresholdFit:true,calibrationThresholdObjective:"maximum-no-answer-recall-subject-to-minimum-answerable-recall-v1",
     thresholdCalibration:Object.freeze({objective:"balanced-accuracy-subject-to-minimum-answerable-recall-v1",
       minimumAnswerableRecall,fitOn:"calibration-only",
       abstentionFrontier:Object.freeze({

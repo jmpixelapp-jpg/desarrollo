@@ -351,10 +351,3 @@ La tanda BPE multifuente incorpora una validación de Unicode escalar antes de a
 - Propuesta: [PR #938](https://github.com/jmpixelapp-jpg/desarrollo/pull/938).
 
 **Validación pendiente:** el workflow DATA-30 #50099629469 fue iniciado sobre el commit intermedio `2b583700` mientras se terminaba de ajustar el fixture unitario; no es la validación del HEAD final de la PR. Se requiere CI verde sobre el HEAD final y un nuevo recibo de entrenamiento BPE multifuente que confirme consumo real, muestras por fuente/idioma y evaluación held-out. Esta corrección es una defensa de integridad plausible frente al fallo de reconstrucción UTF-8 observado; todavía no se atribuye causalidad definitiva al registro fallido ni se declara resuelto el entrenamiento.
-
-
-## DATA-198 — adquisición multifuente sin bloqueo por una fuente (17-12-2026)
-
-El workflow `.github/workflows/area2-external-corpus-intake.yml` cambia Tatoeba CC0 y Wikisource a adquisiciones independientes de mejor esfuerzo. Cada una escribe un estado agregado (`prepared` o `unavailable`); si una fuente no se puede descargar o preparar, se omite su paquete y la otra fuente disponible más IndicCorpV2 pueden continuar. El entrenamiento solo recibe rutas privadas cuando existen los artefactos preparados y valida después que las fuentes marcadas como disponibles aparezcan en los contadores reales del optimizador, y que las fuentes ausentes no aparezcan en el recibo. IndicCorpV2 permanece como fuente obligatoria en este workflow por ahora para conservar el refuerzo de bengalí, hindi, tamil y urdu; la ejecución autónoma DATA-77 sigue disponible como baseline sin corpus externo.
-
-**Validación pendiente:** la CI debe validar la sintaxis del workflow, las pruebas de Área 2 y el comportamiento de los caminos con fuente disponible/no disponible. No se afirma todavía que esta tanda de adquisición/entrenamiento haya terminado ni que haya generado checkpoints; los runs de GitHub Actions están pendientes/en cola al registrar este cambio.

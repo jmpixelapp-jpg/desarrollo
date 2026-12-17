@@ -572,7 +572,7 @@ export function trainNarrativeNeuralJointMemory(
     rankingLearningRateCandidates.map(candidateLearningRate=>{
       const result=trainQuerywiseMemoryHead(baselineInitialRetrievalHead,baselineTrainingGroups,{
         epochs:rankingEpochs,learningRate:candidateLearningRate,
-        seed:(retrievalConfig.seed??301214)+101,
+        seed:(retrievalConfig.seed??301214)+17,
         gradientClipNorm:encoderConfig.gradientClipNorm??5,unanswerableQueryWeight
       });
       const calibrationRows=calibration.map((record:NarrativeNeuralJointMemoryRecord)=>{

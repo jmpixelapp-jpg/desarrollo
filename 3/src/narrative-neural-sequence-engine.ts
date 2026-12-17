@@ -854,8 +854,8 @@ export class NarrativeNeuralSequenceEngine {
               // and the final query state; omitting it makes BPTT optimize a
               // different function from the one used by retrieval/inference.
               const delta=featureDelta.map((value,h)=>{
-                const interactionScale=0.5*(queryState[h]!*evidenceScale+
-                  evidenceMean[h]!*queryScale);
+                const interactionScale=queryState[h]!*evidenceScale+
+                  evidenceMean[h]!*queryScale;
                 return (recurrentDelta[h]!+value*(evidenceScale+queryScale+interactionScale))*
                   (1-state[h]!*state[h]!);
               });

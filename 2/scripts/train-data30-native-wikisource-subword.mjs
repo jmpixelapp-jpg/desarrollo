@@ -31,6 +31,7 @@ import { loadData30OwnedTrainingSupplements } from "./data30-owned-training-supp
 import { resolveData30NativeTrainingConfig } from "./data30-native-training-config.mjs";
 import { buildMotAssetSha256Index, prepareMotV111TrainingCorpus, MOT_V111_ASSETS } from "./audit-mot-v1-11-public-corpus.mjs";
 import { createData30NativeSubwordPairedReport } from "./data30-native-subword-paired-report.mjs";
+import { isRetryableData30TransportFailure } from "./data30-transport-failure-policy.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "../..");
@@ -66,34 +67,7 @@ const invariant = (value, message) => { if (!value) throw new Error("DATA-30 nat
 
 const MOT_BASE_LANGUAGES = Object.freeze(["bn", "el", "fa", "ko", "pt", "th", "ur", "vi", "zh"]);
 const MOT_ASSET_BY_LANGUAGE = new Map(MOT_V111_ASSETS.map(asset => [asset.baseLanguage, asset]));
-const RETRYABLE_MOT_NETWORK_CODES = new Set([
-  "ECONNRESET", "ECONNREFUSED", "EHOSTUNREACH", "ENETUNREACH",
-  "ENOTFOUND", "EAI_AGAIN", "ETIMEDOUT", "UND_ERR_CONNECT_TIMEOUT", "UND_ERR_SOCKET"
-]);
-
-/** Skip optional MOT only for transient network, timeout and retryable HTTP errors. */
-export function isRetryableData30TransportFailure(error) {
-  const pending = [error];
-  const visited = new Set();
-  while (pending.length > 0) {
-    const current = pending.shift();
-    if (!current || typeof current !== "object" || visited.has(current)) continue;
-    visited.add(current);
-    const name = typeof current.name === "string" ? current.name : "";
-    const message = typeof current.message === "string" ? current.message : "";
-    const code = typeof current.code === "string" ? current.code.toUpperCase() : "";
-    const explicitStatus = Number(current.status ?? current.statusCode ?? current.response?.status);
-    const messageStatus = message.match(/\bHTTP\s+(\d{3})\b/iu);
-    const status = Number.isInteger(explicitStatus) && explicitStatus > 0
-      ? explicitStatus : messageStatus ? Number(messageStatus[1]) : null;
-    if (name === "TimeoutError" || /timed?\s*out|timeout/iu.test(message)) return true;
-    if (RETRYABLE_MOT_NETWORK_CODES.has(code)) return true;
-    if (status !== null && (status === 408 || status === 425 || status === 429 || (status >= 500 && status <= 599))) return true;
-    if (current.cause && typeof current.cause === "object") pending.push(current.cause);
-  }
-  return false;
-}
-
+export { isRetryableData30TransportFailure };
 export function isRetryableData30MotAcquisitionFailure(error) {
   return isRetryableData30TransportFailure(error);
 }

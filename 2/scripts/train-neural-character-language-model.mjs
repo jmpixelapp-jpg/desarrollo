@@ -864,12 +864,12 @@ const nativeBpeTrainingConfig = resolveData30NativeTrainingConfig({
   transformerLearningRate: 0.015
 });
 
-// UTF-8 cannot represent lone UTF-16 surrogates. Keep those malformed source
-// records out of BPE fitting and optimization instead of letting byte fallback
-// silently replace them and abort an otherwise valid multilingual run.
+// UTF-8 cannot represent lone UTF-16 surrogates. Keep malformed source
+// records out of every neural optimizer (character LM, BPE-MLP and BPE-Transformer)
+// instead of allowing replacement characters or tokenizer failures to corrupt training.
 const bpeUnicodeIntegrity = filterWellFormedUnicodeDocuments(trainingDocuments);
-const bpeWellFormedTrainingDocuments = bpeUnicodeIntegrity.documents;
-const tokenizerTrainingDocuments = selectBalancedTokenizerDocuments(bpeWellFormedTrainingDocuments, {
+const neuralTrainingDocuments = bpeUnicodeIntegrity.documents;
+const tokenizerTrainingDocuments = selectBalancedTokenizerDocuments(neuralTrainingDocuments, {
   maxPerLanguage: nativeBpeTrainingConfig.dataSelection.tokenizerDocumentsPerLanguage
 });
 const summarizeTokenizerFamilyCoverage = documents => {
@@ -883,7 +883,7 @@ const summarizeTokenizerFamilyCoverage = documents => {
   return Object.fromEntries([...byLanguage].sort(([a], [b]) => a.localeCompare(b)).map(([language, counts]) =>
     [language, Object.fromEntries([...counts].sort(([a], [b]) => a.localeCompare(b)))]));
 };
-const tokenizerAvailableFamilyCoverage = summarizeTokenizerFamilyCoverage(bpeWellFormedTrainingDocuments);
+const tokenizerAvailableFamilyCoverage = summarizeTokenizerFamilyCoverage(neuralTrainingDocuments);
 const tokenizerSelectedFamilyCoverage = summarizeTokenizerFamilyCoverage(tokenizerTrainingDocuments);
 
 // A 30-language evaluation is not proof that the tokenizer actually saw all
@@ -951,10 +951,10 @@ const tokenizerHeldOutByVariant = evaluateTokenizerGroups(subwordTokenizer, held
 const subwordTrainingDocumentCapPerLanguage =
   nativeBpeTrainingConfig.dataSelection.subwordTrainingDocumentCapPerLanguage;
 const subwordTrainingDocuments = subwordTrainingDocumentCapPerLanguage > 0
-  ? selectBalancedTokenizerDocuments(bpeWellFormedTrainingDocuments, {
+  ? selectBalancedTokenizerDocuments(neuralTrainingDocuments, {
       maxPerLanguage: subwordTrainingDocumentCapPerLanguage
     })
-  : bpeWellFormedTrainingDocuments;
+  : neuralTrainingDocuments;
 const motTargetLanguages = ["bn", "el", "fa", "ko", "pt", "th", "ur", "vi", "zh"];
 const countMotDocumentsByLanguage = documents => Object.fromEntries(motTargetLanguages.map(language => [
   language, documents.filter(item =>
@@ -1471,7 +1471,7 @@ const candidateResults = [];
 for (const config of candidateConfigs) {
   const { candidateId, ...trainingConfig } = config;
   const priorCheckpoint = neuralCheckpointStore.load(candidateId);
-  const candidateModel = trainNeuralCharacterLanguageModel(trainingDocuments, {
+  const candidateModel = trainNeuralCharacterLanguageModel(neuralTrainingDocuments, {
     ...trainingConfig,
     checkpointId: candidateId,
     resumeCheckpoint: priorCheckpoint,
@@ -1509,7 +1509,7 @@ for (const config of candidateConfigs) {
     }
     const requiredExternalSources = new Set([
       ...tatoebaDocuments, ...externalDocuments, ...motDocuments, ...indicDocuments
-    ].map(item => item.sourceId));
+    ].filter(item => neuralTrainingDocuments.includes(item)).map(item => item.sourceId));
     const missingExternalSources = [...requiredExternalSources]
       .filter(sourceId => !(candidateModel.training.samplesBySource?.[sourceId] > 0));
     if (missingExternalSources.length > 0) {
@@ -1517,7 +1517,7 @@ for (const config of candidateConfigs) {
         missingExternalSources.join(", "));
     }
     const familyAvailabilityByLocale = new Map();
-    for (const document of trainingDocuments) {
+    for (const document of neuralTrainingDocuments) {
       const locale = document.language + "/" + document.variant;
       if (!familyAvailabilityByLocale.has(locale)) familyAvailabilityByLocale.set(locale, new Set());
       familyAvailabilityByLocale.get(locale).add(getNeuralCharacterSourceFamily(document.sourceId));
@@ -1748,7 +1748,7 @@ if (indicRequested) {
   // Controlled source ablation: identical selected hyperparameters and held-out
   // DATA-77 set; only the IndicCorpV2 training documents are removed.
   // The held-out test is used for measurement only, never for model selection.
-  const controlTrainingDocuments = trainingDocuments.filter(item =>
+  const controlTrainingDocuments = neuralTrainingDocuments.filter(item =>
     item.sourceId !== INDICCORP_V2_SOURCE_ID
   );
   const controlLanguages = new Set(controlTrainingDocuments.map(item => item.language));
@@ -1846,7 +1846,7 @@ const vocabularyCoverageByVariant = Object.fromEntries(Object.entries(vocabulary
 const evaluationLocalePairs = new Set(heldOut.map(item => item.language + "/" + item.variant)).size;
 const calibrationLocalePairs = new Set(calibrationDocuments.map(item => item.language + "/" + item.variant)).size;
 const generationChecks = expectedLanguages.map(language => {
-  const source = trainingDocuments.find(item => item.language === language);
+  const source = neuralTrainingDocuments.find(item => item.language === language);
   const prefix = source ? Array.from(source.text).slice(0, 24).join("") : "";
   const generatedText = source ? generateNeuralCharacterText(model, prefix, {
     maxCharacters: 48, temperature: 0.85, seed: 30120826
@@ -1862,9 +1862,9 @@ if (!Number.isFinite(evaluation.perplexity) || evaluation.samples <= 0 ||
     generationChecks.length !== 30 || generationChecks.some(check => !check.trained || !check.generated)) {
   throw new Error("La evaluación autoregresiva o las pruebas de generación no produjeron resultados válidos.");
 }
-const trainingSourceCoverage = summarizeTrainingSourceCoverage(trainingDocuments);
+const trainingSourceCoverage = summarizeTrainingSourceCoverage(neuralTrainingDocuments);
 const trainOnlyExternalSources = [...new Set(
-  [...tatoebaDocuments, ...externalDocuments, ...motDocuments, ...indicDocuments].map(item => item.sourceId)
+  [...tatoebaDocuments, ...externalDocuments, ...motDocuments, ...indicDocuments].filter(item => neuralTrainingDocuments.includes(item)).map(item => item.sourceId)
 )].sort();
 const serializeCandidateResult = item => ({
   candidateId:item.candidateId,
@@ -1958,7 +1958,7 @@ const report = {
     excludedByLanguage: bpeUnicodeIntegrity.excludedByLanguage,
     excludedByVariant: bpeUnicodeIntegrity.excludedByVariant,
     excludedBySource: bpeUnicodeIntegrity.excludedBySource,
-    policy: "quarantine-ill-formed-utf16-before-bpe; preserve-source-outside-model-feed"
+    policy: "quarantine-ill-formed-utf16-before-all-neural-optimizers; preserve-original-source-records"
   },
   tokenizerTrainingDocuments: tokenizerTrainingDocuments.length,
   tokenizerTrainingDocumentsBySourceFamily: Object.fromEntries(
@@ -1975,7 +1975,8 @@ const report = {
   tokenizerMissingTargetLocales: missingTokenizerLocales,
   modelVersion: model.version,
   architecture: model.architecture,
-  trainingDocuments: trainingDocuments.length,
+  trainingDocuments: neuralTrainingDocuments.length,
+  sourceDocumentsBeforeUnicodeQuarantine: trainingDocuments.length,
   projectOriginalTrainingDocuments: ownedTraining.length,
   projectSupplementInventoryDocuments: supplementInventoryDocuments,
   projectSupplementTrainingDocuments: supplementTrainingDocuments.length,

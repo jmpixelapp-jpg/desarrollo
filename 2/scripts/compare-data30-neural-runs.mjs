@@ -123,7 +123,13 @@ function validateTrainingProfile(profile,label) {
     mlpLearningRate: profile.mlpLearningRate,
     transformerLearningRate: profile.transformerLearningRate
   };
-  const fingerprint = createHash("sha256").update(JSON.stringify(canonical),"utf8").digest("hex");
+  // The producer fingerprints the effective profile in its serialized property
+  // order. Rebuilding the object above validates its schema but can reorder nested
+  // keys; hash the validated input payload (excluding only its supplied digest)
+  // so JSON round-trips preserve the producer's exact fingerprint.
+  const { profileFingerprint: suppliedFingerprint, ...fingerprintedProfile } = profile;
+  const fingerprint = createHash("sha256")
+    .update(JSON.stringify(fingerprintedProfile), "utf8").digest("hex");
   if (profile.profileFingerprint !== fingerprint) {
     fail(label + " training-profile fingerprint does not match its effective configuration.");
   }

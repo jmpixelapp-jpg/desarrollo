@@ -907,7 +907,8 @@ const report={
   memoryRetrieval:memoryTrainingReport,
   memoryAdapterComputeBudget,
   memoryPairClassBalance:Object.freeze({
-    remainingOperationAllowance:Math.max(0,memoryAdapterComputeBudget.perCandidateOperationAllowance-
+    totalOperationAllowance:memoryAdapterComputeBudget.totalOperationAllowance,
+    remainingOperationAllowance:Math.max(0,memoryAdapterComputeBudget.totalOperationAllowance-
       memoryAdapterComputeBudget.totalEstimatedMultiplyAccumulateOperations),
     weightingScope:selectedMemoryTrainingConfig.positiveWeightingScope,
     selectedPositiveClassWeight:selectedMemoryTrainingConfig.positiveClassWeight,

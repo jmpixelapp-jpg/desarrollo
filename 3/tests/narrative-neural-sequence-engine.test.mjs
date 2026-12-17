@@ -315,11 +315,13 @@ test("does not infer cross-language coverage from independent language and varia
 });
 
 test("routes only admitted project-owned models by exact language and variant",()=>{
-  const projectExamples=[...train,...NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
-    {...example("project-es-"+task+"-a",task,"class-a"),language:"es",variant:"es-ES"},
-    {...example("project-es-"+task+"-b",task,"class-b"),language:"es",variant:"es-ES"}
-  ])];
-  const project=NarrativeNeuralSequenceEngine.train(projectExamples,{allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:54});
+  const projectExamples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+    {...example("project-es-"+task+"-a",task,"class-a"),language:"es",variant:"es-ES",
+      provenance:{...example("project-es-"+task+"-a",task,"class-a").provenance,origin:"project-original",licenseId:"project-created-internal",rightsVerified:true}},
+    {...example("project-es-"+task+"-b",task,"class-b"),language:"es",variant:"es-ES",
+      provenance:{...example("project-es-"+task+"-b",task,"class-b").provenance,origin:"project-original",licenseId:"project-created-internal",rightsVerified:true}}
+  ]);
+  const project=NarrativeNeuralSequenceEngine.train(projectExamples,{tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:54});
   assert.equal(selectNarrativeNeuralSequenceEngineForDocument([project],"es","es-ES"),project);
   assert.equal(selectNarrativeNeuralSequenceEngineForDocument([project],"es","es-MX"),undefined);
   assert.equal(selectNarrativeNeuralSequenceEngineForDocument([project],"en","en"),undefined);

@@ -703,7 +703,18 @@ const report={
 };
 const acceptanceGate=evaluateNarrativeNeuralWeakLabelQualityGate(
   report.evaluationByTaskWeakLabels,report.evaluationByTaskLanguageVariantWeakLabels,[...targetLanguageVariantPairs]);
-report.acceptanceGate=acceptanceGate;
+const retrievalCalibrationGate=report.memoryRetrieval?.calibrationGate;
+const retrievalCalibrationFailures=Array.isArray(retrievalCalibrationGate?.failures)
+  ? retrievalCalibrationGate.failures.map(failure=>"memory retrieval: "+failure)
+  : ["memory retrieval: calibration non-regression gate is missing or invalid"];
+report.acceptanceGate=Object.freeze({
+  ...acceptanceGate,
+  passed:acceptanceGate.passed&&retrievalCalibrationGate?.passed===true,
+  failures:Object.freeze([
+    ...acceptanceGate.failures,
+    ...(retrievalCalibrationGate?.passed===true?[]:retrievalCalibrationFailures)
+  ])
+});
 await mkdir(outputDir,{recursive:true,mode:privateArtifacts?0o700:0o755});
 const modelPath=join(outputDir,"comprension30-neural-model.json");
 const reportPath=join(outputDir,"comprension30-neural-training-report.json");

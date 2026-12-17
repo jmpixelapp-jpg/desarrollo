@@ -69,6 +69,9 @@ export async function auditMultilingualHumanResponseManifest(manifestPath) {
   const lines = manifestText.split(/\r?\n/u);
   if (lines.at(-1) === "") lines.pop();
   const ids = new Set();
+  const intakeIds = new Set();
+  const artifactReferences = new Set();
+  const custodyReferences = new Set();
   const artifactIdentities = new Set();
   const results = [];
   for (let index = 0; index < lines.length; index += 1) {
@@ -96,6 +99,19 @@ export async function auditMultilingualHumanResponseManifest(manifestPath) {
     const responseId = typeof receipt.responseId === "string" ? receipt.responseId : null;
     if (responseId && ids.has(responseId)) findings.push("duplicate-response-id");
     else if (responseId) ids.add(responseId);
+    const intakeId = typeof receipt.intakeId === "string" ? receipt.intakeId : null;
+    if (intakeId && intakeIds.has(intakeId)) findings.push("duplicate-intake-id");
+    else if (intakeId) intakeIds.add(intakeId);
+    const artifactReference = typeof receipt.responseArtifactReference === "string"
+      ? receipt.responseArtifactReference : null;
+    if (artifactReference && artifactReferences.has(artifactReference)) {
+      findings.push("duplicate-response-artifact-reference");
+    } else if (artifactReference) artifactReferences.add(artifactReference);
+    const custodyReference = typeof receipt.privateCustodyReference === "string"
+      ? receipt.privateCustodyReference : null;
+    if (custodyReference && custodyReferences.has(custodyReference)) {
+      findings.push("duplicate-private-custody-reference");
+    } else if (custodyReference) custodyReferences.add(custodyReference);
     const artifact = await readPrivateArtifact(root, row.responseFile);
     if (artifact.finding) findings.push(artifact.finding);
     if (artifact.identity && artifactIdentities.has(artifact.identity)) {

@@ -2,6 +2,7 @@ import { readFile, readdir, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { admitNativeWikisourceTrainingRecords } from "./wikisource-native-training-intake.mjs";
 import { createData30NativeSubwordPairedReport } from "./data30-native-subword-paired-report.mjs";
+import { resolveData30NativeTrainingConfig } from "./data30-native-training-config.mjs";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
@@ -830,11 +831,42 @@ const globalVoicesCandidateAudit = shouldAuditGlobalVoices
   ? await auditGlobalVoicesCandidate({ languageTag: "he", languageCode: "heb" })
   : null;
 
-// Train the tokenizer only on training partitions and cap every exact locale equally.
+// Resolve the exact profile used by this BPE run before source selection, tokenization or training.
+const nativeBpeTrainingConfig = resolveData30NativeTrainingConfig({
+  ...process.env,
+  DATA30_NATIVE_EXPERIMENT_ID: process.env.DATA30_NATIVE_EXPERIMENT_ID ?? "data30-bpe-multisource-v1"
+}, {
+  model: {
+    embeddingSize: 8,
+    hiddenSize: 16,
+    contextLength: 4,
+    epochs: configuredBpeEpochs,
+    maxSamples: 48000,
+    perDocumentLimit: 64,
+    perLocaleSampleLimit: 1600,
+    perLanguageSampleLimit: 1600
+  },
+  tokenizer: {
+    maxVocabulary: 4096,
+    maxMergeOperations: 256,
+    minPairFrequency: 2
+  },
+  dataSelection: {
+    tokenizerDocumentsPerLanguage: 192,
+    subwordTrainingDocumentCapPerLanguage: 512
+  },
+  optimizer: {
+    mlpSeed: 30121026,
+    transformerSeed: 30121026,
+    balanceSourceFamilies: true
+  },
+  mlpLearningRate: 0.025,
+  transformerLearningRate: 0.015
+});
+
+// Train the tokenizer only on train partitions and use the fingerprinted per-language budget.
 const tokenizerTrainingDocuments = selectBalancedTokenizerDocuments(trainingDocuments, {
-  // Reuse the full per-language budget already admitted for BPE training.
-  // Selection now balances source families before source IDs within each locale.
-  maxPerLanguage: 192
+  maxPerLanguage: nativeBpeTrainingConfig.dataSelection.tokenizerDocumentsPerLanguage
 });
 const summarizeTokenizerFamilyCoverage = documents => {
   const byLanguage = new Map();
@@ -869,13 +901,9 @@ for (const [language, availableFamilies] of Object.entries(tokenizerAvailableFam
     throw new Error("El muestreo del tokenizador omitió una familia disponible en " + language + ".");
   }
 }
-const tokenizerConfig = {
-  // Expand direct Unicode coverage for CJK and other high-cardinality scripts.
-  // Keep merge capacity fixed so the added budget primarily buys character IDs,
-  // reducing UTF-8 byte fallback rather than simply growing longer merged tokens.
-  maxVocabulary: 4096, maxMergeOperations: 256, minPairFrequency: 2
-};
-const tokenizerCheckpointId = "multilingual-bpe-tokenizer-v0-3";
+const tokenizerConfig = nativeBpeTrainingConfig.tokenizer;
+const bpeProfileCheckpointSuffix = "-profile-" + nativeBpeTrainingConfig.profileFingerprint.slice(0, 12);
+const tokenizerCheckpointId = "multilingual-bpe-tokenizer-v0-3" + bpeProfileCheckpointSuffix;
 let subwordTokenizer = restoreMultilingualTokenizerCheckpoint(
   neuralCheckpointStore.load(tokenizerCheckpointId), tokenizerTrainingDocuments, tokenizerConfig
 );
@@ -916,10 +944,13 @@ const tokenizerCalibrationByVariant = evaluateTokenizerGroups(subwordTokenizer, 
 const tokenizerHeldOutByLanguage = evaluateTokenizerGroups(subwordTokenizer, heldOut, item => item.language);
 const tokenizerHeldOutByVariant = evaluateTokenizerGroups(subwordTokenizer, heldOut, item => item.variant);
 
-const subwordTrainingDocumentCapPerLanguage = 512;
-const subwordTrainingDocuments = selectBalancedTokenizerDocuments(trainingDocuments, {
-  maxPerLanguage: subwordTrainingDocumentCapPerLanguage
-});
+const subwordTrainingDocumentCapPerLanguage =
+  nativeBpeTrainingConfig.dataSelection.subwordTrainingDocumentCapPerLanguage;
+const subwordTrainingDocuments = subwordTrainingDocumentCapPerLanguage > 0
+  ? selectBalancedTokenizerDocuments(trainingDocuments, {
+      maxPerLanguage: subwordTrainingDocumentCapPerLanguage
+    })
+  : trainingDocuments;
 const motTargetLanguages = ["bn", "el", "fa", "ko", "pt", "th", "ur", "vi", "zh"];
 const countMotDocumentsByLanguage = documents => Object.fromEntries(motTargetLanguages.map(language => [
   language, documents.filter(item =>
@@ -955,13 +986,14 @@ if (subwordTrainingLanguages.size !== 30 || subwordTrainingVariants.size !== 97)
 const encodedSubwordTrainingDocuments = encodeNeuralSubwordTrainingDocuments(
   subwordTokenizer, subwordTrainingDocuments
 );
-const subwordCheckpointId = "bpe-mlp-selected";
+const subwordCheckpointId = "bpe-mlp-selected" + bpeProfileCheckpointSuffix;
 const priorSubwordCheckpoint = neuralCheckpointStore.load(subwordCheckpointId);
 const subwordModel = trainNeuralSubwordLanguageModel(subwordTokenizer, subwordTrainingDocuments, {
-  embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: configuredBpeEpochs,
-  learningRate: 0.025, maxSamples: 48000, perDocumentLimit: 64,
-  perLocaleSampleLimit: 1600, perLanguageSampleLimit: 1600, seed: 30121026,
-  balanceSourceFamilies: true, encodedDocuments: encodedSubwordTrainingDocuments,
+  ...nativeBpeTrainingConfig.model,
+  learningRate: nativeBpeTrainingConfig.mlpLearningRate,
+  seed: nativeBpeTrainingConfig.optimizer.mlpSeed,
+  balanceSourceFamilies: nativeBpeTrainingConfig.optimizer.balanceSourceFamilies,
+  encodedDocuments: encodedSubwordTrainingDocuments,
   checkpointId: subwordCheckpointId,
   resumeCheckpoint: priorSubwordCheckpoint,
   onEpochCheckpoint: checkpoint => { neuralCheckpointStore.save(subwordCheckpointId, checkpoint); reportTrainingEpoch("bpe-mlp", checkpoint); }
@@ -1043,13 +1075,14 @@ function subwordMacro(groups) {
     groupsWithByteMetrics: values.filter(item => Number.isFinite(item.bitsPerByte) && item.targetUtf8Bytes > 0).length
   };
 }
-const transformerCheckpointId = "bpe-transformer-selected";
+const transformerCheckpointId = "bpe-transformer-selected" + bpeProfileCheckpointSuffix;
 const priorTransformerCheckpoint = neuralCheckpointStore.load(transformerCheckpointId);
 const transformerModel = trainNeuralSubwordTransformer(subwordTokenizer, subwordTrainingDocuments, {
-  embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: configuredBpeEpochs,
-  learningRate: 0.015, maxSamples: 48000, perDocumentLimit: 64,
-  perLocaleSampleLimit: 1600, perLanguageSampleLimit: 1600, seed: 30121026,
-  balanceSourceFamilies: true, encodedDocuments: encodedSubwordTrainingDocuments,
+  ...nativeBpeTrainingConfig.model,
+  learningRate: nativeBpeTrainingConfig.transformerLearningRate,
+  seed: nativeBpeTrainingConfig.optimizer.transformerSeed,
+  balanceSourceFamilies: nativeBpeTrainingConfig.optimizer.balanceSourceFamilies,
+  encodedDocuments: encodedSubwordTrainingDocuments,
   checkpointId: transformerCheckpointId,
   resumeCheckpoint: priorTransformerCheckpoint,
   onEpochCheckpoint: checkpoint => { neuralCheckpointStore.save(transformerCheckpointId, checkpoint); reportTrainingEpoch("bpe-transformer", checkpoint); }
@@ -1874,7 +1907,8 @@ const data30NativeSubwordPairedRun = createData30NativeSubwordPairedReport({
   mlpByVariant: subwordHeldOutByVariant,
   transformerEvaluation,
   transformerByLanguage: transformerHeldOutByLanguage,
-  transformerByVariant: transformerHeldOutByVariant
+  transformerByVariant: transformerHeldOutByVariant,
+  trainingProfile: nativeBpeTrainingConfig
 });
 const report = {
   status: "trained-and-evaluated-experimental-autoregressive-model",

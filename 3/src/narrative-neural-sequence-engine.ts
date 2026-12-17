@@ -23,13 +23,17 @@ export interface NarrativeNeuralThresholdCalibrationRow {
 }
 
 /**
- * Select a binary threshold using calibration data only.
+ * Select a threshold using calibration data only.
  *
- * Balanced accuracy is the primary objective so answerable and unanswerable
- * examples receive equal weight. Positive F2, macro-F1 and precision are
- * tie-breakers; eligible thresholds must also beat weighted prevalence in
- * positive precision and exceed chance balanced accuracy. If none qualifies,
- * retain the neutral 0.5 threshold rather than inventing discrimination.
+ * A candidate must beat weighted prevalence with a one-sided 90% Wilson
+ * lower confidence bound for positive precision and exceed chance balanced
+ * accuracy. This prevents tiny calibration samples from turning a negligible
+ * apparent precision lift into an aggressive threshold. Weighted rows use
+ * Kish effective sample size for the Wilson bound.
+ *
+ * Among statistically eligible thresholds, positive F2 is primary;
+ * balanced accuracy, macro-F1 and precision are deterministic safeguards.
+ * If no candidate qualifies, keep the neutral 0.5 threshold.
  */
 export function selectNarrativeNeuralRecallAwareThreshold(
   rows: readonly NarrativeNeuralThresholdCalibrationRow[]
@@ -51,16 +55,22 @@ export function selectNarrativeNeuralRecallAwareThreshold(
     sum + (row.positive ? row.weight ?? 1 : 0), 0);
   const baselinePrecision = positiveWeight / totalWeight;
   const betaSquared = NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA ** 2;
+  const confidenceZ = 1.2815515655446004; // one-sided 90% Wilson lower bound
   const thresholds = [...new Set([0, 0.5, 1, ...rows.map(row => row.probability)])]
     .sort((a, b) => a - b);
   let bestThreshold = 0.5;
-  let bestBalanced = -1, bestF2 = -1, bestMacroF1 = -1, bestPrecision = -1;
+  let bestF2 = -1, bestBalanced = -1, bestMacroF1 = -1, bestPrecision = -1;
   let foundDiscriminativeThreshold = false;
   for (const threshold of thresholds) {
     let tp = 0, fp = 0, tn = 0, fn = 0;
+    let predictedPositiveWeight = 0, predictedPositiveSquaredWeight = 0;
     for (const row of rows) {
       const predicted = row.probability >= threshold;
       const weight = row.weight ?? 1;
+      if (predicted) {
+        predictedPositiveWeight += weight;
+        predictedPositiveSquaredWeight += weight * weight;
+      }
       if (row.positive && predicted) tp += weight;
       else if (row.positive) fn += weight;
       else if (predicted) fp += weight;
@@ -79,27 +89,39 @@ export function selectNarrativeNeuralRecallAwareThreshold(
         (betaSquared * precisionPositive + recallPositive) : 0;
     const macroF1 = (f1Positive + f1Negative) / 2;
     const balancedAccuracy = (recallPositive + recallNegative) / 2;
-    const discriminative = precisionPositive > baselinePrecision + 1e-12 &&
+    const effectivePositiveCount = predictedPositiveSquaredWeight > 0
+      ? predictedPositiveWeight * predictedPositiveWeight / predictedPositiveSquaredWeight : 0;
+    const zSquared = confidenceZ * confidenceZ;
+    const wilsonDenominator = 1 + zSquared / Math.max(effectivePositiveCount, 1e-12);
+    const wilsonCenter = precisionPositive + zSquared /
+      (2 * Math.max(effectivePositiveCount, 1e-12));
+    const wilsonMargin = confidenceZ * Math.sqrt(
+      (precisionPositive * (1 - precisionPositive) +
+        zSquared / (4 * Math.max(effectivePositiveCount, 1e-12))) /
+      Math.max(effectivePositiveCount, 1e-12));
+    const precisionLowerBound = predictedPositiveWeight > 0
+      ? (wilsonCenter - wilsonMargin) / wilsonDenominator : 0;
+    const discriminative = precisionLowerBound > baselinePrecision + 1e-12 &&
       balancedAccuracy > 0.5 + 1e-12;
     if (!discriminative) continue;
-    const betterBalanced = balancedAccuracy > bestBalanced + 1e-12;
-    const tiedBalanced = Math.abs(balancedAccuracy - bestBalanced) <= 1e-12;
     const betterF2 = f2Positive > bestF2 + 1e-12;
     const tiedF2 = Math.abs(f2Positive - bestF2) <= 1e-12;
+    const betterBalanced = balancedAccuracy > bestBalanced + 1e-12;
+    const tiedBalanced = Math.abs(balancedAccuracy - bestBalanced) <= 1e-12;
     const betterMacroF1 = macroF1 > bestMacroF1 + 1e-12;
     const tiedMacroF1 = Math.abs(macroF1 - bestMacroF1) <= 1e-12;
     const betterPrecision = precisionPositive > bestPrecision + 1e-12;
     const tiedPrecision = Math.abs(precisionPositive - bestPrecision) <= 1e-12;
-    if (!foundDiscriminativeThreshold || betterBalanced ||
-        (tiedBalanced && (betterF2 ||
-          (tiedF2 && (betterMacroF1 ||
+    if (!foundDiscriminativeThreshold || betterF2 ||
+        (tiedF2 && (betterBalanced ||
+          (tiedBalanced && (betterMacroF1 ||
             (tiedMacroF1 && (betterPrecision ||
               (tiedPrecision && Math.abs(threshold - 0.5) <
                 Math.abs(bestThreshold - 0.5))))))))) {
       foundDiscriminativeThreshold = true;
       bestThreshold = threshold;
-      bestBalanced = balancedAccuracy;
       bestF2 = f2Positive;
+      bestBalanced = balancedAccuracy;
       bestMacroF1 = macroF1;
       bestPrecision = precisionPositive;
     }

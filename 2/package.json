@@ -90,7 +90,8 @@
     "train:wikisource-native": "node scripts/train-wikisource-native-multisource.mjs",
     "train:wikisource-native:strict": "node scripts/train-wikisource-native-multisource.mjs --require-wikisource",
     "train:wikisource-native:mot": "node scripts/train-wikisource-native-multisource.mjs --with-mot-v111",
-    "train:wikisource-native:full": "node scripts/train-wikisource-native-multisource.mjs --full-budget"
+    "train:wikisource-native:full": "node scripts/train-wikisource-native-multisource.mjs --full-budget",
+    "evaluate:narrative-predictions": "node scripts/evaluate-narrative-predictions.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

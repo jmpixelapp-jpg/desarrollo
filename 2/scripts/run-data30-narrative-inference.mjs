@@ -71,28 +71,46 @@ function validateBenchmark(benchmark, model) {
   });
   return { trainingWorks, records: normalized };
 }
+function summarizeContextFit(predictions) {
+  const summarize = rows => ({ total: rows.length,
+    admitted: rows.filter(row => !row.inference.contextOverflow).length,
+    overflowed: rows.filter(row => row.inference.contextOverflow).length,
+    admissionRate: rows.length === 0 ? null :
+      rows.filter(row => !row.inference.contextOverflow).length / rows.length });
+  const grouped = key => Object.fromEntries([...predictions.reduce((map, row) => {
+    const value = row[key];
+    if (!map.has(value)) map.set(value, []);
+    map.get(value).push(row);
+    return map;
+  }, new Map())].sort(([a], [b]) => a.localeCompare(b)).map(([key, rows]) => [key, summarize(rows)]));
+  return { overall: summarize(predictions), byLanguage: grouped("language"),
+    byVariant: grouped("variant"), byTask: grouped("task"),
+    policy: "overflow is scored as abstention; no story truncation" };
+}
 export function runData30NarrativeInference({ tokenizer, model, benchmark, maxTokens = 64,
-  temperature = 0.35, seed = 30121701 } = {}) {
+  temperature = 0.35, seed = 30121701, overflowPolicy = "reject" } = {}) {
   if (!Number.isSafeInteger(maxTokens) || maxTokens < 1 || maxTokens > 512) {
     fail("maxTokens must be an integer from 1 to 512.");
   }
   if (!Number.isFinite(temperature) || temperature <= 0 || temperature > 2) {
     fail("temperature must be greater than 0 and at most 2.");
   }
+  if (!["reject", "abstain"].includes(overflowPolicy)) fail("overflowPolicy must be reject or abstain.");
   const checked = validateBenchmark(benchmark, model);
   const predictions = checked.records.map((row, index) => {
     const prompt = "Historia:\n" + row.storyText + "\nPregunta: " + row.question + "\nRespuesta:";
     const inputTokens = encodeMultilingualSubwordText(tokenizer, prompt, { addSpecialTokens: false });
-    if (inputTokens.length > model.contextLength) {
+    const contextOverflow = inputTokens.length > model.contextLength;
+    if (contextOverflow && overflowPolicy === "reject") {
       fail("record " + row.id + " exceeds model context (" + inputTokens.length +
-        " tokens > " + model.contextLength + "); story text will not be silently truncated.");
+        " tokens > " + model.contextLength + "); choose overflowPolicy=abstain to score it as an explicit failure without truncation.");
     }
-    const generated = generateNeuralSubwordTransformerText(tokenizer, model, prompt, {
+    const generated = contextOverflow ? null : generateNeuralSubwordTransformerText(tokenizer, model, prompt, {
       maxTokens, temperature, seed: (seed + index) >>> 0
     });
-    if (!generated.startsWith(prompt)) fail("model output did not preserve the narrative prompt for " + row.id + ".");
-    const answer = generated.slice(prompt.length).trim();
-    const abstained = answer.length === 0;
+    if (generated !== null && !generated.startsWith(prompt)) fail("model output did not preserve the narrative prompt for " + row.id + ".");
+    const answer = generated === null ? "" : generated.slice(prompt.length).trim();
+    const abstained = contextOverflow || answer.length === 0;
     return {
       id: row.id, storyId: row.storyId, sourceWorkId: row.sourceWorkId,
       language: row.language, variant: row.variant, task: row.task,
@@ -101,11 +119,13 @@ export function runData30NarrativeInference({ tokenizer, model, benchmark, maxTo
       goldEvidenceIds: row.goldEvidenceIds, predictedEvidenceIds: [],
       inference: { modelFormat: model.format, tokenizerVersion: tokenizer.version,
         promptTokenCount: inputTokens.length, contextLength: model.contextLength,
-        contextTruncated: false, generationMaxTokens: maxTokens, temperature }
+        contextTruncated: false, contextOverflow, status: contextOverflow ? "rejected-context-overflow" : "generated",
+        generationMaxTokens: maxTokens, temperature }
     };
   });
+  const contextFit = summarizeContextFit(predictions);
   const report = evaluateNarrativePredictions(predictions);
-  return { predictions, report };
+  return { predictions, report, contextFit };
 }
 async function main() {
   const [modelPath, tokenizerPath, benchmarkPath, predictionsPath, reportPath] = process.argv.slice(2);
@@ -120,13 +140,15 @@ async function main() {
   const benchmark = JSON.parse(benchmarkText);
   const { predictions, report } = runData30NarrativeInference({ tokenizer, model, benchmark,
     maxTokens: Number(process.env.DATA30_NARRATIVE_MAX_TOKENS ?? 64),
-    temperature: Number(process.env.DATA30_NARRATIVE_TEMPERATURE ?? 0.35) });
+    temperature: Number(process.env.DATA30_NARRATIVE_TEMPERATURE ?? 0.35),
+    overflowPolicy: process.env.DATA30_NARRATIVE_OVERFLOW_POLICY ?? "abstain" });
   await Promise.all([
     writeFile(predictionsPath, predictions.map(row => JSON.stringify(row)).join("\n") + "\n", "utf8"),
     writeFile(reportPath, JSON.stringify(report, null, 2) + "\n", "utf8")
   ]);
   process.stdout.write(JSON.stringify({ status: report.status, examples: report.overall.examples,
     exactMatchAmongAll: report.overall.exactMatchAmongAll, abstained: report.overall.abstained,
+    contextFit,
     predictionsPath, reportPath }) + "\n");
 }
 if (process.argv[1] && import.meta.url === new URL(process.argv[1], "file://").href) {

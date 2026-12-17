@@ -1662,23 +1662,57 @@ const summarizeSupplementBpeOptimizerByLanguage = (candidate, label) => {
       samplesByLanguage[language] += count;
     }
   }
+  const expectedSupplementLocales = Object.entries(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE)
+    .flatMap(([language, tags]) => tags.map(tag => language + "/" + tag));
+  const samplesByLocale = Object.fromEntries(expectedSupplementLocales.map(locale => [locale, 0]));
+  for (const [pair, count] of Object.entries(candidate.training.samplesByLocaleAndSource ?? {})) {
+    const separator = pair.indexOf("|");
+    if (separator <= 0) throw new Error(label + " contiene un recibo locale/fuente inválido.");
+    const locale = pair.slice(0, separator);
+    const sourceId = pair.slice(separator + 1);
+    if (supplementDatasetIds.includes(sourceId)) {
+      if (!(locale in samplesByLocale) || !Number.isSafeInteger(count) || count < 0) {
+        throw new Error(label + " contiene muestras suplementarias para una variante o conteo inválido.");
+      }
+      samplesByLocale[locale] += count;
+    }
+  }
   const missingLanguages = expectedLanguages.filter(language => samplesByLanguage[language] === 0);
+  const missingLocales = expectedSupplementLocales.filter(locale => samplesByLocale[locale] === 0);
   const optimizerSamples = Object.values(samplesByLanguage).reduce((sum, count) => sum + count, 0);
-  if (!Number.isSafeInteger(optimizerSamples) || optimizerSamples <= 0) {
-    throw new Error(label + " no consumió muestras suplementarias por idioma.");
+  const localeSampleTotal = Object.values(samplesByLocale).reduce((sum, count) => sum + count, 0);
+  if (!Number.isSafeInteger(optimizerSamples) || optimizerSamples <= 0 ||
+      !Number.isSafeInteger(localeSampleTotal) || localeSampleTotal !== optimizerSamples ||
+      missingLanguages.length > 0) {
+    throw new Error(label + " no concilia o deja idiomas base sin muestras suplementarias: " +
+      missingLanguages.join(", "));
   }
   return {
     expectedBaseLanguages: expectedLanguages.length,
     baseLanguagesConsumingSupplements: expectedLanguages.length - missingLanguages.length,
     missingBaseLanguages: missingLanguages,
+    expectedLocales: expectedSupplementLocales.length,
+    localesConsumingSupplements: expectedSupplementLocales.length - missingLocales.length,
+    missingLocales,
     optimizerSamples,
-    samplesByLanguage
+    samplesByLanguage,
+    samplesByLocale
   };
 };
 const projectSupplementBpeOptimizerSamplesByLanguage = {
   mlp: summarizeSupplementBpeOptimizerByLanguage(subwordModel, "BPE-MLP"),
   transformer: summarizeSupplementBpeOptimizerByLanguage(transformerModel, "BPE-Transformer")
 };
+for (const [label, receipt, sourceReceipt] of [
+  ["BPE-MLP", projectSupplementBpeOptimizerSamplesByLanguage.mlp,
+    projectSupplementBpeOptimizerSamplesByDataset.mlp],
+  ["BPE-Transformer", projectSupplementBpeOptimizerSamplesByLanguage.transformer,
+    projectSupplementBpeOptimizerSamplesByDataset.transformer]
+]) {
+  if (receipt.optimizerSamples !== sourceReceipt.optimizerSamples) {
+    throw new Error(label + " tiene recibos suplementarios por idioma que no concilian con los recibos por shard.");
+  }
+}
 
 const report = {
   status: "trained-and-evaluated-experimental-autoregressive-model",

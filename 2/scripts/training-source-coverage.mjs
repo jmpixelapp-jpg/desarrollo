@@ -39,6 +39,66 @@ export function classifyMotTrainingFailure(error) {
   return "unclassified-source-error";
 }
 
+/**
+ * Create a privacy-safe failure for MOT's post-dedup train-only per-language
+ * quota. The receipt contains counts and the nine approved base-language tags
+ * only; no source text, URL, article title or document ID is included.
+ */
+export function createMotTrainOnlyAdmissionError({
+  preparedDocuments,
+  admittedUniqueDocuments,
+  duplicateTrainingTextsRejected,
+  calibrationOrTestOverlapRejected,
+  minimumDocumentsPerLanguage = 32,
+  targetLanguages,
+  admittedDocumentsByLanguage
+} = {}) {
+  const numeric = {
+    preparedDocuments,
+    admittedUniqueDocuments,
+    duplicateTrainingTextsRejected,
+    calibrationOrTestOverlapRejected,
+    minimumDocumentsPerLanguage
+  };
+  for (const [key, value] of Object.entries(numeric)) {
+    if (!Number.isSafeInteger(value) || value < 0) {
+      throw new TypeError("MOT admission diagnostic requires a non-negative integer for " + key + ".");
+    }
+  }
+  if (!Array.isArray(targetLanguages) || targetLanguages.length !== 9 ||
+      new Set(targetLanguages).size !== 9 ||
+      targetLanguages.some(language => typeof language !== "string" || !/^[a-z]{2,3}$/u.test(language))) {
+    throw new TypeError("MOT admission diagnostic requires the nine exact base-language tags.");
+  }
+  if (!admittedDocumentsByLanguage || typeof admittedDocumentsByLanguage !== "object" ||
+      Array.isArray(admittedDocumentsByLanguage)) {
+    throw new TypeError("MOT admission diagnostic requires per-language document counts.");
+  }
+  const perLanguage = Object.fromEntries([...targetLanguages].sort().map(language => {
+    const count = admittedDocumentsByLanguage[language];
+    if (!Number.isSafeInteger(count) || count < 0) {
+      throw new TypeError("MOT admission diagnostic contains an invalid count for " + language + ".");
+    }
+    return [language, count];
+  }));
+  if (Object.keys(admittedDocumentsByLanguage).some(language => !targetLanguages.includes(language))) {
+    throw new TypeError("MOT admission diagnostic contains an unapproved language tag.");
+  }
+  const underfilledLanguages = Object.entries(perLanguage)
+    .filter(([, count]) => count < minimumDocumentsPerLanguage)
+    .map(([language]) => language);
+  const metrics = {
+    ...numeric,
+    admittedDocumentsByLanguage: perLanguage,
+    underfilledLanguages
+  };
+  const error = new Error("MOT train-only admission did not meet the unique-document quota: " +
+    JSON.stringify(metrics));
+  error.motStage = "train-only-admission";
+  error.motFailureMetrics = metrics;
+  return error;
+}
+
 export function resolveMotTrainingPolicy({ requestedValue, externalCorpusPresent = false } = {}) {
   if (requestedValue !== undefined && requestedValue !== null &&
       requestedValue !== "" && requestedValue !== "true" && requestedValue !== "false") {

@@ -1,0 +1,89 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const scriptPath = fileURLToPath(new URL("../scripts/prepare-narrative-supervision-feed.mjs", import.meta.url));
+
+function record() {
+  const first = "Mara guardó el plano bajo la escalera antes del anochecer.";
+  const second = "Al día siguiente, Iván recuperó el plano donde Mara lo había dejado.";
+  return {
+    contractVersion: "1.0.0",
+    storyId: "story-cli-001",
+    language: "es",
+    variantTag: "es-ES",
+    split: "train",
+    source: { kind: "original", sourceId: "owned-story-cli-001", licenseId: "PROJECT-ORIGINAL" },
+    documents: [
+      { documentId: "cli-chapter-1", revision: 1, text: first },
+      { documentId: "cli-chapter-2", revision: 2, text: second }
+    ],
+    questions: [{
+      id: "q-cli-where",
+      task: "cross-document",
+      question: "¿Dónde estaba el plano que Iván recuperó?",
+      answerability: "answerable",
+      expectedAnswer: "Bajo la escalera.",
+      evidence: [
+        { documentId: "cli-chapter-1", revision: 1, start: first.indexOf("bajo la escalera"),
+          end: first.indexOf("bajo la escalera") + "bajo la escalera".length,
+          excerpt: "bajo la escalera", interpretation: "explicit" },
+        { documentId: "cli-chapter-2", revision: 2, start: second.indexOf("donde Mara lo había dejado"),
+          end: second.indexOf("donde Mara lo había dejado") + "donde Mara lo había dejado".length,
+          excerpt: "donde Mara lo había dejado", interpretation: "explicit" }
+      ],
+      rationale: "El primer capítulo fija la ubicación y el segundo conecta el hallazgo con ese antecedente."
+    }],
+    review: { status: "human-verified", reviewerId: "reviewer-cli", reviewedAt: "2026-12-17T12:00:00Z" }
+  };
+}
+
+test("CLI writes only the validated, evidence-carrying train feed and a privacy-safe report", async () => {
+  const root = await mkdtemp(join(tmpdir(), "data30-narrative-feed-"));
+  const inputPath = join(root, "reviewed.jsonl");
+  const outputPath = join(root, "train.jsonl");
+  const reportPath = join(root, "report.json");
+  try {
+    await writeFile(inputPath, JSON.stringify(record()) + "\n", { mode: 0o600 });
+    const run = spawnSync(process.execPath, [
+      scriptPath, "--input", inputPath, "--output", outputPath, "--report", reportPath
+    ], { cwd: dirname(dirname(scriptPath)), encoding: "utf8" });
+    assert.equal(run.status, 0, run.stderr);
+    const lines = (await readFile(outputPath, "utf8")).trimEnd().split("\n");
+    assert.equal(lines.length, 1);
+    const example = JSON.parse(lines[0]);
+    assert.equal(example.storyId, "story-cli-001");
+    assert.equal(example.contextDocuments.length, 2);
+    assert.equal(example.evidence.length, 2);
+    assert.equal(example.target.text, "Bajo la escalera.");
+    const report = JSON.parse(await readFile(reportPath, "utf8"));
+    assert.equal(report.trainingExamples, 1);
+    assert.equal(report.recordsBySplit.train, 1);
+    assert.equal((await stat(outputPath)).mode & 0o777, 0o600);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("CLI refuses unreviewed records and does not write a training output", async () => {
+  const root = await mkdtemp(join(tmpdir(), "data30-narrative-feed-invalid-"));
+  const inputPath = join(root, "unreviewed.jsonl");
+  const outputPath = join(root, "must-not-exist.jsonl");
+  try {
+    const invalid = record();
+    invalid.review.status = "machine-generated";
+    await writeFile(inputPath, JSON.stringify(invalid) + "\n", { mode: 0o600 });
+    const run = spawnSync(process.execPath, [
+      scriptPath, "--input", inputPath, "--output", outputPath
+    ], { cwd: dirname(dirname(scriptPath)), encoding: "utf8" });
+    assert.notEqual(run.status, 0);
+    assert.match(run.stderr, /revisión humana verificada/u);
+    await assert.rejects(stat(outputPath), { code: "ENOENT" });
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

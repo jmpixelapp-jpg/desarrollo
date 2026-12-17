@@ -48,15 +48,20 @@ export function createMotTrainOnlyAdmissionError({
   preparedDocuments,
   admittedUniqueDocuments,
   duplicateTrainingTextsRejected,
+  duplicateTextsWithinSource = 0,
+  duplicateTextsAgainstExistingTrain = 0,
   calibrationOrTestOverlapRejected,
   minimumDocumentsPerLanguage = 32,
   targetLanguages,
+  preparedDocumentsByLanguage,
   admittedDocumentsByLanguage
 } = {}) {
   const numeric = {
     preparedDocuments,
     admittedUniqueDocuments,
     duplicateTrainingTextsRejected,
+    duplicateTextsWithinSource,
+    duplicateTextsAgainstExistingTrain,
     calibrationOrTestOverlapRejected,
     minimumDocumentsPerLanguage
   };
@@ -81,7 +86,16 @@ export function createMotTrainOnlyAdmissionError({
     }
     return [language, count];
   }));
-  if (Object.keys(admittedDocumentsByLanguage).some(language => !targetLanguages.includes(language))) {
+  const preparedByLanguage = Object.fromEntries([...targetLanguages].sort().map(language => {
+    const count = preparedDocumentsByLanguage?.[language];
+    if (!Number.isSafeInteger(count) || count < 0) {
+      throw new TypeError("MOT prepared diagnostic contains an invalid count for " + language + ".");
+    }
+    return [language, count];
+  }));
+  if (Object.keys(admittedDocumentsByLanguage).some(language => !targetLanguages.includes(language)) ||
+      (preparedDocumentsByLanguage && Object.keys(preparedDocumentsByLanguage)
+        .some(language => !targetLanguages.includes(language)))) {
     throw new TypeError("MOT admission diagnostic contains an unapproved language tag.");
   }
   const underfilledLanguages = Object.entries(perLanguage)
@@ -89,6 +103,7 @@ export function createMotTrainOnlyAdmissionError({
     .map(([language]) => language);
   const metrics = {
     ...numeric,
+    preparedDocumentsByLanguage: preparedByLanguage,
     admittedDocumentsByLanguage: perLanguage,
     underfilledLanguages
   };

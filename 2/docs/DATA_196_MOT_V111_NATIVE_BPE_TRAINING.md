@@ -1,0 +1,43 @@
+# DATA-196 — consumo de MOT v1.11 en los optimizadores BPE nativos
+
+**Fecha:** 17 de diciembre de 2026  
+**Área:** 2 — DATA-30 / integración de corpus externo train-only  
+**Fuente:** Multilingual Open Text (MOT) v1.11, colección CC BY 4.0 con nueve assets y SHA-256 fijados.
+
+## Objetivo
+
+Añadir una fuente multilingüe adicional para reforzar nueve idiomas con menos datos en el BPE MLP y BPE Transformer nativos de DATA-30, sin contaminar la evaluación independiente ni presentar la presencia de etiquetas como aprendizaje demostrado.
+
+## Admisión y derechos
+
+El entrypoint `npm --prefix 2 run train:wikisource-native:mot` activa la adquisición opt-in. La admisión vuelve a comprobar:
+
+- Release v1.11, licencia CC BY 4.0 y atribución exacta recibida en el informe de adquisición.
+- Nueve assets declarados, tamaño y SHA-256 fijados, idioma y tag base esperados.
+- Tipo de registro y metadatos de artículo, URL HTTPS sin credenciales, título/autores/fecha, ID de registro.
+- Texto NFC, longitud mínima y SHA-256 por texto.
+- Partición `train` únicamente. MOT no añade datos a calibration/test, inventario de escritos originales ni variantes regionales.
+
+Los nueve idiomas base admitidos son bengalí, griego, persa, coreano, portugués, tailandés, urdu, vietnamita y chino. MOT aporta tags base solamente; no se infiere ninguna variante regional.
+
+## Deduplicación y separación de evaluación
+
+Antes de formar el feed, los hashes de texto NFC se comparan con el corpus original train, suplementos propios y fuentes externas Tatoeba, Wikisource e IndicCorpV2. Los duplicados de train se excluyen. Cualquier coincidencia con el split held-out propio se excluye y se cuenta por separado.
+
+La ejecución requiere al menos 32 documentos únicos admitidos por cada uno de los nueve idiomas después de aplicar todos los filtros. Un ID de documento duplicado o un registro que no supere procedencia/hash/licencia es un error fatal, no un motivo de omisión silenciosa.
+
+## Consumo y recuperación
+
+El recibo exige muestras MOT positivas en los dos optimizadores, y presencia de muestras en cada uno de los nueve idiomas. Registra documentos preparados/admitidos, conteos por idioma, duplicados, solapamientos held-out, cuarentena por asset y muestras realmente consumidas.
+
+Solo se puede omitir MOT como fuente auxiliar ante fallos transitorios de disponibilidad: timeout, error de conexión o HTTP 408/425/429/5xx. Un 4xx no transitorio, hash alterado, licencia/atribución incorrecta, archivo inseguro, URL/idioma inválido o volumen insuficiente aborta el entrenamiento. Otras fuentes autorizadas pueden continuar cuando MOT falla por red; un error de integridad o derechos nunca se convierte en fallback.
+
+Cuando MOT contribuye al feed, el wrapper asigna un directorio privado con sufijo `mot-v111` y el entrenador usa IDs separados de checkpoints/tokenizer/pesos. Esto impide reanudar o sobrescribir checkpoints del modelo base sin MOT. Los artefactos y textos fuente permanecen fuera del repositorio.
+
+## Validación y criterios de aceptación
+
+Las pruebas unitarias validan pins, atribución, locale base, HTTPS, NFC/hash, deduplicación, held-out y política de fallback. La prueba de integración hermética entrega registros MOT deterministas al runner real de Área 2 y verifica consumo MLP/Transformer en los nueve idiomas, checkpoints aislados y el mismo split held-out de 30 idiomas/97 tags. Esta prueba de fixture valida el cableado, no una descarga pública.
+
+MOT solo se contabilizará como entrenamiento real tras ejecutar el comando con los nueve assets oficiales y conservar el informe privado/aggregate-only que pruebe muestras consumidas por ambos optimizadores. La integración en código o una suite con fixture no equivale a adquisición ni entrenamiento real.
+
+`humanGold=false`, `comprehensionProven=false` y `productionEligible=false` permanecen explícitos.

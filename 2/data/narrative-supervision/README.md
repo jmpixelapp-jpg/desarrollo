@@ -30,7 +30,7 @@ Para evaluar predicciones sobre el conjunto held-out, prepara un JSON con objeto
 
     npm run evaluate:narrative-heldout -- --dataset data/narrative-supervision/pilot.jsonl --predictions /ruta/privada/predictions.json --split test --training-story-ids narrative-pilot-es-001
 
-El comando puntúa coincidencia exacta normalizada, abstención, exactitud de answerability, respuestas no sustentadas, abstenciones falsas y solapamiento de párrafos; rechaza citas duplicadas. No interpreta paráfrasis ni sustituye la revisión semántica independiente.
+El comando puntúa coincidencia exacta normalizada, abstención, exactitud de answerability (métrica v2), respuestas no sustentadas, abstenciones falsas y solapamiento de párrafos; rechaza citas duplicadas. No interpreta paráfrasis ni sustituye la revisión semántica independiente.
 
 El auditor declara humanGold=false y no mide aprendizaje. La ejecución `npm run train:data30-neural-motor` incorpora únicamente las preguntas train; el informe privado debe demostrar consumo por ambos optimizadores. No equivale a comprensión demostrada.
 

@@ -9,8 +9,9 @@ Este directorio introduce historias completas con preguntas y respuestas estruct
 - Idiomas/variantes presentes: español (es-ES, es-MX) e inglés (en-GB, en-US).
 - Particiones: train, calibration y test por historia completa; ninguna historia se reutiliza entre particiones.
 - Calidad: controlada por construcción y validación de referencias; no es anotación humana gold.
-- Entrenamiento: el piloto no se incorpora automáticamente al optimizador ni modifica el corpus principal.
-- Evaluación: auditar el dataset comprueba su integridad, no mide la comprensión de un modelo.
+- Entrenamiento: las preguntas de la partición train se serializan como ejemplos autoregresivos y se incorporan al feed de entrenamiento de los dos optimizadores del motor DATA-30. No modifican el inventario del corpus original.
+- Calibración y test: sus historias se excluyen del adaptador de entrenamiento. El piloto todavía no constituye un benchmark gold humano ni una evaluación de comprensión narrativa.
+- Evidencia: el informe privado de entrenamiento registra el número de ejemplos y los contadores de muestras realmente consumidas por cada optimizador, separados del corpus original y de las fuentes externas.
 
 ## Esquema
 
@@ -25,8 +26,8 @@ Desde 2/:
     node scripts/audit-narrative-supervision.mjs
     node --test tests/audit-narrative-supervision.test.mjs
 
-El informe declara humanGold=false, modelTrainingExecuted=false y modelComprehensionDemonstrated=false.
+El auditor declara humanGold=false y no mide aprendizaje. La ejecución `npm run train:data30-neural-motor` incorpora únicamente las preguntas train; el informe privado debe demostrar consumo por ambos optimizadores. No equivale a comprensión demostrada.
 
 ## Siguiente paso técnico
 
-Ampliar el contrato a más idiomas y variantes con historias originales revisadas por idioma; incorporar un adaptador que convierta únicamente ejemplos aprobados a lotes de entrenamiento narrativo; y medir el modelo con historias independientes no vistas. Este piloto no cuenta como cobertura 30/97 ni como aprendizaje demostrado.
+Ampliar el contrato a más idiomas y variantes con historias originales revisadas por idioma; añadir memoria narrativa de personajes y acontecimientos; y crear un evaluador de preguntas con evidencia sobre historias independientes no vistas. Este piloto no cuenta como cobertura 30/97 ni como gold humano. Su inclusión en el entrenamiento se registra como supervisión auxiliar controlada, no como aumento del corpus original.

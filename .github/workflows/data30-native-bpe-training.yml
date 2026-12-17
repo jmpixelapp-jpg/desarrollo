@@ -24,7 +24,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: data30-native-bpe-\${{ github.ref }}
+  group: data30-native-bpe-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -34,10 +34,10 @@ jobs:
     timeout-minutes: 180
     env:
       DATA30_ENABLE_MOT_V111_TRAINING: "1"
-      DATA30_MOT_MAX_DOCUMENTS_PER_LANGUAGE: \${{ inputs.mot_documents_per_language || '256' }}
-      DATA30_MOT_PRIVATE_ROOT: \${{ runner.temp }}/data30-mot-private
-      DATA30_WIKISOURCE_PRIVATE_ROOT: \${{ runner.temp }}/data30-wikisource-private
-      DATA30_NATIVE_ARTIFACT_DIRECTORY: \${{ runner.temp }}/data30-native-artifacts
+      DATA30_MOT_MAX_DOCUMENTS_PER_LANGUAGE: ${{ inputs.mot_documents_per_language || '256' }}
+      DATA30_MOT_PRIVATE_ROOT: ${{ runner.temp }}/data30-mot-private
+      DATA30_WIKISOURCE_PRIVATE_ROOT: ${{ runner.temp }}/data30-wikisource-private
+      DATA30_NATIVE_ARTIFACT_DIRECTORY: ${{ runner.temp }}/data30-native-artifacts
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -60,7 +60,7 @@ jobs:
             2/tests/train-wikisource-native-multisource.test.mjs
 
       - name: Acquire authorized sources and train native BPE MLP and Transformer
-        run: npm --prefix 2 run train:wikisource-native:strict
+        run: npm --prefix 2 run train:wikisource-native
 
       - name: Verify actual MOT consumption and held-out 30/97 evaluation
         run: |
@@ -123,9 +123,9 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: data30-native-bpe-\${{ github.run_id }}
+          name: data30-native-bpe-${{ github.run_id }}
           path: |
-            \${{ runner.temp }}/data30-native-artifacts/
+            ${{ runner.temp }}/data30-native-artifacts/
           if-no-files-found: warn
           retention-days: 30
 

@@ -843,7 +843,8 @@ export class NarrativeNeuralSequenceEngine {
         queryTokenCoverage:(()=>{const available=sequences.reduce((sum,sequence)=>sum+sequence.queryTokensAvailable,0);
           return available?sequences.reduce((sum,sequence)=>sum+sequence.queryTokensRetained,0)/available:1;})(),
         positiveClassWeight,negativeClassWeight,pairwiseRankingPairs:rankingPairs.length,
-        pairwiseRankingInitialLoss,pairwiseRankingFinalLoss,pairwiseRankingMargin:rankingMargin,pairwiseRankingGradientNorm,\n        pairwiseRankingEncoderGradientNorm,pairwiseRankingAcceptedSteps,
+        pairwiseRankingInitialLoss,pairwiseRankingFinalLoss,pairwiseRankingMargin:rankingMargin,pairwiseRankingGradientNorm,
+        pairwiseRankingEncoderGradientNorm,pairwiseRankingAcceptedSteps,
         encoderLearningRate,retrievalLearningRate})});
   }
 

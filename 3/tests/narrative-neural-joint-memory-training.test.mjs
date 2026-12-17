@@ -290,7 +290,7 @@ test("query-wise ranking is invariant to test-label changes and never selects fr
   const config={
     retrieval:{epochs:1,learningRate:0.005,seed:301214,allowSyntheticTestData:true,
       rankingEpochs:4,rankingLearningRate:0.001,
-      rankingLearningRateCandidates:[0.0005,0.001,0.002],
+      rankingLearningRateCandidates:[0.0005,0.001,0.002,0.004],
       unanswerableQueryWeightCandidates:[0.25,0.5,1,2]},
     encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,allowSyntheticTestData:true}
   };
@@ -303,11 +303,11 @@ test("query-wise ranking is invariant to test-label changes and never selects fr
     "El umbral se calibra sin consultar test.");
   assert.equal(second.report.querywiseRanking.selectedUnanswerableQueryWeight,
     first.report.querywiseRanking.selectedUnanswerableQueryWeight);
-  assert.deepEqual(first.report.querywiseRanking.rankingLearningRateCandidates,[0.0005,0.001,0.002]);
-  assert.equal(first.report.querywiseRanking.candidateCount,25);
+  assert.deepEqual(first.report.querywiseRanking.rankingLearningRateCandidates,[0.0005,0.001,0.002,0.004]);
+  assert.equal(first.report.querywiseRanking.candidateCount,33);
   if(first.report.selectedEncoderStrategy==="legacy-baseline")
     assert.equal(first.report.querywiseRanking.selectedRankingLearningRate,null);
-  else assert.ok([0.0005,0.001,0.002].includes(first.report.querywiseRanking.selectedRankingLearningRate));
+  else assert.ok([0.0005,0.001,0.002,0.004].includes(first.report.querywiseRanking.selectedRankingLearningRate));
   assert.equal(second.report.querywiseRanking.selectedRankingLearningRate,
     first.report.querywiseRanking.selectedRankingLearningRate);
   assert.equal(second.report.selectedEncoderStrategy,first.report.selectedEncoderStrategy,

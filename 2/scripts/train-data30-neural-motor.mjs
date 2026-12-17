@@ -312,8 +312,11 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
  const targets=targetCatalog??await loadArea2SourceCorpusTargetCatalog(),source=documents??await loadData30OriginalDocuments({root,targetCatalog:targets});
  const split=rebalanceData30OriginalWritingSplits(source,targets),trainRows=split.filter(x=>x.split==="train"),
   validationRows=split.filter(x=>x.split==="validation"),testRows=split.filter(x=>x.split==="test");
+ // Each project-original record is a complete standalone written work; keep that identity
+ // through the optimizer so narrative held-out checks can compare real train/test work IDs.
  const mapDoc=d=>({text:d.text.normalize("NFC"),language:d.baseLanguage,variant:d.variantTag,split:d.split,
-  documentId:d.documentId,sourceId:DATASET_ID,sourceVersion:"1.0.0",sourceLicense:"project-original-no-third-party",provenanceId:d.sourceId});
+  documentId:d.documentId,sourceWorkId:d.documentId,sourceId:DATASET_ID,sourceVersion:"1.0.0",
+  sourceLicense:"project-original-no-third-party",provenanceId:d.sourceId});
  const train=trainRows.map(mapDoc),validation=validationRows.map(mapDoc),testDocs=testRows.map(mapDoc);
  const validatedExternalTraining=validateData30ExternalTrainingDocuments(externalTrainingDocuments,{tatoebaReceipt});
  const ownedTextHashes=new Set(source.map(item=>item.baseLanguage+"|"+sha256(item.text.normalize("NFC"))));

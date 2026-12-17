@@ -4,6 +4,7 @@
  * Both reports must evaluate the exact same held-out documents. Reports and
  * model artifacts remain private; stdout contains aggregate deltas only.
  */
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -37,6 +38,41 @@ function validateMetricGroups(model,label) {
   }
   return { model, languages, variants };
 }
+const NATIVE_PROFILE_MODEL_KEYS = Object.freeze([
+  "embeddingSize", "hiddenSize", "contextLength", "epochs",
+  "maxSamples", "perDocumentLimit", "perLocaleSampleLimit", "perLanguageSampleLimit"
+]);
+function validateTrainingProfile(profile,label) {
+  if (profile === undefined || profile === null) return null;
+  if (!obj(profile) || typeof profile.experimentId !== "string" ||
+      !/^[a-z0-9][a-z0-9._-]{0,47}$/iu.test(profile.experimentId) || !obj(profile.model)) {
+    fail(label + " has an invalid native training-profile identity.");
+  }
+  const model = {};
+  for (const key of NATIVE_PROFILE_MODEL_KEYS) {
+    if (!Number.isSafeInteger(profile.model[key]) || profile.model[key] < 1) {
+      fail(label + " has an invalid native training-profile model setting: " + key);
+    }
+    model[key] = profile.model[key];
+  }
+  if (Object.keys(profile.model).length !== NATIVE_PROFILE_MODEL_KEYS.length ||
+      !finitePositive(profile.mlpLearningRate) ||
+      !finitePositive(profile.transformerLearningRate)) {
+    fail(label + " has incomplete native optimizer settings.");
+  }
+  const canonical = {
+    experimentId: profile.experimentId,
+    model,
+    mlpLearningRate: profile.mlpLearningRate,
+    transformerLearningRate: profile.transformerLearningRate
+  };
+  const fingerprint = createHash("sha256").update(JSON.stringify(canonical),"utf8").digest("hex");
+  if (profile.profileFingerprint !== fingerprint) {
+    fail(label + " training-profile fingerprint does not match its effective configuration.");
+  }
+  return { ...canonical, profileFingerprint: fingerprint };
+}
+
 function validateReport(envelope,label) {
   const report = obj(envelope?.data30NativeSubwordPairedRun)
     ? envelope.data30NativeSubwordPairedRun : envelope;
@@ -130,6 +166,7 @@ function validateReport(envelope,label) {
       }
     }
   }
+  const trainingProfile = validateTrainingProfile(report.trainingProfile,label);
   const identity = report.evaluationIdentity;
   if (!obj(identity) || !/^[a-f0-9]{64}$/u.test(identity.testSplitFingerprint ?? "") ||
       identity.method !== "sha256 of sorted held-out document IDs, exact locale tags and normalized text hashes" ||
@@ -156,7 +193,7 @@ function validateReport(envelope,label) {
     }, label + " MLP");
   }
   return { identity, model, languages: transformer.languages, variants: transformer.variants,
-    transformer, mlp, report,
+    transformer, mlp, report, trainingProfile,
     optimizerConsumption: report.optimizerConsumption ?? null,
     externalSources: report.externalTrainingData?.sources ?? [] };
 }
@@ -166,6 +203,13 @@ export function compareData30NeuralRuns(baseline,candidate) {
   if (a.identity.testSplitFingerprint !== b.identity.testSplitFingerprint ||
       a.identity.testDocuments !== b.identity.testDocuments) {
     fail("held-out test split differs; paired comparison is not valid.");
+  }
+  if (Boolean(a.trainingProfile) !== Boolean(b.trainingProfile)) {
+    fail("both runs must include an effective native training-profile fingerprint.");
+  }
+  if (a.trainingProfile &&
+      a.trainingProfile.profileFingerprint !== b.trainingProfile.profileFingerprint) {
+    fail("native training profiles differ; sample budgets, epochs, rates or architecture settings are not paired.");
   }
   if (a.model.architecture !== b.model.architecture) fail("Transformer architectures differ.");
   if (a.languages.some((key,index)=>key!==b.languages[index])) fail("language evaluation keys differ.");
@@ -261,6 +305,9 @@ export function compareData30NeuralRuns(baseline,candidate) {
     architecture:a.model.architecture,
     byModel,
     trainingComparison:{baselineStatus:a.report.status,candidateStatus:b.report.status,
+      baselineTrainingProfileFingerprint:a.trainingProfile?.profileFingerprint ?? null,
+      candidateTrainingProfileFingerprint:b.trainingProfile?.profileFingerprint ?? null,
+      sameTrainingProfile:a.trainingProfile ? true : null,
       candidateExternalTrainingDocuments:candidateReport.externalTrainingData?.documents??0,
       candidateExternalSources:candidateReport.trainingPolicy?.externalSourcesUsed??[],
       candidateExternalSamplesConsumed:{

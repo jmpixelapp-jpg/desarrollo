@@ -20,7 +20,7 @@ Aunque los módulos BPE ya permitían recibir `encodedDocuments`, el runner no p
 2. MLP y Transformer reciben exactamente el mismo `encodedTrain`.
 3. Las dos evaluaciones globales y las cuatro evaluaciones agrupadas (idioma y variante para MLP y Transformer) reciben el mismo `encodedOwnedTest`.
 4. Cada registro codificado incluye una huella SHA-256 de la versión de formato, vocabulario, merges y mapa de decodificación; `resolveEncodedDocuments` rechaza un caché de otro vocabulario incluso cuando comparte la misma versión de formato. Además, antes de reutilizarlo compara para cada documento texto, idioma, variante, partición, ID de documento, fuente, versión, licencia, SHA-256, procedencia y límite de muestras; rechaza IDs fuera del vocabulario y longitudes de token que no concilien con los bytes UTF-8 del texto.
-5. `encodeDocuments` crea un codificador BPE reutilizable por partición. El mapa vocabulario→ID y el `TextEncoder` UTF-8 de longitudes de tokens se construyen una vez por pasada, no una vez por documento. La ruta de byte fallback del tokenizador también reutiliza un `TextEncoder` de módulo, en vez de crear uno por cada carácter fuera del vocabulario.
+5. `encodeDocuments` crea un codificador BPE reutilizable por partición. El mapa vocabulario→ID y el `TextEncoder` UTF-8 de longitudes de tokens se construyen una vez por pasada, no una vez por documento. La ruta de byte fallback del tokenizador también reutiliza un `TextEncoder` de módulo, en vez de crear uno por cada carácter fuera del vocabulario. El codificador aplica las reglas con una cola de prioridad por rango y posición: cada merge actualiza solo los dos pares adyacentes afectados, en lugar de volver a recorrer toda la secuencia por cada regla. Una prueba de equivalencia compara el resultado exacto contra el algoritmo secuencial anterior con más de 100 merges y textos multiescritura.
 6. Se conservó la API pública `encodeMultilingualSubwordText`; ahora delega en el nuevo codificador reutilizable, y las pruebas comparan ambas salidas en escrituras distintas y fallback UTF-8.
 7. Se amplían las pruebas para comprobar que el runner utiliza una sola codificación por partición y que los modelos no aceptan cachés de otro tokenizador.
 
@@ -44,7 +44,7 @@ Se añadió una prueba sintética determinista con 30 idiomas y 97 variantes que
 
 ## Impacto operativo
 
-Antes del cambio, el recorrido del runner podía codificar el conjunto de entrenamiento dos veces (una por optimizador) y el holdout seis veces (evaluación global, grupos por idioma y grupos por variante, repetidos para dos modelos). El recorrido ahora realiza una codificación por partición y comparte sus IDs: ocho recorridos de codificación pasan a dos, sin contar diferencias en tamaño entre train y test.
+Antes del cambio, el recorrido del runner podía codificar el conjunto de entrenamiento dos veces (una por optimizador) y el holdout seis veces (evaluación global, grupos por idioma y grupos por variante, repetidos para dos modelos). El recorrido ahora realiza una codificación por partición y comparte sus IDs: ocho recorridos de codificación pasan a dos, sin contar diferencias en tamaño entre train y test. Dentro de cada texto, la aplicación de merges deja de hacer un escaneo completo por cada regla: la cola de prioridad inserta inicialmente los pares adyacentes y vuelve a insertar solo las dos vecindades modificadas tras cada merge. Esto reduce estructuralmente el trabajo repetido del algoritmo de aplicación BPE; no se atribuye un porcentaje de aceleración sin benchmark cronometrado.
 
 Esta es una reducción estructural de trabajo repetido de tokenización y asignaciones de codificadores UTF-8, no una medición de aceleración en tiempo de pared. No se publica un porcentaje de mejora de velocidad porque no se ha ejecutado un benchmark controlado en un runner con el corpus público completo.
 
@@ -52,7 +52,7 @@ Esta es una reducción estructural de trabajo repetido de tokenización y asigna
 
 - El caché contiene IDs BPE y longitudes UTF-8 derivados del texto original; no cambia el texto fuente ni la procedencia.
 - MLP y Transformer conservan sus configuraciones, semillas, muestreo, objetivos y política de checkpoints.
-- Las pruebas previas de equivalencia del módulo comparan entrenamiento con y sin caché y exigen igualdad de métricas y parámetros.
+- Las pruebas de equivalencia comparan entrenamiento con y sin caché y exigen igualdad de métricas y parámetros; también comparan la nueva cola BPE con el algoritmo secuencial de referencia token por token.
 - Las regresiones verifican que el caché no se pueda aplicar silenciosamente a otro tokenizador, otra procedencia/licencia/versión de origen, IDs inválidos o longitudes UTF-8 incoherentes.
 - Las evaluaciones siguen utilizando exclusivamente la partición propia `test`; ninguna fuente externa entra en held-out.
 

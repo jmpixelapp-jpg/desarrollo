@@ -460,7 +460,7 @@ const memoryTrainingWorstCaseOperations=memorySelectedPairExamples*memoryTrainin
   memoryTrainingEpochs*(memoryForwardMacsPerToken+memoryBackwardMacsPerToken)+3*memoryForwardMacsPerToken)+
   memorySelectedPairExamples*memoryTrainingBpttTokens*selected.config.hiddenSize*2*memoryTrainingEpochs+
   memorySelectedPairExamples*selected.config.hiddenSize*(3*memoryTrainingConfig.rankingEpochs+2)*
-    memoryTrainingConfig.unanswerableQueryWeightCandidates.length;
+    memoryTrainingConfig.unanswerableQueryWeightCandidates.length*2;
 if(memoryTrainingWorstCaseOperations>memoryOperationsPerCandidate){
   throw new Error("COMPRENSION30_MEMORY_BUDGET_PREFLIGHT_FAILED: la cota superior del subconjunto excede el presupuesto restante; no se inicia BPTT.");
 }
@@ -491,7 +491,11 @@ if(memoryTrainRecords.length>=2&&memoryTrainingPositiveQueries>0&&
         throw new Error("COMPRENSION30_MEMORY_PREFLIGHT_UNDERESTIMATED: el coste BPTT medido no es válido o excede la cota superior o el presupuesto disponible; el candidato se descarta.");
       }
       if(trainedCandidate.report.status!=="joint-retrieval-to-encoder-bptt-completed"||
-         trainedCandidate.report.initialEncoderModelVersion===trainedCandidate.report.updatedEncoderModelVersion||
+         !["baseline","adapted"].includes(trainedCandidate.report.selectedEncoderStrategy)||
+         (trainedCandidate.report.selectedEncoderStrategy==="baseline"&&
+          trainedCandidate.report.initialEncoderModelVersion!==trainedCandidate.report.updatedEncoderModelVersion)||
+         (trainedCandidate.report.selectedEncoderStrategy==="adapted"&&
+          trainedCandidate.report.initialEncoderModelVersion===trainedCandidate.report.updatedEncoderModelVersion)||
          memoryUpdate.sequences!==selectedMemoryTrainingRecords.length||
          memoryUpdate.supervisedStates!==memorySelectedPairExamples||
          memoryUpdate.bpttTokens!==memoryTrainingBpttTokens||
@@ -908,6 +912,7 @@ const report={
     strategy:"isolated-memory-encoder-clone-single-train-derived-candidate-v2",
     candidateBaseEncoderModelVersion:primaryEncoderModelVersionBeforeMemoryTraining,
     selectedMemoryEncoderModelVersion:memoryTraining?.encoder.encoderModelVersion??null,
+    selectedEncoderStrategy:memoryTraining?.report.selectedEncoderStrategy??null,
     primaryEncoderModelVersionAfterMemoryTraining:engine.encoderModelVersion,
     primaryClassificationHeadsCompatible:engine.classificationHeadsCompatible,
     primaryEncoderPreserved:primaryClassificationHeadsCompatibleBeforeMemoryTraining&&

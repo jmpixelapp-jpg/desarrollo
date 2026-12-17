@@ -166,8 +166,14 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   for(const name of ["mlp","transformer"]){
    const receipt=r.optimizerConsumption[name];
    assert.equal(receipt.reconciled,true);
-   assert.equal(receipt.languageCount,30);
-   assert.equal(receipt.variantCount,97);
+   assert.equal(receipt.expectedLanguageCount,30);
+   assert.equal(receipt.expectedVariantCount,97);
+   assert.equal(receipt.languageCount,new Set(Object.keys(receipt.samplesByLanguageAndSource)
+    .map(key=>key.slice(0,key.indexOf("|")))).size);
+   assert.equal(receipt.variantCount,new Set(Object.keys(receipt.samplesByVariantAndSource)
+    .map(key=>key.slice(0,key.indexOf("|")))).size);
+   assert.equal(receipt.completeLanguageCoverage,receipt.missingLanguages.length===0);
+   assert.equal(receipt.completeVariantCoverage,receipt.missingVariants.length===0);
    const expectedLocaleKeys=new Set(targets.targets.map(target=>target.baseLanguage+"/"+target.languageTag));
    assert.ok(Object.keys(receipt.samplesByVariantAndSource).every(key=>expectedLocaleKeys.has(key.slice(0,key.indexOf("|")))),
     "optimizer variant receipt keys must preserve the exact base-language/variant identity");

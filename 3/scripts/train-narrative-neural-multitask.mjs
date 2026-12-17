@@ -213,9 +213,11 @@ const contextSamplingExperimentEligible=continuityExamplesWithPrior>0;
 // scales, seed, learning rate, split and 1-vs-3 epoch comparison fixed. This is a
 // controlled rollback of the regressive representation change, not a new claim
 // of capability. Select on calibration only and evaluate the untouched test once.
+// Calibration-only conservative reweighting for heads whose positive precision had little margin above the 1.5x prevalence floor.
+// No test metrics enter this choice; preserve seed, split, architecture, token window and three-epoch training depth.
 const classLossWeightExponentByTask=Object.freeze({
-  character:0.35,memory:0.5,event:0.35,dialogue:0.5,
-  reference:0.35,temporal:0.35,causal:0.7,coherence:0.7
+  character:0.35,memory:0.5,event:0.25,dialogue:0.5,
+  reference:0.2,temporal:0.25,causal:0.5,coherence:0.7
 });
 // Run 4636 found no measurable calibration benefit from changing the context
 // sampler. Use a single-profile control so the compute budget can fund four
@@ -223,7 +225,7 @@ const classLossWeightExponentByTask=Object.freeze({
 const candidateContextSamplingProfiles=[
   {name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"}
 ];
-const candidateEpochs=[1,3];
+const candidateEpochs=[3];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   trainingExamples:trainingForModel.length,

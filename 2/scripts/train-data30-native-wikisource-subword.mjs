@@ -398,16 +398,37 @@ export function createData30SourceAcquisitionReceipt(feed) {
   invariant(feed && typeof feed === "object", "el resultado de adquisición es obligatorio.");
   invariant(Array.isArray(feed.documents), "los documentos de adquisición deben ser una lista.");
   const admitted = feed.report !== null && feed.report !== undefined;
+  let preparedDocuments = 0;
+  const admittedDocuments = admitted ? feed.documents.length : 0;
   if (admitted) {
     invariant(feed.documents.length > 0, "una fuente admitida debe aportar documentos.");
-    if (Number.isSafeInteger(feed.report.admittedDocuments)) {
-      invariant(feed.report.admittedDocuments === feed.documents.length,
-        "el conteo de documentos admitidos del informe no concilia con el feed entregado.");
+    const reportedCounts = [
+      feed.report.preparedDocuments,
+      feed.report.trainingDocumentsPrepared
+    ].filter(value => value !== undefined);
+    for (const count of reportedCounts) {
+      invariant(Number.isSafeInteger(count) && count >= 0,
+        "el conteo preparado del informe debe ser un entero no negativo.");
     }
-    if (Number.isSafeInteger(feed.report.preparedDocuments) &&
-        Number.isSafeInteger(feed.report.admittedDocuments)) {
-      invariant(feed.report.preparedDocuments >= feed.report.admittedDocuments,
-        "el conteo admitido no puede superar los documentos preparados.");
+    if (reportedCounts.length > 1) {
+      invariant(reportedCounts.every(count => count === reportedCounts[0]),
+        "los campos de documentos preparados del informe no concilian.");
+    }
+    preparedDocuments = reportedCounts[0] ?? feed.documents.length;
+    invariant(preparedDocuments >= admittedDocuments,
+      "el conteo admitido no puede superar los documentos preparados.");
+    if (feed.report.admittedDocuments !== undefined) {
+      invariant(Number.isSafeInteger(feed.report.admittedDocuments) &&
+        feed.report.admittedDocuments === admittedDocuments,
+      "el conteo de documentos admitidos del informe no concilia con el feed entregado.");
+    }
+    if (feed.report.trainingDocumentsPreparedByLanguage !== undefined) {
+      const counts = feed.report.trainingDocumentsPreparedByLanguage;
+      invariant(counts && typeof counts === "object" && !Array.isArray(counts) &&
+        Object.values(counts).length > 0 &&
+        Object.values(counts).every(count => Number.isSafeInteger(count) && count > 0) &&
+        Object.values(counts).reduce((sum, count) => sum + count, 0) === preparedDocuments,
+      "los subtotales IndicCorpV2 por idioma no concilian con los documentos preparados.");
     }
     invariant(feed.warning === null || feed.warning === undefined,
       "una fuente admitida no puede conservar una advertencia de omisión.");
@@ -418,7 +439,8 @@ export function createData30SourceAcquisitionReceipt(feed) {
   }
   return Object.freeze({
     status: admitted ? "admitted-for-training" : "skipped-after-warning",
-    preparedDocuments: feed.documents.length,
+    preparedDocuments,
+    admittedDocuments,
     warning: feed.warning ?? null
   });
 }

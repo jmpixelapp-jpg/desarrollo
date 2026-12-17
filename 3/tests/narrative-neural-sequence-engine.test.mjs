@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
+import { correctClassWeightedProbabilities, selectNarrativeNeuralRecallAwareThreshold, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
 
 function example(id,task,label,split="train",workId=id){
   return {id,task,text:"La narración ordena personajes y acontecimientos: "+task+" "+label,
@@ -48,6 +48,42 @@ const holdout=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
   example("test-"+task+"-a",task,"class-a","test","holdout-work-a"),
   example("test-"+task+"-b",task,"class-b","test","holdout-work-b")
 ]);
+
+test("selects the best balanced-accuracy threshold with positive F2 as a tie-breaker", () => {
+  const threshold = selectNarrativeNeuralRecallAwareThreshold([
+    { probability: 0.90, positive: false },
+    { probability: 0.80, positive: false },
+    { probability: 0.70, positive: false },
+    { probability: 0.60, positive: true },
+    { probability: 0.55, positive: true },
+    { probability: 0.40, positive: true },
+    { probability: 0.30, positive: true },
+    { probability: 0.20, positive: false },
+    { probability: 0.10, positive: false },
+    { probability: 0.05, positive: false }
+  ]);
+  assert.equal(threshold, 0.30);
+});
+
+test("balanced accuracy outranks a larger positive F2 when the objectives conflict", () => {
+  const threshold = selectNarrativeNeuralRecallAwareThreshold([
+    { probability: 0.97, positive: true },
+    { probability: 0.08, positive: true },
+    { probability: 0.68, positive: true },
+    { probability: 0.11, positive: true },
+    { probability: 0.78, positive: false },
+    { probability: 0.24, positive: false },
+    { probability: 0.03, positive: false },
+    { probability: 0.05, positive: false },
+    { probability: 0.33, positive: false },
+    { probability: 0.60, positive: false },
+    { probability: 0.57, positive: false },
+    { probability: 0.26, positive: false },
+    { probability: 0.09, positive: false },
+    { probability: 0.01, positive: false }
+  ]);
+  assert.equal(threshold, 0.68);
+});
 
 test("undoes weighted-cross-entropy class-prior bias at inference", () => {
   const probabilities=correctClassWeightedProbabilities(

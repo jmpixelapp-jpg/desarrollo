@@ -42,7 +42,7 @@ const training=examples.filter(x=>x.provenance.split==="train");
 const calibration=examples.filter(x=>x.provenance.split==="calibration");
 const evaluation=examples.filter(x=>x.provenance.split==="test");
 const tasks=["character","memory","event","dialogue","reference","temporal","causal","coherence"];
-const weakEvidenceAugmentation=augmentTrainingExamplesWithWeakEvidenceWindows(training,{windowChars:480,stride:240,maxWindowsPerExample:2,signalDetector:hasNarrativeWeakSignal});
+const weakEvidenceAugmentation=augmentTrainingExamplesWithWeakEvidenceWindows(training,{windowChars:160,stride:80,maxWindowsPerExample:2,signalDetector:hasNarrativeWeakSignal});
 const trainingForModel=weakEvidenceAugmentation.examples;
 const sumCounts = counts => Object.values(counts).reduce((sum,count)=>sum+count,0);
 if (trainingForModel.length !== training.length + weakEvidenceAugmentation.addedExamples) {
@@ -247,14 +247,13 @@ const memoryDataset=buildNarrativeNeuralWeakMemoryRetrievalRecords(projectExampl
   allowProjectOriginalWeakLabels:true
 });
 const memoryTrainRecords=memoryDataset.records.filter(record=>record.split==="train");
-const memoryTrainingPositiveQueries=memoryTrainRecords.filter(record=>record.answerable).length;
-const memoryTrainingUnanswerableQueries=memoryTrainRecords.filter(record=>!record.answerable).length;
+const memoryTrainingPositiveQueries=memoryTrainRecords.filter(record=>record.answerable).length;const memoryTrainingUnanswerableQueries=memoryTrainRecords.filter(record=>!record.answerable).length;
 const memoryTrainingPairExamples=memoryTrainRecords.reduce((sum,record)=>sum+record.fragments.length,0);
 const memoryTrainingConfig=Object.freeze({
   epochs:8,retrievalLearningRate:0.005,encoderLearningRate:0.0003,gradientClipNorm:5,bpttTokens:256,seed:301214,
   labelSource:"project-original-weak-lexical-anchor",
   queryUnit:"ordered-paragraph-or-dialogue-turn",
-  thresholdCalibration:"query-level-positive-f2-negative-f1",
+  thresholdCalibration:"query-level-balanced-accuracy-positive-f2-tiebreak-neutral-0.5-fallback",
   candidatePolicy:"positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant",
   trainingSplitOnly:true,
   calibrationUsedOnlyForThreshold:true,testUsedForGradientUpdates:false
@@ -313,6 +312,18 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
   trainingPairExamples:memoryTrainingPairExamples,
   trainingConfig:memoryTrainingConfig,
   labelQuality:"weak-label",goldEvaluation:false,productionEligible:false
+});
+if(!engine.classificationHeadsCompatible){
+  throw new Error("El checkpoint de clasificación debe conservar cabezas compatibles con su codificador.");
+}
+if(memoryTraining&&memoryTraining.encoder.classificationHeadsCompatible!==false){
+  throw new Error("La adaptación de memoria debe invalidar explícitamente las cabezas ligadas al codificador anterior.");
+}
+const classificationHeadLifecycle=Object.freeze({
+  classifierArtifactCompatible:engine.classificationHeadsCompatible,
+  memoryAdaptedEncoderHeadsCompatible:memoryTraining?memoryTraining.encoder.classificationHeadsCompatible:null,
+  classifierUsesMemoryAdaptedEncoder:false,
+  policy:"separate-classification-and-memory-artifacts; never pair stale classifier heads with the adapted memory encoder"
 });
 const model=engine.exportArtifact();
 // Reconcile source-level train labels with the labels actually consumed by the
@@ -485,7 +496,7 @@ const report={
   calibrationAccuracyWeakLabels:preThresholdCalibrationMetrics.accuracy,
   calibrationByTaskWeakLabels:preThresholdCalibrationMetrics.byTask,
   calibrationByTaskLanguageVariantWeakLabels:preThresholdCalibrationMetrics.byTaskLanguageVariant,
-  decisionThresholdCalibration:{method:"per-task calibration-only recall-aware F2; macro-F1 and balanced accuracy safeguards; ties prefer recall",positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",
+  decisionThresholdCalibration:{method:"calibration-only balanced accuracy among thresholds with positive precision lift over weighted prevalence and above chance; positive F2, macro F1 and precision tie-breakers; otherwise neutral 0.5",positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",
     thresholds:model.decisionThresholds,fitAccuracyWeakLabels:thresholdFitCalibrationMetrics.accuracy,
     fitByTaskWeakLabels:thresholdFitCalibrationMetrics.byTask,fitMetricsAreInSample:true},
   testMetricsReviewedForEngineeringDiagnostics:true,
@@ -497,8 +508,7 @@ const report={
   trainingCoverage:{languages:trainingLanguages.size,targetLanguages:targetLanguages.length,variants:trainingVariants.size,targetVariants:targetVariantTags.length,coveragePercent:trainingVariants.size/targetVariantTags.length*100,missingVariantTags:missingTrainingVariants,variantTags:[...trainingVariants].sort()},
   calibrationCoverage:{languages:calibrationLanguages.size,variants:calibrationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:calibrationVariants.size/targetVariantTags.length*100},
   evaluationCoverage:{languages:evaluationLanguages.size,variants:evaluationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:evaluationVariants.size/targetVariantTags.length*100},
-  modelCalibrationCoverage:{languages:modelCalibrationLanguages.size,variants:modelCalibrationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:modelCalibrationVariants.size/targetVariantTags.length*100},
-  modelEvaluationCoverage:{languages:modelEvaluationLanguages.size,variants:modelEvaluationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:modelEvaluationVariants.size/targetVariantTags.length*100},
+  modelCalibrationCoverage:{languages:modelCalibrationLanguages.size,variants:modelCalibrationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:modelCalibrationVariants.size/targetVariantTags.length*100},  modelEvaluationCoverage:{languages:modelEvaluationLanguages.size,variants:modelEvaluationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:modelEvaluationVariants.size/targetVariantTags.length*100},
   evaluationScope:"accuracy is scored only on exact language/variant pairs present in the training checkpoint; other variants are not scored",
   untrainedVariantAbstention:{unsupportedVariantTags:unsupportedEvaluationPairs.length,evaluationExamples:evaluationUnsupported.length,pairs:unsupportedEvaluationPairs,policy:"selectNarrativeNeuralSequenceEngineForDocument returns undefined; inference abstains"},
   optimizer:{algorithm:"online-sgd-global-l2-gradient-clipping-v1",
@@ -512,6 +522,7 @@ const report={
   continuityExamplesWithPrior,
   continuityUnit:"ordered-paragraph-or-dialogue-turn-within-one-original-document",
   memoryRetrieval:memoryTrainingReport,
+  classificationHeadLifecycle,
   contextSamplingAblationProtocol:{
     status:candidates.length>1?"compared":contextSamplingExperimentEligible?"not-applicable-no-prior-context-truncation":"not-applicable-no-prior-context",
     parameter:"priorContextSamplingStrategy",

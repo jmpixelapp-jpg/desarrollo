@@ -5,6 +5,7 @@ import {
   NARRATIVE_NEURAL_SEQUENCE_TASKS
 } from "../dist/narrative-neural-stateful-sequence-engine.js";
 import { trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory, NarrativeNeuralJointMemoryRetriever } from "../dist/narrative-neural-stateful-sequence-engine.js";
+import { selectNarrativeNeuralMemoryAbstentionThreshold } from "../dist/narrative-neural-joint-memory-training.js";
 
 function baseEncoder(){
   const examples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap((task,taskIndex)=>
@@ -346,4 +347,40 @@ test("joint memory training rejects future fragments, duplicate candidates and u
     retrieval:{epochs:2,allowSyntheticTestData:true},
     encoder:{bpttTokens:256,allowSyntheticTestData:true}
   }),/pareja exacta idioma\/variante/u);
+});
+
+
+test("memory abstention threshold maximizes balanced query-level recall before positive F2",()=>{
+  const rows=[
+    {probability:0.95,answer:true},
+    {probability:0.80,answer:true},
+    {probability:0.45,answer:true},
+    {probability:0.25,answer:true},
+    {probability:0.75,answer:false},
+    {probability:0.60,answer:false},
+    {probability:0.55,answer:false},
+    {probability:0.10,answer:false}
+  ];
+  // Threshold 0.80 yields 50% answerable recall and 100% no-answer recall.
+  // Lower thresholds improve positive recall but damage abstention more.
+  assert.equal(selectNarrativeNeuralMemoryAbstentionThreshold(rows),0.8);
+});
+
+test("memory abstention calibration uses a neutral fallback without both query classes",()=>{
+  assert.equal(selectNarrativeNeuralMemoryAbstentionThreshold([]),0.5);
+  assert.equal(selectNarrativeNeuralMemoryAbstentionThreshold([
+    {probability:0.9,answer:true},{probability:0.2,answer:true}
+  ]),0.5);
+  assert.equal(selectNarrativeNeuralMemoryAbstentionThreshold([
+    {probability:0.9,answer:false},{probability:0.2,answer:false}
+  ]),0.5);
+});
+
+test("memory abstention calibration rejects malformed probabilities and labels",()=>{
+  assert.throws(()=>selectNarrativeNeuralMemoryAbstentionThreshold([
+    {probability:1.1,answer:true},{probability:0.2,answer:false}
+  ]),/puntuaciones de calibración/u);
+  assert.throws(()=>selectNarrativeNeuralMemoryAbstentionThreshold([
+    {probability:0.8,answer:"yes"},{probability:0.2,answer:false}
+  ]),/puntuaciones de calibración/u);
 });

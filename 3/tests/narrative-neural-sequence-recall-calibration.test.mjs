@@ -28,6 +28,16 @@ test("one-class calibration keeps the neutral threshold",()=>{
   ]),0.5);
 });
 
+test("does not treat all-positive prevalence matching as positive discrimination",()=>{
+  const rows=[
+    {probability:0.1,positive:true},
+    {probability:0.2,positive:true},
+    {probability:0.8,positive:false},
+    {probability:0.9,positive:false}
+  ];
+  assert.equal(selectNarrativeNeuralRecallAwareThreshold(rows),0.5);
+});
+
 test("invalid calibration scores and empty inputs are rejected",()=>{
   assert.throws(()=>selectNarrativeNeuralRecallAwareThreshold([]),/vacía/u);
   assert.throws(()=>selectNarrativeNeuralRecallAwareThreshold([
@@ -50,7 +60,7 @@ test("searches observed low-probability boundaries when rare positives are genui
 });
 
 
-test("prior-adjusted F2 corrects positive-enriched calibration toward DATA-77 prevalence",()=>{
+test("prior-adjusted calibration preserves the recall-first F2 optimum on enriched positives",()=>{
   const rows=[
     {probability:0.9,positive:true},{probability:0.65,positive:true},
     {probability:0.45,positive:true},{probability:0.3,positive:true},
@@ -66,7 +76,10 @@ test("prior-adjusted F2 corrects positive-enriched calibration toward DATA-77 pr
   const adjusted=selectNarrativeNeuralRecallAwareThreshold(weighted);
   assert.ok(adjusted>=unweighted,
     "La corrección de prevalencia no debe bajar el umbral cuando los positivos están sobrerrepresentados.");
-  assert.ok(adjusted>=0.6);
+  // With F2 as the primary objective, prior weights affect weighted counts but
+  // must not reintroduce the old blended-score preference for high thresholds.
+  assert.equal(unweighted,0.3);
+  assert.equal(adjusted,0.3);
 });
 
 test("rejects invalid importance weights during threshold calibration",()=>{

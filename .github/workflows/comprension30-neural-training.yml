@@ -125,7 +125,12 @@ jobs:
               report.decisionThresholdCalibration?.priorReference !== "pre-rebalance-development-and-validation; test-excluded" ||
               !Number.isSafeInteger(report.decisionThresholdCalibration?.priorReferenceExamples) || report.decisionThresholdCalibration.priorReferenceExamples <= 0 ||
               !expectedPrecisionLiftFloors.includes(report.decisionThresholdCalibration?.selectedPrecisionLiftFloor) ||
-              !report.memoryRetrieval ||\n              report.memoryRetrieval.status !== (report.memoryRetrieval.calibrationGate?.passed === true\n                ? "joint-retrieval-to-encoder-bptt-completed"\n                : "joint-retrieval-to-encoder-bptt-rejected-calibration-non-regression") ||\n              typeof report.memoryRetrieval.calibrationGate?.passed !== "boolean" ||\n              !Array.isArray(report.memoryRetrieval.calibrationGate?.failures) ||
+              !report.memoryRetrieval ||
+              report.memoryRetrieval.status !== (report.memoryRetrieval.calibrationGate?.passed === true
+                ? "joint-retrieval-to-encoder-bptt-completed"
+                : "joint-retrieval-to-encoder-bptt-rejected-calibration-non-regression") ||
+              typeof report.memoryRetrieval.calibrationGate?.passed !== "boolean" ||
+              !Array.isArray(report.memoryRetrieval.calibrationGate?.failures) ||
               report.memoryRetrieval.runtimeArtifactCompatibility !== true ||
               report.memoryRetrieval.labelQuality !== "weak-label" ||
               report.memoryRetrieval.calibrationGate?.selectionSplit !== "calibration-only" ||

@@ -244,6 +244,14 @@ test("native runner encodes each DATA-30 partition once and shares the tokenizer
   assert.ok(runner.includes("const encodedOwnedTest = encodeNeuralSubwordDocuments(tokenizer, ownedTest)"));
 });
 
+test("native runner records explicit admitted-or-skipped receipts for every optional external feed", () => {
+  assert.match(runner, /tatoebaCc0: tatoebaAcquisitionReceipt/u);
+  assert.match(runner, /wikimediaWikisource: wikisourceAcquisitionReceipt/u);
+  assert.match(runner, /status: admitted \? "admitted-for-training" : "skipped-after-warning"/u);
+  assert.match(runner, /DATA30_TATOEBA_ACQUISITION_WARNING/u);
+  assert.match(runner, /DATA30_WIKISOURCE_ACQUISITION_WARNING/u);
+});
+
 test("native runner reports per-language and per-variant held-out metrics for both BPE candidates", () => {
   assert.ok(runner.includes("evaluateNeuralSubwordLanguageModelGroups(tokenizer, mlp, ownedTest,"));
   assert.ok(runner.includes("evaluateNeuralSubwordTransformerGroups(tokenizer, transformer, ownedTest,"));

@@ -30,6 +30,7 @@ test("scores exact answers, abstention and paragraph evidence separately", () =>
   evidenceParagraphIds: row.goldEvidenceParagraphIds
  }));
  const perfect = scoreNarrativePredictions(set, predictions);
+ assert.equal(perfect.metricVersion, "narrative-exact-match-evidence-overlap-answerability-v2");
  assert.equal(perfect.questions, 8);
  assert.equal(perfect.evaluationStoryCount, 2);
  assert.equal(perfect.exactMatch, 1);

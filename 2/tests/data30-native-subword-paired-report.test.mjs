@@ -231,7 +231,7 @@ test("native DATA-30 BPE paired report rejects duplicate normalized documents in
         text: input.trainingDocuments[0].text.normalize("NFD")
       });
     }
-  })), /duplicate NFKC/case/whitespace-normalized document text/u);
+  })), /duplicate NFKC\\/case\\/whitespace-normalized document text/u);
 });
 
 test("native DATA-30 BPE paired report rejects NFKC, case and whitespace-equivalent train/test text", () => {

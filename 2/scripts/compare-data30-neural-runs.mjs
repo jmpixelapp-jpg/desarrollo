@@ -267,15 +267,18 @@ export function compareData30NeuralRuns(baseline,candidate) {
       a.identity.testDocuments !== b.identity.testDocuments) {
     fail("held-out test split differs; paired comparison is not valid.");
   }
+  if (Boolean(a.mlp) !== Boolean(b.mlp)) {
+    fail("MLP held-out metrics must be present in both reports or neither.");
+  }
+  if (a.mlp && (!a.trainingProfile || !b.trainingProfile)) {
+    fail("both native BPE runs must include an effective training-profile fingerprint before they can be compared.");
+  }
   if (Boolean(a.trainingProfile) !== Boolean(b.trainingProfile)) {
     fail("both runs must include an effective native training-profile fingerprint.");
   }
   if (a.trainingProfile &&
       a.trainingProfile.profileFingerprint !== b.trainingProfile.profileFingerprint) {
     fail("native training profiles differ; sample budgets, epochs, rates or architecture settings are not paired.");
-  }
-  if (Boolean(a.mlp) !== Boolean(b.mlp)) {
-    fail("MLP held-out metrics must be present in both reports or neither.");
   }
   if (a.model.architecture !== b.model.architecture) fail("Transformer architectures differ.");
   if (a.mlp && a.mlpArchitecture !== b.mlpArchitecture) fail("MLP architectures differ.");

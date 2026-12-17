@@ -200,6 +200,9 @@ const contextSamplingExperimentEligible=continuityExamplesWithPrior>0;
 // while causal collapses at 0.5 (recall 2.6%) and needs its 0.7 weighting.
 // Run 4192 keeps memory at 0.5 and restores only causal to 0.7, with the same
 // partial causal BPTT scale 0.2, seed, architecture, split and DATA-77 lexicon.
+// Run 4210 isolates a minimal event encoder update (0.05): run 4209 set its
+// recurrent scale to zero, freezing the shared encoder for that task. Keep every
+// other parameter, seed, split and evidence window fixed; acceptance decides.
 const classLossWeightExponentByTask=Object.freeze({
   character:0.35,memory:0.5,event:0.35,dialogue:0.5,
   reference:0.35,temporal:0.35,causal:0.7,coherence:0.35
@@ -225,7 +228,7 @@ const configs=candidateContextSamplingProfiles.map((profile,index)=>({
   tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:0.025,
   seed:3012026,gradientClipNorm:1000,classLossWeightExponent:0.5,
   classLossWeightExponentByTask,
-  recurrentGradientScaleByTask:{event:0,causal:0.2},
+  recurrentGradientScaleByTask:{event:0.05,causal:0.2},
   priorContextSamplingStrategy:profile.priorContextSamplingStrategy
 }));
 const candidates=[];let selected;

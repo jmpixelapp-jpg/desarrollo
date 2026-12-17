@@ -296,6 +296,9 @@ export interface NarrativeSupervisionTrainingFeed {
   readonly excludedCalibrationRecordCount: number;
   readonly excludedTestRecordCount: number;
   readonly exampleCount: number;
+  readonly examplesByLanguage: Readonly<Record<string, number>>;
+  readonly examplesByVariant: Readonly<Record<string, number>>;
+  readonly examplesByTask: Readonly<Record<NarrativeSupervisionTask, number>>;
   readonly examples: readonly NarrativeSupervisionTrainingExample[];
 }
 
@@ -314,6 +317,11 @@ export function createNarrativeSupervisionTrainingFeed(
   const calibrationRecords = records.filter(record => record.split === "calibration");
   const testRecords = records.filter(record => record.split === "test");
   const examples: NarrativeSupervisionTrainingExample[] = [];
+  const examplesByLanguage: Record<string, number> = Object.create(null) as Record<string, number>;
+  const examplesByVariant: Record<string, number> = Object.create(null) as Record<string, number>;
+  const examplesByTask = Object.fromEntries(
+    NARRATIVE_SUPERVISION_TASKS.map(task => [task, 0])
+  ) as Record<NarrativeSupervisionTask, number>;
 
   for (const record of trainingRecords) {
     for (const question of record.questions) {
@@ -323,6 +331,9 @@ export function createNarrativeSupervisionTrainingFeed(
           ? Object.freeze({ kind: "contradiction" as const, text: question.expectedAnswer as string })
           : Object.freeze({ kind: "answer" as const, text: question.expectedAnswer as string });
 
+      examplesByLanguage[record.language] = (examplesByLanguage[record.language] ?? 0) + 1;
+      examplesByVariant[record.variantTag] = (examplesByVariant[record.variantTag] ?? 0) + 1;
+      examplesByTask[question.task] += 1;
       examples.push(Object.freeze({
         exampleId: record.storyId + "::" + question.id,
         storyId: record.storyId,
@@ -352,6 +363,9 @@ export function createNarrativeSupervisionTrainingFeed(
     excludedCalibrationRecordCount: calibrationRecords.length,
     excludedTestRecordCount: testRecords.length,
     exampleCount: examples.length,
+    examplesByLanguage: Object.freeze({ ...examplesByLanguage }),
+    examplesByVariant: Object.freeze({ ...examplesByVariant }),
+    examplesByTask: Object.freeze({ ...examplesByTask }),
     examples: Object.freeze(examples)
   });
 }

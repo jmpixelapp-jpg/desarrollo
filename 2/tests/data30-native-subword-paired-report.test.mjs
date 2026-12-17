@@ -109,7 +109,7 @@ test("native DATA-30 BPE paired report rejects unsupported tokenizer settings", 
 test("native DATA-30 BPE paired report rejects changed optimizer seeds or family policy", () => {
   assert.throws(() => createData30NativeSubwordPairedReport(fixture({
     mutate(input) { input.trainingProfile.optimizer.mlpSeed += 1; }
-  })), /unsupported optimizer setting: mlpSeed/u);
+  })), /training profile fingerprint does not match/u);
 });
 
 test("native DATA-30 BPE report distinguishes admitted documents that reached neither optimizer", () => {

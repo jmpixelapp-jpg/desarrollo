@@ -52,7 +52,7 @@ test("DATA-30 BPE quarantines ill-formed UTF-16 without losing valid multilingua
   assert.equal(result.excludedDocuments, 3);
   assert.deepEqual(result.excludedByLanguage, { bn: 1, fa: 1, ur: 1 });
   assert.deepEqual(result.excludedByVariant, { bn: 1, fa: 1, ur: 1 });
-  assert.deepEqual(result.excludedBySource, { "__proto__": 1, "external-a": 1, "external-b": 1 });
+  assert.deepEqual(result.excludedBySource, Object.fromEntries([["__proto__", 1], ["external-a", 1], ["external-b", 1]]));
   assert.equal(Object.hasOwn(result.excludedBySource, "__proto__"), true);
   assert.throws(() => isWellFormedUnicodeText(null), /texto para validar Unicode/u);
 });

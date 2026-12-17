@@ -135,7 +135,7 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.equal(r.evaluationIdentity.testDocuments,r.targetCoverage.test.documents);
   assert.equal(r.sourceData.humanAuthored,false);assert.equal(r.sourceData.thirdPartyContentUsed,false);
   assert.deepEqual(r.tokenizationReuse.encodedDocumentsBySplit,{
-   train:r.targetCoverage.train.documents,validation:r.targetCoverage.validation.documents,test:r.targetCoverage.test.documents});
+   train:r.targetCoverage.train.documents+r.narrativeSupervision.documents,validation:r.targetCoverage.validation.documents,test:r.targetCoverage.test.documents});
   for(const count of Object.values(r.tokenizationReuse.encodedTokensBySplit))assert.ok(count>0);
   assert.equal(r.tokenizationReuse.trainingModelConsumers,2);
   assert.equal(r.tokenizationReuse.evaluationModelConsumers,2);
@@ -144,7 +144,7 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.equal(r.tokenizationReuse.groupEvaluationReusedTestTokens,true);
   assert.equal(r.tokenizationReuse.rawTextPersisted,false);
   assert.deepEqual(r.trainingConfiguration,{epochs:3,maxSamples:2400,perDocumentLimit:20,
-   perLocaleSampleLimit:32,perLanguageSampleLimit:120,balanceSourceFamilies:false,embeddingSize:8,hiddenSize:16,contextLength:4,
+   perLocaleSampleLimit:32,perLanguageSampleLimit:120,balanceSourceFamilies:true,embeddingSize:8,hiddenSize:16,contextLength:4,
    configurationSource:"environment-overrides-with-bounded-validation; explicit trainingOptions take precedence"});
   for(const [name,balance] of Object.entries(r.trainingBalance)){
    assert.equal(balance.baseLanguageCount,30,name+" must expose all base languages");
@@ -184,6 +184,10 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
    assert.equal(Object.values(receipt.samplesByLanguageAndSource).reduce((sum,count)=>sum+count,0),receipt.samples);
   }
   assert.equal(r.trainingPolicy.externalSourcesUsed.length,0);assert.equal(r.trainingPolicy.humanGold,false);assert.equal(r.trainingPolicy.productionEligible,false);
+  assert.equal(r.narrativeSupervision.documents,6);assert.equal(r.narrativeSupervision.humanGold,false);
+  assert.equal(r.narrativeSupervision.evaluationUse,false);assert.equal(r.narrativeSupervision.answerability.insufficient,1);
+  for(const model of [r.models.subwordMlp,r.models.subwordTransformer])assert.ok(model.training.samplesBySource["AREA2-DATA30-NARRATIVE-SUPERVISION"]>0,
+   "narrative QA examples must be consumed by both actual optimizers");
   assert.equal(r.externalTrainingData.enabled,false);
   assert.equal(r.targetCoverage.train.baseLanguageCount,30);assert.equal(r.targetCoverage.train.exactVariantTagCount,97);
   assert.equal(r.targetCoverage.validation.exactVariantTagCount,97);assert.equal(r.targetCoverage.test.exactVariantTagCount,97);

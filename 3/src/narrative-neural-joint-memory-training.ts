@@ -169,9 +169,9 @@ function trainQuerywiseMemoryHead(
         for(let index=0;index<scores.length;index++){
           const probability=exponentials[index]!/denominator;
           deltas[index]=probability-(index===positiveIndex?1:0);
-          deltas[index]+=index===positiveIndex
+          deltas[index]=(deltas[index]??0)+(index===positiveIndex
             ?0.25*(sigmoidStable(scores[index]!)-1)
-            :0.10*sigmoidStable(scores[index]!)/negativeCount;
+            :0.10*sigmoidStable(scores[index]!)/negativeCount);
         }
       }else{
         for(let index=0;index<scores.length;index++)

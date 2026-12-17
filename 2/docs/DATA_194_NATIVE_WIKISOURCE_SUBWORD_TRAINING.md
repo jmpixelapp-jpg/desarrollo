@@ -338,3 +338,16 @@ La prueba de integración MOT usa un fixture sintético hermético con el mismo 
 
 
 El comando específico `train:wikisource-native:mot` resuelve, antes de calcular la huella del perfil y de iniciar adquisiciones, un presupuesto predeterminado de 48.000 muestras, 3 épocas, 64 muestras máximas por documento y límites de 1.600 por locale/idioma. Los valores de entorno definidos explícitamente tienen prioridad. El perfil base `train:wikisource-native` mantiene sus valores conservadores. El fingerprint y directorio de checkpoints corresponden siempre a los valores efectivos, no al nombre del comando.
+
+
+## DATA-197 — cuarentena de UTF-16 mal formado antes del entrenamiento BPE (17-12-2026)
+
+La tanda BPE multifuente incorpora una validación de Unicode escalar antes de ajustar el tokenizador y antes de entregar documentos a MLP/Transformer. Un registro con surrogate UTF-16 aislado no puede representarse fielmente mediante UTF-8; el filtro lo aparta únicamente del feed BPE, conserva el corpus original intacto y publica solo conteos agregados por idioma, variante y fuente. No publica texto ni IDs.
+
+- Implementación: `scripts/multilingual-subword-tokenizer.mjs` (`isWellFormedUnicodeText`, `filterWellFormedUnicodeDocuments`).
+- Integración: `scripts/train-neural-character-language-model.mjs` aplica el filtro tanto al muestreo del tokenizador como al feed de optimización BPE.
+- Seguridad de cobertura: después del filtro siguen vigentes las comprobaciones de presencia de los 30 idiomas y 97 variantes; si falta un tag, la ejecución falla y no certifica cobertura.
+- Regresión: `tests/multilingual-subword-tokenizer.test.mjs` cubre surrogate alto/ bajo aislado, pares suplementarios válidos y contabilidad agregada.
+- Propuesta: [PR #938](https://github.com/jmpixelapp-jpg/desarrollo/pull/938).
+
+**Validación pendiente:** el workflow DATA-30 #50099629469 fue iniciado sobre el commit intermedio `2b583700` mientras se terminaba de ajustar el fixture unitario; no es la validación del HEAD final de la PR. Se requiere CI verde sobre el HEAD final y un nuevo recibo de entrenamiento BPE multifuente que confirme consumo real, muestras por fuente/idioma y evaluación held-out. Esta corrección es una defensa de integridad plausible frente al fallo de reconstrucción UTF-8 observado; todavía no se atribuye causalidad definitiva al registro fallido ni se declara resuelto el entrenamiento.

@@ -51,6 +51,8 @@ test("hydrates a serialized DATA-30 Transformer and produces scored held-out pre
   assert.equal(result.report.overall.examples, 1);
   assert.equal(result.report.overall.evidenceEvaluatedExamples, 0);
   assert.equal(result.report.overall.evidenceF1, null);
+  assert.equal(result.contextFit.overall.admitted, 1);
+  assert.equal(result.contextFit.overall.overflowed, 0);
 });
 
 test("rejects a held-out source work declared in the training manifest", () => {
@@ -72,6 +74,22 @@ test("rejects story prompts that exceed the model context instead of silently tr
   benchmark.records[0].storyText = "Relato muy extenso. ".repeat(200);
   assert.throws(() => runData30NarrativeInference({ tokenizer, model: hydrated, benchmark }),
     /exceeds model context/u);
+});
+
+test("scores context overflow as explicit abstention without truncating the story", () => {
+  const { tokenizer, hydrated, benchmark } = fixture();
+  benchmark.records[0].storyText = "Relato muy extenso. ".repeat(200);
+  const result = runData30NarrativeInference({ tokenizer, model: hydrated, benchmark,
+    overflowPolicy: "abstain" });
+  assert.equal(result.predictions[0].abstained, true);
+  assert.equal(result.predictions[0].predictedAnswer, null);
+  assert.equal(result.predictions[0].inference.contextOverflow, true);
+  assert.equal(result.predictions[0].inference.contextTruncated, false);
+  assert.equal(result.predictions[0].inference.status, "rejected-context-overflow");
+  assert.equal(result.contextFit.overall.admitted, 0);
+  assert.equal(result.contextFit.overall.overflowed, 1);
+  assert.equal(result.contextFit.byLanguage.es.admissionRate, 0);
+  assert.equal(result.report.overall.exactMatchAmongAll, 0);
 });
 
 test("rejects non-adjudicated or non-held-out benchmark rows", () => {

@@ -5,7 +5,8 @@ import {
   summarizeTrainingSampleSourceCoverage,
   assertRequiredTrainingSources,
   resolveMotTrainingPolicy,
-  classifyMotTrainingFailure
+  classifyMotTrainingFailure,
+  createMotTrainOnlyAdmissionError
 } from "../scripts/training-source-coverage.mjs";
 
 const rows = [
@@ -140,6 +141,35 @@ test("rejects optimizer receipts that add an unselected regional locale", () => 
     }),
     /fuente\/locale no presente en el lote/u
   );
+});
+
+test("MOT train-only quota failures expose per-language counts without source content", () => {
+  const error = createMotTrainOnlyAdmissionError({
+    preparedDocuments: 1800,
+    admittedUniqueDocuments: 250,
+    duplicateTrainingTextsRejected: 1400,
+    calibrationOrTestOverlapRejected: 150,
+    minimumDocumentsPerLanguage: 32,
+    targetLanguages: ["bn", "el", "fa", "ko", "pt", "th", "ur", "vi", "zh"],
+    admittedDocumentsByLanguage: {
+      bn: 34, el: 12, fa: 40, ko: 20, pt: 31, th: 28, ur: 35, vi: 27, zh: 23
+    }
+  });
+  assert.equal(error.motStage, "train-only-admission");
+  assert.equal(classifyMotTrainingFailure(error), "train-only-dedup-or-volume-gate-failed");
+  assert.equal(error.motFailureMetrics.underfilledLanguages.length, 6);
+  assert.equal(error.motFailureMetrics.admittedDocumentsByLanguage.el, 12);
+  assert.match(error.message, /admittedDocumentsByLanguage/u);
+  assert.equal(error.message.includes("documentId"), false);
+  assert.equal(error.message.includes("sourceUrl"), false);
+  assert.throws(() => createMotTrainOnlyAdmissionError({
+    preparedDocuments: 12,
+    admittedUniqueDocuments: 12,
+    duplicateTrainingTextsRejected: 0,
+    calibrationOrTestOverlapRejected: 0,
+    targetLanguages: ["bn", "el", "fa", "ko", "pt", "th", "ur", "vi", "zh"],
+    admittedDocumentsByLanguage: { bn: 12, el: 0, fa: 0, ko: 0, pt: 0, th: 0, ur: 0, vi: 0, zh: 0, en: 1 }
+  }), /unapproved language/u);
 });
 
 test("MOT failure receipts expose a stable diagnostic class without raw source details", () => {

@@ -109,7 +109,10 @@ test("unwraps the exact SHA-256 checkpoint envelope written by the trainer store
     payloadSha256: createHash("sha256").update(payloadText, "utf8").digest("hex"),
     payload
   };
-  assert.equal(unwrapData30TransformerCheckpoint(JSON.stringify(envelope)), payloadText);
+  const unwrapped = unwrapData30TransformerCheckpoint(JSON.stringify(envelope));
+  assert.equal(unwrapped, payloadText);
+  const restored = deserializeNeuralSubwordTransformer(unwrapped, fixture().tokenizer);
+  assert.ok(restored.embeddings instanceof Float64Array);
   envelope.payloadSha256 = "0".repeat(64);
   assert.throws(() => unwrapData30TransformerCheckpoint(JSON.stringify(envelope)),
     /SHA-256 verification failed/u);

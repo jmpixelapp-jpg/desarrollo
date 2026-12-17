@@ -125,6 +125,10 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.ok(Number.isFinite(result.report.querywiseRanking.finalTrainingLoss));
   assert.ok(Number.isSafeInteger(result.report.querywiseRanking.estimatedMultiplyAccumulateOperations));
   assert.ok(result.report.encoderUpdate.rankingHeadEstimatedMultiplyAccumulateOperations>0);
+  assert.equal(result.report.encoderUpdate.querywiseBptt.objective,"querywise-listwise-ranking-bptt-v1");
+  assert.equal(result.report.encoderUpdate.querywiseBptt.queries,8);
+  assert.equal(result.report.encoderUpdate.querywiseBptt.answerableQueries,8);
+  assert.equal(result.report.encoderUpdate.querywiseBptt.unanswerableQueries,0);
   assert.equal(result.report.encoderUpdate.estimatedMultiplyAccumulateOperations,
     result.report.encoderUpdate.bpttEstimatedMultiplyAccumulateOperations+
     result.report.encoderUpdate.rankingHeadEstimatedMultiplyAccumulateOperations);

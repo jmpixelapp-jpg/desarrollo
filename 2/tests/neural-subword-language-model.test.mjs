@@ -698,3 +698,31 @@ test("DATA-30 BPE checkpoints reject changed source text, tokenizer or optimizer
     ...options, checkpointId: "bpe-mlp-fingerprint-test", resumeCheckpoint: checkpoint
   }), /no coincide/u);
 });
+
+
+test("trains both native subword architectures with a 16-token narrative context window", () => {
+  const train = [
+    { language: "es", variant: "es-ES", sourceId: "AREA2-DATA30-ORIGINAL", split: "train",
+      documentId: "long-context-es", text: ("Mara guardó la llave bajo el puente. Leo regresó cuando terminó la tormenta. ").repeat(45) },
+    { language: "en", variant: "en", sourceId: "AREA2-DATA30-ORIGINAL", split: "train",
+      documentId: "long-context-en", text: ("Mara kept the key beneath the bridge. Leo returned after the storm had passed. ").repeat(45) }
+  ];
+  const tokenizer = trainMultilingualSubwordTokenizer(train, {
+    maxVocabulary: 300, maxMergeOperations: 0
+  });
+  const shared = {
+    embeddingSize: 4, hiddenSize: 8, contextLength: 16, epochs: 1,
+    maxSamples: 200, perDocumentLimit: 100, perLocaleSampleLimit: 100,
+    perLanguageSampleLimit: 100, seed: 30121716
+  };
+  const mlp = trainNeuralSubwordLanguageModel(tokenizer, train, shared);
+  const transformer = trainNeuralSubwordTransformer(tokenizer, train, shared);
+  assert.equal(mlp.contextLength, 16);
+  assert.equal(transformer.contextLength, 16);
+  assert.equal(mlp.training.samples, 200);
+  assert.equal(transformer.training.samples, 200);
+  assert.equal(mlp.training.completedEpochs, 1);
+  assert.equal(transformer.training.completedEpochs, 1);
+  assert.equal(typeof generateNeuralSubwordTransformerText(tokenizer, transformer,
+    "Mara guardó la llave", { maxTokens: 4, seed: 30121717 }), "string");
+});

@@ -2,18 +2,6 @@ name: DATA-30 native subword multisource training
 
 on:
   workflow_dispatch:
-    inputs:
-      dataset_version:
-        description: "Fresh official Tatoeba CC0 retrieval label"
-        required: true
-        type: string
-        default: "2026-12-12"
-      target_epochs:
-        description: "Cumulative checkpoint target (1-4)"
-        required: true
-        type: choice
-        options: ["1", "2", "3", "4"]
-        default: "4"
   push:
     paths:
       - ".github/workflows/data30-native-subword-training.yml"
@@ -28,7 +16,6 @@ on:
       - "2/scripts/train-data30-neural-motor.mjs"
       - "2/scripts/source-corpus-target-catalog.mjs"
       - "2/scripts/run-wikisource-pinned-public-seed.mjs"
-      - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
       - "2/data/**"
       - "2/tests/train-data30-native-wikisource-subword.test.mjs"
       - "2/tests/neural-subword-language-model.test.mjs"
@@ -47,8 +34,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
-      DATASET_VERSION: ${{ inputs.dataset_version || '2026-12-12' }}
-      DATA30_NATIVE_TARGET_EPOCHS: ${{ inputs.target_epochs || '4' }}
+      DATASET_VERSION: "2026-12-12"
+      DATA30_NATIVE_TARGET_EPOCHS: "4"
       DATA30_WIKISOURCE_PRIVATE_ROOT: ${{ runner.temp }}/data30-wikisource-private
       DATA30_NATIVE_ARTIFACT_DIRECTORY: ${{ runner.temp }}/data30-native-artifacts
       AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT: ${{ runner.temp }}/area2-tatoeba-private
@@ -81,7 +68,7 @@ jobs:
 
       - name: Acquire pinned public Wikisource and train native subword models
         env:
-          DATA30_TATOEBA_PREPARED: ${{ runner.temp }}/area2-tatoeba-private/tatoeba-cc0/${{ inputs.dataset_version || '2026-12-12' }}/prepared-training.jsonl
+          DATA30_TATOEBA_PREPARED: ${{ runner.temp }}/area2-tatoeba-private/tatoeba-cc0/2026-12-12/prepared-training.jsonl
         run: |
           mkdir -p "$DATA30_WIKISOURCE_PRIVATE_ROOT" "$DATA30_NATIVE_ARTIFACT_DIRECTORY"
           chmod 700 "$DATA30_WIKISOURCE_PRIVATE_ROOT" "$DATA30_NATIVE_ARTIFACT_DIRECTORY"
@@ -94,27 +81,19 @@ jobs:
           node --input-type=module <<'NODE'
           import { readFile } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.REPORT, "utf8"));
-          const requiredSources = [
-            "ai4bharat-indiccorp-v2-5k",
-            "tatoeba-cc0",
-            "wikimedia-wikisource"
-          ];
+          const requiredSources = ["ai4bharat-indiccorp-v2-5k", "tatoeba-cc0", "wikimedia-wikisource"];
           const failures = [];
           for (const modelName of ["mlp", "transformer"]) {
             const receipt = report.optimizerConsumption?.[modelName];
             for (const source of requiredSources) {
-              if (!(receipt?.samplesBySource?.[source] > 0)) {
-                failures.push(modelName + " did not consume " + source);
-              }
+              if (!(receipt?.samplesBySource?.[source] > 0)) failures.push(modelName + " did not consume " + source);
             }
-            if (receipt?.coverage?.targetLocalesConsumed !== 97 ||
-                receipt?.coverage?.baseLanguagesConsumed !== 30) {
+            if (receipt?.coverage?.targetLocalesConsumed !== 97 || receipt?.coverage?.baseLanguagesConsumed !== 30) {
               failures.push(modelName + " did not consume all 30 languages and 97 locales");
             }
           }
           const evaluation = report.heldOutEvaluation;
-          if (evaluation?.externalExamplesUsed !== 0 ||
-              evaluation?.source !== "project-owned-test-split-only") {
+          if (evaluation?.externalExamplesUsed !== 0 || evaluation?.source !== "project-owned-test-split-only") {
             failures.push("held-out evaluation is not isolated to the project-owned test split");
           }
           if (Object.keys(evaluation?.transformerByLanguage ?? {}).length !== 30 ||
@@ -122,13 +101,11 @@ jobs:
             failures.push("held-out evaluation does not report all 30 languages and 97 variants");
           }
           if (!Number.isFinite(evaluation?.transformer?.bitsPerByte) ||
-              !Number.isFinite(evaluation?.transformer?.perplexity) ||
-              !(evaluation?.transformer?.samples > 0)) {
+              !Number.isFinite(evaluation?.transformer?.perplexity) || !(evaluation?.transformer?.samples > 0)) {
             failures.push("held-out Transformer metrics are incomplete");
           }
           if (report.humanGold !== false || report.comprehensionProven !== false ||
-              report.productionEligible !== false ||
-              report.externalTrainingData?.evaluationUse !== false) {
+              report.productionEligible !== false || report.externalTrainingData?.evaluationUse !== false) {
             failures.push("experimental status or train-only boundary was not preserved");
           }
           if (failures.length) throw new Error(failures.join("; "));
@@ -136,13 +113,11 @@ jobs:
             status: report.status,
             epochs: report.training?.epochs,
             externalTrainingDocuments: report.externalTrainingData.documents,
-            optimizers: Object.fromEntries(["mlp", "transformer"].map(name => [
-              name, {
-                samples: report.optimizerConsumption[name].samples,
-                samplesBySource: report.optimizerConsumption[name].samplesBySource,
-                completedEpochs: report.optimizerTraining[name].completedEpochs
-              }
-            ])),
+            optimizers: Object.fromEntries(["mlp", "transformer"].map(name => [name, {
+              samples: report.optimizerConsumption[name].samples,
+              samplesBySource: report.optimizerConsumption[name].samplesBySource,
+              completedEpochs: report.optimizerTraining[name].completedEpochs
+            }])),
             heldOut: {
               bitsPerByte: evaluation.transformer.bitsPerByte,
               perplexity: evaluation.transformer.perplexity,

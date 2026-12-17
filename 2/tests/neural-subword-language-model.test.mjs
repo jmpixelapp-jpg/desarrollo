@@ -169,12 +169,18 @@ test("DATA-30 BPE model optimizes tokenizer IDs and evaluates multilingual held-
   assert.equal(Object.keys(byLanguage).length, 4);
   assert.ok(Object.values(byLanguage).every(metric => metric.samples === 32),
     "language calibration must consume the configured per-document evaluation depth");
+  assert.ok(Object.values(byLanguage).every(metric =>
+    metric.documents === 1 && metric.samplesPerDocument === 32 && metric.sampleLimit === 128),
+  "language diagnostics must disclose document depth, per-document sample density and the configured cap");
   const byVariant = evaluateNeuralSubwordLanguageModelGroups(
     tokenizer, model, heldOut, item => item.variant, { maxSamplesPerGroup: 128, perDocumentLimit: 32 }
   );
   assert.equal(Object.keys(byVariant).length, 4);
   assert.ok(Object.values(byVariant).every(metric => metric.samples === 32),
     "variant calibration must consume more than the previous eight-sample default");
+  assert.ok(Object.values(byVariant).every(metric =>
+    metric.documents === 1 && metric.samplesPerDocument === 32 && metric.sampleLimit === 128),
+  "variant diagnostics must disclose document depth, per-document sample density and the configured cap");
   const generated = generateNeuralSubwordText(tokenizer, model, "The author", {
     maxTokens: 16, temperature: 0.85, seed: 30121026
   });
@@ -249,12 +255,18 @@ test("DATA-30 tiny causal self-attention Transformer trains BPE IDs and generate
   assert.equal(Object.keys(byLanguage).length, 4);
   assert.ok(Object.values(byLanguage).every(metric => metric.samples === 32),
     "Transformer language calibration must consume the configured evaluation depth");
+  assert.ok(Object.values(byLanguage).every(metric =>
+    metric.documents === 1 && metric.samplesPerDocument === 32 && metric.sampleLimit === 128),
+  "Transformer language diagnostics must disclose document depth, per-document sample density and the configured cap");
   const byVariant = evaluateNeuralSubwordTransformerGroups(
     tokenizer, model, heldOut, item => item.variant, { maxSamplesPerGroup: 128, perDocumentLimit: 32 }
   );
   assert.equal(Object.keys(byVariant).length, 4);
   assert.ok(Object.values(byVariant).every(metric => metric.samples === 32),
     "Transformer variant calibration must consume more than the previous eight-sample default");
+  assert.ok(Object.values(byVariant).every(metric =>
+    metric.documents === 1 && metric.samplesPerDocument === 32 && metric.sampleLimit === 128),
+  "Transformer variant diagnostics must disclose document depth, per-document sample density and the configured cap");
   const generated = generateNeuralSubwordTransformerText(tokenizer, model, "A traveller", {
     maxTokens: 16, temperature: 0.85, seed: 30121027
   });

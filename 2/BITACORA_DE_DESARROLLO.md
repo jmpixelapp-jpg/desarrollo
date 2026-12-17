@@ -4243,3 +4243,11 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 
 - Se amplió la procedencia por fuente para conservar múltiples licencias legítimas dentro de un mismo release (por ejemplo, obras Wikisource de dominio público, CC-BY y CC-BY-SA): se publica el conjunto ordenado y un resumen combinado, sin reducirlo a una licencia inventada.
 - Se ajustó la expectativa de la regresión de metadatos a la nueva validación explícita del recibo de licencia por documento.
+
+
+## 2026-12-17 — corte CI de Área 2 y adquisición CC0 separada de consumo
+
+- Área 2→3 run 50041685593 terminó SUCCESS sobre el commit f0712b4: 1.689 pruebas Área 2, 3.078 pruebas Área 3 y 19 contratos de integración aprobados. La integración transversal run 50041685442 había pasado builds 1/2/3, suites 1/2 y auditorías de corpus, pero la suite de Área 3 seguía en curso al sondeo; no se marca como resultado completo.
+- En HEAD b092acb, el run 50042108712 había pasado builds, unión externa y auditorías de intake/calidad; la suite de Área 2 aún estaba en ejecución. La regresión añadida para licencias mixtas de Wikisource queda pendiente de este run.
+- Tatoeba CC0 fresco: run 50041224064 aprobó política/importación y descarga/preparación train-only. Wikisource seguía en adquisición; entrenamiento con datos externos, verificación de muestras del optimizador y checkpoints no estaban todavía acreditados.
+- Smoke DATA-77 run 50041224051 estaba entrenando candidatos; no había aún evaluación publicada. El código posterior añade recibos pareados BPE de MLP/Transformer y normalización de fuentes; esto es infraestructura verificable, no evidencia de aprendizaje hasta completar una ejecución y publicar su informe.

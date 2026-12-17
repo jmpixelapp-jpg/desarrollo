@@ -2379,3 +2379,27 @@ La ejecución Wikisource 48059903802 no terminó entrenamiento: sí adquirió 29
 - Área 2→3 #49536902756: success; 1.598 pruebas de Área 2, 3.054 de Área 3 y 19 contratos de integración.
 - Integración transversal #49536902853: success; 2.445 pruebas de Área 1, 9 gates de política, 1.598 pruebas de Área 2, 3.054 de Área 3 y 34 contratos.
 - El inventario es metadato de Área 2; sus textos no se transfirieron ni utilizaron para entrenar COMPRENSIÓN-30.
+
+
+## CORTE OPERATIVO DATA-30 — 2026-12-17 (CI, adquisición y recibo neuronal)
+
+**Código y trazabilidad integrados en `main` (HEAD documentado: `b092acba8e1d9d70e909b59e37539313f6ff218c`):**
+
+- El codificador BPE conserva la equivalencia con la referencia secuencial; la caché de IDs se valida contra la reconstrucción exacta del texto, identidad del documento/registro, tokenizer y recibos UTF-8. Se evita aceptar un caché que tenga longitudes correctas pero contenido distinto.
+- MLP y Transformer comparten la codificación de la partición de entrenamiento; el comparador ofrece deltas pareados separados para ambos modelos, cada uno con evaluación global, por 30 idiomas y por 97 variantes, manteniendo compatibilidad con los campos históricos de Transformer.
+- El entrenador multifuente ahora añade `data30NativeSubwordPairedRun` al informe privado existente. El recibo separa documentos del feed y muestras consumidas por cada optimizador, calcula una huella del test propio y conserva versión/licencia por fuente. Una fuente externa consumida por un solo optimizador bloquea el recibo; una fuente no consumida por ninguno se informa sin contarla como aprendizaje. Las licencias mixtas por obra de Wikisource se conservan como conjunto, no se reducen a una etiqueta inventada.
+- Los informes no publican texto fuente ni afirman comprensión, calidad humana o elegibilidad de producción.
+
+**Validación CI confirmada:**
+
+- Área 2→3, [run 50041685593](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50041685593), commit probado `f0712b4f34c000d9b0628a96487d53b3c09a0d36`: **SUCCESS**. Build de Áreas 2/3, auditoría de unión externa, auditoría de corpus original y 30/97, suite Área 2 **1.689/1.689**, suite Área 3 **3.078/3.078** e integración real **19/19**, sin fallos.
+- Integración transversal, [run 50041685442](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50041685442), commit probado `f0712b4`: builds de Áreas 1/2/3, auditoría de paquetes y muestras originales 30/30, ingestión original y suites de Áreas 1/2 **SUCCESS**. Al corte, la suite de Área 3 seguía en ejecución; no se marca el workflow completo como SUCCESS.
+- En el HEAD actual `b092acb`, [run Área 2→3 50042108712](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50042108712) ya pasó builds de Áreas 2/3, auditoría de unión externa, preparación/auditoría de intake y calidad/deduplicación; la suite de Área 2 estaba todavía en ejecución al último sondeo. La nueva regresión de licencias mixtas aún espera esta CI.
+
+**Adquisición y entrenamiento real — contabilidad separada:**
+
+- [DATA-30 fresh Tatoeba CC0, run 50041224064](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50041224064): instalación y pruebas de política/importación **SUCCESS**; descarga oficial CC0 y preparación train-only **SUCCESS**. La adquisición de Wikisource fijada por versión estaba todavía en curso; conversión al contrato nativo, entrenamiento real, verificación de muestras consumidas y publicación de checkpoints aún no habían comenzado.
+- [Smoke neuronal DATA-77, run 50041224051](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50041224051): entrenamiento de los dos candidatos autoregresivos en curso; evaluación y publicación de métricas pendientes.
+- El código posterior en `fd3071b` normaliza metadatos de Tatoeba/MOT/IndicCorp y conserva licencias mixtas de Wikisource; el workflow externo activado para esa versión estaba en cola al último sondeo. No se atribuyen a DATA-30 muestras entrenadas, mejoras de pérdida, checkpoints externos ni comparación antes/después hasta verificar el informe real.
+
+**Estado de aceptación que no cambia:** los corpus externos no cuentan como escritos humanos propios ni como cobertura de los 194 slots de intake. No se elevan `G-DATA-30` ni `G-EXTRACT-30`; no hay gold humano ni comprensión semántica demostrada. Próximos gates verificables: completar adquisición Wikisource; convertirla a train-only nativo; comprobar consumo Tatoeba/Wikisource/IndicCorp en MLP y Transformer; publicar el recibo y checkpoints; comparar dos ejecuciones con el mismo fingerprint de test.

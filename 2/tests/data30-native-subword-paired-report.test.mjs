@@ -237,7 +237,7 @@ test("native DATA-30 BPE paired report rejects duplicate normalized documents in
 test("native DATA-30 BPE paired report rejects NFKC, case and whitespace-equivalent train/test text", () => {
   assert.throws(() => createData30NativeSubwordPairedReport(fixture({
     mutate(input) {
-      input.heldOutDocuments[0].text = "ＡＢＣ   Café\\r\\n  texto retenido";
+      input.heldOutDocuments[0].text = "ＡＢＣ   Café\r\n  texto retenido";
       input.trainingDocuments[0].text = "abc café texto retenido";
     }
   })), /after NFKC, case and whitespace normalization/u);

@@ -41,3 +41,9 @@ Las pruebas unitarias validan pins, atribución, locale base, HTTPS, NFC/hash, d
 MOT solo se contabilizará como entrenamiento real tras ejecutar el comando con los nueve assets oficiales y conservar el informe privado/aggregate-only que pruebe muestras consumidas por ambos optimizadores. La integración en código o una suite con fixture no equivale a adquisición ni entrenamiento real.
 
 `humanGold=false`, `comprehensionProven=false` y `productionEligible=false` permanecen explícitos.
+
+## Recuperación con MOT como única fuente externa (17-12-2026)
+
+El entrenador considera MOT una fuente de respaldo válida para la adquisición opcional de IndicCorpV2. Si el comando específico activa MOT y no hay feed Wikisource/Tatoeba ya preparado, un fallo transitorio de transporte de IndicCorpV2 permite continuar hasta la admisión MOT. La prueba de integración se ha endurecido para ejecutar el runner BPE real con MOT como única fuente externa, simulando una desconexión de IndicCorpV2; exige consumo MOT positivo en MLP y Transformer en los nueve idiomas y mantiene intacto el split held-out propio.
+
+La recuperación de IndicCorpV2 y MOT usa la misma frontera de seguridad: solo errores transitorios de conexión, timeout y HTTP 408/425/429/5xx se pueden omitir cuando existe otra fuente admitida. Un SHA-256 incorrecto, licencia/atribución no aprobada, release distinta, feed malformado o cualquier fallo de admisión no se convierte en advertencia, aunque exista otra fuente. Las pruebas unitarias cubren explícitamente fallos de hash/licencia para evitar un fallback que los oculte.

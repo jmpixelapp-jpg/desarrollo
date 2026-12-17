@@ -626,8 +626,11 @@ export function trainNarrativeNeuralJointMemory(
   const calibrationQueryRows=selectedRankingCandidate.calibrationRows;
   const finalNoAnswerThreshold=selectedRankingCandidate.threshold;
   const querywiseRanking=Object.freeze({
-    ...selectedRankingCandidate.result.report,
+    ...bestAdaptedRankingCandidate.result.report,
     selectionObjective:"maximum-calibration-balanced-accuracy-after-minimum-answerable-recall-threshold-v1",
+    diagnosticEncoderStrategy:"adapted",
+    selectedCandidateObjective:selectedRankingCandidate.result.report.objective,
+    selectedCandidateTraining:selectedRankingCandidate.result.report,
     selectionSplit:"calibration-only",testUsedForSelection:false,
     candidateCount:allRankingCandidateResults.length,
     selectedUnanswerableQueryWeight:selectedRankingCandidate.unanswerableQueryWeight,
@@ -766,6 +769,7 @@ export function trainNarrativeNeuralJointMemory(
     humanAdjudicatedTrainingQueries:training.filter(x=>x.annotation.status!=="weak-label"&&x.annotation.status!=="synthetic-fixture").length,
     initialRetrievalTrainingLoss:trained.report.initialLoss,finalRetrievalTrainingLoss:trained.report.finalLoss,
     memoryPairRepresentation:"evidence-mean-plus-query-final-v1",
+    selectedMemoryPairRepresentation:retrievalArtifact.pairRepresentation,
     memoryPairTokenWindow:encoderConfig.bpttTokens??256,
     encoderUpdate:Object.freeze({sequences:training.length,supervisedStates:pairs.length,bpttTokens:trained.report.bpttTokens,
       positiveClassWeight:trained.report.positiveClassWeight,lossMetric:trained.report.lossMetric,

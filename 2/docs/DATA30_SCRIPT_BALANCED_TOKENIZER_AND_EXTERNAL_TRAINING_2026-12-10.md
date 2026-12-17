@@ -157,3 +157,7 @@ El informe distingue ahora `tokenizerEncodingCoverage` (documentos que el optimi
 ### Conteo de objetivos desconocidos en la evaluación Transformer
 
 La evaluación del Transformer ahora cuenta los objetivos cuyo ID corresponde al token desconocido (ID 1), igual que la evaluación MLP. Antes, el recibo Transformer informaba siempre cero, aunque hubiera objetivos desconocidos, lo que podía ocultar una limitación de representación en las métricas por idioma o variante. El campo `unknownTargets` ahora se calcula desde las muestras realmente puntuadas. Este contador complementa —no sustituye— las tasas de byte fallback del tokenizador.
+
+### Profundidad explícita de las evaluaciones agrupadas (17-12-2026)
+
+Los recibos de evaluación MLP y Transformer agrupados por idioma o variante ahora incluyen, junto a las métricas predictivas, `documents`, `samplesPerDocument` y `sampleLimit`. Así se puede distinguir un resultado con muchas muestras de un resultado aparentemente alto obtenido desde muy pocos documentos, y auditar el límite configurado por grupo. `samplesPerDocument` es un promedio del grupo, no implica que todos sus documentos aporten exactamente el mismo número de objetivos. Los grupos siguen evaluándose exclusivamente con los documentos que recibe la función; estos campos no amplían el corpus ni demuestran generalización por sí solos.

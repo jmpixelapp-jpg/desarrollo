@@ -1,9 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { MOT_V111_ASSETS } from "../scripts/audit-mot-v1-11-public-corpus.mjs";
 import { readFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { compareData30NativeHeldOutGroups, createData30NativeEvaluationIdentity, assertData30NativeOptimizerCoverage, assertData30NativeOptimizerReceiptIntegrity, assertData30NativeTrainingInputCoverage, assertData30NativeEvaluationCoverage, prepareOptionalData30IndicCorpFeed, createData30SourceAcquisitionReceipt } from "../scripts/train-data30-native-wikisource-subword.mjs";
+import { compareData30NativeHeldOutGroups, createData30NativeEvaluationIdentity, assertData30NativeOptimizerCoverage, assertData30NativeOptimizerReceiptIntegrity, assertData30NativeTrainingInputCoverage, assertData30NativeEvaluationCoverage, prepareOptionalData30IndicCorpFeed, createData30SourceAcquisitionReceipt, admitData30MotTrainingRecords, isRetryableData30MotAcquisitionFailure } from "../scripts/train-data30-native-wikisource-subword.mjs";
 import { selectBalancedTokenizerDocuments, trainMultilingualSubwordTokenizer } from "../scripts/multilingual-subword-tokenizer.mjs";
 import { trainNeuralSubwordLanguageModel, trainNeuralSubwordTransformer } from "../scripts/neural-subword-language-model.mjs";
 import { resolveData30NativeTrainingConfig } from "../scripts/data30-native-training-config.mjs";
@@ -80,6 +82,120 @@ test("native training profile supports validated API overrides used by determini
 });
 
 
+
+
+const MOT_TEST_LANGUAGES = ["bn", "el", "fa", "ko", "pt", "th", "ur", "vi", "zh"];
+const MOT_TEST_ATTRIBUTION = "MOT v1.11 deterministic integration fixture";
+function createMotFixture(language, index, text) {
+  const asset = MOT_V111_ASSETS.find(item => item.baseLanguage === language);
+  const documentId = "mot-" + language + "-" + index;
+  const normalizedText = (text ?? ("MOT article " + language + " " + index + " describes a distinct public article paragraph. ").repeat(4)).normalize("NFC");
+  return {
+    schemaVersion: "1.0.0",
+    datasetId: "multilingual-open-text-mot",
+    sourceId: "multilingual-open-text-mot",
+    datasetVersion: "v1.11",
+    license: "CC-BY-4.0",
+    attribution: MOT_TEST_ATTRIBUTION,
+    sourceUrl: "https://example.org/mot/" + language + "/" + index,
+    sourceArchiveSha256: asset.sha256,
+    sourceAsset: asset.asset,
+    sourceRecordId: documentId,
+    documentId,
+    title: "MOT fixture article " + language + " " + index,
+    authors: ["DATA-30 test fixture"],
+    timePublished: null,
+    language,
+    variant: language,
+    split: "train",
+    sampleLimit: 24,
+    text: normalizedText,
+    textSha256: createHash("sha256").update(normalizedText, "utf8").digest("hex")
+  };
+}
+
+test("MOT native admission checks nine pinned base languages and retains train-only attribution", () => {
+  const rows = MOT_TEST_LANGUAGES.flatMap(language =>
+    Array.from({ length: 32 }, (_, index) => createMotFixture(language, index)));
+  const result = admitData30MotTrainingRecords(
+    rows.map(row => JSON.stringify(row)).join("\\n") + "\\n",
+    { expectedAttribution: MOT_TEST_ATTRIBUTION }
+  );
+  assert.equal(result.admittedDocuments, 288);
+  assert.deepEqual(Object.keys(result.admittedByLanguage), MOT_TEST_LANGUAGES);
+  assert.ok(Object.values(result.admittedByLanguage).every(count => count === 32));
+  assert.ok(result.documents.every(row => row.split === "train" &&
+    row.sourceId === "multilingual-open-text-mot" &&
+    row.sourceVersion === "v1.11" && row.sourceLicense === "CC-BY-4.0" &&
+    row.variant === row.language && row.sourceAttribution === MOT_TEST_ATTRIBUTION &&
+    Array.isArray(row.sourceAuthors) && row.sourceAuthors.length === 1 &&
+    /^https:\\/\\//u.test(row.sourceUrl)));
+});
+
+test("MOT native admission excludes held-out overlap and cross-source duplicates", () => {
+  const rows = MOT_TEST_LANGUAGES.flatMap(language =>
+    Array.from({ length: 34 }, (_, index) => createMotFixture(language, index)));
+  const result = admitData30MotTrainingRecords(
+    rows.map(row => JSON.stringify(row)).join("\\n") + "\\n",
+    {
+      heldOutDocuments: [{ documentId: "held-out-mot", text: rows[0].text }],
+      ownedTrainingDocuments: [{ documentId: "owned-train-mot", text: rows[1].text }],
+      expectedAttribution: MOT_TEST_ATTRIBUTION
+    }
+  );
+  assert.equal(result.heldOutOverlapRejected, 1);
+  assert.equal(result.duplicateTextsRejected, 1);
+  assert.equal(result.admittedDocuments, 304);
+  assert.ok(MOT_TEST_LANGUAGES.every(language => result.admittedByLanguage[language] >= 32));
+});
+
+test("MOT native admission fails closed for bad pins, attribution, URLs and insufficient post-dedup coverage", () => {
+  const rows = MOT_TEST_LANGUAGES.flatMap(language =>
+    Array.from({ length: 32 }, (_, index) => createMotFixture(language, index)));
+  const alteredPin = rows.map(row => ({ ...row }));
+  alteredPin[0].sourceArchiveSha256 = "0".repeat(64);
+  assert.throws(() => admitData30MotTrainingRecords(
+    alteredPin.map(row => JSON.stringify(row)).join("\\n") + "\\n",
+    { expectedAttribution: MOT_TEST_ATTRIBUTION }
+  ), /immutable asset SHA-256 pin/u);
+  const alteredAttribution = rows.map(row => ({ ...row, attribution: "unapproved" }));
+  assert.throws(() => admitData30MotTrainingRecords(
+    alteredAttribution.map(row => JSON.stringify(row)).join("\\n") + "\\n",
+    { expectedAttribution: MOT_TEST_ATTRIBUTION }
+  ), /unapproved schema, source, release, license, attribution or split/u);
+  const unsafeUrl = rows.map(row => ({ ...row }));
+  unsafeUrl[0].sourceUrl = "http://example.org/mot/unsafe";
+  assert.throws(() => admitData30MotTrainingRecords(
+    unsafeUrl.map(row => JSON.stringify(row)).join("\\n") + "\\n",
+    { expectedAttribution: MOT_TEST_ATTRIBUTION }
+  ), /must be HTTPS/u);
+  assert.throws(() => admitData30MotTrainingRecords(
+    rows.map(row => JSON.stringify(row)).join("\\n") + "\\n",
+    {
+      heldOutDocuments: [{ documentId: "held-out-only", text: rows[0].text }],
+      expectedAttribution: MOT_TEST_ATTRIBUTION
+    }
+  ), /fewer than 32 train documents/u);
+});
+
+test("optional MOT fallback is allowed only for transport failures and retryable HTTP statuses", () => {
+  assert.equal(isRetryableData30MotAcquisitionFailure(
+    Object.assign(new Error("network reset"), { code: "ECONNRESET" })), true);
+  assert.equal(isRetryableData30MotAcquisitionFailure(
+    Object.assign(new Error("server error"), { status: 503 })), true);
+  assert.equal(isRetryableData30MotAcquisitionFailure(
+    new Error("API pública de GitHub respondió HTTP 429.")), true);
+  assert.equal(isRetryableData30MotAcquisitionFailure(
+    Object.assign(new Error("missing asset"), { status: 404 })), false);
+  assert.equal(isRetryableData30MotAcquisitionFailure(
+    new Error("SHA-256 del asset no coincide con el pin.")), false);
+  assert.equal(isRetryableData30MotAcquisitionFailure(
+    new Error("licencia CC BY 4.0 incompleta.")), false);
+  assert.equal(isRetryableData30MotAcquisitionFailure(
+    new Error("el archivo comprimido contiene traversal.")), false);
+  assert.equal(isRetryableData30MotAcquisitionFailure(
+    new Error("MOT no aportó al menos 32 documentos.")), false);
+});
 
 test("source acquisition receipt distinguishes admitted feeds from skipped feeds", () => {
   const admitted = createData30SourceAcquisitionReceipt({

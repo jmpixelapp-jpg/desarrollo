@@ -26,6 +26,12 @@ Desde 2/:
     node scripts/audit-narrative-supervision.mjs
     node --test tests/audit-narrative-supervision.test.mjs
 
+Para evaluar predicciones sobre el conjunto held-out, prepara un JSON con objetos `id`, `answer` y `evidenceParagraphIds` y ejecuta:
+
+    npm run evaluate:narrative-heldout -- --dataset data/narrative-supervision/pilot.jsonl --predictions /ruta/privada/predictions.json --split test --training-story-ids narrative-pilot-es-001
+
+El comando puntúa coincidencia exacta normalizada, abstención y solapamiento de párrafos; no interpreta paráfrasis ni sustituye la revisión semántica independiente.
+
 El auditor declara humanGold=false y no mide aprendizaje. La ejecución `npm run train:data30-neural-motor` incorpora únicamente las preguntas train; el informe privado debe demostrar consumo por ambos optimizadores. No equivale a comprensión demostrada.
 
 ## Siguiente paso técnico

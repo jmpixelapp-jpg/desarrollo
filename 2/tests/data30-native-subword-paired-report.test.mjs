@@ -21,6 +21,8 @@ function createTrainingProfile() {
       perLocaleSampleLimit: 48,
       perLanguageSampleLimit: 120
     },
+    tokenizer: { maxVocabulary: 768, maxMergeOperations: 128, minPairFrequency: 2 },
+    optimizer: { mlpSeed: 30121511, transformerSeed: 30121512, balanceSourceFamilies: true },
     mlpLearningRate: 0.025,
     transformerLearningRate: 0.015
   };
@@ -85,6 +87,8 @@ test("native DATA-30 BPE paired report fingerprints the complete effective train
   assert.equal(report.trainingProfile.experimentId, "native-paired-test");
   assert.match(report.trainingProfile.profileFingerprint, /^[a-f0-9]{64}$/u);
   assert.equal(report.trainingProfile.model.maxSamples, 1000);
+  assert.equal(report.trainingProfile.tokenizer.maxVocabulary, 768);
+  assert.equal(report.trainingProfile.optimizer.mlpSeed, 30121511);
   assert.equal(report.trainingProfile.mlpLearningRate, 0.025);
   assert.equal(report.trainingProfile.transformerLearningRate, 0.015);
 });
@@ -93,6 +97,18 @@ test("native DATA-30 BPE paired report rejects a training-profile fingerprint th
   assert.throws(() => createData30NativeSubwordPairedReport(fixture({
     mutate(input) { input.trainingProfile.profileFingerprint = "0".repeat(64); }
   })), /training profile fingerprint does not match/u);
+});
+
+test("native DATA-30 BPE paired report rejects unsupported tokenizer settings", () => {
+  assert.throws(() => createData30NativeSubwordPairedReport(fixture({
+    mutate(input) { input.trainingProfile.tokenizer.maxVocabulary = 12000; }
+  })), /invalid tokenizer setting: maxVocabulary/u);
+});
+
+test("native DATA-30 BPE paired report rejects changed optimizer seeds or family policy", () => {
+  assert.throws(() => createData30NativeSubwordPairedReport(fixture({
+    mutate(input) { input.trainingProfile.optimizer.mlpSeed += 1; }
+  })), /unsupported optimizer setting: mlpSeed/u);
 });
 
 test("native DATA-30 BPE report distinguishes admitted documents that reached neither optimizer", () => {

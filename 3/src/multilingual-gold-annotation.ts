@@ -83,6 +83,15 @@ function sha256Utf8(text: string): string {
   return createHash("sha256").update(text, "utf8").digest("hex");
 }
 
+function utf8ByteLength(text: string): number {
+  let length = 0;
+  for (const character of text) {
+    const codePoint = character.codePointAt(0)!;
+    length += codePoint <= 0x7f ? 1 : codePoint <= 0x7ff ? 2 : codePoint <= 0xffff ? 3 : 4;
+  }
+  return length;
+}
+
 function isUtf16Boundary(text: string, offset: number): boolean {
   if (offset <= 0 || offset >= text.length) return true;
   const before = text.charCodeAt(offset - 1);
@@ -122,7 +131,7 @@ export function validateMultilingualGoldAnnotation(
   if (Number.isSafeInteger(corpusRecord.canonicalTextLengthUtf16) &&
       canonicalText.length !== corpusRecord.canonicalTextLengthUtf16) errors.push("annotation-canonical-text-utf16-length-mismatch");
   if (Number.isSafeInteger(corpusRecord.canonicalTextUtf8ByteLength) &&
-      Buffer.byteLength(canonicalText, "utf8") !== corpusRecord.canonicalTextUtf8ByteLength) errors.push("annotation-canonical-text-byte-length-mismatch");
+      utf8ByteLength(canonicalText) !== corpusRecord.canonicalTextUtf8ByteLength) errors.push("annotation-canonical-text-byte-length-mismatch");
   if (value.language !== corpusRecord.language) errors.push("annotation-language-mismatch");
   if (value.variantTag !== corpusRecord.variantTag) errors.push("annotation-variant-mismatch");
   const localeProfile = typeof value.variantTag === "string"

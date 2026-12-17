@@ -110,10 +110,15 @@ jobs:
                 report.memoryAdapterComputeBudget?.skippedForComputeBudget !== true ||
                 typeof report.memoryRetrieval.computeBudgetSkipReason !== "string")))],[21,Boolean((memoryAdapterTrainingExecuted && report.memoryRetrieval.runtimeArtifactCompatibility !== true))],[22,Boolean((!memoryAdapterTrainingExecuted && report.memoryRetrieval.runtimeArtifactCompatibility !== false))],[23,Boolean(report.memoryRetrieval.labelQuality !== "weak-label")],[24,Boolean(report.memoryRetrieval.goldEvaluation !== false)],[25,Boolean(report.memoryRetrieval.productionEligible !== false)],[26,Boolean(report.memoryRetrieval.generatedBySplit?.train < 2)],[27,Boolean(report.memoryRetrieval.generatedBySplit?.calibration < 1)],[28,Boolean(report.memoryRetrieval.generatedBySplit?.test < 1)],[29,Boolean(report.memoryRetrieval.trainingPositiveQueries < 1)],[30,Boolean(report.memoryRetrieval.trainingPairExamples < 4)],[31,Boolean(report.memoryAdapterIsolation?.strategy !== "isolated-memory-encoder-clone-single-train-derived-candidate-v2")],[32,Boolean(report.memoryAdapterIsolation?.primaryClassificationHeadsCompatible !== true)],[33,Boolean(report.memoryAdapterIsolation?.primaryEncoderPreserved !== true)],[34,Boolean(report.memoryAdapterIsolation?.candidateBaseEncoderModelVersion !==
                 report.memoryAdapterIsolation?.primaryEncoderModelVersionAfterMemoryTraining)],[35,Boolean((memoryAdapterTrainingExecuted &&
-                (!report.memoryAdapterIsolation?.selectedMemoryEncoderModelVersion ||
-                 report.memoryAdapterIsolation.selectedMemoryEncoderModelVersion ===
-                   report.memoryAdapterIsolation.candidateBaseEncoderModelVersion)))],[36,Boolean((!memoryAdapterTrainingExecuted &&
-                report.memoryAdapterIsolation?.selectedMemoryEncoderModelVersion !== null))],[37,Boolean((memoryAdapterTrainingExecuted && report.memoryRetrieval.encoderUpdate?.supervisedStates !== report.memoryRetrieval.trainingPairExamples))],[38,Boolean((!memoryAdapterTrainingExecuted && report.memoryRetrieval.encoderUpdate !== undefined))],[39,Boolean((memoryAdapterTrainingExecuted && !Number.isFinite(report.memoryRetrieval.noAnswerThreshold)))],[40,Boolean((memoryAdapterTrainingExecuted && !Number.isFinite(report.memoryRetrieval.test?.negativeLogLikelihood)))],[41,Boolean((memoryAdapterTrainingExecuted && !Number.isFinite(report.memoryRetrieval.test?.queryAccuracy)))],[42,Boolean((memoryAdapterTrainingExecuted && !Number.isFinite(report.memoryRetrieval.test?.balancedAccuracy)))],[43,Boolean((memoryAdapterTrainingExecuted && !Number.isFinite(report.memoryRetrieval.test?.answerableTop1Accuracy)))],[44,Boolean((memoryAdapterTrainingExecuted && !Number.isFinite(report.memoryRetrieval.test?.meanReciprocalRank)))],[45,Boolean(!report.optimizer)],[46,Boolean(report.optimizer.algorithm !== "online-sgd-global-l2-gradient-clipping-v1")],[47,Boolean(!Number.isFinite(report.optimizer.gradientClipNorm))],[48,Boolean(!Number.isFinite(report.optimizer.meanGradientNorm))],[49,Boolean(!Number.isFinite(report.optimizer.maximumGradientNorm))],[50,Boolean(report.optimizer.gradientClipNorm !== 1000)],[51,Boolean(!Number.isSafeInteger(report.trainingComputeBudget?.memoryAdapterEstimatedOperations))],[52,Boolean(report.trainingComputeBudget.memoryAdapterEstimatedOperations !==
+                (!["baseline","adapted"].includes(report.memoryAdapterIsolation?.selectedEncoderStrategy) ||
+                 (report.memoryAdapterIsolation.selectedEncoderStrategy === "baseline" &&
+                  report.memoryAdapterIsolation.selectedMemoryEncoderModelVersion !==
+                    report.memoryAdapterIsolation.candidateBaseEncoderModelVersion) ||
+                 (report.memoryAdapterIsolation.selectedEncoderStrategy === "adapted" &&
+                  report.memoryAdapterIsolation.selectedMemoryEncoderModelVersion ===
+                    report.memoryAdapterIsolation.candidateBaseEncoderModelVersion))))],[36,Boolean((!memoryAdapterTrainingExecuted &&
+                (report.memoryAdapterIsolation?.selectedMemoryEncoderModelVersion !== null ||
+                 report.memoryAdapterIsolation?.selectedEncoderStrategy !== null)))],[37,Boolean((memoryAdapterTrainingExecuted && report.memoryRetrieval.encoderUpdate?.supervisedStates !== report.memoryRetrieval.trainingPairExamples))],[38,Boolean((!memoryAdapterTrainingExecuted && report.memoryRetrieval.encoderUpdate !== undefined))],[39,Boolean((memoryAdapterTrainingExecuted && !Number.isFinite(report.memoryRetrieval.noAnswerThreshold)))],[40,Boolean((memoryAdapterTrainingExecuted && !Number.isFinite(report.memoryRetrieval.test?.negativeLogLikelihood)))],[41,Boolean((memoryAdapterTrainingExecuted && !Number.isFinite(report.memoryRetrieval.test?.queryAccuracy)))],[42,Boolean((memoryAdapterTrainingExecuted && !Number.isFinite(report.memoryRetrieval.test?.balancedAccuracy)))],[43,Boolean((memoryAdapterTrainingExecuted && !Number.isFinite(report.memoryRetrieval.test?.answerableTop1Accuracy)))],[44,Boolean((memoryAdapterTrainingExecuted && !Number.isFinite(report.memoryRetrieval.test?.meanReciprocalRank)))],[45,Boolean(!report.optimizer)],[46,Boolean(report.optimizer.algorithm !== "online-sgd-global-l2-gradient-clipping-v1")],[47,Boolean(!Number.isFinite(report.optimizer.gradientClipNorm))],[48,Boolean(!Number.isFinite(report.optimizer.meanGradientNorm))],[49,Boolean(!Number.isFinite(report.optimizer.maximumGradientNorm))],[50,Boolean(report.optimizer.gradientClipNorm !== 1000)],[51,Boolean(!Number.isSafeInteger(report.trainingComputeBudget?.memoryAdapterEstimatedOperations))],[52,Boolean(report.trainingComputeBudget.memoryAdapterEstimatedOperations !==
                 report.memoryAdapterComputeBudget?.totalEstimatedMultiplyAccumulateOperations)],[53,Boolean(!Number.isSafeInteger(report.trainingComputeBudget?.combinedEstimatedOperations))],[54,Boolean(report.trainingComputeBudget.combinedEstimatedOperations !==
                 report.trainingComputeBudget.selectedModelOperations +
                 report.trainingComputeBudget.hyperparameterSelectionOperations +
@@ -225,11 +230,16 @@ jobs:
               report.memoryAdapterIsolation?.candidateBaseEncoderModelVersion !==
                 report.memoryAdapterIsolation?.primaryEncoderModelVersionAfterMemoryTraining ||
               (memoryAdapterTrainingExecuted &&
-                (!report.memoryAdapterIsolation?.selectedMemoryEncoderModelVersion ||
-                 report.memoryAdapterIsolation.selectedMemoryEncoderModelVersion ===
-                   report.memoryAdapterIsolation.candidateBaseEncoderModelVersion)) ||
+                (!["baseline","adapted"].includes(report.memoryAdapterIsolation?.selectedEncoderStrategy) ||
+                 (report.memoryAdapterIsolation.selectedEncoderStrategy === "baseline" &&
+                  report.memoryAdapterIsolation.selectedMemoryEncoderModelVersion !==
+                    report.memoryAdapterIsolation.candidateBaseEncoderModelVersion) ||
+                 (report.memoryAdapterIsolation.selectedEncoderStrategy === "adapted" &&
+                  report.memoryAdapterIsolation.selectedMemoryEncoderModelVersion ===
+                    report.memoryAdapterIsolation.candidateBaseEncoderModelVersion))) ||
               (!memoryAdapterTrainingExecuted &&
-                report.memoryAdapterIsolation?.selectedMemoryEncoderModelVersion !== null) ||
+                (report.memoryAdapterIsolation?.selectedMemoryEncoderModelVersion !== null ||
+                 report.memoryAdapterIsolation?.selectedEncoderStrategy !== null)) ||
               (memoryAdapterTrainingExecuted && report.memoryRetrieval.encoderUpdate?.supervisedStates !== report.memoryRetrieval.trainingPairExamples) ||
               (!memoryAdapterTrainingExecuted && report.memoryRetrieval.encoderUpdate !== undefined) ||
               (memoryAdapterTrainingExecuted && !Number.isFinite(report.memoryRetrieval.noAnswerThreshold)) ||

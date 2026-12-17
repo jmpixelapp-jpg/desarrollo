@@ -51,8 +51,8 @@ test("standalone IndicCorpV2 command is wired and its runner parses", async () =
   const trainerPath = join(projectRoot, "scripts", "train-neural-character-language-model.mjs");
   const trainerSource = await readFile(trainerPath, "utf8");
   assert.match(trainerSource, /configuredBpeEpochs/u);
-  assert.match(trainerSource, /contextLength: 4,[\\s\\S]{0,80}epochs: configuredBpeEpochs/u);
-  assert.equal((trainerSource.match(/\\.\\.\\.nativeBpeTrainingConfig\\.model/g) ?? []).length, 2,
+  assert.match(trainerSource, /contextLength: 4,[\s\S]{0,80}epochs: configuredBpeEpochs/u);
+  assert.equal((trainerSource.match(/\.\.\.nativeBpeTrainingConfig\.model/g) ?? []).length, 2,
     "both BPE MLP and Transformer must consume the same fingerprinted model profile");
   const runnerPath = join(projectRoot, "scripts", "train-indiccorp-v2-neural-model.mjs");
   const runnerSource = await readFile(runnerPath, "utf8");

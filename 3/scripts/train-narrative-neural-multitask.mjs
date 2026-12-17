@@ -1,4 +1,5 @@
 import { readFile, readdir, mkdir, writeFile, chmod } from "node:fs/promises";
+// Trigger a DATA-77 run with per-clause report-gate diagnostics; validation criteria remain unchanged.
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS, NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/narrative-neural-sequence-engine.js";

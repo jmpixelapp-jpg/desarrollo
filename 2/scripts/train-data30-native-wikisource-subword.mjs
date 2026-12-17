@@ -1032,24 +1032,32 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     mlp: summarizeOwnedSupplementOptimizerConsumption(mlp),
     transformer: summarizeOwnedSupplementOptimizerConsumption(transformer)
   };
+  const optimizerDocumentsBySource = new Map();
+  for (const document of optimizerTrainingDocuments) {
+    optimizerDocumentsBySource.set(
+      document.sourceId,
+      (optimizerDocumentsBySource.get(document.sourceId) ?? 0) + 1
+    );
+  }
+  const optimizerDocumentsForSource = sourceId => optimizerDocumentsBySource.get(sourceId) ?? 0;
   const externalSources = [
     ...(indicCorpReport ? [{
-      sourceId: SOURCE_ID, documents: externalTrain.length, license: "CC0-1.0",
+      sourceId: SOURCE_ID, documents: optimizerDocumentsForSource(SOURCE_ID), license: "CC0-1.0",
       release: DATASET_VERSION
     }] : []),
     ...(tatoebaAdmission ? [{
       sourceId: tatoebaAdmission.metadata.datasetId,
-      documents: tatoebaAdmission.metadata.admittedDocuments,
+      documents: optimizerDocumentsForSource(tatoebaAdmission.metadata.datasetId),
       license: "CC0-1.0", release: tatoebaAdmission.metadata.datasetVersion
     }] : []),
     ...(wikisourceAdmission ? [{
       sourceId: wikisourceAdmission.metadata.datasetId,
-      documents: wikisourceAdmission.metadata.admittedDocuments,
+      documents: optimizerDocumentsForSource(wikisourceAdmission.metadata.datasetId),
       license: wikisourceAdmission.metadata.licensePolicy,
       release: wikisourceAdmission.metadata.datasetVersion
     }] : []),
     ...(motTrainingReport ? [{
-      sourceId: "multilingual-open-text-mot", documents: motTrainingReport.admittedDocuments,
+      sourceId: "multilingual-open-text-mot", documents: optimizerDocumentsForSource("multilingual-open-text-mot"),
       license: "CC-BY-4.0", release: "v1.11"
     }] : [])
   ];

@@ -629,6 +629,7 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
   initialEncoderModelVersion:memoryTraining.report.initialEncoderModelVersion,
   updatedEncoderModelVersion:memoryTraining.report.updatedEncoderModelVersion,
   selectedEncoderStrategy:memoryTraining.report.selectedEncoderStrategy,
+  selectedMemoryPairRepresentation:memoryTraining.report.selectedMemoryPairRepresentation,
   classificationHeads:memoryTraining.report.classificationHeads,
   initialRetrievalTrainingLoss:memoryTraining.report.initialRetrievalTrainingLoss,
   finalRetrievalTrainingLoss:memoryTraining.report.finalRetrievalTrainingLoss,

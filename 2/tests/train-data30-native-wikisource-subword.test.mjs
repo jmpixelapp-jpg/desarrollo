@@ -157,7 +157,8 @@ test("held-out comparison reports locale winners and rejects mismatched evaluati
 });
 
 test("native runner encodes each DATA-30 partition once and shares the tokenizer-identity-bound cache", () => {
-  assert.match(runner, /encodeNeuralSubwordDocuments, trainMultilingualSubwordTokenizer/u);
+  assert.match(runner, /import \{ trainMultilingualSubwordTokenizer \} from "\.\/multilingual-subword-tokenizer\.mjs"/u);
+  assert.match(runner, /encodeNeuralSubwordDocuments,\s*trainNeuralSubwordLanguageModel/u);
   assert.equal(runner.split("encodeNeuralSubwordDocuments(tokenizer, train)").length - 1, 1);
   assert.equal(runner.split("encodeNeuralSubwordDocuments(tokenizer, ownedTest)").length - 1, 1);
   assert.equal(runner.split("encodedDocuments: encodedTrain").length - 1, 2,

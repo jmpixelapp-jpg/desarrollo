@@ -102,7 +102,10 @@ export function admitData30MotTrainingRecords(preparedText, {
   const heldOut = parseExisting(heldOutDocuments, "held-out corpus");
   const owned = parseExisting(ownedTrainingDocuments, "owned train corpus");
   const external = parseExisting(otherExternalTrainingDocuments, "other external train corpus");
+  const existingIdCount = heldOut.ids.size + owned.ids.size + external.ids.size;
   const seenIds = new Set([...heldOut.ids, ...owned.ids, ...external.ids]);
+  invariant(seenIds.size === existingIdCount,
+    "held-out, owned train and other external corpora contain colliding document IDs.");
   const seenTrainHashes = new Set([...owned.hashes, ...external.hashes]);
   const seenMotHashes = new Set();
   const lines = preparedText.split(/\r?\n/u);

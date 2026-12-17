@@ -378,7 +378,7 @@ export function trainNarrativeNeuralJointMemory(
   const finalQueryMetrics=evaluateQueries(encoder,true,finalNoAnswerThreshold);
   const baselineQueryMetrics=evaluateQueries(baseEncoder,false,baselineNoAnswerThreshold);
   const report=Object.freeze({
-    status:"joint-retrieval-to-encoder-bptt-completed",goldEvaluation:false,productionEligible:false,
+    status:calibrationGate.passed?"joint-retrieval-to-encoder-bptt-completed":"joint-retrieval-to-encoder-bptt-rejected-calibration-non-regression",goldEvaluation:false,productionEligible:false,
     labelQuality,
     initialEncoderModelVersion,updatedEncoderModelVersion:encoder.encoderModelVersion,
     classificationHeads:"invalidated-requires-retraining",

@@ -97,6 +97,15 @@ function recordsToRows(records,split){
  return rows;
 }
 function cloneModel(model){return Object.fromEntries(Object.entries(model).map(([key,value])=>[key,value.slice()]));}
+function scoreConstant(rows,classIndex){
+ const confusion=Array.from({length:4},()=>Array(4).fill(0));for(const row of rows)confusion[row.target][classIndex]++;
+ const perClass=confusion.map((line,c)=>{const tp=line[c],support=line.reduce((a,b)=>a+b,0),predicted=confusion.reduce((sum,row)=>sum+row[c],0),precision=tp/(predicted||1),recall=tp/(support||1),f1=precision+recall?2*precision*recall/(precision+recall):0;return{support,predicted,precision,recall,f1};});
+ const active=perClass.filter(item=>item.support>0);
+ return {baseline:"train-majority-class",predictedKind:NARRATIVE_RESPONSE_KINDS[classIndex],examples:rows.length,
+  accuracy:rows.length?confusion.reduce((sum,row,index)=>sum+row[index],0)/rows.length:0,
+  macroF1:active.length?active.reduce((sum,item)=>sum+item.f1,0)/active.length:null,
+  balancedAccuracy:active.length?active.reduce((sum,item)=>sum+item.recall,0)/active.length:null,confusion,perClass};
+}
 function summarizeGroups(rows,model,key){
  const groups=new Map();for(const row of rows){const value=row[key];if(!groups.has(value))groups.set(value,[]);groups.get(value).push(row);}
  return Object.fromEntries([...groups].sort(([a],[b])=>a.localeCompare(b)).map(([name,items])=>[name,score(items,model)]));
@@ -122,12 +131,12 @@ export function trainNarrativeResponseModeHead(records,{epochs=12,learningRate=0
   if(improved){bestScore=validation.macroF1;bestLoss=validation.crossEntropy;best=cloneModel(model);bestEpoch=completed;stale=0;}else stale++;
  }
  invariant(best!==null,"no se obtuvo un modelo seleccionado por calibración.");
- const heldout=score(test,best);
+ const heldout=score(test,best),majorityClass=counts.indexOf(Math.max(...counts)),majorityBaseline=scoreConstant(test,majorityClass);
  return {schemaVersion:"data30-narrative-response-mode-head/1.0.0",architecture:"hashed-unicode-character-ngram-embedding-mlp",scope:"response-mode-classification-only",labels:[...NARRATIVE_RESPONSE_KINDS],
   configuration:{vocabularySize:VOCAB_SIZE,embeddingSize:EMBEDDING_DIM,hiddenSize:HIDDEN_DIM,featureLimit:FEATURE_LIMIT,epochsRequested:epochs,epochsCompleted:completed,bestEpoch,learningRate,seed,patience},
   splitAudit:{stories:audit.storyCount,records:audit.recordCount,questions:audit.questionCount,recordsBySplit:audit.recordsBySplit,examples:{train:train.length,calibration:calibration.length,test:test.length}},
   trainingClassCounts:Object.fromEntries(NARRATIVE_RESPONSE_KINDS.map((label,i)=>[label,counts[i]])),
-  calibrationHistory:history,calibration:score(calibration,best),test:heldout,
+  calibrationHistory:history,calibration:score(calibration,best),test:heldout,testMajorityBaseline:majorityBaseline,
   testByLanguage:summarizeGroups(test,best,"language"),testByVariant:summarizeGroups(test,best,"variant"),
   limitations:["This head predicts only answer/abstain/contradiction/continuation mode; it does not generate answer text.","Character n-gram features are a small supervised baseline, not proof of narrative understanding or long-range reasoning.","Test metrics are meaningful only when records are independently human-reviewed and story-disjoint."],
   model:{...best,labels:[...NARRATIVE_RESPONSE_KINDS]}};

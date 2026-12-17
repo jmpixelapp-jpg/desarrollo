@@ -308,3 +308,8 @@ El entrenador auxiliar MASSIVE ahora informa F1 macro y número de clases activa
 - [DATA-193 — comparación pareada de entrenamiento externo autorizado](docs/DATA_193_PAIRED_EVALUATION_OF_LICENSED_EXTERNAL_TRAINING.md)
 - [DATA-187 — persistencia predeterminada de checkpoints neuronales](docs/DATA_186_DATA30_RESUMABLE_NEURAL_TRAINING.md#corrección-data-187--persistencia-por-defecto)
 - [DATA-190 — prueba integrada de persistencia y reanudación entre invocaciones](docs/DATA_186_DATA30_RESUMABLE_NEURAL_TRAINING.md#data-190--prueba-de-persistencia-entre-invocaciones)
+
+
+## Corrección del recibo de consumo con presupuestos pequeños (2026-12-17)
+
+La auditoría del recibo del optimizador ahora distingue **conciliación contable** de **cobertura completa**. En cualquier ejecución, los contadores positivos por fuente/idioma/variante deben sumar exactamente las muestras ejecutadas y coincidir con los totales por fuente. Una ejecución de presupuesto reducido puede no seleccionar muestras de todos los 97 tags; eso no invalida su recibo ni permite declarar cobertura completa. El informe expone `expectedLanguageCount`, `expectedVariantCount`, `missingLanguages`, `missingVariants`, `completeLanguageCoverage` y `completeVariantCoverage`. Solo un recibo con los 30 idiomas y 97 variantes efectivamente presentes puede afirmar cobertura completa del optimizador. Esto no altera la evaluación held-out ni convierte disponibilidad documental en consumo de entrenamiento.

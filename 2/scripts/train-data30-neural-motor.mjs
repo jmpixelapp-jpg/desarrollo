@@ -242,9 +242,10 @@ function summarizeOptimizerConsumption(model,expectedLanguages,expectedVariants)
    totals.set(bucket,(totals.get(bucket)??0)+count);sources.set(source,(sources.get(source)??0)+count);
   }
   invariant([...totals.values()].reduce((sum,count)=>sum+count,0)===training.samples&&
-   sources.size===sourceTotals.size&&[...sourceTotals].every(([source,count])=>sources.get(source)===count)&&
-   allowed.every(bucket=>totals.has(bucket)),"optimizer "+label+" counters do not reconcile to executed samples across the complete target registry.");
-  return {totals,sources};
+   sources.size===sourceTotals.size&&[...sourceTotals].every(([source,count])=>sources.get(source)===count),
+   "optimizer "+label+" counters do not reconcile to executed samples.");
+  const missing=allowed.filter(bucket=>!totals.has(bucket));
+  return {totals,sources,missing};
  }
  const language=reconcileBuckets(byLanguageAndSource,expectedLanguages,"language"),
   variant=reconcileBuckets(byLocaleAndSource,expectedVariants,"exact variant");
@@ -253,7 +254,10 @@ function summarizeOptimizerConsumption(model,expectedLanguages,expectedVariants)
  return {samples:training.samples,samplesBySource:Object.fromEntries([...sourceTotals].sort((a,b)=>a[0].localeCompare(b[0]))),
   samplesByLanguageAndSource:Object.fromEntries(Object.entries(byLanguageAndSource).sort((a,b)=>a[0].localeCompare(b[0]))),
   samplesByVariantAndSource:Object.fromEntries(Object.entries(byLocaleAndSource).sort((a,b)=>a[0].localeCompare(b[0]))),
-  languageCount:language.totals.size,variantCount:variant.totals.size,sourceCount:sourceTotals.size,reconciled:true};
+  languageCount:language.totals.size,variantCount:variant.totals.size,sourceCount:sourceTotals.size,
+  expectedLanguageCount:expectedLanguages.length,expectedVariantCount:expectedVariants.length,
+  missingLanguages:language.missing,missingVariants:variant.missing,
+  completeLanguageCoverage:language.missing.length===0,completeVariantCoverage:variant.missing.length===0,reconciled:true};
 }
 function summarizeMetric(m){const keys=["samples","crossEntropy","perplexity","nextTokenAccuracy","unknownTargets","targetUtf8Bytes","bitsPerByte"];
  return Object.fromEntries(keys.filter(k=>m[k]!==undefined).map(k=>[k,m[k]]));}

@@ -194,7 +194,7 @@ export function validateMultilingualGoldAdjudication(
     if (Number.isSafeInteger(corpusRecord.canonicalTextLengthUtf16) &&
         canonicalText.length !== corpusRecord.canonicalTextLengthUtf16) errors.push("adjudication-canonical-text-utf16-length-mismatch");
     if (Number.isSafeInteger(corpusRecord.canonicalTextUtf8ByteLength) &&
-        Buffer.byteLength(canonicalText, "utf8") !== corpusRecord.canonicalTextUtf8ByteLength) errors.push("adjudication-canonical-text-byte-length-mismatch");
+        utf8ByteLength(canonicalText) !== corpusRecord.canonicalTextUtf8ByteLength) errors.push("adjudication-canonical-text-byte-length-mismatch");
   }
   if (!MULTILINGUAL_GOLD_TASKS.includes(value.task as MultilingualGoldTask)) errors.push("adjudication-task-unsupported");
   const localeProfile = typeof value.variantTag === "string"

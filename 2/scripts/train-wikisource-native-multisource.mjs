@@ -13,6 +13,7 @@ import { admitNativeWikisourceTrainingRecords } from "./wikisource-native-traini
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 import { discoverFreshTatoebaPreparedFeed } from "./tatoeba-prepared-feed-discovery.mjs";
 import { resolveWikisourcePrivateOutputRoot } from "./prepare-wikisource-training-corpus.mjs";
+import { resolveData30NativeTrainingConfig } from "./data30-native-training-config.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "../..");
@@ -153,8 +154,10 @@ if (process.env.DATA30_TATOEBA_PREPARED) {
     }
   }
 }
+const nativeTrainingConfig = resolveData30NativeTrainingConfig(process.env);
 const artifactKey = "native-multisource-" + (manifest?.datasetVersion ?? "no-wikisource") +
-  (tatoebaFeed ? "-tatoeba-" + tatoebaFeed.datasetVersion : "-no-tatoeba");
+  (tatoebaFeed ? "-tatoeba-" + tatoebaFeed.datasetVersion : "-no-tatoeba") +
+  "-profile-" + nativeTrainingConfig.profileFingerprint.slice(0, 12);
 const artifactDirectory = resolve(process.env.DATA30_NATIVE_ARTIFACT_DIRECTORY ||
   join(privateRoot, "neural-artifacts", artifactKey));
 await mkdir(artifactDirectory, { recursive: true, mode: 0o700 });

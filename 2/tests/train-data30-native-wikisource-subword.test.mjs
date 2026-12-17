@@ -542,6 +542,8 @@ test("native wrapper acquires a fresh official Tatoeba CC0 snapshot when no curr
   assert.match(wrapper, /"--dataset-version", retrievalDate/u);
   assert.match(wrapper, /"--skip-profile"/u);
   assert.match(wrapper, /AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT: tatoebaPrivateRoot/u);
+  assert.match(wrapper, /chmod\(privateRoot, 0o700\)/u);
+  assert.match(wrapper, /chmod\(tatoebaPrivateRoot, 0o700\)/u);
   assert.match(wrapper, /DATA30_TATOEBA_ACQUISITION_WARNING/u);
   assert.match(wrapper, /DATA30_WIKISOURCE_ACQUISITION_WARNING/u);
   assert.match(wrapper, /10 \* 60 \* 1000/u);

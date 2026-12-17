@@ -87,7 +87,8 @@
     "train:data30-neural-motor": "node scripts/train-data30-neural-motor.mjs",
     "audit:eltec-rom-rights-reviewed": "node scripts/audit-eltec-rom-rights-reviewed-acquisition.mjs",
     "compare:data30-neural-runs": "node scripts/compare-data30-neural-runs.mjs",
-    "train:wikisource-native": "node scripts/train-wikisource-native-multisource.mjs"
+    "train:wikisource-native": "node scripts/train-wikisource-native-multisource.mjs",
+    "train:wikisource-native:strict": "node scripts/train-wikisource-native-multisource.mjs --require-wikisource"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

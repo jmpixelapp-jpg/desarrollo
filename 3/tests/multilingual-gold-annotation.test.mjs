@@ -6,6 +6,8 @@ const corpusRecord = {
   recordId: "es-record-001",
   snapshotReference: "snapshot-es-record-001-v1",
   canonicalTextSha256: "ca8f60b2cc7f05837d98b208b57fb6481553fc5f1219d59618fd025002a66f5c",
+  canonicalTextUtf8ByteLength: 10,
+  canonicalTextLengthUtf16: 10,
   language: "es",
   variantTag: "es-MX"
 };
@@ -97,7 +99,7 @@ function adjudication(overrides = {}) {
   };
 }
 
-const corpusEvidence = { recordId: "es-record-001", snapshotReference: "snapshot-es-record-001-v1", canonicalTextSha256: "ca8f60b2cc7f05837d98b208b57fb6481553fc5f1219d59618fd025002a66f5c", language: "es", variantTag: "es-MX" };
+const corpusEvidence = { recordId: "es-record-001", snapshotReference: "snapshot-es-record-001-v1", canonicalTextSha256: "ca8f60b2cc7f05837d98b208b57fb6481553fc5f1219d59618fd025002a66f5c", canonicalTextUtf8ByteLength: 10, canonicalTextLengthUtf16: 10, language: "es", variantTag: "es-MX" };
 
 const guidelineApproval = {
   approvalId: "approval-es-MX-lexical-sense-v1",
@@ -266,4 +268,30 @@ test("rejects non-string canonical text for adjudication without throwing", () =
   assert.equal(result.valid, false);
   assert.ok(result.errors.includes("canonical-text-must-be-string"));
   assert.equal(result.evaluationGold, null);
+});
+
+
+test("checks canonical snapshot byte and UTF-16 lengths against corpus evidence", () => {
+  const annotationResult = validateMultilingualGoldAnnotation(annotation(), { ...corpusRecord, canonicalTextUtf8ByteLength: 11 }, "Hola mundo");
+  assert.ok(annotationResult.errors.includes("annotation-canonical-text-byte-length-mismatch"));
+  const utf16Result = validateMultilingualGoldAnnotation(annotation(), { ...corpusRecord, canonicalTextLengthUtf16: 11 }, "Hola mundo");
+  assert.ok(utf16Result.errors.includes("annotation-canonical-text-utf16-length-mismatch"));
+  const adjudicationResult = validateMultilingualGoldAdjudication(
+    adjudication(), independentAnnotations(), { ...corpusEvidence, canonicalTextUtf8ByteLength: 11 }, "Hola mundo", guidelineApproval
+  );
+  assert.ok(adjudicationResult.errors.includes("adjudication-canonical-text-byte-length-mismatch"));
+  assert.equal(adjudicationResult.evaluationGold, null);
+});
+
+test("does not throw when source annotation rows contain malformed values", () => {
+  const result = validateMultilingualGoldAdjudication(
+    adjudication(), [null, ...independentAnnotations()], corpusEvidence, "Hola mundo", guidelineApproval
+  );
+  assert.equal(result.valid, true);
+  const missing = validateMultilingualGoldAdjudication(
+    adjudication(), [null], corpusEvidence, "Hola mundo", guidelineApproval
+  );
+  assert.equal(missing.valid, false);
+  assert.ok(missing.errors.includes("adjudication-source-annotation-not-found"));
+  assert.equal(missing.evaluationGold, null);
 });

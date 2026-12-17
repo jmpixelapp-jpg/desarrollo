@@ -61,6 +61,8 @@ for(const shard of shards){
 }
 if(docs.length!==1940||new Set(docs.map(d=>d.documentId)).size!==1940)throw new Error("DATA-77 debe contener exactamente 1.940 escritos únicos; no se inicia el entrenamiento.");
 const originalPartitionCounts=docs.reduce((counts,doc)=>{counts[doc.partition]=(counts[doc.partition]??0)+1;return counts;},{});
+const developmentPriorReferenceExamples=docs.filter(document=>document.partition!=="test")
+  .flatMap(annotateArea2OriginalWriting);
 const splitDocs=rebalanceArea2OriginalWritingSplits(docs);
 const projectExamples=splitDocs.flatMap(annotateArea2OriginalWriting);
 const externalPackagePath=process.env.COMPRENSION30_EXTERNAL_PACKAGE;
@@ -267,7 +269,7 @@ for(const config of configs){
   for(const precisionLiftFloor of candidatePrecisionLiftFloors){
     const calibratedCandidate=candidate.calibrateDecisionThresholds(
       calibrationSupported,
-      training.filter(example=>example.provenance.origin==="project-original"),
+      developmentPriorReferenceExamples,
       precisionLiftFloor
     );
     const metrics=calibratedCandidate.evaluate(calibrationSupported,"calibration");
@@ -616,7 +618,7 @@ const report={
   calibrationAccuracyWeakLabels:preThresholdCalibrationMetrics.accuracy,
   calibrationByTaskWeakLabels:preThresholdCalibrationMetrics.byTask,
   calibrationByTaskLanguageVariantWeakLabels:preThresholdCalibrationMetrics.byTaskLanguageVariant,
-  decisionThresholdCalibration:{method:"per-task calibration-only threshold; compare precision lift floors 1.5x, 2.0x, 2.5x and 3.0x training prior; prefer balanced accuracy >0.5; fallback weighted macro-F1/balanced-accuracy/F2",candidatePrecisionLiftFloors:candidatePrecisionLiftFloors,selectedPrecisionLiftFloor:selected.precisionLiftFloor,positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",
+  decisionThresholdCalibration:{method:"per-task calibration-only threshold; restore pre-rebalance development+validation DATA-77 prior (test excluded); compare precision lift floors 1.5x, 2.0x, 2.5x and 3.0x; prefer balanced accuracy >0.5; fallback weighted macro-F1/balanced-accuracy/F2",candidatePrecisionLiftFloors:candidatePrecisionLiftFloors,selectedPrecisionLiftFloor:selected.precisionLiftFloor,positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",priorReference:"pre-rebalance-development-and-validation; test-excluded",priorReferenceExamples:developmentPriorReferenceExamples.length,
     thresholds:model.decisionThresholds,fitAccuracyWeakLabels:thresholdFitCalibrationMetrics.accuracy,
     fitByTaskWeakLabels:thresholdFitCalibrationMetrics.byTask,fitMetricsAreInSample:true},
   testMetricsReviewedForEngineeringDiagnostics:true,

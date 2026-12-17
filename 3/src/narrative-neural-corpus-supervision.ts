@@ -34,7 +34,7 @@ function hasTwoSidedNarrativeEvidence(text: string, task: "causal" | "coherence"
   // A connective alone is not a relation. Require evidence on both sides so a
   // paragraph beginning "however" or "as a result" is not mislabeled as a
   // complete causal/coherence relation when its antecedent is absent.
-  const match = SIGNALS[task].exec(text);
+  const match = SIGNALS[task].exec(text) ?? SCRIPT_SIGNALS[task]?.exec(text);
   if (!match || match.index === undefined) return false;
   const before = text.slice(0, match.index).trim();
   const after = text.slice(match.index + match[0].length).trim();
@@ -45,7 +45,7 @@ function hasTwoSidedNarrativeEvidence(text: string, task: "causal" | "coherence"
   // only when punctuation or a paired result connective separates a second
   // clause in the same span (e.g. "because X, Y" / "vì X nên Y").
   if (task === "causal" && !hasClause(before) && hasClause(after)) {
-    const punctuation = /[,;:，；：]/u.exec(after);
+    const punctuation = /[,;:，；：،؛]/u.exec(after);
     const paired = /(?<![\p{L}\p{N}])(?:so|therefore|thus|hence|por eso|por lo tanto|por isso|então|nên|所以|因此|だから|그结果|그 결과|इसलिए|لذلك|தனால்|அதனால்|จึง|তাই|તેથી)(?![\p{L}\p{N}])/iu.exec(after);
     const boundary = punctuation && paired
       ? Math.min(punctuation.index, paired.index)

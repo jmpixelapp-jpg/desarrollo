@@ -20,6 +20,7 @@ La entrada de características combina el texto de todos los documentos de la hi
 - Selecciona el mejor checkpoint en `calibration` por macro-F1 y, en empate, menor entropía cruzada.
 - Calcula métricas finales una sola vez en `test`.
 - Reporta métricas globales, por clase, por idioma y por variante.
+- Compara el test neuronal con una línea base constante que siempre predice la clase mayoritaria de train.
 - Aplica pesos de clase acotados para reducir el sesgo de clases mayoritarias.
 
 ## Inferencia

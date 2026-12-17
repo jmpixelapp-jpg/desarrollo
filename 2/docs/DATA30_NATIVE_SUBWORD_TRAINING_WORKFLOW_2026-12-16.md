@@ -2,7 +2,7 @@
 
 ## Cambio y corrección
 
-Se añade `.github/workflows/data30-native-subword-training.yml` para ejecutar el entrenador BPE nativo de DATA-30, separado de la línea base DATA-77 y del entrenador de caracteres legado.
+Se preparó y revisó un workflow de entrenamiento BPE nativo, pero se retiró su archivo de configuración de GitHub Actions porque vive fuera de `2/` y el alcance autorizado de este trabajo es exclusivamente esa carpeta. El entrenador y sus validaciones permanecen dentro de `2/` y pueden ejecutarse mediante el comando documentado; la automatización de GitHub Actions requiere una autorización separada para modificar `.github/workflows/`.
 
 La primera versión del workflow terminó sin crear trabajos. La revisión del circuito detectó dos errores concretos en su configuración:
 
@@ -35,4 +35,4 @@ Los checkpoints se conservan en el directorio temporal privado de esa ejecución
 
 ## Estado
 
-Configuración del circuito corregida en la rama de trabajo. La ejecución DATA-30 nativa posterior a esta corrección sigue pendiente de validación. No se atribuye mejora de pérdida, bits-per-byte, perplejidad, calidad ni comprensión hasta disponer de un informe real.
+El entrenador y los controles de ejecución están implementados dentro de `2/`; la definición de GitHub Actions no se conserva por el límite de alcance. La ejecución DATA-30 nativa sigue pendiente de validación. No se atribuye mejora de pérdida, bits-per-byte, perplejidad, calidad ni comprensión hasta disponer de un informe real.

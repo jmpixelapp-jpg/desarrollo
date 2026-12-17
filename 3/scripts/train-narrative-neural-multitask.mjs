@@ -225,12 +225,12 @@ const classLossWeightExponentByTask=Object.freeze({
   character:0.35,memory:0.5,event:0.25,dialogue:0.5,
   reference:0.2,temporal:0.25,causal:0.5,coherence:0.7
 });
-// Re-test global-plus-recent-v2 under the v6 max-state-pooling encoder.
-// Run 4636 predates this encoder and its revised train-only evidence windows;
-// this isolated profile keeps the same seed, epochs, optimizer and DATA-77 split
-// as the recent-tail-v1 reference run 4720. Selection remains calibration-only.
+// Run 4721 changed 296 continuity inputs (4,576 token positions) but regressed
+// the acceptance failure count from 579 to 625 versus run 4720. Restore the
+// recent-tail-v1 reference profile; preserve the v6 encoder, DATA-77 split,
+// seed, optimizer, epoch comparison and calibration-only candidate selection.
 const candidateContextSamplingProfiles=[
-  {name:"global-plus-recent-v2",priorContextSamplingStrategy:"global-plus-recent-v2"}
+  {name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"}
 ];
 // Match the declared one-vs-three-epoch calibration ablation; test remains reserved for the selected candidate.
 const candidateEpochs=[1,3];

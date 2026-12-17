@@ -101,6 +101,11 @@ test("rejects legacy checkpoints without source-work provenance for held-out nar
   delete hydrated.training.trainingSourceWorkIds;
   assert.throws(() => runData30NarrativeInference({ tokenizer, model: hydrated, benchmark }),
     /must contain canonical trainingSourceWorkIds/u);
+  const incomplete = fixture();
+  incomplete.hydrated.training.trainingSourceWorkProvenanceComplete = false;
+  assert.throws(() => runData30NarrativeInference({
+    tokenizer: incomplete.tokenizer, model: incomplete.hydrated, benchmark: incomplete.benchmark
+  }), /must contain canonical trainingSourceWorkIds/u);
 });
 
 test("rejects a held-out source work declared in the training manifest", () => {

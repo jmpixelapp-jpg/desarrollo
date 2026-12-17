@@ -764,7 +764,7 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     process.env.DATA30_MOT_PRIVATE_ROOT = motRunPrivateRoot;
     try {
       invariant(typeof prepareMot === "function", "prepareMot must be a function.");
-      const configuredMaximum = Number(process.env.DATA30_MOT_MAX_DOCUMENTS_PER_LANGUAGE ?? 256);
+      const configuredMaximum = Number(process.env.DATA30_MOT_MAX_DOCUMENTS_PER_LANGUAGE ?? 512);
       invariant(Number.isSafeInteger(configuredMaximum) && configuredMaximum >= 32 &&
         configuredMaximum <= 2048, "DATA30_MOT_MAX_DOCUMENTS_PER_LANGUAGE must be 32..2048.");
       const prepared = await prepareMot({ maxDocumentsPerLanguage: configuredMaximum });

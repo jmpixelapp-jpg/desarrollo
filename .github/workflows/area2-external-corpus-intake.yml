@@ -66,10 +66,10 @@ jobs:
           if npm run download:tatoeba-cc0-training --prefix 2 -- --dataset-version "$DATASET_VERSION" --skip-profile &&
              test -s "$AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT/tatoeba-cc0/$DATASET_VERSION/prepared-training.jsonl" &&
              test -s "$AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT/tatoeba-cc0/$DATASET_VERSION/preparation-report.json"; then
-            printf '{"status":"prepared","reason":null}\\n' > "$RUNNER_TEMP/tatoeba-acquisition-status.json"
+            printf '{"status":"prepared","reason":null}\n' > "$RUNNER_TEMP/tatoeba-acquisition-status.json"
           else
             rm -rf "$AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT/tatoeba-cc0/$DATASET_VERSION"
-            printf '{"status":"unavailable","reason":"download-or-preparation-failed"}\\n' > "$RUNNER_TEMP/tatoeba-acquisition-status.json"
+            printf '{"status":"unavailable","reason":"download-or-preparation-failed"}\n' > "$RUNNER_TEMP/tatoeba-acquisition-status.json"
             echo "Tatoeba CC0 unavailable; continuing with Wikisource if available and IndicCorpV2."
           fi
 
@@ -111,7 +111,7 @@ jobs:
             export COMPRENSION30_EXTERNAL_PACKAGE="$RUNNER_TEMP/wikisource-neural-package.jsonl"
           else
             unset COMPRENSION30_EXTERNAL_PACKAGE
-            echo "Wikisource unavailable; continuing with independently admitted Tatoeba CC0 and IndicCorpV2."
+            echo "Wikisource unavailable; continuing with whichever independent sources are available and IndicCorpV2."
           fi
           mkdir -p "$COMPRENSION30_PRIVATE_ARTIFACT_DIR"
           chmod 700 "$COMPRENSION30_PRIVATE_ARTIFACT_DIR"

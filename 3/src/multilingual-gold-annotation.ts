@@ -176,7 +176,7 @@ export function validateMultilingualGoldAdjudication(
     if (!nonEmpty(value[field])) errors.push(code);
   }
   if (!/^[a-f0-9]{64}$/u.test(value.canonicalTextSha256 ?? "")) errors.push("adjudication-canonical-sha256-invalid");
-  else if (value.canonicalTextSha256 !== sha256Utf8(canonicalText)) errors.push("adjudication-canonical-text-digest-mismatch");
+  else if (typeof canonicalText === "string" && value.canonicalTextSha256 !== sha256Utf8(canonicalText)) errors.push("adjudication-canonical-text-digest-mismatch");
   if (!MULTILINGUAL_GOLD_TASKS.includes(value.task as MultilingualGoldTask)) errors.push("adjudication-task-unsupported");
   const localeProfile = typeof value.variantTag === "string"
     ? getMultilingualLocaleReviewProfile(value.variantTag)

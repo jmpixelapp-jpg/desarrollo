@@ -562,6 +562,7 @@ function createSubwordTrainingFingerprint(modelType, tokenizer, documents, confi
       split: document.split ?? null,
       documentId: document.documentId ?? null,
       sourceId: document.sourceId ?? "unspecified",
+      sourceWorkId: document.sourceWorkId ?? null,
       sourceRecordId: document.sourceRecordId ?? null,
       sourceVersion: document.sourceVersion ?? null,
       sourceLicense: document.sourceLicense ?? null,
@@ -757,6 +758,8 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
   model.training.resumedFromEpoch = startEpoch;
   model.training.completedEpochs = model.training.lossByEpoch.length;
   model.training.checkpointFingerprint = trainingFingerprint;
+  model.training.trainingSourceWorkIds = [...new Set(trainingDocuments
+    .map(item => item.sourceWorkId).filter(value => value !== undefined))].sort();
   model.training.languages = [...new Set(trainingDocuments.map(item => item.language))].sort();
   model.training.variants = [...new Set(trainingDocuments.map(item => item.variant))].sort();
   model.training.samplesBySource = Object.fromEntries([...samples.reduce((counts, sample) => {
@@ -1062,6 +1065,13 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
     trainingDocuments.every(item => item.split === "train" && typeof item.text === "string" &&
       typeof item.language === "string" && typeof item.variant === "string"),
   "El Transformer solo admite documentos train con idioma y variante.");
+  for (const [index, document] of trainingDocuments.entries()) {
+    if (document.sourceWorkId !== undefined &&
+        (typeof document.sourceWorkId !== "string" || document.sourceWorkId.length === 0 ||
+         document.sourceWorkId !== document.sourceWorkId.trim())) {
+      throw new TypeError("sourceWorkId del documento train " + index + " debe ser un identificador no vacío y canónico.");
+    }
+  }
   const config = {
     embeddingSize: options.embeddingSize ?? 8, hiddenSize: options.hiddenSize ?? 16,
     contextLength: options.contextLength ?? 4, epochs: options.epochs ?? 1,

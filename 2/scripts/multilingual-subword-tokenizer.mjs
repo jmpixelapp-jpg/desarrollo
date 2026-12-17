@@ -32,9 +32,11 @@ export function isWellFormedUnicodeText(text) {
 export function filterWellFormedUnicodeDocuments(documents) {
   invariant(Array.isArray(documents), "Se requiere una lista de documentos para filtrar Unicode.");
   const accepted = [];
-  const excludedByLanguage = {};
-  const excludedByVariant = {};
-  const excludedBySource = {};
+  const excludedByLanguage = new Map();
+  const excludedByVariant = new Map();
+  const excludedBySource = new Map();
+  const increment = (counts, key) => counts.set(key, (counts.get(key) ?? 0) + 1);
+  const sortedCounts = counts => Object.fromEntries([...counts].sort(([left], [right]) => left.localeCompare(right)));
   for (const [index, document] of documents.entries()) {
     invariant(document && typeof document.text === "string",
       "El documento " + (index + 1) + " no contiene texto.");
@@ -45,19 +47,18 @@ export function filterWellFormedUnicodeDocuments(documents) {
     const language = typeof document.language === "string" ? document.language : "unknown";
     const variant = typeof document.variant === "string" ? document.variant : "unknown";
     const source = typeof document.sourceId === "string" ? document.sourceId : "unspecified";
-    excludedByLanguage[language] = (excludedByLanguage[language] ?? 0) + 1;
-    excludedByVariant[variant] = (excludedByVariant[variant] ?? 0) + 1;
-    excludedBySource[source] = (excludedBySource[source] ?? 0) + 1;
+    increment(excludedByLanguage, language);
+    increment(excludedByVariant, variant);
+    increment(excludedBySource, source);
   }
-  const sortCounts = value => Object.fromEntries(Object.entries(value).sort(([a], [b]) => a.localeCompare(b)));
   return {
     documents: accepted,
     examinedDocuments: documents.length,
     acceptedDocuments: accepted.length,
     excludedDocuments: documents.length - accepted.length,
-    excludedByLanguage: sortCounts(excludedByLanguage),
-    excludedByVariant: sortCounts(excludedByVariant),
-    excludedBySource: sortCounts(excludedBySource)
+    excludedByLanguage: sortedCounts(excludedByLanguage),
+    excludedByVariant: sortedCounts(excludedByVariant),
+    excludedBySource: sortedCounts(excludedBySource)
   };
 }
 

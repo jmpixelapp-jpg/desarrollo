@@ -277,29 +277,105 @@ export function trainMultilingualSubwordTokenizer(documents, options = {}) {
  * for a tokenizer, so constructing it once avoids one Map allocation per
  * document when a large multilingual feed is tokenized.
  */
+function compareMergeCandidates(left, right) {
+  return left.rank - right.rank || left.position - right.position;
+}
+
+function pushMergeCandidate(heap, candidate) {
+  let index = heap.length;
+  heap.push(candidate);
+  while (index > 0) {
+    const parent = Math.floor((index - 1) / 2);
+    if (compareMergeCandidates(heap[parent], candidate) <= 0) break;
+    heap[index] = heap[parent];
+    index = parent;
+  }
+  heap[index] = candidate;
+}
+
+function popMergeCandidate(heap) {
+  if (!heap.length) return null;
+  const first = heap[0];
+  const last = heap.pop();
+  if (heap.length && last) {
+    let index = 0;
+    while (true) {
+      const left = index * 2 + 1;
+      const right = left + 1;
+      if (left >= heap.length) break;
+      const child = right < heap.length &&
+        compareMergeCandidates(heap[right], heap[left]) < 0 ? right : left;
+      if (compareMergeCandidates(last, heap[child]) <= 0) break;
+      heap[index] = heap[child];
+      index = child;
+    }
+    heap[index] = last;
+  }
+  return first;
+}
+
+/**
+ * Apply trained BPE merges with a rank/position min-heap. Every merge changes
+ * only two adjacencies, so the encoder revisits only the newly affected pairs
+ * instead of rescanning the full text once per merge rule.
+ */
+function applyRankedBpeMerges(symbols, mergeByPair) {
+  if (symbols.length < 2 || mergeByPair.size === 0) return symbols;
+  const nodes = symbols.map((token, position) => ({
+    token, position, previous: null, next: null, alive: true
+  }));
+  for (let index = 0; index < nodes.length; index += 1) {
+    nodes[index].previous = nodes[index - 1] ?? null;
+    nodes[index].next = nodes[index + 1] ?? null;
+  }
+  const heap = [];
+  const enqueue = (left, right) => {
+    if (!left || !right || !left.alive || !right.alive || left.next !== right) return;
+    const merge = mergeByPair.get(pairKey(left.token, right.token));
+    if (merge) pushMergeCandidate(heap, { rank: merge.rank, position: left.position, left, right, merge });
+  };
+  for (let index = 0; index + 1 < nodes.length; index += 1) enqueue(nodes[index], nodes[index + 1]);
+
+  while (heap.length) {
+    const candidate = popMergeCandidate(heap);
+    const { left, right, merge } = candidate;
+    if (!left.alive || !right.alive || left.next !== right ||
+        left.token !== merge.left || right.token !== merge.right) continue;
+    left.token = merge.token;
+    left.next = right.next;
+    if (right.next) right.next.previous = left;
+    right.alive = false;
+    enqueue(left.previous, left);
+    enqueue(left, left.next);
+  }
+
+  const result = [];
+  for (let node = nodes[0]; node; node = node.next) result.push(node.token);
+  return result;
+}
+
 export function createMultilingualSubwordEncoder(tokenizer) {
   invariant(tokenizer?.format === "data30-multilingual-character-bpe-byte-fallback" &&
     Array.isArray(tokenizer.vocabulary) && Array.isArray(tokenizer.merges),
   "Tokenizer inválido para crear un codificador.");
   const tokenIds = new Map(tokenizer.vocabulary.map((token, index) => [token, index]));
+  const mergeByPair = new Map();
+  tokenizer.merges.forEach((merge, rank) => {
+    const key = pairKey(merge.left, merge.right);
+    invariant(!mergeByPair.has(key), "El tokenizador contiene una regla BPE duplicada.");
+    mergeByPair.set(key, { ...merge, rank });
+  });
   return Object.freeze({
     encode(text, options = {}) {
       invariant(typeof text === "string", "Tokenizer o texto inválido.");
-      let symbols = codepoints(text).flatMap(character => {
+      const symbols = [];
+      for (const character of text) {
         const token = "c:" + hex(character);
-        return tokenIds.has(token) ? [token] : byteSymbols(character);
-      });
-      for (const merge of tokenizer.merges) {
-        const updated = [];
-        for (let index = 0; index < symbols.length; index += 1) {
-          if (index + 1 < symbols.length && symbols[index] === merge.left && symbols[index + 1] === merge.right) {
-            updated.push(merge.token);
-            index += 1;
-          } else updated.push(symbols[index]);
-        }
-        symbols = updated;
+        if (tokenIds.has(token)) symbols.push(token);
+        else symbols.push(...byteSymbols(character));
       }
-      const ids = symbols.map(token => tokenIds.get(token));
+      const mergedSymbols = applyRankedBpeMerges(symbols, mergeByPair);
+      const ids = mergedSymbols.map(token => tokenIds.get(token));
       invariant(ids.every(Number.isSafeInteger), "La codificación produjo un token no registrado.");
       if (options.addSpecialTokens === false) return ids;
       return [0, ...ids, 2];

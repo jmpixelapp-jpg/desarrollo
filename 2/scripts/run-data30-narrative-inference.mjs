@@ -4,6 +4,7 @@
  * questions. The model is a causal text generator, not a dedicated QA model:
  * context overflow is rejected rather than silently truncating story evidence.
  */
+import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import {
   decodeMultilingualSubwordTokens,
@@ -14,6 +15,26 @@ import {
   generateNeuralSubwordTransformerText
 } from "./neural-subword-language-model.mjs";
 import { evaluateNarrativePredictions } from "./evaluate-narrative-predictions.mjs";
+
+/**
+ * The trainer persists checkpoints through createNeuralTrainingCheckpointStore,
+ * whose on-disk format is a SHA-256 checked envelope around the model payload.
+ * Accept that exact format (and legacy raw serialized models) at the inference
+ * boundary; never deserialize an unchecked envelope as if it were a model.
+ */
+export function unwrapData30TransformerCheckpoint(serialized) {
+  let parsed;
+  try { parsed = JSON.parse(serialized); }
+  catch { fail("model checkpoint is not valid JSON."); }
+  if (parsed?.schemaVersion !== "data30-neural-checkpoint-store/1.0.0") return serialized;
+  if (!parsed.payload || typeof parsed.payload !== "object" || Array.isArray(parsed.payload)) {
+    fail("checkpoint envelope payload is invalid.");
+  }
+  const payloadBytes = JSON.stringify(parsed.payload);
+  const expected = createHash("sha256").update(payloadBytes, "utf8").digest("hex");
+  if (parsed.payloadSha256 !== expected) fail("checkpoint envelope SHA-256 verification failed.");
+  return payloadBytes;
+}
 
 function fail(message) {
   throw new TypeError("DATA-30 narrative inference: " + message);
@@ -136,7 +157,7 @@ async function main() {
     readFile(modelPath, "utf8"), readFile(tokenizerPath, "utf8"), readFile(benchmarkPath, "utf8")
   ]);
   const tokenizer = JSON.parse(tokenizerText);
-  const model = deserializeNeuralSubwordTransformer(modelText, tokenizer);
+  const model = deserializeNeuralSubwordTransformer(unwrapData30TransformerCheckpoint(modelText), tokenizer);
   const benchmark = JSON.parse(benchmarkText);
   const { predictions, report, contextFit } = runData30NarrativeInference({ tokenizer, model, benchmark,
     maxTokens: Number(process.env.DATA30_NARRATIVE_MAX_TOKENS ?? 64),

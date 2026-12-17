@@ -1,4 +1,4 @@
-# DATA-30 — estado de validación CI y bloqueo actual
+# DATA-30 — historial del bloqueo CI y resolución verificada
 
 **Fecha de observación:** 2026-12-17  
 **Ámbito de esta nota:** exclusivamente `2/`  
@@ -63,3 +63,21 @@ GitHub Actions creó dos ejecuciones para el commit de corrección:
 - [Area 2-3 narrative integration](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50093103279)
 
 Al redactar esta actualización, ambas ejecuciones todavía estaban pendientes/en cola; por tanto, la corrección está publicada, pero aún no se declara validada por CI. El entrenamiento neuronal DATA-77 también tiene una ejecución independiente en curso y sus resultados no se atribuyen a DATA-30 hasta revisar el artefacto y el informe de entrenamiento.
+
+
+## Resolución verificada en main — 2026-12-17
+
+**Commit probado:** `f2c89b399c12f94de33e5dbe2d08cc4fe95fe28c` — `Verify native profile fingerprint against emitted payload`.
+
+La corrección del fingerprint llegó a `main`. Se consultaron los resultados y los pasos individuales de estas ejecuciones:
+
+| Workflow | Run | Resultado |
+|---|---:|---|
+| Area 2-3 narrative integration | [50096901764](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50096901764) | **success** |
+| Cross-area contract integration | [50096896340](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50096896340) | **success** |
+
+En la ejecución 50096901764 quedaron en `success` los pasos de build/type-check independiente de Área 2, auditoría de unión de corpus externo, preparación y auditoría del intake privado, auditoría de calidad del corpus original, suite unitaria completa de Área 2, auditoría del corpus QA y suite/integración de Área 3. La ejecución 50096896340 confirmó también build/type-check y suite unitaria de Área 2, además de las verificaciones transversales.
+
+**Conclusión:** el bloqueo de comparación pareada por fingerprint queda resuelto para el commit probado; la suite de Área 2 vuelve a estar verde en ambas integraciones. Las ejecuciones anteriores 50093103190 y 50093103279 terminaron `cancelled`, por lo que no se usan como prueba de éxito.
+
+**Límites que permanecen:** este CI valida compilación, contratos, auditorías y pruebas automatizadas; no demuestra por sí mismo que se haya ejecutado una nueva época de entrenamiento, que los datos externos se hayan consumido efectivamente por el optimizador, ni que la calidad held-out haya mejorado en los 30 idiomas y 97 variantes. Esos resultados requieren artefactos de entrenamiento y comparaciones pareadas independientes.

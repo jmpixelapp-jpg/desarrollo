@@ -247,8 +247,10 @@ async function fetchPinnedBytes(fetchImpl, spec) {
     headers: { "User-Agent": "DATA-30-IndicCorpV2-5K/1.0" },
     signal: AbortSignal.timeout(120_000)
   });
-  invariant(response.ok && response.body, "source file download failed for " + spec.path +
-    " with HTTP " + response.status + ".");
+  if (!response.ok || !response.body) {
+    throw Object.assign(new Error("IndicCorpV2-5K: source file download failed for " + spec.path +
+      " with HTTP " + response.status + "."), { status: response.status });
+  }
   const finalUrl = new URL(response.url || url);
   invariant(finalUrl.protocol === "https:" &&
     ["raw.githubusercontent.com", "github.com"].includes(finalUrl.hostname) &&

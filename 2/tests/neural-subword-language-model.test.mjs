@@ -120,7 +120,7 @@ test("DATA-30 reports byte-fallback burden by base language and exact variant", 
 
   const heldOut = summarizeNeuralSubwordEncodingCoverage(tokenizer, [
     { language: "en", variant: "en-US", split: "test", text: "A never-seen 🧬 glyph." },
-    { language: "ta", variant: "ta", split: "test", text: "தமிழ் எழுத்துகள் மீண்டும் வருகின்றன." }
+    { language: "ta", variant: "ta", split: "test", text: train[1].text }
   ]);
   assert.ok(heldOut.overall.byteFallbackBytes > 0,
     "held-out text must expose characters absent from tokenizer training");

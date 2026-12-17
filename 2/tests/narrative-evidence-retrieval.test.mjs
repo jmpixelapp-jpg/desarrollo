@@ -93,3 +93,29 @@ test("retrieves Chinese evidence using Unicode character-level query tokens", ()
   const result = retrieveNarrativeEvidence(record, "q-zh", { topK: 2 });
   assert.ok(result.candidates.some(candidate => candidate.text.includes(phrase)));
 });
+
+test("uses exact entity and pronoun anchors as traceable ranking hints without confirming them", () => {
+  const anchorRecord = structuredClone(base);
+  const anchor = {
+    documentId: "chapter-a", revision: 1,
+    start: chapterA.indexOf("bajo una piedra azul"),
+    end: chapterA.indexOf("bajo una piedra azul") + "bajo una piedra azul".length,
+    excerpt: "bajo una piedra azul", source: "entity-mention", status: "supported"
+  };
+  const plain = retrieveNarrativeEvidence(anchorRecord, "q-location", { topK: 5 });
+  const guided = retrieveNarrativeEvidence(anchorRecord, "q-location", { topK: 5, anchors: [anchor] });
+  const anchored = guided.candidates.find(candidate => candidate.documentId === "chapter-a" && candidate.matchedAnchors.length > 0);
+  assert.ok(anchored);
+  assert.equal(anchored.matchedAnchors[0].source, "entity-mention");
+  assert.equal(anchored.matchedAnchors[0].status, "supported");
+  assert.ok(anchored.score >= (plain.candidates.find(candidate => candidate.documentId === "chapter-a" && candidate.text.includes("bajo una piedra azul"))?.score ?? 0));
+  assert.throws(() => retrieveNarrativeEvidence(anchorRecord, "q-location", {
+    anchors: [{ ...anchor, revision: 99 }]
+  }), /Anchor/u);
+  assert.throws(() => retrieveNarrativeEvidence(anchorRecord, "q-location", {
+    anchors: [{ ...anchor, excerpt: "respuesta esperada" }]
+  }), /Anchor/u);
+  assert.throws(() => retrieveNarrativeEvidence(anchorRecord, "q-location", {
+    anchors: [anchor], anchorBoost: 0.5
+  }), /anchorBoost/u);
+});

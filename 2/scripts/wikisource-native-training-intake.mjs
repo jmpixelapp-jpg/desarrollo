@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { validateRightsReview } from "./prepare-wikisource-training-corpus.mjs";
 
 export const WIKISOURCE_NATIVE_SOURCE_ID = "wikimedia-wikisource";
 const ALLOWED_TRANSCRIPTION_LICENSES = new Set([
@@ -131,7 +132,8 @@ export function admitNativeWikisourceTrainingRecords(input, manifest, {
       ALLOWED_TRANSCRIPTION_LICENSES.has(row.license) &&
       meta.transcriptionLicenseEvidenceUrl && isHttps(meta.transcriptionLicenseEvidenceUrl),
     "licencia de obra/transcripción o evidencia no autorizada.");
-    invariant(JSON.stringify(meta.rightsReview) === JSON.stringify(spec.rightsReview),
+    const expectedRightsReview = validateRightsReview(spec.rightsReview, index + 1);
+    invariant(JSON.stringify(meta.rightsReview) === JSON.stringify(expectedRightsReview),
       "la revisión de derechos preparada difiere del manifiesto.");
     invariant(typeof row.text === "string" &&
       row.text.normalize("NFC") === row.text &&

@@ -49,7 +49,7 @@ const holdout=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
   example("test-"+task+"-b",task,"class-b","test","holdout-work-b")
 ]);
 
-test("selects thresholds by positive F2 before balanced-accuracy safeguards", () => {
+test("selects the best balanced-accuracy threshold with positive F2 as a tie-breaker", () => {
   const threshold = selectNarrativeNeuralRecallAwareThreshold([
     { probability: 0.90, positive: false },
     { probability: 0.80, positive: false },
@@ -63,6 +63,26 @@ test("selects thresholds by positive F2 before balanced-accuracy safeguards", ()
     { probability: 0.05, positive: false }
   ]);
   assert.equal(threshold, 0.30);
+});
+
+test("balanced accuracy outranks a larger positive F2 when the objectives conflict", () => {
+  const threshold = selectNarrativeNeuralRecallAwareThreshold([
+    { probability: 0.97, positive: true },
+    { probability: 0.08, positive: true },
+    { probability: 0.68, positive: true },
+    { probability: 0.11, positive: true },
+    { probability: 0.78, positive: false },
+    { probability: 0.24, positive: false },
+    { probability: 0.03, positive: false },
+    { probability: 0.05, positive: false },
+    { probability: 0.33, positive: false },
+    { probability: 0.60, positive: false },
+    { probability: 0.57, positive: false },
+    { probability: 0.26, positive: false },
+    { probability: 0.09, positive: false },
+    { probability: 0.01, positive: false }
+  ]);
+  assert.equal(threshold, 0.68);
 });
 
 test("undoes weighted-cross-entropy class-prior bias at inference", () => {

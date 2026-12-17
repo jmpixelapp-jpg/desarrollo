@@ -16,6 +16,7 @@ import { resolveWikisourcePrivateOutputRoot } from "./prepare-wikisource-trainin
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "../..");
+const requireWikisource = process.argv.includes("--require-wikisource");
 const privateRoot = resolveWikisourcePrivateOutputRoot(
   process.env.DATA30_WIKISOURCE_PRIVATE_ROOT || join(homedir(), ".data30-wikisource-native"), ROOT
 );
@@ -76,6 +77,10 @@ try {
   manifestPath = null;
   preparedPath = null;
   admission = null;
+}
+
+if (requireWikisource && (!admission || admission.documents.length <= 0)) {
+  throw new Error("DATA-30 strict native run requires at least one authorized Wikisource document admitted to train-only.");
 }
 
 const tatoebaFeed = process.env.DATA30_TATOEBA_PREPARED

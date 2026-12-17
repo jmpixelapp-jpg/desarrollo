@@ -23,6 +23,16 @@ function requireIds(value, label, maximum = 100) {
   if (new Set(ids).size !== ids.length) fail(label + " must not contain duplicate IDs.");
   return ids;
 }
+function optionalIds(value, label, maximum = 100) {
+  if (value === undefined) return [];
+  if (!Array.isArray(value) || value.length > maximum) {
+    fail(label + " must be an array with at most " + maximum + " identifiers.");
+  }
+  if (value.length === 0) return [];
+  const ids = value.map((id, index) => requireText(id, label + "[" + index + "]", 256));
+  if (new Set(ids).size !== ids.length) fail(label + " must not contain duplicate IDs.");
+  return ids;
+}
 function validateRecord(row, index) {
   const at = "records[" + index + "]";
   if (!row || typeof row !== "object" || Array.isArray(row)) fail(at + " must be an object.");
@@ -35,9 +45,8 @@ function validateRecord(row, index) {
   if (typeof row.abstained !== "boolean") fail(at + ".abstained must be boolean.");
   if (row.abstained && row.predictedAnswer !== null) fail(at + " abstention must use predictedAnswer=null.");
   if (!row.abstained) requireText(row.predictedAnswer, at + ".predictedAnswer", 8_000);
-  const goldEvidenceIds = row.goldEvidenceIds === undefined ? [] : requireIds(row.goldEvidenceIds, at + ".goldEvidenceIds");
-  const predictedEvidenceIds = row.predictedEvidenceIds === undefined ? [] :
-    (row.predictedEvidenceIds.length === 0 ? [] : requireIds(row.predictedEvidenceIds, at + ".predictedEvidenceIds"));
+  const goldEvidenceIds = optionalIds(row.goldEvidenceIds, at + ".goldEvidenceIds");
+  const predictedEvidenceIds = optionalIds(row.predictedEvidenceIds, at + ".predictedEvidenceIds");
   return { id, language, variant, task, goldAnswers, predictedAnswer: row.predictedAnswer,
     abstained: row.abstained, goldEvidenceIds, predictedEvidenceIds };
 }

@@ -120,8 +120,10 @@ jobs:
                   ? "per-task exponent override active" : "no per-task exponent override active") ||
               report.classLossWeighting?.maxRatio !== 50 ||
               report.hyperparameterSelectionObjective !== "calibration accepted-cell minority-class support primary, then task/language/variant acceptance-pass count; task acceptance-pass count and minimum positive precision lift, macro balanced accuracy, positive F2/recall, balanced F1, macro F1, task accuracy and micro accuracy safeguards; calibration-only" ||
-              report.decisionThresholdCalibration?.method !== "per-task calibration-only threshold; compare precision lift floors 1.5x, 2.0x, 2.5x and 3.0x training prior; prefer balanced accuracy >0.5; fallback weighted macro-F1/balanced-accuracy/F2" ||
+              report.decisionThresholdCalibration?.method !== "per-task calibration-only threshold; restore pre-rebalance development+validation DATA-77 prior (test excluded); compare precision lift floors 1.5x, 2.0x, 2.5x and 3.0x; prefer balanced accuracy >0.5; fallback weighted macro-F1/balanced-accuracy/F2" ||
               JSON.stringify(report.decisionThresholdCalibration?.candidatePrecisionLiftFloors) !== JSON.stringify(expectedPrecisionLiftFloors) ||
+              report.decisionThresholdCalibration?.priorReference !== "pre-rebalance-development-and-validation; test-excluded" ||
+              !Number.isSafeInteger(report.decisionThresholdCalibration?.priorReferenceExamples) || report.decisionThresholdCalibration.priorReferenceExamples <= 0 ||
               !expectedPrecisionLiftFloors.includes(report.decisionThresholdCalibration?.selectedPrecisionLiftFloor) ||
               !report.memoryRetrieval || report.memoryRetrieval.status !== "joint-retrieval-to-encoder-bptt-completed" ||
               report.memoryRetrieval.runtimeArtifactCompatibility !== true ||

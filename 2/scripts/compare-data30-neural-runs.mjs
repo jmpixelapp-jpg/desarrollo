@@ -53,18 +53,18 @@ const NATIVE_PROFILE_TOKENIZER_RANGES = Object.freeze({
   maxMergeOperations: [0, 8000],
   minPairFrequency: [2, 1000000]
 });
-const NATIVE_PROFILE_OPTIMIZER = Object.freeze({
-  mlpSeed: 30121511,
-  transformerSeed: 30121512,
-  balanceSourceFamilies: true
+const NATIVE_PROFILE_DATA_SELECTION_RANGES = Object.freeze({
+  tokenizerDocumentsPerLanguage: [1, 8192],
+  subwordTrainingDocumentCapPerLanguage: [0, 100000]
 });
 function validateTrainingProfile(profile,label) {
   if (profile === undefined || profile === null) return null;
   if (!obj(profile) || typeof profile.experimentId !== "string" ||
       !/^[a-z0-9][a-z0-9._-]{0,47}$/iu.test(profile.experimentId) ||
       !obj(profile.model) || !obj(profile.tokenizer) ||
-      !obj(profile.optimizer) || Object.keys(profile).length !== 7) {
-    fail(label + " has an invalid native training-profile identity or missing tokenizer/optimizer settings.");
+      !obj(profile.dataSelection) || !obj(profile.optimizer) ||
+      Object.keys(profile).length !== 8) {
+    fail(label + " has an invalid native training-profile identity or missing tokenizer/data-selection/optimizer settings.");
   }
   const model = {};
   for (const [key,[minimum,maximum]] of Object.entries(NATIVE_PROFILE_MODEL_RANGES)) {
@@ -88,14 +88,27 @@ function validateTrainingProfile(profile,label) {
   if (Object.keys(profile.tokenizer).length !== Object.keys(NATIVE_PROFILE_TOKENIZER_RANGES).length) {
     fail(label + " has unsupported tokenizer profile settings.");
   }
-  const optimizer = {};
-  for (const [key,expected] of Object.entries(NATIVE_PROFILE_OPTIMIZER)) {
-    if (profile.optimizer[key] !== expected) {
-      fail(label + " has an unsupported native optimizer setting: " + key);
+  const dataSelection = {};
+  for (const [key,[minimum,maximum]] of Object.entries(NATIVE_PROFILE_DATA_SELECTION_RANGES)) {
+    if (!Number.isSafeInteger(profile.dataSelection[key]) ||
+        profile.dataSelection[key] < minimum || profile.dataSelection[key] > maximum) {
+      fail(label + " has an invalid native data-selection setting: " + key);
     }
-    optimizer[key] = expected;
+    dataSelection[key] = profile.dataSelection[key];
   }
-  if (Object.keys(profile.optimizer).length !== Object.keys(NATIVE_PROFILE_OPTIMIZER).length ||
+  if (Object.keys(profile.dataSelection).length !== Object.keys(NATIVE_PROFILE_DATA_SELECTION_RANGES).length) {
+    fail(label + " has unsupported native data-selection settings.");
+  }
+  const optimizer = {};
+  for (const key of ["mlpSeed","transformerSeed"]) {
+    if (!Number.isSafeInteger(profile.optimizer[key]) || profile.optimizer[key] < 1 ||
+        profile.optimizer[key] > 0xffffffff) {
+      fail(label + " has an invalid native optimizer seed: " + key);
+    }
+    optimizer[key] = profile.optimizer[key];
+  }
+  if (typeof profile.optimizer.balanceSourceFamilies !== "boolean" ||
+      Object.keys(profile.optimizer).length !== 3 ||
       !Number.isFinite(profile.mlpLearningRate) || profile.mlpLearningRate < 0.000001 ||
       profile.mlpLearningRate > 0.1 || !Number.isFinite(profile.transformerLearningRate) ||
       profile.transformerLearningRate < 0.000001 || profile.transformerLearningRate > 0.1) {
@@ -105,6 +118,7 @@ function validateTrainingProfile(profile,label) {
     experimentId: profile.experimentId,
     model,
     tokenizer,
+    dataSelection,
     optimizer,
     mlpLearningRate: profile.mlpLearningRate,
     transformerLearningRate: profile.transformerLearningRate

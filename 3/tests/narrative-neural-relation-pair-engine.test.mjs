@@ -125,3 +125,36 @@ test("rejects external-corpus examples in the neural engine under current policy
   rows[0]={...rows[0],provenance:{...rows[0].provenance,origin:"external-corpus"}};
   assert.throws(()=>NarrativeNeuralRelationPairEngine.train(rows),/bloquea el uso de corpus externos/u);
 });
+
+test("encodes predicate-argument order so role-reversed events are distinguishable",()=>{
+  const rows=[];
+  for(let index=0;index<32;index+=1){
+    rows.push(pair("ordered-support-"+index,"coherence",
+      "Mara siguió a Luis.","Mara encontró a Luis.","supports","ordered-support-work-"+index));
+    rows.push(pair("ordered-contradict-"+index,"coherence",
+      "Luis siguió a Mara.","Luis encontró a Mara.","contradicts","ordered-contradict-work-"+index));
+  }
+  const engine=NarrativeNeuralRelationPairEngine.train(rows,{
+    featureSize:64,hiddenSize:48,epochs:100,learningRate:0.025,seed:20261217
+  });
+  const artifact=engine.exportArtifact();
+  assert.equal(artifact.version,"0.2.0");
+  assert.equal(artifact.featureEncoding,"ordered-event-ngrams-negation-position-v2");
+  assert.equal(engine.predict("coherence","Mara siguió a Luis.","Mara encontró a Luis.","es","es").label,"supports");
+  assert.equal(engine.predict("coherence","Luis siguió a Mara.","Luis encontró a Mara.","es","es").label,"contradicts");
+});
+
+test("learns negated event polarity as a relation-relevant distinction",()=>{
+  const rows=[];
+  for(let index=0;index<24;index+=1){
+    rows.push(pair("positive-polarity-"+index,"coherence",
+      "Mara abrió la puerta.","La puerta quedó abierta.","supports","positive-polarity-work-"+index));
+    rows.push(pair("negative-polarity-"+index,"coherence",
+      "Mara no abrió la puerta.","La puerta quedó abierta.","contradicts","negative-polarity-work-"+index));
+  }
+  const engine=NarrativeNeuralRelationPairEngine.train(rows,{
+    featureSize:64,hiddenSize:48,epochs:90,learningRate:0.025,seed:20261218
+  });
+  assert.equal(engine.predict("coherence","Mara abrió la puerta.","La puerta quedó abierta.","es","es").label,"supports");
+  assert.equal(engine.predict("coherence","Mara no abrió la puerta.","La puerta quedó abierta.","es","es").label,"contradicts");
+});

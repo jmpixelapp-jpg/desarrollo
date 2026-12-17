@@ -550,6 +550,18 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     "Wikisource contiene un documento fuera de train-only o sin licencia aprobada.");
   }
   const wikisourceTrain = wikisourceAdmission?.documents ?? [];
+  const tatoebaAcquisitionReceipt = createData30SourceAcquisitionReceipt({
+    documents: tatoebaTrain,
+    report: tatoebaAdmission?.metadata ?? null,
+    warning: tatoebaAdmission ? null : (process.env.DATA30_TATOEBA_ACQUISITION_WARNING ??
+      "No prepared Tatoeba CC0 feed was discovered for the current UTC retrieval date.")
+  });
+  const wikisourceAcquisitionReceipt = createData30SourceAcquisitionReceipt({
+    documents: wikisourceTrain,
+    report: wikisourceAdmission?.metadata ?? null,
+    warning: wikisourceAdmission ? null : (process.env.DATA30_WIKISOURCE_ACQUISITION_WARNING ??
+      "No prepared Wikisource feed was admitted for this native training run.")
+  });
   // The owned corpus must independently cover the complete catalog; external feeds
   // may enrich it but must never conceal a missing project-authored locale.
   const ownedTrainingInputCoverage = assertData30NativeTrainingInputCoverage(ownedTrain, targets);
@@ -728,7 +740,9 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
       evaluationUse: false, regionalVariantInference: false, sources: externalSources
     },
     sourceAcquisition: {
-      indicCorpV2: indicCorpAcquisitionReceipt
+      indicCorpV2: indicCorpAcquisitionReceipt,
+      tatoebaCc0: tatoebaAcquisitionReceipt,
+      wikimediaWikisource: wikisourceAcquisitionReceipt
     },
     models: {
       subwordTransformer: {

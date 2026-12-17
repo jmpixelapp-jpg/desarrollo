@@ -32,7 +32,7 @@ El entrypoint `npm run train:wikisource-native` ya no depende de que Tatoeba hay
 
 Si falla la descarga, el runner registra el aviso `skipped-after-warning` y puede continuar con Wikisource/IndicCorpV2; si ninguna fuente externa autorizada llega a proporcionar documentos, el optimizador falla sin inventar entrenamiento. La adquisición automática queda cubierta por pruebas de contrato y sintaxis; no equivale a que se haya ejecutado una descarga fresca en esta sesión.
 
-La contabilidad de adquisición se mantiene separada del consumo del optimizador: los campos `samplesBySource`, `samplesByLocaleAndSource` y `samplesBySourceFamily` siguen siendo la evidencia de qué fuente aportó ejemplos al entrenamiento, no solo qué fuente se preparó. Cuando el recibo declara `admittedDocuments` y `preparedDocuments`, ahora se verifica que el total admitido coincida con el feed entregado y que no supere el total preparado.
+La contabilidad de adquisición se mantiene separada del consumo del optimizador: los campos `samplesBySource`, `samplesByLocaleAndSource` y `samplesBySourceFamily` siguen siendo la evidencia de qué fuente aportó ejemplos al entrenamiento, no solo qué fuente se preparó. Cuando el recibo declara `admittedDocuments` y `preparedDocuments`, ahora se verifica que el total admitido coincida con el feed entregado y que no supere el total preparado. El recibo público separa ambos valores en `preparedDocuments` y `admittedDocuments`; para IndicCorpV2 también verifica que `trainingDocumentsPreparedByLanguage` sume exactamente `trainingDocumentsPrepared` y que ese total concilie con el feed.
 
 ## Equilibrio del corpus de entrenamiento del tokenizador
 

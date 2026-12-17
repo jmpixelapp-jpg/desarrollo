@@ -85,6 +85,11 @@ test("the BPE tokenizer, selected train feed and both optimizers consume the sam
   assert.ok(legacyTrainer.includes("seed: nativeBpeTrainingConfig.optimizer.mlpSeed"));
   assert.ok(legacyTrainer.includes("seed: nativeBpeTrainingConfig.optimizer.transformerSeed"));
   assert.ok(legacyTrainer.includes("trainingProfile: nativeBpeTrainingConfig"));
+  assert.ok(legacyTrainer.includes("data30NativeSubwordPairedRun.trainingProfile?.profileFingerprint"));
+  assert.ok(legacyTrainer.includes("nativeBpeTrainingProfileFingerprint: nativeBpeTrainingConfig.profileFingerprint"));
+  assert.ok(legacyTrainer.includes("profileFingerprint: nativeBpeTrainingConfig.profileFingerprint"));
+  assert.ok(legacyTrainer.includes("checkpointId: subwordCheckpointId"));
+  assert.ok(legacyTrainer.includes("checkpointId: transformerCheckpointId"));
   assert.ok(legacyTrainer.includes("bpeProfileCheckpointSuffix"));
   assert.equal(profile.dataSelection.tokenizerDocumentsPerLanguage, 192);
 });

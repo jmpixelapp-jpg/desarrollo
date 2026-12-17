@@ -1,34 +1,38 @@
-# DATA-30 — ejecución reproducible del entrenamiento neuronal nativo (2026-12-16)
+# DATA-30 — workflow de entrenamiento neuronal nativo (2026-12-16)
 
-## Cambio
+## Cambio y corrección
 
-Se añade el workflow `.github/workflows/data30-native-subword-training.yml` para ejecutar el circuito DATA-30 nativo, separado del workflow de línea base DATA-77 y del entrenador de caracteres legado.
+Se añade `.github/workflows/data30-native-subword-training.yml` para ejecutar el entrenador BPE nativo de DATA-30, separado de la línea base DATA-77 y del entrenador de caracteres legado.
 
-El workflow:
+La primera versión del workflow terminó sin crear trabajos. La revisión del circuito detectó dos errores concretos en su configuración:
 
-1. instala las dependencias de `2/` y ejecuta las pruebas de admisión, fallback y reanudación de checkpoints;
-2. descarga una exportación oficial fresca de Tatoeba CC0 en un directorio temporal privado;
-3. ejecuta `train-wikisource-native-multisource.mjs`, que adquiere Wikisource público fijado y prepara IndicCorpV2 con sus hashes/licencia verificados;
-4. invoca los optimizadores nativos BPE MLP y Transformer;
-5. verifica que ambos optimizadores consumieron muestras reales de IndicCorpV2, Tatoeba y Wikisource, que la cobertura consumida incluye los 30 idiomas y 97 locales, y que la evaluación held-out usa exclusivamente el test propio;
-6. exige métricas finitas de bits-per-byte y perplejidad, y conserva explícitamente `humanGold=false`, `comprehensionProven=false` y `productionEligible=false`.
+- configuraba `DATA30_NATIVE_ARTIFACT_DIRECTORY`, pero el entrenador obtiene la salida privada desde `DATA30_INDICCORP_ARTIFACT_DIR`;
+- exigía muestras de Wikisource aunque el workflow no adquiría ni proporcionaba un archivo preparado de Wikisource.
 
-Los artefactos y checkpoints se escriben en `runner.temp`, fuera del repositorio. No se publican textos originales ni documentos de entrenamiento. No se requieren secretos ni claves de API.
+La configuración se corrigió para apuntar a la variable de salida que realmente consume el entrenador y para exigir una fuente que sí descarga y entrega al proceso: Tatoeba CC0. IndicCorpV2 se intenta como fuente adicional opcional; solo un fallo transitorio de disponibilidad puede omitirse cuando Tatoeba ya está disponible. Los errores de integridad, manifiesto, derechos, hash o calidad siguen siendo fatales.
 
-## Por qué era necesario
+## Circuito automatizado
 
-El workflow anterior `area2-external-corpus-intake.yml` ejecuta `train-neural-character-language-model.mjs`, que pertenece al circuito de caracteres / DATA-77 y no prueba por sí mismo que los nuevos modelos BPE nativos de DATA-30 hayan consumido los feeds externos. El nuevo workflow cierra esa brecha de ejecución y medición sin desactivar ni reinterpretar la línea base anterior.
+1. instala dependencias de `2/` y ejecuta las pruebas de admisión, fallback y reanudación;
+2. determina la fecha UTC de la ejecución y descarga el export oficial Tatoeba CC0;
+3. exige que existan el JSONL preparado y el informe de adquisición en el directorio privado temporal;
+4. pasa explícitamente `DATA30_TATOEBA_PREPARED` al entrenador nativo y configura `DATA30_INDICCORP_ARTIFACT_DIR` como salida privada;
+5. ejecuta los optimizadores BPE MLP y Transformer;
+6. comprueba que ambos consumieron muestras de Tatoeba y de la familia externa licenciada, cubren 30 idiomas y 97 variantes, y conservan evaluación held-out exclusiva del corpus propio;
+7. exige métricas finitas de bits-per-byte y perplejidad, y mantiene `humanGold=false`, `comprehensionProven=false` y `productionEligible=false`.
 
-## Límites de la evidencia
+La fuente Wikisource no se declara como adquirida por este workflow. Puede incorporarse al entrenador cuando se proporcione explícitamente su corpus preparado y manifiesto; no forma parte de la afirmación de ejecución de este job.
 
-La creación de este workflow no equivale a una ejecución satisfactoria. La adquisición, el entrenamiento, el consumo de fuentes y las métricas solo se consideran demostrados cuando una ejecución del workflow termina correctamente y su informe privado supera todas las comprobaciones. Una fuente externa ausente, vacía o no consumida hace fallar la verificación. La evaluación no demuestra comprensión humana ni aptitud de producción.
+## Privacidad y derechos
 
-## Parámetros de ejecución
+Los textos y artefactos se escriben en directorios temporales privados del runner, fuera del repositorio. No se publican frases, documentos ni corpus. No se requieren secretos ni claves de API. La descarga Tatoeba se valida mediante el preparador y las políticas de fuente existentes.
 
-- `dataset_version`: etiqueta de recuperación Tatoeba CC0, predeterminada a `2026-12-12`.
-- `target_epochs`: objetivo acumulado de 1 a 4 épocas; el almacén de checkpoints permite continuar una ejecución compatible sin reiniciar las épocas completadas.
-- Los checkpoints son temporales por ejecución de GitHub Actions; la reanudación entre ejecuciones requiere conservar y restaurar el directorio privado de artefactos con un mecanismo seguro, no configurado por este workflow.
+## Límites de evidencia
+
+La presencia del workflow o una ejecución iniciada no demuestra entrenamiento. Solo una ejecución completada correctamente, con informe privado que supera todas las comprobaciones, demuestra adquisición y consumo de Tatoeba por ambos optimizadores y evaluación independiente en el inventario disponible. La cobertura técnica de 30 idiomas y 97 variantes no equivale a comprensión humana ni certificación de calidad lingüística.
+
+Los checkpoints se conservan en el directorio temporal privado de esa ejecución. La reanudación entre ejecuciones distintas requiere restaurar de forma segura el directorio privado compatible; este workflow no configura persistencia entre ejecuciones.
 
 ## Estado
 
-Implementación del circuito automatizado añadida; ejecución de entrenamiento aún pendiente de CI. No se atribuye mejora de pérdida, bits-per-byte, perplejidad, calidad ni comprensión hasta disponer de un informe de ejecución válido.
+Configuración del circuito corregida en la rama de trabajo. La ejecución DATA-30 nativa posterior a esta corrección sigue pendiente de validación. No se atribuye mejora de pérdida, bits-per-byte, perplejidad, calidad ni comprensión hasta disponer de un informe real.

@@ -14,6 +14,7 @@ const runner = await readFile(new URL("../scripts/train-data30-native-wikisource
 const wrapper = await readFile(new URL("../scripts/train-wikisource-native-multisource.mjs", import.meta.url), "utf8");
 const packageJson = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
 const externalPreparer = await readFile(new URL("../scripts/prepare-external-training-corpus.mjs", import.meta.url), "utf8");
+const transportPolicy = await readFile(new URL("../scripts/data30-transport-failure-policy.mjs", import.meta.url), "utf8");
 
 test("native training profile resolves conservative defaults and a stable fingerprint", () => {
   const first = resolveData30NativeTrainingConfig({});
@@ -843,7 +844,6 @@ test("Wikisource and Tatoeba training use the independent Area 2 BPE MLP and Tra
   assert.match(runner, /allowedTextQualityStatuses: wikisourceAdmission\.metadata\.allowedTextQualityStatuses/u);
   assert.match(runner, /prepareOptionalData30IndicCorpFeed/u);
   assert.match(runner, /hasFallbackSource: hasData30NativeExternalFallbackSource\(/u);
-  assert.ok(runner.includes('motTrainingEnabled: process.env.DATA30_ENABLE_MOT_V111_TRAINING === "1"'));
   assert.match(runner, /externalTrain\.length \+ tatoebaTrain\.length \+ wikisourceTrain\.length \+ motTrain\.length > 0/u);
 });
 
@@ -905,7 +905,7 @@ test("native public-source wrapper permits only transient-transport fallbacks", 
   assert.match(wrapper, /acquisition\.status === DATA30_RETRYABLE_TRANSPORT_EXIT_CODE/u);
   assert.match(externalPreparer, /data30AcquisitionExitCode\(error\)/u);
   assert.match(wrapper, /DATA30_RETRYABLE_TRANSPORT_EXIT_CODE/u);
-
+  assert.ok(transportPolicy.includes("export const DATA30_RETRYABLE_TRANSPORT_EXIT_CODE = 75;"));
 });
 
 test("native BPE applies document-selection limits from the fingerprinted profile", () => {

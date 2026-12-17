@@ -42,7 +42,7 @@ const training=examples.filter(x=>x.provenance.split==="train");
 const calibration=examples.filter(x=>x.provenance.split==="calibration");
 const evaluation=examples.filter(x=>x.provenance.split==="test");
 const tasks=["character","memory","event","dialogue","reference","temporal","causal","coherence"];
-const weakEvidenceAugmentation=augmentTrainingExamplesWithWeakEvidenceWindows(training,{windowChars:480,stride:240,maxWindowsPerExample:2,signalDetector:hasNarrativeWeakSignal});
+const weakEvidenceAugmentation=augmentTrainingExamplesWithWeakEvidenceWindows(training,{windowChars:160,stride:80,maxWindowsPerExample:2,signalDetector:hasNarrativeWeakSignal});
 const trainingForModel=weakEvidenceAugmentation.examples;
 const sumCounts = counts => Object.values(counts).reduce((sum,count)=>sum+count,0);
 if (trainingForModel.length !== training.length + weakEvidenceAugmentation.addedExamples) {
@@ -126,17 +126,15 @@ const continuityExamplesWithPrior=trainingForModel.filter(example=>{
        prior.sequenceOffset!==undefined&&prior.sequenceOffset<current.sequenceOffset);
   });
 }).length;
+// The previous context-sampling ablation selected identical token sequences
+// for both strategies on DATA-77, so repeating it consumed compute without
+// adding information. Reallocate the same hard operation budget to a deeper
+// four-epoch fit; retain the exact seed, corpus, partitions and loss weighting.
 const contextSamplingExperimentEligible=continuityExamplesWithPrior>0;
-// Keep the established global exponent after the per-task override experiment
-// reduced macro-F1 and balanced accuracy. Only checkpoint/threshold selection
-// changes in this iteration, and those decisions use calibration data only.
-const candidateContextSamplingProfiles=contextSamplingExperimentEligible
-  ? [
-      {name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"},
-      {name:"global-plus-recent-v2",priorContextSamplingStrategy:"global-plus-recent-v2"}
-    ]
-  : [{name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"}];
-const candidateEpochs=candidateContextSamplingProfiles.map(()=>2);
+const candidateContextSamplingProfiles=[
+  {name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"}
+];
+const candidateEpochs=[4];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   trainingExamples:trainingForModel.length,
@@ -254,7 +252,8 @@ const memoryTrainingConfig=Object.freeze({
   epochs:8,retrievalLearningRate:0.005,encoderLearningRate:0.0003,gradientClipNorm:5,bpttTokens:256,seed:301214,
   labelSource:"project-original-weak-lexical-anchor",
   queryUnit:"ordered-paragraph-or-dialogue-turn",
-  thresholdCalibration:"query-level-positive-f2-negative-f1",
+  thresholdCalibration:"query-level-maximum-balanced-accuracy-subject-to-answerable-recall-floor-v1",
+  minimumAnswerableRecall:0.5,
   candidatePolicy:"positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant",
   trainingSplitOnly:true,
   calibrationUsedOnlyForThreshold:true,testUsedForGradientUpdates:false
@@ -265,7 +264,8 @@ if(memoryTrainRecords.length>=2&&memoryTrainingPositiveQueries>0&&
    memoryDataset.records.some(record=>record.split==="test")){
   memoryTraining=trainNarrativeNeuralJointMemory(engine,memoryDataset.records,{
     allowWeakLabels:true,
-    retrieval:{epochs:memoryTrainingConfig.epochs,learningRate:memoryTrainingConfig.retrievalLearningRate,seed:memoryTrainingConfig.seed,allowWeakLabels:true},
+    retrieval:{epochs:memoryTrainingConfig.epochs,learningRate:memoryTrainingConfig.retrievalLearningRate,seed:memoryTrainingConfig.seed,
+      minimumAnswerableRecall:memoryTrainingConfig.minimumAnswerableRecall,allowWeakLabels:true},
     encoder:{learningRate:memoryTrainingConfig.encoderLearningRate,gradientClipNorm:memoryTrainingConfig.gradientClipNorm,
       bpttTokens:memoryTrainingConfig.bpttTokens,allowWeakLabels:true}
   });
@@ -300,6 +300,9 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
   baselineNoAnswerThreshold:memoryTraining.report.baselineNoAnswerThreshold,
   noAnswerThreshold:memoryRetrievalArtifact.noAnswerThreshold,
   calibrationThresholdFit:memoryTraining.report.calibrationThresholdFit,
+  calibrationThresholdObjective:memoryTraining.report.calibrationThresholdObjective,
+  minimumAnswerableRecall:memoryTraining.report.minimumAnswerableRecall,
+  minimumNoAnswerRecall:memoryTraining.report.minimumNoAnswerRecall,
   calibrationMetricsAreInSample:memoryTraining.report.calibrationMetricsAreInSample,
   baselineCalibration:memoryTraining.report.baselineCalibration,
   calibration:memoryTraining.report.calibration,
@@ -422,6 +425,7 @@ const report={
   trainingExamplesByTaskAndLabel:observedTrainingLabelCounts,
   augmentedTrainingExamplesByTaskAndLabel:augmentedTrainingLabelCounts,
   weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,
+  weakEvidenceWindowPolicy:weakEvidenceAugmentation.policy,
   weakEvidenceWindowsByTaskAndLabel:weakWindowLabelCounts,
   externalExamplesByTaskAndLabel:externalExamples.reduce((counts,x)=>{
     const key=x.task+":"+x.label;
@@ -485,7 +489,7 @@ const report={
   calibrationAccuracyWeakLabels:preThresholdCalibrationMetrics.accuracy,
   calibrationByTaskWeakLabels:preThresholdCalibrationMetrics.byTask,
   calibrationByTaskLanguageVariantWeakLabels:preThresholdCalibrationMetrics.byTaskLanguageVariant,
-  decisionThresholdCalibration:{method:"per-task calibration-only recall-aware F2; macro-F1 and balanced accuracy safeguards; ties prefer recall",positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",
+  decisionThresholdCalibration:{method:"calibration-only positive F2 among thresholds whose one-sided 90% Wilson lower precision bound exceeds weighted prevalence and whose balanced accuracy exceeds chance; balanced accuracy, macro F1 and precision tie-breakers; otherwise neutral 0.5",positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",
     thresholds:model.decisionThresholds,fitAccuracyWeakLabels:thresholdFitCalibrationMetrics.accuracy,
     fitByTaskWeakLabels:thresholdFitCalibrationMetrics.byTask,fitMetricsAreInSample:true},
   testMetricsReviewedForEngineeringDiagnostics:true,
@@ -513,7 +517,7 @@ const report={
   continuityUnit:"ordered-paragraph-or-dialogue-turn-within-one-original-document",
   memoryRetrieval:memoryTrainingReport,
   contextSamplingAblationProtocol:{
-    status:candidates.length>1?"compared":contextSamplingExperimentEligible?"not-applicable-no-prior-context-truncation":"not-applicable-no-prior-context",
+    status:"budget-reallocated-to-neural-training-depth",
     parameter:"priorContextSamplingStrategy",
     candidates:candidates.map(candidate=>candidate.config.priorContextSamplingStrategy),
     sharedSeed:3012026,
@@ -549,7 +553,7 @@ const report={
     "La memoria recurrente se entrena con fragmentos ordenados por párrafo dentro de cada escrito original; esto no equivale a continuidad entre capítulos de una obra extensa.",
     "La recuperación narrativa usa etiquetas débiles de anclaje léxico entre párrafos; no es adjudicación humana ni gold.",
     "La cabeza de recuperación adapta un codificador separado y deja invalidadas sus cabezas de clasificación originales; las ocho cabezas base permanecen en el modelo multitarea independiente.",
-    "La ablación de muestreo solo se ejecuta si la estrategia de control realmente trunca contexto previo; el informe contabiliza por separado tokens y ejemplos previos retenidos y truncados.",
+    "La ablación de muestreo de contexto se pospuso porque ambas estrategias produjeron secuencias de tokens idénticas en DATA-77; el presupuesto se reasignó a cuatro épocas de entrenamiento con el mismo corpus, semilla y particiones.",
     "Las anotaciones externas requieren manifiesto de derechos por obra y procedencia de anotación independiente.",
     ...(externalAdmissionReport?.limitations??[]),
     ...(externalExamples.length?["Los ejemplos externos admitidos permanecen separados por obra y conservan procedencia; no se consideran gold humano."]:[]),

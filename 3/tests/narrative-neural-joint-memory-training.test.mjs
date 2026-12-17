@@ -4,7 +4,7 @@ import {
   NarrativeNeuralSequenceEngine,
   NARRATIVE_NEURAL_SEQUENCE_TASKS
 } from "../dist/narrative-neural-stateful-sequence-engine.js";
-import { trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory, NarrativeNeuralJointMemoryRetriever } from "../dist/narrative-neural-stateful-sequence-engine.js";
+import { trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory, NarrativeNeuralJointMemoryRetriever, selectNarrativeNeuralMemoryThreshold } from "../dist/narrative-neural-stateful-sequence-engine.js";
 
 function baseEncoder(){
   const examples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap((task,taskIndex)=>
@@ -284,6 +284,71 @@ test("project-original weak retrieval updates the recurrent encoder only with ex
   assert.ok(Number.isFinite(result.report.baselineNoAnswerThreshold));
   assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
 });
+
+test("memory abstention calibration maximizes balanced accuracy while preserving answerable evidence",()=>{
+  const rows=[
+    {probability:0.2,answer:true},
+    {probability:0.3,answer:true},
+    {probability:0.05,answer:false},
+    {probability:0.1,answer:false}
+  ];
+  const threshold=selectNarrativeNeuralMemoryThreshold(rows,0.5);
+  const answerableRecall=rows.filter(row=>row.answer&&row.probability>=threshold).length/2;
+  const noAnswerRecall=rows.filter(row=>!row.answer&&row.probability<threshold).length/2;
+  assert.ok(threshold<=0.3);
+  assert.ok(answerableRecall>=0.5);
+  assert.equal(noAnswerRecall,1);
+  assert.throws(()=>selectNarrativeNeuralMemoryThreshold(rows,1.01),/recall mínimo de evidencia/u);
+});
+
+test("memory abstention calibration enforces both answerable and no-answer recall floors",()=>{
+  const rows=[
+    {probability:0.9,answer:true},
+    {probability:0.8,answer:true},
+    {probability:0.7,answer:false},
+    {probability:0.1,answer:false}
+  ];
+  const threshold=selectNarrativeNeuralMemoryThreshold(rows,0.5,0.75);
+  const answerableRecall=rows.filter(row=>row.answer&&row.probability>=threshold).length/2;
+  const noAnswerRecall=rows.filter(row=>!row.answer&&row.probability<threshold).length/2;
+  assert.ok(answerableRecall>=0.5);
+  assert.ok(noAnswerRecall>=0.75);
+  assert.throws(()=>selectNarrativeNeuralMemoryThreshold(rows,0.5,1.01),/recall mínimo de no-respuesta/u);
+});
+
+test("memory abstention calibration prefers balanced accuracy over maximum no-answer recall",()=>{
+  const rows=[
+    {probability:0.95,answer:true},
+    {probability:0.9,answer:true},
+    {probability:0.8,answer:true},
+    {probability:0.75,answer:true},
+    {probability:0.85,answer:false},
+    {probability:0.2,answer:false},
+    {probability:0.1,answer:false},
+    {probability:0.05,answer:false}
+  ];
+  const threshold=selectNarrativeNeuralMemoryThreshold(rows,0.5);
+  const answerableRecall=rows.filter(row=>row.answer&&row.probability>=threshold).length/4;
+  const noAnswerRecall=rows.filter(row=>!row.answer&&row.probability<threshold).length/4;
+  assert.equal(threshold,0.5,
+    "the neutral threshold wins the balanced-accuracy tie over the higher no-answer-recall threshold");
+  assert.equal(answerableRecall,1);
+  assert.equal(noAnswerRecall,0.75);
+  assert.equal((answerableRecall+noAnswerRecall)/2,0.875);
+});
+
+test("memory abstention falls back to maximum evidence recall when the requested floor is infeasible",()=>{
+  const rows=[
+    {probability:0.1,answer:true},
+    {probability:0.2,answer:true},
+    {probability:0.3,answer:false},
+    {probability:0.4,answer:false}
+  ];
+  const threshold=selectNarrativeNeuralMemoryThreshold(rows,0.75);
+  const answerableRecall=rows.filter(row=>row.answer&&row.probability>=threshold).length/2;
+  assert.equal(answerableRecall,1);
+});
+
 test("project-original weak memory cannot escape the DATA-77 internal provenance gate",()=>{
   const records=[
     ...Array.from({length:8},(_,index)=>projectWeakRecord(index,"train")),

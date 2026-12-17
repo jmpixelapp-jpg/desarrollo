@@ -16,7 +16,7 @@ export interface NarrativeNeuralJointMemoryRecord {
 type NarrativeNeuralMemoryFragment=NarrativeNeuralJointMemoryRecord["fragments"][number];
 export interface NarrativeNeuralJointMemoryConfig {
   readonly allowWeakLabels?:boolean;
-  readonly retrieval?:{readonly epochs?:number;readonly learningRate?:number;readonly seed?:number;
+  readonly retrieval?:{readonly epochs?:number;readonly learningRate?:number;readonly seed?:number;readonly minimumAnswerableRecall?:number;readonly minimumNoAnswerRecall?:number;
     readonly allowSyntheticTestData?:boolean;readonly allowWeakLabels?:boolean};
   readonly encoder?:{readonly learningRate?:number;readonly gradientClipNorm?:number;readonly bpttTokens?:number;
     readonly allowSyntheticTestData?:boolean;readonly allowWeakLabels?:boolean};
@@ -81,10 +81,34 @@ function nll(rows:readonly {probability:number;answer:boolean}[]):number{
   return rows.reduce((sum,row)=>sum-(row.answer?Math.log(Math.max(row.probability,1e-12)):
     Math.log(Math.max(1-row.probability,1e-12))),0)/rows.length;
 }
-function selectCalibrationThreshold(rows:readonly {probability:number;answer:boolean}[]):number{
-  if(rows.length===0||!rows.some(x=>x.answer)||!rows.some(x=>!x.answer))return 0.5;
-  const thresholds=[...new Set([0,0.5,1,...rows.map(x=>x.probability)])].sort((a,b)=>a-b);
-  let best=0.5,bestScore=-1;
+/**
+ * Maximize query-level balanced accuracy while preserving a minimum share of
+ * answerable evidence. The same calibration-only rule is applied to adapted
+ * and baseline scores so held-out comparisons remain paired and fair.
+ */
+export function selectNarrativeNeuralMemoryThreshold(
+  rows:readonly {probability:number;answer:boolean}[],minimumAnswerableRecall=0.5,minimumNoAnswerRecall=0.5
+):number{
+  invariant(Array.isArray(rows)&&rows.every(row=>row!==null&&typeof row==="object"&&
+    Number.isFinite(row.probability)&&row.probability>=0&&row.probability<=1&&typeof row.answer==="boolean"),
+    "Las probabilidades de calibración deben estar entre cero y uno.");
+  invariant(Number.isFinite(minimumAnswerableRecall)&&minimumAnswerableRecall>=0&&minimumAnswerableRecall<=1,
+    "El recall mínimo de evidencia debe estar entre cero y uno.");
+  invariant(Number.isFinite(minimumNoAnswerRecall)&&minimumNoAnswerRecall>=0&&minimumNoAnswerRecall<=1,
+    "El recall mínimo de no-respuesta debe estar entre cero y uno.");
+  if(rows.length===0||!rows.some(row=>row.answer)||!rows.some(row=>!row.answer))return 0.5;
+  const thresholds=[...new Set([0,0.5,1,...rows.map(row=>row.probability)])].sort((a,b)=>a-b);
+  let bestFeasible:number|undefined,bestFeasibleBalanced=-1,bestFeasibleAnswerable=-1,bestFeasibleNoAnswer=-1;
+  let bestFallback=0.5,bestFallbackBalanced=-1,bestFallbackAnswerable=-1,bestFallbackNoAnswer=-1;
+  const closerToNeutral=(candidate:number,current:number)=>Math.abs(candidate-0.5)<Math.abs(current-0.5);
+  const isBetter=(balanced:number,answerable:number,noAnswer:number,threshold:number,
+    bestBalanced:number,bestAnswerable:number,bestNoAnswer:number,bestThreshold:number)=>
+    balanced>bestBalanced+1e-12||
+    (Math.abs(balanced-bestBalanced)<=1e-12&&
+      (answerable>bestAnswerable+1e-12||
+       (Math.abs(answerable-bestAnswerable)<=1e-12&&
+        (noAnswer>bestNoAnswer+1e-12||
+         (Math.abs(noAnswer-bestNoAnswer)<=1e-12&&closerToNeutral(threshold,bestThreshold))))));
   for(const threshold of thresholds){
     let tp=0,fp=0,tn=0,fn=0;
     for(const row of rows){
@@ -94,19 +118,25 @@ function selectCalibrationThreshold(rows:readonly {probability:number;answer:boo
       else if(predicted)fp++;
       else tn++;
     }
-    const precision=tp+fp?tp/(tp+fp):0,recall=tp+fn?tp/(tp+fn):0;
-    const negativePrecision=tn+fn?tn/(tn+fn):0,negativeRecall=tn+fp?tn/(tn+fp):0;
-    const betaSquared=4;
-    const positiveF2=betaSquared*precision+recall?(1+betaSquared)*precision*recall/(betaSquared*precision+recall):0;
-    const negativeF1=negativePrecision+negativeRecall?2*negativePrecision*negativeRecall/(negativePrecision+negativeRecall):0;
-    // Evidence recall is more costly to miss than an extra candidate review.
-    const score=(positiveF2+negativeF1)/2;
-    if(score>bestScore+1e-12||(Math.abs(score-bestScore)<=1e-12&&Math.abs(threshold-0.5)<Math.abs(best-0.5))){
-      best=threshold;bestScore=score;
+    const answerableRecall=tp+fn?tp/(tp+fn):0;
+    const noAnswerRecall=tn+fp?tn/(tn+fp):0;
+    const balancedAccuracy=(answerableRecall+noAnswerRecall)/2;
+    if(isBetter(balancedAccuracy,answerableRecall,noAnswerRecall,threshold,
+      bestFallbackBalanced,bestFallbackAnswerable,bestFallbackNoAnswer,bestFallback)){
+      bestFallback=threshold;bestFallbackBalanced=balancedAccuracy;
+      bestFallbackAnswerable=answerableRecall;bestFallbackNoAnswer=noAnswerRecall;
+    }
+    if(answerableRecall>=minimumAnswerableRecall&&noAnswerRecall>=minimumNoAnswerRecall&&
+      (bestFeasible===undefined||isBetter(balancedAccuracy,answerableRecall,noAnswerRecall,threshold,
+        bestFeasibleBalanced,bestFeasibleAnswerable,bestFeasibleNoAnswer,bestFeasible))){
+      bestFeasible=threshold;bestFeasibleBalanced=balancedAccuracy;
+      bestFeasibleAnswerable=answerableRecall;bestFeasibleNoAnswer=noAnswerRecall;
     }
   }
-  return best;
+  // If either calibration recall floor is unattainable, preserve maximum balanced accuracy.
+  return bestFeasible??bestFallback;
 }
+
 export type NarrativeNeuralMemoryEncoderArtifact=ReturnType<NarrativeNeuralSequenceEngine["exportArtifact"]>;
 export function loadNarrativeNeuralJointMemory(
   encoderArtifact:NarrativeNeuralMemoryEncoderArtifact,
@@ -130,6 +160,12 @@ export function trainNarrativeNeuralJointMemory(
   invariant(baseEncoder instanceof NarrativeNeuralSequenceEngine,"El codificador base debe ser un motor secuencial propio.");
   invariant(Array.isArray(records)&&records.length>=3,"Se requieren consultas train, calibration y test.");
   const retrievalConfig=config.retrieval??{},encoderConfig=config.encoder??{};
+  const minimumAnswerableRecall=retrievalConfig.minimumAnswerableRecall??0.5;
+  const minimumNoAnswerRecall=retrievalConfig.minimumNoAnswerRecall??0.5;
+  invariant(Number.isFinite(minimumAnswerableRecall)&&minimumAnswerableRecall>=0&&minimumAnswerableRecall<=1,
+    "El recall mínimo de evidencia debe estar entre cero y uno.");
+  invariant(Number.isFinite(minimumNoAnswerRecall)&&minimumNoAnswerRecall>=0&&minimumNoAnswerRecall<=1,
+    "El recall mínimo de no-respuesta debe estar entre cero y uno.");
   const annotationKinds=new Set(records.map(record=>record.annotation?.status));
   invariant(annotationKinds.size===1&&["weak-label","synthetic-fixture","human-adjudicated"].includes(String([...annotationKinds][0])),
     "La supervisión de memoria debe tener una única calidad explícita y reconocida en todo el conjunto.");
@@ -230,8 +266,8 @@ export function trainNarrativeNeuralJointMemory(
   });
   // No-answer is a query-level decision: calibrate on each query's best candidate,
   // not on individual candidate pairs, otherwise two-candidate queries skew recall.
-  const finalNoAnswerThreshold=selectCalibrationThreshold(calibrationQueryRows);
-  const baselineNoAnswerThreshold=selectCalibrationThreshold(baselineCalibrationQueryRows);
+  const finalNoAnswerThreshold=selectNarrativeNeuralMemoryThreshold(calibrationQueryRows,minimumAnswerableRecall,minimumNoAnswerRecall);
+  const baselineNoAnswerThreshold=selectNarrativeNeuralMemoryThreshold(baselineCalibrationQueryRows,minimumAnswerableRecall,minimumNoAnswerRecall);
   const retrievalArtifact:NarrativeNeuralJointMemoryArtifact=Object.freeze({
     format:"comprension30-joint-narrative-memory",encoderModelVersion:encoder.encoderModelVersion,
     weights:Object.freeze([...trained.retrievalHead.weights]),bias:trained.retrievalHead.bias,
@@ -304,7 +340,9 @@ export function trainNarrativeNeuralJointMemory(
       gradientClippedSteps:trained.report.gradientClippedSteps,meanGradientNorm:trained.report.meanGradientNorm,
       maximumGradientNorm:trained.report.maximumGradientNorm}),
     baselineNoAnswerThreshold,finalNoAnswerThreshold:retrievalArtifact.noAnswerThreshold,
-    calibrationThresholdFit:true,calibrationMetricsAreInSample:true,
+    calibrationThresholdFit:true,
+    calibrationThresholdObjective:"maximum-balanced-accuracy-subject-to-minimum-answerable-and-no-answer-recall-v2",
+    minimumAnswerableRecall,minimumNoAnswerRecall,calibrationMetricsAreInSample:true,
     baselineCalibration:Object.freeze({queries:calibration.length,...baselineCalibrationMetrics,labelQuality,goldEvaluation:false}),
     calibration:Object.freeze({queries:calibration.length,...finalCalibrationMetrics,labelQuality,goldEvaluation:false}),
     baselineTest:Object.freeze({queries:test.length,negativeLogLikelihood:baselineLoss,...baselineQueryMetrics,labelQuality,goldEvaluation:false}),

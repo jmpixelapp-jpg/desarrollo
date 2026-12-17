@@ -91,9 +91,11 @@ jobs:
           const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
           const expectedContextStrategies = report.contextSamplingAblationProtocol?.status === "compared"
             ? ["recent-tail-v1", "global-plus-recent-v2"] : ["recent-tail-v1"];
-          const expectedContextStatus = expectedContextStrategies.length > 1
-            ? "compared" : report.continuityExamplesWithPrior > 0
-              ? "not-applicable-no-prior-context-truncation" : "not-applicable-no-prior-context";
+          const expectedContextStatus = report.contextSamplingAblationProtocol?.status === "budget-reallocated-to-neural-training-depth"
+            ? "budget-reallocated-to-neural-training-depth"
+            : expectedContextStrategies.length > 1
+              ? "compared" : report.continuityExamplesWithPrior > 0
+                ? "not-applicable-no-prior-context-truncation" : "not-applicable-no-prior-context";
           if (report.schemaVersion !== "2.5.0" || report.documentsRead !== 1940 || report.trainingExamples <= 0 ||
               report.calibrationExamples <= 0 || report.evaluationExamples <= 0 ||
               report.externalExamples !== 0 || report.goldEvaluation !== false ||
@@ -107,8 +109,20 @@ jobs:
               report.classLossWeighting?.exponentByTask?.temporal !== 0.5 ||
               report.classLossWeighting?.exponentByTask?.coherence !== 0.5 ||
               report.classLossWeighting?.maxRatio !== 50 ||
+              report.selectedHyperparameters?.epochs !== 4 ||
+              report.trainingComputeBudget?.candidateCount !== 1 ||
+              report.trainingComputeBudget?.candidateEpochs?.length !== 1 ||
+              report.trainingComputeBudget?.candidateEpochs?.[0] !== 4 ||
+              report.trainingComputeBudget?.selectedModelOperations > report.trainingComputeBudget?.maxOperations ||
+              report.trainingComputeBudget?.hyperparameterSelectionOperations > report.trainingComputeBudget?.maxOperations ||
+              report.contextSamplingAblationProtocol?.status !== "budget-reallocated-to-neural-training-depth" ||
+              report.weakEvidenceWindowPolicy?.windowChars !== 160 ||
+              report.weakEvidenceWindowPolicy?.stride !== 80 ||
+              report.weakEvidenceWindowPolicy?.scope !== "project-original-positive-train-only" ||
+              report.weakEvidenceWindowPolicy?.calibrationAndTestModified !== false ||
+              report.weakEvidenceWindowPolicy?.labelsRemainWeak !== true ||
               report.hyperparameterSelectionObjective !== "macro positive-class F2 and positive recall primary; macro balanced accuracy, balanced F1, macro F1, task accuracy and micro accuracy safeguards; calibration-only" ||
-              report.decisionThresholdCalibration?.method !== "per-task calibration-only recall-aware F2; macro-F1 and balanced accuracy safeguards; ties prefer recall" ||
+              report.decisionThresholdCalibration?.method !== "calibration-only positive F2 among thresholds whose one-sided 90% Wilson lower precision bound exceeds weighted prevalence and whose balanced accuracy exceeds chance; balanced accuracy, macro F1 and precision tie-breakers; otherwise neutral 0.5" ||
               !report.memoryRetrieval || report.memoryRetrieval.status !== "joint-retrieval-to-encoder-bptt-completed" ||
               report.memoryRetrieval.runtimeArtifactCompatibility !== true ||
               report.memoryRetrieval.labelQuality !== "weak-label" ||
@@ -153,7 +167,11 @@ jobs:
               report.contextSamplingAblationProtocol?.continuityExamplesWithPrior !== report.continuityExamplesWithPrior ||
               report.continuityUnit !== "ordered-paragraph-or-dialogue-turn-within-one-original-document" ||
               report.memoryRetrieval.trainingConfig?.queryUnit !== "ordered-paragraph-or-dialogue-turn" ||
-              report.memoryRetrieval.trainingConfig?.thresholdCalibration !== "query-level-positive-f2-negative-f1" ||
+              report.memoryRetrieval.trainingConfig?.thresholdCalibration !== "query-level-maximum-balanced-accuracy-subject-to-answerable-recall-floor-v1" ||
+              report.memoryRetrieval.trainingConfig?.minimumAnswerableRecall !== 0.5 ||
+              report.memoryRetrieval.calibrationThresholdObjective !== "maximum-balanced-accuracy-subject-to-minimum-answerable-and-no-answer-recall-v2" ||
+              report.memoryRetrieval.minimumNoAnswerRecall !== 0.5 ||
+              report.memoryRetrieval.minimumAnswerableRecall !== 0.5 ||
               report.memoryRetrieval.trainingConfig?.candidatePolicy !==
                 "positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant" ||
               report.memoryRetrieval.crossWorkDistractorsBySplit?.calibration < 1 ||
@@ -220,11 +238,18 @@ jobs:
           console.log("");
           console.log("Las métricas son concordancia con supervisión débil del proyecto; no son gold humano ni comprensión certificada.");
           NODE
-      - name: Publish aggregate report only
+      - name: Build privacy-safe human-gold acquisition queue
+        run: >-
+          node 3/scripts/build-narrative-neural-human-gold-acquisition-queue.mjs
+          "$RUNNER_TEMP/comprension30-private/comprension30-neural-training-report.json"
+          "$RUNNER_TEMP/comprension30-private/comprension30-human-gold-acquisition-queue.json"
+      - name: Publish aggregate report and acquisition queue only
         uses: actions/upload-artifact@v4
         with:
           name: comprension30-data77-neural-training-report
-          path: ${{ runner.temp }}/comprension30-private/comprension30-neural-training-report.json
+          path: |
+            ${{ runner.temp }}/comprension30-private/comprension30-neural-training-report.json
+            ${{ runner.temp }}/comprension30-private/comprension30-human-gold-acquisition-queue.json
           if-no-files-found: error
           retention-days: 14
       - name: Remove private model checkpoint and report

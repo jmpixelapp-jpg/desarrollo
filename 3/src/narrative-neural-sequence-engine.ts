@@ -23,9 +23,17 @@ export interface NarrativeNeuralThresholdCalibrationRow {
 }
 
 /**
- * Select a binary threshold using calibration data only. F2 prioritizes
- * positive recall while macro-F1 and balanced accuracy retain negative-class
- * performance in the objective. Ties prefer recall, then balance, then 0.5.
+ * Select a threshold using calibration data only.
+ *
+ * A candidate must beat weighted prevalence with a one-sided 90% Wilson
+ * lower confidence bound for positive precision and exceed chance balanced
+ * accuracy. This prevents tiny calibration samples from turning small
+ * apparent precision lifts into aggressive thresholds. Weighted rows use
+ * Kish effective sample size for the Wilson bound.
+ *
+ * Among statistically eligible thresholds, positive F2 is primary;
+ * balanced accuracy, macro-F1 and precision are deterministic safeguards.
+ * If no candidate qualifies, keep the neutral 0.5 threshold.
  */
 export function selectNarrativeNeuralRecallAwareThreshold(
   rows: readonly NarrativeNeuralThresholdCalibrationRow[]
@@ -42,19 +50,27 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   const negatives = rows.length - positives;
   if (positives === 0 || negatives === 0) return 0.5;
 
+  const totalWeight = rows.reduce((sum, row) => sum + (row.weight ?? 1), 0);
+  const positiveWeight = rows.reduce((sum, row) =>
+    sum + (row.positive ? row.weight ?? 1 : 0), 0);
+  const baselinePrecision = positiveWeight / totalWeight;
   const betaSquared = NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA ** 2;
-  // Search every decision boundary present in calibration scores. A fixed
-  // 0.01..0.99 grid can miss all positive examples when corrected posteriors
-  // are small (common with rare weak labels), silently selecting an
-  // all-negative classifier despite available positive calibration evidence.
+  const confidenceZ = 1.2815515655446004; // one-sided 90% Wilson lower bound
   const thresholds = [...new Set([0, 0.5, 1, ...rows.map(row => row.probability)])]
     .sort((a, b) => a - b);
-  let bestThreshold = 0.5, bestScore = -1, bestF2 = -1, bestBalanced = -1, bestMacroF1 = -1, bestPrecision = -1;
+  let bestThreshold = 0.5;
+  let bestF2 = -1, bestBalanced = -1, bestMacroF1 = -1, bestPrecision = -1;
+  let foundDiscriminativeThreshold = false;
   for (const threshold of thresholds) {
     let tp = 0, fp = 0, tn = 0, fn = 0;
+    let predictedPositiveWeight = 0, predictedPositiveSquaredWeight = 0;
     for (const row of rows) {
       const predicted = row.probability >= threshold;
       const weight = row.weight ?? 1;
+      if (predicted) {
+        predictedPositiveWeight += weight;
+        predictedPositiveSquaredWeight += weight * weight;
+      }
       if (row.positive && predicted) tp += weight;
       else if (row.positive) fn += weight;
       else if (predicted) fp += weight;
@@ -62,8 +78,8 @@ export function selectNarrativeNeuralRecallAwareThreshold(
     }
     const precisionPositive = tp + fp ? tp / (tp + fp) : 0;
     const recallPositive = tp + fn ? tp / (tp + fn) : 0;
-    const precisionNegative = tn + fn ? tn / (tn + fn) : 0;
     const recallNegative = tn + fp ? tn / (tn + fp) : 0;
+    const precisionNegative = tn + fn ? tn / (tn + fn) : 0;
     const f1Positive = precisionPositive + recallPositive
       ? 2 * precisionPositive * recallPositive / (precisionPositive + recallPositive) : 0;
     const f1Negative = precisionNegative + recallNegative
@@ -73,33 +89,43 @@ export function selectNarrativeNeuralRecallAwareThreshold(
         (betaSquared * precisionPositive + recallPositive) : 0;
     const macroF1 = (f1Positive + f1Negative) / 2;
     const balancedAccuracy = (recallPositive + recallNegative) / 2;
-    // Keep class balance and macro-F1 ahead of the recall-oriented F2
-    // component. F2 breaks ties and nudges recall, but cannot justify flooding
-    // the model with positives when precision collapses to base prevalence.
-    const score = 0.55 * macroF1 + 0.35 * balancedAccuracy + 0.10 * f2Positive;
-    if (score > bestScore + 1e-12 ||
-        (Math.abs(score - bestScore) <= 1e-12 && macroF1 > bestMacroF1 + 1e-12) ||
-        (Math.abs(score - bestScore) <= 1e-12 && Math.abs(macroF1 - bestMacroF1) <= 1e-12 &&
-          balancedAccuracy > bestBalanced + 1e-12) ||
-        (Math.abs(score - bestScore) <= 1e-12 && Math.abs(macroF1 - bestMacroF1) <= 1e-12 &&
-          Math.abs(balancedAccuracy - bestBalanced) <= 1e-12 && f2Positive > bestF2 + 1e-12) ||
-        (Math.abs(score - bestScore) <= 1e-12 && Math.abs(macroF1 - bestMacroF1) <= 1e-12 &&
-          Math.abs(balancedAccuracy - bestBalanced) <= 1e-12 &&
-          Math.abs(f2Positive - bestF2) <= 1e-12 && precisionPositive > bestPrecision + 1e-12) ||
-        (Math.abs(score - bestScore) <= 1e-12 && Math.abs(macroF1 - bestMacroF1) <= 1e-12 &&
-          Math.abs(balancedAccuracy - bestBalanced) <= 1e-12 &&
-          Math.abs(f2Positive - bestF2) <= 1e-12 &&
-          Math.abs(precisionPositive - bestPrecision) <= 1e-12 &&
-          Math.abs(threshold - 0.5) < Math.abs(bestThreshold - 0.5))) {
+    const effectivePositiveCount = predictedPositiveSquaredWeight > 0
+      ? predictedPositiveWeight * predictedPositiveWeight / predictedPositiveSquaredWeight : 0;
+    const zSquared = confidenceZ * confidenceZ;
+    const safeEffectiveCount = Math.max(effectivePositiveCount, 1e-12);
+    const wilsonDenominator = 1 + zSquared / safeEffectiveCount;
+    const wilsonCenter = precisionPositive + zSquared / (2 * safeEffectiveCount);
+    const wilsonMargin = confidenceZ * Math.sqrt(
+      (precisionPositive * (1 - precisionPositive) + zSquared / (4 * safeEffectiveCount)) /
+      safeEffectiveCount);
+    const precisionLowerBound = predictedPositiveWeight > 0
+      ? (wilsonCenter - wilsonMargin) / wilsonDenominator : 0;
+    const discriminative = precisionLowerBound > baselinePrecision + 1e-12 &&
+      balancedAccuracy > 0.5 + 1e-12;
+    if (!discriminative) continue;
+    const betterF2 = f2Positive > bestF2 + 1e-12;
+    const tiedF2 = Math.abs(f2Positive - bestF2) <= 1e-12;
+    const betterBalanced = balancedAccuracy > bestBalanced + 1e-12;
+    const tiedBalanced = Math.abs(balancedAccuracy - bestBalanced) <= 1e-12;
+    const betterMacroF1 = macroF1 > bestMacroF1 + 1e-12;
+    const tiedMacroF1 = Math.abs(macroF1 - bestMacroF1) <= 1e-12;
+    const betterPrecision = precisionPositive > bestPrecision + 1e-12;
+    const tiedPrecision = Math.abs(precisionPositive - bestPrecision) <= 1e-12;
+    if (!foundDiscriminativeThreshold || betterF2 ||
+        (tiedF2 && (betterBalanced ||
+          (tiedBalanced && (betterMacroF1 ||
+            (tiedMacroF1 && (betterPrecision ||
+              (tiedPrecision && Math.abs(threshold - 0.5) <
+                Math.abs(bestThreshold - 0.5))))))))) {
+      foundDiscriminativeThreshold = true;
       bestThreshold = threshold;
-      bestScore = score;
       bestF2 = f2Positive;
       bestBalanced = balancedAccuracy;
       bestMacroF1 = macroF1;
       bestPrecision = precisionPositive;
     }
   }
-  return bestThreshold;
+  return foundDiscriminativeThreshold ? bestThreshold : 0.5;
 }
 
 export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-elman-rnn-bptt-multitask-v2" as const;

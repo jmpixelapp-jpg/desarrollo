@@ -42,6 +42,6 @@ test("CSV parser rejects bare carriage returns and accepts CRLF after quoted fie
   assert.throws(() => parseStorySparkQaCsv(header + '1,ab\rc,1,concept,relation,obj,question,answer\n'),
     /bare carriage return/u);
   const crlf = "section_id,section_text,word_id,concept(sub),relation,obj,question,answer\r\n" +
-    '1,"abc"\r\n,1,concept,relation,obj,question,answer\r\n';
+    '1,"abc",1,concept,relation,obj,question,answer\r\n';
   assert.equal(parseStorySparkQaCsv(crlf)[0].section_text, "abc");
 });

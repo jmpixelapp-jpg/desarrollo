@@ -528,9 +528,9 @@ export function trainNarrativeNeuralJointMemory(
   // Train an equivalent query-wise retrieval head on the unchanged baseline
   // representations. This lets the untouched encoder compete on the same
   // train-only objective and calibration-only selection protocol.
-  const baselineTrainingGroups=training.map(record=>Object.freeze({
-    answerable:record.fragments.some(fragment=>fragment.answer),
-    candidates:Object.freeze(record.fragments.map(fragment=>Object.freeze({
+  const baselineTrainingGroups=training.map((record:NarrativeNeuralJointMemoryRecord)=>Object.freeze({
+    answerable:record.fragments.some((fragment:NarrativeNeuralMemoryFragment)=>fragment.answer),
+    candidates:Object.freeze(record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>Object.freeze({
       features:baseEncoder.encodeMemoryPair(pairText(fragment.text,record.query.text),
         record.language,record.variant,encoderConfig.bpttTokens??256),
       answer:fragment.answer
@@ -542,14 +542,14 @@ export function trainNarrativeNeuralJointMemory(
       seed:(retrievalConfig.seed??301214)+101+candidateIndex,
       gradientClipNorm:encoderConfig.gradientClipNorm??5,unanswerableQueryWeight
     });
-    const calibrationRows=calibration.map(record=>{
-      const probabilities=record.fragments.map(fragment=>{
+    const calibrationRows=calibration.map((record:NarrativeNeuralJointMemoryRecord)=>{
+      const probabilities=record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>{
         const representation=baseEncoder.encodeMemoryPair(pairText(fragment.text,record.query.text),
           record.language,record.variant,encoderConfig.bpttTokens??256);
         const logit=result.head.weights.reduce((sum,weight,index)=>sum+weight*representation[index]!,result.head.bias);
         return 1/(1+Math.exp(-Math.max(-40,Math.min(40,logit))));
       });
-      return {probability:Math.max(...probabilities),answer:record.fragments.some(fragment=>fragment.answer)};
+      return {probability:Math.max(...probabilities),answer:record.fragments.some((fragment:NarrativeNeuralMemoryFragment)=>fragment.answer)};
     });
     const threshold=selectNarrativeNeuralMemoryThreshold(calibrationRows,minimumAnswerableRecall);
     const calibrationMetrics=summarizeMemoryCalibrationAtThreshold(calibrationRows,threshold);
@@ -718,8 +718,9 @@ export function trainNarrativeNeuralJointMemory(
     encoderUpdate:Object.freeze({sequences:training.length,supervisedStates:pairs.length,bpttTokens:trained.report.bpttTokens,
       positiveClassWeight:trained.report.positiveClassWeight,lossMetric:trained.report.lossMetric,
       querywiseBptt:trained.report.querywiseBptt,
-      memoryPairRepresentation:trained.report.memoryPairRepresentation,
-      evidencePoolWeight:trained.report.evidencePoolWeight,queryPoolWeight:trained.report.queryPoolWeight,
+      memoryPairRepresentation:(trained.report as Readonly<Record<string,any>>).memoryPairRepresentation,
+      evidencePoolWeight:(trained.report as Readonly<Record<string,any>>).evidencePoolWeight,
+      queryPoolWeight:(trained.report as Readonly<Record<string,any>>).queryPoolWeight,
       truncatedSequences:trained.report.truncatedSequences,
       queryTokensAvailable:trained.report.queryTokensAvailable,queryTokensRetained:trained.report.queryTokensRetained,
       queryTokenCoverage:trained.report.queryTokenCoverage,

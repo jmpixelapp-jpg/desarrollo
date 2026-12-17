@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { NARRATIVE_SUPERVISION_CONTRACT_VERSION, validateNarrativeSupervisionRecord, validateNarrativeSupervisionDataset } from "../dist/index.js";
+import { NARRATIVE_SUPERVISION_CONTRACT_VERSION, validateNarrativeSupervisionRecord, validateNarrativeSupervisionDataset, createNarrativeSupervisionTrainingFeed } from "../dist/index.js";
 
 const firstText = "Mara escondió la llave bajo el puente antes del amanecer.";
 const secondText = "Cuando volvió la tormenta, Leo encontró la llave donde Mara la había dejado.";
@@ -122,4 +122,77 @@ test("audits story, document and normalized text isolation across dataset splits
     end: leakedSpan + "bajo el puente".length, excerpt: "bajo el puente", interpretation: "explicit"
   };
   assert.throws(() => validateNarrativeSupervisionDataset([training, leakedText]), /texto documental duplicado/u);
+});
+
+
+test("builds full-context training examples and excludes calibration and test records", () => {
+  const calibration = structuredClone(base);
+  calibration.storyId = "calibration-story";
+  calibration.split = "calibration";
+  calibration.documents[0] = { documentId: "cal-chapter-1", revision: 1,
+    text: "Mara ocultó el mapa detrás de la estación durante la noche." };
+  calibration.documents[1] = { documentId: "cal-chapter-2", revision: 3,
+    text: "Al amanecer, Eva encontró el mapa donde Mara lo había guardado." };
+  const calFirst = calibration.documents[0].text;
+  const calSecond = calibration.documents[1].text;
+  calibration.questions[0] = { ...calibration.questions[0], question: "¿Dónde estaba el mapa?",
+    expectedAnswer: "Detrás de la estación.",
+    evidence: [
+      { documentId: "cal-chapter-1", revision: 1, start: calFirst.indexOf("detrás de la estación"),
+        end: calFirst.indexOf("detrás de la estación") + "detrás de la estación".length,
+        excerpt: "detrás de la estación", interpretation: "explicit" },
+      { documentId: "cal-chapter-2", revision: 3, start: calSecond.indexOf("donde Mara lo había guardado"),
+        end: calSecond.indexOf("donde Mara lo había guardado") + "donde Mara lo había guardado".length,
+        excerpt: "donde Mara lo había guardado", interpretation: "explicit" }
+    ] };
+
+  const evaluation = structuredClone(base);
+  evaluation.storyId = "heldout-story";
+  evaluation.documents[0] = { documentId: "test-chapter-1", revision: 1,
+    text: "Ravi dejó el cuaderno junto al faro antes del amanecer." };
+  evaluation.documents[1] = { documentId: "test-chapter-2", revision: 3,
+    text: "Después, Sara recuperó el cuaderno donde Ravi lo había dejado." };
+  const testFirst = evaluation.documents[0].text;
+  const testSecond = evaluation.documents[1].text;
+  evaluation.questions[0] = { ...evaluation.questions[0], question: "¿Dónde estaba el cuaderno?",
+    expectedAnswer: "Junto al faro.",
+    evidence: [
+      { documentId: "test-chapter-1", revision: 1, start: testFirst.indexOf("junto al faro"),
+        end: testFirst.indexOf("junto al faro") + "junto al faro".length,
+        excerpt: "junto al faro", interpretation: "explicit" },
+      { documentId: "test-chapter-2", revision: 3, start: testSecond.indexOf("donde Ravi lo había dejado"),
+        end: testSecond.indexOf("donde Ravi lo había dejado") + "donde Ravi lo había dejado".length,
+        excerpt: "donde Ravi lo había dejado", interpretation: "explicit" }
+    ] };
+
+  const feed = createNarrativeSupervisionTrainingFeed([base, calibration, evaluation]);
+  assert.equal(feed.trainRecordCount, 1);
+  assert.equal(feed.excludedCalibrationRecordCount, 1);
+  assert.equal(feed.excludedTestRecordCount, 1);
+  assert.equal(feed.exampleCount, 1);
+  assert.equal(feed.examples[0].storyId, base.storyId);
+  assert.equal(feed.examples[0].contextDocuments.length, 2);
+  assert.equal(feed.examples[0].evidence.length, 2);
+  assert.equal(feed.examples[0].target.kind, "answer");
+  assert.equal(feed.examples[0].provenance.reviewerId, "reviewer-01");
+  assert.equal(JSON.stringify(feed).includes("calibration-story"), false);
+  assert.equal(JSON.stringify(feed).includes("heldout-story"), false);
+});
+
+test("maps insufficient and contradictory narrative decisions to distinct supervised targets", () => {
+  const insufficient = structuredClone(base);
+  insufficient.questions[0] = { ...insufficient.questions[0], id: "q-abstain",
+    task: "insufficient-information", answerability: "insufficient", expectedAnswer: null, evidence: [] };
+  const abstainFeed = createNarrativeSupervisionTrainingFeed([insufficient]);
+  assert.deepEqual(abstainFeed.examples[0].target, {
+    kind: "abstain", text: "[INSUFFICIENT_INFORMATION]"
+  });
+
+  const contradictory = structuredClone(base);
+  contradictory.questions[0] = { ...contradictory.questions[0], id: "q-contradiction",
+    answerability: "contradictory",
+    expectedAnswer: "La narración ofrece dos ubicaciones incompatibles." };
+  const contradictionFeed = createNarrativeSupervisionTrainingFeed([contradictory]);
+  assert.equal(contradictionFeed.examples[0].target.kind, "contradiction");
+  assert.equal(contradictionFeed.examples[0].evidence.length, 2);
 });

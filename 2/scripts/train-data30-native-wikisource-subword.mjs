@@ -25,6 +25,7 @@ import {
 } from "./neural-subword-language-model.mjs";
 import { createNeuralTrainingCheckpointStore } from "./neural-training-checkpoint-store.mjs";
 import { getNeuralCharacterSourceFamily } from "./neural-character-language-model.mjs";
+import { isOptionalExternalSourceAvailabilityFailure } from "./wikisource-optional-source-fallback.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "../..");
@@ -434,8 +435,8 @@ export async function prepareOptionalData30IndicCorpFeed({ prepare, hasFallbackS
   try {
     result = await prepare();
   } catch (error) {
-    if (!hasFallbackSource) throw error;
-    const warning = "DATA-30 source warning: IndicCorpV2 unavailable; continue with another admitted external source. " +
+    if (!hasFallbackSource || !isOptionalExternalSourceAvailabilityFailure(error)) throw error;
+    const warning = "DATA-30 source warning: IndicCorpV2 temporarily unavailable; continue with another admitted external source. " +
       String(error?.message ?? error);
     warn(warning);
     return { documents: [], report: null, warning };

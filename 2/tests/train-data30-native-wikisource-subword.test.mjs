@@ -505,7 +505,7 @@ test("balanced tokenizer intake preserves all 30 languages and 97 variants withi
 
 test("native runner fits its BPE vocabulary on the balanced 30/97 subset, not on full optimizer rows", () => {
   const selection = runner.indexOf("const tokenizerTrainingDocuments = selectBalancedTokenizerDocuments(train,");
-  const tokenizerFit = runner.indexOf("trainMultilingualSubwordTokenizer(tokenizerTrainingDocuments,");
+  const tokenizerFit = runner.indexOf("const tokenizer = trainMultilingualSubwordTokenizer(");
   const optimizer = runner.indexOf("trainNeuralSubwordLanguageModel(tokenizer, train,");
   const receipt = runner.indexOf("tokenizerTraining: {");
   assert.ok(selection >= 0 && tokenizerFit > selection && optimizer > tokenizerFit);
@@ -787,7 +787,8 @@ test("Wikisource and Tatoeba training use the independent Area 2 BPE MLP and Tra
   assert.match(runner, /excludedByTextQualityStatus: wikisourceAdmission\.metadata\.excludedByTextQualityStatus/u);
   assert.match(runner, /allowedTextQualityStatuses: wikisourceAdmission\.metadata\.allowedTextQualityStatuses/u);
   assert.match(runner, /prepareOptionalData30IndicCorpFeed/u);
-  assert.match(runner, /hasFallbackSource: Boolean\(wikisourcePreparedPath \|\| tatoebaPreparedPath\)/u);
+  assert.match(runner, /hasFallbackSource: hasData30NativeExternalFallbackSource\\(/u);
+  assert.match(runner, /motTrainingEnabled: process\\.env\\.DATA30_ENABLE_MOT_V111_TRAINING === "1"/u);
   assert.match(runner, /externalTrain\.length \+ tatoebaTrain\.length \+ wikisourceTrain\.length \+ motTrain\.length > 0/u);
 });
 
@@ -848,7 +849,8 @@ test("native public-source wrapper permits only transient-transport fallbacks", 
     "Wikisource inner/outer intake and Tatoeba must all use the same fail-closed transport policy");
   assert.match(wrapper, /acquisition\.status === DATA30_RETRYABLE_TRANSPORT_EXIT_CODE/u);
   assert.match(externalPreparer, /data30AcquisitionExitCode\(error\)/u);
-  assert.match(externalPreparer, /DATA30_RETRYABLE_TRANSPORT_EXIT_CODE/u);
+  assert.match(wrapper, /DATA30_RETRYABLE_TRANSPORT_EXIT_CODE/u);
+  assert.match(externalPreparer, /data30AcquisitionExitCode\\(error\\)/u);
 });
 
 test("native wrapper resolves the MOT high-budget profile before fingerprinting and public acquisition", () => {

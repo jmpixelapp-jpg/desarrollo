@@ -38,31 +38,74 @@ function validateMetricGroups(model,label) {
   }
   return { model, languages, variants };
 }
-const NATIVE_PROFILE_MODEL_KEYS = Object.freeze([
-  "embeddingSize", "hiddenSize", "contextLength", "epochs",
-  "maxSamples", "perDocumentLimit", "perLocaleSampleLimit", "perLanguageSampleLimit"
-]);
+const NATIVE_PROFILE_MODEL_RANGES = Object.freeze({
+  embeddingSize: [4, 32],
+  hiddenSize: [8, 64],
+  contextLength: [2, 8],
+  epochs: [1, 100],
+  maxSamples: [100, 250000],
+  perDocumentLimit: [1, 100000],
+  perLocaleSampleLimit: [1, 100000],
+  perLanguageSampleLimit: [1, 100000]
+});
+const NATIVE_PROFILE_TOKENIZER_RANGES = Object.freeze({
+  maxVocabulary: [300, 8192],
+  maxMergeOperations: [0, 8000],
+  minPairFrequency: [2, 1000000]
+});
+const NATIVE_PROFILE_OPTIMIZER = Object.freeze({
+  mlpSeed: 30121511,
+  transformerSeed: 30121512,
+  balanceSourceFamilies: true
+});
 function validateTrainingProfile(profile,label) {
   if (profile === undefined || profile === null) return null;
   if (!obj(profile) || typeof profile.experimentId !== "string" ||
-      !/^[a-z0-9][a-z0-9._-]{0,47}$/iu.test(profile.experimentId) || !obj(profile.model)) {
-    fail(label + " has an invalid native training-profile identity.");
+      !/^[a-z0-9][a-z0-9._-]{0,47}$/iu.test(profile.experimentId) ||
+      !obj(profile.model) || !obj(profile.tokenizer) ||
+      !obj(profile.optimizer) || Object.keys(profile).length !== 7) {
+    fail(label + " has an invalid native training-profile identity or missing tokenizer/optimizer settings.");
   }
   const model = {};
-  for (const key of NATIVE_PROFILE_MODEL_KEYS) {
-    if (!Number.isSafeInteger(profile.model[key]) || profile.model[key] < 1) {
+  for (const [key,[minimum,maximum]] of Object.entries(NATIVE_PROFILE_MODEL_RANGES)) {
+    if (!Number.isSafeInteger(profile.model[key]) ||
+        profile.model[key] < minimum || profile.model[key] > maximum) {
       fail(label + " has an invalid native training-profile model setting: " + key);
     }
     model[key] = profile.model[key];
   }
-  if (Object.keys(profile.model).length !== NATIVE_PROFILE_MODEL_KEYS.length ||
-      !finitePositive(profile.mlpLearningRate) ||
-      !finitePositive(profile.transformerLearningRate)) {
+  if (Object.keys(profile.model).length !== Object.keys(NATIVE_PROFILE_MODEL_RANGES).length) {
+    fail(label + " has unsupported model profile settings.");
+  }
+  const tokenizer = {};
+  for (const [key,[minimum,maximum]] of Object.entries(NATIVE_PROFILE_TOKENIZER_RANGES)) {
+    if (!Number.isSafeInteger(profile.tokenizer[key]) ||
+        profile.tokenizer[key] < minimum || profile.tokenizer[key] > maximum) {
+      fail(label + " has an invalid native tokenizer profile setting: " + key);
+    }
+    tokenizer[key] = profile.tokenizer[key];
+  }
+  if (Object.keys(profile.tokenizer).length !== Object.keys(NATIVE_PROFILE_TOKENIZER_RANGES).length) {
+    fail(label + " has unsupported tokenizer profile settings.");
+  }
+  const optimizer = {};
+  for (const [key,expected] of Object.entries(NATIVE_PROFILE_OPTIMIZER)) {
+    if (profile.optimizer[key] !== expected) {
+      fail(label + " has an unsupported native optimizer setting: " + key);
+    }
+    optimizer[key] = expected;
+  }
+  if (Object.keys(profile.optimizer).length !== Object.keys(NATIVE_PROFILE_OPTIMIZER).length ||
+      !Number.isFinite(profile.mlpLearningRate) || profile.mlpLearningRate < 0.000001 ||
+      profile.mlpLearningRate > 0.1 || !Number.isFinite(profile.transformerLearningRate) ||
+      profile.transformerLearningRate < 0.000001 || profile.transformerLearningRate > 0.1) {
     fail(label + " has incomplete native optimizer settings.");
   }
   const canonical = {
     experimentId: profile.experimentId,
     model,
+    tokenizer,
+    optimizer,
     mlpLearningRate: profile.mlpLearningRate,
     transformerLearningRate: profile.transformerLearningRate
   };

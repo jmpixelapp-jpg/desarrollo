@@ -226,7 +226,7 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
    maxDocumentsPerLanguage:128,expectedNonemptyLines:128
   }).documents;
    const crossLanguageOwnedText=documents.find(item=>item.baseLanguage!=="en").text;
-   tatoebaVersion="2026-12-16";
+   const tatoebaVersion="2026-12-16";
   const tatoebaFixture=Array.from({length:128},(_,index)=>{
    const text=index===0?crossLanguageOwnedText:"Tatoeba CC0 English sentence fixture number "+index+" with enough text for training.";
    return {schemaVersion:"1.0.0",datasetId:"tatoeba-cc0",datasetVersion:tatoebaVersion,
@@ -262,10 +262,6 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
     "identical text in different base languages must not be treated as a duplicate");
   assert.equal(externalReport.status,"experimental-trained-owned-original-corpus-plus-approved-external-train-only");
   assert.deepEqual(externalReport.trainingPolicy.externalSourcesUsed,["ai4bharat-indiccorp-v2-5k","tatoeba-cc0"]);
-  assert.equal(externalReport.externalTrainingData.documents,256);
-   assert.equal(externalReport.externalTrainingData.duplicatesAgainstOwnedCorpusExcluded,0,
-    "identical text in different base languages must not be treated as a duplicate");
-  assert.deepEqual(externalReport.externalTrainingData.documentsBySource,{"ai4bharat-indiccorp-v2-5k":128,"tatoeba-cc0":128});
   assert.equal(externalReport.externalTrainingData.sourceExport.datasetVersion,tatoebaVersion);
   assert.equal(externalReport.externalTrainingData.documentsByLanguage.bn,128);
   assert.equal(externalReport.externalTrainingData.documentsByLanguage.en,128);

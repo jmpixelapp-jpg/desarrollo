@@ -90,10 +90,11 @@ export function admitData30MotTrainingRecords(preparedText, {
     const hashes = new Set(), ids = new Set();
     for (const row of rows) {
       invariant(row && typeof row.documentId === "string" && row.documentId.length > 0 &&
+        typeof row.language === "string" && row.language.length > 0 &&
         typeof row.text === "string" && row.text.trim().length > 0,
       label + " contains an incomplete document.");
       ids.add(row.documentId);
-      hashes.add(sha256(row.text.normalize("NFC")));
+      hashes.add(row.language + "|" + sha256(row.text.normalize("NFC")));
     }
     return { hashes, ids };
   };
@@ -145,21 +146,22 @@ export function admitData30MotTrainingRecords(preparedText, {
     invariant(!seenIds.has(row.documentId),
       "MOT record documentId collides with an existing train or held-out document.");
     const hash = sha256(row.text);
+    const languageHash = row.language + "|" + hash;
     preparedDocumentsByLanguage[row.language] += 1;
-    if (heldOut.hashes.has(hash)) {
+    if (heldOut.hashes.has(languageHash)) {
       heldOutOverlapRejected += 1;
       heldOutOverlapsByLanguage[row.language] += 1;
       seenIds.add(row.documentId);
       continue;
     }
-    if (seenMotHashes.has(hash)) {
+    if (seenMotHashes.has(languageHash)) {
       duplicateTextsRejected += 1;
       duplicateTextsWithinSource += 1;
       duplicateTextsWithinSourceByLanguage[row.language] += 1;
       seenIds.add(row.documentId);
       continue;
     }
-    if (seenTrainHashes.has(hash)) {
+    if (seenTrainHashes.has(languageHash)) {
       duplicateTextsRejected += 1;
       duplicateTextsAgainstExistingTrain += 1;
       duplicateTextsAgainstExistingTrainByLanguage[row.language] += 1;
@@ -167,7 +169,7 @@ export function admitData30MotTrainingRecords(preparedText, {
       continue;
     }
     seenIds.add(row.documentId);
-    seenMotHashes.add(hash);
+    seenMotHashes.add(languageHash);
     documents.push({
       text: row.text, language: row.language, variant: row.variant, split: "train",
       documentId: row.documentId, sourceId: "multilingual-open-text-mot",

@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { runData30NativeWikisourceTraining } from "../scripts/train-data30-native-wikisource-subword.mjs";
+import { admitData30MotTrainingRecords, runData30NativeWikisourceTraining } from "../scripts/train-data30-native-wikisource-subword.mjs";
 import { compareData30NeuralRuns } from "../scripts/compare-data30-neural-runs.mjs";
 import { createNeuralTrainingCheckpointStore } from "../scripts/neural-training-checkpoint-store.mjs";
 import { MOT_V111_ASSETS } from "../scripts/audit-mot-v1-11-public-corpus.mjs";
@@ -12,6 +12,39 @@ import { MOT_V111_ASSETS } from "../scripts/audit-mot-v1-11-public-corpus.mjs";
 const MOT_LANGUAGES = ["bn", "el", "fa", "ko", "pt", "th", "ur", "vi", "zh"];
 const MOT_ATTRIBUTION = "MOT v1.11 offline integration fixture";
 
+test("MOT duplicate and held-out checks are scoped to the exact base language", () => {
+  const shared = ("A shared fixture text that appears under distinct language labels. ").repeat(4);
+  const repeated = ("A same-language repeated MOT article fixture with identical normalized content. ").repeat(4);
+  const heldOutOnly = ("A held-out fixture text in Bengali that must not block another language. ").repeat(4);
+  const hash = value => createHash("sha256").update(value, "utf8").digest("hex");
+  const rows = MOT_LANGUAGES.flatMap(language => {
+    const asset = MOT_V111_ASSETS.find(item => item.baseLanguage === language);
+    const text = language === "zh" ? heldOutOnly : language === "bn" ? "Bengali owned corpus remains distinct from the other language. ".repeat(3) :
+      language === "el" ? repeated : ("Unique MOT article fixture for " + language + " with sufficient content. ").repeat(3);
+    const values = language === "el" ? [text, repeated] : [text];
+    return values.map((body, rowIndex) => {
+      const id = "mot-test-" + language + "-" + rowIndex;
+      return { schemaVersion: "1.0.0", datasetId: "multilingual-open-text-mot",
+        sourceId: "multilingual-open-text-mot", datasetVersion: "v1.11", license: "CC-BY-4.0",
+        attribution: MOT_ATTRIBUTION, sourceUrl: "https://example.org/mot/" + language + "/" + rowIndex,
+        sourceArchiveSha256: asset.sha256, sourceAsset: asset.asset, sourceRecordId: id, documentId: id,
+        title: "Fixture " + language, authors: ["Offline fixture"], timePublished: null,
+        language, variant: language, split: "train", sampleLimit: 24, text: body.normalize("NFC"),
+        textSha256: hash(body.normalize("NFC")) };
+    });
+  });
+  const result = admitData30MotTrainingRecords(rows.map(row => JSON.stringify(row)).join("\n") + "\n", {
+    ownedTrainingDocuments: [{ documentId: "owned-bn-shared", language: "bn", text: shared }],
+    heldOutDocuments: [{ documentId: "heldout-bn", language: "bn", text: heldOutOnly }],
+    minimumPerLanguage: 1, expectedAttribution: MOT_ATTRIBUTION
+  });
+  assert.equal(result.admittedByLanguage.zh, 1, "cross-language held-out text must remain eligible");
+  assert.equal(result.heldOutOverlapRejected, 0);
+  assert.equal(result.duplicateTextsAgainstExistingTrain, 0, "cross-language train text is not a duplicate");
+  assert.equal(result.duplicateTextsWithinSource, 1, "same-language duplicates remain excluded");
+  assert.equal(result.admittedByLanguage.el, 1);
+  assert.equal(result.admittedDocuments, 9);
+});
 test("native DATA-30 trainer uses MOT as the only external fallback in both BPE optimizers", async () => {
   const tempRoot = await mkdtemp(join(tmpdir(), "data30-native-mot-bpe-ci-"));
   const outputDirectory = join(tempRoot, "private-artifacts");

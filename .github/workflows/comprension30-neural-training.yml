@@ -2,7 +2,7 @@ name: COMPRENSIÓN-30 neural multitask training — DATA-77 baseline
 
 on:
   push:
-    branches: [main]
+    branches: [main, codex/c30-memory-budget-fit-20261216]
     paths:
       - "2/data/original-written-corpus-30/**"
       - "3/src/narrative-neural-engine.ts"
@@ -10,20 +10,24 @@ on:
       - "3/src/narrative-neural-external-package.ts"
       - "3/src/narrative-neural-calibration-scoring.ts"
       - "3/src/narrative-neural-corpus-supervision.ts"
+      - "3/scripts/evaluate-narrative-neural-sequence-human-gold.mjs"
+      - "3/src/narrative-neural-human-gold-evaluation.ts"
+      - "3/tests/narrative-neural-human-gold-evaluation.test.mjs"
+      - "3/tests/narrative-neural-sequence-human-gold-cli.test.mjs"
       - "3/tests/narrative-neural-sequence-engine.test.mjs"
       - "3/tests/narrative-neural-calibration-scoring.test.mjs"
       - "3/tests/narrative-neural-corpus-supervision.test.mjs"
       - "3/tests/narrative-neural-private-storage.test.mjs"
-      - "3/tests/narrative-neural-human-gold-evaluation.test.mjs"
       - "3/tests/prepare-litbank-neural-package.test.mjs"
       - "3/tests/litbank-external-evaluation.test.mjs"
-      - "3/src/narrative-neural-human-gold-evaluation.ts"
       - "3/src/narrative-neural-joint-memory-training.ts"
       - "3/src/narrative-neural-human-gold-memory-evaluation.ts"
       - "3/src/narrative-neural-stateful-sequence-engine.ts"
       - "3/src/index.ts"
       - "3/tests/narrative-neural-joint-memory-training.test.mjs"
       - "3/tests/narrative-neural-human-gold-memory-evaluation.test.mjs"
+      - "3/scripts/evaluate-narrative-neural-human-gold.mjs"
+      - "3/tests/narrative-neural-human-gold-memory-cli.test.mjs"
       - "3/tests/narrative-neural-external-package.test.mjs"
       - "3/scripts/narrative-neural-weak-evidence-windows.mjs"
       - "3/tests/narrative-neural-weak-evidence-windows.test.mjs"
@@ -42,14 +46,15 @@ on:
       - "3/tests/narrative-neural-area2-wikisource-adapter.test.mjs"
       - ".github/workflows/comprension30-neural-training.yml"
   pull_request:
-    branches: [main]
+    branches: [main, codex/c30-locale-memory-rebased-20261216]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: comprension30-neural-training
+  # Isolate PR branches so parallel area work cannot cancel a pending DATA-77 run.
+  group: comprension30-neural-training-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -89,28 +94,151 @@ jobs:
           node --input-type=module - "$RUNNER_TEMP/comprension30-private/comprension30-neural-training-report.json" <<'NODE' >> "$GITHUB_STEP_SUMMARY"
           import { readFileSync } from "node:fs";
           const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
-          const expectedContextStrategies = report.contextSamplingAblationProtocol?.status === "compared"
-            ? ["recent-tail-v1", "global-plus-recent-v2"] : ["recent-tail-v1"];
-          const expectedContextStatus = expectedContextStrategies.length > 1
-            ? "compared" : report.continuityExamplesWithPrior > 0
-              ? "not-applicable-no-prior-context-truncation" : "not-applicable-no-prior-context";
+          const expectedClassWeightExponents = [0.75, 1.0];
+          const expectedTrainingProfiles = [
+            {classLossWeightExponent:0.75,priorContextSamplingStrategy:"recent-tail-v1"},
+            {classLossWeightExponent:1.0,priorContextSamplingStrategy:"recent-tail-v1"},
+            {classLossWeightExponent:0.75,priorContextSamplingStrategy:"global-plus-recent-v2"}
+          ];
+          const selectedClassWeightExponent = report.selectedHyperparameters?.classLossWeightExponent;
+          const selectedContextStrategy = report.selectedHyperparameters?.priorContextSamplingStrategy;
+          const memoryAdapterCandidateCount = report.memoryAdapterComputeBudget?.candidateCount ?? -1;
+          const memoryAdapterTrainingExecuted = memoryAdapterCandidateCount > 0;
+          const memoryAdapterSkippedForBudget = report.memoryRetrieval?.status === "skipped-compute-budget";
+          console.log("REPORT_GATE_DIAGNOSTICS "+JSON.stringify({schemaVersion:report.schemaVersion,documentsRead:report.documentsRead,trainingExamples:report.trainingExamples,calibrationExamples:report.calibrationExamples,evaluationExamples:report.evaluationExamples,evaluationStatus:report.evaluationStatus,selectedHyperparameters:report.selectedHyperparameters,classLossWeighting:report.classLossWeighting,optimizer:report.optimizer,trainingComputeBudget:report.trainingComputeBudget,contextSamplingAblationProtocol:report.contextSamplingAblationProtocol,memoryRetrievalStatus:report.memoryRetrieval?.status,memoryRetrievalTrainingConfig:report.memoryRetrieval?.trainingConfig,memoryRetrievalThresholdCalibration:report.memoryRetrieval?.thresholdCalibration,memoryRetrievalTrainingSampling:report.memoryRetrieval?.trainingSampling,memoryRetrievalEncoderUpdate:report.memoryRetrieval?.encoderUpdate,memoryRetrievalComputeBudget:report.memoryAdapterComputeBudget,memoryAdapterIsolation:report.memoryAdapterIsolation,memoryPairClassBalance:report.memoryPairClassBalance,memoryRetrievalTest:report.memoryRetrieval?.test,memoryRetrievalTestLanguageVariantCoverage:report.memoryRetrieval?.testLanguageVariantCoverage,memoryRetrievalCandidateCount:report.memoryRetrieval?.positiveClassWeightCandidateDiagnostics?.length,memoryRetrievalCrossWorkDistractorsBySplit:report.memoryRetrieval?.crossWorkDistractorsBySplit}));
+          console.error("REPORT_GATE_FAILED_CLAUSES "+JSON.stringify([[1,Boolean(report.schemaVersion !== "2.5.0")],[2,Boolean(report.documentsRead !== 1940)],[3,Boolean(report.trainingExamples <= 0)],[4,Boolean(report.calibrationExamples <= 0)],[5,Boolean(report.evaluationExamples <= 0)],[6,Boolean(report.externalExamples !== 0)],[7,Boolean(report.goldEvaluation !== false)],[8,Boolean(report.productionEligible !== false)],[9,Boolean(report.testMetricsReviewedForEngineeringDiagnostics !== true)],[10,Boolean(report.evaluationStatus !== "development-diagnostic-not-final-independent-holdout")],[11,Boolean(report.classLossWeighting?.selectionBasis !== "global-class-loss-exponent-calibration-sweep-0.75-vs-1.0; no per-task overrides")],[12,Boolean(report.classLossWeighting?.overrideStatus !== "per-task-overrides-disabled-after-diagnostic-regression")],[13,Boolean(!expectedClassWeightExponents.includes(selectedClassWeightExponent))],[14,Boolean(Object.values(report.classLossWeighting?.exponentByTask ?? {}).some(value => value !== selectedClassWeightExponent))],[15,Boolean(report.classLossWeighting?.maxRatio !== 50)],[16,Boolean(report.hyperparameterSelectionObjective !== "macro positive-class F2 and positive recall primary; macro balanced accuracy, balanced F1, macro F1, task accuracy and micro accuracy safeguards; calibration-only")],[17,Boolean(report.decisionThresholdCalibration?.method !== "per-task calibration-only recall-aware F2; macro-F1 and balanced accuracy safeguards; ties prefer recall")],[18,Boolean(!report.memoryRetrieval)],[19,Boolean((!memoryAdapterSkippedForBudget && report.memoryRetrieval.status !== "joint-retrieval-to-encoder-bptt-completed"))],[20,Boolean((memoryAdapterSkippedForBudget && (memoryAdapterCandidateCount !== 0 ||
+                report.memoryAdapterComputeBudget?.skippedForComputeBudget !== true ||
+                typeof report.memoryRetrieval.computeBudgetSkipReason !== "string")))],[21,Boolean((memoryAdapterTrainingExecuted && report.memoryRetrieval.runtimeArtifactCompatibility !== true))],[22,Boolean((!memoryAdapterTrainingExecuted && report.memoryRetrieval.runtimeArtifactCompatibility !== false))],[23,Boolean(report.memoryRetrieval.labelQuality !== "weak-label")],[24,Boolean(report.memoryRetrieval.goldEvaluation !== false)],[25,Boolean(report.memoryRetrieval.productionEligible !== false)],[26,Boolean(report.memoryRetrieval.generatedBySplit?.train < 2)],[27,Boolean(report.memoryRetrieval.generatedBySplit?.calibration < 1)],[28,Boolean(report.memoryRetrieval.generatedBySplit?.test < 1)],[29,Boolean(report.memoryRetrieval.trainingPositiveQueries < 1)],[30,Boolean(report.memoryRetrieval.trainingPairExamples < 4)],[31,Boolean(report.memoryAdapterIsolation?.strategy !== "isolated-memory-encoder-clone-single-train-derived-candidate-v2")],[32,Boolean(report.memoryAdapterIsolation?.primaryClassificationHeadsCompatible !== true)],[33,Boolean(report.memoryAdapterIsolation?.primaryEncoderPreserved !== true)],[34,Boolean(report.memoryAdapterIsolation?.candidateBaseEncoderModelVersion !==
+                report.memoryAdapterIsolation?.primaryEncoderModelVersionAfterMemoryTraining)],[35,Boolean((memoryAdapterTrainingExecuted &&
+                (!["baseline","adapted","legacy-baseline"].includes(report.memoryAdapterIsolation?.selectedEncoderStrategy) ||
+                 (["baseline","legacy-baseline"].includes(report.memoryAdapterIsolation.selectedEncoderStrategy) &&
+                  report.memoryAdapterIsolation.selectedMemoryEncoderModelVersion !==
+                    report.memoryAdapterIsolation.candidateBaseEncoderModelVersion) ||
+                 (report.memoryAdapterIsolation.selectedEncoderStrategy === "adapted" &&
+                  report.memoryAdapterIsolation.selectedMemoryEncoderModelVersion ===
+                    report.memoryAdapterIsolation.candidateBaseEncoderModelVersion))))],[36,Boolean((!memoryAdapterTrainingExecuted &&
+                (report.memoryAdapterIsolation?.selectedMemoryEncoderModelVersion !== null ||
+                 report.memoryAdapterIsolation?.selectedEncoderStrategy !== null)))],[37,Boolean((memoryAdapterTrainingExecuted && report.memoryRetrieval.encoderUpdate?.supervisedStates !== report.memoryRetrieval.trainingPairExamples))],[38,Boolean((!memoryAdapterTrainingExecuted && report.memoryRetrieval.encoderUpdate !== undefined))],[39,Boolean((memoryAdapterTrainingExecuted && !Number.isFinite(report.memoryRetrieval.noAnswerThreshold)))],[40,Boolean((memoryAdapterTrainingExecuted && !Number.isFinite(report.memoryRetrieval.test?.negativeLogLikelihood)))],[41,Boolean((memoryAdapterTrainingExecuted && !Number.isFinite(report.memoryRetrieval.test?.queryAccuracy)))],[42,Boolean((memoryAdapterTrainingExecuted && !Number.isFinite(report.memoryRetrieval.test?.balancedAccuracy)))],[43,Boolean((memoryAdapterTrainingExecuted && !Number.isFinite(report.memoryRetrieval.test?.answerableTop1Accuracy)))],[44,Boolean((memoryAdapterTrainingExecuted && !Number.isFinite(report.memoryRetrieval.test?.meanReciprocalRank)))],[45,Boolean(!report.optimizer)],[46,Boolean(report.optimizer.algorithm !== "online-sgd-global-l2-gradient-clipping-v1")],[47,Boolean(!Number.isFinite(report.optimizer.gradientClipNorm))],[48,Boolean(!Number.isFinite(report.optimizer.meanGradientNorm))],[49,Boolean(!Number.isFinite(report.optimizer.maximumGradientNorm))],[50,Boolean(report.optimizer.gradientClipNorm !== 1000)],[51,Boolean(!Number.isSafeInteger(report.trainingComputeBudget?.memoryAdapterEstimatedOperations))],[52,Boolean(report.trainingComputeBudget.memoryAdapterEstimatedOperations !==
+                report.memoryAdapterComputeBudget?.totalEstimatedMultiplyAccumulateOperations)],[53,Boolean(!Number.isSafeInteger(report.trainingComputeBudget?.combinedEstimatedOperations))],[54,Boolean(report.trainingComputeBudget.combinedEstimatedOperations !==
+                report.trainingComputeBudget.selectedModelOperations +
+                report.trainingComputeBudget.hyperparameterSelectionOperations +
+                report.trainingComputeBudget.memoryAdapterEstimatedOperations)],[55,Boolean(report.trainingComputeBudget.combinedWithinBudget !==
+                (report.trainingComputeBudget.combinedEstimatedOperations <= report.trainingComputeBudget.maxOperations))],[56,Boolean(report.trainingComputeBudget?.candidateTrainingProfiles?.length !== expectedTrainingProfiles.length)],[57,Boolean(report.trainingComputeBudget?.candidateTrainingProfiles?.some((profile,index) =>
+                profile.classLossWeightExponent !== expectedTrainingProfiles[index].classLossWeightExponent ||
+                profile.priorContextSamplingStrategy !== expectedTrainingProfiles[index].priorContextSamplingStrategy))],[58,Boolean(!expectedTrainingProfiles.some(profile =>
+                profile.classLossWeightExponent === selectedClassWeightExponent &&
+                profile.priorContextSamplingStrategy === selectedContextStrategy))],[59,Boolean(report.optimizer.gradientClippedSteps < 0)],[60,Boolean(report.optimizer.gradientClippedSteps > report.optimizer.trainingSteps)],[61,Boolean(!Array.isArray(report.classWeightExponentTestByCandidate))],[62,Boolean(report.classWeightExponentTestByCandidate.length !== expectedClassWeightExponents.length)],[63,Boolean(report.classWeightExponentTestByCandidate.some((candidate,index) =>
+                candidate.classLossWeightExponent !== expectedClassWeightExponents[index] ||
+                candidate.priorContextSamplingStrategy !== "recent-tail-v1" ||
+                candidate.optimizer.gradientClipNorm !== 1000 ||
+                !candidate.trainingSampling ||
+                !candidate.testByTaskLanguageVariant ||
+                Object.keys(candidate.testByTaskLanguageVariant).length === 0 ||
+                !candidate.testByLanguageVariant ||
+                Object.keys(candidate.testByLanguageVariant).length === 0))],[64,Boolean(report.classWeightExponentComparison?.status !== "compared")],[65,Boolean(report.classWeightExponentComparison?.parameter !== "classLossWeightExponent")],[66,Boolean(report.classWeightExponentComparison?.candidates?.length !== 2)],[67,Boolean(report.classWeightExponentComparison?.candidates?.some((candidate,index) =>
+                candidate.exponent !== expectedClassWeightExponents[index] ||
+                candidate.selectedByCalibration !==
+                  report.classWeightExponentTestByCandidate?.[index]?.selectedByCalibration ||
+                !candidate.calibrationScore || !candidate.test))],[68,Boolean(report.classWeightExponentComparison?.candidates?.filter(candidate => candidate.selectedByCalibration).length !== 1)],[69,Boolean(report.classWeightExponentComparison?.selectionSplit !== "calibration")],[70,Boolean(report.classWeightExponentComparison?.testUsedForSelection !== false)],[71,Boolean(report.classWeightExponentComparison?.sameTrainingData !== true)],[72,Boolean(report.classWeightExponentComparison?.samePartitions !== true)],[73,Boolean(report.classWeightExponentComparison?.sameEpochs !== true)],[74,Boolean(report.classWeightExponentComparison?.sameContextSampling !== true)],[75,Boolean(report.contextSamplingAblationProtocol?.status !== "compared")],[76,Boolean(report.contextSamplingAblationProtocol?.parameter !== "priorContextSamplingStrategy")],[77,Boolean(report.contextSamplingAblationProtocol?.candidates?.length !== 2)],[78,Boolean(report.contextSamplingAblationProtocol?.candidates?.[0]?.strategy !== "recent-tail-v1")],[79,Boolean(report.contextSamplingAblationProtocol?.candidates?.[1]?.strategy !== "global-plus-recent-v2")],[80,Boolean(report.contextSamplingAblationProtocol?.candidates?.some((candidate,index) =>
+                !candidate.calibrationScore || !candidate.test ||
+                candidate.selectedByCalibration !==
+                  report.contextSamplingAblationTestByCandidate?.[index]?.selectedByCalibration))],[81,Boolean(report.contextSamplingAblationProtocol?.candidates?.filter(candidate => candidate.selectedByCalibration).length !== 1)],[82,Boolean(report.contextSamplingAblationProtocol?.selectionSplit !== "calibration")],[83,Boolean(report.contextSamplingAblationProtocol?.testUsedForSelection !== false)],[84,Boolean(report.contextSamplingAblationProtocol?.sameTrainingData !== true)],[85,Boolean(report.contextSamplingAblationProtocol?.samePartitions !== true)],[86,Boolean(report.contextSamplingAblationProtocol?.sameEpochs !== true)],[87,Boolean(report.contextSamplingAblationProtocol?.sameClassWeightExponent !== true)],[88,Boolean(report.contextSamplingAblationProtocol?.sharedSeed !== 3012026)],[89,Boolean(report.contextSamplingAblationProtocol?.continuityTrainingExamples !== report.continuityTrainingExamples)],[90,Boolean(report.contextSamplingAblationProtocol?.continuityGroups !== report.continuityGroups)],[91,Boolean(report.contextSamplingAblationProtocol?.continuityExamplesWithPrior !== report.continuityExamplesWithPrior)],[92,Boolean(report.continuityUnit !== "ordered-paragraph-or-dialogue-turn-within-one-original-document")],[93,Boolean(report.memoryRetrieval.trainingConfig?.queryUnit !== "ordered-sentence-paragraph-or-dialogue-turn")],[94,Boolean(report.memoryRetrieval.trainingConfig?.querySegmentation !== "locale-aware-sentence-only-with-verified-source-offset")],[95,Boolean(report.memoryRetrieval.trainingConfig?.weakSupervisionRule !== "ordered-sentence-paragraph-idf-anchor-with-split-matched-distractor-v8")],[96,Boolean(report.memoryRetrieval.trainingConfig?.thresholdCalibration !== "maximum-no-answer-recall-subject-to-minimum-answerable-recall-v1" ||
+                JSON.stringify(report.memoryRetrieval.trainingConfig?.rankingLearningRateCandidates) !== JSON.stringify([0.001,0.002,0.004,0.008]) ||
+                report.memoryRetrieval.querywiseRanking?.candidateCount !== 33 ||
+                (report.memoryRetrieval.selectedEncoderStrategy === "legacy-baseline"
+                  ? report.memoryRetrieval.querywiseRanking?.selectedRankingLearningRate !== null
+                  : !Number.isFinite(report.memoryRetrieval.querywiseRanking?.selectedRankingLearningRate)) ||
+                report.memoryRetrieval.trainingConfig?.minimumAnswerableRecall !== 0.5 ||
+                report.memoryRetrieval.thresholdCalibration?.objective !== "maximum-no-answer-recall-subject-to-minimum-answerable-recall-v1" ||
+                report.memoryRetrieval.thresholdCalibration?.minimumAnswerableRecall !== 0.5 ||
+                report.memoryRetrieval.calibration?.answerableRecall < report.memoryRetrieval.trainingConfig?.minimumAnswerableRecall)],[97,Boolean(report.memoryRetrieval.trainingConfig?.positiveWeightingRule !== "sqrt-negative-to-positive-pair-count-v1")],[98,Boolean(report.memoryRetrieval.trainingConfig?.positiveWeightingScope !== "selected-train-split-pair-labels-only")],[99,Boolean(report.memoryRetrieval.trainingConfig?.positiveClassWeightSelection !==
+                "single-train-derived-class-balance-heuristic-no-calibration-sweep-v1")],[100,Boolean(report.memoryRetrieval.trainingConfig?.selectedTrainingQueries !== 770)],[101,Boolean(report.memoryRetrieval.trainingConfig?.selectedTrainingPairs !== 1540)],[102,Boolean(report.memoryRetrieval.trainingConfig?.positivePairExamples !== 155)],[103,Boolean(report.memoryRetrieval.trainingConfig?.negativePairExamples !== 1385)],[104,Boolean(report.memoryRetrieval.trainingSampling?.selectedTrainingQueries !== 770)],[105,Boolean(report.memoryRetrieval.trainingSampling?.selectedAnswerableQueries !== 155)],[106,Boolean(report.memoryRetrieval.trainingSampling?.selectedUnanswerableQueries !== 615)],[107,Boolean(report.memoryRetrieval.trainingSampling?.selectedBaseLanguages !== 30)],[108,Boolean(report.memoryRetrieval.trainingSampling?.selectedTrainingPairs !== 1540)],[109,Boolean(report.memoryRetrieval.trainingSampling?.bpttTokens !== 30)],[110,Boolean(report.memoryRetrieval.trainingSampling?.epochs !== 1)],[111,Boolean(report.memoryRetrieval.trainingSampling?.calibrationAndTestUnchanged !== true)],[112,Boolean(report.memoryRetrieval.trainingSampling?.candidateCount !== 1)],[113,Boolean(report.memoryRetrieval.trainingSampling?.candidateSelectionPerformed !== false)],[114,Boolean(report.memoryRetrieval.trainingSampling?.selectionSplit !== "not-applicable-single-train-derived-candidate")],[115,Boolean(report.memoryRetrieval.trainingSampling?.calibrationUsedOnlyForThreshold !== true)],[116,Boolean(report.memoryRetrieval.trainingSampling?.testUsedForSelection !== false)],[117,Boolean(report.memoryRetrieval.trainingConfig?.calibrationUsedOnlyForThreshold !== true)],[118,Boolean(report.memoryRetrieval.trainingConfig?.testUsedForSelection !== false)],[119,Boolean(JSON.stringify(report.memoryRetrieval.trainingConfig?.positiveClassWeightCandidates) !==
+                JSON.stringify([Math.min(16,Math.max(1,Math.sqrt(
+                  report.memoryRetrieval.trainingConfig.negativePairExamples /
+                  report.memoryRetrieval.trainingConfig.positivePairExamples)))]))],[120,Boolean(!Array.isArray(report.memoryRetrieval.positiveClassWeightCandidateDiagnostics))],[121,Boolean(report.memoryRetrieval.positiveClassWeightCandidateDiagnostics.length !==
+                (memoryAdapterTrainingExecuted ? 1 : 0))],[122,Boolean(report.memoryRetrieval.positiveClassWeightCandidateDiagnostics.some(candidate=>
+                candidate.selectedByCalibration !== false ||
+                candidate.selectedByTrainDerivedWeight !== memoryAdapterTrainingExecuted))],[123,Boolean(report.memoryAdapterComputeBudget?.estimator !== "bptt-token-hidden-dimension-mac-v1")],[124,Boolean(report.memoryAdapterComputeBudget?.unit !== "estimated-multiply-accumulate-operations")],[125,Boolean(report.memoryAdapterComputeBudget?.candidateCount !== report.memoryRetrieval.positiveClassWeightCandidateDiagnostics.length)],[126,Boolean(report.memoryAdapterComputeBudget?.primaryTrainingEstimatedOperations !==
+                report.trainingComputeBudget.selectedModelOperations +
+                report.trainingComputeBudget.hyperparameterSelectionOperations)],[127,Boolean(report.memoryAdapterComputeBudget?.perCandidateOperationAllowance !==
+                Math.floor(Math.max(0,report.trainingComputeBudget.maxOperations -
+                  report.memoryAdapterComputeBudget.primaryTrainingEstimatedOperations) /
+                  Math.max(1,report.memoryRetrieval.trainingConfig?.positiveClassWeightCandidates?.length ?? 0)))],[128,Boolean(report.memoryAdapterComputeBudget?.skippedForComputeBudget !==
+                (typeof report.memoryAdapterComputeBudget?.skipReason === "string"))],[129,Boolean((!report.memoryAdapterComputeBudget?.skippedForComputeBudget &&
+                report.memoryAdapterComputeBudget?.candidateCount !==
+                  report.memoryRetrieval.trainingConfig?.positiveClassWeightCandidates?.length))],[130,Boolean(report.memoryAdapterComputeBudget?.includesPrimaryMultitaskTraining !== false)],[131,Boolean(report.memoryAdapterComputeBudget?.hardwareInstructionCount !== false)],[132,Boolean(!Array.isArray(report.memoryAdapterComputeBudget?.candidateOperations))],[133,Boolean(report.memoryAdapterComputeBudget.candidateOperations.length !== report.memoryAdapterComputeBudget.candidateCount)],[134,Boolean(report.memoryAdapterComputeBudget.candidateOperations.some((candidate,index) =>
+                candidate.positiveClassWeight !== report.memoryRetrieval.positiveClassWeightCandidateDiagnostics[index].positiveClassWeight ||
+                !Number.isSafeInteger(candidate.estimatedMultiplyAccumulateOperations) ||
+                candidate.estimatedMultiplyAccumulateOperations <= 0))],[135,Boolean(!Number.isSafeInteger(report.memoryAdapterComputeBudget.totalEstimatedMultiplyAccumulateOperations))],[136,Boolean(report.memoryAdapterComputeBudget.totalEstimatedMultiplyAccumulateOperations !==
+                report.memoryAdapterComputeBudget.candidateOperations.reduce((sum,candidate)=>
+                  sum+candidate.estimatedMultiplyAccumulateOperations,0))],[137,Boolean(!Number.isSafeInteger(report.memoryAdapterComputeBudget.selectedTrainingWorstCaseOperations))],[138,Boolean(report.memoryAdapterComputeBudget.selectedTrainingWorstCaseOperations >
+                report.memoryAdapterComputeBudget.perCandidateOperationAllowance)],[139,Boolean(report.memoryAdapterComputeBudget.totalEstimatedMultiplyAccumulateOperations >
+                report.memoryAdapterComputeBudget.selectedTrainingWorstCaseOperations)],[140,Boolean(report.memoryPairClassBalance?.remainingOperationAllowance !== Math.max(0,
+                report.memoryAdapterComputeBudget.perCandidateOperationAllowance -
+                report.memoryAdapterComputeBudget.totalEstimatedMultiplyAccumulateOperations))],[141,Boolean(report.memoryPairClassBalance?.weightingScope !== "selected-train-split-pair-labels-only")],[142,Boolean(report.memoryPairClassBalance?.selectedPositiveClassWeight !==
+                report.memoryRetrieval.trainingConfig.positiveClassWeight)],[143,Boolean(report.memoryPairClassBalance?.sourceTrainingPositiveClassWeight !==
+                report.memoryRetrieval.trainingConfig.sourceTrainingPositiveClassWeight)],[144,Boolean(report.memoryRetrieval.positiveClassWeightCandidateDiagnostics.some((candidate,index) =>
+                candidate.positiveClassWeight !== report.memoryRetrieval.trainingConfig.positiveClassWeightCandidates[index] ||
+                !candidate.calibration || !candidate.test ||
+                candidate.selectedByCalibration !== false ||
+                candidate.selectedByTrainDerivedWeight !== true))],[145,Boolean(report.memoryRetrieval.trainingConfig?.positivePairExamples < 1)],[146,Boolean(report.memoryRetrieval.trainingConfig?.negativePairExamples < 1)],[147,Boolean(report.memoryRetrieval.trainingConfig?.positivePairExamples +
+                report.memoryRetrieval.trainingConfig?.negativePairExamples !== report.memoryRetrieval.trainingPairExamples)],[148,Boolean(!Number.isFinite(report.memoryRetrieval.trainingConfig?.positiveClassWeight))],[149,Boolean(report.memoryRetrieval.trainingConfig.positiveClassWeight < 1)],[150,Boolean(report.memoryRetrieval.trainingConfig.positiveClassWeight > 16)],[151,Boolean((memoryAdapterTrainingExecuted && report.memoryRetrieval.encoderUpdate?.positiveClassWeight !==
+                report.memoryRetrieval.trainingConfig.positiveClassWeight))],[152,Boolean((memoryAdapterTrainingExecuted && (
+              report.memoryRetrieval.encoderUpdate?.lossMetric !== "querywise-listwise-ranking-bptt-v1" ||
+              report.memoryRetrieval.memoryPairRepresentation !== "evidence-mean-query-interaction-v2" ||
+              report.memoryRetrieval.memoryPairTokenWindow !== 30 ||
+              report.memoryRetrieval.encoderUpdate?.memoryPairRepresentation !== "evidence-mean-query-interaction-v2" ||
+              report.memoryRetrieval.encoderUpdate?.evidencePoolWeight !== 0.5 ||
+              report.memoryRetrieval.encoderUpdate?.queryPoolWeight !== 0.5 ||
+              report.memoryRetrieval.encoderUpdate?.querywiseBptt?.objective !== "querywise-listwise-ranking-bptt-v1" ||
+              report.memoryRetrieval.encoderUpdate?.querywiseBptt?.queries !== report.memoryRetrieval.trainingConfig?.selectedTrainingQueries ||
+              report.memoryRetrieval.encoderUpdate?.querywiseBptt?.answerableQueries !== report.memoryRetrieval.trainingSampling?.selectedAnswerableQueries ||
+              report.memoryRetrieval.encoderUpdate?.querywiseBptt?.unanswerableQueries !== report.memoryRetrieval.trainingSampling?.selectedUnanswerableQueries
+            )))],[153,Boolean(report.memoryRetrieval.trainingConfig?.candidatePolicy !==
+                "positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant")],[154,Boolean(report.memoryRetrieval.crossWorkDistractorsBySplit?.calibration < 1)],[155,Boolean(!report.memoryRetrieval.testByLanguageVariant)],[156,Boolean(!report.memoryRetrieval.baselineTestByLanguageVariant)],[157,Boolean(!report.memoryRetrieval.testLanguageVariantCoverage)],[158,Boolean(report.memoryRetrieval.testMetricsUsedForSelection !== false)],[159,Boolean(report.memoryRetrieval.testLanguageVariantCoverage.targetLanguageVariantCount !== 97)],[160,Boolean(report.memoryRetrieval.testLanguageVariantCoverage.representedLanguageVariantCount !==
+                Object.keys(report.memoryRetrieval.testByLanguageVariant).length)],[161,Boolean(report.memoryRetrieval.testLanguageVariantCoverage.representedLanguageVariantCount +
+                report.memoryRetrieval.testLanguageVariantCoverage.missingLanguageVariantPairs?.length !== 97)],[162,Boolean((memoryAdapterTrainingExecuted && Object.values(report.memoryRetrieval.testByLanguageVariant).reduce((sum,metric) => sum + metric.queries,0) !==
+                report.memoryRetrieval.test.queries))],[163,Boolean(Object.entries(report.memoryRetrieval.testByLanguageVariant).some(([key,metric]) =>
+                !report.memoryRetrieval.baselineTestByLanguageVariant[key] ||
+                report.memoryRetrieval.baselineTestByLanguageVariant[key].queries !== metric.queries ||
+                !Number.isSafeInteger(metric.queries) || metric.queries <= 0 ||
+                metric.answerableQueries + metric.unanswerableQueries !== metric.queries ||
+                !Number.isFinite(metric.queryAccuracy) ||
+                (metric.balancedAccuracy !== null && !Number.isFinite(metric.balancedAccuracy)) ||
+                (metric.answerableRecall !== null && !Number.isFinite(metric.answerableRecall)) ||
+                (metric.noAnswerRecall !== null && !Number.isFinite(metric.noAnswerRecall))))],[164,Boolean(report.contextSamplingAblationProtocol?.candidates?.length !== 2)],[165,Boolean(report.weakEvidenceWindowsAdded < 1)],[166,Boolean(report.trainingExamples !== report.trainingExamplesOriginal + report.weakEvidenceWindowsAdded)],[167,Boolean(report.weakEvidenceWindowPolicy?.windowChars !== 192)],[168,Boolean(report.weakEvidenceWindowPolicy?.stride !== 96)],[169,Boolean(report.weakEvidenceWindowPolicy?.maxWindowsPerExample !== 1)],[170,Boolean(report.weakEvidenceWindowPolicy?.scope !== "project-original-positive-train-only")],[171,Boolean(report.weakEvidenceWindowPolicy?.normalization !== "NFC")],[172,Boolean(report.weakEvidenceWindowPolicy?.calibrationAndTestModified !== false)],[173,Boolean(report.weakEvidenceWindowPolicy?.labelsRemainWeak !== true)],[174,Boolean(report.trainingComputeBudget?.maxTokens !== 46)],[175,Boolean(report.sequence?.maxTokens !== 46)],[176,Boolean(report.memoryRetrieval.trainingConfig?.seed !== 301215)],[177,Boolean(report.memoryRetrieval.trainingSampling?.bpttTokens !== 30)],[178,Boolean(report.memoryRetrieval.memoryPairTokenWindow !== 30)]]));
           if (report.schemaVersion !== "2.5.0" || report.documentsRead !== 1940 || report.trainingExamples <= 0 ||
+              report.weakEvidenceWindowsAdded < 1 ||
+              report.trainingExamples !== report.trainingExamplesOriginal + report.weakEvidenceWindowsAdded ||
+              report.weakEvidenceWindowPolicy?.windowChars !== 192 ||
+              report.weakEvidenceWindowPolicy?.stride !== 96 ||
+              report.weakEvidenceWindowPolicy?.maxWindowsPerExample !== 1 ||
+              report.weakEvidenceWindowPolicy?.scope !== "project-original-positive-train-only" ||
+              report.weakEvidenceWindowPolicy?.normalization !== "NFC" ||
+              report.weakEvidenceWindowPolicy?.calibrationAndTestModified !== false ||
+              report.weakEvidenceWindowPolicy?.labelsRemainWeak !== true ||
+              report.trainingComputeBudget?.maxTokens !== 46 ||
+              report.sequence?.maxTokens !== 46 ||
+              report.memoryRetrieval.trainingConfig?.seed !== 301215 ||
               report.calibrationExamples <= 0 || report.evaluationExamples <= 0 ||
               report.externalExamples !== 0 || report.goldEvaluation !== false ||
               report.productionEligible !== false ||
               report.testMetricsReviewedForEngineeringDiagnostics !== true ||
               report.evaluationStatus !== "development-diagnostic-not-final-independent-holdout" ||
-              report.classLossWeighting?.selectionBasis !== "global-baseline-exponent-0.5; per-task-overrides-reverted-after-diagnostic-regression" ||
-              report.classLossWeighting?.overrideStatus !== "disabled-after-lower-macro-f1-and-balanced-accuracy" ||
-              report.classLossWeighting?.exponentByTask?.memory !== 0.5 ||
-              report.classLossWeighting?.exponentByTask?.event !== 0.5 ||
-              report.classLossWeighting?.exponentByTask?.temporal !== 0.5 ||
-              report.classLossWeighting?.exponentByTask?.coherence !== 0.5 ||
+              report.classLossWeighting?.selectionBasis !== "global-class-loss-exponent-calibration-sweep-0.75-vs-1.0; no per-task overrides" ||
+              report.classLossWeighting?.overrideStatus !== "per-task-overrides-disabled-after-diagnostic-regression" ||
+              !expectedClassWeightExponents.includes(selectedClassWeightExponent) ||
+              Object.values(report.classLossWeighting?.exponentByTask ?? {}).some(value => value !== selectedClassWeightExponent) ||
               report.classLossWeighting?.maxRatio !== 50 ||
               report.hyperparameterSelectionObjective !== "macro positive-class F2 and positive recall primary; macro balanced accuracy, balanced F1, macro F1, task accuracy and micro accuracy safeguards; calibration-only" ||
               report.decisionThresholdCalibration?.method !== "per-task calibration-only recall-aware F2; macro-F1 and balanced accuracy safeguards; ties prefer recall" ||
-              !report.memoryRetrieval || report.memoryRetrieval.status !== "joint-retrieval-to-encoder-bptt-completed" ||
-              report.memoryRetrieval.runtimeArtifactCompatibility !== true ||
+              !report.memoryRetrieval ||
+              (!memoryAdapterSkippedForBudget && report.memoryRetrieval.status !== "joint-retrieval-to-encoder-bptt-completed") ||
+              (memoryAdapterSkippedForBudget && (memoryAdapterCandidateCount !== 0 ||
+                report.memoryAdapterComputeBudget?.skippedForComputeBudget !== true ||
+                typeof report.memoryRetrieval.computeBudgetSkipReason !== "string")) ||
+              (memoryAdapterTrainingExecuted && report.memoryRetrieval.runtimeArtifactCompatibility !== true) ||
+              (!memoryAdapterTrainingExecuted && report.memoryRetrieval.runtimeArtifactCompatibility !== false) ||
               report.memoryRetrieval.labelQuality !== "weak-label" ||
               report.memoryRetrieval.goldEvaluation !== false || report.memoryRetrieval.productionEligible !== false ||
               report.memoryRetrieval.generatedBySplit?.train < 2 ||
@@ -118,47 +246,256 @@ jobs:
               report.memoryRetrieval.generatedBySplit?.test < 1 ||
               report.memoryRetrieval.trainingPositiveQueries < 1 ||
               report.memoryRetrieval.trainingPairExamples < 4 ||
-              report.memoryRetrieval.encoderUpdate?.supervisedStates !== report.memoryRetrieval.trainingPairExamples ||
-              !Number.isFinite(report.memoryRetrieval.noAnswerThreshold) ||
-              !Number.isFinite(report.memoryRetrieval.test?.negativeLogLikelihood) ||
-              !Number.isFinite(report.memoryRetrieval.test?.queryAccuracy) ||
-              !Number.isFinite(report.memoryRetrieval.test?.balancedAccuracy) ||
-              !Number.isFinite(report.memoryRetrieval.test?.answerableTop1Accuracy) ||
-              !Number.isFinite(report.memoryRetrieval.test?.meanReciprocalRank) ||
+              report.memoryAdapterIsolation?.strategy !== "isolated-memory-encoder-clone-single-train-derived-candidate-v2" ||
+              report.memoryAdapterIsolation?.primaryClassificationHeadsCompatible !== true ||
+              report.memoryAdapterIsolation?.primaryEncoderPreserved !== true ||
+              report.memoryAdapterIsolation?.candidateBaseEncoderModelVersion !==
+                report.memoryAdapterIsolation?.primaryEncoderModelVersionAfterMemoryTraining ||
+              (memoryAdapterTrainingExecuted &&
+                (!["baseline","adapted","legacy-baseline"].includes(report.memoryAdapterIsolation?.selectedEncoderStrategy) ||
+                 (["baseline","legacy-baseline"].includes(report.memoryAdapterIsolation.selectedEncoderStrategy) &&
+                  report.memoryAdapterIsolation.selectedMemoryEncoderModelVersion !==
+                    report.memoryAdapterIsolation.candidateBaseEncoderModelVersion) ||
+                 (report.memoryAdapterIsolation.selectedEncoderStrategy === "adapted" &&
+                  report.memoryAdapterIsolation.selectedMemoryEncoderModelVersion ===
+                    report.memoryAdapterIsolation.candidateBaseEncoderModelVersion))) ||
+              (memoryAdapterTrainingExecuted &&
+                report.memoryRetrieval.selectedEncoderStrategy !== report.memoryAdapterIsolation.selectedEncoderStrategy) ||
+              (memoryAdapterTrainingExecuted &&
+                (report.memoryAdapterIsolation.selectedEncoderStrategy === "legacy-baseline"
+                  ? report.memoryRetrieval.selectedMemoryPairRepresentation !== "legacy-sequence-classifier-v1"
+                  : report.memoryRetrieval.selectedMemoryPairRepresentation !== "evidence-mean-query-interaction-v2")) ||
+              (!memoryAdapterTrainingExecuted &&
+                (report.memoryAdapterIsolation?.selectedMemoryEncoderModelVersion !== null ||
+                 report.memoryAdapterIsolation?.selectedEncoderStrategy !== null)) ||
+              (memoryAdapterTrainingExecuted && report.memoryRetrieval.encoderUpdate?.supervisedStates !== report.memoryRetrieval.trainingPairExamples) ||
+              (!memoryAdapterTrainingExecuted && report.memoryRetrieval.encoderUpdate !== undefined) ||
+              (memoryAdapterTrainingExecuted && !Number.isFinite(report.memoryRetrieval.noAnswerThreshold)) ||
+              (memoryAdapterTrainingExecuted && !Number.isFinite(report.memoryRetrieval.test?.negativeLogLikelihood)) ||
+              (memoryAdapterTrainingExecuted && !Number.isFinite(report.memoryRetrieval.test?.queryAccuracy)) ||
+              (memoryAdapterTrainingExecuted && !Number.isFinite(report.memoryRetrieval.test?.balancedAccuracy)) ||
+              (memoryAdapterTrainingExecuted && !Number.isFinite(report.memoryRetrieval.test?.answerableTop1Accuracy)) ||
+              (memoryAdapterTrainingExecuted && !Number.isFinite(report.memoryRetrieval.test?.meanReciprocalRank)) ||
               !report.optimizer || report.optimizer.algorithm !== "online-sgd-global-l2-gradient-clipping-v1" ||
               !Number.isFinite(report.optimizer.gradientClipNorm) ||
               !Number.isFinite(report.optimizer.meanGradientNorm) ||
               !Number.isFinite(report.optimizer.maximumGradientNorm) ||
               report.optimizer.gradientClipNorm !== 1000 ||
+              !Number.isSafeInteger(report.trainingComputeBudget?.memoryAdapterEstimatedOperations) ||
+              report.trainingComputeBudget.memoryAdapterEstimatedOperations !==
+                report.memoryAdapterComputeBudget?.totalEstimatedMultiplyAccumulateOperations ||
+              !Number.isSafeInteger(report.trainingComputeBudget?.combinedEstimatedOperations) ||
+              report.trainingComputeBudget.combinedEstimatedOperations !==
+                report.trainingComputeBudget.selectedModelOperations +
+                report.trainingComputeBudget.hyperparameterSelectionOperations +
+                report.trainingComputeBudget.memoryAdapterEstimatedOperations ||
+              report.trainingComputeBudget.combinedWithinBudget !==
+                (report.trainingComputeBudget.combinedEstimatedOperations <= report.trainingComputeBudget.maxOperations) ||
+              report.trainingComputeBudget?.candidateTrainingProfiles?.length !== expectedTrainingProfiles.length ||
+              report.trainingComputeBudget?.candidateTrainingProfiles?.some((profile,index) =>
+                profile.classLossWeightExponent !== expectedTrainingProfiles[index].classLossWeightExponent ||
+                profile.priorContextSamplingStrategy !== expectedTrainingProfiles[index].priorContextSamplingStrategy) ||
+              !expectedTrainingProfiles.some(profile =>
+                profile.classLossWeightExponent === selectedClassWeightExponent &&
+                profile.priorContextSamplingStrategy === selectedContextStrategy) ||
               report.optimizer.gradientClippedSteps < 0 ||
               report.optimizer.gradientClippedSteps > report.optimizer.trainingSteps ||
-              !Array.isArray(report.contextSamplingAblationTestByCandidate) ||
-              report.contextSamplingAblationTestByCandidate.length !== expectedContextStrategies.length ||
-              report.contextSamplingAblationTestByCandidate.some((candidate,index) =>
-                candidate.priorContextSamplingStrategy !== expectedContextStrategies[index] ||
+              !Array.isArray(report.classWeightExponentTestByCandidate) ||
+              report.classWeightExponentTestByCandidate.length !== expectedClassWeightExponents.length ||
+              report.classWeightExponentTestByCandidate.some((candidate,index) =>
+                candidate.classLossWeightExponent !== expectedClassWeightExponents[index] ||
+                candidate.priorContextSamplingStrategy !== "recent-tail-v1" ||
                 candidate.optimizer.gradientClipNorm !== 1000 ||
                 !candidate.trainingSampling ||
-                (expectedContextStrategies.length > 1 && candidate.trainingSampling.sampledPriorContextExamples <= 0) ||
                 !candidate.testByTaskLanguageVariant ||
                 Object.keys(candidate.testByTaskLanguageVariant).length === 0 ||
                 !candidate.testByLanguageVariant ||
                 Object.keys(candidate.testByLanguageVariant).length === 0) ||
-              report.contextSamplingAblationProtocol?.status !== expectedContextStatus ||
+              report.classWeightExponentComparison?.status !== "compared" ||
+              report.classWeightExponentComparison?.parameter !== "classLossWeightExponent" ||
+              report.classWeightExponentComparison?.candidates?.length !== 2 ||
+              report.classWeightExponentComparison?.candidates?.some((candidate,index) =>
+                candidate.exponent !== expectedClassWeightExponents[index] ||
+                candidate.selectedByCalibration !==
+                  report.classWeightExponentTestByCandidate?.[index]?.selectedByCalibration ||
+                !candidate.calibrationScore || !candidate.test) ||
+              report.classWeightExponentComparison?.candidates?.filter(candidate => candidate.selectedByCalibration).length !== 1 ||
+              report.classWeightExponentComparison?.selectionSplit !== "calibration" ||
+              report.classWeightExponentComparison?.testUsedForSelection !== false ||
+              report.classWeightExponentComparison?.sameTrainingData !== true ||
+              report.classWeightExponentComparison?.samePartitions !== true ||
+              report.classWeightExponentComparison?.sameEpochs !== true ||
+              report.classWeightExponentComparison?.sameContextSampling !== true ||
+              report.contextSamplingAblationProtocol?.status !== "compared" ||
               report.contextSamplingAblationProtocol?.parameter !== "priorContextSamplingStrategy" ||
+              report.contextSamplingAblationProtocol?.candidates?.length !== 2 ||
+              report.contextSamplingAblationProtocol?.candidates?.[0]?.strategy !== "recent-tail-v1" ||
+              report.contextSamplingAblationProtocol?.candidates?.[1]?.strategy !== "global-plus-recent-v2" ||
+              report.contextSamplingAblationProtocol?.candidates?.some((candidate,index) =>
+                !candidate.calibrationScore || !candidate.test ||
+                candidate.selectedByCalibration !==
+                  report.contextSamplingAblationTestByCandidate?.[index]?.selectedByCalibration) ||
+              report.contextSamplingAblationProtocol?.candidates?.filter(candidate => candidate.selectedByCalibration).length !== 1 ||
               report.contextSamplingAblationProtocol?.selectionSplit !== "calibration" ||
               report.contextSamplingAblationProtocol?.testUsedForSelection !== false ||
+              report.contextSamplingAblationProtocol?.sameTrainingData !== true ||
+              report.contextSamplingAblationProtocol?.samePartitions !== true ||
+              report.contextSamplingAblationProtocol?.sameEpochs !== true ||
+              report.contextSamplingAblationProtocol?.sameClassWeightExponent !== true ||
               report.contextSamplingAblationProtocol?.sharedSeed !== 3012026 ||
               report.contextSamplingAblationProtocol?.continuityTrainingExamples !== report.continuityTrainingExamples ||
               report.contextSamplingAblationProtocol?.continuityGroups !== report.continuityGroups ||
               report.contextSamplingAblationProtocol?.continuityExamplesWithPrior !== report.continuityExamplesWithPrior ||
               report.continuityUnit !== "ordered-paragraph-or-dialogue-turn-within-one-original-document" ||
-              report.memoryRetrieval.trainingConfig?.queryUnit !== "ordered-paragraph-or-dialogue-turn" ||
-              report.memoryRetrieval.trainingConfig?.thresholdCalibration !== "query-level-positive-f2-negative-f1" ||
+              report.memoryRetrieval.trainingConfig?.queryUnit !== "ordered-sentence-paragraph-or-dialogue-turn" ||
+              report.memoryRetrieval.trainingConfig?.querySegmentation !== "locale-aware-sentence-only-with-verified-source-offset" ||
+              report.memoryRetrieval.trainingConfig?.weakSupervisionRule !== "ordered-sentence-paragraph-idf-anchor-with-split-matched-distractor-v8" ||
+              report.memoryRetrieval.trainingConfig?.thresholdCalibration !== "maximum-no-answer-recall-subject-to-minimum-answerable-recall-v1" ||
+                report.memoryRetrieval.trainingConfig?.minimumAnswerableRecall !== 0.5 ||
+                report.memoryRetrieval.calibration?.answerableRecall < report.memoryRetrieval.trainingConfig?.minimumAnswerableRecall ||
+              report.memoryRetrieval.thresholdCalibration?.abstentionFrontier?.baseline?.status !== "compared" ||
+              report.memoryRetrieval.thresholdCalibration?.abstentionFrontier?.adapted?.status !== "compared" ||
+              !Number.isFinite(report.memoryRetrieval.thresholdCalibration?.abstentionFrontier?.adapted?.maximumNoAnswerRecallAtAnswerableFloor) ||
+              report.memoryRetrieval.trainingConfig?.positiveWeightingRule !== "sqrt-negative-to-positive-pair-count-v1" ||
+              report.memoryRetrieval.trainingConfig?.positiveWeightingScope !== "selected-train-split-pair-labels-only" ||
+              report.memoryRetrieval.trainingConfig?.positiveClassWeightSelection !==
+                "single-train-derived-class-balance-heuristic-no-calibration-sweep-v1" ||
+              report.memoryRetrieval.trainingConfig?.selectedTrainingQueries !== 770 ||
+              report.memoryRetrieval.trainingConfig?.selectedTrainingPairs !== 1540 ||
+              report.memoryRetrieval.trainingConfig?.positivePairExamples !== 155 ||
+              report.memoryRetrieval.trainingConfig?.negativePairExamples !== 1385 ||
+              report.memoryRetrieval.trainingSampling?.selectedTrainingQueries !== 770 ||
+              report.memoryRetrieval.trainingSampling?.selectedAnswerableQueries !== 155 ||
+              report.memoryRetrieval.trainingSampling?.selectedUnanswerableQueries !== 615 ||
+              report.memoryRetrieval.trainingSampling?.selectedBaseLanguages !== 30 ||
+              report.memoryRetrieval.trainingSampling?.selectedTrainingPairs !== 1540 ||
+              report.memoryRetrieval.trainingSampling?.bpttTokens !== 30 ||
+              report.memoryRetrieval.trainingSampling?.epochs !== 1 ||
+              report.memoryRetrieval.trainingSampling?.calibrationAndTestUnchanged !== true ||
+              report.memoryRetrieval.trainingSampling?.candidateCount !== 1 ||
+              report.memoryRetrieval.trainingSampling?.candidateSelectionPerformed !== false ||
+              report.memoryRetrieval.trainingSampling?.selectionSplit !== "not-applicable-single-train-derived-candidate" ||
+              report.memoryRetrieval.trainingSampling?.calibrationUsedOnlyForThreshold !== true ||
+              report.memoryRetrieval.trainingSampling?.testUsedForSelection !== false ||
+              report.memoryRetrieval.trainingConfig?.calibrationUsedOnlyForThreshold !== true ||
+              report.memoryRetrieval.trainingConfig?.testUsedForSelection !== false ||
+              JSON.stringify(report.memoryRetrieval.trainingConfig?.positiveClassWeightCandidates) !==
+                JSON.stringify([Math.min(16,Math.max(1,Math.sqrt(
+                  report.memoryRetrieval.trainingConfig.negativePairExamples /
+                  report.memoryRetrieval.trainingConfig.positivePairExamples)))]) ||
+              !Array.isArray(report.memoryRetrieval.positiveClassWeightCandidateDiagnostics) ||
+              report.memoryRetrieval.positiveClassWeightCandidateDiagnostics.length !==
+                (memoryAdapterTrainingExecuted ? 1 : 0) ||
+              report.memoryRetrieval.positiveClassWeightCandidateDiagnostics.some(candidate=>
+                candidate.selectedByCalibration !== false ||
+                candidate.selectedByTrainDerivedWeight !== memoryAdapterTrainingExecuted) ||
+              report.memoryAdapterComputeBudget?.estimator !== "bptt-token-hidden-dimension-mac-v1" ||
+              report.memoryAdapterComputeBudget?.unit !== "estimated-multiply-accumulate-operations" ||
+              report.memoryAdapterComputeBudget?.candidateCount !== report.memoryRetrieval.positiveClassWeightCandidateDiagnostics.length ||
+              report.memoryAdapterComputeBudget?.primaryTrainingEstimatedOperations !==
+                report.trainingComputeBudget.selectedModelOperations +
+                report.trainingComputeBudget.hyperparameterSelectionOperations ||
+              report.memoryAdapterComputeBudget?.perCandidateOperationAllowance !==
+                Math.floor(Math.max(0,report.trainingComputeBudget.maxOperations -
+                  report.memoryAdapterComputeBudget.primaryTrainingEstimatedOperations) /
+                  Math.max(1,report.memoryRetrieval.trainingConfig?.positiveClassWeightCandidates?.length ?? 0)) ||
+              report.memoryAdapterComputeBudget?.skippedForComputeBudget !==
+                (typeof report.memoryAdapterComputeBudget?.skipReason === "string") ||
+              (!report.memoryAdapterComputeBudget?.skippedForComputeBudget &&
+                report.memoryAdapterComputeBudget?.candidateCount !==
+                  report.memoryRetrieval.trainingConfig?.positiveClassWeightCandidates?.length) ||
+              report.memoryAdapterComputeBudget?.includesPrimaryMultitaskTraining !== false ||
+              report.memoryAdapterComputeBudget?.hardwareInstructionCount !== false ||
+              !Array.isArray(report.memoryAdapterComputeBudget?.candidateOperations) ||
+              report.memoryAdapterComputeBudget.candidateOperations.length !== report.memoryAdapterComputeBudget.candidateCount ||
+              report.memoryAdapterComputeBudget.candidateOperations.some((candidate,index) =>
+                candidate.positiveClassWeight !== report.memoryRetrieval.positiveClassWeightCandidateDiagnostics[index].positiveClassWeight ||
+                !Number.isSafeInteger(candidate.estimatedMultiplyAccumulateOperations) ||
+                candidate.estimatedMultiplyAccumulateOperations <= 0) ||
+              !Number.isSafeInteger(report.memoryAdapterComputeBudget.totalEstimatedMultiplyAccumulateOperations) ||
+              report.memoryAdapterComputeBudget.totalEstimatedMultiplyAccumulateOperations !==
+                report.memoryAdapterComputeBudget.candidateOperations.reduce((sum,candidate)=>
+                  sum+candidate.estimatedMultiplyAccumulateOperations,0) ||
+              !Number.isSafeInteger(report.memoryAdapterComputeBudget.selectedTrainingWorstCaseOperations) ||
+              report.memoryAdapterComputeBudget.selectedTrainingWorstCaseOperations >
+                report.memoryAdapterComputeBudget.perCandidateOperationAllowance ||
+              report.memoryAdapterComputeBudget.totalEstimatedMultiplyAccumulateOperations >
+                report.memoryAdapterComputeBudget.selectedTrainingWorstCaseOperations ||
+              report.memoryPairClassBalance?.remainingOperationAllowance !== Math.max(0,
+                report.memoryAdapterComputeBudget.perCandidateOperationAllowance -
+                report.memoryAdapterComputeBudget.totalEstimatedMultiplyAccumulateOperations) ||
+              report.memoryPairClassBalance?.weightingScope !== "selected-train-split-pair-labels-only" ||
+              report.memoryPairClassBalance?.selectedPositiveClassWeight !==
+                report.memoryRetrieval.trainingConfig.positiveClassWeight ||
+              report.memoryPairClassBalance?.sourceTrainingPositiveClassWeight !==
+                report.memoryRetrieval.trainingConfig.sourceTrainingPositiveClassWeight ||
+              report.memoryRetrieval.positiveClassWeightCandidateDiagnostics.some((candidate,index) =>
+                candidate.positiveClassWeight !== report.memoryRetrieval.trainingConfig.positiveClassWeightCandidates[index] ||
+                !candidate.calibration || !candidate.test ||
+                candidate.selectedByCalibration !== false ||
+                candidate.selectedByTrainDerivedWeight !== true) ||
+              report.memoryRetrieval.trainingConfig?.positivePairExamples < 1 ||
+              report.memoryRetrieval.trainingConfig?.negativePairExamples < 1 ||
+              report.memoryRetrieval.trainingConfig?.positivePairExamples +
+                report.memoryRetrieval.trainingConfig?.negativePairExamples !== report.memoryRetrieval.trainingPairExamples ||
+              !Number.isFinite(report.memoryRetrieval.trainingConfig?.positiveClassWeight) ||
+              report.memoryRetrieval.trainingConfig.positiveClassWeight < 1 ||
+              report.memoryRetrieval.trainingConfig.positiveClassWeight > 16 ||
+              (memoryAdapterTrainingExecuted && report.memoryRetrieval.encoderUpdate?.positiveClassWeight !==
+                report.memoryRetrieval.trainingConfig.positiveClassWeight) ||
+              (memoryAdapterTrainingExecuted && (
+              report.memoryRetrieval.encoderUpdate?.lossMetric !== "querywise-listwise-ranking-bptt-v1" ||
+              report.memoryRetrieval.memoryPairRepresentation !== "evidence-mean-query-interaction-v2" ||
+              report.memoryRetrieval.memoryPairTokenWindow !== 30 ||
+              report.memoryRetrieval.encoderUpdate?.memoryPairRepresentation !== "evidence-mean-query-interaction-v2" ||
+              report.memoryRetrieval.encoderUpdate?.evidencePoolWeight !== 0.5 ||
+              report.memoryRetrieval.encoderUpdate?.queryPoolWeight !== 0.5 ||
+              report.memoryRetrieval.encoderUpdate?.querywiseBptt?.objective !== "querywise-listwise-ranking-bptt-v1" ||
+              report.memoryRetrieval.encoderUpdate?.querywiseBptt?.queries !== report.memoryRetrieval.trainingConfig?.selectedTrainingQueries ||
+              report.memoryRetrieval.encoderUpdate?.querywiseBptt?.answerableQueries !== report.memoryRetrieval.trainingSampling?.selectedAnswerableQueries ||
+              report.memoryRetrieval.encoderUpdate?.querywiseBptt?.unanswerableQueries !== report.memoryRetrieval.trainingSampling?.selectedUnanswerableQueries
+            )) ||
               report.memoryRetrieval.trainingConfig?.candidatePolicy !==
                 "positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant" ||
               report.memoryRetrieval.crossWorkDistractorsBySplit?.calibration < 1 ||
-              report.contextSamplingAblationProtocol?.candidates?.join(",") !== expectedContextStrategies.join(",")) {
-            throw new Error("DATA-77-only training report failed provenance, split, continuity-eligibility, or optimizer-telemetry checks.");
+              !report.memoryRetrieval.testByLanguageVariant ||
+              !report.memoryRetrieval.baselineTestByLanguageVariant ||
+              !report.memoryRetrieval.testLanguageVariantCoverage ||
+              report.memoryRetrieval.testMetricsUsedForSelection !== false ||
+              report.memoryRetrieval.testLanguageVariantCoverage.targetLanguageVariantCount !== 97 ||
+              report.memoryRetrieval.testLanguageVariantCoverage.representedLanguageVariantCount !==
+                Object.keys(report.memoryRetrieval.testByLanguageVariant).length ||
+              report.memoryRetrieval.testLanguageVariantCoverage.representedLanguageVariantCount +
+                report.memoryRetrieval.testLanguageVariantCoverage.missingLanguageVariantPairs?.length !== 97 ||
+              (memoryAdapterTrainingExecuted && Object.values(report.memoryRetrieval.testByLanguageVariant).reduce((sum,metric) => sum + metric.queries,0) !==
+                report.memoryRetrieval.test.queries) ||
+              Object.entries(report.memoryRetrieval.testByLanguageVariant).some(([key,metric]) =>
+                !report.memoryRetrieval.baselineTestByLanguageVariant[key] ||
+                report.memoryRetrieval.baselineTestByLanguageVariant[key].queries !== metric.queries ||
+                !Number.isSafeInteger(metric.queries) || metric.queries <= 0 ||
+                metric.answerableQueries + metric.unanswerableQueries !== metric.queries ||
+                !Number.isFinite(metric.queryAccuracy) ||
+                (metric.balancedAccuracy !== null && !Number.isFinite(metric.balancedAccuracy)) ||
+                (metric.answerableRecall !== null && !Number.isFinite(metric.answerableRecall)) ||
+                (metric.noAnswerRecall !== null && !Number.isFinite(metric.noAnswerRecall))) ||
+              report.contextSamplingAblationProtocol?.candidates?.length !== 2) {
+          throw new Error("DATA-77-only training report failed gate: "+JSON.stringify({
+            schemaVersion:report.schemaVersion,documentsRead:report.documentsRead,trainingExamples:report.trainingExamples,
+            calibrationExamples:report.calibrationExamples,evaluationExamples:report.evaluationExamples,
+            selectedHyperparameters:report.selectedHyperparameters,classLossWeighting:report.classLossWeighting,
+            optimizer:report.optimizer,trainingComputeBudget:report.trainingComputeBudget,
+            contextSamplingAblationProtocol:report.contextSamplingAblationProtocol,
+            memoryRetrievalStatus:report.memoryRetrieval?.status,
+            memoryRetrievalTrainingConfig:report.memoryRetrieval?.trainingConfig,
+            memoryRetrievalTrainingSampling:report.memoryRetrieval?.trainingSampling,
+            memoryRetrievalEncoderUpdate:report.memoryRetrieval?.encoderUpdate,
+            memoryRetrievalComputeBudget:report.memoryAdapterComputeBudget,
+            memoryAdapterIsolation:report.memoryAdapterIsolation,memoryPairClassBalance:report.memoryPairClassBalance,
+            memoryRetrievalTest:report.memoryRetrieval?.test,
+            memoryRetrievalTestLanguageVariantCoverage:report.memoryRetrieval?.testLanguageVariantCoverage,
+            memoryRetrievalCandidateCount:report.memoryRetrieval?.positiveClassWeightCandidateDiagnostics?.length,
+            memoryRetrievalCrossWorkDistractorsBySplit:report.memoryRetrieval?.crossWorkDistractorsBySplit
+          }));
           }
           console.log("## COMPRENSIÓN-30 — entrenamiento propio DATA-77");
           console.log("");
@@ -166,6 +503,10 @@ jobs:
           console.log("|---|---:|");
           console.log("| Escritos de proyecto | " + report.documentsRead + " |");
           console.log("| Ejemplos train / calibration / test | " + report.trainingExamples + " / " + report.calibrationExamples + " / " + report.evaluationExamples + " |");
+          console.log("| Memoria: variantes idioma/variante con consultas test | " +
+            report.memoryRetrieval.testLanguageVariantCoverage.representedLanguageVariantCount + "/97 |");
+          console.log("| Memoria: peso positivo calculado solo con train | " +
+            report.memoryRetrieval.trainingConfig.positiveClassWeight.toFixed(4) + " |");
           console.log("| Tareas neuronales | " + Object.keys(report.evaluationByTaskWeakLabels ?? {}).length + " |");
           console.log("| Recall positivo medio (etiquetas débiles) | " +
             (100 * Object.values(report.evaluationByTaskWeakLabels ?? {}).reduce((sum, task) =>
@@ -173,22 +514,22 @@ jobs:
               Math.max(1, Object.keys(report.evaluationByTaskWeakLabels ?? {}).length)).toFixed(2) + "% |");
           console.log("| Calibración positiva | F" + report.decisionThresholdCalibration.positiveClassFbeta + " |");
           console.log("| Clipping L2 global | " + report.optimizer.gradientClipNorm + " |");
+          console.log("| MAC estimadas entrenamiento principal + memoria | " +
+            report.trainingComputeBudget.combinedEstimatedOperations + " / " +
+            report.trainingComputeBudget.maxOperations + " |");
+          console.log("| Presupuesto combinado respetado | " +
+            (report.trainingComputeBudget.combinedWithinBudget ? "sí" : "no; requiere reducción de barrido") + " |");
           console.log("| Pasos recortados / pasos totales | " + report.optimizer.gradientClippedSteps + " / " + report.optimizer.trainingSteps + " |");
           console.log("| Norma gradiente media / máxima (antes de clipping) | " + report.optimizer.meanGradientNorm.toFixed(6) + " / " + report.optimizer.maximumGradientNorm.toFixed(6) + " |");
           console.log("");
-          console.log("## Cobertura de memoria de contexto previo");
-          if (report.contextSamplingAblationProtocol.status === "not-applicable-no-prior-context") {
-            console.log("Ablación no aplicable: DATA-77 no contiene ejemplos train con historial previo.");
-          } else if (report.contextSamplingAblationProtocol.status === "not-applicable-no-prior-context-truncation") {
-            console.log("Ablación no aplicable: el contexto previo cabe completo; ambas estrategias seleccionarían los mismos tokens.");
-          } else {
-            console.log("Ablación controlada; selección por " + report.contextSamplingAblationProtocol.selectionSplit +
-              "; test usado para seleccionar: " + report.contextSamplingAblationProtocol.testUsedForSelection);
-          }
+          console.log("## Comparación controlada de ponderación positiva");
+          console.log("Selección independiente por calibración; test solo diagnóstico.");
+          console.log("Exponente global seleccionado: " + report.selectedHyperparameters.classLossWeightExponent);
           console.log("Ejemplos con continuidad / con historial previo: " +
             report.continuityTrainingExamples + " / " + report.continuityExamplesWithPrior);
-          for (const candidate of report.contextSamplingAblationTestByCandidate) {
+          for (const candidate of report.classWeightExponentTestByCandidate) {
             console.log("### " + candidate.name + (candidate.selectedByCalibration ? " — seleccionado por calibration" : ""));
+            console.log("Exponente de ponderación: " + candidate.classLossWeightExponent);
             console.log("Contexto previo truncado: " + candidate.trainingSampling.sampledPriorContextExamples +
               " ejemplos; tokens previos retenidos: " + candidate.trainingSampling.retainedPriorContextTokens +
               " / " + candidate.trainingSampling.totalPriorContextTokens +
@@ -206,6 +547,25 @@ jobs:
               candidate.optimizer.gradientClippedSteps + " / " + candidate.optimizer.trainingSteps + " |");
           }
           console.log("");
+          console.log("## Ablación controlada de muestreo de contexto");
+          console.log("Estrategia seleccionada por calibración: " +
+            report.selectedHyperparameters.priorContextSamplingStrategy +
+            "; el test no interviene en la selección.");
+          for (const candidate of report.contextSamplingAblationTestByCandidate) {
+            console.log("### " + candidate.name +
+              (candidate.selectedByCalibration ? " — mejor contexto por calibration" : ""));
+            console.log("Contexto previo retenido: " + candidate.trainingSampling.retainedPriorContextTokens +
+              " / " + candidate.trainingSampling.totalPriorContextTokens +
+              "; cobertura: " + candidate.trainingSampling.averageTokenCoverage.toFixed(4));
+            console.log("| Tarea | F1 positivo test | Precisión | Recall | Lift precisión |");
+            console.log("|---|---:|---:|---:|---:|");
+            for (const [task, metric] of Object.entries(candidate.test)) {
+              console.log("| " + task + " | " + metric.positiveF1.toFixed(4) + " | " +
+                metric.positivePrecision.toFixed(4) + " | " + metric.positiveRecall.toFixed(4) + " | " +
+                metric.precisionLift.toFixed(4) + " |");
+            }
+          }
+          console.log("");
           console.log("| Tarea | Recall positivo test | Precisión positiva test | Lift de precisión |");
           console.log("|---|---:|---:|---:|");
           for (const [task, metric] of Object.entries(report.evaluationDiscriminationByTask)) {
@@ -217,6 +577,24 @@ jobs:
           console.log("| Exactitud balanceada macro (calibración) | " + report.selectedCalibrationScore.macroTaskBalancedAccuracy.toFixed(4) + " |");
           console.log("| F2 positivo macro (calibración) | " + report.selectedCalibrationScore.macroTaskPositiveF2.toFixed(4) + " |");
           console.log("| Recall positivo macro (calibración) | " + report.selectedCalibrationScore.macroTaskPositiveRecall.toFixed(4) + " |");
+          console.log("");
+          console.log("## Diagnóstico de ponderación positiva de memoria (candidato único derivado de train)");
+          console.log("| Peso positivo | Balance accuracy cal. | Recall contestable cal. | Balance accuracy test | Recall contestable test | Recall no-respuesta test | Derivado de train |");
+          console.log("|---:|---:|---:|---:|---:|---:|:---:|");
+          for (const candidate of report.memoryRetrieval.positiveClassWeightCandidateDiagnostics ?? []) {
+            console.log("| " + candidate.positiveClassWeight.toFixed(4) + " | " +
+              candidate.calibration.balancedAccuracy.toFixed(4) + " | " +
+              candidate.calibration.answerableRecall.toFixed(4) + " | " +
+              candidate.test.balancedAccuracy.toFixed(4) + " | " +
+              candidate.test.answerableRecall.toFixed(4) + " | " +
+              candidate.test.noAnswerRecall.toFixed(4) + " | " +
+              (candidate.selectedByTrainDerivedWeight ? "sí" : "no") + " |");
+          }
+          console.log("Peso positivo " + (memoryAdapterTrainingExecuted ? "derivado de pares train seleccionados" : "configurado; adaptador no ejecutado") +
+            ": " + report.memoryRetrieval.trainingConfig.positiveClassWeight);
+          console.log("Operaciones MAC estimadas del adaptador de memoria (candidato único del piloto): " +
+            report.memoryAdapterComputeBudget.totalEstimatedMultiplyAccumulateOperations);
+          console.log("Estimación algorítmica BPTT; excluye el entrenamiento multitarea principal y no equivale a instrucciones de hardware.");
           console.log("");
           console.log("Las métricas son concordancia con supervisión débil del proyecto; no son gold humano ni comprensión certificada.");
           NODE

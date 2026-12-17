@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
-import { readFile, realpath, stat } from "node:fs/promises";
+import { constants } from "node:fs";
+import { open, readFile, realpath } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { assessMultilingualHumanResponseReceipt } from "../dist/multilingual-human-response-receipt.js";
@@ -29,11 +30,24 @@ async function readPrivateArtifact(root, relativePath) {
   if (!inside(root, candidate)) return { bytes: null, finding: "response-path-escapes-staging" };
   try {
     const actual = await realpath(candidate);
-    if (!inside(root, actual)) return { bytes: null, finding: "response-symlink-escapes-staging" };
-    if (!(await stat(actual)).isFile()) return { bytes: null, finding: "response-not-a-regular-file" };
-    return { bytes: await readFile(actual), finding: null };
+    if (!inside(root, actual)) return { bytes: null, finding: "response-symlink-escapes-staging", identity: null };
+    const flags = constants.O_RDONLY |
+      (process.platform !== "win32" ? (constants.O_NOFOLLOW ?? 0) : 0);
+    const handle = await open(actual, flags);
+    try {
+      const metadata = await handle.stat();
+      if (!metadata.isFile()) return { bytes: null, finding: "response-not-a-regular-file", identity: null };
+      if (metadata.nlink !== 1) return { bytes: null, finding: "response-artifact-hard-linked", identity: null };
+      return {
+        bytes: await handle.readFile(),
+        finding: null,
+        identity: `${metadata.dev}:${metadata.ino}`
+      };
+    } finally {
+      await handle.close();
+    }
   } catch {
-    return { bytes: null, finding: "response-file-unavailable" };
+    return { bytes: null, finding: "response-file-unavailable", identity: null };
   }
 }
 
@@ -55,6 +69,10 @@ export async function auditMultilingualHumanResponseManifest(manifestPath) {
   const lines = manifestText.split(/\r?\n/u);
   if (lines.at(-1) === "") lines.pop();
   const ids = new Set();
+  const intakeIds = new Set();
+  const artifactReferences = new Set();
+  const custodyReferences = new Set();
+  const artifactIdentities = new Set();
   const results = [];
   for (let index = 0; index < lines.length; index += 1) {
     const findings = [];
@@ -81,8 +99,26 @@ export async function auditMultilingualHumanResponseManifest(manifestPath) {
     const responseId = typeof receipt.responseId === "string" ? receipt.responseId : null;
     if (responseId && ids.has(responseId)) findings.push("duplicate-response-id");
     else if (responseId) ids.add(responseId);
+    const intakeId = typeof receipt.intakeId === "string" ? receipt.intakeId : null;
+    if (intakeId && intakeIds.has(intakeId)) findings.push("duplicate-intake-id");
+    else if (intakeId) intakeIds.add(intakeId);
+    const artifactReference = typeof receipt.responseArtifactReference === "string"
+      ? receipt.responseArtifactReference : null;
+    if (artifactReference && artifactReferences.has(artifactReference)) {
+      findings.push("duplicate-response-artifact-reference");
+    } else if (artifactReference) artifactReferences.add(artifactReference);
+    const custodyReference = typeof receipt.privateCustodyReference === "string"
+      ? receipt.privateCustodyReference : null;
+    if (custodyReference && custodyReferences.has(custodyReference)) {
+      findings.push("duplicate-private-custody-reference");
+    } else if (custodyReference) custodyReferences.add(custodyReference);
     const artifact = await readPrivateArtifact(root, row.responseFile);
     if (artifact.finding) findings.push(artifact.finding);
+    if (artifact.identity && artifactIdentities.has(artifact.identity)) {
+      findings.push("duplicate-response-artifact");
+    } else if (artifact.identity) {
+      artifactIdentities.add(artifact.identity);
+    }
     let digestVerified = false;
     if (artifact.bytes) {
       const actualHash = createHash("sha256").update(artifact.bytes).digest("hex");

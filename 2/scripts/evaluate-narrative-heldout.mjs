@@ -27,7 +27,7 @@ export function buildNarrativeEvaluationSet(records, { split = "test", trainingS
    if (!object(question) || typeof question.id !== "string" || !question.id.trim() ||
        typeof question.task !== "string" || !question.task.trim() ||
        typeof question.question !== "string" || !question.question.trim() ||
-       !["supported", "insufficient"].includes(question.answerability) ||
+       !["supported", "insufficient", "contradicted"].includes(question.answerability) ||
        !Array.isArray(question.evidenceParagraphIds) ||
        question.evidenceParagraphIds.some(id => !paragraphIds.has(id))) {
     fail("held-out question has an invalid answerability or evidence contract.");
@@ -35,14 +35,17 @@ export function buildNarrativeEvaluationSet(records, { split = "test", trainingS
    if (question.answerability === "supported" && (typeof question.answer !== "string" || !question.answer.trim())) {
     fail("supported held-out questions need a non-empty reference answer.");
    }
-   if (question.answerability === "insufficient" && question.answer !== null) {
-    fail("insufficient held-out questions must keep answer=null.");
+   if (question.answerability !== "supported" && question.answer !== null) {
+    fail("insufficient and contradicted held-out questions must keep answer=null.");
+   }
+   if (question.answerability === "contradicted" && question.evidenceParagraphIds.length < 2) {
+    fail("contradicted held-out questions need at least two evidence paragraphs.");
    }
    output.push({
     id: story.storyId + "::" + question.id, storyId: story.storyId,
     language: story.language, variant: story.variant, split,
     narrative: story.narrative, question: question.question, task: question.task,
-    goldAnswer: question.answerability === "insufficient" ? null : question.answer,
+    goldAnswer: question.answerability === "supported" ? question.answer : null,
     goldAnswerability: question.answerability,
     goldEvidenceParagraphIds: [...question.evidenceParagraphIds]
    });
@@ -73,6 +76,7 @@ export function scoreNarrativePredictions(evaluationSet, predictions) {
  const taskMetrics = new Map();
  let exact = 0, abstentionCorrect = 0, citationTp = 0, citationFp = 0, citationFn = 0, answered = 0;
  let unsupportedAnswers = 0, falseAbstentions = 0, answerabilityCorrect = 0;
+ let insufficientAbstentions = 0, contradictedAbstentions = 0;
  for (const item of evaluationSet) {
   const prediction = predictionMap.get(item.id);
   if (!prediction) fail("missing prediction for " + item.id + ".");
@@ -82,6 +86,8 @@ export function scoreNarrativePredictions(evaluationSet, predictions) {
   if (expected === null && got === null) abstentionCorrect += 1;
   if (got !== null) answered += 1;
   if (item.goldAnswer === null && got !== null) unsupportedAnswers += 1;
+  if (item.goldAnswerability === "insufficient" && got === null) insufficientAbstentions += 1;
+  if (item.goldAnswerability === "contradicted" && got === null) contradictedAbstentions += 1;
   if (item.goldAnswer !== null && got === null) falseAbstentions += 1;
   if ((item.goldAnswer === null) === (got === null)) answerabilityCorrect += 1;
   const gold = new Set(item.goldEvidenceParagraphIds);
@@ -107,6 +113,7 @@ export function scoreNarrativePredictions(evaluationSet, predictions) {
   answeredPredictions: answered,
   answerabilityAccuracy: answerabilityCorrect / evaluationSet.length,
   unsupportedAnswers, falseAbstentions,
+  insufficientAbstentions, contradictedAbstentions,
   evidencePrecision: precision, evidenceRecall: recall,
   evidenceF1: precision + recall ? 2 * precision * recall / (precision + recall) : 0,
   byTask: Object.fromEntries([...taskMetrics].sort((a,b) => a[0].localeCompare(b[0])).map(([task,row]) => [task, {

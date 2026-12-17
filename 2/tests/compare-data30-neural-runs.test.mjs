@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { compareData30NeuralRuns } from "../scripts/compare-data30-neural-runs.mjs";
 
 const languages=Array.from({length:30},(_,i)=>"l"+String(i).padStart(2,"0"));
@@ -20,6 +21,27 @@ function report(bitsPerByte, fingerprint="a".repeat(64)) {
       testByLanguage:metrics(languages),
       testByVariant:metrics(variants)
     }}
+  };
+}
+function nativeTrainingProfile(experimentId = "paired-profile-v1", epochs = 3) {
+  const profile = {
+    experimentId,
+    model: {
+      embeddingSize: 8,
+      hiddenSize: 16,
+      contextLength: 4,
+      epochs,
+      maxSamples: 48000,
+      perDocumentLimit: 64,
+      perLocaleSampleLimit: 1600,
+      perLanguageSampleLimit: 1600
+    },
+    mlpLearningRate: 0.025,
+    transformerLearningRate: 0.015
+  };
+  return {
+    ...profile,
+    profileFingerprint: createHash("sha256").update(JSON.stringify(profile), "utf8").digest("hex")
   };
 }
 function nativeSubwordReport(transformerBitsPerByte, mlpBitsPerByte, fingerprint="a".repeat(64)) {
@@ -68,6 +90,28 @@ test("paired neural comparison reports overall and 30/97 per-locale deltas",()=>
   assert.equal(result.byVariant.improved,97);
   assert.equal(result.byVariant.regressed,0);
 });
+test("paired neural comparison requires the same effective native training-profile fingerprint", () => {
+  const baseline = report(5.4);
+  const candidate = report(5.1);
+  baseline.trainingProfile = nativeTrainingProfile();
+  candidate.trainingProfile = nativeTrainingProfile();
+  const result = compareData30NeuralRuns(baseline, candidate);
+  assert.equal(result.trainingComparison.sameTrainingProfile, true);
+  assert.equal(result.trainingComparison.baselineTrainingProfileFingerprint,
+    result.trainingComparison.candidateTrainingProfileFingerprint);
+
+  candidate.trainingProfile = nativeTrainingProfile("paired-profile-v1", 2);
+  assert.throws(() => compareData30NeuralRuns(baseline, candidate), /native training profiles differ/u);
+});
+
+test("paired neural comparison rejects a profile missing from one side of a pair", () => {
+  const baseline = report(5.4);
+  const candidate = report(5.1);
+  baseline.trainingProfile = nativeTrainingProfile();
+  assert.throws(() => compareData30NeuralRuns(baseline, candidate),
+    /both runs must include an effective native training-profile fingerprint/u);
+});
+
 test("paired neural comparison rejects a changed held-out test split",()=>{
   assert.throws(()=>compareData30NeuralRuns(report(5.4),report(5.1,"b".repeat(64))),/held-out test split differs/u);
 });

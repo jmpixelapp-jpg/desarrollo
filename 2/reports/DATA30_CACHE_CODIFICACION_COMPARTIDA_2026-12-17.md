@@ -24,6 +24,14 @@ Aunque los módulos BPE ya permitían recibir `encodedDocuments`, el runner no p
 6. Se conservó la API pública `encodeMultilingualSubwordText`; ahora delega en el nuevo codificador reutilizable, y las pruebas comparan ambas salidas en escrituras distintas y fallback UTF-8.
 7. Se amplían las pruebas para comprobar que el runner utiliza una sola codificación por partición y que los modelos no aceptan cachés de otro tokenizador.
 
+## Equilibrio del corpus de entrenamiento del tokenizador
+
+El ajuste del vocabulario BPE utiliza ahora `selectBalancedTokenizerDocuments` con un máximo de 48 documentos por idioma base. La selección es determinista y hace round-robin por idioma base, tag regional exacto y familia de procedencia, para que los shards del corpus propio no desplacen a una fuente externa licenciada y para que los idiomas con más documentos no monopolicen el vocabulario.
+
+La puerta anterior exige que el corpus completo de entrenamiento ya contenga todos los 30 idiomas y los 97 tags. Después de seleccionar, el runner vuelve a exigir cobertura exacta 30/97 y verifica que el vocabulario observó los 30 idiomas y los 97 tags. El límite se aplica exclusivamente al ajuste del tokenizador: MLP y Transformer continúan recibiendo el feed completo de entrenamiento.
+
+Se añadió una prueba sintética determinista con 30 idiomas y 97 variantes que exige 48 documentos por idioma, presencia de todas las variantes y contribución de las familias original del proyecto y externa licenciada en cada variante. También se añadió una comprobación del cableado del runner para asegurar que el subset solo se usa para entrenar el tokenizador, nunca para sustituir las filas del optimizador.
+
 ## Impacto operativo
 
 Antes del cambio, el recorrido del runner podía codificar el conjunto de entrenamiento dos veces (una por optimizador) y el holdout seis veces (evaluación global, grupos por idioma y grupos por variante, repetidos para dos modelos). El recorrido ahora realiza una codificación por partición y comparte sus IDs: ocho recorridos de codificación pasan a dos, sin contar diferencias en tamaño entre train y test.

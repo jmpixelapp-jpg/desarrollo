@@ -4,7 +4,7 @@ import {
   NarrativeNeuralSequenceEngine,
   NARRATIVE_NEURAL_SEQUENCE_TASKS
 } from "../dist/narrative-neural-stateful-sequence-engine.js";
-import { trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory, NarrativeNeuralJointMemoryRetriever, selectNarrativeNeuralMemoryThreshold } from "../dist/narrative-neural-stateful-sequence-engine.js";
+import { trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory, NarrativeNeuralJointMemoryRetriever, selectNarrativeNeuralMemoryThreshold, summarizeNarrativeNeuralMemoryThresholdFrontier } from "../dist/narrative-neural-stateful-sequence-engine.js";
 import { summarizeMemoryBudgetLanguageCoverage } from "../scripts/narrative-neural-memory-budget-sample.mjs";
 
 function baseEncoder(){
@@ -603,6 +603,27 @@ test("memory budget language coverage accepts 29 answerable languages when combi
   assert.equal(coverage.canonicalLanguageSet,true);
   assert.equal(coverage.answerableCoverage,true);
   assert.deepEqual(coverage.selectedBaseLanguages,languages);
+});
+
+test("memory abstention calibration reports the maximum no-answer recall under its evidence floor",()=>{
+  const rows=[
+    {probability:0.2,answer:true},
+    {probability:0.3,answer:true},
+    {probability:0.05,answer:false},
+    {probability:0.1,answer:false}
+  ];
+  const frontier=summarizeNarrativeNeuralMemoryThresholdFrontier(rows,0.5);
+  assert.equal(frontier.status,"compared");
+  assert.equal(frontier.minimumAnswerableRecall,0.5);
+  assert.ok(frontier.feasibleThresholdCount>0);
+  assert.equal(frontier.maximumNoAnswerRecallAtAnswerableFloor,1);
+  assert.ok(frontier.thresholdForMaximumNoAnswerRecall<=0.2);
+  assert.ok(frontier.answerableRecallAtMaximumNoAnswerRecall>=0.5);
+  const insufficient=summarizeNarrativeNeuralMemoryThresholdFrontier([
+    {probability:0.2,answer:true},{probability:0.1,answer:true}
+  ],0.5);
+  assert.equal(insufficient.status,"insufficient-class-support");
+  assert.equal(insufficient.maximumNoAnswerRecallAtAnswerableFloor,null);
 });
 
 test("memory abstention calibration enforces a minimum answerable-recall floor",()=>{

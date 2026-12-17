@@ -1,6 +1,6 @@
 # DATA-201 — Alimentación supervisada de comprensión narrativa
 
-**Estado:** productor de feed, comando CLI y pruebas implementados. La validación en CI está pendiente. No se ha declarado ningún nuevo corpus narrativo humano revisado ni se afirma entrenamiento del motor a partir de este feed.
+**Estado:** productor de feed, comando CLI, evaluador independiente y pruebas implementados. La revisión `55f97bd4b190c2713ff5d99134ebedf44274ef2e` superó compilación, suites de Área 2/3 y las dos integraciones de GitHub Actions. No se ha declarado ningún nuevo corpus narrativo humano revisado ni se afirma entrenamiento del motor a partir de este feed.
 
 ## Qué produce
 
@@ -40,7 +40,7 @@ Después de que un consumidor neuronal produzca sus respuestas, el evaluador pue
 
     npm run evaluate:narrative-supervision -- --records ruta/test.jsonl --predictions ruta/predictions.jsonl --report ruta/metrics.json
 
-El evaluador rechaza particiones distintas de `test`, predicciones omitidas o duplicadas, citas fuera de la historia, offsets incorrectos y revisiones que no coinciden. Carga el registro canónico de objetivos DATA-30 y devuelve las 30 filas base y las 97 variantes, incluso las que tienen cero preguntas, con recuentos de cobertura y listas explícitas de idiomas/tags ausentes. El reporte desglosa resultados por idioma, variante y tarea. Registra exactitud del tipo de objetivo (respuesta, abstención, contradicción o continuación), coincidencia textual estricta, cobertura de citas y soporte exacto de citas.
+El evaluador rechaza particiones distintas de `test`, predicciones omitidas o duplicadas, citas fuera de la historia, offsets incorrectos y revisiones que no coinciden. Carga el registro canónico de objetivos DATA-30 y devuelve las 30 filas base y las 97 variantes, incluso las que tienen cero preguntas, con recuentos de cobertura y listas explícitas de idiomas/tags ausentes. El reporte desglosa resultados por idioma, variante y tarea. Registra exactitud del tipo de objetivo (respuesta, abstención, contradicción o continuación), matriz de confusión, precisión/recall/F1 por clase, macro-F1 y balanced accuracy, además de coincidencia textual estricta, cobertura de citas y soporte exacto de citas. Las métricas balanceadas impiden que una clase mayoritaria oculte que el modelo no reconoce respuestas, memoria o continuaciones positivas.
 
 La coincidencia textual normalizada no equivale a equivalencia semántica. Para generación narrativa, la coincidencia exacta no mide por sí sola coherencia, creatividad ni consistencia causal; esos criterios requieren adjudicación humana independiente o un protocolo de evaluación semántica validado. El reporte no incluye el texto de las historias y se guarda con permisos 0600.
  

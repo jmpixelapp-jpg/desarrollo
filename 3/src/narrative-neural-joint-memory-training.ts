@@ -31,7 +31,7 @@ export interface NarrativeNeuralJointMemoryArtifact {
   readonly weights:readonly number[];
   readonly bias:number;
   readonly noAnswerThreshold:number;
-  readonly pairRepresentation?:"evidence-mean-plus-query-final-v1"|"legacy-sequence-classifier-v1";
+  readonly pairRepresentation?:"evidence-mean-query-interaction-v2"|"legacy-sequence-classifier-v1";
   readonly pairTokenWindow?:number;
   readonly training:Readonly<{labelQuality:string;queries:number;supervision:"train-only";
     encoderStrategy?:"baseline"|"adapted"|"legacy-baseline"}>;
@@ -48,7 +48,7 @@ export class NarrativeNeuralJointMemoryRetriever {
       (artifact.training.encoderStrategy===undefined||
        artifact.training.encoderStrategy==="baseline"||artifact.training.encoderStrategy==="adapted"||
        artifact.training.encoderStrategy==="legacy-baseline")&&
-      (artifact.pairRepresentation===undefined||artifact.pairRepresentation==="evidence-mean-plus-query-final-v1"||
+      (artifact.pairRepresentation===undefined||artifact.pairRepresentation==="evidence-mean-query-interaction-v2"||
        artifact.pairRepresentation==="legacy-sequence-classifier-v1")&&
       (artifact.training.encoderStrategy!=="legacy-baseline"||
        artifact.pairRepresentation==="legacy-sequence-classifier-v1")&&
@@ -83,7 +83,7 @@ export class NarrativeNeuralJointMemoryRetriever {
       const pair=pairText(candidate.text,query);
       const score=this.#artifact.pairRepresentation==="legacy-sequence-classifier-v1"
         ?positiveProbability(encoder,pair,language,variant)
-        :this.score(this.#artifact.pairRepresentation==="evidence-mean-plus-query-final-v1"
+        :this.score(this.#artifact.pairRepresentation==="evidence-mean-query-interaction-v2"
           ?encoder.encodeMemoryPair(pair,language,variant,this.#artifact.pairTokenWindow??24)
           :encoder.advanceMemory(pair,language,variant).hiddenState);
       return Object.freeze({id:candidate.id,score});
@@ -672,7 +672,7 @@ export function trainNarrativeNeuralJointMemory(
     weights:Object.freeze([...finalRetrievalHead.weights]),bias:finalRetrievalHead.bias,
     noAnswerThreshold:finalNoAnswerThreshold,
     pairRepresentation:selectedRankingCandidate.source==="legacy-baseline"
-      ?"legacy-sequence-classifier-v1":"evidence-mean-plus-query-final-v1",
+      ?"legacy-sequence-classifier-v1":"evidence-mean-query-interaction-v2",
     pairTokenWindow:encoderConfig.bpttTokens??256,training:Object.freeze({labelQuality,
       queries:training.length,supervision:"train-only",encoderStrategy:selectedRankingCandidate.source})
   });
@@ -786,7 +786,7 @@ export function trainNarrativeNeuralJointMemory(
     weakLabelTrainingQueries:weak?training.filter(x=>x.annotation.status==="weak-label").length:0,
     humanAdjudicatedTrainingQueries:training.filter(x=>x.annotation.status!=="weak-label"&&x.annotation.status!=="synthetic-fixture").length,
     initialRetrievalTrainingLoss:trained.report.initialLoss,finalRetrievalTrainingLoss:trained.report.finalLoss,
-    memoryPairRepresentation:"evidence-mean-plus-query-final-v1",
+    memoryPairRepresentation:"evidence-mean-query-interaction-v2",
     selectedMemoryPairRepresentation:retrievalArtifact.pairRepresentation,
     memoryPairTokenWindow:encoderConfig.bpttTokens??256,
     encoderUpdate:Object.freeze({sequences:training.length,supervisedStates:pairs.length,bpttTokens:trained.report.bpttTokens,

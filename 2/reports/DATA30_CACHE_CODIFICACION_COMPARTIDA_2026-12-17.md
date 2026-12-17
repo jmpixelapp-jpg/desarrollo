@@ -20,7 +20,9 @@ Aunque los módulos BPE ya permitían recibir `encodedDocuments`, el runner no p
 2. MLP y Transformer reciben exactamente el mismo `encodedTrain`.
 3. Las dos evaluaciones globales y las cuatro evaluaciones agrupadas (idioma y variante para MLP y Transformer) reciben el mismo `encodedOwnedTest`.
 4. Cada registro codificado incluye `tokenizerVersion`; `resolveEncodedDocuments` rechaza un caché creado con una versión diferente del vocabulario.
-5. Se amplían las pruebas para comprobar que el runner utiliza una sola codificación por partición y que los modelos no aceptan cachés de otro tokenizador.
+5. `encodeDocuments` crea un codificador BPE reutilizable por partición. El mapa vocabulario→ID y el `TextEncoder` UTF-8 se construyen una vez por pasada, no una vez por documento.
+6. Se conservó la API pública `encodeMultilingualSubwordText`; ahora delega en el nuevo codificador reutilizable, y las pruebas comparan ambas salidas en escrituras distintas y fallback UTF-8.
+7. Se amplían las pruebas para comprobar que el runner utiliza una sola codificación por partición y que los modelos no aceptan cachés de otro tokenizador.
 
 ## Impacto operativo
 
@@ -40,7 +42,9 @@ Esta es una reducción estructural de trabajo repetido de tokenización, no una 
 
 - `2/scripts/train-data30-native-wikisource-subword.mjs`
 - `2/scripts/neural-subword-language-model.mjs`
+- `2/scripts/multilingual-subword-tokenizer.mjs`
 - `2/tests/neural-subword-language-model.test.mjs`
+- `2/tests/multilingual-subword-tokenizer.test.mjs`
 - `2/tests/train-data30-native-wikisource-subword.test.mjs`
 
 ## Estado de validación

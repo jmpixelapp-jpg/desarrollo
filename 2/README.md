@@ -25,6 +25,7 @@
 - [DATA-180 — firma de autoría Ed25519 y registro de confianza](docs/DATA_180_ED25519_CREATOR_ATTESTATION_AND_TRUST_STORE.md)
 - [DATA-182 — pin de revisión y licencia en adquisición Wikisource](docs/DATA_182_WIKISOURCE_REVIEWED_REVISION_PINNING.md)
 - [DATA-194 — entrenamiento Wikisource con el optimizador neuronal nativo de DATA-30](docs/DATA_194_NATIVE_WIKISOURCE_SUBWORD_TRAINING.md)
+- [DATA-195 — cuarentena por registro en MOT v1.11 sin perder artículos válidos](docs/DATA_195_MOT_RECORD_LEVEL_QUARANTINE.md)
 - [DATA-183 — inspección Parquet y adquisición por rangos acotados de PleIAs](docs/DATA_183_PLEIAS_COMMON_CORPUS_SOURCE_SPECIFIC_INTAKE.md)
 - [DATA-57: cinco géneros base y cuatro regionales](docs/DATA_57_FOUR_GENRES_ALL_97_TAGS.md)
 - [DATA-58: narración extendida en 30 idiomas](docs/DATA_58_LONG_FORM_WRITINGS_30_LANGUAGES.md)

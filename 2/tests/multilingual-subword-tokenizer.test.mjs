@@ -8,6 +8,31 @@ import {
   selectBalancedTokenizerDocuments
 } from "../scripts/multilingual-subword-tokenizer.mjs";
 
+function encodeWithSequentialReference(tokenizer, text, options = {}) {
+  const tokenIds = new Map(tokenizer.vocabulary.map((token, index) => [token, index]));
+  let symbols = [];
+  for (const character of text) {
+    const codepointToken = "c:" + Array.from(character)
+      .map(value => value.codePointAt(0).toString(16)).join("-");
+    if (tokenIds.has(codepointToken)) symbols.push(codepointToken);
+    else symbols.push(...new TextEncoder().encode(character)
+      .map(byte => "b:" + byte.toString(16).padStart(2, "0")));
+  }
+  for (const merge of tokenizer.merges) {
+    const updated = [];
+    for (let index = 0; index < symbols.length; index += 1) {
+      if (index + 1 < symbols.length &&
+          symbols[index] === merge.left && symbols[index + 1] === merge.right) {
+        updated.push(merge.token);
+        index += 1;
+      } else updated.push(symbols[index]);
+    }
+    symbols = updated;
+  }
+  const ids = symbols.map(token => tokenIds.get(token));
+  return options.addSpecialTokens === false ? ids : [0, ...ids, 2];
+}
+
 test("reusable BPE encoder matches the public API across scripts and byte fallback", () => {
   const documents = [
     { text: "the archive keeps a record", language: "en", variant: "en" },
@@ -36,6 +61,36 @@ test("reusable BPE encoder matches the public API across scripts and byte fallba
   }
   assert.throws(() => createMultilingualSubwordEncoder({ format: "invalid" }), /codificador/u);
   assert.throws(() => encoder.encode(null), /texto inválido/u);
+});
+
+test("ranked BPE adjacency heap is byte-for-byte equivalent to sequential merge passes", () => {
+  const documents = [
+    { text: ("the archive opens the old wooden gate and records each letter. ").repeat(18), language: "en", variant: "en" },
+    { text: ("la archivista abrió la caja y encontró una carta sobre el puente antiguo. ").repeat(18), language: "es", variant: "es" },
+    { text: ("档案员打开盒子，发现一封描述古桥的信。").repeat(18), language: "zh", variant: "zh" },
+    { text: ("தமிழ் மொழியில் பழைய ஆவணங்கள் பாதுகாக்கப்படுகின்றன. ").repeat(18), language: "ta", variant: "ta" },
+    { text: ("ภาษาไทยบันทึกเรื่องราวของชุมชนและสะพานเก่า ").repeat(18), language: "th", variant: "th" }
+  ];
+  const tokenizer = trainMultilingualSubwordTokenizer(documents, {
+    maxVocabulary: 1024, maxMergeOperations: 320, minPairFrequency: 2
+  });
+  assert.ok(tokenizer.training.mergeOperations > 100);
+  const probes = [
+    ...documents.map(item => item.text),
+    documents[0].text + documents[1].text,
+    "A letter from São Paulo — 2026! 🧪🧬",
+    "中文、日本語、한국어, தமிழ், हिन्दी, বাংলা, اردو",
+    "абвгдежз العربية فارسی עברית Ελληνικά українська",
+    "กขคงจฉชซญฎ🙂𐍈".repeat(40),
+    "the archive the archive the archive the archive"
+  ];
+  const encoder = createMultilingualSubwordEncoder(tokenizer);
+  for (const sample of probes) {
+    assert.deepEqual(encoder.encode(sample), encodeWithSequentialReference(tokenizer, sample),
+      "the optimized merge scheduler must preserve the old left-to-right rank semantics");
+    assert.deepEqual(encoder.encode(sample, { addSpecialTokens: false }),
+      encodeWithSequentialReference(tokenizer, sample, { addSpecialTokens: false }));
+  }
 });
 
 test("DATA-30 subword tokenizer roundtrips 30-script text and unseen Unicode through byte fallback", () => {

@@ -750,6 +750,12 @@ export class NarrativeNeuralSequenceEngine {
       }
       return {input:gradInput,recurrent:gradRecurrent,bias:gradBias};
     };
+    // Keep the complete positive/negative sequences so ranking gradients can
+    // flow back through the recurrent encoder, not just through cached states.
+    const rankingPairs=rankingGroups.flatMap(group=>{
+      const positives=group.filter(x=>x.target===1),negatives=group.filter(x=>x.target===0);
+      return positives.flatMap(positive=>negatives.map(negative=>({positive,negative})));
+    });
     const rankingLoss=():number=>rankingPairs.length?rankingPairs.reduce((sum,pair)=>{
       const positiveState=encodeWithStates(pair.positive,false).final;
       const negativeState=encodeWithStates(pair.negative,false).final;

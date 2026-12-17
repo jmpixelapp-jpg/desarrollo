@@ -32,6 +32,7 @@
 - [DATA-200 — contrato de supervisión narrativa con evidencia multi-documento](docs/DATA_200_NARRATIVE_SUPERVISION_EVIDENCE_CONTRACT.md)
 - [DATA-201 — productor de alimentación supervisada narrativa y CLI](docs/DATA_201_NARRATIVE_SUPERVISION_TRAIN_FEED.md)
 - [DATA-202 — línea base neuronal DATA-77 y brechas de etiquetas débiles](docs/DATA_202_OBSERVED_DATA77_NEURAL_BASELINE.md)
+- [DATA-203 — métricas balanceadas y matriz de confusión narrativa](docs/DATA_203_BALANCED_NARRATIVE_EVALUATION.md)
 - [DATA-183 — inspección Parquet y adquisición por rangos acotados de PleIAs](docs/DATA_183_PLEIAS_COMMON_CORPUS_SOURCE_SPECIFIC_INTAKE.md)
 - [DATA-57: cinco géneros base y cuatro regionales](docs/DATA_57_FOUR_GENRES_ALL_97_TAGS.md)
 - [DATA-58: narración extendida en 30 idiomas](docs/DATA_58_LONG_FORM_WRITINGS_30_LANGUAGES.md)

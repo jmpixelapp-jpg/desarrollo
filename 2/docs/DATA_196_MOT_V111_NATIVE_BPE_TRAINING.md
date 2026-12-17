@@ -10,7 +10,7 @@ Añadir una fuente multilingüe adicional para reforzar nueve idiomas con menos 
 
 ## Admisión y derechos
 
-El entrypoint `npm --prefix 2 run train:wikisource-native:mot` activa la adquisición opt-in y, cuando no hay overrides del operador, resuelve 48.000 muestras, 3 épocas, 64 muestras por documento y límites de 1.600 por locale/idioma. Los valores `DATA30_NATIVE_*` definidos en el entorno prevalecen; la huella y los checkpoints reflejan el perfil final. La admisión vuelve a comprobar:
+El entrypoint `npm --prefix 2 run train:wikisource-native:mot` activa la adquisición opt-in y, cuando no hay overrides del operador, resuelve 48.000 muestras, 3 épocas, 64 muestras por documento y límites de 1.600 por locale/idioma. Los valores `DATA30_NATIVE_*` definidos en el entorno prevalecen; la huella y los checkpoints reflejan el perfil final. La adquisición y el entrenador seleccionan hasta 512 artículos únicos por cada idioma MOT de forma determinista, con override `DATA30_MOT_MAX_DOCUMENTS_PER_LANGUAGE` entre 32 y 2.048; nunca se duplican textos para rellenar esa cantidad. La admisión vuelve a comprobar:
 
 - Release v1.11, licencia CC BY 4.0 y atribución exacta recibida en el informe de adquisición.
 - Nueve assets declarados, tamaño y SHA-256 fijados, idioma y tag base esperados.

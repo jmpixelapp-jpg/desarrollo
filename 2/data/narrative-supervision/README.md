@@ -17,7 +17,7 @@ Este directorio introduce historias completas con preguntas y respuestas estruct
 
 Cada línea JSONL representa una historia e incluye storyId, language, variant, split, narrative, paragraphs, events, questions y provenance. Los eventos tienen orden secuencial, actor, acción y párrafos de evidencia. Las preguntas declaran tarea, respuesta o abstención, estado epistémico, párrafos probatorios y eventos requeridos.
 
-answerability distingue supported, insufficient y contradicted. Una pregunta insufficient debe usar answer=null; una respuesta supported necesita evidencia localizable. Las etiquetas inferred no se convierten en hechos explícitos.
+answerability distingue supported, insufficient y contradicted. Una pregunta insufficient debe usar answer=null. Una pregunta contradicted también queda sin respuesta, declara epistemicStatus=inferred y cita al menos dos párrafos; el adaptador genera un objetivo de abstención distinto del desconocimiento. La historia train contiene ahora dos anotaciones incompatibles sobre la ubicación de la llave durante el martes y la respuesta supervisada permanece sin resolver. Una respuesta supported necesita evidencia localizable. Las etiquetas inferred no se convierten en hechos explícitos.
 
 ## Validación
 

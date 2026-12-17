@@ -1323,6 +1323,44 @@ export function generateNeuralSubwordTransformerText(tokenizer, model, prompt, o
   }
   return prompt + decodeMultilingualSubwordTokens(tokenizer, generated);
 }
+export function deserializeNeuralSubwordTransformer(serialized, tokenizer) {
+  let model = serialized;
+  if (typeof serialized === "string") {
+    try { model = JSON.parse(serialized); }
+    catch { throw new TypeError("Checkpoint Transformer JSON inválido."); }
+  }
+  assert(model && typeof model === "object" && !Array.isArray(model) &&
+    model.format === "data30-neural-subword-transformer" &&
+    model.version === "0.1.0-experimental" &&
+    model.architecture === "one-block-one-head-causal-self-attention-residual-tanh-feedforward-bpe-autoregressive",
+  "Checkpoint Transformer incompatible o de arquitectura desconocida.");
+  assert(tokenizer && tokenizer.format === "data30-multilingual-character-bpe-byte-fallback" &&
+    model.tokenizerVersion === tokenizer.version && model.vocabularySize === tokenizer.vocabulary?.length,
+  "Checkpoint y tokenizador no coinciden.");
+  const { embeddingSize: d, hiddenSize: h, contextLength: c, vocabularySize: v } = model;
+  assert([d, h, c, v].every(value => Number.isSafeInteger(value) && value > 0),
+    "Dimensiones del checkpoint inválidas.");
+  const lengths = {
+    embeddings: v * d, positionEmbeddings: c * d,
+    queryWeights: d * d, keyWeights: d * d, valueWeights: d * d,
+    feedForwardIn: d * h, feedForwardBias: h,
+    feedForwardOut: h * d, feedForwardOutBias: d,
+    outputWeights: v * d, outputBias: v
+  };
+  const restored = { ...model };
+  for (const [key, expectedLength] of Object.entries(lengths)) {
+    const values = model[key];
+    assert(Array.isArray(values) || (ArrayBuffer.isView(values) && !(values instanceof DataView)),
+      "Tensor ausente o inválido en checkpoint: " + key + ".");
+    assert(values.length === expectedLength && Array.from(values).every(Number.isFinite),
+      "Tamaño o valores no finitos en tensor del checkpoint: " + key + ".");
+    restored[key] = Float64Array.from(values);
+  }
+  assert(model.config && typeof model.config === "object" && model.training &&
+    typeof model.training === "object",
+  "Metadatos de entrenamiento o configuración ausentes.");
+  return restored;
+}
 export function serializeNeuralSubwordTransformer(model) {
   assert(model?.format === "data30-neural-subword-transformer", "Checkpoint Transformer inválido.");
   const typed = ["embeddings", "positionEmbeddings", "queryWeights", "keyWeights", "valueWeights",

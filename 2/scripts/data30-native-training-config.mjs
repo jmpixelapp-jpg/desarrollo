@@ -23,6 +23,14 @@ const NATIVE_OPTIMIZER_DEFAULTS = Object.freeze({
   balanceSourceFamilies: true
 });
 
+const DATA_SELECTION_FIELDS = Object.freeze({
+  tokenizerDocumentsPerLanguage: {
+    env: "DATA30_NATIVE_TOKENIZER_DOCUMENTS_PER_LANGUAGE",
+    fallback: 48, min: 1, max: 8192
+  }
+});
+const SUBWORD_TRAINING_DOCUMENT_CAP_DEFAULT = 0; // 0 means no additional document cap.
+
 const RATE_FIELDS = Object.freeze({
   mlpLearningRate: { env: "DATA30_NATIVE_MLP_LEARNING_RATE", fallback: 0.025, min: 0.000001, max: 0.1 },
   transformerLearningRate: { env: "DATA30_NATIVE_TRANSFORMER_LEARNING_RATE", fallback: 0.015, min: 0.000001, max: 0.1 }
@@ -84,7 +92,7 @@ export function resolveData30NativeTrainingConfig(environment = process.env, ove
     throw new TypeError("trainingOptions.model contiene opciones sin huella de configuración: " + unknownModelOverrides.join(", ") + ".");
   }
   const unsupportedOverrides = Object.keys(overrides).filter(key =>
-    !["model", "tokenizer", "mlpLearningRate", "transformerLearningRate"].includes(key));
+    !["model", "tokenizer", "dataSelection", "mlpLearningRate", "transformerLearningRate"].includes(key));
   if (unsupportedOverrides.length > 0) {
     throw new TypeError("Opciones DATA-30 sin huella de configuración: " + unsupportedOverrides.join(", ") + ".");
   }
@@ -115,6 +123,26 @@ export function resolveData30NativeTrainingConfig(environment = process.env, ove
     tokenizer[key] = configured;
   }
 
+  const dataSelectionOverrides = overrides.dataSelection ?? {};
+  if (!dataSelectionOverrides || typeof dataSelectionOverrides !== "object" ||
+      Array.isArray(dataSelectionOverrides)) {
+    throw new TypeError("trainingOptions.dataSelection debe ser un objeto.");
+  }
+  const unknownDataSelectionOverrides = Object.keys(dataSelectionOverrides)
+    .filter(key => !Object.hasOwn(DATA_SELECTION_FIELDS, key));
+  if (unknownDataSelectionOverrides.length > 0) {
+    throw new TypeError("trainingOptions.dataSelection contiene opciones sin huella de configuración: " +
+      unknownDataSelectionOverrides.join(", ") + ".");
+  }
+  const dataSelection = {};
+  for (const [key, spec] of Object.entries(DATA_SELECTION_FIELDS)) {
+    const configured = dataSelectionOverrides[key] === undefined
+      ? readBoundedInteger(environment, key, spec)
+      : validateOverride(key, dataSelectionOverrides[key], spec);
+    dataSelection[key] = configured;
+  }
+  dataSelection.subwordTrainingDocumentCapPerLanguage = SUBWORD_TRAINING_DOCUMENT_CAP_DEFAULT;
+
   const rates = {};
   for (const [key, spec] of Object.entries(RATE_FIELDS)) {
     const configured = overrides[key] === undefined
@@ -135,6 +163,7 @@ export function resolveData30NativeTrainingConfig(environment = process.env, ove
     experimentId,
     model: Object.freeze({ ...model }),
     tokenizer: Object.freeze({ ...tokenizer }),
+    dataSelection: Object.freeze({ ...dataSelection }),
     optimizer: NATIVE_OPTIMIZER_DEFAULTS,
     mlpLearningRate: rates.mlpLearningRate,
     transformerLearningRate: rates.transformerLearningRate
@@ -152,6 +181,8 @@ export function resolveData30NativeTrainingConfig(environment = process.env, ove
 export const DATA30_NATIVE_TRAINING_DEFAULTS = Object.freeze({
   ...Object.fromEntries(Object.entries(MODEL_FIELDS).map(([key, spec]) => [key, spec.fallback])),
   ...Object.fromEntries(Object.entries(TOKENIZER_FIELDS).map(([key, spec]) => [key, spec.fallback])),
+  ...Object.fromEntries(Object.entries(DATA_SELECTION_FIELDS).map(([key, spec]) => [key, spec.fallback])),
+  subwordTrainingDocumentCapPerLanguage: SUBWORD_TRAINING_DOCUMENT_CAP_DEFAULT,
   ...Object.fromEntries(Object.entries(RATE_FIELDS).map(([key, spec]) => [key, spec.fallback])),
   ...NATIVE_OPTIMIZER_DEFAULTS,
   experimentId: "default"

@@ -778,12 +778,20 @@ test("native multisource wrapper is valid JavaScript syntax", () => {
   assert.equal(checked.status, 0, checked.stderr || checked.stdout || "native wrapper syntax check failed");
 });
 
-test("native wrapper validates the experiment profile before any public corpus acquisition", () => {
+test("native wrapper resolves the MOT high-budget profile before fingerprinting and public acquisition", () => {
+  const motEnablePosition = wrapper.indexOf('if (enableMotV111) {');
+  const sampleBudgetPosition = wrapper.indexOf('process.env.DATA30_NATIVE_MAX_SAMPLES ??= "48000"');
+  const epochPosition = wrapper.indexOf('process.env.DATA30_NATIVE_EPOCHS ??= "3"');
+  const localeBudgetPosition = wrapper.indexOf('process.env.DATA30_NATIVE_PER_LANGUAGE_SAMPLE_LIMIT ??= "1600"');
   const profilePosition = wrapper.indexOf("const nativeTrainingConfig = resolveData30NativeTrainingConfig(process.env)");
   const acquisitionPosition = wrapper.indexOf("runWikisourcePinnedPublicSeed({");
-  assert.ok(profilePosition >= 0);
-  assert.ok(acquisitionPosition >= 0);
+  for (const position of [motEnablePosition, sampleBudgetPosition, epochPosition, localeBudgetPosition,
+    profilePosition, acquisitionPosition]) assert.ok(position >= 0);
+  assert.ok(motEnablePosition < sampleBudgetPosition && sampleBudgetPosition < profilePosition);
+  assert.ok(epochPosition < profilePosition && localeBudgetPosition < profilePosition);
   assert.ok(profilePosition < acquisitionPosition);
+  assert.match(wrapper, /DATA30_NATIVE_PER_DOCUMENT_LIMIT ??= "64"/u);
+  assert.match(wrapper, /DATA30_NATIVE_PER_LOCALE_SAMPLE_LIMIT ??= "1600"/u);
 });
 
 test("native wrapper routes stable private artifact storage into the actual trainer", () => {

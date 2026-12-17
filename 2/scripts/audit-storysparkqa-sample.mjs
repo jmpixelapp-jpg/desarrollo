@@ -45,7 +45,15 @@ export function parseStorySparkQaCsv(input) {
         field = "";
         afterQuote = false;
         fieldStarted = false;
-      } else if (character !== "\r") {
+      } else if (character === "\r" && input[index + 1] === "\n") {
+        row.push(field);
+        rows.push(row);
+        row = [];
+        field = "";
+        afterQuote = false;
+        fieldStarted = false;
+        index += 1;
+      } else {
         throw new Error("StorySparkQA CSV contains characters after a closing quote.");
       }
     } else if (character === '"') {
@@ -62,7 +70,16 @@ export function parseStorySparkQaCsv(input) {
       row = [];
       field = "";
       fieldStarted = false;
-    } else if (character !== "\r") {
+    } else if (character === "\r" && input[index + 1] === "\n") {
+      row.push(field);
+      rows.push(row);
+      row = [];
+      field = "";
+      fieldStarted = false;
+      index += 1;
+    } else if (character === "\r") {
+      throw new Error("StorySparkQA CSV contains a bare carriage return.");
+    } else {
       field += character;
       fieldStarted = true;
     }

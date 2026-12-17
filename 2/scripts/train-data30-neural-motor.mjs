@@ -312,8 +312,11 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
  const targets=targetCatalog??await loadArea2SourceCorpusTargetCatalog(),source=documents??await loadData30OriginalDocuments({root,targetCatalog:targets});
  const split=rebalanceData30OriginalWritingSplits(source,targets),trainRows=split.filter(x=>x.split==="train"),
   validationRows=split.filter(x=>x.split==="validation"),testRows=split.filter(x=>x.split==="test");
+ // Each project-original record is a complete standalone written work; keep that identity
+ // through the optimizer so narrative held-out checks can compare real train/test work IDs.
  const mapDoc=d=>({text:d.text.normalize("NFC"),language:d.baseLanguage,variant:d.variantTag,split:d.split,
-  documentId:d.documentId,sourceId:DATASET_ID,sourceVersion:"1.0.0",sourceLicense:"project-original-no-third-party",provenanceId:d.sourceId});
+  documentId:d.documentId,sourceWorkId:d.documentId,sourceId:DATASET_ID,sourceVersion:"1.0.0",
+  sourceLicense:"project-original-no-third-party",provenanceId:d.sourceId});
  const train=trainRows.map(mapDoc),validation=validationRows.map(mapDoc),testDocs=testRows.map(mapDoc);
  const validatedExternalTraining=validateData30ExternalTrainingDocuments(externalTrainingDocuments,{tatoebaReceipt});
  const ownedTextHashes=new Set(source.map(item=>item.baseLanguage+"|"+sha256(item.text.normalize("NFC"))));
@@ -329,12 +332,13 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
  const embeddingSize=positiveIntegerOption("DATA30_EMBEDDING_SIZE",8,{min:4,max:32});
  const hiddenSize=positiveIntegerOption("DATA30_HIDDEN_SIZE",16,{min:8,max:64});
  const contextLength=positiveIntegerOption("DATA30_CONTEXT_LENGTH",4,{min:2,max:8});
+ const transformerContextLength=positiveIntegerOption("DATA30_TRANSFORMER_CONTEXT_LENGTH",128,{min:2,max:512});
  const opts={
   tokenizer:{maxVocabulary:768,maxMergeOperations:128,minPairFrequency:2,...(trainingOptions.tokenizer??{})},
   mlp:{embeddingSize,hiddenSize,contextLength,epochs,learningRate:0.025,maxSamples,
    perDocumentLimit,perLocaleSampleLimit,perLanguageSampleLimit,seed:30121501,
    balanceSourceFamilies:admittedExternalTraining.length>0,...(trainingOptions.mlp??{})},
-  transformer:{embeddingSize,hiddenSize,contextLength,epochs,learningRate:0.015,maxSamples,
+  transformer:{embeddingSize,hiddenSize,contextLength:transformerContextLength,epochs,learningRate:0.015,maxSamples,
    perDocumentLimit,perLocaleSampleLimit,perLanguageSampleLimit,seed:30121502,
    balanceSourceFamilies:admittedExternalTraining.length>0,...(trainingOptions.transformer??{})},
   evaluation:{maxSamples:6000,perDocumentLimit:8,perLocaleSampleLimit:64,perLanguageSampleLimit:300,...(trainingOptions.evaluation??{})}
@@ -439,7 +443,8 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
    perDocumentLimit:opts.transformer.perDocumentLimit,perLocaleSampleLimit:opts.transformer.perLocaleSampleLimit,
    perLanguageSampleLimit:opts.transformer.perLanguageSampleLimit,
    balanceSourceFamilies:opts.transformer.balanceSourceFamilies,embeddingSize:opts.transformer.embeddingSize,
-   hiddenSize:opts.transformer.hiddenSize,contextLength:opts.transformer.contextLength,
+   hiddenSize:opts.transformer.hiddenSize,contextLength:opts.mlp.contextLength,
+   transformerContextLength:opts.transformer.contextLength,
    configurationSource:"environment-overrides-with-bounded-validation; explicit trainingOptions take precedence"},
   tokenizer:{format:tokenizer.format,version:tokenizer.version,vocabularySize:tokenizer.vocabulary.length,mergeOperations:tokenizer.merges.length,
    training:tokenizer.training,artifact:{file:"data30-tokenizer.json",sha256:tokenizerHash,bytes:Buffer.byteLength(tokenizerText+"\n","utf8")}},

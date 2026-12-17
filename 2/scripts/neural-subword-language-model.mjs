@@ -9,6 +9,16 @@ import { getNeuralCharacterSourceFamily } from "./neural-character-language-mode
 const BOS = 0;
 const EOS = 2;
 
+function createTokenizerCompatibilityFingerprint(tokenizer) {
+  return createHash("sha256").update(JSON.stringify({
+    format: tokenizer.format,
+    version: tokenizer.version,
+    vocabulary: tokenizer.vocabulary,
+    merges: tokenizer.merges ?? null,
+    tokenText: tokenizer.tokenText ?? null
+  }), "utf8").digest("hex");
+}
+
 function assert(condition, message) {
   if (!condition) throw new TypeError(message);
 }
@@ -552,6 +562,7 @@ function createSubwordTrainingFingerprint(modelType, tokenizer, documents, confi
       split: document.split ?? null,
       documentId: document.documentId ?? null,
       sourceId: document.sourceId ?? "unspecified",
+      sourceWorkId: document.sourceWorkId ?? null,
       sourceRecordId: document.sourceRecordId ?? null,
       sourceVersion: document.sourceVersion ?? null,
       sourceLicense: document.sourceLicense ?? null,
@@ -1052,6 +1063,13 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
     trainingDocuments.every(item => item.split === "train" && typeof item.text === "string" &&
       typeof item.language === "string" && typeof item.variant === "string"),
   "El Transformer solo admite documentos train con idioma y variante.");
+  for (const [index, document] of trainingDocuments.entries()) {
+    if (document.sourceWorkId !== undefined &&
+        (typeof document.sourceWorkId !== "string" || document.sourceWorkId.length === 0 ||
+         document.sourceWorkId !== document.sourceWorkId.trim())) {
+      throw new TypeError("sourceWorkId del documento train " + index + " debe ser un identificador no vacío y canónico.");
+    }
+  }
   const config = {
     embeddingSize: options.embeddingSize ?? 8, hiddenSize: options.hiddenSize ?? 16,
     contextLength: options.contextLength ?? 4, epochs: options.epochs ?? 1,
@@ -1065,7 +1083,7 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
   };
   assert(Number.isSafeInteger(config.embeddingSize) && config.embeddingSize >= 4 && config.embeddingSize <= 32, "embeddingSize inválido.");
   assert(Number.isSafeInteger(config.hiddenSize) && config.hiddenSize >= 8 && config.hiddenSize <= 64, "hiddenSize inválido.");
-  assert(Number.isSafeInteger(config.contextLength) && config.contextLength >= 2 && config.contextLength <= 8, "contextLength inválido.");
+  assert(Number.isSafeInteger(config.contextLength) && config.contextLength >= 2 && config.contextLength <= 512, "contextLength debe estar entre 2 y 512.");
   assert(Number.isSafeInteger(config.epochs) && config.epochs >= 1 && config.epochs <= 100, "epochs inválidos.");
   assert(Number.isFinite(config.gradientClipNorm) && config.gradientClipNorm > 0 &&
     config.gradientClipNorm <= 100, "gradientClipNorm debe estar entre 0 y 100.");
@@ -1093,7 +1111,8 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
     format: "data30-neural-subword-transformer",
     version: "0.1.0-experimental",
     architecture: "one-block-one-head-causal-self-attention-residual-tanh-feedforward-bpe-autoregressive",
-    tokenizerVersion: tokenizer.version, vocabularySize: v, contextLength: config.contextLength,
+    tokenizerVersion: tokenizer.version, tokenizerFingerprint: createTokenizerCompatibilityFingerprint(tokenizer),
+    vocabularySize: v, contextLength: config.contextLength,
     embeddingSize: d, hiddenSize: config.hiddenSize,
     embeddings: matrix(v, d, random, 0.08),
     positionEmbeddings: matrix(config.contextLength, d, random, 0.02),
@@ -1208,6 +1227,12 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
   model.training.resumedFromEpoch = startEpoch;
   model.training.completedEpochs = model.training.lossByEpoch.length;
   model.training.checkpointFingerprint = trainingFingerprint;
+  model.training.trainingSourceWorkProvenanceComplete = trainingDocuments.every(item =>
+    typeof item.sourceWorkId === "string" && item.sourceWorkId.length > 0 &&
+    item.sourceWorkId === item.sourceWorkId.trim());
+  model.training.trainingSourceWorkIds = model.training.trainingSourceWorkProvenanceComplete
+    ? [...new Set(trainingDocuments.map(item => item.sourceWorkId))].sort()
+    : [];
   model.training.languages = [...new Set(trainingDocuments.map(item => item.language))].sort();
   model.training.variants = [...new Set(trainingDocuments.map(item => item.variant))].sort();
   model.training.samplesBySource = Object.fromEntries([...samples.reduce((counts, sample) => {
@@ -1322,6 +1347,50 @@ export function generateNeuralSubwordTransformerText(tokenizer, model, prompt, o
     context = [...context.slice(1), selected];
   }
   return prompt + decodeMultilingualSubwordTokens(tokenizer, generated);
+}
+export function deserializeNeuralSubwordTransformer(serialized, tokenizer) {
+  let model = serialized;
+  if (typeof serialized === "string") {
+    try { model = JSON.parse(serialized); }
+    catch { throw new TypeError("Checkpoint Transformer JSON inválido."); }
+  }
+  assert(model && typeof model === "object" && !Array.isArray(model) &&
+    model.format === "data30-neural-subword-transformer" &&
+    model.version === "0.1.0-experimental" &&
+    model.architecture === "one-block-one-head-causal-self-attention-residual-tanh-feedforward-bpe-autoregressive",
+  "Checkpoint Transformer incompatible o de arquitectura desconocida.");
+  assert(tokenizer && tokenizer.format === "data30-multilingual-character-bpe-byte-fallback" &&
+    model.tokenizerVersion === tokenizer.version && model.vocabularySize === tokenizer.vocabulary?.length,
+  "Checkpoint y tokenizador no coinciden.");
+  if (model.tokenizerFingerprint !== undefined) {
+    assert(typeof model.tokenizerFingerprint === "string" &&
+      /^[a-f0-9]{64}$/u.test(model.tokenizerFingerprint) &&
+      model.tokenizerFingerprint === createTokenizerCompatibilityFingerprint(tokenizer),
+    "Checkpoint y contenido del tokenizador no coinciden (fingerprint).");
+  }
+  const { embeddingSize: d, hiddenSize: h, contextLength: c, vocabularySize: v } = model;
+  assert([d, h, c, v].every(value => Number.isSafeInteger(value) && value > 0),
+    "Dimensiones del checkpoint inválidas.");
+  const lengths = {
+    embeddings: v * d, positionEmbeddings: c * d,
+    queryWeights: d * d, keyWeights: d * d, valueWeights: d * d,
+    feedForwardIn: d * h, feedForwardBias: h,
+    feedForwardOut: h * d, feedForwardOutBias: d,
+    outputWeights: v * d, outputBias: v
+  };
+  const restored = { ...model };
+  for (const [key, expectedLength] of Object.entries(lengths)) {
+    const values = model[key];
+    assert(Array.isArray(values) || (ArrayBuffer.isView(values) && !(values instanceof DataView)),
+      "Tensor ausente o inválido en checkpoint: " + key + ".");
+    assert(values.length === expectedLength && Array.from(values).every(Number.isFinite),
+      "Tamaño o valores no finitos en tensor del checkpoint: " + key + ".");
+    restored[key] = Float64Array.from(values);
+  }
+  assert(model.config && typeof model.config === "object" && model.training &&
+    typeof model.training === "object",
+  "Metadatos de entrenamiento o configuración ausentes.");
+  return restored;
 }
 export function serializeNeuralSubwordTransformer(model) {
   assert(model?.format === "data30-neural-subword-transformer", "Checkpoint Transformer inválido.");

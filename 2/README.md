@@ -324,3 +324,43 @@ Las pruebas del recibo ya no exigen 30/97 locales presentes en un entrenamiento 
 ## Corrección DATA-30 — deduplicación externa por idioma base (2026-12-17)
 
 La exclusión de duplicados entre el corpus propio y los candidatos externos ahora compara **idioma base + SHA-256 del texto NFC**, en lugar de comparar solo la huella del texto. Así, una cadena idéntica presente legítimamente en dos idiomas distintos no se elimina por colisión interlingüística; los duplicados dentro del mismo idioma siguen excluyéndose. La prueba integrada añade un registro Tatoeba CC0 sintético etiquetado en inglés cuyo texto coincide con un documento propio de otro idioma y exige que se conserve; no representa una descarga real. El fixture no es evidencia de descarga pública ni de entrenamiento externo real.
+
+
+## Evaluador de predicciones narrativas adjudicadas (2026-12-17)
+
+`npm run evaluate:narrative-predictions -- predictions.jsonl report.json` ejecuta el evaluador de respuestas producidas por un motor. Cada registro debe incluir `goldStatus: "adjudicated"`, idioma, variante, tarea, respuestas de referencia, respuesta predicha y estado explícito de abstención. Las etiquetas débiles se rechazan como gold. `goldEvidenceIds` y `predictedEvidenceIds` pueden ser listas vacías cuando no hay spans adjudicados; en ese caso las métricas de evidencia quedan en `null` y no se inventa una puntuación.
+
+El informe desglosa coincidencia exacta normalizada, abstenciones y solapamiento de IDs de evidencia por idioma, variante y tarea. La coincidencia exacta no mide equivalencia semántica y el solapamiento de IDs no demuestra entailment. El evaluador no ejecuta inferencia ni entrenamiento. Para afirmar comprensión narrativa independiente siguen siendo obligatorios el aislamiento de historias/obras respecto del entrenamiento y respuestas gold adjudicadas; el estado del evaluador por sí solo no certifica comprensión ni cobertura 30/97.
+
+
+## Inferencia narrativa del Transformer DATA-30
+
+El puente `npm run run:narrative-inference -- model.json tokenizer.json benchmark.json predictions.jsonl report.json` carga un checkpoint Transformer serializado y su tokenizador, genera respuestas a preguntas sobre historias y las puntúa con el evaluador de predicciones adjudicadas.
+
+El manifiesto `benchmark.json` debe declarar:
+- `schemaVersion: "data30-narrative-benchmark/1.0.0"` y `splitPolicy: "source-work-held-out"`.
+- `modelTrainingFingerprint` idéntico a `model.training.checkpointFingerprint` del checkpoint cargado.
+- `trainingSourceWorkIds` como lista explícita de obras presentes en entrenamiento; debe coincidir exactamente con la lista de obras que el propio checkpoint conserva desde los documentos train reales; el checkpoint solo declara procedencia completa si todos los documentos de entrenamiento aportaron un identificador canónico.
+- `records` con `id, storyId, sourceWorkId, language, variant, task, storyText, question, goldAnswers, goldEvidenceIds, goldStatus: "adjudicated", partition: "held-out"`.
+
+El puente rechaza obras declaradas en entrenamiento, identificadores de obra fuente con espacios iniciales/finales (para impedir que una representación no canónica eluda la comparación del split), etiquetas no adjudicadas y prompts que exceden la ventana de contexto. No trunca silenciosamente una historia: si no cabe, el registro se rechaza para evitar aparentar comprensión de contexto que el modelo no recibió. El modelo actual es un generador causal de texto; esta inferencia no constituye por sí sola una arquitectura de QA ni prueba comprensión. Las respuestas generadas no incluyen spans de evidencia (`predictedEvidenceIds: []`); por tanto no se reportan métricas de evidencia cuando no hay spans gold.
+
+
+### Ventana de contexto narrativa del Transformer
+
+El modelo MLP de referencia conserva `DATA30_CONTEXT_LENGTH` (por defecto 4, máximo 8). El Transformer narrativo tiene ahora una ventana independiente: `DATA30_TRANSFORMER_CONTEXT_LENGTH` (por defecto 128 tokens, rango 2–512). Así se evita que la ventana minúscula del MLP limite la entrada de historias al Transformer. La longitud efectiva queda incorporada a la configuración y a la huella del entrenamiento/checkpoint; cambiarla exige un entrenamiento compatible y un checkpoint nuevo, no se amplían embeddings posicionales de un modelo ya entrenado.
+
+La ventana de 128 tokens es un primer aumento de contexto, no una promesa de que cualquier relato completo quepa. El ejecutor de inferencia sigue rechazando historias cuyo prompt exceda la ventana efectiva. Antes de evaluar comprensión, debe verificarse el tamaño real de los relatos y reportarse la proporción de historias admitidas/rechazadas por idioma y variante.
+
+
+El ejecutor CLI usa `DATA30_NARRATIVE_OVERFLOW_POLICY=abstain` por defecto: las historias que no caben se cuentan como abstenciones fallidas, sin truncar el relato ni detener la evaluación de las demás filas. El JSON de salida incluye `contextFit` global y desglosado por idioma, variante y tarea (`admitted`, `overflowed`, `admissionRate`). Para depuración estricta puede establecerse `DATA30_NARRATIVE_OVERFLOW_POLICY=reject`, que aborta ante la primera historia demasiado larga. Las tasas de admisión forman parte de la interpretación de cualquier puntuación: un resultado alto con baja cobertura de contexto no acredita comprensión de relatos completos.
+
+
+El puente `run:narrative-inference` acepta directamente el checkpoint persistido por `train:data30-neural-motor`: el formato de disco es un sobre `data30-neural-checkpoint-store/1.0.0`, no el JSON plano del Transformer. Antes de deserializar, el ejecutor valida el SHA-256 del payload y luego valida arquitectura, tokenizador y huella de entrenamiento. También conserva compatibilidad con checkpoints serializados planos anteriores. Un sobre alterado o con checksum incorrecto se rechaza; esta verificación de integridad no sustituye la comprobación de procedencia ni la evaluación gold.
+
+
+Los nuevos checkpoints Transformer registran además un fingerprint SHA-256 del contenido del tokenizador (formato, versión, vocabulario, merges y tabla de texto). La carga rechaza un tokenizador alterado aunque conserve la misma versión y el mismo tamaño de vocabulario. Para checkpoints experimentales antiguos sin ese campo se mantiene compatibilidad de lectura con la comprobación previa de versión y tamaño; los nuevos entrenamientos ya incluyen la huella completa.
+
+
+### Identidad de obra en el entrenamiento narrativo propio
+El flujo de entrenamiento del corpus original DATA-30 conserva `documentId` como `sourceWorkId` porque cada registro del corpus original es una obra escrita independiente y completa. Ese identificador viaja al fingerprint y al checkpoint Transformer. La evaluación held-out solo puede declarar procedencia completa si todos los documentos train tienen identidad canónica; las fuentes externas que no aporten identidad de obra verificable mantienen el checkpoint fuera de la evaluación narrative source-work-held-out.

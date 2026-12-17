@@ -133,6 +133,12 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.match(r.evaluationIdentity.testSplitFingerprint,/^[a-f0-9]{64}$/u);
   assert.equal(r.evaluationIdentity.method,"sha256 of sorted held-out document IDs, exact locale tags and normalized text hashes");
   assert.equal(r.evaluationIdentity.testDocuments,r.targetCoverage.test.documents);
+  const expectedTrainingWorks=split.filter(row=>row.split==="train").map(row=>row.documentId).sort();
+  assert.equal(r.models.transformer.training.trainingSourceWorkProvenanceComplete,true);
+  assert.deepEqual(r.models.transformer.training.trainingSourceWorkIds,expectedTrainingWorks);
+  const heldOutWorks=new Set(split.filter(row=>row.split==="test").map(row=>row.documentId));
+  assert.equal(expectedTrainingWorks.some(id=>heldOutWorks.has(id)),false,
+   "the Transformer checkpoint must retain only source works assigned to train");
   assert.equal(r.sourceData.humanAuthored,false);assert.equal(r.sourceData.thirdPartyContentUsed,false);
   assert.deepEqual(r.tokenizationReuse.encodedDocumentsBySplit,{
    train:r.targetCoverage.train.documents,validation:r.targetCoverage.validation.documents,test:r.targetCoverage.test.documents});
@@ -144,7 +150,7 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.equal(r.tokenizationReuse.groupEvaluationReusedTestTokens,true);
   assert.equal(r.tokenizationReuse.rawTextPersisted,false);
   assert.deepEqual(r.trainingConfiguration,{epochs:3,maxSamples:2400,perDocumentLimit:20,
-   perLocaleSampleLimit:32,perLanguageSampleLimit:120,balanceSourceFamilies:false,embeddingSize:8,hiddenSize:16,contextLength:4,
+   perLocaleSampleLimit:32,perLanguageSampleLimit:120,balanceSourceFamilies:false,embeddingSize:8,hiddenSize:16,contextLength:4,transformerContextLength:128,
    configurationSource:"environment-overrides-with-bounded-validation; explicit trainingOptions take precedence"});
   for(const [name,balance] of Object.entries(r.trainingBalance)){
    assert.equal(balance.baseLanguageCount,30,name+" must expose all base languages");

@@ -66,7 +66,28 @@ test("does not leak genre metadata into character or dialogue weak labels", () =
   assert.equal(hasNarrativeWeakSignal("character", cjkExchange), true);
 });
 
-test("recognizes event-order connectives as temporal supervision across scripts", () => {\n  for (const text of [\n    "Mara opened the archive. Later, she returned the key.",\n    "First she read the letter; afterwards she left.",\n    "Mara salió de casa. Después llegó al puerto.",\n    "Prima partì; poi tornò al villaggio.",\n    "Zuerst ging sie fort; danach kehrte sie zurück.",\n    "Сначала она ушла, затем вернулась.",\n    "她先离开，之后又回来了。",\n    "彼女は出発し、その後戻った。",\n    "그녀는 먼저 떠났고 그다음 돌아왔다.",\n    "वह पहले गई, फिर लौट आई।",\n    "غادرت أولاً ثم عادت في اليوم التالي.",\n    "அவள் முதலில் சென்றாள்; பின்னர் திரும்பினாள்.",\n    "Cô ấy rời đi, sau đó quay lại."\n  ]) {\n    assert.equal(hasNarrativeWeakSignal("temporal", text), true, text);\n  }\n  assert.equal(hasNarrativeWeakSignal("temporal", "The room was quiet and the lamp was warm."), false);\n});\n\ntest("recognizes non-Latin narrative cues without ASCII word-boundary failures", () => {
+test("recognizes event-order connectives as temporal supervision across scripts", () => {
+  for (const text of [
+    "Mara opened the archive. Later, she returned the key.",
+    "First she read the letter; afterwards she left.",
+    "Mara salió de casa. Después llegó al puerto.",
+    "Prima partì; poi tornò al villaggio.",
+    "Zuerst ging sie fort; danach kehrte sie zurück.",
+    "Сначала она ушла, затем вернулась.",
+    "她先离开，之后又回来了。",
+    "彼女は出発し、その後戻った。",
+    "그녀는 먼저 떠났고 그다음 돌아왔다.",
+    "वह पहले गई, फिर लौट आई।",
+    "غادرت أولاً ثم عادت في اليوم التالي.",
+    "அவள் முதலில் சென்றாள்; பின்னர் திரும்பினாள்.",
+    "Cô ấy rời đi, sau đó quay lại."
+  ]) {
+    assert.equal(hasNarrativeWeakSignal("temporal", text), true, text);
+  }
+  assert.equal(hasNarrativeWeakSignal("temporal", "The room was quiet and the lamp was warm."), false);
+});
+
+test("recognizes non-Latin narrative cues without ASCII word-boundary failures", () => {
   assert.equal(hasNarrativeWeakSignal("reference", "她把钥匙交给他。"), true);
   assert.equal(hasNarrativeWeakSignal("memory", "他记得那封信。"), true);
   assert.equal(hasNarrativeWeakSignal("event", "她打开门，发现一封信。"), true);

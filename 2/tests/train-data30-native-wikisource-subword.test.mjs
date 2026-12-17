@@ -178,6 +178,12 @@ test("MOT native admission fails closed for bad pins, attribution, URLs and insu
   ), /fewer than 32 train documents/u);
 });
 
+test("native MOT defaults to the audit's 512 documents per language within the bounded override", () => {
+  assert.ok(runner.includes("DATA30_MOT_MAX_DOCUMENTS_PER_LANGUAGE ?? 512"));
+  assert.match(runner, /configuredMaximum >= 32/u);
+  assert.match(runner, /configuredMaximum <= 2048/u);
+});
+
 test("optional MOT fallback is allowed only for transport failures and retryable HTTP statuses", () => {
   assert.equal(isRetryableData30MotAcquisitionFailure(
     Object.assign(new Error("network reset"), { code: "ECONNRESET" })), true);

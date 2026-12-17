@@ -50,7 +50,7 @@ test("searches observed low-probability boundaries when rare positives are genui
 });
 
 
-test("prior-adjusted F2 corrects positive-enriched calibration toward DATA-77 prevalence",()=>{
+test("prior-adjusted calibration preserves the recall-first F2 optimum on enriched positives",()=>{
   const rows=[
     {probability:0.9,positive:true},{probability:0.65,positive:true},
     {probability:0.45,positive:true},{probability:0.3,positive:true},
@@ -66,7 +66,7 @@ test("prior-adjusted F2 corrects positive-enriched calibration toward DATA-77 pr
   const adjusted=selectNarrativeNeuralRecallAwareThreshold(weighted);
   assert.ok(adjusted>=unweighted,
     "La corrección de prevalencia no debe bajar el umbral cuando los positivos están sobrerrepresentados.");
-  assert.ok(adjusted>=0.6);
+  // With F2 as the primary objective, prior weights affect weighted counts but\n  // must not reintroduce the old blended-score preference for high thresholds.\n  assert.equal(unweighted,0.3);\n  assert.equal(adjusted,0.3);
 });
 
 test("rejects invalid importance weights during threshold calibration",()=>{

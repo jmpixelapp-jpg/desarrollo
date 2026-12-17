@@ -556,14 +556,16 @@ test("balanced tokenizer intake preserves all 30 languages and 97 variants withi
   }
 });
 
-test("native runner fits its BPE vocabulary on the balanced 30/97 subset, not on full optimizer rows", () => {
+test("native runner fits BPE on the balanced tokenizer subset and trains on the independently selected optimizer rows", () => {
   const selection = runner.indexOf("const tokenizerTrainingDocuments = selectBalancedTokenizerDocuments(train,");
   const tokenizerFit = runner.indexOf("const tokenizer = trainMultilingualSubwordTokenizer(");
-  const optimizer = runner.indexOf("trainNeuralSubwordLanguageModel(tokenizer, train,");
+  const optimizer = runner.indexOf("trainNeuralSubwordLanguageModel(tokenizer, optimizerTrainingDocuments,");
+  const transformer = runner.indexOf("trainNeuralSubwordTransformer(tokenizer, optimizerTrainingDocuments,");
   const receipt = runner.indexOf("tokenizerTraining: {");
-  assert.ok(selection >= 0 && tokenizerFit > selection && optimizer > tokenizerFit);
-  assert.match(runner, /maxTokenizerDocumentsPerLanguage = 48/u);
-  assert.ok(receipt > optimizer);
+  assert.ok(selection >= 0 && tokenizerFit > selection && optimizer > tokenizerFit && transformer > optimizer);
+  assert.match(runner, /nativeTrainingConfig\.dataSelection\.tokenizerDocumentsPerLanguage/u);
+  assert.match(runner, /nativeTrainingConfig\.dataSelection\.subwordTrainingDocumentCapPerLanguage/u);
+  assert.ok(receipt > transformer);
   assert.match(runner, /tokenizerTrainingCoverage,/u);
   assert.match(runner, /documentsByLanguage: tokenizerTrainingDocumentsByLanguage/u);
   assert.match(runner, /documentsByVariant: tokenizerTrainingDocumentsByVariant/u);
@@ -575,13 +577,13 @@ test("native runner fits its BPE vocabulary on the balanced 30/97 subset, not on
 test("native runner encodes each DATA-30 partition once and shares the tokenizer-identity-bound cache", () => {
   assert.ok(runner.includes('import { selectBalancedTokenizerDocuments, trainMultilingualSubwordTokenizer } from "./multilingual-subword-tokenizer.mjs";'));
   assert.match(runner, /encodeNeuralSubwordDocuments,\s*trainNeuralSubwordLanguageModel/u);
-  assert.equal(runner.split("encodeNeuralSubwordDocuments(tokenizer, train)").length - 1, 1);
+  assert.equal(runner.split("encodeNeuralSubwordDocuments(tokenizer, optimizerTrainingDocuments)").length - 1, 1);
   assert.equal(runner.split("encodeNeuralSubwordDocuments(tokenizer, ownedTest)").length - 1, 1);
   assert.equal(runner.split("encodedDocuments: encodedTrain").length - 1, 2,
     "MLP and Transformer must receive the same pre-encoded training partition");
   assert.equal(runner.split("encodedDocuments: encodedOwnedTest").length - 1, 6,
     "both overall evaluations and all four language/variant group evaluations must reuse the same holdout encoding");
-  assert.ok(runner.includes("const encodedTrain = encodeNeuralSubwordDocuments(tokenizer, train)"));
+  assert.ok(runner.includes("const encodedTrain = encodeNeuralSubwordDocuments(tokenizer, optimizerTrainingDocuments)"));
   assert.ok(runner.includes("const encodedOwnedTest = encodeNeuralSubwordDocuments(tokenizer, ownedTest)"));
 });
 

@@ -658,10 +658,11 @@ export class NarrativeNeuralSequenceEngine {
         invariant(positives<=1,"Cada consulta debe tener como máximo una evidencia positiva.");
         if(positives===1)answerableQueryCount++;else unanswerableQueryCount++;
       }
-      invariant(answerableQueryCount>0&&unanswerableQueryCount>0,
-        "El BPTT por consulta necesita consultas respondibles y no respondibles.");
+      invariant(answerableQueryCount>0,
+        "El BPTT por consulta necesita al menos una consulta respondible.");
     }
-    const answerableQueryWeight=querywiseRanking?Math.min(16,unanswerableQueryCount/answerableQueryCount):1;
+    const answerableQueryWeight=querywiseRanking&&unanswerableQueryCount>0
+      ?Math.min(16,unanswerableQueryCount/answerableQueryCount):1;
     // Count the dominant dense products separately: forward propagation
     // (input + recurrent), BPTT gradients (input + recurrent) and recurrent
     // error propagation. Add the two diagnostic forward passes. This remains

@@ -8,7 +8,7 @@ La cabeza DATA-207 combinaba capítulos y pregunta en una única secuencia y apl
 
 ## Cambio
 
-- Detecta el delimitador explícito `␞QUESTION␞` que produce el adaptador narrativo.
+- Detecta el delimitador exacto `␞QUESTION␞` seguido de un salto de línea real, tal como lo produce el adaptador narrativo.
 - Reserva hasta una cuarta parte del presupuesto de caracteres para la pregunta y conserva su distribución interna mediante muestreo determinista.
 - Distribuye el presupuesto restante sobre el contexto documental completo.
 - Mantiene el comportamiento de muestreo uniforme anterior para entradas que no contienen el delimitador.

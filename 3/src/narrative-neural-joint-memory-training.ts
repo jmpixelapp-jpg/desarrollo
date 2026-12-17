@@ -227,8 +227,15 @@ export function trainNarrativeNeuralJointMemory(
     pairs.push({text:pairText(fragment.text,record.query.text),language:record.language,variant:record.variant,answer:fragment.answer});
   }
   invariant(pairs.some(x=>x.answer)&&pairs.some(x=>!x.answer),"El entrenamiento necesita evidencia positiva y distractores negativos.");
+  // Retrieval fine-tuning changes the recurrent representation and therefore
+  // invalidates the eight classification heads. Train it on an isolated clone:
+  // the caller's multitask encoder remains a valid, immutable baseline for both
+  // narrative classification and paired retrieval calibration.
+  invariant(baseEncoder.classificationHeadsCompatible,
+    "El codificador base debe conservar cabezas narrativas compatibles antes de adaptar la memoria.");
   const initialEncoderModelVersion=baseEncoder.encoderModelVersion;
-  const trained=baseEncoder.trainMemoryPairAdapter(pairs,{
+  const retrievalBaseEncoder=NarrativeNeuralSequenceEngine.fromArtifact(baseEncoder.exportArtifact());
+  const trained=retrievalBaseEncoder.trainMemoryPairAdapter(pairs,{
     epochs:retrievalConfig.epochs??8,
     encoderLearningRate:encoderConfig.learningRate??0.001,
     retrievalLearningRate:retrievalConfig.learningRate??0.005,

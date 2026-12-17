@@ -23,7 +23,7 @@ Los 18 shards contienen **1.136 registros preparados**. La distribución declara
 | test — excluidos del optimizador | 67 |
 | **Total** | **1.136** |
 
-La lista exacta de shards y sus conteos queda fijada en el módulo. El cargador falla si los archivos, cantidades o metadatos dejan de coincidir. Los registros duplicados se excluyen por hash normalizado y se contabilizan.
+La lista exacta de shards y sus conteos queda fijada en el módulo. El cargador falla si los archivos, cantidades o metadatos dejan de coincidir. Los registros duplicados se excluyen por hash normalizado y se contabilizan. Cada shard conserva además su tamaño en bytes y SHA-256 exacto del archivo; cada fila admitida lleva `sourceVersion: 1.0.0` y `sourceLicense: project-original-no-third-party`.
 
 ## Aislamiento de evaluación
 
@@ -42,9 +42,9 @@ El reporte distingue:
 - registros `development` realmente admitidos para train;
 - validación y test suplementarios excluidos;
 - duplicados excluidos;
-- inventario por shard;
+- inventario por shard con tamaño en bytes y SHA-256 del archivo;
 - total de corpus propio combinado;
-- muestras que MLP y Transformer realmente consumieron.
+- muestras que MLP y Transformer realmente consumieron, separadas por fuente/shard.
 
 ## Validación y límites
 

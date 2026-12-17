@@ -225,13 +225,10 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
    language:"bn",sourceBlobSha1:indicSpec.blobSha1,sourceFileSha256:indicSpec.sha256,
    maxDocumentsPerLanguage:128,expectedNonemptyLines:128
   }).documents;
-  const crossLanguageOwnedText=documents.find(item=>item.baseLanguage!=="bn").text;
-   const crossLanguageDuplicate={...indicFixture[0],documentId:"999999",sourceRecordId:"999999",sourceLineNumber:999999,
-    text:crossLanguageOwnedText,textSha256:createHash("sha256").update(crossLanguageOwnedText,"utf8").digest("hex")};
-   const externalIndicFixture=[...indicFixture,crossLanguageDuplicate];
-   const tatoebaVersion="2026-12-16";
+   const crossLanguageOwnedText=documents.find(item=>item.baseLanguage!=="en").text;
+   tatoebaVersion="2026-12-16";
   const tatoebaFixture=Array.from({length:128},(_,index)=>{
-   const text="Tatoeba CC0 English sentence fixture number "+index+" with enough text for training.";
+   const text=index===0?crossLanguageOwnedText:"Tatoeba CC0 English sentence fixture number "+index+" with enough text for training.";
    return {schemaVersion:"1.0.0",datasetId:"tatoeba-cc0",datasetVersion:tatoebaVersion,
     baseLanguage:"en",languageTag:"en",languageTagWasExplicit:false,sourceLanguageCode:"eng",
     textType:"sentence",title:"Tatoeba CC0 sentence "+(900000+index),creator:"Tatoeba CC0 contributors",
@@ -250,7 +247,7 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
    preparedBytes:8192,preparedSha256:"c".repeat(64),
    acceptedDocuments:128,licenses:{"cc0-1.0":128}};
   const externalRun=await runData30NeuralTraining({root:ROOT,documents,targetCatalog:targets,
-   outputDirectory:externalOutput,externalTrainingDocuments:[...externalIndicFixture,...tatoebaFixture],tatoebaReceipt,
+   outputDirectory:externalOutput,externalTrainingDocuments:[...indicFixture,...tatoebaFixture],tatoebaReceipt,
    trainingOptions:{
     tokenizer:{maxVocabulary:300,maxMergeOperations:32},
     mlp:{epochs:1,maxSamples:120,perDocumentLimit:4,perLocaleSampleLimit:4,
@@ -260,14 +257,17 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
     evaluation:{maxSamples:120,perDocumentLimit:4,perLocaleSampleLimit:4,perLanguageSampleLimit:4}
    }});
   const externalReport=externalRun.report;
-  assert.equal(externalReport.status,"experimental-trained-owned-original-corpus-plus-approved-external-train-only");
-  assert.deepEqual(externalReport.trainingPolicy.externalSourcesUsed,["ai4bharat-indiccorp-v2-5k","tatoeba-cc0"]);
-  assert.equal(externalReport.externalTrainingData.documents,257);
+   assert.equal(externalReport.externalTrainingData.documents,256);
    assert.equal(externalReport.externalTrainingData.duplicatesAgainstOwnedCorpusExcluded,0,
     "identical text in different base languages must not be treated as a duplicate");
-  assert.deepEqual(externalReport.externalTrainingData.documentsBySource,{"ai4bharat-indiccorp-v2-5k":129,"tatoeba-cc0":128});
+  assert.equal(externalReport.status,"experimental-trained-owned-original-corpus-plus-approved-external-train-only");
+  assert.deepEqual(externalReport.trainingPolicy.externalSourcesUsed,["ai4bharat-indiccorp-v2-5k","tatoeba-cc0"]);
+  assert.equal(externalReport.externalTrainingData.documents,256);
+   assert.equal(externalReport.externalTrainingData.duplicatesAgainstOwnedCorpusExcluded,0,
+    "identical text in different base languages must not be treated as a duplicate");
+  assert.deepEqual(externalReport.externalTrainingData.documentsBySource,{"ai4bharat-indiccorp-v2-5k":128,"tatoeba-cc0":128});
   assert.equal(externalReport.externalTrainingData.sourceExport.datasetVersion,tatoebaVersion);
-  assert.equal(externalReport.externalTrainingData.documentsByLanguage.bn,129);
+  assert.equal(externalReport.externalTrainingData.documentsByLanguage.bn,128);
   assert.equal(externalReport.externalTrainingData.documentsByLanguage.en,128);
   assert.equal(externalReport.externalTrainingData.split,"train-only");
   assert.equal(externalReport.externalTrainingData.evaluationUse,false);

@@ -22,3 +22,6 @@ La prueba usa fixtures para validar la ruta de código: no descarga IndicCorp, n
 - Held-out propio: mantener fingerprint idéntico al baseline.
 
 **Pendiente:** CI verde del commit y ejecución reproducible con recibos privados de fuentes externas antes de declarar mejora de entrenamiento.
+
+
+La regresión interlingüística usa un registro Tatoeba CC0 de fixture etiquetado `en` cuyo texto coincide exactamente con un documento propio de otro idioma base. Así se prueba el límite de ingesta correcto sin alterar las reglas de validación de escritura bengalí de IndicCorp.

@@ -121,7 +121,7 @@ export function encodeNeuralSubwordTrainingDocuments(tokenizer, documents) {
 }
 
 const ENCODED_DOCUMENT_IDENTITY_FIELDS = Object.freeze([
-  "documentId", "sourceVersion", "sourceLicense", "sourceSha256", "provenanceId", "sampleLimit"
+  "documentId", "sourceRecordId", "sourceVersion", "sourceLicense", "sourceSha256", "provenanceId", "sampleLimit"
 ]);
 
 function resolveEncodedDocuments(tokenizer, documents, supplied) {
@@ -479,6 +479,7 @@ function createSubwordTrainingFingerprint(modelType, tokenizer, documents, confi
       split: document.split ?? null,
       documentId: document.documentId ?? null,
       sourceId: document.sourceId ?? "unspecified",
+      sourceRecordId: document.sourceRecordId ?? null,
       sourceVersion: document.sourceVersion ?? null,
       sourceLicense: document.sourceLicense ?? null,
       sourceSha256: document.sourceSha256 ?? null,

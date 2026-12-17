@@ -419,11 +419,11 @@ const memorySelectedPositivePairExamples=selectedMemoryTrainingRecords.reduce((s
 const memorySelectedNegativePairExamples=selectedMemoryTrainingRecords.reduce((sum,record)=>
   sum+record.fragments.filter(fragment=>!fragment.answer).length,0);
 const memorySelectedPositiveClassWeight=memorySelectedPositivePairExamples>0
-  ?Math.min(16,Math.max(1,Math.sqrt(memorySelectedNegativePairExamples/memorySelectedPositivePairExamples))):1;
+  ?Math.min(16,Math.max(1,Math.pow(memorySelectedNegativePairExamples/memorySelectedPositivePairExamples,0.25))):1;
 const memorySelectedPositiveClassWeightCandidates=[memorySelectedPositiveClassWeight];
 const memoryTrainingConfig=Object.freeze({
-  // BPTT-32 follow-up: reduce encoder step size 10x to limit representation drift
-  // while retaining the train-derived class weight and calibration-only threshold fit.
+  // BPTT-32 follow-up: retain the lower encoder rate and temper positive weighting
+  // to reduce false-answer bias while preserving train-only derivation and calibration-only threshold fit.
   epochs:memoryTrainingEpochs,retrievalLearningRate:0.005,encoderLearningRate:0.00003,gradientClipNorm:5,
   bpttTokens:memoryTrainingBpttTokens,seed:301214,
   positivePairExamples:memorySelectedPositivePairExamples,
@@ -431,7 +431,7 @@ const memoryTrainingConfig=Object.freeze({
   sourcePositivePairExamples:memoryTrainingPositivePairExamples,sourceNegativePairExamples:memoryTrainingNegativePairExamples,
   sourceTrainingPositiveClassWeight:memorySourceTrainingPositiveClassWeight,
   selectedTrainingQueries:selectedMemoryTrainingRecords.length,selectedTrainingPairs:memorySelectedPairExamples,
-  positiveClassWeight:memorySelectedPositiveClassWeight,positiveWeightingRule:"sqrt-negative-to-positive-pair-count-v1",
+  positiveClassWeight:memorySelectedPositiveClassWeight,positiveWeightingRule:"fourth-root-negative-to-positive-pair-count-v1",
   positiveWeightingScope:"selected-train-split-pair-labels-only",
   positiveClassWeightCandidates:memorySelectedPositiveClassWeightCandidates,
   positiveClassWeightSelection:"single-train-derived-candidate-no-calibration-selection-v1",

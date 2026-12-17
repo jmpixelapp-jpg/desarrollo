@@ -117,6 +117,16 @@ test("DATA-30 reports byte-fallback burden by base language and exact variant", 
     Object.values(report.byVariant).reduce((sum, item) => sum + item.tokens, 0),
     report.overall.tokens
   );
+
+  const heldOut = summarizeNeuralSubwordEncodingCoverage(tokenizer, [
+    { language: "en", variant: "en-US", split: "test", text: "A never-seen 🧬 glyph." },
+    { language: "ta", variant: "ta", split: "test", text: "தமிழ் எழுத்துகள் மீண்டும் வருகின்றன." }
+  ]);
+  assert.ok(heldOut.overall.byteFallbackBytes > 0,
+    "held-out text must expose characters absent from tokenizer training");
+  assert.equal(heldOut.byLanguage.ta.byteFallbackBytes, 0,
+    "held-out known-script text must preserve direct character coverage");
+  assert.equal(heldOut.byVariant["en-US"].documents, 1);
 });
 
 test("DATA-30 BPE model optimizes tokenizer IDs and evaluates multilingual held-out text", () => {

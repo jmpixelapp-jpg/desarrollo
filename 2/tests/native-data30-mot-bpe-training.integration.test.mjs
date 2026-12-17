@@ -19,7 +19,7 @@ test("MOT duplicate and held-out checks are scoped to the exact base language", 
   const hash = value => createHash("sha256").update(value, "utf8").digest("hex");
   const rows = MOT_LANGUAGES.flatMap(language => {
     const asset = MOT_V111_ASSETS.find(item => item.baseLanguage === language);
-    const text = language === "zh" ? heldOutOnly : language === "bn" ? "Bengali owned corpus remains distinct from the other language. ".repeat(3) :
+    const text = language === "zh" ? heldOutOnly : language === "fa" ? shared : language === "bn" ? "Bengali owned corpus remains distinct from the other language. ".repeat(3) :
       language === "el" ? repeated : ("Unique MOT article fixture for " + language + " with sufficient content. ").repeat(3);
     const values = language === "el" ? [text, repeated] : [text];
     return values.map((body, rowIndex) => {
@@ -39,6 +39,7 @@ test("MOT duplicate and held-out checks are scoped to the exact base language", 
     minimumPerLanguage: 1, expectedAttribution: MOT_ATTRIBUTION
   });
   assert.equal(result.admittedByLanguage.zh, 1, "cross-language held-out text must remain eligible");
+  assert.equal(result.admittedByLanguage.fa, 1, "cross-language owned-train text must remain eligible");
   assert.equal(result.heldOutOverlapRejected, 0);
   assert.equal(result.duplicateTextsAgainstExistingTrain, 0, "cross-language train text is not a duplicate");
   assert.equal(result.duplicateTextsWithinSource, 1, "same-language duplicates remain excluded");

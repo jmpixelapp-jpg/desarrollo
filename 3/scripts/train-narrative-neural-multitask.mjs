@@ -880,6 +880,13 @@ const report={
   continuityUnit:"ordered-paragraph-or-dialogue-turn-within-one-original-document",
   memoryRetrieval:memoryTrainingReport,
   memoryAdapterComputeBudget,
+  memoryPairClassBalance:Object.freeze({
+    remainingOperationAllowance:Math.max(0,memoryAdapterComputeBudget.perCandidateOperationAllowance-
+      memoryAdapterComputeBudget.totalEstimatedMultiplyAccumulateOperations),
+    weightingScope:selectedMemoryTrainingConfig.positiveWeightingScope,
+    selectedPositiveClassWeight:selectedMemoryTrainingConfig.positiveClassWeight,
+    sourceTrainingPositiveClassWeight:selectedMemoryTrainingConfig.sourceTrainingPositiveClassWeight
+  }),
   memoryAdapterIsolation:Object.freeze({
     strategy:"isolated-memory-encoder-clone-single-train-derived-candidate-v2",
     candidateBaseEncoderModelVersion:primaryEncoderModelVersionBeforeMemoryTraining,

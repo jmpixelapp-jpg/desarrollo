@@ -440,7 +440,8 @@ export function trainNarrativeNeuralJointMemory(
   invariant(training.length>=2&&calibration.length>=1&&test.length>=1,"Se requieren particiones train, calibration y test no vacías.");
   const pairs:NarrativeNeuralMemoryPairExample[]=[];
   for(const record of training)for(const fragment of record.fragments){
-    pairs.push({text:pairText(fragment.text,record.query.text),language:record.language,variant:record.variant,answer:fragment.answer});
+    pairs.push({text:pairText(fragment.text,record.query.text),language:record.language,variant:record.variant,
+      answer:fragment.answer,queryId:record.queryId});
   }
   invariant(pairs.some(x=>x.answer)&&pairs.some(x=>!x.answer),"El entrenamiento necesita evidencia positiva y distractores negativos.");
   const rankingEpochs=retrievalConfig.rankingEpochs??4;
@@ -469,6 +470,7 @@ export function trainNarrativeNeuralJointMemory(
     retrievalLearningRate:retrievalConfig.learningRate??0.005,
     gradientClipNorm:encoderConfig.gradientClipNorm??5,seed:retrievalConfig.seed??301214,
     bpttTokens:encoderConfig.bpttTokens??256,positiveClassWeight:encoderConfig.positiveClassWeight??1,
+    querywiseRanking:true,unanswerableQueryWeight:1,
     ...(bpttOperationAllowance!==undefined
       ?{maxEstimatedMultiplyAccumulateOperations:bpttOperationAllowance}:{})
   });
@@ -652,6 +654,7 @@ export function trainNarrativeNeuralJointMemory(
     initialRetrievalTrainingLoss:trained.report.initialLoss,finalRetrievalTrainingLoss:trained.report.finalLoss,
     encoderUpdate:Object.freeze({sequences:training.length,supervisedStates:pairs.length,bpttTokens:trained.report.bpttTokens,
       positiveClassWeight:trained.report.positiveClassWeight,lossMetric:trained.report.lossMetric,
+      querywiseBptt:trained.report.querywiseBptt,
       gradientClippedSteps:trained.report.gradientClippedSteps,meanGradientNorm:trained.report.meanGradientNorm,
       maximumGradientNorm:trained.report.maximumGradientNorm,
       bpttEstimatedMultiplyAccumulateOperations:trained.report.estimatedMultiplyAccumulateOperations,

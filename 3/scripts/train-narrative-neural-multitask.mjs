@@ -254,7 +254,8 @@ const memoryTrainingConfig=Object.freeze({
   epochs:8,retrievalLearningRate:0.005,encoderLearningRate:0.0003,gradientClipNorm:5,bpttTokens:256,seed:301214,
   labelSource:"project-original-weak-lexical-anchor",
   queryUnit:"ordered-paragraph-or-dialogue-turn",
-  thresholdCalibration:"query-level-positive-f2-negative-f1",
+  thresholdCalibration:"query-level-maximum-no-answer-recall-subject-to-answerable-recall-floor-v1",
+  minimumAnswerableRecall:0.5,
   candidatePolicy:"positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant",
   trainingSplitOnly:true,
   calibrationUsedOnlyForThreshold:true,testUsedForGradientUpdates:false
@@ -265,7 +266,8 @@ if(memoryTrainRecords.length>=2&&memoryTrainingPositiveQueries>0&&
    memoryDataset.records.some(record=>record.split==="test")){
   memoryTraining=trainNarrativeNeuralJointMemory(engine,memoryDataset.records,{
     allowWeakLabels:true,
-    retrieval:{epochs:memoryTrainingConfig.epochs,learningRate:memoryTrainingConfig.retrievalLearningRate,seed:memoryTrainingConfig.seed,allowWeakLabels:true},
+    retrieval:{epochs:memoryTrainingConfig.epochs,learningRate:memoryTrainingConfig.retrievalLearningRate,seed:memoryTrainingConfig.seed,
+      minimumAnswerableRecall:memoryTrainingConfig.minimumAnswerableRecall,allowWeakLabels:true},
     encoder:{learningRate:memoryTrainingConfig.encoderLearningRate,gradientClipNorm:memoryTrainingConfig.gradientClipNorm,
       bpttTokens:memoryTrainingConfig.bpttTokens,allowWeakLabels:true}
   });
@@ -300,6 +302,8 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
   baselineNoAnswerThreshold:memoryTraining.report.baselineNoAnswerThreshold,
   noAnswerThreshold:memoryRetrievalArtifact.noAnswerThreshold,
   calibrationThresholdFit:memoryTraining.report.calibrationThresholdFit,
+  calibrationThresholdObjective:memoryTraining.report.calibrationThresholdObjective,
+  minimumAnswerableRecall:memoryTraining.report.minimumAnswerableRecall,
   calibrationMetricsAreInSample:memoryTraining.report.calibrationMetricsAreInSample,
   baselineCalibration:memoryTraining.report.baselineCalibration,
   calibration:memoryTraining.report.calibration,
@@ -485,7 +489,7 @@ const report={
   calibrationAccuracyWeakLabels:preThresholdCalibrationMetrics.accuracy,
   calibrationByTaskWeakLabels:preThresholdCalibrationMetrics.byTask,
   calibrationByTaskLanguageVariantWeakLabels:preThresholdCalibrationMetrics.byTaskLanguageVariant,
-  decisionThresholdCalibration:{method:"per-task calibration-only recall-aware F2; macro-F1 and balanced accuracy safeguards; ties prefer recall",positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",
+  decisionThresholdCalibration:{method:"calibration-only positive F2 among thresholds whose one-sided 90% Wilson lower precision bound exceeds weighted prevalence and whose balanced accuracy exceeds chance; balanced accuracy, macro F1 and precision tie-breakers; otherwise neutral 0.5",positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",
     thresholds:model.decisionThresholds,fitAccuracyWeakLabels:thresholdFitCalibrationMetrics.accuracy,
     fitByTaskWeakLabels:thresholdFitCalibrationMetrics.byTask,fitMetricsAreInSample:true},
   testMetricsReviewedForEngineeringDiagnostics:true,

@@ -118,7 +118,7 @@ test("MOT native admission checks nine pinned base languages and retains train-o
   const rows = MOT_TEST_LANGUAGES.flatMap(language =>
     Array.from({ length: 32 }, (_, index) => createMotFixture(language, index)));
   const result = admitData30MotTrainingRecords(
-    rows.map(row => JSON.stringify(row)).join("\\n") + "\\n",
+    rows.map(row => JSON.stringify(row)).join("\n") + "\n",
     { expectedAttribution: MOT_TEST_ATTRIBUTION }
   );
   assert.equal(result.admittedDocuments, 288);
@@ -136,7 +136,7 @@ test("MOT native admission excludes held-out overlap and cross-source duplicates
   const rows = MOT_TEST_LANGUAGES.flatMap(language =>
     Array.from({ length: 34 }, (_, index) => createMotFixture(language, index)));
   const result = admitData30MotTrainingRecords(
-    rows.map(row => JSON.stringify(row)).join("\\n") + "\\n",
+    rows.map(row => JSON.stringify(row)).join("\n") + "\n",
     {
       heldOutDocuments: [{ documentId: "held-out-mot", text: rows[0].text }],
       ownedTrainingDocuments: [{ documentId: "owned-train-mot", text: rows[1].text }],
@@ -155,22 +155,22 @@ test("MOT native admission fails closed for bad pins, attribution, URLs and insu
   const alteredPin = rows.map(row => ({ ...row }));
   alteredPin[0].sourceArchiveSha256 = "0".repeat(64);
   assert.throws(() => admitData30MotTrainingRecords(
-    alteredPin.map(row => JSON.stringify(row)).join("\\n") + "\\n",
+    alteredPin.map(row => JSON.stringify(row)).join("\n") + "\n",
     { expectedAttribution: MOT_TEST_ATTRIBUTION }
   ), /immutable asset SHA-256 pin/u);
   const alteredAttribution = rows.map(row => ({ ...row, attribution: "unapproved" }));
   assert.throws(() => admitData30MotTrainingRecords(
-    alteredAttribution.map(row => JSON.stringify(row)).join("\\n") + "\\n",
+    alteredAttribution.map(row => JSON.stringify(row)).join("\n") + "\n",
     { expectedAttribution: MOT_TEST_ATTRIBUTION }
   ), /unapproved schema, source, release, license, attribution or split/u);
   const unsafeUrl = rows.map(row => ({ ...row }));
   unsafeUrl[0].sourceUrl = "http://example.org/mot/unsafe";
   assert.throws(() => admitData30MotTrainingRecords(
-    unsafeUrl.map(row => JSON.stringify(row)).join("\\n") + "\\n",
+    unsafeUrl.map(row => JSON.stringify(row)).join("\n") + "\n",
     { expectedAttribution: MOT_TEST_ATTRIBUTION }
   ), /must be HTTPS/u);
   assert.throws(() => admitData30MotTrainingRecords(
-    rows.map(row => JSON.stringify(row)).join("\\n") + "\\n",
+    rows.map(row => JSON.stringify(row)).join("\n") + "\n",
     {
       heldOutDocuments: [{ documentId: "held-out-only", text: rows[0].text }],
       expectedAttribution: MOT_TEST_ATTRIBUTION

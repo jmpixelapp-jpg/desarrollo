@@ -7,18 +7,30 @@ const isMetric = value => isObject(value) && Number.isFinite(value.bitsPerByte) 
   value.bitsPerByte > 0 && Number.isFinite(value.perplexity) && value.perplexity > 0 &&
   isPositiveInteger(value.samples);
 
-function validateMetricGroups(overall, byLanguage, byVariant, label) {
+function validateMetricGroups(overall, byLanguage, byVariant, heldOutDocuments, label) {
   if (!isMetric(overall)) fail(label + " overall held-out metric is incomplete.");
-  for (const [group, rows, expected] of [
-    ["language", byLanguage, 30],
-    ["variant", byVariant, 97]
+  for (const [group, rows, field, expected] of [
+    ["language", byLanguage, "language", 30],
+    ["variant", byVariant, "variant", 97]
   ]) {
     if (!isObject(rows) || Object.keys(rows).length !== expected) {
       fail(label + " " + group + " metrics must contain exactly " + expected + " groups.");
     }
+    const expectedDocuments = new Map();
+    for (const row of heldOutDocuments) {
+      const key = row[field];
+      expectedDocuments.set(key, (expectedDocuments.get(key) ?? 0) + 1);
+    }
+    if (expectedDocuments.size !== expected ||
+        Object.keys(rows).some(key => !expectedDocuments.has(key)) ||
+        [...expectedDocuments.keys()].some(key => !Object.hasOwn(rows, key))) {
+      fail(label + " " + group + " metric keys do not match the exact held-out split.");
+    }
     for (const [key, metric] of Object.entries(rows)) {
       if (!key || !isMetric(metric)) fail(label + " has an invalid " + group + " metric: " + key);
-      if (!isPositiveInteger(metric.documents) || !isPositiveInteger(metric.sampleLimit) ||
+      const documentCount = expectedDocuments.get(key);
+      if (!isPositiveInteger(metric.documents) || metric.documents !== documentCount ||
+          !isPositiveInteger(metric.sampleLimit) ||
           !Number.isFinite(metric.samplesPerDocument) || metric.samplesPerDocument < 0 ||
           Math.abs(metric.samplesPerDocument - metric.samples / metric.documents) > 1e-9) {
         fail(label + " " + group + " metric has an invalid document-depth receipt: " + key);
@@ -290,8 +302,8 @@ export function createData30NativeSubwordPairedReport({
 
   const externalTrainingDocuments = externalSources.reduce((sum, source) => sum + source.documents, 0);
   const externalSourceIds = externalSources.map(source => source.sourceId);
-  validateMetricGroups(mlpEvaluation, mlpByLanguage, mlpByVariant, "BPE MLP");
-  validateMetricGroups(transformerEvaluation, transformerByLanguage, transformerByVariant, "BPE Transformer");
+  validateMetricGroups(mlpEvaluation, mlpByLanguage, mlpByVariant, heldOutDocuments, "BPE MLP");
+  validateMetricGroups(transformerEvaluation, transformerByLanguage, transformerByVariant, heldOutDocuments, "BPE Transformer");
   return {
     schemaVersion: "1.0.0",
     status: externalSources.length

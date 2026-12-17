@@ -322,7 +322,11 @@ test("project-original weak retrieval updates the recurrent encoder only with ex
   assert.equal(result.report.encoderUpdate.pairwiseRankingMargin,0.5);
   assert.ok(Number.isFinite(result.report.encoderUpdate.pairwiseRankingGradientNorm));
   assert.ok(result.report.encoderUpdate.pairwiseRankingEncoderGradientNorm>0,
-    "Al menos un par no saturado debe propagar gradiente a través del codificador recurrente.");
+    "El gradiente candidato debe alcanzar el codificador recurrente: "+JSON.stringify({
+      encoderGradient:result.report.encoderUpdate.pairwiseRankingEncoderGradientNorm,
+      retrievalWeightNorm:result.report.encoderUpdate.pairwiseRankingRetrievalWeightNorm,
+      candidateStateDelta:result.report.encoderUpdate.pairwiseRankingCandidateStateDeltaNorm
+    }));
   assert.ok(Number.isFinite(result.report.encoderUpdate.pairwiseRankingEncoderAggregateGradientNorm),
     "El gradiente agregado debe exponerse para detectar cancelación entre pares.");
   assert.ok(Number.isInteger(result.report.encoderUpdate.pairwiseRankingAcceptedSteps)&&

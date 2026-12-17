@@ -514,7 +514,7 @@ test("native runner validates all held-out locales before fingerprinting and rep
 test("native runner requires the owned project corpus to cover all 97 locales independently", () => {
   const ownedGate = runner.indexOf("assertData30NativeTrainingInputCoverage(ownedTrain, targets)");
   const ownedSupplementUnion = runner.indexOf("const ownedCombinedTrainingDocuments = [...ownedTrain, ...ownedSupplementTrainingDocuments]");
-  const externalUnion = runner.indexOf("const train = [...ownedCombinedTrainingDocuments, ...externalTrain, ...tatoebaTrain, ...wikisourceTrain]");
+  const externalUnion = runner.indexOf("const train = [...ownedCombinedTrainingDocuments, ...externalTrain, ...tatoebaTrain, ...wikisourceTrain, ...motTrain]");
   assert.ok(ownedGate >= 0, "el corpus base propio debe tener una puerta de cobertura independiente");
   assert.ok(ownedSupplementUnion > ownedGate, "los suplementos deben agregarse solo después de validar el corpus base");
   assert.ok(externalUnion > ownedSupplementUnion, "las fuentes externas no deben sustituir los documentos propios ni ocultar locales ausentes");
@@ -724,7 +724,7 @@ test("Wikisource and Tatoeba training use the independent Area 2 BPE MLP and Tra
   assert.match(runner, /prepareExternalTrainingRecords/u);
   assert.match(runner, /trainNeuralSubwordLanguageModel/u);
   assert.match(runner, /trainNeuralSubwordTransformer/u);
-  assert.match(runner, /samplesBySource\?\.\["wikimedia-wikisource"\]/u);
+  assert.match(runner, /\["wikimedia-wikisource", wikisourceTrain\]/u);
   assert.match(runner, /samplesBySource\?\.\[sourceId\]/u);
   assert.match(runner, /textQualityStatusByAdmittedDocument: wikisourceAdmission\.metadata\.textQualityStatusByAdmittedDocument/u);
   assert.match(runner, /excludedByTextQualityStatus: wikisourceAdmission\.metadata\.excludedByTextQualityStatus/u);

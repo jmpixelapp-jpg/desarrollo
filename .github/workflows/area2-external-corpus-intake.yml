@@ -55,13 +55,23 @@ jobs:
       - name: Verify source policy and Tatoeba import tests
         run: node --test 2/tests/external-training-source-policy.test.mjs 2/tests/external-training-corpus.test.mjs 2/tests/build-wikisource-neural-training-package.test.mjs 2/tests/run-wikisource-pinned-public-seed.test.mjs
 
-      - name: Download a fresh official CC0-only export and prepare train-only text
+      - name: Acquire fresh Tatoeba CC0 opportunistically (never block other sources)
+        id: tatoeba
+        continue-on-error: true
         env:
           AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT: ${{ runner.temp }}/area2-tatoeba-private
         run: |
           mkdir -p "$AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT"
           chmod 700 "$AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT"
-          npm run download:tatoeba-cc0-training --prefix 2 -- --dataset-version "$DATASET_VERSION" --skip-profile
+          if npm run download:tatoeba-cc0-training --prefix 2 -- --dataset-version "$DATASET_VERSION" --skip-profile &&
+             test -s "$AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT/tatoeba-cc0/$DATASET_VERSION/prepared-training.jsonl" &&
+             test -s "$AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT/tatoeba-cc0/$DATASET_VERSION/preparation-report.json"; then
+            printf '{"status":"prepared","reason":null}\\n' > "$RUNNER_TEMP/tatoeba-acquisition-status.json"
+          else
+            rm -rf "$AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT/tatoeba-cc0/$DATASET_VERSION"
+            printf '{"status":"unavailable","reason":"download-or-preparation-failed"}\\n' > "$RUNNER_TEMP/tatoeba-acquisition-status.json"
+            echo "Tatoeba CC0 unavailable; continuing with Wikisource if available and IndicCorpV2."
+          fi
 
       - name: Acquire and prepare Wikisource opportunistically (never block other sources)
         id: wikisource
@@ -90,8 +100,13 @@ jobs:
           DATA30_ENABLE_INDICCORP_V2_TRAINING: "1"
         run: |
           export COMPRENSION30_PRIVATE_ARTIFACT_DIR="$RUNNER_TEMP/area2-tatoeba-neural"
-          export COMPRENSION30_TATOEBA_PREPARED="$RUNNER_TEMP/area2-tatoeba-private/tatoeba-cc0/$DATASET_VERSION/prepared-training.jsonl"
-          export COMPRENSION30_TATOEBA_REPORT="$RUNNER_TEMP/area2-tatoeba-private/tatoeba-cc0/$DATASET_VERSION/preparation-report.json"
+          if test -s "$RUNNER_TEMP/area2-tatoeba-private/tatoeba-cc0/$DATASET_VERSION/prepared-training.jsonl" &&
+             test -s "$RUNNER_TEMP/area2-tatoeba-private/tatoeba-cc0/$DATASET_VERSION/preparation-report.json"; then
+            export COMPRENSION30_TATOEBA_PREPARED="$RUNNER_TEMP/area2-tatoeba-private/tatoeba-cc0/$DATASET_VERSION/prepared-training.jsonl"
+            export COMPRENSION30_TATOEBA_REPORT="$RUNNER_TEMP/area2-tatoeba-private/tatoeba-cc0/$DATASET_VERSION/preparation-report.json"
+          else
+            unset COMPRENSION30_TATOEBA_PREPARED COMPRENSION30_TATOEBA_REPORT
+          fi
           if test -s "$RUNNER_TEMP/wikisource-neural-package.jsonl"; then
             export COMPRENSION30_EXTERNAL_PACKAGE="$RUNNER_TEMP/wikisource-neural-package.jsonl"
           else
@@ -108,11 +123,18 @@ jobs:
           import { readFile } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.REPORT, "utf8"));
           const sourceSamples = report.trainingSamplesBySource ?? {};
-          if (report.tatoebaTrainingDocuments <= 0 ||
-              report.tatoebaLanguageCount < 1 ||
-              sourceSamples["tatoeba-cc0"] <= 0 ||
-              !report.trainOnlyExternalSources.includes("tatoeba-cc0")) {
-            throw new Error("Tatoeba documents were prepared but not consumed by the autoregressive neural optimizer.");
+          const tatoebaStatus = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/tatoeba-acquisition-status.json", "utf8"));
+          if (tatoebaStatus.status === "prepared") {
+            if (report.tatoebaTrainingDocuments <= 0 ||
+                report.tatoebaLanguageCount < 1 ||
+                sourceSamples["tatoeba-cc0"] <= 0 ||
+                !report.trainOnlyExternalSources.includes("tatoeba-cc0")) {
+              throw new Error("Tatoeba documents were prepared but not consumed by the autoregressive neural optimizer.");
+            }
+          } else if (report.tatoebaTrainingDocuments > 0 ||
+                     sourceSamples["tatoeba-cc0"] > 0 ||
+                     report.trainOnlyExternalSources.includes("tatoeba-cc0")) {
+            throw new Error("Tatoeba is marked unavailable but appears in the actual neural training receipt.");
           }
           const wikisourceStatus = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/wikisource-acquisition-status.json", "utf8"));
           if (wikisourceStatus.status === "prepared") {
@@ -143,9 +165,10 @@ jobs:
             status: report.status,
             modelVersion: report.modelVersion,
             trainingDocuments: report.trainingDocuments,
+            tatoebaAcquisition: tatoebaStatus,
             tatoebaDocuments: report.tatoebaTrainingDocuments,
             tatoebaLanguages: report.tatoebaLanguageCount,
-            tatoebaOptimizerSamples: sourceSamples["tatoeba-cc0"],
+            tatoebaOptimizerSamples: sourceSamples["tatoeba-cc0"] ?? 0,
             wikisourceAcquisition: wikisourceStatus,
             wikisourceOptimizerSamples: sourceSamples["wikimedia-wikisource"] ?? 0,
             indicDocuments: report.indicTrainingDocuments,
@@ -167,6 +190,7 @@ jobs:
             ${{ runner.temp }}/area2-tatoeba-neural/data30-best-bpe-neural-model.json
             ${{ runner.temp }}/area2-tatoeba-neural/comprension30-neural-char-lm.json
             ${{ runner.temp }}/area2-tatoeba-neural/comprension30-neural-char-lm-report.json
+            ${{ runner.temp }}/tatoeba-acquisition-status.json
             ${{ runner.temp }}/wikisource-acquisition-status.json
             ${{ runner.temp }}/wikisource-report.json
           if-no-files-found: error

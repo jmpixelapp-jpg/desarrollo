@@ -583,6 +583,14 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
       return counts;
     }, new Map())].sort((left, right) => left[0].localeCompare(right[0]))
   );
+  const tokenizerTrainingDocumentsByLocaleAndSourceFamily = Object.fromEntries(
+    [...tokenizerTrainingDocuments.reduce((counts, row) => {
+      const family = getNeuralCharacterSourceFamily(row.sourceId ?? "unspecified");
+      const key = row.language + "/" + row.variant + "|" + family;
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+      return counts;
+    }, new Map())].sort((left, right) => left[0].localeCompare(right[0]))
+  );
 
   const tokenizer = trainMultilingualSubwordTokenizer(tokenizerTrainingDocuments, {
     maxVocabulary: 768, maxMergeOperations: 128, minPairFrequency: 2,
@@ -775,6 +783,7 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
       documentsByLanguage: tokenizerTrainingDocumentsByLanguage,
       documentsByVariant: tokenizerTrainingDocumentsByVariant,
       documentsBySourceFamily: tokenizerTrainingDocumentsBySourceFamily,
+      documentsByLocaleAndSourceFamily: tokenizerTrainingDocumentsByLocaleAndSourceFamily,
       coverage: tokenizerTrainingCoverage,
       sampleSelection: "balanced-round-robin-by-base-language-exact-variant-and-source-family"
     },

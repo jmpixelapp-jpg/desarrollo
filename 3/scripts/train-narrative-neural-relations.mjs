@@ -155,10 +155,20 @@ export async function trainNarrativeRelationsFromPrivatePackage({
   assertMatchingClasses(training, evaluation, "test");
   const output = await preparePrivateNarrativeArtifactDirectory(outputDirectory, root);
   const engine = NarrativeNeuralRelationPairEngine.train(training, config);
-  const calibrationMetrics = engine.evaluate(calibration, "calibration");
-  const evaluationMetrics = engine.evaluate(evaluation, "evaluation");
-  const calibrationByLanguageVariant = engine.evaluateByLanguageVariant(calibration, "calibration");
-  const evaluationByLanguageVariant = engine.evaluateByLanguageVariant(evaluation, "evaluation");
+  const checkpointPath = resolve(output, "comprension30-relation-pair-checkpoint.json");
+  const reportPath = resolve(output, "comprension30-relation-pair-report.json");
+  const artifact = engine.exportArtifact();
+  await writeFile(checkpointPath, JSON.stringify(artifact), { mode: 0o600, flag: "wx" });
+  await chmod(checkpointPath, 0o600);
+  // Exercise the exact private checkpoint bytes that a later inference process will load.
+  const checkpointBytes = await readFile(checkpointPath);
+  const restoredEngine = NarrativeNeuralRelationPairEngine.fromArtifact(
+    JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(checkpointBytes))
+  );
+  const calibrationMetrics = restoredEngine.evaluate(calibration, "calibration");
+  const evaluationMetrics = restoredEngine.evaluate(evaluation, "evaluation");
+  const calibrationByLanguageVariant = restoredEngine.evaluateByLanguageVariant(calibration, "calibration");
+  const evaluationByLanguageVariant = restoredEngine.evaluateByLanguageVariant(evaluation, "evaluation");
   const evaluationWorkSupportByLanguageVariant = classWorkSupport(
     evaluation, row => row.language + "/" + row.variant
   );
@@ -168,7 +178,7 @@ export async function trainNarrativeRelationsFromPrivatePackage({
   });
   const report = {
     schemaVersion: "1.0.0",
-    modelVersion: engine.exportArtifact().version,
+    modelVersion: artifact.version,
     inputSha256: createHash("sha256").update(bytes).digest("hex"),
     examples: rows.length,
     examplesBySplit: {
@@ -196,11 +206,7 @@ export async function trainNarrativeRelationsFromPrivatePackage({
       "La competencia 30/97 exige soporte y evaluación independiente en cada par idioma/variante."
     ]
   };
-  const checkpointPath = resolve(output, "comprension30-relation-pair-checkpoint.json");
-  const reportPath = resolve(output, "comprension30-relation-pair-report.json");
-  await writeFile(checkpointPath, JSON.stringify(engine.exportArtifact()), { mode: 0o600, flag: "wx" });
   await writeFile(reportPath, JSON.stringify(report, null, 2), { mode: 0o600, flag: "wx" });
-  await chmod(checkpointPath, 0o600);
   await chmod(reportPath, 0o600);
   return Object.freeze({
     status: gate.passed ? "trained-quality-gate-passed" : "trained-quality-gate-failed",

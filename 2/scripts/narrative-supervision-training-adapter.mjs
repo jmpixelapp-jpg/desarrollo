@@ -6,6 +6,7 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { createHash } from "node:crypto";
+import { buildNarrativeMemory } from "./narrative-evidence-memory.mjs";
 
 const SOURCE_ID = "AREA2-DATA30-NARRATIVE-SUPERVISION";
 const SOURCE_VERSION = "controlled-pilot-1.0.0";
@@ -54,6 +55,7 @@ export function adaptNarrativeSupervisionRecords(records) {
   const paragraphIds = uniqueIds(story.paragraphs, "paragraphs for " + story.storyId, { requireText: true });
   const eventIds = uniqueIds(story.events, "events for " + story.storyId);
   const questionIds = uniqueIds(story.questions, "questions for " + story.storyId);
+  const memory = buildNarrativeMemory(story);
   const paragraphs = new Map(story.paragraphs.map(row => [row.id, row.text]));
   const eventOrders = new Set();
   for (const event of story.events) {
@@ -111,7 +113,10 @@ export function adaptNarrativeSupervisionRecords(records) {
      answerability: q.answerability, epistemicStatus: q.epistemicStatus,
      evidenceParagraphIds: [...q.evidenceParagraphIds], requiredEventIds: [...q.requiredEventIds],
      humanGold: false, contentClass: "controlled-synthetic",
-     storySha256: sha256(story.narrative)
+     storySha256: sha256(story.narrative),
+     memoryFormat: memory.format,
+     memoryEventIds: [...memory.indexes.eventIds],
+     memoryActorIndex: structuredClone(memory.indexes.actors)
     }
    });
   }

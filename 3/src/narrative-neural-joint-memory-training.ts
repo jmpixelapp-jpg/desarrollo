@@ -81,10 +81,21 @@ function nll(rows:readonly {probability:number;answer:boolean}[]):number{
   return rows.reduce((sum,row)=>sum-(row.answer?Math.log(Math.max(row.probability,1e-12)):
     Math.log(Math.max(1-row.probability,1e-12))),0)/rows.length;
 }
-function selectCalibrationThreshold(rows:readonly {probability:number;answer:boolean}[]):number{
+/**
+ * Select a query-level no-answer threshold using calibration balanced accuracy.
+ * Balanced accuracy is invariant to class-prior changes between calibration and
+ * test; ties prefer evidence recall, then positive F2, then the threshold nearest
+ * 0.5. Test labels are never consulted.
+ */
+export function selectNarrativeNeuralMemoryThreshold(
+  rows:readonly {probability:number;answer:boolean}[]
+):number{
+  invariant(Array.isArray(rows)&&rows.every(row=>row&&typeof row.answer==="boolean"&&
+    Number.isFinite(row.probability)&&row.probability>=0&&row.probability<=1),
+    "Las filas de calibración de memoria deben contener probabilidades válidas y respuestas booleanas.");
   if(rows.length===0||!rows.some(x=>x.answer)||!rows.some(x=>!x.answer))return 0.5;
   const thresholds=[...new Set([0,0.5,1,...rows.map(x=>x.probability)])].sort((a,b)=>a-b);
-  let best=0.5,bestScore=-1;
+  let best=0.5,bestBalancedAccuracy=-1,bestRecall=-1,bestPositiveF2=-1;
   for(const threshold of thresholds){
     let tp=0,fp=0,tn=0,fn=0;
     for(const row of rows){
@@ -95,14 +106,19 @@ function selectCalibrationThreshold(rows:readonly {probability:number;answer:boo
       else tn++;
     }
     const precision=tp+fp?tp/(tp+fp):0,recall=tp+fn?tp/(tp+fn):0;
-    const negativePrecision=tn+fn?tn/(tn+fn):0,negativeRecall=tn+fp?tn/(tn+fp):0;
+    const negativeRecall=tn+fp?tn/(tn+fp):0;
+    const balancedAccuracy=(recall+negativeRecall)/2;
     const betaSquared=4;
-    const positiveF2=betaSquared*precision+recall?(1+betaSquared)*precision*recall/(betaSquared*precision+recall):0;
-    const negativeF1=negativePrecision+negativeRecall?2*negativePrecision*negativeRecall/(negativePrecision+negativeRecall):0;
-    // Evidence recall is more costly to miss than an extra candidate review.
-    const score=(positiveF2+negativeF1)/2;
-    if(score>bestScore+1e-12||(Math.abs(score-bestScore)<=1e-12&&Math.abs(threshold-0.5)<Math.abs(best-0.5))){
-      best=threshold;bestScore=score;
+    const positiveF2=betaSquared*precision+recall
+      ?(1+betaSquared)*precision*recall/(betaSquared*precision+recall):0;
+    const tied=Math.abs(balancedAccuracy-bestBalancedAccuracy)<=1e-12;
+    const recallTied=Math.abs(recall-bestRecall)<=1e-12;
+    const f2Tied=Math.abs(positiveF2-bestPositiveF2)<=1e-12;
+    if(balancedAccuracy>bestBalancedAccuracy+1e-12||
+      (tied&&recall>bestRecall+1e-12)||
+      (tied&&recallTied&&positiveF2>bestPositiveF2+1e-12)||
+      (tied&&recallTied&&f2Tied&&Math.abs(threshold-0.5)<Math.abs(best-0.5))){
+      best=threshold;bestBalancedAccuracy=balancedAccuracy;bestRecall=recall;bestPositiveF2=positiveF2;
     }
   }
   return best;
@@ -230,8 +246,8 @@ export function trainNarrativeNeuralJointMemory(
   });
   // No-answer is a query-level decision: calibrate on each query's best candidate,
   // not on individual candidate pairs, otherwise two-candidate queries skew recall.
-  const finalNoAnswerThreshold=selectCalibrationThreshold(calibrationQueryRows);
-  const baselineNoAnswerThreshold=selectCalibrationThreshold(baselineCalibrationQueryRows);
+  const finalNoAnswerThreshold=selectNarrativeNeuralMemoryThreshold(calibrationQueryRows);
+  const baselineNoAnswerThreshold=selectNarrativeNeuralMemoryThreshold(baselineCalibrationQueryRows);
   const retrievalArtifact:NarrativeNeuralJointMemoryArtifact=Object.freeze({
     format:"comprension30-joint-narrative-memory",encoderModelVersion:encoder.encoderModelVersion,
     weights:Object.freeze([...trained.retrievalHead.weights]),bias:trained.retrievalHead.bias,
@@ -291,6 +307,13 @@ export function trainNarrativeNeuralJointMemory(
   // selected the thresholds and must never be presented as independent gold.
   const finalCalibrationMetrics=evaluateQueries(encoder,true,finalNoAnswerThreshold,calibration);
   const baselineCalibrationMetrics=evaluateQueries(baseEncoder,false,baselineNoAnswerThreshold,calibration);
+  const thresholdSelection=Object.freeze({
+    method:"query-level-balanced-accuracy; positive-recall then positive-F2 tie-break",
+    split:"calibration",testUsedForSelection:false,threshold:finalNoAnswerThreshold,
+    balancedAccuracy:finalCalibrationMetrics.balancedAccuracy,
+    answerableRecall:finalCalibrationMetrics.answerableRecall,
+    noAnswerRecall:finalCalibrationMetrics.noAnswerRecall
+  });
   const report=Object.freeze({
     status:"joint-retrieval-to-encoder-bptt-completed",goldEvaluation:false,productionEligible:false,
     labelQuality,
@@ -304,7 +327,7 @@ export function trainNarrativeNeuralJointMemory(
       gradientClippedSteps:trained.report.gradientClippedSteps,meanGradientNorm:trained.report.meanGradientNorm,
       maximumGradientNorm:trained.report.maximumGradientNorm}),
     baselineNoAnswerThreshold,finalNoAnswerThreshold:retrievalArtifact.noAnswerThreshold,
-    calibrationThresholdFit:true,calibrationMetricsAreInSample:true,
+    thresholdSelection,calibrationThresholdFit:true,calibrationMetricsAreInSample:true,
     baselineCalibration:Object.freeze({queries:calibration.length,...baselineCalibrationMetrics,labelQuality,goldEvaluation:false}),
     calibration:Object.freeze({queries:calibration.length,...finalCalibrationMetrics,labelQuality,goldEvaluation:false}),
     baselineTest:Object.freeze({queries:test.length,negativeLogLikelihood:baselineLoss,...baselineQueryMetrics,labelQuality,goldEvaluation:false}),

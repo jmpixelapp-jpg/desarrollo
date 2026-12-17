@@ -16,7 +16,7 @@ import { prepareIndicCorpV2TrainingCorpus } from "./prepare-indiccorp-v2-trainin
 import { assertArea2ExternalDatasetAllowed } from "./external-training-source-policy.mjs";
 import { prepareExternalTrainingRecords } from "./prepare-external-training-corpus.mjs";
 import { admitNativeWikisourceTrainingRecords } from "./wikisource-native-training-intake.mjs";
-import { trainMultilingualSubwordTokenizer } from "./multilingual-subword-tokenizer.mjs";
+import { selectBalancedTokenizerDocuments, trainMultilingualSubwordTokenizer } from "./multilingual-subword-tokenizer.mjs";
 import {
   encodeNeuralSubwordDocuments,
   trainNeuralSubwordLanguageModel, evaluateNeuralSubwordLanguageModel,
@@ -559,8 +559,13 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
   invariant(new Set(train.map(row => row.documentId)).size === train.length,
     "hay identificadores de documento duplicados entre fuentes.");
   const trainingInputCoverage = assertData30NativeTrainingInputCoverage(train, targets);
+  const maxTokenizerDocumentsPerLanguage = 48;
+  const tokenizerTrainingDocuments = selectBalancedTokenizerDocuments(train, {
+    maxPerLanguage: maxTokenizerDocumentsPerLanguage
+  });
+  const tokenizerTrainingCoverage = assertData30NativeTrainingInputCoverage(tokenizerTrainingDocuments, targets);
 
-  const tokenizer = trainMultilingualSubwordTokenizer(train, {
+  const tokenizer = trainMultilingualSubwordTokenizer(tokenizerTrainingDocuments, {
     maxVocabulary: 768, maxMergeOperations: 128, minPairFrequency: 2,
     ...(trainingOptions.tokenizer ?? {})
   });
@@ -569,8 +574,9 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
   // the same documents for each optimizer/evaluation pass.
   const encodedTrain = encodeNeuralSubwordDocuments(tokenizer, train);
   const encodedOwnedTest = encodeNeuralSubwordDocuments(tokenizer, ownedTest);
-  invariant(tokenizer.training.observedLanguages.length === 30,
-    "el tokenizador no observó los 30 idiomas base.");
+  invariant(tokenizer.training.observedLanguages.length === 30 &&
+    tokenizer.training.observedVariants.length === targets.targets.length,
+  "el tokenizador no observó los 30 idiomas base y los 97 tags exactos.");
   const common = {
     embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 2,
     maxSamples: 2400, perDocumentLimit: 20, perLocaleSampleLimit: 48,
@@ -744,6 +750,12 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     combinedTrainingInputDocuments: train.length,
     ownedTrainingInputCoverage,
     trainingInputCoverage,
+    tokenizerTraining: {
+      documents: tokenizerTrainingDocuments.length,
+      maxDocumentsPerLanguage: maxTokenizerDocumentsPerLanguage,
+      coverage: tokenizerTrainingCoverage,
+      sampleSelection: "balanced-round-robin-by-base-language-exact-variant-and-source-family"
+    },
     optimizerConsumption: {
       mlp: { samples: mlp.training.samples, samplesBySource: mlp.training.samplesBySource,
         samplesBySourceFamily: mlp.training.samplesBySourceFamily,

@@ -278,6 +278,8 @@ test("query-wise memory ranking trains explicit no-answer groups and selects los
   assert.equal(result.report.querywiseRanking.selectionObjective,
     "one-standard-error-calibration-balanced-accuracy-prefers-simpler-encoder-v1");
   const selection=result.report.querywiseRanking.selectionDiagnostics;
+  assert.equal(selection.standardErrorMethod,
+    "plug-in-binomial-balanced-accuracy;threshold-fit-uncertainty-not-included");
   assert.ok(Number.isFinite(selection.bestCandidateStandardError));
   assert.ok(selection.selectedCandidateWithinOneStandardError);
   assert.ok(selection.eligibleCandidateCount>=1);

@@ -55,10 +55,9 @@ function tokens(value: string): string[] {
   const result: string[] = [];
   for (const raw of value.match(/[\p{L}\p{N}]+/gu) ?? []) {
     const token = normalizeToken(raw);
-    if (Array.from(token).length > 1 && !stopWords.has(token)) result.push(token);
-    else if (/\p{Script=Han}|\p{Script=Hiragana}|\p{Script=Katakana}|\p{Script=Hangul}/u.test(token)) {
+    if (/\p{Script=Han}|\p{Script=Hiragana}|\p{Script=Katakana}|\p{Script=Hangul}/u.test(token)) {
       result.push(...Array.from(token));
-    }
+    } else if (Array.from(token).length > 1 && !stopWords.has(token)) result.push(token);
   }
   return result;
 }
@@ -175,7 +174,6 @@ export function evaluateNarrativeEvidenceRetrieval(
       const hitsAt = (k: number) => {
         const found = result.candidates.slice(0, k);
         const hits = evidence.filter(item => found.some(candidate => overlaps(candidate, item)));
-        for (const hit of hits) interpretationHits[hit.interpretation] += 0;
         return hits.length / evidence.length;
       };
       let firstRank = 0;

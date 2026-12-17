@@ -996,7 +996,7 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
       documents: wikisourceAdmission.metadata.admittedDocuments,
       license: wikisourceAdmission.metadata.licensePolicy,
       release: wikisourceAdmission.metadata.datasetVersion
-    }] : [])
+    }] : []),
     ...(motTrainingReport ? [{
       sourceId: "multilingual-open-text-mot", documents: motTrainingReport.admittedDocuments,
       license: "CC-BY-4.0", release: "v1.11"

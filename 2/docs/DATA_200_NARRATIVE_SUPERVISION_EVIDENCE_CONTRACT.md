@@ -22,7 +22,7 @@ Definir una unidad versionada de supervisión narrativa que agrupa capítulos de
 - insufficient: respuesta esperada nula y ninguna evidencia afirmativa adjunta.
 - contradictory: respuesta esperada descriptiva y al menos dos evidencias.
 
-La validación comprueba estructura, integridad de offsets, pertenencia documental, revisiones y trazabilidad declarada. **No demuestra que el revisor haya interpretado correctamente la historia ni que la respuesta sea semánticamente cierta.** Se requiere auditoría de anotación y evaluación independiente.
+La función `evaluateNarrativeSupervisionPredictions` recibe exclusivamente registros `test` y exige exactamente una predicción por pregunta. Reporta acierto de tipo de objetivo (respuesta/abstención/contradicción/continuación), coincidencia textual estricta, cobertura de citas y porcentaje de citas que coinciden con spans gold. Desglosa los resultados por idioma, variante y tarea. Una abstención incorrecta en pregunta respondible cuenta como fallo textual; las preguntas insuficientes no entran en el denominador textual. La validación comprueba estructura, integridad de offsets, pertenencia documental, revisiones y trazabilidad declarada. **No demuestra que el revisor haya interpretado correctamente la historia ni que la respuesta sea semánticamente cierta.** Se requiere auditoría de anotación y evaluación independiente.
 
 ## Integración y límites
 

@@ -29,6 +29,7 @@
 - [DATA-195 — cuarentena por registro en MOT v1.11 sin perder artículos válidos](docs/DATA_195_MOT_RECORD_LEVEL_QUARANTINE.md)
 - [DATA-196 — consumo de MOT v1.11 en los optimizadores BPE nativos](docs/DATA_196_MOT_V111_NATIVE_BPE_TRAINING.md)
 - [Corrección MOT — deduplicación con ámbito de idioma base](docs/DATA_196_MOT_V111_NATIVE_BPE_TRAINING.md#deduplicación-con-ámbito-de-idioma-base-17-12-2026)
+- [DATA-200 — contrato de supervisión narrativa con evidencia multi-documento](docs/DATA_200_NARRATIVE_SUPERVISION_EVIDENCE_CONTRACT.md)
 - [DATA-183 — inspección Parquet y adquisición por rangos acotados de PleIAs](docs/DATA_183_PLEIAS_COMMON_CORPUS_SOURCE_SPECIFIC_INTAKE.md)
 - [DATA-57: cinco géneros base y cuatro regionales](docs/DATA_57_FOUR_GENRES_ALL_97_TAGS.md)
 - [DATA-58: narración extendida en 30 idiomas](docs/DATA_58_LONG_FORM_WRITINGS_30_LANGUAGES.md)

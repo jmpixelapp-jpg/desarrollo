@@ -54,6 +54,9 @@ test("MOT native intake verifies nine pinned base languages and keeps external d
     row.sourceVersion === "v1.11" && row.sourceLicense === "CC-BY-4.0" &&
     row.variant === row.language &&
     row.sourceAttribution === MOT_TEST_ATTRIBUTION &&
+    row.sourceTitle === "Fixture article" &&
+    Array.isArray(row.sourceAuthors) &&
+    row.sourcePublishedAt === null &&
     /^https:\/\//u.test(row.sourceUrl) &&
     /^[a-f0-9]{64}$/u.test(row.sourceArchiveSha256)));
 });

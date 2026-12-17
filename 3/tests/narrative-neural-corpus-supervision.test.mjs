@@ -72,7 +72,7 @@ test("recognizes non-Latin narrative cues without ASCII word-boundary failures",
   assert.equal(hasNarrativeWeakSignal("event", "她打开门，发现一封信。"), true);
   assert.equal(hasNarrativeWeakSignal("temporal", "昨天她回来了。"), true);
   assert.equal(hasNarrativeWeakSignal("causal", "因为下雨，所以他们留下。"), true);
-  assert.equal(hasNarrativeWeakSignal("coherence", "然而，他没有离开。"), true);
+  assert.equal(hasNarrativeWeakSignal("coherence", "门已经锁上了，然而，他没有离开。"), true);
   assert.equal(hasNarrativeWeakSignal("reference", "هو عاد إلى البيت."), true);
   assert.equal(hasNarrativeWeakSignal("memory", "هو تذكر الرسالة."), true);
 });
@@ -85,7 +85,7 @@ test("recognizes memory, causal and coherence cues in the exact Wikisource train
   for (const text of ["Protože pršelo, zůstali doma.", "Оскільки почався дощ, вони залишилися.", "যেহেতু বৃষ্টি হচ্ছিল, তারা রইল।", "बारिश हुई, इसलिए वे रुके।", "மழை பெய்ததால் அவர்கள் தங்கினர்.", "Επειδή έβρεχε, έμειναν.", "Vì trời mưa nên họ ở lại."]) {
     assert.equal(hasNarrativeWeakSignal("causal", text), true, text);
   }
-  for (const text of ["Nicméně pokračovali.", "Однак вони продовжили.", "তবে তারা এগিয়ে গেল।", "हालाँकि वे आगे बढ़े।", "இருப்பினும் அவர்கள் தொடர்ந்தனர்.", "Ωστόσο συνέχισαν.", "Tuy nhiên, họ vẫn tiếp tục."]) {
+  for (const text of ["Cesta byla zablokovaná; nicméně pokračovali.", "Дорога була закрита, однак вони продовжили.", "রাস্তা বন্ধ ছিল, তবে তারা এগিয়ে গেল।", "रास्ता बंद था, हालाँकि वे आगे बढ़े।", "வழி மூடப்பட்டிருந்தது; இருப்பினும் அவர்கள் தொடர்ந்தனர்.", "Ο δρόμος έκλεισε· ωστόσο συνέχισαν.", "Đường bị chặn, tuy nhiên họ vẫn tiếp tục."]) {
     assert.equal(hasNarrativeWeakSignal("coherence", text), true, text);
   }
 });
@@ -147,13 +147,13 @@ test("expands positive memory, causal and coherence cues across major language f
   assert.equal(hasNarrativeWeakSignal("memory", "Él evocó el recuerdo de su infancia."), true);
   assert.equal(hasNarrativeWeakSignal("memory", "Она вспомнила письмо и свои воспоминания."), true);
   assert.equal(hasNarrativeWeakSignal("causal", "The storm caused the bridge to collapse, resulting in a delay."), true);
-  assert.equal(hasNarrativeWeakSignal("causal", "Como consequência, a viagem foi cancelada."), true);
-  assert.equal(hasNarrativeWeakSignal("causal", "Por esta razón, decidió regresar."), true);
-  assert.equal(hasNarrativeWeakSignal("causal", "В результате они изменили план."), true);
-  assert.equal(hasNarrativeWeakSignal("coherence", "Nevertheless, they continued; afterwards, the road became quiet."), true);
-  assert.equal(hasNarrativeWeakSignal("coherence", "Aun así, siguieron adelante; más tarde regresaron."), true);
-  assert.equal(hasNarrativeWeakSignal("coherence", "No obstante, continuaron; posteriormente volvieron."), true);
-  assert.equal(hasNarrativeWeakSignal("coherence", "Тем не менее, они продолжили; впоследствии вернулись."), true);
+  assert.equal(hasNarrativeWeakSignal("causal", "A ponte caiu; como consequência, a viagem foi cancelada."), true);
+  assert.equal(hasNarrativeWeakSignal("causal", "El puente se derrumbó; por esta razón, decidió regresar."), true);
+  assert.equal(hasNarrativeWeakSignal("causal", "Мост рухнул; в результате они изменили план."), true);
+  assert.equal(hasNarrativeWeakSignal("coherence", "The road was blocked; nevertheless, they continued; afterwards, it became quiet."), true);
+  assert.equal(hasNarrativeWeakSignal("coherence", "El puente estaba cerrado; aun así, siguieron adelante; más tarde regresaron."), true);
+  assert.equal(hasNarrativeWeakSignal("coherence", "La puerta estaba cerrada; no obstante, continuaron; posteriormente volvieron."), true);
+  assert.equal(hasNarrativeWeakSignal("coherence", "Дорога была закрыта; тем не менее, они продолжили; впоследствии вернулись."), true);
 });
 
 
@@ -213,4 +213,15 @@ test("calibrates available sparse memory positives without consuming the five tr
   const countMemory=rows=>rows.filter(x=>hasNarrativeWeakSignal("memory",x.text)).length;
   assert.equal(countMemory(calibration),3);
   assert.equal(countMemory(training),5);
+});
+
+test("requires two-sided clause evidence for causal and coherence supervision", () => {
+  assert.equal(hasNarrativeWeakSignal("causal", "Because it rained, they stayed home."), true);
+  assert.equal(hasNarrativeWeakSignal("causal", "They stayed home because it rained."), true);
+  assert.equal(hasNarrativeWeakSignal("causal", "Vì trời mưa nên họ ở lại."), true);
+  assert.equal(hasNarrativeWeakSignal("causal", "As a result, they returned."), false);
+  assert.equal(hasNarrativeWeakSignal("causal", "Por esta razón, regresó."), false);
+  assert.equal(hasNarrativeWeakSignal("coherence", "However, she continued."), false);
+  assert.equal(hasNarrativeWeakSignal("coherence", "The bridge was closed; however, she continued."), true);
+  assert.equal(hasNarrativeWeakSignal("coherence", "The bridge was closed. Nevertheless, she continued."), true);
 });

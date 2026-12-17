@@ -67,7 +67,8 @@ test("ranked BPE adjacency heap is byte-for-byte equivalent to sequential merge 
   const repeatedAlphabet = Array.from({ length: 120 }, (_, index) =>
     String.fromCodePoint(0x0100 + index)).join("");
   const documents = [
-    { text: repeatedAlphabet.repeat(2), language: "en", variant: "en" }
+    { text: repeatedAlphabet.repeat(2), language: "en", variant: "en" },
+    { text: "a".repeat(200), language: "en", variant: "en" }
   ];
   const tokenizer = trainMultilingualSubwordTokenizer(documents, {
     maxVocabulary: 1024, maxMergeOperations: 140, minPairFrequency: 2
@@ -75,6 +76,7 @@ test("ranked BPE adjacency heap is byte-for-byte equivalent to sequential merge 
   assert.ok(tokenizer.training.mergeOperations > 100);
   const probes = [
     ...documents.map(item => item.text),
+    "a".repeat(199),
     documents[0].text + documents[1].text,
     "A letter from São Paulo — 2026! 🧪🧬",
     "中文、日本語、한국어, தமிழ், हिन्दी, বাংলা, اردو",

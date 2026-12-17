@@ -201,3 +201,31 @@ test("rejects missing or invalid task metrics instead of silently reducing the m
   delete missingPositive.byTask.causal.byLabel["signal-present"];
   assert.throws(() => scoreNarrativeNeuralCalibration(missingPositive), /causal/u);
 });
+
+
+test("prefers accepted calibration cells with stronger minority-class support over fragile tiny cells", () => {
+  const cell = (support, precision, negativeRecall = 0.8) => {
+    const truePositive = Math.round(support * precision);
+    const negativeTruePositive = Math.round(support * negativeRecall);
+    return {
+      examples: support * 2,
+      accuracy: (truePositive + negativeTruePositive) / (support * 2),
+      balancedAccuracy: (precision + negativeRecall) / 2,
+      byLabel: {
+        "signal-present": { support, predicted: support, truePositive },
+        "signal-absent": { support, predicted: support, truePositive: negativeTruePositive }
+      }
+    };
+  };
+  const fragile = metrics(Array(8).fill(0.7));
+  fragile.byTaskLanguageVariant = { "character/en/en-US": cell(1, 1) };
+  const supported = metrics(Array(8).fill(0.7));
+  supported.byTaskLanguageVariant = { "character/en/en-US": cell(8, 1) };
+  const fragileScore = scoreNarrativeNeuralCalibration(fragile);
+  const supportedScore = scoreNarrativeNeuralCalibration(supported);
+  assert.equal(fragileScore.languageVariantAcceptancePassCount, 1);
+  assert.equal(supportedScore.languageVariantAcceptancePassCount, 1);
+  assert.equal(fragileScore.languageVariantAcceptanceSupport, 1);
+  assert.equal(supportedScore.languageVariantAcceptanceSupport, 8);
+  assert.ok(compareNarrativeNeuralCalibrationScores(supportedScore, fragileScore) > 0);
+});

@@ -42,7 +42,7 @@ import {
   isTatoebaFreshRetrievalDate
 } from "./external-training-source-policy.mjs";
 import { admitOwnedOriginalSupplement } from "./owned-original-supplement-intake.mjs";
-import { trainMultilingualSubwordTokenizer, encodeMultilingualSubwordText, decodeMultilingualSubwordTokens, selectBalancedTokenizerDocuments } from "./multilingual-subword-tokenizer.mjs";
+import { trainMultilingualSubwordTokenizer, encodeMultilingualSubwordText, decodeMultilingualSubwordTokens, selectBalancedTokenizerDocuments, filterWellFormedUnicodeDocuments } from "./multilingual-subword-tokenizer.mjs";
 import { summarizeTokenizerLocaleCoverage } from "./tokenizer-locale-coverage.mjs";
 import {
   trainNeuralCharacterLanguageModel,
@@ -864,8 +864,12 @@ const nativeBpeTrainingConfig = resolveData30NativeTrainingConfig({
   transformerLearningRate: 0.015
 });
 
-// Train the tokenizer only on train partitions and use the fingerprinted per-language budget.
-const tokenizerTrainingDocuments = selectBalancedTokenizerDocuments(trainingDocuments, {
+// UTF-8 cannot represent lone UTF-16 surrogates. Keep those malformed source
+// records out of BPE fitting and optimization instead of letting byte fallback
+// silently replace them and abort an otherwise valid multilingual run.
+const bpeUnicodeIntegrity = filterWellFormedUnicodeDocuments(trainingDocuments);
+const bpeWellFormedTrainingDocuments = bpeUnicodeIntegrity.documents;
+const tokenizerTrainingDocuments = selectBalancedTokenizerDocuments(bpeWellFormedTrainingDocuments, {
   maxPerLanguage: nativeBpeTrainingConfig.dataSelection.tokenizerDocumentsPerLanguage
 });
 const summarizeTokenizerFamilyCoverage = documents => {
@@ -879,7 +883,7 @@ const summarizeTokenizerFamilyCoverage = documents => {
   return Object.fromEntries([...byLanguage].sort(([a], [b]) => a.localeCompare(b)).map(([language, counts]) =>
     [language, Object.fromEntries([...counts].sort(([a], [b]) => a.localeCompare(b)))]));
 };
-const tokenizerAvailableFamilyCoverage = summarizeTokenizerFamilyCoverage(trainingDocuments);
+const tokenizerAvailableFamilyCoverage = summarizeTokenizerFamilyCoverage(bpeWellFormedTrainingDocuments);
 const tokenizerSelectedFamilyCoverage = summarizeTokenizerFamilyCoverage(tokenizerTrainingDocuments);
 
 // A 30-language evaluation is not proof that the tokenizer actually saw all
@@ -947,10 +951,10 @@ const tokenizerHeldOutByVariant = evaluateTokenizerGroups(subwordTokenizer, held
 const subwordTrainingDocumentCapPerLanguage =
   nativeBpeTrainingConfig.dataSelection.subwordTrainingDocumentCapPerLanguage;
 const subwordTrainingDocuments = subwordTrainingDocumentCapPerLanguage > 0
-  ? selectBalancedTokenizerDocuments(trainingDocuments, {
+  ? selectBalancedTokenizerDocuments(bpeWellFormedTrainingDocuments, {
       maxPerLanguage: subwordTrainingDocumentCapPerLanguage
     })
-  : trainingDocuments;
+  : bpeWellFormedTrainingDocuments;
 const motTargetLanguages = ["bn", "el", "fa", "ko", "pt", "th", "ur", "vi", "zh"];
 const countMotDocumentsByLanguage = documents => Object.fromEntries(motTargetLanguages.map(language => [
   language, documents.filter(item =>
@@ -1947,6 +1951,15 @@ const report = {
     ]
   },
   trainingSourceCoverage,
+  bpeUnicodeIntegrity: {
+    examinedDocuments: bpeUnicodeIntegrity.examinedDocuments,
+    acceptedDocuments: bpeUnicodeIntegrity.acceptedDocuments,
+    excludedDocuments: bpeUnicodeIntegrity.excludedDocuments,
+    excludedByLanguage: bpeUnicodeIntegrity.excludedByLanguage,
+    excludedByVariant: bpeUnicodeIntegrity.excludedByVariant,
+    excludedBySource: bpeUnicodeIntegrity.excludedBySource,
+    policy: "quarantine-ill-formed-utf16-before-bpe; preserve-source-outside-model-feed"
+  },
   tokenizerTrainingDocuments: tokenizerTrainingDocuments.length,
   tokenizerTrainingDocumentsBySourceFamily: Object.fromEntries(
     [...tokenizerTrainingDocuments.reduce((counts, document) => {

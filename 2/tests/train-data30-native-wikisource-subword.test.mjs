@@ -36,6 +36,15 @@ test("native training profile resolves conservative defaults and a stable finger
   assert.equal(first.profileFingerprint, second.profileFingerprint);
 });
 
+test("native training profile fingerprint changes when tokenizer settings change", () => {
+  const baseline = resolveData30NativeTrainingConfig({});
+  const candidate = resolveData30NativeTrainingConfig({
+    DATA30_NATIVE_TOKENIZER_MAX_VOCABULARY: "512"
+  });
+  assert.notEqual(baseline.profileFingerprint, candidate.profileFingerprint);
+  assert.equal(candidate.tokenizer.maxVocabulary, 512);
+});
+
 test("native training profile exposes a larger reproducible 30-language experiment", () => {
   const config = resolveData30NativeTrainingConfig({
     DATA30_NATIVE_MAX_SAMPLES: "48000",

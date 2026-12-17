@@ -28,6 +28,7 @@ import {
 import { createNeuralTrainingCheckpointStore } from "./neural-training-checkpoint-store.mjs";
 import { getNeuralCharacterSourceFamily } from "./neural-character-language-model.mjs";
 import { loadData30OwnedTrainingSupplements } from "./data30-owned-training-supplements.mjs";
+import { prepareMotV111TrainingCorpus, MOT_V111_ASSETS } from "./audit-mot-v1-11-public-corpus.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "../..");
@@ -60,6 +61,123 @@ export function createData30NativeEvaluationIdentity(rows) {
 }
 
 const invariant = (value, message) => { if (!value) throw new Error("DATA-30 native multi-source feed: " + message); };
+
+const MOT_BASE_LANGUAGES = Object.freeze(["bn", "el", "fa", "ko", "pt", "th", "ur", "vi", "zh"]);
+const MOT_ASSET_BY_LANGUAGE = new Map(MOT_V111_ASSETS.map(asset => [asset.baseLanguage, asset]));
+
+/**
+ * Admit only the records emitted by the SHA-pinned MOT v1.11 preparation.
+ * Existing train text and project held-out text are screened by NFC SHA-256
+ * before any record is passed to either native BPE optimizer.
+ */
+export function admitData30MotTrainingRecords(preparedText, {
+  ownedTrainingDocuments = [],
+  otherExternalTrainingDocuments = [],
+  heldOutDocuments = [],
+  minimumPerLanguage = 32
+} = {}) {
+  invariant(typeof preparedText === "string" && preparedText.trim().length > 0,
+    "MOT prepared JSONL must be non-empty.");
+  invariant([ownedTrainingDocuments, otherExternalTrainingDocuments, heldOutDocuments]
+    .every(Array.isArray), "MOT overlap inputs must be document arrays.");
+  invariant(Number.isSafeInteger(minimumPerLanguage) && minimumPerLanguage >= 1,
+    "MOT minimumPerLanguage must be a positive integer.");
+
+  const parseExisting = (rows, label) => {
+    const hashes = new Set();
+    const ids = new Set();
+    for (const row of rows) {
+      invariant(row && typeof row.documentId === "string" && row.documentId.length > 0 &&
+        typeof row.text === "string" && row.text.trim().length > 0,
+      label + " contains an incomplete document.");
+      ids.add(row.documentId);
+      hashes.add(sha256(row.text.normalize("NFC")));
+    }
+    return { hashes, ids };
+  };
+  const heldOut = parseExisting(heldOutDocuments, "held-out corpus");
+  const owned = parseExisting(ownedTrainingDocuments, "owned train corpus");
+  const external = parseExisting(otherExternalTrainingDocuments, "other external train corpus");
+  const seenIds = new Set([...heldOut.ids, ...owned.ids, ...external.ids]);
+  const seenTrainHashes = new Set([...owned.hashes, ...external.hashes]);
+  const seenMotHashes = new Set();
+  const lines = preparedText.split(/\r?\n/u);
+  if (lines.at(-1) === "") lines.pop();
+  invariant(lines.length > 0 && lines.every(line => line.trim().length > 0),
+    "MOT prepared JSONL contains empty rows.");
+
+  const documents = [];
+  let duplicateTextsRejected = 0;
+  let heldOutOverlapRejected = 0;
+  for (let index = 0; index < lines.length; index += 1) {
+    let row;
+    try { row = JSON.parse(lines[index]); }
+    catch { throw new SyntaxError("MOT prepared JSONL has invalid JSON at line " + (index + 1) + "."); }
+    invariant(row && row.datasetId === "multilingual-open-text-mot" &&
+      row.datasetVersion === "v1.11" && row.license === "CC-BY-4.0" &&
+      row.sourceId === "multilingual-open-text-mot" && row.split === "train",
+    "MOT record has an unapproved source, release, license or split.");
+    invariant(MOT_BASE_LANGUAGES.includes(row.language) && row.variant === row.language,
+      "MOT record must map to one exact base-language tag; regional variants cannot be inferred.");
+    const pin = MOT_ASSET_BY_LANGUAGE.get(row.language);
+    invariant(pin && row.sourceAsset === pin.asset && row.sourceArchiveSha256 === pin.sha256,
+      "MOT record does not reconcile with its immutable asset SHA-256 pin.");
+    invariant(typeof row.documentId === "string" && row.documentId.length > 0 &&
+      typeof row.sourceRecordId === "string" && row.sourceRecordId.length > 0 &&
+      typeof row.text === "string" && row.text.trim().length >= 100 &&
+      row.text === row.text.normalize("NFC") &&
+      row.textSha256 === sha256(row.text),
+    "MOT record identity, NFC text or text SHA-256 is invalid.");
+    let sourceUrl;
+    try { sourceUrl = new URL(row.sourceUrl); }
+    catch { throw new TypeError("MOT record source URL is invalid."); }
+    invariant(sourceUrl.protocol === "https:" && !sourceUrl.username && !sourceUrl.password,
+      "MOT record source URL must be HTTPS without embedded credentials.");
+    invariant(!seenIds.has(row.documentId),
+      "MOT record documentId collides with an existing train or held-out document.");
+    const hash = sha256(row.text);
+    if (heldOut.hashes.has(hash)) {
+      heldOutOverlapRejected += 1;
+      seenIds.add(row.documentId);
+      continue;
+    }
+    if (seenTrainHashes.has(hash) || seenMotHashes.has(hash)) {
+      duplicateTextsRejected += 1;
+      seenIds.add(row.documentId);
+      continue;
+    }
+    seenIds.add(row.documentId);
+    seenMotHashes.add(hash);
+    documents.push({
+      text: row.text,
+      language: row.language,
+      variant: row.variant,
+      split: "train",
+      documentId: row.documentId,
+      sourceId: "multilingual-open-text-mot",
+      sourceVersion: "v1.11",
+      sourceLicense: "CC-BY-4.0",
+      sourceRecordId: row.sourceRecordId,
+      sourceSha256: row.textSha256,
+      sampleLimit: 24
+    });
+  }
+
+  const byLanguage = Object.fromEntries(MOT_BASE_LANGUAGES.map(language => [
+    language, documents.filter(row => row.language === language).length
+  ]));
+  const underfilled = MOT_BASE_LANGUAGES.filter(language => byLanguage[language] < minimumPerLanguage);
+  invariant(underfilled.length === 0,
+    "MOT overlap screening left fewer than " + minimumPerLanguage +
+    " train documents in: " + underfilled.join(", ") + ".");
+  return Object.freeze({
+    documents: Object.freeze(documents),
+    admittedDocuments: documents.length,
+    admittedByLanguage: Object.freeze(byLanguage),
+    duplicateTextsRejected,
+    heldOutOverlapRejected
+  });
+}
 
 export function assertData30NativeEvaluationCoverage(rows, targets) {
   invariant(Array.isArray(rows) && targets && targets.packages instanceof Map &&
@@ -511,7 +629,8 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
   wikisourcePreparedPath = process.env.DATA30_WIKISOURCE_PREPARED,
   wikisourceManifestPath = process.env.DATA30_WIKISOURCE_MANIFEST,
   tatoebaPreparedPath = process.env.DATA30_TATOEBA_PREPARED,
-  indicCorpFetchImpl = fetch, onEpochCheckpoint } = {}) {
+  indicCorpFetchImpl = fetch, onEpochCheckpoint,
+  prepareMot = prepareMotV111TrainingCorpus } = {}) {
   invariant(onEpochCheckpoint === undefined || typeof onEpochCheckpoint === "function",
     "onEpochCheckpoint debe ser una función.");
   const targets = await loadArea2SourceCorpusTargetCatalog();
@@ -530,6 +649,7 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     text: row.text.normalize("NFC"), language: row.baseLanguage, variant: row.variantTag,
     split: "test", documentId: row.documentId, sourceId: "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"
   }));
+  const ownedCombinedTrainingDocuments = [...ownedTrain, ...ownedSupplementTrainingDocuments];
   const ownedEvaluationCoverage = assertData30NativeEvaluationCoverage(ownedTest, targets);
   const evaluationIdentity = createData30NativeEvaluationIdentity(ownedTest);
 
@@ -586,6 +706,63 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     "Wikisource contiene un documento fuera de train-only o sin licencia aprobada.");
   }
   const wikisourceTrain = wikisourceAdmission?.documents ?? [];
+  let motTrain = [];
+  let motTrainingReport = null;
+  let motAcquisitionWarning = "MOT v1.11 training was not requested for this run.";
+  if (process.env.DATA30_ENABLE_MOT_V111_TRAINING === "1") {
+    try {
+      invariant(typeof prepareMot === "function", "prepareMot must be a function.");
+      const configuredMaximum = Number(process.env.DATA30_MOT_MAX_DOCUMENTS_PER_LANGUAGE ?? 256);
+      invariant(Number.isSafeInteger(configuredMaximum) && configuredMaximum >= 32 &&
+        configuredMaximum <= 2048, "DATA30_MOT_MAX_DOCUMENTS_PER_LANGUAGE must be 32..2048.");
+      const prepared = await prepareMot({ maxDocumentsPerLanguage: configuredMaximum });
+      invariant(prepared && typeof prepared.preparedTrainingPath === "string" &&
+        prepared.preparedTrainingPath.length > 0 && prepared.report,
+      "MOT v1.11 preparation did not return a private train-only feed and receipt.");
+      const preparedText = await readFile(prepared.preparedTrainingPath, "utf8");
+      const admitted = admitData30MotTrainingRecords(preparedText, {
+        ownedTrainingDocuments: ownedCombinedTrainingDocuments,
+        otherExternalTrainingDocuments: [...externalTrain, ...tatoebaTrain, ...wikisourceTrain],
+        heldOutDocuments: ownedTest,
+        minimumPerLanguage: 32
+      });
+      motTrain = [...admitted.documents];
+      motTrainingReport = {
+        datasetId: "multilingual-open-text-mot",
+        datasetVersion: "v1.11",
+        license: "CC-BY-4.0",
+        preparedDocuments: prepared.report.trainingDocumentsPrepared,
+        admittedDocuments: admitted.admittedDocuments,
+        admittedByLanguage: admitted.admittedByLanguage,
+        duplicateTextsRejected: admitted.duplicateTextsRejected,
+        heldOutOverlapRejected: admitted.heldOutOverlapRejected,
+        quarantinedByAsset: prepared.report.assets.map(asset => ({
+          asset: asset.asset,
+          preparedValidArticles: asset.validArticleDocuments,
+          malformedOrInvalidArticles: asset.invalidArticleDocuments,
+          invalidJsonDocuments: asset.invalidJsonDocuments,
+          nonArticleDocuments: asset.nonArticleJsonDocuments,
+          invalidLanguageDocuments: asset.siteLanguageMismatches,
+          invalidSourceUrls: asset.missingSourceUrls + asset.invalidSourceUrls,
+          archiveSha256: asset.archiveSha256
+        })),
+        archiveIntegrity: prepared.report.assets.every(asset =>
+          MOT_ASSET_BY_LANGUAGE.get(asset.baseLanguage)?.sha256 === asset.archiveSha256),
+        trainOnly: true,
+        regionalVariantInference: false,
+        rawTextPublished: false
+      };
+      invariant(motTrainingReport.archiveIntegrity === true,
+        "MOT prepared report failed the nine immutable archive SHA-256 pins.");
+      motAcquisitionWarning = null;
+    } catch (error) {
+      motTrain = [];
+      motTrainingReport = null;
+      motAcquisitionWarning = "MOT v1.11 omitted without blocking other authorized sources: " +
+        String(error?.message ?? error).replace(/[\r\n\t]+/gu, " ").slice(0, 500);
+      process.stderr.write("DATA-30 source warning: " + motAcquisitionWarning + "\n");
+    }
+  }
   const tatoebaAcquisitionReceipt = createData30SourceAcquisitionReceipt({
     documents: tatoebaTrain,
     report: tatoebaAdmission?.metadata ?? null,
@@ -598,15 +775,22 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     warning: wikisourceAdmission ? null : (process.env.DATA30_WIKISOURCE_ACQUISITION_WARNING ??
       "No prepared Wikisource feed was admitted for this native training run.")
   });
+  const motAcquisitionReceipt = createData30SourceAcquisitionReceipt({
+    documents: motTrain,
+    report: motTrainingReport ? {
+      preparedDocuments: motTrainingReport.preparedDocuments,
+      admittedDocuments: motTrainingReport.admittedDocuments
+    } : null,
+    warning: motTrainingReport ? null : motAcquisitionWarning
+  });
   // The owned corpus must independently cover the complete catalog; external feeds
   // may enrich it but must never conceal a missing project-authored locale.
   const ownedTrainingInputCoverage = assertData30NativeTrainingInputCoverage(ownedTrain, targets);
-  const ownedCombinedTrainingDocuments = [...ownedTrain, ...ownedSupplementTrainingDocuments];
   const ownedProjectTrainingInputCoverage = assertData30NativeTrainingInputCoverage(
     ownedCombinedTrainingDocuments, targets
   );
-  const train = [...ownedCombinedTrainingDocuments, ...externalTrain, ...tatoebaTrain, ...wikisourceTrain];
-  invariant(externalTrain.length + tatoebaTrain.length + wikisourceTrain.length > 0,
+  const train = [...ownedCombinedTrainingDocuments, ...externalTrain, ...tatoebaTrain, ...wikisourceTrain, ...motTrain];
+  invariant(externalTrain.length + tatoebaTrain.length + wikisourceTrain.length + motTrain.length > 0,
     "ninguna fuente externa autorizada produjo documentos para el optimizador.");
   invariant(new Set(train.map(row => row.documentId)).size === train.length,
     "hay identificadores de documento duplicados entre fuentes.");
@@ -691,16 +875,24 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     invariant(model.training.samples >= 100, name + " no alcanzó 100 muestras reales de optimizador.");
     invariant((model.training.samplesBySourceFamily?.["licensed-external"] ?? 0) > 0,
       name + " no registró consumo de la familia externa licenciada.");
-    for (const [sourceId, sourceRows] of [[SOURCE_ID, externalTrain], ["tatoeba-cc0", tatoebaTrain]]) {
+    for (const [sourceId, sourceRows] of [
+      [SOURCE_ID, externalTrain],
+      ["tatoeba-cc0", tatoebaTrain],
+      ["wikimedia-wikisource", wikisourceTrain],
+      ["multilingual-open-text-mot", motTrain]
+    ]) {
       if (sourceRows.length > 0) invariant(
         (model.training.samplesBySource?.[sourceId] ?? 0) > 0,
         name + " no consumió muestras de " + sourceId + "."
       );
     }
-    if (wikisourceTrain.length > 0) invariant(
-      (model.training.samplesBySource?.["wikimedia-wikisource"] ?? 0) > 0,
-      name + " no consumió muestras Wikisource en el optimizador."
-    );
+    if (motTrain.length > 0) {
+      const consumedLanguages = Object.entries(model.training.samplesByLanguageAndSource ?? {})
+        .filter(([key, count]) => key.endsWith("|multilingual-open-text-mot") && count > 0)
+        .map(([key]) => key.slice(0, key.lastIndexOf("|")));
+      invariant(MOT_BASE_LANGUAGES.every(language => consumedLanguages.includes(language)),
+        name + " no consumió MOT en los nueve idiomas base admitidos.");
+    }
   }
 
   const mlpReceiptIntegrity = assertData30NativeOptimizerReceiptIntegrity(mlp, train, "MLP");
@@ -776,6 +968,12 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
       documents: wikisourceAdmission.metadata.admittedDocuments,
       license: wikisourceAdmission.metadata.licensePolicy,
       release: wikisourceAdmission.metadata.datasetVersion
+    }] : []),
+    ...(motTrainingReport ? [{
+      sourceId: "multilingual-open-text-mot",
+      documents: motTrainingReport.admittedDocuments,
+      license: "CC-BY-4.0",
+      release: "v1.11"
     }] : [])
   ];
   const externalTrainingDocuments = externalSources.reduce((sum, source) => sum + source.documents, 0);
@@ -798,7 +996,8 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     sourceAcquisition: {
       indicCorpV2: indicCorpAcquisitionReceipt,
       tatoebaCc0: tatoebaAcquisitionReceipt,
-      wikimediaWikisource: wikisourceAcquisitionReceipt
+      wikimediaWikisource: wikisourceAcquisitionReceipt,
+      motV111: motAcquisitionReceipt
     },
     models: {
       subwordTransformer: {
@@ -821,6 +1020,20 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
         ...tatoebaAdmission.metadata,
         rightsReviewAssurance: "fresh official CC0 export; validated against Area 2 source policy",
         preparationCountsAsTraining: false
+      }] : []),
+      ...(motTrainingReport ? [{
+        datasetId: "multilingual-open-text-mot",
+        datasetVersion: "v1.11",
+        license: "CC-BY-4.0",
+        preparedDocuments: motTrainingReport.preparedDocuments,
+        admittedDocuments: motTrainingReport.admittedDocuments,
+        byLanguage: motTrainingReport.admittedByLanguage,
+        duplicateTextRejected: motTrainingReport.duplicateTextsRejected,
+        heldOutOverlapRejected: motTrainingReport.heldOutOverlapRejected,
+        quarantinedByAsset: motTrainingReport.quarantinedByAsset,
+        split: "train-only",
+        regionalVariantInference: false,
+        rawTextPublished: false
       }] : []),
       ...(wikisourceAdmission ? [{
       datasetId: wikisourceAdmission.metadata.datasetId,

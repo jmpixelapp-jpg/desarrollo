@@ -9,6 +9,16 @@ import { getNeuralCharacterSourceFamily } from "./neural-character-language-mode
 const BOS = 0;
 const EOS = 2;
 
+function createTokenizerCompatibilityFingerprint(tokenizer) {
+  return createHash("sha256").update(JSON.stringify({
+    format: tokenizer.format,
+    version: tokenizer.version,
+    vocabulary: tokenizer.vocabulary,
+    merges: tokenizer.merges ?? null,
+    tokenText: tokenizer.tokenText ?? null
+  }), "utf8").digest("hex");
+}
+
 function assert(condition, message) {
   if (!condition) throw new TypeError(message);
 }
@@ -1093,7 +1103,8 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
     format: "data30-neural-subword-transformer",
     version: "0.1.0-experimental",
     architecture: "one-block-one-head-causal-self-attention-residual-tanh-feedforward-bpe-autoregressive",
-    tokenizerVersion: tokenizer.version, vocabularySize: v, contextLength: config.contextLength,
+    tokenizerVersion: tokenizer.version, tokenizerFingerprint: createTokenizerCompatibilityFingerprint(tokenizer),
+    vocabularySize: v, contextLength: config.contextLength,
     embeddingSize: d, hiddenSize: config.hiddenSize,
     embeddings: matrix(v, d, random, 0.08),
     positionEmbeddings: matrix(config.contextLength, d, random, 0.02),
@@ -1337,6 +1348,12 @@ export function deserializeNeuralSubwordTransformer(serialized, tokenizer) {
   assert(tokenizer && tokenizer.format === "data30-multilingual-character-bpe-byte-fallback" &&
     model.tokenizerVersion === tokenizer.version && model.vocabularySize === tokenizer.vocabulary?.length,
   "Checkpoint y tokenizador no coinciden.");
+  if (model.tokenizerFingerprint !== undefined) {
+    assert(typeof model.tokenizerFingerprint === "string" &&
+      /^[a-f0-9]{64}$/u.test(model.tokenizerFingerprint) &&
+      model.tokenizerFingerprint === createTokenizerCompatibilityFingerprint(tokenizer),
+    "Checkpoint y contenido del tokenizador no coinciden (fingerprint).");
+  }
   const { embeddingSize: d, hiddenSize: h, contextLength: c, vocabularySize: v } = model;
   assert([d, h, c, v].every(value => Number.isSafeInteger(value) && value > 0),
     "Dimensiones del checkpoint inválidas.");

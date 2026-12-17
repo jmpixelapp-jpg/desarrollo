@@ -402,6 +402,7 @@ if (tatoebaPreparedPath || tatoebaReportPath) {
 let externalExamples = [];
 let externalDocuments = [];
 let nativeWikisourceMetadata = null;
+let nativeWikisourceRows = null;
 const nativeWikisourcePreparedPath = process.env.DATA30_WIKISOURCE_PREPARED;
 if (nativeWikisourcePreparedPath && externalPackagePath) {
   throw new Error("DATA-30 native Wikisource intake and legacy external package are mutually exclusive; do not route text through the Area 3 bridge.");
@@ -409,23 +410,35 @@ if (nativeWikisourcePreparedPath && externalPackagePath) {
 if (externalPackagePath) {
   const privatePath = await resolvePrivateNarrativeCorpusFile(externalPackagePath, root);
   const rows = parseJsonl(await readFile(privatePath, "utf8"), "Paquete externo");
-  externalExamples = [...validateNarrativeNeuralRightsReviewedExternalPackage(rows)];
-  if (externalExamples.some(item => item.provenance.split !== "train" || item.provenance.purpose !== "training")) {
-    throw new Error("El paquete externo generativo solo puede aportar ejemplos train-only.");
-  }
-  const seen = new Set();
-  for (const item of externalExamples) {
-    const key = item.provenance.sourceId + "|" + item.provenance.workId + "|" + sha256(item.text);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    externalDocuments.push({
-      text: item.text, language: item.language, variant: item.variant, split: "train",
-      documentId: item.provenance.workId, sourceId: item.provenance.sourceId
-    });
+  if (rows.every(item => item?.datasetId === "wikimedia-wikisource")) {
+    // Compatibility with the existing Actions variable name: native Wikisource
+    // records remain in Area 2 and are never passed to the disabled Area 3 bridge.
+    nativeWikisourceRows = rows;
+  } else {
+    externalExamples = [...validateNarrativeNeuralRightsReviewedExternalPackage(rows)];
+    if (externalExamples.some(item => item.provenance.split !== "train" || item.provenance.purpose !== "training")) {
+      throw new Error("El paquete externo generativo solo puede aportar ejemplos train-only.");
+    }
+    const seen = new Set();
+    for (const item of externalExamples) {
+      const key = item.provenance.sourceId + "|" + item.provenance.workId + "|" + sha256(item.text);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      externalDocuments.push({
+        text: item.text, language: item.language, variant: item.variant, split: "train",
+        documentId: item.provenance.workId, sourceId: item.provenance.sourceId
+      });
+    }
   }
 }
-if (nativeWikisourcePreparedPath) {
-  const preparedPath = await resolvePrivateNarrativeCorpusFile(nativeWikisourcePreparedPath, root);
+if (nativeWikisourcePreparedPath || nativeWikisourceRows) {
+  let rows;
+  if (nativeWikisourceRows) {
+    rows = nativeWikisourceRows;
+  } else {
+    const preparedPath = await resolvePrivateNarrativeCorpusFile(nativeWikisourcePreparedPath, root);
+    rows = parseJsonl(await readFile(preparedPath, "utf8"), "Wikisource DATA-30 nativo preparado");
+  }
   const manifestPath = resolve(process.env.DATA30_WIKISOURCE_MANIFEST ||
     join(root, "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"));
   const manifestRelative = relative(root, manifestPath);
@@ -436,7 +449,6 @@ if (nativeWikisourcePreparedPath) {
   assertArea2ExternalDatasetAllowed("wikimedia-wikisource", "training", {
     datasetVersion: manifest.datasetVersion
   });
-  const rows = parseJsonl(await readFile(preparedPath, "utf8"), "Wikisource DATA-30 nativo preparado");
   const admitted = admitNativeWikisourceTrainingRecords(rows, manifest, {
     targetTagsByLanguage: TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE
   });

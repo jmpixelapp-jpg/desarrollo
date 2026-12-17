@@ -158,14 +158,14 @@ test("held-out comparison reports locale winners and rejects mismatched evaluati
 
 test("native runner encodes each DATA-30 partition once and shares the version-bound cache", () => {
   assert.match(runner, /encodeNeuralSubwordDocuments, trainMultilingualSubwordTokenizer/u);
-  assert.equal((runner.match(/encodeNeuralSubwordDocuments\\(tokenizer, train\\)/gu) ?? []).length, 1);
-  assert.equal((runner.match(/encodeNeuralSubwordDocuments\\(tokenizer, ownedTest\\)/gu) ?? []).length, 1);
-  assert.equal((runner.match(/encodedDocuments: encodedTrain/gu) ?? []).length, 2,
+  assert.equal(runner.split("encodeNeuralSubwordDocuments(tokenizer, train)").length - 1, 1);
+  assert.equal(runner.split("encodeNeuralSubwordDocuments(tokenizer, ownedTest)").length - 1, 1);
+  assert.equal(runner.split("encodedDocuments: encodedTrain").length - 1, 2,
     "MLP and Transformer must receive the same pre-encoded training partition");
-  assert.equal((runner.match(/encodedDocuments: encodedOwnedTest/gu) ?? []).length, 6,
+  assert.equal(runner.split("encodedDocuments: encodedOwnedTest").length - 1, 6,
     "both overall evaluations and all four language/variant group evaluations must reuse the same holdout encoding");
-  assert.match(runner, /const encodedTrain = encodeNeuralSubwordDocuments\\(tokenizer, train\\)/u);
-  assert.match(runner, /const encodedOwnedTest = encodeNeuralSubwordDocuments\\(tokenizer, ownedTest\\)/u);
+  assert.ok(runner.includes("const encodedTrain = encodeNeuralSubwordDocuments(tokenizer, train)"));
+  assert.ok(runner.includes("const encodedOwnedTest = encodeNeuralSubwordDocuments(tokenizer, ownedTest)"));
 });
 
 test("native runner reports per-language and per-variant held-out metrics for both BPE candidates", () => {

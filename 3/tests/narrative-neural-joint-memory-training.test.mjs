@@ -242,6 +242,42 @@ test("query-wise memory ranking trains explicit no-answer groups and selects los
   assert.ok(result.report.encoderUpdate.rankingHeadEstimatedMultiplyAccumulateOperations>0);
 });
 
+test("query-wise ranking is invariant to test-label changes and never selects from test",()=>{
+  const trainingAndCalibration=[
+    ...Array.from({length:2},(_,index)=>record(index,"train")),
+    ...Array.from({length:6},(_,index)=>noAnswerRecord(index+2,"train")),
+    record(8,"calibration"),noAnswerRecord(9,"calibration")
+  ];
+  const testA=[record(10,"test"),noAnswerRecord(11,"test")];
+  const testB=testA.map(item=>({
+    ...item,
+    fragments:item.fragments.map((fragment,index)=>({...fragment,
+      text:"Contenido de prueba alterado sin cambiar la estructura de candidatos.",
+      answer:index===0?!fragment.answer:fragment.answer
+    }))
+  }));
+  const config={
+    retrieval:{epochs:1,learningRate:0.005,seed:301214,allowSyntheticTestData:true,
+      rankingEpochs:4,rankingLearningRate:0.001,unanswerableQueryWeightCandidates:[0.25,0.5,1,2]},
+    encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,allowSyntheticTestData:true}
+  };
+  const first=trainNarrativeNeuralJointMemory(baseEncoder(),[...trainingAndCalibration,...testA],config);
+  const second=trainNarrativeNeuralJointMemory(baseEncoder(),[...trainingAndCalibration,...testB],config);
+  assert.deepEqual(second.retrieval.exportArtifact().weights,first.retrieval.exportArtifact().weights,
+    "Cambiar únicamente test no puede cambiar los pesos seleccionados.");
+  assert.equal(second.retrieval.exportArtifact().bias,first.retrieval.exportArtifact().bias);
+  assert.equal(second.retrieval.exportArtifact().noAnswerThreshold,first.retrieval.exportArtifact().noAnswerThreshold,
+    "El umbral se calibra sin consultar test.");
+  assert.equal(second.report.querywiseRanking.selectedUnanswerableQueryWeight,
+    first.report.querywiseRanking.selectedUnanswerableQueryWeight);
+  assert.deepEqual(second.report.querywiseRanking.candidates.map(candidate=>candidate.calibrationMetrics),
+    first.report.querywiseRanking.candidates.map(candidate=>candidate.calibrationMetrics));
+  assert.deepEqual(second.report.querywiseRanking.candidates.map(candidate=>candidate.selectedByCalibration),
+    first.report.querywiseRanking.candidates.map(candidate=>candidate.selectedByCalibration));
+  assert.equal(first.report.testMetricsUsedForSelection,false);
+  assert.equal(second.report.testMetricsUsedForSelection,false);
+});
+
 test("memory pair BPTT enforces its operation cap before changing the encoder",()=>{
   const model=baseEncoder();
   const originalVersion=model.encoderModelVersion;

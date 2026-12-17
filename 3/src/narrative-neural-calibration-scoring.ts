@@ -17,6 +17,7 @@ export interface NarrativeNeuralCalibrationMetrics {
   }>>;
 }
 export interface NarrativeNeuralCalibrationScore {
+  readonly minimumTaskPositivePrecisionLiftRatio: number;
   readonly macroTaskPositivePrecisionLiftRatio: number;
   readonly macroTaskPositivePrecision: number;
   readonly macroTaskPositiveF2: number;
@@ -35,9 +36,9 @@ export interface NarrativeNeuralCalibrationScore {
 
 /**
  * Select checkpoints for narrative evidence recovery, not raw accuracy.
- * Positive-class F2 and recall are primary because missed narrative signals
- * are costly; balanced accuracy and macro-F1 remain safeguards against
- * indiscriminate positive predictions. All selection metrics come from calibration.
+ * The weakest task's positive-precision lift is primary because acceptance
+ * requires every head to enrich positive predictions; macro precision lift,
+ * balanced accuracy and F2 are secondary safeguards. Calibration only.
  */
 export function scoreNarrativeNeuralCalibration(
   metrics: NarrativeNeuralCalibrationMetrics
@@ -55,6 +56,7 @@ export function scoreNarrativeNeuralCalibration(
   let accuracySum = 0;
   let balancedAccuracySum = 0;
   let macroF1Sum = 0;
+  let minimumTaskPositivePrecisionLiftRatio = Number.POSITIVE_INFINITY;
   let positivePrecisionLiftRatioSum = 0;
   let positivePrecisionSum = 0;
   let positiveF2Sum = 0;
@@ -81,7 +83,9 @@ export function scoreNarrativeNeuralCalibration(
     const positivePrecision = positive.precision;
     const positiveRecall = positive.recall;
     const prevalence = positive.support / item.examples;
-    positivePrecisionLiftRatioSum += prevalence > 0 ? positivePrecision / prevalence : 0;
+    const precisionLiftRatio = prevalence > 0 ? positivePrecision / prevalence : 0;
+    minimumTaskPositivePrecisionLiftRatio = Math.min(minimumTaskPositivePrecisionLiftRatio, precisionLiftRatio);
+    positivePrecisionLiftRatioSum += precisionLiftRatio;
     positivePrecisionSum += positivePrecision;
     const positiveF2 = 4 * positivePrecision + positiveRecall === 0 ? 0 :
       5 * positivePrecision * positiveRecall / (4 * positivePrecision + positiveRecall);
@@ -97,6 +101,7 @@ export function scoreNarrativeNeuralCalibration(
   return Object.freeze({
     // The acceptance gate requires positive precision enrichment, not recall
     // alone. Rank candidates by per-task precision lift before recall-heavy F2.
+    minimumTaskPositivePrecisionLiftRatio,
     macroTaskPositivePrecisionLiftRatio: positivePrecisionLiftRatioSum / taskCount,
     macroTaskPositivePrecision: positivePrecisionSum / taskCount,
     macroTaskPositiveF2: positiveF2Sum / taskCount,
@@ -121,7 +126,7 @@ export function compareNarrativeNeuralCalibrationScores(
   left: NarrativeNeuralCalibrationScore,
   right: NarrativeNeuralCalibrationScore
 ): number {
-  for (const key of ["macroTaskPositivePrecisionLiftRatio", "macroTaskPositivePrecision", "macroTaskBalancedAccuracy", "macroTaskPositiveF2", "macroTaskPositiveRecall", "macroTaskBalancedF1", "macroTaskF1", "macroTaskAccuracy", "microAccuracy"] as const) {
+  for (const key of ["minimumTaskPositivePrecisionLiftRatio", "macroTaskPositivePrecisionLiftRatio", "macroTaskPositivePrecision", "macroTaskBalancedAccuracy", "macroTaskPositiveF2", "macroTaskPositiveRecall", "macroTaskBalancedF1", "macroTaskF1", "macroTaskAccuracy", "microAccuracy"] as const) {
     if (left[key] !== right[key]) return left[key] > right[key] ? 1 : -1;
   }
   return 0;

@@ -257,6 +257,72 @@ export class NarrativeNeuralRelationPairEngine {
   readonly #artifact: NarrativeNeuralRelationArtifact;
   private constructor(artifact: NarrativeNeuralRelationArtifact) { this.#artifact = freeze(artifact); }
 
+  /**
+   * Restore a trained relation model from an untrusted JSON artifact.
+   * Validate every tensor and provenance field before it can reach inference.
+   */
+  static fromArtifact(input: unknown): NarrativeNeuralRelationPairEngine {
+    invariant(input !== null && typeof input === "object" && !Array.isArray(input),
+      "El artefacto relacional debe ser un objeto.");
+    const artifact = input as NarrativeNeuralRelationArtifact;
+    invariant(artifact.format === "comprension30-directed-relation-model" &&
+      artifact.version === NARRATIVE_NEURAL_RELATION_MODEL_VERSION &&
+      artifact.featureEncoding === NARRATIVE_NEURAL_RELATION_FEATURE_ENCODING,
+      "Formato, versión o codificación del artefacto relacional no compatibles.");
+    invariant(Number.isSafeInteger(artifact.featureSize) && artifact.featureSize >= 16 &&
+      artifact.featureSize <= 512 && Number.isSafeInteger(artifact.hiddenSize) &&
+      artifact.hiddenSize >= 8 && artifact.hiddenSize <= 256 &&
+      Number.isSafeInteger(artifact.seed) && Number.isSafeInteger(artifact.epochs) &&
+      artifact.epochs >= 1 && artifact.epochs <= 500 &&
+      Number.isFinite(artifact.learningRate) && artifact.learningRate > 0 &&
+      artifact.learningRate <= 1,
+      "Dimensiones o hiperparámetros del artefacto relacional inválidos.");
+    const finiteVector = (value: unknown, length: number): value is number[] =>
+      Array.isArray(value) && value.length === length &&
+      value.every(item => typeof item === "number" && Number.isFinite(item));
+    const finiteMatrix = (value: unknown, rows: number, columns: number): value is number[][] =>
+      Array.isArray(value) && value.length === rows &&
+      value.every(row => finiteVector(row, columns));
+    invariant(finiteMatrix(artifact.inputWeights, artifact.hiddenSize, artifact.featureSize * 4) &&
+      finiteVector(artifact.inputBias, artifact.hiddenSize),
+      "Los tensores compartidos del artefacto relacional tienen dimensiones inválidas.");
+    invariant(artifact.heads !== null && typeof artifact.heads === "object" &&
+      !Array.isArray(artifact.heads) && Object.keys(artifact.heads).length > 0,
+      "El artefacto relacional no contiene cabezas entrenadas.");
+    for (const [task, head] of Object.entries(artifact.heads)) {
+      invariant(NARRATIVE_NEURAL_RELATION_TASKS.includes(task as NarrativeNeuralRelationTask) &&
+        head !== null && typeof head === "object" && Array.isArray(head.labels) &&
+        head.labels.length >= 2 && new Set(head.labels).size === head.labels.length &&
+        head.labels.every(label => typeof label === "string" && /^[a-z][a-z0-9-]{0,63}$/u.test(label)),
+        "Cabeza relacional o etiquetas inválidas: " + task + ".");
+      invariant(finiteMatrix(head.weights, head.labels.length, artifact.hiddenSize) &&
+        finiteVector(head.bias, head.labels.length) &&
+        head.classWeights !== null && typeof head.classWeights === "object" &&
+        head.labels.every(label => Number.isFinite(head.classWeights[label]) && head.classWeights[label]! > 0),
+        "Pesos de la cabeza relacional inválidos: " + task + ".");
+    }
+    invariant(Array.isArray(artifact.languageVariants) && artifact.languageVariants.length > 0 &&
+      new Set(artifact.languageVariants).size === artifact.languageVariants.length &&
+      artifact.languageVariants.every(key => {
+        const separator = key.indexOf("/");
+        if (separator <= 0 || separator === key.length - 1) return false;
+        const language = key.slice(0, separator);
+        const variant = key.slice(separator + 1);
+        const tags = TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[language as keyof typeof TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE];
+        return Array.isArray(tags) && tags.includes(variant);
+      }),
+      "Cobertura idioma/variante del artefacto relacional inválida.");
+    invariant(Array.isArray(artifact.trainingWorkHashes) &&
+      artifact.trainingWorkHashes.length > 0 &&
+      artifact.trainingWorkHashes.every(value => typeof value === "string" && /^[a-f0-9]{64}$/u.test(value)) &&
+      new Set(artifact.trainingWorkHashes).size === artifact.trainingWorkHashes.length &&
+      artifact.trainingWorkCount === artifact.trainingWorkHashes.length &&
+      Number.isSafeInteger(artifact.trainingExamples) && artifact.trainingExamples >= artifact.trainingWorkCount &&
+      Array.isArray(artifact.limitations) && artifact.limitations.every(value => typeof value === "string"),
+      "La procedencia o las limitaciones del artefacto relacional son inválidas.");
+    return new NarrativeNeuralRelationPairEngine(JSON.parse(JSON.stringify(artifact)) as NarrativeNeuralRelationArtifact);
+  }
+
   static train(
     input: readonly PairInputWithRights[],
     config: NarrativeNeuralRelationModelConfig = {}

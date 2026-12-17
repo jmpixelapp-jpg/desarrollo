@@ -1411,7 +1411,10 @@ export class NarrativeNeuralSequenceEngine {
         "La referencia original de prevalencia está vacía.");
       const referenceIds = new Set<string>();
       for (const example of referenceExamples) {
-        validate(example, "train");
+        const referenceSplit = example.provenance?.split;
+        invariant(referenceSplit === "train" || referenceSplit === "calibration",
+          "La prevalencia de referencia sólo admite particiones originales de desarrollo; test está prohibido.");
+        validate(example, referenceSplit);
         invariant(example.provenance.origin === "project-original",
           "La prevalencia de referencia debe proceder sólo de DATA-77.");
         invariant(!referenceIds.has(example.id), "ID de referencia de entrenamiento duplicado: " + example.id);

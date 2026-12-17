@@ -21,7 +21,7 @@ Es una prueba de capacidad del código y de ejecución local dentro de la suite;
 
 ## Experimento de aprendizaje que queda habilitado
 
-La comparación posterior debe mantener idénticos corpus, tokenizer, semilla, presupuesto de muestras, épocas y partición test; cambiar únicamente el contexto (por ejemplo 4, 8, 16, 32 y 64). Debe comparar loss y bits/byte en test, métricas por idioma y variante, y tareas narrativas de memoria/correlación distante. Los checkpoints deben mantenerse separados por configuración.
+La prueba pareada de entrenamiento DATA-30 se amplió para comparar el baseline de 4 tokens con un candidato de 16 tokens, manteniendo corpus, tokenizer, semilla, presupuesto de muestras, épocas y partición test. El CI emitirá loss/bits por byte, idiomas y variantes mejorados/regresados; el resultado del experimento aún no está disponible para este commit. Los checkpoints se mantienen separados por configuración. Comparaciones adicionales 8/32/64 y tareas narrativas de memoria/correlación distante siguen pendientes.
 
 La arquitectura Transformer actual sigue siendo un bloque de atención de una cabeza, no un modelo de memoria narrativa persistente. Para historias más largas que 64 tokens se requiere una arquitectura de memoria/segmentación validada, no afirmar que esta ventana cubre una novela completa.
 

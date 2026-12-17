@@ -257,9 +257,9 @@ const configs=candidateContextSamplingProfiles.flatMap(profile=>candidateEpochs.
   recurrentGradientScaleByTask:{event:0.1,causal:0.3},
   priorContextSamplingStrategy:profile.priorContextSamplingStrategy
 })));
-// Compare two calibration-only precision floors on each trained candidate.
+// Compare four calibration-only precision floors on each trained candidate.
 // This adds no gradient updates and never consults the held-out test partition.
-const candidatePrecisionLiftFloors=[1.5,2.0];
+const candidatePrecisionLiftFloors=[1.5,2.0,2.5,3.0];
 const candidates=[];let selected;
 for(const config of configs){
   const candidate=NarrativeNeuralSequenceEngine.train(trainingForModel,config);
@@ -616,7 +616,7 @@ const report={
   calibrationAccuracyWeakLabels:preThresholdCalibrationMetrics.accuracy,
   calibrationByTaskWeakLabels:preThresholdCalibrationMetrics.byTask,
   calibrationByTaskLanguageVariantWeakLabels:preThresholdCalibrationMetrics.byTaskLanguageVariant,
-  decisionThresholdCalibration:{method:"per-task calibration-only threshold; compare precision lift floors 1.5x and 2.0x training prior; prefer balanced accuracy >0.5; fallback weighted macro-F1/balanced-accuracy/F2",candidatePrecisionLiftFloors:candidatePrecisionLiftFloors,selectedPrecisionLiftFloor:selected.precisionLiftFloor,positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",
+  decisionThresholdCalibration:{method:"per-task calibration-only threshold; compare precision lift floors 1.5x, 2.0x, 2.5x and 3.0x training prior; prefer balanced accuracy >0.5; fallback weighted macro-F1/balanced-accuracy/F2",candidatePrecisionLiftFloors:candidatePrecisionLiftFloors,selectedPrecisionLiftFloor:selected.precisionLiftFloor,positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",
     thresholds:model.decisionThresholds,fitAccuracyWeakLabels:thresholdFitCalibrationMetrics.accuracy,
     fitByTaskWeakLabels:thresholdFitCalibrationMetrics.byTask,fitMetricsAreInSample:true},
   testMetricsReviewedForEngineeringDiagnostics:true,

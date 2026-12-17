@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { auditStorySparkQaSample } from "../scripts/audit-storysparkqa-sample.mjs";
+import { auditStorySparkQaSample, parseStorySparkQaCsv } from "../scripts/audit-storysparkqa-sample.mjs";
 
 test("audits StorySparkQA MIT annotations, Peter Rabbit rights metadata and all QA rows", async () => {
   const report = await auditStorySparkQaSample();
@@ -14,4 +14,22 @@ test("audits StorySparkQA MIT annotations, Peter Rabbit rights metadata and all 
   assert.ok(report.files.every(file => /^[a-f0-9]{64}$/u.test(file.sha256)));
   assert.ok(report.limitations.some(item => item.includes("not multilingual")));
   assert.ok(report.limitations.some(item => item.includes("adjudication remains pending")));
+});
+
+
+test("CSV parser rejects malformed quote placement instead of silently accepting corrupted annotations", () => {
+  const header = "section_id,section_text,word_id,concept(sub),relation,obj,question,answer\\n";
+  assert.throws(() => parseStorySparkQaCsv(header + '1,abc"def,1,concept,relation,obj,question,answer\\n'),
+    /quote inside an unquoted field/u);
+  assert.throws(() => parseStorySparkQaCsv(header + '1,"abc"x,1,concept,relation,obj,question,answer\\n'),
+    /characters after a closing quote/u);
+  assert.throws(() => parseStorySparkQaCsv(header + '1,"unterminated,1,concept,relation,obj,question,answer\\n'),
+    /ends inside a quoted field/u);
+});
+
+test("CSV parser preserves escaped quotes, embedded newlines and CRLF row endings", () => {
+  const header = "section_id,section_text,word_id,concept(sub),relation,obj,question,answer\\r\\n";
+  const rows = parseStorySparkQaCsv(header + '1,"line one\\n""quoted"" line",2,concept,relation,obj,question,answer\\r\\n');
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].section_text, 'line one\\n"quoted" line');
 });

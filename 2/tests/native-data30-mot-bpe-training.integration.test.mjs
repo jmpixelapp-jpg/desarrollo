@@ -78,6 +78,19 @@ test("MOT duplicate and held-out checks are scoped to the exact base language", 
     invalidDateRows.map(row => JSON.stringify(row)).join("\n") + "\n", {
       minimumPerLanguage: 1, expectedAttribution: MOT_ATTRIBUTION
     }), /MOT record identity, attribution metadata, NFC text or text SHA-256 is invalid/u);
+  const invalidAuthorRows = rows.map(row => ({ ...row }));
+  invalidAuthorRows[0].authors = ["   "];
+  assert.throws(() => admitData30MotTrainingRecords(
+    invalidAuthorRows.map(row => JSON.stringify(row)).join("\n") + "\n", {
+      minimumPerLanguage: 1, expectedAttribution: MOT_ATTRIBUTION
+    }), /MOT record identity, attribution metadata, NFC text or text SHA-256 is invalid/u);
+  const validPublishedRows = rows.map(row => ({ ...row, timePublished: "2020-01-02T03:04:05Z" }));
+  const validPublished = admitData30MotTrainingRecords(
+    validPublishedRows.map(row => JSON.stringify(row)).join("\n") + "\n", {
+      minimumPerLanguage: 1, expectedAttribution: MOT_ATTRIBUTION
+    });
+  assert.equal(validPublished.admittedDocuments, MOT_LANGUAGES.length,
+    "valid ISO publication timestamps remain admissible");
 });
 test("native DATA-30 trainer uses MOT as the only external fallback in both BPE optimizers", async () => {
   const tempRoot = await mkdtemp(join(tmpdir(), "data30-native-mot-bpe-ci-"));

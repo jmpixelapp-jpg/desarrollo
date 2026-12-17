@@ -867,8 +867,8 @@ const nativeBpeTrainingConfig = resolveData30NativeTrainingConfig({
 // UTF-8 cannot represent lone UTF-16 surrogates. Keep malformed source
 // records out of every neural optimizer (character LM, BPE-MLP and BPE-Transformer)
 // instead of allowing replacement characters or tokenizer failures to corrupt training.
-const bpeUnicodeIntegrity = filterWellFormedUnicodeDocuments(trainingDocuments);
-const neuralTrainingDocuments = bpeUnicodeIntegrity.documents;
+const neuralUnicodeIntegrity = filterWellFormedUnicodeDocuments(trainingDocuments);
+const neuralTrainingDocuments = neuralUnicodeIntegrity.documents;
 const tokenizerTrainingDocuments = selectBalancedTokenizerDocuments(neuralTrainingDocuments, {
   maxPerLanguage: nativeBpeTrainingConfig.dataSelection.tokenizerDocumentsPerLanguage
 });
@@ -1951,13 +1951,13 @@ const report = {
     ]
   },
   trainingSourceCoverage,
-  bpeUnicodeIntegrity: {
-    examinedDocuments: bpeUnicodeIntegrity.examinedDocuments,
-    acceptedDocuments: bpeUnicodeIntegrity.acceptedDocuments,
-    excludedDocuments: bpeUnicodeIntegrity.excludedDocuments,
-    excludedByLanguage: bpeUnicodeIntegrity.excludedByLanguage,
-    excludedByVariant: bpeUnicodeIntegrity.excludedByVariant,
-    excludedBySource: bpeUnicodeIntegrity.excludedBySource,
+  neuralUnicodeIntegrity: {
+    examinedDocuments: neuralUnicodeIntegrity.examinedDocuments,
+    acceptedDocuments: neuralUnicodeIntegrity.acceptedDocuments,
+    excludedDocuments: neuralUnicodeIntegrity.excludedDocuments,
+    excludedByLanguage: neuralUnicodeIntegrity.excludedByLanguage,
+    excludedByVariant: neuralUnicodeIntegrity.excludedByVariant,
+    excludedBySource: neuralUnicodeIntegrity.excludedBySource,
     policy: "quarantine-ill-formed-utf16-before-all-neural-optimizers; preserve-original-source-records"
   },
   tokenizerTrainingDocuments: tokenizerTrainingDocuments.length,

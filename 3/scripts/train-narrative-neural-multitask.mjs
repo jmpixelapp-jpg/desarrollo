@@ -479,6 +479,7 @@ if(memoryTrainRecords.length>=2&&memoryTrainingPositiveQueries>0&&
         retrieval:{epochs:memoryTrainingConfig.epochs,learningRate:memoryTrainingConfig.retrievalLearningRate,seed:memoryTrainingConfig.seed,
           minimumAnswerableRecall:memoryTrainingConfig.minimumAnswerableRecall,
           rankingEpochs:memoryTrainingConfig.rankingEpochs,rankingLearningRate:memoryTrainingConfig.rankingLearningRate,
+          rankingLearningRateCandidates:memoryTrainingConfig.rankingLearningRateCandidates,
           unanswerableQueryWeightCandidates:memoryTrainingConfig.unanswerableQueryWeightCandidates,
           allowWeakLabels:true},
         encoder:{learningRate:memoryTrainingConfig.encoderLearningRate,gradientClipNorm:memoryTrainingConfig.gradientClipNorm,

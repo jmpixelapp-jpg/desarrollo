@@ -468,6 +468,15 @@ test("DATA-30 shares one validated BPE encoding cache across MLP and Transformer
   assert.throws(() => trainNeuralSubwordTransformer(tokenizer, train, {
     ...shared, encodedDocuments: mismatched
   }), /no corresponde/u);
+
+  const otherTokenizer = trainMultilingualSubwordTokenizer(train, {
+    maxVocabulary: 400, maxMergeOperations: 0, minPairFrequency: 2
+  });
+  assert.notEqual(otherTokenizer.version, tokenizer.version);
+  assert.throws(() => trainNeuralSubwordLanguageModel(otherTokenizer, train, {
+    ...shared, encodedDocuments
+  }), /no corresponde/u,
+  "a tokenization cache from a different vocabulary must not be reused silently");
 });
 
 

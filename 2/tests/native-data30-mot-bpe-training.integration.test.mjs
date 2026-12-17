@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -57,6 +57,7 @@ test("native DATA-30 trainer consumes MOT in both BPE optimizers without changin
       indicCorpFetchImpl: async () => { throw new Error("network disabled by deterministic CI fixture"); },
       prepareMot: async () => {
         const privateRoot = process.env.DATA30_MOT_PRIVATE_ROOT;
+        await mkdir(privateRoot, { recursive: true, mode: 0o700 });
         const preparedTrainingPath = join(privateRoot, "prepared-training.jsonl");
         const rows = MOT_LANGUAGES.flatMap(language =>
           Array.from({ length: 32 }, (_, index) => {

@@ -49,7 +49,27 @@ test("scores exact answers, abstention and paragraph evidence separately", () =>
  assert.ok(score.evidenceRecall < 1);
 });
 
-test("counts unsupported answers and false abstentions separately", () => {\n const set = buildNarrativeEvaluationSet(stories, { split: "test", trainingStoryIds: ["narrative-pilot-es-001"] });\n const predictions = set.map(row => ({ id: row.id, answer: row.goldAnswer, evidenceParagraphIds: row.goldEvidenceParagraphIds }));\n const insufficient = predictions.findIndex(row => set.find(item => item.id === row.id).goldAnswer === null);\n const supported = predictions.findIndex(row => set.find(item => item.id === row.id).goldAnswer !== null);\n predictions[insufficient].answer = "A guess";\n predictions[supported].answer = null;\n const score = scoreNarrativePredictions(set, predictions);\n assert.equal(score.unsupportedAnswers, 1);\n assert.equal(score.falseAbstentions, 1);\n assert.equal(score.answerabilityAccuracy, 0.75);\n});\n\ntest("rejects duplicate evidence paragraph references", () => {\n const set = buildNarrativeEvaluationSet(stories, { split: "test", trainingStoryIds: ["narrative-pilot-es-001"] });\n const predictions = set.map(row => ({ id: row.id, answer: row.goldAnswer, evidenceParagraphIds: row.goldEvidenceParagraphIds }));\n predictions[0].evidenceParagraphIds = [...predictions[0].evidenceParagraphIds, predictions[0].evidenceParagraphIds[0]];\n assert.throws(() => scoreNarrativePredictions(set, predictions), /unique IDs/u);\n});\n\ntest("requires one prediction for each held-out question and rejects duplicate IDs", () => {
+test("counts unsupported answers and false abstentions separately", () => {
+ const set = buildNarrativeEvaluationSet(stories, { split: "test", trainingStoryIds: ["narrative-pilot-es-001"] });
+ const predictions = set.map(row => ({ id: row.id, answer: row.goldAnswer, evidenceParagraphIds: row.goldEvidenceParagraphIds }));
+ const insufficient = predictions.findIndex(row => set.find(item => item.id === row.id).goldAnswer === null);
+ const supported = predictions.findIndex(row => set.find(item => item.id === row.id).goldAnswer !== null);
+ predictions[insufficient].answer = "A guess";
+ predictions[supported].answer = null;
+ const score = scoreNarrativePredictions(set, predictions);
+ assert.equal(score.unsupportedAnswers, 1);
+ assert.equal(score.falseAbstentions, 1);
+ assert.equal(score.answerabilityAccuracy, 0.75);
+});
+
+test("rejects duplicate evidence paragraph references", () => {
+ const set = buildNarrativeEvaluationSet(stories, { split: "test", trainingStoryIds: ["narrative-pilot-es-001"] });
+ const predictions = set.map(row => ({ id: row.id, answer: row.goldAnswer, evidenceParagraphIds: row.goldEvidenceParagraphIds }));
+ predictions[0].evidenceParagraphIds = [...predictions[0].evidenceParagraphIds, predictions[0].evidenceParagraphIds[0]];
+ assert.throws(() => scoreNarrativePredictions(set, predictions), /unique IDs/u);
+});
+
+test("requires one prediction for each held-out question and rejects duplicate IDs", () => {
  const set = buildNarrativeEvaluationSet(stories, { split: "test", trainingStoryIds: ["narrative-pilot-es-001"] });
  const complete = set.map(row => ({ id: row.id, answer: row.goldAnswer, evidenceParagraphIds: row.goldEvidenceParagraphIds }));
  assert.throws(() => scoreNarrativePredictions(set, complete.slice(1)), /missing prediction/u);

@@ -203,7 +203,7 @@ export interface NarrativeNeuralMemoryPairTrainingResult {
   readonly engine:NarrativeNeuralSequenceEngine;
   readonly retrievalHead:Readonly<{weights:readonly number[];bias:number}>;
   readonly report:Readonly<{initialLoss:number;finalLoss:number;supervisedStates:number;bpttTokens:number;gradientClippedSteps:number;meanGradientNorm:number;maximumGradientNorm:number;truncatedSequences:number;queryTokensAvailable:number;queryTokensRetained:number;queryTokenCoverage:number;positiveClassWeight:number;negativeClassWeight:number;
-    pairwiseRankingPairs:number;pairwiseRankingInitialLoss:number;pairwiseRankingFinalLoss:number;pairwiseRankingMargin:number}>;
+    pairwiseRankingPairs:number;pairwiseRankingInitialLoss:number;pairwiseRankingFinalLoss:number;pairwiseRankingMargin:number;pairwiseRankingGradientNorm:number}>;
 }
 export interface NarrativeNeuralSequenceMemoryState {
   readonly modelVersion: string;
@@ -738,6 +738,7 @@ export class NarrativeNeuralSequenceEngine {
       return sum+Math.max(0,value)+Math.log1p(Math.exp(-Math.abs(value)));
     },0)/rankingPairs.length:0;
     const pairwiseRankingInitialLoss=rankingLoss();
+    let pairwiseRankingGradientNorm=0;
     for(let epoch=0;epoch<epochs&&rankingPairs.length>0;epoch++){
       const gradient=new Array<number>(hiddenSize).fill(0);
       for(const pair of rankingPairs){
@@ -748,8 +749,21 @@ export class NarrativeNeuralSequenceEngine {
         for(let index=0;index<hiddenSize;index++)gradient[index]=gradient[index]!-probability*(pair.positive[index]!-pair.negative[index]!)/rankingPairs.length;
       }
       const norm=Math.sqrt(gradient.reduce((sum,value)=>sum+value*value,0));
-      const scale=norm>gradientClipNorm?gradientClipNorm/norm:1;
-      for(let index=0;index<retrievalWeights.length;index++)retrievalWeights[index]=retrievalWeights[index]!-retrievalLearningRate*scale*gradient[index]!;
+      pairwiseRankingGradientNorm=Math.max(pairwiseRankingGradientNorm,norm);
+      if(norm<=1e-14)continue;
+      // Normalize the query-local ranking direction, then backtrack until the
+      // measured training ranking objective decreases. This avoids a no-op
+      // when recurrent-state gradients are small in magnitude.
+      const original=[...retrievalWeights];
+      const before=rankingLoss();
+      let step=retrievalLearningRate*10;
+      for(let attempt=0;attempt<10;attempt++){
+        for(let index=0;index<retrievalWeights.length;index++)
+          retrievalWeights[index]=original[index]!-step*gradient[index]!/norm;
+        if(rankingLoss()<before-1e-12)break;
+        for(let index=0;index<retrievalWeights.length;index++)retrievalWeights[index]=original[index]!;
+        step*=0.5;
+      }
     }
     const pairwiseRankingFinalLoss=rankingLoss();
     const updated=new NarrativeNeuralSequenceEngine({...artifact,inputWeights,recurrentWeights,recurrentBias,headCompatibility:"requires-retraining"});
@@ -761,7 +775,7 @@ export class NarrativeNeuralSequenceEngine {
         queryTokenCoverage:(()=>{const available=sequences.reduce((sum,sequence)=>sum+sequence.queryTokensAvailable,0);
           return available?sequences.reduce((sum,sequence)=>sum+sequence.queryTokensRetained,0)/available:1;})(),
         positiveClassWeight,negativeClassWeight,pairwiseRankingPairs:rankingPairs.length,
-        pairwiseRankingInitialLoss,pairwiseRankingFinalLoss,pairwiseRankingMargin:rankingMargin,
+        pairwiseRankingInitialLoss,pairwiseRankingFinalLoss,pairwiseRankingMargin:rankingMargin,pairwiseRankingGradientNorm,
         encoderLearningRate,retrievalLearningRate})});
   }
 

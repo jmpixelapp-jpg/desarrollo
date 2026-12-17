@@ -71,6 +71,26 @@ test("prefers calibration thresholds meeting the positive precision-enrichment f
   assert.ok((recall+negativeRecall)/2>0.5,"La selección no debe sacrificar el baseline balanceado.");
 });
 
+test("supports a stricter calibration-only precision enrichment floor",()=>{
+  const rows=[
+    ...[0.99,0.97,0.95,0.93,0.91,0.2,0.19,0.18,0.17,0.16].map(probability=>({probability,positive:true})),
+    ...Array(30).fill(0.8).map(probability=>({probability,positive:false})),
+    ...Array(60).fill(0.1).map(probability=>({probability,positive:false}))
+  ];
+  const threshold=selectNarrativeNeuralRecallAwareThreshold(rows,2);
+  let tp=0,fp=0,tn=0,fn=0;
+  for(const row of rows){
+    const predicted=row.probability>=threshold;
+    if(row.positive&&predicted)tp++;
+    else if(row.positive)fn++;
+    else if(predicted)fp++;
+    else tn++;
+  }
+  assert.ok(tp/(tp+fp)>=2*(10/100));
+  assert.ok((tp/(tp+fn)+tn/(tn+fp))/2>0.5);
+  assert.throws(()=>selectNarrativeNeuralRecallAwareThreshold(rows,0),/entre 0 y 10/u);
+});
+
 test("normalizes extreme finite calibration weights without changing the selected threshold",()=>{
   const rows=[
     {probability:0.95,positive:true,weight:1e308},

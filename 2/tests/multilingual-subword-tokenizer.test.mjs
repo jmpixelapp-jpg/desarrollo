@@ -37,9 +37,9 @@ function encodeWithSequentialReference(tokenizer, text, options = {}) {
 
 test("DATA-30 BPE quarantines ill-formed UTF-16 without losing valid multilingual records", () => {
   const valid = { text: "தமிழ் 中文 🧪", language: "ta", variant: "ta", sourceId: "project-original" };
-  const loneHigh = { text: "bad\\uD800text", language: "bn", variant: "bn", sourceId: "external-a" };
-  const loneLow = { text: "bad\\uDC00text", language: "ur", variant: "ur", sourceId: "external-b" };
-  const validPair = { text: "emoji \\uD83E\\uDDEA", language: "en", variant: "en", sourceId: "project-original" };
+  const loneHigh = { text: "bad\uD800text", language: "bn", variant: "bn", sourceId: "external-a" };
+  const loneLow = { text: "bad\uDC00text", language: "ur", variant: "ur", sourceId: "external-b" };
+  const validPair = { text: "emoji \uD83E\uDDEA", language: "en", variant: "en", sourceId: "project-original" };
   assert.equal(isWellFormedUnicodeText(valid.text), true);
   assert.equal(isWellFormedUnicodeText(validPair.text), true);
   assert.equal(isWellFormedUnicodeText(loneHigh.text), false);

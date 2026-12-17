@@ -177,7 +177,7 @@ function trainQuerywiseMemoryHead(
         for(let index=0;index<scores.length;index++)
           deltas[index]=sigmoidStable(scores[index]!)/scores.length;
       }
-      const gradient=new Array<number>(hiddenSize).fill(0);
+      const gradient=new Float64Array(hiddenSize);
       let biasGradient=0;
       for(let candidateIndex=0;candidateIndex<group.candidates.length;candidateIndex++){
         const delta=deltas[candidateIndex]!*groupWeight;

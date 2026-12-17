@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { compareData30NativeHeldOutGroups, createData30NativeEvaluationIdentity, assertData30NativeOptimizerCoverage, assertData30NativeOptimizerReceiptIntegrity, assertData30NativeTrainingInputCoverage, assertData30NativeEvaluationCoverage, prepareOptionalData30IndicCorpFeed, createData30SourceAcquisitionReceipt } from "../scripts/train-data30-native-wikisource-subword.mjs";
 import { selectBalancedTokenizerDocuments, trainMultilingualSubwordTokenizer } from "../scripts/multilingual-subword-tokenizer.mjs";
 import { trainNeuralSubwordLanguageModel, trainNeuralSubwordTransformer } from "../scripts/neural-subword-language-model.mjs";
@@ -530,6 +532,26 @@ test("Wikisource entrypoint invokes only the native DATA-30 subword trainer", ()
   assert.match(wrapper, /train-data30-native-wikisource-subword\.mjs/u);
   assert.equal(wrapper.includes("train-neural-character-language-model.mjs"), false);
   assert.equal(wrapper.includes("COMPRENSION30_"), false);
+});
+
+test("native wrapper acquires a fresh official Tatoeba CC0 snapshot when no current feed exists", () => {
+  assert.match(wrapper, /const retrievalDate = new Date\(\)\.toISOString\(\)\.slice\(0, 10\)/u);
+  assert.match(wrapper, /discoverFreshTatoebaPreparedFeed\(\{\s*privateRoot: tatoebaPrivateRoot, retrievalDate/u);
+  assert.match(wrapper, /prepare-external-training-corpus\.mjs/u);
+  assert.match(wrapper, /"--mode", "download-tatoeba-cc0"/u);
+  assert.match(wrapper, /"--dataset-version", retrievalDate/u);
+  assert.match(wrapper, /"--skip-profile"/u);
+  assert.match(wrapper, /AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT: tatoebaPrivateRoot/u);
+  assert.match(wrapper, /DATA30_TATOEBA_ACQUISITION_WARNING/u);
+  assert.match(wrapper, /DATA30_WIKISOURCE_ACQUISITION_WARNING/u);
+  assert.match(wrapper, /10 \* 60 \* 1000/u);
+  assert.match(wrapper, /native trainer fails closed/u);
+});
+
+test("native multisource wrapper is valid JavaScript syntax", () => {
+  const wrapperPath = fileURLToPath(new URL("../scripts/train-wikisource-native-multisource.mjs", import.meta.url));
+  const checked = spawnSync(process.execPath, ["--check", wrapperPath], { encoding: "utf8" });
+  assert.equal(checked.status, 0, checked.stderr || checked.stdout || "native wrapper syntax check failed");
 });
 
 test("native wrapper routes stable private artifact storage into the actual trainer", () => {

@@ -68,7 +68,8 @@ function validateBenchmark(benchmark, model) {
   const trainingWorks = ids(benchmark.trainingSourceWorkIds, "trainingSourceWorkIds")
     .map((id, index) => canonicalId(id, "trainingSourceWorkIds[" + index + "]"));
   const checkpointTrainingWorks = model.training.trainingSourceWorkIds;
-  if (!Array.isArray(checkpointTrainingWorks) || checkpointTrainingWorks.length === 0 ||
+  if (model.training.trainingSourceWorkProvenanceComplete !== true ||
+      !Array.isArray(checkpointTrainingWorks) || checkpointTrainingWorks.length === 0 ||
       checkpointTrainingWorks.some((id, index) => canonicalId(id,
         "model.training.trainingSourceWorkIds[" + index + "]") !== id) ||
       new Set(checkpointTrainingWorks).size !== checkpointTrainingWorks.length) {

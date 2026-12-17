@@ -319,7 +319,8 @@ test("project-original weak retrieval updates the recurrent encoder only with ex
   assert.ok(retrievalArtifact.noAnswerThreshold>=0&&retrievalArtifact.noAnswerThreshold<=1);
   assert.equal(result.report.finalNoAnswerThreshold,retrievalArtifact.noAnswerThreshold);
   assert.equal(result.report.thresholdSelection.method,
-    "query-level-balanced-accuracy; positive-recall then positive-F2 tie-break");
+    "query-level-max-positive-recall-subject-to-minimum-specificity; specificity then positive-F2 tie-break");
+  assert.equal(result.report.thresholdSelection.minimumSpecificity,0.75);
   assert.equal(result.report.thresholdSelection.split,"calibration");
   assert.equal(result.report.thresholdSelection.testUsedForSelection,false);
   assert.equal(result.report.thresholdSelection.balancedAccuracy,result.report.calibration.balancedAccuracy);

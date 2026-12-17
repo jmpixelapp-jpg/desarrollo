@@ -97,6 +97,16 @@ export function validateNarrativeSupervisionRecord(value: unknown): NarrativeSup
     throw new TypeError("language no pertenece a los 30 idiomas admitidos.");
   }
   const variantTag = requireText(value.variantTag, "variantTag", 128);
+  if (!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/iu.test(variantTag)) {
+    throw new TypeError("variantTag debe ser una etiqueta BCP-47 válida.");
+  }
+  const variantPrimary = variantTag.split("-")[0]!.toLowerCase();
+  const languageMatchesVariant = language === "no"
+    ? ["no", "nb", "nn"].includes(variantPrimary)
+    : language === variantPrimary;
+  if (!languageMatchesVariant) {
+    throw new TypeError("variantTag no corresponde al idioma base declarado.");
+  }
   const split = value.split;
   if (split !== "train" && split !== "calibration" && split !== "test") {
     throw new TypeError("split debe ser train, calibration o test.");

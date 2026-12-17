@@ -44,7 +44,7 @@ test("source acquisition receipt distinguishes admitted feeds from skipped feeds
   });
   assert.deepEqual(skipped, {
     status: "skipped-after-warning", preparedDocuments: 0,
-    warning: "IndicCorpV2 unavailable; Tatoeba fallback used."
+    warning: "IndicCorpV2 temporarily unavailable; Tatoeba fallback used."
   });
 
   assert.throws(() => createData30SourceAcquisitionReceipt({

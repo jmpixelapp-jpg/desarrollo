@@ -23,7 +23,7 @@ function report(bitsPerByte, fingerprint="a".repeat(64)) {
     }}
   };
 }
-function nativeTrainingProfile(experimentId = "paired-profile-v1", epochs = 3) {
+function nativeTrainingProfile(experimentId = "paired-profile-v1", epochs = 3, maxVocabulary = 768) {
   const profile = {
     experimentId,
     model: {
@@ -36,7 +36,7 @@ function nativeTrainingProfile(experimentId = "paired-profile-v1", epochs = 3) {
       perLocaleSampleLimit: 1600,
       perLanguageSampleLimit: 1600
     },
-    tokenizer: { maxVocabulary: 768, maxMergeOperations: 128, minPairFrequency: 2 },
+    tokenizer: { maxVocabulary, maxMergeOperations: 128, minPairFrequency: 2 },
     optimizer: { mlpSeed: 30121511, transformerSeed: 30121512, balanceSourceFamilies: true },
     mlpLearningRate: 0.025,
     transformerLearningRate: 0.015
@@ -104,6 +104,14 @@ test("paired neural comparison requires the same effective native training-profi
     result.trainingComparison.candidateTrainingProfileFingerprint);
 
   candidate.trainingProfile = nativeTrainingProfile("paired-profile-v1", 2);
+  assert.throws(() => compareData30NeuralRuns(baseline, candidate), /native training profiles differ/u);
+});
+
+test("paired neural comparison rejects a different tokenizer budget", () => {
+  const baseline = report(5.4);
+  const candidate = report(5.1);
+  baseline.trainingProfile = nativeTrainingProfile();
+  candidate.trainingProfile = nativeTrainingProfile("paired-profile-v1", 3, 512);
   assert.throws(() => compareData30NeuralRuns(baseline, candidate), /native training profiles differ/u);
 });
 

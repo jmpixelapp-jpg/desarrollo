@@ -926,6 +926,9 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     tokenizer, optimizerTrainingDocuments, encodedTrain
   );
   const encodedOwnedTest = encodeNeuralSubwordDocuments(tokenizer, ownedTest);
+  const tokenizerHeldOutEncodingCoverage = summarizeNeuralSubwordEncodingCoverage(
+    tokenizer, ownedTest, encodedOwnedTest
+  );
   invariant(tokenizer.training.observedLanguages.length === 30 &&
     tokenizer.training.observedVariants.length === targets.targets.length,
   "el tokenizador no observó los 30 idiomas base y los 97 tags exactos.");
@@ -1196,6 +1199,7 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     ownedProjectTrainingInputCoverage,
     trainingInputCoverage,
     tokenizerEncodingCoverage,
+    tokenizerHeldOutEncodingCoverage,
     tokenizerTraining: {
       documents: tokenizerTrainingDocuments.length,
       maxDocumentsPerLanguage: maxTokenizerDocumentsPerLanguage,

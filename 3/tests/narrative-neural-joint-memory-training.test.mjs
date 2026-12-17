@@ -135,6 +135,9 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.ok(result.report.encoderUpdate.rankingHeadEstimatedMultiplyAccumulateOperations>0);
   assert.equal(result.report.memoryPairRepresentation,"evidence-mean-query-interaction-v2");
   assert.equal(result.report.encoderUpdate.memoryPairRepresentation,"evidence-mean-query-interaction-v2");
+  assert.equal(result.report.encoderUpdate.retrievalHeadInitialization,
+    "transferred-memory-logit-difference-v1",
+    "La adaptación query-wise debe conservar la señal útil de la cabeza de memoria preentrenada.");
   assert.equal(result.retrieval.exportArtifact().pairRepresentation,
     result.report.selectedEncoderStrategy==="legacy-baseline"
       ?"legacy-sequence-classifier-v1":"evidence-mean-query-interaction-v2");

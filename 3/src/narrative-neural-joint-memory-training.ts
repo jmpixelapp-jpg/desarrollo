@@ -84,8 +84,8 @@ function nll(rows:readonly {probability:number;answer:boolean}[]):number{
 }
 /**
  * Select a query-level abstention threshold using class-conditional recall.
- * Balanced accuracy is invariant to answerable/no-answer prevalence; positive
- * recall is the first tie-breaker.
+ * Maximize balanced accuracy subject to a minimum answerable-recall floor.
+ * Ties prefer answerable recall, then a threshold nearest the neutral midpoint.
  */
 export function selectNarrativeNeuralMemoryThreshold(
   rows:readonly {probability:number;answer:boolean}[],minimumAnswerableRecall=0.5

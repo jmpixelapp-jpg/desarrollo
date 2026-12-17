@@ -416,6 +416,14 @@ test("native runner validates all held-out locales before fingerprinting and rep
   }
 });
 
+test("native training defaults retain the measured 48k-sample, 3-epoch multilingual budget", () => {
+  assert.match(runner, /epochs: 3,\\s*maxSamples: 48000/u);
+  assert.match(runner, /perLanguageSampleLimit: 1600/u);
+  assert.match(runner, /checkpointSourceSuffix = motTrain\\.length > 0 \\? "-mot-v111"/u);
+  assert.match(wrapper, /process\\.env\\.DATA30_ENABLE_MOT_V111_TRAINING === "1"/u);
+  assert.match(wrapper, /enableMotV111 \\? "-mot-v111" : ""/u);
+});
+
 test("native runner requires the owned project corpus to cover all 97 locales independently", () => {
   const ownedGate = runner.indexOf("assertData30NativeTrainingInputCoverage(ownedTrain, targets)");
   const ownedSupplementUnion = runner.indexOf("const ownedCombinedTrainingDocuments = [...ownedTrain, ...ownedSupplementTrainingDocuments]");

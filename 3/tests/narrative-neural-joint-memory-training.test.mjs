@@ -321,6 +321,12 @@ test("project-original weak retrieval updates the recurrent encoder only with ex
   assert.ok(result.report.encoderUpdate.pairwiseRankingFinalLoss<=result.report.encoderUpdate.pairwiseRankingInitialLoss+1e-10);
   assert.equal(result.report.encoderUpdate.pairwiseRankingMargin,0.5);
   assert.ok(Number.isFinite(result.report.encoderUpdate.pairwiseRankingGradientNorm));
+  assert.ok(result.report.encoderUpdate.pairwiseRankingEncoderGradientNorm>0,
+    "La pérdida de ranking debe retropropagar por las secuencias positivas y negativas, no congelar el codificador.");
+  assert.ok(result.report.encoderUpdate.pairwiseRankingAcceptedSteps>0,
+    "El ajuste de ranking debe aplicar al menos un paso que mejore el objetivo sin degradar BCE.");
+  assert.ok(result.report.encoderUpdate.pairwiseRankingFinalLoss<result.report.encoderUpdate.pairwiseRankingInitialLoss,
+    "El ranking debe mejorar realmente en train, no limitarse a registrar un paso nominal.");
   assert.equal(result.report.test.labelQuality,"weak-label");
   assert.equal(result.report.test.goldEvaluation,false);
   assert.ok(Number.isFinite(result.report.test.queryAccuracy));

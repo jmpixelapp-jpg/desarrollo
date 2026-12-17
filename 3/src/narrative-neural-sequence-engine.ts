@@ -790,16 +790,16 @@ export class NarrativeNeuralSequenceEngine {
         // batch aggregate: valid pair gradients can cancel across examples.
         let pairEncoderNormSquared=0;
         for(let h=0;h<hiddenSize;h++){
-          const biasGradient=positiveGradient.bias[h]!+negativeGradient.bias[h]!;
-          pairEncoderNormSquared+=biasGradient*biasGradient;
-          for(let i=0;i<tokenSize;i++){
-            const value=positiveGradient.input[h]![i]!+negativeGradient.input[h]![i]!;
-            pairEncoderNormSquared+=value*value;
-          }
-          for(let j=0;j<hiddenSize;j++){
-            const value=positiveGradient.recurrent[h]![j]!+negativeGradient.recurrent[h]![j]!;
-            pairEncoderNormSquared+=value*value;
-          }
+          // Measure candidate-side gradients before positive/negative
+          // cancellation; the optimizer still uses the signed batch sum below.
+          pairEncoderNormSquared+=positiveGradient.bias[h]!*positiveGradient.bias[h]!+
+            negativeGradient.bias[h]!*negativeGradient.bias[h]!;
+          for(let i=0;i<tokenSize;i++)
+            pairEncoderNormSquared+=positiveGradient.input[h]![i]!*positiveGradient.input[h]![i]!+
+              negativeGradient.input[h]![i]!*negativeGradient.input[h]![i]!;
+          for(let j=0;j<hiddenSize;j++)
+            pairEncoderNormSquared+=positiveGradient.recurrent[h]![j]!*positiveGradient.recurrent[h]![j]!+
+              negativeGradient.recurrent[h]![j]!*negativeGradient.recurrent[h]![j]!;
         }
         pairwiseRankingEncoderGradientNorm=Math.max(pairwiseRankingEncoderGradientNorm,Math.sqrt(pairEncoderNormSquared));
         for(let h=0;h<hiddenSize;h++){

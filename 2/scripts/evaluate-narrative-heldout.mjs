@@ -97,14 +97,16 @@ export function scoreNarrativePredictions(evaluationSet, predictions) {
  const precision = citationTp + citationFp ? citationTp / (citationTp + citationFp) : 0;
  const recall = citationTp + citationFn ? citationTp / (citationTp + citationFn) : 0;
  return {
-  metricVersion: "narrative-exact-match-and-evidence-overlap-v1",
+  metricVersion: "narrative-exact-match-evidence-overlap-answerability-v2",
   evaluationStoryCount: new Set(evaluationSet.map(row => row.storyId)).size,
   questions: evaluationSet.length, predictions: predictionMap.size,
   exactMatch: exact / evaluationSet.length,
   correctAbstentions: abstentionCorrect,
   abstentionAccuracy: evaluationSet.filter(row => row.goldAnswer === null).length
    ? abstentionCorrect / evaluationSet.filter(row => row.goldAnswer === null).length : null,
-  answeredPredictions: answered,\n  answerabilityAccuracy: answerabilityCorrect / evaluationSet.length,\n  unsupportedAnswers, falseAbstentions,
+  answeredPredictions: answered,
+  answerabilityAccuracy: answerabilityCorrect / evaluationSet.length,
+  unsupportedAnswers, falseAbstentions,
   evidencePrecision: precision, evidenceRecall: recall,
   evidenceF1: precision + recall ? 2 * precision * recall / (precision + recall) : 0,
   byTask: Object.fromEntries([...taskMetrics].sort((a,b) => a[0].localeCompare(b[0])).map(([task,row]) => [task, {

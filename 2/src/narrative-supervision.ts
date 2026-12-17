@@ -406,6 +406,14 @@ export interface NarrativeSupervisionEvaluationReport {
   readonly storyCount: number;
   readonly documentCount: number;
   readonly questionCount: number;
+  readonly targetLanguageCount: number;
+  readonly observedLanguageCount: number;
+  readonly languageCoverage: number;
+  readonly missingLanguages: readonly DocumentLanguageCode[];
+  readonly targetVariantCount: number;
+  readonly observedVariantCount: number;
+  readonly variantCoverage: number;
+  readonly missingVariants: readonly string[];
   readonly metrics: NarrativeSupervisionEvaluationGroup;
   readonly byLanguage: Readonly<Record<string, NarrativeSupervisionEvaluationGroup>>;
   readonly byVariant: Readonly<Record<string, NarrativeSupervisionEvaluationGroup>>;
@@ -471,7 +479,8 @@ function expectedNarrativeTarget(question: NarrativeSupervisionQuestion): {
  */
 export function evaluateNarrativeSupervisionPredictions(
   values: readonly unknown[],
-  predictionValues: readonly unknown[]
+  predictionValues: readonly unknown[],
+  options: { readonly expectedVariantTags?: readonly string[] } = {}
 ): NarrativeSupervisionEvaluationReport {
   const datasetAudit = validateNarrativeSupervisionDataset(values);
   const records = values.map(validateNarrativeSupervisionRecord);
@@ -497,8 +506,27 @@ export function evaluateNarrativeSupervisionPredictions(
   }
   const seenPredictions = new Set<string>();
   const metrics = createMutableNarrativeEvaluationGroup();
-  const byLanguage = new Map<string, MutableNarrativeEvaluationGroup>();
-  const byVariant = new Map<string, MutableNarrativeEvaluationGroup>();
+  if (!isRecord(options)) throw new TypeError("options de evaluación debe ser un objeto plano.");
+  const expectedVariantTags = options.expectedVariantTags === undefined
+    ? [...new Set(records.map(record => record.variantTag))].sort((a, b) => a.localeCompare(b))
+    : requireArray(options.expectedVariantTags, "options.expectedVariantTags", 97)
+      .map((value, index) => requireText(value, "options.expectedVariantTags[" + index + "]", 128));
+  if (expectedVariantTags.length === 0 ||
+      new Set(expectedVariantTags.map(tag => tag.toLowerCase())).size !== expectedVariantTags.length) {
+    throw new TypeError("expectedVariantTags debe contener etiquetas únicas.");
+  }
+  const expectedVariantSet = new Set(expectedVariantTags);
+  for (const record of records) {
+    if (!expectedVariantSet.has(record.variantTag)) {
+      throw new TypeError("La variante del test no pertenece al catálogo esperado: " + record.variantTag);
+    }
+  }
+  const byLanguage = new Map<string, MutableNarrativeEvaluationGroup>(
+    DOCUMENT_LANGUAGE_CODES.map(language => [language, createMutableNarrativeEvaluationGroup()] as const)
+  );
+  const byVariant = new Map<string, MutableNarrativeEvaluationGroup>(
+    expectedVariantTags.map(variant => [variant, createMutableNarrativeEvaluationGroup()] as const)
+  );
   const byTask = new Map<NarrativeSupervisionTask, MutableNarrativeEvaluationGroup>(
     NARRATIVE_SUPERVISION_TASKS.map(task => [task, createMutableNarrativeEvaluationGroup()] as const)
   );
@@ -587,12 +615,24 @@ export function evaluateNarrativeSupervisionPredictions(
     byVariant.set(item.record.variantTag, variantGroup);
   }
 
+  const observedLanguages = new Set(records.map(record => record.language));
+  const observedVariants = new Set(records.map(record => record.variantTag));
+  const missingLanguages = DOCUMENT_LANGUAGE_CODES.filter(language => !observedLanguages.has(language));
+  const missingVariants = expectedVariantTags.filter(variant => !observedVariants.has(variant));
   return Object.freeze({
     schemaVersion: "1.0.0",
     evaluationSplit: "test",
     storyCount: datasetAudit.storyCount,
     documentCount: datasetAudit.documentCount,
     questionCount: expected.size,
+    targetLanguageCount: DOCUMENT_LANGUAGE_CODES.length,
+    observedLanguageCount: observedLanguages.size,
+    languageCoverage: observedLanguages.size / DOCUMENT_LANGUAGE_CODES.length,
+    missingLanguages: Object.freeze([...missingLanguages]),
+    targetVariantCount: expectedVariantTags.length,
+    observedVariantCount: observedVariants.size,
+    variantCoverage: observedVariants.size / expectedVariantTags.length,
+    missingVariants: Object.freeze([...missingVariants]),
     metrics: freezeNarrativeEvaluationGroup(metrics),
     byLanguage: Object.freeze(Object.fromEntries([...byLanguage].sort(([a], [b]) => a.localeCompare(b))
       .map(([key, group]) => [key, freezeNarrativeEvaluationGroup(group)]))),

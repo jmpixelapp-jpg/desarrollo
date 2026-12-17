@@ -169,7 +169,8 @@ jobs:
               report.memoryRetrieval.trainingConfig?.queryUnit !== "ordered-paragraph-or-dialogue-turn" ||
               report.memoryRetrieval.trainingConfig?.thresholdCalibration !== "query-level-maximum-balanced-accuracy-subject-to-answerable-recall-floor-v1" ||
               report.memoryRetrieval.trainingConfig?.minimumAnswerableRecall !== 0.5 ||
-              report.memoryRetrieval.calibrationThresholdObjective !== "maximum-balanced-accuracy-subject-to-minimum-answerable-recall-v1" ||
+              report.memoryRetrieval.calibrationThresholdObjective !== "maximum-balanced-accuracy-subject-to-minimum-answerable-and-no-answer-recall-v2" ||
+              report.memoryRetrieval.minimumNoAnswerRecall !== 0.5 ||
               report.memoryRetrieval.minimumAnswerableRecall !== 0.5 ||
               report.memoryRetrieval.trainingConfig?.candidatePolicy !==
                 "positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant" ||

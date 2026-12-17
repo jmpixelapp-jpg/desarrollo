@@ -283,7 +283,9 @@ test("scores held-out answerability, strict text, citation support and generatio
 });
 
 test("held-out evaluator rejects non-test records, missing predictions and duplicate predictions", () => {
-  assert.throws(() => evaluateNarrativeSupervisionPredictions([base], []), /partición test/u);
+  const notTest = structuredClone(base);
+  notTest.split = "train";
+  assert.throws(() => evaluateNarrativeSupervisionPredictions([notTest], []), /partición test/u);
   const heldOut = structuredClone(base);
   heldOut.split = "test";
   assert.throws(() => evaluateNarrativeSupervisionPredictions([heldOut], []), /una predicción por pregunta/u);

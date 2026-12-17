@@ -4158,3 +4158,12 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Se añadieron regresiones para conciliación idioma/fuente, y se amplió la prueba de comparación válida para verificar porcentajes por idioma en ambos modelos.
 - Alcance: diagnóstico del consumo real registrado por los optimizadores; no fuerza cobertura externa 30/30 cuando una fuente no ofrece esos idiomas, no sustituye adquisición adicional y no demuestra comprensión ni calidad generativa.
 - Estado: cambios publicados en `main`; workflows de integración y suite completa deben terminar sobre el HEAD final antes de declarar validación aprobada. No se ejecutó un nuevo entrenamiento en esta tanda.
+
+## 2026-12-16 — DATA-30: corrección del límite de épocas para reanudación BPE
+
+- La CI del commit `f837896a0ca1503c64dbe85e0663b74eeb0ccfde` detectó un fallo reproducible en la prueba de reanudación exacta de MLP y Transformer BPE: la prueba compara una ejecución de seis épocas con otra reanudada hasta seis, pero ambos entrenadores rechazaban configuraciones superiores a cuatro (`epochs inválidos`).
+- Se corrigieron las dos guardas de configuración de `2/scripts/neural-subword-language-model.mjs`: el máximo acumulado pasa de 4 a 100 épocas, alineado con la variable `DATA30_INDICCORP_BPE_EPOCHS` documentada para el entrenamiento reanudable.
+- El cambio no altera el optimizador, los pesos, los datos ni las métricas; permite que la política de reanudación ya implementada ejecute los objetivos acumulados superiores a cuatro en lugar de abortar.
+- Commit de corrección: `cf4e69ef9b675efe1cfb5e4d936b1e7d2e263526`.
+- Evidencia previa: la suite de Área 2 había fallado únicamente en la prueba 890 por este límite; las pruebas restantes registraron 3.077 aprobadas y 1 fallida. El build y las integraciones 2→3 finalizaron correctamente.
+- **Pendiente de verificación:** CI del nuevo HEAD y entrenamiento real acumulado con checkpoints persistentes. No se contabiliza todavía como mejora de pérdida ni como consumo de corpus externo.

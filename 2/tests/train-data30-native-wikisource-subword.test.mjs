@@ -6,10 +6,80 @@ import { fileURLToPath } from "node:url";
 import { compareData30NativeHeldOutGroups, createData30NativeEvaluationIdentity, assertData30NativeOptimizerCoverage, assertData30NativeOptimizerReceiptIntegrity, assertData30NativeTrainingInputCoverage, assertData30NativeEvaluationCoverage, prepareOptionalData30IndicCorpFeed, createData30SourceAcquisitionReceipt } from "../scripts/train-data30-native-wikisource-subword.mjs";
 import { selectBalancedTokenizerDocuments, trainMultilingualSubwordTokenizer } from "../scripts/multilingual-subword-tokenizer.mjs";
 import { trainNeuralSubwordLanguageModel, trainNeuralSubwordTransformer } from "../scripts/neural-subword-language-model.mjs";
+import { resolveData30NativeTrainingConfig } from "../scripts/data30-native-training-config.mjs";
 
 const runner = await readFile(new URL("../scripts/train-data30-native-wikisource-subword.mjs", import.meta.url), "utf8");
 const wrapper = await readFile(new URL("../scripts/train-wikisource-native-multisource.mjs", import.meta.url), "utf8");
 const packageJson = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
+
+test("native training profile resolves conservative defaults and a stable fingerprint", () => {
+  const first = resolveData30NativeTrainingConfig({});
+  const second = resolveData30NativeTrainingConfig({});
+  assert.deepEqual(first.model, {
+    embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 2,
+    maxSamples: 2400, perDocumentLimit: 20, perLocaleSampleLimit: 48,
+    perLanguageSampleLimit: 120
+  });
+  assert.equal(first.mlpLearningRate, 0.025);
+  assert.equal(first.transformerLearningRate, 0.015);
+  assert.equal(first.experimentId, "default");
+  assert.match(first.profileFingerprint, /^[a-f0-9]{64}$/u);
+  assert.equal(first.profileFingerprint, second.profileFingerprint);
+});
+
+test("native training profile exposes a larger reproducible 30-language experiment", () => {
+  const config = resolveData30NativeTrainingConfig({
+    DATA30_NATIVE_MAX_SAMPLES: "48000",
+    DATA30_NATIVE_EPOCHS: "3",
+    DATA30_NATIVE_CONTEXT_LENGTH: "8",
+    DATA30_NATIVE_PER_DOCUMENT_LIMIT: "64",
+    DATA30_NATIVE_PER_LOCALE_SAMPLE_LIMIT: "1600",
+    DATA30_NATIVE_PER_LANGUAGE_SAMPLE_LIMIT: "1600",
+    DATA30_NATIVE_EXPERIMENT_ID: "balanced-48k-context8"
+  });
+  assert.equal(config.model.maxSamples, 48000);
+  assert.equal(config.model.epochs, 3);
+  assert.equal(config.model.contextLength, 8);
+  assert.equal(config.model.perDocumentLimit, 64);
+  assert.equal(config.model.perLocaleSampleLimit, 1600);
+  assert.equal(config.model.perLanguageSampleLimit, 1600);
+  assert.equal(config.experimentId, "balanced-48k-context8");
+  assert.notEqual(config.profileFingerprint,
+    resolveData30NativeTrainingConfig({}).profileFingerprint);
+});
+
+test("native training profile validates all numeric settings and experiment identifiers", () => {
+  for (const [name, value] of [
+    ["DATA30_NATIVE_EMBEDDING_SIZE", "3"],
+    ["DATA30_NATIVE_HIDDEN_SIZE", "65"],
+    ["DATA30_NATIVE_CONTEXT_LENGTH", "9"],
+    ["DATA30_NATIVE_EPOCHS", "0"],
+    ["DATA30_NATIVE_MAX_SAMPLES", "99"],
+    ["DATA30_NATIVE_PER_DOCUMENT_LIMIT", "1.5"],
+    ["DATA30_NATIVE_PER_LOCALE_SAMPLE_LIMIT", "-1"],
+    ["DATA30_NATIVE_PER_LANGUAGE_SAMPLE_LIMIT", "100001"],
+    ["DATA30_NATIVE_MLP_LEARNING_RATE", "NaN"],
+    ["DATA30_NATIVE_TRANSFORMER_LEARNING_RATE", "0.2"],
+    ["DATA30_NATIVE_EXPERIMENT_ID", "../unsafe"]
+  ]) {
+    assert.throws(() => resolveData30NativeTrainingConfig({ [name]: value }), /DATA30_NATIVE_|EXPERIMENT_ID/u, name);
+  }
+  assert.throws(() => resolveData30NativeTrainingConfig({}, { model: { contextLength: 9 } }), /contextLength/u);
+  assert.throws(() => resolveData30NativeTrainingConfig({}, { mlpLearningRate: 0 }), /mlpLearningRate/u);
+});
+
+test("native training profile supports validated API overrides used by deterministic integration tests", () => {
+  const config = resolveData30NativeTrainingConfig({}, {
+    model: { maxSamples: 120, epochs: 1, perLanguageSampleLimit: 4 },
+    mlpLearningRate: 0.01
+  });
+  assert.equal(config.model.maxSamples, 120);
+  assert.equal(config.model.epochs, 1);
+  assert.equal(config.model.perLanguageSampleLimit, 4);
+  assert.equal(config.mlpLearningRate, 0.01);
+});
+
+
 
 test("source acquisition receipt distinguishes admitted feeds from skipped feeds", () => {
   const admitted = createData30SourceAcquisitionReceipt({

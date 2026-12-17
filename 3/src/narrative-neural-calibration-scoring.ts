@@ -71,9 +71,7 @@ export function scoreNarrativeNeuralCalibration(
         !Number.isFinite(item.byLabel["signal-present"].precision) ||
         item.byLabel["signal-present"].precision < 0 || item.byLabel["signal-present"].precision > 1 ||
         !Number.isFinite(item.byLabel["signal-present"].recall) ||
-        item.byLabel["signal-present"].recall < 0 || item.byLabel["signal-present"].recall > 1 ||
-        !Number.isFinite(item.byLabel["signal-present"].precision) ||
-        item.byLabel["signal-present"].precision < 0 || item.byLabel["signal-present"].precision > 1) {
+        item.byLabel["signal-present"].recall < 0 || item.byLabel["signal-present"].recall > 1) {
       throw new RangeError("Calibración sin métricas válidas para la cabeza " + task + ".");
     }
     taskScores[task] = item.accuracy;

@@ -38,7 +38,7 @@ function validateMetricGroups(model,label) {
   return { model, languages, variants };
 }
 function validateReport(envelope,label) {
-  const report = isObject(envelope?.data30NativeSubwordPairedRun)
+  const report = obj(envelope?.data30NativeSubwordPairedRun)
     ? envelope.data30NativeSubwordPairedRun : envelope;
   const ownedOnly = "experimental-trained-owned-original-corpus-only";
   const externalTrainOnly = "experimental-trained-owned-original-corpus-plus-approved-external-train-only";

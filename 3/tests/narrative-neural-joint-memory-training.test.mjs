@@ -35,10 +35,10 @@ test("memory abstention calibration is invariant to class-prior shift and maximi
     {probability:0.1,answer:false},{probability:0.05,answer:false}
   ];
   const recallThreshold=selectNarrativeNeuralMemoryThreshold(recallFocused,0.75);
-  const recall=recallFocused.filter(row=>row.answer&&row.probability>=recallThreshold).length/4;
-  const specificity=recallFocused.filter(row=>!row.answer&&row.probability<recallThreshold).length/4;
-  assert.equal(recall,1,"Debe recuperar todos los positivos cuando la restricción de especificidad lo permite.");
-  assert.ok(specificity>=0.75,"Nunca debe vulnerar el suelo explícito de especificidad.");
+  const focusedRecall=recallFocused.filter(row=>row.answer&&row.probability>=recallThreshold).length/4;
+  const focusedSpecificity=recallFocused.filter(row=>!row.answer&&row.probability<recallThreshold).length/4;
+  assert.equal(focusedRecall,1,"Debe recuperar todos los positivos cuando la restricción de especificidad lo permite.");
+  assert.ok(focusedSpecificity>=0.75,"Nunca debe vulnerar el suelo explícito de especificidad.");
   assert.throws(()=>selectNarrativeNeuralMemoryThreshold(rows,1.1),/especificidad mínima/u);
   assert.throws(()=>selectNarrativeNeuralMemoryThreshold([{probability:1.1,answer:true}]),/probabilidades válidas/u);
 });

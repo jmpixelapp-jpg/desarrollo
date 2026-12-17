@@ -67,6 +67,15 @@ function record(index,split){
     query:{text:"¿Dónde guarda Mara la llave de bronce?",sequenceIndex:2}
   };
 }
+
+function noAnswerRecord(index,split){
+  const item=record(index,split);
+  item.fragments[0].text="El barco cruza el océano mientras Luis recorre la costa.";
+  item.fragments[0].answer=false;
+  item.query.text="¿Quién construyó la torre del faro?";
+  return item;
+}
+
 test("memory adaptation on a cloned encoder preserves the primary eight-head model",()=>{
   const primary=baseEncoder();
   const originalVersion=primary.encoderModelVersion;
@@ -188,6 +197,39 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   }
   assert.equal(result.report.test.queries,1);
 });
+
+test("query-wise memory ranking trains explicit no-answer groups and selects loss balance on calibration only",()=>{
+  const records=[
+    ...Array.from({length:4},(_,index)=>record(index,"train")),
+    ...Array.from({length:4},(_,index)=>noAnswerRecord(index+4,"train")),
+    record(8,"calibration"),noAnswerRecord(9,"calibration"),
+    record(10,"test"),noAnswerRecord(11,"test")
+  ];
+  const result=trainNarrativeNeuralJointMemory(baseEncoder(),records,{
+    retrieval:{epochs:1,learningRate:0.005,seed:301214,allowSyntheticTestData:true,
+      rankingEpochs:4,rankingLearningRate:0.001,unanswerableQueryWeightCandidates:[1,2,4]},
+    encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,allowSyntheticTestData:true}
+  });
+  assert.equal(result.report.querywiseRanking.trainingSplit,"train-only");
+  assert.equal(result.report.querywiseRanking.queries,8);
+  assert.equal(result.report.querywiseRanking.answerableQueries,4);
+  assert.equal(result.report.querywiseRanking.unanswerableQueries,4);
+  assert.equal(result.report.querywiseRanking.candidateCount,3);
+  assert.equal(result.report.querywiseRanking.candidates.length,3);
+  assert.ok([1,2,4].includes(result.report.querywiseRanking.selectedUnanswerableQueryWeight));
+  assert.ok(result.report.querywiseRanking.candidates.every(candidate=>
+    Number.isFinite(candidate.calibrationMetrics.balancedAccuracy)&&
+    candidate.calibrationThreshold>=0&&candidate.calibrationThreshold<=1));
+  assert.equal(result.report.querywiseRanking.selectionSplit,"calibration-only");
+  assert.equal(result.report.querywiseRanking.testUsedForSelection,false);
+  assert.equal(result.report.calibrationThresholdFit,true);
+  assert.equal(result.report.testMetricsUsedForSelection,false);
+  assert.equal(result.report.calibration.queries,2);
+  assert.equal(result.report.test.queries,2);
+  assert.ok(Number.isSafeInteger(result.report.encoderUpdate.rankingHeadEstimatedMultiplyAccumulateOperations));
+  assert.ok(result.report.encoderUpdate.rankingHeadEstimatedMultiplyAccumulateOperations>0);
+});
+
 test("memory pair BPTT enforces its operation cap before changing the encoder",()=>{
   const model=baseEncoder();
   const originalVersion=model.encoderModelVersion;

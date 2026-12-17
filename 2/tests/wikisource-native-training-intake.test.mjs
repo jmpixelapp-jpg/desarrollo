@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { admitNativeWikisourceTrainingRecords } from "../scripts/wikisource-native-training-intake.mjs";
+import { validateRightsReview } from "../scripts/prepare-wikisource-training-corpus.mjs";
 
 const hash = value => createHash("sha256").update(value, "utf8").digest("hex");
 const text = "A sufficiently long public-domain transcription for deterministic native intake testing. ".repeat(3);
@@ -36,7 +37,7 @@ const row = () => ({
     workLicense: "public-domain", workLicenseEvidenceUrl: spec.workLicenseEvidenceUrl,
     transcriptionLicense: "cc-by-sa-4.0",
     transcriptionLicenseEvidenceUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
-    rightsReview: spec.rightsReview,
+    rightsReview: validateRightsReview(spec.rightsReview, 1),
     reviewedSourcePin: {
       expectedPageId: 17, expectedRevisionId: 29,
       expectedTranscriptionLicenseId: "cc-by-sa-4.0", status: "exact-match"

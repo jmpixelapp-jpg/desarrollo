@@ -331,3 +331,16 @@ La exclusión de duplicados entre el corpus propio y los candidatos externos aho
 `npm run evaluate:narrative-predictions -- predictions.jsonl report.json` ejecuta el evaluador de respuestas producidas por un motor. Cada registro debe incluir `goldStatus: "adjudicated"`, idioma, variante, tarea, respuestas de referencia, respuesta predicha y estado explícito de abstención. Las etiquetas débiles se rechazan como gold. `goldEvidenceIds` y `predictedEvidenceIds` pueden ser listas vacías cuando no hay spans adjudicados; en ese caso las métricas de evidencia quedan en `null` y no se inventa una puntuación.
 
 El informe desglosa coincidencia exacta normalizada, abstenciones y solapamiento de IDs de evidencia por idioma, variante y tarea. La coincidencia exacta no mide equivalencia semántica y el solapamiento de IDs no demuestra entailment. El evaluador no ejecuta inferencia ni entrenamiento. Para afirmar comprensión narrativa independiente siguen siendo obligatorios el aislamiento de historias/obras respecto del entrenamiento y respuestas gold adjudicadas; el estado del evaluador por sí solo no certifica comprensión ni cobertura 30/97.
+
+
+## Inferencia narrativa del Transformer DATA-30
+
+El puente `npm run run:narrative-inference -- model.json tokenizer.json benchmark.json predictions.jsonl report.json` carga un checkpoint Transformer serializado y su tokenizador, genera respuestas a preguntas sobre historias y las puntúa con el evaluador de predicciones adjudicadas.
+
+El manifiesto `benchmark.json` debe declarar:
+- `schemaVersion: "data30-narrative-benchmark/1.0.0"` y `splitPolicy: "source-work-held-out"`.
+- `modelTrainingFingerprint` idéntico a `model.training.checkpointFingerprint` del checkpoint cargado.
+- `trainingSourceWorkIds` como lista explícita de obras presentes en entrenamiento.
+- `records` con `id, storyId, sourceWorkId, language, variant, task, storyText, question, goldAnswers, goldEvidenceIds, goldStatus: "adjudicated", partition: "held-out"`.
+
+El puente rechaza obras declaradas en entrenamiento, etiquetas no adjudicadas y prompts que exceden la ventana de contexto. No trunca silenciosamente una historia: si no cabe, el registro se rechaza para evitar aparentar comprensión de contexto que el modelo no recibió. El modelo actual es un generador causal de texto; esta inferencia no constituye por sí sola una arquitectura de QA ni prueba comprensión. Las respuestas generadas no incluyen spans de evidencia (`predictedEvidenceIds: []`); por tanto no se reportan métricas de evidencia cuando no hay spans gold.

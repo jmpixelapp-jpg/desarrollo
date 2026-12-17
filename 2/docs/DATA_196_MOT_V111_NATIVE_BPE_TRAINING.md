@@ -14,13 +14,13 @@ El entrenador nativo BPE de Carpeta 2 puede solicitar MOT mediante DATA30_ENABLE
 
 Antes de formar el feed, compara los hashes NFC con el corpus propio de entrenamiento, el corpus held-out y los feeds IndicCorpV2, Tatoeba y Wikisource. Los duplicados entre corpus se excluyen; cualquier solapamiento con el conjunto held-out se excluye y contabiliza. El entrenamiento solo continúa con MOT admitido cuando quedan al menos 32 documentos únicos por cada uno de sus nueve idiomas base. No se infieren tags regionales desde MOT.
 
-Los documentos admitidos se entregan directamente a MLP BPE y Transformer BPE. El recibo conserva por modelo samplesBySource y samplesByLanguageAndSource; el código falla si un modelo no consume MOT o si alguno de los nueve idiomas no recibe muestras MOT. Los datos externos permanecen fuera de calibración y evaluación.
+Los documentos admitidos se entregan directamente a MLP BPE y Transformer BPE. El comando usa un presupuesto predeterminado de hasta 48.000 muestras por optimizador (cuota de hasta 1.600 por idioma), tres épocas y checkpoints independientes con sufijo MOT v1.11; las cuotas reales se registran y pueden ser menores si la cobertura admisible no alcanza ese volumen. El recibo conserva por modelo samplesBySource y samplesByLanguageAndSource; el código falla si un modelo no consume MOT o si alguno de los nueve idiomas no recibe muestras MOT. Los datos externos permanecen fuera de calibración y evaluación.
 
 ## Ejecución reproducible
 
     npm --prefix 2 run train:wikisource-native:mot
 
-El comando de Carpeta 2 activa MOT sin requerir secretos ni claves API. El wrapper conserva el modo tolerante de adquisición: si Wikisource no está disponible, Tatoeba CC0, IndicCorpV2 o MOT pueden continuar aportando datos autorizados. El corpus preparado MOT queda en un directorio temporal privado y exclusivo por proceso, que se elimina en un bloque finally tras la admisión, incluso si falla. Los checkpoints y pesos se guardan en directorios privados fuera del repositorio; no se publica texto fuente ni se modifica ninguna carpeta fuera de 2/.
+El comando de Carpeta 2 activa MOT sin requerir secretos ni claves API. El wrapper conserva el modo tolerante de adquisición: si Wikisource no está disponible, Tatoeba CC0, IndicCorpV2 o MOT pueden continuar aportando datos autorizados. El corpus preparado MOT queda en un directorio temporal privado y exclusivo por proceso, que se elimina en un bloque finally tras la admisión, incluso si falla. Los checkpoints del entrenamiento con MOT usan IDs separados de los del modelo base, y el directorio de artefactos incorpora el sufijo MOT v1.11 para no sobrescribir el candidato anterior. Los pesos y checkpoints se guardan en directorios privados fuera del repositorio; no se publica texto fuente ni se modifica ninguna carpeta fuera de 2/.
 
 ## Validación y límites
 

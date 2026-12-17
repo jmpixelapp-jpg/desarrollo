@@ -467,8 +467,8 @@ export function trainNarrativeNeuralJointMemory(
   const initialEncoderModelVersion=baseEncoder.encoderModelVersion;
   // Balance the recurrent query-level objective using train-only class counts.
   // This prevents the majority no-answer class from dominating encoder BPTT.
-  const answerableTrainingQueries=training.filter(record=>
-    record.fragments.some(fragment=>fragment.answer)).length;
+  const answerableTrainingQueries=training.filter((record:NarrativeNeuralJointMemoryRecord)=>
+    record.fragments.some((fragment:NarrativeNeuralMemoryFragment)=>fragment.answer)).length;
   const unanswerableTrainingQueries=training.length-answerableTrainingQueries;
   const trainDerivedUnanswerableQueryWeight=unanswerableTrainingQueries>0
     ?Math.max(0.1,Math.min(16,answerableTrainingQueries/unanswerableTrainingQueries)):1;

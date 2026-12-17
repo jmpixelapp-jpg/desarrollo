@@ -390,3 +390,42 @@ test("reports per-class recall, macro-F1 and balanced accuracy when majority-cla
   assert.equal(report.metrics.targetKindConfusion.answer.abstain, 1);
   assert.equal(report.metrics.targetKindConfusion.abstain.abstain, 9);
 });
+
+test("uses collision-safe tuple identities for story/question pairs", () => {
+  const first = structuredClone(base);
+  first.storyId = "alpha::beta";
+  first.split = "train";
+  const second = structuredClone(base);
+  second.storyId = "alpha";
+  second.split = "train";
+  second.documents[0] = { documentId: "second-chapter-1", revision: 1,
+    text: "Nora dejó el cuaderno junto al río antes del amanecer." };
+  second.documents[1] = { documentId: "second-chapter-2", revision: 3,
+    text: "Más tarde, Ivo encontró el cuaderno donde Nora lo había dejado." };
+  second.questions[0].id = "beta::gamma";
+  second.questions[0].evidence = [
+    { documentId: "second-chapter-1", revision: 1,
+      start: second.documents[0].text.indexOf("junto al río"),
+      end: second.documents[0].text.indexOf("junto al río") + "junto al río".length,
+      excerpt: "junto al río", interpretation: "explicit" },
+    { documentId: "second-chapter-2", revision: 3,
+      start: second.documents[1].text.indexOf("donde Nora lo había dejado"),
+      end: second.documents[1].text.indexOf("donde Nora lo había dejado") + "donde Nora lo había dejado".length,
+      excerpt: "donde Nora lo había dejado", interpretation: "explicit" }
+  ];
+  const feed = createNarrativeSupervisionTrainingFeed([first, second]);
+  assert.equal(feed.exampleCount, 2);
+  assert.notEqual(feed.examples[0].exampleId, feed.examples[1].exampleId);
+
+  first.split = "test";
+  second.split = "test";
+  const predictions = [
+    { storyId: first.storyId, questionId: first.questions[0].id,
+      targetKind: "answer", text: first.questions[0].expectedAnswer, citations: [] },
+    { storyId: second.storyId, questionId: second.questions[0].id,
+      targetKind: "answer", text: second.questions[0].expectedAnswer, citations: [] }
+  ];
+  const report = evaluateNarrativeSupervisionPredictions([first, second], predictions);
+  assert.equal(report.questionCount, 2);
+  assert.equal(report.metrics.targetKindAccuracy, 1);
+});

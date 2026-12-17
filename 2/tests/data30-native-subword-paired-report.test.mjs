@@ -56,7 +56,8 @@ function fixture(options = {}) {
     completedEpochs:3,resumedFromEpoch:0,checkpointFingerprint:"c".repeat(64)
   });
   const metrics = (keys,bits) => Object.fromEntries(keys.map(key => [key,{
-    bitsPerByte:bits,perplexity:Math.exp(bits),samples:10
+    bitsPerByte:bits,perplexity:Math.exp(bits),samples:10,
+    documents:1,samplesPerDocument:10,sampleLimit:128
   }]));
   const mlp = {architecture:"test-mlp-v1",version:"mlp-v1",training:consumption()};
   const transformer = {architecture:"test-transformer-v1",version:"transformer-v1",training:consumption()};

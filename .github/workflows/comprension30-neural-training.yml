@@ -238,11 +238,18 @@ jobs:
           console.log("");
           console.log("Las métricas son concordancia con supervisión débil del proyecto; no son gold humano ni comprensión certificada.");
           NODE
-      - name: Publish aggregate report only
+      - name: Build privacy-safe human-gold acquisition queue
+        run: >-
+          node 3/scripts/build-narrative-neural-human-gold-acquisition-queue.mjs
+          "$RUNNER_TEMP/comprension30-private/comprension30-neural-training-report.json"
+          "$RUNNER_TEMP/comprension30-private/comprension30-human-gold-acquisition-queue.json"
+      - name: Publish aggregate report and acquisition queue only
         uses: actions/upload-artifact@v4
         with:
           name: comprension30-data77-neural-training-report
-          path: ${{ runner.temp }}/comprension30-private/comprension30-neural-training-report.json
+          path: |
+            ${{ runner.temp }}/comprension30-private/comprension30-neural-training-report.json
+            ${{ runner.temp }}/comprension30-private/comprension30-human-gold-acquisition-queue.json
           if-no-files-found: error
           retention-days: 14
       - name: Remove private model checkpoint and report

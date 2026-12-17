@@ -81,6 +81,8 @@ function adjudication(overrides = {}) {
     adjudicationId: "adjudication-001",
     reviewUnitId: "es-record-001:lexical-sense:unit-1",
     recordId: "es-record-001",
+    snapshotReference: "snapshot-es-record-001-v1",
+    canonicalTextSha256: "a".repeat(64),
     language: "es",
     variantTag: "es-MX",
     task: "lexical-sense",
@@ -95,7 +97,7 @@ function adjudication(overrides = {}) {
   };
 }
 
-const corpusEvidence = { recordId: "es-record-001", language: "es", variantTag: "es-MX" };
+const corpusEvidence = { recordId: "es-record-001", snapshotReference: "snapshot-es-record-001-v1", canonicalTextSha256: "a".repeat(64), language: "es", variantTag: "es-MX" };
 
 const guidelineApproval = {
   approvalId: "approval-es-MX-lexical-sense-v1",

@@ -651,6 +651,8 @@ test("MOT native entrypoint activates only through an explicit command flag", ()
   assert.match(runner, /heldOutDocuments: ownedTest/u);
   assert.match(runner, /sourceId: "multilingual-open-text-mot"/u);
   assert.match(runner, /sourceLicense: "CC-BY-4\.0"/u);
+  assert.match(runner, /MOT private staging must be outside the repository/u);
+  assert.match(runner, /await rm\(motRunPrivateRoot, \{ recursive: true, force: true \}\)/u);
 });
 
 test("external sources remain train-only and held-out evaluation uses owned data only", () => {

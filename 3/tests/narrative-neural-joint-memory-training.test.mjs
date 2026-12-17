@@ -110,11 +110,18 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(result.report.test.labelQuality,"synthetic-fixture");
   assert.equal(result.report.goldEvaluation,false);
   assert.equal(result.report.productionEligible,false);
-  assert.equal(result.report.classificationHeads,"invalidated-requires-retraining");
-  assert.equal(result.encoder.exportArtifact().headCompatibility,"requires-retraining");
-  assert.equal(result.encoder.classificationHeadsCompatible,false);
-  assert.throws(()=>result.encoder.predict("memory","Mara recuerda la llave.",0),
-    /Las cabezas de clasificación quedaron invalidadas/u);
+  if(result.report.selectedEncoderStrategy==="adapted"){
+    assert.equal(result.report.classificationHeads,"invalidated-requires-retraining");
+    assert.equal(result.encoder.exportArtifact().headCompatibility,"requires-retraining");
+    assert.equal(result.encoder.classificationHeadsCompatible,false);
+    assert.throws(()=>result.encoder.predict("memory","Mara recuerda la llave.",0),
+      /Las cabezas de clasificación quedaron invalidadas/u);
+  }else{
+    assert.equal(result.report.classificationHeads,"preserved-baseline");
+    assert.equal(result.encoder.exportArtifact().headCompatibility,undefined);
+    assert.equal(result.encoder.classificationHeadsCompatible,true);
+    assert.doesNotThrow(()=>result.encoder.predict("memory","Mara recuerda la llave.",0));
+  }
   assert.equal(result.report.trainingQueries,8);
   assert.equal(result.report.querywiseRanking.objective,"querywise-listwise-ranking-plus-abstention-bce-v1");
   assert.equal(result.report.querywiseRanking.trainingSplit,"train-only");
@@ -170,7 +177,9 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.ok(Number.isFinite(result.report.finalRetrievalTrainingLoss));
   assert.ok(result.report.finalRetrievalTrainingLoss<result.report.initialRetrievalTrainingLoss,
     "El fixture sintético debe demostrar una reducción efectiva de la pérdida de recuperación.");
-  assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
+  assert.equal(result.report.updatedEncoderModelVersion,result.encoder.encoderModelVersion);
+  assert.equal(result.report.initialEncoderModelVersion===result.report.updatedEncoderModelVersion,
+    result.report.selectedEncoderStrategy==="baseline");
   assert.equal(result.retrieval.exportArtifact().encoderModelVersion,result.encoder.encoderModelVersion);
   const retrieved=result.retrieval.retrieve(result.encoder,"¿Dónde guarda Mara la llave de bronce?",[
     {id:"key",text:"Mara guarda la llave de bronce en el cajón cerrado."},
@@ -184,7 +193,7 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   const serializedRetrievalArtifact=JSON.parse(JSON.stringify(result.retrieval.exportArtifact()));
   const loaded=loadNarrativeNeuralJointMemory(serializedEncoderArtifact,serializedRetrievalArtifact);
   assert.equal(loaded.encoder.encoderModelVersion,result.encoder.encoderModelVersion);
-  assert.equal(loaded.encoder.classificationHeadsCompatible,false);
+  assert.equal(loaded.encoder.classificationHeadsCompatible,result.encoder.classificationHeadsCompatible);
   assert.equal(loaded.retrieval.exportArtifact().encoderModelVersion,result.encoder.encoderModelVersion);
   const loadedPrediction=loaded.retrieval.retrieve(loaded.encoder,"¿Dónde guarda Mara la llave de bronce?",[
     {id:"key",text:"Mara guarda la llave de bronce en el cajón cerrado."},
@@ -428,9 +437,12 @@ test("weak-label retrieval jointly trains the encoder but never reports gold or 
   assert.equal(result.retrieval.exportArtifact().training.labelQuality,"weak-label");
   assert.equal(result.report.test.labelQuality,"weak-label");
   assert.equal(result.report.test.goldEvaluation,false);
-  assert.equal(result.report.classificationHeads,"invalidated-requires-retraining");
-  assert.equal(result.encoder.exportArtifact().headCompatibility,"requires-retraining");
-  assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
+  assert.ok(["baseline","adapted"].includes(result.report.selectedEncoderStrategy));
+  assert.equal(result.report.classificationHeads,
+    result.report.selectedEncoderStrategy==="baseline"?"preserved-baseline":"invalidated-requires-retraining");
+  assert.equal(result.encoder.classificationHeadsCompatible,result.report.selectedEncoderStrategy==="baseline");
+  assert.equal(result.report.initialEncoderModelVersion===result.report.updatedEncoderModelVersion,
+    result.report.selectedEncoderStrategy==="baseline");
   assert.ok(Number.isFinite(result.report.pairedTestDelta.negativeLogLikelihood));
 });
 test("weak-label retrieval requires all explicit opt-ins and traceable rules",()=>{

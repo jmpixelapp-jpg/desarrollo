@@ -340,7 +340,7 @@ El puente `npm run run:narrative-inference -- model.json tokenizer.json benchmar
 El manifiesto `benchmark.json` debe declarar:
 - `schemaVersion: "data30-narrative-benchmark/1.0.0"` y `splitPolicy: "source-work-held-out"`.
 - `modelTrainingFingerprint` idéntico a `model.training.checkpointFingerprint` del checkpoint cargado.
-- `trainingSourceWorkIds` como lista explícita de obras presentes en entrenamiento.
+- `trainingSourceWorkIds` como lista explícita de obras presentes en entrenamiento; debe coincidir exactamente con la lista de obras que el propio checkpoint conserva desde los documentos train reales.
 - `records` con `id, storyId, sourceWorkId, language, variant, task, storyText, question, goldAnswers, goldEvidenceIds, goldStatus: "adjudicated", partition: "held-out"`.
 
 El puente rechaza obras declaradas en entrenamiento, identificadores de obra fuente con espacios iniciales/finales (para impedir que una representación no canónica eluda la comparación del split), etiquetas no adjudicadas y prompts que exceden la ventana de contexto. No trunca silenciosamente una historia: si no cabe, el registro se rechaza para evitar aparentar comprensión de contexto que el modelo no recibió. El modelo actual es un generador causal de texto; esta inferencia no constituye por sí sola una arquitectura de QA ni prueba comprensión. Las respuestas generadas no incluyen spans de evidencia (`predictedEvidenceIds: []`); por tanto no se reportan métricas de evidencia cuando no hay spans gold.

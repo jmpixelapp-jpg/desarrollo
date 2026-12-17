@@ -261,12 +261,12 @@ const memorySourceTrainingPositiveClassWeight=memoryTrainingPositivePairExamples
   ?Math.min(16,Math.max(1,Math.sqrt(memoryTrainingNegativePairExamples/memoryTrainingPositivePairExamples))):1;
 // Fit a reproducible, abstention-aware training subset into the remaining
 // project compute budget. Calibration/test queries remain complete and untouched.
-// Each selected query contributes exactly two candidate pairs; BPTT is capped
-// at 16 tokens and one epoch. This is a deliberate compute-constrained pilot,
+// Each selected query contributes exactly two candidate pairs; BPTT uses a
+// 24-token evidence/query window and one epoch, within the checked MAC budget.
 // not a claim of full-corpus memory training.
 const memoryTrainingTargetAnswerableQueries=memoryTrainingPositiveQueries;
 const memoryTrainingTargetUnanswerableQueries=memoryTrainingUnanswerableQueries;
-const memoryTrainingBpttTokens=16;
+const memoryTrainingBpttTokens=24;
 const memoryTrainingEpochs=1;
 const selectRoundRobinByVariant=(records,count)=>{
   // First distribute one query per base language, then rotate through additional

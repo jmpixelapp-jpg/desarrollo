@@ -301,6 +301,8 @@ test("query-wise ranking is invariant to test-label changes and never selects fr
     "El umbral se calibra sin consultar test.");
   assert.equal(second.report.querywiseRanking.selectedUnanswerableQueryWeight,
     first.report.querywiseRanking.selectedUnanswerableQueryWeight);
+  assert.equal(second.report.selectedEncoderStrategy,first.report.selectedEncoderStrategy,
+    "Cambiar test no puede cambiar el codificador seleccionado.");
   assert.deepEqual(second.report.querywiseRanking.candidates.map(candidate=>candidate.calibrationMetrics),
     first.report.querywiseRanking.candidates.map(candidate=>candidate.calibrationMetrics));
   assert.deepEqual(second.report.querywiseRanking.candidates.map(candidate=>candidate.selectedByCalibration),

@@ -12,7 +12,7 @@ test("builds ordered event memory with source paragraph hashes for the train sto
  assert.equal(memory.format, "data30-narrative-evidence-memory-v1");
  assert.equal(memory.storyId, "narrative-pilot-es-001");
  assert.match(memory.storySha256, /^[a-f0-9]{64}$/u);
- assert.deepEqual(memory.events.map(event => event.order), [1, 2, 3, 4, 5, 6]);
+ assert.deepEqual(memory.events.map(event => event.order), [1, 2, 3, 4, 5, 6, 7, 8]);
  assert.ok(memory.paragraphs.every(row => /^[a-f0-9]{64}$/u.test(row.sha256)));
  assert.equal(memory.provenance.humanGold, false);
  assert.equal(memory.inferencePolicy.causality, "not-inferred-from-adjacency");

@@ -44,7 +44,7 @@ test("native DATA-30 BPE trainer consumes a prepared Tatoeba feed in both optimi
       tatoebaPreparedPath: feedPath,
       wikisourcePreparedPath: null,
       wikisourceManifestPath: null,
-      indicCorpFetchImpl: async () => { throw new Error("network disabled by deterministic CI fixture"); },
+      indicCorpFetchImpl: async () => ({ ok: false, status: 503, body: null }),
       trainingOptions: {
         tokenizer: { maxVocabulary: 512, maxMergeOperations: 64, minPairFrequency: 2 },
         model: { epochs: 1, maxSamples: 1200, perDocumentLimit: 12,
@@ -109,7 +109,7 @@ test("native DATA-30 BPE trainer resumes both optimizers after a persisted epoch
   const options = {
     outputDirectory, tatoebaPreparedPath: feedPath,
     wikisourcePreparedPath: null, wikisourceManifestPath: null,
-    indicCorpFetchImpl: async () => { throw new Error("network disabled by deterministic CI fixture"); },
+    indicCorpFetchImpl: async () => ({ ok: false, status: 503, body: null }),
     trainingOptions: {
       tokenizer: { maxVocabulary: 512, maxMergeOperations: 64, minPairFrequency: 2 },
       model: { epochs: 2, maxSamples: 800, perDocumentLimit: 8,
@@ -258,7 +258,7 @@ test("native DATA-30 BPE trainer consumes Wikisource and Tatoeba together in bot
       tatoebaPreparedPath: tatoebaPath,
       wikisourcePreparedPath: wikisourcePath,
       wikisourceManifestPath: manifestPath,
-      indicCorpFetchImpl: async () => { throw new Error("network disabled by deterministic CI fixture"); },
+      indicCorpFetchImpl: async () => ({ ok: false, status: 503, body: null }),
       trainingOptions: {
         tokenizer: { maxVocabulary: 512, maxMergeOperations: 64, minPairFrequency: 2 },
         model: { epochs: 1, maxSamples: 1200, perDocumentLimit: 12,

@@ -250,7 +250,8 @@ test("native runner records explicit admitted-or-skipped receipts for every opti
   assert.match(runner, /status: admitted \? "admitted-for-training" : "skipped-after-warning"/u);
   assert.match(runner, /DATA30_TATOEBA_ACQUISITION_WARNING/u);
   assert.match(runner, /DATA30_WIKISOURCE_ACQUISITION_WARNING/u);
-  assert.match(wrapper, /sourceAcquisition: result\.report\.sourceAcquisition/u);
+  assert.match(wrapper, /const nativeReport = JSON\.parse\(await readFile\(join\(artifactDirectory, "report\.json"\)/u);
+  assert.match(wrapper, /sourceAcquisition: nativeReport\.sourceAcquisition/u);
 });
 
 test("native runner reports per-language and per-variant held-out metrics for both BPE candidates", () => {

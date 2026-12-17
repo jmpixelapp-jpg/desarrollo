@@ -137,10 +137,22 @@ jobs:
               report.memoryRetrieval.calibrationGate?.testUsedForSelection !== false ||
               report.memoryRetrieval.thresholdSelection?.selectionSplit !== "calibration-only" ||
               report.memoryRetrieval.thresholdSelection?.testUsedForSelection !== false ||
-              !["calibration-paired-non-regression",
+              !["calibration-paired-non-regression-learning-rate-sweep",
                 "calibration-query-positive-f2-negative-f1-fallback"].includes(report.memoryRetrieval.thresholdSelection?.method) ||
               !Number.isSafeInteger(report.memoryRetrieval.thresholdSelection?.candidateThresholdCount) ||
               !Number.isSafeInteger(report.memoryRetrieval.thresholdSelection?.feasibleThresholdCount) ||
+              !Array.isArray(report.memoryRetrieval.thresholdSelection?.encoderLearningRateCandidates) ||
+              report.memoryRetrieval.thresholdSelection.encoderLearningRateCandidates.length !== 4 ||
+              !Array.isArray(report.memoryRetrieval.thresholdSelection?.encoderCandidateDiagnostics) ||
+              report.memoryRetrieval.thresholdSelection.encoderCandidateDiagnostics.length !== 4 ||
+              report.memoryRetrieval.thresholdSelection.encoderCandidateDiagnostics.some(candidate =>
+                !Number.isFinite(candidate.learningRate) ||
+                !Number.isSafeInteger(candidate.feasibleThresholdCount) ||
+                candidate.feasibleThresholdCount < 0 ||
+                (candidate.bestBalancedAccuracy !== null && !Number.isFinite(candidate.bestBalancedAccuracy))) ||
+              (report.memoryRetrieval.thresholdSelection.selectedEncoderLearningRate !== null &&
+                !report.memoryRetrieval.thresholdSelection.encoderLearningRateCandidates.includes(
+                  report.memoryRetrieval.thresholdSelection.selectedEncoderLearningRate)) ||
               !report.memoryRetrieval.baselineCalibration || !report.memoryRetrieval.calibration ||
               report.memoryRetrieval.goldEvaluation !== false || report.memoryRetrieval.productionEligible !== false ||
               report.memoryRetrieval.generatedBySplit?.train < 2 ||

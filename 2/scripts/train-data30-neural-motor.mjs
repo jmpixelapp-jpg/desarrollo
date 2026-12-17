@@ -18,6 +18,7 @@ import { encodeNeuralSubwordDocuments,encodeNeuralSubwordTrainingDocuments,train
  evaluateNeuralSubwordTransformerGroups,generateNeuralSubwordTransformerText,serializeNeuralSubwordTransformer
 } from "./neural-subword-language-model.mjs";
 import { createNeuralTrainingCheckpointStore } from "./neural-training-checkpoint-store.mjs";
+import { loadNarrativeSupervisionTrainingDocuments } from "./narrative-supervision-training-adapter.mjs";
 import {
  INDICCORP_V2_COMMIT, INDICCORP_V2_LANGUAGES, INDICCORP_V2_LICENSE, INDICCORP_V2_TREE_SHA,
  INDICCORP_V2_SOURCE_ID, prepareIndicCorpV2TrainingCorpus
@@ -308,18 +309,24 @@ async function privateOutput(requested,root){const path=resolve(requested);
  const actual=await realpath(path);invariant(!within(resolve(root),actual),"neural artifacts must stay outside the repository.");
  if(process.platform!=="win32")invariant(((await lstat(actual)).mode&0o077)===0,"neural artifact directory must be private.");
  return {path:actual,autoCreated:false};}
-export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documents,targetCatalog,outputDirectory,trainingOptions={},externalTrainingDocuments=[],tatoebaReceipt=null}={}){
+export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documents,targetCatalog,outputDirectory,trainingOptions={},externalTrainingDocuments=[],tatoebaReceipt=null,narrativeSupervisionDocuments}={}){
  const targets=targetCatalog??await loadArea2SourceCorpusTargetCatalog(),source=documents??await loadData30OriginalDocuments({root,targetCatalog:targets});
  const split=rebalanceData30OriginalWritingSplits(source,targets),trainRows=split.filter(x=>x.split==="train"),
   validationRows=split.filter(x=>x.split==="validation"),testRows=split.filter(x=>x.split==="test");
  const mapDoc=d=>({text:d.text.normalize("NFC"),language:d.baseLanguage,variant:d.variantTag,split:d.split,
   documentId:d.documentId,sourceId:DATASET_ID,sourceVersion:"1.0.0",sourceLicense:"project-original-no-third-party",provenanceId:d.sourceId});
  const train=trainRows.map(mapDoc),validation=validationRows.map(mapDoc),testDocs=testRows.map(mapDoc);
+ const narrativeTrain=narrativeSupervisionDocuments??await loadNarrativeSupervisionTrainingDocuments({path:join(root,"2/data/narrative-supervision/pilot.jsonl")});
+ invariant(Array.isArray(narrativeTrain)&&narrativeTrain.length>0&&narrativeTrain.every(row=>row.split==="train"&&row.sourceId==="AREA2-DATA30-NARRATIVE-SUPERVISION"&&row.sourceLicense==="CC0-1.0"&&row.narrativeSupervision?.humanGold===false),
+  "narrative supervision feed must contain only provenance-labelled, non-gold train examples.");
+ const narrativeIds=new Set(narrativeTrain.map(row=>row.documentId));
+ invariant(narrativeIds.size===narrativeTrain.length&&narrativeTrain.every(row=>!train.some(base=>base.documentId===row.documentId)),
+  "narrative supervision document IDs must be unique and disjoint from the owned corpus.");
  const validatedExternalTraining=validateData30ExternalTrainingDocuments(externalTrainingDocuments,{tatoebaReceipt});
  const ownedTextHashes=new Set(source.map(item=>item.baseLanguage+"|"+sha256(item.text.normalize("NFC"))));
  const duplicateExternalAgainstOwned=validatedExternalTraining.filter(item=>ownedTextHashes.has(item.language+"|"+sha256(item.text.normalize("NFC")))).length;
  const admittedExternalTraining=validatedExternalTraining.filter(item=>!ownedTextHashes.has(item.language+"|"+sha256(item.text.normalize("NFC"))));
- train.push(...admittedExternalTraining);
+ train.push(...admittedExternalTraining,...narrativeTrain);
  const out=await privateOutput(outputDirectory??process.env.DATA30_NEURAL_ARTIFACT_DIR??join(homedir(),".data30-neural-artifacts"),root);
  const epochs=positiveIntegerOption("DATA30_TRAINING_EPOCHS",3,{min:1,max:4});
  const maxSamples=positiveIntegerOption("DATA30_MAX_TRAINING_SAMPLES",2400,{min:100,max:100000});
@@ -333,10 +340,10 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
   tokenizer:{maxVocabulary:768,maxMergeOperations:128,minPairFrequency:2,...(trainingOptions.tokenizer??{})},
   mlp:{embeddingSize,hiddenSize,contextLength,epochs,learningRate:0.025,maxSamples,
    perDocumentLimit,perLocaleSampleLimit,perLanguageSampleLimit,seed:30121501,
-   balanceSourceFamilies:admittedExternalTraining.length>0,...(trainingOptions.mlp??{})},
+   balanceSourceFamilies:admittedExternalTraining.length>0||narrativeTrain.length>0,...(trainingOptions.mlp??{})},
   transformer:{embeddingSize,hiddenSize,contextLength,epochs,learningRate:0.015,maxSamples,
    perDocumentLimit,perLocaleSampleLimit,perLanguageSampleLimit,seed:30121502,
-   balanceSourceFamilies:admittedExternalTraining.length>0,...(trainingOptions.transformer??{})},
+   balanceSourceFamilies:admittedExternalTraining.length>0||narrativeTrain.length>0,...(trainingOptions.transformer??{})},
   evaluation:{maxSamples:6000,perDocumentLimit:8,perLocaleSampleLimit:64,perLanguageSampleLimit:300,...(trainingOptions.evaluation??{})}
  };
  const tokenizer=trainMultilingualSubwordTokenizer(train,opts.tokenizer);
@@ -400,13 +407,14 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
    :"experimental-trained-owned-original-corpus-only",
   architectureScope:"DATA-30 standalone; no Area 3 runtime or Area 3 text bridge",
   sourceData:{datasetId:DATASET_ID,documentCount:source.length,authorshipClass:AUTHORSHIP_CLASS,humanAuthored:false,thirdPartyContentUsed:false,translationSourceCount:0,goldStatus:"not-gold"},
-  trainingPolicy:{trainingSources:[DATASET_ID,...externalSourceIds],
+  trainingPolicy:{trainingSources:[DATASET_ID,...externalSourceIds,"AREA2-DATA30-NARRATIVE-SUPERVISION"],
    externalSourcesUsed:externalSourceIds,externalTrainingDocuments:admittedExternalTraining.length,
    externalTrainingDocumentsByLanguage:externalByLanguage,externalTrainingDocumentsBySource:externalBySource,
    externalTrainingLicense:admittedExternalTraining.length?"CC0-1.0":null,
    externalTrainingRelease:externalSourceIds.length===1?admittedExternalTraining[0].sourceVersion:null,
    rawTextPublished:false,humanGold:false,productionEligible:false,
    data30OwnedCorpusEffect:"none; external material is train-only auxiliary data and never enters the owned-corpus inventory"},
+  narrativeSupervision:{enabled:true,documents:narrativeTrain.length,sourceId:"AREA2-DATA30-NARRATIVE-SUPERVISION",sourceVersion:"controlled-pilot-1.0.0",license:"CC0-1.0",split:"train-only",humanGold:false,contentClass:"controlled-synthetic",evaluationUse:false,documentsByLocale:Object.fromEntries([...new Set(narrativeTrain.map(x=>x.language+"/"+x.variant))].sort().map(locale=>[locale,narrativeTrain.filter(x=>x.language+"/"+x.variant===locale).length])),questionsByTask:Object.fromEntries([...new Set(narrativeTrain.map(x=>x.narrativeSupervision.task))].sort().map(task=>[task,narrativeTrain.filter(x=>x.narrativeSupervision.task===task).length])),answerability:Object.fromEntries(["supported","insufficient","contradicted"].map(status=>[status,narrativeTrain.filter(x=>x.narrativeSupervision.answerability===status).length])),rawTextPersisted:false},
   externalTrainingData:{
    enabled:admittedExternalTraining.length>0,
    datasetId:externalSourceIds.length===1?externalSourceIds[0]:externalSourceIds.length?"multiple":null,
@@ -489,6 +497,7 @@ async function main(){
   trainingSamples:{subwordMlp:r.models.subwordMlp.training.samples,subwordTransformer:r.models.subwordTransformer.training.samples},
   trainingSources:r.trainingPolicy.trainingSources,
   externalTrainingDocuments:r.trainingPolicy.externalTrainingDocuments,
+  narrativeSupervisionDocuments:r.narrativeSupervision.documents,
   externalTrainingDocumentsByLanguage:r.trainingPolicy.externalTrainingDocumentsByLanguage,
   externalSourcesUsed:r.trainingPolicy.externalSourcesUsed,
   transformerGradientClipping:r.models.subwordTransformer.gradientClipping,

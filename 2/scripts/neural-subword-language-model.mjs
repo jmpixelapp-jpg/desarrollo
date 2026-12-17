@@ -168,6 +168,20 @@ function resolveEncodedDocuments(tokenizer, documents, supplied) {
   }
   return supplied;
 }
+/**
+ * Validate a caller-supplied BPE encoding cache before a long optimizer run.
+ * The returned receipt is aggregate-only; mismatch diagnostics never include
+ * document text or source payloads.
+ */
+export function validateNeuralSubwordEncodingCache(tokenizer, documents, encodedDocuments) {
+  const validated = resolveEncodedDocuments(tokenizer, documents, encodedDocuments);
+  return Object.freeze({
+    documents: validated.length,
+    tokenizerFingerprint: tokenizerEncodingFingerprint(tokenizer),
+    exactTextRoundTripsVerified: true
+  });
+}
+
 function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLocaleLimit, perLanguageLimit, balanceSourceFamilies = false) {
   const byLocale = new Map();
   for (const document of encoded) {

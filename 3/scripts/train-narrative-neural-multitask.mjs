@@ -235,9 +235,15 @@ const candidateContextSamplingProfiles=[
 // Match the declared one-vs-three-epoch calibration ablation; test remains reserved for the selected candidate.
 const candidateEpochs=[1,3];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
+// Run 4722 restored the recent-tail-v1 reference exactly (579 acceptance
+// failures, matching run 4720). The remaining broad false-positive pattern is
+// consistent with severe feature-hash collisions in a 24-dimensional token
+// vector. Test one capacity/context tradeoff: widen token vectors to 32 while
+// letting the unchanged operation budget reduce the window from 79 to 66.
+// Keep hidden size, optimizer, task weights, epochs, seed, sampler and splits fixed.
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   trainingExamples:trainingForModel.length,
-  tokenSize:24,
+  tokenSize:32,
   hiddenSize:16,
   candidateEpochs,
   maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
@@ -245,7 +251,7 @@ const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   minimumMaxTokens:32
 });
 const configs=candidateContextSamplingProfiles.flatMap(profile=>candidateEpochs.map(epochs=>({
-  tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs,learningRate:0.025,
+  tokenSize:32,hiddenSize:16,maxTokens:safeMaxTokens,epochs,learningRate:0.025,
   seed:3012026,gradientClipNorm:1000,classLossWeightExponent:0.5,
   classLossWeightExponentByTask,
   recurrentGradientScaleByTask:{event:0.1,causal:0.3},

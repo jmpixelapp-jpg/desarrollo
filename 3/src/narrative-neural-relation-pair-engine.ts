@@ -143,7 +143,7 @@ function encodeEvent(text: string, locale: string, size: number, seed: number): 
       }
     }
     if (index + 1 < tokens.length) add("b:" + token + " " + tokens[index + 1]!, 0.8);
-    if (index + 2 < tokens.length) add("t:" + token + " " + tokens[index + 1] + " " + tokens[index + 2], 0.45);
+    if (index + 2 < tokens.length) add("t:" + token + " " + tokens[index + 1]! + " " + tokens[index + 2]!, 0.45);
     if (index < 3) add("p" + index + ":" + token, 0.3);
     if (index >= tokens.length - 3) add("s" + (tokens.length - 1 - index) + ":" + token, 0.3);
   }

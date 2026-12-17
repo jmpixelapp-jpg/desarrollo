@@ -28,7 +28,7 @@ Aunque los módulos BPE ya permitían recibir `encodedDocuments`, el runner no p
 
 El informe de entrenamiento incluye ahora recibos independientes para IndicCorpV2, Tatoeba CC0 y Wikisource. Cada fuente termina en uno de dos estados verificables: `admitted-for-training` con documentos y metadatos de preparación, o `skipped-after-warning` con cero documentos y una advertencia no vacía. La ausencia de un snapshot Tatoeba del día UTC y la ausencia de un feed Wikisource preparado ya no quedan representadas únicamente por la omisión de una propiedad en el informe.
 
-La contabilidad de adquisición se mantiene separada del consumo del optimizador: los campos `samplesBySource`, `samplesByLocaleAndSource` y `samplesBySourceFamily` siguen siendo la evidencia de qué fuente aportó ejemplos al entrenamiento, no solo qué fuente se preparó.
+La contabilidad de adquisición se mantiene separada del consumo del optimizador: los campos `samplesBySource`, `samplesByLocaleAndSource` y `samplesBySourceFamily` siguen siendo la evidencia de qué fuente aportó ejemplos al entrenamiento, no solo qué fuente se preparó. Cuando el recibo declara `admittedDocuments` y `preparedDocuments`, ahora se verifica que el total admitido coincida con el feed entregado y que no supere el total preparado.
 
 ## Equilibrio del corpus de entrenamiento del tokenizador
 

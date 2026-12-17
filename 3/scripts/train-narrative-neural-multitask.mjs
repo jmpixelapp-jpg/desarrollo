@@ -246,7 +246,7 @@ const configs=candidateContextSamplingProfiles.flatMap(profile=>candidateEpochs.
   tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs,learningRate:0.025,
   seed:3012026,gradientClipNorm:1000,classLossWeightExponent:0.5,
   classLossWeightExponentByTask,
-  recurrentGradientScaleByTask:{event:0.05,causal:0.2},
+  recurrentGradientScaleByTask:{event:0.1,causal:0.3},
   priorContextSamplingStrategy:profile.priorContextSamplingStrategy
 })));
 // Compare two calibration-only precision floors on each trained candidate.

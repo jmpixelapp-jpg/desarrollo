@@ -55,18 +55,21 @@ function fixture(options = {}) {
     },
     completedEpochs:3,resumedFromEpoch:0,checkpointFingerprint:"c".repeat(64)
   });
-  const metrics = (keys,bits) => Object.fromEntries(keys.map(key => [key,{
-    bitsPerByte:bits,perplexity:Math.exp(bits),samples:10,
-    documents:1,samplesPerDocument:10,sampleLimit:128
-  }]));
+  const metrics = (keys,bits,field) => Object.fromEntries(keys.map(key => {
+    const documents = heldOutDocuments.filter(row => row[field] === key).length;
+    return [key,{
+      bitsPerByte:bits,perplexity:Math.exp(bits),samples:10,
+      documents,samplesPerDocument:10/documents,sampleLimit:128
+    }];
+  }));
   const mlp = {architecture:"test-mlp-v1",version:"mlp-v1",training:consumption()};
   const transformer = {architecture:"test-transformer-v1",version:"transformer-v1",training:consumption()};
   const input = {
     heldOutDocuments,trainingDocuments,tokenizerVersion:"bpe-test-v1",trainingProfile:createTrainingProfile(),mlp,transformer,
     mlpEvaluation:{bitsPerByte:5.1,perplexity:Math.exp(5.1),samples:970},
-    mlpByLanguage:metrics(languages,5.1),mlpByVariant:metrics(variants,5.1),
+    mlpByLanguage:metrics(languages,5.1,"language"),mlpByVariant:metrics(variants,5.1,"variant"),
     transformerEvaluation:{bitsPerByte:5.3,perplexity:Math.exp(5.3),samples:970},
-    transformerByLanguage:metrics(languages,5.3),transformerByVariant:metrics(variants,5.3)
+    transformerByLanguage:metrics(languages,5.3,"language"),transformerByVariant:metrics(variants,5.3,"variant")
   };
   if (options.mutate) options.mutate(input);
   return input;
@@ -185,4 +188,21 @@ test("native DATA-30 BPE paired report rejects inconsistent grouped evaluation d
       delete input.mlpByVariant[variants[0]].documents;
     }
   })), /invalid document-depth receipt/u);
+});
+
+test("native DATA-30 BPE paired report binds locale groups and document counts to held-out identity", () => {
+  assert.throws(() => createData30NativeSubwordPairedReport(fixture({
+    mutate(input) {
+      input.mlpByLanguage[languages[0]].documents += 1;
+      input.mlpByLanguage[languages[0]].samplesPerDocument =
+        input.mlpByLanguage[languages[0]].samples / input.mlpByLanguage[languages[0]].documents;
+    }
+  })), /invalid document-depth receipt/u);
+  assert.throws(() => createData30NativeSubwordPairedReport(fixture({
+    mutate(input) {
+      const original = input.transformerByVariant[variants[0]];
+      delete input.transformerByVariant[variants[0]];
+      input.transformerByVariant["wrong-locale-tag"] = original;
+    }
+  })), /metric keys do not match the exact held-out split/u);
 });

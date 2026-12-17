@@ -106,7 +106,7 @@ test("native DATA-30 BPE report rejects non-train rows and unlicensed external s
   })),/train-only row/u);
   assert.throws(() => createData30NativeSubwordPairedReport(fixture({
     mutate(input) { delete input.trainingDocuments[1].sourceLicense; }
-  })),/consistent version and license/u);
+  })),/complete per-document license receipt/u);
 });
 
 test("native DATA-30 BPE report fingerprints text, locale tags and document IDs", () => {

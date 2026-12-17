@@ -4242,3 +4242,4 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - La primera ejecución CI del recibo pareado encontró y aisló un nombre incorrecto del predicado de objeto en la adaptación del comparador. Se corrigió para reutilizar `obj`, el helper ya definido; las métricas/modelos/entrenamiento no se modifican.
 
 - Se amplió la procedencia por fuente para conservar múltiples licencias legítimas dentro de un mismo release (por ejemplo, obras Wikisource de dominio público, CC-BY y CC-BY-SA): se publica el conjunto ordenado y un resumen combinado, sin reducirlo a una licencia inventada.
+- Se ajustó la expectativa de la regresión de metadatos a la nueva validación explícita del recibo de licencia por documento.

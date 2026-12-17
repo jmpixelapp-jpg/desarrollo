@@ -173,7 +173,13 @@ jobs:
                 candidate.selectedByCalibration !== false ||
                 candidate.selectedByTrainDerivedWeight !== true))],[145,Boolean(report.memoryRetrieval.trainingConfig?.positivePairExamples < 1)],[146,Boolean(report.memoryRetrieval.trainingConfig?.negativePairExamples < 1)],[147,Boolean(report.memoryRetrieval.trainingConfig?.positivePairExamples +
                 report.memoryRetrieval.trainingConfig?.negativePairExamples !== report.memoryRetrieval.trainingPairExamples)],[148,Boolean(!Number.isFinite(report.memoryRetrieval.trainingConfig?.positiveClassWeight))],[149,Boolean(report.memoryRetrieval.trainingConfig.positiveClassWeight < 1)],[150,Boolean(report.memoryRetrieval.trainingConfig.positiveClassWeight > 16)],[151,Boolean((memoryAdapterTrainingExecuted && report.memoryRetrieval.encoderUpdate?.positiveClassWeight !==
-                report.memoryRetrieval.trainingConfig.positiveClassWeight))],[152,Boolean((memoryAdapterTrainingExecuted && report.memoryRetrieval.encoderUpdate?.lossMetric !== "unweighted-binary-cross-entropy-diagnostic"))],[153,Boolean(report.memoryRetrieval.trainingConfig?.candidatePolicy !==
+                report.memoryRetrieval.trainingConfig.positiveClassWeight))],[152,Boolean((memoryAdapterTrainingExecuted && (
+              report.memoryRetrieval.encoderUpdate?.lossMetric !== "querywise-listwise-ranking-bptt-v1" ||
+              report.memoryRetrieval.encoderUpdate?.querywiseBptt?.objective !== "querywise-listwise-ranking-bptt-v1" ||
+              report.memoryRetrieval.encoderUpdate?.querywiseBptt?.queries !== report.memoryRetrieval.trainingConfig?.selectedTrainingQueries ||
+              report.memoryRetrieval.encoderUpdate?.querywiseBptt?.answerableQueries !== report.memoryRetrieval.trainingSampling?.selectedAnswerableQueries ||
+              report.memoryRetrieval.encoderUpdate?.querywiseBptt?.unanswerableQueries !== report.memoryRetrieval.trainingSampling?.selectedUnanswerableQueries
+            )))],[153,Boolean(report.memoryRetrieval.trainingConfig?.candidatePolicy !==
                 "positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant")],[154,Boolean(report.memoryRetrieval.crossWorkDistractorsBySplit?.calibration < 1)],[155,Boolean(!report.memoryRetrieval.testByLanguageVariant)],[156,Boolean(!report.memoryRetrieval.baselineTestByLanguageVariant)],[157,Boolean(!report.memoryRetrieval.testLanguageVariantCoverage)],[158,Boolean(report.memoryRetrieval.testMetricsUsedForSelection !== false)],[159,Boolean(report.memoryRetrieval.testLanguageVariantCoverage.targetLanguageVariantCount !== 97)],[160,Boolean(report.memoryRetrieval.testLanguageVariantCoverage.representedLanguageVariantCount !==
                 Object.keys(report.memoryRetrieval.testByLanguageVariant).length)],[161,Boolean(report.memoryRetrieval.testLanguageVariantCoverage.representedLanguageVariantCount +
                 report.memoryRetrieval.testLanguageVariantCoverage.missingLanguageVariantPairs?.length !== 97)],[162,Boolean((memoryAdapterTrainingExecuted && Object.values(report.memoryRetrieval.testByLanguageVariant).reduce((sum,metric) => sum + metric.queries,0) !==
@@ -399,7 +405,13 @@ jobs:
               report.memoryRetrieval.trainingConfig.positiveClassWeight > 16 ||
               (memoryAdapterTrainingExecuted && report.memoryRetrieval.encoderUpdate?.positiveClassWeight !==
                 report.memoryRetrieval.trainingConfig.positiveClassWeight) ||
-              (memoryAdapterTrainingExecuted && report.memoryRetrieval.encoderUpdate?.lossMetric !== "unweighted-binary-cross-entropy-diagnostic") ||
+              (memoryAdapterTrainingExecuted && (
+              report.memoryRetrieval.encoderUpdate?.lossMetric !== "querywise-listwise-ranking-bptt-v1" ||
+              report.memoryRetrieval.encoderUpdate?.querywiseBptt?.objective !== "querywise-listwise-ranking-bptt-v1" ||
+              report.memoryRetrieval.encoderUpdate?.querywiseBptt?.queries !== report.memoryRetrieval.trainingConfig?.selectedTrainingQueries ||
+              report.memoryRetrieval.encoderUpdate?.querywiseBptt?.answerableQueries !== report.memoryRetrieval.trainingSampling?.selectedAnswerableQueries ||
+              report.memoryRetrieval.encoderUpdate?.querywiseBptt?.unanswerableQueries !== report.memoryRetrieval.trainingSampling?.selectedUnanswerableQueries
+            )) ||
               report.memoryRetrieval.trainingConfig?.candidatePolicy !==
                 "positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant" ||
               report.memoryRetrieval.crossWorkDistractorsBySplit?.calibration < 1 ||

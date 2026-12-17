@@ -1647,6 +1647,38 @@ const projectSupplementBpeOptimizerSamplesByDataset = {
   mlp: summarizeSupplementBpeOptimizer(subwordModel, "BPE-MLP"),
   transformer: summarizeSupplementBpeOptimizer(transformerModel, "BPE-Transformer")
 };
+const summarizeSupplementBpeOptimizerByLanguage = (candidate, label) => {
+  const samplesByLanguageAndSource = candidate.training.samplesByLanguageAndSource ?? {};
+  const samplesByLanguage = Object.fromEntries(expectedLanguages.map(language => [language, 0]));
+  for (const [pair, count] of Object.entries(samplesByLanguageAndSource)) {
+    const separator = pair.indexOf("|");
+    if (separator <= 0) throw new Error(label + " contiene un recibo idioma/fuente inválido.");
+    const language = pair.slice(0, separator);
+    const sourceId = pair.slice(separator + 1);
+    if (supplementDatasetIds.includes(sourceId)) {
+      if (!(language in samplesByLanguage) || !Number.isSafeInteger(count) || count < 0) {
+        throw new Error(label + " contiene muestras suplementarias para un idioma o conteo inválido.");
+      }
+      samplesByLanguage[language] += count;
+    }
+  }
+  const missingLanguages = expectedLanguages.filter(language => samplesByLanguage[language] === 0);
+  const optimizerSamples = Object.values(samplesByLanguage).reduce((sum, count) => sum + count, 0);
+  if (!Number.isSafeInteger(optimizerSamples) || optimizerSamples <= 0) {
+    throw new Error(label + " no consumió muestras suplementarias por idioma.");
+  }
+  return {
+    expectedBaseLanguages: expectedLanguages.length,
+    baseLanguagesConsumingSupplements: expectedLanguages.length - missingLanguages.length,
+    missingBaseLanguages: missingLanguages,
+    optimizerSamples,
+    samplesByLanguage
+  };
+};
+const projectSupplementBpeOptimizerSamplesByLanguage = {
+  mlp: summarizeSupplementBpeOptimizerByLanguage(subwordModel, "BPE-MLP"),
+  transformer: summarizeSupplementBpeOptimizerByLanguage(transformerModel, "BPE-Transformer")
+};
 
 const report = {
   status: "trained-and-evaluated-experimental-autoregressive-model",
@@ -1705,6 +1737,7 @@ const report = {
     bytes: item.sourceFileBytes, sha256: item.sourceFileSha256
   })),
   projectSupplementBpeOptimizerSamplesByDataset,
+  projectSupplementBpeOptimizerSamplesByLanguage,
   projectSupplementTrainingSamplesByDataset: Object.fromEntries(
     Object.entries(model.training.samplesBySource ?? {})
       .filter(([sourceId]) => sourceId.startsWith("AREA2-DATA"))

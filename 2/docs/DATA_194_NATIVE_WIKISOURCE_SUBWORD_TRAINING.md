@@ -335,3 +335,6 @@ La recuperación de esta fuente es acotada: solo timeouts, errores transitorios 
 Cuando MOT es admitido, el wrapper separa el directorio privado por perfil y añade el sufijo `mot-v111`; el entrenador utiliza IDs distintos para los checkpoints MLP y Transformer y el tokenizer, evitando reanudar o sobrescribir el candidato sin MOT. El informe conserva adquisición, admisión, cuarentena, solapamientos y consumo real por optimizador y por idioma.
 
 La prueba de integración MOT usa un fixture sintético hermético con el mismo validador y ambos optimizadores; prueba el cableado y la separación del held-out, pero no equivale a una descarga pública. MOT no se contabiliza como aprendido hasta ejecutar el comando contra los nueve assets oficiales y obtener los recibos de consumo MLP/Transformer. No se afirma comprensión ni calidad de producción.
+
+
+El comando específico `train:wikisource-native:mot` resuelve, antes de calcular la huella del perfil y de iniciar adquisiciones, un presupuesto predeterminado de 48.000 muestras, 3 épocas, 64 muestras máximas por documento y límites de 1.600 por locale/idioma. Los valores de entorno definidos explícitamente tienen prioridad. El perfil base `train:wikisource-native` mantiene sus valores conservadores. El fingerprint y directorio de checkpoints corresponden siempre a los valores efectivos, no al nombre del comando.

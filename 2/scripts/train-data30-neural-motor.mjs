@@ -316,9 +316,9 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
   documentId:d.documentId,sourceId:DATASET_ID,sourceVersion:"1.0.0",sourceLicense:"project-original-no-third-party",provenanceId:d.sourceId});
  const train=trainRows.map(mapDoc),validation=validationRows.map(mapDoc),testDocs=testRows.map(mapDoc);
  const validatedExternalTraining=validateData30ExternalTrainingDocuments(externalTrainingDocuments,{tatoebaReceipt});
- const ownedTextHashes=new Set(source.map(item=>sha256(item.text.normalize("NFC"))));
- const duplicateExternalAgainstOwned=validatedExternalTraining.filter(item=>ownedTextHashes.has(sha256(item.text.normalize("NFC")))).length;
- const admittedExternalTraining=validatedExternalTraining.filter(item=>!ownedTextHashes.has(sha256(item.text.normalize("NFC"))));
+ const ownedTextHashes=new Set(source.map(item=>item.baseLanguage+"|"+sha256(item.text.normalize("NFC"))));
+ const duplicateExternalAgainstOwned=validatedExternalTraining.filter(item=>ownedTextHashes.has(item.language+"|"+sha256(item.text.normalize("NFC")))).length;
+ const admittedExternalTraining=validatedExternalTraining.filter(item=>!ownedTextHashes.has(item.language+"|"+sha256(item.text.normalize("NFC"))));
  train.push(...admittedExternalTraining);
  const out=await privateOutput(outputDirectory??process.env.DATA30_NEURAL_ARTIFACT_DIR??join(homedir(),".data30-neural-artifacts"),root);
  const epochs=positiveIntegerOption("DATA30_TRAINING_EPOCHS",3,{min:1,max:4});

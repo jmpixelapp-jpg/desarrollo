@@ -318,3 +318,8 @@ La auditoría del recibo del optimizador ahora distingue **conciliación contabl
 ### Ajuste de pruebas de presupuesto limitado
 
 Las pruebas del recibo ya no exigen 30/97 locales presentes en un entrenamiento pequeño. Verifican que los conteos reflejen las claves realmente observadas, que los tags estén dentro del registro exacto y que las banderas de cobertura coincidan con las listas de ausentes. La cobertura completa sigue siendo un requisito explícito para cualquier afirmación de entrenamiento 30/97, pero no un requisito contable artificial para cada smoke test.
+
+
+## Corrección DATA-30 — deduplicación externa por idioma base (2026-12-17)
+
+La exclusión de duplicados entre el corpus propio y los candidatos externos ahora compara **idioma base + SHA-256 del texto NFC**, en lugar de comparar solo la huella del texto. Así, una cadena idéntica presente legítimamente en dos idiomas distintos no se elimina por colisión interlingüística; los duplicados dentro del mismo idioma siguen excluyéndose. La prueba integrada añade un registro externo de fixture cuyo texto coincide con un documento propio de otro idioma y exige que se conserve. El fixture no es evidencia de descarga pública ni de entrenamiento externo real.

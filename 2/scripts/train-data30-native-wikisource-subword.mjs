@@ -16,7 +16,7 @@ import { prepareIndicCorpV2TrainingCorpus } from "./prepare-indiccorp-v2-trainin
 import { assertArea2ExternalDatasetAllowed } from "./external-training-source-policy.mjs";
 import { prepareExternalTrainingRecords } from "./prepare-external-training-corpus.mjs";
 import { admitNativeWikisourceTrainingRecords } from "./wikisource-native-training-intake.mjs";
-import { trainMultilingualSubwordTokenizer } from "./multilingual-subword-tokenizer.mjs";
+import { encodeNeuralSubwordDocuments, trainMultilingualSubwordTokenizer } from "./multilingual-subword-tokenizer.mjs";
 import {
   trainNeuralSubwordLanguageModel, evaluateNeuralSubwordLanguageModel,
   evaluateNeuralSubwordLanguageModelGroups,
@@ -563,6 +563,11 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     maxVocabulary: 768, maxMergeOperations: 128, minPairFrequency: 2,
     ...(trainingOptions.tokenizer ?? {})
   });
+  // Encode each immutable partition once. MLP, Transformer and every grouped
+  // held-out report share these validated token IDs instead of re-tokenizing
+  // the same documents for each optimizer/evaluation pass.
+  const encodedTrain = encodeNeuralSubwordDocuments(tokenizer, train);
+  const encodedOwnedTest = encodeNeuralSubwordDocuments(tokenizer, ownedTest);
   invariant(tokenizer.training.observedLanguages.length === 30,
     "el tokenizador no observó los 30 idiomas base.");
   const common = {
@@ -576,6 +581,7 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
   const transformerEpochCheckpointId = "data30-native-multisource-subword-transformer-epochs";
   const mlp = trainNeuralSubwordLanguageModel(tokenizer, train, {
     ...common, learningRate: 0.025, seed: 30121511,
+    encodedDocuments: encodedTrain,
     checkpointId: mlpEpochCheckpointId,
     resumeCheckpoint: store.load(mlpEpochCheckpointId),
     onEpochCheckpoint: checkpoint => {
@@ -586,6 +592,7 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
   });
   const transformer = trainNeuralSubwordTransformer(tokenizer, train, {
     ...common, learningRate: 0.015, seed: 30121512,
+    encodedDocuments: encodedTrain,
     checkpointId: transformerEpochCheckpointId,
     resumeCheckpoint: store.load(transformerEpochCheckpointId),
     onEpochCheckpoint: checkpoint => {
@@ -616,15 +623,19 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
   const transformerCoverage = assertData30NativeOptimizerCoverage(transformer, targets, "Transformer");
 
   const mlpHeldOut = evaluateNeuralSubwordLanguageModel(tokenizer, mlp, ownedTest, {
+    encodedDocuments: encodedOwnedTest,
     maxSamples: 6000, perDocumentLimit: 8, perLocaleSampleLimit: 64, perLanguageSampleLimit: 300
   });
   const transformerHeldOut = evaluateNeuralSubwordTransformer(tokenizer, transformer, ownedTest, {
+    encodedDocuments: encodedOwnedTest,
     maxSamples: 6000, perDocumentLimit: 8, perLocaleSampleLimit: 64, perLanguageSampleLimit: 300
   });
   const mlpByLanguage = evaluateNeuralSubwordLanguageModelGroups(tokenizer, mlp, ownedTest,
-    row => row.language, { maxSamplesPerGroup: 128, perDocumentLimit: 8 });
+    row => row.language, { maxSamplesPerGroup: 128, perDocumentLimit: 8,
+      encodedDocuments: encodedOwnedTest });
   const mlpByVariant = evaluateNeuralSubwordLanguageModelGroups(tokenizer, mlp, ownedTest,
-    row => row.variant, { maxSamplesPerGroup: 64, perDocumentLimit: 8 });
+    row => row.variant, { maxSamplesPerGroup: 64, perDocumentLimit: 8,
+      encodedDocuments: encodedOwnedTest });
   const transformerByLanguage = evaluateNeuralSubwordTransformerGroups(tokenizer, transformer, ownedTest,
     row => row.language, { maxSamplesPerGroup: 128, perDocumentLimit: 8 });
   const transformerByVariant = evaluateNeuralSubwordTransformerGroups(tokenizer, transformer, ownedTest,

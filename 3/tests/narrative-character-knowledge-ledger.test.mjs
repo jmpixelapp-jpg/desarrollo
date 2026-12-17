@@ -49,7 +49,7 @@ test("projects the latest knowledge state without deleting earlier history",()=>
  ]);
  assert.deepEqual(l.stateAt("story","mara",1).map(x=>x.id),["initial"]);
  assert.deepEqual(l.stateAt("story","mara",3).map(x=>x.id),["initial","other"]);
- assert.deepEqual(l.stateAt("story","mara",4).map(x=>x.id),["other","revision"]);
+ assert.deepEqual(l.stateAt("story","mara",4).map(x=>x.id),["revision","other"]);
  assert.equal(l.knowledgeAt("story","mara",4).length,3);
 });
 test("retains simultaneous competing attributions in a state projection",()=>{

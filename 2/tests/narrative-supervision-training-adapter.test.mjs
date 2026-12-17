@@ -13,6 +13,9 @@ test("exports only train story questions as explicit autoregressive training rec
  assert.ok(docs.every(x=>x.split==="train"&&x.sourceId==="AREA2-DATA30-NARRATIVE-SUPERVISION"));
  assert.ok(docs.every(x=>x.narrativeSupervision.humanGold===false));
  assert.ok(docs.every(x=>x.text.includes("Narrative:")&&x.text.includes("Question:")&&x.text.includes("Answer:")));
+ assert.ok(docs.every(x=>x.narrativeSupervision.memoryFormat==="data30-narrative-evidence-memory-v1"));
+ assert.ok(docs.every(x=>x.narrativeSupervision.memoryEventIds.length===6));
+ assert.deepEqual(docs[0].narrativeSupervision.memoryActorIndex.elena,["e1","e2","e6"]);
 });
 test("does not export calibration or held-out test stories to the optimizer feed",()=>{
  const docs=adaptNarrativeSupervisionRecords(records);

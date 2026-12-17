@@ -10,6 +10,7 @@ import {
 import { loadArea2SourceCorpusTargetCatalog } from "../scripts/source-corpus-target-catalog.mjs";
 import { runData30NativeWikisourceTraining } from "../scripts/train-data30-native-wikisource-subword.mjs";
 import { createNeuralTrainingCheckpointStore } from "../scripts/neural-training-checkpoint-store.mjs";
+import { validateRightsReview } from "../scripts/prepare-wikisource-training-corpus.mjs";
 
 test("native DATA-30 BPE trainer consumes a prepared Tatoeba feed in both optimizers offline", async () => {
   const catalog = await loadArea2SourceCorpusTargetCatalog();
@@ -180,6 +181,8 @@ test("native DATA-30 BPE trainer consumes Wikisource and Tatoeba together in bot
     status: "approved",
     reviewMethod: "assistant-ai-evidence-review",
     reviewerReference: "assistant-ai",
+    jurisdiction: "Czech Republic",
+    reviewBasis: "Deterministic fixture-only reasoning for pipeline contract validation. ".repeat(2),
     reviewedAt: "2026-12-16",
     evidenceUrl: "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
     evidenceReference: "Fixture-only rights evidence reference for deterministic pipeline testing; this is not a real source review.",
@@ -240,7 +243,7 @@ test("native DATA-30 BPE trainer consumes Wikisource and Tatoeba together in bot
       workLicenseEvidenceUrl: page.workLicenseEvidenceUrl,
       transcriptionLicense: "cc-by-sa-4.0",
       transcriptionLicenseEvidenceUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
-      rightsReview
+      rightsReview: validateRightsReview(rightsReview, 1)
     }
   }];
 

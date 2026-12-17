@@ -620,7 +620,8 @@ export function trainNarrativeNeuralJointMemory(
     }>>={};
     for(const key of [...grouped.keys()].sort()){
       const group=grouped.get(key)!;
-      const answerableQueries=group.filter(record=>record.fragments.some(fragment=>fragment.answer)).length;
+      const answerableQueries=group.filter((record:NarrativeNeuralJointMemoryRecord)=>
+        record.fragments.some((fragment:NarrativeNeuralMemoryFragment)=>fragment.answer)).length;
       const unanswerableQueries=group.length-answerableQueries;
       const metrics=evaluateQueries(source,final,threshold,group);
       result[key]=Object.freeze({

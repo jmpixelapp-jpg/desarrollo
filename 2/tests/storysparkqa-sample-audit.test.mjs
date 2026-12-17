@@ -33,3 +33,15 @@ test("CSV parser preserves escaped quotes, embedded newlines and CRLF row ending
   assert.equal(rows.length, 1);
   assert.equal(rows[0].section_text, 'line one\n"quoted" line');
 });
+
+
+test("CSV parser rejects bare carriage returns and accepts CRLF after quoted fields", () => {
+  const header = "section_id,section_text,word_id,concept(sub),relation,obj,question,answer\\n";
+  assert.throws(() => parseStorySparkQaCsv(header + '1,"abc"\\r,1,concept,relation,obj,question,answer\\n'),
+    /characters after a closing quote/u);
+  assert.throws(() => parseStorySparkQaCsv(header + '1,ab\\rc,1,concept,relation,obj,question,answer\\n'),
+    /bare carriage return/u);
+  const crlf = "section_id,section_text,word_id,concept(sub),relation,obj,question,answer\\r\\n" +
+    '1,"abc"\\r\\n,1,concept,relation,obj,question,answer\\r\\n';
+  assert.equal(parseStorySparkQaCsv(crlf)[0].section_text, "abc");
+});

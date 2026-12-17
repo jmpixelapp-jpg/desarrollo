@@ -22,7 +22,7 @@ export function buildNarrativeNeuralHumanGoldAcquisitionQueue(report, options = 
   }
   if (report.sourceDataset !== "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS" ||
       report.sourceRelease !== "DATA-77-1940" || report.externalExamples !== 0) {
-    throw new Error("Human acquisition queue accepts only the project-original DATA-77 release with zero external examples.");
+    throw new Error("Human acquisition queue accepts only AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS / DATA-77-1940 with zero external examples.");
   }
   const support = report.positiveClassSupportByTaskLanguageVariant;
   if (!support || typeof support !== "object" || Array.isArray(support) ||

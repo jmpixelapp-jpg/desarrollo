@@ -633,8 +633,6 @@ export class NarrativeNeuralSequenceEngine {
       "Configuración de adaptación de memoria inválida.");
     const artifact=this.#artifact,hiddenSize=artifact.hiddenSize,tokenSize=artifact.tokenSize;
     const random=rng(seed);
-    const retrievalWeights=Array.from({length:hiddenSize},()=>((random()*2)-1)*0.04);
-    let retrievalBias=0;
     let inputWeights=artifact.inputWeights.map(row=>[...row]);
     let recurrentWeights=artifact.recurrentWeights.map(row=>[...row]);
     let recurrentBias=[...artifact.recurrentBias];
@@ -656,6 +654,44 @@ export class NarrativeNeuralSequenceEngine {
       const tokens=[...conditions,...content];
       return {vectors:tokens.map(token=>tokenVector(token,tokenSize,artifact.seed)),target:example.answer?1:0};
     });
+    // Deterministic supervised warm start: initialize the linear retrieval head
+    // along the positive-minus-negative centroid direction using TRAIN pairs only.
+    // The recurrent encoder is still updated by full BPTT below; this merely avoids
+    // spending most of a short run learning an arbitrary output orientation.
+    const initialStates=sequences.map(sequence=>{
+      let state=new Array<number>(hiddenSize).fill(0);
+      for(const x of sequence.vectors){
+        const next=new Array<number>(hiddenSize);
+        for(let h=0;h<hiddenSize;h++){
+          let z=artifact.recurrentBias[h]!;
+          for(let i=0;i<tokenSize;i++)z+=artifact.inputWeights[h]![i]!*x[i]!;
+          for(let j=0;j<hiddenSize;j++)z+=artifact.recurrentWeights[h]![j]!*state[j]!;
+          let gateZ=artifact.recurrentCarryBias[h]!;
+          for(let i=0;i<tokenSize;i++)gateZ+=artifact.recurrentCarryInputWeights[h]![i]!*x[i]!;
+          const candidate=Math.tanh(z),carry=1/(1+Math.exp(-gateZ));
+          next[h]=carry*state[h]!+(1-carry)*candidate;
+        }
+        state=next;
+      }
+      return {state,target:sequence.target};
+    });
+    const positiveMean=new Array<number>(hiddenSize).fill(0);
+    const negativeMean=new Array<number>(hiddenSize).fill(0);
+    for(const row of initialStates){
+      const target=row.target===1?positiveMean:negativeMean;
+      for(let h=0;h<hiddenSize;h++)target[h]=target[h]!+row.state[h]!;
+    }
+    for(let h=0;h<hiddenSize;h++){
+      positiveMean[h]=positiveMean[h]!/positivePairs;
+      negativeMean[h]=negativeMean[h]!/negativePairs;
+    }
+    const centroidDirection=positiveMean.map((value,h)=>value-negativeMean[h]!);
+    const centroidNorm=Math.sqrt(centroidDirection.reduce((sum,value)=>sum+value*value,0));
+    const retrievalWeights=centroidNorm>1e-9
+      ?centroidDirection.map(value=>value/centroidNorm*2)
+      :Array.from({length:hiddenSize},()=>((random()*2)-1)*0.04);
+    const midpoint=positiveMean.map((value,h)=>(value+negativeMean[h]!)/2);
+    let retrievalBias=-retrievalWeights.reduce((sum,weight,h)=>sum+weight*midpoint[h]!,0);
     let initialLoss=0,finalLoss=0,clipped=0,normSum=0,maxNorm=0,steps=0;
     const lossOnCurrent=():number=>{
       let loss=0;

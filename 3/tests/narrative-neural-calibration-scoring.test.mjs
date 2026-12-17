@@ -61,6 +61,7 @@ test("prioritizes positive precision enrichment before recall-heavy F2", () => {
   const highPrecision = scoreNarrativeNeuralCalibration(metrics(Array(8).fill(0.7), 0.7, Array(8).fill(0.55), Array(8).fill(0.8)));
   const highRecall = scoreNarrativeNeuralCalibration(metrics(Array(8).fill(0.7), 0.7, Array(8).fill(0.9), Array(8).fill(0.5)));
   assert.ok(highRecall.macroTaskPositiveF2 > highPrecision.macroTaskPositiveF2);
+  assert.ok(highPrecision.minimumTaskPositivePrecisionLiftRatio > highRecall.minimumTaskPositivePrecisionLiftRatio);
   assert.ok(highPrecision.macroTaskPositivePrecisionLiftRatio > highRecall.macroTaskPositivePrecisionLiftRatio);
   assert.ok(compareNarrativeNeuralCalibrationScores(highPrecision, highRecall) > 0);
 });
@@ -98,6 +99,7 @@ test("does not let positive recall override better precision enrichment",()=>{
     Array(8).fill(0.7),0.7,Array(8).fill(0.7),Array(8).fill(0.7)
   ));
   assert.ok(recallFirst.macroTaskPositiveF2>precisionFirst.macroTaskPositiveF2);
+  assert.ok(precisionFirst.minimumTaskPositivePrecisionLiftRatio>recallFirst.minimumTaskPositivePrecisionLiftRatio);
   assert.ok(precisionFirst.macroTaskPositivePrecisionLiftRatio>recallFirst.macroTaskPositivePrecisionLiftRatio);
   assert.ok(compareNarrativeNeuralCalibrationScores(precisionFirst,recallFirst)>0);
 });

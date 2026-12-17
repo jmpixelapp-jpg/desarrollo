@@ -202,7 +202,7 @@ export interface NarrativeNeuralMemoryPairTrainingConfig {
 export interface NarrativeNeuralMemoryPairTrainingResult {
   readonly engine:NarrativeNeuralSequenceEngine;
   readonly retrievalHead:Readonly<{weights:readonly number[];bias:number}>;
-  readonly report:Readonly<{initialLoss:number;finalLoss:number;supervisedStates:number;bpttTokens:number;gradientClippedSteps:number;meanGradientNorm:number;maximumGradientNorm:number;truncatedSequences:number;queryTokensAvailable:number;queryTokensRetained:number;queryTokenCoverage:number}>;
+  readonly report:Readonly<{initialLoss:number;finalLoss:number;supervisedStates:number;bpttTokens:number;gradientClippedSteps:number;meanGradientNorm:number;maximumGradientNorm:number;truncatedSequences:number;queryTokensAvailable:number;queryTokensRetained:number;queryTokenCoverage:number;positiveClassWeight:number;negativeClassWeight:number}>;
 }
 export interface NarrativeNeuralSequenceMemoryState {
   readonly modelVersion: string;
@@ -617,6 +617,14 @@ export class NarrativeNeuralSequenceEngine {
       return {vectors:tokens.map(token=>tokenVector(token,tokenSize,artifact.seed)),target:example.answer?1:0,
         queryTokensAvailable:sampled.queryTokensAvailable,queryTokensRetained:sampled.queryTokensRetained};
     });
+    const positiveCount=sequences.filter(sequence=>sequence.target===1).length;
+    const negativeCount=sequences.length-positiveCount;
+    invariant(positiveCount>0&&negativeCount>0,"El entrenamiento de memoria requiere ambas clases.");
+    // Normalize inverse-frequency weights to mean one so distractors do not
+    // dominate the evidence signal when negative pairs are more numerous.
+    const positiveClassWeight=sequences.length/(2*positiveCount);
+    const negativeClassWeight=sequences.length/(2*negativeCount);
+    const classWeight=(target:number)=>target===1?positiveClassWeight:negativeClassWeight;
     let initialLoss=0,finalLoss=0,clipped=0,normSum=0,maxNorm=0,steps=0;
     const lossOnCurrent=():number=>{
       let loss=0;
@@ -634,7 +642,7 @@ export class NarrativeNeuralSequenceEngine {
         }
         const logit=retrievalWeights.reduce((sum,w,h)=>sum+w*state[h]!,retrievalBias);
         const probability=1/(1+Math.exp(-Math.max(-40,Math.min(40,logit))));
-        loss-=sequence.target*Math.log(Math.max(probability,1e-12))+(1-sequence.target)*Math.log(Math.max(1-probability,1e-12));
+        loss-=classWeight(sequence.target)*(sequence.target*Math.log(Math.max(probability,1e-12))+(1-sequence.target)*Math.log(Math.max(1-probability,1e-12)));
       }
       return loss/sequences.length;
     };
@@ -659,8 +667,8 @@ export class NarrativeNeuralSequenceEngine {
         const finalState=states[states.length-1]!;
         const logit=retrievalWeights.reduce((sum,w,h)=>sum+w*finalState[h]!,retrievalBias);
         const probability=1/(1+Math.exp(-Math.max(-40,Math.min(40,logit))));
-        epochLoss-=sequence.target*Math.log(Math.max(probability,1e-12))+(1-sequence.target)*Math.log(Math.max(1-probability,1e-12));
-        const outputDelta=probability-sequence.target;
+        epochLoss-=classWeight(sequence.target)*(sequence.target*Math.log(Math.max(probability,1e-12))+(1-sequence.target)*Math.log(Math.max(1-probability,1e-12)));
+        const outputDelta=(probability-sequence.target)*classWeight(sequence.target);
         const gradRetrieval=retrievalWeights.map((_,h)=>outputDelta*finalState[h]!);
         const gradInput=Array.from({length:hiddenSize},()=>new Array<number>(tokenSize).fill(0));
         const gradRecurrent=Array.from({length:hiddenSize},()=>new Array<number>(hiddenSize).fill(0));
@@ -703,7 +711,7 @@ export class NarrativeNeuralSequenceEngine {
         queryTokensRetained:sequences.reduce((sum,sequence)=>sum+sequence.queryTokensRetained,0),
         queryTokenCoverage:(()=>{const available=sequences.reduce((sum,sequence)=>sum+sequence.queryTokensAvailable,0);
           return available?sequences.reduce((sum,sequence)=>sum+sequence.queryTokensRetained,0)/available:1;})(),
-        encoderLearningRate,retrievalLearningRate})});
+        positiveClassWeight,negativeClassWeight,encoderLearningRate,retrievalLearningRate})});
   }
 
   static train(examples: readonly NarrativeNeuralExample[], config: NarrativeNeuralSequenceConfig = {}): NarrativeNeuralSequenceEngine {

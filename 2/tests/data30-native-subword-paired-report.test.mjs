@@ -1,11 +1,34 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { createData30NativeSubwordPairedReport } from "../scripts/data30-native-subword-paired-report.mjs";
 
 const languages = Array.from({length:30}, (_, index) => "l" + String(index).padStart(2,"0"));
 const variants = Array.from({length:97}, (_, index) => "v" + String(index).padStart(3,"0"));
 const OWNED = "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS";
 const EXTERNAL = "tatoeba-cc0";
+
+function createTrainingProfile() {
+  const profile = {
+    experimentId: "native-paired-test",
+    model: {
+      embeddingSize: 8,
+      hiddenSize: 16,
+      contextLength: 4,
+      epochs: 3,
+      maxSamples: 1000,
+      perDocumentLimit: 20,
+      perLocaleSampleLimit: 48,
+      perLanguageSampleLimit: 120
+    },
+    mlpLearningRate: 0.025,
+    transformerLearningRate: 0.015
+  };
+  return {
+    ...profile,
+    profileFingerprint: createHash("sha256").update(JSON.stringify(profile), "utf8").digest("hex")
+  };
+}
 
 function fixture(options = {}) {
   const heldOutDocuments = variants.map((variant, index) => ({
@@ -35,7 +58,7 @@ function fixture(options = {}) {
   const mlp = {architecture:"test-mlp-v1",version:"mlp-v1",training:consumption()};
   const transformer = {architecture:"test-transformer-v1",version:"transformer-v1",training:consumption()};
   const input = {
-    heldOutDocuments,trainingDocuments,tokenizerVersion:"bpe-test-v1",mlp,transformer,
+    heldOutDocuments,trainingDocuments,tokenizerVersion:"bpe-test-v1",trainingProfile:createTrainingProfile(),mlp,transformer,
     mlpEvaluation:{bitsPerByte:5.1,perplexity:Math.exp(5.1),samples:970},
     mlpByLanguage:metrics(languages,5.1),mlpByVariant:metrics(variants,5.1),
     transformerEvaluation:{bitsPerByte:5.3,perplexity:Math.exp(5.3),samples:970},
@@ -55,6 +78,21 @@ test("native DATA-30 BPE paired report fingerprints project-owned held-out docs 
   assert.equal(report.optimizerConsumption.mlp.samplesBySource[EXTERNAL],40);
   assert.equal(report.optimizerConsumption.transformer.samplesBySource[EXTERNAL],40);
   assert.equal(report.training.externalDocuments,1);
+});
+
+test("native DATA-30 BPE paired report fingerprints the complete effective training profile", () => {
+  const report = createData30NativeSubwordPairedReport(fixture());
+  assert.equal(report.trainingProfile.experimentId, "native-paired-test");
+  assert.match(report.trainingProfile.profileFingerprint, /^[a-f0-9]{64}$/u);
+  assert.equal(report.trainingProfile.model.maxSamples, 1000);
+  assert.equal(report.trainingProfile.mlpLearningRate, 0.025);
+  assert.equal(report.trainingProfile.transformerLearningRate, 0.015);
+});
+
+test("native DATA-30 BPE paired report rejects a training-profile fingerprint that does not match its settings", () => {
+  assert.throws(() => createData30NativeSubwordPairedReport(fixture({
+    mutate(input) { input.trainingProfile.profileFingerprint = "0".repeat(64); }
+  })), /training profile fingerprint does not match/u);
 });
 
 test("native DATA-30 BPE report distinguishes admitted documents that reached neither optimizer", () => {

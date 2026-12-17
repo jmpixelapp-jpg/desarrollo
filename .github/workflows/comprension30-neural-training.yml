@@ -234,7 +234,7 @@ jobs:
               report.memoryRetrieval.thresholdCalibration?.abstentionFrontier?.baseline?.status !== "compared" ||
               report.memoryRetrieval.thresholdCalibration?.abstentionFrontier?.adapted?.status !== "compared" ||
               !Number.isFinite(report.memoryRetrieval.thresholdCalibration?.abstentionFrontier?.adapted?.maximumNoAnswerRecallAtAnswerableFloor) ||
-              report.memoryRetrieval.trainingConfig?.positiveWeightingRule !== "sqrt-negative-to-positive-pair-count-v1" ||
+              report.memoryRetrieval.trainingConfig?.positiveWeightingRule !== "fourth-root-negative-to-positive-pair-count-v1" ||
               report.memoryRetrieval.trainingConfig?.positiveWeightingScope !== "selected-train-split-pair-labels-only" ||
               report.memoryRetrieval.trainingConfig?.positiveClassWeightSelection !==
                 "single-train-derived-candidate-no-calibration-selection-v1" ||
@@ -270,9 +270,9 @@ jobs:
               report.memoryRetrieval.positiveClassWeightCandidateDiagnostics.filter(candidate=>candidate.selectedByCalibration).length !== 0 ||
               report.memoryRetrieval.positiveClassWeightCandidateDiagnostics.some(candidate=>
                 candidate.selectedByTrainDerivedWeight !==
-                  (Math.abs(candidate.positiveClassWeight-Math.min(16,Math.max(1,Math.sqrt(
+                  (Math.abs(candidate.positiveClassWeight-Math.min(16,Math.max(1,Math.pow(
                     report.memoryRetrieval.trainingConfig.negativePairExamples /
-                    report.memoryRetrieval.trainingConfig.positivePairExamples))))<1e-12)) ||
+                    report.memoryRetrieval.trainingConfig.positivePairExamples,0.25))))<1e-12)) ||
               report.memoryRetrieval.positiveClassWeightCandidateDiagnostics.some(candidate=>
                 !candidate.calibration || !candidate.test) ||
               report.memoryAdapterComputeBudget?.estimator !== "bptt-token-hidden-dimension-mac-v1" ||

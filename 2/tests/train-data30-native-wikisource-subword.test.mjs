@@ -901,6 +901,20 @@ test("native public-source wrapper permits only transient-transport fallbacks", 
 
 });
 
+test("native BPE applies document-selection limits from the fingerprinted profile", () => {
+  const configPosition = runner.indexOf("const nativeTrainingConfig = resolveData30NativeTrainingConfig(process.env, trainingOptions)");
+  const tokenizerBudgetPosition = runner.indexOf("nativeTrainingConfig.dataSelection.tokenizerDocumentsPerLanguage");
+  const optimizerBudgetPosition = runner.indexOf("nativeTrainingConfig.dataSelection.subwordTrainingDocumentCapPerLanguage");
+  const tokenizerSelectionPosition = runner.indexOf("selectBalancedTokenizerDocuments(train, {");
+  const optimizerSelectionPosition = runner.indexOf("selectBalancedTokenizerDocuments(train, { maxPerLanguage: subwordTrainingDocumentCapPerLanguage })");
+  assert.ok(configPosition >= 0 && tokenizerBudgetPosition > configPosition);
+  assert.ok(optimizerBudgetPosition > configPosition);
+  assert.ok(tokenizerSelectionPosition > tokenizerBudgetPosition);
+  assert.ok(optimizerSelectionPosition > optimizerBudgetPosition);
+  assert.match(runner, /trainingDocuments: optimizerTrainingDocuments/u);
+  assert.match(runner, /trainingProfile: nativeTrainingConfig/u);
+});
+
 test("native wrapper resolves the MOT high-budget profile before fingerprinting and public acquisition", () => {
   const motEnablePosition = wrapper.indexOf('if (enableMotV111) {');
   const sampleBudgetPosition = wrapper.indexOf('process.env.DATA30_NATIVE_MAX_SAMPLES ??= "48000"');

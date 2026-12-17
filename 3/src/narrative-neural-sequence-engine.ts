@@ -838,14 +838,27 @@ export class NarrativeNeuralSequenceEngine {
             const featureDelta=retrievalWeights.map(weight=>weight*outputDelta);
             const recurrentDelta=new Float64Array(hiddenSize);
             const evidenceCount=item.sequence.evidenceEndIndex-item.sequence.evidenceStartIndex;
+            const evidenceMean=new Float64Array(hiddenSize);
+            for(let t=item.sequence.evidenceStartIndex;t<item.sequence.evidenceEndIndex;t++)
+              for(let h=0;h<hiddenSize;h++)evidenceMean[h]=(evidenceMean[h]??0)+
+                item.states[t]![h]!/evidenceCount;
+            const queryState=item.states[item.states.length-1]!;
             for(let t=item.states.length-1;t>=0;t--){
               const state=item.states[t]!,prior=t===0?new Array<number>(hiddenSize).fill(0):item.states[t-1]!;
               const x=item.sequence.vectors[t]!;
               const evidencePosition=t>=item.sequence.evidenceStartIndex&&t<item.sequence.evidenceEndIndex;
               const evidenceScale=evidencePosition?evidencePoolWeight/evidenceCount:0;
               const queryScale=t===item.states.length-1?queryPoolWeight:0;
-              const delta=featureDelta.map((value,h)=>
-                (recurrentDelta[h]!+value*(evidenceScale+queryScale))*(1-state[h]!*state[h]!));
+              // poolSequenceStates includes 0.5 * evidenceMean * queryState before
+              // tanh. Its cross-term contributes gradients to both evidence tokens
+              // and the final query state; omitting it makes BPTT optimize a
+              // different function from the one used by retrieval/inference.
+              const delta=featureDelta.map((value,h)=>{
+                const interactionScale=0.5*(queryState[h]!*evidenceScale+
+                  evidenceMean[h]!*queryScale);
+                return (recurrentDelta[h]!+value*(evidenceScale+queryScale+interactionScale))*
+                  (1-state[h]!*state[h]!);
+              });
               for(let h=0;h<hiddenSize;h++){
                 gradBias[h]=(gradBias[h]??0)+delta[h]!;
                 for(let i=0;i<tokenSize;i++)gradInput[h]![i]=(gradInput[h]![i]??0)+delta[h]!*x[i]!;

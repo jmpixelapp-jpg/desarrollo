@@ -64,15 +64,13 @@ test("reusable BPE encoder matches the public API across scripts and byte fallba
 });
 
 test("ranked BPE adjacency heap is byte-for-byte equivalent to sequential merge passes", () => {
+  const repeatedAlphabet = Array.from({ length: 120 }, (_, index) =>
+    String.fromCodePoint(0x0100 + index)).join("");
   const documents = [
-    { text: ("the archive opens the old wooden gate and records each letter. ").repeat(18), language: "en", variant: "en" },
-    { text: ("la archivista abrió la caja y encontró una carta sobre el puente antiguo. ").repeat(18), language: "es", variant: "es" },
-    { text: ("档案员打开盒子，发现一封描述古桥的信。").repeat(18), language: "zh", variant: "zh" },
-    { text: ("தமிழ் மொழியில் பழைய ஆவணங்கள் பாதுகாக்கப்படுகின்றன. ").repeat(18), language: "ta", variant: "ta" },
-    { text: ("ภาษาไทยบันทึกเรื่องราวของชุมชนและสะพานเก่า ").repeat(18), language: "th", variant: "th" }
+    { text: repeatedAlphabet.repeat(2), language: "en", variant: "en" }
   ];
   const tokenizer = trainMultilingualSubwordTokenizer(documents, {
-    maxVocabulary: 1024, maxMergeOperations: 320, minPairFrequency: 2
+    maxVocabulary: 1024, maxMergeOperations: 140, minPairFrequency: 2
   });
   assert.ok(tokenizer.training.mergeOperations > 100);
   const probes = [

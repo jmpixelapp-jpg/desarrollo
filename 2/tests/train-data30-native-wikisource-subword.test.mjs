@@ -790,8 +790,8 @@ test("native wrapper resolves the MOT high-budget profile before fingerprinting 
   assert.ok(motEnablePosition < sampleBudgetPosition && sampleBudgetPosition < profilePosition);
   assert.ok(epochPosition < profilePosition && localeBudgetPosition < profilePosition);
   assert.ok(profilePosition < acquisitionPosition);
-  assert.match(wrapper, /DATA30_NATIVE_PER_DOCUMENT_LIMIT ??= "64"/u);
-  assert.match(wrapper, /DATA30_NATIVE_PER_LOCALE_SAMPLE_LIMIT ??= "1600"/u);
+  assert.ok(wrapper.includes('DATA30_NATIVE_PER_DOCUMENT_LIMIT ??= "64"'));
+  assert.ok(wrapper.includes('DATA30_NATIVE_PER_LOCALE_SAMPLE_LIMIT ??= "1600"'));
 });
 
 test("native wrapper routes stable private artifact storage into the actual trainer", () => {

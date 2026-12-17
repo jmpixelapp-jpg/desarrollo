@@ -116,4 +116,5 @@ export class NarrativeCharacterKnowledgeLedger {
       }
     }
     return Object.freeze(out);
-  }}
+  }
+}

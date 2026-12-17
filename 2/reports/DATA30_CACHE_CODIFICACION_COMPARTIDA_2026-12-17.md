@@ -69,6 +69,14 @@ Esta es una reducción estructural de trabajo repetido de tokenización y asigna
 
 La ejecución de integración se debe considerar aprobada solo cuando el commit que contiene este cambio termine correctamente en ambos workflows de integración y las suites incluyan las pruebas nuevas. Este informe no acredita por sí mismo un entrenamiento BPE con nuevas descargas públicas ni una mejora de bits por byte.
 
+
+
+## Comparación pareada de candidatos BPE
+
+El comparador `npm run compare:data30-neural-runs -- BASELINE CANDIDATE` mantiene la comparación histórica de Transformer y, para informes del runner nativo BPE, añade la comparación MLP. Cada modelo tiene métricas globales, por 30 idiomas y por 97 variantes, con rechazo si el fingerprint de held-out no coincide o si MLP falta en uno de los dos informes. Los campos superiores históricos continúan representando Transformer; el desglose de ambos modelos queda en `byModel`.
+
+Esta extensión de evaluación no constituye por sí misma un entrenamiento ni una mejora de resultados. La comparación requiere dos reportes reales del runner nativo con el mismo fingerprint de prueba.
+
 ## Limitaciones que permanecen
 
 - Sigue pendiente un recibo reciente de entrenamiento BPE con Tatoeba CC0, Wikisource e IndicCorpV2 cuando estén disponibles.

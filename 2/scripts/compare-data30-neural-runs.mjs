@@ -17,6 +17,26 @@ const keysOf = (value,count,label) => {
   if (keys.length !== count) fail(label + " must contain exactly " + count + " keys.");
   return keys;
 };
+function validateMetricGroups(model,label) {
+  if (!obj(model) || !obj(model.test) || !finitePositive(model.test.bitsPerByte) ||
+      !finitePositive(model.test.perplexity) ||
+      !Number.isSafeInteger(model.test.samples) || model.test.samples < 1) {
+    fail(label + " has incomplete held-out metrics.");
+  }
+  const languages = keysOf(model.testByLanguage,30,label + " language metrics");
+  const variants = keysOf(model.testByVariant,97,label + " variant metrics");
+  for (const [group,keys] of [["language",languages],["variant",variants]]) {
+    const rows = group === "language" ? model.testByLanguage : model.testByVariant;
+    for (const key of keys) {
+      const row = rows[key];
+      if (!obj(row) || !finitePositive(row.bitsPerByte) || !finitePositive(row.perplexity) ||
+          !Number.isSafeInteger(row.samples) || row.samples < 1) {
+        fail(label + " has invalid " + group + " metric: " + key);
+      }
+    }
+  }
+  return { model, languages, variants };
+}
 function validateReport(report,label) {
   const ownedOnly = "experimental-trained-owned-original-corpus-only";
   const externalTrainOnly = "experimental-trained-owned-original-corpus-plus-approved-external-train-only";
@@ -114,23 +134,26 @@ function validateReport(report,label) {
     fail(label + " has no verifiable held-out split fingerprint.");
   }
   const model = report.models?.subwordTransformer;
-  if (!obj(model) || typeof model.architecture !== "string" || !model.architecture ||
-      !obj(model.test) || !finitePositive(model.test.bitsPerByte) ||
-      !finitePositive(model.test.perplexity) ||
-      !Number.isSafeInteger(model.test.samples) || model.test.samples < 1) {
-    fail(label + " has incomplete Transformer held-out metrics.");
+  if (!obj(model) || typeof model.architecture !== "string" || !model.architecture) {
+    fail(label + " has no supported Transformer architecture.");
   }
-  const languages = keysOf(model.testByLanguage,30,label + " language metrics");
-  const variants = keysOf(model.testByVariant,97,label + " variant metrics");
-  for (const [group,keys] of [["language",languages],["variant",variants]]) {
-    const rows = group === "language" ? model.testByLanguage : model.testByVariant;
-    for (const key of keys) {
-      const row = rows[key];
-      if (!obj(row) || !finitePositive(row.bitsPerByte) || !finitePositive(row.perplexity) ||
-          !Number.isSafeInteger(row.samples) || row.samples < 1) fail(label + " has invalid " + group + " metric: " + key);
+  const transformer = validateMetricGroups(model, label + " Transformer");
+  let mlp = null;
+  if (report.heldOutEvaluation !== undefined) {
+    const nativeEvaluation = report.heldOutEvaluation;
+    if (!obj(nativeEvaluation) ||
+        nativeEvaluation.source !== "project-owned-test-split-only" ||
+        nativeEvaluation.externalExamplesUsed !== 0) {
+      fail(label + " native MLP evaluation must use the project-owned test split only.");
     }
+    mlp = validateMetricGroups({
+      test: nativeEvaluation.mlp,
+      testByLanguage: nativeEvaluation.mlpByLanguage,
+      testByVariant: nativeEvaluation.mlpByVariant
+    }, label + " MLP");
   }
-  return { identity, model, languages, variants,
+  return { identity, model, languages: transformer.languages, variants: transformer.variants,
+    transformer, mlp,
     optimizerConsumption: report.optimizerConsumption ?? null,
     externalSources: report.externalTrainingData?.sources ?? [] };
 }
@@ -144,19 +167,10 @@ export function compareData30NeuralRuns(baseline,candidate) {
   if (a.model.architecture !== b.model.architecture) fail("Transformer architectures differ.");
   if (a.languages.some((key,index)=>key!==b.languages[index])) fail("language evaluation keys differ.");
   if (a.variants.some((key,index)=>key!==b.variants[index])) fail("exact variant evaluation keys differ.");
+  if (Boolean(a.mlp) !== Boolean(b.mlp)) {
+    fail("MLP held-out metrics must be present in both reports or neither.");
+  }
   const delta = (before,after) => Number((after-before).toFixed(8));
-  const byLanguage = Object.fromEntries(a.languages.map(key => [key, {
-    baselineBitsPerByte:a.model.testByLanguage[key].bitsPerByte,
-    candidateBitsPerByte:b.model.testByLanguage[key].bitsPerByte,
-    deltaBitsPerByte:delta(a.model.testByLanguage[key].bitsPerByte,b.model.testByLanguage[key].bitsPerByte)
-  }]));
-  const byVariant = Object.fromEntries(a.variants.map(key => [key, {
-    baselineBitsPerByte:a.model.testByVariant[key].bitsPerByte,
-    candidateBitsPerByte:b.model.testByVariant[key].bitsPerByte,
-    deltaBitsPerByte:delta(a.model.testByVariant[key].bitsPerByte,b.model.testByVariant[key].bitsPerByte)
-  }]));
-  const languageValues = Object.values(byLanguage).map(x => x.deltaBitsPerByte);
-  const variantValues = Object.values(byVariant).map(x => x.deltaBitsPerByte);
   const mean = values => Number((values.reduce((sum,value)=>sum+value,0)/values.length).toFixed(8));
   const improved = values => values.filter(value=>value<0).length;
   const regressed = values => values.filter(value=>value>0).length;
@@ -164,7 +178,50 @@ export function compareData30NeuralRuns(baseline,candidate) {
     .filter(([,row])=>row.deltaBitsPerByte>0)
     .sort((left,right)=>right[1].deltaBitsPerByte-left[1].deltaBitsPerByte || left[0].localeCompare(right[0]))
     .map(([tag,row])=>({tag,deltaBitsPerByte:row.deltaBitsPerByte}));
-  const overallDelta = delta(a.model.test.bitsPerByte,b.model.test.bitsPerByte);
+  const compareMetricModel = (baselineModel,candidateModel,keys,label) => {
+    const byLanguage = Object.fromEntries(keys.languages.map(key => [key, {
+      baselineBitsPerByte:baselineModel.model.testByLanguage[key].bitsPerByte,
+      candidateBitsPerByte:candidateModel.model.testByLanguage[key].bitsPerByte,
+      deltaBitsPerByte:delta(baselineModel.model.testByLanguage[key].bitsPerByte,
+        candidateModel.model.testByLanguage[key].bitsPerByte)
+    }]));
+    const byVariant = Object.fromEntries(keys.variants.map(key => [key, {
+      baselineBitsPerByte:baselineModel.model.testByVariant[key].bitsPerByte,
+      candidateBitsPerByte:candidateModel.model.testByVariant[key].bitsPerByte,
+      deltaBitsPerByte:delta(baselineModel.model.testByVariant[key].bitsPerByte,
+        candidateModel.model.testByVariant[key].bitsPerByte)
+    }]));
+    const languageValues = Object.values(byLanguage).map(row=>row.deltaBitsPerByte);
+    const variantValues = Object.values(byVariant).map(row=>row.deltaBitsPerByte);
+    const overallDelta = delta(baselineModel.model.test.bitsPerByte,candidateModel.model.test.bitsPerByte);
+    return {
+      overall:{
+        baselineBitsPerByte:baselineModel.model.test.bitsPerByte,
+        candidateBitsPerByte:candidateModel.model.test.bitsPerByte,
+        deltaBitsPerByte:overallDelta,
+        direction:overallDelta<0?"improved":overallDelta>0?"regressed":"unchanged",
+        baselinePerplexity:baselineModel.model.test.perplexity,
+        candidatePerplexity:candidateModel.model.test.perplexity,
+        deltaPerplexity:delta(baselineModel.model.test.perplexity,candidateModel.model.test.perplexity)
+      },
+      byLanguage:{count:30,meanDeltaBitsPerByte:mean(languageValues),improved:improved(languageValues),
+        regressed:regressed(languageValues),worstRegressions:worstRegressions(byLanguage),rows:byLanguage},
+      byVariant:{count:97,meanDeltaBitsPerByte:mean(variantValues),improved:improved(variantValues),
+        regressed:regressed(variantValues),worstRegressions:worstRegressions(byVariant),rows:byVariant}
+    };
+  };
+  const transformerComparison = compareMetricModel(a.transformer,b.transformer,
+    {languages:a.languages,variants:a.variants},"Transformer");
+  const mlpComparison = a.mlp
+    ? compareMetricModel(a.mlp,b.mlp,{languages:a.languages,variants:a.variants},"MLP")
+    : null;
+  const byModel = {
+    transformer: transformerComparison,
+    ...(mlpComparison ? { mlp: mlpComparison } : {})
+  };
+  // Preserve the original Transformer top-level fields for existing consumers.
+  const { overall, byLanguage, byVariant } = transformerComparison;
+  const overallDelta = overall.deltaBitsPerByte;
   const externalIds = candidate.trainingPolicy?.externalSourcesUsed ?? [];
   const externalSampleShareByModel = Object.fromEntries(["mlp","transformer"].map(modelName => {
     const receipt = candidate.optimizerConsumption?.[modelName];
@@ -198,6 +255,7 @@ export function compareData30NeuralRuns(baseline,candidate) {
     testSplitFingerprint:a.identity.testSplitFingerprint,
     testDocuments:a.identity.testDocuments,
     architecture:a.model.architecture,
+    byModel,
     trainingComparison:{baselineStatus:baseline.status,candidateStatus:candidate.status,
       candidateExternalTrainingDocuments:candidate.externalTrainingData?.documents??0,
       candidateExternalSources:candidate.trainingPolicy?.externalSourcesUsed??[],
@@ -207,18 +265,12 @@ export function compareData30NeuralRuns(baseline,candidate) {
       },
       candidateExternalSampleShareByModel:externalSampleShareByModel,
       candidateExternalSampleShareByLanguageAndModel:externalSampleShareByLanguageAndModel},
-    overall:{
-      baselineBitsPerByte:a.model.test.bitsPerByte,
-      candidateBitsPerByte:b.model.test.bitsPerByte,
-      deltaBitsPerByte:overallDelta,
-      direction:overallDelta<0?"improved":overallDelta>0?"regressed":"unchanged",
-      baselinePerplexity:a.model.test.perplexity,
-      candidatePerplexity:b.model.test.perplexity,
-      deltaPerplexity:delta(a.model.test.perplexity,b.model.test.perplexity)
-    },
-    byLanguage:{count:30,meanDeltaBitsPerByte:mean(languageValues),improved:improved(languageValues),regressed:regressed(languageValues),worstRegressions:worstRegressions(byLanguage),rows:byLanguage},
-    byVariant:{count:97,meanDeltaBitsPerByte:mean(variantValues),improved:improved(variantValues),regressed:regressed(variantValues),worstRegressions:worstRegressions(byVariant),rows:byVariant},
-    interpretation:"Lower bits-per-byte is better. This paired language-model metric does not establish comprehension, fluency, native-speaker quality or production readiness."
+    overall,
+    byLanguage,
+    byVariant,
+    interpretation:mlpComparison
+      ? "Lower bits-per-byte is better. Both native MLP and Transformer are paired on the same owned held-out documents across 30 languages and 97 variants. These language-model metrics do not establish comprehension, fluency, native-speaker quality or production readiness."
+      : "Lower bits-per-byte is better. This paired Transformer language-model metric does not establish comprehension, fluency, native-speaker quality or production readiness."
   };
 }
 async function main() {

@@ -4217,3 +4217,12 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Se añadió una regresión que sustituye un token de un byte por el token válido `b:00`, conserva el recibo de longitud UTF-8 y exige que el entrenador rechace el texto reconstruido distinto.
 - Alcance: integridad de la entrada reutilizada; no cambia corpus, selección de muestras, arquitectura, hiperparámetros ni pesos. No se declara entrenamiento nuevo ni mejora de pérdida por esta corrección.
 - Validación automatizada del HEAD posterior: pendiente de GitHub Actions.
+
+
+## 2026-12-17 — comparación pareada completa de MLP y Transformer BPE
+
+- Se amplió `compare:data30-neural-runs` para reconocer los informes del runner nativo BPE y comparar también el MLP, además del Transformer que ya estaba soportado.
+- Ambos modelos exigen el mismo fingerprint y cantidad de documentos de test entre baseline/candidato; sus métricas globales, por 30 idiomas y por 97 variantes se comparan por separado. Se rechaza cualquier evaluación que declare ejemplos externos en held-out, y se exige presencia simétrica del MLP en ambos informes.
+- Se conserva intacto el contrato de salida histórico de Transformer (`overall`, `byLanguage`, `byVariant`) y se añade `byModel.mlp` / `byModel.transformer` para inspeccionar los dos candidatos sin romper consumidores anteriores.
+- Se incorporaron pruebas sintéticas para mejora pareada MLP/Transformer, cobertura 30/97, fingerprint compartido, ausencia de ejemplos externos en test y compatibilidad con informes históricos que solo contienen Transformer.
+- Esto mejora la evaluación reproducible; no incorpora datos ni ejecuta un entrenamiento. La mejora o regresión real solo se declarará cuando existan dos informes de ejecución con el mismo fingerprint de test.

@@ -22,6 +22,42 @@ function report(bitsPerByte, fingerprint="a".repeat(64)) {
     }}
   };
 }
+function nativeSubwordReport(transformerBitsPerByte, mlpBitsPerByte, fingerprint="a".repeat(64)) {
+  const value=report(transformerBitsPerByte,fingerprint);
+  const ownedSource="AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS";
+  const externalSource="ai4bharat-indiccorp-v2-5k";
+  value.status="experimental-trained-owned-original-corpus-plus-approved-external-train-only";
+  value.trainingPolicy={externalSourcesUsed:[externalSource],externalTrainingDocuments:512};
+  value.externalTrainingData={
+    enabled:true,documents:512,split:"train-only",evaluationUse:false,
+    regionalVariantInference:false,
+    sources:[{sourceId:externalSource,documents:512,license:"CC0-1.0",release:"pinned-commit"}]
+  };
+  const consumption=()=>{
+    const samplesByLanguageAndSource={};
+    for(const language of languages){
+      samplesByLanguageAndSource[language+"|"+ownedSource]=1;
+      samplesByLanguageAndSource[language+"|"+externalSource]=1;
+    }
+    return {
+      samples:60,
+      samplesBySource:{[ownedSource]:30,[externalSource]:30},
+      samplesByLanguageAndSource
+    };
+  };
+  value.optimizerConsumption={mlp:consumption(),transformer:consumption()};
+  const mlpMetrics=keys=>Object.fromEntries(keys.map(key=>[
+    key,{bitsPerByte:mlpBitsPerByte,perplexity:Math.exp(mlpBitsPerByte),samples:10}
+  ]));
+  value.heldOutEvaluation={
+    source:"project-owned-test-split-only",
+    externalExamplesUsed:0,
+    mlp:{bitsPerByte:mlpBitsPerByte,perplexity:Math.exp(mlpBitsPerByte),samples:1000},
+    mlpByLanguage:mlpMetrics(languages),
+    mlpByVariant:mlpMetrics(variants)
+  };
+  return value;
+}
 test("paired neural comparison reports overall and 30/97 per-locale deltas",()=>{
   const result=compareData30NeuralRuns(report(5.4),report(5.1));
   assert.equal(result.sameHeldOutDocuments,true);
@@ -208,4 +244,42 @@ test("paired comparison rejects unsafe integer overflow in source sample totals"
       samplesByLanguageAndSource:{"en|AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS":60,"en|indiccorp-v2":40}}
   };
   assert.throws(()=>compareData30NeuralRuns(report(5.4),candidate),/unsafe .*source sample totals/u);
+});
+
+test("paired native DATA-30 subword comparison reports MLP and Transformer over the same 30/97 held-out split",()=>{
+  const baseline=nativeSubwordReport(5.4,5.7);
+  const candidate=nativeSubwordReport(5.1,5.2);
+  const result=compareData30NeuralRuns(baseline,candidate);
+  assert.equal(result.sameHeldOutDocuments,true);
+  assert.deepEqual(Object.keys(result.byModel).sort(),["mlp","transformer"]);
+  assert.equal(result.byModel.transformer.overall.direction,"improved");
+  assert.equal(result.byModel.transformer.byLanguage.improved,30);
+  assert.equal(result.byModel.transformer.byVariant.improved,97);
+  assert.equal(result.byModel.mlp.overall.direction,"improved");
+  assert.equal(result.byModel.mlp.byLanguage.count,30);
+  assert.equal(result.byModel.mlp.byLanguage.improved,30);
+  assert.equal(result.byModel.mlp.byVariant.count,97);
+  assert.equal(result.byModel.mlp.byVariant.improved,97);
+  assert.equal(result.overall.deltaBitsPerByte,-0.3,
+    "legacy top-level summary remains the Transformer comparison");
+});
+
+test("paired native DATA-30 subword comparison rejects incomplete MLP locale coverage",()=>{
+  const baseline=nativeSubwordReport(5.4,5.7);
+  const candidate=nativeSubwordReport(5.1,5.2);
+  delete candidate.heldOutEvaluation.mlpByVariant.v096;
+  assert.throws(()=>compareData30NeuralRuns(baseline,candidate),/MLP variant metrics must contain exactly 97 keys/u);
+});
+
+test("paired native DATA-30 subword comparison refuses to compare only one run's MLP",()=>{
+  const baseline=nativeSubwordReport(5.4,5.7);
+  const candidate=report(5.1);
+  assert.throws(()=>compareData30NeuralRuns(baseline,candidate),/MLP held-out metrics must be present in both reports or neither/u);
+});
+
+test("paired native DATA-30 subword comparison rejects an external held-out feed",()=>{
+  const baseline=nativeSubwordReport(5.4,5.7);
+  const candidate=nativeSubwordReport(5.1,5.2);
+  candidate.heldOutEvaluation.externalExamplesUsed=1;
+  assert.throws(()=>compareData30NeuralRuns(baseline,candidate),/owned test split only/u);
 });

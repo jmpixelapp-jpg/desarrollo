@@ -5,7 +5,7 @@
  * directly in the Area 2 BPE MLP/Transformer optimizers. No Area 3 imports.
  * External records remain train-only; held-out evaluation uses owned test data.
  */
-import { chmod, mkdir, realpath, lstat, readFile, writeFile } from "node:fs/promises";
+import { chmod, mkdir, realpath, lstat, readFile, rm, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { dirname, isAbsolute, relative, resolve, sep, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -725,6 +725,12 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
   let motTrainingReport = null;
   let motAcquisitionWarning = "MOT v1.11 training was not requested for this run.";
   if (process.env.DATA30_ENABLE_MOT_V111_TRAINING === "1") {
+    const previousMotPrivateRoot = process.env.DATA30_MOT_PRIVATE_ROOT;
+    const motPrivateBase = resolve(previousMotPrivateRoot || join(homedir(), ".data30-mot-private"));
+    const motRunPrivateRoot = join(motPrivateBase, "run-" + process.pid);
+    invariant(!within(ROOT, motRunPrivateRoot),
+      "MOT private staging must be outside the repository.");
+    process.env.DATA30_MOT_PRIVATE_ROOT = motRunPrivateRoot;
     try {
       invariant(typeof prepareMot === "function", "prepareMot must be a function.");
       const configuredMaximum = Number(process.env.DATA30_MOT_MAX_DOCUMENTS_PER_LANGUAGE ?? 256);
@@ -791,6 +797,10 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
       motAcquisitionWarning = "MOT v1.11 omitted without blocking other authorized sources: " +
         String(error?.message ?? error).replace(/[\r\n\t]+/gu, " ").slice(0, 500);
       process.stderr.write("DATA-30 source warning: " + motAcquisitionWarning + "\n");
+    } finally {
+      if (previousMotPrivateRoot === undefined) delete process.env.DATA30_MOT_PRIVATE_ROOT;
+      else process.env.DATA30_MOT_PRIVATE_ROOT = previousMotPrivateRoot;
+      await rm(motRunPrivateRoot, { recursive: true, force: true });
     }
   }
   const tatoebaAcquisitionReceipt = createData30SourceAcquisitionReceipt({

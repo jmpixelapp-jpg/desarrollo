@@ -17,10 +17,21 @@ import { resolveData30NativeTrainingConfig } from "./data30-native-training-conf
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "../..");
-const nativeTrainingConfig = resolveData30NativeTrainingConfig(process.env);
 const requireWikisource = process.argv.includes("--require-wikisource");
 const enableMotV111 = process.argv.includes("--with-mot-v111") || process.env.DATA30_ENABLE_MOT_V111_TRAINING === "1";
-if (enableMotV111) process.env.DATA30_ENABLE_MOT_V111_TRAINING = "1";
+if (enableMotV111) {
+  process.env.DATA30_ENABLE_MOT_V111_TRAINING = "1";
+  // MOT's dedicated run starts at the already measured larger BPE data budget.
+  // Explicit operator settings always win; the resolved profile fingerprint
+  // is computed only after these defaults have been applied.
+  process.env.DATA30_NATIVE_EXPERIMENT_ID ??= "mot-v111-native-v1";
+  process.env.DATA30_NATIVE_MAX_SAMPLES ??= "48000";
+  process.env.DATA30_NATIVE_EPOCHS ??= "3";
+  process.env.DATA30_NATIVE_PER_DOCUMENT_LIMIT ??= "64";
+  process.env.DATA30_NATIVE_PER_LOCALE_SAMPLE_LIMIT ??= "1600";
+  process.env.DATA30_NATIVE_PER_LANGUAGE_SAMPLE_LIMIT ??= "1600";
+}
+const nativeTrainingConfig = resolveData30NativeTrainingConfig(process.env);
 const privateRoot = resolveWikisourcePrivateOutputRoot(
   process.env.DATA30_WIKISOURCE_PRIVATE_ROOT || join(homedir(), ".data30-wikisource-native"), ROOT
 );

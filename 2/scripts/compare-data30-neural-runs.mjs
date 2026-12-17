@@ -114,22 +114,21 @@ function validateTrainingProfile(profile,label) {
       profile.transformerLearningRate < 0.000001 || profile.transformerLearningRate > 0.1) {
     fail(label + " has incomplete native optimizer settings.");
   }
+  // Match data30-native-training-config.mjs and the paired-report producer:
+  // preserve the validated nested setting order while fixing the top-level order.
+  // Reconstructing nested maps from range declarations changes JSON key order and
+  // therefore changes the producer's SHA-256 despite identical effective values.
   const canonical = {
     experimentId: profile.experimentId,
-    model,
-    tokenizer,
-    dataSelection,
-    optimizer,
+    model: { ...profile.model },
+    tokenizer: { ...profile.tokenizer },
+    dataSelection: { ...profile.dataSelection },
+    optimizer: { ...profile.optimizer },
     mlpLearningRate: profile.mlpLearningRate,
     transformerLearningRate: profile.transformerLearningRate
   };
-  // The producer fingerprints the effective profile in its serialized property
-  // order. Rebuilding the object above validates its schema but can reorder nested
-  // keys; hash the validated input payload (excluding only its supplied digest)
-  // so JSON round-trips preserve the producer's exact fingerprint.
-  const { profileFingerprint: suppliedFingerprint, ...fingerprintedProfile } = profile;
   const fingerprint = createHash("sha256")
-    .update(JSON.stringify(fingerprintedProfile), "utf8").digest("hex");
+    .update(JSON.stringify(canonical), "utf8").digest("hex");
   if (profile.profileFingerprint !== fingerprint) {
     fail(label + " training-profile fingerprint does not match its effective configuration.");
   }

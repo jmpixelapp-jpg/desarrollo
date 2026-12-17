@@ -128,7 +128,10 @@ export function scoreNarrativeNeuralCalibration(
       const negative = byLabel?.["signal-absent"];
       const positiveSupport = positive?.support ?? 0;
       const negativeSupport = negative?.support ?? 0;
-      if (!NARRATIVE_NEURAL_SEQUENCE_TASKS.some(task => key.startsWith(task + "/")) ||
+      const taskLanguageVariant = key.split("/");
+      if (!NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(taskLanguageVariant[0] as NarrativeNeuralTask) ||
+          taskLanguageVariant.length !== 3 ||
+          taskLanguageVariant.some(part => !part || part !== part.trim()) ||
           !Number.isSafeInteger(item?.examples) || item.examples < 1 ||
           !Number.isFinite(item?.balancedAccuracy) || item.balancedAccuracy < 0 || item.balancedAccuracy > 1 ||
           !byLabel || typeof byLabel !== "object" || Array.isArray(byLabel) ||
@@ -137,7 +140,8 @@ export function scoreNarrativeNeuralCalibration(
           (positive && (!Number.isSafeInteger(positive.support) || positive.support < 0 ||
             !Number.isFinite(positive.precision) || positive.precision < 0 || positive.precision > 1 ||
             !Number.isFinite(positive.recall) || positive.recall < 0 || positive.recall > 1)) ||
-          (negative && (!Number.isSafeInteger(negative.support) || negative.support < 0)) ||
+          (negative && (!Number.isSafeInteger(negative.support) || negative.support < 0 ||
+            !Number.isFinite(negative.recall) || negative.recall < 0 || negative.recall > 1)) ||
           positiveSupport + negativeSupport !== item.examples) {
         throw new RangeError("Celda de calibración inválida: " + key + ".");
       }
@@ -147,7 +151,10 @@ export function scoreNarrativeNeuralCalibration(
       languageVariantCellsEvaluated += 1;
       const prevalence = positiveSupport / item.examples;
       const precisionLiftRatio = prevalence > 0 ? positive!.precision / prevalence : 0;
-      if (positive!.recall > 0 && precisionLiftRatio >= 1.5 && item.balancedAccuracy > 0.5) {
+      // Recompute balanced accuracy from class recalls, exactly as the gate does;
+      // never trust a pre-aggregated scalar that could hide a weak negative recall.
+      const gateBalancedAccuracy = (positive!.recall + negative!.recall) / 2;
+      if (positive!.recall > 0 && precisionLiftRatio >= 1.5 && gateBalancedAccuracy > 0.5) {
         languageVariantAcceptancePassCount += 1;
       }
     }

@@ -323,3 +323,5 @@ export * from "./narrative-neural-human-gold-evaluation.js";
 
 export * from "./narrative-neural-human-gold-memory-evaluation.js";
 export * from "./narrative-neural-task-diagnostics.js";
+
+export * from "./narrative-character-knowledge-ledger.js";

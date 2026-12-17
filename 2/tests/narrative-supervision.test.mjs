@@ -327,3 +327,22 @@ test("penalizes abstention on an answerable question in exact-text evaluation", 
   assert.equal(report.metrics.exactTextMatches, 0);
   assert.equal(report.metrics.strictTextMatchAccuracy, 0);
 });
+
+
+test("rejects variant tags that do not match the base language and accepts Norwegian aliases", () => {
+  const mismatched = structuredClone(base);
+  mismatched.language = "es";
+  mismatched.variantTag = "pt-BR";
+  assert.throws(() => validateNarrativeSupervisionRecord(mismatched), /no corresponde al idioma base/u);
+
+  const malformed = structuredClone(base);
+  malformed.variantTag = "es-";
+  assert.throws(() => validateNarrativeSupervisionRecord(malformed), /BCP-47 válida/u);
+
+  const norwegian = structuredClone(base);
+  norwegian.language = "no";
+  norwegian.variantTag = "nb-NO";
+  const validated = validateNarrativeSupervisionRecord(norwegian);
+  assert.equal(validated.language, "no");
+  assert.equal(validated.variantTag, "nb-NO");
+});

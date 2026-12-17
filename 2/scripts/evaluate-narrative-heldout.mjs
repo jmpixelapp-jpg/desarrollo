@@ -61,7 +61,8 @@ export function scoreNarrativePredictions(evaluationSet, predictions) {
   if (!object(prediction) || typeof prediction.id !== "string" || predictionMap.has(prediction.id) ||
       !(prediction.answer === null || typeof prediction.answer === "string") ||
       !Array.isArray(prediction.evidenceParagraphIds) ||
-      prediction.evidenceParagraphIds.some(id => typeof id !== "string")) {
+      prediction.evidenceParagraphIds.some(id => typeof id !== "string") ||
+      new Set(prediction.evidenceParagraphIds).size !== prediction.evidenceParagraphIds.length) {
    fail("predictions need unique IDs, string-or-null answers and paragraph ID arrays.");
   }
   predictionMap.set(prediction.id, prediction);
@@ -71,6 +72,7 @@ export function scoreNarrativePredictions(evaluationSet, predictions) {
  for (const id of predictionMap.keys()) if (!expectedIds.has(id)) fail("unexpected prediction ID " + id + ".");
  const taskMetrics = new Map();
  let exact = 0, abstentionCorrect = 0, citationTp = 0, citationFp = 0, citationFn = 0, answered = 0;
+ let unsupportedAnswers = 0, falseAbstentions = 0, answerabilityCorrect = 0;
  for (const item of evaluationSet) {
   const prediction = predictionMap.get(item.id);
   if (!prediction) fail("missing prediction for " + item.id + ".");
@@ -79,6 +81,9 @@ export function scoreNarrativePredictions(evaluationSet, predictions) {
   if (expected === null ? got === null : typeof got === "string" && normalize(got) === normalize(expected)) exact += 1;
   if (expected === null && got === null) abstentionCorrect += 1;
   if (got !== null) answered += 1;
+  if (item.goldAnswer === null && got !== null) unsupportedAnswers += 1;
+  if (item.goldAnswer !== null && got === null) falseAbstentions += 1;
+  if ((item.goldAnswer === null) === (got === null)) answerabilityCorrect += 1;
   const gold = new Set(item.goldEvidenceParagraphIds);
   const cited = new Set(prediction.evidenceParagraphIds);
   for (const id of cited) gold.has(id) ? citationTp++ : citationFp++;
@@ -99,7 +104,7 @@ export function scoreNarrativePredictions(evaluationSet, predictions) {
   correctAbstentions: abstentionCorrect,
   abstentionAccuracy: evaluationSet.filter(row => row.goldAnswer === null).length
    ? abstentionCorrect / evaluationSet.filter(row => row.goldAnswer === null).length : null,
-  answeredPredictions: answered,
+  answeredPredictions: answered,\n  answerabilityAccuracy: answerabilityCorrect / evaluationSet.length,\n  unsupportedAnswers, falseAbstentions,
   evidencePrecision: precision, evidenceRecall: recall,
   evidenceF1: precision + recall ? 2 * precision * recall / (precision + recall) : 0,
   byTask: Object.fromEntries([...taskMetrics].sort((a,b) => a[0].localeCompare(b[0])).map(([task,row]) => [task, {

@@ -329,3 +329,8 @@ Las pruebas del recibo ya no exigen 30/97 locales presentes en un entrenamiento 
 ## Corrección DATA-30 — deduplicación externa por idioma base (2026-12-17)
 
 La exclusión de duplicados entre el corpus propio y los candidatos externos ahora compara **idioma base + SHA-256 del texto NFC**, en lugar de comparar solo la huella del texto. Así, una cadena idéntica presente legítimamente en dos idiomas distintos no se elimina por colisión interlingüística; los duplicados dentro del mismo idioma siguen excluyéndose. La prueba integrada añade un registro Tatoeba CC0 sintético etiquetado en inglés cuyo texto coincide con un documento propio de otro idioma y exige que se conserve; no representa una descarga real. El fixture no es evidencia de descarga pública ni de entrenamiento externo real.
+
+
+## Calidad de fuentes narrativas
+
+- [DATA-205 — validación estricta del CSV StorySparkQA](docs/DATA_205_STORYSPARKQA_STRICT_CSV_VALIDATION.md): rechaza comillas malformadas y conserva campos multilínea/CRLF; no promueve anotaciones pendientes a gold.

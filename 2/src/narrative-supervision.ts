@@ -306,6 +306,14 @@ export interface NarrativeSupervisionTrainingFeed {
   readonly excludedCalibrationRecordCount: number;
   readonly excludedTestRecordCount: number;
   readonly exampleCount: number;
+  readonly targetLanguageCount: number;
+  readonly observedLanguageCount: number;
+  readonly languageCoverage: number;
+  readonly missingLanguages: readonly DocumentLanguageCode[];
+  readonly targetVariantCount: number;
+  readonly observedVariantCount: number;
+  readonly variantCoverage: number;
+  readonly missingVariants: readonly string[];
   readonly examplesByLanguage: Readonly<Record<string, number>>;
   readonly examplesByVariant: Readonly<Record<string, number>>;
   readonly examplesByTask: Readonly<Record<NarrativeSupervisionTask, number>>;
@@ -319,16 +327,34 @@ export interface NarrativeSupervisionTrainingFeed {
  * long-distance narrative context rather than isolated answer snippets.
  */
 export function createNarrativeSupervisionTrainingFeed(
-  values: readonly unknown[]
+  values: readonly unknown[],
+  options: { readonly expectedVariantTags?: readonly string[] } = {}
 ): NarrativeSupervisionTrainingFeed {
   const datasetAudit = validateNarrativeSupervisionDataset(values);
   const records = values.map(validateNarrativeSupervisionRecord);
+  if (!isRecord(options)) throw new TypeError("options del feed debe ser un objeto plano.");
+  const expectedVariantTags = options.expectedVariantTags === undefined
+    ? [...new Set(records.map(record => record.variantTag))].sort((a, b) => a.localeCompare(b))
+    : requireArray(options.expectedVariantTags, "options.expectedVariantTags", 97)
+      .map((value, index) => requireText(value, "options.expectedVariantTags[" + index + "]", 128));
+  if (expectedVariantTags.length === 0 ||
+      new Set(expectedVariantTags.map(tag => tag.toLowerCase())).size !== expectedVariantTags.length) {
+    throw new TypeError("expectedVariantTags debe contener etiquetas únicas.");
+  }
+  const expectedVariantSet = new Set(expectedVariantTags);
+  for (const record of records) {
+    if (!expectedVariantSet.has(record.variantTag)) {
+      throw new TypeError("La variante del feed no pertenece al catálogo esperado: " + record.variantTag);
+    }
+  }
   const trainingRecords = records.filter(record => record.split === "train");
   const calibrationRecords = records.filter(record => record.split === "calibration");
   const testRecords = records.filter(record => record.split === "test");
   const examples: NarrativeSupervisionTrainingExample[] = [];
   const examplesByLanguage: Record<string, number> = Object.create(null) as Record<string, number>;
   const examplesByVariant: Record<string, number> = Object.create(null) as Record<string, number>;
+  for (const language of DOCUMENT_LANGUAGE_CODES) examplesByLanguage[language] = 0;
+  for (const variant of expectedVariantTags) examplesByVariant[variant] = 0;
   const examplesByTask = Object.fromEntries(
     NARRATIVE_SUPERVISION_TASKS.map(task => [task, 0])
   ) as Record<NarrativeSupervisionTask, number>;
@@ -368,6 +394,14 @@ export function createNarrativeSupervisionTrainingFeed(
     }
   }
 
+  const observedLanguages = new Set(
+    Object.entries(examplesByLanguage).filter(([, count]) => count > 0).map(([language]) => language)
+  );
+  const observedVariants = new Set(
+    Object.entries(examplesByVariant).filter(([, count]) => count > 0).map(([variant]) => variant)
+  );
+  const missingLanguages = DOCUMENT_LANGUAGE_CODES.filter(language => !observedLanguages.has(language));
+  const missingVariants = expectedVariantTags.filter(variant => !observedVariants.has(variant));
   return Object.freeze({
     schemaVersion: "1.0.0",
     datasetAudit,
@@ -375,6 +409,14 @@ export function createNarrativeSupervisionTrainingFeed(
     excludedCalibrationRecordCount: calibrationRecords.length,
     excludedTestRecordCount: testRecords.length,
     exampleCount: examples.length,
+    targetLanguageCount: DOCUMENT_LANGUAGE_CODES.length,
+    observedLanguageCount: observedLanguages.size,
+    languageCoverage: observedLanguages.size / DOCUMENT_LANGUAGE_CODES.length,
+    missingLanguages: Object.freeze([...missingLanguages]),
+    targetVariantCount: expectedVariantTags.length,
+    observedVariantCount: observedVariants.size,
+    variantCoverage: observedVariants.size / expectedVariantTags.length,
+    missingVariants: Object.freeze([...missingVariants]),
     examplesByLanguage: Object.freeze({ ...examplesByLanguage }),
     examplesByVariant: Object.freeze({ ...examplesByVariant }),
     examplesByTask: Object.freeze({ ...examplesByTask }),

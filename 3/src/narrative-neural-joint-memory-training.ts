@@ -30,6 +30,8 @@ export interface NarrativeNeuralJointMemoryArtifact {
   readonly weights:readonly number[];
   readonly bias:number;
   readonly noAnswerThreshold:number;
+  readonly pairRepresentation?:"evidence-mean-plus-query-final-v1";
+  readonly pairTokenWindow?:number;
   readonly training:Readonly<{labelQuality:string;queries:number;supervision:"train-only"}>;
 }
 export class NarrativeNeuralJointMemoryRetriever {
@@ -40,7 +42,10 @@ export class NarrativeNeuralJointMemoryRetriever {
       Array.isArray(artifact.weights)&&artifact.weights.length>0&&artifact.weights.every(value=>Number.isFinite(value))&&
       Number.isFinite(artifact.bias)&&Number.isFinite(artifact.noAnswerThreshold)&&artifact.noAnswerThreshold>=0&&artifact.noAnswerThreshold<=1&&
       artifact.training?.supervision==="train-only"&&
-      ["weak-label","human-adjudicated","synthetic-fixture"].includes(artifact.training.labelQuality),
+      ["weak-label","human-adjudicated","synthetic-fixture"].includes(artifact.training.labelQuality)&&
+      (artifact.pairRepresentation===undefined||artifact.pairRepresentation==="evidence-mean-plus-query-final-v1")&&
+      (artifact.pairTokenWindow===undefined||Number.isSafeInteger(artifact.pairTokenWindow)&&
+        artifact.pairTokenWindow>=16&&artifact.pairTokenWindow<=256),
       "Artefacto de recuperación neuronal inválido.");
     this.#artifact=Object.freeze({...artifact,weights:Object.freeze([...artifact.weights]),training:Object.freeze({...artifact.training})});
   }
@@ -63,8 +68,10 @@ export class NarrativeNeuralJointMemoryRetriever {
       new Set(candidates.map(item=>item.id)).size===candidates.length,
       "Consulta o candidatos de memoria inválidos.");
     const ranked=candidates.map(candidate=>{
-      const state=encoder.advanceMemory(pairText(candidate.text,query),language,variant);
-      return Object.freeze({id:candidate.id,score:this.score(state.hiddenState)});
+      const representation=this.#artifact.pairRepresentation==="evidence-mean-plus-query-final-v1"
+        ?encoder.encodeMemoryPair(pairText(candidate.text,query),language,variant,this.#artifact.pairTokenWindow??24)
+        :encoder.advanceMemory(pairText(candidate.text,query),language,variant).hiddenState;
+      return Object.freeze({id:candidate.id,score:this.score(representation)});
     }).sort((a,b)=>b.score-a.score||(a.id<b.id?-1:a.id>b.id?1:0));
     const best=ranked[0]!;
     const answerable=best.score>=this.#artifact.noAnswerThreshold;
@@ -504,8 +511,9 @@ export function trainNarrativeNeuralJointMemory(
     });
     const calibrationRows=calibration.map(record=>{
       const probabilities=record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>{
-        const state=encoder.advanceMemory(pairText(fragment.text,record.query.text),record.language,record.variant);
-        const logit=result.head.weights.reduce((sum,weight,index)=>sum+weight*state.hiddenState[index]!,result.head.bias);
+        const representation=encoder.encodeMemoryPair(pairText(fragment.text,record.query.text),
+          record.language,record.variant,encoderConfig.bpttTokens??256);
+        const logit=result.head.weights.reduce((sum,weight,index)=>sum+weight*representation[index]!,result.head.bias);
         return 1/(1+Math.exp(-Math.max(-40,Math.min(40,logit))));
       });
       return {probability:Math.max(...probabilities),answer:record.fragments.some((fragment:NarrativeNeuralMemoryFragment)=>fragment.answer)};
@@ -540,8 +548,9 @@ export function trainNarrativeNeuralJointMemory(
     })))
   });
   const scoreWithUpdatedEncoder=(record:NarrativeNeuralJointMemoryRecord,fragment:NarrativeNeuralMemoryFragment):number=>{
-    const state=encoder.advanceMemory(pairText(fragment.text,record.query.text),record.language,record.variant);
-    const logit=finalRetrievalHead.weights.reduce((sum,weight,index)=>sum+weight*state.hiddenState[index]!,finalRetrievalHead.bias);
+    const representation=encoder.encodeMemoryPair(pairText(fragment.text,record.query.text),
+      record.language,record.variant,encoderConfig.bpttTokens??256);
+    const logit=finalRetrievalHead.weights.reduce((sum,weight,index)=>sum+weight*representation[index]!,finalRetrievalHead.bias);
     return 1/(1+Math.exp(-Math.max(-40,Math.min(40,logit))));
   };
   const baselineCalibrationQueryRows=calibration.map(record=>{
@@ -555,14 +564,15 @@ export function trainNarrativeNeuralJointMemory(
   const retrievalArtifact:NarrativeNeuralJointMemoryArtifact=Object.freeze({
     format:"comprension30-joint-narrative-memory",encoderModelVersion:encoder.encoderModelVersion,
     weights:Object.freeze([...finalRetrievalHead.weights]),bias:finalRetrievalHead.bias,
-    noAnswerThreshold:finalNoAnswerThreshold,training:Object.freeze({labelQuality,
+    noAnswerThreshold:finalNoAnswerThreshold,pairRepresentation:"evidence-mean-plus-query-final-v1",
+    pairTokenWindow:encoderConfig.bpttTokens??256,training:Object.freeze({labelQuality,
       queries:training.length,supervision:"train-only"})
   });
   const retrieval=new NarrativeNeuralJointMemoryRetriever(retrievalArtifact);
   const testRows=test.flatMap(record=>record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>{
     const text=pairText(fragment.text,record.query.text);
-    const state=encoder.advanceMemory(text,record.language,record.variant);
-    return {probability:retrieval.score(state.hiddenState),answer:fragment.answer};
+    const representation=encoder.encodeMemoryPair(text,record.language,record.variant,encoderConfig.bpttTokens??256);
+    return {probability:retrieval.score(representation),answer:fragment.answer};
   }));
   const baselineRows=test.flatMap(record=>record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>({
     probability:positiveProbability(baseEncoder,pairText(fragment.text,record.query.text),record.language,record.variant),
@@ -578,8 +588,8 @@ export function trainNarrativeNeuralJointMemory(
         const text=pairText(fragment.text,record.query.text);
         let probability:number;
         if(final){
-          const state=source.advanceMemory(text,record.language,record.variant);
-          const logit=finalRetrievalHead.weights.reduce((sum,weight,index)=>sum+weight*state.hiddenState[index]!,finalRetrievalHead.bias);
+          const representation=source.encodeMemoryPair(text,record.language,record.variant,encoderConfig.bpttTokens??256);
+          const logit=finalRetrievalHead.weights.reduce((sum,weight,index)=>sum+weight*representation[index]!,finalRetrievalHead.bias);
           probability=1/(1+Math.exp(-Math.max(-40,Math.min(40,logit))));
         }else probability=positiveProbability(source,text,record.language,record.variant);
         return {id:fragment.fragmentId,probability,answer:fragment.answer};
@@ -661,9 +671,13 @@ export function trainNarrativeNeuralJointMemory(
     weakLabelTrainingQueries:weak?training.filter(x=>x.annotation.status==="weak-label").length:0,
     humanAdjudicatedTrainingQueries:training.filter(x=>x.annotation.status!=="weak-label"&&x.annotation.status!=="synthetic-fixture").length,
     initialRetrievalTrainingLoss:trained.report.initialLoss,finalRetrievalTrainingLoss:trained.report.finalLoss,
+    memoryPairRepresentation:"evidence-mean-plus-query-final-v1",
+    memoryPairTokenWindow:encoderConfig.bpttTokens??256,
     encoderUpdate:Object.freeze({sequences:training.length,supervisedStates:pairs.length,bpttTokens:trained.report.bpttTokens,
       positiveClassWeight:trained.report.positiveClassWeight,lossMetric:trained.report.lossMetric,
       querywiseBptt:trained.report.querywiseBptt,
+      memoryPairRepresentation:trained.report.memoryPairRepresentation,
+      evidencePoolWeight:trained.report.evidencePoolWeight,queryPoolWeight:trained.report.queryPoolWeight,
       truncatedSequences:trained.report.truncatedSequences,
       queryTokensAvailable:trained.report.queryTokensAvailable,queryTokensRetained:trained.report.queryTokensRetained,
       queryTokenCoverage:trained.report.queryTokenCoverage,

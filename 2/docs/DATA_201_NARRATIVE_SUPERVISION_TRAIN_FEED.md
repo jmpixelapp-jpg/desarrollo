@@ -40,7 +40,7 @@ Después de que un consumidor neuronal produzca sus respuestas, el evaluador pue
 
     npm run evaluate:narrative-supervision -- --records ruta/test.jsonl --predictions ruta/predictions.jsonl --report ruta/metrics.json
 
-El evaluador rechaza particiones distintas de `test`, predicciones omitidas o duplicadas, citas fuera de la historia, offsets incorrectos y revisiones que no coinciden. El reporte desglosa resultados por idioma, variante y tarea. Registra exactitud del tipo de objetivo (respuesta, abstención, contradicción o continuación), coincidencia textual estricta, cobertura de citas y soporte exacto de citas.
+El evaluador rechaza particiones distintas de `test`, predicciones omitidas o duplicadas, citas fuera de la historia, offsets incorrectos y revisiones que no coinciden. Carga el registro canónico de objetivos DATA-30 y devuelve las 30 filas base y las 97 variantes, incluso las que tienen cero preguntas, con recuentos de cobertura y listas explícitas de idiomas/tags ausentes. El reporte desglosa resultados por idioma, variante y tarea. Registra exactitud del tipo de objetivo (respuesta, abstención, contradicción o continuación), coincidencia textual estricta, cobertura de citas y soporte exacto de citas.
 
 La coincidencia textual normalizada no equivale a equivalencia semántica. Para generación narrativa, la coincidencia exacta no mide por sí sola coherencia, creatividad ni consistencia causal; esos criterios requieren adjudicación humana independiente o un protocolo de evaluación semántica validado. El reporte no incluye el texto de las historias y se guarda con permisos 0600.
  

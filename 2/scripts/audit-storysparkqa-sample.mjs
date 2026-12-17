@@ -18,6 +18,8 @@ export function parseStorySparkQaCsv(input) {
   let row = [];
   let field = "";
   let quoted = false;
+  let afterQuote = false;
+  let fieldStarted = false;
   for (let index = 0; index < input.length; index += 1) {
     const character = input[index];
     if (quoted) {
@@ -26,21 +28,43 @@ export function parseStorySparkQaCsv(input) {
         index += 1;
       } else if (character === '"') {
         quoted = false;
+        afterQuote = true;
       } else {
         field += character;
       }
+    } else if (afterQuote) {
+      if (character === ",") {
+        row.push(field);
+        field = "";
+        afterQuote = false;
+        fieldStarted = false;
+      } else if (character === "\n") {
+        row.push(field);
+        rows.push(row);
+        row = [];
+        field = "";
+        afterQuote = false;
+        fieldStarted = false;
+      } else if (character !== "\r") {
+        throw new Error("StorySparkQA CSV contains characters after a closing quote.");
+      }
     } else if (character === '"') {
+      if (fieldStarted || field.length > 0) throw new Error("StorySparkQA CSV contains a quote inside an unquoted field.");
       quoted = true;
+      fieldStarted = true;
     } else if (character === ",") {
       row.push(field);
       field = "";
+      fieldStarted = false;
     } else if (character === "\n") {
       row.push(field);
       rows.push(row);
       row = [];
       field = "";
+      fieldStarted = false;
     } else if (character !== "\r") {
       field += character;
+      fieldStarted = true;
     }
   }
   if (quoted) throw new Error("StorySparkQA CSV ends inside a quoted field.");

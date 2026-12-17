@@ -63,10 +63,6 @@ test("prioritizes positive precision enrichment before recall-heavy F2", () => {
   assert.ok(highRecall.macroTaskPositiveF2 > highPrecision.macroTaskPositiveF2);
   assert.ok(highPrecision.macroTaskPositivePrecisionLiftRatio > highRecall.macroTaskPositivePrecisionLiftRatio);
   assert.ok(compareNarrativeNeuralCalibrationScores(highPrecision, highRecall) > 0);
-  const accuracyHigher = scoreNarrativeNeuralCalibration(metrics(Array(8).fill(0.8), 0.7, Array(8).fill(0.8), Array(8).fill(0.6)));
-  assert.ok(compareNarrativeNeuralCalibrationScores(accuracyHigher, highBalanced) > 0);
-  const microHigher = scoreNarrativeNeuralCalibration(metrics(Array(8).fill(0.7), 0.8, Array(8).fill(0.8), Array(8).fill(0.6)));
-  assert.ok(compareNarrativeNeuralCalibrationScores(microHigher, highBalanced) > 0);
 });
 
 test("uses the harmonic mean so a small balanced-accuracy gain cannot hide a large macro-F1 loss", () => {

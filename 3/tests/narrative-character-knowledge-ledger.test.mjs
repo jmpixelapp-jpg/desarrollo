@@ -1,0 +1,42 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { NarrativeCharacterKnowledgeLedger } from "../dist/index.js";
+const rec=(overrides={})=>({id:"k1",workId:"story",characterId:"mara",propositionId:"door-open",
+  proposition:"La puerta está abierta.",stance:"knows",acquiredAtSequenceIndex:2,evidenceSequenceIndex:1,
+  evidenceId:"span-1",channel:"witnessed",confidence:0.95,...overrides});
+test("time-bounds what a character can know",()=>{
+ const l=new NarrativeCharacterKnowledgeLedger([rec()]);
+ assert.equal(l.knowledgeAt("story","mara",1).length,0);
+ assert.equal(l.knowledgeAt("story","mara",2).length,1);
+});
+test("rejects future evidence and unattributed reported knowledge",()=>{
+ assert.throws(()=>new NarrativeCharacterKnowledgeLedger([rec({evidenceSequenceIndex:3})]),/Fuga temporal/u);
+ assert.throws(()=>new NarrativeCharacterKnowledgeLedger([rec({channel:"told"})]),/sourceCharacterId/u);
+ assert.doesNotThrow(()=>new NarrativeCharacterKnowledgeLedger([rec({channel:"told",sourceCharacterId:"ana"})]));
+});
+test("preserves belief changes and exposes conflicts only after the later acquisition",()=>{
+ const l=new NarrativeCharacterKnowledgeLedger([
+  rec({id:"first",stance:"believes"}),
+  rec({id:"later",stance:"rejects",acquiredAtSequenceIndex:5,evidenceSequenceIndex:4,evidenceId:"span-2",channel:"read"})
+ ]);
+ assert.equal(l.conflictsAt("story",3).length,0);
+ const c=l.conflictsAt("story",5);
+ assert.equal(c.length,1);assert.equal(c[0].status,"unresolved-opposing-attributions");
+ assert.equal(c[0].earlier.id,"first");assert.equal(c[0].later.id,"later");
+ assert.equal(l.knowledgeAt("story","mara",5).length,2);
+});
+test("does not conflate distinct characters' perspectives",()=>{
+ const l=new NarrativeCharacterKnowledgeLedger([rec(),rec({id:"ana",characterId:"ana",stance:"rejects"})]);
+ assert.equal(l.conflictsAt("story",2).length,0);
+});
+test("append is immutable and IDs/proposition identities are stable",()=>{
+ const l=new NarrativeCharacterKnowledgeLedger([rec()]);
+ const next=l.append(rec({id:"k2",acquiredAtSequenceIndex:3,evidenceSequenceIndex:3,evidenceId:"span-3",channel:"inferred"}));
+ assert.equal(l.size,1);assert.equal(next.size,2);assert.ok(Object.isFrozen(next.all()[0]));
+ assert.throws(()=>l.append(rec()),/duplicado/u);
+ assert.throws(()=>new NarrativeCharacterKnowledgeLedger([rec(),rec({id:"k2",proposition:"Cerrada."})]),/propositionId/u);
+});
+test("validates confidence and canonical narrative indices",()=>{
+ assert.throws(()=>new NarrativeCharacterKnowledgeLedger([rec({confidence:1.1})]),/confianza/u);
+ assert.throws(()=>new NarrativeCharacterKnowledgeLedger([rec({acquiredAtSequenceIndex:-1})]),/índice narrativo/u);
+});

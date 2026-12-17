@@ -204,3 +204,27 @@ test("maps insufficient and contradictory narrative decisions to distinct superv
   assert.equal(contradictionFeed.examples[0].target.kind, "contradiction");
   assert.equal(contradictionFeed.examples[0].evidence.length, 2);
 });
+
+
+test("keeps coherent story continuation as a generation target, not a factual answer", () => {
+  const story = structuredClone(base);
+  story.storyId = "continuation-story";
+  story.split = "train";
+  story.questions[0] = {
+    ...story.questions[0],
+    id: "q-continuation",
+    task: "story-continuation",
+    question: "Continúa la historia manteniendo la ubicación de la llave y la relación entre Mara y Leo.",
+    expectedAnswer: "Leo guardó la llave en el bolsillo y prometió devolverla a Mara cuando terminara la búsqueda.",
+    rationale: "La continuación conserva la posesión de la llave y la relación establecida entre los personajes.",
+    evidence: [
+      { ...story.questions[0].evidence[0], interpretation: "explicit" },
+      { ...story.questions[0].evidence[1], interpretation: "explicit" }
+    ]
+  };
+  const feed = createNarrativeSupervisionTrainingFeed([story]);
+  assert.equal(feed.examples[0].target.kind, "continuation");
+  assert.equal(feed.examples[0].target.text, story.questions[0].expectedAnswer);
+  assert.equal(feed.examples[0].contextDocuments.length, 2);
+  assert.equal(feed.examplesByTask["story-continuation"], 1);
+});

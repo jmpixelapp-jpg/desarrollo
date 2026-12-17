@@ -109,6 +109,6 @@ La admisión MOT compara ahora también la unicidad global de `documentId` entre
 
 ## Validación estricta de metadatos de procedencia (17-12-2026)
 
-La admisión de registros MOT ahora rechaza títulos vacíos o compuestos solo por espacios, nombres de autor no textuales/vacíos cuando se suministran y fechas de publicación que no puedan analizarse como fecha. Se permiten listas de autores vacías para no inventar autoría en registros anónimos. Se añadieron regresiones para IDs duplicados dentro del propio lote MOT, títulos vacíos y fechas inválidas; las pruebas mantienen la separación train/held-out y la trazabilidad por documento.
+La admisión de registros MOT ahora rechaza títulos vacíos o compuestos solo por espacios, nombres de autor no textuales/vacíos cuando se suministran y fechas de publicación que no puedan analizarse como fecha. Se permiten listas de autores vacías para no inventar autoría en registros anónimos. Los autores declarados deben contener nombres no vacíos; la suite también verifica que las fechas ISO válidas sigan admitiéndose. Se añadieron regresiones para IDs duplicados dentro del propio lote MOT, títulos vacíos y fechas inválidas; las pruebas mantienen la separación train/held-out y la trazabilidad por documento.
 
 Este endurecimiento valida la consistencia de metadatos, no certifica legalmente la licencia ni acredita nueva adquisición, ejecución de entrenamiento ni comprensión neuronal. La ejecución CI de los cambios debe revisarse por separado.

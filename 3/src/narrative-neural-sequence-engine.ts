@@ -7,7 +7,7 @@ import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-ta
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.7.0" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.8.0" as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 50 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
@@ -499,7 +499,19 @@ function freeze<T>(value: T): T {
   }
   return value;
 }
-function workHash(workId: string): string { return hash(workId).toString(16).padStart(8,"0"); }
+// Work identity is an isolation boundary, not a feature hash. Use a 64-bit FNV-1a fingerprint
+// to reduce accidental train/calibration/test identity collisions as the corpus grows.
+// This is not a cryptographic integrity primitive; the value is metadata only.
+function workHash(workId: string): string {
+  let value = 0xcbf29ce484222325n;
+  const prime = 0x100000001b3n;
+  const mask = 0xffffffffffffffffn;
+  for (let index = 0; index < workId.length; index += 1) {
+    value ^= BigInt(workId.charCodeAt(index));
+    value = (value * prime) & mask;
+  }
+  return value.toString(16).padStart(16, "0");
+}
 
 function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
   readonly textsById: ReadonlyMap<string, string>;
@@ -994,7 +1006,7 @@ export class NarrativeNeuralSequenceEngine {
     invariant(Number.isSafeInteger(artifact.tokenSize)&&artifact.tokenSize>=16&&artifact.tokenSize<=256&&
       Number.isSafeInteger(artifact.hiddenSize)&&artifact.hiddenSize>=8&&artifact.hiddenSize<=256&&
       Number.isSafeInteger(artifact.maxTokens)&&artifact.maxTokens>=8&&artifact.maxTokens<=256,"Dimensiones secuenciales inválidas.");
-    invariant(Array.isArray(artifact.trainingWorkHashes)&&artifact.trainingWorkHashes.every(x=>/^[0-9a-f]{8}$/u.test(x))&&
+    invariant(Array.isArray(artifact.trainingWorkHashes)&&artifact.trainingWorkHashes.every(x=>/^[0-9a-f]{16}$/u.test(x))&&
       new Set(artifact.trainingWorkHashes).size===artifact.trainingWorkHashes.length,"Hashes de obras inválidos.");
     invariant(artifact.decisionThresholds===undefined || Object.entries(artifact.decisionThresholds).every(([task,value])=>
       NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task as NarrativeNeuralTask)&&Number.isFinite(value)&&value>=0&&value<=1),

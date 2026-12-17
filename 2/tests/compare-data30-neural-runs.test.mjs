@@ -69,6 +69,7 @@ function nativeSubwordReport(transformerBitsPerByte, mlpBitsPerByte, fingerprint
       samplesByLanguageAndSource
     };
   };
+  value.models.subwordMlp = { architecture: "test-mlp-v1", version: "mlp-v1" };
   value.optimizerConsumption={mlp:consumption(),transformer:consumption()};
   const mlpMetrics=keys=>Object.fromEntries(keys.map(key=>[
     key,{bitsPerByte:mlpBitsPerByte,perplexity:Math.exp(mlpBitsPerByte),samples:10}
@@ -141,6 +142,13 @@ test("paired neural comparison ranks the strongest language and variant regressi
   assert.equal(result.byLanguage.regressed,2);
   assert.equal(result.byVariant.regressed,2);
 });
+test("paired native comparison rejects a changed MLP architecture", () => {
+  const baseline = nativeSubwordReport(5.4, 5.2);
+  const candidate = nativeSubwordReport(5.1, 5.0);
+  candidate.models.subwordMlp.architecture = "different-mlp-v2";
+  assert.throws(() => compareData30NeuralRuns(baseline, candidate), /MLP architectures differ/u);
+});
+
 test("paired comparison admits licensed external train-only candidates without changing held-out data",()=>{
   const baseline=report(5.4);
   const candidate=report(5.1);

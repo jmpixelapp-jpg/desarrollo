@@ -128,3 +128,11 @@ La política v3 mantiene mejora parcial en chino y japonés, pero coreano empeor
 La asignación observada de caracteres directos fue: Han 686, kana 65, Hangul 187, otras escrituras 411, latín 151 y comunes/heredados 33. Las cuotas son objetivos máximos: los grupos con menos caracteres observados dejan capacidad libre que se rellena desde el ranking global. El corpus de entrenamiento original es insuficiente para cubrir todos los caracteres que aparecen en test coreano.
 
 Las métricas del LM DATA-77-only permanecieron idénticas a las ejecuciones con tokenizador v0.1/v0.2: cross-entropy 4,4164, perplejidad 82,80, exactitud 12,28 %. Esto confirma que el tokenizador aún no afecta al optimizador del modelo. El entrenamiento con Tatoeba/Wikisource debe compararse por separado porque usa fuentes y volúmenes distintos.
+
+## Cuotas de alfabeto por sistema de escritura activo (17-12-2026)
+
+La selección del alfabeto BPE ya no agrupa todos los sistemas no CJK en una única cuota `other-script`. El clasificador distingue cirílico, griego, hebreo, árabe, devanagari, bengalí, tamil, tailandés y otros bloques índicos, además de los grupos existentes para latino, han, kana, hangul y caracteres comunes. La reserva del 30% antes asignada al grupo no latino restante se reparte entre los subgrupos efectivamente presentes en el corpus de tokenizer; así un alfabeto con más documentos o caracteres no consume toda la reserva compartida. Las cuotas no utilizadas se redistribuyen de forma determinista y el recibo `characterAllocationByScript` expone los conteos por grupo.
+
+Se añadió una prueba de estrés con un corpus latino muy largo y nueve escrituras de menor recurso; exige que cada escritura activa obtenga tokens directos y que el recuento del recibo coincida con el vocabulario seleccionado. La estrategia queda identificada como `per-language-normalized-bpe-pairs-with-active-script-stratified-character-budget-v4`. El relleno de cuotas se mantiene lineal respecto al presupuesto del alfabeto.
+
+Este cambio mejora la cobertura de caracteres directos y reduce dependencia del fallback UTF-8 para escrituras representadas en el entrenamiento del tokenizer. No crea datos ausentes, no demuestra comprensión y no sustituye la evaluación de calidad por idioma/variante.

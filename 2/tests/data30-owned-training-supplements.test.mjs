@@ -29,8 +29,8 @@ test("native DATA-30 admits all fixed owned supplements as train-only records wi
   assert.equal(supplements.inventory.reduce((sum, item) => sum + item.partitionDocuments.test, 0), 67);
   assert.ok(supplements.trainingDocumentCount >= 1000,
     "the fixed development partitions should supply a substantial additional train feed");
-  assert.ok(supplements.excludedCalibrationDocuments <= 4);
-  assert.ok(supplements.excludedHeldOutDocuments <= 67);
+  assert.ok(supplements.duplicateCalibrationDocumentsExcluded <= 4);
+  assert.ok(supplements.duplicateHeldOutDocumentsExcluded <= 67);
   assert.ok(supplements.duplicateTextRecordsExcluded >= 0);
   assert.equal(supplements.calibrationDocuments.length + supplements.excludedCalibrationDocuments, 4);
   assert.equal(supplements.heldOutDocuments.length + supplements.excludedHeldOutDocuments, 67);

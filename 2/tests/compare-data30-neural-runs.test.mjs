@@ -36,6 +36,8 @@ function nativeTrainingProfile(experimentId = "paired-profile-v1", epochs = 3) {
       perLocaleSampleLimit: 1600,
       perLanguageSampleLimit: 1600
     },
+    tokenizer: { maxVocabulary: 768, maxMergeOperations: 128, minPairFrequency: 2 },
+    optimizer: { mlpSeed: 30121511, transformerSeed: 30121512, balanceSourceFamilies: true },
     mlpLearningRate: 0.025,
     transformerLearningRate: 0.015
   };

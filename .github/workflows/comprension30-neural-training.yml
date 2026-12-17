@@ -116,6 +116,11 @@ jobs:
               report.trainingComputeBudget?.selectedModelOperations > report.trainingComputeBudget?.maxOperations ||
               report.trainingComputeBudget?.hyperparameterSelectionOperations > report.trainingComputeBudget?.maxOperations ||
               report.contextSamplingAblationProtocol?.status !== "budget-reallocated-to-neural-training-depth" ||
+              report.weakEvidenceWindowPolicy?.windowChars !== 160 ||
+              report.weakEvidenceWindowPolicy?.stride !== 80 ||
+              report.weakEvidenceWindowPolicy?.scope !== "project-original-positive-train-only" ||
+              report.weakEvidenceWindowPolicy?.calibrationAndTestModified !== false ||
+              report.weakEvidenceWindowPolicy?.labelsRemainWeak !== true ||
               report.hyperparameterSelectionObjective !== "macro positive-class F2 and positive recall primary; macro balanced accuracy, balanced F1, macro F1, task accuracy and micro accuracy safeguards; calibration-only" ||
               report.decisionThresholdCalibration?.method !== "calibration-only positive F2 among thresholds whose one-sided 90% Wilson lower precision bound exceeds weighted prevalence and whose balanced accuracy exceeds chance; balanced accuracy, macro F1 and precision tie-breakers; otherwise neutral 0.5" ||
               !report.memoryRetrieval || report.memoryRetrieval.status !== "joint-retrieval-to-encoder-bptt-completed" ||

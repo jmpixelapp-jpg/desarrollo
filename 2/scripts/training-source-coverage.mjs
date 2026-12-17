@@ -51,6 +51,9 @@ export function createMotTrainOnlyAdmissionError({
   duplicateTextsWithinSource = 0,
   duplicateTextsAgainstExistingTrain = 0,
   calibrationOrTestOverlapRejected,
+  duplicateTextsWithinSourceByLanguage,
+  duplicateTextsAgainstExistingTrainByLanguage,
+  calibrationOrTestOverlapRejectedByLanguage,
   minimumDocumentsPerLanguage = 32,
   targetLanguages,
   preparedDocumentsByLanguage,
@@ -93,6 +96,28 @@ export function createMotTrainOnlyAdmissionError({
     }
     return [language, count];
   }));
+  const perLanguageRejections = (value, label) => {
+    if (!value || typeof value !== "object" || Array.isArray(value)) {
+      throw new TypeError("MOT admission diagnostic requires " + label + " by language.");
+    }
+    const result = Object.fromEntries([...targetLanguages].sort().map(language => {
+      const count = value[language];
+      if (!Number.isSafeInteger(count) || count < 0) {
+        throw new TypeError("MOT admission diagnostic contains an invalid " + label + " count for " + language + ".");
+      }
+      return [language, count];
+    }));
+    if (Object.keys(value).some(language => !targetLanguages.includes(language))) {
+      throw new TypeError("MOT admission diagnostic contains an unapproved " + label + " language.");
+    }
+    return result;
+  };
+  const duplicateWithinByLanguage = perLanguageRejections(
+    duplicateTextsWithinSourceByLanguage, "within-source duplicates");
+  const duplicateExistingByLanguage = perLanguageRejections(
+    duplicateTextsAgainstExistingTrainByLanguage, "cross-source duplicates");
+  const overlapByLanguage = perLanguageRejections(
+    calibrationOrTestOverlapRejectedByLanguage, "held-out overlaps");
   if (Object.keys(admittedDocumentsByLanguage).some(language => !targetLanguages.includes(language)) ||
       (preparedDocumentsByLanguage && Object.keys(preparedDocumentsByLanguage)
         .some(language => !targetLanguages.includes(language)))) {
@@ -100,10 +125,19 @@ export function createMotTrainOnlyAdmissionError({
   }
   const preparedTotal = Object.values(preparedByLanguage).reduce((sum, count) => sum + count, 0);
   const admittedTotal = Object.values(perLanguage).reduce((sum, count) => sum + count, 0);
+  const withinTotal = Object.values(duplicateWithinByLanguage).reduce((sum, count) => sum + count, 0);
+  const existingTotal = Object.values(duplicateExistingByLanguage).reduce((sum, count) => sum + count, 0);
+  const overlapTotal = Object.values(overlapByLanguage).reduce((sum, count) => sum + count, 0);
+  const reconcilesByLanguage = targetLanguages.every(language =>
+    preparedByLanguage[language] === perLanguage[language] +
+      duplicateWithinByLanguage[language] + duplicateExistingByLanguage[language] + overlapByLanguage[language]);
   if (preparedTotal !== preparedDocuments || admittedTotal !== admittedUniqueDocuments ||
+      withinTotal !== duplicateTextsWithinSource || existingTotal !== duplicateTextsAgainstExistingTrain ||
+      overlapTotal !== calibrationOrTestOverlapRejected ||
       duplicateTextsWithinSource + duplicateTextsAgainstExistingTrain !== duplicateTrainingTextsRejected ||
-      admittedUniqueDocuments + duplicateTrainingTextsRejected + calibrationOrTestOverlapRejected !== preparedDocuments) {
-    throw new TypeError("MOT admission diagnostic totals do not reconcile.");
+      admittedUniqueDocuments + duplicateTrainingTextsRejected + calibrationOrTestOverlapRejected !== preparedDocuments ||
+      !reconcilesByLanguage) {
+    throw new TypeError("MOT admission diagnostic totals do not reconcile by language.");
   }
   const underfilledLanguages = Object.entries(perLanguage)
     .filter(([, count]) => count < minimumDocumentsPerLanguage)
@@ -112,6 +146,9 @@ export function createMotTrainOnlyAdmissionError({
     ...numeric,
     preparedDocumentsByLanguage: preparedByLanguage,
     admittedDocumentsByLanguage: perLanguage,
+    duplicateTextsWithinSourceByLanguage: duplicateWithinByLanguage,
+    duplicateTextsAgainstExistingTrainByLanguage: duplicateExistingByLanguage,
+    calibrationOrTestOverlapRejectedByLanguage: overlapByLanguage,
     underfilledLanguages
   };
   const error = new Error("MOT train-only admission did not meet the unique-document quota: " +

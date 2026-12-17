@@ -286,7 +286,7 @@ test("MOT-only native runs count as an external fallback for optional IndicCorp 
 });
 
 test("optional IndicCorp intake only falls back when another admitted feed exists", async () => {
-  const sourceFailure = new Error("pinned source unavailable");
+  const sourceFailure = Object.assign(new Error("pinned source unavailable"), { code: "ECONNRESET" });
   const warnings = [];
   const skipped = await prepareOptionalData30IndicCorpFeed({
     hasFallbackSource: true,
@@ -320,6 +320,18 @@ test("optional IndicCorp intake only falls back when another admitted feed exist
   }), /debe devolver documentos y un informe/u);
   assert.deepEqual(malformedWarnings, [],
     "una respuesta malformada no debe convertirse en fallback silencioso.");
+
+  const integrityFailure = new Error("SHA-256 del manifiesto IndicCorpV2 no coincide con el pin.");
+  await assert.rejects(() => prepareOptionalData30IndicCorpFeed({
+    hasFallbackSource: true,
+    prepare: async () => { throw integrityFailure; }
+  }), error => error === integrityFailure);
+
+  const licenseFailure = new Error("licencia o revisión de derechos IndicCorpV2 no aprobada.");
+  await assert.rejects(() => prepareOptionalData30IndicCorpFeed({
+    hasFallbackSource: true,
+    prepare: async () => { throw licenseFailure; }
+  }), error => error === licenseFailure);
 });
 
 test("native held-out evaluation requires exact 30/97 locale coverage", () => {

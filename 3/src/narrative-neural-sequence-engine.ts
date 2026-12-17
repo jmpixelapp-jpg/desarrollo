@@ -192,7 +192,7 @@ export interface NarrativeNeuralSequenceArtifact {
   readonly headCompatibility?: "compatible" | "requires-retraining";
 }
 export interface NarrativeNeuralMemoryPairExample {
-  readonly text:string; readonly language:string; readonly variant:string; readonly answer:boolean;
+  readonly text:string; readonly language:string; readonly variant:string; readonly answer:boolean; readonly groupId?:string;
 }
 export interface NarrativeNeuralMemoryPairTrainingConfig {
   readonly epochs?:number; readonly learningRate?:number; readonly encoderLearningRate?:number;
@@ -202,7 +202,8 @@ export interface NarrativeNeuralMemoryPairTrainingConfig {
 export interface NarrativeNeuralMemoryPairTrainingResult {
   readonly engine:NarrativeNeuralSequenceEngine;
   readonly retrievalHead:Readonly<{weights:readonly number[];bias:number}>;
-  readonly report:Readonly<{initialLoss:number;finalLoss:number;supervisedStates:number;bpttTokens:number;gradientClippedSteps:number;meanGradientNorm:number;maximumGradientNorm:number;truncatedSequences:number;queryTokensAvailable:number;queryTokensRetained:number;queryTokenCoverage:number;positiveClassWeight:number;negativeClassWeight:number}>;
+  readonly report:Readonly<{initialLoss:number;finalLoss:number;supervisedStates:number;bpttTokens:number;gradientClippedSteps:number;meanGradientNorm:number;maximumGradientNorm:number;truncatedSequences:number;queryTokensAvailable:number;queryTokensRetained:number;queryTokenCoverage:number;positiveClassWeight:number;negativeClassWeight:number;
+    pairwiseRankingPairs:number;pairwiseRankingInitialLoss:number;pairwiseRankingFinalLoss:number;pairwiseRankingMargin:number}>;
 }
 export interface NarrativeNeuralSequenceMemoryState {
   readonly modelVersion: string;
@@ -615,7 +616,7 @@ export class NarrativeNeuralSequenceEngine {
       if(content.length<complete.length)truncatedSequences+=1;
       const tokens=[...conditions,...content];
       return {vectors:tokens.map(token=>tokenVector(token,tokenSize,artifact.seed)),target:example.answer?1:0,
-        queryTokensAvailable:sampled.queryTokensAvailable,queryTokensRetained:sampled.queryTokensRetained};
+        groupId:example.groupId,queryTokensAvailable:sampled.queryTokensAvailable,queryTokensRetained:sampled.queryTokensRetained};
     });
     const positiveCount=sequences.filter(sequence=>sequence.target===1).length;
     const negativeCount=sequences.length-positiveCount;
@@ -703,6 +704,53 @@ export class NarrativeNeuralSequenceEngine {
       }
       finalLoss=epochLoss/sequences.length;
     }
+    // Fine-tune candidate ordering with a query-local pairwise ranking loss.
+    // Only explicitly grouped train pairs participate; calibration/test records
+    // are never passed into this optimizer by the joint-memory trainer.
+    const grouped=new Map<string,typeof sequences>();
+    for(const sequence of sequences)if(typeof sequence.groupId==="string"&&sequence.groupId.length>0){
+      const group=grouped.get(sequence.groupId)??[];group.push(sequence);grouped.set(sequence.groupId,group);
+    }
+    const rankingGroups=[...grouped.values()].filter(group=>group.some(x=>x.target===1)&&group.some(x=>x.target===0));
+    const rankingMargin=0.2;
+    const encodeCurrent=(sequence:typeof sequences[number]):number[]=>{
+      let state=new Array<number>(hiddenSize).fill(0);
+      for(const x of sequence.vectors){
+        const next=new Array<number>(hiddenSize);
+        for(let h=0;h<hiddenSize;h++){
+          let z=recurrentBias[h]!;
+          for(let i=0;i<tokenSize;i++)z+=inputWeights[h]![i]!*x[i]!;
+          for(let j=0;j<hiddenSize;j++)z+=recurrentWeights[h]![j]!*state[j]!;
+          next[h]=Math.tanh(z);
+        }
+        state=next;
+      }
+      return state;
+    };
+    const rankingPairs=rankingGroups.flatMap(group=>{
+      const positives=group.filter(x=>x.target===1),negatives=group.filter(x=>x.target===0);
+      return positives.flatMap(positive=>negatives.map(negative=>({positive:encodeCurrent(positive),negative:encodeCurrent(negative)})));
+    });
+    const rankingLoss=():number=>rankingPairs.length?rankingPairs.reduce((sum,pair)=>{
+      const positiveScore=retrievalWeights.reduce((value,weight,index)=>value+weight*pair.positive[index]!,0);
+      const negativeScore=retrievalWeights.reduce((value,weight,index)=>value+weight*pair.negative[index]!,0);
+      const value=rankingMargin-(positiveScore-negativeScore);
+      return sum+Math.max(0,value)+Math.log1p(Math.exp(-Math.abs(value)));
+    },0)/rankingPairs.length:0;
+    const pairwiseRankingInitialLoss=rankingLoss();
+    for(let epoch=0;epoch<epochs&&rankingPairs.length>0;epoch++){
+      for(const pair of rankingPairs){
+        const positiveScore=retrievalWeights.reduce((value,weight,index)=>value+weight*pair.positive[index]!,0);
+        const negativeScore=retrievalWeights.reduce((value,weight,index)=>value+weight*pair.negative[index]!,0);
+        const error=rankingMargin-(positiveScore-negativeScore);
+        const probability=1/(1+Math.exp(-Math.max(-40,Math.min(40,error))));
+        const gradient=retrievalWeights.map((_,index)=>-probability*(pair.positive[index]!-pair.negative[index]!));
+        const norm=Math.sqrt(gradient.reduce((sum,value)=>sum+value*value,0));
+        const scale=norm>gradientClipNorm?gradientClipNorm/norm:1;
+        for(let index=0;index<retrievalWeights.length;index++)retrievalWeights[index]=retrievalWeights[index]!-retrievalLearningRate*scale*gradient[index]!;
+      }
+    }
+    const pairwiseRankingFinalLoss=rankingLoss();
     const updated=new NarrativeNeuralSequenceEngine({...artifact,inputWeights,recurrentWeights,recurrentBias,headCompatibility:"requires-retraining"});
     return Object.freeze({engine:updated,retrievalHead:Object.freeze({weights:Object.freeze([...retrievalWeights]),bias:retrievalBias}),
       report:Object.freeze({initialLoss,finalLoss:lossOnCurrent(),supervisedStates:examples.length,bpttTokens,
@@ -711,7 +759,9 @@ export class NarrativeNeuralSequenceEngine {
         queryTokensRetained:sequences.reduce((sum,sequence)=>sum+sequence.queryTokensRetained,0),
         queryTokenCoverage:(()=>{const available=sequences.reduce((sum,sequence)=>sum+sequence.queryTokensAvailable,0);
           return available?sequences.reduce((sum,sequence)=>sum+sequence.queryTokensRetained,0)/available:1;})(),
-        positiveClassWeight,negativeClassWeight,encoderLearningRate,retrievalLearningRate})});
+        positiveClassWeight,negativeClassWeight,pairwiseRankingPairs:rankingPairs.length,
+        pairwiseRankingInitialLoss,pairwiseRankingFinalLoss,pairwiseRankingMargin:rankingMargin,
+        encoderLearningRate,retrievalLearningRate})});
   }
 
   static train(examples: readonly NarrativeNeuralExample[], config: NarrativeNeuralSequenceConfig = {}): NarrativeNeuralSequenceEngine {

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import {
-  encodeMultilingualSubwordText,
+  createMultilingualSubwordEncoder,
   decodeMultilingualSubwordTokens
 } from "./multilingual-subword-tokenizer.mjs";
 import { getNeuralCharacterSourceFamily } from "./neural-character-language-model.mjs";
@@ -71,15 +71,17 @@ function matrix(rows, columns, random, scale) {
   return values;
 }
 function encodeDocuments(tokenizer, documents) {
+  const encoder = createMultilingualSubwordEncoder(tokenizer);
+  const textEncoder = new TextEncoder();
   return documents.map(document => {
-    const tokenIds = encodeMultilingualSubwordText(tokenizer, document.text, { addSpecialTokens: false });
+    const tokenIds = encoder.encode(document.text, { addSpecialTokens: false });
     const tokenByteLengths = tokenIds.map(id => {
       const symbol = tokenizer.vocabulary[id];
       if (symbol?.startsWith("b:")) return 1;
       if (symbol === "<BOS>" || symbol === "<UNK>" || symbol === "<EOS>") return 0;
       const rendered = tokenizer.tokenText?.[symbol];
       assert(typeof rendered === "string", "El token BPE carece de representación UTF-8 verificable.");
-      return new TextEncoder().encode(rendered).length;
+      return textEncoder.encode(rendered).length;
     });
     return { ...document, tokenizerVersion: tokenizer.version, tokenIds, tokenByteLengths };
   });

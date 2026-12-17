@@ -295,6 +295,8 @@ const contextSamplingAblationTestByCandidate=candidateTestMetrics.map(candidate=
   priorContextSamplingStrategy:candidate.config.priorContextSamplingStrategy,
   inputLevelContextSamplingComparison:candidate.engine.exportArtifact().training.contextSamplingInputComparison,
   calibrationScore:candidate.calibrationScore,
+  trainingLoss:candidate.engine.exportArtifact().training.finalTrainingLoss,
+  tokenVectorCache:{hits:candidate.engine.exportArtifact().training.tokenVectorCacheHits,entries:candidate.engine.exportArtifact().training.tokenVectorCacheEntries},
   optimizer:{
     gradientClipNorm:candidate.engine.exportArtifact().training.gradientClipNorm,
     recurrentCarryRate:candidate.engine.exportArtifact().training.recurrentCarryRate,
@@ -610,7 +612,7 @@ const report={
   continuityUnit:"ordered-paragraph-or-dialogue-turn-within-one-original-document",
   memoryRetrieval:memoryTrainingReport,
   contextSamplingAblationProtocol:{
-    mode:"paired-profile-ablation",
+    mode:"two-profile-ablation",
     status:contextSamplingAblationStatus,
     effectiveInputDifferencesObserved:contextSamplingHasEffectiveDifferences,
     inputComparisonByCandidate:contextSamplingInputComparisonByCandidate,

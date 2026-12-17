@@ -156,6 +156,15 @@ test("MOT train-only quota failures expose per-language counts without source co
     preparedDocumentsByLanguage: {
       bn: 200, el: 200, fa: 200, ko: 200, pt: 200, th: 200, ur: 200, vi: 200, zh: 200
     },
+    duplicateTextsWithinSourceByLanguage: {
+      bn: 120, el: 130, fa: 110, ko: 120, pt: 120, th: 120, ur: 120, vi: 130, zh: 130
+    },
+    duplicateTextsAgainstExistingTrainByLanguage: {
+      bn: 30, el: 40, fa: 30, ko: 40, pt: 30, th: 35, ur: 30, vi: 30, zh: 35
+    },
+    calibrationOrTestOverlapRejectedByLanguage: {
+      bn: 16, el: 18, fa: 20, ko: 20, pt: 19, th: 17, ur: 15, vi: 13, zh: 12
+    },
     admittedDocumentsByLanguage: {
       bn: 34, el: 12, fa: 40, ko: 20, pt: 31, th: 28, ur: 35, vi: 27, zh: 23
     }
@@ -167,6 +176,9 @@ test("MOT train-only quota failures expose per-language counts without source co
   assert.equal(error.motFailureMetrics.preparedDocumentsByLanguage.el, 200);
   assert.equal(error.motFailureMetrics.duplicateTextsWithinSource, 1100);
   assert.equal(error.motFailureMetrics.duplicateTextsAgainstExistingTrain, 300);
+  assert.equal(error.motFailureMetrics.duplicateTextsWithinSourceByLanguage.el, 130);
+  assert.equal(error.motFailureMetrics.duplicateTextsAgainstExistingTrainByLanguage.el, 40);
+  assert.equal(error.motFailureMetrics.calibrationOrTestOverlapRejectedByLanguage.el, 18);
   assert.match(error.message, /admittedDocumentsByLanguage/u);
   assert.equal(error.message.includes("documentId"), false);
   assert.equal(error.message.includes("sourceUrl"), false);
@@ -176,6 +188,9 @@ test("MOT train-only quota failures expose per-language counts without source co
     duplicateTrainingTextsRejected: 0,
     calibrationOrTestOverlapRejected: 0,
     targetLanguages: ["bn", "el", "fa", "ko", "pt", "th", "ur", "vi", "zh"],
+    duplicateTextsWithinSourceByLanguage: { bn: 0, el: 0, fa: 0, ko: 0, pt: 0, th: 0, ur: 0, vi: 0, zh: 0 },
+    duplicateTextsAgainstExistingTrainByLanguage: { bn: 0, el: 0, fa: 0, ko: 0, pt: 0, th: 0, ur: 0, vi: 0, zh: 0 },
+    calibrationOrTestOverlapRejectedByLanguage: { bn: 0, el: 0, fa: 0, ko: 0, pt: 0, th: 0, ur: 0, vi: 0, zh: 0 },
     preparedDocumentsByLanguage: { bn: 12, el: 0, fa: 0, ko: 0, pt: 0, th: 0, ur: 0, vi: 0, zh: 0 },
     admittedDocumentsByLanguage: { bn: 12, el: 0, fa: 0, ko: 0, pt: 0, th: 0, ur: 0, vi: 0, zh: 0, en: 1 }
   }), /unapproved language/u);
@@ -187,8 +202,11 @@ test("MOT train-only quota failures expose per-language counts without source co
     duplicateTextsAgainstExistingTrain: 0,
     calibrationOrTestOverlapRejected: 0,
     targetLanguages: ["bn", "el", "fa", "ko", "pt", "th", "ur", "vi", "zh"],
+    duplicateTextsWithinSourceByLanguage: { bn: 1, el: 0, fa: 0, ko: 0, pt: 0, th: 0, ur: 0, vi: 0, zh: 0 },
+    duplicateTextsAgainstExistingTrainByLanguage: { bn: 0, el: 0, fa: 0, ko: 0, pt: 0, th: 0, ur: 0, vi: 0, zh: 0 },
+    calibrationOrTestOverlapRejectedByLanguage: { bn: 0, el: 0, fa: 0, ko: 0, pt: 0, th: 0, ur: 0, vi: 0, zh: 0 },
     preparedDocumentsByLanguage: { bn: 2, el: 1, fa: 1, ko: 1, pt: 1, th: 1, ur: 1, vi: 1, zh: 1 },
-    admittedDocumentsByLanguage: { bn: 2, el: 1, fa: 1, ko: 1, pt: 1, th: 1, ur: 1, vi: 1, zh: 1 }
+    admittedDocumentsByLanguage: { bn: 1, el: 1, fa: 1, ko: 1, pt: 1, th: 1, ur: 1, vi: 1, zh: 1 }
   }), /totals do not reconcile/u);
 });
 

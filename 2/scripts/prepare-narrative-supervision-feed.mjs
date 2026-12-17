@@ -3,6 +3,7 @@ import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createNarrativeSupervisionTrainingFeed } from "../dist/index.js";
+import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
 function readArguments(argv) {
   const result = {};
@@ -67,7 +68,9 @@ async function main() {
     }
   });
 
-  const feed = createNarrativeSupervisionTrainingFeed(records);
+  const targetCatalog = await loadArea2SourceCorpusTargetCatalog();
+  const expectedVariantTags = targetCatalog.targets.map(target => target.languageTag);
+  const feed = createNarrativeSupervisionTrainingFeed(records, { expectedVariantTags });
   const jsonl = feed.examples.map(example => JSON.stringify(example)).join("\n") +
     (feed.examples.length ? "\n" : "");
   const report = {
@@ -81,6 +84,14 @@ async function main() {
     excludedTestRecords: feed.excludedTestRecordCount,
     trainingExamples: feed.exampleCount,
     recordsBySplit: feed.datasetAudit.recordsBySplit,
+    targetLanguageCount: feed.targetLanguageCount,
+    observedLanguageCount: feed.observedLanguageCount,
+    languageCoverage: feed.languageCoverage,
+    missingLanguages: feed.missingLanguages,
+    targetVariantCount: feed.targetVariantCount,
+    observedVariantCount: feed.observedVariantCount,
+    variantCoverage: feed.variantCoverage,
+    missingVariants: feed.missingVariants,
     examplesByLanguage: feed.examplesByLanguage,
     examplesByVariant: feed.examplesByVariant,
     examplesByTask: feed.examplesByTask

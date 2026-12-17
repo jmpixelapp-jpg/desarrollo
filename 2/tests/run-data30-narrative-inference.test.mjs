@@ -17,7 +17,8 @@ import { createNeuralTrainingCheckpointStore } from "../scripts/neural-training-
 function fixture() {
   const baseText = "Ana llegó a la estación y dejó una carta sobre la mesa. Luis encontró la carta y cerró la puerta. María regresó al día siguiente porque necesitaba hablar con Ana.";
   const training = Array.from({ length: 10 }, (_, index) => ({
-    documentId: "train-" + (index + 1), language: "es", variant: "es-ES", split: "train",
+    documentId: "train-" + (index + 1), sourceWorkId: "training-work-a",
+    language: "es", variant: "es-ES", split: "train",
     text: (baseText + " ").repeat(20)
   }));
   const tokenizer = trainMultilingualSubwordTokenizer(training, {
@@ -86,6 +87,20 @@ test("hydrates a serialized DATA-30 Transformer and produces scored held-out pre
   assert.equal(result.report.overall.evidenceF1, null);
   assert.equal(result.contextFit.overall.admitted, 1);
   assert.equal(result.contextFit.overall.overflowed, 0);
+});
+
+test("binds the benchmark training-work manifest to source works embedded in the trained checkpoint", () => {
+  const { tokenizer, hydrated, benchmark } = fixture();
+  benchmark.trainingSourceWorkIds = ["different-training-work"];
+  assert.throws(() => runData30NarrativeInference({ tokenizer, model: hydrated, benchmark }),
+    /do not match the source works embedded in the loaded checkpoint/u);
+});
+
+test("rejects legacy checkpoints without source-work provenance for held-out narrative evaluation", () => {
+  const { tokenizer, hydrated, benchmark } = fixture();
+  delete hydrated.training.trainingSourceWorkIds;
+  assert.throws(() => runData30NarrativeInference({ tokenizer, model: hydrated, benchmark }),
+    /must contain canonical trainingSourceWorkIds/u);
 });
 
 test("rejects a held-out source work declared in the training manifest", () => {

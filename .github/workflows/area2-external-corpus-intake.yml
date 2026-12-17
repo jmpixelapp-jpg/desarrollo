@@ -1,4 +1,4 @@
-name: DATA-30 fresh Tatoeba CC0 neural training
+name: DATA-30 Tatoeba CC0 + IndicCorpV2 neural training (optional Wikisource)
 
 on:
   workflow_dispatch:
@@ -74,18 +74,18 @@ jobs:
               --input "2/.private-training-corpus/wikimedia-wikisource/2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works/prepared-training.jsonl" \
               --output "$RUNNER_TEMP/wikisource-neural-package.jsonl" \
               --dataset-version "2026-12-09-multilingual-wikisource-35-pages-30-languages-33-works"; then
-              printf '{"status":"prepared","reason":null}\\n' > "$RUNNER_TEMP/wikisource-acquisition-status.json"
+              printf '{"status":"prepared","reason":null}\n' > "$RUNNER_TEMP/wikisource-acquisition-status.json"
             else
               rm -f "$RUNNER_TEMP/wikisource-neural-package.jsonl"
-              printf '{"status":"unavailable","reason":"package-preparation-failed"}\\n' > "$RUNNER_TEMP/wikisource-acquisition-status.json"
+              printf '{"status":"unavailable","reason":"package-preparation-failed"}\n' > "$RUNNER_TEMP/wikisource-acquisition-status.json"
             fi
           else
             rm -f "$RUNNER_TEMP/wikisource-neural-package.jsonl"
-            printf '{"status":"unavailable","reason":"source-acquisition-failed"}\\n' > "$RUNNER_TEMP/wikisource-acquisition-status.json"
+            printf '{"status":"unavailable","reason":"source-acquisition-failed"}\n' > "$RUNNER_TEMP/wikisource-acquisition-status.json"
           fi
 
 
-      - name: Train autoregressive models with Tatoeba, Wikisource and IndicCorpV2 in the actual feed
+      - name: Train autoregressive models with Tatoeba CC0 and IndicCorpV2; include Wikisource when available
         env:
           DATA30_ENABLE_INDICCORP_V2_TRAINING: "1"
         run: |

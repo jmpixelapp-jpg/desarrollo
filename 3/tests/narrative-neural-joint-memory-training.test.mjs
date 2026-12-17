@@ -89,7 +89,7 @@ test("memory adaptation on a cloned encoder preserves the primary eight-head mod
     encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,allowSyntheticTestData:true}
   });
   assert.equal(result.encoder.encoderModelVersion===originalVersion,
-    result.report.selectedEncoderStrategy==="baseline",
+    ["baseline","legacy-baseline"].includes(result.report.selectedEncoderStrategy),
     "El encoder intacto solo se conserva cuando gana la comparación de calibración.");
   assert.equal(primary.encoderModelVersion,originalVersion,
     "La adaptación de memoria no debe modificar el modelo principal.");
@@ -135,7 +135,9 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.ok(result.report.encoderUpdate.rankingHeadEstimatedMultiplyAccumulateOperations>0);
   assert.equal(result.report.memoryPairRepresentation,"evidence-mean-plus-query-final-v1");
   assert.equal(result.report.encoderUpdate.memoryPairRepresentation,"evidence-mean-plus-query-final-v1");
-  assert.equal(result.retrieval.exportArtifact().pairRepresentation,"evidence-mean-plus-query-final-v1");
+  assert.equal(result.retrieval.exportArtifact().pairRepresentation,
+    result.report.selectedEncoderStrategy==="legacy-baseline"
+      ?"legacy-sequence-classifier-v1":"evidence-mean-plus-query-final-v1");
   assert.equal(result.retrieval.exportArtifact().pairTokenWindow,256);
   const pooledFeatures=result.encoder.encodeMemoryPair(
     "Mara guarda la llave de bronce en el cajón cerrado. [QUERY] ¿Dónde guarda Mara la llave de bronce?",
@@ -180,7 +182,7 @@ test("joint retrieval training sends train-only fact/query gradients through rec
     "El fixture sintético debe demostrar una reducción efectiva de la pérdida de recuperación.");
   assert.equal(result.report.updatedEncoderModelVersion,result.encoder.encoderModelVersion);
   assert.equal(result.report.initialEncoderModelVersion===result.report.updatedEncoderModelVersion,
-    result.report.selectedEncoderStrategy==="baseline");
+    ["baseline","legacy-baseline"].includes(result.report.selectedEncoderStrategy));
   assert.equal(result.retrieval.exportArtifact().encoderModelVersion,result.encoder.encoderModelVersion);
   const retrieved=result.retrieval.retrieve(result.encoder,"¿Dónde guarda Mara la llave de bronce?",[
     {id:"key",text:"Mara guarda la llave de bronce en el cajón cerrado."},
@@ -248,10 +250,10 @@ test("query-wise memory ranking trains explicit no-answer groups and selects los
   assert.equal(result.report.encoderUpdate.querywiseBptt.answerableQueryWeight,1);
   assert.equal(result.report.encoderUpdate.querywiseBptt.unanswerableQueryWeight,1/3,
     "El peso BPTT de no-respuesta debe equilibrar las 2 consultas respondibles frente a las 6 no respondibles.");
-  assert.equal(result.report.querywiseRanking.candidateCount,8);
-  assert.equal(result.report.querywiseRanking.candidates.length,8);
+  assert.equal(result.report.querywiseRanking.candidateCount,9);
+  assert.equal(result.report.querywiseRanking.candidates.length,9);
   assert.deepEqual(new Set(result.report.querywiseRanking.candidates.map(candidate=>candidate.encoderStrategy)),
-    new Set(["baseline","adapted"]));
+    new Set(["baseline","adapted","legacy-baseline"]));
   assert.ok([0.25,0.5,1,2].includes(result.report.querywiseRanking.selectedUnanswerableQueryWeight));
   assert.ok(result.report.querywiseRanking.candidates.every(candidate=>
     Number.isFinite(candidate.calibrationMetrics.balancedAccuracy)&&
@@ -440,12 +442,11 @@ test("weak-label retrieval jointly trains the encoder but never reports gold or 
   assert.equal(result.retrieval.exportArtifact().training.labelQuality,"weak-label");
   assert.equal(result.report.test.labelQuality,"weak-label");
   assert.equal(result.report.test.goldEvaluation,false);
-  assert.ok(["baseline","adapted"].includes(result.report.selectedEncoderStrategy));
-  assert.equal(result.report.classificationHeads,
-    result.report.selectedEncoderStrategy==="baseline"?"preserved-baseline":"invalidated-requires-retraining");
-  assert.equal(result.encoder.classificationHeadsCompatible,result.report.selectedEncoderStrategy==="baseline");
-  assert.equal(result.report.initialEncoderModelVersion===result.report.updatedEncoderModelVersion,
-    result.report.selectedEncoderStrategy==="baseline");
+  assert.ok(["baseline","adapted","legacy-baseline"].includes(result.report.selectedEncoderStrategy));
+  const preservedEncoder=["baseline","legacy-baseline"].includes(result.report.selectedEncoderStrategy);
+  assert.equal(result.report.classificationHeads,preservedEncoder?"preserved-baseline":"invalidated-requires-retraining");
+  assert.equal(result.encoder.classificationHeadsCompatible,preservedEncoder);
+  assert.equal(result.report.initialEncoderModelVersion===result.report.updatedEncoderModelVersion,preservedEncoder);
   assert.ok(Number.isFinite(result.report.pairedTestDelta.negativeLogLikelihood));
 });
 test("weak-label retrieval requires all explicit opt-ins and traceable rules",()=>{
@@ -565,15 +566,15 @@ test("project-original weak retrieval updates the recurrent encoder only with ex
   assert.ok(retrievalArtifact.noAnswerThreshold>=0&&retrievalArtifact.noAnswerThreshold<=1);
   assert.equal(result.report.finalNoAnswerThreshold,retrievalArtifact.noAnswerThreshold);
   assert.ok(Number.isFinite(result.report.baselineNoAnswerThreshold));
-  assert.ok(["baseline","adapted"].includes(result.report.selectedEncoderStrategy));
+  assert.ok(["baseline","adapted","legacy-baseline"].includes(result.report.selectedEncoderStrategy));
   assert.equal(result.report.querywiseRanking.selectionSplit,"calibration-only");
   assert.equal(result.report.querywiseRanking.testUsedForSelection,false);
-  assert.equal(result.report.querywiseRanking.candidateCount,2);
+  assert.equal(result.report.querywiseRanking.candidateCount,3);
   assert.deepEqual(new Set(result.report.querywiseRanking.candidates.map(candidate=>candidate.encoderStrategy)),
-    new Set(["baseline","adapted"]));
+    new Set(["baseline","adapted","legacy-baseline"]));
   assert.equal(result.report.updatedEncoderModelVersion,result.encoder.encoderModelVersion);
   assert.equal(retrievalArtifact.encoderModelVersion,result.encoder.encoderModelVersion);
-  if(result.report.selectedEncoderStrategy==="baseline"){
+  if(["baseline","legacy-baseline"].includes(result.report.selectedEncoderStrategy)){
     assert.equal(result.encoder.encoderModelVersion,result.report.initialEncoderModelVersion);
     assert.equal(result.report.classificationHeads,"preserved-baseline");
     assert.equal(result.encoder.classificationHeadsCompatible,true);

@@ -394,6 +394,7 @@ test("reports per-class recall, macro-F1 and balanced accuracy when majority-cla
 test("uses collision-safe tuple identities for story/question pairs", () => {
   const first = structuredClone(base);
   first.storyId = "alpha::beta";
+  first.questions[0].id = "gamma";
   first.split = "train";
   const second = structuredClone(base);
   second.storyId = "alpha";

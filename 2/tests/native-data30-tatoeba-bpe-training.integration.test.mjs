@@ -73,8 +73,6 @@ test("native DATA-30 BPE trainer consumes a prepared Tatoeba feed in both optimi
     assert.equal(Object.keys(report.heldOutEvaluation.mlpByVariant).length, 97);
     assert.equal(Object.keys(report.heldOutEvaluation.transformerByLanguage).length, 30);
     assert.equal(Object.keys(report.heldOutEvaluation.transformerByVariant).length, 97);
-    assert.equal(Object.keys(report.heldOutEvaluation.transformerByLanguage).length, 30);
-    assert.equal(Object.keys(report.heldOutEvaluation.transformerByVariant).length, 97);
     assert.equal(Object.keys(report.models.subwordMlp.testByLanguage).length, 30);
     assert.equal(Object.keys(report.models.subwordMlp.testByVariant).length, 97);
     assert.equal(Object.keys(report.models.subwordTransformer.testByLanguage).length, 30);

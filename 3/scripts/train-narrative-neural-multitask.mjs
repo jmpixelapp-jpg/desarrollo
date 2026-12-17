@@ -212,9 +212,9 @@ const classLossWeightExponentByTask=Object.freeze({
   character:0.35,memory:0.5,event:0.35,dialogue:0.5,
   reference:0.35,temporal:0.35,causal:0.7,coherence:0.7
 });
-// Run 4138 isolated tokenSize=32 under recent-tail and lost causal/coherence
-// recall. Restore the best measured 24-dimensional representation while
-// keeping the single-profile recent-tail control and causal 8/5 split.
+// Run 4633 showed that recent-tail-v1 and global-plus-recent-v2 produce
+// different recurrent inputs for 296 prior-context examples. This paired
+// ablation compares both samplers while holding all other model settings fixed.
 const candidateContextSamplingProfiles=[
   {name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"},
   {name:"global-plus-recent-v2",priorContextSamplingStrategy:"global-plus-recent-v2"}
@@ -554,7 +554,7 @@ const report={
   evaluationDocuments:new Set(evaluation.map(x=>x.provenance.workId)).size,
   trainingExamples:trainingForModel.length,trainingExamplesOriginal:training.length,weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,weakEvidenceWindowPolicy:weakEvidenceAugmentation.policy,modelConsumedTrainingExamples:model.training.examplesSeen,augmentedLabelExampleCount,weakEvidenceWindowsByTask:weakEvidenceAugmentation.byTask,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
   calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
-  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(selected.config.tokenSize+selected.config.hiddenSize)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateCount:candidateEpochs.length,candidateEpochs,candidateContextSamplingProfiles,contextSamplingAblation:"single-profile-recent-tail-control",windowPolicy:"preserve-96-token-current-context-and-cover-distant-plus-recent-history"},
+  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(selected.config.tokenSize+selected.config.hiddenSize)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateCount:candidateEpochs.length,candidateEpochs,candidateContextSamplingProfiles,contextSamplingAblation:"paired-recurrent-context-sampler-ablation",windowPolicy:"preserve-96-token-current-context-and-cover-distant-plus-recent-history"},
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,
   positiveClassSupportByTask,positiveClassSupportByTaskLanguageVariant,partitionWeakLabelSupport,calibrationPositiveSupportReadyByTask,calibrationMinimumPositiveSupport:5,
   calibrationDiscriminationByTask,evaluationDiscriminationByTask,trainingLoss:model.training.finalTrainingLoss,
@@ -610,7 +610,7 @@ const report={
   continuityUnit:"ordered-paragraph-or-dialogue-turn-within-one-original-document",
   memoryRetrieval:memoryTrainingReport,
   contextSamplingAblationProtocol:{
-    mode:"single-profile-control",
+    mode:"paired-profile-ablation",
     status:contextSamplingAblationStatus,
     effectiveInputDifferencesObserved:contextSamplingHasEffectiveDifferences,
     inputComparisonByCandidate:contextSamplingInputComparisonByCandidate,

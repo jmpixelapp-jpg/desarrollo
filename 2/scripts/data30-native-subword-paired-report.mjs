@@ -243,7 +243,11 @@ export function createData30NativeSubwordPairedReport({
   if (!Array.isArray(trainingDocuments) || trainingDocuments.length < 1) {
     fail("the exact BPE training feed must contain training documents.");
   }
+  const heldOutDocumentIds = new Set(heldOutDocuments.map(row => row.documentId));
+  const heldOutTextHashes = new Set(heldOutDocuments.map(row =>
+    createHash("sha256").update(row.text.normalize("NFC"), "utf8").digest("hex")));
   const documentIds = new Set();
+  const trainingTextHashes = new Set();
   const documentsBySource = new Map();
   for (const [index, row] of trainingDocuments.entries()) {
     if (!isObject(row) || row.split !== "train" ||
@@ -255,7 +259,19 @@ export function createData30NativeSubwordPairedReport({
       fail("BPE training document " + (index + 1) + " is not a provenance-labelled train-only row.");
     }
     if (documentIds.has(row.documentId)) fail("BPE training document IDs must be unique.");
+    if (heldOutDocumentIds.has(row.documentId)) {
+      fail("BPE training document IDs must be disjoint from the held-out test split.");
+    }
     documentIds.add(row.documentId);
+    const textHash = createHash("sha256")
+      .update(row.text.normalize("NFC"), "utf8").digest("hex");
+    if (heldOutTextHashes.has(textHash)) {
+      fail("BPE training text must be content-disjoint from the held-out test split after NFC normalization.");
+    }
+    if (trainingTextHashes.has(textHash)) {
+      fail("BPE training feed contains duplicate NFC-normalized document text.");
+    }
+    trainingTextHashes.add(textHash);
     if (!documentsBySource.has(row.sourceId)) documentsBySource.set(row.sourceId, []);
     documentsBySource.get(row.sourceId).push(row);
   }

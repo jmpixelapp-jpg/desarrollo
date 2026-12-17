@@ -34,6 +34,16 @@ Cada ejemplo incluye storyId, language, variantTag, task, question, contextDocum
 
 DATA-30 entrega el feed versionado y trazable dentro de 2/. El consumidor que convierta estos ejemplos en lotes y objetivos de optimización del motor neuronal pertenece a la integración downstream de COMPRENSIÓN-30. No se modifica 3/ en esta entrega. La dependencia pendiente es conectar un consumidor que acepte este esquema, registre los ejemplos realmente consumidos y compare métricas por idioma/variante sobre historias no vistas.
 
+## Evaluación independiente de historias reservadas
+
+Después de que un consumidor neuronal produzca sus respuestas, el evaluador puede ejecutarse con un JSONL de registros `test` y otro JSONL con exactamente una predicción por pregunta:
+
+    npm run evaluate:narrative-supervision -- --records ruta/test.jsonl --predictions ruta/predictions.jsonl --report ruta/metrics.json
+
+El evaluador rechaza particiones distintas de `test`, predicciones omitidas o duplicadas, citas fuera de la historia, offsets incorrectos y revisiones que no coinciden. El reporte desglosa resultados por idioma, variante y tarea. Registra exactitud del tipo de objetivo (respuesta, abstención, contradicción o continuación), coincidencia textual estricta, cobertura de citas y soporte exacto de citas.
+
+La coincidencia textual normalizada no equivale a equivalencia semántica. Para generación narrativa, la coincidencia exacta no mide por sí sola coherencia, creatividad ni consistencia causal; esos criterios requieren adjudicación humana independiente o un protocolo de evaluación semántica validado. El reporte no incluye el texto de las historias y se guarda con permisos 0600.
+ 
 ## Estado de datos y entrenamiento
 
 No se añadieron registros revisados a 2/data/ en esta entrega porque no existe una nueva revisión humana verificable que autorice su promoción. El comando queda listo para consumir tales registros cuando se incorporen con sus licencias y evidencias. El reporte incluye recuentos reales de ejemplos train por idioma base, etiqueta de variante y tarea, además de los registros excluidos por partición. Los recuentos no prueban calidad ni comprensión; sirven para identificar celdas sin datos supervisados. La creación del feed no equivale a entrenamiento; el entrenamiento y la mejora solo se declararán después de una ejecución reproducible y de una comparación independiente.

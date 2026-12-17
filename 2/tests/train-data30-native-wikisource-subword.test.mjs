@@ -13,6 +13,7 @@ const runner = await readFile(new URL("../scripts/train-data30-native-wikisource
 const wrapper = await readFile(new URL("../scripts/train-wikisource-native-multisource.mjs", import.meta.url), "utf8");
 const packageJson = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
 const MOT_LANGUAGES = ["bn", "el", "fa", "ko", "pt", "th", "ur", "vi", "zh"];
+const MOT_TEST_ATTRIBUTION = "MOT v1.11 fixture attribution";
 function motFixture(language, index, text = "MOT verified article " + language + " " + index + ". ".repeat(60)) {
   const asset = MOT_V111_ASSETS.find(item => item.baseLanguage === language);
   const sourceRecordId = "mot-" + language + "-" + index;
@@ -22,6 +23,7 @@ function motFixture(language, index, text = "MOT verified article " + language +
     datasetId: "multilingual-open-text-mot",
     datasetVersion: "v1.11",
     license: "CC-BY-4.0",
+    attribution: MOT_TEST_ATTRIBUTION,
     sourceUrl: "https://example.org/" + language + "/" + index,
     sourceArchiveSha256: asset.sha256,
     sourceAsset: asset.asset,
@@ -50,7 +52,10 @@ test("MOT native intake verifies nine pinned base languages and keeps external d
   assert.ok(result.documents.every(row => row.split === "train" &&
     row.sourceId === "multilingual-open-text-mot" &&
     row.sourceVersion === "v1.11" && row.sourceLicense === "CC-BY-4.0" &&
-    row.variant === row.language));
+    row.variant === row.language &&
+    row.sourceAttribution === MOT_TEST_ATTRIBUTION &&
+    /^https:\/\//u.test(row.sourceUrl) &&
+    /^[a-f0-9]{64}$/u.test(row.sourceArchiveSha256)));
 });
 
 test("MOT native intake rejects exact held-out overlaps and cross-source duplicates", () => {
@@ -60,7 +65,8 @@ test("MOT native intake rejects exact held-out overlaps and cross-source duplica
   const existingTrain = { documentId: "existing-train-doc", text: rows[1].text };
   const result = admitData30MotTrainingRecords(rows.map(row => JSON.stringify(row)).join("\n") + "\n", {
     heldOutDocuments: [heldOut],
-    ownedTrainingDocuments: [existingTrain]
+    ownedTrainingDocuments: [existingTrain],
+    expectedAttribution: MOT_TEST_ATTRIBUTION
   });
   assert.equal(result.heldOutOverlapRejected, 1);
   assert.equal(result.duplicateTextsRejected, 1);

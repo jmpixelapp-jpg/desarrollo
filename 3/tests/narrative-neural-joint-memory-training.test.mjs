@@ -107,6 +107,18 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.throws(()=>result.encoder.predict("memory","Mara recuerda la llave.",0),
     /Las cabezas de clasificación quedaron invalidadas/u);
   assert.equal(result.report.trainingQueries,8);
+  assert.equal(result.report.querywiseRanking.objective,"querywise-listwise-ranking-plus-abstention-bce-v1");
+  assert.equal(result.report.querywiseRanking.trainingSplit,"train-only");
+  assert.equal(result.report.querywiseRanking.queries,8);
+  assert.equal(result.report.querywiseRanking.answerableQueries,8);
+  assert.equal(result.report.querywiseRanking.unanswerableQueries,0);
+  assert.ok(Number.isFinite(result.report.querywiseRanking.initialTrainingLoss));
+  assert.ok(Number.isFinite(result.report.querywiseRanking.finalTrainingLoss));
+  assert.ok(Number.isSafeInteger(result.report.querywiseRanking.estimatedMultiplyAccumulateOperations));
+  assert.ok(result.report.encoderUpdate.rankingHeadEstimatedMultiplyAccumulateOperations>0);
+  assert.equal(result.report.encoderUpdate.estimatedMultiplyAccumulateOperations,
+    result.report.encoderUpdate.bpttEstimatedMultiplyAccumulateOperations+
+    result.report.encoderUpdate.rankingHeadEstimatedMultiplyAccumulateOperations);
   assert.equal(result.report.calibrationQueries,1);
   assert.equal(result.report.testQueries,1);
   assert.equal(result.report.calibrationThresholdFit,true);

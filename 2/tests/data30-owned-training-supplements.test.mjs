@@ -100,6 +100,10 @@ test("native DATA-30 admits all fixed owned supplements as train-only records wi
   assert.match(fullTrainer, /loadData30OwnedTrainingSupplements/u);
   assert.match(fullTrainer, /projectSupplementFileIntegrity/u);
   assert.match(fullTrainer, /projectSupplementBpeOptimizerSamplesByDataset/u);
+  assert.match(fullTrainer, /projectSupplementBpeOptimizerSamplesByLanguage/u);
+  assert.match(fullTrainer, /missingBaseLanguages/u);
+  assert.match(fullTrainer, /missingLocales/u);
+  assert.match(fullTrainer, /localeSampleTotal !== optimizerSamples/u);
   assert.doesNotMatch(fullTrainer, /const OWNED_ORIGINAL_SUPPLEMENT_SOURCES =/u,
     "the full trainer must not maintain a second divergent allowlist of the same shards");
   assert.match(runner, /loadData30OwnedTrainingSupplements/u);

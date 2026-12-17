@@ -356,3 +356,37 @@ test("rejects variant tags that do not match the base language and accepts Norwe
   assert.equal(validated.language, "no");
   assert.equal(validated.variantTag, "nb-NO");
 });
+
+
+test("reports per-class recall, macro-F1 and balanced accuracy when majority-class accuracy is misleading", () => {
+  const heldOut = structuredClone(base);
+  heldOut.questions = [
+    ...heldOut.questions,
+    ...Array.from({ length: 9 }, (_, index) => ({
+      id: "q-insufficient-" + index,
+      task: "insufficient-information",
+      question: "¿Qué hizo el personaje después de abandonar la región?",
+      answerability: "insufficient",
+      expectedAnswer: null,
+      evidence: [],
+      rationale: "La historia no proporciona información sobre ese acontecimiento."
+    }))
+  ];
+  const predictions = heldOut.questions.map(question => ({
+    storyId: heldOut.storyId,
+    questionId: question.id,
+    targetKind: "abstain",
+    text: null,
+    citations: []
+  }));
+  const report = evaluateNarrativeSupervisionPredictions([heldOut], predictions);
+  assert.equal(report.metrics.targetKindAccuracy, 0.9);
+  assert.equal(report.metrics.targetKindByClass.answer.support, 1);
+  assert.equal(report.metrics.targetKindByClass.answer.recall, 0);
+  assert.equal(report.metrics.targetKindByClass.abstain.support, 9);
+  assert.equal(report.metrics.targetKindByClass.abstain.recall, 1);
+  assert.equal(report.metrics.targetKindBalancedAccuracy, 0.5);
+  assert.ok(report.metrics.targetKindMacroF1 < 0.5);
+  assert.equal(report.metrics.targetKindConfusion.answer.abstain, 1);
+  assert.equal(report.metrics.targetKindConfusion.abstain.abstain, 9);
+});

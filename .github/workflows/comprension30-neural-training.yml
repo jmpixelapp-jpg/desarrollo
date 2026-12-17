@@ -261,9 +261,9 @@ jobs:
                 report.memoryRetrieval.trainingConfig?.calibrationUsedForCandidateAndThresholdSelection !== false ||
               report.memoryRetrieval.trainingConfig?.testUsedForSelection !== false ||
               JSON.stringify(report.memoryRetrieval.trainingConfig?.positiveClassWeightCandidates) !==
-                JSON.stringify([Math.min(16,Math.max(1,Math.sqrt(
+                JSON.stringify([Math.min(16,Math.max(1,Math.pow(
                   report.memoryRetrieval.trainingConfig.negativePairExamples /
-                  report.memoryRetrieval.trainingConfig.positivePairExamples)))]) ||
+                  report.memoryRetrieval.trainingConfig.positivePairExamples,0.25)))]) ||
               !Array.isArray(report.memoryRetrieval.positiveClassWeightCandidateDiagnostics) ||
               report.memoryRetrieval.positiveClassWeightCandidateDiagnostics.length !==
                 (memoryAdapterTrainingExecuted ? report.memoryRetrieval.trainingConfig?.positiveClassWeightCandidates?.length : 0) ||
@@ -325,9 +325,9 @@ jobs:
                 !candidate.calibration || !candidate.test ||
                 candidate.selectedByCalibration !== false ||
                 candidate.selectedByTrainDerivedWeight !==
-                  (Math.abs(candidate.positiveClassWeight-Math.min(16,Math.max(1,Math.sqrt(
+                  (Math.abs(candidate.positiveClassWeight-Math.min(16,Math.max(1,Math.pow(
                     report.memoryRetrieval.trainingConfig.negativePairExamples /
-                    report.memoryRetrieval.trainingConfig.positivePairExamples))))<1e-12)) ||
+                    report.memoryRetrieval.trainingConfig.positivePairExamples,0.25))))<1e-12)) ||
               report.memoryRetrieval.trainingConfig?.positivePairExamples < 1 ||
               report.memoryRetrieval.encoderUpdate?.bpttTokens !== 32 ||
               report.memoryRetrieval.trainingConfig?.negativePairExamples < 1 ||

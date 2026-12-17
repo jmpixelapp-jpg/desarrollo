@@ -275,6 +275,16 @@ test("query-wise memory ranking trains explicit no-answer groups and selects los
     candidate.calibrationThreshold>=0&&candidate.calibrationThreshold<=1));
   assert.equal(result.report.querywiseRanking.selectionSplit,"calibration-only");
   assert.equal(result.report.querywiseRanking.testUsedForSelection,false);
+  assert.equal(result.report.querywiseRanking.selectionObjective,
+    "one-standard-error-calibration-balanced-accuracy-prefers-simpler-encoder-v1");
+  const selection=result.report.querywiseRanking.selectionDiagnostics;
+  assert.ok(Number.isFinite(selection.bestCandidateStandardError));
+  assert.ok(selection.selectedCandidateWithinOneStandardError);
+  assert.ok(selection.eligibleCandidateCount>=1);
+  assert.ok(selection.selectedCandidateBalancedAccuracy+1e-12>=selection.oneStandardErrorLowerBound);
+  assert.equal(result.report.querywiseRanking.candidates.filter(candidate=>candidate.selectedByCalibration).length,1);
+  assert.equal(result.report.querywiseRanking.candidates.find(candidate=>candidate.selectedByCalibration).encoderStrategy,
+    result.report.selectedEncoderStrategy);
   assert.equal(result.report.calibrationThresholdFit,true);
   assert.equal(result.report.testMetricsUsedForSelection,false);
   assert.equal(result.report.calibration.queries,2);

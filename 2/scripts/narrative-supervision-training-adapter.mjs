@@ -74,7 +74,7 @@ export function adaptNarrativeSupervisionRecords(records) {
   }
   for (const [qIndex, q] of story.questions.entries()) {
    if (!object(q) || !questionIds.has(q.id) || typeof q.task !== "string" || !q.task.trim() ||
-       !["supported", "insufficient"].includes(q.answerability) ||
+       !["supported", "insufficient", "contradicted"].includes(q.answerability) ||
        !["explicit", "inferred", "insufficient"].includes(q.epistemicStatus) ||
        typeof q.question !== "string" || !q.question.trim() ||
        !Array.isArray(q.evidenceParagraphIds) || !Array.isArray(q.requiredEventIds) ||
@@ -91,12 +91,20 @@ export function adaptNarrativeSupervisionRecords(records) {
        (q.answer !== null || q.epistemicStatus !== "insufficient" || q.evidenceParagraphIds.length === 0)) {
     fail("insufficient question " + q.id + " must remain unanswered with uncertainty evidence.");
    }
+   if (q.answerability === "contradicted" &&
+       (q.answer !== null || q.epistemicStatus !== "inferred" || q.evidenceParagraphIds.length < 2)) {
+    fail("contradicted question " + q.id + " must remain unresolved and cite at least two evidence paragraphs.");
+   }
    if (q.evidenceParagraphIds.some(id => !paragraphs.has(id)) ||
        q.requiredEventIds.some(id => !eventIds.has(id))) {
     fail("question " + q.id + " refers to evidence outside its story.");
    }
    const evidence = q.evidenceParagraphIds.map(id => paragraphs.get(id)).join("\n");
-   const answer = q.answerability === "insufficient" ? "I do not know from the story." : q.answer;
+   const answer = q.answerability === "insufficient"
+    ? "I do not know from the story."
+    : q.answerability === "contradicted"
+     ? "The story contains conflicting evidence; I cannot resolve it."
+     : q.answer;
    const text = [
     "Narrative:", story.narrative, "Question:", q.question,
     "Evidence status:", q.epistemicStatus, "Evidence:", evidence, "Answer:", answer

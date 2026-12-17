@@ -80,16 +80,19 @@ function summarizeMotValidationFailure(error) {
     const raw = error.motFailureMetrics;
     const numericKeys = [
       "preparedDocuments", "admittedUniqueDocuments", "duplicateTrainingTextsRejected",
+      "duplicateTextsWithinSource", "duplicateTextsAgainstExistingTrain",
       "calibrationOrTestOverlapRejected", "minimumDocumentsPerLanguage"
     ];
     const summary = Object.fromEntries(numericKeys.map(key => [
       key, Number.isSafeInteger(raw[key]) && raw[key] >= 0 ? raw[key] : 0
     ]));
-    summary.admittedDocumentsByLanguage = raw.admittedDocumentsByLanguage &&
-      typeof raw.admittedDocumentsByLanguage === "object" && !Array.isArray(raw.admittedDocumentsByLanguage)
-      ? Object.fromEntries(Object.entries(raw.admittedDocumentsByLanguage).filter(([language, count]) =>
+    const sanitizeLanguageCounts = value => value &&
+      typeof value === "object" && !Array.isArray(value)
+      ? Object.fromEntries(Object.entries(value).filter(([language, count]) =>
           /^[a-z]{2,3}$/u.test(language) && Number.isSafeInteger(count) && count >= 0))
       : {};
+    summary.preparedDocumentsByLanguage = sanitizeLanguageCounts(raw.preparedDocumentsByLanguage);
+    summary.admittedDocumentsByLanguage = sanitizeLanguageCounts(raw.admittedDocumentsByLanguage);
     summary.underfilledLanguages = Array.isArray(raw.underfilledLanguages)
       ? raw.underfilledLanguages.filter(language => typeof language === "string" && /^[a-z]{2,3}$/u.test(language))
       : [];
@@ -577,6 +580,8 @@ const heldOutTextHashes = new Set(
 motDocuments = [];
 const motSeenHashes = new Set();
 let motDuplicateTrainingTextsRejected = 0;
+let motDuplicateTextsWithinSource = 0;
+let motDuplicateTextsAgainstExistingTrain = 0;
 let motCalibrationOrTestOverlapRejected = 0;
 for (const item of motRows) {
   if (item.datasetId !== "multilingual-open-text-mot" ||
@@ -598,8 +603,14 @@ for (const item of motRows) {
     motCalibrationOrTestOverlapRejected += 1;
     continue;
   }
-  if (motSeenHashes.has(textHash) || existingTrainingTextHashes.has(textHash)) {
+  if (motSeenHashes.has(textHash)) {
     motDuplicateTrainingTextsRejected += 1;
+    motDuplicateTextsWithinSource += 1;
+    continue;
+  }
+  if (existingTrainingTextHashes.has(textHash)) {
+    motDuplicateTrainingTextsRejected += 1;
+    motDuplicateTextsAgainstExistingTrain += 1;
     continue;
   }
   motSeenHashes.add(textHash);
@@ -609,6 +620,9 @@ const motTrainingLanguages = new Set(motDocuments.map(item => item.language));
 const motDocumentsByLanguage = Object.fromEntries(motReport.targetLanguages.map(language => [
   language, motDocuments.filter(item => item.language === language).length
 ]));
+const motPreparedDocumentsByLanguage = Object.fromEntries(motReport.targetLanguages.map(language => [
+  language, motRows.filter(item => item.language === language).length
+]));
 if (motTrainingLanguages.size !== 9 ||
     motReport.targetLanguages.some(language => !motTrainingLanguages.has(language)) ||
     motReport.targetLanguages.some(language => motDocumentsByLanguage[language] < 32)) {
@@ -616,9 +630,12 @@ if (motTrainingLanguages.size !== 9 ||
     preparedDocuments: motRows.length,
     admittedUniqueDocuments: motDocuments.length,
     duplicateTrainingTextsRejected: motDuplicateTrainingTextsRejected,
+    duplicateTextsWithinSource: motDuplicateTextsWithinSource,
+    duplicateTextsAgainstExistingTrain: motDuplicateTextsAgainstExistingTrain,
     calibrationOrTestOverlapRejected: motCalibrationOrTestOverlapRejected,
     minimumDocumentsPerLanguage: 32,
     targetLanguages: motReport.targetLanguages,
+    preparedDocumentsByLanguage: motPreparedDocumentsByLanguage,
     admittedDocumentsByLanguage: motDocumentsByLanguage
   });
 }
@@ -633,10 +650,12 @@ motMetadata = {
   languageCount: motTrainingLanguages.size,
   validArticleDocuments: motReport.totals.validArticleDocuments,
   duplicateTrainingTextsRejected: motDuplicateTrainingTextsRejected,
+  duplicateTextsWithinSource: motDuplicateTextsWithinSource,
+  duplicateTextsAgainstExistingTrain: motDuplicateTextsAgainstExistingTrain,
   calibrationOrTestOverlapRejected: motCalibrationOrTestOverlapRejected,
   assetSha256: motAssetSha256,
-  admittedDocumentsByLanguage: Object.fromEntries([...motTrainingLanguages].sort()
-    .map(language => [language, motDocuments.filter(item => item.language === language).length]))
+  preparedDocumentsByLanguage: motPreparedDocumentsByLanguage,
+  admittedDocumentsByLanguage: motDocumentsByLanguage
 };
 } catch (error) {
   motDocuments = [];

@@ -188,3 +188,59 @@ La ejecución pública `49950124451` completó la adquisición fijada de Wikisou
 Se corrigió `wikisource-native-training-intake.mjs` para normalizar la revisión esperada con el mismo validador de derechos usado por el preparador y comparar entonces la estructura completa. La prueba `wikisource-native-training-intake.test.mjs` ahora construye el registro de fixture con esa misma representación normalizada y mantiene las pruebas de rechazo de alteraciones.
 
 Commits: `9145321f8a3744a88f9a84da0a5d953c2a983cd3` (corrección) y `9359aef7f8aa6d69233102972109909d70f68983` (regresión). La ejecución `49950124451` fallida corresponde al código anterior y no se cuenta como entrenamiento. La corrección queda pendiente de CI y de repetir la adquisición/validación con el nuevo head; solo después se podrá comprobar consumo MLP/Transformer y métricas held-out.
+
+## Ejecución nativa multifuente completada — run 49953463261 (17-12-2026)
+
+Se descargó y revisó el artefacto publicado por [run 49953463261](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49953463261), ejecutado sobre el commit `bcafbcc58e266f96f458d150c196c5338ebd1d1e`. El job terminó en `success`; adquisición Tatoeba CC0, adquisición Wikisource fijada, conversión, entrenamiento, verificación y publicación de artefactos finalizaron correctamente.
+
+**Artefacto:** `data30-tatoeba-cc0-neural-2026-12-16`, 3.888.940 bytes, SHA-256 `257e3679e7ca4a6702fb321cf6e77f00c84000ed94089d1a66ea44358540ca3a`. Contiene tokenizer BPE, pesos MLP, pesos Transformer, candidato BPE seleccionado y el informe agregado. No contiene textos fuente privados.
+
+### Ingesta y cobertura
+
+- Feed agregado: 102.148 documentos y 14.094.657 puntos de código Unicode; presencia de las 30 lenguas base y los 97 tags exactos del catálogo.
+- Tatoeba CC0: 86.970 documentos preparados, 20 lenguas, versión `2026-12-16`.
+- IndicCorpV2 CC0: 13.607 documentos preparados en bn, hi, ta y ur.
+- Wikisource: 50 preparados, 49 admitidos en train-only, distribuidos en las 30 lenguas base; solo tags base, no variantes regionales. Un registro `unproofread-transcription` fue excluido. Los 49 registros admitidos conservan estado de calidad `not-recorded`; no se deben presentar como transcripciones revisadas.
+- Tokenizer: 3.125 documentos y 97 pares idioma/tag; no faltaron tags objetivo en el inventario del tokenizer.
+
+### Consumo real de los optimizadores BPE
+
+MLP y Transformer seleccionaron el mismo presupuesto de 48.000 muestras, con 1.600 por cada lengua base, 5.671 documentos de entrenamiento y tres épocas completadas. En **cada optimizador** el recibo registra:
+
+| Fuente | Muestras consumidas |
+|---|---:|
+| Tatoeba CC0 | 10.362 |
+| Wikisource | 2.634 |
+| IndicCorpV2 | 2.043 |
+| Total fuentes externas | 15.039 |
+| Corpus original del proyecto | 32.961 |
+| Total | 48.000 |
+
+La pérdida de entrenamiento por época fue MLP: 6,6368 → 5,9384 → 5,3977; Transformer: 6,6742 → 6,3773 → 6,3520. Los checkpoints por época se activaron y ambos recibos incluyen fingerprints distintos.
+
+### Evaluación held-out BPE
+
+El informe contiene evaluación sobre 4.562 muestras held-out propias, sin ejemplos externos; los 97 grupos de variante tienen 64 muestras cada uno. Resultados globales:
+
+| Métrica | BPE-MLP | BPE Transformer |
+|---|---:|---:|
+| Cross-entropy | 5,1151 | 6,2991 |
+| Perplejidad | 166,51 | 544,07 |
+| Exactitud de siguiente token | 6,23% | 4,23% |
+| Bits por byte | 3,6106 | 4,4464 |
+| Épocas | 3 | 3 |
+
+La selección de candidato usa calibración, no el test held-out. El BPE-MLP fue seleccionado como candidato experimental. El Transformer fue rechazado por su criterio de robustez: regresión en las 97 variantes frente al MLP durante calibración y peor pérdida en el peor decil (9,1936 frente a 7,8611). El MLP tampoco es apto para producción: la exactitud de siguiente token y la perplejidad muestran que la capacidad generativa sigue siendo muy limitada. Los checks de generación solo verifican que el decodificador emita tokens, no calidad lingüística ni comprensión.
+
+### Fuente opcional MOT: bloqueo aislado
+
+El diagnóstico del mismo run indica que MOT v1.11 fue omitido por el gate opcional: `unsafe-archive-or-layout`, etapa `article-validation`, asset `tha_voathai.tgz`. No se admitieron ni consumieron muestras MOT. El flujo continuó con las otras tres fuentes externas autorizadas. No se relaja la validación de archivos ni de artículos para forzar la admisión; hace falta aislar el layout real de ese asset y añadir una prueba de regresión antes de reintentar.
+
+### Alcance y decisión
+
+Esta ejecución demuestra consumo real de Tatoeba, IndicCorpV2 y Wikisource por ambos optimizadores BPE y la existencia de checkpoints/artefactos. No demuestra comprensión semántica, traducción, razonamiento, calidad de generación útil ni dominio homogéneo de 30 lenguas/97 variantes. La presencia agregada de 30/30 y 97/97 no equivale a que cada fuente externa cubra todo el catálogo. `humanGold=false`, `comprehensionProven=false` y `productionEligible=false` se mantienen.
+
+**Pendientes técnicos prioritarios:** ampliar fuentes externas con cobertura efectiva para las lenguas que no reciben Tatoeba/IndicCorp; aumentar diversidad y profundidad de Wikisource sin degradar los gates de derechos/calidad; corregir y probar el parser/layout MOT; y mejorar arquitectura, contexto y entrenamiento iterativo usando evaluación held-out como criterio de avance, no solo pérdida de entrenamiento.
+
+El artefacto caduca el 16-01-2027. Debe descargarse y preservarse si se necesita retención a largo plazo; no se incorporan pesos ni corpus privado al repositorio.
+

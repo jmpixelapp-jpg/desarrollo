@@ -203,16 +203,16 @@ const contextSamplingExperimentEligible=continuityExamplesWithPrior>0;
 // Run 4210 isolates a minimal event encoder update (0.05): run 4209 set its
 // recurrent scale to zero, freezing the shared encoder for that task. Keep every
 // other parameter, seed, split and evidence window fixed; acceptance decides.
-// Run 4645 showed that longer shared-encoder training improves aggregate
-// calibration but leaves reference/coherence weak. Test whether reducing only
-// those two heads' BPTT contribution to the shared encoder mitigates gradient
-// interference. Keep their classifier heads fully trainable; preserve event and
-// causal scales, architecture, seed, split, token budget and 1-vs-3 epoch design.
-// Compare only on calibration; the untouched test remains reserved for one
-// post-selection evaluation.
+// Run 4646's recurrent-gradient ablation reduced aggregate calibration F2
+// (0.4217 -> 0.3942) and did not improve reference F2. Revert those BPTT scales.
+// The next controlled experiment targets false-positive pressure: lower only
+// the positive-class loss exponents for the four heads that miss global precision
+// lift (event/reference/temporal/causal). Keep architecture, BPTT scales, seed,
+// split, token budget and the 1-vs-3 epoch budget fixed. Select on calibration;
+// reserve the untouched test for one post-selection evaluation.
 const classLossWeightExponentByTask=Object.freeze({
-  character:0.35,memory:0.5,event:0.35,dialogue:0.5,
-  reference:0.35,temporal:0.35,causal:0.7,coherence:0.7
+  character:0.35,memory:0.5,event:0.2,dialogue:0.5,
+  reference:0.2,temporal:0.2,causal:0.5,coherence:0.7
 });
 // Run 4636 found no measurable calibration benefit from changing the context
 // sampler. Use a single-profile control so the compute budget can fund four
@@ -235,7 +235,7 @@ const configs=candidateContextSamplingProfiles.flatMap(profile=>candidateEpochs.
   tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs,learningRate:0.025,
   seed:3012026,gradientClipNorm:1000,classLossWeightExponent:0.5,
   classLossWeightExponentByTask,
-  recurrentGradientScaleByTask:{event:0.05,causal:0.2,reference:0.5,coherence:0.5},
+  recurrentGradientScaleByTask:{event:0.05,causal:0.2},
   priorContextSamplingStrategy:profile.priorContextSamplingStrategy
 })));
 const candidates=[];let selected;

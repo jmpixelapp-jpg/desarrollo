@@ -591,7 +591,7 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
   trainingPairExamples:memorySelectedPairExamples,
   sourceTrainingPairExamples:memoryTrainingPairExamples,
   trainingSampling:Object.freeze({
-    strategy:"round-robin-exact-language-variant;75-answerable-74-unanswerable;two-pairs-per-query;train-only-v2",
+    strategy:"round-robin-exact-language-variant;all-eligible-train-queries;two-pairs-per-query;train-only-v3",
     sourceTrainingQueries:memoryTrainRecords.length,
     selectedTrainingQueries:selectedMemoryTrainingRecords.length,
     selectedAnswerableQueries:sampledAnswerableRecords.length,

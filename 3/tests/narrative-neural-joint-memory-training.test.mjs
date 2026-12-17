@@ -315,7 +315,8 @@ test("memory abstention calibration prefers balanced accuracy over maximum no-an
   const threshold=selectNarrativeNeuralMemoryThreshold(rows,0.5);
   const answerableRecall=rows.filter(row=>row.answer&&row.probability>=threshold).length/4;
   const noAnswerRecall=rows.filter(row=>!row.answer&&row.probability<threshold).length/4;
-  assert.equal(threshold,0.75);
+  assert.equal(threshold,0.5,
+    "the neutral threshold wins the balanced-accuracy tie over the higher no-answer-recall threshold");
   assert.equal(answerableRecall,1);
   assert.equal(noAnswerRecall,0.75);
   assert.equal((answerableRecall+noAnswerRecall)/2,0.875);

@@ -49,6 +49,32 @@ const holdout=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
   example("test-"+task+"-b",task,"class-b","test","holdout-work-b")
 ]);
 
+test("uses 64-bit work identities to avoid legacy 32-bit partition collisions",()=>{
+  const legacyHash=value=>{
+    let hash=2166136261;
+    for(let index=0;index<value.length;index+=1){
+      hash^=value.charCodeAt(index);
+      hash=Math.imul(hash,16777619);
+    }
+    return hash>>>0;
+  };
+  const first="rbrRilp71e6g";
+  const second="UWFj4jMCSxaO";
+  assert.equal(legacyHash(first),legacyHash(second),"fixture must collide under the former 32-bit work hash");
+  const collisionTrain=train.map((item,index)=>index===0
+    ? {...item,provenance:{...item.provenance,workId:first}}
+    : index===1
+      ? {...item,provenance:{...item.provenance,workId:second}}
+      : item);
+  const model=NarrativeNeuralSequenceEngine.train(collisionTrain,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:90216
+  });
+  const hashes=model.exportArtifact().trainingWorkHashes;
+  assert.equal(hashes.length,16,"distinct source works must remain distinct despite a legacy collision");
+  assert.ok(hashes.every(value=>/^[0-9a-f]{16}$/u.test(value)));
+  assert.equal(new Set(hashes).size,16);
+});
+
 test("undoes weighted-cross-entropy class-prior bias at inference", () => {
   const probabilities=correctClassWeightedProbabilities(
     ["signal-absent","signal-present"],[0,0],"memory",

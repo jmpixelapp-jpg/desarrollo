@@ -285,7 +285,7 @@ test("project-original weak retrieval updates the recurrent encoder only with ex
   assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
 });
 
-test("memory abstention calibration preserves answerable evidence while maximizing no-answer recall",()=>{
+test("memory abstention calibration maximizes balanced accuracy while preserving answerable evidence",()=>{
   const rows=[
     {probability:0.2,answer:true},
     {probability:0.3,answer:true},
@@ -299,6 +299,26 @@ test("memory abstention calibration preserves answerable evidence while maximizi
   assert.ok(answerableRecall>=0.5);
   assert.equal(noAnswerRecall,1);
   assert.throws(()=>selectNarrativeNeuralMemoryThreshold(rows,1.01),/recall mínimo de evidencia/u);
+});
+
+test("memory abstention calibration prefers balanced accuracy over maximum no-answer recall",()=>{
+  const rows=[
+    {probability:0.95,answer:true},
+    {probability:0.9,answer:true},
+    {probability:0.8,answer:true},
+    {probability:0.75,answer:true},
+    {probability:0.85,answer:false},
+    {probability:0.2,answer:false},
+    {probability:0.1,answer:false},
+    {probability:0.05,answer:false}
+  ];
+  const threshold=selectNarrativeNeuralMemoryThreshold(rows,0.5);
+  const answerableRecall=rows.filter(row=>row.answer&&row.probability>=threshold).length/4;
+  const noAnswerRecall=rows.filter(row=>!row.answer&&row.probability<threshold).length/4;
+  assert.equal(threshold,0.75);
+  assert.equal(answerableRecall,1);
+  assert.equal(noAnswerRecall,0.75);
+  assert.equal((answerableRecall+noAnswerRecall)/2,0.875);
 });
 
 test("memory abstention falls back to maximum evidence recall when the requested floor is infeasible",()=>{

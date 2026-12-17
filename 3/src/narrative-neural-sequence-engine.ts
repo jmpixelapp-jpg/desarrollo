@@ -8,7 +8,7 @@ import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrativ
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.10.0" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.11.0" as const;
 // A high initial retention prior keeps long-range BPTT gradients measurable while the input-conditioned gate learns token-specific updates.
 export const NARRATIVE_NEURAL_RECURRENT_CARRY_RATE = 0.85 as const;
 export const NARRATIVE_NEURAL_RECURRENT_GATE_LEARNING_RATE_SCALE = 3 as const;
@@ -145,7 +145,7 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   return bestEligibleThreshold ?? bestThreshold;
 }
 
-export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-input-gated-elman-rnn-bptt-multitask-max-state-pooling-v6" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-input-gated-elman-rnn-bptt-multitask-max-state-pooling-channel-separated-features-v7" as const;
 export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([
   "character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"
 ]);
@@ -440,17 +440,36 @@ export function sampleNarrativeSequenceTokens(text: string, maxTokens: number, l
   return Object.freeze(tokenize(text, maxTokens, locale));
 }
 function tokenVector(token: string, size: number, seed: number): number[] {
-  const result = new Array<number>(size).fill(0);
-  const add = (feature: string, weight: number) => {
-    const h = hash(seed.toString(36) + ":" + feature);
-    const i = h % size;
-    result[i] = result[i]! + ((h & 1) === 0 ? weight : -weight);
+  // Keep lexical identity and subword morphology in disjoint hash channels.
+  // Shared buckets let numerous character n-grams cancel or dilute the one
+  // exact-token feature; independent normalization preserves a stable 80/20
+  // lexical/subword contribution without increasing the model's input width.
+  const wordSize = Math.max(1, Math.floor(size * 2 / 3));
+  const subwordSize = size - wordSize;
+  const word = new Array<number>(wordSize).fill(0);
+  const subword = new Array<number>(subwordSize).fill(0);
+  const add = (target: number[], prefix: string, feature: string, weight: number) => {
+    const h = hash(seed.toString(36) + ":" + prefix + feature);
+    const index = h % target.length;
+    target[index] = target[index]! + ((h & 1) === 0 ? weight : -weight);
   };
-  add("w:" + token, 1);
-  const chars = Array.from("^" + token + "$");
-  for (let n = 2; n <= 3; n += 1) for (let i = 0; i + n <= chars.length; i += 1) add("c:" + chars.slice(i, i+n).join(""), 0.3);
-  const norm = Math.sqrt(result.reduce((sum,x)=>sum+x*x,0)) || 1;
-  return result.map(x=>x/norm);
+  add(word, "w:", token, 1);
+  if (subwordSize > 0) {
+    const chars = Array.from("^" + token + "$");
+    for (let n = 2; n <= 3; n += 1) {
+      for (let i = 0; i + n <= chars.length; i += 1) {
+        add(subword, "c:", chars.slice(i, i + n).join(""), 0.3);
+      }
+    }
+  }
+  const normalize = (values: number[], scale: number): number[] => {
+    const norm = Math.sqrt(values.reduce((sum, value) => sum + value * value, 0));
+    return values.map(value => norm > 0 ? value / norm * scale : 0);
+  };
+  return [
+    ...normalize(word, Math.sqrt(0.8)),
+    ...normalize(subword, Math.sqrt(0.2))
+  ];
 }
 function softmax(logits: readonly number[]): number[] {
   const max = Math.max(...logits);

@@ -235,15 +235,15 @@ const candidateContextSamplingProfiles=[
 // Match the declared one-vs-three-epoch calibration ablation; test remains reserved for the selected candidate.
 const candidateEpochs=[1,3];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
-// Run 4722 restored the recent-tail-v1 reference exactly (579 acceptance
-// failures, matching run 4720). The remaining broad false-positive pattern is
-// consistent with severe feature-hash collisions in a 24-dimensional token
-// vector. Test one capacity/context tradeoff: widen token vectors to 32 while
-// letting the unchanged operation budget reduce the window from 79 to 66.
-// Keep hidden size, optimizer, task weights, epochs, seed, sampler and splits fixed.
+// Run 4723 tested 32-dimensional shared word/ngram hashing with a 66-token
+// window. Calibration macro positive F2 fell from 0.4401 to 0.3863, so reject
+// that representation despite its diagnostic test-gate failure count falling.
+// Next isolate the feature channels at the baseline 24 dimensions and 79-token
+// window: lexical identity receives 80% of vector energy; character n-grams
+// receive 20% in a disjoint subspace. Keep every training and split control fixed.
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   trainingExamples:trainingForModel.length,
-  tokenSize:32,
+  tokenSize:24,
   hiddenSize:16,
   candidateEpochs,
   maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
@@ -251,7 +251,7 @@ const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   minimumMaxTokens:32
 });
 const configs=candidateContextSamplingProfiles.flatMap(profile=>candidateEpochs.map(epochs=>({
-  tokenSize:32,hiddenSize:16,maxTokens:safeMaxTokens,epochs,learningRate:0.025,
+  tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs,learningRate:0.025,
   seed:3012026,gradientClipNorm:1000,classLossWeightExponent:0.5,
   classLossWeightExponentByTask,
   recurrentGradientScaleByTask:{event:0.1,causal:0.3},

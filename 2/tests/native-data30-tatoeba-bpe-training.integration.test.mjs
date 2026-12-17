@@ -59,7 +59,15 @@ test("native DATA-30 BPE trainer consumes a prepared Tatoeba feed in both optimi
     assert.equal(report.additionalSources[0].baseLanguageTagsOnly, true);
     assert.ok(report.optimizerConsumption.mlp.samplesBySource["tatoeba-cc0"] > 0);
     assert.ok(report.optimizerConsumption.transformer.samplesBySource["tatoeba-cc0"] > 0);
+    assert.equal(report.ownedCorpus.supplementalOriginalWriting.preparedDocuments, 1136);
+    assert.ok(report.ownedCorpus.supplementalOriginalWriting.trainingDocuments >= 1000);
     for (const optimizer of ["mlp", "transformer"]) {
+      const supplementSamples = Object.entries(report.optimizerConsumption[optimizer].samplesBySource)
+        .filter(([sourceId]) => sourceId.startsWith("AREA2-DATA") &&
+          sourceId !== "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS")
+        .reduce((sum, [, count]) => sum + count, 0);
+      assert.ok(supplementSamples > 0,
+        optimizer + " must consume project-owned supplement samples in the real optimizer");
       assert.equal(report.optimizerConsumption[optimizer].coverage.baseLanguagesConsumed, 30);
       assert.equal(report.optimizerConsumption[optimizer].coverage.targetLocalesConsumed, 97);
       assert.equal(Object.keys(report.optimizerConsumption[optimizer].samplesByLocale).length, 97);

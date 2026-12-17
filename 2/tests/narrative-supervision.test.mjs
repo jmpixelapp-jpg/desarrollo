@@ -189,6 +189,7 @@ test("builds full-context training examples and excludes calibration and test re
 
 test("maps insufficient and contradictory narrative decisions to distinct supervised targets", () => {
   const insufficient = structuredClone(base);
+  insufficient.split = "train";
   insufficient.questions[0] = { ...insufficient.questions[0], id: "q-abstain",
     task: "insufficient-information", answerability: "insufficient", expectedAnswer: null, evidence: [] };
   const abstainFeed = createNarrativeSupervisionTrainingFeed([insufficient]);
@@ -289,7 +290,7 @@ test("held-out evaluator rejects non-test records, missing predictions and dupli
   assert.throws(() => evaluateNarrativeSupervisionPredictions([notTest], []), /partición test/u);
   const heldOut = structuredClone(base);
   heldOut.split = "test";
-  assert.throws(() => evaluateNarrativeSupervisionPredictions([heldOut], []), /una predicción por pregunta/u);
+  assert.throws(() => evaluateNarrativeSupervisionPredictions([heldOut], []), /predictions debe ser una lista dentro del presupuesto/u);
   const prediction = { storyId: heldOut.storyId, questionId: heldOut.questions[0].id,
     targetKind: "answer", text: heldOut.questions[0].expectedAnswer, citations: [] };
   assert.throws(() => evaluateNarrativeSupervisionPredictions([heldOut], [prediction, prediction]), /exactamente una predicción/u);

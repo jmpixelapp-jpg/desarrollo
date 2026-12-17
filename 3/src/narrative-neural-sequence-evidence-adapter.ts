@@ -70,8 +70,9 @@ export function classifyNarrativeEvidenceWithSequenceEngine(input:{
 }
 
 export interface NarrativeNeuralDocumentPredictionReport {
-  readonly version: "0.2.0";
+  readonly version: "0.3.0";
   readonly projectId: string;
+  readonly continuityId: string;
   readonly documentId: string;
   readonly revision: number;
   readonly language: string;
@@ -92,6 +93,7 @@ export interface NarrativeNeuralDocumentPredictionReport {
 export function classifyNarrativeDocumentWithSequenceEngine(input: {
   readonly snapshot: DocumentSnapshot;
   readonly variant: string;
+  readonly continuityId: string;
   readonly engine: NarrativeNeuralSequenceEngine;
   readonly previousState?: NarrativeNeuralSequenceMemoryState;
   readonly threshold?: number;
@@ -110,17 +112,21 @@ export function classifyNarrativeDocumentWithSequenceEngine(input: {
   if (typeof input.variant !== "string" || !input.variant.trim() || input.variant !== input.variant.trim()) {
     throw new TypeError("La variante BCP-47 exacta es obligatoria; no se infiere.");
   }
+  if (typeof input.continuityId !== "string" || !input.continuityId.trim() || input.continuityId !== input.continuityId.trim()) {
+    throw new TypeError("La identidad de continuidad narrativa es obligatoria y debe ser canónica.");
+  }
   const threshold = input.threshold ?? 0.55;
   if (!Number.isFinite(threshold) || threshold < 0 || threshold > 1) {
     throw new RangeError("Umbral fuera de rango.");
   }
   const batch = input.engine.predictAllForDocument(
-    snapshot.text, snapshot.language, input.variant, threshold, input.previousState
+    snapshot.text, snapshot.language, input.variant, threshold, input.previousState, input.continuityId
   );
   const predictions = batch.predictions;
   return Object.freeze({
-    version: "0.2.0",
+    version: "0.3.0",
     projectId: snapshot.projectId,
+    continuityId: input.continuityId,
     documentId: snapshot.documentId,
     revision: snapshot.revision,
     language: snapshot.language,
@@ -132,7 +138,7 @@ export function classifyNarrativeDocumentWithSequenceEngine(input: {
     productionEligible: false as const,
     limitations: Object.freeze([
       "La inferencia clasifica el documento completo; no sustituye los extractores de entidades, eventos ni spans.",
-      "Las ocho cabezas comparten una única pasada recurrente y el estado puede continuar entre capítulos.",
+      "Las ocho cabezas comparten una única pasada recurrente; la identidad explícita impide mezclar estados entre historias.",
       "La variante debe declararse explícitamente y la falta de entrenamiento exacto produce abstención.",
       "Las salidas son candidatas experimentales; no modifican canon, identidad, cronología ni texto original."
     ])

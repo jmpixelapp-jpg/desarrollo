@@ -11,7 +11,7 @@ Este directorio introduce historias completas con preguntas y respuestas estruct
 - Calidad: controlada por construcción y validación de referencias; no es anotación humana gold.
 - Entrenamiento: las preguntas de la partición train se serializan como ejemplos autoregresivos y se incorporan al feed de entrenamiento de los dos optimizadores del motor DATA-30. No modifican el inventario del corpus original.
 - Calibración y test: sus historias se excluyen del adaptador de entrenamiento. El piloto todavía no constituye un benchmark gold humano ni una evaluación de comprensión narrativa.
-- Evidencia: el informe privado de entrenamiento registra el número de ejemplos y los contadores de muestras realmente consumidas por cada optimizador, separados del corpus original y de las fuentes externas.
+- Evidencia: el adaptador valida IDs únicos de historias, párrafos, eventos y preguntas; cronología contigua; evidencia de párrafos por evento; y referencias internas por pregunta antes de emitir ejemplos. Cada ejemplo conserva un hash de la historia de origen. El informe privado registra los ejemplos y las muestras realmente consumidas por cada optimizador, separados del corpus original y de las fuentes externas.
 
 ## Esquema
 

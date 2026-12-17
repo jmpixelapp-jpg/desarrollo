@@ -423,7 +423,7 @@ const memorySelectedPositiveClassWeight=memorySelectedPositivePairExamples>0
 const memorySelectedPositiveClassWeightCandidates=[memorySelectedPositiveClassWeight];
 const memoryTrainingConfig=Object.freeze({
   epochs:memoryTrainingEpochs,retrievalLearningRate:0.005,encoderLearningRate:0.0003,gradientClipNorm:5,
-  rankingEpochs:8,rankingLearningRate:0.002,unanswerableQueryWeightCandidates:[1,2,4,8],
+  rankingEpochs:8,rankingLearningRate:0.002,unanswerableQueryWeightCandidates:[0.25,0.5,1,2],
   bpttTokens:memoryTrainingBpttTokens,seed:301214,
   positivePairExamples:memorySelectedPositivePairExamples,
   negativePairExamples:memorySelectedNegativePairExamples,

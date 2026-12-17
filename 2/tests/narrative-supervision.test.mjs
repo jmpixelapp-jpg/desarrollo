@@ -189,6 +189,7 @@ test("builds full-context training examples and excludes calibration and test re
 
 test("maps insufficient and contradictory narrative decisions to distinct supervised targets", () => {
   const insufficient = structuredClone(base);
+  insufficient.split = "train";
   insufficient.questions[0] = { ...insufficient.questions[0], id: "q-abstain",
     task: "insufficient-information", answerability: "insufficient", expectedAnswer: null, evidence: [] };
   const abstainFeed = createNarrativeSupervisionTrainingFeed([insufficient]);
@@ -197,6 +198,7 @@ test("maps insufficient and contradictory narrative decisions to distinct superv
   });
 
   const contradictory = structuredClone(base);
+  contradictory.split = "train";
   contradictory.questions[0] = { ...contradictory.questions[0], id: "q-contradiction",
     answerability: "contradictory",
     expectedAnswer: "La narración ofrece dos ubicaciones incompatibles." };

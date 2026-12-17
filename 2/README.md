@@ -344,3 +344,10 @@ El manifiesto `benchmark.json` debe declarar:
 - `records` con `id, storyId, sourceWorkId, language, variant, task, storyText, question, goldAnswers, goldEvidenceIds, goldStatus: "adjudicated", partition: "held-out"`.
 
 El puente rechaza obras declaradas en entrenamiento, etiquetas no adjudicadas y prompts que exceden la ventana de contexto. No trunca silenciosamente una historia: si no cabe, el registro se rechaza para evitar aparentar comprensión de contexto que el modelo no recibió. El modelo actual es un generador causal de texto; esta inferencia no constituye por sí sola una arquitectura de QA ni prueba comprensión. Las respuestas generadas no incluyen spans de evidencia (`predictedEvidenceIds: []`); por tanto no se reportan métricas de evidencia cuando no hay spans gold.
+
+
+### Ventana de contexto narrativa del Transformer
+
+El modelo MLP de referencia conserva `DATA30_CONTEXT_LENGTH` (por defecto 4, máximo 8). El Transformer narrativo tiene ahora una ventana independiente: `DATA30_TRANSFORMER_CONTEXT_LENGTH` (por defecto 128 tokens, rango 2–512). Así se evita que la ventana minúscula del MLP limite la entrada de historias al Transformer. La longitud efectiva queda incorporada a la configuración y a la huella del entrenamiento/checkpoint; cambiarla exige un entrenamiento compatible y un checkpoint nuevo, no se amplían embeddings posicionales de un modelo ya entrenado.
+
+La ventana de 128 tokens es un primer aumento de contexto, no una promesa de que cualquier relato completo quepa. El ejecutor de inferencia sigue rechazando historias cuyo prompt exceda la ventana efectiva. Antes de evaluar comprensión, debe verificarse el tamaño real de los relatos y reportarse la proporción de historias admitidas/rechazadas por idioma y variante.

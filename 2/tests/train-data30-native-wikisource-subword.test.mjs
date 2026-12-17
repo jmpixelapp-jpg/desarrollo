@@ -29,11 +29,23 @@ test("native training profile resolves conservative defaults and a stable finger
   assert.deepEqual(first.tokenizer, {
     maxVocabulary: 768, maxMergeOperations: 128, minPairFrequency: 2
   });
+  assert.deepEqual(first.dataSelection, {
+    tokenizerDocumentsPerLanguage: 48, subwordTrainingDocumentCapPerLanguage: 0
+  });
   assert.deepEqual(first.optimizer, {
     mlpSeed: 30121511, transformerSeed: 30121512, balanceSourceFamilies: true
   });
   assert.match(first.profileFingerprint, /^[a-f0-9]{64}$/u);
   assert.equal(first.profileFingerprint, second.profileFingerprint);
+});
+
+test("native training profile fingerprints tokenizer document-selection budgets", () => {
+  const baseline = resolveData30NativeTrainingConfig({});
+  const candidate = resolveData30NativeTrainingConfig({
+    DATA30_NATIVE_TOKENIZER_DOCUMENTS_PER_LANGUAGE: "64"
+  });
+  assert.equal(candidate.dataSelection.tokenizerDocumentsPerLanguage, 64);
+  assert.notEqual(baseline.profileFingerprint, candidate.profileFingerprint);
 });
 
 test("native training profile fingerprint changes when tokenizer settings change", () => {
@@ -90,18 +102,23 @@ test("native training profile validates all numeric settings and experiment iden
   assert.throws(() => resolveData30NativeTrainingConfig({}, { model: { untrackedSetting: 1 } }), /sin huella de configuración/u);
   assert.throws(() => resolveData30NativeTrainingConfig({}, { tokenizer: { untrackedSetting: 1 } }), /sin huella de configuración/u);
   assert.throws(() => resolveData30NativeTrainingConfig({}, { optimizerSeed: 9 }), /sin huella de configuración/u);
+  assert.throws(() => resolveData30NativeTrainingConfig({}, { dataSelection: { untrackedSetting: 5 } }), /sin huella de configuración/u);
 });
 
 test("native training profile supports validated API overrides used by deterministic integration tests", () => {
   const config = resolveData30NativeTrainingConfig({}, {
     model: { maxSamples: 120, epochs: 1, perLanguageSampleLimit: 4 },
     tokenizer: { maxVocabulary: 512, maxMergeOperations: 64, minPairFrequency: 3 },
+    dataSelection: { tokenizerDocumentsPerLanguage: 80 },
     mlpLearningRate: 0.01
   });
   assert.equal(config.model.maxSamples, 120);
   assert.equal(config.model.epochs, 1);
   assert.equal(config.model.perLanguageSampleLimit, 4);
-  assert.deepEqual(config.tokenizer, { maxVocabulary: 512, maxMergeOperations: 64, minPairFrequency: 3 });
+  assert.deepEqual(config.tokenizer, { maxVocabulary: 512, maxMergeOperations: 64, minPairFrequency: 2 });
+  assert.deepEqual(config.dataSelection, {
+    tokenizerDocumentsPerLanguage: 80, subwordTrainingDocumentCapPerLanguage: 0
+  });
   assert.equal(config.mlpLearningRate, 0.01);
 });
 

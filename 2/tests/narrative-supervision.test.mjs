@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { NARRATIVE_SUPERVISION_CONTRACT_VERSION, validateNarrativeSupervisionRecord } from "../dist/index.js";
+import { NARRATIVE_SUPERVISION_CONTRACT_VERSION, validateNarrativeSupervisionRecord, validateNarrativeSupervisionDataset } from "../dist/index.js";
 
 const firstText = "Mara escondió la llave bajo el puente antes del amanecer.";
 const secondText = "Cuando volvió la tormenta, Leo encontró la llave donde Mara la había dejado.";
@@ -81,4 +81,29 @@ test("rejects repeated evidence spans and inconsistent abstention task labels", 
   const mislabeled = structuredClone(base);
   mislabeled.questions[0] = { ...mislabeled.questions[0], task: "insufficient-information" };
   assert.throws(() => validateNarrativeSupervisionRecord(mislabeled), /debe usar answerability insufficient/u);
+});
+
+test("audits story, document and normalized text isolation across dataset splits", () => {
+  const training = structuredClone(base);
+  training.storyId = "training-story";
+  training.split = "train";
+  training.documents[0].documentId = "train-chapter-1";
+  training.documents[1].documentId = "train-chapter-2";
+  const evaluation = structuredClone(base);
+  evaluation.storyId = "heldout-story";
+  evaluation.documents[0].documentId = "heldout-chapter-1";
+  evaluation.documents[1].documentId = "heldout-chapter-2";
+  const audit = validateNarrativeSupervisionDataset([training, evaluation]);
+  assert.equal(audit.recordCount, 2);
+  assert.equal(audit.recordsBySplit.train, 1);
+  assert.equal(audit.recordsBySplit.test, 1);
+  assert.equal(audit.documentCount, 4);
+
+  const leakedStory = structuredClone(evaluation);
+  leakedStory.storyId = "training-story";
+  assert.throws(() => validateNarrativeSupervisionDataset([training, leakedStory]), /reutiliza una historia/u);
+
+  const leakedText = structuredClone(evaluation);
+  leakedText.documents[0].text = training.documents[0].text;
+  assert.throws(() => validateNarrativeSupervisionDataset([training, leakedText]), /texto documental duplicado/u);
 });

@@ -26,7 +26,7 @@ La validación comprueba estructura, integridad de offsets, pertenencia document
 
 ## Integración y límites
 
-Este contrato produce ejemplos de supervisión/evaluación para DATA-30. No entrena por sí mismo el modelo, no resuelve pronombres, no calcula causalidad y no demuestra comprensión. Los consumidores neuronales deben filtrar explícitamente la partición, consumir solo registros revisados y conservar la procedencia. Las historias de test deben permanecer fuera de los datos de entrenamiento y de cualquier ajuste de parámetros.
+El validador de dataset también impide reutilizar IDs de historia/documento y texto documental normalizado entre registros, detectando fugas entre train, calibration y test. Devuelve recuentos por partición sin promoverlos a métricas de comprensión. Este contrato produce ejemplos de supervisión/evaluación para DATA-30. No entrena por sí mismo el modelo, no resuelve pronombres, no calcula causalidad y no demuestra comprensión. Los consumidores neuronales deben filtrar explícitamente la partición, consumir solo registros revisados y conservar la procedencia. Las historias de test deben permanecer fuera de los datos de entrenamiento y de cualquier ajuste de parámetros.
 
 ## Pruebas
 

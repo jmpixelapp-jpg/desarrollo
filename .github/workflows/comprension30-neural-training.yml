@@ -362,6 +362,7 @@ jobs:
               report.memoryRetrieval.trainingConfig?.positiveWeightingScope !== "selected-train-split-pair-labels-only" ||
               report.memoryRetrieval.trainingConfig?.positiveClassWeightSelection !==
                 "single-train-derived-class-balance-heuristic-no-calibration-sweep-v1" ||
+              // Validate counts against the actual train-only sampler receipt; never freeze a corpus-size snapshot here.
               !Number.isSafeInteger(report.memoryRetrieval.trainingConfig?.selectedTrainingQueries) ||
               report.memoryRetrieval.trainingConfig.selectedTrainingQueries !== report.memoryRetrieval.trainingSampling?.selectedTrainingQueries ||
               report.memoryRetrieval.trainingConfig?.selectedTrainingPairs !== report.memoryRetrieval.trainingSampling?.selectedTrainingPairs ||

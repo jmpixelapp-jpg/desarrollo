@@ -136,3 +136,15 @@ La selección del alfabeto BPE ya no agrupa todos los sistemas no CJK en una ún
 Se añadió una prueba de estrés con un corpus latino muy largo y nueve escrituras de menor recurso; exige que cada escritura activa obtenga tokens directos y que el recuento del recibo coincida con el vocabulario seleccionado. La estrategia queda identificada como `per-language-normalized-bpe-pairs-with-active-script-stratified-character-budget-v4`. El relleno de cuotas se mantiene lineal respecto al presupuesto del alfabeto.
 
 Este cambio mejora la cobertura de caracteres directos y reduce dependencia del fallback UTF-8 para escrituras representadas en el entrenamiento del tokenizer. No crea datos ausentes, no demuestra comprensión y no sustituye la evaluación de calidad por idioma/variante.
+
+
+## Diagnóstico cuantitativo de byte fallback por idioma y variante (17-12-2026)
+
+El entrenamiento nativo ahora emite `tokenizerEncodingCoverage` a partir de los mismos IDs BPE ya codificados que consume el optimizador. El recibo agregado incluye:
+
+- total de documentos, tokens y bytes UTF-8;
+- cantidad de tokens de respaldo `b:xx` y bytes representados por ese respaldo;
+- tasa de fallback sobre tokens y tasa de fallback sobre bytes;
+- los mismos contadores agrupados por idioma base y por tag exacto de variante.
+
+La medición reutiliza el cache codificado y valida su huella, metadatos, longitudes UTF-8 y reconstrucción exacta antes de calcular. No publica texto fuente ni IDs de documentos. Esto permite comparar la política de tokenización entre ejecuciones y detectar si una mejora media oculta regresiones en idiomas o variantes concretos. Los contadores son diagnóstico de representación, no una métrica de comprensión o calidad lingüística.

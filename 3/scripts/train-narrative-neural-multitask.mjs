@@ -254,7 +254,7 @@ const memoryTrainingConfig=Object.freeze({
   epochs:8,retrievalLearningRate:0.005,encoderLearningRate:0.0003,gradientClipNorm:5,bpttTokens:256,seed:301214,
   labelSource:"project-original-weak-lexical-anchor",
   queryUnit:"ordered-paragraph-or-dialogue-turn",
-  thresholdCalibration:"query-level-balanced-accuracy; positive-recall then positive-F2 tie-break",
+  thresholdCalibration:"query-level-max-positive-recall-subject-to-minimum-specificity; specificity then positive-F2 tie-break (minimum-specificity=0.75)",
   candidatePolicy:"positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant",
   trainingSplitOnly:true,
   calibrationUsedOnlyForThreshold:true,testUsedForGradientUpdates:false

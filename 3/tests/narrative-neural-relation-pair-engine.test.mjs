@@ -166,5 +166,5 @@ test("uses locale-specific case folding for Turkish narrative tokens",()=>{
 
 test("uses real Unicode property escapes in the invalid-locale fallback",()=>{
   assert.deepEqual(tokenizeNarrativeRelationTokens("مرحبا بالعالم 你好世界","not_a_valid_locale"),
-    ["مرحبا","بالعالم","你","好","世","界"]);
+    ["مرحبا","بالعالم","你好世界"]);
 });

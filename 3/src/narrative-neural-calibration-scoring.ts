@@ -22,8 +22,8 @@ export interface NarrativeNeuralCalibrationMetrics {
     readonly balancedAccuracy: number;
     readonly byLabel: Readonly<Record<string, {
       readonly support: number;
-      readonly precision: number;
-      readonly recall: number;
+      readonly predicted: number;
+      readonly truePositive: number;
     }>>;
   }>>;
 }
@@ -128,21 +128,28 @@ export function scoreNarrativeNeuralCalibration(
       const negative = byLabel?.["signal-absent"];
       const positiveSupport = positive?.support ?? 0;
       const negativeSupport = negative?.support ?? 0;
+      const positivePredicted = positive?.predicted ?? 0;
+      const negativePredicted = negative?.predicted ?? 0;
+      const positiveTruePositive = positive?.truePositive ?? 0;
+      const negativeTruePositive = negative?.truePositive ?? 0;
       const taskLanguageVariant = key.split("/");
+      const validClass = (value: typeof positive): boolean =>
+        !value || (Number.isSafeInteger(value.support) && value.support >= 0 &&
+          Number.isSafeInteger(value.predicted) && value.predicted >= 0 && value.predicted <= (item?.examples ?? 0) &&
+          Number.isSafeInteger(value.truePositive) && value.truePositive >= 0 &&
+          value.truePositive <= value.support && value.truePositive <= value.predicted);
       if (!NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(taskLanguageVariant[0] as NarrativeNeuralTask) ||
           taskLanguageVariant.length !== 3 ||
           taskLanguageVariant.some(part => !part || part !== part.trim()) ||
           !Number.isSafeInteger(item?.examples) || item.examples < 1 ||
-          !Number.isFinite(item?.balancedAccuracy) || item.balancedAccuracy < 0 || item.balancedAccuracy > 1 ||
+          !Number.isFinite(item?.accuracy) || item.accuracy < 0 || item.accuracy > 1 ||
           !byLabel || typeof byLabel !== "object" || Array.isArray(byLabel) ||
           Object.keys(byLabel).length < 1 || Object.keys(byLabel).length > 2 ||
           Object.keys(byLabel).some(label => label !== "signal-present" && label !== "signal-absent") ||
-          (positive && (!Number.isSafeInteger(positive.support) || positive.support < 0 ||
-            !Number.isFinite(positive.precision) || positive.precision < 0 || positive.precision > 1 ||
-            !Number.isFinite(positive.recall) || positive.recall < 0 || positive.recall > 1)) ||
-          (negative && (!Number.isSafeInteger(negative.support) || negative.support < 0 ||
-            !Number.isFinite(negative.recall) || negative.recall < 0 || negative.recall > 1)) ||
-          positiveSupport + negativeSupport !== item.examples) {
+          !validClass(positive) || !validClass(negative) ||
+          positiveSupport + negativeSupport !== item.examples ||
+          positivePredicted + negativePredicted !== item.examples ||
+          Math.abs(item.accuracy - (positiveTruePositive + negativeTruePositive) / item.examples) > 1e-9) {
         throw new RangeError("Celda de calibración inválida: " + key + ".");
       }
       // One-class cells are present in the corpus but, like the acceptance gate,
@@ -150,11 +157,14 @@ export function scoreNarrativeNeuralCalibration(
       if (positiveSupport === 0 || negativeSupport === 0) continue;
       languageVariantCellsEvaluated += 1;
       const prevalence = positiveSupport / item.examples;
-      const precisionLiftRatio = prevalence > 0 ? positive!.precision / prevalence : 0;
-      // Recompute balanced accuracy from class recalls, exactly as the gate does;
-      // never trust a pre-aggregated scalar that could hide a weak negative recall.
-      const gateBalancedAccuracy = (positive!.recall + negative!.recall) / 2;
-      if (positive!.recall > 0 && positive!.precision + 1e-12 >= 1.5 * prevalence && gateBalancedAccuracy > 0.5) {
+      const positivePrecision = positivePredicted > 0 ? positiveTruePositive / positivePredicted : 0;
+      const positiveRecall = positiveTruePositive / positiveSupport;
+      const negativeRecall = negativeTruePositive / negativeSupport;
+      // Recompute all discrimination metrics from the confusion matrix, exactly
+      // as the acceptance gate does; never trust pre-aggregated scalars.
+      const gateBalancedAccuracy = (positiveRecall + negativeRecall) / 2;
+      if (positiveTruePositive > 0 && positivePrecision + 1e-12 >= 1.5 * prevalence &&
+          gateBalancedAccuracy > 0.5) {
         languageVariantAcceptancePassCount += 1;
       }
     }

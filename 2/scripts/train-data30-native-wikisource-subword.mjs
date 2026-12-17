@@ -28,7 +28,7 @@ import {
 import { createNeuralTrainingCheckpointStore } from "./neural-training-checkpoint-store.mjs";
 import { getNeuralCharacterSourceFamily } from "./neural-character-language-model.mjs";
 import { loadData30OwnedTrainingSupplements } from "./data30-owned-training-supplements.mjs";
-import { prepareMotV111TrainingCorpus, MOT_V111_ASSETS } from "./audit-mot-v1-11-public-corpus.mjs";
+import { buildMotAssetSha256Index, prepareMotV111TrainingCorpus, MOT_V111_ASSETS } from "./audit-mot-v1-11-public-corpus.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "../..");
@@ -649,7 +649,6 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     text: row.text.normalize("NFC"), language: row.baseLanguage, variant: row.variantTag,
     split: "test", documentId: row.documentId, sourceId: "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"
   }));
-  const ownedCombinedTrainingDocuments = [...ownedTrain, ...ownedSupplementTrainingDocuments];
   const ownedEvaluationCoverage = assertData30NativeEvaluationCoverage(ownedTest, targets);
   const evaluationIdentity = createData30NativeEvaluationIdentity(ownedTest);
 
@@ -706,6 +705,11 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     "Wikisource contiene un documento fuera de train-only o sin licencia aprobada.");
   }
   const wikisourceTrain = wikisourceAdmission?.documents ?? [];
+  const ownedTrainingInputCoverage = assertData30NativeTrainingInputCoverage(ownedTrain, targets);
+  const ownedCombinedTrainingDocuments = [...ownedTrain, ...ownedSupplementTrainingDocuments];
+  const ownedProjectTrainingInputCoverage = assertData30NativeTrainingInputCoverage(
+    ownedCombinedTrainingDocuments, targets
+  );
   let motTrain = [];
   let motTrainingReport = null;
   let motAcquisitionWarning = "MOT v1.11 training was not requested for this run.";
@@ -719,6 +723,17 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
       invariant(prepared && typeof prepared.preparedTrainingPath === "string" &&
         prepared.preparedTrainingPath.length > 0 && prepared.report,
       "MOT v1.11 preparation did not return a private train-only feed and receipt.");
+      invariant(prepared.report.datasetId === "multilingual-open-text-mot" &&
+        prepared.report.datasetVersion === "v1.11" &&
+        prepared.report.license === "CC-BY-4.0" &&
+        prepared.report.trainingPerformed === false &&
+        prepared.report.articleLanguageAndHttpsGatesPassed === true &&
+        prepared.report.trainingEligibility === "admitted-train-only-after-current-run-gates" &&
+        prepared.report.trainingDocumentsPrepared >= 32 * MOT_BASE_LANGUAGES.length &&
+        MOT_BASE_LANGUAGES.every(language =>
+          prepared.report.trainingDocumentsPreparedByLanguage?.[language] >= 32),
+      "MOT v1.11 acquisition receipt lacks the exact release, license, nine-language train-only and article-validation gates.");
+      const motAssetPins = buildMotAssetSha256Index(prepared.report);
       const preparedText = await readFile(prepared.preparedTrainingPath, "utf8");
       const admitted = admitData30MotTrainingRecords(preparedText, {
         ownedTrainingDocuments: ownedCombinedTrainingDocuments,
@@ -746,8 +761,8 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
           invalidSourceUrls: asset.missingSourceUrls + asset.invalidSourceUrls,
           archiveSha256: asset.archiveSha256
         })),
-        archiveIntegrity: prepared.report.assets.every(asset =>
-          MOT_ASSET_BY_LANGUAGE.get(asset.baseLanguage)?.sha256 === asset.archiveSha256),
+        archiveIntegrity: MOT_V111_ASSETS.every(asset =>
+          motAssetPins[asset.asset] === asset.sha256),
         trainOnly: true,
         regionalVariantInference: false,
         rawTextPublished: false
@@ -783,12 +798,7 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     } : null,
     warning: motTrainingReport ? null : motAcquisitionWarning
   });
-  // The owned corpus must independently cover the complete catalog; external feeds
-  // may enrich it but must never conceal a missing project-authored locale.
-  const ownedTrainingInputCoverage = assertData30NativeTrainingInputCoverage(ownedTrain, targets);
-  const ownedProjectTrainingInputCoverage = assertData30NativeTrainingInputCoverage(
-    ownedCombinedTrainingDocuments, targets
-  );
+  // The owned corpus and its supplements are independently gated above before any external source is joined.
   const train = [...ownedCombinedTrainingDocuments, ...externalTrain, ...tatoebaTrain, ...wikisourceTrain, ...motTrain];
   invariant(externalTrain.length + tatoebaTrain.length + wikisourceTrain.length + motTrain.length > 0,
     "ninguna fuente externa autorizada produjo documentos para el optimizador.");

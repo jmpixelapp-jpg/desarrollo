@@ -625,3 +625,16 @@ La unión de MASSIVE 1.1 (28 idiomas base) y Tatoeba CC0 (20 idiomas base) cubre
 - El código posterior en `fd3071b` normaliza metadatos de Tatoeba/MOT/IndicCorp y conserva licencias mixtas de Wikisource; el workflow externo activado para esa versión estaba en cola al último sondeo. No se atribuyen a DATA-30 muestras entrenadas, mejoras de pérdida, checkpoints externos ni comparación antes/después hasta verificar el informe real.
 
 **Estado de aceptación que no cambia:** los corpus externos no cuentan como escritos humanos propios ni como cobertura de los 194 slots de intake. No se elevan `G-DATA-30` ni `G-EXTRACT-30`; no hay gold humano ni comprensión semántica demostrada. Próximos gates verificables: completar adquisición Wikisource; convertirla a train-only nativo; comprobar consumo Tatoeba/Wikisource/IndicCorp en MLP y Transformer; publicar el recibo y checkpoints; comparar dos ejecuciones con el mismo fingerprint de test.
+
+
+## DATA-197 — cuarentena de UTF-16 mal formado antes del entrenamiento BPE (17-12-2026)
+
+La tanda BPE multifuente incorpora una validación de Unicode escalar antes de ajustar el tokenizador y antes de entregar documentos a MLP/Transformer. Un registro con surrogate UTF-16 aislado no puede representarse fielmente mediante UTF-8; el filtro lo aparta únicamente del feed BPE, conserva el corpus original intacto y publica solo conteos agregados por idioma, variante y fuente. No publica texto ni IDs.
+
+- Implementación: `scripts/multilingual-subword-tokenizer.mjs` (`isWellFormedUnicodeText`, `filterWellFormedUnicodeDocuments`).
+- Integración: `scripts/train-neural-character-language-model.mjs` aplica el filtro tanto al muestreo del tokenizador como al feed de optimización BPE.
+- Seguridad de cobertura: después del filtro siguen vigentes las comprobaciones de presencia de los 30 idiomas y 97 variantes; si falta un tag, la ejecución falla y no certifica cobertura.
+- Regresión: `tests/multilingual-subword-tokenizer.test.mjs` cubre surrogate alto/ bajo aislado, pares suplementarios válidos y contabilidad agregada.
+- Propuesta: [PR #938](https://github.com/jmpixelapp-jpg/desarrollo/pull/938).
+
+**Validación pendiente:** el workflow DATA-30 #50099629469 fue iniciado sobre el commit intermedio `2b583700` mientras se terminaba de ajustar el fixture unitario; no es la validación del HEAD final de la PR. Se requiere CI verde sobre el HEAD final y un nuevo recibo de entrenamiento BPE multifuente que confirme consumo real, muestras por fuente/idioma y evaluación held-out. Esta corrección es una defensa de integridad plausible frente al fallo de reconstrucción UTF-8 observado; todavía no se atribuye causalidad definitiva al registro fallido ni se declara resuelto el entrenamiento.

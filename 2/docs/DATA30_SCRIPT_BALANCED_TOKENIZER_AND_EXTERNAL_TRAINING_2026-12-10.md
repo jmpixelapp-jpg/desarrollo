@@ -153,3 +153,7 @@ La medición reutiliza el cache codificado y valida su huella, metadatos, longit
 ### Separación entre entrenamiento y texto retenido
 
 El informe distingue ahora `tokenizerEncodingCoverage` (documentos que el optimizador realmente consume) de `tokenizerHeldOutEncodingCoverage` (partición propia reservada para evaluación). Ambas incluyen totales y desglose por idioma/tag. Esta segunda medición permite detectar caracteres no observados en el vocabulario de entrenamiento sin contaminar el entrenamiento ni reutilizar los documentos de evaluación para ajustar el tokenizador. Un fallback alto indica una limitación de cobertura de representación; por sí solo no prueba ni refuta comprensión.
+
+### Conteo de objetivos desconocidos en la evaluación Transformer
+
+La evaluación del Transformer ahora cuenta los objetivos cuyo ID corresponde al token desconocido (ID 1), igual que la evaluación MLP. Antes, el recibo Transformer informaba siempre cero, aunque hubiera objetivos desconocidos, lo que podía ocultar una limitación de representación en las métricas por idioma o variante. El campo `unknownTargets` ahora se calcula desde las muestras realmente puntuadas. Este contador complementa —no sustituye— las tasas de byte fallback del tokenizador.

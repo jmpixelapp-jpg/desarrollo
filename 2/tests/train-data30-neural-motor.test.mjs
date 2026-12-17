@@ -163,6 +163,15 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
    assert.equal(balance.quotaLimitedByCorpus,
     balance.minimumAvailableSamplesPerLanguage<balance.effectiveConfiguredQuotaPerLanguage);
   }
+  for(const name of ["mlp","transformer"]){
+   const receipt=r.optimizerConsumption[name];
+   assert.equal(receipt.reconciled,true);
+   assert.equal(receipt.languageCount,30);
+   assert.ok(receipt.sourceCount>=1);
+   assert.equal(receipt.samples,r.models[name==="mlp"?"subwordMlp":"subwordTransformer"].training.samples);
+   assert.equal(Object.values(receipt.samplesBySource).reduce((sum,count)=>sum+count,0),receipt.samples);
+   assert.equal(Object.values(receipt.samplesByLanguageAndSource).reduce((sum,count)=>sum+count,0),receipt.samples);
+  }
   assert.equal(r.trainingPolicy.externalSourcesUsed.length,0);assert.equal(r.trainingPolicy.humanGold,false);assert.equal(r.trainingPolicy.productionEligible,false);
   assert.equal(r.externalTrainingData.enabled,false);
   assert.equal(r.targetCoverage.train.baseLanguageCount,30);assert.equal(r.targetCoverage.train.exactVariantTagCount,97);

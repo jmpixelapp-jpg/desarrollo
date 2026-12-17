@@ -219,6 +219,37 @@ export function rebalanceData30OriginalWritingSplits(documents,targetCatalog){
 function summarizeSplit(rows){const langs={},tags={};for(const d of rows){langs[d.baseLanguage]=(langs[d.baseLanguage]??0)+1;tags[d.variantTag]=(tags[d.variantTag]??0)+1;}
  return {documents:rows.length,baseLanguageCount:new Set(rows.map(x=>x.baseLanguage)).size,exactVariantTagCount:new Set(rows.map(x=>x.variantTag)).size,
   documentsByLanguage:Object.fromEntries(Object.entries(langs).sort()),documentsByVariant:Object.fromEntries(Object.entries(tags).sort())};}
+function summarizeOptimizerConsumption(model,expectedLanguages){
+ const training=model?.training;
+ invariant(training&&Number.isSafeInteger(training.samples)&&training.samples>0,
+  "optimizer receipt requires a positive executed sample count.");
+ const bySource=training.samplesBySource,byLanguageAndSource=training.samplesByLanguageAndSource;
+ invariant(bySource&&typeof bySource==="object"&&!Array.isArray(bySource)&&
+  byLanguageAndSource&&typeof byLanguageAndSource==="object"&&!Array.isArray(byLanguageAndSource),
+  "optimizer receipt must expose source and language/source counters from selected training samples.");
+ const sourceTotals=new Map(Object.entries(bySource));
+ invariant(sourceTotals.size>0&&[...sourceTotals].every(([source,count])=>
+  typeof source==="string"&&source.length>0&&Number.isSafeInteger(count)&&count>0),
+  "optimizer source counters are invalid.");
+ const languageTotals=new Map(),sourceFromLanguageTotals=new Map();
+ for(const [key,count] of Object.entries(byLanguageAndSource)){
+  const separator=key.indexOf("|"),language=key.slice(0,separator),source=key.slice(separator+1);
+  invariant(separator>0&&separator<key.length-1&&Number.isSafeInteger(count)&&count>0&&
+   expectedLanguages.includes(language)&&sourceTotals.has(source),
+   "optimizer language/source counter is outside the executed training receipt.");
+  languageTotals.set(language,(languageTotals.get(language)??0)+count);
+  sourceFromLanguageTotals.set(source,(sourceFromLanguageTotals.get(source)??0)+count);
+ }
+ invariant([...sourceTotals.values()].reduce((sum,count)=>sum+count,0)===training.samples&&
+  sourceFromLanguageTotals.size===sourceTotals.size&&
+  [...sourceTotals].every(([source,count])=>sourceFromLanguageTotals.get(source)===count)&&
+  [...languageTotals.values()].reduce((sum,count)=>sum+count,0)===training.samples&&
+  expectedLanguages.every(language=>languageTotals.has(language)),
+  "optimizer source and language/source counters do not reconcile to executed samples across all 30 languages.");
+ return {samples:training.samples,samplesBySource:Object.fromEntries([...sourceTotals].sort((a,b)=>a[0].localeCompare(b[0]))),
+  samplesByLanguageAndSource:Object.fromEntries(Object.entries(byLanguageAndSource).sort((a,b)=>a[0].localeCompare(b[0]))),
+  languageCount:languageTotals.size,sourceCount:sourceTotals.size,reconciled:true};
+}
 function summarizeMetric(m){const keys=["samples","crossEntropy","perplexity","nextTokenAccuracy","unknownTargets","targetUtf8Bytes","bitsPerByte"];
  return Object.fromEntries(keys.filter(k=>m[k]!==undefined).map(k=>[k,m[k]]));}
 export function summarizeData30TrainingBalance(training){
@@ -406,6 +437,12 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
   trainingBalance:{
    subwordMlp:summarizeData30TrainingBalance(mlp.training),
    subwordTransformer:summarizeData30TrainingBalance(transformer.training)
+  },
+  // Counts are emitted by each trainer from selected optimizer samples,
+  // not inferred from admitted documents or source-manifest availability.
+  optimizerConsumption:{
+   mlp:summarizeOptimizerConsumption(mlp,[...new Set(targets.map(x=>x.baseLanguage))].sort()),
+   transformer:summarizeOptimizerConsumption(transformer,[...new Set(targets.map(x=>x.baseLanguage))].sort())
   },
   models:{
    subwordMlp:{format:mlp.format,version:mlp.version,architecture:mlp.architecture,training:mlp.training,validation:summarizeMetric(mlpVal),test:summarizeMetric(mlpTest),

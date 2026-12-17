@@ -206,8 +206,17 @@ jobs:
                 !Number.isFinite(metric.queryAccuracy) ||
                 (metric.balancedAccuracy !== null && !Number.isFinite(metric.balancedAccuracy)) ||
                 (metric.answerableRecall !== null && !Number.isFinite(metric.answerableRecall)) ||
-                (metric.noAnswerRecall !== null && !Number.isFinite(metric.noAnswerRecall))))],[164,Boolean(report.contextSamplingAblationProtocol?.candidates?.length !== 2)]]));
+                (metric.noAnswerRecall !== null && !Number.isFinite(metric.noAnswerRecall))))],[164,Boolean(report.contextSamplingAblationProtocol?.candidates?.length !== 2)],[165,Boolean(report.weakEvidenceWindowsAdded < 1)],[166,Boolean(report.trainingExamples !== report.trainingExamplesOriginal + report.weakEvidenceWindowsAdded)],[167,Boolean(report.weakEvidenceWindowPolicy?.windowChars !== 192)],[168,Boolean(report.weakEvidenceWindowPolicy?.stride !== 96)],[169,Boolean(report.weakEvidenceWindowPolicy?.maxWindowsPerExample !== 1)],[170,Boolean(report.weakEvidenceWindowPolicy?.scope !== "project-original-positive-train-only")],[171,Boolean(report.weakEvidenceWindowPolicy?.normalization !== "NFC")],[172,Boolean(report.weakEvidenceWindowPolicy?.calibrationAndTestModified !== false)],[173,Boolean(report.weakEvidenceWindowPolicy?.labelsRemainWeak !== true)]]));
           if (report.schemaVersion !== "2.5.0" || report.documentsRead !== 1940 || report.trainingExamples <= 0 ||
+              report.weakEvidenceWindowsAdded < 1 ||
+              report.trainingExamples !== report.trainingExamplesOriginal + report.weakEvidenceWindowsAdded ||
+              report.weakEvidenceWindowPolicy?.windowChars !== 192 ||
+              report.weakEvidenceWindowPolicy?.stride !== 96 ||
+              report.weakEvidenceWindowPolicy?.maxWindowsPerExample !== 1 ||
+              report.weakEvidenceWindowPolicy?.scope !== "project-original-positive-train-only" ||
+              report.weakEvidenceWindowPolicy?.normalization !== "NFC" ||
+              report.weakEvidenceWindowPolicy?.calibrationAndTestModified !== false ||
+              report.weakEvidenceWindowPolicy?.labelsRemainWeak !== true ||
               report.calibrationExamples <= 0 || report.evaluationExamples <= 0 ||
               report.externalExamples !== 0 || report.goldEvaluation !== false ||
               report.productionEligible !== false ||

@@ -87,9 +87,9 @@ test("native training profile validates all numeric settings and experiment iden
   }
   assert.throws(() => resolveData30NativeTrainingConfig({}, { model: { contextLength: 9 } }), /contextLength/u);
   assert.throws(() => resolveData30NativeTrainingConfig({}, { mlpLearningRate: 0 }), /mlpLearningRate/u);
-  assert.throws(() => resolveData30NativeTrainingConfig({}, { model: { untrackedSetting: 1 } }), /not fingerprinted/u);
-  assert.throws(() => resolveData30NativeTrainingConfig({}, { tokenizer: { untrackedSetting: 1 } }), /not fingerprinted/u);
-  assert.throws(() => resolveData30NativeTrainingConfig({}, { optimizerSeed: 9 }), /not fingerprinted/u);
+  assert.throws(() => resolveData30NativeTrainingConfig({}, { model: { untrackedSetting: 1 } }), /sin huella de configuración/u);
+  assert.throws(() => resolveData30NativeTrainingConfig({}, { tokenizer: { untrackedSetting: 1 } }), /sin huella de configuración/u);
+  assert.throws(() => resolveData30NativeTrainingConfig({}, { optimizerSeed: 9 }), /sin huella de configuración/u);
 });
 
 test("native training profile supports validated API overrides used by deterministic integration tests", () => {

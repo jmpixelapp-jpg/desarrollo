@@ -257,3 +257,13 @@ test("recomputes the canonical text digest instead of trusting matching metadata
   assert.ok(adjudicationResult.errors.includes("adjudication-canonical-text-digest-mismatch"));
   assert.equal(adjudicationResult.evaluationGold, null);
 });
+
+
+test("rejects non-string canonical text for adjudication without throwing", () => {
+  const result = validateMultilingualGoldAdjudication(
+    adjudication(), independentAnnotations(), corpusEvidence, null, guidelineApproval
+  );
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.includes("canonical-text-must-be-string"));
+  assert.equal(result.evaluationGold, null);
+});

@@ -36,8 +36,8 @@ test("extracts deterministic Unicode character n-gram features from complete nar
 test("preserves question signal when long story context exceeds the feature budget",()=>{
  const contextA="Relato largo: Mara caminó junto al río. ".repeat(1200);
  const contextB="Relato largo: Leo esperó junto a la estación. ".repeat(1200);
- const questionA="\u241eQUESTION\u241e\\n¿Dónde dejó Mara la llave?";
- const questionB="\u241eQUESTION\u241e\\n¿Quién esperó junto a la estación?";
+ const questionA="\u241eQUESTION\u241e\n¿Dónde dejó Mara la llave?";
+ const questionB="\u241eQUESTION\u241e\n¿Quién esperó junto a la estación?";
  const first=extractNarrativeResponseFeatures(contextA+questionA,{maxCodepoints:24000});
  const second=extractNarrativeResponseFeatures(contextA+questionB,{maxCodepoints:24000});
  const changedContext=extractNarrativeResponseFeatures(contextB+questionA,{maxCodepoints:24000});

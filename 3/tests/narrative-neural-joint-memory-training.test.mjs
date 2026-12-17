@@ -287,10 +287,10 @@ test("joint query-wise ranking reserves the full candidate-sweep budget before e
     record(4,"test"),noAnswerRecord(5,"test")
   ];
   assert.throws(()=>trainNarrativeNeuralJointMemory(model,records,{
-    retrieval:{epochs:1,learningRate:0.005,seed:301214,
+    retrieval:{epochs:1,learningRate:0.005,seed:301214,allowSyntheticTestData:true,
       rankingEpochs:4,rankingLearningRate:0.001,
       unanswerableQueryWeightCandidates:[0.25,0.5,1,2]},
-    encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,
+    encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,allowSyntheticTestData:true,
       maxEstimatedMultiplyAccumulateOperations:1}
   }),/COMPRENSION30_MEMORY_COMPUTE_BUDGET_EXCEEDED/u);
   assert.equal(model.encoderModelVersion,originalVersion,

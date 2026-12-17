@@ -536,8 +536,9 @@ const memoryAdapterComputeBudget=Object.freeze({
     sum+candidate.report.encoderUpdate.estimatedMultiplyAccumulateOperations,0),
   skippedForComputeBudget:memoryTrainingSkipReason!==null,
   skipReason:memoryTrainingSkipReason,
+  totalOperationAllowance:memoryOperationsRemaining,
   perCandidateOperationAllowance:memoryOperationsPerCandidate,
-  selectedTrainingWorstCaseOperations:memoryTrainingWorstCaseOperations,
+  selectedTrainingWorstCaseOperations:memoryTrainingWorstCaseOperations*memorySelectedPositiveClassWeightCandidates.length,
   primaryTrainingEstimatedOperations,
   includesPrimaryMultitaskTraining:false,
   hardwareInstructionCount:false
@@ -1065,8 +1066,9 @@ console.log(JSON.stringify({
     runtimeArtifactCompatibility:report.memoryRetrieval.runtimeArtifactCompatibility,
     selectedTrainingWorstCaseOperations:report.memoryAdapterComputeBudget.selectedTrainingWorstCaseOperations,
     actualEstimatedMultiplyAccumulateOperations:report.memoryAdapterComputeBudget.totalEstimatedMultiplyAccumulateOperations,
+    totalOperationAllowance:report.memoryAdapterComputeBudget.totalOperationAllowance,
     perCandidateOperationAllowance:report.memoryAdapterComputeBudget.perCandidateOperationAllowance,
-    remainingOperationAllowance:Math.max(0,report.memoryAdapterComputeBudget.perCandidateOperationAllowance-
+    remainingOperationAllowance:Math.max(0,report.memoryAdapterComputeBudget.totalOperationAllowance-
       report.memoryAdapterComputeBudget.totalEstimatedMultiplyAccumulateOperations),
     skippedForComputeBudget:report.memoryAdapterComputeBudget.skippedForComputeBudget
   },

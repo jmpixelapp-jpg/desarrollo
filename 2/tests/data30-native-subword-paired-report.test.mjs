@@ -213,7 +213,7 @@ test("native DATA-30 BPE paired report rejects training document IDs reused by t
   })), /document IDs must be disjoint from the held-out test split/u);
 });
 
-test("native DATA-30 BPE paired report rejects exact NFC-normalized train/test text leakage", () => {
+test("native DATA-30 BPE paired report rejects normalized train/test text leakage", () => {
   assert.throws(() => createData30NativeSubwordPairedReport(fixture({
     mutate(input) {
       input.heldOutDocuments[0].text = "Café — texto retenido";
@@ -232,4 +232,30 @@ test("native DATA-30 BPE paired report rejects duplicate normalized documents in
       });
     }
   })), /duplicate NFC-normalized document text/u);
+});
+
+test("native DATA-30 BPE paired report rejects NFKC, case and whitespace-equivalent train/test text", () => {
+  assert.throws(() => createData30NativeSubwordPairedReport(fixture({
+    mutate(input) {
+      input.heldOutDocuments[0].text = "ＡＢＣ   Café\\r\\n  texto retenido";
+      input.trainingDocuments[0].text = "abc café texto retenido";
+    }
+  })), /after NFKC, case and whitespace normalization/u);
+});
+
+test("native DATA-30 BPE paired report rejects duplicate normalized text inside held-out evaluation", () => {
+  assert.throws(() => createData30NativeSubwordPairedReport(fixture({
+    mutate(input) {
+      input.heldOutDocuments[1].text = input.heldOutDocuments[0].text.normalize("NFKC").toUpperCase();
+    }
+  })), /held-out split must not contain duplicate normalized document text/u);
+});
+
+test("native DATA-30 BPE paired report rejects whitespace-only train and held-out text", () => {
+  assert.throws(() => createData30NativeSubwordPairedReport(fixture({
+    mutate(input) { input.trainingDocuments[0].text = "  \\n  "; }
+  })), /training documents must contain non-whitespace comparison text/u);
+  assert.throws(() => createData30NativeSubwordPairedReport(fixture({
+    mutate(input) { input.heldOutDocuments[0].text = "  \\t "; }
+  })), /non-whitespace comparison text/u);
 });

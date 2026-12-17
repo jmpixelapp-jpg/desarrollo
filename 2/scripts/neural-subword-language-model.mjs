@@ -758,8 +758,6 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
   model.training.resumedFromEpoch = startEpoch;
   model.training.completedEpochs = model.training.lossByEpoch.length;
   model.training.checkpointFingerprint = trainingFingerprint;
-  model.training.trainingSourceWorkIds = [...new Set(trainingDocuments
-    .map(item => item.sourceWorkId).filter(value => value !== undefined))].sort();
   model.training.languages = [...new Set(trainingDocuments.map(item => item.language))].sort();
   model.training.variants = [...new Set(trainingDocuments.map(item => item.variant))].sort();
   model.training.samplesBySource = Object.fromEntries([...samples.reduce((counts, sample) => {
@@ -1229,6 +1227,8 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
   model.training.resumedFromEpoch = startEpoch;
   model.training.completedEpochs = model.training.lossByEpoch.length;
   model.training.checkpointFingerprint = trainingFingerprint;
+  model.training.trainingSourceWorkIds = [...new Set(trainingDocuments
+    .map(item => item.sourceWorkId).filter(value => value !== undefined))].sort();
   model.training.languages = [...new Set(trainingDocuments.map(item => item.language))].sort();
   model.training.variants = [...new Set(trainingDocuments.map(item => item.variant))].sort();
   model.training.samplesBySource = Object.fromEntries([...samples.reduce((counts, sample) => {

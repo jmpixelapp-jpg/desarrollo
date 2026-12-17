@@ -34,8 +34,11 @@ export interface NarrativeNeuralThresholdCalibrationRow {
  * constraint; the independent acceptance gate still decides model readiness.
  */
 export function selectNarrativeNeuralRecallAwareThreshold(
-  rows: readonly NarrativeNeuralThresholdCalibrationRow[]
+  rows: readonly NarrativeNeuralThresholdCalibrationRow[],
+  minimumPrecisionLift = 1.5
 ): number {
+  invariant(Number.isFinite(minimumPrecisionLift) && minimumPrecisionLift > 0 && minimumPrecisionLift <= 10,
+    "El enriquecimiento mínimo de precisión debe estar entre 0 y 10.");
   invariant(Array.isArray(rows) && rows.length > 0, "Calibración de umbral vacía.");
   for (const row of rows) {
     invariant(row !== null && typeof row === "object" &&
@@ -64,7 +67,7 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   const totalWeight = rows.reduce((sum, row) => sum + normalizedWeight(row), 0);
   const positiveWeight = rows.reduce((sum, row) => sum + (row.positive ? normalizedWeight(row) : 0), 0);
   const weightedPositivePrevalence = positiveWeight / totalWeight;
-  const minimumPrecision = 1.5 * weightedPositivePrevalence;
+  const minimumPrecision = minimumPrecisionLift * weightedPositivePrevalence;
   let bestThreshold = 0.5, bestScore = -1, bestF2 = -1, bestBalanced = -1, bestMacroF1 = -1, bestPrecision = -1;
   let bestEligibleThreshold: number | undefined;
   let bestEligibleScore = -1, bestEligibleF2 = -1, bestEligibleBalanced = -1;
@@ -1310,8 +1313,11 @@ export class NarrativeNeuralSequenceEngine {
 
   calibrateDecisionThresholds(
     examples: readonly NarrativeNeuralExample[],
-    referenceExamples?: readonly NarrativeNeuralExample[]
+    referenceExamples?: readonly NarrativeNeuralExample[],
+    minimumPrecisionLift = 1.5
   ): NarrativeNeuralSequenceEngine {
+    invariant(Number.isFinite(minimumPrecisionLift) && minimumPrecisionLift > 0 && minimumPrecisionLift <= 10,
+      "El enriquecimiento mínimo de precisión debe estar entre 0 y 10.");
     this.#assertClassificationHeadsCompatible();
     invariant(Array.isArray(examples) && examples.length > 0, "Calibración de umbrales vacía.");
     validateExternalExamples(examples);
@@ -1380,7 +1386,7 @@ export class NarrativeNeuralSequenceEngine {
     const thresholds: Partial<Record<NarrativeNeuralTask, number>> = {};
     for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
       const rows = scores.get(task) ?? [];
-      thresholds[task] = selectNarrativeNeuralRecallAwareThreshold(rows);
+      thresholds[task] = selectNarrativeNeuralRecallAwareThreshold(rows, minimumPrecisionLift);
 
     }
     return new NarrativeNeuralSequenceEngine({

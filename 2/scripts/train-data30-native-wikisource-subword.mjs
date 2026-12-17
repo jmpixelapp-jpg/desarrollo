@@ -82,10 +82,10 @@ export function isRetryableData30MotAcquisitionFailure(error) {
     const message = typeof current.message === "string" ? current.message : "";
     const code = typeof current.code === "string" ? current.code.toUpperCase() : "";
     const explicitStatus = Number(current.status ?? current.statusCode ?? current.response?.status);
-    const messageStatus = message.match(/\\bHTTP\\s+(\\d{3})\\b/iu);
+    const messageStatus = message.match(/\bHTTP\s+(\d{3})\b/iu);
     const status = Number.isInteger(explicitStatus) && explicitStatus > 0
       ? explicitStatus : messageStatus ? Number(messageStatus[1]) : null;
-    if (name === "TimeoutError" || /timed?\\s*out|timeout/iu.test(message)) return true;
+    if (name === "TimeoutError" || /timed?\s*out|timeout/iu.test(message)) return true;
     if (RETRYABLE_MOT_NETWORK_CODES.has(code)) return true;
     if (status !== null && (status === 408 || status === 425 || status === 429 || (status >= 500 && status <= 599))) return true;
     if (current.cause && typeof current.cause === "object") pending.push(current.cause);
@@ -123,7 +123,7 @@ export function admitData30MotTrainingRecords(preparedText, {
   const seenIds = new Set([...heldOut.ids, ...owned.ids, ...external.ids]);
   const seenTrainHashes = new Set([...owned.hashes, ...external.hashes]);
   const seenMotHashes = new Set();
-  const lines = preparedText.split(/\\r?\\n/u);
+  const lines = preparedText.split(/\r?\n/u);
   if (lines.at(-1) === "") lines.pop();
   invariant(lines.length > 0 && lines.every(line => line.trim().length > 0),
     "MOT prepared JSONL contains empty rows.");
@@ -796,10 +796,10 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
       if (!isRetryableData30MotAcquisitionFailure(error)) throw error;
       motTrain = [];
       motTrainingReport = null;
-      const diagnostic = error?.name === "TimeoutError" || /timeout|timed?\\s*out/iu.test(String(error?.message ?? ""))
+      const diagnostic = error?.name === "TimeoutError" || /timeout|timed?\s*out/iu.test(String(error?.message ?? ""))
         ? "download-timeout" : "retryable-network-or-server-unavailable";
       motAcquisitionWarning = "MOT v1.11 omitted after retryable transport failure (" + diagnostic + ").";
-      process.stderr.write("DATA-30 source warning: " + motAcquisitionWarning + "\\n");
+      process.stderr.write("DATA-30 source warning: " + motAcquisitionWarning + "\n");
     } finally {
       if (previousMotPrivateRoot === undefined) delete process.env.DATA30_MOT_PRIVATE_ROOT;
       else process.env.DATA30_MOT_PRIVATE_ROOT = previousMotPrivateRoot;

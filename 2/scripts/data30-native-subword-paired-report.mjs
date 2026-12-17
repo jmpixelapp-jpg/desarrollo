@@ -133,8 +133,13 @@ function validateTrainingProfile(profile) {
       profile.transformerLearningRate < 0.000001 || profile.transformerLearningRate > 0.1) {
     fail("training profile contains unsupported settings or learning rates.");
   }
-  // Keep property order identical to resolveData30NativeTrainingConfig:
-  // experiment identity, model, tokenizer, data selection, optimizer, rates.
+  // The producer fingerprints the exact JSON property order it emits.
+  // Validate every field above, then hash the original payload minus its digest;
+  // rebuilding nested objects can reorder keys and invalidate equivalent profiles.
+  const fingerprintedProfile = { ...profile };
+  delete fingerprintedProfile.profileFingerprint;
+  const fingerprint = createHash("sha256")
+    .update(JSON.stringify(fingerprintedProfile), "utf8").digest("hex");
   const canonical = {
     experimentId: profile.experimentId,
     model,
@@ -144,7 +149,6 @@ function validateTrainingProfile(profile) {
     mlpLearningRate: profile.mlpLearningRate,
     transformerLearningRate: profile.transformerLearningRate
   };
-  const fingerprint = createHash("sha256").update(JSON.stringify(canonical), "utf8").digest("hex");
   if (profile.profileFingerprint !== fingerprint) {
     fail("training profile fingerprint does not match its effective configuration.");
   }

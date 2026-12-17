@@ -308,8 +308,9 @@ const discriminationByTask = evaluation => Object.fromEntries(tasks.map(task => 
 const calibrationDiscriminationByTask=discriminationByTask(thresholdFitCalibrationMetrics);
 const evaluationDiscriminationByTask=discriminationByTask(metrics);
 const contextSamplingAblationTestByCandidate=candidateTestMetrics.map(candidate=>({
-  name:candidate.config.priorContextSamplingStrategy+"-"+candidate.config.epochs+"-epochs",
+  name:candidate.config.priorContextSamplingStrategy+"-"+candidate.config.epochs+"-epochs-precision-lift-"+candidate.precisionLiftFloor,
   epochs:candidate.config.epochs,
+  precisionLiftFloor:candidate.precisionLiftFloor,
   selectedByCalibration:candidate.engine===engine,
   priorContextSamplingStrategy:candidate.config.priorContextSamplingStrategy,
   inputLevelContextSamplingComparison:candidate.engine.exportArtifact().training.contextSamplingInputComparison,

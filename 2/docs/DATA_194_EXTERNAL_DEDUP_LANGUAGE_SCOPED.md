@@ -2,7 +2,7 @@
 
 **Fecha:** 17 de diciembre de 2026  
 **Área:** 2 — DATA-30 / integridad de ingesta y entrenamiento  
-**Estado:** corrección de código y prueba integrada añadidas; CI pendiente.
+**Estado:** corrección de código y prueba integrada añadidas; CI de este snapshot documental pendiente.
 
 ## Corrección
 
@@ -10,9 +10,9 @@ La deduplicación entre los documentos originales del proyecto y los candidatos 
 
 ## Regresión cubierta
 
-La prueba integrada del entrenador introduce un registro IndicCorp de fixture cuyo texto coincide exactamente con un documento propio de otro idioma base. Exige que ese registro siga admitido y que `duplicatesAgainstOwnedCorpusExcluded` no lo cuente como duplicado. Los controles de procedencia, licencia CC0, pin de release, hash, train-only y no inferencia de variantes siguen activos.
+La prueba integrada del entrenador introduce un registro Tatoeba CC0 sintético etiquetado en inglés cuyo texto coincide exactamente con un documento propio de otro idioma base. Exige que ese registro siga admitido y que `duplicatesAgainstOwnedCorpusExcluded` no lo cuente como duplicado. Los controles de procedencia, licencia CC0, pin de release, hash, train-only y no inferencia de variantes siguen activos.
 
-La prueba usa fixtures para validar la ruta de código: no descarga IndicCorp, no prueba disponibilidad de red y no acredita una ejecución real de entrenamiento con ese corpus.
+La prueba usa fixtures para validar la ruta de código: no descarga Tatoeba, no prueba disponibilidad de red y no acredita una ejecución real de entrenamiento con ese corpus.
 
 ## Criterio de aceptación
 
@@ -24,4 +24,4 @@ La prueba usa fixtures para validar la ruta de código: no descarga IndicCorp, n
 **Pendiente:** CI verde del commit y ejecución reproducible con recibos privados de fuentes externas antes de declarar mejora de entrenamiento.
 
 
-La regresión interlingüística usa un registro Tatoeba CC0 de fixture etiquetado `en` cuyo texto coincide exactamente con un documento propio de otro idioma base. Así se prueba el límite de ingesta correcto sin alterar las reglas de validación de escritura bengalí de IndicCorp.
+La regresión interlingüística usa un registro Tatoeba CC0 de fixture etiquetado `en` cuyo texto coincide exactamente con un documento propio de otro idioma base. 

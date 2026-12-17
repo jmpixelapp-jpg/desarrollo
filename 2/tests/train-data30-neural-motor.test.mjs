@@ -216,8 +216,9 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
    r.models.subwordTransformer.training.clippedStepsByEpoch);
   assert.equal(rr.sourceData.documentCount,r.sourceData.documentCount);
   // Exercise the real external-data admission path without network access.
-  // The fixture uses the pinned IndicCorp schema, but remains a unit fixture,
-  // not an assertion that the public corpus was downloaded in this test.
+  // A Tatoeba English fixture reuses exact text from a project document in a
+  // different base language; language-scoped dedup must retain that record.
+  // The fixture is synthetic and does not claim a public corpus download.
   const indicSpec=INDICCORP_V2_LANGUAGES.bn;
   const indicText=Array.from({length:128},(_,index)=>
    ("বাংলা ভাষার নমুনা পাঠ এবং তথ্যের বিবরণ সূচি "+index+"। ").repeat(8)).join("\n");
@@ -225,8 +226,8 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
    language:"bn",sourceBlobSha1:indicSpec.blobSha1,sourceFileSha256:indicSpec.sha256,
    maxDocumentsPerLanguage:128,expectedNonemptyLines:128
   }).documents;
-   const crossLanguageOwnedText=documents.find(item=>item.baseLanguage!=="en").text;
-   const tatoebaVersion="2026-12-16";
+  const crossLanguageOwnedText=documents.find(item=>item.baseLanguage!=="en").text;
+  const tatoebaVersion="2026-12-16";
   const tatoebaFixture=Array.from({length:128},(_,index)=>{
    const text=index===0?crossLanguageOwnedText:"Tatoeba CC0 English sentence fixture number "+index+" with enough text for training.";
    return {schemaVersion:"1.0.0",datasetId:"tatoeba-cc0",datasetVersion:tatoebaVersion,

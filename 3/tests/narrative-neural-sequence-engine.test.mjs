@@ -123,7 +123,7 @@ test("calibrates per-task decision thresholds from calibration only and stores t
     ...Array.from({length:6},(_,index)=>example("cal-"+task+"-absent-"+index,task,"class-a","calibration","calibration-work-"+task+"-absent-"+index)),
     ...Array.from({length:2},(_,index)=>example("cal-"+task+"-present-"+index,task,"class-b","calibration","calibration-work-"+task+"-present-"+index))
   ]).map(x=>({...x,provenance:{...x.provenance,origin:"project-original"}}));
-  const calibrated=model.calibrateDecisionThresholds(calibration);
+  const calibrated=model.calibrateDecisionThresholds(calibration,[...train.map(x=>({...x,provenance:{...x.provenance,origin:"project-original"}})),...calibration]);
   const thresholds=calibrated.exportArtifact().decisionThresholds;
   assert.equal(Object.keys(thresholds).length,8);
   for(const value of Object.values(thresholds)) assert.ok(Number.isFinite(value)&&value>=0&&value<=1);
@@ -1003,3 +1003,16 @@ test("isolates task-head learning from shared recurrent BPTT gradients",()=>{
   }),/entre 0 y 1/u);
 });
 
+
+
+test("uses only original development and calibration partitions as prior reference and rejects test leakage",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:4488});
+  const calibration=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+    ...Array.from({length:6},(_,index)=>example("prior-cal-"+task+"-absent-"+index,task,"class-a","calibration","prior-cal-work-"+task+"-absent-"+index)),
+    ...Array.from({length:2},(_,index)=>example("prior-cal-"+task+"-present-"+index,task,"class-b","calibration","prior-cal-work-"+task+"-present-"+index))
+  ]).map(x=>({...x,provenance:{...x.provenance,origin:"project-original"}}));
+  const calibrated=model.calibrateDecisionThresholds(calibration,calibration);
+  assert.ok(Object.values(calibrated.exportArtifact().decisionThresholds).every(value=>Number.isFinite(value)));
+  const testReference=calibration.map(x=>({...x,provenance:{...x.provenance,split:"test",purpose:"evaluation"}}));
+  assert.throws(()=>model.calibrateDecisionThresholds(calibration,testReference),/test está prohibido/u);
+});

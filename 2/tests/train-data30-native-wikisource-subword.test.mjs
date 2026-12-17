@@ -403,15 +403,14 @@ test("native wrapper routes stable private artifact storage into the actual trai
 
 
 test("strict native command refuses to train when Wikisource was not admitted", () => {
-  assert.match(wrapper, /const requireWikisource = process\\.argv\\.includes\\("--require-wikisource"\\)/u);
-  assert.match(wrapper, /if \\(requireWikisource && \\(!admission \\|\\| admission\\.documents\\.length <= 0\\)\\)/u);
-  assert.match(wrapper, /at least one authorized Wikisource document admitted to train-only/u);
+  assert.ok(wrapper.includes('const requireWikisource = process.argv.includes("--require-wikisource")'));
+  assert.ok(wrapper.includes("if (requireWikisource && (!admission || admission.documents.length <= 0))"));
+  assert.ok(wrapper.includes("at least one authorized Wikisource document admitted to train-only"));
   assert.equal(packageJson.scripts["train:wikisource-native:strict"],
     "node scripts/train-wikisource-native-multisource.mjs --require-wikisource");
   assert.equal(packageJson.scripts["train:wikisource-native"],
     "node scripts/train-wikisource-native-multisource.mjs");
 });
-
 test("native held-out fingerprint is stable, order-independent and sensitive to text or locale changes", () => {
   const rows = Array.from({ length: 97 }, (_, index) => ({
     documentId: "heldout-" + String(index).padStart(3, "0"),

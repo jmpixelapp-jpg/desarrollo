@@ -171,6 +171,61 @@ function resolveEncodedDocuments(tokenizer, documents, supplied) {
   }
   return supplied;
 }
+
+/**
+ * Measure the actual UTF-8 byte-fallback burden of a tokenizer on a document
+ * partition. The optional encoded cache is validated before it is measured.
+ * Reports are aggregate-only and retain no source text.
+ */
+export function summarizeNeuralSubwordEncodingCoverage(tokenizer, documents, suppliedEncodedDocuments) {
+  assert(Array.isArray(documents) && documents.every(item =>
+    item && typeof item.text === "string" && typeof item.language === "string" &&
+    typeof item.variant === "string"),
+  "La medición BPE necesita documentos con texto, idioma y variante.");
+  const encoded = resolveEncodedDocuments(tokenizer, documents, suppliedEncodedDocuments);
+  const createTotals = () => ({
+    documents: 0, tokens: 0, byteFallbackTokens: 0,
+    utf8Bytes: 0, byteFallbackBytes: 0
+  });
+  const overall = createTotals();
+  const languages = new Map();
+  const variants = new Map();
+  const encoder = new TextEncoder();
+  const add = (totals, document, encodedDocument) => {
+    const fallbackTokens = encodedDocument.tokenIds.reduce((count, id) =>
+      count + (tokenizer.vocabulary[id]?.startsWith("b:") ? 1 : 0), 0);
+    const utf8Bytes = encoder.encode(document.text).byteLength;
+    const encodedBytes = encodedDocument.tokenByteLengths.reduce((sum, count) => sum + count, 0);
+    assert(encodedBytes === utf8Bytes,
+      "La medición BPE detectó una discrepancia entre bytes UTF-8 y tokens codificados.");
+    totals.documents += 1;
+    totals.tokens += encodedDocument.tokenIds.length;
+    totals.byteFallbackTokens += fallbackTokens;
+    totals.utf8Bytes += utf8Bytes;
+    totals.byteFallbackBytes += fallbackTokens;
+  };
+  for (let index = 0; index < documents.length; index += 1) {
+    const document = documents[index];
+    const encodedDocument = encoded[index];
+    add(overall, document, encodedDocument);
+    if (!languages.has(document.language)) languages.set(document.language, createTotals());
+    if (!variants.has(document.variant)) variants.set(document.variant, createTotals());
+    add(languages.get(document.language), document, encodedDocument);
+    add(variants.get(document.variant), document, encodedDocument);
+  }
+  const finish = totals => ({
+    ...totals,
+    byteFallbackTokenRate: totals.tokens > 0 ? totals.byteFallbackTokens / totals.tokens : 0,
+    byteFallbackByteRate: totals.utf8Bytes > 0 ? totals.byteFallbackBytes / totals.utf8Bytes : 0
+  });
+  const sorted = map => Object.fromEntries([...map].sort(([a], [b]) => a.localeCompare(b))
+    .map(([key, totals]) => [key, finish(totals)]));
+  return {
+    overall: finish(overall),
+    byLanguage: sorted(languages),
+    byVariant: sorted(variants)
+  };
+}
 function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLocaleLimit, perLanguageLimit, balanceSourceFamilies = false) {
   const byLocale = new Map();
   for (const document of encoded) {

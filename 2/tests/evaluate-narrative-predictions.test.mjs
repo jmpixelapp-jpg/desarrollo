@@ -48,3 +48,20 @@ test("rejects empty answers and duplicate evidence identifiers", () => {
   assert.throws(() => evaluateNarrativePredictions([row({ goldAnswers: [] })]), /goldAnswers must be a non-empty array/u);
   assert.throws(() => evaluateNarrativePredictions([row({ goldEvidenceIds: ["s", "s"] })]), /must not contain duplicate IDs/u);
 });
+
+test("allows answerable records without supplied evidence spans without fabricating an evidence score", () => {
+  const report = evaluateNarrativePredictions([
+    row({ goldEvidenceIds: [], predictedEvidenceIds: [] })
+  ]);
+  assert.equal(report.overall.examples, 1);
+  assert.equal(report.overall.evidenceEvaluatedExamples, 0);
+  assert.equal(report.overall.evidencePrecision, null);
+  assert.equal(report.overall.evidenceRecall, null);
+  assert.equal(report.overall.evidenceF1, null);
+});
+
+test("rejects malformed optional evidence identifier lists", () => {
+  assert.throws(() => evaluateNarrativePredictions([row({ goldEvidenceIds: null })]), /goldEvidenceIds must be an array/u);
+  assert.throws(() => evaluateNarrativePredictions([row({ predictedEvidenceIds: "span-1" })]), /predictedEvidenceIds must be an array/u);
+  assert.throws(() => evaluateNarrativePredictions([row({ predictedEvidenceIds: ["span-1", "span-1"] })]), /must not contain duplicate IDs/u);
+});

@@ -17,6 +17,8 @@ export interface NarrativeNeuralCalibrationMetrics {
   }>>;
 }
 export interface NarrativeNeuralCalibrationScore {
+  readonly macroTaskPositivePrecisionLiftRatio: number;
+  readonly macroTaskPositivePrecision: number;
   readonly macroTaskPositiveF2: number;
   readonly macroTaskPositiveRecall: number;
   readonly macroTaskBalancedAccuracy: number;
@@ -53,6 +55,8 @@ export function scoreNarrativeNeuralCalibration(
   let accuracySum = 0;
   let balancedAccuracySum = 0;
   let macroF1Sum = 0;
+  let positivePrecisionLiftRatioSum = 0;
+  let positivePrecisionSum = 0;
   let positiveF2Sum = 0;
   let positiveRecallSum = 0;
   for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
@@ -67,7 +71,9 @@ export function scoreNarrativeNeuralCalibration(
         !Number.isFinite(item.byLabel["signal-present"].precision) ||
         item.byLabel["signal-present"].precision < 0 || item.byLabel["signal-present"].precision > 1 ||
         !Number.isFinite(item.byLabel["signal-present"].recall) ||
-        item.byLabel["signal-present"].recall < 0 || item.byLabel["signal-present"].recall > 1) {
+        item.byLabel["signal-present"].recall < 0 || item.byLabel["signal-present"].recall > 1 ||
+        !Number.isFinite(item.byLabel["signal-present"].precision) ||
+        item.byLabel["signal-present"].precision < 0 || item.byLabel["signal-present"].precision > 1) {
       throw new RangeError("Calibración sin métricas válidas para la cabeza " + task + ".");
     }
     taskScores[task] = item.accuracy;
@@ -76,6 +82,9 @@ export function scoreNarrativeNeuralCalibration(
     const positive = item.byLabel["signal-present"];
     const positivePrecision = positive.precision;
     const positiveRecall = positive.recall;
+    const prevalence = positive.support / item.examples;
+    positivePrecisionLiftRatioSum += prevalence > 0 ? positivePrecision / prevalence : 0;
+    positivePrecisionSum += positivePrecision;
     const positiveF2 = 4 * positivePrecision + positiveRecall === 0 ? 0 :
       5 * positivePrecision * positiveRecall / (4 * positivePrecision + positiveRecall);
     taskPositiveF2[task] = positiveF2;
@@ -88,6 +97,10 @@ export function scoreNarrativeNeuralCalibration(
   }
   const taskCount = NARRATIVE_NEURAL_SEQUENCE_TASKS.length;
   return Object.freeze({
+    // The acceptance gate requires positive precision enrichment, not recall
+    // alone. Rank candidates by per-task precision lift before recall-heavy F2.
+    macroTaskPositivePrecisionLiftRatio: positivePrecisionLiftRatioSum / taskCount,
+    macroTaskPositivePrecision: positivePrecisionSum / taskCount,
     macroTaskPositiveF2: positiveF2Sum / taskCount,
     macroTaskPositiveRecall: positiveRecallSum / taskCount,
     macroTaskBalancedAccuracy: balancedAccuracySum / taskCount,
@@ -110,7 +123,7 @@ export function compareNarrativeNeuralCalibrationScores(
   left: NarrativeNeuralCalibrationScore,
   right: NarrativeNeuralCalibrationScore
 ): number {
-  for (const key of ["macroTaskPositiveF2", "macroTaskPositiveRecall", "macroTaskBalancedAccuracy", "macroTaskBalancedF1", "macroTaskF1", "macroTaskAccuracy", "microAccuracy"] as const) {
+  for (const key of ["macroTaskPositivePrecisionLiftRatio", "macroTaskPositivePrecision", "macroTaskBalancedAccuracy", "macroTaskPositiveF2", "macroTaskPositiveRecall", "macroTaskBalancedF1", "macroTaskF1", "macroTaskAccuracy", "microAccuracy"] as const) {
     if (left[key] !== right[key]) return left[key] > right[key] ? 1 : -1;
   }
   return 0;

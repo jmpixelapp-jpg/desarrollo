@@ -25,15 +25,15 @@ Para cada shard se valida y conserva:
 - distribución de particiones;
 - IDs únicos y SHA-256 del texto NFC para deduplicación contra el corpus base y los demás suplementos.
 
-El recibo contabiliza documentos preparados, filas admitidas en cada partición y duplicados excluidos. Los conteos deben reconciliar con el inventario de 1.136 registros antes de continuar.
+El recibo contabiliza documentos preparados, filas admitidas en cada partición y duplicados excluidos por split. Los documentos `validation` y `test` válidos no se contabilizan como duplicados: se conservan para calibración y evaluación suplementaria. Los conteos deben reconciliar con el inventario de 1.136 registros antes de continuar.
 
 ## Consumo neuronal real
 
-El entrenador multifuente completo añade al reporte `projectSupplementBpeOptimizerSamplesByDataset`, con el conteo de muestras que cada optimizador BPE consumió por dataset:
+El entrenador multifuente completo añade al reporte `projectSupplementBpeOptimizerSamplesByDataset`, con el conteo de muestras que cada optimizador BPE consumió por dataset, y `projectSupplementBpeOptimizerSamplesByLanguage`, con el agregado por idioma base y variante exacta:
 - MLP;
 - Transformer.
 
-El paso de entrenamiento falla si cualquiera de los dos candidatos no consume ninguna muestra de los suplementos originales. También se publica el inventario y la integridad de los archivos en `projectSupplementFileIntegrity`. Esto separa claramente corpus preparado de muestras realmente usadas por cada optimizador.
+El paso de entrenamiento falla si cualquiera de los dos candidatos no consume ninguna muestra suplementaria, si deja un idioma base sin consumo o si los recibos por shard, idioma y variante no concilian. También publica el inventario y la integridad de los archivos en `projectSupplementFileIntegrity`. Esto separa claramente corpus preparado de muestras realmente usadas por cada optimizador y permite localizar idiomas/variantes subrepresentados.
 
 La prueba de integración verifica que los dos modos de configuración del catálogo —el registro local de Área 2 y el mapa de tags BCP 47 usado por el entrenador multifuente— resuelven los mismos 18 shards, los mismos hashes y las mismas particiones.
 

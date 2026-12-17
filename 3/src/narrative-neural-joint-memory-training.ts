@@ -1,6 +1,6 @@
 import { NarrativeNeuralSequenceEngine } from "./narrative-neural-sequence-engine.js";
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
-type NarrativeNeuralMemoryPairExample={readonly text:string;readonly language:string;readonly variant:string;readonly answer:boolean};
+type NarrativeNeuralMemoryPairExample={readonly text:string;readonly language:string;readonly variant:string;readonly answer:boolean;readonly queryId:string};
 
 export interface NarrativeNeuralJointMemoryRecord {
   readonly queryId:string; readonly sourceId:string; readonly workId:string;

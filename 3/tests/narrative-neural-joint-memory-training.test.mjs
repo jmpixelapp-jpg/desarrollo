@@ -538,7 +538,23 @@ test("project-original weak retrieval updates the recurrent encoder only with ex
   assert.ok(retrievalArtifact.noAnswerThreshold>=0&&retrievalArtifact.noAnswerThreshold<=1);
   assert.equal(result.report.finalNoAnswerThreshold,retrievalArtifact.noAnswerThreshold);
   assert.ok(Number.isFinite(result.report.baselineNoAnswerThreshold));
-  assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
+  assert.ok(["baseline","adapted"].includes(result.report.selectedEncoderStrategy));
+  assert.equal(result.report.querywiseRanking.selectionSplit,"calibration-only");
+  assert.equal(result.report.querywiseRanking.testUsedForSelection,false);
+  assert.equal(result.report.querywiseRanking.candidateCount,2);
+  assert.deepEqual(new Set(result.report.querywiseRanking.candidates.map(candidate=>candidate.encoderStrategy)),
+    new Set(["baseline","adapted"]));
+  assert.equal(result.report.updatedEncoderModelVersion,result.encoder.encoderModelVersion);
+  assert.equal(retrievalArtifact.encoderModelVersion,result.encoder.encoderModelVersion);
+  if(result.report.selectedEncoderStrategy==="baseline"){
+    assert.equal(result.encoder.encoderModelVersion,result.report.initialEncoderModelVersion);
+    assert.equal(result.report.classificationHeads,"preserved-baseline");
+    assert.equal(result.encoder.classificationHeadsCompatible,true);
+  }else{
+    assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
+    assert.equal(result.report.classificationHeads,"invalidated-requires-retraining");
+    assert.equal(result.encoder.classificationHeadsCompatible,false);
+  }
 });
 test("project-original weak memory cannot escape the DATA-77 internal provenance gate",()=>{
   const records=[

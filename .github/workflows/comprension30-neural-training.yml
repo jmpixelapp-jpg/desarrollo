@@ -250,7 +250,8 @@ jobs:
             "; celdas de una clase: " + report.acceptanceGate.languageVariantCellsSingleClass +
             "; causas: " + report.acceptanceGate.failures.length);
           for (const failure of report.acceptanceGate.failures) console.log("- " + failure);
-          const acceptancePassed = report.acceptanceGate.passed === true &&\n            report.memoryRetrieval.calibrationGate?.passed === true &&
+          const acceptancePassed = report.acceptanceGate.passed === true &&
+            report.memoryRetrieval.calibrationGate?.passed === true &&
             report.acceptanceGate.tasksEvaluated === 8 &&
             report.acceptanceGate.languageVariantCellsObserved === 776 &&
             report.acceptanceGate.failures.length === 0;

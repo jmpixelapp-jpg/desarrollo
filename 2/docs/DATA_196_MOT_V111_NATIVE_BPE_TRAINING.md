@@ -73,9 +73,12 @@ Wikisource, Tatoeba CC0, IndicCorpV2 y MOT comparten ahora `data30-transport-fai
 
 El entrenador de COMPRENSIÓN/Área 2 que consume Tatoeba, Wikisource, IndicCorpV2 y MOT separa ahora el rechazo de MOT por cuota train-only de los errores de descarga. Cuando una fuente produce artículos válidos pero no quedan 32 documentos únicos en cada uno de los nueve idiomas después de deduplicar contra train propio/externo y held-out, el recibo agrega:
 
-- documentos MOT preparados y documentos únicos admitidos;
-- duplicados de entrenamiento excluidos y coincidencias con calibration/test excluidas;
-- mínimo exigido y conteo por cada idioma base, junto con los idiomas que quedan bajo cuota.
+- documentos MOT preparados y documentos únicos admitidos, con conteos preparados/admitidos por idioma;
+- duplicados internos de MOT por separado de duplicados contra corpus propio y otras fuentes de entrenamiento;
+- coincidencias con calibration/test excluidas;
+- mínimo exigido y los idiomas que quedan bajo cuota.
+
+Los contadores deben reconciliar: preparados = admitidos únicos + duplicados internos + duplicados contra train existente + coincidencias con evaluación reservada. Si no coinciden, el propio diagnóstico se rechaza.
 
 No se incluyen texto, títulos, IDs de artículo ni URLs en este diagnóstico. El stage se identifica como `train-only-admission`; la fuente opcional se omite sin alterar los gates de las demás fuentes.
 

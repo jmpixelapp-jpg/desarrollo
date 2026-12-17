@@ -563,7 +563,11 @@ export function trainNarrativeNeuralJointMemory(
        candidate.calibrationMetrics.noAnswerRecall>b.noAnswerRecall+1e-12)||
       (Math.abs(candidate.calibrationMetrics.balancedAccuracy-b.balancedAccuracy)<=1e-12&&
        Math.abs(candidate.calibrationMetrics.noAnswerRecall-b.noAnswerRecall)<=1e-12&&
-       candidate.calibrationMetrics.answerableRecall>b.answerableRecall+1e-12)
+       candidate.calibrationMetrics.answerableRecall>b.answerableRecall+1e-12)||
+      (Math.abs(candidate.calibrationMetrics.balancedAccuracy-b.balancedAccuracy)<=1e-12&&
+       Math.abs(candidate.calibrationMetrics.noAnswerRecall-b.noAnswerRecall)<=1e-12&&
+       Math.abs(candidate.calibrationMetrics.answerableRecall-b.answerableRecall)<=1e-12&&
+       candidate.source==="baseline"&&best.source!=="baseline")
       ?candidate:best;
   });
   const selectedEncoder=selectedRankingCandidate.encoder;
@@ -574,7 +578,7 @@ export function trainNarrativeNeuralJointMemory(
     ...selectedRankingCandidate.result.report,
     selectionObjective:"maximum-calibration-balanced-accuracy-after-minimum-answerable-recall-threshold-v1",
     selectionSplit:"calibration-only",testUsedForSelection:false,
-    candidateCount:rankingCandidateResults.length,
+    candidateCount:allRankingCandidateResults.length,
     selectedUnanswerableQueryWeight:selectedRankingCandidate.unanswerableQueryWeight,
     selectedEncoderStrategy:selectedRankingCandidate.source,
     candidates:Object.freeze(allRankingCandidateResults.map(candidate=>Object.freeze({

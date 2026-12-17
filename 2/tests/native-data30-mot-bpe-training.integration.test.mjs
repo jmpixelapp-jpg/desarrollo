@@ -5,6 +5,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runData30NativeWikisourceTraining } from "../scripts/train-data30-native-wikisource-subword.mjs";
+import { compareData30NeuralRuns } from "../scripts/compare-data30-neural-runs.mjs";
 import { createNeuralTrainingCheckpointStore } from "../scripts/neural-training-checkpoint-store.mjs";
 import { MOT_V111_ASSETS } from "../scripts/audit-mot-v1-11-public-corpus.mjs";
 
@@ -132,6 +133,24 @@ test("native DATA-30 trainer uses MOT as the only external fallback in both BPE 
     assert.equal(Object.keys(report.heldOutEvaluation.transformerByLanguage).length, 30);
     assert.equal(Object.keys(report.heldOutEvaluation.transformerByVariant).length, 97);
     assert.equal(report.evaluationIdentity.testSplitFingerprint.length, 64);
+    const paired = report.data30NativeSubwordPairedRun;
+    assert.equal(paired.evaluationIdentity.testSplitFingerprint, report.evaluationIdentity.testSplitFingerprint);
+    assert.equal(paired.heldOutEvaluation.externalExamplesUsed, 0);
+    assert.ok(paired.trainingPolicy.externalSourcesUsed.includes("multilingual-open-text-mot"));
+    assert.ok(paired.externalTrainingData.sources.some(source =>
+      source.sourceId === "multilingual-open-text-mot" && source.documents === 288 &&
+      source.license === "CC-BY-4.0" && source.release === "v1.11"));
+    for (const optimizer of ["mlp", "transformer"]) {
+      assert.ok(paired.optimizerConsumption[optimizer].samplesBySource["multilingual-open-text-mot"] > 0);
+    }
+    const selfComparison = compareData30NeuralRuns(
+      { data30NativeSubwordPairedRun: paired },
+      { data30NativeSubwordPairedRun: paired }
+    );
+    assert.equal(selfComparison.sameHeldOutDocuments, true);
+    assert.equal(selfComparison.trainingComparison.candidateExternalSources.includes("multilingual-open-text-mot"), true);
+    assert.equal(selfComparison.byModel.transformer.overall.deltaBitsPerByte, 0);
+    assert.equal(selfComparison.byModel.mlp.overall.deltaBitsPerByte, 0);
     assert.equal(report.comprehensionProven, false);
     assert.equal(report.productionEligible, false);
 

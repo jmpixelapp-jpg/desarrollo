@@ -1,0 +1,74 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { NARRATIVE_SUPERVISION_CONTRACT_VERSION, validateNarrativeSupervisionRecord } from "../dist/index.js";
+
+const firstText = "Mara escondió la llave bajo el puente antes del amanecer.";
+const secondText = "Cuando volvió la tormenta, Leo encontró la llave donde Mara la había dejado.";
+const base = {
+  contractVersion: NARRATIVE_SUPERVISION_CONTRACT_VERSION,
+  storyId: "story-long-distance-001", language: "es", variantTag: "es-ES", split: "test",
+  source: { kind: "original", sourceId: "owned-story-001", licenseId: "PROJECT-ORIGINAL" },
+  documents: [
+    { documentId: "chapter-1", revision: 1, text: firstText },
+    { documentId: "chapter-2", revision: 3, text: secondText }
+  ],
+  questions: [{
+    id: "q-cause-1", task: "cross-document", question: "¿Dónde estaba la llave que Leo encontró?",
+    answerability: "answerable", expectedAnswer: "Bajo el puente.",
+    evidence: [
+      { documentId: "chapter-1", revision: 1, start: firstText.indexOf("bajo el puente"), end: firstText.indexOf("bajo el puente") + "bajo el puente".length, excerpt: "bajo el puente", interpretation: "explicit" },
+      { documentId: "chapter-2", revision: 3, start: secondText.indexOf("donde Mara la había dejado"), end: secondText.indexOf("donde Mara la había dejado") + "donde Mara la había dejado".length, excerpt: "donde Mara la había dejado", interpretation: "explicit" }
+    ],
+    rationale: "La ubicación se establece en el primer capítulo y la referencia posterior conecta el hallazgo con ese antecedente."
+  }],
+  review: { status: "human-verified", reviewerId: "reviewer-01", reviewedAt: "2026-12-17T12:00:00Z" }
+};
+
+test("accepts multi-document questions with exact, revision-bound evidence", () => {
+  const record = validateNarrativeSupervisionRecord(base);
+  assert.equal(record.questions[0].evidence.length, 2);
+  assert.equal(record.split, "test");
+  assert.equal(Object.isFrozen(record), true);
+  assert.equal(Object.isFrozen(record.questions[0].evidence), true);
+});
+test("rejects evidence excerpts that do not match source offsets", () => {
+  const invalid = structuredClone(base);
+  invalid.questions[0].evidence[0].excerpt = "junto al puente";
+  assert.throws(() => validateNarrativeSupervisionRecord(invalid), /no coincide exactamente/u);
+});
+test("rejects cross-revision evidence and duplicate question IDs", () => {
+  const stale = structuredClone(base);
+  stale.questions[0].evidence[0].revision = 2;
+  assert.throws(() => validateNarrativeSupervisionRecord(stale), /otra revisión/u);
+  const duplicate = structuredClone(base);
+  duplicate.questions.push({ ...duplicate.questions[0] });
+  assert.throws(() => validateNarrativeSupervisionRecord(duplicate), /IDs duplicados/u);
+});
+test("requires at least two evidence spans for inferred answers", () => {
+  const inferred = structuredClone(base);
+  inferred.questions[0].evidence = [{ ...inferred.questions[0].evidence[0], interpretation: "inferred" }];
+  assert.throws(() => validateNarrativeSupervisionRecord(inferred), /inferida necesita/u);
+});
+test("represents insufficient information without inventing a gold answer", () => {
+  const insufficient = structuredClone(base);
+  insufficient.questions[0] = { ...insufficient.questions[0], id: "q-insufficient",
+    task: "insufficient-information", answerability: "insufficient", expectedAnswer: null, evidence: [] };
+  const record = validateNarrativeSupervisionRecord(insufficient);
+  assert.equal(record.questions[0].expectedAnswer, null);
+  assert.equal(record.questions[0].evidence.length, 0);
+});
+test("requires two source spans for a contradiction label", () => {
+  const contradictory = structuredClone(base);
+  contradictory.questions[0] = { ...contradictory.questions[0], answerability: "contradictory",
+    expectedAnswer: "La narración contiene versiones incompatibles." };
+  contradictory.questions[0].evidence = contradictory.questions[0].evidence.slice(0, 1);
+  assert.throws(() => validateNarrativeSupervisionRecord(contradictory), /al menos dos evidencias/u);
+});
+test("rejects unknown language codes and unreviewed labels", () => {
+  const unknownLanguage = structuredClone(base);
+  unknownLanguage.language = "xx";
+  assert.throws(() => validateNarrativeSupervisionRecord(unknownLanguage), /30 idiomas/u);
+  const unreviewed = structuredClone(base);
+  unreviewed.review.status = "machine-generated";
+  assert.throws(() => validateNarrativeSupervisionRecord(unreviewed), /revisión humana/u);
+});

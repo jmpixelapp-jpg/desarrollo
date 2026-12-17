@@ -58,6 +58,19 @@ function forward(features,model){
  let total=0;for(let c=0;c<4;c++){logits[c]=Math.exp(logits[c]-max);total+=logits[c];}for(let c=0;c<4;c++)logits[c]/=total;
  return {x,h,pre,probabilities:logits};
 }
+/** Inference adapter for a serialized private model; returns mode probabilities only. */
+export function predictNarrativeResponseMode(model,{question,contextDocuments}={}){
+ invariant(model&&typeof model==="object"&&Array.isArray(model.labels)&&
+  JSON.stringify(model.labels)===JSON.stringify(NARRATIVE_RESPONSE_KINDS),"modelo o etiquetas de salida incompatibles.");
+ const lengths={embed:VOCAB_SIZE*EMBEDDING_DIM,w1:EMBEDDING_DIM*HIDDEN_DIM,b1:HIDDEN_DIM,w2:HIDDEN_DIM*4,b2:4};
+ for(const [name,length] of Object.entries(lengths))invariant(Array.isArray(model[name])&&model[name].length===length&&model[name].every(Number.isFinite),"pesos inválidos: "+name);
+ invariant(typeof question==="string"&&Array.isArray(contextDocuments)&&contextDocuments.length>0&&
+  contextDocuments.every(item=>item&&typeof item.text==="string"),"se requiere una pregunta y todos los documentos de contexto.");
+ const features=extractNarrativeResponseFeatures(narrativeText({question,documents:contextDocuments}));
+ const output=forward(features,{embed:model.embed,w1:model.w1,b1:model.b1,w2:model.w2,b2:model.b2}).probabilities;
+ let best=0;for(let i=1;i<4;i++)if(output[i]>output[best])best=i;
+ return {targetKind:NARRATIVE_RESPONSE_KINDS[best],probabilities:Object.fromEntries(NARRATIVE_RESPONSE_KINDS.map((label,index)=>[label,output[index]]))};
+}
 function trainOne(features,target,model,rate,weight){
  const f=forward(features,model),delta=Float32Array.from(f.probabilities);for(let c=0;c<4;c++)delta[c]*=weight;delta[target]-=weight;
  const deltaH=new Float32Array(HIDDEN_DIM),deltaX=new Float32Array(EMBEDDING_DIM);

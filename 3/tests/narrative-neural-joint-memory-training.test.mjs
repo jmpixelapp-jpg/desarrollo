@@ -79,6 +79,15 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(result.report.calibrationGate.testUsedForSelection,false);
   assert.equal(result.report.thresholdSelection.selectionSplit,"calibration-only");
   assert.equal(result.report.thresholdSelection.testUsedForSelection,false);
+  assert.equal(result.report.thresholdSelection.method.includes("learning-rate-sweep"),true);
+  assert.equal(result.report.thresholdSelection.selectionSplit,"calibration-only");
+  assert.equal(result.report.thresholdSelection.encoderLearningRateCandidates.length,4);
+  assert.equal(result.report.thresholdSelection.encoderCandidateDiagnostics.length,4);
+  assert.ok(result.report.thresholdSelection.encoderLearningRateCandidates.every((rate,index,all)=>
+    index===0||rate<all[index-1]));
+  assert.ok(result.report.thresholdSelection.selectedEncoderLearningRate===null||
+    result.report.thresholdSelection.encoderLearningRateCandidates.includes(
+      result.report.thresholdSelection.selectedEncoderLearningRate));
   assert.ok(result.report.thresholdSelection.candidateThresholdCount>=1);
   assert.ok(result.report.thresholdSelection.feasibleThresholdCount>=0);
   assert.ok(result.report.thresholdSelection.feasibleThresholdCount<=

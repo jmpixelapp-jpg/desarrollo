@@ -351,3 +351,12 @@ La tanda BPE multifuente incorpora una validación de Unicode escalar antes de a
 - Propuesta: [PR #938](https://github.com/jmpixelapp-jpg/desarrollo/pull/938).
 
 **Validación pendiente:** el workflow DATA-30 #50099629469 fue iniciado sobre el commit intermedio `2b583700` mientras se terminaba de ajustar el fixture unitario; no es la validación del HEAD final de la PR. Se requiere CI verde sobre el HEAD final y un nuevo recibo de entrenamiento BPE multifuente que confirme consumo real, muestras por fuente/idioma y evaluación held-out. Esta corrección es una defensa de integridad plausible frente al fallo de reconstrucción UTF-8 observado; todavía no se atribuye causalidad definitiva al registro fallido ni se declara resuelto el entrenamiento.
+
+
+## DATA-199 — cuarentena Unicode aplicada a todos los optimizadores (17-12-2026)
+
+La comprobación de secuencias UTF-16 mal formadas ahora alimenta una única lista de entrenamiento válida (`neuralTrainingDocuments`) usada por el modelo autoregresivo de caracteres, el BPE-MLP y el BPE-Transformer. Antes de este ajuste, el filtro protegía el tokenizador y el feed BPE, pero el candidato autoregresivo principal todavía recibía `trainingDocuments` sin filtrar. Se corrigió esa inconsistencia también en las comprobaciones de disponibilidad por fuente, la cobertura de familias, la generación de prefijos de prueba y la ablación de IndicCorpV2.
+
+El informe distingue ahora `sourceDocumentsBeforeUnicodeQuarantine` (registros examinados) de `trainingDocuments` (registros válidos que alimentan el motor). Los originales permanecen intactos. Se conservan las puertas de cobertura 30/97: si la cuarentena deja sin datos un idioma o una variante, la ejecución debe fallar en lugar de declarar cobertura ficticia.
+
+**Validación pendiente:** la CI debe compilar, ejecutar la suite unitaria y completar un entrenamiento con recibo real. No se afirma todavía que el modelo haya aprendido más ni que la nueva tanda haya producido un checkpoint nuevo.

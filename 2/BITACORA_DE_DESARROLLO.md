@@ -4167,3 +4167,12 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Commit de corrección: `cf4e69ef9b675efe1cfb5e4d936b1e7d2e263526`.
 - Evidencia previa: la suite de Área 2 había fallado únicamente en la prueba 890 por este límite; las pruebas restantes registraron 3.077 aprobadas y 1 fallida. El build y las integraciones 2→3 finalizaron correctamente.
 - **Pendiente de verificación:** CI del nuevo HEAD y entrenamiento real acumulado con checkpoints persistentes. No se contabiliza todavía como mejora de pérdida ni como consumo de corpus externo.
+
+## 2026-12-16/17 — DATA-30: nueva adquisición CC0 y entrenamiento neuronal externo iniciados
+
+- Se actualizó el flujo activo `.github/workflows/area2-external-corpus-intake.yml` para etiquetar la recuperación Tatoeba CC0 con `2026-12-16` en lugar de `2026-12-12`. La descarga sigue siendo del export oficial CC0 y el contenido permanece en staging privado y train-only.
+- El flujo integra en un mismo entrenamiento los registros Tatoeba CC0, páginas Wikisource fijadas por manifiesto y revisión previa, e IndicCorpV2 CC0 (bn, hi, ta, ur). El script `train-neural-character-language-model.mjs` alimenta el motor autoregresivo y los candidatos BPE MLP/Transformer; las verificaciones exigen evidencia de consumo en el optimizador, no solo preparación de archivos.
+- El cambio activó automáticamente la ejecución GitHub Actions `49948660272` desde el commit `1198586c95de6caee15450eb274fd7a35a0e91ae`.
+- Al registrar esta entrada, la ejecución estaba en fase de preparación del entorno Node; todavía no se afirma descarga completa, entrenamiento, mejora de métricas ni artefactos publicados.
+- El flujo conserva permisos de solo lectura del contenido del repositorio, no requiere secretos API, publica únicamente checkpoints y reportes agregados, y elimina staging privado al finalizar.
+- La integración general anterior de Área 2→3 terminó con 3.078 pruebas de Área 2 aprobadas, 19 pruebas de Área 3 aprobadas y prueba transversal aprobada. Esto valida contratos y regresiones, no equivale a entrenamiento externo completado.

@@ -296,6 +296,15 @@ const contextSamplingAblationTestByCandidate=candidateTestMetrics.map(candidate=
   priorContextSamplingStrategy:candidate.config.priorContextSamplingStrategy,
   inputLevelContextSamplingComparison:candidate.engine.exportArtifact().training.contextSamplingInputComparison,
   calibrationScore:candidate.calibrationScore,
+  calibrationByTask:Object.fromEntries(Object.entries(candidate.metrics.byTask).map(([task,metric])=>{
+    const positive=metric.byLabel["signal-present"];
+    const f2=positive.precision+positive.recall===0?0:
+      5*positive.precision*positive.recall/(4*positive.precision+positive.recall);
+    return [task,{examples:metric.examples,positiveSupport:positive.support,
+      positivePrevalence:positive.support/metric.examples,positivePrecision:positive.precision,
+      positiveRecall:positive.recall,positiveF1:positive.f1,positiveF2:f2,
+      balancedAccuracy:metric.balancedAccuracy,macroF1:metric.macroF1}];
+  })),
   trainingLoss:candidate.engine.exportArtifact().training.finalTrainingLoss,
   tokenVectorCache:{hits:candidate.engine.exportArtifact().training.tokenVectorCacheHits,entries:candidate.engine.exportArtifact().training.tokenVectorCacheEntries},
   optimizer:{

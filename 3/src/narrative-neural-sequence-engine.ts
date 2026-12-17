@@ -712,7 +712,7 @@ export class NarrativeNeuralSequenceEngine {
       const group=grouped.get(sequence.groupId)??[];group.push(sequence);grouped.set(sequence.groupId,group);
     }
     const rankingGroups=[...grouped.values()].filter(group=>group.some(x=>x.target===1)&&group.some(x=>x.target===0));
-    const rankingMargin=0.2;
+    const rankingMargin=0.5;
     const encodeCurrent=(sequence:typeof sequences[number]):number[]=>{
       let state=new Array<number>(hiddenSize).fill(0);
       for(const x of sequence.vectors){
@@ -739,16 +739,17 @@ export class NarrativeNeuralSequenceEngine {
     },0)/rankingPairs.length:0;
     const pairwiseRankingInitialLoss=rankingLoss();
     for(let epoch=0;epoch<epochs&&rankingPairs.length>0;epoch++){
+      const gradient=new Array<number>(hiddenSize).fill(0);
       for(const pair of rankingPairs){
         const positiveScore=retrievalWeights.reduce((value,weight,index)=>value+weight*pair.positive[index]!,0);
         const negativeScore=retrievalWeights.reduce((value,weight,index)=>value+weight*pair.negative[index]!,0);
         const error=rankingMargin-(positiveScore-negativeScore);
         const probability=1/(1+Math.exp(-Math.max(-40,Math.min(40,error))));
-        const gradient=retrievalWeights.map((_,index)=>-probability*(pair.positive[index]!-pair.negative[index]!));
-        const norm=Math.sqrt(gradient.reduce((sum,value)=>sum+value*value,0));
-        const scale=norm>gradientClipNorm?gradientClipNorm/norm:1;
-        for(let index=0;index<retrievalWeights.length;index++)retrievalWeights[index]=retrievalWeights[index]!-retrievalLearningRate*scale*gradient[index]!;
+        for(let index=0;index<hiddenSize;index++)gradient[index]=gradient[index]!-probability*(pair.positive[index]!-pair.negative[index]!)/rankingPairs.length;
       }
+      const norm=Math.sqrt(gradient.reduce((sum,value)=>sum+value*value,0));
+      const scale=norm>gradientClipNorm?gradientClipNorm/norm:1;
+      for(let index=0;index<retrievalWeights.length;index++)retrievalWeights[index]=retrievalWeights[index]!-retrievalLearningRate*scale*gradient[index]!;
     }
     const pairwiseRankingFinalLoss=rankingLoss();
     const updated=new NarrativeNeuralSequenceEngine({...artifact,inputWeights,recurrentWeights,recurrentBias,headCompatibility:"requires-retraining"});

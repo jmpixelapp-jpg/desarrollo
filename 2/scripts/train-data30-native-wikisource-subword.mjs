@@ -400,6 +400,15 @@ export function createData30SourceAcquisitionReceipt(feed) {
   const admitted = feed.report !== null && feed.report !== undefined;
   if (admitted) {
     invariant(feed.documents.length > 0, "una fuente admitida debe aportar documentos.");
+    if (Number.isSafeInteger(feed.report.admittedDocuments)) {
+      invariant(feed.report.admittedDocuments === feed.documents.length,
+        "el conteo de documentos admitidos del informe no concilia con el feed entregado.");
+    }
+    if (Number.isSafeInteger(feed.report.preparedDocuments) &&
+        Number.isSafeInteger(feed.report.admittedDocuments)) {
+      invariant(feed.report.preparedDocuments >= feed.report.admittedDocuments,
+        "el conteo admitido no puede superar los documentos preparados.");
+    }
     invariant(feed.warning === null || feed.warning === undefined,
       "una fuente admitida no puede conservar una advertencia de omisión.");
   } else {

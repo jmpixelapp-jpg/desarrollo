@@ -197,6 +197,7 @@ test("maps insufficient and contradictory narrative decisions to distinct superv
   });
 
   const contradictory = structuredClone(base);
+  contradictory.split = "train";
   contradictory.questions[0] = { ...contradictory.questions[0], id: "q-contradiction",
     answerability: "contradictory",
     expectedAnswer: "La narración ofrece dos ubicaciones incompatibles." };

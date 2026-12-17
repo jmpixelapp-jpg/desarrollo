@@ -203,7 +203,7 @@ export interface NarrativeNeuralMemoryPairTrainingResult {
   readonly engine:NarrativeNeuralSequenceEngine;
   readonly retrievalHead:Readonly<{weights:readonly number[];bias:number}>;
   readonly report:Readonly<{initialLoss:number;finalLoss:number;supervisedStates:number;bpttTokens:number;gradientClippedSteps:number;meanGradientNorm:number;maximumGradientNorm:number;truncatedSequences:number;queryTokensAvailable:number;queryTokensRetained:number;queryTokenCoverage:number;positiveClassWeight:number;negativeClassWeight:number;
-    pairwiseRankingPairs:number;pairwiseRankingInitialLoss:number;pairwiseRankingFinalLoss:number;pairwiseRankingMargin:number;pairwiseRankingGradientNorm:number;pairwiseRankingEncoderGradientNorm:number;pairwiseRankingEncoderAggregateGradientNorm:number;pairwiseRankingAcceptedSteps:number}>;
+    pairwiseRankingPairs:number;pairwiseRankingInitialLoss:number;pairwiseRankingFinalLoss:number;pairwiseRankingMargin:number;pairwiseRankingGradientNorm:number;pairwiseRankingEncoderGradientNorm:number;pairwiseRankingEncoderAggregateGradientNorm:number;pairwiseRankingRetrievalWeightNorm:number;pairwiseRankingCandidateStateDeltaNorm:number;pairwiseRankingAcceptedSteps:number}>;
 }
 export interface NarrativeNeuralSequenceMemoryState {
   readonly modelVersion: string;
@@ -765,7 +765,7 @@ export class NarrativeNeuralSequenceEngine {
       return sum+Math.max(0,value)+Math.log1p(Math.exp(-Math.abs(value)));
     },0)/rankingPairs.length:0;
     const pairwiseRankingInitialLoss=rankingLoss();
-    let pairwiseRankingGradientNorm=0,pairwiseRankingEncoderGradientNorm=0,pairwiseRankingEncoderAggregateGradientNorm=0,pairwiseRankingAcceptedSteps=0;
+    let pairwiseRankingGradientNorm=0,pairwiseRankingEncoderGradientNorm=0,pairwiseRankingEncoderAggregateGradientNorm=0,pairwiseRankingCandidateStateDeltaNorm=0,pairwiseRankingAcceptedSteps=0;
     for(let epoch=0;epoch<epochs&&rankingPairs.length>0;epoch++){
       const gradRetrieval=new Array<number>(hiddenSize).fill(0);
       const gradInput=Array.from({length:hiddenSize},()=>new Array<number>(tokenSize).fill(0));
@@ -774,6 +774,8 @@ export class NarrativeNeuralSequenceEngine {
       for(const pair of rankingPairs){
         const positiveEncoded=encodeWithStates(pair.positive,true),negativeEncoded=encodeWithStates(pair.negative,true);
         const positiveState=positiveEncoded.final,negativeState=negativeEncoded.final;
+        const candidateStateDelta=Math.sqrt(positiveState.reduce((sum,value,index)=>sum+(value-negativeState[index]!)**2,0));
+        pairwiseRankingCandidateStateDeltaNorm=Math.max(pairwiseRankingCandidateStateDeltaNorm,candidateStateDelta);
         const positiveScore=retrievalWeights.reduce((value,weight,index)=>value+weight*positiveState[index]!,0);
         const negativeScore=retrievalWeights.reduce((value,weight,index)=>value+weight*negativeState[index]!,0);
         const error=rankingMargin-(positiveScore-negativeScore);
@@ -860,7 +862,7 @@ export class NarrativeNeuralSequenceEngine {
           return available?sequences.reduce((sum,sequence)=>sum+sequence.queryTokensRetained,0)/available:1;})(),
         positiveClassWeight,negativeClassWeight,pairwiseRankingPairs:rankingPairs.length,
         pairwiseRankingInitialLoss,pairwiseRankingFinalLoss,pairwiseRankingMargin:rankingMargin,pairwiseRankingGradientNorm,
-        pairwiseRankingEncoderGradientNorm,pairwiseRankingEncoderAggregateGradientNorm,pairwiseRankingAcceptedSteps,
+        pairwiseRankingEncoderGradientNorm,pairwiseRankingEncoderAggregateGradientNorm,\n        pairwiseRankingRetrievalWeightNorm:Math.sqrt(retrievalWeights.reduce((sum,value)=>sum+value*value,0)),\n        pairwiseRankingCandidateStateDeltaNorm,pairwiseRankingAcceptedSteps,
         encoderLearningRate,retrievalLearningRate})});
   }
 

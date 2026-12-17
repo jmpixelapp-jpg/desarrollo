@@ -3,13 +3,95 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { compareData30NativeHeldOutGroups, createData30NativeEvaluationIdentity, assertData30NativeOptimizerCoverage, assertData30NativeOptimizerReceiptIntegrity, assertData30NativeTrainingInputCoverage, assertData30NativeEvaluationCoverage, prepareOptionalData30IndicCorpFeed, createData30SourceAcquisitionReceipt } from "../scripts/train-data30-native-wikisource-subword.mjs";
+import { createHash } from "node:crypto";
+import { MOT_V111_ASSETS } from "../scripts/audit-mot-v1-11-public-corpus.mjs";
+import { admitData30MotTrainingRecords, compareData30NativeHeldOutGroups, createData30NativeEvaluationIdentity, assertData30NativeOptimizerCoverage, assertData30NativeOptimizerReceiptIntegrity, assertData30NativeTrainingInputCoverage, assertData30NativeEvaluationCoverage, prepareOptionalData30IndicCorpFeed, createData30SourceAcquisitionReceipt } from "../scripts/train-data30-native-wikisource-subword.mjs";
 import { selectBalancedTokenizerDocuments, trainMultilingualSubwordTokenizer } from "../scripts/multilingual-subword-tokenizer.mjs";
 import { trainNeuralSubwordLanguageModel, trainNeuralSubwordTransformer } from "../scripts/neural-subword-language-model.mjs";
 
 const runner = await readFile(new URL("../scripts/train-data30-native-wikisource-subword.mjs", import.meta.url), "utf8");
 const wrapper = await readFile(new URL("../scripts/train-wikisource-native-multisource.mjs", import.meta.url), "utf8");
 const packageJson = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
+const MOT_LANGUAGES = ["bn", "el", "fa", "ko", "pt", "th", "ur", "vi", "zh"];
+function motFixture(language, index, text = "MOT verified article " + language + " " + index + " ".repeat(110)) {
+  const asset = MOT_V111_ASSETS.find(item => item.baseLanguage === language);
+  const sourceRecordId = "mot-" + language + "-" + index;
+  const normalizedText = text.normalize("NFC");
+  return {
+    schemaVersion: "1.0.0",
+    datasetId: "multilingual-open-text-mot",
+    datasetVersion: "v1.11",
+    license: "CC-BY-4.0",
+    sourceUrl: "https://example.org/" + language + "/" + index,
+    sourceArchiveSha256: asset.sha256,
+    sourceAsset: asset.asset,
+    sourceRecordId,
+    documentId: sourceRecordId,
+    title: "Fixture article",
+    authors: [],
+    timePublished: null,
+    language,
+    variant: language,
+    split: "train",
+    sourceId: "multilingual-open-text-mot",
+    sampleLimit: 24,
+    text: normalizedText,
+    textSha256: createHash("sha256").update(normalizedText, "utf8").digest("hex")
+  };
+}
+
+test("MOT native intake verifies nine pinned base languages and keeps external data train-only", () => {
+  const rows = MOT_LANGUAGES.flatMap(language =>
+    Array.from({ length: 32 }, (_, index) => motFixture(language, index)));
+  const result = admitData30MotTrainingRecords(rows.map(row => JSON.stringify(row)).join("\n") + "\n");
+  assert.equal(result.admittedDocuments, 288);
+  assert.deepEqual(Object.keys(result.admittedByLanguage), MOT_LANGUAGES);
+  assert.ok(Object.values(result.admittedByLanguage).every(count => count === 32));
+  assert.ok(result.documents.every(row => row.split === "train" &&
+    row.sourceId === "multilingual-open-text-mot" &&
+    row.sourceVersion === "v1.11" && row.sourceLicense === "CC-BY-4.0" &&
+    row.variant === row.language));
+});
+
+test("MOT native intake rejects exact held-out overlaps and cross-source duplicates", () => {
+  const rows = MOT_LANGUAGES.flatMap(language =>
+    Array.from({ length: 34 }, (_, index) => motFixture(language, index)));
+  const heldOut = { documentId: "held-out-doc", text: rows[0].text };
+  const existingTrain = { documentId: "existing-train-doc", text: rows[1].text };
+  const result = admitData30MotTrainingRecords(rows.map(row => JSON.stringify(row)).join("\n") + "\n", {
+    heldOutDocuments: [heldOut],
+    ownedTrainingDocuments: [existingTrain]
+  });
+  assert.equal(result.heldOutOverlapRejected, 1);
+  assert.equal(result.duplicateTextsRejected, 1);
+  assert.equal(result.admittedDocuments, 304);
+  assert.equal(result.admittedByLanguage.bn, 32);
+  assert.ok(MOT_LANGUAGES.every(language => result.admittedByLanguage[language] >= 32));
+});
+
+test("MOT native intake fails closed when source or archive pins are changed", () => {
+  const rows = MOT_LANGUAGES.flatMap(language =>
+    Array.from({ length: 32 }, (_, index) => motFixture(language, index)));
+  rows[0].sourceArchiveSha256 = "0".repeat(64);
+  assert.throws(() => admitData30MotTrainingRecords(
+    rows.map(row => JSON.stringify(row)).join("\n") + "\n"
+  ), /immutable asset SHA-256 pin/u);
+  rows[0].sourceArchiveSha256 = MOT_V111_ASSETS.find(item => item.baseLanguage === rows[0].language).sha256;
+  rows[0].split = "test";
+  assert.throws(() => admitData30MotTrainingRecords(
+    rows.map(row => JSON.stringify(row)).join("\n") + "\n"
+  ), /source, release, license or split/u);
+});
+
+test("MOT native intake rejects insufficient per-language train data after overlap screening", () => {
+  const rows = MOT_LANGUAGES.flatMap(language =>
+    Array.from({ length: 32 }, (_, index) => motFixture(language, index)));
+  const heldOut = { documentId: "held-out-doc", text: rows[0].text };
+  assert.throws(() => admitData30MotTrainingRecords(
+    rows.map(row => JSON.stringify(row)).join("\n") + "\n",
+    { heldOutDocuments: [heldOut] }
+  ), /fewer than 32 train documents/u);
+});
 
 test("source acquisition receipt distinguishes admitted feeds from skipped feeds", () => {
   const admitted = createData30SourceAcquisitionReceipt({

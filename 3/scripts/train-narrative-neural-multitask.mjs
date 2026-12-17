@@ -632,6 +632,8 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
   classificationHeads:memoryTraining.report.classificationHeads,
   initialRetrievalTrainingLoss:memoryTraining.report.initialRetrievalTrainingLoss,
   finalRetrievalTrainingLoss:memoryTraining.report.finalRetrievalTrainingLoss,
+  memoryPairRepresentation:memoryTraining.report.memoryPairRepresentation,
+  memoryPairTokenWindow:memoryTraining.report.memoryPairTokenWindow,
   encoderUpdate:memoryTraining.report.encoderUpdate,
   baselineNoAnswerThreshold:memoryTraining.report.baselineNoAnswerThreshold,
   noAnswerThreshold:memoryRetrievalArtifact.noAnswerThreshold,

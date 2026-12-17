@@ -83,12 +83,13 @@ const training=examples.filter(x=>x.provenance.split==="train");
 const calibration=examples.filter(x=>x.provenance.split==="calibration");
 const evaluation=examples.filter(x=>x.provenance.split==="test");
 const tasks=["character","memory","event","dialogue","reference","temporal","causal","coherence"];
-// Run 4209 tests the intermediate 128-char causal context (stride 64,
-// maximum one window per positive paragraph) against 4208's 160-char result.
-// Other tasks retain 240/120/3; only original positive train spans are augmented.
+// Causal positives are unusually sparse in DATA-77 (16 original train spans).
+// Keep the 128-char local-evidence geometry but retain up to three distinct
+// detector-confirmed windows per positive paragraph; other tasks stay 240/120/3.
+// Augmentation remains project-original train-only; held-out splits are untouched.
 const weakEvidenceAugmentation=augmentTrainingExamplesWithWeakEvidenceWindows(training,{
   windowChars:240,stride:120,maxWindowsPerExample:3,
-  taskOverrides:{causal:{windowChars:128,stride:64,maxWindowsPerExample:1}},
+  taskOverrides:{causal:{windowChars:128,stride:64,maxWindowsPerExample:3}},
   signalDetector:hasNarrativeWeakSignal
 });
 const trainingForModel=weakEvidenceAugmentation.examples;
@@ -579,7 +580,7 @@ const report={
     annotationMethod:x.annotationProvenance.method
   }])).values()],
   externalAdmissionReport,
-  documentsRead:docs.length,originalPartitionCounts,trainingSplitStrategy:"variant-and-weak-positive-stratified-development-validation-v5; reserve at most one memory-positive work for calibration when support permits; train-only 240-character weak-evidence windows; test remains document-level and unchanged",
+  documentsRead:docs.length,originalPartitionCounts,trainingSplitStrategy:"variant-and-weak-positive-stratified-development-validation-v5; reserve at most one memory-positive work for calibration when support permits; train-only 240-character weak-evidence windows plus up to three detector-confirmed 128-character causal windows per positive paragraph; test remains document-level and unchanged",
   trainingDocuments:new Set(trainingForModel.map(x=>x.provenance.workId)).size,calibrationDocuments:new Set(calibration.map(x=>x.provenance.workId)).size,
   evaluationDocuments:new Set(evaluation.map(x=>x.provenance.workId)).size,
   trainingExamples:trainingForModel.length,trainingExamplesOriginal:training.length,weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,weakEvidenceWindowPolicy:weakEvidenceAugmentation.policy,modelConsumedTrainingExamples:model.training.examplesSeen,augmentedLabelExampleCount,weakEvidenceWindowsByTask:weakEvidenceAugmentation.byTask,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,

@@ -48,7 +48,7 @@ test("applies task-specific window geometry without changing other tasks or held
     windowChars: 240,
     stride: 120,
     maxWindowsPerExample: 3,
-    taskOverrides: { causal: { windowChars: 64, stride: 32, maxWindowsPerExample: 2 } },
+    taskOverrides: { causal: { windowChars: 64, stride: 32, maxWindowsPerExample: 3 } },
     signalDetector: (task, window) => task === "causal" && window.includes("CAUSE")
   });
   const windows = result.examples.filter(item => item.id.includes(":weak-window:"));
@@ -57,7 +57,7 @@ test("applies task-specific window geometry without changing other tasks or held
   assert.equal(result.examples.filter(item => item.id.startsWith("event-short")).length, 1);
   assert.equal(result.examples.filter(item => item.id.startsWith("causal-calibration")).length, 1);
   assert.deepEqual(result.policy.taskOverrides.causal, {
-    windowChars: 64, stride: 32, maxWindowsPerExample: 2
+    windowChars: 64, stride: 32, maxWindowsPerExample: 3
   });
   assert.equal(result.policy.calibrationAndTestModified, false);
 });

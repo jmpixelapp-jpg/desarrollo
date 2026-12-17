@@ -132,6 +132,23 @@ test("selects by the number of calibration language-variant cells that satisfy t
   assert.ok(compareNarrativeNeuralCalibrationScores(stronger, weaker) > 0);
 });
 
+test("excludes one-class language-variant calibration cells from discrimination scoring", () => {
+  const sample = metrics(Array(8).fill(0.7));
+  sample.byTaskLanguageVariant = {
+    "event/zh/zh-Hans": {
+      examples: 10,
+      accuracy: 1,
+      balancedAccuracy: 1,
+      byLabel: {
+        "signal-absent": { support: 10, precision: 1, recall: 1 }
+      }
+    }
+  };
+  const score = scoreNarrativeNeuralCalibration(sample);
+  assert.equal(score.languageVariantCellsEvaluated, 0);
+  assert.equal(score.languageVariantAcceptancePassCount, 0);
+});
+
 test("rejects missing or invalid task metrics instead of silently reducing the macro score", () => {
   const missing = metrics(Array(8).fill(0.5));
   delete missing.byTask.character;

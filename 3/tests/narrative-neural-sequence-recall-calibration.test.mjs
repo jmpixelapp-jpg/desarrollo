@@ -66,7 +66,10 @@ test("prior-adjusted calibration preserves the recall-first F2 optimum on enrich
   const adjusted=selectNarrativeNeuralRecallAwareThreshold(weighted);
   assert.ok(adjusted>=unweighted,
     "La corrección de prevalencia no debe bajar el umbral cuando los positivos están sobrerrepresentados.");
-  // With F2 as the primary objective, prior weights affect weighted counts but\n  // must not reintroduce the old blended-score preference for high thresholds.\n  assert.equal(unweighted,0.3);\n  assert.equal(adjusted,0.3);
+  // With F2 as the primary objective, prior weights affect weighted counts but
+  // must not reintroduce the old blended-score preference for high thresholds.
+  assert.equal(unweighted,0.3);
+  assert.equal(adjusted,0.3);
 });
 
 test("rejects invalid importance weights during threshold calibration",()=>{

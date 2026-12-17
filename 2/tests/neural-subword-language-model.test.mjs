@@ -473,7 +473,13 @@ test("DATA-30 shares one validated BPE encoding cache across MLP and Transformer
   mismatched[0].text = "different source";
   assert.throws(() => trainNeuralSubwordTransformer(tokenizer, train, {
     ...shared, encodedDocuments: mismatched
-  }), /no corresponde/u);
+  }), /validaciones fallidas: texto/u);
+
+  const wrongSource = encodedDocuments.map(item => ({ ...item }));
+  wrongSource[0].sourceId = "unapproved-source";
+  assert.throws(() => trainNeuralSubwordLanguageModel(tokenizer, train, {
+    ...shared, encodedDocuments: wrongSource
+  }), /validaciones fallidas: sourceId/u);
 
   for (const field of ["documentId", "sourceRecordId", "sourceVersion", "sourceLicense", "sourceSha256", "provenanceId", "sampleLimit"]) {
     const altered = encodedDocuments.map(item => ({ ...item }));

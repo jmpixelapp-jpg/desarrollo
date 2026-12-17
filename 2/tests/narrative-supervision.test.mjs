@@ -175,6 +175,9 @@ test("builds full-context training examples and excludes calibration and test re
   assert.equal(feed.examples[0].evidence.length, 2);
   assert.equal(feed.examples[0].target.kind, "answer");
   assert.equal(feed.examples[0].provenance.reviewerId, "reviewer-01");
+  assert.deepEqual(feed.examplesByLanguage, { es: 1 });
+  assert.deepEqual(feed.examplesByVariant, { "es-ES": 1 });
+  assert.equal(feed.examplesByTask["cross-document"], 1);
   assert.equal(JSON.stringify(feed).includes("calibration-story"), false);
   assert.equal(JSON.stringify(feed).includes("heldout-story"), false);
 });

@@ -133,11 +133,11 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.ok(Number.isFinite(result.report.querywiseRanking.finalTrainingLoss));
   assert.ok(Number.isSafeInteger(result.report.querywiseRanking.estimatedMultiplyAccumulateOperations));
   assert.ok(result.report.encoderUpdate.rankingHeadEstimatedMultiplyAccumulateOperations>0);
-  assert.equal(result.report.memoryPairRepresentation,"evidence-mean-plus-query-final-v1");
-  assert.equal(result.report.encoderUpdate.memoryPairRepresentation,"evidence-mean-plus-query-final-v1");
+  assert.equal(result.report.memoryPairRepresentation,"evidence-mean-query-interaction-v2");
+  assert.equal(result.report.encoderUpdate.memoryPairRepresentation,"evidence-mean-query-interaction-v2");
   assert.equal(result.retrieval.exportArtifact().pairRepresentation,
     result.report.selectedEncoderStrategy==="legacy-baseline"
-      ?"legacy-sequence-classifier-v1":"evidence-mean-plus-query-final-v1");
+      ?"legacy-sequence-classifier-v1":"evidence-mean-query-interaction-v2");
   assert.equal(result.retrieval.exportArtifact().pairTokenWindow,256);
   assert.equal(result.retrieval.exportArtifact().training.encoderStrategy,result.report.selectedEncoderStrategy);
   if(result.report.selectedEncoderStrategy==="legacy-baseline"){

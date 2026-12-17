@@ -111,6 +111,8 @@ export async function loadData30OwnedTrainingSupplements({
     invariant(info.isFile() && !info.isSymbolicLink() && info.size > 0,
       source.datasetId + " debe ser un archivo regular no vacío.");
     const bytes = await readFileImpl(path);
+    const sourceFileSha256 = createHash("sha256").update(bytes).digest("hex");
+    const sourceFileBytes = bytes.byteLength;
     const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
     const records = parseJsonl(text, source.datasetId);
     const admitted = admitOwnedOriginalSupplement(records, {
@@ -127,7 +129,10 @@ export async function loadData30OwnedTrainingSupplements({
       source.datasetId + " no concilia con el inventario esperado.");
 
     trainingDocuments.push(...admitted.trainingDocuments.map(row => ({
-      ...row, text: row.text.normalize("NFC")
+      ...row,
+      text: row.text.normalize("NFC"),
+      sourceVersion: "1.0.0",
+      sourceLicense: "project-original-no-third-party"
     })));
     preparedDocuments += admitted.inventory.documents;
     excludedCalibrationDocuments += admitted.inventory.calibrationDocuments;
@@ -136,6 +141,8 @@ export async function loadData30OwnedTrainingSupplements({
     inventory.push({
       ...admitted.inventory,
       path: source.path,
+      sourceFileBytes,
+      sourceFileSha256,
       expectedDocuments: source.documents,
       expectedVariantTags: source.tags
     });

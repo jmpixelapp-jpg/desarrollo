@@ -1,0 +1,136 @@
+name: DATA-30 native BPE multisource training
+
+on:
+  workflow_dispatch:
+    inputs:
+      mot_documents_per_language:
+        description: "Maximum deterministically selected MOT articles per target base language"
+        required: true
+        type: string
+        default: "256"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/data30-native-bpe-training.yml"
+      - "2/scripts/train-data30-native-wikisource-subword.mjs"
+      - "2/scripts/train-wikisource-native-multisource.mjs"
+      - "2/scripts/audit-mot-v1-11-public-corpus.mjs"
+      - "2/scripts/data30-owned-training-supplements.mjs"
+      - "2/scripts/wikisource-native-training-intake.mjs"
+      - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
+      - "2/data/external-training-sources/registry.json"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data30-native-bpe-\${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  native-bpe-training:
+    name: Acquire authorized sources and train DATA-30 native BPE
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      DATA30_ENABLE_MOT_V111_TRAINING: "1"
+      DATA30_MOT_MAX_DOCUMENTS_PER_LANGUAGE: \${{ inputs.mot_documents_per_language || '256' }}
+      DATA30_MOT_PRIVATE_ROOT: \${{ runner.temp }}/data30-mot-private
+      DATA30_WIKISOURCE_PRIVATE_ROOT: \${{ runner.temp }}/data30-wikisource-private
+      DATA30_NATIVE_ARTIFACT_DIRECTORY: \${{ runner.temp }}/data30-native-artifacts
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.13"
+          cache: npm
+          cache-dependency-path: 2/package-lock.json
+
+      - name: Install Area 2 dependencies only
+        run: npm ci --prefix 2 --no-audit --no-fund
+
+      - name: Run MOT and native BPE intake regression tests
+        run: |
+          node --test \
+            2/tests/audit-mot-v1-11-public-corpus.test.mjs \
+            2/tests/train-data30-native-wikisource-subword.test.mjs \
+            2/tests/train-wikisource-native-multisource.test.mjs
+
+      - name: Acquire authorized sources and train native BPE MLP and Transformer
+        run: npm --prefix 2 run train:wikisource-native:strict
+
+      - name: Verify actual MOT consumption and held-out 30/97 evaluation
+        run: |
+          REPORT="$DATA30_NATIVE_ARTIFACT_DIRECTORY/report.json" node --input-type=module <<'NODE'
+          import { readFile } from "node:fs/promises";
+          const report = JSON.parse(await readFile(process.env.REPORT, "utf8"));
+          const languages = ["bn", "el", "fa", "ko", "pt", "th", "ur", "vi", "zh"];
+          if (report.sourceAcquisition?.motV111?.status !== "admitted-for-training" ||
+              report.sourceAcquisition.motV111.admittedDocuments < 32 * languages.length) {
+            throw new Error("MOT v1.11 was not admitted to the native BPE training feed.");
+          }
+          for (const model of ["mlp", "transformer"]) {
+            const receipt = report.optimizerConsumption?.[model];
+            if (!receipt || receipt.samplesBySource?.["multilingual-open-text-mot"] <= 0) {
+              throw new Error(model + " did not consume MOT v1.11 training samples.");
+            }
+            const perLanguage = Object.entries(receipt.samplesByLanguageAndSource ?? {})
+              .filter(([key, count]) => key.endsWith("|multilingual-open-text-mot") && count > 0)
+              .map(([key]) => key.slice(0, key.lastIndexOf("|")));
+            if (!languages.every(language => perLanguage.includes(language))) {
+              throw new Error(model + " did not consume MOT samples in all nine admitted base languages.");
+            }
+          }
+          const evaluation = report.heldOutEvaluation;
+          if (evaluation?.externalExamplesUsed !== 0 ||
+              Object.keys(evaluation?.mlpByLanguage ?? {}).length !== 30 ||
+              Object.keys(evaluation?.mlpByVariant ?? {}).length !== 97 ||
+              Object.keys(evaluation?.transformerByLanguage ?? {}).length !== 30 ||
+              Object.keys(evaluation?.transformerByVariant ?? {}).length !== 97 ||
+              report.humanGold !== false || report.comprehensionProven !== false ||
+              report.productionEligible !== false) {
+            throw new Error("native BPE held-out evaluation or experimental eligibility gates are invalid.");
+          }
+          function receiptSummary(receipt) {
+            return {
+              samples: receipt.samples,
+              motSamples: receipt.samplesBySource["multilingual-open-text-mot"],
+              motByLanguage: Object.fromEntries(Object.entries(receipt.samplesByLanguageAndSource)
+                .filter(([key]) => key.endsWith("|multilingual-open-text-mot")))
+            };
+          }
+          process.stdout.write(JSON.stringify({
+            motPreparedDocuments: report.sourceAcquisition.motV111.preparedDocuments,
+            motAdmittedDocuments: report.sourceAcquisition.motV111.admittedDocuments,
+            motByLanguage: report.sourceAcquisition.motV111.admittedByLanguage,
+            motDuplicateTextsRejected: report.sourceAcquisition.motV111.duplicateTextsRejected,
+            motHeldOutOverlapRejected: report.sourceAcquisition.motV111.heldOutOverlapRejected,
+            optimizerSamples: {
+              mlp: receiptSummary(report.optimizerConsumption.mlp),
+              transformer: receiptSummary(report.optimizerConsumption.transformer)
+            },
+            heldOutIdentity: report.evaluationIdentity,
+            humanGold: report.humanGold,
+            comprehensionProven: report.comprehensionProven,
+            productionEligible: report.productionEligible
+          }, null, 2));
+          NODE
+
+      - name: Publish private weights, checkpoints, tokenizer and aggregate receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: data30-native-bpe-\${{ github.run_id }}
+          path: |
+            \${{ runner.temp }}/data30-native-artifacts/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Remove private training text and temporary source archives
+        if: always()
+        run: |
+          rm -rf "$RUNNER_TEMP/data30-mot-private"
+          rm -rf "$RUNNER_TEMP/data30-wikisource-private"

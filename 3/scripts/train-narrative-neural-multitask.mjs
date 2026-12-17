@@ -970,6 +970,24 @@ const report={
     "Las métricas miden concordancia con etiquetas disponibles, no comprensión narrativa humana ni preparación para producción."
   ]
 };
+console.log("TRAINING_REPORT_GATE_DIAGNOSTICS "+JSON.stringify({
+  schemaVersion:report.schemaVersion,documentsRead:report.documentsRead,
+  trainingExamples:report.trainingExamples,calibrationExamples:report.calibrationExamples,evaluationExamples:report.evaluationExamples,
+  selectedHyperparameters:report.selectedHyperparameters,classLossWeighting:report.classLossWeighting,
+  optimizer:report.optimizer,trainingComputeBudget:report.trainingComputeBudget,
+  contextSamplingAblationProtocol:report.contextSamplingAblationProtocol,
+  memoryRetrievalStatus:report.memoryRetrieval?.status,
+  memoryRetrievalTrainingConfig:report.memoryRetrieval?.trainingConfig,
+  memoryRetrievalTrainingSampling:report.memoryRetrieval?.trainingSampling,
+  memoryRetrievalEncoderUpdate:report.memoryRetrieval?.encoderUpdate,
+  memoryRetrievalComputeBudget:report.memoryAdapterComputeBudget,
+  memoryAdapterIsolation:report.memoryAdapterIsolation,
+  memoryPairClassBalance:report.memoryPairClassBalance,
+  memoryRetrievalTest:report.memoryRetrieval?.test,
+  memoryRetrievalTestLanguageVariantCoverage:report.memoryRetrieval?.testLanguageVariantCoverage,
+  memoryRetrievalCandidateCount:report.memoryRetrieval?.positiveClassWeightCandidateDiagnostics?.length,
+  memoryRetrievalCrossWorkDistractorsBySplit:report.memoryRetrieval?.crossWorkDistractorsBySplit
+}));
 await mkdir(outputDir,{recursive:true,mode:privateArtifacts?0o700:0o755});
 const modelPath=join(outputDir,"comprension30-neural-model.json");
 const reportPath=join(outputDir,"comprension30-neural-training-report.json");

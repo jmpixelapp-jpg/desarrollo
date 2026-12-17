@@ -74,7 +74,8 @@ export function admitData30MotTrainingRecords(preparedText, {
   ownedTrainingDocuments = [],
   otherExternalTrainingDocuments = [],
   heldOutDocuments = [],
-  minimumPerLanguage = 32
+  minimumPerLanguage = 32,
+  expectedAttribution
 } = {}) {
   invariant(typeof preparedText === "string" && preparedText.trim().length > 0,
     "MOT prepared JSONL must be non-empty.");
@@ -82,6 +83,8 @@ export function admitData30MotTrainingRecords(preparedText, {
     .every(Array.isArray), "MOT overlap inputs must be document arrays.");
   invariant(Number.isSafeInteger(minimumPerLanguage) && minimumPerLanguage >= 1,
     "MOT minimumPerLanguage must be a positive integer.");
+  invariant(typeof expectedAttribution === "string" && expectedAttribution.trim().length > 0,
+    "MOT collection attribution must be supplied from the audited release receipt.");
 
   const parseExisting = (rows, label) => {
     const hashes = new Set();
@@ -115,6 +118,7 @@ export function admitData30MotTrainingRecords(preparedText, {
     catch { throw new SyntaxError("MOT prepared JSONL has invalid JSON at line " + (index + 1) + "."); }
     invariant(row && row.datasetId === "multilingual-open-text-mot" &&
       row.datasetVersion === "v1.11" && row.license === "CC-BY-4.0" &&
+      row.attribution === expectedAttribution &&
       row.sourceId === "multilingual-open-text-mot" && row.split === "train",
     "MOT record has an unapproved source, release, license or split.");
     invariant(MOT_BASE_LANGUAGES.includes(row.language) && row.variant === row.language,
@@ -157,6 +161,10 @@ export function admitData30MotTrainingRecords(preparedText, {
       sourceId: "multilingual-open-text-mot",
       sourceVersion: "v1.11",
       sourceLicense: "CC-BY-4.0",
+      sourceAttribution: row.attribution,
+      sourceUrl: row.sourceUrl,
+      sourceAsset: row.sourceAsset,
+      sourceArchiveSha256: row.sourceArchiveSha256,
       sourceRecordId: row.sourceRecordId,
       sourceSha256: row.textSha256,
       sampleLimit: 24
@@ -739,13 +747,17 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
         ownedTrainingDocuments: ownedCombinedTrainingDocuments,
         otherExternalTrainingDocuments: [...externalTrain, ...tatoebaTrain, ...wikisourceTrain],
         heldOutDocuments: ownedTest,
-        minimumPerLanguage: 32
+        minimumPerLanguage: 32,
+        expectedAttribution: prepared.report.attribution
       });
       motTrain = [...admitted.documents];
       motTrainingReport = {
         datasetId: "multilingual-open-text-mot",
         datasetVersion: "v1.11",
         license: "CC-BY-4.0",
+        attribution: prepared.report.attribution,
+        rightsEvidence: prepared.report.rightsEvidence,
+        datasetUrl: prepared.report.datasetUrl ?? "https://github.com/bltlab/mot",
         preparedDocuments: prepared.report.trainingDocumentsPrepared,
         admittedDocuments: admitted.admittedDocuments,
         admittedByLanguage: admitted.admittedByLanguage,
@@ -1035,6 +1047,9 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
         datasetId: "multilingual-open-text-mot",
         datasetVersion: "v1.11",
         license: "CC-BY-4.0",
+        attribution: motTrainingReport.attribution,
+        rightsEvidence: motTrainingReport.rightsEvidence,
+        datasetUrl: motTrainingReport.datasetUrl,
         preparedDocuments: motTrainingReport.preparedDocuments,
         admittedDocuments: motTrainingReport.admittedDocuments,
         byLanguage: motTrainingReport.admittedByLanguage,

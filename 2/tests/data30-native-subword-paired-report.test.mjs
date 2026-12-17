@@ -173,3 +173,16 @@ test("native DATA-30 BPE report fingerprints text, locale tags and document IDs"
   assert.notEqual(baseline.evaluationIdentity.testSplitFingerprint,
     candidate.evaluationIdentity.testSplitFingerprint);
 });
+
+test("native DATA-30 BPE paired report rejects inconsistent grouped evaluation depth receipts", () => {
+  assert.throws(() => createData30NativeSubwordPairedReport(fixture({
+    mutate(input) {
+      input.transformerByLanguage[languages[0]].samplesPerDocument = 999;
+    }
+  })), /invalid document-depth receipt/u);
+  assert.throws(() => createData30NativeSubwordPairedReport(fixture({
+    mutate(input) {
+      delete input.mlpByVariant[variants[0]].documents;
+    }
+  })), /invalid document-depth receipt/u);
+});

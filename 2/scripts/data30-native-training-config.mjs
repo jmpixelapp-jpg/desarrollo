@@ -31,9 +31,12 @@ const DATA_SELECTION_FIELDS = Object.freeze({
   tokenizerDocumentsPerLanguage: {
     env: "DATA30_NATIVE_TOKENIZER_DOCUMENTS_PER_LANGUAGE",
     fallback: 48, min: 1, max: 8192
+  },
+  subwordTrainingDocumentCapPerLanguage: {
+    env: "DATA30_NATIVE_SUBWORD_TRAINING_DOCUMENT_CAP_PER_LANGUAGE",
+    fallback: 0, min: 0, max: 100000
   }
 });
-const SUBWORD_TRAINING_DOCUMENT_CAP_DEFAULT = 0; // 0 means no additional document cap.
 
 const RATE_FIELDS = Object.freeze({
   mlpLearningRate: { env: "DATA30_NATIVE_MLP_LEARNING_RATE", fallback: 0.025, min: 0.000001, max: 0.1 },
@@ -145,7 +148,6 @@ export function resolveData30NativeTrainingConfig(environment = process.env, ove
       : validateOverride(key, dataSelectionOverrides[key], spec);
     dataSelection[key] = configured;
   }
-  dataSelection.subwordTrainingDocumentCapPerLanguage = SUBWORD_TRAINING_DOCUMENT_CAP_DEFAULT;
 
   const optimizerOverrides = overrides.optimizer ?? {};
   if (!optimizerOverrides || typeof optimizerOverrides !== "object" || Array.isArray(optimizerOverrides)) {
@@ -213,7 +215,6 @@ export const DATA30_NATIVE_TRAINING_DEFAULTS = Object.freeze({
   ...Object.fromEntries(Object.entries(MODEL_FIELDS).map(([key, spec]) => [key, spec.fallback])),
   ...Object.fromEntries(Object.entries(TOKENIZER_FIELDS).map(([key, spec]) => [key, spec.fallback])),
   ...Object.fromEntries(Object.entries(DATA_SELECTION_FIELDS).map(([key, spec]) => [key, spec.fallback])),
-  subwordTrainingDocumentCapPerLanguage: SUBWORD_TRAINING_DOCUMENT_CAP_DEFAULT,
   ...Object.fromEntries(Object.entries(RATE_FIELDS).map(([key, spec]) => [key, spec.fallback])),
   ...NATIVE_OPTIMIZER_DEFAULTS,
   experimentId: "default"

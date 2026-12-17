@@ -49,7 +49,7 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   // all-negative classifier despite available positive calibration evidence.
   const thresholds = [...new Set([0, 0.5, 1, ...rows.map(row => row.probability)])]
     .sort((a, b) => a - b);
-  let bestThreshold = 0.5, bestScore = -1, bestF2 = -1, bestBalanced = -1, bestMacroF1 = -1, bestPrecision = -1;
+  let bestThreshold = 0.5, bestF2 = -1, bestBalanced = -1, bestMacroF1 = -1, bestPrecision = -1;
   for (const threshold of thresholds) {
     let tp = 0, fp = 0, tn = 0, fn = 0;
     for (const row of rows) {
@@ -73,26 +73,24 @@ export function selectNarrativeNeuralRecallAwareThreshold(
         (betaSquared * precisionPositive + recallPositive) : 0;
     const macroF1 = (f1Positive + f1Negative) / 2;
     const balancedAccuracy = (recallPositive + recallNegative) / 2;
-    // Keep class balance and macro-F1 ahead of the recall-oriented F2
-    // component. F2 breaks ties and nudges recall, but cannot justify flooding
-    // the model with positives when precision collapses to base prevalence.
-    const score = 0.55 * macroF1 + 0.35 * balancedAccuracy + 0.10 * f2Positive;
-    if (score > bestScore + 1e-12 ||
-        (Math.abs(score - bestScore) <= 1e-12 && macroF1 > bestMacroF1 + 1e-12) ||
-        (Math.abs(score - bestScore) <= 1e-12 && Math.abs(macroF1 - bestMacroF1) <= 1e-12 &&
-          balancedAccuracy > bestBalanced + 1e-12) ||
-        (Math.abs(score - bestScore) <= 1e-12 && Math.abs(macroF1 - bestMacroF1) <= 1e-12 &&
-          Math.abs(balancedAccuracy - bestBalanced) <= 1e-12 && f2Positive > bestF2 + 1e-12) ||
-        (Math.abs(score - bestScore) <= 1e-12 && Math.abs(macroF1 - bestMacroF1) <= 1e-12 &&
-          Math.abs(balancedAccuracy - bestBalanced) <= 1e-12 &&
-          Math.abs(f2Positive - bestF2) <= 1e-12 && precisionPositive > bestPrecision + 1e-12) ||
-        (Math.abs(score - bestScore) <= 1e-12 && Math.abs(macroF1 - bestMacroF1) <= 1e-12 &&
-          Math.abs(balancedAccuracy - bestBalanced) <= 1e-12 &&
-          Math.abs(f2Positive - bestF2) <= 1e-12 &&
-          Math.abs(precisionPositive - bestPrecision) <= 1e-12 &&
-          Math.abs(threshold - 0.5) < Math.abs(bestThreshold - 0.5))) {
+    // F2 is the primary objective: the previous blended score could prefer
+    // an almost-all-negative threshold despite the explicit recall-first
+    // contract. Balance and macro-F1 are deterministic safeguards/tie-breaks.
+    const better =
+      f2Positive > bestF2 + 1e-12 ||
+      (Math.abs(f2Positive - bestF2) <= 1e-12 && balancedAccuracy > bestBalanced + 1e-12) ||
+      (Math.abs(f2Positive - bestF2) <= 1e-12 &&
+        Math.abs(balancedAccuracy - bestBalanced) <= 1e-12 && macroF1 > bestMacroF1 + 1e-12) ||
+      (Math.abs(f2Positive - bestF2) <= 1e-12 &&
+        Math.abs(balancedAccuracy - bestBalanced) <= 1e-12 &&
+        Math.abs(macroF1 - bestMacroF1) <= 1e-12 && precisionPositive > bestPrecision + 1e-12) ||
+      (Math.abs(f2Positive - bestF2) <= 1e-12 &&
+        Math.abs(balancedAccuracy - bestBalanced) <= 1e-12 &&
+        Math.abs(macroF1 - bestMacroF1) <= 1e-12 &&
+        Math.abs(precisionPositive - bestPrecision) <= 1e-12 &&
+        Math.abs(threshold - 0.5) < Math.abs(bestThreshold - 0.5));
+    if (better) {
       bestThreshold = threshold;
-      bestScore = score;
       bestF2 = f2Positive;
       bestBalanced = balancedAccuracy;
       bestMacroF1 = macroF1;

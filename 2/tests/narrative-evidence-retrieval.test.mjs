@@ -61,7 +61,7 @@ test("rejects unknown questions, invalid limits and malformed datasets", () => {
 });
 
 test("keeps evidence ranking bounded for long documents and preserves Unicode offsets", () => {
-  const longText = "第一章。Mara escondió la llave bajo el puente. ".repeat(300);
+  const longText = "第一章。Mara escondió la llave bajo el puente. ".repeat(300).trimEnd();
   const longRecord = structuredClone(base);
   longRecord.documents = [{ documentId: "long", revision: 1, text: longText }];
   const phrase = "Mara escondió la llave";

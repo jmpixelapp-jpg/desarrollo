@@ -206,3 +206,29 @@ test("native DATA-30 BPE paired report binds locale groups and document counts t
     }
   })), /metric keys do not match the exact held-out split/u);
 });
+
+test("native DATA-30 BPE paired report rejects training document IDs reused by the held-out split", () => {
+  assert.throws(() => createData30NativeSubwordPairedReport(fixture({
+    mutate(input) { input.trainingDocuments[0].documentId = input.heldOutDocuments[0].documentId; }
+  })), /document IDs must be disjoint from the held-out test split/u);
+});
+
+test("native DATA-30 BPE paired report rejects exact NFC-normalized train/test text leakage", () => {
+  assert.throws(() => createData30NativeSubwordPairedReport(fixture({
+    mutate(input) {
+      input.trainingDocuments[0].text = input.heldOutDocuments[0].text.normalize("NFD");
+    }
+  })), /content-disjoint from the held-out test split/u);
+});
+
+test("native DATA-30 BPE paired report rejects duplicate normalized documents in its training feed", () => {
+  assert.throws(() => createData30NativeSubwordPairedReport(fixture({
+    mutate(input) {
+      input.trainingDocuments.push({
+        ...input.trainingDocuments[0],
+        documentId: "owned-duplicate",
+        text: input.trainingDocuments[0].text.normalize("NFD")
+      });
+    }
+  })), /duplicate NFC-normalized document text/u);
+});

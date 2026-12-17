@@ -4,7 +4,7 @@ import {
   NarrativeNeuralSequenceEngine,
   NARRATIVE_NEURAL_SEQUENCE_TASKS
 } from "../dist/narrative-neural-stateful-sequence-engine.js";
-import { trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory, NarrativeNeuralJointMemoryRetriever } from "../dist/narrative-neural-stateful-sequence-engine.js";
+import { trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory, NarrativeNeuralJointMemoryRetriever, selectNarrativeNeuralMemoryThreshold } from "../dist/narrative-neural-stateful-sequence-engine.js";
 
 function baseEncoder(){
   const examples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap((task,taskIndex)=>
@@ -284,6 +284,35 @@ test("project-original weak retrieval updates the recurrent encoder only with ex
   assert.ok(Number.isFinite(result.report.baselineNoAnswerThreshold));
   assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
 });
+
+test("memory abstention calibration preserves answerable evidence while maximizing no-answer recall",()=>{
+  const rows=[
+    {probability:0.2,answer:true},
+    {probability:0.3,answer:true},
+    {probability:0.05,answer:false},
+    {probability:0.1,answer:false}
+  ];
+  const threshold=selectNarrativeNeuralMemoryThreshold(rows,0.5);
+  const answerableRecall=rows.filter(row=>row.answer&&row.probability>=threshold).length/2;
+  const noAnswerRecall=rows.filter(row=>!row.answer&&row.probability<threshold).length/2;
+  assert.ok(threshold<=0.3);
+  assert.ok(answerableRecall>=0.5);
+  assert.equal(noAnswerRecall,1);
+  assert.throws(()=>selectNarrativeNeuralMemoryThreshold(rows,1.01),/recall mínimo de evidencia/u);
+});
+
+test("memory abstention falls back to maximum evidence recall when the requested floor is infeasible",()=>{
+  const rows=[
+    {probability:0.1,answer:true},
+    {probability:0.2,answer:true},
+    {probability:0.3,answer:false},
+    {probability:0.4,answer:false}
+  ];
+  const threshold=selectNarrativeNeuralMemoryThreshold(rows,0.75);
+  const answerableRecall=rows.filter(row=>row.answer&&row.probability>=threshold).length/2;
+  assert.equal(answerableRecall,1);
+});
+
 test("project-original weak memory cannot escape the DATA-77 internal provenance gate",()=>{
   const records=[
     ...Array.from({length:8},(_,index)=>projectWeakRecord(index,"train")),

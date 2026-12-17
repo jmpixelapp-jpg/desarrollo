@@ -168,6 +168,9 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
    assert.equal(receipt.reconciled,true);
    assert.equal(receipt.languageCount,30);
    assert.equal(receipt.variantCount,97);
+   const expectedLocaleKeys=new Set(targets.targets.map(target=>target.baseLanguage+"/"+target.languageTag));
+   assert.ok(Object.keys(receipt.samplesByVariantAndSource).every(key=>expectedLocaleKeys.has(key.slice(0,key.indexOf("|")))),
+    "optimizer variant receipt keys must preserve the exact base-language/variant identity");
    assert.equal(Object.values(receipt.samplesByVariantAndSource).reduce((sum,count)=>sum+count,0),receipt.samples);
    assert.ok(receipt.sourceCount>=1);
    assert.equal(receipt.samples,r.models[name==="mlp"?"subwordMlp":"subwordTransformer"].training.samples);

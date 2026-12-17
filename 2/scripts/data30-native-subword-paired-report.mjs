@@ -51,6 +51,7 @@ function createEvaluationIdentity(documents) {
     fail("the project-owned held-out split must contain at least 97 documents.");
   }
   const seen = new Set();
+  const seenComparisonTexts = new Set();
   const rows = documents.map((row, index) => {
     if (!isObject(row) || row.split !== "test" ||
         typeof row.documentId !== "string" || !row.documentId ||
@@ -61,11 +62,16 @@ function createEvaluationIdentity(documents) {
     }
     if (seen.has(row.documentId)) fail("held-out document IDs must be unique.");
     seen.add(row.documentId);
-    const textSha256 = createHash("sha256")
-      .update(row.text.normalize("NFC"), "utf8").digest("hex");
-    if (hashComparisonText(row.text) === hashComparisonText("")) {
+    const comparisonTextSha256 = hashComparisonText(row.text);
+    if (comparisonTextSha256 === hashComparisonText("")) {
       fail("held-out documents must contain non-whitespace comparison text.");
     }
+    if (seenComparisonTexts.has(comparisonTextSha256)) {
+      fail("held-out split must not contain duplicate normalized document text.");
+    }
+    seenComparisonTexts.add(comparisonTextSha256);
+    const textSha256 = createHash("sha256")
+      .update(row.text.normalize("NFC"), "utf8").digest("hex");
     return {
       documentId: row.documentId,
       language: row.language,
@@ -73,9 +79,6 @@ function createEvaluationIdentity(documents) {
       textSha256
     };
   }).sort((left, right) => left.documentId.localeCompare(right.documentId));
-  if (new Set(rows.map(row => row.textSha256)).size !== rows.length) {
-    fail("held-out split must not contain duplicate normalized document text.");
-  }
   const languages = new Set(rows.map(row => row.language));
   const variants = new Set(rows.map(row => row.variant));
   if (languages.size !== 30 || variants.size !== 97) {

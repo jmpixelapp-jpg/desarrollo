@@ -490,6 +490,29 @@ test("DATA-30 shares one validated BPE encoding cache across MLP and Transformer
     ...shared, encodedDocuments: invalidTokenId
   }), /no corresponde/u, "cache reuse must reject token IDs outside the fitted vocabulary");
 
+  // Keep all cached IDs in-vocabulary and preserve the exact UTF-8 byte
+  // total, but change one one-byte token so the cache decodes to different text.
+  // Length-only validation would accept this corrupted training input.
+  const sameLengthTokenMutation = encodedDocuments.map(item => ({
+    ...item, tokenIds: [...item.tokenIds]
+  }));
+  const oneBytePosition = sameLengthTokenMutation[0].tokenByteLengths.findIndex(length => length === 1);
+  const zeroByteTokenId = tokenizer.vocabulary.indexOf("b:00");
+  assert.notEqual(oneBytePosition, -1, "fixture must contain a one-byte token");
+  assert.ok(zeroByteTokenId >= 3, "byte fallback token must exist in the vocabulary");
+  assert.notEqual(sameLengthTokenMutation[0].tokenIds[oneBytePosition], zeroByteTokenId,
+    "fixture token must differ from the zero byte");
+  assert.equal(
+    sameLengthTokenMutation[0].tokenByteLengths.reduce((sum, length) => sum + length, 0),
+    new TextEncoder().encode(train[0].text).byteLength,
+    "the mutated token sequence must retain the original byte-length receipt"
+  );
+  sameLengthTokenMutation[0].tokenIds[oneBytePosition] = zeroByteTokenId;
+  assert.throws(() => trainNeuralSubwordLanguageModel(tokenizer, train, {
+    ...shared, encodedDocuments: sameLengthTokenMutation
+  }), /no corresponde/u,
+  "cache reuse must reject in-vocabulary token IDs that decode to different text");
+
   const invalidByteLength = encodedDocuments.map(item => ({ ...item, tokenByteLengths: [...item.tokenByteLengths] }));
   invalidByteLength[0].tokenByteLengths[0] += 1;
   assert.throws(() => trainNeuralSubwordLanguageModel(tokenizer, train, {

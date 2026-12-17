@@ -4197,3 +4197,12 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - El manifiesto actual tiene 50 páginas en los 30 idiomas base. 49 tienen estado de calidad no registrado y una está marcada como transcripción sin corregir; el intake nativo excluye esta última por defecto. Esto es cobertura de fuente preparada, no evidencia de consumo por los optimizadores.
 - Commits de esta tanda: `b5c74043a8a1060293a4c51feda5c612e10326dd` (staging nativo), `4802a8cf01e7c632602f8254810748cc298bb24d` (consumo nativo en el entrenador) y `d48f0f2da42c36139f825fc726b2090876d25f65` (pruebas).
 - Validación CI del HEAD `d48f0f2` pendiente; la ejecución de adquisición anterior sigue ocupando el grupo de concurrencia y el nuevo entrenamiento externo está en cola. No se afirma todavía consumo de Wikisource, métricas mejoradas ni checkpoints nuevos.
+
+
+## 2026-12-17 — integridad de contenido en la caché de tokens BPE
+
+- La validación existente de la caché BPE comprobaba la identidad del tokenizador, procedencia y registro, IDs dentro del vocabulario y conciliación de longitud UTF-8. La revisión identificó que una secuencia de IDs distinta podía conservar la misma longitud total y superar esas comprobaciones.
+- Se reforzó `resolveEncodedDocuments` para decodificar los IDs almacenados y exigir igualdad exacta con el texto original antes de entregar la caché a MLP o Transformer. La comprobación es lineal en el tamaño codificado y evita volver a ejecutar el algoritmo BPE completo.
+- Se añadió una regresión que sustituye un token de un byte por el token válido `b:00`, conserva el recibo de longitud UTF-8 y exige que el entrenador rechace el texto reconstruido distinto.
+- Alcance: integridad de la entrada reutilizada; no cambia corpus, selección de muestras, arquitectura, hiperparámetros ni pesos. No se declara entrenamiento nuevo ni mejora de pérdida por esta corrección.
+- Validación automatizada del HEAD posterior: pendiente de GitHub Actions.

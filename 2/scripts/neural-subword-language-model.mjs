@@ -142,11 +142,16 @@ function resolveEncodedDocuments(tokenizer, documents, supplied) {
     const encodedByteLength = tokenByteLengthsAreValid
       ? encoded.tokenByteLengths.reduce((total, length) => total + length, 0)
       : -1;
+    // A matching UTF-8 byte total is not enough: different token IDs can
+    // encode different text with the same byte length. Verify the actual
+    // round-trip before any optimizer consumes a caller-supplied cache.
+    const roundTripsToSourceText = tokenIdsAreValid &&
+      decodeMultilingualSubwordTokens(tokenizer, encoded.tokenIds) === source.text;
     assert(encoded && encoded.tokenizerFingerprint === expectedTokenizerFingerprint &&
       encoded.text === source.text &&
       encoded.language === source.language && encoded.variant === source.variant &&
       encoded.split === source.split && encoded.sourceId === source.sourceId &&
-      identityMatches && tokenIdsAreValid && tokenByteLengthsAreValid &&
+      identityMatches && tokenIdsAreValid && tokenByteLengthsAreValid && roundTripsToSourceText &&
       encoded.tokenIds.length === encoded.tokenByteLengths.length &&
       encodedByteLength === textEncoder.encode(source.text).byteLength,
     "El cache BPE no corresponde al documento train original.");

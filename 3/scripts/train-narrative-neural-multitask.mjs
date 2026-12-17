@@ -215,13 +215,14 @@ const contextSamplingExperimentEligible=continuityExamplesWithPrior>0;
 // of capability. Select on calibration only and evaluate the untouched test once.
 // Calibration-only conservative reweighting for heads whose positive precision had little margin above the 1.5x prevalence floor.
 // No test metrics enter this choice; preserve seed, split, architecture, token window and three-epoch training depth.
-// Run 4698 showed excessive positive predictions on event/reference/temporal
-// under the untouched document holdout. This calibration-selected ablation
-// reduces only those three inverse-frequency exponents; all data, labels,
-// windows, recurrent scales, seed, architecture and epoch candidates stay fixed.
+// Controlled calibration comparison: the conservative event/reference/temporal
+// profile in run 4700 reduced macro positive F2 (0.4023 -> 0.3836) and macro
+// positive recall (0.5272 -> 0.5118) versus run 4698 under the same DATA-77
+// split, seed, architecture and epoch candidates. Reject that profile and
+// restore the prior exponents; no test metric is used for this selection.
 const classLossWeightExponentByTask=Object.freeze({
-  character:0.35,memory:0.5,event:0.1,dialogue:0.5,
-  reference:0.1,temporal:0.1,causal:0.5,coherence:0.7
+  character:0.35,memory:0.5,event:0.25,dialogue:0.5,
+  reference:0.2,temporal:0.25,causal:0.5,coherence:0.7
 });
 // Run 4636 found no measurable calibration benefit from changing the context
 // sampler. Use a single-profile control so the compute budget can fund four

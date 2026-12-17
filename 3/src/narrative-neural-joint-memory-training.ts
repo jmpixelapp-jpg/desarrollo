@@ -465,13 +465,20 @@ export function trainNarrativeNeuralJointMemory(
   invariant(bpttOperationAllowance===undefined||bpttOperationAllowance>=0,
     "COMPRENSION30_MEMORY_COMPUTE_BUDGET_EXCEEDED: el ranking por consulta excede el presupuesto restante antes de BPTT.");
   const initialEncoderModelVersion=baseEncoder.encoderModelVersion;
+  // Balance the recurrent query-level objective using train-only class counts.
+  // This prevents the majority no-answer class from dominating encoder BPTT.
+  const answerableTrainingQueries=training.filter(record=>
+    record.fragments.some(fragment=>fragment.answer)).length;
+  const unanswerableTrainingQueries=training.length-answerableTrainingQueries;
+  const trainDerivedUnanswerableQueryWeight=unanswerableTrainingQueries>0
+    ?Math.max(0.1,Math.min(16,answerableTrainingQueries/unanswerableTrainingQueries)):1;
   const trained=baseEncoder.trainMemoryPairAdapter(pairs,{
     epochs:retrievalConfig.epochs??8,
     encoderLearningRate:encoderConfig.learningRate??0.001,
     retrievalLearningRate:retrievalConfig.learningRate??0.005,
     gradientClipNorm:encoderConfig.gradientClipNorm??5,seed:retrievalConfig.seed??301214,
     bpttTokens:encoderConfig.bpttTokens??256,positiveClassWeight:encoderConfig.positiveClassWeight??1,
-    querywiseRanking:true,unanswerableQueryWeight:1,
+    querywiseRanking:true,unanswerableQueryWeight:trainDerivedUnanswerableQueryWeight,
     ...(bpttOperationAllowance!==undefined
       ?{maxEstimatedMultiplyAccumulateOperations:bpttOperationAllowance}:{})
   });

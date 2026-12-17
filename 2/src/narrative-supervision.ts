@@ -264,3 +264,94 @@ export function validateNarrativeSupervisionDataset(values: readonly unknown[]):
     recordsBySplit: Object.freeze({ ...recordsBySplit })
   });
 }
+
+
+export interface NarrativeSupervisionTrainingExample {
+  readonly exampleId: string;
+  readonly storyId: string;
+  readonly language: DocumentLanguageCode;
+  readonly variantTag: string;
+  readonly task: NarrativeSupervisionTask;
+  readonly question: string;
+  readonly contextDocuments: readonly NarrativeSupervisionDocument[];
+  readonly target: {
+    readonly kind: "answer" | "abstain" | "contradiction";
+    readonly text: string;
+  };
+  readonly evidence: readonly NarrativeSupervisionEvidence[];
+  readonly rationale: string;
+  readonly provenance: {
+    readonly sourceKind: "original" | "external";
+    readonly sourceId: string;
+    readonly licenseId: string;
+    readonly reviewerId: string;
+    readonly reviewedAt: string;
+  };
+}
+
+export interface NarrativeSupervisionTrainingFeed {
+  readonly schemaVersion: "1.0.0";
+  readonly datasetAudit: NarrativeSupervisionDatasetAudit;
+  readonly trainRecordCount: number;
+  readonly excludedCalibrationRecordCount: number;
+  readonly excludedTestRecordCount: number;
+  readonly exampleCount: number;
+  readonly examples: readonly NarrativeSupervisionTrainingExample[];
+}
+
+/**
+ * Converts only human-reviewed TRAIN records into evidence-carrying examples.
+ * Calibration and test records are counted but never copied into examples.
+ * Full story documents remain attached so downstream training can learn from
+ * long-distance narrative context rather than isolated answer snippets.
+ */
+export function createNarrativeSupervisionTrainingFeed(
+  values: readonly unknown[]
+): NarrativeSupervisionTrainingFeed {
+  const datasetAudit = validateNarrativeSupervisionDataset(values);
+  const records = values.map(validateNarrativeSupervisionRecord);
+  const trainingRecords = records.filter(record => record.split === "train");
+  const calibrationRecords = records.filter(record => record.split === "calibration");
+  const testRecords = records.filter(record => record.split === "test");
+  const examples: NarrativeSupervisionTrainingExample[] = [];
+
+  for (const record of trainingRecords) {
+    for (const question of record.questions) {
+      const target = question.answerability === "insufficient"
+        ? Object.freeze({ kind: "abstain" as const, text: "[INSUFFICIENT_INFORMATION]" })
+        : question.answerability === "contradictory"
+          ? Object.freeze({ kind: "contradiction" as const, text: question.expectedAnswer as string })
+          : Object.freeze({ kind: "answer" as const, text: question.expectedAnswer as string });
+
+      examples.push(Object.freeze({
+        exampleId: record.storyId + "::" + question.id,
+        storyId: record.storyId,
+        language: record.language,
+        variantTag: record.variantTag,
+        task: question.task,
+        question: question.question,
+        contextDocuments: record.documents,
+        target,
+        evidence: question.evidence,
+        rationale: question.rationale,
+        provenance: Object.freeze({
+          sourceKind: record.source.kind,
+          sourceId: record.source.sourceId,
+          licenseId: record.source.licenseId,
+          reviewerId: record.review.reviewerId,
+          reviewedAt: record.review.reviewedAt
+        })
+      }));
+    }
+  }
+
+  return Object.freeze({
+    schemaVersion: "1.0.0",
+    datasetAudit,
+    trainRecordCount: trainingRecords.length,
+    excludedCalibrationRecordCount: calibrationRecords.length,
+    excludedTestRecordCount: testRecords.length,
+    exampleCount: examples.length,
+    examples: Object.freeze(examples)
+  });
+}

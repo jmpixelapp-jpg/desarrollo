@@ -17,6 +17,7 @@ import { resolveData30NativeTrainingConfig } from "./data30-native-training-conf
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "../..");
+const nativeTrainingConfig = resolveData30NativeTrainingConfig(process.env);
 const requireWikisource = process.argv.includes("--require-wikisource");
 const privateRoot = resolveWikisourcePrivateOutputRoot(
   process.env.DATA30_WIKISOURCE_PRIVATE_ROOT || join(homedir(), ".data30-wikisource-native"), ROOT
@@ -154,7 +155,6 @@ if (process.env.DATA30_TATOEBA_PREPARED) {
     }
   }
 }
-const nativeTrainingConfig = resolveData30NativeTrainingConfig(process.env);
 const artifactKey = "native-multisource-" + (manifest?.datasetVersion ?? "no-wikisource") +
   (tatoebaFeed ? "-tatoeba-" + tatoebaFeed.datasetVersion : "-no-tatoeba") +
   "-profile-" + nativeTrainingConfig.profileFingerprint.slice(0, 12);

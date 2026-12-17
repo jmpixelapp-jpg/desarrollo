@@ -28,6 +28,7 @@ import {
 import { createNeuralTrainingCheckpointStore } from "./neural-training-checkpoint-store.mjs";
 import { getNeuralCharacterSourceFamily } from "./neural-character-language-model.mjs";
 import { loadData30OwnedTrainingSupplements } from "./data30-owned-training-supplements.mjs";
+import { resolveData30NativeTrainingConfig } from "./data30-native-training-config.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "../..");
@@ -656,17 +657,18 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
   invariant(tokenizer.training.observedLanguages.length === 30 &&
     tokenizer.training.observedVariants.length === targets.targets.length,
   "el tokenizador no observó los 30 idiomas base y los 97 tags exactos.");
+  const nativeTrainingConfig = resolveData30NativeTrainingConfig(process.env, trainingOptions);
   const common = {
-    embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 2,
-    maxSamples: 2400, perDocumentLimit: 20, perLocaleSampleLimit: 48,
-    perLanguageSampleLimit: 120, ...(trainingOptions.model ?? {}), balanceSourceFamilies: true
+    ...nativeTrainingConfig.model,
+    ...(trainingOptions.model ?? {}),
+    balanceSourceFamilies: true
   };
   const output = await privateOutput(outputDirectory);
   const store = createNeuralTrainingCheckpointStore(output);
   const mlpEpochCheckpointId = "data30-native-multisource-subword-mlp-epochs-owned-supplements-v1";
   const transformerEpochCheckpointId = "data30-native-multisource-subword-transformer-epochs-owned-supplements-v1";
   const mlp = trainNeuralSubwordLanguageModel(tokenizer, train, {
-    ...common, learningRate: 0.025, seed: 30121511,
+    ...common, learningRate: nativeTrainingConfig.mlpLearningRate, seed: 30121511,
     encodedDocuments: encodedTrain,
     checkpointId: mlpEpochCheckpointId,
     resumeCheckpoint: store.load(mlpEpochCheckpointId),
@@ -677,7 +679,7 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     }
   });
   const transformer = trainNeuralSubwordTransformer(tokenizer, train, {
-    ...common, learningRate: 0.015, seed: 30121512,
+    ...common, learningRate: nativeTrainingConfig.transformerLearningRate, seed: 30121512,
     encodedDocuments: encodedTrain,
     checkpointId: transformerEpochCheckpointId,
     resumeCheckpoint: store.load(transformerEpochCheckpointId),
@@ -909,8 +911,15 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
         checkpointingEnabled: transformer.training.checkpointingEnabled,
         checkpointFingerprint: transformer.training.checkpointFingerprint }
     },
-    training: { epochs: common.epochs, sourceFamilyBalancing: true,
-      strategy: transformer.training.samplingStrategy },
+    training: {
+      ...common,
+      mlpLearningRate: nativeTrainingConfig.mlpLearningRate,
+      transformerLearningRate: nativeTrainingConfig.transformerLearningRate,
+      experimentId: nativeTrainingConfig.experimentId,
+      profileFingerprint: nativeTrainingConfig.profileFingerprint,
+      sourceFamilyBalancing: true,
+      strategy: transformer.training.samplingStrategy
+    },
     humanGold: false, comprehensionProven: false, productionEligible: false
   };
   await writeFile(join(output, "report.json"), JSON.stringify(report, null, 2) + "\n", { mode: 0o600 });

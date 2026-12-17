@@ -235,12 +235,12 @@ const candidateContextSamplingProfiles=[
 // Match the declared one-vs-three-epoch calibration ablation; test remains reserved for the selected candidate.
 const candidateEpochs=[1,3];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
-// Run 4723 tested 32-dimensional shared word/ngram hashing with a 66-token
-// window. Calibration macro positive F2 fell from 0.4401 to 0.3863, so reject
-// that representation despite its diagnostic test-gate failure count falling.
-// Next isolate the feature channels at the baseline 24 dimensions and 79-token
-// window: lexical identity receives 80% of vector energy; character n-grams
-// receive 20% in a disjoint subspace. Keep every training and split control fixed.
+// Runs 4724-4726 isolated lexical/subword channels (20/4 dimensions) at
+// the baseline 24-dimensional width and 79-token window. The best completed
+// report reduced acceptance failures (579 -> 507) but regressed calibration
+// macro positive F2 (0.4401 -> 0.3866). Restore the validated shared hash
+// projection while retaining the retrieval-head warm start that made the
+// complete joint-memory test suite pass. Keep split, seed, budget and optimizer fixed.
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   trainingExamples:trainingForModel.length,
   tokenSize:24,

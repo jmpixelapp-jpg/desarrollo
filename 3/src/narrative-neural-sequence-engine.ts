@@ -145,7 +145,7 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   return bestEligibleThreshold ?? bestThreshold;
 }
 
-export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-input-gated-elman-rnn-bptt-multitask-max-state-pooling-channel-separated-features-v7" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-input-gated-elman-rnn-bptt-multitask-max-state-pooling-token-hash-v7" as const;
 export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([
   "character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"
 ]);
@@ -440,36 +440,24 @@ export function sampleNarrativeSequenceTokens(text: string, maxTokens: number, l
   return Object.freeze(tokenize(text, maxTokens, locale));
 }
 function tokenVector(token: string, size: number, seed: number): number[] {
-  // Keep lexical identity and subword morphology in disjoint hash channels.
-  // Shared buckets let numerous character n-grams cancel or dilute the one
-  // exact-token feature; independent normalization preserves a stable 80/20
-  // lexical/subword contribution without increasing the model's input width.
-  const wordSize = Math.max(1, Math.floor(size * 5 / 6));
-  const subwordSize = size - wordSize;
-  const word = new Array<number>(wordSize).fill(0);
-  const subword = new Array<number>(subwordSize).fill(0);
-  const add = (target: number[], prefix: string, feature: string, weight: number) => {
-    const h = hash(seed.toString(36) + ":" + prefix + feature);
-    const index = h % target.length;
-    target[index] = target[index]! + ((h & 1) === 0 ? weight : -weight);
+  // Preserve the validated shared lexical/subword hash projection. The
+  // disjoint 20/4 channel experiment improved the acceptance count slightly
+  // but materially reduced calibration macro positive F2 on DATA-77.
+  const result = new Array<number>(size).fill(0);
+  const add = (feature: string, weight: number) => {
+    const h = hash(seed.toString(36) + ":" + feature);
+    const i = h % size;
+    result[i] = result[i]! + ((h & 1) === 0 ? weight : -weight);
   };
-  add(word, "w:", token, 1);
-  if (subwordSize > 0) {
-    const chars = Array.from("^" + token + "$");
-    for (let n = 2; n <= 3; n += 1) {
-      for (let i = 0; i + n <= chars.length; i += 1) {
-        add(subword, "c:", chars.slice(i, i + n).join(""), 0.3);
-      }
+  add("w:" + token, 1);
+  const chars = Array.from("^" + token + "$");
+  for (let n = 2; n <= 3; n += 1) {
+    for (let i = 0; i + n <= chars.length; i += 1) {
+      add("c:" + chars.slice(i, i + n).join(""), 0.3);
     }
   }
-  const normalize = (values: number[], scale: number): number[] => {
-    const norm = Math.sqrt(values.reduce((sum, value) => sum + value * value, 0));
-    return values.map(value => norm > 0 ? value / norm * scale : 0);
-  };
-  return [
-    ...normalize(word, Math.sqrt(0.8)),
-    ...normalize(subword, Math.sqrt(0.2))
-  ];
+  const norm = Math.sqrt(result.reduce((sum, value) => sum + value * value, 0)) || 1;
+  return result.map(value => value / norm);
 }
 function softmax(logits: readonly number[]): number[] {
   const max = Math.max(...logits);

@@ -47,7 +47,7 @@ function hasTwoSidedNarrativeEvidence(text: string, task: "causal" | "coherence"
   // clause in the same span (e.g. "because X, Y" / "vì X nên Y").
   if (task === "causal" && !hasClause(before) && hasClause(after)) {
     const punctuation = /[,;:，；：،؛]/u.exec(after);
-    const paired = /(?<![\p{L}\p{N}])(?:so|therefore|thus|hence|por eso|por lo tanto|por isso|então|nên|所以|因此|だから|그结果|그 결과|इसलिए|لذلك|தனால்|அதனால்|จึง|তাই|તેથી)(?![\p{L}\p{N}])/iu.exec(after);
+    const paired = /(?<![\p{L}\p{N}])(?:so|therefore|thus|hence|por eso|por lo tanto|por isso|então|nên)(?![\p{L}\p{N}])|(?:所以|因此|だから|그结果|그 결과|इसलिए|لذلك|தனால்|அதனால்|จึง|তাই|તેથી)/iu.exec(after);
     const boundary = punctuation && paired
       ? Math.min(punctuation.index, paired.index)
       : punctuation?.index ?? paired?.index;

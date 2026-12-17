@@ -148,6 +148,10 @@ test("MOT native admission checks nine pinned base languages and retains train-o
   assert.equal(result.admittedDocuments, 288);
   assert.deepEqual(Object.keys(result.admittedByLanguage), MOT_TEST_LANGUAGES);
   assert.ok(Object.values(result.admittedByLanguage).every(count => count === 32));
+  assert.ok(Object.values(result.preparedDocumentsByLanguage).every(count => count === 32));
+  assert.ok(Object.values(result.duplicateTextsWithinSourceByLanguage).every(count => count === 0));
+  assert.ok(Object.values(result.duplicateTextsAgainstExistingTrainByLanguage).every(count => count === 0));
+  assert.ok(Object.values(result.heldOutOverlapsByLanguage).every(count => count === 0));
   assert.ok(result.documents.every(row => row.split === "train" &&
     row.sourceId === "multilingual-open-text-mot" &&
     row.sourceVersion === "v1.11" && row.sourceLicense === "CC-BY-4.0" &&
@@ -169,6 +173,12 @@ test("MOT native admission excludes held-out overlap and cross-source duplicates
   );
   assert.equal(result.heldOutOverlapRejected, 1);
   assert.equal(result.duplicateTextsRejected, 1);
+  assert.equal(result.duplicateTextsAgainstExistingTrain, 1);
+  assert.equal(result.duplicateTextsWithinSource, 0);
+  assert.equal(result.preparedDocumentsByLanguage.bn, 34);
+  assert.equal(result.admittedByLanguage.bn, 32);
+  assert.equal(result.heldOutOverlapsByLanguage.bn, 1);
+  assert.equal(result.duplicateTextsAgainstExistingTrainByLanguage.bn, 1);
   assert.equal(result.admittedDocuments, 304);
   assert.ok(MOT_TEST_LANGUAGES.every(language => result.admittedByLanguage[language] >= 32));
 });
@@ -199,7 +209,14 @@ test("MOT native admission fails closed for bad pins, attribution, URLs and insu
       heldOutDocuments: [{ documentId: "held-out-only", text: rows[0].text }],
       expectedAttribution: MOT_TEST_ATTRIBUTION
     }
-  ), /fewer than 32 train documents/u);
+  ), error => {
+    assert.equal(error.motStage, "train-only-admission");
+    assert.equal(error.motFailureMetrics.preparedDocumentsByLanguage.bn, 32);
+    assert.equal(error.motFailureMetrics.admittedDocumentsByLanguage.bn, 31);
+    assert.equal(error.motFailureMetrics.calibrationOrTestOverlapRejectedByLanguage.bn, 1);
+    assert.deepEqual(error.motFailureMetrics.underfilledLanguages, ["bn"]);
+    return true;
+  });
 });
 
 test("native MOT defaults to the audit's 512 documents per language within the bounded override", () => {

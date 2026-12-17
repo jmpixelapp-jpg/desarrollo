@@ -4236,3 +4236,5 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - El comparador admite tanto el recibo independiente como el informe completo existente que lo contiene. También permite los múltiples IDs propios `AREA2-DATA*` sin aceptar fuentes no declaradas.
 - Se añadieron pruebas sobre huellas, conciliación de muestras, fuentes no consumidas, fuentes parcialmente consumidas, metadatos/licencias train-only y envoltura del informe completo.
 - El siguiente push de este entrenador activa el flujo de adquisición/entrenamiento ya existente; solo los resultados CI posteriores podrán confirmar descarga, consumo de muestras, checkpoints y métricas reales. Esta implementación no afirma anticipadamente que el entrenamiento se haya completado ni que las métricas hayan mejorado.
+
+- Ajuste adicional de interoperabilidad de recibos: el informe pareado normaliza `sourceVersion`/`sourceLicense` desde `datasetVersion`/`license` para MOT e IndicCorp, y toma la versión/licencia CC0 de Tatoeba desde su recibo agregado porque el adaptador de Tatoeba reduce el registro para entrenamiento. La procedencia original no se altera.

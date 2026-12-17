@@ -1786,11 +1786,15 @@ const baseCandidateIds = new Set([
   "expanded-sample-budget-v0.3",
   "expanded-external-feed-v0.5"
 ]);
-const pairedBpeTrainingDocuments = subwordTrainingDocuments.map(document =>
-  document.sourceId === "tatoeba-cc0"
-    ? { ...document, sourceVersion: tatoebaMetadata?.datasetVersion, sourceLicense: "cc0-1.0" }
-    : document
-);
+const pairedBpeTrainingDocuments = subwordTrainingDocuments.map(document => ({
+  ...document,
+  // Some upstream preparers keep the canonical fields as datasetVersion/license;
+  // Tatoeba's compact training adapter keeps its version/license in the receipt.
+  sourceVersion: document.sourceVersion ?? document.datasetVersion ??
+    (document.sourceId === "tatoeba-cc0" ? tatoebaMetadata?.datasetVersion : undefined),
+  sourceLicense: document.sourceLicense ?? document.license ??
+    (document.sourceId === "tatoeba-cc0" ? tatoebaMetadata?.license : undefined)
+}));
 const data30NativeSubwordPairedRun = createData30NativeSubwordPairedReport({
   heldOutDocuments: heldOut,
   trainingDocuments: pairedBpeTrainingDocuments,

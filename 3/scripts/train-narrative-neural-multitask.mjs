@@ -437,7 +437,8 @@ const memoryTrainingConfig=Object.freeze({
   queryUnit:"ordered-sentence-paragraph-or-dialogue-turn",
   querySegmentation:"locale-aware-sentence-only-with-verified-source-offset",
   weakSupervisionRule:"ordered-sentence-paragraph-idf-anchor-with-split-matched-distractor-v8",
-  thresholdCalibration:"query-level-balanced-accuracy-positive-recall-tiebreak-v1",
+  thresholdCalibration:"balanced-accuracy-subject-to-minimum-answerable-recall-v1",
+  minimumAnswerableRecall:0.5,
   candidatePolicy:"positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant",
   trainingSplitOnly:true,
   calibrationUsedOnlyForThreshold:true,
@@ -469,7 +470,8 @@ if(memoryTrainRecords.length>=2&&memoryTrainingPositiveQueries>0&&
       trainedCandidate=trainNarrativeNeuralJointMemory(
         NarrativeNeuralSequenceEngine.fromArtifact(engine.exportArtifact()),memoryTrainingRecords,{
         allowWeakLabels:true,
-        retrieval:{epochs:memoryTrainingConfig.epochs,learningRate:memoryTrainingConfig.retrievalLearningRate,seed:memoryTrainingConfig.seed,allowWeakLabels:true},
+        retrieval:{epochs:memoryTrainingConfig.epochs,learningRate:memoryTrainingConfig.retrievalLearningRate,seed:memoryTrainingConfig.seed,
+          minimumAnswerableRecall:memoryTrainingConfig.minimumAnswerableRecall,allowWeakLabels:true},
         encoder:{learningRate:memoryTrainingConfig.encoderLearningRate,gradientClipNorm:memoryTrainingConfig.gradientClipNorm,
           bpttTokens:memoryTrainingConfig.bpttTokens,positiveClassWeight,
           maxEstimatedMultiplyAccumulateOperations:memoryOperationsPerCandidate,allowWeakLabels:true}

@@ -9,19 +9,18 @@ import {
 import { runData30NarrativeInference } from "../scripts/run-data30-narrative-inference.mjs";
 
 function fixture() {
-  const training = [
-    { documentId: "train-1", language: "es", variant: "es-ES", split: "train",
-      text: "Ana llegó a la estación y dejó una carta sobre la mesa. Luis encontró la carta y cerró la puerta." },
-    { documentId: "train-2", language: "es", variant: "es-ES", split: "train",
-      text: "María caminó hasta el mercado porque necesitaba comprar pan. Después regresó a su casa." }
-  ];
+  const baseText = "Ana llegó a la estación y dejó una carta sobre la mesa. Luis encontró la carta y cerró la puerta. María regresó al día siguiente porque necesitaba hablar con Ana.";
+  const training = Array.from({ length: 10 }, (_, index) => ({
+    documentId: "train-" + (index + 1), language: "es", variant: "es-ES", split: "train",
+    text: (baseText + " ").repeat(20)
+  }));
   const tokenizer = trainMultilingualSubwordTokenizer(training, {
     maxVocabulary: 256, maxMergeOperations: 8, minPairFrequency: 2
   });
   const model = trainNeuralSubwordTransformer(tokenizer, training, {
-    embeddingSize: 4, hiddenSize: 8, contextLength: 256, epochs: 1,
-    learningRate: 0.01, maxSamples: 32, perDocumentLimit: 16,
-    perLocaleSampleLimit: 32, perLanguageSampleLimit: 32, seed: 30121717
+    embeddingSize: 4, hiddenSize: 8, contextLength: 128, epochs: 1,
+    learningRate: 0.01, maxSamples: 200, perDocumentLimit: 16,
+    perLocaleSampleLimit: 200, perLanguageSampleLimit: 200, seed: 30121717
   });
   const hydrated = deserializeNeuralSubwordTransformer(serializeNeuralSubwordTransformer(model), tokenizer);
   const benchmark = {

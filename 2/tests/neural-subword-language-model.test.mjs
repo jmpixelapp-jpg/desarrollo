@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { trainMultilingualSubwordTokenizer } from "../scripts/multilingual-subword-tokenizer.mjs";
 import {
   encodeNeuralSubwordTrainingDocuments,
+  summarizeNeuralSubwordEncodingCoverage,
   trainNeuralSubwordLanguageModel,
   evaluateNeuralSubwordLanguageModel,
   evaluateNeuralSubwordLanguageModelGroups,
@@ -80,6 +81,43 @@ test("a low-resource language no longer caps the optimizer sample budget for eve
   assert.equal(transformer.training.unusedSampleBudget, 96);
 });
 
+
+test("DATA-30 reports byte-fallback burden by base language and exact variant", () => {
+  const train = [
+    { language: "en", variant: "en", split: "train", text: "the archive keeps its record " .repeat(8) },
+    { language: "ta", variant: "ta", split: "train", text: "தமிழ் மொழியில் எழுதப்பட்ட உரை ".repeat(8) },
+    { language: "zh", variant: "zh", split: "train", text: "中文文本用于测试模型 ".repeat(8) }
+  ];
+  const tokenizer = trainMultilingualSubwordTokenizer(train, {
+    maxVocabulary: 400, maxMergeOperations: 12, minPairFrequency: 2
+  });
+  const evaluation = [
+    ...train,
+    { language: "en", variant: "en-US", split: "test", text: "The archive 🧪 keeps its record." }
+  ];
+  const report = summarizeNeuralSubwordEncodingCoverage(tokenizer, evaluation);
+  assert.equal(report.overall.documents, 4);
+  assert.equal(report.byLanguage.en.documents, 2);
+  assert.equal(report.byVariant["en-US"].documents, 1);
+  assert.ok(report.byLanguage.en.byteFallbackBytes > 0,
+    "unseen emoji must be counted as UTF-8 byte fallback");
+  assert.equal(report.byLanguage.ta.byteFallbackBytes, 0,
+    "Tamil characters observed during tokenizer training should not require byte fallback");
+  assert.equal(report.byLanguage.zh.byteFallbackBytes, 0,
+    "Han characters observed during tokenizer training should not require byte fallback");
+  assert.ok(report.overall.byteFallbackByteRate > 0);
+  assert.ok(report.overall.byteFallbackTokenRate > 0);
+  assert.ok(report.overall.byteFallbackByteRate <= 1);
+  assert.ok(report.overall.byteFallbackTokenRate <= 1);
+  assert.equal(
+    Object.values(report.byLanguage).reduce((sum, item) => sum + item.byteFallbackBytes, 0),
+    report.overall.byteFallbackBytes
+  );
+  assert.equal(
+    Object.values(report.byVariant).reduce((sum, item) => sum + item.tokens, 0),
+    report.overall.tokens
+  );
+});
 
 test("DATA-30 BPE model optimizes tokenizer IDs and evaluates multilingual held-out text", () => {
   const train = [];

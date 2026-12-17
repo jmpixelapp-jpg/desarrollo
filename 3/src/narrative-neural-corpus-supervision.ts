@@ -38,7 +38,8 @@ function hasTwoSidedNarrativeEvidence(text: string, task: "causal" | "coherence"
   if (!match || match.index === undefined) return false;
   const before = text.slice(0, match.index).trim();
   const after = text.slice(match.index + match[0].length).trim();
-  const hasClause = (value: string): boolean => Array.from(value.matchAll(/[\p{L}\p{N}]{2,}/gu)).length >= 1;
+  const hasClause = (value: string): boolean =>
+    Array.from(value.matchAll(/[\p{L}\p{N}][\p{M}]*/gu)).length >= 2;
   if (hasClause(before) && hasClause(after)) return true;
 
   // Initial causal connectives can introduce the first clause. Accept them

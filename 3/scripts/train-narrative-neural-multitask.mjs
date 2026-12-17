@@ -225,7 +225,8 @@ const classLossWeightExponentByTask=Object.freeze({
 const candidateContextSamplingProfiles=[
   {name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"}
 ];
-const candidateEpochs=[3];
+// Match the declared one-vs-three-epoch calibration ablation; test remains reserved for the selected candidate.
+const candidateEpochs=[1,3];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   trainingExamples:trainingForModel.length,

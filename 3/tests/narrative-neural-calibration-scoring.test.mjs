@@ -104,6 +104,34 @@ test("does not let positive recall override better precision enrichment",()=>{
   assert.ok(compareNarrativeNeuralCalibrationScores(precisionFirst,recallFirst)>0);
 });
 
+test("selects by the number of calibration language-variant cells that satisfy the full acceptance gate", () => {
+  const cell = (precision, recall = 0.8, negativeRecall = 0.7) => ({
+    examples: 20,
+    accuracy: (10 * recall + 10 * negativeRecall) / 20,
+    balancedAccuracy: (recall + negativeRecall) / 2,
+    byLabel: {
+      "signal-present": { support: 10, precision, recall },
+      "signal-absent": { support: 10, precision: negativeRecall, recall: negativeRecall }
+    }
+  });
+  const onePassingCell = metrics(Array(8).fill(0.7));
+  onePassingCell.byTaskLanguageVariant = {
+    "character/en/en-US": cell(0.8),
+    "memory/en/en-US": cell(0.6)
+  };
+  const twoPassingCells = metrics(Array(8).fill(0.7));
+  twoPassingCells.byTaskLanguageVariant = {
+    "character/en/en-US": cell(0.8),
+    "memory/en/en-US": cell(0.9)
+  };
+  const weaker = scoreNarrativeNeuralCalibration(onePassingCell);
+  const stronger = scoreNarrativeNeuralCalibration(twoPassingCells);
+  assert.equal(weaker.languageVariantCellsEvaluated, 2);
+  assert.equal(weaker.languageVariantAcceptancePassCount, 1);
+  assert.equal(stronger.languageVariantAcceptancePassCount, 2);
+  assert.ok(compareNarrativeNeuralCalibrationScores(stronger, weaker) > 0);
+});
+
 test("rejects missing or invalid task metrics instead of silently reducing the macro score", () => {
   const missing = metrics(Array(8).fill(0.5));
   delete missing.byTask.character;

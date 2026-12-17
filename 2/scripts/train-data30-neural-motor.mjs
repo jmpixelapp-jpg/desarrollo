@@ -446,8 +446,8 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
   // Counts are emitted by each trainer from selected optimizer samples,
   // not inferred from admitted documents or source-manifest availability.
   optimizerConsumption:{
-   mlp:summarizeOptimizerConsumption(mlp,[...new Set(targets.targets.map(x=>x.baseLanguage))].sort(),targets.targets.map(x=>x.languageTag).sort()),
-   transformer:summarizeOptimizerConsumption(transformer,[...new Set(targets.targets.map(x=>x.baseLanguage))].sort(),targets.targets.map(x=>x.languageTag).sort())
+   mlp:summarizeOptimizerConsumption(mlp,[...new Set(targets.targets.map(x=>x.baseLanguage))].sort(),targets.targets.map(x=>x.baseLanguage+"/"+x.languageTag).sort()),
+   transformer:summarizeOptimizerConsumption(transformer,[...new Set(targets.targets.map(x=>x.baseLanguage))].sort(),targets.targets.map(x=>x.baseLanguage+"/"+x.languageTag).sort())
   },
   models:{
    subwordMlp:{format:mlp.format,version:mlp.version,architecture:mlp.architecture,training:mlp.training,validation:summarizeMetric(mlpVal),test:summarizeMetric(mlpTest),

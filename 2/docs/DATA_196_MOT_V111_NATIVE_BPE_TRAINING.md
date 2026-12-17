@@ -18,14 +18,14 @@ Los documentos admitidos se entregan directamente a MLP BPE y Transformer BPE. E
 
 ## Ejecución reproducible
 
-    DATA30_ENABLE_MOT_V111_TRAINING=1 npm --prefix 2 run train:wikisource-native:strict
+    npm --prefix 2 run train:wikisource-native:mot
 
-La automatización .github/workflows/data30-native-bpe-training.yml instala solo Carpeta 2, usa una ruta privada temporal para corpus/checkpoints, ejecuta la adquisición multifuente y publica únicamente pesos, tokenizer, checkpoints y recibos agregados. Los textos/archivos originales privados se eliminan al finalizar el job. El workflow puede ejecutarse por workflow_dispatch y se activa al cambiar las rutas fuente/entrenador correspondientes.
+El comando de Carpeta 2 activa MOT sin requerir secretos ni claves API. El wrapper conserva el modo tolerante de adquisición: si Wikisource no está disponible, Tatoeba CC0, IndicCorpV2 o MOT pueden continuar aportando datos autorizados. Los corpus preparados, checkpoints y pesos se guardan en directorios privados fuera del repositorio; no se publica texto fuente ni se modifica ninguna carpeta fuera de 2/.
 
 ## Validación y límites
 
 Las pruebas herméticas comprueban los nueve idiomas, los hashes por asset, licencia/release, exclusión de solapamiento held-out, deduplicación entre fuentes y mínimo de 32 documentos train por idioma después del filtrado. La suite CI debe pasar antes de aceptar la implementación.
 
-La ejecución del workflow debe producir un recibo MLP y otro Transformer con muestras MOT positivas y por idioma, manteniendo idéntico el fingerprint del conjunto held-out respecto del baseline. Hasta completar ese job, la implementación está integrada en código pero MOT no debe contarse como entrenamiento nuevo.
+La ejecución del comando debe producir un recibo MLP y otro Transformer con muestras MOT positivas y por idioma, manteniendo idéntico el fingerprint del conjunto held-out respecto del baseline. Hasta completar ese job, la implementación está integrada en código pero MOT no debe contarse como entrenamiento nuevo.
 
 humanGold=false, comprehensionProven=false y productionEligible=false permanecen sin cambios.

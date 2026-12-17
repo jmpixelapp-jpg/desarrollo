@@ -41,6 +41,11 @@ const SOURCE_ID = "ai4bharat-indiccorp-v2-5k";
 const DATASET_VERSION = "cc702752758fc4ee2c62ce0bdd1e7a0acbb8b0eb";
 const TREE_SHA = "ba983aa616ed26c2e59691043ad01b3cdb429e2f";
 const sha256 = value => createHash("sha256").update(value, "utf8").digest("hex");
+const normalizeEvaluationText = text => text.normalize("NFKC")
+  .replace(/\r\n?/gu, "\n")
+  .toLowerCase()
+  .replace(/\s+/gu, " ")
+  .trim();
 export function createData30NativeEvaluationIdentity(rows) {
   invariant(Array.isArray(rows) && rows.length >= 97,
     "el test propio debe contener al menos 97 documentos para identificar la evaluación.");
@@ -55,12 +60,12 @@ export function createData30NativeEvaluationIdentity(rows) {
     seen.add(row.documentId);
     return {
       documentId: row.documentId, language: row.language, variant: row.variant,
-      textSha256: sha256(row.text.normalize("NFC"))
+      textSha256: sha256(normalizeEvaluationText(row.text))
     };
   }).sort((a, b) => a.documentId.localeCompare(b.documentId));
   return Object.freeze({
     testSplitFingerprint: sha256(JSON.stringify(identityRows)),
-    method: "sha256 of sorted held-out document IDs, exact locale tags and normalized text hashes",
+    method: "sha256 of sorted held-out document IDs, exact locale tags and NFKC/case/whitespace-normalized text hashes",
     testDocuments: identityRows.length
   });
 }

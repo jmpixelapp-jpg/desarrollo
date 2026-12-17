@@ -136,9 +136,11 @@ export function admitData30MotTrainingRecords(preparedText, {
       "MOT record does not reconcile with its immutable asset SHA-256 pin.");
     invariant(typeof row.documentId === "string" && row.documentId.length > 0 &&
       row.documentId === row.sourceRecordId && typeof row.sourceRecordId === "string" &&
-      row.sourceRecordId.length > 0 && typeof row.title === "string" &&
-      Array.isArray(row.authors) && row.authors.every(author => typeof author === "string") &&
-      (row.timePublished === null || typeof row.timePublished === "string") &&
+      row.sourceRecordId.length > 0 && typeof row.title === "string" && row.title.trim().length > 0 &&
+      Array.isArray(row.authors) && row.authors.every(author =>
+        typeof author === "string" && author.trim().length > 0) &&
+      (row.timePublished === null || (typeof row.timePublished === "string" &&
+        !Number.isNaN(Date.parse(row.timePublished)))) &&
       typeof row.text === "string" && Array.from(row.text.trim()).length >= 100 &&
       row.text === row.text.normalize("NFC") && row.textSha256 === sha256(row.text),
     "MOT record identity, attribution metadata, NFC text or text SHA-256 is invalid.");

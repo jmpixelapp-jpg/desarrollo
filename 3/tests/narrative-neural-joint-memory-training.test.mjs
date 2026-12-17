@@ -204,8 +204,8 @@ test("joint retrieval training sends train-only fact/query gradients through rec
 
 test("query-wise memory ranking trains explicit no-answer groups and selects loss balance on calibration only",()=>{
   const records=[
-    ...Array.from({length:4},(_,index)=>record(index,"train")),
-    ...Array.from({length:4},(_,index)=>noAnswerRecord(index+4,"train")),
+    ...Array.from({length:2},(_,index)=>record(index,"train")),
+    ...Array.from({length:6},(_,index)=>noAnswerRecord(index+2,"train")),
     record(8,"calibration"),noAnswerRecord(9,"calibration"),
     record(10,"test"),noAnswerRecord(11,"test")
   ];
@@ -216,8 +216,10 @@ test("query-wise memory ranking trains explicit no-answer groups and selects los
   });
   assert.equal(result.report.querywiseRanking.trainingSplit,"train-only");
   assert.equal(result.report.querywiseRanking.queries,8);
-  assert.equal(result.report.querywiseRanking.answerableQueries,4);
-  assert.equal(result.report.querywiseRanking.unanswerableQueries,4);
+  assert.equal(result.report.querywiseRanking.answerableQueries,2);
+  assert.equal(result.report.querywiseRanking.unanswerableQueries,6);
+  assert.equal(result.report.querywiseRanking.answerableQueryWeight,1);
+  assert.equal(result.report.encoderUpdate.querywiseBptt.answerableQueryWeight,1);
   assert.equal(result.report.querywiseRanking.candidateCount,3);
   assert.equal(result.report.querywiseRanking.candidates.length,3);
   assert.ok([1,2,4].includes(result.report.querywiseRanking.selectedUnanswerableQueryWeight));

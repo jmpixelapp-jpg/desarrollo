@@ -21,11 +21,19 @@ export function buildNarrativeEvaluationSet(records, { split = "test", trainingS
   if (!Array.isArray(story.questions) || !Array.isArray(story.paragraphs)) fail("held-out story is missing questions or paragraphs.");
   const paragraphIds = new Set(story.paragraphs.map(row => row.id));
   for (const question of story.questions) {
-   if (!object(question) || typeof question.id !== "string" ||
+   if (!object(question) || typeof question.id !== "string" || !question.id.trim() ||
+       typeof question.task !== "string" || !question.task.trim() ||
+       typeof question.question !== "string" || !question.question.trim() ||
        !["supported", "insufficient"].includes(question.answerability) ||
        !Array.isArray(question.evidenceParagraphIds) ||
        question.evidenceParagraphIds.some(id => !paragraphIds.has(id))) {
     fail("held-out question has an invalid answerability or evidence contract.");
+   }
+   if (question.answerability === "supported" && (typeof question.answer !== "string" || !question.answer.trim())) {
+    fail("supported held-out questions need a non-empty reference answer.");
+   }
+   if (question.answerability === "insufficient" && question.answer !== null) {
+    fail("insufficient held-out questions must keep answer=null.");
    }
    output.push({
     id: story.storyId + "::" + question.id, storyId: story.storyId,
@@ -55,6 +63,9 @@ export function scoreNarrativePredictions(evaluationSet, predictions) {
   }
   predictionMap.set(prediction.id, prediction);
  }
+ const expectedIds = new Set(evaluationSet.map(row => row.id));
+ if (expectedIds.size !== evaluationSet.length) fail("evaluation set contains duplicate question IDs.");
+ for (const id of predictionMap.keys()) if (!expectedIds.has(id)) fail("unexpected prediction ID " + id + ".");
  const taskMetrics = new Map();
  let exact = 0, abstentionCorrect = 0, citationTp = 0, citationFp = 0, citationFn = 0, answered = 0;
  for (const item of evaluationSet) {

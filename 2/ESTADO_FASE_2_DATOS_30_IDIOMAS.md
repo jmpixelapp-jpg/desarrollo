@@ -648,3 +648,12 @@ Se amplió la cuarentena de UTF-16 mal formado desde el camino BPE a todos los o
 ### DATA-200 — cuarentena Unicode en particiones de evaluación (17-12-2026)
 
 La integridad Unicode se aplica ahora no solo al feed de los tres optimizadores, sino también a calibración, test reservado y test reservado de suplementos. El informe distingue examinados/aceptados/excluidos por partición. Se preserva la conciliación del inventario original usando el volumen examinado antes de cuarentena, y se mantienen las puertas de cobertura 30/97. Pendiente CI y entrenamiento completo para validar el cambio; no se declara aún una mejora de métricas.
+
+
+## DATA-201 — cuarentena Unicode en BPE nativo (17-12-2026)
+
+Se detectó que el ejecutable nativo `train-data30-native-wikisource-subword.mjs` no heredaba la cuarentena Unicode aplicada al entrenador autoregresivo. Se integró `filterWellFormedUnicodeDocuments` antes de la selección del tokenizador y de los optimizadores MLP/Transformer, y antes de la identidad/cobertura/evaluación del held-out propio. El informe nativo registra `neuralUnicodeIntegrity` y `evaluationUnicodeIntegrity.heldOut` con conteos agregados, sin texto ni IDs. El corpus fuente no se modifica; las puertas de cobertura 30 idiomas/97 variantes se ejecutan sobre los documentos aceptados.
+
+Archivos dentro de `2/`: `scripts/train-data30-native-wikisource-subword.mjs`, `tests/train-data30-native-wikisource-subword.test.mjs`, `docs/DATA_194_NATIVE_WIKISOURCE_SUBWORD_TRAINING.md`. PR #938, rama `data30/quarantine-illformed-unicode-bpe-20261217`.
+
+**Validación pendiente:** el HEAD actualizado aún no tiene ejecuciones CI asociadas en el último sondeo. El entrenamiento DATA-77 anterior sigue en ejecución y no valida este cambio nativo; la ejecución Tatoeba CC0 sigue en cola. No hay checkpoint, consumo externo nuevo ni mejora de métricas atribuible a DATA-201 confirmados.

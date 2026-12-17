@@ -423,7 +423,8 @@ const memorySelectedPositiveClassWeight=memorySelectedPositivePairExamples>0
 const memorySelectedPositiveClassWeightCandidates=[memorySelectedPositiveClassWeight];
 const memoryTrainingConfig=Object.freeze({
   epochs:memoryTrainingEpochs,retrievalLearningRate:0.005,encoderLearningRate:0.0003,gradientClipNorm:5,
-  rankingEpochs:8,rankingLearningRate:0.002,unanswerableQueryWeightCandidates:[0.25,0.5,1,2],
+  rankingEpochs:8,rankingLearningRate:0.002,rankingLearningRateCandidates:[0.001,0.002,0.004],
+  unanswerableQueryWeightCandidates:[0.25,0.5,1,2],
   bpttTokens:memoryTrainingBpttTokens,seed:301214,
   positivePairExamples:memorySelectedPositivePairExamples,
   negativePairExamples:memorySelectedNegativePairExamples,
@@ -460,7 +461,8 @@ const memoryTrainingWorstCaseOperations=memorySelectedPairExamples*memoryTrainin
   memoryTrainingEpochs*(memoryForwardMacsPerToken+memoryBackwardMacsPerToken)+3*memoryForwardMacsPerToken)+
   memorySelectedPairExamples*memoryTrainingBpttTokens*selected.config.hiddenSize*2*memoryTrainingEpochs+
   memorySelectedPairExamples*selected.config.hiddenSize*(3*memoryTrainingConfig.rankingEpochs+2)*
-    memoryTrainingConfig.unanswerableQueryWeightCandidates.length*2;
+    memoryTrainingConfig.unanswerableQueryWeightCandidates.length*
+    memoryTrainingConfig.rankingLearningRateCandidates.length*2;
 if(memoryTrainingWorstCaseOperations>memoryOperationsPerCandidate){
   throw new Error("COMPRENSION30_MEMORY_BUDGET_PREFLIGHT_FAILED: la cota superior del subconjunto excede el presupuesto restante; no se inicia BPTT.");
 }

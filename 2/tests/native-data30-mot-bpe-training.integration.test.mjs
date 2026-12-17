@@ -52,7 +52,7 @@ test("MOT duplicate and held-out checks are scoped to the exact base language", 
     ],
     minimumPerLanguage: 1, expectedAttribution: MOT_ATTRIBUTION
   }), /owned train corpus contains duplicate document IDs/u);
-  assert.throws(() => admitData30MotTrainingRecords(rows.map(row => JSON.stringify(row)).join("\\n") + "\\n", {
+  assert.throws(() => admitData30MotTrainingRecords(rows.map(row => JSON.stringify(row)).join("\n") + "\n", {
     ownedTrainingDocuments: [
       { documentId: "cross-corpus-reused-id", language: "bn", text: "Owned Bengali provenance record." }
     ],

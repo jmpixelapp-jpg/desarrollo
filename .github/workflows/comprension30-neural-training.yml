@@ -106,10 +106,10 @@ jobs:
                 reference: 0.2, temporal: 0.25, causal: 0.5, coherence: 0.7
               }) ||
               JSON.stringify(report.optimizer?.recurrentGradientScaleByTask) !== JSON.stringify({
-                character: 1, memory: 1, event: 0.05, dialogue: 1,
-                reference: 1, temporal: 1, causal: 0.2, coherence: 1
+                character: 1, memory: 1, event: 0.1, dialogue: 1,
+                reference: 1, temporal: 1, causal: 0.3, coherence: 1
               }) ||
-              JSON.stringify(report.selectedHyperparameters?.recurrentGradientScaleByTask) !== JSON.stringify({event: 0.05, causal: 0.2}) ||
+              JSON.stringify(report.selectedHyperparameters?.recurrentGradientScaleByTask) !== JSON.stringify({event: 0.1, causal: 0.3}) ||
               JSON.stringify(report.selectedHyperparameters?.classLossWeightExponentByTask) !==
                 JSON.stringify(report.classLossWeighting.exponentByTask) ||
               Object.values(report.classLossWeighting.exponentByTask).some(value => !Number.isFinite(value)) ||

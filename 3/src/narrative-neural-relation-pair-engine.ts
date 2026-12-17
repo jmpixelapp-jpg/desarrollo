@@ -16,8 +16,8 @@ import {
 } from "./narrative-neural-relation-pair-adapter.js";
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
 
-export const NARRATIVE_NEURAL_RELATION_MODEL_VERSION = "0.2.0" as const;
-export const NARRATIVE_NEURAL_RELATION_FEATURE_ENCODING = "ordered-event-ngrams-negation-position-v2" as const;
+export const NARRATIVE_NEURAL_RELATION_MODEL_VERSION = "0.2.1" as const;
+export const NARRATIVE_NEURAL_RELATION_FEATURE_ENCODING = "locale-aware-ordered-event-ngrams-negation-position-v3" as const;
 export const NARRATIVE_NEURAL_RELATION_TASKS: readonly NarrativeNeuralRelationTask[] =
   Object.freeze(["causal", "temporal", "coherence"]);
 
@@ -116,11 +116,18 @@ function words(text: string, locale: string): string[] {
       segmenter = new Intl.Segmenter(locale, { granularity: "word" });
       segmenters.set(locale, segmenter);
     }
-    return Array.from(segmenter.segment(text.normalize("NFKC").toLocaleLowerCase("und")),
+    return Array.from(segmenter.segment(text.normalize("NFKC").toLocaleLowerCase(locale)),
       item => item.segment).filter(item => item.trim().length > 0);
   } catch {
-    return text.normalize("NFKC").toLocaleLowerCase("und").match(/[\\p{L}\\p{M}\\p{N}]+|[^\\s]/gu) ?? [];
+    // A malformed or unavailable locale must not disable Unicode fallback.
+    // These are actual Unicode property escapes, not literal backslash-p text.
+    return text.normalize("NFKC").toLocaleLowerCase("und").match(/[\p{L}\p{M}\p{N}]+|[^\s]/gu) ?? [];
   }
+}
+export function tokenizeNarrativeRelationTokens(text: string, locale = "und"): readonly string[] {
+  invariant(typeof text === "string", "El texto narrativo debe ser una cadena.");
+  invariant(typeof locale === "string" && locale.length > 0, "El locale narrativo es obligatorio.");
+  return Object.freeze(words(text, locale));
 }
 function encodeEvent(text: string, locale: string, size: number, seed: number): number[] {
   const output = new Array<number>(size).fill(0);

@@ -745,6 +745,22 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
   await writeFile(join(output, "data30-native-multisource-tokenizer.json"), tokenizerText + "\n", { mode: 0o600 });
   store.save("data30-native-multisource-subword-mlp", JSON.parse(serializeNeuralSubwordLanguageModel(mlp)));
   store.save("data30-native-multisource-subword-transformer", JSON.parse(serializeNeuralSubwordTransformer(transformer)));
+  const ownedSupplementSourceIds = new Set(ownedSupplements.inventory.map(item => item.datasetId));
+  const summarizeOwnedSupplementOptimizerConsumption = model => {
+    const samplesBySource = Object.fromEntries(Object.entries(model.training.samplesBySource)
+      .filter(([sourceId]) => ownedSupplementSourceIds.has(sourceId))
+      .sort(([left], [right]) => left.localeCompare(right)));
+    return {
+      declaredSupplementSources: ownedSupplementSourceIds.size,
+      sourcesConsumed: Object.keys(samplesBySource).length,
+      optimizerSamples: Object.values(samplesBySource).reduce((sum, count) => sum + count, 0),
+      samplesBySource
+    };
+  };
+  const ownedSupplementOptimizerConsumption = {
+    mlp: summarizeOwnedSupplementOptimizerConsumption(mlp),
+    transformer: summarizeOwnedSupplementOptimizerConsumption(transformer)
+  };
   const externalSources = [
     ...(indicCorpReport ? [{
       sourceId: SOURCE_ID, documents: externalTrain.length, license: "CC0-1.0",
@@ -833,6 +849,7 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
         excludedCalibrationDocuments: ownedSupplements.excludedCalibrationDocuments,
         excludedHeldOutDocuments: ownedSupplements.excludedHeldOutDocuments,
         duplicateTextRecordsExcluded: ownedSupplements.duplicateTextRecordsExcluded,
+        optimizerConsumption: ownedSupplementOptimizerConsumption,
         inventory: ownedSupplements.inventory
       },
       combinedProjectOwnedTrainDocuments: ownedCombinedTrainingDocuments.length,

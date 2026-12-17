@@ -123,25 +123,31 @@ export function scoreNarrativeNeuralCalibration(
       throw new TypeError("Métricas de calibración por tarea/idioma-variante inválidas.");
     }
     for (const [key, item] of Object.entries(metrics.byTaskLanguageVariant)) {
-      const positive = item?.byLabel?.["signal-present"];
-      const negative = item?.byLabel?.["signal-absent"];
+      const byLabel = item?.byLabel;
+      const positive = byLabel?.["signal-present"];
+      const negative = byLabel?.["signal-absent"];
+      const positiveSupport = positive?.support ?? 0;
+      const negativeSupport = negative?.support ?? 0;
       if (!NARRATIVE_NEURAL_SEQUENCE_TASKS.some(task => key.startsWith(task + "/")) ||
           !Number.isSafeInteger(item?.examples) || item.examples < 1 ||
           !Number.isFinite(item?.balancedAccuracy) || item.balancedAccuracy < 0 || item.balancedAccuracy > 1 ||
-          !positive || !negative ||
-          !Number.isSafeInteger(positive.support) || positive.support < 0 ||
-          !Number.isSafeInteger(negative.support) || negative.support < 0 ||
-          positive.support + negative.support !== item.examples ||
-          !Number.isFinite(positive.precision) || positive.precision < 0 || positive.precision > 1 ||
-          !Number.isFinite(positive.recall) || positive.recall < 0 || positive.recall > 1) {
+          !byLabel || typeof byLabel !== "object" || Array.isArray(byLabel) ||
+          Object.keys(byLabel).length < 1 || Object.keys(byLabel).length > 2 ||
+          Object.keys(byLabel).some(label => label !== "signal-present" && label !== "signal-absent") ||
+          (positive && (!Number.isSafeInteger(positive.support) || positive.support < 0 ||
+            !Number.isFinite(positive.precision) || positive.precision < 0 || positive.precision > 1 ||
+            !Number.isFinite(positive.recall) || positive.recall < 0 || positive.recall > 1)) ||
+          (negative && (!Number.isSafeInteger(negative.support) || negative.support < 0)) ||
+          positiveSupport + negativeSupport !== item.examples) {
         throw new RangeError("Celda de calibración inválida: " + key + ".");
       }
-      // Single-class cells cannot establish both positive lift and balanced accuracy.
-      if (positive.support === 0 || negative.support === 0) continue;
+      // One-class cells are present in the corpus but, like the acceptance gate,
+      // are excluded from per-cell discrimination scoring.
+      if (positiveSupport === 0 || negativeSupport === 0) continue;
       languageVariantCellsEvaluated += 1;
-      const prevalence = positive.support / item.examples;
-      const precisionLiftRatio = prevalence > 0 ? positive.precision / prevalence : 0;
-      if (positive.recall > 0 && precisionLiftRatio >= 1.5 && item.balancedAccuracy > 0.5) {
+      const prevalence = positiveSupport / item.examples;
+      const precisionLiftRatio = prevalence > 0 ? positive!.precision / prevalence : 0;
+      if (positive!.recall > 0 && precisionLiftRatio >= 1.5 && item.balancedAccuracy > 0.5) {
         languageVariantAcceptancePassCount += 1;
       }
     }

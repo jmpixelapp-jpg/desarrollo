@@ -58,6 +58,8 @@ export class NarrativeNeuralJointMemoryRetriever {
   }
   exportArtifact():NarrativeNeuralJointMemoryArtifact{return this.#artifact;}
   score(hiddenState:readonly number[]):number{
+    invariant(this.#artifact.pairRepresentation!=="legacy-sequence-classifier-v1",
+      "El baseline de clasificador secuencial puntúa pares completos mediante retrieve().");
     const logit=this.#artifact.weights.reduce((sum,w,index)=>sum+w*(hiddenState[index]??0),this.#artifact.bias);
     return 1/(1+Math.exp(-Math.max(-40,Math.min(40,logit))));
   }
@@ -615,8 +617,8 @@ export function trainNarrativeNeuralJointMemory(
       (Math.abs(candidate.calibrationMetrics.balancedAccuracy-b.balancedAccuracy)<=1e-12&&
        Math.abs(candidate.calibrationMetrics.noAnswerRecall-b.noAnswerRecall)<=1e-12&&
        Math.abs(candidate.calibrationMetrics.answerableRecall-b.answerableRecall)<=1e-12&&
-       (candidate.source==="legacy-baseline"&&best.source!=="legacy-baseline")||
-       (candidate.source==="baseline"&&best.source==="adapted"))
+       ((candidate.source==="legacy-baseline"&&best.source!=="legacy-baseline")||
+        (candidate.source==="baseline"&&best.source==="adapted")))
       ?candidate:best;
   });
   const selectedEncoder=selectedRankingCandidate.encoder;

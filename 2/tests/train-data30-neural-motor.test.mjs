@@ -314,18 +314,18 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   }));
   // Isolate context-window capacity from the already measured higher-sample candidate.
   // The candidate keeps the exact training data, sample budget, epochs and seed;
-  // only contextLength changes from four to eight.
+  // only contextLength changes from four to sixteen.
   const contextCandidate=await runData30NeuralTraining({root:ROOT,documents,targetCatalog:targets,outputDirectory:contextOutput,
    trainingOptions:{
-    mlp:{epochs:4,maxSamples:4800,perDocumentLimit:32,perLocaleSampleLimit:64,perLanguageSampleLimit:240,contextLength:8},
-    transformer:{epochs:4,maxSamples:4800,perDocumentLimit:32,perLocaleSampleLimit:64,perLanguageSampleLimit:240,contextLength:8}
+    mlp:{epochs:4,maxSamples:4800,perDocumentLimit:32,perLocaleSampleLimit:64,perLanguageSampleLimit:240,contextLength:16},
+    transformer:{epochs:4,maxSamples:4800,perDocumentLimit:32,perLocaleSampleLimit:64,perLanguageSampleLimit:240,contextLength:16}
    }});
   const contextPaired=compareData30NeuralRuns(candidate.report,contextCandidate.report);
   assert.equal(contextPaired.sameHeldOutDocuments,true);
   assert.equal(contextPaired.testSplitFingerprint,r.evaluationIdentity.testSplitFingerprint);
   assert.equal(contextPaired.byLanguage.count,30);
   assert.equal(contextPaired.byVariant.count,97);
-  assert.equal(contextCandidate.report.trainingConfiguration.contextLength,8);
+  assert.equal(contextCandidate.report.trainingConfiguration.contextLength,16);
   assert.equal(candidate.report.trainingConfiguration.contextLength,4);
   assert.equal(contextCandidate.report.models.subwordTransformer.training.samples,
    candidate.report.models.subwordTransformer.training.samples);

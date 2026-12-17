@@ -17,6 +17,7 @@ type NarrativeNeuralMemoryFragment=NarrativeNeuralJointMemoryRecord["fragments"]
 export interface NarrativeNeuralJointMemoryConfig {
   readonly allowWeakLabels?:boolean;
   readonly retrieval?:{readonly epochs?:number;readonly learningRate?:number;readonly seed?:number;readonly minimumAnswerableRecall?:number;
+    readonly rankingEpochs?:number;readonly rankingLearningRate?:number;
     readonly allowSyntheticTestData?:boolean;readonly allowWeakLabels?:boolean};
   readonly encoder?:{readonly learningRate?:number;readonly gradientClipNorm?:number;readonly bpttTokens?:number;
     readonly positiveClassWeight?:number;readonly maxEstimatedMultiplyAccumulateOperations?:number;
@@ -81,6 +82,137 @@ function nll(rows:readonly {probability:number;answer:boolean}[]):number{
   if(rows.length===0)return 0;
   return rows.reduce((sum,row)=>sum-(row.answer?Math.log(Math.max(row.probability,1e-12)):
     Math.log(Math.max(1-row.probability,1e-12))),0)/rows.length;
+}
+
+type QuerywiseMemoryCandidate={readonly features:readonly number[];readonly answer:boolean};
+type QuerywiseMemoryGroup={readonly answerable:boolean;readonly candidates:readonly QuerywiseMemoryCandidate[]};
+function sigmoidStable(value:number):number{return 1/(1+Math.exp(-Math.max(-40,Math.min(40,value))));}
+function softplusStable(value:number):number{return Math.max(value,0)+Math.log1p(Math.exp(-Math.abs(value)));}
+/**
+ * Refines the retrieval head with the actual query-level objective: rank the
+ * single prior evidence above distractors, or suppress every candidate when
+ * the query is unanswerable. Only the retrieval head changes in this stage.
+ */
+function trainQuerywiseMemoryHead(
+  initialHead:Readonly<{weights:readonly number[];bias:number}>,
+  groups:readonly QuerywiseMemoryGroup[],
+  config:Readonly<{epochs:number;learningRate:number;seed:number;gradientClipNorm:number}>
+):Readonly<{head:Readonly<{weights:readonly number[];bias:number}>;report:Readonly<Record<string,any>>}>{
+  const hiddenSize=initialHead.weights.length;
+  invariant(hiddenSize>0&&initialHead.weights.every(Number.isFinite)&&Number.isFinite(initialHead.bias),
+    "La cabeza inicial de ranking de memoria es inválida.");
+  invariant(groups.length>0&&Number.isSafeInteger(config.epochs)&&config.epochs>=1&&config.epochs<=100&&
+    Number.isFinite(config.learningRate)&&config.learningRate>0&&config.learningRate<=0.5&&
+    Number.isSafeInteger(config.seed)&&Number.isFinite(config.gradientClipNorm)&&config.gradientClipNorm>0,
+    "La configuración de ranking por consulta es inválida.");
+  let answerableQueries=0,unanswerableQueries=0;
+  for(const group of groups){
+    invariant(group&&Array.isArray(group.candidates)&&group.candidates.length>=2&&
+      group.candidates.every(candidate=>Array.isArray(candidate.features)&&candidate.features.length===hiddenSize&&
+        candidate.features.every(Number.isFinite)&&typeof candidate.answer==="boolean"),
+      "El grupo de memoria debe contener al menos dos representaciones finitas.");
+    const positives=group.candidates.filter(candidate=>candidate.answer).length;
+    invariant(group.answerable?positives===1:positives===0,
+      "Cada consulta respondible necesita una evidencia y cada consulta no respondible debe carecer de evidencia positiva.");
+    if(group.answerable)answerableQueries++;else unanswerableQueries++;
+  }
+  const answerableQueryWeight=answerableQueries>0&&unanswerableQueries>0
+    ?Math.min(16,unanswerableQueries/answerableQueries):1;
+  let weights=[...initialHead.weights],bias=initialHead.bias;
+  let gradientNormSum=0,maximumGradientNorm=0,gradientClippedSteps=0,steps=0;
+  let randomState=config.seed>>>0||1;
+  const random=()=>{randomState^=randomState<<13;randomState^=randomState>>>17;randomState^=randomState<<5;return (randomState>>>0)/4294967296;};
+  const scoresFor=(group:QuerywiseMemoryGroup,currentWeights:readonly number[],currentBias:number)=>
+    group.candidates.map(candidate=>candidate.features.reduce((sum,value,index)=>sum+currentWeights[index]!*value,currentBias));
+  const evaluate=(currentWeights:readonly number[],currentBias:number)=>{
+    let weightedLoss=0,totalWeight=0,rankCorrect=0,rankTotal=0;
+    for(const group of groups){
+      const weight=group.answerable?answerableQueryWeight:1;
+      const scores=scoresFor(group,currentWeights,currentBias);
+      let loss=0;
+      if(group.answerable){
+        const positiveIndex=group.candidates.findIndex(candidate=>candidate.answer);
+        const maximum=Math.max(...scores);
+        const logNormalizer=maximum+Math.log(scores.reduce((sum,score)=>sum+Math.exp(score-maximum),0));
+        const positiveScore=scores[positiveIndex]!;
+        const negativeScores=scores.filter((_,index)=>index!==positiveIndex);
+        loss=logNormalizer-positiveScore+0.25*softplusStable(-positiveScore)+
+          0.10*negativeScores.reduce((sum,score)=>sum+softplusStable(score),0)/negativeScores.length;
+        const winner=scores.indexOf(Math.max(...scores));
+        rankCorrect+=group.candidates[winner]!.answer?1:0;rankTotal++;
+      }else{
+        loss=scores.reduce((sum,score)=>sum+softplusStable(score),0)/scores.length;
+      }
+      weightedLoss+=weight*loss;totalWeight+=weight;
+    }
+    return {loss:totalWeight?weightedLoss/totalWeight:0,
+      answerableTop1Accuracy:rankTotal?rankCorrect/rankTotal:0};
+  };
+  const initial=evaluate(weights,bias);
+  for(let epoch=0;epoch<config.epochs;epoch++){
+    const order=groups.map((_,index)=>index);
+    for(let index=order.length-1;index>0;index--){
+      const swap=Math.floor(random()*(index+1));
+      [order[index],order[swap]]=[order[swap]!,order[index]!];
+    }
+    for(const groupIndex of order){
+      const group=groups[groupIndex]!;
+      const scores=scoresFor(group,weights,bias);
+      const deltas=new Array<number>(scores.length).fill(0);
+      const groupWeight=group.answerable?answerableQueryWeight:1;
+      if(group.answerable){
+        const maximum=Math.max(...scores);
+        const exponentials=scores.map(score=>Math.exp(score-maximum));
+        const denominator=exponentials.reduce((sum,value)=>sum+value,0);
+        const positiveIndex=group.candidates.findIndex(candidate=>candidate.answer);
+        const negativeCount=scores.length-1;
+        for(let index=0;index<scores.length;index++){
+          const probability=exponentials[index]!/denominator;
+          deltas[index]=probability-(index===positiveIndex?1:0);
+          deltas[index]+=index===positiveIndex
+            ?0.25*(sigmoidStable(scores[index]!)-1)
+            :0.10*sigmoidStable(scores[index]!)/negativeCount;
+        }
+      }else{
+        for(let index=0;index<scores.length;index++)
+          deltas[index]=sigmoidStable(scores[index]!)/scores.length;
+      }
+      const gradient=new Array<number>(hiddenSize).fill(0);
+      let biasGradient=0;
+      for(let candidateIndex=0;candidateIndex<group.candidates.length;candidateIndex++){
+        const delta=deltas[candidateIndex]!*groupWeight;
+        biasGradient+=delta;
+        for(let dimension=0;dimension<hiddenSize;dimension++)
+          gradient[dimension]=gradient[dimension]!+delta*group.candidates[candidateIndex]!.features[dimension]!;
+      }
+      const norm=Math.sqrt(gradient.reduce((sum,value)=>sum+value*value,biasGradient*biasGradient));
+      invariant(Number.isFinite(norm),"Gradiente de ranking por consulta no finito.");
+      gradientNormSum+=norm;maximumGradientNorm=Math.max(maximumGradientNorm,norm);steps++;
+      const scale=norm>config.gradientClipNorm?config.gradientClipNorm/norm:1;
+      if(scale<1)gradientClippedSteps++;
+      for(let dimension=0;dimension<hiddenSize;dimension++)
+        weights[dimension]=weights[dimension]!-config.learningRate*scale*gradient[dimension]!;
+      bias-=config.learningRate*scale*biasGradient;
+    }
+  }
+  const final=evaluate(weights,bias);
+  const candidateCount=groups.reduce((sum,group)=>sum+group.candidates.length,0);
+  const estimatedMultiplyAccumulateOperations=config.epochs*candidateCount*hiddenSize*3;
+  invariant(Number.isSafeInteger(estimatedMultiplyAccumulateOperations),
+    "El coste estimado del ranking por consulta excede el rango entero seguro.");
+  return Object.freeze({
+    head:Object.freeze({weights:Object.freeze(weights),bias}),
+    report:Object.freeze({
+      objective:"querywise-listwise-ranking-plus-abstention-bce-v1",
+      trainingSplit:"train-only",queries:groups.length,answerableQueries,unanswerableQueries,
+      answerableQueryWeight,epochs:config.epochs,learningRate:config.learningRate,
+      initialTrainingLoss:initial.loss,finalTrainingLoss:final.loss,
+      initialAnswerableTop1Accuracy:initial.answerableTop1Accuracy,
+      finalAnswerableTop1Accuracy:final.answerableTop1Accuracy,
+      meanGradientNorm:steps?gradientNormSum/steps:0,maximumGradientNorm,
+      gradientClippedSteps,estimatedMultiplyAccumulateOperations
+    })
+  });
 }
 /**
  * Select a query-level abstention threshold using class-conditional recall.
@@ -294,6 +426,20 @@ export function trainNarrativeNeuralJointMemory(
     pairs.push({text:pairText(fragment.text,record.query.text),language:record.language,variant:record.variant,answer:fragment.answer});
   }
   invariant(pairs.some(x=>x.answer)&&pairs.some(x=>!x.answer),"El entrenamiento necesita evidencia positiva y distractores negativos.");
+  const rankingEpochs=retrievalConfig.rankingEpochs??4;
+  const rankingLearningRate=retrievalConfig.rankingLearningRate??0.001;
+  invariant(Number.isSafeInteger(rankingEpochs)&&rankingEpochs>=1&&rankingEpochs<=100&&
+    Number.isFinite(rankingLearningRate)&&rankingLearningRate>0&&rankingLearningRate<=0.5,
+    "La configuración del ranking por consulta es inválida.");
+  const hiddenSize=baseEncoder.exportArtifact().hiddenSize;
+  const rankingEstimatedOperations=pairs.length*hiddenSize*3*rankingEpochs;
+  invariant(Number.isSafeInteger(rankingEstimatedOperations),
+    "El coste estimado del ranking por consulta excede el rango entero seguro.");
+  const totalMemoryOperationAllowance=encoderConfig.maxEstimatedMultiplyAccumulateOperations;
+  const bpttOperationAllowance=totalMemoryOperationAllowance===undefined
+    ?undefined:totalMemoryOperationAllowance-rankingEstimatedOperations;
+  invariant(bpttOperationAllowance===undefined||bpttOperationAllowance>=0,
+    "COMPRENSION30_MEMORY_COMPUTE_BUDGET_EXCEEDED: el ranking por consulta excede el presupuesto restante antes de BPTT.");
   const initialEncoderModelVersion=baseEncoder.encoderModelVersion;
   const trained=baseEncoder.trainMemoryPairAdapter(pairs,{
     epochs:retrievalConfig.epochs??8,
@@ -301,13 +447,31 @@ export function trainNarrativeNeuralJointMemory(
     retrievalLearningRate:retrievalConfig.learningRate??0.005,
     gradientClipNorm:encoderConfig.gradientClipNorm??5,seed:retrievalConfig.seed??301214,
     bpttTokens:encoderConfig.bpttTokens??256,positiveClassWeight:encoderConfig.positiveClassWeight??1,
-    ...(encoderConfig.maxEstimatedMultiplyAccumulateOperations!==undefined
-      ?{maxEstimatedMultiplyAccumulateOperations:encoderConfig.maxEstimatedMultiplyAccumulateOperations}:{})
+    ...(bpttOperationAllowance!==undefined
+      ?{maxEstimatedMultiplyAccumulateOperations:bpttOperationAllowance}:{})
   });
   const encoder=trained.engine;
+  let finalStateIndex=0;
+  const trainingGroups=training.map(record=>{
+    const candidates=record.fragments.map(fragment=>{
+      const features=trained.finalStates[finalStateIndex++];
+      invariant(Array.isArray(features)&&features.length===hiddenSize&&features.every(Number.isFinite),
+        "Falta una representación neuronal final para un candidato de entrenamiento.");
+      return Object.freeze({features,answer:fragment.answer});
+    });
+    const answerable=candidates.some(candidate=>candidate.answer);
+    return Object.freeze({answerable,candidates:Object.freeze(candidates)});
+  });
+  invariant(finalStateIndex===trained.finalStates.length,
+    "Las representaciones finales no coinciden con el orden de los pares de entrenamiento.");
+  const querywiseRanking=trainQuerywiseMemoryHead(trained.retrievalHead,trainingGroups,{
+    epochs:rankingEpochs,learningRate:rankingLearningRate,seed:(retrievalConfig.seed??301214)+17,
+    gradientClipNorm:encoderConfig.gradientClipNorm??5
+  });
+  const finalRetrievalHead=querywiseRanking.head;
   const scoreWithUpdatedEncoder=(record:NarrativeNeuralJointMemoryRecord,fragment:NarrativeNeuralMemoryFragment):number=>{
     const state=encoder.advanceMemory(pairText(fragment.text,record.query.text),record.language,record.variant);
-    const logit=trained.retrievalHead.weights.reduce((sum,weight,index)=>sum+weight*state.hiddenState[index]!,trained.retrievalHead.bias);
+    const logit=finalRetrievalHead.weights.reduce((sum,weight,index)=>sum+weight*state.hiddenState[index]!,finalRetrievalHead.bias);
     return 1/(1+Math.exp(-Math.max(-40,Math.min(40,logit))));
   };
   const calibrationQueryRows=calibration.map(record=>{
@@ -325,7 +489,7 @@ export function trainNarrativeNeuralJointMemory(
   const baselineNoAnswerThreshold=selectNarrativeNeuralMemoryThreshold(baselineCalibrationQueryRows,minimumAnswerableRecall);
   const retrievalArtifact:NarrativeNeuralJointMemoryArtifact=Object.freeze({
     format:"comprension30-joint-narrative-memory",encoderModelVersion:encoder.encoderModelVersion,
-    weights:Object.freeze([...trained.retrievalHead.weights]),bias:trained.retrievalHead.bias,
+    weights:Object.freeze([...finalRetrievalHead.weights]),bias:finalRetrievalHead.bias,
     noAnswerThreshold:finalNoAnswerThreshold,training:Object.freeze({labelQuality,
       queries:training.length,supervision:"train-only"})
   });
@@ -350,7 +514,7 @@ export function trainNarrativeNeuralJointMemory(
         let probability:number;
         if(final){
           const state=source.advanceMemory(text,record.language,record.variant);
-          const logit=trained.retrievalHead.weights.reduce((sum,weight,index)=>sum+weight*state.hiddenState[index]!,trained.retrievalHead.bias);
+          const logit=finalRetrievalHead.weights.reduce((sum,weight,index)=>sum+weight*state.hiddenState[index]!,finalRetrievalHead.bias);
           probability=1/(1+Math.exp(-Math.max(-40,Math.min(40,logit))));
         }else probability=positiveProbability(source,text,record.language,record.variant);
         return {id:fragment.fragmentId,probability,answer:fragment.answer};
@@ -435,7 +599,11 @@ export function trainNarrativeNeuralJointMemory(
       positiveClassWeight:trained.report.positiveClassWeight,lossMetric:trained.report.lossMetric,
       gradientClippedSteps:trained.report.gradientClippedSteps,meanGradientNorm:trained.report.meanGradientNorm,
       maximumGradientNorm:trained.report.maximumGradientNorm,
-      estimatedMultiplyAccumulateOperations:trained.report.estimatedMultiplyAccumulateOperations}),
+      bpttEstimatedMultiplyAccumulateOperations:trained.report.estimatedMultiplyAccumulateOperations,
+      rankingHeadEstimatedMultiplyAccumulateOperations:querywiseRanking.report.estimatedMultiplyAccumulateOperations,
+      estimatedMultiplyAccumulateOperations:trained.report.estimatedMultiplyAccumulateOperations+
+        querywiseRanking.report.estimatedMultiplyAccumulateOperations}),
+    querywiseRanking:querywiseRanking.report,
     baselineNoAnswerThreshold,finalNoAnswerThreshold:retrievalArtifact.noAnswerThreshold,
     calibrationThresholdFit:true,calibrationThresholdObjective:"maximum-no-answer-recall-subject-to-minimum-answerable-recall-v1",
     thresholdCalibration:Object.freeze({objective:"maximum-no-answer-recall-subject-to-minimum-answerable-recall-v1",

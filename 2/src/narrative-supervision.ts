@@ -439,10 +439,23 @@ export interface NarrativeSupervisionPrediction {
   readonly text: string | null;
   readonly citations: readonly NarrativeSupervisionPredictionCitation[];
 }
+export type NarrativeSupervisionTargetKind = NarrativeSupervisionPrediction["targetKind"];
+export interface NarrativeSupervisionTargetKindClassMetrics {
+  readonly support: number;
+  readonly predicted: number;
+  readonly truePositive: number;
+  readonly precision: number | null;
+  readonly recall: number | null;
+  readonly f1: number | null;
+}
 export interface NarrativeSupervisionEvaluationGroup {
   readonly examples: number;
   readonly targetKindCorrect: number;
   readonly targetKindAccuracy: number;
+  readonly targetKindMacroF1: number | null;
+  readonly targetKindBalancedAccuracy: number | null;
+  readonly targetKindByClass: Readonly<Record<NarrativeSupervisionTargetKind, NarrativeSupervisionTargetKindClassMetrics>>;
+  readonly targetKindConfusion: Readonly<Record<NarrativeSupervisionTargetKind, Readonly<Record<NarrativeSupervisionTargetKind, number>>>>;
   readonly exactTextCompared: number;
   readonly exactTextMatches: number;
   readonly strictTextMatchAccuracy: number | null;
@@ -473,9 +486,14 @@ export interface NarrativeSupervisionEvaluationReport {
   readonly limitations: readonly string[];
 }
 
+const NARRATIVE_TARGET_KINDS = Object.freeze([
+  "answer", "abstain", "contradiction", "continuation"
+] as const satisfies readonly NarrativeSupervisionTargetKind[]);
+type MutableNarrativeTargetKindConfusion = Record<NarrativeSupervisionTargetKind, Record<NarrativeSupervisionTargetKind, number>>;
 interface MutableNarrativeEvaluationGroup {
   examples: number;
   targetKindCorrect: number;
+  targetKindConfusion: MutableNarrativeTargetKindConfusion;
   exactTextCompared: number;
   exactTextMatches: number;
   predictionsWithCitations: number;
@@ -483,16 +501,44 @@ interface MutableNarrativeEvaluationGroup {
   supportedCitations: number;
 }
 function createMutableNarrativeEvaluationGroup(): MutableNarrativeEvaluationGroup {
+  const targetKindConfusion = Object.fromEntries(NARRATIVE_TARGET_KINDS.map(gold =>
+    [gold, Object.fromEntries(NARRATIVE_TARGET_KINDS.map(predicted => [predicted, 0]))]
+  )) as MutableNarrativeTargetKindConfusion;
   return {
-    examples: 0, targetKindCorrect: 0, exactTextCompared: 0, exactTextMatches: 0,
+    examples: 0, targetKindCorrect: 0, targetKindConfusion,
+    exactTextCompared: 0, exactTextMatches: 0,
     predictionsWithCitations: 0, citations: 0, supportedCitations: 0
   };
 }
 function freezeNarrativeEvaluationGroup(group: MutableNarrativeEvaluationGroup): NarrativeSupervisionEvaluationGroup {
+  const targetKindByClass = Object.fromEntries(NARRATIVE_TARGET_KINDS.map(kind => {
+    const support = NARRATIVE_TARGET_KINDS.reduce((sum, predicted) => sum + group.targetKindConfusion[kind][predicted], 0);
+    const predicted = NARRATIVE_TARGET_KINDS.reduce((sum, gold) => sum + group.targetKindConfusion[gold][kind], 0);
+    const truePositive = group.targetKindConfusion[kind][kind];
+    const precision = predicted ? truePositive / predicted : null;
+    const recall = support ? truePositive / support : null;
+    const f1 = precision !== null && recall !== null && precision + recall > 0
+      ? 2 * precision * recall / (precision + recall) : precision === 0 || recall === 0 ? 0 : null;
+    return [kind, Object.freeze({ support, predicted, truePositive, precision, recall, f1 })];
+  })) as Record<NarrativeSupervisionTargetKind, NarrativeSupervisionTargetKindClassMetrics>;
+  const supportedClasses = NARRATIVE_TARGET_KINDS.filter(kind => targetKindByClass[kind].support > 0);
+  const targetKindMacroF1 = supportedClasses.length
+    ? supportedClasses.reduce((sum, kind) => sum + (targetKindByClass[kind].f1 ?? 0), 0) / supportedClasses.length
+    : null;
+  const targetKindBalancedAccuracy = supportedClasses.length
+    ? supportedClasses.reduce((sum, kind) => sum + (targetKindByClass[kind].recall ?? 0), 0) / supportedClasses.length
+    : null;
+  const targetKindConfusion = Object.freeze(Object.fromEntries(NARRATIVE_TARGET_KINDS.map(gold =>
+    [gold, Object.freeze({ ...group.targetKindConfusion[gold] })]
+  ))) as Readonly<Record<NarrativeSupervisionTargetKind, Readonly<Record<NarrativeSupervisionTargetKind, number>>>>;
   return Object.freeze({
     examples: group.examples,
     targetKindCorrect: group.targetKindCorrect,
     targetKindAccuracy: group.examples ? group.targetKindCorrect / group.examples : 0,
+    targetKindMacroF1,
+    targetKindBalancedAccuracy,
+    targetKindByClass: Object.freeze(targetKindByClass),
+    targetKindConfusion,
     exactTextCompared: group.exactTextCompared,
     exactTextMatches: group.exactTextMatches,
     strictTextMatchAccuracy: group.exactTextCompared
@@ -636,6 +682,7 @@ export function evaluateNarrativeSupervisionPredictions(
     const gold = expectedNarrativeTarget(item.question);
     const targetKindCorrect = targetKind === gold.kind;
     metrics.examples += 1;
+    metrics.targetKindConfusion[gold.kind][targetKind] += 1;
     if (targetKindCorrect) metrics.targetKindCorrect += 1;
     if (gold.text !== null) {
       metrics.exactTextCompared += 1;
@@ -652,6 +699,7 @@ export function evaluateNarrativeSupervisionPredictions(
     const taskGroup = byTask.get(item.question.task)!;
     for (const group of [localeGroup, variantGroup, taskGroup]) {
       group.examples += 1;
+      group.targetKindConfusion[gold.kind][targetKind] += 1;
       if (targetKindCorrect) group.targetKindCorrect += 1;
       if (gold.text !== null) {
         group.exactTextCompared += 1;

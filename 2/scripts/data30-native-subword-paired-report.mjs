@@ -56,6 +56,45 @@ function createEvaluationIdentity(documents) {
   };
 }
 
+const NATIVE_PROFILE_MODEL_KEYS = Object.freeze([
+  "embeddingSize", "hiddenSize", "contextLength", "epochs",
+  "maxSamples", "perDocumentLimit", "perLocaleSampleLimit", "perLanguageSampleLimit"
+]);
+
+function validateTrainingProfile(profile) {
+  if (profile === undefined || profile === null) return null;
+  if (!isObject(profile) || typeof profile.experimentId !== "string" ||
+      !/^[a-z0-9][a-z0-9._-]{0,47}$/iu.test(profile.experimentId) ||
+      !isObject(profile.model)) {
+    fail("training profile is missing its bounded experiment identity or model settings.");
+  }
+  const model = {};
+  for (const key of NATIVE_PROFILE_MODEL_KEYS) {
+    if (!isPositiveInteger(profile.model[key])) {
+      fail("training profile has an invalid model setting: " + key);
+    }
+    model[key] = profile.model[key];
+  }
+  if (Object.keys(profile.model).length !== NATIVE_PROFILE_MODEL_KEYS.length ||
+      !Number.isFinite(profile.mlpLearningRate) || profile.mlpLearningRate <= 0 ||
+      !Number.isFinite(profile.transformerLearningRate) || profile.transformerLearningRate <= 0) {
+    fail("training profile contains unsupported settings or learning rates.");
+  }
+  // Keep the same property order as resolveData30NativeTrainingConfig so the
+  // fingerprint independently verifies every effective optimizer setting.
+  const canonical = {
+    experimentId: profile.experimentId,
+    model,
+    mlpLearningRate: profile.mlpLearningRate,
+    transformerLearningRate: profile.transformerLearningRate
+  };
+  const fingerprint = createHash("sha256").update(JSON.stringify(canonical), "utf8").digest("hex");
+  if (profile.profileFingerprint !== fingerprint) {
+    fail("training profile fingerprint does not match its effective configuration.");
+  }
+  return Object.freeze({ ...canonical, profileFingerprint: fingerprint });
+}
+
 function validateOptimizerReceipt(model, label) {
   const training = model?.training;
   if (!isObject(training) || !isPositiveInteger(training.samples) ||
@@ -119,9 +158,11 @@ export function createData30NativeSubwordPairedReport({
   mlpByVariant,
   transformerEvaluation,
   transformerByLanguage,
-  transformerByVariant
+  transformerByVariant,
+  trainingProfile
 }) {
   const evaluationIdentity = createEvaluationIdentity(heldOutDocuments);
+  const resolvedTrainingProfile = validateTrainingProfile(trainingProfile);
   if (!Array.isArray(trainingDocuments) || trainingDocuments.length < 1) {
     fail("the exact BPE training feed must contain training documents.");
   }
@@ -193,6 +234,7 @@ export function createData30NativeSubwordPairedReport({
       : "experimental-trained-owned-original-corpus-only",
     evaluationIdentity,
     tokenizerVersion: typeof tokenizerVersion === "string" ? tokenizerVersion : null,
+    ...(resolvedTrainingProfile ? { trainingProfile: resolvedTrainingProfile } : {}),
     models: {
       subwordMlp: {
         architecture: mlp.architecture,

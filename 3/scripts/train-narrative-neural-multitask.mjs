@@ -641,7 +641,7 @@ const report={
   memoryRetrieval:memoryTrainingReport,
   trainingDurationAblationProtocol:{
     mode:"one-vs-three-epoch-ablation",
-    candidateEpochs:candidates.map(candidate=>candidate.config.epochs),
+    candidateEpochs,
     totalCandidateEpochs,
     selectionSplit:"calibration",
     testUsedForSelection:false,

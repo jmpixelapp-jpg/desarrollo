@@ -120,20 +120,35 @@ export function encodeNeuralSubwordTrainingDocuments(tokenizer, documents) {
   return encodeNeuralSubwordDocuments(tokenizer, documents);
 }
 
+const ENCODED_DOCUMENT_IDENTITY_FIELDS = Object.freeze([
+  "documentId", "sourceVersion", "sourceLicense", "sourceSha256", "provenanceId", "sampleLimit"
+]);
+
 function resolveEncodedDocuments(tokenizer, documents, supplied) {
   if (supplied === undefined) return encodeDocuments(tokenizer, documents);
   const expectedTokenizerFingerprint = tokenizerEncodingFingerprint(tokenizer);
   assert(Array.isArray(supplied) && supplied.length === documents.length,
     "El cache BPE no coincide con el número de documentos.");
+  const textEncoder = new TextEncoder();
   for (let index = 0; index < documents.length; index += 1) {
     const source = documents[index];
     const encoded = supplied[index];
+    const identityMatches = ENCODED_DOCUMENT_IDENTITY_FIELDS.every(field =>
+      (encoded?.[field] ?? null) === (source[field] ?? null));
+    const tokenIdsAreValid = Array.isArray(encoded?.tokenIds) &&
+      encoded.tokenIds.every(id => Number.isSafeInteger(id) && id >= 3 && id < tokenizer.vocabulary.length);
+    const tokenByteLengthsAreValid = Array.isArray(encoded?.tokenByteLengths) &&
+      encoded.tokenByteLengths.every(length => Number.isSafeInteger(length) && length > 0);
+    const encodedByteLength = tokenByteLengthsAreValid
+      ? encoded.tokenByteLengths.reduce((total, length) => total + length, 0)
+      : -1;
     assert(encoded && encoded.tokenizerFingerprint === expectedTokenizerFingerprint &&
       encoded.text === source.text &&
       encoded.language === source.language && encoded.variant === source.variant &&
       encoded.split === source.split && encoded.sourceId === source.sourceId &&
-      Array.isArray(encoded.tokenIds) && Array.isArray(encoded.tokenByteLengths) &&
-      encoded.tokenIds.length === encoded.tokenByteLengths.length,
+      identityMatches && tokenIdsAreValid && tokenByteLengthsAreValid &&
+      encoded.tokenIds.length === encoded.tokenByteLengths.length &&
+      encodedByteLength === textEncoder.encode(source.text).byteLength,
     "El cache BPE no corresponde al documento train original.");
   }
   return supplied;

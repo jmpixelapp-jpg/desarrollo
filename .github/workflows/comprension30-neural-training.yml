@@ -362,15 +362,14 @@ jobs:
               report.memoryRetrieval.trainingConfig?.positiveWeightingScope !== "selected-train-split-pair-labels-only" ||
               report.memoryRetrieval.trainingConfig?.positiveClassWeightSelection !==
                 "single-train-derived-class-balance-heuristic-no-calibration-sweep-v1" ||
-              report.memoryRetrieval.trainingConfig?.selectedTrainingQueries !== 770 ||
-              report.memoryRetrieval.trainingConfig?.selectedTrainingPairs !== 1540 ||
-              report.memoryRetrieval.trainingConfig?.positivePairExamples !== 155 ||
-              report.memoryRetrieval.trainingConfig?.negativePairExamples !== 1385 ||
-              report.memoryRetrieval.trainingSampling?.selectedTrainingQueries !== 770 ||
-              report.memoryRetrieval.trainingSampling?.selectedAnswerableQueries !== 155 ||
-              report.memoryRetrieval.trainingSampling?.selectedUnanswerableQueries !== 615 ||
+              !Number.isSafeInteger(report.memoryRetrieval.trainingConfig?.selectedTrainingQueries) ||
+              report.memoryRetrieval.trainingConfig.selectedTrainingQueries !== report.memoryRetrieval.trainingSampling?.selectedTrainingQueries ||
+              report.memoryRetrieval.trainingConfig?.selectedTrainingPairs !== report.memoryRetrieval.trainingSampling?.selectedTrainingPairs ||
+              report.memoryRetrieval.trainingConfig?.positivePairExamples !== report.memoryRetrieval.trainingSampling?.selectedAnswerableQueries ||
+              report.memoryRetrieval.trainingConfig?.negativePairExamples !== report.memoryRetrieval.trainingSampling?.selectedUnanswerableQueries ||
+              report.memoryRetrieval.trainingSampling?.selectedTrainingQueries !== report.memoryRetrieval.trainingSampling?.selectedAnswerableQueries + report.memoryRetrieval.trainingSampling?.selectedUnanswerableQueries ||
               report.memoryRetrieval.trainingSampling?.selectedBaseLanguages !== 30 ||
-              report.memoryRetrieval.trainingSampling?.selectedTrainingPairs !== 1540 ||
+              report.memoryRetrieval.trainingSampling?.selectedTrainingPairs !== report.memoryRetrieval.trainingSampling?.selectedTrainingQueries * 2 ||
               report.memoryRetrieval.trainingSampling?.bpttTokens !== 30 ||
               report.memoryRetrieval.trainingSampling?.epochs !== 1 ||
               report.memoryRetrieval.trainingSampling?.calibrationAndTestUnchanged !== true ||

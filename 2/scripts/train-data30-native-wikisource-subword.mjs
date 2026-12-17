@@ -16,8 +16,9 @@ import { prepareIndicCorpV2TrainingCorpus } from "./prepare-indiccorp-v2-trainin
 import { assertArea2ExternalDatasetAllowed } from "./external-training-source-policy.mjs";
 import { prepareExternalTrainingRecords } from "./prepare-external-training-corpus.mjs";
 import { admitNativeWikisourceTrainingRecords } from "./wikisource-native-training-intake.mjs";
-import { encodeNeuralSubwordDocuments, trainMultilingualSubwordTokenizer } from "./multilingual-subword-tokenizer.mjs";
+import { trainMultilingualSubwordTokenizer } from "./multilingual-subword-tokenizer.mjs";
 import {
+  encodeNeuralSubwordDocuments,
   trainNeuralSubwordLanguageModel, evaluateNeuralSubwordLanguageModel,
   evaluateNeuralSubwordLanguageModelGroups,
   trainNeuralSubwordTransformer, evaluateNeuralSubwordTransformer,

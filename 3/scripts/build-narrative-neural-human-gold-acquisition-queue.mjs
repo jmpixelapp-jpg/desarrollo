@@ -20,7 +20,8 @@ export function buildNarrativeNeuralHumanGoldAcquisitionQueue(report, options = 
   if (!report || typeof report !== "object" || Array.isArray(report)) {
     throw new Error("A parsed DATA-77 training report is required.");
   }
-  if (report.sourceRelease !== "DATA-77-1940" || report.externalExamples !== 0) {
+  if (report.sourceDataset !== "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS" ||
+      report.sourceRelease !== "DATA-77-1940" || report.externalExamples !== 0) {
     throw new Error("Human acquisition queue accepts only the project-original DATA-77 release with zero external examples.");
   }
   const support = report.positiveClassSupportByTaskLanguageVariant;

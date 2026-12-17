@@ -86,7 +86,7 @@ export function resolveData30NativeTrainingConfig(environment = process.env, ove
   const unsupportedOverrides = Object.keys(overrides).filter(key =>
     !["model", "tokenizer", "mlpLearningRate", "transformerLearningRate"].includes(key));
   if (unsupportedOverrides.length > 0) {
-    throw new TypeError("Opciones DATA-30 no fingerprinted: " + unsupportedOverrides.join(", ") + ".");
+    throw new TypeError("Opciones DATA-30 sin huella de configuración: " + unsupportedOverrides.join(", ") + ".");
   }
 
   const model = {};

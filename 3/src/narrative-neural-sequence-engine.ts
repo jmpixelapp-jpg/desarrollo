@@ -862,7 +862,9 @@ export class NarrativeNeuralSequenceEngine {
           return available?sequences.reduce((sum,sequence)=>sum+sequence.queryTokensRetained,0)/available:1;})(),
         positiveClassWeight,negativeClassWeight,pairwiseRankingPairs:rankingPairs.length,
         pairwiseRankingInitialLoss,pairwiseRankingFinalLoss,pairwiseRankingMargin:rankingMargin,pairwiseRankingGradientNorm,
-        pairwiseRankingEncoderGradientNorm,pairwiseRankingEncoderAggregateGradientNorm,\n        pairwiseRankingRetrievalWeightNorm:Math.sqrt(retrievalWeights.reduce((sum,value)=>sum+value*value,0)),\n        pairwiseRankingCandidateStateDeltaNorm,pairwiseRankingAcceptedSteps,
+        pairwiseRankingEncoderGradientNorm,pairwiseRankingEncoderAggregateGradientNorm,
+        pairwiseRankingRetrievalWeightNorm:Math.sqrt(retrievalWeights.reduce((sum,value)=>sum+value*value,0)),
+        pairwiseRankingCandidateStateDeltaNorm,pairwiseRankingAcceptedSteps,
         encoderLearningRate,retrievalLearningRate})});
   }
 

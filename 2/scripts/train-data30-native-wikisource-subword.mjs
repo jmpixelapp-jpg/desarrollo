@@ -71,7 +71,7 @@ const RETRYABLE_MOT_NETWORK_CODES = new Set([
 ]);
 
 /** Skip optional MOT only for transient network, timeout and retryable HTTP errors. */
-export function isRetryableData30MotAcquisitionFailure(error) {
+export function isRetryableData30TransportFailure(error) {
   const pending = [error];
   const visited = new Set();
   while (pending.length > 0) {
@@ -91,6 +91,10 @@ export function isRetryableData30MotAcquisitionFailure(error) {
     if (current.cause && typeof current.cause === "object") pending.push(current.cause);
   }
   return false;
+}
+
+export function isRetryableData30MotAcquisitionFailure(error) {
+  return isRetryableData30TransportFailure(error);
 }
 
 /** Re-admit MOT train-only records against owned train, external feeds and held-out. */
@@ -593,7 +597,7 @@ export async function prepareOptionalData30IndicCorpFeed({ prepare, hasFallbackS
   try {
     result = await prepare();
   } catch (error) {
-    if (!hasFallbackSource) throw error;
+    if (!hasFallbackSource || !isRetryableData30TransportFailure(error)) throw error;
     const warning = "DATA-30 source warning: IndicCorpV2 unavailable; continue with another admitted external source. " +
       String(error?.message ?? error);
     warn(warning);

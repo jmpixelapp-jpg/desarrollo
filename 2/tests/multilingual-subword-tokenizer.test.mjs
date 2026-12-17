@@ -2,10 +2,41 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   trainMultilingualSubwordTokenizer,
+  createMultilingualSubwordEncoder,
   encodeMultilingualSubwordText,
   decodeMultilingualSubwordTokens,
   selectBalancedTokenizerDocuments
 } from "../scripts/multilingual-subword-tokenizer.mjs";
+
+test("reusable BPE encoder matches the public API across scripts and byte fallback", () => {
+  const documents = [
+    { text: "the archive keeps a record", language: "en", variant: "en" },
+    { text: "la niña encontró una carta", language: "es", variant: "es" },
+    { text: "作者打开了旧门", language: "zh", variant: "zh" },
+    { text: "ภาษาไทยมีอักษรต่อเนื่อง", language: "th", variant: "th" },
+    { text: "العربية مع التشكيل", language: "ar", variant: "ar" }
+  ];
+  const tokenizer = trainMultilingualSubwordTokenizer(documents, {
+    maxVocabulary: 512, maxMergeOperations: 48, minPairFrequency: 2
+  });
+  const encoder = createMultilingualSubwordEncoder(tokenizer);
+  assert.equal(Object.isFrozen(encoder), true);
+  for (const sample of [
+    "A letter from São Paulo — 2026!",
+    "中文、日本語、한국어",
+    "தமிழ் हिन्दी বাংলা اردو",
+    "🧪🧬𐍈"
+  ]) {
+    const reused = encoder.encode(sample);
+    const publicApi = encodeMultilingualSubwordText(tokenizer, sample);
+    assert.deepEqual(reused, publicApi);
+    assert.equal(decodeMultilingualSubwordTokens(tokenizer, reused), sample);
+    const withoutSpecialTokens = encoder.encode(sample, { addSpecialTokens: false });
+    assert.deepEqual(withoutSpecialTokens, publicApi.slice(1, -1));
+  }
+  assert.throws(() => createMultilingualSubwordEncoder({ format: "invalid" }), /codificador/u);
+  assert.throws(() => encoder.encode(null), /texto inválido/u);
+});
 
 test("DATA-30 subword tokenizer roundtrips 30-script text and unseen Unicode through byte fallback", () => {
   const documents = [

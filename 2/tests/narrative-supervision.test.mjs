@@ -180,7 +180,17 @@ test("builds full-context training examples and excludes calibration and test re
   assert.equal(feed.examples[0].evidence.length, 2);
   assert.equal(feed.examples[0].target.kind, "answer");
   assert.equal(feed.examples[0].provenance.reviewerId, "reviewer-01");
-  assert.deepEqual(feed.examplesByLanguage, { es: 1 });
+  assert.equal(feed.targetLanguageCount, 30);
+  assert.equal(feed.observedLanguageCount, 1);
+  assert.equal(feed.languageCoverage, 1 / 30);
+  assert.equal(feed.missingLanguages.length, 29);
+  assert.equal(feed.targetVariantCount, 1);
+  assert.equal(feed.observedVariantCount, 1);
+  assert.equal(feed.variantCoverage, 1);
+  assert.equal(feed.missingVariants.length, 0);
+  assert.equal(Object.keys(feed.examplesByLanguage).length, 30);
+  assert.equal(feed.examplesByLanguage.es, 1);
+  assert.equal(feed.examplesByLanguage.en, 0);
   assert.deepEqual(feed.examplesByVariant, { "es-ES": 1 });
   assert.equal(feed.examplesByTask["cross-document"], 1);
   assert.equal(JSON.stringify(feed).includes("calibration-story"), false);

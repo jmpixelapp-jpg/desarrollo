@@ -525,19 +525,10 @@ export async function auditMotArticleDirectory(articleDirectory, expectedSiteLan
     }
   }
   await visit(articleDirectory);
-  invariant(counts.articleFiles > 0 && counts.validArticleDocuments > 0,
-    "el directorio article no contiene artículos JSON válidos.");
-  invariant(counts.invalidArticleDocuments === 0 &&
-    counts.siteLanguageMismatches === 0 && counts.missingSourceUrls === 0 &&
-    counts.invalidSourceUrls === 0,
-    "se detectaron metadatos MOT no admitidos: " + JSON.stringify({
-      invalidJsonDocuments: counts.invalidJsonDocuments,
-      nonArticleJsonDocuments: counts.nonArticleJsonDocuments,
-      metadataReasonCounts: counts.metadataReasonCounts,
-      siteLanguageMismatches: counts.siteLanguageMismatches,
-      missingSourceUrls: counts.missingSourceUrls,
-      invalidSourceUrls: counts.invalidSourceUrls
-    }));
+  // Un paquete puede contener registros contaminados junto a artículos válidos.
+  // Solo los que superan TODOS los gates llegan a onValidArticle; los demás se
+  // contabilizan como cuarentena y nunca se convierten en muestras de entrenamiento.
+  // La suficiencia se verifica después, sobre el pool agregado por idioma.
   return counts;
 }
 
@@ -726,11 +717,10 @@ async function executeMotV111({
     });
     const languages = [...new Set(results.map(item => item.baseLanguage))].sort();
     invariant(languages.length === 9 &&
-      results.every(item => item.validArticleDocuments > 0 &&
-        item.invalidArticleDocuments === 0 &&
-        item.siteLanguageMismatches === 0 &&
-        item.invalidSourceUrls === 0 &&
-        item.archiveSha256 === MOT_V111_ASSETS.find(pin => pin.asset === item.asset).sha256),
+      results.every(item =>
+        item.archiveSha256 === MOT_V111_ASSETS.find(pin => pin.asset === item.asset).sha256 &&
+        item.validHttpsSourceUrls ===
+          item.articleFiles - item.invalidArticleDocuments - item.nonArticleJsonDocuments),
       "la cobertura, la procedencia o la integridad de alguno de los nueve assets MOT está incompleta.");
     let preparedTrainingPath = null;
     let preparedDocuments = 0;

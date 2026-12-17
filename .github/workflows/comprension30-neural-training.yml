@@ -206,7 +206,7 @@ jobs:
                 !Number.isFinite(metric.queryAccuracy) ||
                 (metric.balancedAccuracy !== null && !Number.isFinite(metric.balancedAccuracy)) ||
                 (metric.answerableRecall !== null && !Number.isFinite(metric.answerableRecall)) ||
-                (metric.noAnswerRecall !== null && !Number.isFinite(metric.noAnswerRecall))))],[164,Boolean(report.contextSamplingAblationProtocol?.candidates?.length !== 2)],[165,Boolean(report.weakEvidenceWindowsAdded < 1)],[166,Boolean(report.trainingExamples !== report.trainingExamplesOriginal + report.weakEvidenceWindowsAdded)],[167,Boolean(report.weakEvidenceWindowPolicy?.windowChars !== 192)],[168,Boolean(report.weakEvidenceWindowPolicy?.stride !== 96)],[169,Boolean(report.weakEvidenceWindowPolicy?.maxWindowsPerExample !== 1)],[170,Boolean(report.weakEvidenceWindowPolicy?.scope !== "project-original-positive-train-only")],[171,Boolean(report.weakEvidenceWindowPolicy?.normalization !== "NFC")],[172,Boolean(report.weakEvidenceWindowPolicy?.calibrationAndTestModified !== false)],[173,Boolean(report.weakEvidenceWindowPolicy?.labelsRemainWeak !== true)],[174,Boolean(report.trainingComputeBudget?.maxTokens !== 47)],[175,Boolean(report.sequence?.maxTokens !== 47)]]));
+                (metric.noAnswerRecall !== null && !Number.isFinite(metric.noAnswerRecall))))],[164,Boolean(report.contextSamplingAblationProtocol?.candidates?.length !== 2)],[165,Boolean(report.weakEvidenceWindowsAdded < 1)],[166,Boolean(report.trainingExamples !== report.trainingExamplesOriginal + report.weakEvidenceWindowsAdded)],[167,Boolean(report.weakEvidenceWindowPolicy?.windowChars !== 192)],[168,Boolean(report.weakEvidenceWindowPolicy?.stride !== 96)],[169,Boolean(report.weakEvidenceWindowPolicy?.maxWindowsPerExample !== 1)],[170,Boolean(report.weakEvidenceWindowPolicy?.scope !== "project-original-positive-train-only")],[171,Boolean(report.weakEvidenceWindowPolicy?.normalization !== "NFC")],[172,Boolean(report.weakEvidenceWindowPolicy?.calibrationAndTestModified !== false)],[173,Boolean(report.weakEvidenceWindowPolicy?.labelsRemainWeak !== true)],[174,Boolean(report.trainingComputeBudget?.maxTokens !== 46)],[175,Boolean(report.sequence?.maxTokens !== 46)],[176,Boolean(report.memoryRetrieval.trainingConfig?.seed !== 301215)]]));
           if (report.schemaVersion !== "2.5.0" || report.documentsRead !== 1940 || report.trainingExamples <= 0 ||
               report.weakEvidenceWindowsAdded < 1 ||
               report.trainingExamples !== report.trainingExamplesOriginal + report.weakEvidenceWindowsAdded ||
@@ -217,8 +217,9 @@ jobs:
               report.weakEvidenceWindowPolicy?.normalization !== "NFC" ||
               report.weakEvidenceWindowPolicy?.calibrationAndTestModified !== false ||
               report.weakEvidenceWindowPolicy?.labelsRemainWeak !== true ||
-              report.trainingComputeBudget?.maxTokens !== 47 ||
-              report.sequence?.maxTokens !== 47 ||
+              report.trainingComputeBudget?.maxTokens !== 46 ||
+              report.sequence?.maxTokens !== 46 ||
+              report.memoryRetrieval.trainingConfig?.seed !== 301215 ||
               report.calibrationExamples <= 0 || report.evaluationExamples <= 0 ||
               report.externalExamples !== 0 || report.goldEvaluation !== false ||
               report.productionEligible !== false ||

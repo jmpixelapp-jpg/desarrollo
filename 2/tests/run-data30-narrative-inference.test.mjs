@@ -56,6 +56,23 @@ test("rejects a same-size tokenizer whose vocabulary content differs from the tr
   /contenido del tokenizador.*fingerprint/u);
 });
 
+test("fingerprints tokenizer merge rules and decoded token text, not only vocabulary IDs", () => {
+  const { tokenizer, model } = fixture();
+  const serialized = serializeNeuralSubwordTransformer(model);
+  const alteredMerges = structuredClone(tokenizer);
+  alteredMerges.merges[0].right = alteredMerges.merges[0].left;
+  assert.equal(alteredMerges.vocabulary.length, tokenizer.vocabulary.length);
+  assert.throws(() => deserializeNeuralSubwordTransformer(serialized, alteredMerges),
+    /contenido del tokenizador.*fingerprint/u);
+
+  const alteredTokenText = structuredClone(tokenizer);
+  const mergedToken = alteredTokenText.merges[0].token;
+  alteredTokenText.tokenText[mergedToken] += "-altered";
+  assert.equal(alteredTokenText.vocabulary.length, tokenizer.vocabulary.length);
+  assert.throws(() => deserializeNeuralSubwordTransformer(serialized, alteredTokenText),
+    /contenido del tokenizador.*fingerprint/u);
+});
+
 test("hydrates a serialized DATA-30 Transformer and produces scored held-out predictions", () => {
   const { tokenizer, model, hydrated, benchmark } = fixture();
   assert.ok(hydrated.embeddings instanceof Float64Array);

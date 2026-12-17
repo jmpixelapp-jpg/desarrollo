@@ -1,4 +1,4 @@
-name: COMPRENSIÓN-30 neural multitask training — DATA-77 baseline
+name: COMPRENSIÓN-30 neural multitask training — DATA-77 balanced threshold calibration
 
 on:
   push:
@@ -108,7 +108,7 @@ jobs:
               report.classLossWeighting?.exponentByTask?.coherence !== 0.5 ||
               report.classLossWeighting?.maxRatio !== 50 ||
               report.hyperparameterSelectionObjective !== "macro positive-class F2 and positive recall primary; macro balanced accuracy, balanced F1, macro F1, task accuracy and micro accuracy safeguards; calibration-only" ||
-              report.decisionThresholdCalibration?.method !== "calibration-only F2 among thresholds with positive precision lift over weighted prevalence and balanced accuracy above chance; otherwise neutral 0.5" ||
+              report.decisionThresholdCalibration?.method !== "calibration-only balanced accuracy among thresholds with positive precision lift over weighted prevalence and above chance; positive F2, macro F1 and precision tie-breakers; otherwise neutral 0.5" ||
               !report.memoryRetrieval || report.memoryRetrieval.status !== "joint-retrieval-to-encoder-bptt-completed" ||
               report.memoryRetrieval.runtimeArtifactCompatibility !== true ||
               report.memoryRetrieval.labelQuality !== "weak-label" ||

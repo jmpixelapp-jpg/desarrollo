@@ -5,7 +5,7 @@ import { MOT_V111_ASSETS } from "../scripts/audit-mot-v1-11-public-corpus.mjs";
 import { readFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { compareData30NativeHeldOutGroups, createData30NativeEvaluationIdentity, assertData30NativeOptimizerCoverage, assertData30NativeOptimizerReceiptIntegrity, assertData30NativeTrainingInputCoverage, assertData30NativeEvaluationCoverage, prepareOptionalData30IndicCorpFeed, createData30SourceAcquisitionReceipt, admitData30MotTrainingRecords, isRetryableData30MotAcquisitionFailure } from "../scripts/train-data30-native-wikisource-subword.mjs";
+import { compareData30NativeHeldOutGroups, createData30NativeEvaluationIdentity, assertData30NativeOptimizerCoverage, assertData30NativeOptimizerReceiptIntegrity, assertData30NativeTrainingInputCoverage, assertData30NativeEvaluationCoverage, prepareOptionalData30IndicCorpFeed, createData30SourceAcquisitionReceipt, admitData30MotTrainingRecords, isRetryableData30MotAcquisitionFailure, hasData30NativeExternalFallbackSource } from "../scripts/train-data30-native-wikisource-subword.mjs";
 import { selectBalancedTokenizerDocuments, trainMultilingualSubwordTokenizer } from "../scripts/multilingual-subword-tokenizer.mjs";
 import { trainNeuralSubwordLanguageModel, trainNeuralSubwordTransformer } from "../scripts/neural-subword-language-model.mjs";
 import { resolveData30NativeTrainingConfig } from "../scripts/data30-native-training-config.mjs";
@@ -269,6 +269,20 @@ test("source acquisition receipt distinguishes admitted feeds from skipped feeds
     report: { preparedDocuments: 2, trainingDocumentsPrepared: 3 },
     warning: null
   }), /campos de documentos preparados del informe no concilian/u);
+});
+
+test("MOT-only native runs count as an external fallback for optional IndicCorp acquisition", () => {
+  assert.equal(hasData30NativeExternalFallbackSource({ motTrainingEnabled: true }), true);
+  assert.equal(hasData30NativeExternalFallbackSource({ motTrainingEnabled: false }), false);
+  assert.equal(hasData30NativeExternalFallbackSource({ tatoebaPreparedPath: "/private/tatoeba.jsonl" }), true);
+  assert.equal(hasData30NativeExternalFallbackSource({ wikisourcePreparedPath: "/private/wikisource.jsonl" }), true);
+  assert.equal(hasData30NativeExternalFallbackSource({
+    motTrainingEnabled: false,
+    tatoebaPreparedPath: null,
+    wikisourcePreparedPath: null
+  }), false);
+  assert.throws(() => hasData30NativeExternalFallbackSource({ motTrainingEnabled: "1" }),
+    /motTrainingEnabled debe ser booleano/u);
 });
 
 test("optional IndicCorp intake only falls back when another admitted feed exists", async () => {
@@ -713,6 +727,7 @@ test("receipt integrity validates counters emitted by a real BPE Transformer opt
   /requiere un recibo de familias de fuente/u);
 });
 test("Wikisource and Tatoeba training use the independent Area 2 BPE MLP and Transformer", () => {
+  assert.match(runner, /motTrainingEnabled: process\.env\.DATA30_ENABLE_MOT_V111_TRAINING === "1"/u);
   assert.equal(runner.includes("../../3/"), false);
   assert.equal(runner.includes("COMPRENSION30_"), false);
   assert.match(runner, /admitNativeWikisourceTrainingRecords/u);

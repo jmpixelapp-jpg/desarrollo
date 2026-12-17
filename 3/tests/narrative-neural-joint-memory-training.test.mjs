@@ -215,7 +215,7 @@ test("query-wise memory ranking trains explicit no-answer groups and selects los
   ];
   const result=trainNarrativeNeuralJointMemory(baseEncoder(),records,{
     retrieval:{epochs:1,learningRate:0.005,seed:301214,allowSyntheticTestData:true,
-      rankingEpochs:4,rankingLearningRate:0.001,unanswerableQueryWeightCandidates:[1,2,4]},
+      rankingEpochs:4,rankingLearningRate:0.001,unanswerableQueryWeightCandidates:[0.25,0.5,1,2]},
     encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,allowSyntheticTestData:true}
   });
   assert.equal(result.report.querywiseRanking.trainingSplit,"train-only");
@@ -224,9 +224,11 @@ test("query-wise memory ranking trains explicit no-answer groups and selects los
   assert.equal(result.report.querywiseRanking.unanswerableQueries,6);
   assert.equal(result.report.querywiseRanking.answerableQueryWeight,1);
   assert.equal(result.report.encoderUpdate.querywiseBptt.answerableQueryWeight,1);
-  assert.equal(result.report.querywiseRanking.candidateCount,3);
-  assert.equal(result.report.querywiseRanking.candidates.length,3);
-  assert.ok([1,2,4].includes(result.report.querywiseRanking.selectedUnanswerableQueryWeight));
+  assert.equal(result.report.encoderUpdate.querywiseBptt.unanswerableQueryWeight,1/3,
+    "El peso BPTT de no-respuesta debe equilibrar las 2 consultas respondibles frente a las 6 no respondibles.");
+  assert.equal(result.report.querywiseRanking.candidateCount,4);
+  assert.equal(result.report.querywiseRanking.candidates.length,4);
+  assert.ok([0.25,0.5,1,2].includes(result.report.querywiseRanking.selectedUnanswerableQueryWeight));
   assert.ok(result.report.querywiseRanking.candidates.every(candidate=>
     Number.isFinite(candidate.calibrationMetrics.balancedAccuracy)&&
     candidate.calibrationThreshold>=0&&candidate.calibrationThreshold<=1));

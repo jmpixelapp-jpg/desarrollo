@@ -317,6 +317,9 @@ test("project-original weak retrieval updates the recurrent encoder only with ex
   assert.equal(result.report.encoderUpdate.positiveClassWeight,2);
   assert.ok(Math.abs(result.report.encoderUpdate.negativeClassWeight-(2/3))<1e-12);
   assert.ok(result.report.encoderUpdate.positiveClassWeight>result.report.encoderUpdate.negativeClassWeight);
+  assert.ok(result.report.encoderUpdate.pairwiseRankingPairs>0);
+  assert.ok(result.report.encoderUpdate.pairwiseRankingFinalLoss<result.report.encoderUpdate.pairwiseRankingInitialLoss);
+  assert.equal(result.report.encoderUpdate.pairwiseRankingMargin,0.2);
   assert.equal(result.report.test.labelQuality,"weak-label");
   assert.equal(result.report.test.goldEvaluation,false);
   assert.ok(Number.isFinite(result.report.test.queryAccuracy));

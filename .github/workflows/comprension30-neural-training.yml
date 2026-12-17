@@ -271,7 +271,7 @@ jobs:
                 candidate.selectedByTrainDerivedWeight !==
                   (Math.abs(candidate.positiveClassWeight-Math.min(16,Math.max(1,Math.sqrt(
                     report.memoryRetrieval.trainingConfig.negativePairExamples /
-                    report.memoryRetrieval.trainingConfig.positivePairExamples))))<1e-12) ||
+                    report.memoryRetrieval.trainingConfig.positivePairExamples))))<1e-12)) ||
               report.memoryRetrieval.positiveClassWeightCandidateDiagnostics.some(candidate=>
                 !candidate.calibration || !candidate.test) ||
               report.memoryAdapterComputeBudget?.estimator !== "bptt-token-hidden-dimension-mac-v1" ||

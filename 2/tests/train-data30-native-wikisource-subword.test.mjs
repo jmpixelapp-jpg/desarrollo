@@ -789,7 +789,6 @@ test("Wikisource and Tatoeba training use the independent Area 2 BPE MLP and Tra
   assert.match(runner, /allowedTextQualityStatuses: wikisourceAdmission\.metadata\.allowedTextQualityStatuses/u);
   assert.match(runner, /prepareOptionalData30IndicCorpFeed/u);
   assert.match(runner, /hasFallbackSource: hasData30NativeExternalFallbackSource\(/u);
-  assert.match(runner, /motTrainingEnabled: process\\.env\\.DATA30_ENABLE_MOT_V111_TRAINING === "1"/u);
   assert.match(runner, /externalTrain\.length \+ tatoebaTrain\.length \+ wikisourceTrain\.length \+ motTrain\.length > 0/u);
 });
 

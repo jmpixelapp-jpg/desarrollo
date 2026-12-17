@@ -47,3 +47,28 @@ test("does not emit a story moved out of the train partition",()=>{
  copy[0].split="calibration";
  assert.throws(()=>adaptNarrativeSupervisionRecords(copy),/no approved train-partition questions/u);
 });
+
+test("rejects duplicate paragraph, event and question identifiers before training",()=>{
+ const duplicateParagraph=structuredClone(records);
+ duplicateParagraph[0].paragraphs[1].id="p1";
+ assert.throws(()=>adaptNarrativeSupervisionRecords(duplicateParagraph),/duplicate ID/u);
+ const duplicateEvent=structuredClone(records);
+ duplicateEvent[0].events[1].id="e1";
+ assert.throws(()=>adaptNarrativeSupervisionRecords(duplicateEvent),/duplicate ID/u);
+ const duplicateQuestion=structuredClone(records);
+ duplicateQuestion[0].questions[1].id="q1";
+ assert.throws(()=>adaptNarrativeSupervisionRecords(duplicateQuestion),/duplicate ID/u);
+});
+test("rejects event evidence outside its own narrative and non-contiguous chronology",()=>{
+ const badEvidence=structuredClone(records);
+ badEvidence[0].events[0].evidenceParagraphIds=["missing"];
+ assert.throws(()=>adaptNarrativeSupervisionRecords(badEvidence),/invalid chronology or paragraph evidence/u);
+ const badOrder=structuredClone(records);
+ badOrder[0].events[1].order=8;
+ assert.throws(()=>adaptNarrativeSupervisionRecords(badOrder),/contiguous chronological order/u);
+});
+test("rejects supported questions whose required event evidence is empty",()=>{
+ const copy=structuredClone(records);
+ copy[0].questions[0].requiredEventIds=[];
+ assert.throws(()=>adaptNarrativeSupervisionRecords(copy),/lacks a supported answer/u);
+});

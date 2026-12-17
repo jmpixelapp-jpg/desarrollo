@@ -3,21 +3,45 @@ import { createHash } from "node:crypto";
 const fail = message => { throw new TypeError("DATA-30 native BPE paired report: " + message); };
 const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
 const isPositiveInteger = value => Number.isSafeInteger(value) && value > 0;
+const normalizeComparisonText = text => text.normalize("NFKC")
+  .replace(/\\r\\n?/gu, "\\n")
+  .toLowerCase()
+  .replace(/\\s+/gu, " ")
+  .trim();
+const hashComparisonText = text => createHash("sha256")
+  .update(normalizeComparisonText(text), "utf8").digest("hex");
 const isMetric = value => isObject(value) && Number.isFinite(value.bitsPerByte) &&
   value.bitsPerByte > 0 && Number.isFinite(value.perplexity) && value.perplexity > 0 &&
   isPositiveInteger(value.samples);
 
-function validateMetricGroups(overall, byLanguage, byVariant, label) {
+function validateMetricGroups(overall, byLanguage, byVariant, heldOutDocuments, label) {
   if (!isMetric(overall)) fail(label + " overall held-out metric is incomplete.");
-  for (const [group, rows, expected] of [
-    ["language", byLanguage, 30],
-    ["variant", byVariant, 97]
+  for (const [group, rows, field, expected] of [
+    ["language", byLanguage, "language", 30],
+    ["variant", byVariant, "variant", 97]
   ]) {
     if (!isObject(rows) || Object.keys(rows).length !== expected) {
       fail(label + " " + group + " metrics must contain exactly " + expected + " groups.");
     }
+    const expectedDocuments = new Map();
+    for (const row of heldOutDocuments) {
+      const key = row[field];
+      expectedDocuments.set(key, (expectedDocuments.get(key) ?? 0) + 1);
+    }
+    if (expectedDocuments.size !== expected ||
+        Object.keys(rows).some(key => !expectedDocuments.has(key)) ||
+        [...expectedDocuments.keys()].some(key => !Object.hasOwn(rows, key))) {
+      fail(label + " " + group + " metric keys do not match the exact held-out split.");
+    }
     for (const [key, metric] of Object.entries(rows)) {
       if (!key || !isMetric(metric)) fail(label + " has an invalid " + group + " metric: " + key);
+      const documentCount = expectedDocuments.get(key);
+      if (!isPositiveInteger(metric.documents) || metric.documents !== documentCount ||
+          !isPositiveInteger(metric.sampleLimit) ||
+          !Number.isFinite(metric.samplesPerDocument) || metric.samplesPerDocument < 0 ||
+          Math.abs(metric.samplesPerDocument - metric.samples / metric.documents) > 1e-9) {
+        fail(label + " " + group + " metric has an invalid document-depth receipt: " + key);
+      }
     }
   }
 }
@@ -37,13 +61,20 @@ function createEvaluationIdentity(documents) {
     }
     if (seen.has(row.documentId)) fail("held-out document IDs must be unique.");
     seen.add(row.documentId);
+    const textSha256 = hashComparisonText(row.text);
+    if (textSha256 === hashComparisonText("")) {
+      fail("held-out documents must contain non-whitespace comparison text.");
+    }
     return {
       documentId: row.documentId,
       language: row.language,
       variant: row.variant,
-      textSha256: createHash("sha256").update(row.text.normalize("NFC"), "utf8").digest("hex")
+      textSha256
     };
   }).sort((left, right) => left.documentId.localeCompare(right.documentId));
+  if (new Set(rows.map(row => row.textSha256)).size !== rows.length) {
+    fail("held-out split must not contain duplicate normalized document text.");
+  }
   const languages = new Set(rows.map(row => row.language));
   const variants = new Set(rows.map(row => row.variant));
   if (languages.size !== 30 || variants.size !== 97) {
@@ -226,7 +257,10 @@ export function createData30NativeSubwordPairedReport({
   if (!Array.isArray(trainingDocuments) || trainingDocuments.length < 1) {
     fail("the exact BPE training feed must contain training documents.");
   }
+  const heldOutDocumentIds = new Set(heldOutDocuments.map(row => row.documentId));
+  const heldOutTextHashes = new Set(heldOutDocuments.map(row => hashComparisonText(row.text)));
   const documentIds = new Set();
+  const trainingTextHashes = new Set();
   const documentsBySource = new Map();
   for (const [index, row] of trainingDocuments.entries()) {
     if (!isObject(row) || row.split !== "train" ||
@@ -238,7 +272,21 @@ export function createData30NativeSubwordPairedReport({
       fail("BPE training document " + (index + 1) + " is not a provenance-labelled train-only row.");
     }
     if (documentIds.has(row.documentId)) fail("BPE training document IDs must be unique.");
+    if (heldOutDocumentIds.has(row.documentId)) {
+      fail("BPE training document IDs must be disjoint from the held-out test split.");
+    }
     documentIds.add(row.documentId);
+    const textHash = hashComparisonText(row.text);
+    if (textHash === hashComparisonText("")) {
+      fail("BPE training documents must contain non-whitespace comparison text.");
+    }
+    if (heldOutTextHashes.has(textHash)) {
+      fail("BPE training text must be content-disjoint from the held-out test split after NFKC, case and whitespace normalization.");
+    }
+    if (trainingTextHashes.has(textHash)) {
+      fail("BPE training feed contains duplicate NFKC/case/whitespace-normalized document text.");
+    }
+    trainingTextHashes.add(textHash);
     if (!documentsBySource.has(row.sourceId)) documentsBySource.set(row.sourceId, []);
     documentsBySource.get(row.sourceId).push(row);
   }
@@ -285,8 +333,8 @@ export function createData30NativeSubwordPairedReport({
 
   const externalTrainingDocuments = externalSources.reduce((sum, source) => sum + source.documents, 0);
   const externalSourceIds = externalSources.map(source => source.sourceId);
-  validateMetricGroups(mlpEvaluation, mlpByLanguage, mlpByVariant, "BPE MLP");
-  validateMetricGroups(transformerEvaluation, transformerByLanguage, transformerByVariant, "BPE Transformer");
+  validateMetricGroups(mlpEvaluation, mlpByLanguage, mlpByVariant, heldOutDocuments, "BPE MLP");
+  validateMetricGroups(transformerEvaluation, transformerByLanguage, transformerByVariant, heldOutDocuments, "BPE Transformer");
   return {
     schemaVersion: "1.0.0",
     status: externalSources.length

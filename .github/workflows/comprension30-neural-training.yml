@@ -180,6 +180,11 @@ jobs:
                 report.memoryRetrieval.trainingConfig?.negativePairExamples !== report.memoryRetrieval.trainingPairExamples)],[148,Boolean(!Number.isFinite(report.memoryRetrieval.trainingConfig?.positiveClassWeight))],[149,Boolean(report.memoryRetrieval.trainingConfig.positiveClassWeight < 1)],[150,Boolean(report.memoryRetrieval.trainingConfig.positiveClassWeight > 16)],[151,Boolean((memoryAdapterTrainingExecuted && report.memoryRetrieval.encoderUpdate?.positiveClassWeight !==
                 report.memoryRetrieval.trainingConfig.positiveClassWeight))],[152,Boolean((memoryAdapterTrainingExecuted && (
               report.memoryRetrieval.encoderUpdate?.lossMetric !== "querywise-listwise-ranking-bptt-v1" ||
+              report.memoryRetrieval.memoryPairRepresentation !== "evidence-mean-plus-query-final-v1" ||
+              report.memoryRetrieval.memoryPairTokenWindow !== 24 ||
+              report.memoryRetrieval.encoderUpdate?.memoryPairRepresentation !== "evidence-mean-plus-query-final-v1" ||
+              report.memoryRetrieval.encoderUpdate?.evidencePoolWeight !== 0.5 ||
+              report.memoryRetrieval.encoderUpdate?.queryPoolWeight !== 0.5 ||
               report.memoryRetrieval.encoderUpdate?.querywiseBptt?.objective !== "querywise-listwise-ranking-bptt-v1" ||
               report.memoryRetrieval.encoderUpdate?.querywiseBptt?.queries !== report.memoryRetrieval.trainingConfig?.selectedTrainingQueries ||
               report.memoryRetrieval.encoderUpdate?.querywiseBptt?.answerableQueries !== report.memoryRetrieval.trainingSampling?.selectedAnswerableQueries ||
@@ -417,6 +422,11 @@ jobs:
                 report.memoryRetrieval.trainingConfig.positiveClassWeight) ||
               (memoryAdapterTrainingExecuted && (
               report.memoryRetrieval.encoderUpdate?.lossMetric !== "querywise-listwise-ranking-bptt-v1" ||
+              report.memoryRetrieval.memoryPairRepresentation !== "evidence-mean-plus-query-final-v1" ||
+              report.memoryRetrieval.memoryPairTokenWindow !== 24 ||
+              report.memoryRetrieval.encoderUpdate?.memoryPairRepresentation !== "evidence-mean-plus-query-final-v1" ||
+              report.memoryRetrieval.encoderUpdate?.evidencePoolWeight !== 0.5 ||
+              report.memoryRetrieval.encoderUpdate?.queryPoolWeight !== 0.5 ||
               report.memoryRetrieval.encoderUpdate?.querywiseBptt?.objective !== "querywise-listwise-ranking-bptt-v1" ||
               report.memoryRetrieval.encoderUpdate?.querywiseBptt?.queries !== report.memoryRetrieval.trainingConfig?.selectedTrainingQueries ||
               report.memoryRetrieval.encoderUpdate?.querywiseBptt?.answerableQueries !== report.memoryRetrieval.trainingSampling?.selectedAnswerableQueries ||

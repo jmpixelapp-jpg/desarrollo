@@ -1,0 +1,148 @@
+#!/usr/bin/env node
+/**
+ * DATA-30 narrative response-mode neural head.
+ * Learns only the response mode (answer/abstain/contradiction/continuation)
+ * from complete story context plus question. It does NOT generate answers.
+ */
+import { createHash } from "node:crypto";
+import { chmod, mkdir, readFile, realpath, rename, rm, writeFile, lstat } from "node:fs/promises";
+import { homedir } from "node:os";
+import { isAbsolute, relative, resolve, sep, dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { validateNarrativeSupervisionDataset } from "../dist/index.js";
+
+export const NARRATIVE_RESPONSE_KINDS = Object.freeze(["answer","abstain","contradiction","continuation"]);
+const VOCAB_SIZE=8192, EMBEDDING_DIM=16, HIDDEN_DIM=32, FEATURE_LIMIT=80;
+const DEFAULT_OUTPUT=resolve(homedir(),".data30-narrative-response-head");
+function invariant(value,message){if(!value)throw new TypeError("DATA-30 narrative head: "+message);}
+function fnv1a(value){let hash=0x811c9dc5;for(let i=0;i<value.length;i++){hash^=value.charCodeAt(i);hash=Math.imul(hash,0x01000193);}return hash>>>0;}
+function random(seed){let state=(seed>>>0)||1;return()=>{state^=state<<13;state^=state>>>17;state^=state<<5;return(state>>>0)/4294967296;};}
+function sha256(value){return createHash("sha256").update(value,"utf8").digest("hex");}
+function targetKind(question){
+ if(question.answerability==="insufficient")return "abstain";
+ if(question.answerability==="contradictory")return "contradiction";
+ if(question.task==="story-continuation")return "continuation";
+ return "answer";
+}
+function narrativeText(question){
+ const context=question.documents.map((document,index)=>"\u241eDOCUMENT_"+index+"\u241e\n"+document.text).join("\n");
+ return context+"\n\u241eQUESTION\u241e\n"+question.question;
+}
+/** Hash Unicode character n-grams over the complete story/question input. */
+export function extractNarrativeResponseFeatures(text,{vocabSize=VOCAB_SIZE,maxFeatures=FEATURE_LIMIT,maxCodepoints=24000}={}){
+ invariant(typeof text==="string"&&text.length>0,"se necesita contexto narrativo y pregunta.");
+ invariant(Number.isSafeInteger(vocabSize)&&vocabSize>1&&Number.isSafeInteger(maxFeatures)&&maxFeatures>0&&Number.isSafeInteger(maxCodepoints)&&maxCodepoints>=100,"parámetros de características inválidos.");
+ let chars=Array.from(text.normalize("NFKC").toLocaleLowerCase("und"));
+ if(chars.length>maxCodepoints){const sampled=[];for(let i=0;i<maxCodepoints;i++){sampled.push(chars[Math.floor(i*(chars.length-1)/(maxCodepoints-1))]);}chars=sampled;}
+ const frequencies=new Map();
+ for(let n=2;n<=5;n++)for(let i=0;i+n<=chars.length;i++){
+  const gram=chars.slice(i,i+n).join("");const id=fnv1a(gram)%vocabSize;
+  frequencies.set(id,(frequencies.get(id)??0)+1);
+ }
+ return [...frequencies.entries()].sort((a,b)=>b[1]-a[1]||a[0]-b[0]).slice(0,maxFeatures).map(([id])=>id);
+}
+function initialize(seed){
+ const rand=random(seed),embed=new Float32Array(VOCAB_SIZE*EMBEDDING_DIM),w1=new Float32Array(EMBEDDING_DIM*HIDDEN_DIM),
+  b1=new Float32Array(HIDDEN_DIM),w2=new Float32Array(HIDDEN_DIM*NARRATIVE_RESPONSE_KINDS.length),b2=new Float32Array(NARRATIVE_RESPONSE_KINDS.length);
+ const e=Math.sqrt(3/EMBEDDING_DIM),h=Math.sqrt(6/(EMBEDDING_DIM+HIDDEN_DIM)),o=Math.sqrt(6/(HIDDEN_DIM+4));
+ for(let i=0;i<embed.length;i++)embed[i]=(rand()*2-1)*e;
+ for(let i=0;i<w1.length;i++)w1[i]=(rand()*2-1)*h;
+ for(let i=0;i<w2.length;i++)w2[i]=(rand()*2-1)*o;
+ return {embed,w1,b1,w2,b2};
+}
+function forward(features,model){
+ const x=new Float32Array(EMBEDDING_DIM),h=new Float32Array(HIDDEN_DIM),pre=new Float32Array(HIDDEN_DIM),logits=new Float64Array(4);
+ for(const id of features){const offset=id*EMBEDDING_DIM;for(let d=0;d<EMBEDDING_DIM;d++)x[d]+=model.embed[offset+d]/features.length;}
+ for(let j=0;j<HIDDEN_DIM;j++){let sum=model.b1[j];for(let d=0;d<EMBEDDING_DIM;d++)sum+=x[d]*model.w1[d*HIDDEN_DIM+j];pre[j]=sum;h[j]=Math.max(0,sum);}
+ let max=-Infinity;for(let c=0;c<4;c++){let sum=model.b2[c];for(let j=0;j<HIDDEN_DIM;j++)sum+=h[j]*model.w2[j*4+c];logits[c]=sum;max=Math.max(max,sum);}
+ let total=0;for(let c=0;c<4;c++){logits[c]=Math.exp(logits[c]-max);total+=logits[c];}for(let c=0;c<4;c++)logits[c]/=total;
+ return {x,h,pre,probabilities:logits};
+}
+function trainOne(features,target,model,rate,weight){
+ const f=forward(features,model),delta=Float32Array.from(f.probabilities);for(let c=0;c<4;c++)delta[c]*=weight;delta[target]-=weight;
+ const deltaH=new Float32Array(HIDDEN_DIM),deltaX=new Float32Array(EMBEDDING_DIM);
+ for(let j=0;j<HIDDEN_DIM;j++){let grad=0;for(let c=0;c<4;c++){const offset=j*4+c;grad+=delta[c]*model.w2[offset];model.w2[offset]-=rate*f.h[j]*delta[c];}deltaH[j]=f.pre[j]>0?grad:0;model.b1[j]-=rate*deltaH[j];}
+ for(let d=0;d<EMBEDDING_DIM;d++){let grad=0;for(let j=0;j<HIDDEN_DIM;j++){const offset=d*HIDDEN_DIM+j;grad+=deltaH[j]*model.w1[offset];model.w1[offset]-=rate*f.x[d]*deltaH[j];}deltaX[d]=grad;}
+ for(const id of features){const offset=id*EMBEDDING_DIM;for(let d=0;d<EMBEDDING_DIM;d++)model.embed[offset+d]-=rate*deltaX[d]/features.length;}
+ for(let c=0;c<4;c++)model.b2[c]-=rate*delta[c];
+ return -Math.log(Math.max(1e-12,f.probabilities[target]));
+}
+function score(rows,model){
+ const confusion=Array.from({length:4},()=>Array(4).fill(0));let correct=0,loss=0;
+ for(const row of rows){const p=forward(row.features,model).probabilities;let predicted=0;for(let i=1;i<4;i++)if(p[i]>p[predicted])predicted=i;
+  confusion[row.target][predicted]++;if(predicted===row.target)correct++;loss-=Math.log(Math.max(1e-12,p[row.target]));}
+ const perClass=confusion.map((line,c)=>{const tp=line[c],support=line.reduce((a,b)=>a+b,0),predicted=confusion.reduce((sum,row)=>sum+row[c],0),precision=tp/(predicted||1),recall=tp/(support||1),f1=precision+recall?2*precision*recall/(precision+recall):0;return{support,predicted,precision,recall,f1};});
+ const active=perClass.filter(x=>x.support>0);
+ return {examples:rows.length,accuracy:rows.length?correct/rows.length:0,macroF1:active.length?active.reduce((s,x)=>s+x.f1,0)/active.length:null,balancedAccuracy:active.length?active.reduce((s,x)=>s+x.recall,0)/active.length:null,crossEntropy:rows.length?loss/rows.length:null,confusion,perClass};
+}
+function recordsToRows(records,split){
+ const rows=[];
+ for(const record of records.filter(item=>item.split===split))for(const question of record.questions){
+  const kind=targetKind(question);rows.push({storyId:record.storyId,questionId:question.id,language:record.language,variantTag:record.variantTag,
+   target:NARRATIVE_RESPONSE_KINDS.indexOf(kind),features:extractNarrativeResponseFeatures(narrativeText({...question,documents:record.documents}))});
+ }
+ return rows;
+}
+function cloneModel(model){return Object.fromEntries(Object.entries(model).map(([key,value])=>[key,value.slice()]));}
+function summarizeGroups(rows,model,key){
+ const groups=new Map();for(const row of rows){const value=row[key];if(!groups.has(value))groups.set(value,[]);groups.get(value).push(row);}
+ return Object.fromEntries([...groups].sort(([a],[b])=>a.localeCompare(b)).map(([name,items])=>[name,score(items,model)]));
+}
+export function trainNarrativeResponseModeHead(records,{epochs=12,learningRate=0.035,seed=30121701,patience=3}={}){
+ invariant(Number.isSafeInteger(epochs)&&epochs>=1&&epochs<=40&&Number.isFinite(learningRate)&&learningRate>0&&learningRate<=0.2&&Number.isSafeInteger(patience)&&patience>=1&&patience<=10,"configuración de entrenamiento fuera de rango.");
+ const audit=validateNarrativeSupervisionDataset(records);
+ invariant(audit.recordsBySplit.train>0&&audit.recordsBySplit.calibration>0&&audit.recordsBySplit.test>0,"se requieren historias independientes en train, calibration y test.");
+ const normalized=records.map(record=>record);
+ const train=recordsToRows(normalized,"train"),calibration=recordsToRows(normalized,"calibration"),test=recordsToRows(normalized,"test");
+ invariant(train.length>=4&&calibration.length>0&&test.length>0,"las particiones narrativas no contienen suficientes preguntas.");
+ const counts=Array(4).fill(0);for(const row of train)counts[row.target]++;
+ invariant(counts.filter(count=>count>0).length>=2,"train debe incluir al menos dos clases de respuesta.");
+ const weights=counts.map(count=>count?Math.min(4,Math.sqrt(train.length/(4*count))):0);
+ const model=initialize(seed),history=[];let best=null,bestScore=-Infinity,bestLoss=Infinity,bestEpoch=0,stale=0,completed=0;
+ for(let epoch=0;epoch<epochs&&stale<patience;epoch++){
+  const order=Array.from({length:train.length},(_,i)=>i),rand=random(seed+epoch+1);
+  for(let i=order.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+  let trainLoss=0;for(const index of order)trainLoss+=trainOne(train[index].features,train[index].target,model,learningRate/Math.sqrt(epoch+1),weights[train[index].target]);
+  const validation=score(calibration,model);completed=epoch+1;
+  history.push({epoch:completed,trainCrossEntropy:trainLoss/train.length,calibrationAccuracy:validation.accuracy,calibrationMacroF1:validation.macroF1,calibrationCrossEntropy:validation.crossEntropy});
+  const improved=validation.macroF1>bestScore||(validation.macroF1===bestScore&&validation.crossEntropy<bestLoss);
+  if(improved){bestScore=validation.macroF1;bestLoss=validation.crossEntropy;best=cloneModel(model);bestEpoch=completed;stale=0;}else stale++;
+ }
+ invariant(best!==null,"no se obtuvo un modelo seleccionado por calibración.");
+ const heldout=score(test,best);
+ return {schemaVersion:"data30-narrative-response-mode-head/1.0.0",architecture:"hashed-unicode-character-ngram-embedding-mlp",scope:"response-mode-classification-only",labels:[...NARRATIVE_RESPONSE_KINDS],
+  configuration:{vocabularySize:VOCAB_SIZE,embeddingSize:EMBEDDING_DIM,hiddenSize:HIDDEN_DIM,featureLimit:FEATURE_LIMIT,epochsRequested:epochs,epochsCompleted:completed,bestEpoch,learningRate,seed,patience},
+  splitAudit:{stories:audit.storyCount,records:audit.recordCount,questions:audit.questionCount,recordsBySplit:audit.recordsBySplit,examples:{train:train.length,calibration:calibration.length,test:test.length}},
+  trainingClassCounts:Object.fromEntries(NARRATIVE_RESPONSE_KINDS.map((label,i)=>[label,counts[i]])),
+  calibrationHistory:history,calibration:score(calibration,best),test:heldout,
+  testByLanguage:summarizeGroups(test,best,"language"),testByVariant:summarizeGroups(test,best,"variant"),
+  limitations:["This head predicts only answer/abstain/contradiction/continuation mode; it does not generate answer text.","Character n-gram features are a small supervised baseline, not proof of narrative understanding or long-range reasoning.","Test metrics are meaningful only when records are independently human-reviewed and story-disjoint."],
+  model:{...best,labels:[...NARRATIVE_RESPONSE_KINDS]}};
+}
+async function ensurePrivateDirectory(requested,projectRoot){
+ const target=resolve(requested);await mkdir(target,{recursive:true,mode:0o700});await chmod(target,0o700);
+ const info=await lstat(target);invariant(!info.isSymbolicLink()&&info.isDirectory(),"la salida debe ser un directorio privado real.");
+ const actual=await realpath(target),rel=relative(resolve(projectRoot),actual);
+ invariant(!(rel===""||(rel!==".."&&!rel.startsWith(".."+sep)&&!isAbsolute(rel))),"los pesos y reportes deben quedar fuera del repositorio.");
+ if(process.platform!=="win32")invariant(((await lstat(actual)).mode&0o077)===0,"el directorio de artefactos debe ser privado.");
+ return actual;
+}
+async function atomicJson(path,value){const temp=path+".tmp-"+process.pid;try{await writeFile(temp,JSON.stringify(value,null,2)+"\n",{encoding:"utf8",mode:0o600,flag:"wx"});await rename(temp,path);}catch(error){await rm(temp,{force:true});throw error;}}
+function parseArgs(argv){const out={};for(let i=0;i<argv.length;i++){const key=argv[i];if(key==="--help"||key==="-h"){out.help=true;continue;}if(!["--records","--output"].includes(key))throw new Error("argumento no reconocido: "+key);if(!argv[i+1]||argv[i+1].startsWith("--"))throw new Error("falta el valor de "+key);out[key.slice(2)]=argv[++i];}return out;}
+async function main(){
+ const args=parseArgs(process.argv.slice(2));if(args.help){process.stdout.write("Uso: npm run train:narrative-response-head -- --records reviewed-narrative.jsonl [--output ~/.data30-narrative-response-head]\n");return;}
+ invariant(args.records,"se requiere --records con registros narrativos revisados.");
+ const raw=await readFile(resolve(args.records),"utf8"),lines=raw.split(/\r?\n/u);if(lines.at(-1)==="")lines.pop();
+ invariant(lines.length>0&&lines.every(line=>line.trim()),"JSONL vacío o con líneas en blanco.");
+ const records=lines.map((line,index)=>{try{return JSON.parse(line);}catch{throw new SyntaxError("JSON inválido en línea "+(index+1));}});
+ const projectRoot=resolve(dirname(fileURLToPath(import.meta.url)),".."),output=await ensurePrivateDirectory(args.output??process.env.DATA30_NARRATIVE_HEAD_DIR??DEFAULT_OUTPUT,projectRoot);
+ const result=trainNarrativeResponseModeHead(records),model=result.model;delete result.model;
+ const modelText=JSON.stringify(model),modelSha256=sha256(modelText);
+ await atomicJson(join(output,"narrative-response-mode-head.json"),model);
+ await atomicJson(join(output,"report.json"),{...result,modelArtifact:{file:"narrative-response-mode-head.json",sha256:modelSha256,bytes:Buffer.byteLength(modelText,"utf8")}});
+ process.stdout.write(JSON.stringify({status:"experimental-supervised-response-mode-head-trained",scope:result.scope,
+  examples:result.splitAudit.examples,bestEpoch:result.configuration.bestEpoch,test:result.test,
+  evaluatedLanguages:Object.keys(result.testByLanguage).length,evaluatedVariants:Object.keys(result.testByVariant).length,
+  modelSha256,artifactDirectory:output},null,2)+"\n");
+}
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))main().catch(error=>{process.stderr.write(String(error?.stack??error)+"\n");process.exitCode=1;});

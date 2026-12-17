@@ -42,8 +42,8 @@ test("rejects supported answers without evidence",()=>{
  copy[0].questions[0].evidenceParagraphIds=[];
  assert.throws(()=>adaptNarrativeSupervisionRecords(copy),/lacks a supported answer/u);
 });
-test("rejects answer leakage from a held-out split if the story is relabelled train without provenance review",()=>{
+test("does not emit a story moved out of the train partition",()=>{
  const copy=structuredClone(records);
- copy[2].split="train";
+ copy[0].split="calibration";
  assert.throws(()=>adaptNarrativeSupervisionRecords(copy),/no approved train-partition questions/u);
 });

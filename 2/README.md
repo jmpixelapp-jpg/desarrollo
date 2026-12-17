@@ -357,3 +357,6 @@ El ejecutor CLI usa `DATA30_NARRATIVE_OVERFLOW_POLICY=abstain` por defecto: las 
 
 
 El puente `run:narrative-inference` acepta directamente el checkpoint persistido por `train:data30-neural-motor`: el formato de disco es un sobre `data30-neural-checkpoint-store/1.0.0`, no el JSON plano del Transformer. Antes de deserializar, el ejecutor valida el SHA-256 del payload y luego valida arquitectura, tokenizador y huella de entrenamiento. También conserva compatibilidad con checkpoints serializados planos anteriores. Un sobre alterado o con checksum incorrecto se rechaza; esta verificación de integridad no sustituye la comprobación de procedencia ni la evaluación gold.
+
+
+Los nuevos checkpoints Transformer registran además un fingerprint SHA-256 del contenido del tokenizador (formato, versión, vocabulario, merges y tabla de texto). La carga rechaza un tokenizador alterado aunque conserve la misma versión y el mismo tamaño de vocabulario. Para checkpoints experimentales antiguos sin ese campo se mantiene compatibilidad de lectura con la comprobación previa de versión y tamaño; los nuevos entrenamientos ya incluyen la huella completa.

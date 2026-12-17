@@ -2,6 +2,7 @@ import { getNeuralCharacterSourceFamily } from "./neural-character-language-mode
 const BOS = "<BOS>";
 const UNK = "<UNK>";
 const EOS = "<EOS>";
+const UTF8_ENCODER = new TextEncoder();
 
 function codepoints(value) { return Array.from(value); }
 function hex(value) { return Array.from(value).map(char => char.codePointAt(0).toString(16)).join("-"); }
@@ -92,7 +93,7 @@ export function selectBalancedTokenizerDocuments(documents, options = {}) {
 }
 
 function byteSymbols(value) {
-  return [...new TextEncoder().encode(value)].map(byte => "b:" + byte.toString(16).padStart(2, "0"));
+  return [...UTF8_ENCODER.encode(value)].map(byte => "b:" + byte.toString(16).padStart(2, "0"));
 }
 
 /**

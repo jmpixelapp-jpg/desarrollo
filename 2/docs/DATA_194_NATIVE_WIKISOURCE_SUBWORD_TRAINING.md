@@ -179,3 +179,12 @@ Se añadió un modo de ejecución que impide que un run etiquetado como entrenam
 - La prueba de regresión comprueba el guard y ambos comandos. La ejecución CI de esa prueba debe pasar antes de considerar validado el cambio.
 
 Este guard no demuestra por sí mismo que Wikisource se haya consumido; esa evidencia sigue siendo el informe del entrenador con `samplesBySource.wikimedia-wikisource > 0` para ambos optimizadores, junto con los recibos de cobertura y evaluación held-out.
+
+
+## Corrección de normalización de revisión de derechos (17-12-2026)
+
+La ejecución pública `49950124451` completó la adquisición fijada de Wikisource, pero falló antes del entrenamiento al convertir el corpus: el intake comparaba byte a byte la revisión de derechos ya normalizada por el preparador con la revisión original del manifiesto. Ambas representaban la misma evidencia, pero la forma normalizada añade campos explícitos de aseguramiento y normaliza espacios/valores.
+
+Se corrigió `wikisource-native-training-intake.mjs` para normalizar la revisión esperada con el mismo validador de derechos usado por el preparador y comparar entonces la estructura completa. La prueba `wikisource-native-training-intake.test.mjs` ahora construye el registro de fixture con esa misma representación normalizada y mantiene las pruebas de rechazo de alteraciones.
+
+Commits: `9145321f8a3744a88f9a84da0a5d953c2a983cd3` (corrección) y `9359aef7f8aa6d69233102972109909d70f68983` (regresión). La ejecución `49950124451` fallida corresponde al código anterior y no se cuenta como entrenamiento. La corrección queda pendiente de CI y de repetir la adquisición/validación con el nuevo head; solo después se podrá comprobar consumo MLP/Transformer y métricas held-out.

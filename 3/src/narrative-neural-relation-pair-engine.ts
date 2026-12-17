@@ -16,7 +16,8 @@ import {
 } from "./narrative-neural-relation-pair-adapter.js";
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
 
-export const NARRATIVE_NEURAL_RELATION_MODEL_VERSION = "0.1.1" as const;
+export const NARRATIVE_NEURAL_RELATION_MODEL_VERSION = "0.2.1" as const;
+export const NARRATIVE_NEURAL_RELATION_FEATURE_ENCODING = "locale-aware-ordered-event-ngrams-negation-position-v3" as const;
 export const NARRATIVE_NEURAL_RELATION_TASKS: readonly NarrativeNeuralRelationTask[] =
   Object.freeze(["causal", "temporal", "coherence"]);
 
@@ -60,6 +61,7 @@ interface RelationHead {
 export interface NarrativeNeuralRelationArtifact {
   readonly format: "comprension30-directed-relation-model";
   readonly version: typeof NARRATIVE_NEURAL_RELATION_MODEL_VERSION;
+  readonly featureEncoding: typeof NARRATIVE_NEURAL_RELATION_FEATURE_ENCODING;
   readonly featureSize: number;
   readonly hiddenSize: number;
   readonly seed: number;
@@ -114,29 +116,54 @@ function words(text: string, locale: string): string[] {
       segmenter = new Intl.Segmenter(locale, { granularity: "word" });
       segmenters.set(locale, segmenter);
     }
-    return Array.from(segmenter.segment(text.normalize("NFKC").toLocaleLowerCase("und")),
+    return Array.from(segmenter.segment(text.normalize("NFKC").toLocaleLowerCase(locale)),
       item => item.segment).filter(item => item.trim().length > 0);
   } catch {
-    return text.normalize("NFKC").toLocaleLowerCase("und").match(/[\\p{L}\\p{M}\\p{N}]+|[^\\s]/gu) ?? [];
+    // A malformed or unavailable locale must not disable Unicode fallback.
+    // These are actual Unicode property escapes, not literal backslash-p text.
+    return text.normalize("NFKC").toLocaleLowerCase("und").match(/[\p{L}\p{M}\p{N}]+|[^\s]/gu) ?? [];
   }
+}
+export function tokenizeNarrativeRelationTokens(text: string, locale = "und"): readonly string[] {
+  invariant(typeof text === "string", "El texto narrativo debe ser una cadena.");
+  invariant(typeof locale === "string" && locale.length > 0, "El locale narrativo es obligatorio.");
+  return Object.freeze(words(text, locale));
 }
 function encodeEvent(text: string, locale: string, size: number, seed: number): number[] {
   const output = new Array<number>(size).fill(0);
   const tokens = words(text, locale);
-  for (const token of tokens) {
-    const add = (feature: string, weight: number) => {
-      const value = hash(seed.toString(36) + ":" + feature);
-      const index = value % size;
+  const add = (feature: string, weight: number) => {
+    const value = hash(seed.toString(36) + ":" + feature);
+    const index = value % size;
     output[index] = output[index]! + ((value & 1) === 0 ? weight : -weight);
-    };
+  };
+
+  // Keep lexical content and add local order. A bag of words loses
+  // predicate/argument roles when the agent and patient exchange positions.
+  for (let index = 0; index < tokens.length; index += 1) {
+    const token = tokens[index]!;
     add("w:" + token, 1);
     const chars = Array.from("^" + token + "$");
     for (let width = 2; width <= 4; width += 1) {
-      for (let index = 0; index + width <= chars.length; index += 1) {
-        add("c:" + chars.slice(index, index + width).join(""), 0.25);
+      for (let offset = 0; offset + width <= chars.length; offset += 1) {
+        add("c:" + chars.slice(offset, offset + width).join(""), 0.25);
       }
     }
+    if (index + 1 < tokens.length) add("b:" + token + " " + tokens[index + 1]!, 0.8);
+    if (index + 2 < tokens.length) add("t:" + token + " " + tokens[index + 1]! + " " + tokens[index + 2]!, 0.45);
+    if (index < 3) add("p" + index + ":" + token, 0.3);
+    if (index >= tokens.length - 3) add("s" + (tokens.length - 1 - index) + ":" + token, 0.3);
   }
+
+  // Negation changes event polarity; preserve its presence and nearby scope.
+  const negation = /^(?:no|not|never|neither|nunca|jamás|sin|ningún|ninguna|ninguno|pas|ne|plus|aucun|aucune|kein|keine|nicht|nie|non|mai|нет|не|никогда|没有|不|没|ไม่ได้|ไม่|아니|않|없|नहीं|मत|لا|لم|لن|ليس|ليست|இல்லை|அல்ல|không|chưa|tak|tidak|bukan|belum|não|nem|nada|לא|אין|ない|ません|ぬ)$/iu;
+  for (let index = 0; index < tokens.length; index += 1) {
+    if (!negation.test(tokens[index]!)) continue;
+    add("negation:present", 1.25);
+    if (tokens[index + 1]) add("negation:next:" + tokens[index + 1], 0.9);
+    if (tokens[index + 2]) add("negation:scope:" + tokens[index + 2], 0.55);
+  }
+
   const norm = Math.sqrt(output.reduce((sum, value) => sum + value * value, 0)) || 1;
   return output.map(value => value / norm);
 }
@@ -313,6 +340,7 @@ export class NarrativeNeuralRelationPairEngine {
     const artifact: NarrativeNeuralRelationArtifact = {
       format: "comprension30-directed-relation-model",
       version: NARRATIVE_NEURAL_RELATION_MODEL_VERSION,
+      featureEncoding: NARRATIVE_NEURAL_RELATION_FEATURE_ENCODING,
       featureSize, hiddenSize, seed, inputWeights, inputBias, heads,
       languageVariants,
       trainingWorkHashes: [...new Set(input.map(workKey))].map(workHash).sort(),

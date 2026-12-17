@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
+import { link, mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { auditMultilingualHumanResponseManifest } from "../scripts/multilingual-human-response-audit.mjs";
@@ -132,4 +132,76 @@ test("rechaza recibos representados como arrays", async t => {
   const report = await auditMultilingualHumanResponseManifest(manifest);
   assert.equal(report.status, "blocked");
   assert.deepEqual(report.records[0].findings, ["receipt-object-required"]);
+});
+
+test("bloquea dos recibos que reutilizan el mismo artefacto privado", async t => {
+  const { manifest, row } = await fixture(t);
+  const second = {
+    ...row,
+    receipt: {
+      ...row.receipt,
+      responseId: "response:es-mx:0002",
+      intakeId: "intake:es-mx:0002",
+      responseArtifactReference: "vault:responses/es-mx/0002",
+      privateCustodyReference: "vault:custody/0002",
+      authorReference: "vault:authors/pseudonym-0002",
+      consentRecordReference: "vault:consent/0002",
+      originalityAttestationReference: "vault:originality/0002"
+    }
+  };
+  await writeFile(manifest, JSON.stringify(row) + "\n" + JSON.stringify(second) + "\n", "utf8");
+  const report = await auditMultilingualHumanResponseManifest(manifest);
+  assert.equal(report.blockedCount, 1);
+  assert.ok(report.records[1].findings.includes("duplicate-response-artifact"));
+});
+
+test("bloquea artefactos privados con enlaces duros", async t => {
+  const { manifest, root, row } = await fixture(t);
+  await link(path.join(root, "responses", "response.bin"), path.join(root, "responses", "alias.bin"));
+  row.responseFile = "responses/alias.bin";
+  await writeFile(manifest, JSON.stringify(row) + "\n", "utf8");
+  const report = await auditMultilingualHumanResponseManifest(manifest);
+  assert.equal(report.status, "blocked");
+  assert.ok(report.records[0].findings.includes("response-artifact-hard-linked"));
+});
+
+
+test("bloquea la reutilización de un identificador de intake con otro recibo", async t => {
+  const { manifest, row } = await fixture(t);
+  const second = {
+    ...row,
+    receipt: {
+      ...row.receipt,
+      responseId: "response:es-mx:0002",
+      responseArtifactReference: "vault:responses/es-mx/0002",
+      privateCustodyReference: "vault:custody/0002",
+      authorReference: "vault:authors/pseudonym-0002",
+      consentRecordReference: "vault:consent/0002",
+      originalityAttestationReference: "vault:originality/0002"
+    }
+  };
+  await writeFile(manifest, JSON.stringify(row) + "\n" + JSON.stringify(second) + "\n", "utf8");
+  const report = await auditMultilingualHumanResponseManifest(manifest);
+  assert.equal(report.blockedCount, 1);
+  assert.ok(report.records[1].findings.includes("duplicate-intake-id"));
+});
+
+test("bloquea la reutilización de una referencia de custodia privada", async t => {
+  const { manifest, row } = await fixture(t);
+  const second = {
+    ...row,
+    receipt: {
+      ...row.receipt,
+      responseId: "response:es-mx:0002",
+      intakeId: "intake:es-mx:0002",
+      responseArtifactReference: "vault:responses/es-mx/0002",
+      authorReference: "vault:authors/pseudonym-0002",
+      consentRecordReference: "vault:consent/0002",
+      originalityAttestationReference: "vault:originality/0002"
+    }
+  };
+  await writeFile(manifest, JSON.stringify(row) + "\n" + JSON.stringify(second) + "\n", "utf8");
+  const report = await auditMultilingualHumanResponseManifest(manifest);
+  assert.equal(report.blockedCount, 1);
+  assert.ok(report.records[1].findings.includes("duplicate-private-custody-reference"));
 });

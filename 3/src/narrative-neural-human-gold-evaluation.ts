@@ -145,6 +145,7 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
   const trainedLabels = engine.exportArtifact().heads;
   const exampleIds = new Set<string>();
   const documentIdentityById = new Map<string, string>();
+  const documentIdByIdentity = new Map<string, string>();
   const accepted: NarrativeNeuralExample[] = [];
   const submittedTasksByDocument = new Map<string, Set<NarrativeNeuralTask>>();
   const acceptedTasksByDocument = new Map<string, Set<NarrativeNeuralTask>>();
@@ -170,9 +171,12 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
       record.example.provenance?.split === "test" &&
       record.example.provenance.purpose === "evaluation",
       "Cada registro gold debe ser una obra de test/evaluation.");
-    invariant(record.example.provenance.origin !== "synthetic-test",
-      "Los datos sintéticos no pueden formar parte del gold humano.");
     const provenance = record.example.provenance;
+    invariant(provenance.origin !== "synthetic-test",
+      "Los datos sintéticos no pueden formar parte del gold humano.");
+    invariant(provenance.origin === "project-original" &&
+      provenance.rightsVerified === true && canonical(provenance.licenseId),
+      "El gold humano solo puede proceder de material original del proyecto con derechos verificados y licencia identificada.");
     invariant(canonical(record.example.language) && canonical(record.example.variant) &&
       canonical(provenance.sourceId) && canonical(provenance.workId) &&
       canonical(provenance.release),
@@ -188,6 +192,13 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
       establishedDocumentIdentity === documentIdentity,
       "Un documentId gold no puede combinar obras, fuentes, releases ni variantes distintas.");
     documentIdentityById.set(record.documentId, documentIdentity);
+    const establishedDocumentId = documentIdByIdentity.get(documentIdentity);
+    invariant(establishedDocumentId === undefined || establishedDocumentId === record.documentId,
+      "Una misma obra, fuente, release e idioma/variante debe conservar un único documentId gold.");
+    documentIdByIdentity.set(documentIdentity, record.documentId);
+    invariant(canonical(record.example.id) && typeof record.example.text === "string" &&
+      record.example.text.trim().length > 0,
+      "Cada ejemplo gold requiere un ID y un fragmento de texto no vacío.");
     const allowedVariants = TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[
       record.example.language as keyof typeof TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE
     ];
@@ -268,8 +279,9 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     const decision = record.adjudication;
     invariant(canonical(decision.adjudicatorId) && decision.adjudicatorType === "human" &&
       decision.adjudicatorId !== left.annotatorId && decision.adjudicatorId !== right.annotatorId &&
-      canonical(decision.decision) && canonical(decision.rationale),
-      "La adjudicación debe identificar a una tercera persona y justificar la decisión.");
+      canonical(decision.decision) && canonical(decision.rationale) &&
+      decision.rationale.trim().length >= 20,
+      "La adjudicación debe identificar a una tercera persona y aportar una justificación sustantiva de al menos 20 caracteres.");
     invariant(modelLabels.includes(decision.decision),
       "La adjudicación selecciona una clase no presente en la cabeza entrenada.");
     invariant(decision.decision === left.label || decision.decision === right.label,

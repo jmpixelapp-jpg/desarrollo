@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
+import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument, selectNarrativeNeuralRecallAwareThreshold } from "../dist/index.js";
 
 function example(id,task,label,split="train",workId=id){
   return {id,task,text:"La narración ordena personajes y acontecimientos: "+task+" "+label,
@@ -48,6 +48,32 @@ const holdout=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
   example("test-"+task+"-a",task,"class-a","test","holdout-work-a"),
   example("test-"+task+"-b",task,"class-b","test","holdout-work-b")
 ]);
+
+test("uses 64-bit work identities to avoid legacy 32-bit partition collisions",()=>{
+  const legacyHash=value=>{
+    let hash=2166136261;
+    for(let index=0;index<value.length;index+=1){
+      hash^=value.charCodeAt(index);
+      hash=Math.imul(hash,16777619);
+    }
+    return hash>>>0;
+  };
+  const first="rbrRilp71e6g";
+  const second="UWFj4jMCSxaO";
+  assert.equal(legacyHash(first),legacyHash(second),"fixture must collide under the former 32-bit work hash");
+  const collisionTrain=train.map((item,index)=>index===0
+    ? {...item,provenance:{...item.provenance,workId:first}}
+    : index===1
+      ? {...item,provenance:{...item.provenance,workId:second}}
+      : item);
+  const model=NarrativeNeuralSequenceEngine.train(collisionTrain,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:90216
+  });
+  const hashes=model.exportArtifact().trainingWorkHashes;
+  assert.equal(hashes.length,16,"distinct source works must remain distinct despite a legacy collision");
+  assert.ok(hashes.every(value=>/^[0-9a-f]{16}$/u.test(value)));
+  assert.equal(new Set(hashes).size,16);
+});
 
 test("undoes weighted-cross-entropy class-prior bias at inference", () => {
   const probabilities=correctClassWeightedProbabilities(
@@ -609,6 +635,12 @@ test("includes predicted-only classes in macro-F1 while balancing recall over go
   assert.equal(exactVariant.byLabel["class-a"].support+exactVariant.byLabel["class-b"].support,2);
 });
 
+test("applies locale-specific Unicode lowercase mappings before recurrent tokenization",()=>{
+  assert.deepEqual(sampleNarrativeSequenceTokens("I İ",8,"tr"),["ı","i"]);
+  assert.deepEqual(sampleNarrativeSequenceTokens("I İ",8,"az"),["ı","i"]);
+  assert.deepEqual(sampleNarrativeSequenceTokens("I İ",8,"en"),["i","i̇"]);
+});
+
 test("segments CJK, Japanese, Thai and Myanmar narratives with exact locale word boundaries",()=>{
   const cases=[
     {locale:"zh-Hans",text:"他走进房间，然后关上门。",expected:"走进"},
@@ -740,4 +772,34 @@ test("clips the complete BPTT gradient by one global norm and reports unclipped 
   assert.throws(()=>NarrativeNeuralSequenceEngine.train(train,{
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,gradientClipNorm:1001
   }),/gradientClipNorm/u);
+});
+
+
+test("weights calibration examples to restore the original class prior without losing recall-aware threshold selection",()=>{
+  const rows=[
+    {probability:0.51,positive:true},
+    {probability:0.28,positive:true},
+    {probability:0.14,positive:true},
+    {probability:0.94,positive:false},
+    {probability:0.24,positive:false},
+    {probability:0.69,positive:false},
+    {probability:0.54,positive:false},
+    {probability:0.88,positive:false},
+    {probability:0.60,positive:false},
+    {probability:0.67,positive:false},
+    {probability:0.15,positive:false},
+    {probability:0.34,positive:false}
+  ];
+  const original=structuredClone(rows);
+  const unweighted=selectNarrativeNeuralRecallAwareThreshold(rows);
+  const restored=selectNarrativeNeuralRecallAwareThreshold(rows.map(row=>({
+    ...row,weight:row.positive?2:1
+  })));
+  const uniformlyScaled=selectNarrativeNeuralRecallAwareThreshold(rows.map(row=>({
+    ...row,weight:row.positive?14:7
+  })));
+  assert.equal(unweighted,1);
+  assert.equal(restored,0.28);
+  assert.equal(uniformlyScaled,restored);
+  assert.deepEqual(rows,original,"calibration must not mutate source rows");
 });

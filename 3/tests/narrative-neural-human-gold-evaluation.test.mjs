@@ -234,6 +234,71 @@ test("rejects stitching task labels from different document identities into one 
 });
 
 
+test("requires project-original provenance, verified rights and an identified license", () => {
+  const engine = trainedEngine();
+  const base = {
+    documentId: "gold-provenance-check",
+    example: example("gold-provenance-check", "event", "class-a", "test", "gold-work-provenance"),
+    annotations: annotationPair("class-a", "class-a")
+  };
+  const invalidProvenance = [
+    { origin: "external-package" },
+    { rightsVerified: false },
+    { licenseId: "" }
+  ];
+  for (const mutation of invalidProvenance) {
+    assert.throws(
+      () => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+        ...base,
+        example: {
+          ...base.example,
+          provenance: { ...base.example.provenance, ...mutation }
+        }
+      }]),
+      /material original del proyecto con derechos verificados/u
+    );
+  }
+});
+
+test("rejects empty example IDs and empty source spans", () => {
+  const engine = trainedEngine();
+  const base = {
+    documentId: "gold-invalid-example",
+    example: example("gold-valid-example", "event", "class-a", "test", "gold-invalid-work"),
+    annotations: annotationPair("class-a", "class-a")
+  };
+  assert.throws(
+    () => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+      ...base, example: { ...base.example, id: " " }
+    }]),
+    /ID y un fragmento de texto no vacío/u
+  );
+  assert.throws(
+    () => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+      ...base, example: { ...base.example, text: "   " }
+    }]),
+    /ID y un fragmento de texto no vacío/u
+  );
+});
+
+test("rejects splitting one source work into multiple document IDs to inflate narrative coverage", () => {
+  const engine = trainedEngine();
+  const first = {
+    documentId: "gold-work-document-a",
+    example: example("gold-work-document-a", "event", "class-a", "test", "same-source-work"),
+    annotations: annotationPair("class-a", "class-a")
+  };
+  const second = {
+    documentId: "gold-work-document-b",
+    example: example("gold-work-document-b", "memory", "class-a", "test", "same-source-work"),
+    annotations: annotationPair("class-a", "class-a")
+  };
+  assert.throws(
+    () => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [first, second]),
+    /único documentId gold/u
+  );
+});
+
 test("rejects a gold record tagged with a non-target locale instead of silently counting regional coverage", () => {
   const engine = trainedEngine();
   const base = {
@@ -269,4 +334,10 @@ test("requires a third human adjudicator and forbids inventing an unannotated la
       decision: "class-c", rationale: "Unsupported third label."
     }
   }]), /no presente/u);
+  assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+    ...base, adjudication: {
+      adjudicatorId: "reviewer-c", adjudicatorType: "human",
+      decision: "class-a", rationale: "because"
+    }
+  }]), /justificación sustantiva/u);
 });

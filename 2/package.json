@@ -93,7 +93,8 @@
     "train:wikisource-native:full": "node scripts/train-wikisource-native-multisource.mjs --full-budget",
     "prepare:narrative-supervision-feed": "npm run build && node scripts/prepare-narrative-supervision-feed.mjs",
     "evaluate:narrative-supervision": "npm run build && node scripts/evaluate-narrative-supervision.mjs",
-    "train:narrative-response-head": "npm run build && node scripts/train-narrative-response-mode-head.mjs"
+    "train:narrative-response-head": "npm run build && node scripts/train-narrative-response-mode-head.mjs",
+    "test:narrative-evidence-retrieval": "npm run build && node --test tests/narrative-evidence-retrieval.test.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

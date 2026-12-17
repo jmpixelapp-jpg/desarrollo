@@ -307,3 +307,21 @@ test("held-out evaluator rejects citations that are not source-exact or revision
   stale.citations[0].revision += 1;
   assert.throws(() => evaluateNarrativeSupervisionPredictions([heldOut], [stale]), /revisión distinta/u);
 });
+
+
+test("penalizes abstention on an answerable question in exact-text evaluation", () => {
+  const heldOut = structuredClone(base);
+  heldOut.split = "test";
+  const report = evaluateNarrativeSupervisionPredictions([heldOut], [{
+    storyId: heldOut.storyId,
+    questionId: heldOut.questions[0].id,
+    targetKind: "abstain",
+    text: null,
+    citations: []
+  }]);
+  assert.equal(report.metrics.targetKindCorrect, 0);
+  assert.equal(report.metrics.targetKindAccuracy, 0);
+  assert.equal(report.metrics.exactTextCompared, 1);
+  assert.equal(report.metrics.exactTextMatches, 0);
+  assert.equal(report.metrics.strictTextMatchAccuracy, 0);
+});

@@ -51,6 +51,8 @@ export class NarrativeNeuralJointMemoryRetriever {
        artifact.pairRepresentation==="legacy-sequence-classifier-v1")&&
       (artifact.training.encoderStrategy!=="legacy-baseline"||
        artifact.pairRepresentation==="legacy-sequence-classifier-v1")&&
+      (artifact.pairRepresentation!=="legacy-sequence-classifier-v1"||
+       artifact.training.encoderStrategy==="legacy-baseline")&&
       (artifact.pairTokenWindow===undefined||Number.isSafeInteger(artifact.pairTokenWindow)&&
         artifact.pairTokenWindow>=16&&artifact.pairTokenWindow<=256),
       "Artefacto de recuperación neuronal inválido.");

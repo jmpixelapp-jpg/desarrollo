@@ -24,6 +24,12 @@ Aunque los módulos BPE ya permitían recibir `encodedDocuments`, el runner no p
 6. Se conservó la API pública `encodeMultilingualSubwordText`; ahora delega en el nuevo codificador reutilizable, y las pruebas comparan ambas salidas en escrituras distintas y fallback UTF-8.
 7. Se amplían las pruebas para comprobar que el runner utiliza una sola codificación por partición y que los modelos no aceptan cachés de otro tokenizador.
 
+## Recibos explícitos de adquisición multifuente
+
+El informe de entrenamiento incluye ahora recibos independientes para IndicCorpV2, Tatoeba CC0 y Wikisource. Cada fuente termina en uno de dos estados verificables: `admitted-for-training` con documentos y metadatos de preparación, o `skipped-after-warning` con cero documentos y una advertencia no vacía. La ausencia de un snapshot Tatoeba del día UTC y la ausencia de un feed Wikisource preparado ya no quedan representadas únicamente por la omisión de una propiedad en el informe.
+
+La contabilidad de adquisición se mantiene separada del consumo del optimizador: los campos `samplesBySource`, `samplesByLocaleAndSource` y `samplesBySourceFamily` siguen siendo la evidencia de qué fuente aportó ejemplos al entrenamiento, no solo qué fuente se preparó.
+
 ## Equilibrio del corpus de entrenamiento del tokenizador
 
 El ajuste del vocabulario BPE utiliza ahora `selectBalancedTokenizerDocuments` con un máximo de 48 documentos por idioma base. La selección es determinista y hace round-robin por idioma base, tag regional exacto y familia de procedencia, para que los shards del corpus propio no desplacen a una fuente externa licenciada y para que los idiomas con más documentos no monopolicen el vocabulario.

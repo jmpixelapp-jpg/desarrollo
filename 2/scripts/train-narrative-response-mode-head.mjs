@@ -32,8 +32,29 @@ function narrativeText(question){
 export function extractNarrativeResponseFeatures(text,{vocabSize=VOCAB_SIZE,maxFeatures=FEATURE_LIMIT,maxCodepoints=24000}={}){
  invariant(typeof text==="string"&&text.length>0,"se necesita contexto narrativo y pregunta.");
  invariant(Number.isSafeInteger(vocabSize)&&vocabSize>1&&Number.isSafeInteger(maxFeatures)&&maxFeatures>0&&Number.isSafeInteger(maxCodepoints)&&maxCodepoints>=100,"parámetros de características inválidos.");
- let chars=Array.from(text.normalize("NFKC").toLocaleLowerCase("und"));
- if(chars.length>maxCodepoints){const sampled=[];for(let i=0;i<maxCodepoints;i++){sampled.push(chars[Math.floor(i*(chars.length-1)/(maxCodepoints-1))]);}chars=sampled;}
+ const normalized=text.normalize("NFKC").toLocaleLowerCase("und");
+ let chars=Array.from(normalized);
+ const questionMarker="\\u241eQUESTION\\u241e\\n";
+ const markerIndex=normalized.lastIndexOf(questionMarker);
+ if(chars.length>maxCodepoints){
+  const sampleEvenly=(source,limit)=>{
+   if(source.length<=limit)return source;
+   if(limit<=0)return [];
+   if(limit===1)return [source[Math.floor((source.length-1)/2)]];
+   const sampled=[];for(let i=0;i<limit;i++)sampled.push(source[Math.floor(i*(source.length-1)/(limit-1))]);
+   return sampled;
+  };
+  if(markerIndex>=0){
+   const context=Array.from(normalized.slice(0,markerIndex));
+   const question=Array.from(normalized.slice(markerIndex+questionMarker.length));
+   const marker=Array.from(questionMarker);
+   const questionBudget=Math.min(question.length,Math.max(1,Math.floor(maxCodepoints/4)));
+   const contextBudget=Math.max(0,maxCodepoints-marker.length-questionBudget);
+   chars=[...sampleEvenly(context,contextBudget),...marker,...sampleEvenly(question,questionBudget)];
+  }else{
+   chars=sampleEvenly(chars,maxCodepoints);
+  }
+ }
  const frequencies=new Map();
  for(let n=2;n<=5;n++)for(let i=0;i+n<=chars.length;i++){
   const gram=chars.slice(i,i+n).join("");const id=fnv1a(gram)%vocabSize;

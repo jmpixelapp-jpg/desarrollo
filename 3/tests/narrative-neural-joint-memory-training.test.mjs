@@ -4,7 +4,34 @@ import {
   NarrativeNeuralSequenceEngine,
   NARRATIVE_NEURAL_SEQUENCE_TASKS
 } from "../dist/narrative-neural-stateful-sequence-engine.js";
-import { trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory, NarrativeNeuralJointMemoryRetriever } from "../dist/narrative-neural-stateful-sequence-engine.js";
+import {
+  trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory, NarrativeNeuralJointMemoryRetriever,
+  selectNarrativeNeuralMemoryThreshold
+} from "../dist/narrative-neural-stateful-sequence-engine.js";
+
+test("memory abstention calibration is invariant to class-prior shift and maximizes balanced accuracy",()=>{
+  const rows=[
+    {probability:0.9,answer:true},{probability:0.8,answer:true},
+    {probability:0.65,answer:true},{probability:0.6,answer:true},
+    {probability:0.75,answer:false},{probability:0.55,answer:false},
+    {probability:0.5,answer:false},{probability:0.3,answer:false}
+  ];
+  const shifted=[...rows,...rows.filter(row=>row.answer).flatMap(row=>[row,row,row,row])];
+  const threshold=selectNarrativeNeuralMemoryThreshold(rows);
+  assert.equal(selectNarrativeNeuralMemoryThreshold(shifted),threshold,
+    "Duplicar consultas answerable sin cambiar sus scores no debe mover el umbral por prevalencia.");
+  const balancedAccuracy=(source,cutoff)=>{
+    const positives=source.filter(row=>row.answer),negatives=source.filter(row=>!row.answer);
+    const recall=positives.filter(row=>row.probability>=cutoff).length/positives.length;
+    const specificity=negatives.filter(row=>row.probability<cutoff).length/negatives.length;
+    return (recall+specificity)/2;
+  };
+  const best=Math.max(...[...new Set([0,0.5,1,...rows.map(row=>row.probability)])]
+    .map(cutoff=>balancedAccuracy(rows,cutoff)));
+  assert.equal(balancedAccuracy(rows,threshold),best);
+  assert.equal(threshold,0.6);
+  assert.throws(()=>selectNarrativeNeuralMemoryThreshold([{probability:1.1,answer:true}]),/probabilidades válidas/u);
+});
 
 function baseEncoder(){
   const examples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap((task,taskIndex)=>
@@ -281,6 +308,13 @@ test("project-original weak retrieval updates the recurrent encoder only with ex
   assert.ok(Number.isFinite(retrievalArtifact.noAnswerThreshold));
   assert.ok(retrievalArtifact.noAnswerThreshold>=0&&retrievalArtifact.noAnswerThreshold<=1);
   assert.equal(result.report.finalNoAnswerThreshold,retrievalArtifact.noAnswerThreshold);
+  assert.equal(result.report.thresholdSelection.method,
+    "query-level-balanced-accuracy; positive-recall then positive-F2 tie-break");
+  assert.equal(result.report.thresholdSelection.split,"calibration");
+  assert.equal(result.report.thresholdSelection.testUsedForSelection,false);
+  assert.equal(result.report.thresholdSelection.balancedAccuracy,result.report.calibration.balancedAccuracy);
+  assert.equal(result.report.thresholdSelection.answerableRecall,result.report.calibration.answerableRecall);
+  assert.equal(result.report.thresholdSelection.noAnswerRecall,result.report.calibration.noAnswerRecall);
   assert.ok(Number.isFinite(result.report.baselineNoAnswerThreshold));
   assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
 });

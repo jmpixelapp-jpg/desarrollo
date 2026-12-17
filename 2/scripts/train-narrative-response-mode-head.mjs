@@ -137,7 +137,7 @@ export function trainNarrativeResponseModeHead(records,{epochs=12,learningRate=0
   splitAudit:{stories:audit.storyCount,records:audit.recordCount,questions:audit.questionCount,recordsBySplit:audit.recordsBySplit,examples:{train:train.length,calibration:calibration.length,test:test.length}},
   trainingClassCounts:Object.fromEntries(NARRATIVE_RESPONSE_KINDS.map((label,i)=>[label,counts[i]])),
   calibrationHistory:history,calibration:score(calibration,best),test:heldout,testMajorityBaseline:majorityBaseline,
-  testByLanguage:summarizeGroups(test,best,"language"),testByVariant:summarizeGroups(test,best,"variant"),
+  testByLanguage:summarizeGroups(test,best,"language"),testByVariant:summarizeGroups(test,best,"variantTag"),
   limitations:["This head predicts only answer/abstain/contradiction/continuation mode; it does not generate answer text.","Character n-gram features are a small supervised baseline, not proof of narrative understanding or long-range reasoning.","Test metrics are meaningful only when records are independently human-reviewed and story-disjoint."],
   model:{...best,labels:[...NARRATIVE_RESPONSE_KINDS]}};
 }

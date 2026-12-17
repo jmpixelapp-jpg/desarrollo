@@ -79,7 +79,7 @@ export class NarrativeCharacterKnowledgeLedger {
     canonical(workId,"workId");index(sequenceIndex,"sequenceIndex");
     const groups=new Map<string,NarrativeKnowledgeRecord[]>();
     for(const r of this.#records)if(r.workId===workId&&r.acquiredAtSequenceIndex<=sequenceIndex){
-      const key=r.characterId+"\\u0000"+r.propositionId,group=groups.get(key)??[];group.push(r);groups.set(key,group);
+      const key=r.characterId+"\u0000"+r.propositionId,group=groups.get(key)??[];group.push(r);groups.set(key,group);
     }
     const out:NarrativeKnowledgeConflict[]=[];
     for(const group of groups.values()){
@@ -101,7 +101,7 @@ export class NarrativeCharacterKnowledgeLedger {
     canonical(workId,"workId");index(sequenceIndex,"sequenceIndex");
     const groups=new Map<string,NarrativeKnowledgeRecord[]>();
     for(const r of this.#records)if(r.workId===workId&&r.acquiredAtSequenceIndex<=sequenceIndex){
-      const key=r.characterId+"\\u0000"+r.propositionId,group=groups.get(key)??[];group.push(r);groups.set(key,group);
+      const key=r.characterId+"\u0000"+r.propositionId,group=groups.get(key)??[];group.push(r);groups.set(key,group);
     }
     const out:NarrativeKnowledgeOpposition[]=[];
     for(const group of groups.values()){

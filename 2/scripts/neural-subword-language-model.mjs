@@ -1065,7 +1065,7 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
   };
   assert(Number.isSafeInteger(config.embeddingSize) && config.embeddingSize >= 4 && config.embeddingSize <= 32, "embeddingSize inválido.");
   assert(Number.isSafeInteger(config.hiddenSize) && config.hiddenSize >= 8 && config.hiddenSize <= 64, "hiddenSize inválido.");
-  assert(Number.isSafeInteger(config.contextLength) && config.contextLength >= 2 && config.contextLength <= 8, "contextLength inválido.");
+  assert(Number.isSafeInteger(config.contextLength) && config.contextLength >= 2 && config.contextLength <= 512, "contextLength debe estar entre 2 y 512.");
   assert(Number.isSafeInteger(config.epochs) && config.epochs >= 1 && config.epochs <= 100, "epochs inválidos.");
   assert(Number.isFinite(config.gradientClipNorm) && config.gradientClipNorm > 0 &&
     config.gradientClipNorm <= 100, "gradientClipNorm debe estar entre 0 y 100.");

@@ -250,6 +250,9 @@ test("weak-label retrieval jointly trains the encoder but never reports gold or 
   assert.equal(result.report.productionEligible,false);
   assert.equal(result.report.weakLabelTrainingQueries,8);
   assert.equal(result.report.humanAdjudicatedTrainingQueries,0);
+  assert.equal(result.report.encoderUpdate.positiveClassWeight,2);
+  assert.ok(Math.abs(result.report.encoderUpdate.negativeClassWeight-(2/3))<1e-12);
+  assert.ok(result.report.encoderUpdate.positiveClassWeight>result.report.encoderUpdate.negativeClassWeight);
   assert.equal(result.retrieval.exportArtifact().training.labelQuality,"weak-label");
   assert.equal(result.report.test.labelQuality,"weak-label");
   assert.equal(result.report.test.goldEvaluation,false);
@@ -298,6 +301,12 @@ test("project-original weak retrieval updates the recurrent encoder only with ex
     ...Array.from({length:8},(_,index)=>projectWeakRecord(index,"train")),
     projectWeakRecord(8,"calibration"),projectWeakRecord(9,"test")
   ];
+  for(const record of records.filter(item=>item.split==="train")){
+    record.fragments.push(
+      {fragmentId:record.queryId+"-extra-distractor-a",text:"El faro ilumina la costa durante la tormenta.",sequenceIndex:0,candidate:true,evidenceId:record.queryId+"-extra-evidence-a",answer:false},
+      {fragmentId:record.queryId+"-extra-distractor-b",text:"La tripulación prepara el barco antes del amanecer.",sequenceIndex:1,candidate:true,evidenceId:record.queryId+"-extra-evidence-b",answer:false}
+    );
+  }
   const result=trainNarrativeNeuralJointMemory(baseEncoder(),records,{
     allowWeakLabels:true,
     retrieval:{epochs:8,learningRate:0.005,seed:301216,allowWeakLabels:true},

@@ -119,6 +119,19 @@ function summarizeMemoryCalibrationAtThreshold(
   return Object.freeze({answerableRecall,noAnswerRecall,balancedAccuracy:(answerableRecall+noAnswerRecall)/2});
 }
 
+/** Binomial standard error for balanced accuracy on a fixed calibration set. */
+function memoryBalancedAccuracyStandardError(
+  rows:readonly {readonly probability:number;readonly answer:boolean}[],
+  metrics:Readonly<{answerableRecall:number;noAnswerRecall:number}>
+):number{
+  const answerableCount=rows.filter(row=>row.answer).length;
+  const unanswerableCount=rows.length-answerableCount;
+  if(answerableCount===0||unanswerableCount===0)return Number.POSITIVE_INFINITY;
+  const answerableVariance=metrics.answerableRecall*(1-metrics.answerableRecall)/answerableCount;
+  const noAnswerVariance=metrics.noAnswerRecall*(1-metrics.noAnswerRecall)/unanswerableCount;
+  return Math.sqrt((answerableVariance+noAnswerVariance)/4);
+}
+
 type QuerywiseMemoryCandidate={readonly features:readonly number[];readonly answer:boolean};
 type QuerywiseMemoryGroup={readonly answerable:boolean;readonly candidates:readonly QuerywiseMemoryCandidate[]};
 function sigmoidStable(value:number):number{return 1/(1+Math.exp(-Math.max(-40,Math.min(40,value))));}
@@ -621,20 +634,40 @@ export function trainNarrativeNeuralJointMemory(
         (Math.abs(a.noAnswerRecall-b.noAnswerRecall)<=1e-12&&a.answerableRecall>b.answerableRecall+1e-12)))
       ?candidate:best;
   });
-  const selectedRankingCandidate=allRankingCandidateResults.reduce((best,candidate)=>{
-    const a=candidate.calibrationMetrics,b=best.calibrationMetrics;
-    return candidate.calibrationMetrics.balancedAccuracy>b.balancedAccuracy+1e-12||
-      (Math.abs(candidate.calibrationMetrics.balancedAccuracy-b.balancedAccuracy)<=1e-12&&
-       candidate.calibrationMetrics.noAnswerRecall>b.noAnswerRecall+1e-12)||
-      (Math.abs(candidate.calibrationMetrics.balancedAccuracy-b.balancedAccuracy)<=1e-12&&
-       Math.abs(candidate.calibrationMetrics.noAnswerRecall-b.noAnswerRecall)<=1e-12&&
-       candidate.calibrationMetrics.answerableRecall>b.answerableRecall+1e-12)||
-      (Math.abs(candidate.calibrationMetrics.balancedAccuracy-b.balancedAccuracy)<=1e-12&&
-       Math.abs(candidate.calibrationMetrics.noAnswerRecall-b.noAnswerRecall)<=1e-12&&
-       Math.abs(candidate.calibrationMetrics.answerableRecall-b.answerableRecall)<=1e-12&&
-       ((candidate.source==="legacy-baseline"&&best.source!=="legacy-baseline")||
-        (candidate.source==="baseline"&&best.source==="adapted")))
-      ?candidate:best;
+  const bestCalibrationCandidate=allRankingCandidateResults.reduce((best,candidate)=>
+    candidate.calibrationMetrics.balancedAccuracy>best.calibrationMetrics.balancedAccuracy?candidate:best);
+  const bestCandidateStandardError=memoryBalancedAccuracyStandardError(
+    bestCalibrationCandidate.calibrationRows,bestCalibrationCandidate.calibrationMetrics);
+  const oneStandardErrorLowerBound=bestCalibrationCandidate.calibrationMetrics.balancedAccuracy-
+    bestCandidateStandardError;
+  // The calibration set is small relative to the 33-candidate sweep. Apply
+  // the one-standard-error rule: among candidates statistically indistinguishable
+  // from the best calibration score, prefer the least complex/least invasive
+  // encoder. This reduces winner's-curse overfitting without consulting test.
+  const oneStandardErrorEligibleCandidates=allRankingCandidateResults.filter(candidate=>
+    candidate.calibrationMetrics.balancedAccuracy+1e-12>=oneStandardErrorLowerBound);
+  const encoderComplexity=(source:string)=>source==="legacy-baseline"?0:source==="baseline"?1:2;
+  const selectedRankingCandidate=oneStandardErrorEligibleCandidates.reduce((best,candidate)=>{
+    const complexity=encoderComplexity(candidate.source),bestComplexity=encoderComplexity(best.source);
+    if(complexity!==bestComplexity)return complexity<bestComplexity?candidate:best;
+    const score=candidate.calibrationMetrics.balancedAccuracy,bestScore=best.calibrationMetrics.balancedAccuracy;
+    if(score>bestScore+1e-12)return candidate;
+    if(Math.abs(score-bestScore)<=1e-12&&
+      candidate.calibrationMetrics.noAnswerRecall>best.calibrationMetrics.noAnswerRecall+1e-12)return candidate;
+    if(Math.abs(score-bestScore)<=1e-12&&
+      Math.abs(candidate.calibrationMetrics.noAnswerRecall-best.calibrationMetrics.noAnswerRecall)<=1e-12&&
+      candidate.calibrationMetrics.answerableRecall>best.calibrationMetrics.answerableRecall+1e-12)return candidate;
+    return best;
+  });
+  const selectionDiagnostics=Object.freeze({
+    objective:"one-standard-error-calibration-balanced-accuracy-prefers-simpler-encoder-v1",
+    bestCandidateBalancedAccuracy:bestCalibrationCandidate.calibrationMetrics.balancedAccuracy,
+    bestCandidateStandardError,oneStandardErrorLowerBound,
+    eligibleCandidateCount:oneStandardErrorEligibleCandidates.length,
+    selectedCandidateBalancedAccuracy:selectedRankingCandidate.calibrationMetrics.balancedAccuracy,
+    selectedCandidateWithinOneStandardError:
+      selectedRankingCandidate.calibrationMetrics.balancedAccuracy+1e-12>=oneStandardErrorLowerBound,
+    complexityOrder:Object.freeze(["legacy-baseline","baseline","adapted"])
   });
   const selectedEncoder=selectedRankingCandidate.encoder;
   const finalRetrievalHead=selectedRankingCandidate.result.head;
@@ -642,7 +675,8 @@ export function trainNarrativeNeuralJointMemory(
   const finalNoAnswerThreshold=selectedRankingCandidate.threshold;
   const querywiseRanking=Object.freeze({
     ...bestAdaptedRankingCandidate.result.report,
-    selectionObjective:"maximum-calibration-balanced-accuracy-after-minimum-answerable-recall-threshold-v1",
+    selectionObjective:"one-standard-error-calibration-balanced-accuracy-prefers-simpler-encoder-v1",
+    selectionDiagnostics,
     diagnosticEncoderStrategy:"adapted",
     selectedCandidateObjective:selectedRankingCandidate.result.report.objective,
     selectedCandidateTraining:selectedRankingCandidate.result.report,

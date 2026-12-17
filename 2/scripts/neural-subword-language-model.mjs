@@ -81,7 +81,7 @@ function encodeDocuments(tokenizer, documents) {
       assert(typeof rendered === "string", "El token BPE carece de representación UTF-8 verificable.");
       return new TextEncoder().encode(rendered).length;
     });
-    return { ...document, tokenIds, tokenByteLengths };
+    return { ...document, tokenizerVersion: tokenizer.version, tokenIds, tokenByteLengths };
   });
 }
 
@@ -113,7 +113,8 @@ function resolveEncodedDocuments(tokenizer, documents, supplied) {
   for (let index = 0; index < documents.length; index += 1) {
     const source = documents[index];
     const encoded = supplied[index];
-    assert(encoded && encoded.text === source.text &&
+    assert(encoded && encoded.tokenizerVersion === tokenizer.version &&
+      encoded.text === source.text &&
       encoded.language === source.language && encoded.variant === source.variant &&
       encoded.split === source.split && encoded.sourceId === source.sourceId &&
       Array.isArray(encoded.tokenIds) && Array.isArray(encoded.tokenByteLengths) &&

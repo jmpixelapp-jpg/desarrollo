@@ -53,12 +53,14 @@ permissions:
   contents: read
 
 concurrency:
-  # Isolate PR branches so parallel area work cannot cancel a pending DATA-77 run.
-  group: comprension30-neural-training-${{ github.ref }}
+  # Share the branch identity across push and pull_request events.
+  group: comprension30-neural-training-${{ github.event.pull_request.head.ref || github.ref }}
   cancel-in-progress: false
 
 jobs:
   train-and-evaluate:
+    # Avoid running the same expensive training twice for a feature-branch push and its PR event.
+    if: github.event_name != 'push' || github.ref == 'refs/heads/main'
     name: Train eight narrative heads with DATA-77 project-original supervision
     runs-on: ubuntu-latest
     steps:
@@ -322,8 +324,12 @@ jobs:
               report.memoryRetrieval.positiveClassWeightCandidateDiagnostics.some((candidate,index) =>
                 candidate.positiveClassWeight !== report.memoryRetrieval.trainingConfig.positiveClassWeightCandidates[index] ||
                 !candidate.calibration || !candidate.test ||
-                candidate.selectedByCalibration !== false ||
-                candidate.selectedByTrainDerivedWeight !== true) ||
+                candidate.selectedByCalibration !==
+                  (candidate.positiveClassWeight === report.memoryRetrieval.trainingConfig.positiveClassWeight) ||
+                candidate.selectedByTrainDerivedWeight !==
+                  (Math.abs(candidate.positiveClassWeight-Math.min(16,Math.max(1,Math.sqrt(
+                    report.memoryRetrieval.trainingConfig.negativePairExamples /
+                    report.memoryRetrieval.trainingConfig.positivePairExamples))))<1e-12)) ||
               report.memoryRetrieval.trainingConfig?.positivePairExamples < 1 ||
               report.memoryRetrieval.trainingConfig?.negativePairExamples < 1 ||
               report.memoryRetrieval.trainingConfig?.positivePairExamples +

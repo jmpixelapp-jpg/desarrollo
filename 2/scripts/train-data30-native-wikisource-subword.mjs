@@ -1035,7 +1035,14 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     mlpByVariant,
     transformerEvaluation: transformerHeldOut,
     transformerByLanguage,
-    transformerByVariant
+    transformerByVariant,
+    trainingProfile: {
+      experimentId: nativeTrainingConfig.experimentId,
+      model: nativeTrainingConfig.model,
+      mlpLearningRate: nativeTrainingConfig.mlpLearningRate,
+      transformerLearningRate: nativeTrainingConfig.transformerLearningRate,
+      profileFingerprint: nativeTrainingConfig.profileFingerprint
+    }
   });
   invariant(data30NativeSubwordPairedRun.evaluationIdentity.testSplitFingerprint ===
     evaluationIdentity.testSplitFingerprint &&

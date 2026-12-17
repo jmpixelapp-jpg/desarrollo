@@ -249,19 +249,25 @@ const configs=candidateContextSamplingProfiles.flatMap(profile=>candidateEpochs.
   recurrentGradientScaleByTask:{event:0.05,causal:0.2},
   priorContextSamplingStrategy:profile.priorContextSamplingStrategy
 })));
+// Compare two calibration-only precision floors on each trained candidate.
+// This adds no gradient updates and never consults the held-out test partition.
+const candidatePrecisionLiftFloors=[1.5,2.0];
 const candidates=[];let selected;
 for(const config of configs){
   const candidate=NarrativeNeuralSequenceEngine.train(trainingForModel,config);
   const preThresholdMetrics=candidate.evaluate(calibrationSupported,"calibration");
-  const calibratedCandidate=candidate.calibrateDecisionThresholds(
-    calibrationSupported,
-    training.filter(example=>example.provenance.origin==="project-original")
-  );
-  const metrics=calibratedCandidate.evaluate(calibrationSupported,"calibration");
-  const calibrationScore=scoreNarrativeNeuralCalibration(metrics);
-  candidates.push({config,engine:calibratedCandidate,metrics,preThresholdMetrics,calibrationScore});
-  if(!selected||compareNarrativeNeuralCalibrationScores(calibrationScore,selected.calibrationScore)>0){
-    selected={engine:calibratedCandidate,metrics,preThresholdMetrics,calibrationScore,config};
+  for(const precisionLiftFloor of candidatePrecisionLiftFloors){
+    const calibratedCandidate=candidate.calibrateDecisionThresholds(
+      calibrationSupported,
+      training.filter(example=>example.provenance.origin==="project-original"),
+      precisionLiftFloor
+    );
+    const metrics=calibratedCandidate.evaluate(calibrationSupported,"calibration");
+    const calibrationScore=scoreNarrativeNeuralCalibration(metrics);
+    candidates.push({config,precisionLiftFloor,engine:calibratedCandidate,metrics,preThresholdMetrics,calibrationScore});
+    if(!selected||compareNarrativeNeuralCalibrationScores(calibrationScore,selected.calibrationScore)>0){
+      selected={engine:calibratedCandidate,metrics,preThresholdMetrics,calibrationScore,config,precisionLiftFloor};
+    }
   }
 }
 if(!selected)throw new Error("No se pudo seleccionar un RNN mediante la partición validation.");
@@ -590,7 +596,7 @@ const report={
     exponent:model.training.classLossWeightExponent,
     exponentByTask:model.training.classLossWeightExponentByTask,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
   selectedCalibrationScore:selected.calibrationScore,
-  hyperparameterCandidates:candidates.map(x=>({config:x.config,calibrationAccuracyWeakLabels:x.metrics.accuracy,
+  hyperparameterCandidates:candidates.map(x=>({config:x.config,precisionLiftFloor:x.precisionLiftFloor,calibrationAccuracyWeakLabels:x.metrics.accuracy,
     preThresholdCalibrationAccuracyWeakLabels:x.preThresholdMetrics.accuracy,
     calibrationMacroTaskBalancedF1:x.calibrationScore.macroTaskBalancedF1,
     calibrationMacroTaskBalancedAccuracy:x.calibrationScore.macroTaskBalancedAccuracy,
@@ -601,7 +607,7 @@ const report={
   calibrationAccuracyWeakLabels:preThresholdCalibrationMetrics.accuracy,
   calibrationByTaskWeakLabels:preThresholdCalibrationMetrics.byTask,
   calibrationByTaskLanguageVariantWeakLabels:preThresholdCalibrationMetrics.byTaskLanguageVariant,
-  decisionThresholdCalibration:{method:"per-task calibration-only threshold; prefer precision lift >=1.5x training prior and balanced accuracy >0.5; fallback weighted macro-F1/balanced-accuracy/F2",positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",
+  decisionThresholdCalibration:{method:"per-task calibration-only threshold; compare precision lift floors 1.5x and 2.0x training prior; prefer balanced accuracy >0.5; fallback weighted macro-F1/balanced-accuracy/F2",candidatePrecisionLiftFloors:candidatePrecisionLiftFloors,selectedPrecisionLiftFloor:selected.precisionLiftFloor,positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",
     thresholds:model.decisionThresholds,fitAccuracyWeakLabels:thresholdFitCalibrationMetrics.accuracy,
     fitByTaskWeakLabels:thresholdFitCalibrationMetrics.byTask,fitMetricsAreInSample:true},
   testMetricsReviewedForEngineeringDiagnostics:true,

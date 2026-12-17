@@ -61,6 +61,8 @@ test("native DATA-30 BPE trainer consumes a prepared Tatoeba feed in both optimi
     assert.ok(report.optimizerConsumption.transformer.samplesBySource["tatoeba-cc0"] > 0);
     assert.equal(report.ownedCorpus.supplementalOriginalWriting.preparedDocuments, 1136);
     assert.ok(report.ownedCorpus.supplementalOriginalWriting.trainingDocuments >= 1000);
+    assert.ok(report.ownedCorpus.supplementalOriginalWriting.optimizerConsumption.mlp.optimizerSamples > 0);
+    assert.ok(report.ownedCorpus.supplementalOriginalWriting.optimizerConsumption.transformer.optimizerSamples > 0);
     for (const optimizer of ["mlp", "transformer"]) {
       const supplementSamples = Object.entries(report.optimizerConsumption[optimizer].samplesBySource)
         .filter(([sourceId]) => sourceId.startsWith("AREA2-DATA") &&

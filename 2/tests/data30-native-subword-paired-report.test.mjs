@@ -55,17 +55,21 @@ function fixture(options = {}) {
     },
     completedEpochs:3,resumedFromEpoch:0,checkpointFingerprint:"c".repeat(64)
   });
-  const metrics = (keys,bits) => Object.fromEntries(keys.map(key => [key,{
-    bitsPerByte:bits,perplexity:Math.exp(bits),samples:10
-  }]));
+  const metrics = (keys,bits,field) => Object.fromEntries(keys.map(key => {
+    const documents = heldOutDocuments.filter(row => row[field] === key).length;
+    return [key,{
+      bitsPerByte:bits,perplexity:Math.exp(bits),samples:10,
+      documents,samplesPerDocument:10/documents,sampleLimit:128
+    }];
+  }));
   const mlp = {architecture:"test-mlp-v1",version:"mlp-v1",training:consumption()};
   const transformer = {architecture:"test-transformer-v1",version:"transformer-v1",training:consumption()};
   const input = {
     heldOutDocuments,trainingDocuments,tokenizerVersion:"bpe-test-v1",trainingProfile:createTrainingProfile(),mlp,transformer,
     mlpEvaluation:{bitsPerByte:5.1,perplexity:Math.exp(5.1),samples:970},
-    mlpByLanguage:metrics(languages,5.1),mlpByVariant:metrics(variants,5.1),
+    mlpByLanguage:metrics(languages,5.1,"language"),mlpByVariant:metrics(variants,5.1,"variant"),
     transformerEvaluation:{bitsPerByte:5.3,perplexity:Math.exp(5.3),samples:970},
-    transformerByLanguage:metrics(languages,5.3),transformerByVariant:metrics(variants,5.3)
+    transformerByLanguage:metrics(languages,5.3,"language"),transformerByVariant:metrics(variants,5.3,"variant")
   };
   if (options.mutate) options.mutate(input);
   return input;
@@ -171,4 +175,87 @@ test("native DATA-30 BPE report fingerprints text, locale tags and document IDs"
   }));
   assert.notEqual(baseline.evaluationIdentity.testSplitFingerprint,
     candidate.evaluationIdentity.testSplitFingerprint);
+});
+
+test("native DATA-30 BPE paired report rejects inconsistent grouped evaluation depth receipts", () => {
+  assert.throws(() => createData30NativeSubwordPairedReport(fixture({
+    mutate(input) {
+      input.transformerByLanguage[languages[0]].samplesPerDocument = 999;
+    }
+  })), /invalid document-depth receipt/u);
+  assert.throws(() => createData30NativeSubwordPairedReport(fixture({
+    mutate(input) {
+      delete input.mlpByVariant[variants[0]].documents;
+    }
+  })), /invalid document-depth receipt/u);
+});
+
+test("native DATA-30 BPE paired report binds locale groups and document counts to held-out identity", () => {
+  assert.throws(() => createData30NativeSubwordPairedReport(fixture({
+    mutate(input) {
+      input.mlpByLanguage[languages[0]].documents += 1;
+      input.mlpByLanguage[languages[0]].samplesPerDocument =
+        input.mlpByLanguage[languages[0]].samples / input.mlpByLanguage[languages[0]].documents;
+    }
+  })), /invalid document-depth receipt/u);
+  assert.throws(() => createData30NativeSubwordPairedReport(fixture({
+    mutate(input) {
+      const original = input.transformerByVariant[variants[0]];
+      delete input.transformerByVariant[variants[0]];
+      input.transformerByVariant["wrong-locale-tag"] = original;
+    }
+  })), /metric keys do not match the exact held-out split/u);
+});
+
+test("native DATA-30 BPE paired report rejects training document IDs reused by the held-out split", () => {
+  assert.throws(() => createData30NativeSubwordPairedReport(fixture({
+    mutate(input) { input.trainingDocuments[0].documentId = input.heldOutDocuments[0].documentId; }
+  })), /document IDs must be disjoint from the held-out test split/u);
+});
+
+test("native DATA-30 BPE paired report rejects normalized train/test text leakage", () => {
+  assert.throws(() => createData30NativeSubwordPairedReport(fixture({
+    mutate(input) {
+      input.heldOutDocuments[0].text = "Café — texto retenido";
+      input.trainingDocuments[0].text = "Cafe\u0301 — texto retenido";
+    }
+  })), /content-disjoint from the held-out test split/u);
+});
+
+test("native DATA-30 BPE paired report rejects duplicate normalized documents in its training feed", () => {
+  assert.throws(() => createData30NativeSubwordPairedReport(fixture({
+    mutate(input) {
+      input.trainingDocuments.push({
+        ...input.trainingDocuments[0],
+        documentId: "owned-duplicate",
+        text: input.trainingDocuments[0].text.normalize("NFD")
+      });
+    }
+  })), /duplicate NFC-normalized document text/u);
+});
+
+test("native DATA-30 BPE paired report rejects NFKC, case and whitespace-equivalent train/test text", () => {
+  assert.throws(() => createData30NativeSubwordPairedReport(fixture({
+    mutate(input) {
+      input.heldOutDocuments[0].text = "ＡＢＣ   Café\\r\\n  texto retenido";
+      input.trainingDocuments[0].text = "abc café texto retenido";
+    }
+  })), /after NFKC, case and whitespace normalization/u);
+});
+
+test("native DATA-30 BPE paired report rejects duplicate normalized text inside held-out evaluation", () => {
+  assert.throws(() => createData30NativeSubwordPairedReport(fixture({
+    mutate(input) {
+      input.heldOutDocuments[1].text = input.heldOutDocuments[0].text.normalize("NFKC").toUpperCase();
+    }
+  })), /held-out split must not contain duplicate normalized document text/u);
+});
+
+test("native DATA-30 BPE paired report rejects whitespace-only train and held-out text", () => {
+  assert.throws(() => createData30NativeSubwordPairedReport(fixture({
+    mutate(input) { input.trainingDocuments[0].text = "  \\n  "; }
+  })), /training documents must contain non-whitespace comparison text/u);
+  assert.throws(() => createData30NativeSubwordPairedReport(fixture({
+    mutate(input) { input.heldOutDocuments[0].text = "  \\t "; }
+  })), /non-whitespace comparison text/u);
 });

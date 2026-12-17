@@ -7,6 +7,15 @@ import {
   type NarrativeSupervisionSplit
 } from "./narrative-supervision.js";
 
+export interface NarrativeEvidenceAnchor {
+  readonly documentId: string;
+  readonly revision: number;
+  readonly start: number;
+  readonly end: number;
+  readonly excerpt: string;
+  readonly source: "entity-mention" | "pronoun-antecedent" | "event-mention";
+  readonly status: "supported" | "candidate" | "ambiguous";
+}
 export interface NarrativeEvidenceCandidate {
   readonly documentId: string;
   readonly revision: number;
@@ -15,10 +24,14 @@ export interface NarrativeEvidenceCandidate {
   readonly text: string;
   readonly score: number;
   readonly rank: number;
+  readonly matchedAnchors: readonly Pick<NarrativeEvidenceAnchor, "source" | "status" | "start" | "end" | "excerpt">[];
 }
 export interface NarrativeEvidenceRetrievalOptions {
   readonly topK?: number;
   readonly maxCandidatesPerDocument?: number;
+  /** Hallazgos de otros analizadores; nunca se interpretan como gold ni como identidad confirmada. */
+  readonly anchors?: readonly NarrativeEvidenceAnchor[];
+  readonly anchorBoost?: number;
 }
 export interface NarrativeEvidenceRetrievalResult {
   readonly storyId: string;
@@ -79,8 +92,36 @@ function scoreCandidate(questionTokens: readonly string[], questionBigrams: Read
   const character = questionBigrams.size === 0 ? 0 : bigramOverlap / questionBigrams.size;
   return lexical * 0.8 + character * 0.2;
 }
+function validateAnchors(
+  record: NarrativeSupervisionRecord,
+  anchors: readonly NarrativeEvidenceAnchor[] | undefined
+): readonly NarrativeEvidenceAnchor[] {
+  if (anchors === undefined) return [];
+  if (!Array.isArray(anchors) || anchors.length > 20_000) {
+    throw new RangeError("anchors debe contener como máximo 20000 elementos.");
+  }
+  const documents = new Map(record.documents.map(document => [document.documentId, document]));
+  const seen = new Set<string>();
+  return anchors.map((anchor, index) => {
+    if (!anchor || !["entity-mention", "pronoun-antecedent", "event-mention"].includes(anchor.source) ||
+        !["supported", "candidate", "ambiguous"].includes(anchor.status)) {
+      throw new TypeError("Anchor inválido en la posición " + index + ".");
+    }
+    const document = documents.get(anchor.documentId);
+    if (!document || document.revision !== anchor.revision ||
+        !Number.isSafeInteger(anchor.start) || !Number.isSafeInteger(anchor.end) ||
+        anchor.start < 0 || anchor.end <= anchor.start || anchor.end > document.text.length ||
+        typeof anchor.excerpt !== "string" || document.text.slice(anchor.start, anchor.end) !== anchor.excerpt) {
+      throw new TypeError("Anchor sin documento/revisión/rango/extracto exactos en la posición " + index + ".");
+    }
+    const key = JSON.stringify([anchor.documentId, anchor.revision, anchor.start, anchor.end, anchor.source]);
+    if (seen.has(key)) throw new TypeError("anchors contiene un duplicado.");
+    seen.add(key);
+    return Object.freeze({ ...anchor });
+  });
+}
 function sentenceCandidates(record: NarrativeSupervisionRecord, question: NarrativeSupervisionQuestion,
-  maxCandidatesPerDocument: number): NarrativeEvidenceCandidate[] {
+  maxCandidatesPerDocument: number, anchors: readonly NarrativeEvidenceAnchor[], anchorBoost: number): NarrativeEvidenceCandidate[] {
   const queryTokens = tokens(question.question);
   const queryBigrams = characterBigrams(question.question);
   const candidates: NarrativeEvidenceCandidate[] = [];
@@ -92,9 +133,16 @@ function sentenceCandidates(record: NarrativeSupervisionRecord, question: Narrat
       const leading = part.segment.length - part.segment.trimStart().length;
       const start = part.index + leading;
       const end = start + text.length;
+      const matchedAnchors = anchors.filter(anchor => anchor.documentId === document.documentId &&
+        anchor.revision === document.revision && anchor.start < end && start < anchor.end);
+      const boost = Math.min(0.25, matchedAnchors.length * anchorBoost);
       candidates.push({
         documentId: document.documentId, revision: document.revision, start, end, text,
-        score: scoreCandidate(queryTokens, queryBigrams, text), rank: 0
+        score: scoreCandidate(queryTokens, queryBigrams, text) + boost, rank: 0,
+        matchedAnchors: Object.freeze(matchedAnchors.map(anchor => Object.freeze({
+          source: anchor.source, status: anchor.status, start: anchor.start,
+          end: anchor.end, excerpt: anchor.excerpt
+        })))
       });
       count += 1;
       if (count >= maxCandidatesPerDocument) break;
@@ -120,11 +168,16 @@ export function retrieveNarrativeEvidence(
   if (!question) throw new RangeError("No existe la pregunta solicitada en el relato.");
   const topK = options.topK ?? 5;
   const maxCandidatesPerDocument = options.maxCandidatesPerDocument ?? 20_000;
+  const anchors = validateAnchors(record, options.anchors);
+  const anchorBoost = options.anchorBoost ?? 0.08;
+  if (typeof anchorBoost !== "number" || !Number.isFinite(anchorBoost) || anchorBoost < 0 || anchorBoost > 0.25) {
+    throw new RangeError("anchorBoost debe estar entre 0 y 0.25.");
+  }
   if (!Number.isSafeInteger(topK) || topK < 1 || topK > 100) throw new RangeError("topK debe estar entre 1 y 100.");
   if (!Number.isSafeInteger(maxCandidatesPerDocument) || maxCandidatesPerDocument < 1 || maxCandidatesPerDocument > 100_000) {
     throw new RangeError("maxCandidatesPerDocument debe estar entre 1 y 100000.");
   }
-  const ranked = sentenceCandidates(record, question, maxCandidatesPerDocument);
+  const ranked = sentenceCandidates(record, question, maxCandidatesPerDocument, anchors, anchorBoost);
   const candidates = ranked.slice(0, topK).map((candidate, index) => Object.freeze({ ...candidate, rank: index + 1 }));
   return Object.freeze({
     storyId: record.storyId, questionId, candidateCount: ranked.length,

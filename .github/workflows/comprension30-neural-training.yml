@@ -99,8 +99,8 @@ jobs:
               !report.classLossWeighting?.exponentByTask ||
               // Run 4170 limits causal shared recurrent updates to 0.2 after full-scale interference.
               JSON.stringify(report.classLossWeighting.exponentByTask) !== JSON.stringify({
-                character: 0.35, memory: 0.5, event: 0.2, dialogue: 0.5,
-                reference: 0.2, temporal: 0.2, causal: 0.5, coherence: 0.7
+                character: 0.35, memory: 0.5, event: 0.35, dialogue: 0.5,
+                reference: 0.35, temporal: 0.35, causal: 0.7, coherence: 0.7
               }) ||
               JSON.stringify(report.optimizer?.recurrentGradientScaleByTask) !== JSON.stringify({
                 character: 1, memory: 1, event: 0.05, dialogue: 1,

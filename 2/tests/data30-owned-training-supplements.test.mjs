@@ -32,8 +32,8 @@ test("native DATA-30 admits all fixed owned supplements as train-only records wi
   assert.ok(supplements.duplicateCalibrationDocumentsExcluded <= 4);
   assert.ok(supplements.duplicateHeldOutDocumentsExcluded <= 67);
   assert.ok(supplements.duplicateTextRecordsExcluded >= 0);
-  assert.equal(supplements.calibrationDocuments.length + supplements.excludedCalibrationDocuments, 4);
-  assert.equal(supplements.heldOutDocuments.length + supplements.excludedHeldOutDocuments, 67);
+  assert.equal(supplements.calibrationDocumentCount + supplements.duplicateCalibrationDocumentsExcluded, 4);
+  assert.equal(supplements.heldOutDocumentCount + supplements.duplicateHeldOutDocumentsExcluded, 67);
   assert.equal(supplements.calibrationDocumentCount, supplements.calibrationDocuments.length);
   assert.equal(supplements.heldOutDocumentCount, supplements.heldOutDocuments.length);
 

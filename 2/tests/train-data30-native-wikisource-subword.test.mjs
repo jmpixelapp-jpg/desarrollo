@@ -420,6 +420,7 @@ test("native training defaults retain the measured 48k-sample, 3-epoch multiling
   assert.match(runner, /epochs: 3,\s*maxSamples: 48000/u);
   assert.match(runner, /perDocumentLimit: 20,\s*perLocaleSampleLimit: 800/u);
   assert.match(runner, /perLanguageSampleLimit: 1600/u);
+  assert.match(runner, /DATA30_MOT_MAX_DOCUMENTS_PER_LANGUAGE \\?\\? 512/u);
   assert.match(runner, /checkpointSourceSuffix = motTrain\.length > 0 \? "-mot-v111"/u);
   assert.match(wrapper, /process\.env\.DATA30_ENABLE_MOT_V111_TRAINING === "1"/u);
   assert.match(wrapper, /enableMotV111 \? "-mot-v111" : ""/u);

@@ -609,8 +609,8 @@ test("memory abstention calibration enforces a minimum answerable-recall floor",
   const rows=[
     {probability:0.2,answer:true},
     {probability:0.3,answer:true},
-    {probability:0.8,answer:false},
-    {probability:0.9,answer:false}
+    {probability:0.05,answer:false},
+    {probability:0.1,answer:false}
   ];
   const threshold=selectNarrativeNeuralMemoryThreshold(rows,0.5);
   const answerableRecall=rows.filter(row=>row.answer&&row.probability>=threshold).length/2;

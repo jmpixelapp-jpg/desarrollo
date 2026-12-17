@@ -95,6 +95,19 @@ test("rejects a held-out source work declared in the training manifest", () => {
     /overlaps a declared training source work/u);
 });
 
+test("rejects padded source-work identifiers instead of bypassing held-out overlap checks", () => {
+  const { tokenizer, hydrated, benchmark } = fixture();
+  benchmark.trainingSourceWorkIds[0] = " training-work-a ";
+  assert.throws(() => runData30NarrativeInference({ tokenizer, model: hydrated, benchmark }),
+    /trainingSourceWorkIds\\[0\\].*leading or trailing whitespace/u);
+
+  const second = fixture();
+  second.benchmark.records[0].sourceWorkId = " heldout-work-a ";
+  assert.throws(() => runData30NarrativeInference({
+    tokenizer: second.tokenizer, model: second.hydrated, benchmark: second.benchmark
+  }), /sourceWorkId.*leading or trailing whitespace/u);
+});
+
 test("rejects benchmark provenance from a different model training fingerprint", () => {
   const { tokenizer, hydrated, benchmark } = fixture();
   benchmark.modelTrainingFingerprint = "0".repeat(64);

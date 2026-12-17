@@ -7,7 +7,7 @@ on:
         description: "Fresh retrieval label for the official Tatoeba CC0 export"
         required: true
         type: string
-        default: "2026-12-12"
+        default: "2026-12-16"
   push:
     paths:
       - ".github/workflows/area2-external-corpus-intake.yml"
@@ -36,7 +36,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      DATASET_VERSION: ${{ inputs.dataset_version || '2026-12-12' }}
+      DATASET_VERSION: ${{ inputs.dataset_version || '2026-12-16' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4

@@ -203,7 +203,7 @@ export interface NarrativeNeuralMemoryPairTrainingResult {
   readonly engine:NarrativeNeuralSequenceEngine;
   readonly retrievalHead:Readonly<{weights:readonly number[];bias:number}>;
   readonly report:Readonly<{initialLoss:number;finalLoss:number;supervisedStates:number;bpttTokens:number;gradientClippedSteps:number;meanGradientNorm:number;maximumGradientNorm:number;truncatedSequences:number;queryTokensAvailable:number;queryTokensRetained:number;queryTokenCoverage:number;positiveClassWeight:number;negativeClassWeight:number;
-    pairwiseRankingPairs:number;pairwiseRankingInitialLoss:number;pairwiseRankingFinalLoss:number;pairwiseRankingMargin:number;pairwiseRankingGradientNorm:number}>;
+    pairwiseRankingPairs:number;pairwiseRankingInitialLoss:number;pairwiseRankingFinalLoss:number;pairwiseRankingMargin:number;pairwiseRankingGradientNorm:number;pairwiseRankingEncoderGradientNorm:number;pairwiseRankingAcceptedSteps:number}>;
 }
 export interface NarrativeNeuralSequenceMemoryState {
   readonly modelVersion: string;
@@ -713,8 +713,9 @@ export class NarrativeNeuralSequenceEngine {
     }
     const rankingGroups=[...grouped.values()].filter(group=>group.some(x=>x.target===1)&&group.some(x=>x.target===0));
     const rankingMargin=0.5;
-    const encodeCurrent=(sequence:typeof sequences[number]):number[]=>{
+    const encodeWithStates=(sequence:typeof sequences[number],capture:boolean):{final:number[];states?:number[][]}=>{
       let state=new Array<number>(hiddenSize).fill(0);
+      const states:number[][]=[];
       for(const x of sequence.vectors){
         const next=new Array<number>(hiddenSize);
         for(let h=0;h<hiddenSize;h++){
@@ -724,46 +725,107 @@ export class NarrativeNeuralSequenceEngine {
           next[h]=Math.tanh(z);
         }
         state=next;
+        if(capture)states.push(state);
       }
-      return state;
+      return capture?{final:state,states}:{final:state};
     };
-    const rankingPairs=rankingGroups.flatMap(group=>{
-      const positives=group.filter(x=>x.target===1),negatives=group.filter(x=>x.target===0);
-      return positives.flatMap(positive=>negatives.map(negative=>({positive:encodeCurrent(positive),negative:encodeCurrent(negative)})));
-    });
+    const backpropFinalState=(sequence:typeof sequences[number],finalGradient:readonly number[])=>{
+      const encoded=encodeWithStates(sequence,true),states=encoded.states!;
+      const gradInput=Array.from({length:hiddenSize},()=>new Array<number>(tokenSize).fill(0));
+      const gradRecurrent=Array.from({length:hiddenSize},()=>new Array<number>(hiddenSize).fill(0));
+      const gradBias=new Array<number>(hiddenSize).fill(0);
+      let hiddenDelta=Array.from(finalGradient);
+      for(let t=states.length-1;t>=0;t--){
+        const state=states[t]!,prior=t===0?new Array<number>(hiddenSize).fill(0):states[t-1]!,x=sequence.vectors[t]!;
+        const delta=hiddenDelta.map((value,h)=>value*(1-state[h]!*state[h]!));
+        for(let h=0;h<hiddenSize;h++){
+          gradBias[h]=gradBias[h]!+delta[h]!;
+          for(let i=0;i<tokenSize;i++)gradInput[h]![i]=gradInput[h]![i]!+delta[h]!*x[i]!;
+          for(let j=0;j<hiddenSize;j++)gradRecurrent[h]![j]=gradRecurrent[h]![j]!+delta[h]!*prior[j]!;
+        }
+        const priorDelta=new Array<number>(hiddenSize).fill(0);
+        for(let j=0;j<hiddenSize;j++)for(let h=0;h<hiddenSize;h++)
+          priorDelta[j]=priorDelta[j]!+recurrentWeights[h]![j]!*delta[h]!;
+        hiddenDelta=priorDelta;
+      }
+      return {input:gradInput,recurrent:gradRecurrent,bias:gradBias};
+    };
     const rankingLoss=():number=>rankingPairs.length?rankingPairs.reduce((sum,pair)=>{
-      const positiveScore=retrievalWeights.reduce((value,weight,index)=>value+weight*pair.positive[index]!,0);
-      const negativeScore=retrievalWeights.reduce((value,weight,index)=>value+weight*pair.negative[index]!,0);
+      const positiveState=encodeWithStates(pair.positive,false).final;
+      const negativeState=encodeWithStates(pair.negative,false).final;
+      const positiveScore=retrievalWeights.reduce((value,weight,index)=>value+weight*positiveState[index]!,0);
+      const negativeScore=retrievalWeights.reduce((value,weight,index)=>value+weight*negativeState[index]!,0);
       const value=rankingMargin-(positiveScore-negativeScore);
       return sum+Math.max(0,value)+Math.log1p(Math.exp(-Math.abs(value)));
     },0)/rankingPairs.length:0;
     const pairwiseRankingInitialLoss=rankingLoss();
-    let pairwiseRankingGradientNorm=0;
+    let pairwiseRankingGradientNorm=0,pairwiseRankingEncoderGradientNorm=0,pairwiseRankingAcceptedSteps=0;
     for(let epoch=0;epoch<epochs&&rankingPairs.length>0;epoch++){
-      const gradient=new Array<number>(hiddenSize).fill(0);
+      const gradRetrieval=new Array<number>(hiddenSize).fill(0);
+      const gradInput=Array.from({length:hiddenSize},()=>new Array<number>(tokenSize).fill(0));
+      const gradRecurrent=Array.from({length:hiddenSize},()=>new Array<number>(hiddenSize).fill(0));
+      const gradBias=new Array<number>(hiddenSize).fill(0);
       for(const pair of rankingPairs){
-        const positiveScore=retrievalWeights.reduce((value,weight,index)=>value+weight*pair.positive[index]!,0);
-        const negativeScore=retrievalWeights.reduce((value,weight,index)=>value+weight*pair.negative[index]!,0);
+        const positiveEncoded=encodeWithStates(pair.positive,true),negativeEncoded=encodeWithStates(pair.negative,true);
+        const positiveState=positiveEncoded.final,negativeState=negativeEncoded.final;
+        const positiveScore=retrievalWeights.reduce((value,weight,index)=>value+weight*positiveState[index]!,0);
+        const negativeScore=retrievalWeights.reduce((value,weight,index)=>value+weight*negativeState[index]!,0);
         const error=rankingMargin-(positiveScore-negativeScore);
+        const pairWeight=1/rankingPairs.length;
         const probability=1/(1+Math.exp(-Math.max(-40,Math.min(40,error))));
-        for(let index=0;index<hiddenSize;index++)gradient[index]=gradient[index]!-probability*(pair.positive[index]!-pair.negative[index]!)/rankingPairs.length;
+        const scoreGradient=probability*pairWeight;
+        const positiveStateGradient=retrievalWeights.map(weight=>-scoreGradient*weight);
+        const negativeStateGradient=retrievalWeights.map(weight=>scoreGradient*weight);
+        for(let index=0;index<hiddenSize;index++)
+          gradRetrieval[index]=gradRetrieval[index]!-scoreGradient*(positiveState[index]!-negativeState[index]!);
+        const positiveGradient=backpropFinalState(pair.positive,positiveStateGradient);
+        const negativeGradient=backpropFinalState(pair.negative,negativeStateGradient);
+        for(let h=0;h<hiddenSize;h++){
+          gradBias[h]=gradBias[h]!+positiveGradient.bias[h]!+negativeGradient.bias[h]!;
+          for(let i=0;i<tokenSize;i++)
+            gradInput[h]![i]=gradInput[h]![i]!+positiveGradient.input[h]![i]!+negativeGradient.input[h]![i]!;
+          for(let j=0;j<hiddenSize;j++)
+            gradRecurrent[h]![j]=gradRecurrent[h]![j]!+positiveGradient.recurrent[h]![j]!+negativeGradient.recurrent[h]![j]!;
+        }
       }
-      const norm=Math.sqrt(gradient.reduce((sum,value)=>sum+value*value,0));
-      pairwiseRankingGradientNorm=Math.max(pairwiseRankingGradientNorm,norm);
-      if(norm<=1e-14)continue;
-      // Normalize the query-local ranking direction, then backtrack until the
-      // measured training ranking objective decreases. This avoids a no-op
-      // when recurrent-state gradients are small in magnitude.
-      const original=[...retrievalWeights];
-      const before=rankingLoss();
-      let step=retrievalLearningRate*10;
-      for(let attempt=0;attempt<10;attempt++){
-        for(let index=0;index<retrievalWeights.length;index++)
-          retrievalWeights[index]=original[index]!-step*gradient[index]!/norm;
-        if(rankingLoss()<before-1e-12)break;
-        for(let index=0;index<retrievalWeights.length;index++)retrievalWeights[index]=original[index]!;
+      const retrievalNorm=Math.sqrt(gradRetrieval.reduce((sum,value)=>sum+value*value,0));
+      let encoderNormSquared=gradBias.reduce((sum,value)=>sum+value*value,0);
+      for(const row of gradInput)for(const value of row)encoderNormSquared+=value*value;
+      for(const row of gradRecurrent)for(const value of row)encoderNormSquared+=value*value;
+      const encoderNorm=Math.sqrt(encoderNormSquared);
+      pairwiseRankingGradientNorm=Math.max(pairwiseRankingGradientNorm,retrievalNorm);
+      pairwiseRankingEncoderGradientNorm=Math.max(pairwiseRankingEncoderGradientNorm,encoderNorm);
+      if(retrievalNorm<=1e-14&&encoderNorm<=1e-14)continue;
+      // Pairwise ranking now backpropagates through both candidate sequences.
+      // The prior implementation froze the encoder, so near-identical recurrent
+      // states produced a ~0 head gradient and a nominal but ineffective ranking pass.
+      const originalRetrieval=[...retrievalWeights],originalInput=inputWeights.map(row=>[...row]);
+      const originalRecurrent=recurrentWeights.map(row=>[...row]),originalBias=[...recurrentBias];
+      const beforeRanking=rankingLoss(),beforeBce=lossOnCurrent();
+      let step=10;
+      let accepted=false;
+      for(let attempt=0;attempt<12;attempt++){
+        for(let index=0;index<hiddenSize;index++)
+          retrievalWeights[index]=originalRetrieval[index]!-retrievalLearningRate*step*(retrievalNorm>0?gradRetrieval[index]!/retrievalNorm:0);
+        for(let h=0;h<hiddenSize;h++){
+          recurrentBias[h]=originalBias[h]!-encoderLearningRate*step*(encoderNorm>0?gradBias[h]!/encoderNorm:0);
+          for(let i=0;i<tokenSize;i++)
+            inputWeights[h]![i]=originalInput[h]![i]!-encoderLearningRate*step*(encoderNorm>0?gradInput[h]![i]!/encoderNorm:0);
+          for(let j=0;j<hiddenSize;j++)
+            recurrentWeights[h]![j]=originalRecurrent[h]![j]!-encoderLearningRate*step*(encoderNorm>0?gradRecurrent[h]![j]!/encoderNorm:0);
+        }
+        if(rankingLoss()<beforeRanking-1e-12&&lossOnCurrent()<=beforeBce+1e-10){
+          accepted=true;pairwiseRankingAcceptedSteps++;break;
+        }
+        for(let index=0;index<hiddenSize;index++)retrievalWeights[index]=originalRetrieval[index]!;
+        for(let h=0;h<hiddenSize;h++){
+          recurrentBias[h]=originalBias[h]!;
+          for(let i=0;i<tokenSize;i++)inputWeights[h]![i]=originalInput[h]![i]!;
+          for(let j=0;j<hiddenSize;j++)recurrentWeights[h]![j]=originalRecurrent[h]![j]!;
+        }
         step*=0.5;
       }
+      if(!accepted)continue;
     }
     const pairwiseRankingFinalLoss=rankingLoss();
     const updated=new NarrativeNeuralSequenceEngine({...artifact,inputWeights,recurrentWeights,recurrentBias,headCompatibility:"requires-retraining"});
@@ -775,7 +837,7 @@ export class NarrativeNeuralSequenceEngine {
         queryTokenCoverage:(()=>{const available=sequences.reduce((sum,sequence)=>sum+sequence.queryTokensAvailable,0);
           return available?sequences.reduce((sum,sequence)=>sum+sequence.queryTokensRetained,0)/available:1;})(),
         positiveClassWeight,negativeClassWeight,pairwiseRankingPairs:rankingPairs.length,
-        pairwiseRankingInitialLoss,pairwiseRankingFinalLoss,pairwiseRankingMargin:rankingMargin,pairwiseRankingGradientNorm,
+        pairwiseRankingInitialLoss,pairwiseRankingFinalLoss,pairwiseRankingMargin:rankingMargin,pairwiseRankingGradientNorm,\n        pairwiseRankingEncoderGradientNorm,pairwiseRankingAcceptedSteps,
         encoderLearningRate,retrievalLearningRate})});
   }
 

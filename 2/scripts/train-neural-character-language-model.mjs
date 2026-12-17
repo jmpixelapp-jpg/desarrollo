@@ -372,7 +372,7 @@ const supplementDuplicatesExcluded = supplementInventory.reduce((sum, item) =>
   sum + item.duplicateTextRecordsExcluded, 0);
 if (supplementInventoryDocuments !== 1136 ||
     supplementTrainingDocuments.length + supplementCalibrationDocuments.length +
-      supplementHeldOutDocuments.length + supplementDuplicatesExcluded !== supplementInventoryDocuments ||
+      supplementHeldOutUnicodeIntegrity.examinedDocuments + supplementDuplicatesExcluded !== supplementInventoryDocuments ||
     supplementTrainingDocuments.length <= 0) {
   throw new Error("El inventario de suplementos originales DATA-30 no concilia con sus particiones/duplicados.");
 }
@@ -2017,6 +2017,7 @@ const report = {
   projectSupplementTrainingDocuments: supplementTrainingDocuments.length,
   projectSupplementCalibrationDocuments: supplementCalibrationDocuments.length,
   projectSupplementHeldOutDocuments: supplementHeldOutDocuments.length,
+  projectSupplementHeldOutDocumentsBeforeUnicodeQuarantine: supplementHeldOutUnicodeIntegrity.examinedDocuments,
   projectSupplementDuplicateTextsExcluded: supplementDuplicatesExcluded,
   projectSupplementInventory: supplementInventory,
   projectSupplementTrainingSamplesByDataset: Object.fromEntries(

@@ -40,3 +40,23 @@ test("validates confidence and canonical narrative indices",()=>{
  assert.throws(()=>new NarrativeCharacterKnowledgeLedger([rec({confidence:1.1})]),/confianza/u);
  assert.throws(()=>new NarrativeCharacterKnowledgeLedger([rec({acquiredAtSequenceIndex:-1})]),/índice narrativo/u);
 });
+
+test("projects the latest knowledge state without deleting earlier history",()=>{
+ const l=new NarrativeCharacterKnowledgeLedger([
+  rec({id:"initial",stance:"believes",acquiredAtSequenceIndex:1,evidenceSequenceIndex:1}),
+  rec({id:"revision",stance:"rejects",acquiredAtSequenceIndex:4,evidenceSequenceIndex:3,evidenceId:"span-4",channel:"read"}),
+  rec({id:"other",propositionId:"window-open",proposition:"La ventana está abierta.",acquiredAtSequenceIndex:2,evidenceSequenceIndex:2,evidenceId:"span-2",channel:"witnessed"})
+ ]);
+ assert.deepEqual(l.stateAt("story","mara",1).map(x=>x.id),["initial"]);
+ assert.deepEqual(l.stateAt("story","mara",3).map(x=>x.id),["initial","other"]);
+ assert.deepEqual(l.stateAt("story","mara",4).map(x=>x.id),["other","revision"]);
+ assert.equal(l.knowledgeAt("story","mara",4).length,3);
+});
+test("retains simultaneous competing attributions in a state projection",()=>{
+ const l=new NarrativeCharacterKnowledgeLedger([
+  rec({id:"knows",stance:"knows",acquiredAtSequenceIndex:3,evidenceSequenceIndex:2}),
+  rec({id:"rejects",stance:"rejects",acquiredAtSequenceIndex:3,evidenceSequenceIndex:3,evidenceId:"span-3",channel:"read"})
+ ]);
+ assert.deepEqual(l.stateAt("story","mara",3).map(x=>x.id),["knows","rejects"]);
+ assert.equal(l.conflictsAt("story",3).length,1);
+});

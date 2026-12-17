@@ -203,23 +203,23 @@ const contextSamplingExperimentEligible=continuityExamplesWithPrior>0;
 // Run 4210 isolates a minimal event encoder update (0.05): run 4209 set its
 // recurrent scale to zero, freezing the shared encoder for that task. Keep every
 // other parameter, seed, split and evidence window fixed; acceptance decides.
-// Run 4633 confirms the two context samplers differ on 296 of 3,552 prior-context
-// examples (4,576 token positions). Compare both on calibration under the same
-// seed, architecture, optimizer, class weights and split. The registered 1.5B
-// operation budget accommodates both two-epoch candidates at the 79-token window;
-// only the calibration-selected candidate is evaluated on the untouched test set.
+// Run 4636 showed that the paired context-sampler ablation changed inputs but
+// produced indistinguishable calibration scores and nearly identical training
+// loss. Hold the better-established recent-tail baseline fixed and spend the
+// same 1.5B operation budget on four epochs instead of two profiles x two epochs.
+// Compare only on calibration; the untouched test remains reserved for one
+// post-selection evaluation.
 const classLossWeightExponentByTask=Object.freeze({
   character:0.35,memory:0.5,event:0.35,dialogue:0.5,
   reference:0.35,temporal:0.35,causal:0.7,coherence:0.7
 });
-// Run 4633 showed that recent-tail-v1 and global-plus-recent-v2 produce
-// different recurrent inputs for 296 prior-context examples. This paired
-// ablation compares both samplers while holding all other model settings fixed.
+// Run 4636 found no measurable calibration benefit from changing the context
+// sampler. Use a single-profile control so the compute budget can fund four
+// training epochs with the same seed, architecture, optimizer and DATA-77 split.
 const candidateContextSamplingProfiles=[
-  {name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"},
-  {name:"global-plus-recent-v2",priorContextSamplingStrategy:"global-plus-recent-v2"}
+  {name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"}
 ];
-const candidateEpochs=candidateContextSamplingProfiles.map(()=>2);
+const candidateEpochs=candidateContextSamplingProfiles.map(()=>4);
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   trainingExamples:trainingForModel.length,
@@ -612,7 +612,7 @@ const report={
   continuityUnit:"ordered-paragraph-or-dialogue-turn-within-one-original-document",
   memoryRetrieval:memoryTrainingReport,
   contextSamplingAblationProtocol:{
-    mode:"two-profile-ablation",
+    mode:candidateContextSamplingProfiles.length===2?"two-profile-ablation":"single-profile-control",
     status:contextSamplingAblationStatus,
     effectiveInputDifferencesObserved:contextSamplingHasEffectiveDifferences,
     inputComparisonByCandidate:contextSamplingInputComparisonByCandidate,

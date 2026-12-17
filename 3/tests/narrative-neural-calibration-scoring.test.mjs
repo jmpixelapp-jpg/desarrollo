@@ -132,6 +132,40 @@ test("selects by the number of calibration language-variant cells that satisfy t
   assert.ok(compareNarrativeNeuralCalibrationScores(stronger, weaker) > 0);
 });
 
+test("recomputes variant balanced accuracy from both class recalls like the acceptance gate", () => {
+  const sample = metrics(Array(8).fill(0.7));
+  sample.byTaskLanguageVariant = {
+    "causal/pt/pt": {
+      examples: 20,
+      accuracy: 0.5,
+      balancedAccuracy: 1,
+      byLabel: {
+        "signal-present": { support: 10, precision: 0.9, recall: 0.8 },
+        "signal-absent": { support: 10, precision: 0.2, recall: 0.2 }
+      }
+    }
+  };
+  const score = scoreNarrativeNeuralCalibration(sample);
+  assert.equal(score.languageVariantCellsEvaluated, 1);
+  assert.equal(score.languageVariantAcceptancePassCount, 0);
+});
+
+test("rejects malformed task/language/variant calibration cell keys", () => {
+  const sample = metrics(Array(8).fill(0.7));
+  sample.byTaskLanguageVariant = {
+    "causal/pt/pt/extra": {
+      examples: 20,
+      accuracy: 0.75,
+      balancedAccuracy: 0.75,
+      byLabel: {
+        "signal-present": { support: 10, precision: 0.8, recall: 0.8 },
+        "signal-absent": { support: 10, precision: 0.7, recall: 0.7 }
+      }
+    }
+  };
+  assert.throws(() => scoreNarrativeNeuralCalibration(sample), /causal\/pt\/pt\/extra/u);
+});
+
 test("excludes one-class language-variant calibration cells from discrimination scoring", () => {
   const sample = metrics(Array(8).fill(0.7));
   sample.byTaskLanguageVariant = {

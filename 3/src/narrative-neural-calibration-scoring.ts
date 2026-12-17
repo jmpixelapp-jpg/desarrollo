@@ -29,6 +29,8 @@ export interface NarrativeNeuralCalibrationMetrics {
 }
 export interface NarrativeNeuralCalibrationScore {
   readonly languageVariantAcceptancePassCount: number;
+  /** Sum of the minority-class support in accepted calibration cells. */
+  readonly languageVariantAcceptanceSupport: number;
   readonly languageVariantCellsEvaluated: number;
   readonly taskAcceptancePassCount: number;
   readonly minimumTaskPositivePrecisionLiftRatio: number;
@@ -50,8 +52,9 @@ export interface NarrativeNeuralCalibrationScore {
 
 /**
  * Select checkpoints for narrative evidence recovery, not raw accuracy.
- * First maximize calibration cells that satisfy the exact task/language/variant
- * acceptance criteria, then aggregate task acceptance and precision lift.
+ * First maximize the minority-class support inside accepted calibration cells,
+ * then the accepted-cell count. This prevents tiny one-example cells from
+ * dominating checkpoint selection; task acceptance and precision lift follow.
  * This aligns checkpoint selection with the independent gate without using test.
  */
 export function scoreNarrativeNeuralCalibration(
@@ -68,6 +71,7 @@ export function scoreNarrativeNeuralCalibration(
   const taskPositiveF2 = {} as Record<NarrativeNeuralTask, number>;
   const taskPositiveRecall = {} as Record<NarrativeNeuralTask, number>;
   let languageVariantAcceptancePassCount = 0;
+  let languageVariantAcceptanceSupport = 0;
   let languageVariantCellsEvaluated = 0;
   let taskAcceptancePassCount = 0;
   let accuracySum = 0;
@@ -166,12 +170,14 @@ export function scoreNarrativeNeuralCalibration(
       if (positiveTruePositive > 0 && positivePrecision + 1e-12 >= 1.5 * prevalence &&
           gateBalancedAccuracy > 0.5) {
         languageVariantAcceptancePassCount += 1;
+        languageVariantAcceptanceSupport += Math.min(positiveSupport, negativeSupport);
       }
     }
   }
   const taskCount = NARRATIVE_NEURAL_SEQUENCE_TASKS.length;
   return Object.freeze({
     languageVariantAcceptancePassCount,
+    languageVariantAcceptanceSupport,
     languageVariantCellsEvaluated,
     taskAcceptancePassCount,
     // The gate evaluates task/language/variant cells independently. Use the
@@ -202,7 +208,7 @@ export function compareNarrativeNeuralCalibrationScores(
   left: NarrativeNeuralCalibrationScore,
   right: NarrativeNeuralCalibrationScore
 ): number {
-  for (const key of ["languageVariantAcceptancePassCount", "taskAcceptancePassCount", "minimumTaskPositivePrecisionLiftRatio", "macroTaskPositivePrecisionLiftRatio", "macroTaskPositivePrecision", "macroTaskBalancedAccuracy", "macroTaskPositiveF2", "macroTaskPositiveRecall", "macroTaskBalancedF1", "macroTaskF1", "macroTaskAccuracy", "microAccuracy"] as const) {
+  for (const key of ["languageVariantAcceptanceSupport", "languageVariantAcceptancePassCount", "taskAcceptancePassCount", "minimumTaskPositivePrecisionLiftRatio", "macroTaskPositivePrecisionLiftRatio", "macroTaskPositivePrecision", "macroTaskBalancedAccuracy", "macroTaskPositiveF2", "macroTaskPositiveRecall", "macroTaskBalancedF1", "macroTaskF1", "macroTaskAccuracy", "microAccuracy"] as const) {
     if (left[key] !== right[key]) return left[key] > right[key] ? 1 : -1;
   }
   return 0;

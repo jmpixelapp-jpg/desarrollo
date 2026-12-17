@@ -339,25 +339,23 @@ jobs:
                 (metric.answerableRecall !== null && !Number.isFinite(metric.answerableRecall)) ||
                 (metric.noAnswerRecall !== null && !Number.isFinite(metric.noAnswerRecall))) ||
               report.contextSamplingAblationProtocol?.candidates?.length !== 2) {
-            throw new Error("DATA-77-only training report failed gate: "+JSON.stringify({
-  schemaVersion:report.schemaVersion,documentsRead:report.documentsRead,
-  trainingExamples:report.trainingExamples,calibrationExamples:report.calibrationExamples,evaluationExamples:report.evaluationExamples,
-  evaluationStatus:report.evaluationStatus,
-  selectedHyperparameters:report.selectedHyperparameters,classLossWeighting:report.classLossWeighting,
-  optimizer:report.optimizer,trainingComputeBudget:report.trainingComputeBudget,
-  contextSamplingAblationProtocol:report.contextSamplingAblationProtocol,
-  memoryRetrievalStatus:report.memoryRetrieval?.status,
-  memoryRetrievalTrainingConfig:report.memoryRetrieval?.trainingConfig,
-  memoryRetrievalTrainingSampling:report.memoryRetrieval?.trainingSampling,
-  memoryRetrievalEncoderUpdate:report.memoryRetrieval?.encoderUpdate,
-  memoryRetrievalComputeBudget:report.memoryAdapterComputeBudget,
-  memoryAdapterIsolation:report.memoryAdapterIsolation,
-  memoryPairClassBalance:report.memoryPairClassBalance,
-  memoryRetrievalTest:report.memoryRetrieval?.test,
-  memoryRetrievalTestLanguageVariantCoverage:report.memoryRetrieval?.testLanguageVariantCoverage,
-  memoryRetrievalCandidateCount:report.memoryRetrieval?.positiveClassWeightCandidateDiagnostics?.length,
-  memoryRetrievalCrossWorkDistractorsBySplit:report.memoryRetrieval?.crossWorkDistractorsBySplit
-}));
+          throw new Error("DATA-77-only training report failed gate: "+JSON.stringify({
+            schemaVersion:report.schemaVersion,documentsRead:report.documentsRead,trainingExamples:report.trainingExamples,
+            calibrationExamples:report.calibrationExamples,evaluationExamples:report.evaluationExamples,
+            selectedHyperparameters:report.selectedHyperparameters,classLossWeighting:report.classLossWeighting,
+            optimizer:report.optimizer,trainingComputeBudget:report.trainingComputeBudget,
+            contextSamplingAblationProtocol:report.contextSamplingAblationProtocol,
+            memoryRetrievalStatus:report.memoryRetrieval?.status,
+            memoryRetrievalTrainingConfig:report.memoryRetrieval?.trainingConfig,
+            memoryRetrievalTrainingSampling:report.memoryRetrieval?.trainingSampling,
+            memoryRetrievalEncoderUpdate:report.memoryRetrieval?.encoderUpdate,
+            memoryRetrievalComputeBudget:report.memoryAdapterComputeBudget,
+            memoryAdapterIsolation:report.memoryAdapterIsolation,memoryPairClassBalance:report.memoryPairClassBalance,
+            memoryRetrievalTest:report.memoryRetrieval?.test,
+            memoryRetrievalTestLanguageVariantCoverage:report.memoryRetrieval?.testLanguageVariantCoverage,
+            memoryRetrievalCandidateCount:report.memoryRetrieval?.positiveClassWeightCandidateDiagnostics?.length,
+            memoryRetrievalCrossWorkDistractorsBySplit:report.memoryRetrieval?.crossWorkDistractorsBySplit
+          }));
           }
           console.log("## COMPRENSIÓN-30 — entrenamiento propio DATA-77");
           console.log("");

@@ -16,7 +16,7 @@ function fixture() {
     text: (baseText + " ").repeat(20)
   }));
   const tokenizer = trainMultilingualSubwordTokenizer(training, {
-    maxVocabulary: 256, maxMergeOperations: 8, minPairFrequency: 2
+    maxVocabulary: 300, maxMergeOperations: 8, minPairFrequency: 2
   });
   const model = trainNeuralSubwordTransformer(tokenizer, training, {
     embeddingSize: 4, hiddenSize: 8, contextLength: 128, epochs: 1,

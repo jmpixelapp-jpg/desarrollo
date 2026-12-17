@@ -30,7 +30,7 @@ El ajuste del vocabulario BPE utiliza ahora `selectBalancedTokenizerDocuments` c
 
 La puerta anterior exige que el corpus completo de entrenamiento ya contenga todos los 30 idiomas y los 97 tags. Después de seleccionar, el runner vuelve a exigir cobertura exacta 30/97 y verifica que el vocabulario observó los 30 idiomas y los 97 tags. El límite se aplica exclusivamente al ajuste del tokenizador: MLP y Transformer continúan recibiendo el feed completo de entrenamiento.
 
-Se añadió una prueba sintética determinista con 30 idiomas y 97 variantes que exige 48 documentos por idioma, presencia de todas las variantes y contribución de las familias original del proyecto y externa licenciada en cada variante. También se añadió una comprobación del cableado del runner para asegurar que el subset solo se usa para entrenar el tokenizador, nunca para sustituir las filas del optimizador.
+Se añadió una prueba sintética determinista con 30 idiomas y 97 variantes que exige 48 documentos por idioma, presencia de todas las variantes y contribución de las familias original del proyecto y externa licenciada en cada variante. El recibo del runner expone los conteos efectivos por idioma, tag regional y familia de procedencia, además del detalle por locale. También se añadió una comprobación del cableado del runner para asegurar que el subset solo se usa para entrenar el tokenizador, nunca para sustituir las filas del optimizador.
 
 ## Impacto operativo
 

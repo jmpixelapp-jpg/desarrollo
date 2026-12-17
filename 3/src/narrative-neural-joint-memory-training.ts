@@ -183,7 +183,7 @@ function trainQuerywiseMemoryHead(
         const delta=deltas[candidateIndex]!*groupWeight;
         biasGradient+=delta;
         for(let dimension=0;dimension<hiddenSize;dimension++)
-          gradient[dimension]=gradient[dimension]!+delta*group.candidates[candidateIndex]!.features[dimension]!;
+          gradient[dimension]=(gradient[dimension]??0)+delta*group.candidates[candidateIndex]!.features[dimension]!;
       }
       const norm=Math.sqrt(gradient.reduce((sum,value)=>sum+value*value,biasGradient*biasGradient));
       invariant(Number.isFinite(norm),"Gradiente de ranking por consulta no finito.");
@@ -452,14 +452,14 @@ export function trainNarrativeNeuralJointMemory(
   });
   const encoder=trained.engine;
   let finalStateIndex=0;
-  const trainingGroups=training.map(record=>{
-    const candidates=record.fragments.map(fragment=>{
+  const trainingGroups=training.map((record:NarrativeNeuralJointMemoryRecord)=>{
+    const candidates=record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>{
       const features=trained.finalStates[finalStateIndex++];
       invariant(Array.isArray(features)&&features.length===hiddenSize&&features.every(Number.isFinite),
         "Falta una representación neuronal final para un candidato de entrenamiento.");
       return Object.freeze({features,answer:fragment.answer});
     });
-    const answerable=candidates.some(candidate=>candidate.answer);
+    const answerable=candidates.some((candidate:QuerywiseMemoryCandidate)=>candidate.answer);
     return Object.freeze({answerable,candidates:Object.freeze(candidates)});
   });
   invariant(finalStateIndex===trained.finalStates.length,

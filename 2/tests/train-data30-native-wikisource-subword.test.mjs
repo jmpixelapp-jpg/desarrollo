@@ -662,6 +662,14 @@ test("native multisource wrapper is valid JavaScript syntax", () => {
   assert.equal(checked.status, 0, checked.stderr || checked.stdout || "native wrapper syntax check failed");
 });
 
+test("native wrapper validates the experiment profile before any public corpus acquisition", () => {
+  const profilePosition = wrapper.indexOf("const nativeTrainingConfig = resolveData30NativeTrainingConfig(process.env)");
+  const acquisitionPosition = wrapper.indexOf("runWikisourcePinnedPublicSeed({");
+  assert.ok(profilePosition >= 0);
+  assert.ok(acquisitionPosition >= 0);
+  assert.ok(profilePosition < acquisitionPosition);
+});
+
 test("native wrapper routes stable private artifact storage into the actual trainer", () => {
   assert.match(wrapper, /DATA30_NATIVE_ARTIFACT_DIRECTORY \|\|\s*join\(privateRoot, "neural-artifacts", artifactKey\)/u);
   assert.match(wrapper, /const artifactKey = "native-multisource-"/u);

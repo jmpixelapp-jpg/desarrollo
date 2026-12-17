@@ -116,7 +116,7 @@ test("CLI rejects a well-formed but non-catalogued regional tag before writing t
   try {
     const invalid = record();
     invalid.variantTag = "es-XX";
-    await writeFile(inputPath, JSON.stringify(invalid) + "\\n", { mode: 0o600 });
+    await writeFile(inputPath, JSON.stringify(invalid) + "\n", { mode: 0o600 });
     const run = spawnSync(process.execPath, [
       scriptPath, "--input", inputPath, "--output", outputPath, "--report", reportPath
     ], { cwd: dirname(dirname(scriptPath)), encoding: "utf8" });

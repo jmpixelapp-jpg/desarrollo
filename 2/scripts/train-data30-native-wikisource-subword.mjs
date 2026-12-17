@@ -652,6 +652,12 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
       indicCorpV2: indicCorpAcquisitionReceipt
     },
     models: {
+      subwordMlp: {
+        architecture: mlp.architecture,
+        test: mlpHeldOut,
+        testByLanguage: mlpByLanguage,
+        testByVariant: mlpByVariant
+      },
       subwordTransformer: {
         architecture: transformer.architecture,
         test: transformerHeldOut,

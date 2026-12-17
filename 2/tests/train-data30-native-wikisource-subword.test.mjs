@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { compareData30NativeHeldOutGroups, createData30NativeEvaluationIdentity, assertData30NativeOptimizerCoverage, assertData30NativeOptimizerReceiptIntegrity, assertData30NativeTrainingInputCoverage, assertData30NativeEvaluationCoverage, prepareOptionalData30IndicCorpFeed, createData30SourceAcquisitionReceipt } from "../scripts/train-data30-native-wikisource-subword.mjs";
-import { trainMultilingualSubwordTokenizer } from "../scripts/multilingual-subword-tokenizer.mjs";
+import { selectBalancedTokenizerDocuments, trainMultilingualSubwordTokenizer } from "../scripts/multilingual-subword-tokenizer.mjs";
 import { trainNeuralSubwordLanguageModel, trainNeuralSubwordTransformer } from "../scripts/neural-subword-language-model.mjs";
 
 const runner = await readFile(new URL("../scripts/train-data30-native-wikisource-subword.mjs", import.meta.url), "utf8");
@@ -154,6 +154,77 @@ test("held-out comparison reports locale winners and rejects mismatched evaluati
   assert.throws(() => compareData30NativeHeldOutGroups(mlp,
     { ...transformer, zh: { samples: 19, crossEntropy: 1.9 } }, 2, "idioma"),
   /métricas held-out incompatibles/iu);
+});
+
+test("balanced tokenizer intake preserves all 30 languages and 97 variants within equal language budgets", () => {
+  const targets = [];
+  const languages = Array.from({ length: 30 }, (_, index) => "l" + String(index).padStart(2, "0"));
+  for (let index = 0; index < languages.length; index += 1) {
+    const count = index < 7 ? 4 : 3;
+    for (let variantIndex = 0; variantIndex < count; variantIndex += 1) {
+      targets.push({
+        language: languages[index],
+        variant: languages[index] + (variantIndex === 0 ? "" : "-V" + variantIndex)
+      });
+    }
+  }
+  assert.equal(targets.length, 97);
+
+  const documents = [];
+  for (const target of targets) {
+    for (let index = 0; index < 60; index += 1) {
+      documents.push({
+        language: target.language,
+        variant: target.variant,
+        split: "train",
+        documentId: target.variant + "-" + index,
+        sourceId: index % 2 === 0 ? "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS" : "tatoeba-cc0",
+        text: target.variant + " sample " + index
+      });
+    }
+  }
+
+  const selected = selectBalancedTokenizerDocuments(documents, { maxPerLanguage: 48 });
+  const repeated = selectBalancedTokenizerDocuments(documents, { maxPerLanguage: 48 });
+  assert.deepEqual(selected, repeated, "tokenizer selection must be deterministic");
+  assert.equal(selected.length, 30 * 48);
+
+  const byLanguage = new Map();
+  const byLocale = new Map();
+  const byLocaleFamily = new Map();
+  for (const row of selected) {
+    byLanguage.set(row.language, (byLanguage.get(row.language) ?? 0) + 1);
+    byLocale.set(row.language + "/" + row.variant,
+      (byLocale.get(row.language + "/" + row.variant) ?? 0) + 1);
+    const family = row.sourceId === "tatoeba-cc0" ? "licensed-external" : "project-original";
+    const key = row.language + "/" + row.variant + "|" + family;
+    byLocaleFamily.set(key, (byLocaleFamily.get(key) ?? 0) + 1);
+  }
+
+  assert.deepEqual([...byLanguage.keys()].sort(), languages);
+  assert.ok([...byLanguage.values()].every(count => count === 48));
+  assert.deepEqual([...byLocale.keys()].sort(), targets.map(row => row.language + "/" + row.variant).sort());
+  assert.equal(byLocale.size, 97);
+  for (const target of targets) {
+    const locale = target.language + "/" + target.variant;
+    assert.ok(byLocale.get(locale) > 0, "missing tokenizer variant " + locale);
+    assert.ok(byLocaleFamily.get(locale + "|licensed-external") > 0,
+      "licensed external family was excluded for " + locale);
+    assert.ok(byLocaleFamily.get(locale + "|project-original") > 0,
+      "project-original family was excluded for " + locale);
+  }
+});
+
+test("native runner fits its BPE vocabulary on the balanced 30/97 subset, not on full optimizer rows", () => {
+  const selection = runner.indexOf("const tokenizerTrainingDocuments = selectBalancedTokenizerDocuments(train,");
+  const tokenizerFit = runner.indexOf("trainMultilingualSubwordTokenizer(tokenizerTrainingDocuments,");
+  const optimizer = runner.indexOf("trainNeuralSubwordLanguageModel(tokenizer, train,");
+  const receipt = runner.indexOf("tokenizerTraining: {");
+  assert.ok(selection >= 0 && tokenizerFit > selection && optimizer > tokenizerFit);
+  assert.match(runner, /maxTokenizerDocumentsPerLanguage = 48/u);
+  assert.ok(receipt > optimizer);
+  assert.match(runner, /tokenizerTrainingCoverage,/u);
+  assert.match(runner, /tokenizer\.training\.observedVariants\.length === targets\.targets\.length/u);
 });
 
 test("native runner encodes each DATA-30 partition once and shares the tokenizer-identity-bound cache", () => {

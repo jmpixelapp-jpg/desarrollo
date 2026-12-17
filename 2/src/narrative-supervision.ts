@@ -487,7 +487,7 @@ export function evaluateNarrativeSupervisionPredictions(
   if (records.some(record => record.split !== "test")) {
     throw new TypeError("La evaluación narrativa independiente solo admite registros de partición test.");
   }
-  const predictionRows = requireArray(predictionValues, "predictions", 100_000);
+  const predictionRows = requireArray(predictionValues, "predictions", 100_000, 0);
   const expected = new Map<string, {
     record: NarrativeSupervisionRecord;
     question: NarrativeSupervisionQuestion;

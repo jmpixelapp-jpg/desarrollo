@@ -226,6 +226,9 @@ export function validateMultilingualGoldAdjudication(
           annotation.task !== value.task) errors.push("adjudication-source-scope-mismatch");
       if (annotation.spanStartUtf16 !== value.spanStartUtf16 ||
           annotation.spanEndUtf16 !== value.spanEndUtf16) errors.push("adjudication-source-span-mismatch");
+      if (annotation.guidelineVersion !== value.guidelineVersion) {
+        errors.push("adjudication-source-guideline-version-mismatch");
+      }
       reviewerIds.add(annotation.annotatorReference);
     }
     if (reviewerIds.size < 2) errors.push("adjudication-requires-two-independent-annotators");

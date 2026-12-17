@@ -61,6 +61,23 @@ test("MOT duplicate and held-out checks are scoped to the exact base language", 
     ],
     minimumPerLanguage: 1, expectedAttribution: MOT_ATTRIBUTION
   }), /corpora contain colliding document IDs/u);
+  const duplicateMotId = { ...rows[1], documentId: rows[0].documentId, sourceRecordId: rows[0].documentId };
+  assert.throws(() => admitData30MotTrainingRecords(
+    [...rows, duplicateMotId].map(row => JSON.stringify(row)).join("\\n") + "\\n", {
+      minimumPerLanguage: 1, expectedAttribution: MOT_ATTRIBUTION
+    }), /MOT record documentId collides with an existing train or held-out document/u);
+  const invalidTitleRows = rows.map(row => ({ ...row }));
+  invalidTitleRows[0].title = "   ";
+  assert.throws(() => admitData30MotTrainingRecords(
+    invalidTitleRows.map(row => JSON.stringify(row)).join("\\n") + "\\n", {
+      minimumPerLanguage: 1, expectedAttribution: MOT_ATTRIBUTION
+    }), /MOT record identity, attribution metadata, NFC text or text SHA-256 is invalid/u);
+  const invalidDateRows = rows.map(row => ({ ...row }));
+  invalidDateRows[0].timePublished = "not-a-date";
+  assert.throws(() => admitData30MotTrainingRecords(
+    invalidDateRows.map(row => JSON.stringify(row)).join("\\n") + "\\n", {
+      minimumPerLanguage: 1, expectedAttribution: MOT_ATTRIBUTION
+    }), /MOT record identity, attribution metadata, NFC text or text SHA-256 is invalid/u);
 });
 test("native DATA-30 trainer uses MOT as the only external fallback in both BPE optimizers", async () => {
   const tempRoot = await mkdtemp(join(tmpdir(), "data30-native-mot-bpe-ci-"));

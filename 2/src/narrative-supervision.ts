@@ -557,9 +557,9 @@ export function evaluateNarrativeSupervisionPredictions(
     const targetKindCorrect = targetKind === gold.kind;
     metrics.examples += 1;
     if (targetKindCorrect) metrics.targetKindCorrect += 1;
-    if (gold.text !== null && text !== null) {
+    if (gold.text !== null) {
       metrics.exactTextCompared += 1;
-      if (normalizeNarrativeAnswer(text) === normalizeNarrativeAnswer(gold.text)) {
+      if (text !== null && normalizeNarrativeAnswer(text) === normalizeNarrativeAnswer(gold.text)) {
         metrics.exactTextMatches += 1;
       }
     }
@@ -573,9 +573,11 @@ export function evaluateNarrativeSupervisionPredictions(
     for (const group of [localeGroup, variantGroup, taskGroup]) {
       group.examples += 1;
       if (targetKindCorrect) group.targetKindCorrect += 1;
-      if (gold.text !== null && text !== null) {
+      if (gold.text !== null) {
         group.exactTextCompared += 1;
-        if (normalizeNarrativeAnswer(text) === normalizeNarrativeAnswer(gold.text)) group.exactTextMatches += 1;
+        if (text !== null && normalizeNarrativeAnswer(text) === normalizeNarrativeAnswer(gold.text)) {
+          group.exactTextMatches += 1;
+        }
       }
       if (rawCitations.length > 0) group.predictionsWithCitations += 1;
       group.citations += rawCitations.length;

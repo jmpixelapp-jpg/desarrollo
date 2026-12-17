@@ -37,6 +37,7 @@ function nativeTrainingProfile(experimentId = "paired-profile-v1", epochs = 3, m
       perLanguageSampleLimit: 1600
     },
     tokenizer: { maxVocabulary, maxMergeOperations: 128, minPairFrequency: 2 },
+    dataSelection: { tokenizerDocumentsPerLanguage: 48, subwordTrainingDocumentCapPerLanguage: 0 },
     optimizer: { mlpSeed: 30121511, transformerSeed: 30121512, balanceSourceFamilies: true },
     mlpLearningRate: 0.025,
     transformerLearningRate: 0.015
@@ -104,6 +105,25 @@ test("paired neural comparison requires the same effective native training-profi
     result.trainingComparison.candidateTrainingProfileFingerprint);
 
   candidate.trainingProfile = nativeTrainingProfile("paired-profile-v1", 2);
+  assert.throws(() => compareData30NeuralRuns(baseline, candidate), /native training profiles differ/u);
+});
+
+test("paired neural comparison rejects a different tokenizer document-selection budget", () => {
+  const baseline = report(5.4);
+  const candidate = report(5.1);
+  baseline.trainingProfile = nativeTrainingProfile();
+  candidate.trainingProfile = nativeTrainingProfile();
+  candidate.trainingProfile.dataSelection.tokenizerDocumentsPerLanguage = 64;
+  candidate.trainingProfile.profileFingerprint = createHash("sha256")
+    .update(JSON.stringify({
+      experimentId: candidate.trainingProfile.experimentId,
+      model: candidate.trainingProfile.model,
+      tokenizer: candidate.trainingProfile.tokenizer,
+      dataSelection: candidate.trainingProfile.dataSelection,
+      optimizer: candidate.trainingProfile.optimizer,
+      mlpLearningRate: candidate.trainingProfile.mlpLearningRate,
+      transformerLearningRate: candidate.trainingProfile.transformerLearningRate
+    }), "utf8").digest("hex");
   assert.throws(() => compareData30NeuralRuns(baseline, candidate), /native training profiles differ/u);
 });
 

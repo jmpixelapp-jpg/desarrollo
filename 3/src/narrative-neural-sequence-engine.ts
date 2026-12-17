@@ -16,7 +16,7 @@ export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 50 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
 export const NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS = 1_500_000_000 as const;
-/** F-beta calibration objective; beta=2 explicitly prioritizes positive-class recall. */
+/** F2 component in the calibration objective; beta=2 weights positive recall more heavily than precision. */
 export const NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA = 2 as const;
 
 export interface NarrativeNeuralThresholdCalibrationRow {
@@ -27,9 +27,11 @@ export interface NarrativeNeuralThresholdCalibrationRow {
 }
 
 /**
- * Select a binary threshold using calibration data only. F2 prioritizes
- * positive recall while macro-F1 and balanced accuracy retain negative-class
- * performance in the objective. Ties prefer recall, then balance, then 0.5.
+ * Select a binary threshold using calibration data only. Prefer boundaries
+ * meeting the 1.5x training-prior precision floor and balanced accuracy >0.5.
+ * Among eligible boundaries, optimize a weighted macro-F1 / balanced-accuracy /
+ * F2 objective. If none is eligible, use that objective without the precision
+ * constraint; the independent acceptance gate still decides model readiness.
  */
 export function selectNarrativeNeuralRecallAwareThreshold(
   rows: readonly NarrativeNeuralThresholdCalibrationRow[]

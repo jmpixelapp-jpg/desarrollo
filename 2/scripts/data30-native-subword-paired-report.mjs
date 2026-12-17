@@ -3,6 +3,13 @@ import { createHash } from "node:crypto";
 const fail = message => { throw new TypeError("DATA-30 native BPE paired report: " + message); };
 const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
 const isPositiveInteger = value => Number.isSafeInteger(value) && value > 0;
+const normalizeComparisonText = text => text.normalize("NFKC")
+  .replace(/\\r\\n?/gu, "\\n")
+  .toLowerCase()
+  .replace(/\\s+/gu, " ")
+  .trim();
+const hashComparisonText = text => createHash("sha256")
+  .update(normalizeComparisonText(text), "utf8").digest("hex");
 const isMetric = value => isObject(value) && Number.isFinite(value.bitsPerByte) &&
   value.bitsPerByte > 0 && Number.isFinite(value.perplexity) && value.perplexity > 0 &&
   isPositiveInteger(value.samples);
@@ -54,13 +61,20 @@ function createEvaluationIdentity(documents) {
     }
     if (seen.has(row.documentId)) fail("held-out document IDs must be unique.");
     seen.add(row.documentId);
+    const textSha256 = hashComparisonText(row.text);
+    if (textSha256 === hashComparisonText("")) {
+      fail("held-out documents must contain non-whitespace comparison text.");
+    }
     return {
       documentId: row.documentId,
       language: row.language,
       variant: row.variant,
-      textSha256: createHash("sha256").update(row.text.normalize("NFC"), "utf8").digest("hex")
+      textSha256
     };
   }).sort((left, right) => left.documentId.localeCompare(right.documentId));
+  if (new Set(rows.map(row => row.textSha256)).size !== rows.length) {
+    fail("held-out split must not contain duplicate normalized document text.");
+  }
   const languages = new Set(rows.map(row => row.language));
   const variants = new Set(rows.map(row => row.variant));
   if (languages.size !== 30 || variants.size !== 97) {
@@ -244,8 +258,7 @@ export function createData30NativeSubwordPairedReport({
     fail("the exact BPE training feed must contain training documents.");
   }
   const heldOutDocumentIds = new Set(heldOutDocuments.map(row => row.documentId));
-  const heldOutTextHashes = new Set(heldOutDocuments.map(row =>
-    createHash("sha256").update(row.text.normalize("NFC"), "utf8").digest("hex")));
+  const heldOutTextHashes = new Set(heldOutDocuments.map(row => hashComparisonText(row.text)));
   const documentIds = new Set();
   const trainingTextHashes = new Set();
   const documentsBySource = new Map();
@@ -263,13 +276,15 @@ export function createData30NativeSubwordPairedReport({
       fail("BPE training document IDs must be disjoint from the held-out test split.");
     }
     documentIds.add(row.documentId);
-    const textHash = createHash("sha256")
-      .update(row.text.normalize("NFC"), "utf8").digest("hex");
+    const textHash = hashComparisonText(row.text);
+    if (textHash === hashComparisonText("")) {
+      fail("BPE training documents must contain non-whitespace comparison text.");
+    }
     if (heldOutTextHashes.has(textHash)) {
-      fail("BPE training text must be content-disjoint from the held-out test split after NFC normalization.");
+      fail("BPE training text must be content-disjoint from the held-out test split after NFKC, case and whitespace normalization.");
     }
     if (trainingTextHashes.has(textHash)) {
-      fail("BPE training feed contains duplicate NFC-normalized document text.");
+      fail("BPE training feed contains duplicate NFKC/case/whitespace-normalized document text.");
     }
     trainingTextHashes.add(textHash);
     if (!documentsBySource.has(row.sourceId)) documentsBySource.set(row.sourceId, []);

@@ -108,7 +108,7 @@ jobs:
               report.classLossWeighting?.exponentByTask?.coherence !== 0.5 ||
               report.classLossWeighting?.maxRatio !== 50 ||
               report.hyperparameterSelectionObjective !== "macro positive-class F2 and positive recall primary; macro balanced accuracy, balanced F1, macro F1, task accuracy and micro accuracy safeguards; calibration-only" ||
-              report.decisionThresholdCalibration?.method !== "per-task calibration-only recall-aware F2; macro-F1 and balanced accuracy safeguards; ties prefer recall" ||
+              report.decisionThresholdCalibration?.method !== "calibration-only positive F2 among thresholds whose one-sided 90% Wilson lower precision bound exceeds weighted prevalence and whose balanced accuracy exceeds chance; balanced accuracy, macro F1 and precision tie-breakers; otherwise neutral 0.5" ||
               !report.memoryRetrieval || report.memoryRetrieval.status !== "joint-retrieval-to-encoder-bptt-completed" ||
               report.memoryRetrieval.runtimeArtifactCompatibility !== true ||
               report.memoryRetrieval.labelQuality !== "weak-label" ||
@@ -153,7 +153,10 @@ jobs:
               report.contextSamplingAblationProtocol?.continuityExamplesWithPrior !== report.continuityExamplesWithPrior ||
               report.continuityUnit !== "ordered-paragraph-or-dialogue-turn-within-one-original-document" ||
               report.memoryRetrieval.trainingConfig?.queryUnit !== "ordered-paragraph-or-dialogue-turn" ||
-              report.memoryRetrieval.trainingConfig?.thresholdCalibration !== "query-level-positive-f2-negative-f1" ||
+              report.memoryRetrieval.trainingConfig?.thresholdCalibration !== "query-level-maximum-balanced-accuracy-subject-to-answerable-recall-floor-v1" ||
+              report.memoryRetrieval.trainingConfig?.minimumAnswerableRecall !== 0.5 ||
+              report.memoryRetrieval.calibrationThresholdObjective !== "maximum-balanced-accuracy-subject-to-minimum-answerable-recall-v1" ||
+              report.memoryRetrieval.minimumAnswerableRecall !== 0.5 ||
               report.memoryRetrieval.trainingConfig?.candidatePolicy !==
                 "positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant" ||
               report.memoryRetrieval.crossWorkDistractorsBySplit?.calibration < 1 ||

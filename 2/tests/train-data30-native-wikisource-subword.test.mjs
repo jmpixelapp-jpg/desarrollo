@@ -26,6 +26,12 @@ test("native training profile resolves conservative defaults and a stable finger
   assert.equal(first.mlpLearningRate, 0.025);
   assert.equal(first.transformerLearningRate, 0.015);
   assert.equal(first.experimentId, "default");
+  assert.deepEqual(first.tokenizer, {
+    maxVocabulary: 768, maxMergeOperations: 128, minPairFrequency: 2
+  });
+  assert.deepEqual(first.optimizer, {
+    mlpSeed: 30121511, transformerSeed: 30121512, balanceSourceFamilies: true
+  });
   assert.match(first.profileFingerprint, /^[a-f0-9]{64}$/u);
   assert.equal(first.profileFingerprint, second.profileFingerprint);
 });
@@ -63,6 +69,9 @@ test("native training profile validates all numeric settings and experiment iden
     ["DATA30_NATIVE_PER_LANGUAGE_SAMPLE_LIMIT", "100001"],
     ["DATA30_NATIVE_MLP_LEARNING_RATE", "NaN"],
     ["DATA30_NATIVE_TRANSFORMER_LEARNING_RATE", "0.2"],
+    ["DATA30_NATIVE_TOKENIZER_MAX_VOCABULARY", "299"],
+    ["DATA30_NATIVE_TOKENIZER_MAX_MERGE_OPERATIONS", "8001"],
+    ["DATA30_NATIVE_TOKENIZER_MIN_PAIR_FREQUENCY", "1"],
     ["DATA30_NATIVE_EXPERIMENT_ID", "../unsafe"]
   ]) {
     assert.throws(() => resolveData30NativeTrainingConfig({ [name]: value }), /DATA30_NATIVE_|EXPERIMENT_ID/u, name);
@@ -74,11 +83,13 @@ test("native training profile validates all numeric settings and experiment iden
 test("native training profile supports validated API overrides used by deterministic integration tests", () => {
   const config = resolveData30NativeTrainingConfig({}, {
     model: { maxSamples: 120, epochs: 1, perLanguageSampleLimit: 4 },
+    tokenizer: { maxVocabulary: 512, maxMergeOperations: 64, minPairFrequency: 3 },
     mlpLearningRate: 0.01
   });
   assert.equal(config.model.maxSamples, 120);
   assert.equal(config.model.epochs, 1);
   assert.equal(config.model.perLanguageSampleLimit, 4);
+  assert.deepEqual(config.tokenizer, { maxVocabulary: 512, maxMergeOperations: 64, minPairFrequency: 3 });
   assert.equal(config.mlpLearningRate, 0.01);
 });
 

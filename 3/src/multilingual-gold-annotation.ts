@@ -119,6 +119,10 @@ export function validateMultilingualGoldAnnotation(
   else if (value.canonicalTextSha256 !== corpusRecord.canonicalTextSha256) errors.push("annotation-canonical-sha256-mismatch");
   if (typeof value.canonicalTextSha256 === "string" && /^[a-f0-9]{64}$/u.test(value.canonicalTextSha256) &&
       value.canonicalTextSha256 !== sha256Utf8(canonicalText)) errors.push("annotation-canonical-text-digest-mismatch");
+  if (Number.isSafeInteger(corpusRecord.canonicalTextLengthUtf16) &&
+      canonicalText.length !== corpusRecord.canonicalTextLengthUtf16) errors.push("annotation-canonical-text-utf16-length-mismatch");
+  if (Number.isSafeInteger(corpusRecord.canonicalTextUtf8ByteLength) &&
+      Buffer.byteLength(canonicalText, "utf8") !== corpusRecord.canonicalTextUtf8ByteLength) errors.push("annotation-canonical-text-byte-length-mismatch");
   if (value.language !== corpusRecord.language) errors.push("annotation-language-mismatch");
   if (value.variantTag !== corpusRecord.variantTag) errors.push("annotation-variant-mismatch");
   const localeProfile = typeof value.variantTag === "string"
@@ -177,6 +181,12 @@ export function validateMultilingualGoldAdjudication(
   }
   if (!/^[a-f0-9]{64}$/u.test(value.canonicalTextSha256 ?? "")) errors.push("adjudication-canonical-sha256-invalid");
   else if (typeof canonicalText === "string" && value.canonicalTextSha256 !== sha256Utf8(canonicalText)) errors.push("adjudication-canonical-text-digest-mismatch");
+  if (corpusRecord && typeof corpusRecord === "object" && typeof canonicalText === "string") {
+    if (Number.isSafeInteger(corpusRecord.canonicalTextLengthUtf16) &&
+        canonicalText.length !== corpusRecord.canonicalTextLengthUtf16) errors.push("adjudication-canonical-text-utf16-length-mismatch");
+    if (Number.isSafeInteger(corpusRecord.canonicalTextUtf8ByteLength) &&
+        Buffer.byteLength(canonicalText, "utf8") !== corpusRecord.canonicalTextUtf8ByteLength) errors.push("adjudication-canonical-text-byte-length-mismatch");
+  }
   if (!MULTILINGUAL_GOLD_TASKS.includes(value.task as MultilingualGoldTask)) errors.push("adjudication-task-unsupported");
   const localeProfile = typeof value.variantTag === "string"
     ? getMultilingualLocaleReviewProfile(value.variantTag)
@@ -229,10 +239,16 @@ export function validateMultilingualGoldAdjudication(
   let selected: MultilingualGoldAnnotation[] = [];
   if (Array.isArray(annotations) && Array.isArray(value.sourceAnnotationIds)) {
     // Reject ambiguous source rows before indexing: Map would silently keep the last duplicate.
-    if (new Set(annotations.map(annotation => annotation.annotationId)).size !== annotations.length) {
-      errors.push("source-annotation-ids-not-unique");
+    const byId = new Map<string, MultilingualGoldAnnotation>();
+    let duplicateSourceId = false;
+    for (const annotation of annotations) {
+      if (!annotation || typeof annotation !== "object" || Array.isArray(annotation)) continue;
+      const annotationId = (annotation as Partial<MultilingualGoldAnnotation>).annotationId;
+      if (typeof annotationId !== "string") continue;
+      if (byId.has(annotationId)) duplicateSourceId = true;
+      else byId.set(annotationId, annotation);
     }
-    const byId = new Map(annotations.map(annotation => [annotation.annotationId, annotation]));
+    if (duplicateSourceId) errors.push("source-annotation-ids-not-unique");
     selected = value.sourceAnnotationIds.map(id => byId.get(id)).filter((item): item is MultilingualGoldAnnotation => item !== undefined);
     if (selected.length !== value.sourceAnnotationIds.length) errors.push("adjudication-source-annotation-not-found");
     const reviewerIds = new Set<string>();

@@ -110,7 +110,7 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(result.report.calibrationQueries,1);
   assert.equal(result.report.testQueries,1);
   assert.equal(result.report.calibrationThresholdFit,true);
-  assert.equal(result.report.calibrationThresholdObjective,"balanced-accuracy-subject-to-minimum-answerable-recall-v1");
+  assert.equal(result.report.calibrationThresholdObjective,"maximum-no-answer-recall-subject-to-minimum-answerable-recall-v1");
   assert.equal(result.report.calibrationMetricsAreInSample,true);
   assert.equal(result.report.calibration.queries,1);
   assert.ok(Number.isFinite(result.report.calibration.balancedAccuracy));

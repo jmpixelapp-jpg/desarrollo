@@ -40,7 +40,7 @@ async function writeAtomically(targetPath, content) {
 async function main() {
   const args = readArguments(process.argv.slice(2));
   if (args.help) {
-    process.stdout.write("Uso: npm run prepare:narrative-supervision-feed -- --input records.jsonl --output train.jsonl [--report report.json]\\n");
+    process.stdout.write("Uso: npm run prepare:narrative-supervision-feed -- --input records.jsonl --output train.jsonl [--report report.json]\n");
     return;
   }
   if (!args.input || !args.output) {

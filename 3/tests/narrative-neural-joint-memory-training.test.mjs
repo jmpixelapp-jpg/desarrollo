@@ -88,8 +88,9 @@ test("memory adaptation on a cloned encoder preserves the primary eight-head mod
     retrieval:{epochs:1,learningRate:0.005,seed:301214,allowSyntheticTestData:true},
     encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,allowSyntheticTestData:true}
   });
-  assert.notEqual(result.encoder.encoderModelVersion,originalVersion,
-    "El codificador de memoria debe recibir sus propias actualizaciones.");
+  assert.equal(result.encoder.encoderModelVersion===originalVersion,
+    result.report.selectedEncoderStrategy==="baseline",
+    "El encoder intacto solo se conserva cuando gana la comparación de calibración.");
   assert.equal(primary.encoderModelVersion,originalVersion,
     "La adaptación de memoria no debe modificar el modelo principal.");
   assert.equal(primary.classificationHeadsCompatible,true,

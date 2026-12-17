@@ -13,6 +13,7 @@ import { resolveData30NativeTrainingConfig } from "../scripts/data30-native-trai
 const runner = await readFile(new URL("../scripts/train-data30-native-wikisource-subword.mjs", import.meta.url), "utf8");
 const wrapper = await readFile(new URL("../scripts/train-wikisource-native-multisource.mjs", import.meta.url), "utf8");
 const packageJson = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
+const externalPreparer = await readFile(new URL("../scripts/prepare-external-training-corpus.mjs", import.meta.url), "utf8");
 
 test("native training profile resolves conservative defaults and a stable fingerprint", () => {
   const first = resolveData30NativeTrainingConfig({});
@@ -809,6 +810,15 @@ test("native multisource wrapper is valid JavaScript syntax", () => {
   const wrapperPath = fileURLToPath(new URL("../scripts/train-wikisource-native-multisource.mjs", import.meta.url));
   const checked = spawnSync(process.execPath, ["--check", wrapperPath], { encoding: "utf8" });
   assert.equal(checked.status, 0, checked.stderr || checked.stdout || "native wrapper syntax check failed");
+});
+
+test("native public-source wrapper permits only transient-transport fallbacks", () => {
+  assert.match(wrapper, /if \(!isRetryableData30TransportFailure\(error\)\) throw error;/u);
+  assert.ok(wrapper.split("if (!isRetryableData30TransportFailure(error)) throw error;").length - 1 >= 3,
+    "Wikisource inner/outer intake and Tatoeba must all use the same fail-closed transport policy");
+  assert.match(wrapper, /acquisition\.status === DATA30_RETRYABLE_TRANSPORT_EXIT_CODE/u);
+  assert.match(externalPreparer, /data30AcquisitionExitCode\(error\)/u);
+  assert.match(externalPreparer, /DATA30_RETRYABLE_TRANSPORT_EXIT_CODE/u);
 });
 
 test("native wrapper resolves the MOT high-budget profile before fingerprinting and public acquisition", () => {

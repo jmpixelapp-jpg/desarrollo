@@ -9,12 +9,12 @@ const records=(await readFile(path,"utf8")).trim().split(/\r?\n/u).map(line=>JSO
 
 test("exports only train story questions as explicit autoregressive training records",()=>{
  const docs=adaptNarrativeSupervisionRecords(records);
- assert.equal(docs.length,6);
+ assert.equal(docs.length,7);
  assert.ok(docs.every(x=>x.split==="train"&&x.sourceId==="AREA2-DATA30-NARRATIVE-SUPERVISION"));
  assert.ok(docs.every(x=>x.narrativeSupervision.humanGold===false));
  assert.ok(docs.every(x=>x.text.includes("Narrative:")&&x.text.includes("Question:")&&x.text.includes("Answer:")));
  assert.ok(docs.every(x=>x.narrativeSupervision.memoryFormat==="data30-narrative-evidence-memory-v1"));
- assert.ok(docs.every(x=>x.narrativeSupervision.memoryEventIds.length===6));
+ assert.ok(docs.every(x=>x.narrativeSupervision.memoryEventIds.length===8));
  assert.deepEqual(docs[0].narrativeSupervision.memoryActorIndex.elena,["e1","e2","e6"]);
 });
 test("does not export calibration or held-out test stories to the optimizer feed",()=>{
@@ -34,6 +34,9 @@ test("trains explicit abstention wording rather than inventing missing answers",
  const abstention=docs.find(x=>x.narrativeSupervision.answerability==="insufficient");
  assert.ok(abstention);
  assert.ok(abstention.text.endsWith("Answer:\nI do not know from the story."));
+ const contradiction=docs.find(x=>x.narrativeSupervision.answerability==="contradicted");
+ assert.ok(contradiction);
+ assert.ok(contradiction.text.endsWith("Answer:\nThe story contains conflicting evidence; I cannot resolve it."));
 });
 test("trains unresolved contradiction as a distinct abstention target",()=>{
  const copy=structuredClone(records);

@@ -4,11 +4,6 @@ import { createHash } from "node:crypto";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import {
-  parseTatoebaCc0Tsv,
-  prepareExternalTrainingRecords
-} from "../scripts/prepare-external-training-corpus.mjs";
-import { loadArea2SourceCorpusTargetCatalog } from "../scripts/source-corpus-target-catalog.mjs";
 import { runData30NativeWikisourceTraining } from "../scripts/train-data30-native-wikisource-subword.mjs";
 import { createNeuralTrainingCheckpointStore } from "../scripts/neural-training-checkpoint-store.mjs";
 import { MOT_V111_ASSETS } from "../scripts/audit-mot-v1-11-public-corpus.mjs";
@@ -16,42 +11,18 @@ import { MOT_V111_ASSETS } from "../scripts/audit-mot-v1-11-public-corpus.mjs";
 const MOT_LANGUAGES = ["bn", "el", "fa", "ko", "pt", "th", "ur", "vi", "zh"];
 const MOT_ATTRIBUTION = "MOT v1.11 offline integration fixture";
 
-test("native DATA-30 trainer consumes MOT in both BPE optimizers without changing held-out evaluation", async () => {
-  const catalog = await loadArea2SourceCorpusTargetCatalog();
-  const version = "2026-12-17";
-  const languageRows = [
-    ["eng", index => "A distinct English training sentence " + index + " describes a clear everyday observation."],
-    ["cmn", index => "这是用于多语言模型训练的独立中文句子，编号为" + index + "，描述日常观察。"],
-    ["ben", index => "এটি বহুভাষিক মডেল প্রশিক্ষণের জন্য একটি স্বতন্ত্র বাংলা বাক্য, নম্বর " + index + "।"],
-    ["tam", index => "இது பன்மொழி மாதிரி பயிற்சிக்கான தனித்துவமான தமிழ் வாக்கியம் எண் " + index + " ஆகும்."]
-  ];
-  const tsv = languageRows.flatMap(([language, makeText], languageIndex) =>
-    Array.from({ length: 48 }, (_, index) =>
-      (710000 + languageIndex * 1000 + index) + "\t" + language + "\t" +
-      makeText(index + 1) + "\t2026-12-16"
-    )
-  ).join("\n");
-  const parsed = parseTatoebaCc0Tsv(tsv, { datasetVersion: version });
-  const tatoeba = prepareExternalTrainingRecords(parsed, {
-    datasetId: "tatoeba-cc0", datasetVersion: version, allowAttribution: false, catalog
-  });
-  assert.equal(tatoeba.accepted.length, 192);
-  assert.equal(tatoeba.rejected.length, 0);
-  assert.equal(tatoeba.duplicates.length, 0);
-
+test("native DATA-30 trainer uses MOT as the only external fallback in both BPE optimizers", async () => {
   const tempRoot = await mkdtemp(join(tmpdir(), "data30-native-mot-bpe-ci-"));
-  const feedPath = join(tempRoot, "tatoeba-prepared.jsonl");
   const outputDirectory = join(tempRoot, "private-artifacts");
   const motPrivateBase = join(tempRoot, "mot-private");
   const priorMotMode = process.env.DATA30_ENABLE_MOT_V111_TRAINING;
   const priorMotRoot = process.env.DATA30_MOT_PRIVATE_ROOT;
   try {
-    await writeFile(feedPath, tatoeba.accepted.map(row => JSON.stringify(row)).join("\n") + "\n", { mode: 0o600 });
     process.env.DATA30_ENABLE_MOT_V111_TRAINING = "1";
     process.env.DATA30_MOT_PRIVATE_ROOT = motPrivateBase;
     const result = await runData30NativeWikisourceTraining({
       outputDirectory,
-      tatoebaPreparedPath: feedPath,
+      tatoebaPreparedPath: null,
       wikisourcePreparedPath: null,
       wikisourceManifestPath: null,
       indicCorpFetchImpl: async () => { throw new Error("network disabled by deterministic CI fixture"); },

@@ -575,6 +575,16 @@ export function createData30SourceAcquisitionReceipt(feed) {
   });
 }
 
+export function hasData30NativeExternalFallbackSource({
+  wikisourcePreparedPath = null,
+  tatoebaPreparedPath = null,
+  motTrainingEnabled = false
+} = {}) {
+  invariant(typeof motTrainingEnabled === "boolean",
+    "motTrainingEnabled debe ser booleano.");
+  return Boolean(wikisourcePreparedPath || tatoebaPreparedPath || motTrainingEnabled);
+}
+
 export async function prepareOptionalData30IndicCorpFeed({ prepare, hasFallbackSource, warn = () => {} }) {
   invariant(typeof prepare === "function", "prepare IndicCorp debe ser una función.");
   invariant(typeof hasFallbackSource === "boolean", "hasFallbackSource debe ser booleano.");
@@ -664,7 +674,11 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
   const evaluationIdentity = createData30NativeEvaluationIdentity(ownedTest);
 
   const indicCorp = await prepareOptionalData30IndicCorpFeed({
-    hasFallbackSource: Boolean(wikisourcePreparedPath || tatoebaPreparedPath),
+    hasFallbackSource: hasData30NativeExternalFallbackSource({
+      wikisourcePreparedPath,
+      tatoebaPreparedPath,
+      motTrainingEnabled: process.env.DATA30_ENABLE_MOT_V111_TRAINING === "1"
+    }),
     warn: warning => process.stderr.write(warning + "\n"),
     prepare: async () => {
       const external = await prepareIndicCorpV2TrainingCorpus({

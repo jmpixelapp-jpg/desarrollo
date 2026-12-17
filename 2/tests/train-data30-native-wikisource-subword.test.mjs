@@ -93,6 +93,8 @@ test("native training profile validates all numeric settings and experiment iden
     ["DATA30_NATIVE_TOKENIZER_MAX_VOCABULARY", "299"],
     ["DATA30_NATIVE_TOKENIZER_MAX_MERGE_OPERATIONS", "8001"],
     ["DATA30_NATIVE_TOKENIZER_MIN_PAIR_FREQUENCY", "1"],
+    ["DATA30_NATIVE_SUBWORD_TRAINING_DOCUMENT_CAP_PER_LANGUAGE", "-1"],
+    ["DATA30_NATIVE_SUBWORD_TRAINING_DOCUMENT_CAP_PER_LANGUAGE", "100001"],
     ["DATA30_NATIVE_EXPERIMENT_ID", "../unsafe"]
   ]) {
     assert.throws(() => resolveData30NativeTrainingConfig({ [name]: value }), /DATA30_NATIVE_|EXPERIMENT_ID/u, name);
@@ -109,7 +111,10 @@ test("native training profile supports validated API overrides used by determini
   const config = resolveData30NativeTrainingConfig({}, {
     model: { maxSamples: 120, epochs: 1, perLanguageSampleLimit: 4 },
     tokenizer: { maxVocabulary: 512, maxMergeOperations: 64, minPairFrequency: 3 },
-    dataSelection: { tokenizerDocumentsPerLanguage: 80 },
+    dataSelection: {
+      tokenizerDocumentsPerLanguage: 80,
+      subwordTrainingDocumentCapPerLanguage: 512
+    },
     mlpLearningRate: 0.01
   });
   assert.equal(config.model.maxSamples, 120);
@@ -117,7 +122,7 @@ test("native training profile supports validated API overrides used by determini
   assert.equal(config.model.perLanguageSampleLimit, 4);
   assert.deepEqual(config.tokenizer, { maxVocabulary: 512, maxMergeOperations: 64, minPairFrequency: 3 });
   assert.deepEqual(config.dataSelection, {
-    tokenizerDocumentsPerLanguage: 80, subwordTrainingDocumentCapPerLanguage: 0
+    tokenizerDocumentsPerLanguage: 80, subwordTrainingDocumentCapPerLanguage: 512
   });
   assert.equal(config.mlpLearningRate, 0.01);
   assert.equal(config.optimizer.mlpSeed, 30121511);

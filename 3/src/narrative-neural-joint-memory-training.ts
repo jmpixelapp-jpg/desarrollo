@@ -140,7 +140,11 @@ export function summarizeNarrativeNeuralMemoryThresholdFrontier(
 ):Readonly<{status:"compared"|"insufficient-class-support";minimumAnswerableRecall:number;
   feasibleThresholdCount:number;maximumNoAnswerRecallAtAnswerableFloor:number|null;
   thresholdForMaximumNoAnswerRecall:number|null;answerableRecallAtMaximumNoAnswerRecall:number|null;
-  balancedAccuracyAtMaximumNoAnswerRecall:number|null}>{
+  balancedAccuracyAtMaximumNoAnswerRecall:number|null;
+  maximumBalancedAccuracyAtAnswerableFloor:number|null;
+  thresholdForMaximumBalancedAccuracyAtAnswerableFloor:number|null;
+  answerableRecallAtMaximumBalancedAccuracy:number|null;
+  noAnswerRecallAtMaximumBalancedAccuracy:number|null}>{
   invariant(Array.isArray(rows)&&rows.every(row=>row!==null&&typeof row==="object"&&
     Number.isFinite(row.probability)&&row.probability>=0&&row.probability<=1&&typeof row.answer==="boolean"),
     "Las probabilidades de calibración deben estar entre cero y uno.");
@@ -150,10 +154,13 @@ export function summarizeNarrativeNeuralMemoryThresholdFrontier(
     return Object.freeze({status:"insufficient-class-support",minimumAnswerableRecall,
       feasibleThresholdCount:0,maximumNoAnswerRecallAtAnswerableFloor:null,
       thresholdForMaximumNoAnswerRecall:null,answerableRecallAtMaximumNoAnswerRecall:null,
-      balancedAccuracyAtMaximumNoAnswerRecall:null});
+      balancedAccuracyAtMaximumNoAnswerRecall:null,maximumBalancedAccuracyAtAnswerableFloor:null,
+      thresholdForMaximumBalancedAccuracyAtAnswerableFloor:null,answerableRecallAtMaximumBalancedAccuracy:null,
+      noAnswerRecallAtMaximumBalancedAccuracy:null});
   }
   const thresholds=[...new Set([0,0.5,1,...rows.map(row=>row.probability)])].sort((a,b)=>a-b);
   let best:{threshold:number;answerableRecall:number;noAnswerRecall:number;balancedAccuracy:number}|undefined;
+  let bestBalanced:{threshold:number;answerableRecall:number;noAnswerRecall:number;balancedAccuracy:number}|undefined;
   let feasibleThresholdCount=0;
   for(const threshold of thresholds){
     let tp=0,fn=0,tn=0,fp=0;
@@ -175,12 +182,23 @@ export function summarizeNarrativeNeuralMemoryThresholdFrontier(
          Math.abs(threshold-0.5)<Math.abs(best.threshold-0.5))))) {
       best={threshold,answerableRecall,noAnswerRecall,balancedAccuracy};
     }
+    if(!bestBalanced||balancedAccuracy>bestBalanced.balancedAccuracy+1e-12||
+      (Math.abs(balancedAccuracy-bestBalanced.balancedAccuracy)<=1e-12&&
+       (answerableRecall>bestBalanced.answerableRecall+1e-12||
+        (Math.abs(answerableRecall-bestBalanced.answerableRecall)<=1e-12&&
+         Math.abs(threshold-0.5)<Math.abs(bestBalanced.threshold-0.5))))) {
+      bestBalanced={threshold,answerableRecall,noAnswerRecall,balancedAccuracy};
+    }
   }
   return Object.freeze({status:"compared",minimumAnswerableRecall,feasibleThresholdCount,
     maximumNoAnswerRecallAtAnswerableFloor:best?.noAnswerRecall??null,
     thresholdForMaximumNoAnswerRecall:best?.threshold??null,
     answerableRecallAtMaximumNoAnswerRecall:best?.answerableRecall??null,
-    balancedAccuracyAtMaximumNoAnswerRecall:best?.balancedAccuracy??null});
+    balancedAccuracyAtMaximumNoAnswerRecall:best?.balancedAccuracy??null,
+    maximumBalancedAccuracyAtAnswerableFloor:bestBalanced?.balancedAccuracy??null,
+    thresholdForMaximumBalancedAccuracyAtAnswerableFloor:bestBalanced?.threshold??null,
+    answerableRecallAtMaximumBalancedAccuracy:bestBalanced?.answerableRecall??null,
+    noAnswerRecallAtMaximumBalancedAccuracy:bestBalanced?.noAnswerRecall??null});
 }
 export type NarrativeNeuralMemoryEncoderArtifact=ReturnType<NarrativeNeuralSequenceEngine["exportArtifact"]>;
 export function loadNarrativeNeuralJointMemory(

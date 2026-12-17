@@ -20,7 +20,7 @@ Los documentos admitidos se entregan directamente a MLP BPE y Transformer BPE. E
 
     npm --prefix 2 run train:wikisource-native:mot
 
-El comando de Carpeta 2 activa MOT sin requerir secretos ni claves API. El wrapper conserva el modo tolerante de adquisición: si Wikisource no está disponible, Tatoeba CC0, IndicCorpV2 o MOT pueden continuar aportando datos autorizados. Los corpus preparados, checkpoints y pesos se guardan en directorios privados fuera del repositorio; no se publica texto fuente ni se modifica ninguna carpeta fuera de 2/.
+El comando de Carpeta 2 activa MOT sin requerir secretos ni claves API. El wrapper conserva el modo tolerante de adquisición: si Wikisource no está disponible, Tatoeba CC0, IndicCorpV2 o MOT pueden continuar aportando datos autorizados. El corpus preparado MOT queda en un directorio temporal privado y exclusivo por proceso, que se elimina en un bloque finally tras la admisión, incluso si falla. Los checkpoints y pesos se guardan en directorios privados fuera del repositorio; no se publica texto fuente ni se modifica ninguna carpeta fuera de 2/.
 
 ## Validación y límites
 

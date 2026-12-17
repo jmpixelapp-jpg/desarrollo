@@ -254,7 +254,7 @@ const memoryTrainingConfig=Object.freeze({
   epochs:8,retrievalLearningRate:0.005,encoderLearningRate:0.0003,gradientClipNorm:5,bpttTokens:256,seed:301214,
   labelSource:"project-original-weak-lexical-anchor",
   queryUnit:"ordered-paragraph-or-dialogue-turn",
-  thresholdCalibration:"query-level-positive-f2-negative-f1",
+  thresholdCalibration:"query-level-balanced-accuracy; positive-recall then positive-F2 tie-break",
   candidatePolicy:"positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant",
   trainingSplitOnly:true,
   calibrationUsedOnlyForThreshold:true,testUsedForGradientUpdates:false
@@ -300,6 +300,7 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
   baselineNoAnswerThreshold:memoryTraining.report.baselineNoAnswerThreshold,
   noAnswerThreshold:memoryRetrievalArtifact.noAnswerThreshold,
   calibrationThresholdFit:memoryTraining.report.calibrationThresholdFit,
+  thresholdSelection:memoryTraining.report.thresholdSelection,
   calibrationMetricsAreInSample:memoryTraining.report.calibrationMetricsAreInSample,
   baselineCalibration:memoryTraining.report.baselineCalibration,
   calibration:memoryTraining.report.calibration,
@@ -409,7 +410,7 @@ const calibrationPositiveSupportReadyByTask=Object.fromEntries(tasks.map(task=>[
   task,calibrationSupported.filter(example=>example.task===task&&example.label==="signal-present").length>=5
 ]));
 const report={
-  schemaVersion:"2.5.0",model:model.architecture,modelVersion:model.version,
+  schemaVersion:"2.6.0",model:model.architecture,modelVersion:model.version,
   sourceDataset:externalExamples.length?"DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
   sourceRelease:externalExamples.length?"DATA-77-1940 + external-manifest-pinned":"DATA-77-1940",
   externalExamples:externalExamples.length,

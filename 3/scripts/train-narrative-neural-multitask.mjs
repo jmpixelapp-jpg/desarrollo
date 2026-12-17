@@ -555,7 +555,8 @@ const memoryPositiveWeightCandidateDiagnostics=memoryTrainingCandidates.map(cand
   encoderUpdate:candidate.report.encoderUpdate
 }));
 const selectedMemoryTrainingConfig=Object.freeze({...memoryTrainingConfig,
-  positiveClassWeight:memoryTraining?.positiveClassWeight??memoryTrainingConfig.positiveClassWeight
+  positiveClassWeight:memoryTraining?.positiveClassWeight??memoryTrainingConfig.positiveClassWeight,
+  calibrationUsedForCandidateAndThresholdSelection:memoryTraining!==null
 });
 const memoryEncoderArtifact=memoryTraining?.encoder.exportArtifact()??null;
 const memoryRetrievalArtifact=memoryTraining?.retrieval.exportArtifact()??null;

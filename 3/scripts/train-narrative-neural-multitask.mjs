@@ -423,7 +423,7 @@ const memorySelectedPositiveClassWeight=memorySelectedPositivePairExamples>0
 const memorySelectedPositiveClassWeightCandidates=[memorySelectedPositiveClassWeight];
 const memoryTrainingConfig=Object.freeze({
   epochs:memoryTrainingEpochs,retrievalLearningRate:0.005,encoderLearningRate:0.0003,gradientClipNorm:5,
-  rankingEpochs:4,rankingLearningRate:0.001,
+  rankingEpochs:8,rankingLearningRate:0.002,unanswerableQueryWeightCandidates:[1,2,4,8],
   bpttTokens:memoryTrainingBpttTokens,seed:301214,
   positivePairExamples:memorySelectedPositivePairExamples,
   negativePairExamples:memorySelectedNegativePairExamples,
@@ -458,7 +458,8 @@ const memoryForwardMacsPerToken=selected.config.hiddenSize*(selected.config.toke
 const memoryBackwardMacsPerToken=selected.config.hiddenSize*(selected.config.tokenSize+2*selected.config.hiddenSize);
 const memoryTrainingWorstCaseOperations=memorySelectedPairExamples*memoryTrainingBpttTokens*(
   memoryTrainingEpochs*(memoryForwardMacsPerToken+memoryBackwardMacsPerToken)+3*memoryForwardMacsPerToken)+
-  memorySelectedPairExamples*selected.config.hiddenSize*3*memoryTrainingConfig.rankingEpochs;
+  memorySelectedPairExamples*selected.config.hiddenSize*(3*memoryTrainingConfig.rankingEpochs+2)*
+    memoryTrainingConfig.unanswerableQueryWeightCandidates.length;
 if(memoryTrainingWorstCaseOperations>memoryOperationsPerCandidate){
   throw new Error("COMPRENSION30_MEMORY_BUDGET_PREFLIGHT_FAILED: la cota superior del subconjunto excede el presupuesto restante; no se inicia BPTT.");
 }
@@ -475,6 +476,7 @@ if(memoryTrainRecords.length>=2&&memoryTrainingPositiveQueries>0&&
         retrieval:{epochs:memoryTrainingConfig.epochs,learningRate:memoryTrainingConfig.retrievalLearningRate,seed:memoryTrainingConfig.seed,
           minimumAnswerableRecall:memoryTrainingConfig.minimumAnswerableRecall,
           rankingEpochs:memoryTrainingConfig.rankingEpochs,rankingLearningRate:memoryTrainingConfig.rankingLearningRate,
+          unanswerableQueryWeightCandidates:memoryTrainingConfig.unanswerableQueryWeightCandidates,
           allowWeakLabels:true},
         encoder:{learningRate:memoryTrainingConfig.encoderLearningRate,gradientClipNorm:memoryTrainingConfig.gradientClipNorm,
           bpttTokens:memoryTrainingConfig.bpttTokens,positiveClassWeight,
@@ -638,7 +640,8 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
   testByLanguageVariant:memoryTraining.report.testByLanguageVariant,
   testLanguageVariantCoverage:memoryTraining.report.testLanguageVariantCoverage,
   testMetricsUsedForSelection:memoryTraining.report.testMetricsUsedForSelection,
-  pairedTestDelta:memoryTraining.report.pairedTestDelta
+  pairedTestDelta:memoryTraining.report.pairedTestDelta,
+  querywiseRanking:memoryTraining.report.querywiseRanking
 }):Object.freeze({
   ...memoryDataset.report,status:memoryTrainingSkipReason?"skipped-compute-budget":"not-applicable-insufficient-positive-train-memory-queries",
   computeBudgetSkipReason:memoryTrainingSkipReason,runtimeArtifactCompatibility:false,

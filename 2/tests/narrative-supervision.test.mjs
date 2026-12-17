@@ -72,3 +72,13 @@ test("rejects unknown language codes and unreviewed labels", () => {
   unreviewed.review.status = "machine-generated";
   assert.throws(() => validateNarrativeSupervisionRecord(unreviewed), /revisión humana/u);
 });
+
+test("rejects repeated evidence spans and inconsistent abstention task labels", () => {
+  const repeated = structuredClone(base);
+  repeated.questions[0].evidence[1] = { ...repeated.questions[0].evidence[0] };
+  assert.throws(() => validateNarrativeSupervisionRecord(repeated), /spans de evidencia duplicados/u);
+
+  const mislabeled = structuredClone(base);
+  mislabeled.questions[0] = { ...mislabeled.questions[0], task: "insufficient-information" };
+  assert.throws(() => validateNarrativeSupervisionRecord(mislabeled), /debe usar answerability insufficient/u);
+});

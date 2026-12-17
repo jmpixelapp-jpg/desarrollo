@@ -101,6 +101,8 @@ test("native DATA-30 admits all fixed owned supplements as train-only records wi
   assert.match(fullTrainer, /projectSupplementFileIntegrity/u);
   assert.match(fullTrainer, /projectSupplementBpeOptimizerSamplesByDataset/u);
   assert.match(fullTrainer, /projectSupplementBpeOptimizerSamplesByLanguage/u);
+  assert.match(fullTrainer, /validateNeuralSubwordEncodingCache/u);
+  assert.match(fullTrainer, /subwordEncodingIntegrity/u);
   assert.match(fullTrainer, /missingBaseLanguages/u);
   assert.match(fullTrainer, /missingLocales/u);
   assert.match(fullTrainer, /localeSampleTotal !== optimizerSamples/u);

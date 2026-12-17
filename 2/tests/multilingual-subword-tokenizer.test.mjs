@@ -58,6 +58,22 @@ test("DATA-30 subword tokenizer roundtrips 30-script text and unseen Unicode thr
   assert.ok(tokenizer.vocabulary.length <= 512);
 });
 
+test("DATA-30 byte fallback reuses UTF-8 encoding without changing exact roundtrips", () => {
+  const tokenizer = trainMultilingualSubwordTokenizer([
+    { text: "plain Latin alphabet and words ".repeat(20), language: "en", variant: "en" }
+  ], { maxVocabulary: 300, maxMergeOperations: 0 });
+  const sample = "தமிழ்中文🧪🧬𐍈";
+  const encoded = encodeMultilingualSubwordText(tokenizer, sample, { addSpecialTokens: false });
+  const byteCount = encoded.filter(id => tokenizer.vocabulary[id]?.startsWith("b:")).length;
+  assert.ok(byteCount > 0, "unseen Unicode must take the explicit UTF-8 byte fallback");
+  assert.equal(decodeMultilingualSubwordTokens(tokenizer, encoded), sample);
+  assert.deepEqual(
+    encodeMultilingualSubwordText(tokenizer, sample, { addSpecialTokens: false }),
+    encoded,
+    "repeated encoding must remain deterministic"
+  );
+});
+
 test("DATA-30 subword tokenizer preserves exact Unicode when special tokens are disabled", () => {
   const tokenizer = trainMultilingualSubwordTokenizer([
     { text: "абвгдежз абвгдежз", language: "ru", variant: "ru" }

@@ -258,3 +258,14 @@ El recibo de evaluación nativo ahora conserva métricas held-out por cada idiom
 - La salida de consola informa por separado los grupos evaluados de cada arquitectura.
 
 Esta modificación mejora la observabilidad comparativa; **no cambia pesos, hiperparámetros, entrenamiento ni la calidad real del modelo**, y no convierte los candidatos experimentales en modelos aptos para producción o comprensión demostrada.
+## Comparación automática MLP/Transformer por idioma y variante (17-12-2026)
+
+El recibo nativo incorpora `heldOutEvaluation.candidateComparison`, calculado sobre los mismos grupos held-out del corpus propio:
+
+- `byLanguage`: compara MLP y Transformer en cada uno de los 30 idiomas.
+- `byVariant`: compara ambos candidatos en cada uno de los 97 tags regionales.
+- Por grupo registra muestras idénticas, cross-entropy de cada modelo, diferencia MLP menos Transformer y ganador por menor cross-entropy.
+- El resumen cuenta victorias, derrotas y empates, y calcula la diferencia media de cross-entropy.
+- La comparación falla si faltan grupos, los conjuntos de claves difieren, las muestras no coinciden o las métricas no son finitas.
+
+El ganador se define solo por cross-entropy held-out de ese grupo; no representa comprensión lingüística, calidad de generación ni aptitud de producción. La selección de checkpoint continúa separada y basada en calibración, sin usar el held-out para ajustar el modelo.

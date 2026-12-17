@@ -153,7 +153,7 @@ test("held-out comparison reports locale winners and rejects mismatched evaluati
     /cobertura idéntica/u);
   assert.throws(() => compareData30NativeHeldOutGroups(mlp,
     { ...transformer, zh: { samples: 19, crossEntropy: 1.9 } }, 2, "idioma"),
-  /métricas held-out incompatibles/u);
+  /métricas held-out incompatibles/iu);
 });
 
 test("native runner reports per-language and per-variant held-out metrics for both BPE candidates", () => {

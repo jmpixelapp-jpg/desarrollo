@@ -148,7 +148,7 @@ const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   hiddenSize:16,
   candidateEpochs,
   maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
-  targetMaxTokens:47,
+  targetMaxTokens:46,
   minimumMaxTokens:32
 });
 const configs=candidateTrainingProfiles.map((profile,index)=>({
@@ -427,7 +427,7 @@ const memoryTrainingConfig=Object.freeze({
   epochs:memoryTrainingEpochs,retrievalLearningRate:0.005,encoderLearningRate:0.0003,gradientClipNorm:5,
   rankingEpochs:8,rankingLearningRate:0.002,rankingLearningRateCandidates:[0.001,0.002,0.004,0.008],
   unanswerableQueryWeightCandidates:[0.25,0.5,1,2],
-  bpttTokens:memoryTrainingBpttTokens,seed:301214,
+  bpttTokens:memoryTrainingBpttTokens,seed:301215,
   positivePairExamples:memorySelectedPositivePairExamples,
   negativePairExamples:memorySelectedNegativePairExamples,
   sourcePositivePairExamples:memoryTrainingPositivePairExamples,sourceNegativePairExamples:memoryTrainingNegativePairExamples,

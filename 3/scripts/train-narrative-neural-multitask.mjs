@@ -491,8 +491,8 @@ if(memoryTrainRecords.length>=2&&memoryTrainingPositiveQueries>0&&
         throw new Error("COMPRENSION30_MEMORY_PREFLIGHT_UNDERESTIMATED: el coste BPTT medido no es válido o excede la cota superior o el presupuesto disponible; el candidato se descarta.");
       }
       if(trainedCandidate.report.status!=="joint-retrieval-to-encoder-bptt-completed"||
-         !["baseline","adapted"].includes(trainedCandidate.report.selectedEncoderStrategy)||
-         (trainedCandidate.report.selectedEncoderStrategy==="baseline"&&
+         !["baseline","adapted","legacy-baseline"].includes(trainedCandidate.report.selectedEncoderStrategy)||
+         (["baseline","legacy-baseline"].includes(trainedCandidate.report.selectedEncoderStrategy)&&
           trainedCandidate.report.initialEncoderModelVersion!==trainedCandidate.report.updatedEncoderModelVersion)||
          (trainedCandidate.report.selectedEncoderStrategy==="adapted"&&
           trainedCandidate.report.initialEncoderModelVersion===trainedCandidate.report.updatedEncoderModelVersion)||

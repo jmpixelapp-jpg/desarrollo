@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { extractNarrativeResponseFeatures, trainNarrativeResponseModeHead } from "../scripts/train-narrative-response-mode-head.mjs";
+import { extractNarrativeResponseFeatures, predictNarrativeResponseMode, trainNarrativeResponseModeHead } from "../scripts/train-narrative-response-mode-head.mjs";
 
 function makeRecord(index,split,kind){
  const first="Relato "+index+": Mara escondió el mapa "+(index%2?"junto al faro":"bajo el puente")+" antes del amanecer.";
@@ -47,6 +47,10 @@ test("trains a response-mode MLP on train stories, selects by calibration and re
  assert.equal(result.testByVariant["es-ES"].examples,4);
  assert.equal(result.model.labels.length,4);
  assert.ok(result.limitations.some(item=>item.includes("does not generate answer text")));
+ const prediction=predictNarrativeResponseMode(result.model,{question:"¿Dónde estaba el mapa?",contextDocuments:[{documentId:"infer-1",revision:1,text:"Mara dejó el mapa junto al faro."}]});
+ assert.ok(kinds.includes(prediction.targetKind));
+ assert.equal(Object.keys(prediction.probabilities).length,4);
+ assert.ok(Math.abs(Object.values(prediction.probabilities).reduce((sum,value)=>sum+value,0)-1)<1e-9);
 });
 
 test("rejects missing independent calibration/test partitions",()=>{

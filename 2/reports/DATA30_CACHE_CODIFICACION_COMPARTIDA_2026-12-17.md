@@ -19,7 +19,7 @@ Aunque los módulos BPE ya permitían recibir `encodedDocuments`, el runner no p
 1. El runner importa `encodeNeuralSubwordDocuments` y codifica una sola vez la partición `train` combinada y una sola vez el test propio.
 2. MLP y Transformer reciben exactamente el mismo `encodedTrain`.
 3. Las dos evaluaciones globales y las cuatro evaluaciones agrupadas (idioma y variante para MLP y Transformer) reciben el mismo `encodedOwnedTest`.
-4. Cada registro codificado incluye `tokenizerVersion`; `resolveEncodedDocuments` rechaza un caché creado con una versión diferente del vocabulario.
+4. Cada registro codificado incluye una huella SHA-256 de la versión de formato, vocabulario, merges y mapa de decodificación; `resolveEncodedDocuments` rechaza un caché de otro vocabulario incluso cuando comparte la misma versión de formato.
 5. `encodeDocuments` crea un codificador BPE reutilizable por partición. El mapa vocabulario→ID y el `TextEncoder` UTF-8 se construyen una vez por pasada, no una vez por documento.
 6. Se conservó la API pública `encodeMultilingualSubwordText`; ahora delega en el nuevo codificador reutilizable, y las pruebas comparan ambas salidas en escrituras distintas y fallback UTF-8.
 7. Se amplían las pruebas para comprobar que el runner utiliza una sola codificación por partición y que los modelos no aceptan cachés de otro tokenizador.

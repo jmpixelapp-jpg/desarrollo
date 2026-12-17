@@ -846,10 +846,10 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     }, new Map())].sort((left, right) => left[0].localeCompare(right[0]))
   );
 
-  const tokenizer = trainMultilingualSubwordTokenizer(tokenizerTrainingDocuments, {
-    maxVocabulary: 768, maxMergeOperations: 128, minPairFrequency: 2,
-    ...(trainingOptions.tokenizer ?? {})
-  });
+  const nativeTrainingConfig = resolveData30NativeTrainingConfig(process.env, trainingOptions);
+  const tokenizer = trainMultilingualSubwordTokenizer(
+    tokenizerTrainingDocuments, nativeTrainingConfig.tokenizer
+  );
   // Encode each immutable partition once. MLP, Transformer and every grouped
   // held-out report share these validated token IDs instead of re-tokenizing
   // the same documents for each optimizer/evaluation pass.
@@ -858,11 +858,10 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
   invariant(tokenizer.training.observedLanguages.length === 30 &&
     tokenizer.training.observedVariants.length === targets.targets.length,
   "el tokenizador no observó los 30 idiomas base y los 97 tags exactos.");
-  const nativeTrainingConfig = resolveData30NativeTrainingConfig(process.env, trainingOptions);
   const common = {
     ...nativeTrainingConfig.model,
     ...(trainingOptions.model ?? {}),
-    balanceSourceFamilies: true
+    balanceSourceFamilies: nativeTrainingConfig.optimizer.balanceSourceFamilies
   };
   const output = await privateOutput(outputDirectory);
   const store = createNeuralTrainingCheckpointStore(output);
@@ -870,7 +869,7 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
   const mlpEpochCheckpointId = "data30-native-multisource-subword-mlp-epochs-owned-supplements-v1" + checkpointSourceSuffix;
   const transformerEpochCheckpointId = "data30-native-multisource-subword-transformer-epochs-owned-supplements-v1" + checkpointSourceSuffix;
   const mlp = trainNeuralSubwordLanguageModel(tokenizer, train, {
-    ...common, learningRate: nativeTrainingConfig.mlpLearningRate, seed: 30121511,
+    ...common, learningRate: nativeTrainingConfig.mlpLearningRate, seed: nativeTrainingConfig.optimizer.mlpSeed,
     encodedDocuments: encodedTrain,
     checkpointId: mlpEpochCheckpointId,
     resumeCheckpoint: store.load(mlpEpochCheckpointId),
@@ -881,7 +880,7 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     }
   });
   const transformer = trainNeuralSubwordTransformer(tokenizer, train, {
-    ...common, learningRate: nativeTrainingConfig.transformerLearningRate, seed: 30121512,
+    ...common, learningRate: nativeTrainingConfig.transformerLearningRate, seed: nativeTrainingConfig.optimizer.transformerSeed,
     encodedDocuments: encodedTrain,
     checkpointId: transformerEpochCheckpointId,
     resumeCheckpoint: store.load(transformerEpochCheckpointId),
@@ -1010,13 +1009,7 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     transformerEvaluation: transformerHeldOut,
     transformerByLanguage,
     transformerByVariant,
-    trainingProfile: {
-      experimentId: nativeTrainingConfig.experimentId,
-      model: nativeTrainingConfig.model,
-      mlpLearningRate: nativeTrainingConfig.mlpLearningRate,
-      transformerLearningRate: nativeTrainingConfig.transformerLearningRate,
-      profileFingerprint: nativeTrainingConfig.profileFingerprint
-    }
+    trainingProfile: nativeTrainingConfig
   });
   invariant(data30NativeSubwordPairedRun.evaluationIdentity.testSplitFingerprint ===
     evaluationIdentity.testSplitFingerprint &&
@@ -1168,8 +1161,10 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
       mlpLearningRate: nativeTrainingConfig.mlpLearningRate,
       transformerLearningRate: nativeTrainingConfig.transformerLearningRate,
       experimentId: nativeTrainingConfig.experimentId,
+      tokenizer: nativeTrainingConfig.tokenizer,
+      optimizer: nativeTrainingConfig.optimizer,
       profileFingerprint: nativeTrainingConfig.profileFingerprint,
-      sourceFamilyBalancing: true,
+      sourceFamilyBalancing: nativeTrainingConfig.optimizer.balanceSourceFamilies,
       strategy: transformer.training.samplingStrategy
     },
     humanGold: false, comprehensionProven: false, productionEligible: false

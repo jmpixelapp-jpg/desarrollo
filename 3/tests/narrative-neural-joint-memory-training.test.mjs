@@ -149,6 +149,8 @@ test("joint retrieval training sends train-only fact/query gradients through rec
     "es","es-ES",256);
   assert.equal(pooledFeatures.length,result.retrieval.exportArtifact().weights.length);
   assert.ok(pooledFeatures.every(Number.isFinite));
+  assert.ok(pooledFeatures.every(value=>value>=-1&&value<=1),
+    "query-conditioned interaction pooling must preserve bounded recurrent features");
   assert.notDeepEqual(pooledFeatures,result.encoder.advanceMemory(
     "Mara guarda la llave de bronce en el cajón cerrado. [QUERY] ¿Dónde guarda Mara la llave de bronce?",
     "es","es-ES").hiddenState);

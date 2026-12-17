@@ -356,6 +356,17 @@ for (const source of OWNED_ORIGINAL_SUPPLEMENT_SOURCES) {
   supplementInventory.push(admitted.inventory);
 }
 calibrationDocuments.push(...supplementCalibrationDocuments);
+
+// Evaluation partitions are quarantined independently from training. Keep the
+// original corpus arrays intact; only the in-memory model/evaluation feeds change.
+const calibrationUnicodeIntegrity = filterWellFormedUnicodeDocuments(calibrationDocuments);
+calibrationDocuments.splice(0, calibrationDocuments.length, ...calibrationUnicodeIntegrity.documents);
+const heldOutUnicodeIntegrity = filterWellFormedUnicodeDocuments(heldOut);
+heldOut.splice(0, heldOut.length, ...heldOutUnicodeIntegrity.documents);
+const supplementHeldOutUnicodeIntegrity = filterWellFormedUnicodeDocuments(supplementHeldOutDocuments);
+supplementHeldOutDocuments.splice(0, supplementHeldOutDocuments.length,
+  ...supplementHeldOutUnicodeIntegrity.documents);
+
 const supplementInventoryDocuments = supplementInventory.reduce((sum, item) => sum + item.documents, 0);
 const supplementDuplicatesExcluded = supplementInventory.reduce((sum, item) =>
   sum + item.duplicateTextRecordsExcluded, 0);
@@ -1959,6 +1970,30 @@ const report = {
     excludedByVariant: neuralUnicodeIntegrity.excludedByVariant,
     excludedBySource: neuralUnicodeIntegrity.excludedBySource,
     policy: "quarantine-ill-formed-utf16-before-all-neural-optimizers; preserve-original-source-records"
+  },
+  evaluationUnicodeIntegrity: {
+    calibration: {
+      examinedDocuments: calibrationUnicodeIntegrity.examinedDocuments,
+      acceptedDocuments: calibrationUnicodeIntegrity.acceptedDocuments,
+      excludedDocuments: calibrationUnicodeIntegrity.excludedDocuments,
+      excludedByLanguage: calibrationUnicodeIntegrity.excludedByLanguage,
+      excludedByVariant: calibrationUnicodeIntegrity.excludedByVariant
+    },
+    heldOut: {
+      examinedDocuments: heldOutUnicodeIntegrity.examinedDocuments,
+      acceptedDocuments: heldOutUnicodeIntegrity.acceptedDocuments,
+      excludedDocuments: heldOutUnicodeIntegrity.excludedDocuments,
+      excludedByLanguage: heldOutUnicodeIntegrity.excludedByLanguage,
+      excludedByVariant: heldOutUnicodeIntegrity.excludedByVariant
+    },
+    supplementHeldOut: {
+      examinedDocuments: supplementHeldOutUnicodeIntegrity.examinedDocuments,
+      acceptedDocuments: supplementHeldOutUnicodeIntegrity.acceptedDocuments,
+      excludedDocuments: supplementHeldOutUnicodeIntegrity.excludedDocuments,
+      excludedByLanguage: supplementHeldOutUnicodeIntegrity.excludedByLanguage,
+      excludedByVariant: supplementHeldOutUnicodeIntegrity.excludedByVariant
+    },
+    policy: "quarantine-ill-formed-utf16-before-calibration-and-heldout-evaluation; preserve-original-source-records"
   },
   tokenizerTrainingDocuments: tokenizerTrainingDocuments.length,
   tokenizerTrainingDocumentsBySourceFamily: Object.fromEntries(

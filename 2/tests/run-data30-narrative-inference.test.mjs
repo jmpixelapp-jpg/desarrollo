@@ -120,8 +120,9 @@ test("loads the exact SHA-256 checkpoint envelope emitted by the real trainer st
 
     const envelope = JSON.parse(envelopeText);
     envelope.payloadSha256 = "0".repeat(64);
-    await writeFile(checkpointPath, JSON.stringify(envelope) + "\\n", "utf8");
-    assert.throws(() => unwrapData30TransformerCheckpoint(await readFile(checkpointPath, "utf8")),
+    await writeFile(checkpointPath, JSON.stringify(envelope), "utf8");
+    const corruptedText = await readFile(checkpointPath, "utf8");
+    assert.throws(() => unwrapData30TransformerCheckpoint(corruptedText),
       /SHA-256 verification failed/u);
   } finally {
     await rm(directory, { recursive: true, force: true });

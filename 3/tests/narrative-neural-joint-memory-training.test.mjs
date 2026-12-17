@@ -278,6 +278,25 @@ test("query-wise ranking is invariant to test-label changes and never selects fr
   assert.equal(second.report.testMetricsUsedForSelection,false);
 });
 
+test("joint query-wise ranking reserves the full candidate-sweep budget before encoder BPTT",()=>{
+  const model=baseEncoder();
+  const originalVersion=model.encoderModelVersion;
+  const records=[
+    record(0,"train"),record(1,"train"),
+    record(2,"calibration"),noAnswerRecord(3,"calibration"),
+    record(4,"test"),noAnswerRecord(5,"test")
+  ];
+  assert.throws(()=>trainNarrativeNeuralJointMemory(model,records,{
+    retrieval:{epochs:1,learningRate:0.005,seed:301214,
+      rankingEpochs:4,rankingLearningRate:0.001,
+      unanswerableQueryWeightCandidates:[0.25,0.5,1,2]},
+    encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,
+      maxEstimatedMultiplyAccumulateOperations:1}
+  }),/COMPRENSION30_MEMORY_COMPUTE_BUDGET_EXCEEDED/u);
+  assert.equal(model.encoderModelVersion,originalVersion,
+    "El coste de BPTT más el barrido de cabezas debe rechazarse antes de mutar el encoder.");
+});
+
 test("memory pair BPTT enforces its operation cap before changing the encoder",()=>{
   const model=baseEncoder();
   const originalVersion=model.encoderModelVersion;

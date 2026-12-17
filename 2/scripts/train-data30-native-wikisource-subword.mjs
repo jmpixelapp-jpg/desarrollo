@@ -846,8 +846,10 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
         sourceCount: ownedSupplements.sourceCount,
         preparedDocuments: ownedSupplements.preparedDocuments,
         trainingDocuments: ownedSupplements.trainingDocumentCount,
-        excludedCalibrationDocuments: ownedSupplements.excludedCalibrationDocuments,
-        excludedHeldOutDocuments: ownedSupplements.excludedHeldOutDocuments,
+        calibrationDocuments: ownedSupplements.calibrationDocumentCount,
+        heldOutDocuments: ownedSupplements.heldOutDocumentCount,
+        duplicateCalibrationDocumentsExcluded: ownedSupplements.duplicateCalibrationDocumentsExcluded,
+        duplicateHeldOutDocumentsExcluded: ownedSupplements.duplicateHeldOutDocumentsExcluded,
         duplicateTextRecordsExcluded: ownedSupplements.duplicateTextRecordsExcluded,
         optimizerConsumption: ownedSupplementOptimizerConsumption,
         inventory: ownedSupplements.inventory

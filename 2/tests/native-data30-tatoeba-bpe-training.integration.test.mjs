@@ -71,8 +71,8 @@ test("native DATA-30 BPE trainer consumes a prepared Tatoeba feed in both optimi
     assert.equal(report.heldOutEvaluation.externalExamplesUsed, 0);
     assert.equal(Object.keys(report.heldOutEvaluation.mlpByLanguage).length, 30);
     assert.equal(Object.keys(report.heldOutEvaluation.mlpByVariant).length, 97);
-    assert.equal(Object.keys(report.heldOutEvaluation.mlpByLanguage).length, 30);
-    assert.equal(Object.keys(report.heldOutEvaluation.mlpByVariant).length, 97);
+    assert.equal(Object.keys(report.heldOutEvaluation.transformerByLanguage).length, 30);
+    assert.equal(Object.keys(report.heldOutEvaluation.transformerByVariant).length, 97);
     assert.equal(Object.keys(report.heldOutEvaluation.transformerByLanguage).length, 30);
     assert.equal(Object.keys(report.heldOutEvaluation.transformerByVariant).length, 97);
     assert.equal(Object.keys(report.models.subwordMlp.testByLanguage).length, 30);
@@ -83,6 +83,8 @@ test("native DATA-30 BPE trainer consumes a prepared Tatoeba feed in both optimi
     assert.equal(report.productionEligible, false);
     const persisted = JSON.parse(await readFile(join(outputDirectory, "report.json"), "utf8"));
     assert.deepEqual(persisted.optimizerConsumption, report.optimizerConsumption);
+    assert.deepEqual(persisted.heldOutEvaluation, report.heldOutEvaluation);
+    assert.deepEqual(persisted.models, report.models);
     const checkpointStore = createNeuralTrainingCheckpointStore(outputDirectory);
     const mlpEpochCheckpoint = checkpointStore.load("data30-native-multisource-subword-mlp-epochs");
     const transformerEpochCheckpoint = checkpointStore.load("data30-native-multisource-subword-transformer-epochs");
@@ -291,6 +293,8 @@ test("native DATA-30 BPE trainer consumes Wikisource and Tatoeba together in bot
     }
     assert.equal(report.heldOutEvaluation.source, "project-owned-test-split-only");
     assert.equal(report.heldOutEvaluation.externalExamplesUsed, 0);
+    assert.equal(Object.keys(report.heldOutEvaluation.mlpByLanguage).length, 30);
+    assert.equal(Object.keys(report.heldOutEvaluation.mlpByVariant).length, 97);
     assert.equal(Object.keys(report.heldOutEvaluation.transformerByLanguage).length, 30);
     assert.equal(Object.keys(report.heldOutEvaluation.transformerByVariant).length, 97);
     assert.equal(report.comprehensionProven, false);

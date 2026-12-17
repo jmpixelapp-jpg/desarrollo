@@ -458,7 +458,7 @@ const memoryForwardMacsPerToken=selected.config.hiddenSize*(selected.config.toke
 const memoryBackwardMacsPerToken=selected.config.hiddenSize*(selected.config.tokenSize+2*selected.config.hiddenSize);
 const memoryTrainingWorstCaseOperations=memorySelectedPairExamples*memoryTrainingBpttTokens*(
   memoryTrainingEpochs*(memoryForwardMacsPerToken+memoryBackwardMacsPerToken)+3*memoryForwardMacsPerToken)+
-  memorySelectedPairExamples*selected.config.hiddenSize*2*memoryTrainingEpochs+
+  memorySelectedPairExamples*memoryTrainingBpttTokens*selected.config.hiddenSize*2*memoryTrainingEpochs+
   memorySelectedPairExamples*selected.config.hiddenSize*(3*memoryTrainingConfig.rankingEpochs+2)*
     memoryTrainingConfig.unanswerableQueryWeightCandidates.length;
 if(memoryTrainingWorstCaseOperations>memoryOperationsPerCandidate){

@@ -942,16 +942,16 @@ test("native BPE applies document-selection limits from the fingerprinted profil
   assert.match(runner, /trainingProfile: nativeTrainingConfig/u);
 });
 
-test("native wrapper resolves the MOT high-budget profile before fingerprinting and public acquisition", () => {
-  const motEnablePosition = wrapper.indexOf('if (enableMotV111) {');
+test("native wrapper resolves explicit MOT/full high-budget profiles before fingerprinting and public acquisition", () => {
+  const budgetProfilePosition = wrapper.indexOf("if (enableMotV111 || enableFullBudget) {");
   const sampleBudgetPosition = wrapper.indexOf('process.env.DATA30_NATIVE_MAX_SAMPLES ??= "48000"');
   const epochPosition = wrapper.indexOf('process.env.DATA30_NATIVE_EPOCHS ??= "3"');
   const localeBudgetPosition = wrapper.indexOf('process.env.DATA30_NATIVE_PER_LANGUAGE_SAMPLE_LIMIT ??= "1600"');
   const profilePosition = wrapper.indexOf("const nativeTrainingConfig = resolveData30NativeTrainingConfig(process.env)");
   const acquisitionPosition = wrapper.indexOf("runWikisourcePinnedPublicSeed({");
-  for (const position of [motEnablePosition, sampleBudgetPosition, epochPosition, localeBudgetPosition,
+  for (const position of [budgetProfilePosition, sampleBudgetPosition, epochPosition, localeBudgetPosition,
     profilePosition, acquisitionPosition]) assert.ok(position >= 0);
-  assert.ok(motEnablePosition < sampleBudgetPosition && sampleBudgetPosition < profilePosition);
+  assert.ok(budgetProfilePosition < sampleBudgetPosition && sampleBudgetPosition < profilePosition);
   assert.ok(epochPosition < profilePosition && localeBudgetPosition < profilePosition);
   assert.ok(profilePosition < acquisitionPosition);
   assert.ok(wrapper.includes('DATA30_NATIVE_PER_DOCUMENT_LIMIT ??= "64"'));

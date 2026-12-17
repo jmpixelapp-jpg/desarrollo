@@ -1241,7 +1241,8 @@ export class NarrativeNeuralSequenceEngine {
     invariant(this.supportsLanguageVariant(language,variant),"El modelo no cubre el par idioma/variante solicitado.");
     invariant(typeof text==="string"&&text.trim().length>0&&text.length<=NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS,"Texto de memoria vacío o demasiado largo.");
     let state=previousState?Array.from(previousState.hiddenState):new Array<number>(this.#artifact.hiddenSize).fill(0);
-    let maxState=previousState?Array.from(previousState.maxState):new Array<number>(this.#artifact.hiddenSize).fill(-1);
+    let maxState=previousState&&Array.isArray(previousState.maxState)?Array.from(previousState.maxState):
+      previousState?[]:new Array<number>(this.#artifact.hiddenSize).fill(-1);
     let processedChunks=previousState?.processedChunks??0;
     const priorChapters=previousState?.chaptersSeen??0;
     const chaptersSeen=priorChapters+1;

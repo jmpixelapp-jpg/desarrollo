@@ -5,7 +5,7 @@ import { validateMultilingualGoldAnnotation, validateMultilingualGoldAdjudicatio
 const corpusRecord = {
   recordId: "es-record-001",
   snapshotReference: "snapshot-es-record-001-v1",
-  canonicalTextSha256: "a".repeat(64),
+  canonicalTextSha256: "ca8f60b2cc7f05837d98b208b57fb6481553fc5f1219d59618fd025002a66f5c",
   language: "es",
   variantTag: "es-MX"
 };
@@ -15,7 +15,7 @@ function annotation(overrides = {}) {
     annotationId: "annotation-001",
     recordId: "es-record-001",
     snapshotReference: "snapshot-es-record-001-v1",
-    canonicalTextSha256: "a".repeat(64),
+    canonicalTextSha256: "ca8f60b2cc7f05837d98b208b57fb6481553fc5f1219d59618fd025002a66f5c",
     reviewUnitId: "es-record-001:lexical-sense:unit-1",
     language: "es",
     variantTag: "es-MX",
@@ -82,7 +82,7 @@ function adjudication(overrides = {}) {
     reviewUnitId: "es-record-001:lexical-sense:unit-1",
     recordId: "es-record-001",
     snapshotReference: "snapshot-es-record-001-v1",
-    canonicalTextSha256: "a".repeat(64),
+    canonicalTextSha256: "ca8f60b2cc7f05837d98b208b57fb6481553fc5f1219d59618fd025002a66f5c",
     language: "es",
     variantTag: "es-MX",
     task: "lexical-sense",
@@ -97,7 +97,7 @@ function adjudication(overrides = {}) {
   };
 }
 
-const corpusEvidence = { recordId: "es-record-001", snapshotReference: "snapshot-es-record-001-v1", canonicalTextSha256: "a".repeat(64), language: "es", variantTag: "es-MX" };
+const corpusEvidence = { recordId: "es-record-001", snapshotReference: "snapshot-es-record-001-v1", canonicalTextSha256: "ca8f60b2cc7f05837d98b208b57fb6481553fc5f1219d59618fd025002a66f5c", language: "es", variantTag: "es-MX" };
 
 const guidelineApproval = {
   approvalId: "approval-es-MX-lexical-sense-v1",
@@ -245,4 +245,15 @@ test("rejects adjudication detached from the corpus snapshot and its source judg
   );
   assert.ok(wrongDigest.errors.includes("adjudication-canonical-sha256-mismatch"));
   assert.equal(wrongDigest.evaluationGold, null);
+});
+
+
+test("recomputes the canonical text digest instead of trusting matching metadata", () => {
+  const annotationResult = validateMultilingualGoldAnnotation(annotation(), corpusRecord, "Hola mundo alterado");
+  assert.ok(annotationResult.errors.includes("annotation-canonical-text-digest-mismatch"));
+  const adjudicationResult = validateMultilingualGoldAdjudication(
+    adjudication(), independentAnnotations(), corpusEvidence, "Hola mundo alterado", guidelineApproval
+  );
+  assert.ok(adjudicationResult.errors.includes("adjudication-canonical-text-digest-mismatch"));
+  assert.equal(adjudicationResult.evaluationGold, null);
 });

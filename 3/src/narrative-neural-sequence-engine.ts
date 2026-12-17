@@ -204,6 +204,8 @@ export interface NarrativeNeuralMemoryPairTrainingConfig {
 export interface NarrativeNeuralMemoryPairTrainingResult {
   readonly engine:NarrativeNeuralSequenceEngine;
   readonly retrievalHead:Readonly<{weights:readonly number[];bias:number}>;
+  /** Final hidden representations in the same deterministic order as input pairs. */
+  readonly finalStates:readonly (readonly number[])[];
   readonly report:Readonly<{initialLoss:number;finalLoss:number;supervisedStates:number;bpttTokens:number;positiveClassWeight:number;
     lossMetric:"unweighted-binary-cross-entropy-diagnostic";gradientClippedSteps:number;meanGradientNorm:number;
     maximumGradientNorm:number;truncatedSequences:number;queryTokensAvailable:number;queryTokensRetained:number;queryTokenCoverage:number;
@@ -636,7 +638,7 @@ export class NarrativeNeuralSequenceEngine {
     const forwardMacsPerToken=hiddenSize*(tokenSize+hiddenSize);
     const backwardMacsPerToken=hiddenSize*(tokenSize+2*hiddenSize);
     const estimatedMultiplyAccumulateOperations=sequenceTokenCount*(
-      epochs*(forwardMacsPerToken+backwardMacsPerToken)+2*forwardMacsPerToken);
+      epochs*(forwardMacsPerToken+backwardMacsPerToken)+3*forwardMacsPerToken);
     invariant(Number.isSafeInteger(estimatedMultiplyAccumulateOperations),
       "La estimación de operaciones de adaptación de memoria excede el rango entero seguro.");
     if(config.maxEstimatedMultiplyAccumulateOperations!==undefined){
@@ -724,7 +726,24 @@ export class NarrativeNeuralSequenceEngine {
       finalLoss=epochLoss/sequences.length;
     }
     const updated=new NarrativeNeuralSequenceEngine({...artifact,inputWeights,recurrentWeights,recurrentBias,headCompatibility:"requires-retraining"});
+    // Reuse post-BPTT pair representations for query-group ranking training.
+    // This costs one additional forward pass, included in the compute estimate above.
+    const finalStates=sequences.map(sequence=>{
+      let state=new Array<number>(hiddenSize).fill(0);
+      for(const x of sequence.vectors){
+        const next=new Array<number>(hiddenSize);
+        for(let h=0;h<hiddenSize;h++){
+          let z=recurrentBias[h]!;
+          for(let i=0;i<tokenSize;i++)z+=inputWeights[h]![i]!*x[i]!;
+          for(let j=0;j<hiddenSize;j++)z+=recurrentWeights[h]![j]!*state[j]!;
+          next[h]=Math.tanh(z);
+        }
+        state=next;
+      }
+      return Object.freeze(state);
+    });
     return Object.freeze({engine:updated,retrievalHead:Object.freeze({weights:Object.freeze([...retrievalWeights]),bias:retrievalBias}),
+      finalStates:Object.freeze(finalStates),
       report:Object.freeze({initialLoss,finalLoss:lossOnCurrent(),supervisedStates:examples.length,bpttTokens,positiveClassWeight,
         lossMetric:"unweighted-binary-cross-entropy-diagnostic",
         gradientClippedSteps:clipped,meanGradientNorm:steps?normSum/steps:0,maximumGradientNorm:maxNorm,truncatedSequences,

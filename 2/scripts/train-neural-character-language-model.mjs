@@ -16,7 +16,8 @@ import {
   summarizeTrainingSampleSourceCoverage,
   assertRequiredTrainingSources,
   resolveMotTrainingPolicy,
-  classifyMotTrainingFailure
+  classifyMotTrainingFailure,
+  createMotTrainOnlyAdmissionError
 } from "./training-source-coverage.mjs";
 import {
   MOT_V111_ASSETS,
@@ -74,6 +75,26 @@ function reportTrainingEpoch(phase, checkpoint) {
   console.log(JSON.stringify(createNeuralTrainingEpochEvent(phase, checkpoint)));
 }
 function summarizeMotValidationFailure(error) {
+  if (error?.motFailureMetrics && typeof error.motFailureMetrics === "object" &&
+      !Array.isArray(error.motFailureMetrics)) {
+    const raw = error.motFailureMetrics;
+    const numericKeys = [
+      "preparedDocuments", "admittedUniqueDocuments", "duplicateTrainingTextsRejected",
+      "calibrationOrTestOverlapRejected", "minimumDocumentsPerLanguage"
+    ];
+    const summary = Object.fromEntries(numericKeys.map(key => [
+      key, Number.isSafeInteger(raw[key]) && raw[key] >= 0 ? raw[key] : 0
+    ]));
+    summary.admittedDocumentsByLanguage = raw.admittedDocumentsByLanguage &&
+      typeof raw.admittedDocumentsByLanguage === "object" && !Array.isArray(raw.admittedDocumentsByLanguage)
+      ? Object.fromEntries(Object.entries(raw.admittedDocumentsByLanguage).filter(([language, count]) =>
+          /^[a-z]{2,3}$/u.test(language) && Number.isSafeInteger(count) && count >= 0))
+      : {};
+    summary.underfilledLanguages = Array.isArray(raw.underfilledLanguages)
+      ? raw.underfilledLanguages.filter(language => typeof language === "string" && /^[a-z]{2,3}$/u.test(language))
+      : [];
+    return summary;
+  }
   const prefix = "se detectaron metadatos MOT no admitidos: ";
   if (typeof error?.message !== "string" || !error.message.startsWith(prefix)) return null;
   try {
@@ -585,11 +606,21 @@ for (const item of motRows) {
   motDocuments.push(item);
 }
 const motTrainingLanguages = new Set(motDocuments.map(item => item.language));
+const motDocumentsByLanguage = Object.fromEntries(motReport.targetLanguages.map(language => [
+  language, motDocuments.filter(item => item.language === language).length
+]));
 if (motTrainingLanguages.size !== 9 ||
     motReport.targetLanguages.some(language => !motTrainingLanguages.has(language)) ||
-    motReport.targetLanguages.some(language =>
-      motDocuments.filter(item => item.language === language).length < 32)) {
-  throw new Error("MOT no aportó al menos 32 documentos únicos train-only en cada uno de sus nueve idiomas.");
+    motReport.targetLanguages.some(language => motDocumentsByLanguage[language] < 32)) {
+  throw createMotTrainOnlyAdmissionError({
+    preparedDocuments: motRows.length,
+    admittedUniqueDocuments: motDocuments.length,
+    duplicateTrainingTextsRejected: motDuplicateTrainingTextsRejected,
+    calibrationOrTestOverlapRejected: motCalibrationOrTestOverlapRejected,
+    minimumDocumentsPerLanguage: 32,
+    targetLanguages: motReport.targetLanguages,
+    admittedDocumentsByLanguage: motDocumentsByLanguage
+  });
 }
 motMetadata = {
   status: "admitted-to-training-input",
@@ -614,7 +645,7 @@ motMetadata = {
   motMetadata.failureClass = classifyMotTrainingFailure(error);
   const allowedFailureStages = new Set([
     "staging", "download", "tar-listing", "archive-extraction",
-    "article-directory-discovery", "article-validation"
+    "article-directory-discovery", "article-validation", "train-only-admission"
   ]);
   motMetadata.failureStage = allowedFailureStages.has(error?.motStage) ? error.motStage : "unknown";
   motMetadata.failureAsset = MOT_V111_ASSETS.some(item => item.asset === error?.motAsset)

@@ -149,7 +149,7 @@ test("bloquea dos recibos que reutilizan el mismo artefacto privado", async t =>
       originalityAttestationReference: "vault:originality/0002"
     }
   };
-  await writeFile(manifest, JSON.stringify(row) + "\\n" + JSON.stringify(second) + "\\n", "utf8");
+  await writeFile(manifest, JSON.stringify(row) + "\n" + JSON.stringify(second) + "\n", "utf8");
   const report = await auditMultilingualHumanResponseManifest(manifest);
   assert.equal(report.blockedCount, 1);
   assert.ok(report.records[1].findings.includes("duplicate-response-artifact"));
@@ -159,7 +159,7 @@ test("bloquea artefactos privados con enlaces duros", async t => {
   const { manifest, root, row } = await fixture(t);
   await link(path.join(root, "responses", "response.bin"), path.join(root, "responses", "alias.bin"));
   row.responseFile = "responses/alias.bin";
-  await writeFile(manifest, JSON.stringify(row) + "\\n", "utf8");
+  await writeFile(manifest, JSON.stringify(row) + "\n", "utf8");
   const report = await auditMultilingualHumanResponseManifest(manifest);
   assert.equal(report.status, "blocked");
   assert.ok(report.records[0].findings.includes("response-artifact-hard-linked"));

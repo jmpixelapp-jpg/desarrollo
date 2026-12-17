@@ -19,6 +19,7 @@ import { admitNativeWikisourceTrainingRecords } from "./wikisource-native-traini
 import { selectBalancedTokenizerDocuments, trainMultilingualSubwordTokenizer } from "./multilingual-subword-tokenizer.mjs";
 import {
   encodeNeuralSubwordDocuments,
+  summarizeNeuralSubwordEncodingCoverage,
   trainNeuralSubwordLanguageModel, evaluateNeuralSubwordLanguageModel,
   evaluateNeuralSubwordLanguageModelGroups,
   trainNeuralSubwordTransformer, evaluateNeuralSubwordTransformer,
@@ -921,6 +922,9 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
   // held-out report share these validated token IDs instead of re-tokenizing
   // the same documents for each optimizer/evaluation pass.
   const encodedTrain = encodeNeuralSubwordDocuments(tokenizer, optimizerTrainingDocuments);
+  const tokenizerEncodingCoverage = summarizeNeuralSubwordEncodingCoverage(
+    tokenizer, optimizerTrainingDocuments, encodedTrain
+  );
   const encodedOwnedTest = encodeNeuralSubwordDocuments(tokenizer, ownedTest);
   invariant(tokenizer.training.observedLanguages.length === 30 &&
     tokenizer.training.observedVariants.length === targets.targets.length,
@@ -1191,6 +1195,7 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     ownedTrainingInputCoverage,
     ownedProjectTrainingInputCoverage,
     trainingInputCoverage,
+    tokenizerEncodingCoverage,
     tokenizerTraining: {
       documents: tokenizerTrainingDocuments.length,
       maxDocumentsPerLanguage: maxTokenizerDocumentsPerLanguage,

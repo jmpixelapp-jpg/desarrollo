@@ -324,3 +324,10 @@ Las pruebas del recibo ya no exigen 30/97 locales presentes en un entrenamiento 
 ## Corrección DATA-30 — deduplicación externa por idioma base (2026-12-17)
 
 La exclusión de duplicados entre el corpus propio y los candidatos externos ahora compara **idioma base + SHA-256 del texto NFC**, en lugar de comparar solo la huella del texto. Así, una cadena idéntica presente legítimamente en dos idiomas distintos no se elimina por colisión interlingüística; los duplicados dentro del mismo idioma siguen excluyéndose. La prueba integrada añade un registro Tatoeba CC0 sintético etiquetado en inglés cuyo texto coincide con un documento propio de otro idioma y exige que se conserve; no representa una descarga real. El fixture no es evidencia de descarga pública ni de entrenamiento externo real.
+
+
+## Evaluador de predicciones narrativas adjudicadas (2026-12-17)
+
+`npm run evaluate:narrative-predictions -- predictions.jsonl report.json` ejecuta el evaluador de respuestas producidas por un motor. Cada registro debe incluir `goldStatus: "adjudicated"`, idioma, variante, tarea, respuestas de referencia, respuesta predicha y estado explícito de abstención. Las etiquetas débiles se rechazan como gold. `goldEvidenceIds` y `predictedEvidenceIds` pueden ser listas vacías cuando no hay spans adjudicados; en ese caso las métricas de evidencia quedan en `null` y no se inventa una puntuación.
+
+El informe desglosa coincidencia exacta normalizada, abstenciones y solapamiento de IDs de evidencia por idioma, variante y tarea. La coincidencia exacta no mide equivalencia semántica y el solapamiento de IDs no demuestra entailment. El evaluador no ejecuta inferencia ni entrenamiento. Para afirmar comprensión narrativa independiente siguen siendo obligatorios el aislamiento de historias/obras respecto del entrenamiento y respuestas gold adjudicadas; el estado del evaluador por sí solo no certifica comprensión ni cobertura 30/97.

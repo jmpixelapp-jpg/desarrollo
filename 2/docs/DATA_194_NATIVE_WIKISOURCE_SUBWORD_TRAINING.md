@@ -244,3 +244,17 @@ Esta ejecución demuestra consumo real de Tatoeba, IndicCorpV2 y Wikisource por 
 
 El artefacto caduca el 16-01-2027. Debe descargarse y preservarse si se necesita retención a largo plazo; no se incorporan pesos ni corpus privado al repositorio.
 
+
+## Desglose held-out simétrico para ambos candidatos (17-12-2026)
+
+El recibo de evaluación nativo ahora conserva métricas held-out por cada idioma base y cada tag exacto para **MLP BPE y Transformer BPE**, además de sus métricas agregadas. Antes, el informe detallaba los 30 idiomas y 97 variantes únicamente para el Transformer, aunque el MLP fuera el candidato experimental seleccionado; esa asimetría impedía comparar ambos modelos locale por locale.
+
+- `heldOutEvaluation.mlpByLanguage`: 30 grupos del split propio reservado.
+- `heldOutEvaluation.mlpByVariant`: 97 grupos del split propio reservado.
+- `heldOutEvaluation.transformerByLanguage`: 30 grupos, mismo split y límites de muestreo.
+- `heldOutEvaluation.transformerByVariant`: 97 grupos, mismo split y límites de muestreo.
+- La ejecución falla de forma cerrada si cualquiera de los cuatro mapas no cubre exactamente 30/97 grupos.
+- No se mezclan documentos externos en evaluación y no se altera el fingerprint del conjunto held-out.
+- La salida de consola informa por separado los grupos evaluados de cada arquitectura.
+
+Esta modificación mejora la observabilidad comparativa; **no cambia pesos, hiperparámetros, entrenamiento ni la calidad real del modelo**, y no convierte los candidatos experimentales en modelos aptos para producción o comprensión demostrada.

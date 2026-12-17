@@ -661,8 +661,9 @@ export class NarrativeNeuralSequenceEngine {
       invariant(answerableQueryCount>0,
         "El BPTT por consulta necesita al menos una consulta respondible.");
     }
-    const answerableQueryWeight=querywiseRanking&&unanswerableQueryCount>0
-      ?Math.min(16,unanswerableQueryCount/answerableQueryCount):1;
+    // Preserve the selected train-query prior instead of forcing 50/50 groups.
+    // The calibration-only head sweep controls abstention separately.
+    const answerableQueryWeight=1;
     // Count the dominant dense products separately: forward propagation
     // (input + recurrent), BPTT gradients (input + recurrent) and recurrent
     // error propagation. Add the two diagnostic forward passes. This remains

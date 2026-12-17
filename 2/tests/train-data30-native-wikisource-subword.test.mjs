@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { createData30NativeEvaluationIdentity, assertData30NativeOptimizerCoverage, assertData30NativeOptimizerReceiptIntegrity, assertData30NativeTrainingInputCoverage, assertData30NativeEvaluationCoverage, prepareOptionalData30IndicCorpFeed, createData30SourceAcquisitionReceipt } from "../scripts/train-data30-native-wikisource-subword.mjs";
+import { compareData30NativeHeldOutGroups, createData30NativeEvaluationIdentity, assertData30NativeOptimizerCoverage, assertData30NativeOptimizerReceiptIntegrity, assertData30NativeTrainingInputCoverage, assertData30NativeEvaluationCoverage, prepareOptionalData30IndicCorpFeed, createData30SourceAcquisitionReceipt } from "../scripts/train-data30-native-wikisource-subword.mjs";
 import { trainMultilingualSubwordTokenizer } from "../scripts/multilingual-subword-tokenizer.mjs";
 import { trainNeuralSubwordLanguageModel, trainNeuralSubwordTransformer } from "../scripts/neural-subword-language-model.mjs";
 
@@ -131,6 +131,30 @@ test("native training input preflight rejects missing and unexpected locales bef
   ], targets), /partición train válida/u);
 });
 
+
+test("held-out comparison reports locale winners and rejects mismatched evaluation groups", () => {
+  const mlp = {
+    "en": { samples: 20, crossEntropy: 1.2 },
+    "zh": { samples: 20, crossEntropy: 2.1 }
+  };
+  const transformer = {
+    "en": { samples: 20, crossEntropy: 1.4 },
+    "zh": { samples: 20, crossEntropy: 1.9 }
+  };
+  const result = compareData30NativeHeldOutGroups(mlp, transformer, 2, "idioma");
+  assert.equal(result.comparedGroups, 2);
+  assert.equal(result.mlpWins, 1);
+  assert.equal(result.transformerWins, 1);
+  assert.equal(result.ties, 0);
+  assert.equal(result.groups.en.winner, "mlp");
+  assert.equal(result.groups.zh.winner, "transformer");
+  assert.ok(Math.abs(result.meanMlpMinusTransformerCrossEntropy) < 1e-12);
+  assert.throws(() => compareData30NativeHeldOutGroups(mlp, { en: transformer.en }, 2, "idioma"),
+    /cobertura idéntica/u);
+  assert.throws(() => compareData30NativeHeldOutGroups(mlp,
+    { ...transformer, zh: { samples: 19, crossEntropy: 1.9 } }, 2, "idioma"),
+  /métricas held-out incompatibles/u);
+});
 
 test("native runner reports per-language and per-variant held-out metrics for both BPE candidates", () => {
   assert.ok(runner.includes("evaluateNeuralSubwordLanguageModelGroups(tokenizer, mlp, ownedTest,"));

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { MultilingualCorpusRecordEvidence } from "./multilingual-corpus-readiness.js";
 import type { InterpretationGoldAnnotation } from "./multilingual-interpretation-evaluation.js";
 import { getMultilingualLocaleReviewProfile } from "./multilingual-locale-review-catalog.js";
@@ -78,6 +79,10 @@ function nonEmpty(value: unknown): value is string {
     value === value.trim() && !/[\u0000-\u001f\u007f]/u.test(value);
 }
 
+function sha256Utf8(text: string): string {
+  return createHash("sha256").update(text, "utf8").digest("hex");
+}
+
 function isUtf16Boundary(text: string, offset: number): boolean {
   if (offset <= 0 || offset >= text.length) return true;
   const before = text.charCodeAt(offset - 1);
@@ -112,6 +117,8 @@ export function validateMultilingualGoldAnnotation(
   else if (value.snapshotReference !== corpusRecord.snapshotReference) errors.push("annotation-snapshot-reference-mismatch");
   if (!/^[a-f0-9]{64}$/u.test(value.canonicalTextSha256 ?? "")) errors.push("annotation-canonical-sha256-invalid");
   else if (value.canonicalTextSha256 !== corpusRecord.canonicalTextSha256) errors.push("annotation-canonical-sha256-mismatch");
+  if (typeof value.canonicalTextSha256 === "string" && /^[a-f0-9]{64}$/u.test(value.canonicalTextSha256) &&
+      value.canonicalTextSha256 !== sha256Utf8(canonicalText)) errors.push("annotation-canonical-text-digest-mismatch");
   if (value.language !== corpusRecord.language) errors.push("annotation-language-mismatch");
   if (value.variantTag !== corpusRecord.variantTag) errors.push("annotation-variant-mismatch");
   const localeProfile = typeof value.variantTag === "string"
@@ -169,6 +176,7 @@ export function validateMultilingualGoldAdjudication(
     if (!nonEmpty(value[field])) errors.push(code);
   }
   if (!/^[a-f0-9]{64}$/u.test(value.canonicalTextSha256 ?? "")) errors.push("adjudication-canonical-sha256-invalid");
+  else if (value.canonicalTextSha256 !== sha256Utf8(canonicalText)) errors.push("adjudication-canonical-text-digest-mismatch");
   if (!MULTILINGUAL_GOLD_TASKS.includes(value.task as MultilingualGoldTask)) errors.push("adjudication-task-unsupported");
   const localeProfile = typeof value.variantTag === "string"
     ? getMultilingualLocaleReviewProfile(value.variantTag)

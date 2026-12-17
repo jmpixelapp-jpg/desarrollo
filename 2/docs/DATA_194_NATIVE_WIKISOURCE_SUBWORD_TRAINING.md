@@ -146,3 +146,15 @@ Estas pruebas herméticas verifican recuperación y cableado con fixtures CC0; n
 
 Cambios de recuperación e integración: commits `fdd0124`, `e2af95f`, `c917e50`, `5a32597`, `0bf99fa`, `f69a6a3`, `a82a531`, `37a783b`, `f86be53`, `c066063`, `bcd45a5` y `6d8c053`.
 
+## Seguimiento operativo verificado — 17-12-2026
+
+Consulta directa de GitHub Actions sobre los runs activos de la tanda:
+
+- Run `49948660272`, **DATA-30 fresh Tatoeba CC0 neural training**: el job verificó la política y las pruebas de importación; descargó y preparó el export oficial Tatoeba CC0. La adquisición Wikisource de revisiones fijadas estaba en ejecución. Los pasos de conversión, entrenamiento MLP/Transformer, comprobación de consumo, publicación de recibos y limpieza todavía no habían comenzado al consultar.
+- Run `49950090795`, **DATA-30 autoregressive neural LM smoke training**: el job estaba entrenando candidatos con DATA-77-only. No es evidencia del entrenamiento BPE nativo ni de consumo de Tatoeba/Wikisource.
+- Run `49950228406`, **Area 2-3 narrative integration**: build independiente de Área 2 y Área 3, auditoría de unión externa para 30 idiomas, preparación/auditoría del intake y auditoría de calidad del corpus propio completados; la suite de Área 2 seguía en ejecución. Las suites posteriores y la integración real aún no habían empezado.
+- El run `49950228407` no tenía jobs visibles al consultar; no se considera validación.
+
+**Decisión operativa:** no iniciar otra ejecución redundante ni modificar el manifiesto mientras la adquisición fijada está activa. La adquisición usa una secuencia deliberada por página, valida primero metadatos y revisión exacta y solo después descarga HTML; conserva pausas y reintentos con `Retry-After` para evitar sobrecargar Wikisource. No se reduce esa protección solo para aparentar velocidad.
+
+**Criterio de aceptación pendiente:** el run de adquisición debe completar y el paso de entrenamiento debe producir recibos MLP y Transformer con `samplesBySource.tatoeba-cc0 > 0` y `samplesBySource.wikimedia-wikisource > 0`, más consumo por idioma. Hasta entonces, Tatoeba es descargado/preparado y Wikisource está en adquisición; ninguno se cuenta como entrenamiento efectivo. Los checkpoints y textos siguen siendo privados. La mejora de bits por byte debe medirse contra el mismo fingerprint held-out, no contra una partición distinta.

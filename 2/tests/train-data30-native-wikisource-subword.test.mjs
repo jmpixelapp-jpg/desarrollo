@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createData30NativeEvaluationIdentity, assertData30NativeOptimizerCoverage, assertData30NativeOptimizerReceiptIntegrity, assertData30NativeTrainingInputCoverage, assertData30NativeEvaluationCoverage, prepareOptionalData30IndicCorpFeed, createData30SourceAcquisitionReceipt, resolveData30NativeTrainingOptionsFromEnvironment } from "../scripts/train-data30-native-wikisource-subword.mjs";
 import { trainMultilingualSubwordTokenizer } from "../scripts/multilingual-subword-tokenizer.mjs";
+import { isOptionalExternalSourceAvailabilityFailure } from "../scripts/wikisource-optional-source-fallback.mjs";
 import { trainNeuralSubwordLanguageModel, trainNeuralSubwordTransformer } from "../scripts/neural-subword-language-model.mjs";
 
 const runner = await readFile(new URL("../scripts/train-data30-native-wikisource-subword.mjs", import.meta.url), "utf8");
@@ -58,7 +59,7 @@ test("source acquisition receipt distinguishes admitted feeds from skipped feeds
 });
 
 test("optional IndicCorp intake only falls back when another admitted feed exists", async () => {
-  const sourceFailure = new Error("pinned source unavailable");
+  const sourceFailure = Object.assign(new Error("HTTP 503 source unavailable"), { status: 503 });
   const warnings = [];
   const skipped = await prepareOptionalData30IndicCorpFeed({
     hasFallbackSource: true,

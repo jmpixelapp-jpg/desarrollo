@@ -35,6 +35,29 @@ test("trains explicit abstention wording rather than inventing missing answers",
  assert.ok(abstention);
  assert.ok(abstention.text.endsWith("Answer:\nI do not know from the story."));
 });
+test("trains unresolved contradiction as a distinct abstention target",()=>{
+ const copy=structuredClone(records);
+ copy[0].questions.push({
+  id:"q-contradiction",task:"contradiction",
+  question:"Can the key have been both found beside the bridge and already inside the archive?",
+  answer:null,answerability:"contradicted",epistemicStatus:"inferred",
+  evidenceParagraphIds:["p1","p3"],requiredEventIds:["e1","e5"]
+ });
+ const docs=adaptNarrativeSupervisionRecords(copy);
+ const row=docs.find(x=>x.narrativeSupervision.questionId==="q-contradiction");
+ assert.ok(row);
+ assert.equal(row.narrativeSupervision.answerability,"contradicted");
+ assert.ok(row.text.endsWith("Answer:\nThe story contains conflicting evidence; I cannot resolve it."));
+});
+test("rejects contradiction labels without multiple evidence paragraphs",()=>{
+ const copy=structuredClone(records);
+ copy[0].questions.push({
+  id:"q-bad-contradiction",task:"contradiction",question:"Is this contradictory?",
+  answer:null,answerability:"contradicted",epistemicStatus:"inferred",
+  evidenceParagraphIds:["p1"],requiredEventIds:["e1"]
+ });
+ assert.throws(()=>adaptNarrativeSupervisionRecords(copy),/at least two evidence paragraphs/u);
+});
 test("rejects a synthetic fixture falsely labelled as human gold",()=>{
  const copy=structuredClone(records);
  copy[0].provenance.humanGold=true;

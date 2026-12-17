@@ -318,3 +318,20 @@ Se volvió a inspeccionar el workflow y el código fuente del run 49953463261 pa
 - El entrypoint separado npm run train:wikisource-native llama a train-data30-native-wikisource-subword.mjs y esa ruta no importa 3/dist. En la consulta de este corte no se encontró un run de GitHub Actions que ejecutara directamente ese entrypoint con fuentes públicas reales.
 
 Los resultados de 48.000 muestras y las métricas de la sección anterior permanecen como evidencia del modelo BPE entrenado en el runner integrado. No se deben reutilizar como baseline de una comparación standalone hasta disponer de un informe report.json emitido por el entrypoint nativo. La nueva configuración reproducible documentada debajo habilita ese experimento sin alterar los valores predeterminados; no equivale a haberlo ejecutado.
+
+
+## Fuente adicional MOT v1.11 en BPE nativo (17-12-2026)
+
+Se añadió una ruta de entrenamiento opt-in para MOT v1.11 (CC BY 4.0), disponible mediante:
+
+```bash
+npm --prefix 2 run train:wikisource-native:mot
+```
+
+El entrenador vuelve a validar los nueve assets y sus SHA-256, la release v1.11, licencia, atribución, URL HTTPS, metadata de autoría, ID de registro, texto NFC y hash. La admisión compara hashes NFC con el corpus propio train, suplementos, IndicCorpV2, Tatoeba, Wikisource y el holdout propio. Los duplicados de train se excluyen; el solapamiento con held-out se excluye y cuenta. Se exige un mínimo de 32 textos únicos por cada uno de los nueve idiomas MOT después de estos filtros. MOT solo representa tags base; no demuestra variantes regionales.
+
+La recuperación de esta fuente es acotada: solo timeouts, errores transitorios de conexión y HTTP 408/425/429/5xx permiten continuar sin MOT cuando el resto del feed autorizado ya existe. Errores 4xx no transitorios, de hash, release, licencia, atribución, archivo, idioma, URL, texto o volumen son fatales. Una infracción de integridad/derechos no se disfraza como simple advertencia.
+
+Cuando MOT es admitido, el wrapper separa el directorio privado por perfil y añade el sufijo `mot-v111`; el entrenador utiliza IDs distintos para los checkpoints MLP y Transformer y el tokenizer, evitando reanudar o sobrescribir el candidato sin MOT. El informe conserva adquisición, admisión, cuarentena, solapamientos y consumo real por optimizador y por idioma.
+
+La prueba de integración MOT usa un fixture sintético hermético con el mismo validador y ambos optimizadores; prueba el cableado y la separación del held-out, pero no equivale a una descarga pública. MOT no se contabiliza como aprendido hasta ejecutar el comando contra los nueve assets oficiales y obtener los recibos de consumo MLP/Transformer. No se afirma comprensión ni calidad de producción.

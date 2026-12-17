@@ -500,7 +500,7 @@ export function evaluateNarrativeSupervisionPredictions(
   const byLanguage = new Map<string, MutableNarrativeEvaluationGroup>();
   const byVariant = new Map<string, MutableNarrativeEvaluationGroup>();
   const byTask = new Map<NarrativeSupervisionTask, MutableNarrativeEvaluationGroup>(
-    NARRATIVE_SUPERVISION_TASKS.map(task => [task, createMutableNarrativeEvaluationGroup()])
+    NARRATIVE_SUPERVISION_TASKS.map(task => [task, createMutableNarrativeEvaluationGroup()] as const)
   );
 
   for (let index = 0; index < predictionRows.length; index += 1) {

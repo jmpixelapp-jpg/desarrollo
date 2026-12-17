@@ -105,15 +105,19 @@ test("does not let positive recall override better precision enrichment",()=>{
 });
 
 test("selects by the number of calibration language-variant cells that satisfy the full acceptance gate", () => {
-  const cell = (precision, recall = 0.8, negativeRecall = 0.7) => ({
-    examples: 20,
-    accuracy: (10 * recall + 10 * negativeRecall) / 20,
-    balancedAccuracy: (recall + negativeRecall) / 2,
-    byLabel: {
-      "signal-present": { support: 10, precision, recall },
-      "signal-absent": { support: 10, precision: negativeRecall, recall: negativeRecall }
-    }
-  });
+  const cell = (precision, negativeRecall = 0.7) => {
+    const truePositive = Math.round(precision * 10);
+    const negativeTruePositive = Math.round(negativeRecall * 10);
+    return {
+      examples: 20,
+      accuracy: (truePositive + negativeTruePositive) / 20,
+      balancedAccuracy: (precision + negativeRecall) / 2,
+      byLabel: {
+        "signal-present": { support: 10, predicted: 10, truePositive },
+        "signal-absent": { support: 10, predicted: 10, truePositive: negativeTruePositive }
+      }
+    };
+  };
   const onePassingCell = metrics(Array(8).fill(0.7));
   onePassingCell.byTaskLanguageVariant = {
     "character/en/en-US": cell(0.8),
@@ -140,8 +144,8 @@ test("recomputes variant balanced accuracy from both class recalls like the acce
       accuracy: 0.5,
       balancedAccuracy: 1,
       byLabel: {
-        "signal-present": { support: 10, precision: 0.9, recall: 0.8 },
-        "signal-absent": { support: 10, precision: 0.2, recall: 0.2 }
+        "signal-present": { support: 10, predicted: 10, truePositive: 8 },
+        "signal-absent": { support: 10, predicted: 10, truePositive: 2 }
       }
     }
   };
@@ -158,8 +162,8 @@ test("rejects malformed task/language/variant calibration cell keys", () => {
       accuracy: 0.75,
       balancedAccuracy: 0.75,
       byLabel: {
-        "signal-present": { support: 10, precision: 0.8, recall: 0.8 },
-        "signal-absent": { support: 10, precision: 0.7, recall: 0.7 }
+        "signal-present": { support: 10, predicted: 10, truePositive: 8 },
+        "signal-absent": { support: 10, predicted: 10, truePositive: 7 }
       }
     }
   };
@@ -174,7 +178,7 @@ test("excludes one-class language-variant calibration cells from discrimination 
       accuracy: 1,
       balancedAccuracy: 1,
       byLabel: {
-        "signal-absent": { support: 10, precision: 1, recall: 1 }
+        "signal-absent": { support: 10, predicted: 10, truePositive: 10 }
       }
     }
   };

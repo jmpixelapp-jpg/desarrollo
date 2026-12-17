@@ -18,7 +18,7 @@ test("source acquisition receipt distinguishes admitted feeds from skipped feeds
     warning: null
   });
   assert.deepEqual(admitted, {
-    status: "admitted-for-training", preparedDocuments: 1, warning: null
+    status: "admitted-for-training", preparedDocuments: 1, admittedDocuments: 1, warning: null
   });
   assert.equal(Object.isFrozen(admitted), true);
 
@@ -26,7 +26,7 @@ test("source acquisition receipt distinguishes admitted feeds from skipped feeds
     documents: [], report: null, warning: "IndicCorpV2 unavailable; Tatoeba fallback used."
   });
   assert.deepEqual(skipped, {
-    status: "skipped-after-warning", preparedDocuments: 0,
+    status: "skipped-after-warning", preparedDocuments: 0, admittedDocuments: 0,
     warning: "IndicCorpV2 unavailable; Tatoeba fallback used."
   });
 
@@ -49,6 +49,40 @@ test("source acquisition receipt distinguishes admitted feeds from skipped feeds
     report: { admittedDocuments: 2, preparedDocuments: 1 },
     warning: null
   }), /no puede superar los documentos preparados/u);
+
+  const partiallyFiltered = createData30SourceAcquisitionReceipt({
+    documents: [{ documentId: "doc-1" }],
+    report: { preparedDocuments: 4, admittedDocuments: 1 },
+    warning: null
+  });
+  assert.equal(partiallyFiltered.preparedDocuments, 4);
+  assert.equal(partiallyFiltered.admittedDocuments, 1);
+
+  const indicCorp = createData30SourceAcquisitionReceipt({
+    documents: [{ documentId: "bn-1" }, { documentId: "hi-1" }, { documentId: "ta-1" }, { documentId: "ur-1" }],
+    report: {
+      trainingDocumentsPrepared: 4,
+      trainingDocumentsPreparedByLanguage: { bn: 1, hi: 1, ta: 1, ur: 1 }
+    },
+    warning: null
+  });
+  assert.equal(indicCorp.preparedDocuments, 4);
+  assert.equal(indicCorp.admittedDocuments, 4);
+
+  assert.throws(() => createData30SourceAcquisitionReceipt({
+    documents: [{ documentId: "bn-1" }, { documentId: "hi-1" }],
+    report: {
+      trainingDocumentsPrepared: 3,
+      trainingDocumentsPreparedByLanguage: { bn: 1, hi: 1, ta: 1 }
+    },
+    warning: null
+  }), /subtotales IndicCorpV2 por idioma no concilian/u);
+
+  assert.throws(() => createData30SourceAcquisitionReceipt({
+    documents: [{ documentId: "doc-1" }],
+    report: { preparedDocuments: 2, trainingDocumentsPrepared: 3 },
+    warning: null
+  }), /campos de documentos preparados del informe no concilian/u);
 });
 
 test("optional IndicCorp intake only falls back when another admitted feed exists", async () => {

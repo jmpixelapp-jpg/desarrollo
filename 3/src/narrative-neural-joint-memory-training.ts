@@ -81,21 +81,27 @@ function nll(rows:readonly {probability:number;answer:boolean}[]):number{
   return rows.reduce((sum,row)=>sum-(row.answer?Math.log(Math.max(row.probability,1e-12)):
     Math.log(Math.max(1-row.probability,1e-12))),0)/rows.length;
 }
+/** Minimum negative-class recall retained while recovering answerable queries. */
+export const NARRATIVE_NEURAL_MEMORY_MINIMUM_SPECIFICITY=0.75 as const;
 /**
- * Select a query-level no-answer threshold using calibration balanced accuracy.
- * Balanced accuracy is invariant to class-prior changes between calibration and
- * test; ties prefer evidence recall, then positive F2, then the threshold nearest
+ * Select a query-level no-answer threshold from calibration only.
+ * Maximize answerable-query recall subject to a specificity floor. This
+ * preserves class-prior invariance while making the recall/abstention tradeoff
+ * explicit; ties prefer specificity, positive F2, then the threshold nearest
  * 0.5. Test labels are never consulted.
  */
 export function selectNarrativeNeuralMemoryThreshold(
-  rows:readonly {probability:number;answer:boolean}[]
+  rows:readonly {probability:number;answer:boolean}[],
+  minimumSpecificity=NARRATIVE_NEURAL_MEMORY_MINIMUM_SPECIFICITY
 ):number{
+  invariant(Number.isFinite(minimumSpecificity)&&minimumSpecificity>=0&&minimumSpecificity<=1,
+    "La especificidad mínima de calibración debe estar entre cero y uno.");
   invariant(Array.isArray(rows)&&rows.every(row=>row&&typeof row.answer==="boolean"&&
     Number.isFinite(row.probability)&&row.probability>=0&&row.probability<=1),
     "Las filas de calibración de memoria deben contener probabilidades válidas y respuestas booleanas.");
   if(rows.length===0||!rows.some(x=>x.answer)||!rows.some(x=>!x.answer))return 0.5;
   const thresholds=[...new Set([0,0.5,1,...rows.map(x=>x.probability)])].sort((a,b)=>a-b);
-  let best=0.5,bestBalancedAccuracy=-1,bestRecall=-1,bestPositiveF2=-1;
+  let best=0.5,bestRecall=-1,bestSpecificity=-1,bestPositiveF2=-1;
   for(const threshold of thresholds){
     let tp=0,fp=0,tn=0,fn=0;
     for(const row of rows){
@@ -106,22 +112,23 @@ export function selectNarrativeNeuralMemoryThreshold(
       else tn++;
     }
     const precision=tp+fp?tp/(tp+fp):0,recall=tp+fn?tp/(tp+fn):0;
-    const negativeRecall=tn+fp?tn/(tn+fp):0;
-    const balancedAccuracy=(recall+negativeRecall)/2;
+    const specificity=tn+fp?tn/(tn+fp):0;
+    if(specificity+1e-12<minimumSpecificity)continue;
     const betaSquared=4;
     const positiveF2=betaSquared*precision+recall
       ?(1+betaSquared)*precision*recall/(betaSquared*precision+recall):0;
-    const tied=Math.abs(balancedAccuracy-bestBalancedAccuracy)<=1e-12;
     const recallTied=Math.abs(recall-bestRecall)<=1e-12;
+    const specificityTied=Math.abs(specificity-bestSpecificity)<=1e-12;
     const f2Tied=Math.abs(positiveF2-bestPositiveF2)<=1e-12;
-    if(balancedAccuracy>bestBalancedAccuracy+1e-12||
-      (tied&&recall>bestRecall+1e-12)||
-      (tied&&recallTied&&positiveF2>bestPositiveF2+1e-12)||
-      (tied&&recallTied&&f2Tied&&Math.abs(threshold-0.5)<Math.abs(best-0.5))){
-      best=threshold;bestBalancedAccuracy=balancedAccuracy;bestRecall=recall;bestPositiveF2=positiveF2;
+    if(recall>bestRecall+1e-12||
+      (recallTied&&specificity>bestSpecificity+1e-12)||
+      (recallTied&&specificityTied&&positiveF2>bestPositiveF2+1e-12)||
+      (recallTied&&specificityTied&&f2Tied&&Math.abs(threshold-0.5)<Math.abs(best-0.5))){
+      best=threshold;bestRecall=recall;bestSpecificity=specificity;bestPositiveF2=positiveF2;
     }
   }
-  return best;
+  // Threshold 1 always satisfies any specificity floor and is a safe fallback.
+  return bestRecall<0?1:best;
 }
 export type NarrativeNeuralMemoryEncoderArtifact=ReturnType<NarrativeNeuralSequenceEngine["exportArtifact"]>;
 export function loadNarrativeNeuralJointMemory(
@@ -308,7 +315,8 @@ export function trainNarrativeNeuralJointMemory(
   const finalCalibrationMetrics=evaluateQueries(encoder,true,finalNoAnswerThreshold,calibration);
   const baselineCalibrationMetrics=evaluateQueries(baseEncoder,false,baselineNoAnswerThreshold,calibration);
   const thresholdSelection=Object.freeze({
-    method:"query-level-balanced-accuracy; positive-recall then positive-F2 tie-break",
+    method:"query-level-max-positive-recall-subject-to-minimum-specificity; specificity then positive-F2 tie-break",
+    minimumSpecificity:NARRATIVE_NEURAL_MEMORY_MINIMUM_SPECIFICITY,
     split:"calibration",testUsedForSelection:false,threshold:finalNoAnswerThreshold,
     balancedAccuracy:finalCalibrationMetrics.balancedAccuracy,
     answerableRecall:finalCalibrationMetrics.answerableRecall,

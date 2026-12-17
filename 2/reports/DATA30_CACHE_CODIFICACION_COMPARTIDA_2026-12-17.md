@@ -20,7 +20,7 @@ Aunque los módulos BPE ya permitían recibir `encodedDocuments`, el runner no p
 2. MLP y Transformer reciben exactamente el mismo `encodedTrain`.
 3. Las dos evaluaciones globales y las cuatro evaluaciones agrupadas (idioma y variante para MLP y Transformer) reciben el mismo `encodedOwnedTest`.
 4. Cada registro codificado incluye una huella SHA-256 de la versión de formato, vocabulario, merges y mapa de decodificación; `resolveEncodedDocuments` rechaza un caché de otro vocabulario incluso cuando comparte la misma versión de formato.
-5. `encodeDocuments` crea un codificador BPE reutilizable por partición. El mapa vocabulario→ID y el `TextEncoder` UTF-8 se construyen una vez por pasada, no una vez por documento.
+5. `encodeDocuments` crea un codificador BPE reutilizable por partición. El mapa vocabulario→ID y el `TextEncoder` UTF-8 de longitudes de tokens se construyen una vez por pasada, no una vez por documento. La ruta de byte fallback del tokenizador también reutiliza un `TextEncoder` de módulo, en vez de crear uno por cada carácter fuera del vocabulario.
 6. Se conservó la API pública `encodeMultilingualSubwordText`; ahora delega en el nuevo codificador reutilizable, y las pruebas comparan ambas salidas en escrituras distintas y fallback UTF-8.
 7. Se amplían las pruebas para comprobar que el runner utiliza una sola codificación por partición y que los modelos no aceptan cachés de otro tokenizador.
 
@@ -36,7 +36,7 @@ Se añadió una prueba sintética determinista con 30 idiomas y 97 variantes que
 
 Antes del cambio, el recorrido del runner podía codificar el conjunto de entrenamiento dos veces (una por optimizador) y el holdout seis veces (evaluación global, grupos por idioma y grupos por variante, repetidos para dos modelos). El recorrido ahora realiza una codificación por partición y comparte sus IDs: ocho recorridos de codificación pasan a dos, sin contar diferencias en tamaño entre train y test.
 
-Esta es una reducción estructural de trabajo repetido de tokenización, no una medición de aceleración en tiempo de pared. No se publica un porcentaje de mejora de velocidad porque no se ha ejecutado un benchmark controlado en un runner con el corpus público completo.
+Esta es una reducción estructural de trabajo repetido de tokenización y asignaciones de codificadores UTF-8, no una medición de aceleración en tiempo de pared. No se publica un porcentaje de mejora de velocidad porque no se ha ejecutado un benchmark controlado en un runner con el corpus público completo.
 
 ## Integridad y equivalencia
 

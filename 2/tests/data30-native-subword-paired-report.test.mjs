@@ -216,7 +216,8 @@ test("native DATA-30 BPE paired report rejects training document IDs reused by t
 test("native DATA-30 BPE paired report rejects exact NFC-normalized train/test text leakage", () => {
   assert.throws(() => createData30NativeSubwordPairedReport(fixture({
     mutate(input) {
-      input.trainingDocuments[0].text = input.heldOutDocuments[0].text.normalize("NFD");
+      input.heldOutDocuments[0].text = "Café — texto retenido";
+      input.trainingDocuments[0].text = "Cafe\u0301 — texto retenido";
     }
   })), /content-disjoint from the held-out test split/u);
 });

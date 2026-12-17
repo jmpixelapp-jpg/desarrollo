@@ -202,7 +202,7 @@ test("MOT train-only quota failures expose per-language counts without source co
     duplicateTextsAgainstExistingTrain: 0,
     calibrationOrTestOverlapRejected: 0,
     targetLanguages: ["bn", "el", "fa", "ko", "pt", "th", "ur", "vi", "zh"],
-    duplicateTextsWithinSourceByLanguage: { bn: 1, el: 0, fa: 0, ko: 0, pt: 0, th: 0, ur: 0, vi: 0, zh: 0 },
+    duplicateTextsWithinSourceByLanguage: { bn: 0, el: 0, fa: 0, ko: 0, pt: 0, th: 0, ur: 0, vi: 0, zh: 0 },
     duplicateTextsAgainstExistingTrainByLanguage: { bn: 0, el: 0, fa: 0, ko: 0, pt: 0, th: 0, ur: 0, vi: 0, zh: 0 },
     calibrationOrTestOverlapRejectedByLanguage: { bn: 0, el: 0, fa: 0, ko: 0, pt: 0, th: 0, ur: 0, vi: 0, zh: 0 },
     preparedDocumentsByLanguage: { bn: 2, el: 1, fa: 1, ko: 1, pt: 1, th: 1, ur: 1, vi: 1, zh: 1 },

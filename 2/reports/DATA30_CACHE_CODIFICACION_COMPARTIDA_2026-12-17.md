@@ -1,0 +1,55 @@
+# DATA-30 — reutilización de codificación BPE en entrenamiento y evaluación (2026-12-17)
+
+## Alcance
+
+Cambio aplicado exclusivamente dentro de `2/`. No modifica los textos, manifiestos, licencias, particiones, semilla, configuración del optimizador ni los modelos guardados fuera del repositorio.
+
+## Problema detectado
+
+El runner nativo `train-data30-native-wikisource-subword.mjs` utilizaba los mismos documentos en:
+- entrenamiento MLP;
+- entrenamiento Transformer;
+- evaluación held-out global de ambos modelos;
+- evaluación agrupada por 30 idiomas y 97 variantes de ambos modelos.
+
+Aunque los módulos BPE ya permitían recibir `encodedDocuments`, el runner no proporcionaba el caché compartido. Por ello repetía la tokenización de los mismos documentos en cada llamada.
+
+## Implementación
+
+1. El runner importa `encodeNeuralSubwordDocuments` y codifica una sola vez la partición `train` combinada y una sola vez el test propio.
+2. MLP y Transformer reciben exactamente el mismo `encodedTrain`.
+3. Las dos evaluaciones globales y las cuatro evaluaciones agrupadas (idioma y variante para MLP y Transformer) reciben el mismo `encodedOwnedTest`.
+4. Cada registro codificado incluye `tokenizerVersion`; `resolveEncodedDocuments` rechaza un caché creado con una versión diferente del vocabulario.
+5. Se amplían las pruebas para comprobar que el runner utiliza una sola codificación por partición y que los modelos no aceptan cachés de otro tokenizador.
+
+## Impacto operativo
+
+Antes del cambio, el recorrido del runner podía codificar el conjunto de entrenamiento dos veces (una por optimizador) y el holdout seis veces (evaluación global, grupos por idioma y grupos por variante, repetidos para dos modelos). El recorrido ahora realiza una codificación por partición y comparte sus IDs: ocho recorridos de codificación pasan a dos, sin contar diferencias en tamaño entre train y test.
+
+Esta es una reducción estructural de trabajo repetido de tokenización, no una medición de aceleración en tiempo de pared. No se publica un porcentaje de mejora de velocidad porque no se ha ejecutado un benchmark controlado en un runner con el corpus público completo.
+
+## Integridad y equivalencia
+
+- El caché contiene IDs BPE y longitudes UTF-8 derivados del texto original; no cambia el texto fuente ni la procedencia.
+- MLP y Transformer conservan sus configuraciones, semillas, muestreo, objetivos y política de checkpoints.
+- Las pruebas previas de equivalencia del módulo comparan entrenamiento con y sin caché y exigen igualdad de métricas y parámetros.
+- La nueva regresión verifica que el caché no se pueda aplicar silenciosamente a una versión diferente del tokenizador.
+- Las evaluaciones siguen utilizando exclusivamente la partición propia `test`; ninguna fuente externa entra en held-out.
+
+## Archivos modificados
+
+- `2/scripts/train-data30-native-wikisource-subword.mjs`
+- `2/scripts/neural-subword-language-model.mjs`
+- `2/tests/neural-subword-language-model.test.mjs`
+- `2/tests/train-data30-native-wikisource-subword.test.mjs`
+
+## Estado de validación
+
+La ejecución de integración se debe considerar aprobada solo cuando el commit que contiene este cambio termine correctamente en ambos workflows de integración y las suites incluyan las pruebas nuevas. Este informe no acredita por sí mismo un entrenamiento BPE con nuevas descargas públicas ni una mejora de bits por byte.
+
+## Limitaciones que permanecen
+
+- Sigue pendiente un recibo reciente de entrenamiento BPE con Tatoeba CC0, Wikisource e IndicCorpV2 cuando estén disponibles.
+- La comparación causal requiere mismo fingerprint held-out, configuración comparable y desglose por idioma/variante.
+- No se demuestra comprensión semántica, fluidez nativa ni calidad humana con esta optimización.
+- DATA-30 permanece abierto.

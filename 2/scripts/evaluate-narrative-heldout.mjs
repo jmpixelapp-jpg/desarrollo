@@ -1,0 +1,95 @@
+/**
+ * Held-out narrative QA benchmark utilities.
+ * Scores exact answer agreement and paragraph citation overlap; not semantic gold adjudication.
+ */
+const fail = message => { throw new TypeError("DATA-30 narrative evaluation: " + message); };
+const object = value => value !== null && typeof value === "object" && !Array.isArray(value);
+const normalize = value => value.normalize("NFKC").toLocaleLowerCase("und").replace(/\s+/gu, " ").trim();
+
+export function buildNarrativeEvaluationSet(records, { split = "test", trainingStoryIds = [] } = {}) {
+ if (!Array.isArray(records) || !["calibration", "test"].includes(split) || !Array.isArray(trainingStoryIds)) {
+  fail("records, a held-out split and trainingStoryIds are required.");
+ }
+ const training = new Set(trainingStoryIds);
+ const seen = new Set(), output = [];
+ for (const story of records) {
+  if (!object(story) || typeof story.storyId !== "string" || !story.storyId.trim()) fail("every story needs an identity.");
+  if (story.split !== split) continue;
+  if (training.has(story.storyId)) fail("held-out story " + story.storyId + " overlaps training.");
+  if (seen.has(story.storyId)) fail("duplicate held-out story " + story.storyId + ".");
+  seen.add(story.storyId);
+  if (!Array.isArray(story.questions) || !Array.isArray(story.paragraphs)) fail("held-out story is missing questions or paragraphs.");
+  const paragraphIds = new Set(story.paragraphs.map(row => row.id));
+  for (const question of story.questions) {
+   if (!object(question) || typeof question.id !== "string" ||
+       !["supported", "insufficient"].includes(question.answerability) ||
+       !Array.isArray(question.evidenceParagraphIds) ||
+       question.evidenceParagraphIds.some(id => !paragraphIds.has(id))) {
+    fail("held-out question has an invalid answerability or evidence contract.");
+   }
+   output.push({
+    id: story.storyId + "::" + question.id, storyId: story.storyId,
+    language: story.language, variant: story.variant, split,
+    narrative: story.narrative, question: question.question, task: question.task,
+    goldAnswer: question.answerability === "insufficient" ? null : question.answer,
+    goldAnswerability: question.answerability,
+    goldEvidenceParagraphIds: [...question.evidenceParagraphIds]
+   });
+  }
+ }
+ if (output.length === 0) fail("no held-out questions were available.");
+ return output;
+}
+
+export function scoreNarrativePredictions(evaluationSet, predictions) {
+ if (!Array.isArray(evaluationSet) || !evaluationSet.length || !Array.isArray(predictions)) {
+  fail("evaluationSet and predictions must be non-empty arrays.");
+ }
+ const predictionMap = new Map();
+ for (const prediction of predictions) {
+  if (!object(prediction) || typeof prediction.id !== "string" || predictionMap.has(prediction.id) ||
+      !(prediction.answer === null || typeof prediction.answer === "string") ||
+      !Array.isArray(prediction.evidenceParagraphIds) ||
+      prediction.evidenceParagraphIds.some(id => typeof id !== "string")) {
+   fail("predictions need unique IDs, string-or-null answers and paragraph ID arrays.");
+  }
+  predictionMap.set(prediction.id, prediction);
+ }
+ const taskMetrics = new Map();
+ let exact = 0, abstentionCorrect = 0, citationTp = 0, citationFp = 0, citationFn = 0, answered = 0;
+ for (const item of evaluationSet) {
+  const prediction = predictionMap.get(item.id);
+  if (!prediction) fail("missing prediction for " + item.id + ".");
+  const expected = item.goldAnswer;
+  const got = prediction.answer;
+  if (expected === null ? got === null : typeof got === "string" && normalize(got) === normalize(expected)) exact += 1;
+  if (expected === null && got === null) abstentionCorrect += 1;
+  if (got !== null) answered += 1;
+  const gold = new Set(item.goldEvidenceParagraphIds);
+  const cited = new Set(prediction.evidenceParagraphIds);
+  for (const id of cited) gold.has(id) ? citationTp++ : citationFp++;
+  for (const id of gold) if (!cited.has(id)) citationFn++;
+  const row = taskMetrics.get(item.task) ?? { count: 0, exact: 0, abstention: 0 };
+  row.count++;
+  if (expected === null ? got === null : typeof got === "string" && normalize(got) === normalize(expected)) row.exact++;
+  if (expected === null && got === null) row.abstention++;
+  taskMetrics.set(item.task, row);
+ }
+ const precision = citationTp + citationFp ? citationTp / (citationTp + citationFp) : 0;
+ const recall = citationTp + citationFn ? citationTp / (citationTp + citationFn) : 0;
+ return {
+  metricVersion: "narrative-exact-match-and-evidence-overlap-v1",
+  evaluationStoryCount: new Set(evaluationSet.map(row => row.storyId)).size,
+  questions: evaluationSet.length, predictions: predictionMap.size,
+  exactMatch: exact / evaluationSet.length,
+  correctAbstentions: abstentionCorrect,
+  abstentionAccuracy: evaluationSet.filter(row => row.goldAnswer === null).length
+   ? abstentionCorrect / evaluationSet.filter(row => row.goldAnswer === null).length : null,
+  answeredPredictions: answered,
+  evidencePrecision: precision, evidenceRecall: recall,
+  evidenceF1: precision + recall ? 2 * precision * recall / (precision + recall) : 0,
+  byTask: Object.fromEntries([...taskMetrics].sort((a,b) => a[0].localeCompare(b[0])).map(([task,row]) => [task, {
+   ...row, exactMatch: row.exact / row.count
+  }]))
+ };
+}

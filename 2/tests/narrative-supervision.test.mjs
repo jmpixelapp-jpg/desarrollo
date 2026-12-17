@@ -89,6 +89,9 @@ test("audits story, document and normalized text isolation across dataset splits
   training.split = "train";
   training.documents[0].documentId = "train-chapter-1";
   training.documents[1].documentId = "train-chapter-2";
+  training.questions[0].evidence = training.questions[0].evidence.map((item, index) => ({
+    ...item, documentId: "train-chapter-" + (index + 1)
+  }));
   const evaluation = structuredClone(base);
   evaluation.storyId = "heldout-story";
   evaluation.documents[0].documentId = "heldout-chapter-1";

@@ -4,9 +4,9 @@ const fail = message => { throw new TypeError("DATA-30 native BPE paired report:
 const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
 const isPositiveInteger = value => Number.isSafeInteger(value) && value > 0;
 const normalizeComparisonText = text => text.normalize("NFKC")
-  .replace(/\\r\\n?/gu, "\\n")
+  .replace(/\r\n?/gu, "\n")
   .toLowerCase()
-  .replace(/\\s+/gu, " ")
+  .replace(/\s+/gu, " ")
   .trim();
 const hashComparisonText = text => createHash("sha256")
   .update(normalizeComparisonText(text), "utf8").digest("hex");
@@ -61,7 +61,8 @@ function createEvaluationIdentity(documents) {
     }
     if (seen.has(row.documentId)) fail("held-out document IDs must be unique.");
     seen.add(row.documentId);
-    const textSha256 = hashComparisonText(row.text);
+    const textSha256 = createHash("sha256")
+      .update(row.text.normalize("NFC"), "utf8").digest("hex");
     if (textSha256 === hashComparisonText("")) {
       fail("held-out documents must contain non-whitespace comparison text.");
     }
@@ -284,7 +285,7 @@ export function createData30NativeSubwordPairedReport({
       fail("BPE training text must be content-disjoint from the held-out test split after NFKC, case and whitespace normalization.");
     }
     if (trainingTextHashes.has(textHash)) {
-      fail("BPE training feed contains duplicate NFKC/case/whitespace-normalized document text.");
+      fail("BPE training feed contains duplicate NFC-normalized document text or NFKC/case/whitespace-equivalent text.");
     }
     trainingTextHashes.add(textHash);
     if (!documentsBySource.has(row.sourceId)) documentsBySource.set(row.sourceId, []);

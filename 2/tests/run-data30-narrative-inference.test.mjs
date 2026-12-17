@@ -46,6 +46,16 @@ function fixture() {
   return { tokenizer, model, hydrated, benchmark };
 }
 
+test("rejects a same-size tokenizer whose vocabulary content differs from the trained checkpoint", () => {
+  const { tokenizer, model } = fixture();
+  const alteredTokenizer = structuredClone(tokenizer);
+  alteredTokenizer.vocabulary[3] = alteredTokenizer.vocabulary[3] + "-altered";
+  assert.equal(alteredTokenizer.vocabulary.length, tokenizer.vocabulary.length);
+  assert.throws(() => deserializeNeuralSubwordTransformer(
+    serializeNeuralSubwordTransformer(model), alteredTokenizer),
+  /tokenizer.*fingerprint/u);
+});
+
 test("hydrates a serialized DATA-30 Transformer and produces scored held-out predictions", () => {
   const { tokenizer, model, hydrated, benchmark } = fixture();
   assert.ok(hydrated.embeddings instanceof Float64Array);

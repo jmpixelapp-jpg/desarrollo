@@ -28,6 +28,16 @@ test("one-class calibration keeps the neutral threshold",()=>{
   ]),0.5);
 });
 
+test("does not treat all-positive prevalence matching as positive discrimination",()=>{
+  const rows=[
+    {probability:0.1,positive:true},
+    {probability:0.2,positive:true},
+    {probability:0.8,positive:false},
+    {probability:0.9,positive:false}
+  ];
+  assert.equal(selectNarrativeNeuralRecallAwareThreshold(rows),0.5);
+});
+
 test("invalid calibration scores and empty inputs are rejected",()=>{
   assert.throws(()=>selectNarrativeNeuralRecallAwareThreshold([]),/vacía/u);
   assert.throws(()=>selectNarrativeNeuralRecallAwareThreshold([

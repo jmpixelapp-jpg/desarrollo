@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import {
   createMultilingualSubwordEncoder,
+  encodeMultilingualSubwordText,
   decodeMultilingualSubwordTokens
 } from "./multilingual-subword-tokenizer.mjs";
 import { getNeuralCharacterSourceFamily } from "./neural-character-language-model.mjs";

@@ -16,7 +16,7 @@ import { prepareIndicCorpV2TrainingCorpus } from "./prepare-indiccorp-v2-trainin
 import { assertArea2ExternalDatasetAllowed } from "./external-training-source-policy.mjs";
 import { prepareExternalTrainingRecords } from "./prepare-external-training-corpus.mjs";
 import { admitNativeWikisourceTrainingRecords } from "./wikisource-native-training-intake.mjs";
-import { selectBalancedTokenizerDocuments, trainMultilingualSubwordTokenizer } from "./multilingual-subword-tokenizer.mjs";
+import { selectBalancedTokenizerDocuments, trainMultilingualSubwordTokenizer, filterWellFormedUnicodeDocuments } from "./multilingual-subword-tokenizer.mjs";
 import {
   encodeNeuralSubwordDocuments,
   trainNeuralSubwordLanguageModel, evaluateNeuralSubwordLanguageModel,
@@ -692,6 +692,8 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     text: row.text.normalize("NFC"), language: row.baseLanguage, variant: row.variantTag,
     split: "test", documentId: row.documentId, sourceId: "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"
   }));
+  const heldOutUnicodeIntegrity = filterWellFormedUnicodeDocuments(ownedTest);
+  ownedTest.splice(0, ownedTest.length, ...heldOutUnicodeIntegrity.documents);
   const ownedEvaluationCoverage = assertData30NativeEvaluationCoverage(ownedTest, targets);
   const evaluationIdentity = createData30NativeEvaluationIdentity(ownedTest);
 
@@ -862,6 +864,8 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     "ninguna fuente externa autorizada produjo documentos para el optimizador.");
   invariant(new Set(train.map(row => row.documentId)).size === train.length,
     "hay identificadores de documento duplicados entre fuentes.");
+  const neuralUnicodeIntegrity = filterWellFormedUnicodeDocuments(train);
+  train.splice(0, train.length, ...neuralUnicodeIntegrity.documents);
   const trainingInputCoverage = assertData30NativeTrainingInputCoverage(train, targets);
   const nativeTrainingConfig = resolveData30NativeTrainingConfig(process.env, trainingOptions);
   const maxTokenizerDocumentsPerLanguage =
@@ -1177,6 +1181,25 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
       combinedProjectOwnedTrainingCoverage: ownedProjectTrainingInputCoverage,
       heldOutEvaluationCoverage: ownedEvaluationCoverage,
       humanAuthored: false, goldEvaluation: false },
+    neuralUnicodeIntegrity: {
+      examinedDocuments: neuralUnicodeIntegrity.examinedDocuments,
+      acceptedDocuments: neuralUnicodeIntegrity.acceptedDocuments,
+      excludedDocuments: neuralUnicodeIntegrity.excludedDocuments,
+      excludedByLanguage: neuralUnicodeIntegrity.excludedByLanguage,
+      excludedByVariant: neuralUnicodeIntegrity.excludedByVariant,
+      excludedBySource: neuralUnicodeIntegrity.excludedBySource,
+      policy: "quarantine-ill-formed-utf16-before-native-tokenizer-and-mlp-transformer; preserve-original-source-records"
+    },
+    evaluationUnicodeIntegrity: {
+      heldOut: {
+        examinedDocuments: heldOutUnicodeIntegrity.examinedDocuments,
+        acceptedDocuments: heldOutUnicodeIntegrity.acceptedDocuments,
+        excludedDocuments: heldOutUnicodeIntegrity.excludedDocuments,
+        excludedByLanguage: heldOutUnicodeIntegrity.excludedByLanguage,
+        excludedByVariant: heldOutUnicodeIntegrity.excludedByVariant
+      },
+      policy: "quarantine-ill-formed-utf16-before-native-heldout-evaluation; preserve-original-source-records"
+    },
     combinedTrainingInputDocuments: train.length,
     optimizerTrainingInputDocuments: optimizerTrainingDocuments.length,
     optimizerTrainingInputCoverage: optimizerTrainingCoverage,

@@ -51,6 +51,7 @@ test("requires at least two evidence spans for inferred answers", () => {
 });
 test("represents insufficient information without inventing a gold answer", () => {
   const insufficient = structuredClone(base);
+  insufficient.split = "train";
   insufficient.questions[0] = { ...insufficient.questions[0], id: "q-insufficient",
     task: "insufficient-information", answerability: "insufficient", expectedAnswer: null, evidence: [] };
   const record = validateNarrativeSupervisionRecord(insufficient);
@@ -59,6 +60,7 @@ test("represents insufficient information without inventing a gold answer", () =
 });
 test("requires two source spans for a contradiction label", () => {
   const contradictory = structuredClone(base);
+  contradictory.split = "train";
   contradictory.questions[0] = { ...contradictory.questions[0], answerability: "contradictory",
     expectedAnswer: "La narración contiene versiones incompatibles." };
   contradictory.questions[0].evidence = contradictory.questions[0].evidence.slice(0, 1);
@@ -126,6 +128,9 @@ test("audits story, document and normalized text isolation across dataset splits
 
 
 test("builds full-context training examples and excludes calibration and test records", () => {
+  const training = structuredClone(base);
+  training.storyId = "training-story-feed";
+  training.split = "train";
   const calibration = structuredClone(base);
   calibration.storyId = "calibration-story";
   calibration.split = "calibration";
@@ -165,12 +170,12 @@ test("builds full-context training examples and excludes calibration and test re
         excerpt: "donde Ravi lo había dejado", interpretation: "explicit" }
     ] };
 
-  const feed = createNarrativeSupervisionTrainingFeed([base, calibration, evaluation]);
+  const feed = createNarrativeSupervisionTrainingFeed([training, calibration, evaluation]);
   assert.equal(feed.trainRecordCount, 1);
   assert.equal(feed.excludedCalibrationRecordCount, 1);
   assert.equal(feed.excludedTestRecordCount, 1);
   assert.equal(feed.exampleCount, 1);
-  assert.equal(feed.examples[0].storyId, base.storyId);
+  assert.equal(feed.examples[0].storyId, training.storyId);
   assert.equal(feed.examples[0].contextDocuments.length, 2);
   assert.equal(feed.examples[0].evidence.length, 2);
   assert.equal(feed.examples[0].target.kind, "answer");

@@ -40,7 +40,7 @@ test("source acquisition receipt distinguishes admitted feeds from skipped feeds
   assert.equal(Object.isFrozen(admitted), true);
 
   const skipped = createData30SourceAcquisitionReceipt({
-    documents: [], report: null, warning: "IndicCorpV2 unavailable; Tatoeba fallback used."
+    documents: [], report: null, warning: "IndicCorpV2 temporarily unavailable; Tatoeba fallback used."
   });
   assert.deepEqual(skipped, {
     status: "skipped-after-warning", preparedDocuments: 0,
@@ -68,7 +68,7 @@ test("optional IndicCorp intake only falls back when another admitted feed exist
   });
   assert.deepEqual(skipped.documents, []);
   assert.equal(skipped.report, null);
-  assert.match(skipped.warning, /IndicCorpV2 unavailable/u);
+  assert.match(skipped.warning, /IndicCorpV2 temporarily unavailable/u);
   assert.equal(warnings.length, 1);
   assert.match(warnings[0], /pinned source unavailable/u);
 

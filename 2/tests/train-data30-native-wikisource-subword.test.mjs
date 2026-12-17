@@ -596,7 +596,9 @@ test("native runner fits BPE on the balanced tokenizer subset and trains on the 
 
 test("native runner encodes each DATA-30 partition once and shares the tokenizer-identity-bound cache", () => {
   assert.ok(runner.includes('import { selectBalancedTokenizerDocuments, trainMultilingualSubwordTokenizer } from "./multilingual-subword-tokenizer.mjs";'));
-  assert.match(runner, /encodeNeuralSubwordDocuments,\s*trainNeuralSubwordLanguageModel/u);
+  const neuralSubwordImport = runner.match(/import\s*\{([\s\S]*?)\}\s*from\s*"\.\/neural-subword-language-model\.mjs";/u)?.[1] ?? "";
+  assert.match(neuralSubwordImport, /encodeNeuralSubwordDocuments/u);
+  assert.match(neuralSubwordImport, /trainNeuralSubwordLanguageModel/u);
   assert.equal(runner.split("encodeNeuralSubwordDocuments(tokenizer, optimizerTrainingDocuments)").length - 1, 1);
   assert.equal(runner.split("encodeNeuralSubwordDocuments(tokenizer, ownedTest)").length - 1, 1);
   assert.equal(runner.split("encodedDocuments: encodedTrain").length - 1, 2,

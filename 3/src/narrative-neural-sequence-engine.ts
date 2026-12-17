@@ -263,6 +263,8 @@ export interface NarrativeNeuralSequenceMemoryState {
   readonly language: string;
   readonly variant: string;
   readonly hiddenState: readonly number[];
+  /** Per-dimension maximum recurrent activation across all processed chapters. */
+  readonly maxState: readonly number[];
   readonly processedChunks: number;
   readonly chaptersSeen: number;
   /** Generación CAS del repositorio durable; no interviene en el cálculo neuronal. */
@@ -575,7 +577,7 @@ export class NarrativeNeuralSequenceEngine {
   private constructor(artifact: NarrativeNeuralSequenceArtifact) {
     this.#artifact = freeze(artifact);
     const identity = JSON.stringify({
-      version: artifact.version, architecture: artifact.architecture, tokenSize: artifact.tokenSize,
+      version: artifact.version, architecture: artifact.architecture, memoryStateSchema: "pooled-max-state-v1", tokenSize: artifact.tokenSize,
       hiddenSize: artifact.hiddenSize, maxTokens: artifact.maxTokens, seed: artifact.seed,
       inputWeights: artifact.inputWeights, recurrentWeights: artifact.recurrentWeights,
       recurrentBias: artifact.recurrentBias, recurrentCarryBias: artifact.recurrentCarryBias,
@@ -1230,38 +1232,60 @@ export class NarrativeNeuralSequenceEngine {
   createInitialMemoryState(language:string,variant:string):NarrativeNeuralSequenceMemoryState{
     invariant(this.supportsLanguageVariant(language,variant),"El modelo no cubre el par idioma/variante solicitado.");
     return Object.freeze({modelVersion:this.#memoryModelVersion,language,variant,
-      hiddenState:Object.freeze(new Array<number>(this.#artifact.hiddenSize).fill(0)),processedChunks:0,chaptersSeen:0});
+      hiddenState:Object.freeze(new Array<number>(this.#artifact.hiddenSize).fill(0)),
+      maxState:Object.freeze(new Array<number>(this.#artifact.hiddenSize).fill(-1)),
+      processedChunks:0,chaptersSeen:0});
   }
 
   advanceMemory(text:string,language:string,variant:string,previousState?:NarrativeNeuralSequenceMemoryState):NarrativeNeuralSequenceMemoryState{
     invariant(this.supportsLanguageVariant(language,variant),"El modelo no cubre el par idioma/variante solicitado.");
     invariant(typeof text==="string"&&text.trim().length>0&&text.length<=NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS,"Texto de memoria vacío o demasiado largo.");
     let state=previousState?Array.from(previousState.hiddenState):new Array<number>(this.#artifact.hiddenSize).fill(0);
+    let maxState=previousState?Array.from(previousState.maxState):new Array<number>(this.#artifact.hiddenSize).fill(-1);
     let processedChunks=previousState?.processedChunks??0;
-    const chaptersSeen=(previousState?.chaptersSeen??0)+1;
+    const priorChapters=previousState?.chaptersSeen??0;
+    const chaptersSeen=priorChapters+1;
     if(previousState){
       invariant(previousState.modelVersion===this.#memoryModelVersion&&previousState.language===language&&
         previousState.variant===variant&&state.length===this.#artifact.hiddenSize&&state.every(value=>Number.isFinite(value)&&value>=-1&&value<=1)&&
+        maxState.length===this.#artifact.hiddenSize&&maxState.every(value=>Number.isFinite(value)&&value>=-1&&value<=1)&&
         Number.isSafeInteger(processedChunks)&&processedChunks>=0&&processedChunks<Number.MAX_SAFE_INTEGER&&
         Number.isSafeInteger(previousState.chaptersSeen)&&previousState.chaptersSeen>=0&&
         previousState.chaptersSeen<Number.MAX_SAFE_INTEGER&&processedChunks>=previousState.chaptersSeen,
         "El estado de memoria no corresponde a este modelo/idioma/variante.");
     }
-    // La inferencia de memoria debe recorrer el documento completo: el muestreo uniforme
-    // solo se permite al construir ejemplos de entrenamiento, nunca al leer capítulos.
-    const tokens=[...languageConditionTokens(language,variant),...tokenizeComplete(text,variant)];
+    // Add locale markers once per story, not once per chapter. This makes a
+    // chapter-by-chapter read equivalent to processing the same ordered story
+    // as one continuous sequence with a single language/variant prefix.
+    const localePrefix=priorChapters===0?languageConditionTokens(language,variant):[];
+    // Inference processes every token. Keep the same final+max pooling used
+    // by the trained classifier, accumulating the max activation across the
+    // complete story while the terminal state carries order-sensitive context.
+    const tokens=[...localePrefix,...tokenizeComplete(text,variant)];
     const operations=tokens.length*this.#artifact.hiddenSize*(this.#artifact.tokenSize+this.#artifact.hiddenSize);
     invariant(Number.isSafeInteger(operations)&&operations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
       "El documento excede el presupuesto de inferencia secuencial; dividirlo en capítulos o fragmentos menores.");
     for(let offset=0;offset<tokens.length;offset+=this.#artifact.maxTokens){
-      const vectors=tokens.slice(offset,offset+this.#artifact.maxTokens)
-        .map(token=>tokenVector(token,this.#artifact.tokenSize,this.#artifact.seed));
-      state=thisForward(vectors,this.#artifact.inputWeights,this.#artifact.recurrentWeights,
-        this.#artifact.recurrentBias,this.#artifact.recurrentCarryBias,this.#artifact.recurrentCarryInputWeights,this.#artifact.hiddenSize,state);
+      const chunk=tokens.slice(offset,offset+this.#artifact.maxTokens);
+      for(const token of chunk){
+        const x=tokenVector(token,this.#artifact.tokenSize,this.#artifact.seed);
+        const next=new Array<number>(this.#artifact.hiddenSize);
+        for(let h=0;h<this.#artifact.hiddenSize;h++){
+          let z=this.#artifact.recurrentBias[h]!;
+          for(let i=0;i<this.#artifact.tokenSize;i++)z+=this.#artifact.inputWeights[h]![i]!*x[i]!;
+          for(let j=0;j<this.#artifact.hiddenSize;j++)z+=this.#artifact.recurrentWeights[h]![j]!*state[j]!;
+          let gateZ=this.#artifact.recurrentCarryBias[h]!;
+          for(let i=0;i<this.#artifact.tokenSize;i++)gateZ+=this.#artifact.recurrentCarryInputWeights[h]![i]!*x[i]!;
+          const candidate=Math.tanh(z),carry=1/(1+Math.exp(-gateZ));
+          next[h]=carry*state[h]!+(1-carry)*candidate;
+          maxState[h]=Math.max(maxState[h]!,next[h]!);
+        }
+        state=next;
+      }
       processedChunks+=1;
     }
     return Object.freeze({modelVersion:this.#memoryModelVersion,language,variant,
-      hiddenState:Object.freeze(state),processedChunks,chaptersSeen});
+      hiddenState:Object.freeze(state),maxState:Object.freeze(maxState),processedChunks,chaptersSeen});
   }
 
   predictFromMemoryState(task:NarrativeNeuralTask,state:NarrativeNeuralSequenceMemoryState,threshold=0.55):NarrativeNeuralSequencePrediction{
@@ -1270,14 +1294,17 @@ export class NarrativeNeuralSequenceEngine {
       NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task)&&
       Array.isArray(state.hiddenState)&&state.hiddenState.length===this.#artifact.hiddenSize&&
       state.hiddenState.every(value=>Number.isFinite(value)&&value>=-1&&value<=1)&&
+      Array.isArray(state.maxState)&&state.maxState.length===this.#artifact.hiddenSize&&
+      state.maxState.every(value=>Number.isFinite(value)&&value>=-1&&value<=1)&&
       Number.isSafeInteger(state.processedChunks)&&state.processedChunks>=0&&state.processedChunks<Number.MAX_SAFE_INTEGER&&
       Number.isSafeInteger(state.chaptersSeen)&&state.chaptersSeen>=0&&
       state.chaptersSeen<Number.MAX_SAFE_INTEGER&&state.processedChunks>=state.chaptersSeen,
       "Estado de memoria incompatible con el checkpoint.");
     invariant(Number.isFinite(threshold)&&threshold>=0&&threshold<=1,"Umbral inválido.");
     const head=this.#artifact.heads[task];invariant(head,"No existe cabeza entrenada para "+task+".");
+    const pooledState=state.hiddenState.map((value,index)=>0.5*(value+state.maxState[index]!));
     const probabilities=correctClassWeightedProbabilities(head.labels,
-      head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*state.hiddenState[h]!,head.bias[i]!)),
+      head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*pooledState[h]!,head.bias[i]!)),
       task,this.#artifact.training.classLossWeights);
     const alternatives=head.labels.map((label,i)=>({label,probability:probabilities[i]!}))
       .sort((a,b)=>b.probability-a.probability||(a.label<b.label?-1:a.label>b.label?1:0));

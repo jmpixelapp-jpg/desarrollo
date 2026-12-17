@@ -52,6 +52,7 @@ import {
 } from "./neural-character-language-model.mjs";
 import {
   encodeNeuralSubwordTrainingDocuments,
+  validateNeuralSubwordEncodingCache,
   trainNeuralSubwordLanguageModel,
   evaluateNeuralSubwordLanguageModel,
   evaluateNeuralSubwordLanguageModelGroups,
@@ -702,6 +703,9 @@ if (subwordTrainingLanguages.size !== 30 || subwordTrainingVariants.size !== 97)
 // Encode the same train-only corpus once for both paired BPE architectures.
 const encodedSubwordTrainingDocuments = encodeNeuralSubwordTrainingDocuments(
   subwordTokenizer, subwordTrainingDocuments
+);
+const subwordEncodingIntegrity = validateNeuralSubwordEncodingCache(
+  subwordTokenizer, subwordTrainingDocuments, encodedSubwordTrainingDocuments
 );
 const subwordCheckpointId = "bpe-mlp-selected";
 const priorSubwordCheckpoint = neuralCheckpointStore.load(subwordCheckpointId);
@@ -1756,6 +1760,7 @@ const report = {
   tokenizerTrainingDocumentsByVariant,
   tokenizerTrainingLocalePairs: tokenizerLocaleCoverage.localePairs,
   tokenizerMissingTargetLocales: missingTokenizerLocales,
+  subwordEncodingIntegrity,
   modelVersion: model.version,
   architecture: model.architecture,
   trainingDocuments: trainingDocuments.length,

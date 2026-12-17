@@ -22,6 +22,7 @@ test("counts multi-hop, explicit, inferred and abstention supervision separately
  assert.ok(report.epistemicStatus.explicit>0);
  assert.ok(report.epistemicStatus.inferred>0);
  assert.equal(report.answerability.insufficient,4);
+ assert.equal(report.answerability.contradicted,1);
 });
 test("rejects evidence references outside the story",()=>{
  const copy=structuredClone(records);

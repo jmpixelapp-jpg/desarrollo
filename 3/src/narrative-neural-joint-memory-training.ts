@@ -130,8 +130,9 @@ function trainQuerywiseMemoryHead(
       "Cada consulta respondible necesita una evidencia y cada consulta no respondible debe carecer de evidencia positiva.");
     if(group.answerable)answerableQueries++;else unanswerableQueries++;
   }
-  const answerableQueryWeight=answerableQueries>0&&unanswerableQueries>0
-    ?Math.min(16,unanswerableQueries/answerableQueries):1;
+  // Preserve the source training query prior; calibration alone selects
+  // how strongly the final head should suppress no-evidence candidates.
+  const answerableQueryWeight=1;
   const unanswerableQueryWeight=config.unanswerableQueryWeight;
   let weights=[...initialHead.weights],bias=initialHead.bias;
   let gradientNormSum=0,maximumGradientNorm=0,gradientClippedSteps=0,steps=0;

@@ -371,3 +371,238 @@ export function createNarrativeSupervisionTrainingFeed(
     examples: Object.freeze(examples)
   });
 }
+
+
+export interface NarrativeSupervisionPredictionCitation {
+  readonly documentId: string;
+  readonly revision: number;
+  readonly start: number;
+  readonly end: number;
+  readonly excerpt: string;
+}
+export interface NarrativeSupervisionPrediction {
+  readonly storyId: string;
+  readonly questionId: string;
+  readonly targetKind: "answer" | "abstain" | "contradiction" | "continuation";
+  readonly text: string | null;
+  readonly citations: readonly NarrativeSupervisionPredictionCitation[];
+}
+export interface NarrativeSupervisionEvaluationGroup {
+  readonly examples: number;
+  readonly targetKindCorrect: number;
+  readonly targetKindAccuracy: number;
+  readonly exactTextCompared: number;
+  readonly exactTextMatches: number;
+  readonly strictTextMatchAccuracy: number | null;
+  readonly predictionsWithCitations: number;
+  readonly citationCoverage: number;
+  readonly citations: number;
+  readonly supportedCitations: number;
+  readonly citationSupportRate: number | null;
+}
+export interface NarrativeSupervisionEvaluationReport {
+  readonly schemaVersion: "1.0.0";
+  readonly evaluationSplit: "test";
+  readonly storyCount: number;
+  readonly documentCount: number;
+  readonly questionCount: number;
+  readonly metrics: NarrativeSupervisionEvaluationGroup;
+  readonly byLanguage: Readonly<Record<string, NarrativeSupervisionEvaluationGroup>>;
+  readonly byVariant: Readonly<Record<string, NarrativeSupervisionEvaluationGroup>>;
+  readonly byTask: Readonly<Record<NarrativeSupervisionTask, NarrativeSupervisionEvaluationGroup>>;
+  readonly limitations: readonly string[];
+}
+
+interface MutableNarrativeEvaluationGroup {
+  examples: number;
+  targetKindCorrect: number;
+  exactTextCompared: number;
+  exactTextMatches: number;
+  predictionsWithCitations: number;
+  citations: number;
+  supportedCitations: number;
+}
+function createMutableNarrativeEvaluationGroup(): MutableNarrativeEvaluationGroup {
+  return {
+    examples: 0, targetKindCorrect: 0, exactTextCompared: 0, exactTextMatches: 0,
+    predictionsWithCitations: 0, citations: 0, supportedCitations: 0
+  };
+}
+function freezeNarrativeEvaluationGroup(group: MutableNarrativeEvaluationGroup): NarrativeSupervisionEvaluationGroup {
+  return Object.freeze({
+    examples: group.examples,
+    targetKindCorrect: group.targetKindCorrect,
+    targetKindAccuracy: group.examples ? group.targetKindCorrect / group.examples : 0,
+    exactTextCompared: group.exactTextCompared,
+    exactTextMatches: group.exactTextMatches,
+    strictTextMatchAccuracy: group.exactTextCompared
+      ? group.exactTextMatches / group.exactTextCompared : null,
+    predictionsWithCitations: group.predictionsWithCitations,
+    citationCoverage: group.examples ? group.predictionsWithCitations / group.examples : 0,
+    citations: group.citations,
+    supportedCitations: group.supportedCitations,
+    citationSupportRate: group.citations
+      ? group.supportedCitations / group.citations : null
+  });
+}
+function normalizeNarrativeAnswer(value: string): string {
+  return value.normalize("NFKC").toLocaleLowerCase("und").replace(/\s+/gu, " ").trim();
+}
+function expectedNarrativeTarget(question: NarrativeSupervisionQuestion): {
+  kind: NarrativeSupervisionPrediction["targetKind"];
+  text: string | null;
+} {
+  if (question.answerability === "insufficient") {
+    return { kind: "abstain", text: null };
+  }
+  if (question.answerability === "contradictory") {
+    return { kind: "contradiction", text: question.expectedAnswer };
+  }
+  if (question.task === "story-continuation") {
+    return { kind: "continuation", text: question.expectedAnswer };
+  }
+  return { kind: "answer", text: question.expectedAnswer };
+}
+
+/**
+ * Evaluates one prediction per held-out question. This is a strict, evidence-
+ * integrity diagnostic: normalized exact text match is not semantic equivalence.
+ * The evaluator never treats a lexical overlap or any unverified inference as gold.
+ */
+export function evaluateNarrativeSupervisionPredictions(
+  values: readonly unknown[],
+  predictionValues: readonly unknown[]
+): NarrativeSupervisionEvaluationReport {
+  const datasetAudit = validateNarrativeSupervisionDataset(values);
+  const records = values.map(validateNarrativeSupervisionRecord);
+  if (records.some(record => record.split !== "test")) {
+    throw new TypeError("La evaluación narrativa independiente solo admite registros de partición test.");
+  }
+  const predictionRows = requireArray(predictionValues, "predictions", 100_000);
+  const expected = new Map<string, {
+    record: NarrativeSupervisionRecord;
+    question: NarrativeSupervisionQuestion;
+  }>();
+  const documentsByStory = new Map<string, Map<string, NarrativeSupervisionDocument>>();
+  for (const record of records) {
+    documentsByStory.set(record.storyId, new Map(record.documents.map(document => [document.documentId, document])));
+    for (const question of record.questions) {
+      const key = record.storyId + "::" + question.id;
+      if (expected.has(key)) throw new TypeError("La evaluación contiene una identidad story/question duplicada.");
+      expected.set(key, { record, question });
+    }
+  }
+  if (predictionRows.length !== expected.size) {
+    throw new RangeError("Debe existir exactamente una predicción por pregunta de evaluación.");
+  }
+  const seenPredictions = new Set<string>();
+  const metrics = createMutableNarrativeEvaluationGroup();
+  const byLanguage = new Map<string, MutableNarrativeEvaluationGroup>();
+  const byVariant = new Map<string, MutableNarrativeEvaluationGroup>();
+  const byTask = new Map<NarrativeSupervisionTask, MutableNarrativeEvaluationGroup>(
+    NARRATIVE_SUPERVISION_TASKS.map(task => [task, createMutableNarrativeEvaluationGroup()])
+  );
+
+  for (let index = 0; index < predictionRows.length; index += 1) {
+    const raw = predictionRows[index];
+    if (!isRecord(raw)) throw new TypeError("predictions[" + index + "] debe ser un objeto.");
+    const storyId = requireText(raw.storyId, "prediction.storyId", 512);
+    const questionId = requireText(raw.questionId, "prediction.questionId", 512);
+    const key = storyId + "::" + questionId;
+    const item = expected.get(key);
+    if (!item) throw new TypeError("La predicción no corresponde a una pregunta del test: " + key);
+    if (seenPredictions.has(key)) throw new TypeError("La evaluación contiene predicciones duplicadas: " + key);
+    seenPredictions.add(key);
+
+    const targetKind = raw.targetKind;
+    if (targetKind !== "answer" && targetKind !== "abstain" &&
+        targetKind !== "contradiction" && targetKind !== "continuation") {
+      throw new TypeError("prediction.targetKind no es válido.");
+    }
+    const text = raw.text === null ? null : requireText(raw.text, "prediction.text", 32_768);
+    if ((targetKind === "abstain") !== (text === null)) {
+      throw new TypeError("La abstención debe usar text=null y las demás salidas requieren texto.");
+    }
+    const rawCitations = requireArray(raw.citations, "prediction.citations", MAX_NARRATIVE_SUPERVISION_EVIDENCE, 0);
+    const storyDocuments = documentsByStory.get(storyId)!;
+    const goldEvidence = item.question.evidence;
+    const citationKeys = new Set<string>();
+    let supportedCitations = 0;
+    for (let citationIndex = 0; citationIndex < rawCitations.length; citationIndex += 1) {
+      const rawCitation = rawCitations[citationIndex];
+      if (!isRecord(rawCitation)) throw new TypeError("prediction.citations[" + citationIndex + "] debe ser un objeto.");
+      const documentId = requireText(rawCitation.documentId, "citation.documentId", 512);
+      const document = storyDocuments.get(documentId);
+      if (!document) throw new TypeError("La cita apunta a un documento ajeno a la historia.");
+      const revision = requireInteger(rawCitation.revision, "citation.revision", 1);
+      if (revision !== document.revision) throw new TypeError("La cita pertenece a una revisión distinta del test.");
+      const start = requireInteger(rawCitation.start, "citation.start", 0);
+      const end = requireInteger(rawCitation.end, "citation.end", 1);
+      if (end <= start || end > document.text.length) throw new RangeError("Los offsets de una cita están fuera del texto fuente.");
+      const excerpt = requireText(rawCitation.excerpt, "citation.excerpt", 16_384);
+      if (document.text.slice(start, end) !== excerpt) {
+        throw new TypeError("La cita no coincide exactamente con el texto de evaluación.");
+      }
+      const citationKey = documentId + ":" + revision + ":" + start + ":" + end;
+      if (citationKeys.has(citationKey)) throw new TypeError("La predicción contiene citas duplicadas.");
+      citationKeys.add(citationKey);
+      if (goldEvidence.some(evidence => evidence.documentId === documentId &&
+          evidence.revision === revision && evidence.start === start && evidence.end === end &&
+          evidence.excerpt === excerpt)) {
+        supportedCitations += 1;
+      }
+    }
+
+    const gold = expectedNarrativeTarget(item.question);
+    const targetKindCorrect = targetKind === gold.kind;
+    metrics.examples += 1;
+    if (targetKindCorrect) metrics.targetKindCorrect += 1;
+    if (gold.text !== null && text !== null) {
+      metrics.exactTextCompared += 1;
+      if (normalizeNarrativeAnswer(text) === normalizeNarrativeAnswer(gold.text)) {
+        metrics.exactTextMatches += 1;
+      }
+    }
+    if (rawCitations.length > 0) metrics.predictionsWithCitations += 1;
+    metrics.citations += rawCitations.length;
+    metrics.supportedCitations += supportedCitations;
+
+    const localeGroup = byLanguage.get(item.record.language) ?? createMutableNarrativeEvaluationGroup();
+    const variantGroup = byVariant.get(item.record.variantTag) ?? createMutableNarrativeEvaluationGroup();
+    const taskGroup = byTask.get(item.question.task)!;
+    for (const group of [localeGroup, variantGroup, taskGroup]) {
+      group.examples += 1;
+      if (targetKindCorrect) group.targetKindCorrect += 1;
+      if (gold.text !== null && text !== null) {
+        group.exactTextCompared += 1;
+        if (normalizeNarrativeAnswer(text) === normalizeNarrativeAnswer(gold.text)) group.exactTextMatches += 1;
+      }
+      if (rawCitations.length > 0) group.predictionsWithCitations += 1;
+      group.citations += rawCitations.length;
+      group.supportedCitations += supportedCitations;
+    }
+    byLanguage.set(item.record.language, localeGroup);
+    byVariant.set(item.record.variantTag, variantGroup);
+  }
+
+  return Object.freeze({
+    schemaVersion: "1.0.0",
+    evaluationSplit: "test",
+    storyCount: datasetAudit.storyCount,
+    documentCount: datasetAudit.documentCount,
+    questionCount: expected.size,
+    metrics: freezeNarrativeEvaluationGroup(metrics),
+    byLanguage: Object.freeze(Object.fromEntries([...byLanguage].sort(([a], [b]) => a.localeCompare(b))
+      .map(([key, group]) => [key, freezeNarrativeEvaluationGroup(group)]))),
+    byVariant: Object.freeze(Object.fromEntries([...byVariant].sort(([a], [b]) => a.localeCompare(b))
+      .map(([key, group]) => [key, freezeNarrativeEvaluationGroup(group)]))),
+    byTask: Object.freeze(Object.fromEntries(NARRATIVE_SUPERVISION_TASKS.map(task =>
+      [task, freezeNarrativeEvaluationGroup(byTask.get(task)!)]))) as Readonly<Record<NarrativeSupervisionTask, NarrativeSupervisionEvaluationGroup>>,
+    limitations: Object.freeze([
+      "Normalized exact text match is a strict string metric, not semantic equivalence.",
+      "Exact citation support measures matching reviewed spans, not the truth of an inference.",
+      "Story continuation needs separate human or adjudicated coherence scoring; exact-match alone is not a quality judgment.",
+      "One held-out story collection is not sufficient to claim generalization across all 30 languages and 97 variants."
+    ])
+  });
+}

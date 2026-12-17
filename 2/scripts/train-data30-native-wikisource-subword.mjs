@@ -876,14 +876,17 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     tokenizer.training.observedVariants.length === targets.targets.length,
   "el tokenizador no observó los 30 idiomas base y los 97 tags exactos.");
   const common = {
-    embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 2,
-    maxSamples: 2400, perDocumentLimit: 20, perLocaleSampleLimit: 48,
-    perLanguageSampleLimit: 120, ...(trainingOptions.model ?? {}), balanceSourceFamilies: true
+    embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 3,
+    maxSamples: 48000, perDocumentLimit: 20, perLocaleSampleLimit: 48,
+    perLanguageSampleLimit: 1600, ...(trainingOptions.model ?? {}), balanceSourceFamilies: true
   };
   const output = await privateOutput(outputDirectory);
   const store = createNeuralTrainingCheckpointStore(output);
-  const mlpEpochCheckpointId = "data30-native-multisource-subword-mlp-epochs-owned-supplements-v1";
-  const transformerEpochCheckpointId = "data30-native-multisource-subword-transformer-epochs-owned-supplements-v1";
+  const checkpointSourceSuffix = motTrain.length > 0 ? "-mot-v111" : "";
+  const mlpEpochCheckpointId =
+    "data30-native-multisource-subword-mlp-epochs-owned-supplements-v1" + checkpointSourceSuffix;
+  const transformerEpochCheckpointId =
+    "data30-native-multisource-subword-transformer-epochs-owned-supplements-v1" + checkpointSourceSuffix;
   const mlp = trainNeuralSubwordLanguageModel(tokenizer, train, {
     ...common, learningRate: 0.025, seed: 30121511,
     encodedDocuments: encodedTrain,

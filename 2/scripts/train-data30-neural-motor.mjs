@@ -328,7 +328,7 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
  const perLanguageSampleLimit=positiveIntegerOption("DATA30_PER_LANGUAGE_SAMPLE_LIMIT",120,{min:1,max:10000});
  const embeddingSize=positiveIntegerOption("DATA30_EMBEDDING_SIZE",8,{min:4,max:32});
  const hiddenSize=positiveIntegerOption("DATA30_HIDDEN_SIZE",16,{min:8,max:64});
- const contextLength=positiveIntegerOption("DATA30_CONTEXT_LENGTH",4,{min:2,max:8});
+ const contextLength=positiveIntegerOption("DATA30_CONTEXT_LENGTH",4,{min:2,max:64});
  const opts={
   tokenizer:{maxVocabulary:768,maxMergeOperations:128,minPairFrequency:2,...(trainingOptions.tokenizer??{})},
   mlp:{embeddingSize,hiddenSize,contextLength,epochs,learningRate:0.025,maxSamples,

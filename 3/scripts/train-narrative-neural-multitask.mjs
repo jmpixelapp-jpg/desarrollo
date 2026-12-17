@@ -219,7 +219,7 @@ const classLossWeightExponentByTask=Object.freeze({
 const candidateContextSamplingProfiles=[
   {name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"}
 ];
-const candidateEpochs=candidateContextSamplingProfiles.map(()=>4);
+const candidateEpochs=[1,3];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   trainingExamples:trainingForModel.length,
@@ -230,13 +230,13 @@ const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   targetMaxTokens:79,
   minimumMaxTokens:32
 });
-const configs=candidateContextSamplingProfiles.map((profile,index)=>({
-  tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:0.025,
+const configs=candidateContextSamplingProfiles.flatMap(profile=>candidateEpochs.map(epochs=>({
+  tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs,learningRate:0.025,
   seed:3012026,gradientClipNorm:1000,classLossWeightExponent:0.5,
   classLossWeightExponentByTask,
   recurrentGradientScaleByTask:{event:0.05,causal:0.2},
   priorContextSamplingStrategy:profile.priorContextSamplingStrategy
-}));
+})));
 const candidates=[];let selected;
 for(const config of configs){
   const candidate=NarrativeNeuralSequenceEngine.train(trainingForModel,config);
@@ -290,7 +290,8 @@ const discriminationByTask = evaluation => Object.fromEntries(tasks.map(task => 
 const calibrationDiscriminationByTask=discriminationByTask(thresholdFitCalibrationMetrics);
 const evaluationDiscriminationByTask=discriminationByTask(metrics);
 const contextSamplingAblationTestByCandidate=candidateTestMetrics.map(candidate=>({
-  name:candidate.config.priorContextSamplingStrategy,
+  name:candidate.config.priorContextSamplingStrategy+"-"+candidate.config.epochs+"-epochs",
+  epochs:candidate.config.epochs,
   selectedByCalibration:candidate.engine===engine,
   priorContextSamplingStrategy:candidate.config.priorContextSamplingStrategy,
   inputLevelContextSamplingComparison:candidate.engine.exportArtifact().training.contextSamplingInputComparison,
@@ -611,6 +612,14 @@ const report={
   continuityExamplesWithPrior,
   continuityUnit:"ordered-paragraph-or-dialogue-turn-within-one-original-document",
   memoryRetrieval:memoryTrainingReport,
+  trainingDurationAblationProtocol:{
+    mode:"one-vs-three-epoch-ablation",
+    candidateEpochs:candidates.map(candidate=>candidate.config.epochs),
+    totalCandidateEpochs,
+    selectionSplit:"calibration",
+    testUsedForSelection:false,
+    sharedSeed:3012026
+  },
   contextSamplingAblationProtocol:{
     mode:candidateContextSamplingProfiles.length===2?"two-profile-ablation":"single-profile-control",
     status:contextSamplingAblationStatus,

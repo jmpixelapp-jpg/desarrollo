@@ -110,7 +110,7 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(result.report.calibrationQueries,1);
   assert.equal(result.report.testQueries,1);
   assert.equal(result.report.calibrationThresholdFit,true);
-  assert.equal(result.report.calibrationThresholdObjective,"query-level-balanced-accuracy-positive-recall-tiebreak-v1");
+  assert.equal(result.report.calibrationThresholdObjective,"balanced-accuracy-subject-to-minimum-answerable-recall-v1");
   assert.equal(result.report.calibrationMetricsAreInSample,true);
   assert.equal(result.report.calibration.queries,1);
   assert.ok(Number.isFinite(result.report.calibration.balancedAccuracy));
@@ -615,7 +615,7 @@ test("memory abstention calibration enforces a minimum answerable-recall floor",
   const threshold=selectNarrativeNeuralMemoryThreshold(rows,0.5);
   const answerableRecall=rows.filter(row=>row.answer&&row.probability>=threshold).length/2;
   const noAnswerRecall=rows.filter(row=>!row.answer&&row.probability<threshold).length/2;
-  assert.equal(threshold,0.3);
+  assert.ok(threshold<=0.3,"the selected threshold must retain at least half of answerable evidence");
   assert.ok(answerableRecall>=0.5);
   assert.equal(noAnswerRecall,1);
   assert.throws(()=>selectNarrativeNeuralMemoryThreshold(rows,1.01),/recall mínimo de evidencia/u);

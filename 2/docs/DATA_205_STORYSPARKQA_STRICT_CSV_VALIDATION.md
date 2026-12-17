@@ -13,11 +13,11 @@ El parser ahora mantiene explícitamente el estado de inicio de campo y cierre d
 - cualquier carácter distinto de coma o fin de registro después de cerrar un campo entrecomillado;
 - campos que terminan con comillas sin cerrar.
 
-Conserva las comillas dobles escapadas, los saltos de línea dentro de campos entrecomillados y los finales de registro CRLF. La validación existente de cabeceras, columnas, metadatos, hashes Git y conteos se mantiene.
+Conserva las comillas dobles escapadas, los saltos de línea dentro de campos entrecomillados y los finales de registro CRLF. Rechaza retornos de carro aislados y exige que un CR posterior a un campo entrecomillado forme parte de CRLF. La validación existente de cabeceras, columnas, metadatos, hashes Git y conteos se mantiene.
 
 ## Pruebas
 
-Se añadieron casos de regresión para cada corrupción rechazada y un caso positivo que combina comillas escapadas, texto multilínea y CRLF. Son pruebas del parser sobre fixtures; no son nuevas anotaciones narrativas ni datos de entrenamiento.
+Se añadieron casos de regresión para cada corrupción rechazada, retornos de carro aislados, CRLF después de campos entrecomillados y un caso positivo que combina comillas escapadas, texto multilínea y CRLF. Son pruebas del parser sobre fixtures; no son nuevas anotaciones narrativas ni datos de entrenamiento.
 
 ## Límites
 

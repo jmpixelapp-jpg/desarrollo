@@ -33,6 +33,19 @@ test("extracts deterministic Unicode character n-gram features from complete nar
  assert.ok(first.every(id=>Number.isSafeInteger(id)&&id>=0&&id<8192));
 });
 
+test("preserves question signal when long story context exceeds the feature budget",()=>{
+ const contextA="Relato largo: Mara caminó junto al río. ".repeat(1200);
+ const contextB="Relato largo: Leo esperó junto a la estación. ".repeat(1200);
+ const questionA="\\u241eQUESTION\\u241e\\n¿Dónde dejó Mara la llave?";
+ const questionB="\\u241eQUESTION\\u241e\\n¿Quién esperó junto a la estación?";
+ const first=extractNarrativeResponseFeatures(contextA+questionA,{maxCodepoints:24000});
+ const second=extractNarrativeResponseFeatures(contextA+questionB,{maxCodepoints:24000});
+ const changedContext=extractNarrativeResponseFeatures(contextB+questionA,{maxCodepoints:24000});
+ assert.notDeepEqual(first,second,"la pregunta debe influir en las características aunque el relato sea largo");
+ assert.notDeepEqual(first,changedContext,"el contexto narrativo también debe seguir representado");
+ assert.ok(first.length<=80);
+});
+
 test("trains a response-mode MLP on train stories, selects by calibration and reports held-out test",()=>{
  const result=trainNarrativeResponseModeHead(dataset(),{epochs:5,patience:2});
  assert.equal(result.scope,"response-mode-classification-only");

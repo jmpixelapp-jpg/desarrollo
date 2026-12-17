@@ -23,9 +23,13 @@ export interface NarrativeNeuralThresholdCalibrationRow {
 }
 
 /**
- * Select a binary threshold using calibration data only. F2 prioritizes
- * positive recall while macro-F1 and balanced accuracy retain negative-class
- * performance in the objective. Ties prefer recall, then balance, then 0.5.
+ * Select a binary threshold using calibration data only.
+ *
+ * F2 is optimized only among thresholds that beat the weighted calibration
+ * prevalence in positive precision and exceed chance balanced accuracy.
+ * If no threshold demonstrates both properties, retain the neutral 0.5
+ * threshold rather than collapsing to an all-positive classifier. This is a
+ * safeguard against weak-label prevalence being mistaken for discrimination.
  */
 export function selectNarrativeNeuralRecallAwareThreshold(
   rows: readonly NarrativeNeuralThresholdCalibrationRow[]
@@ -42,14 +46,16 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   const negatives = rows.length - positives;
   if (positives === 0 || negatives === 0) return 0.5;
 
+  const totalWeight = rows.reduce((sum, row) => sum + (row.weight ?? 1), 0);
+  const positiveWeight = rows.reduce((sum, row) =>
+    sum + (row.positive ? row.weight ?? 1 : 0), 0);
+  const baselinePrecision = positiveWeight / totalWeight;
   const betaSquared = NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA ** 2;
-  // Search every decision boundary present in calibration scores. A fixed
-  // 0.01..0.99 grid can miss all positive examples when corrected posteriors
-  // are small (common with rare weak labels), silently selecting an
-  // all-negative classifier despite available positive calibration evidence.
   const thresholds = [...new Set([0, 0.5, 1, ...rows.map(row => row.probability)])]
     .sort((a, b) => a - b);
-  let bestThreshold = 0.5, bestF2 = -1, bestBalanced = -1, bestMacroF1 = -1, bestPrecision = -1;
+  let bestThreshold = 0.5;
+  let bestF2 = -1, bestBalanced = -1, bestMacroF1 = -1, bestPrecision = -1;
+  let foundDiscriminativeThreshold = false;
   for (const threshold of thresholds) {
     let tp = 0, fp = 0, tn = 0, fn = 0;
     for (const row of rows) {
@@ -62,8 +68,8 @@ export function selectNarrativeNeuralRecallAwareThreshold(
     }
     const precisionPositive = tp + fp ? tp / (tp + fp) : 0;
     const recallPositive = tp + fn ? tp / (tp + fn) : 0;
-    const precisionNegative = tn + fn ? tn / (tn + fn) : 0;
     const recallNegative = tn + fp ? tn / (tn + fp) : 0;
+    const precisionNegative = tn + fn ? tn / (tn + fn) : 0;
     const f1Positive = precisionPositive + recallPositive
       ? 2 * precisionPositive * recallPositive / (precisionPositive + recallPositive) : 0;
     const f1Negative = precisionNegative + recallNegative
@@ -73,10 +79,11 @@ export function selectNarrativeNeuralRecallAwareThreshold(
         (betaSquared * precisionPositive + recallPositive) : 0;
     const macroF1 = (f1Positive + f1Negative) / 2;
     const balancedAccuracy = (recallPositive + recallNegative) / 2;
-    // F2 is the primary objective: the previous blended score could prefer
-    // an almost-all-negative threshold despite the explicit recall-first
-    // contract. Balance and macro-F1 are deterministic safeguards/tie-breaks.
+    const discriminative = precisionPositive > baselinePrecision + 1e-12 &&
+      balancedAccuracy > 0.5 + 1e-12;
+    if (!discriminative) continue;
     const better =
+      !foundDiscriminativeThreshold ||
       f2Positive > bestF2 + 1e-12 ||
       (Math.abs(f2Positive - bestF2) <= 1e-12 && balancedAccuracy > bestBalanced + 1e-12) ||
       (Math.abs(f2Positive - bestF2) <= 1e-12 &&
@@ -90,6 +97,7 @@ export function selectNarrativeNeuralRecallAwareThreshold(
         Math.abs(precisionPositive - bestPrecision) <= 1e-12 &&
         Math.abs(threshold - 0.5) < Math.abs(bestThreshold - 0.5));
     if (better) {
+      foundDiscriminativeThreshold = true;
       bestThreshold = threshold;
       bestF2 = f2Positive;
       bestBalanced = balancedAccuracy;
@@ -97,7 +105,7 @@ export function selectNarrativeNeuralRecallAwareThreshold(
       bestPrecision = precisionPositive;
     }
   }
-  return bestThreshold;
+  return foundDiscriminativeThreshold ? bestThreshold : 0.5;
 }
 
 export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-elman-rnn-bptt-multitask-v2" as const;

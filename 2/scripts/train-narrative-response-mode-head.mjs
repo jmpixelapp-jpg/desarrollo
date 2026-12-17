@@ -63,7 +63,7 @@ export function predictNarrativeResponseMode(model,{question,contextDocuments}={
  invariant(model&&typeof model==="object"&&Array.isArray(model.labels)&&
   JSON.stringify(model.labels)===JSON.stringify(NARRATIVE_RESPONSE_KINDS),"modelo o etiquetas de salida incompatibles.");
  const lengths={embed:VOCAB_SIZE*EMBEDDING_DIM,w1:EMBEDDING_DIM*HIDDEN_DIM,b1:HIDDEN_DIM,w2:HIDDEN_DIM*4,b2:4};
- for(const [name,length] of Object.entries(lengths))invariant(Array.isArray(model[name])&&model[name].length===length&&model[name].every(Number.isFinite),"pesos inválidos: "+name);
+ for(const [name,length] of Object.entries(lengths))invariant((Array.isArray(model[name])||(ArrayBuffer.isView(model[name])&&!(model[name] instanceof DataView)))&&model[name].length===length&&Array.from(model[name]).every(Number.isFinite),"pesos inválidos: "+name);
  invariant(typeof question==="string"&&Array.isArray(contextDocuments)&&contextDocuments.length>0&&
   contextDocuments.every(item=>item&&typeof item.text==="string"),"se requiere una pregunta y todos los documentos de contexto.");
  const features=extractNarrativeResponseFeatures(narrativeText({question,documents:contextDocuments}));

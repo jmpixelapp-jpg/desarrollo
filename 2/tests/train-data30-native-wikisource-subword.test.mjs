@@ -14,6 +14,7 @@ const runner = await readFile(new URL("../scripts/train-data30-native-wikisource
 const wrapper = await readFile(new URL("../scripts/train-wikisource-native-multisource.mjs", import.meta.url), "utf8");
 const packageJson = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
 const externalPreparer = await readFile(new URL("../scripts/prepare-external-training-corpus.mjs", import.meta.url), "utf8");
+const transportPolicy = await readFile(new URL("../scripts/data30-transport-failure-policy.mjs", import.meta.url), "utf8");
 
 test("native training profile resolves conservative defaults and a stable fingerprint", () => {
   const first = resolveData30NativeTrainingConfig({});

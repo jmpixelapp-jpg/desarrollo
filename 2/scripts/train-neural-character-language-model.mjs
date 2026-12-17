@@ -1910,6 +1910,10 @@ const data30NativeSubwordPairedRun = createData30NativeSubwordPairedReport({
   transformerByVariant: transformerHeldOutByVariant,
   trainingProfile: nativeBpeTrainingConfig
 });
+if (data30NativeSubwordPairedRun.trainingProfile?.profileFingerprint !==
+    nativeBpeTrainingConfig.profileFingerprint) {
+  throw new Error("El informe pareado BPE no conserva el fingerprint del perfil efectivo de entrenamiento.");
+}
 const report = {
   status: "trained-and-evaluated-experimental-autoregressive-model",
   trainingCheckpointing: {
@@ -1926,12 +1930,16 @@ const report = {
     bpeModels: [
       {
         model: "bpe-mlp-selected",
+        checkpointId: subwordCheckpointId,
+        profileFingerprint: nativeBpeTrainingConfig.profileFingerprint,
         resumedFromEpoch: subwordModel.training.resumedFromEpoch ?? 0,
         completedEpochs: subwordModel.training.completedEpochs ?? subwordModel.training.epochs,
         fingerprint: subwordModel.training.checkpointFingerprint ?? null
       },
       {
         model: "bpe-transformer-selected",
+        checkpointId: transformerCheckpointId,
+        profileFingerprint: nativeBpeTrainingConfig.profileFingerprint,
         resumedFromEpoch: transformerModel.training.resumedFromEpoch ?? 0,
         completedEpochs: transformerModel.training.completedEpochs ?? transformerModel.training.epochs,
         fingerprint: transformerModel.training.checkpointFingerprint ?? null
@@ -2130,6 +2138,15 @@ const report = {
     rawTextRetained: false,
     perDocumentMetadataRetained: false,
     failureBlocksOtherAuthorizedSources: false
+  },
+  nativeBpeTrainingProfile: nativeBpeTrainingConfig,
+  nativeBpeTrainingProfileFingerprint: nativeBpeTrainingConfig.profileFingerprint,
+  bpeTrainingDataSelection: {
+    tokenizerDocumentsPerLanguage: nativeBpeTrainingConfig.dataSelection.tokenizerDocumentsPerLanguage,
+    subwordTrainingDocumentCapPerLanguage:
+      nativeBpeTrainingConfig.dataSelection.subwordTrainingDocumentCapPerLanguage,
+    tokenizerDocumentsSelected: tokenizerTrainingDocuments.length,
+    subwordTrainingDocumentsSelected: subwordTrainingDocuments.length
   },
   data30NativeSubwordPairedRun,
   trainOnlyExternalSources,

@@ -15,6 +15,13 @@ const wrapper = await readFile(new URL("../scripts/train-wikisource-native-multi
 const packageJson = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
 const externalPreparer = await readFile(new URL("../scripts/prepare-external-training-corpus.mjs", import.meta.url), "utf8");
 
+test("native WikiSource optimizer and held-out paths apply Unicode quarantine before tokenizer and evaluation", () => {
+  assert.match(runner, /filterWellFormedUnicodeDocuments\\(train\\)/u);
+  assert.match(runner, /filterWellFormedUnicodeDocuments\\(ownedTest\\)/u);
+  assert.match(runner, /neuralUnicodeIntegrity:/u);
+  assert.match(runner, /evaluationUnicodeIntegrity:/u);
+});
+
 test("native training profile resolves conservative defaults and a stable fingerprint", () => {
   const first = resolveData30NativeTrainingConfig({});
   const second = resolveData30NativeTrainingConfig({});

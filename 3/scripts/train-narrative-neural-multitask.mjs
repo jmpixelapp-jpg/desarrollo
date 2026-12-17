@@ -319,10 +319,9 @@ const contextSamplingAblationTestByCandidate=candidateTestMetrics.map(candidate=
   testByLanguageVariant:Object.fromEntries(Object.entries(candidate.testMetrics?.byLanguageVariant??{}).map(([key,metric])=>
     [key,{examples:metric.examples,accuracy:metric.accuracy}]))
 }));
-const contextSamplingInputComparisonByCandidate=contextSamplingAblationTestByCandidate.map(candidate=>({
-  strategy:candidate.priorContextSamplingStrategy,
-  ...candidate.inputLevelContextSamplingComparison
-}));
+const contextSamplingInputComparisonByCandidate=contextSamplingAblationTestByCandidate
+  .map(candidate=>({strategy:candidate.priorContextSamplingStrategy,...candidate.inputLevelContextSamplingComparison}))
+  .filter((item,index,all)=>all.findIndex(other=>other.strategy===item.strategy)===index);
 const contextSamplingHasEffectiveDifferences=contextSamplingInputComparisonByCandidate.length===2&&
   contextSamplingInputComparisonByCandidate.every(item=>item.examplesWithPrior>0&&item.differingExamples>0);
 const contextSamplingAblationStatus=!contextSamplingExperimentEligible

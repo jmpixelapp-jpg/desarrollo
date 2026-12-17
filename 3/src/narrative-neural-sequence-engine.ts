@@ -1280,6 +1280,54 @@ export class NarrativeNeuralSequenceEngine {
     return this.#artifact.training.languageVariants.includes(language+"/"+variant);
   }
 
+  /**
+   * Encodes one retrieval pair with the same bounded evidence/query sampler
+   * used during BPTT, pooling evidence states and the final query state.
+   */
+  encodeMemoryPair(text:string,language:string,variant:string,maxTokens=24):readonly number[]{
+    invariant(this.supportsLanguageVariant(language,variant),
+      "El modelo no cubre el par idioma/variante solicitado.");
+    invariant(typeof text==="string"&&text.trim().length>0&&
+      text.length<=NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS&&
+      Number.isSafeInteger(maxTokens)&&maxTokens>=16&&maxTokens<=256,
+      "Par de memoria o ventana de tokens inválidos.");
+    const conditions=languageConditionTokens(language,variant);
+    invariant(maxTokens-conditions.length>=8,
+      "La ventana de memoria no deja espacio suficiente para evidencia y pregunta.");
+    const sampled=sampleMemoryPairTokens(text,maxTokens-conditions.length,variant);
+    const tokens=[...conditions,...sampled.tokens];
+    const evidenceStart=conditions.length+sampled.evidenceStartIndex;
+    const evidenceEnd=conditions.length+sampled.evidenceEndIndex;
+    invariant(evidenceEnd>evidenceStart,
+      "El par de memoria no contiene tokens de evidencia recuperables.");
+    const operations=tokens.length*this.#artifact.hiddenSize*
+      (this.#artifact.tokenSize+this.#artifact.hiddenSize);
+    invariant(Number.isSafeInteger(operations)&&operations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
+      "El par de memoria excede el presupuesto de inferencia.");
+    const states:number[][]=[];
+    let previous=new Array<number>(this.#artifact.hiddenSize).fill(0);
+    for(const token of tokens){
+      const vector=tokenVector(token,this.#artifact.tokenSize,this.#artifact.seed);
+      const next=new Array<number>(this.#artifact.hiddenSize);
+      for(let h=0;h<this.#artifact.hiddenSize;h++){
+        let z=this.#artifact.recurrentBias[h]!;
+        for(let i=0;i<this.#artifact.tokenSize;i++)
+          z+=this.#artifact.inputWeights[h]![i]!*vector[i]!;
+        for(let j=0;j<this.#artifact.hiddenSize;j++)
+          z+=this.#artifact.recurrentWeights[h]![j]!*previous[j]!;
+        next[h]=Math.tanh(z);
+      }
+      states.push(next);previous=next;
+    }
+    const evidenceCount=evidenceEnd-evidenceStart;
+    const evidenceMean=new Array<number>(this.#artifact.hiddenSize).fill(0);
+    for(let index=evidenceStart;index<evidenceEnd;index++)
+      for(let h=0;h<this.#artifact.hiddenSize;h++)
+        evidenceMean[h]=evidenceMean[h]!+states[index]![h]!/evidenceCount;
+    const queryFinal=states[states.length-1]!;
+    return Object.freeze(evidenceMean.map((value,index)=>0.5*value+0.5*queryFinal[index]!));
+  }
+
   createInitialMemoryState(language:string,variant:string):NarrativeNeuralSequenceMemoryState{
     invariant(this.supportsLanguageVariant(language,variant),"El modelo no cubre el par idioma/variante solicitado.");
     return Object.freeze({modelVersion:this.#memoryModelVersion,language,variant,

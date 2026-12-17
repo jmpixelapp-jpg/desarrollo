@@ -290,6 +290,32 @@ test("predicts all eight narrative tasks from one shared recurrent chapter state
   assert.ok(Object.isFrozen(batch.predictions));
 });
 
+test("persistent classification uses the same final-plus-max recurrent pooling as training",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:2,seed:53011
+  });
+  const text=Array.from({length:48},(_,index)=>
+    index%3===0?"Mara encontró la carta junto al río.":
+      index%3===1?"Después recordó la promesa de su hermano.":
+        "La puerta permaneció cerrada hasta el amanecer."
+  ).join(" ");
+  const state=model.advanceMemory(text,"es","es-ES");
+  const artifact=model.exportArtifact();
+  const head=artifact.heads.event;
+  const pooled=state.hiddenState.map((value,index)=>0.5*(value+state.maxState[index]));
+  const pooledProbabilities=correctClassWeightedProbabilities(
+    head.labels,
+    head.weights.map((row,index)=>row.reduce((sum,weight,hidden)=>sum+weight*pooled[hidden],head.bias[index])),
+    "event",artifact.training.classLossWeights
+  );
+  const expected= head.labels.map((label,index)=>({label,probability:pooledProbabilities[index]}))
+    .sort((a,b)=>b.probability-a.probability||(a.label<b.label?-1:a.label>b.label?1:0));
+  const actual=model.predictFromMemoryState("event",state,0);
+  assert.deepEqual(actual.alternatives,expected);
+  assert.equal(state.maxState.length,artifact.hiddenSize);
+  assert.ok(state.maxState.every((value,index)=>value>=state.hiddenState[index]-1e-12));
+});
+
 test("abstains consistently across all eight tasks for an untrained language-variant pair",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:5302
@@ -324,13 +350,21 @@ test("rejects corrupted recurrent memory counters before prediction",()=>{
 });
 test("carries recurrent memory state across chapters and rejects incompatible state",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:2,seed:51});
-  const first=model.advanceMemory("Mara encontró la carta y recordó la promesa.","es","es-ES");
-  const second=model.advanceMemory("Al día siguiente regresó a la casa.","es","es-ES",first);
-  const fresh=model.advanceMemory("Al día siguiente regresó a la casa.","es","es-ES");
+  const firstText="Mara encontró la carta y recordó la promesa.";
+  const secondText="Al día siguiente regresó a la casa.";
+  const first=model.advanceMemory(firstText,"es","es-ES");
+  const second=model.advanceMemory(secondText,"es","es-ES",first);
+  const fresh=model.advanceMemory(secondText,"es","es-ES");
+  const combined=model.advanceMemory(firstText+" "+secondText,"es","es-ES");
   assert.equal(first.chaptersSeen,1);
   assert.equal(second.chaptersSeen,2);
   assert.ok(second.processedChunks>first.processedChunks);
   assert.notDeepEqual(second.hiddenState,fresh.hiddenState);
+  assert.ok(second.maxState.every((value,index)=>value>=first.maxState[index]-1e-12));
+  // Chapter-by-chapter processing must equal one continuous pass: locale
+  // markers occur once and the pooled max activation survives chapter edges.
+  assert.deepEqual(second.hiddenState,combined.hiddenState);
+  assert.deepEqual(second.maxState,combined.maxState);
   assert.throws(()=>model.advanceMemory("Otro capítulo.","es","es-MX",first),/no cubre/u);
   assert.throws(()=>model.predictFromMemoryState("event",{...second,modelVersion:"0.0.0"}),/incompatible/u);
 });
@@ -509,6 +543,14 @@ test("rejects forged or numerically impossible persistent recurrent memory state
     /no corresponde a este modelo/u);
   assert.throws(()=>model.predictFromMemoryState("memory",outOfRange),
     /incompatible con el checkpoint/u);
+  const outOfRangeMax={...state,maxState:state.maxState.map((value,index)=>index===0?1.001:value)};
+  assert.throws(()=>model.advanceMemory("Mara volvió a casa.","es","es-ES",outOfRangeMax),
+    /no corresponde a este modelo/u);
+  assert.throws(()=>model.predictFromMemoryState("memory",outOfRangeMax),
+    /incompatible con el checkpoint/u);
+  const legacyState={...state};delete legacyState.maxState;
+  assert.throws(()=>model.advanceMemory("Mara volvió a casa.","es","es-ES",legacyState),
+    /no corresponde a este modelo/u);
   const inconsistentCounters={...state,processedChunks:0,chaptersSeen:2};
   assert.throws(()=>model.advanceMemory("Mara volvió a casa.","es","es-ES",inconsistentCounters),
     /no corresponde a este modelo/u);

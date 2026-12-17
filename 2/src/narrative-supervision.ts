@@ -205,3 +205,62 @@ export function validateNarrativeSupervisionRecord(value: unknown): NarrativeSup
     documents: Object.freeze(documents), questions: Object.freeze(questions), review
   });
 }
+
+export interface NarrativeSupervisionDatasetAudit {
+  readonly contractVersion: typeof NARRATIVE_SUPERVISION_CONTRACT_VERSION;
+  readonly recordCount: number;
+  readonly storyCount: number;
+  readonly documentCount: number;
+  readonly questionCount: number;
+  readonly recordsBySplit: Readonly<Record<NarrativeSupervisionSplit, number>>;
+}
+
+/**
+ * Checks dataset-level split isolation. Story IDs, document IDs and normalized
+ * full-document text must not be reused across records or partitions.
+ */
+export function validateNarrativeSupervisionDataset(values: readonly unknown[]): NarrativeSupervisionDatasetAudit {
+  const records = requireArray(values, "dataset.records", 100_000);
+  const stories = new Set<string>();
+  const documents = new Set<string>();
+  const normalizedTexts = new Map<string, string>();
+  const recordsBySplit: Record<NarrativeSupervisionSplit, number> = {
+    train: 0, calibration: 0, test: 0
+  };
+  let documentCount = 0;
+  let questionCount = 0;
+
+  for (let index = 0; index < records.length; index += 1) {
+    const record = validateNarrativeSupervisionRecord(records[index]);
+    if (stories.has(record.storyId)) {
+      throw new TypeError("El dataset reutiliza una historia entre registros o particiones: " + record.storyId);
+    }
+    stories.add(record.storyId);
+    recordsBySplit[record.split] += 1;
+    questionCount += record.questions.length;
+
+    for (const document of record.documents) {
+      if (documents.has(document.documentId)) {
+        throw new TypeError("El dataset reutiliza un documentId entre historias: " + document.documentId);
+      }
+      documents.add(document.documentId);
+      documentCount += 1;
+      const normalized = document.text.normalize("NFC").replace(/\s+/gu, " ").trim();
+      const previousSplit = normalizedTexts.get(normalized);
+      if (previousSplit !== undefined) {
+        throw new TypeError("El dataset contiene texto documental duplicado; particiones implicadas: " +
+          previousSplit + " y " + record.split + ".");
+      }
+      normalizedTexts.set(normalized, record.split);
+    }
+  }
+
+  return Object.freeze({
+    contractVersion: NARRATIVE_SUPERVISION_CONTRACT_VERSION,
+    recordCount: records.length,
+    storyCount: stories.size,
+    documentCount,
+    questionCount,
+    recordsBySplit: Object.freeze({ ...recordsBySplit })
+  });
+}

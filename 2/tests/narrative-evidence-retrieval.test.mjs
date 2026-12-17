@@ -73,3 +73,23 @@ test("keeps evidence ranking bounded for long documents and preserves Unicode of
   assert.equal(result.candidateCount, 12);
   assert.ok(result.candidates.every(candidate => longText.slice(candidate.start, candidate.end) === candidate.text));
 });
+
+test("retrieves Chinese evidence using Unicode character-level query tokens", () => {
+  const text = "玛拉把钥匙藏在桥下。第二天，李明找到了钥匙。";
+  const phrase = "桥下";
+  const record = {
+    contractVersion: "1.0.0", storyId: "retrieval-story-zh", language: "zh", variantTag: "zh-CN", split: "test",
+    source: { kind: "original", sourceId: "project-original-zh", licenseId: "PROJECT-ORIGINAL" },
+    documents: [{ documentId: "chapter-zh", revision: 1, text }],
+    questions: [{
+      id: "q-zh", task: "character-identity", question: "钥匙藏在哪里？",
+      answerability: "answerable", expectedAnswer: "桥下。",
+      evidence: [{ documentId: "chapter-zh", revision: 1, start: text.indexOf(phrase),
+        end: text.indexOf(phrase) + phrase.length, excerpt: phrase, interpretation: "explicit" }],
+      rationale: "La oración expresa directamente la ubicación."
+    }],
+    review: { status: "human-verified", reviewerId: "reviewer-test", reviewedAt: "2026-12-17T12:00:00Z" }
+  };
+  const result = retrieveNarrativeEvidence(record, "q-zh", { topK: 2 });
+  assert.ok(result.candidates.some(candidate => candidate.text.includes(phrase)));
+});

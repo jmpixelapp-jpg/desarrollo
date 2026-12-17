@@ -81,7 +81,7 @@ export function resolveData30NativeTrainingConfig(environment = process.env, ove
   }
   const unknownModelOverrides = Object.keys(modelOverrides).filter(key => !Object.hasOwn(MODEL_FIELDS, key));
   if (unknownModelOverrides.length > 0) {
-    throw new TypeError("trainingOptions.model contiene opciones no fingerprinted: " + unknownModelOverrides.join(", ") + ".");
+    throw new TypeError("trainingOptions.model contiene opciones sin huella de configuración: " + unknownModelOverrides.join(", ") + ".");
   }
   const unsupportedOverrides = Object.keys(overrides).filter(key =>
     !["model", "tokenizer", "mlpLearningRate", "transformerLearningRate"].includes(key));
@@ -104,7 +104,7 @@ export function resolveData30NativeTrainingConfig(environment = process.env, ove
   const unknownTokenizerOverrides = Object.keys(tokenizerOverrides)
     .filter(key => !Object.hasOwn(TOKENIZER_FIELDS, key));
   if (unknownTokenizerOverrides.length > 0) {
-    throw new TypeError("trainingOptions.tokenizer contiene opciones no fingerprinted: " +
+    throw new TypeError("trainingOptions.tokenizer contiene opciones sin huella de configuración: " +
       unknownTokenizerOverrides.join(", ") + ".");
   }
   const tokenizer = {};

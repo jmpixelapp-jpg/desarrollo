@@ -217,6 +217,7 @@ export interface NarrativeNeuralMemoryPairTrainingResult {
     queryTokensAvailable:number;queryTokensRetained:number;queryTokenCoverage:number;
     evidenceTokensAvailable:number;evidenceTokensRetained:number;evidenceTokenCoverage:number;
     memoryPairRepresentation?:"evidence-mean-query-interaction-v2";
+    retrievalHeadInitialization?:"transferred-memory-logit-difference-v1"|"seeded-random-v1";
     evidencePoolWeight?:number;queryPoolWeight?:number;
     estimatedMultiplyAccumulateOperations:number}>;
 }
@@ -637,8 +638,30 @@ export class NarrativeNeuralSequenceEngine {
       "Configuración de adaptación de memoria inválida.");
     const artifact=this.#artifact,hiddenSize=artifact.hiddenSize,tokenSize=artifact.tokenSize;
     const random=rng(seed);
-    const retrievalWeights=Array.from({length:hiddenSize},()=>((random()*2)-1)*0.04);
+    let retrievalHeadInitialization:"transferred-memory-logit-difference-v1"|"seeded-random-v1"="seeded-random-v1";
+    let retrievalWeights:number[];
     let retrievalBias=0;
+    if(querywiseRanking){
+      // Warm-start the pair retriever from the already trained memory head.
+      // For a binary softmax head, the exact positive-vs-negative logit is
+      // (w+ - w-)·h + (b+ - b-) - log(classWeight+) + log(classWeight-).
+      // This preserves useful memory knowledge instead of discarding it for
+      // a fresh random head before the low-data BPTT adaptation.
+      const memoryHead=artifact.heads.memory;
+      const positiveIndex=memoryHead?.labels.indexOf("signal-present")??-1;
+      const negativeIndex=memoryHead?.labels.indexOf("signal-absent")??-1;
+      invariant(memoryHead&&positiveIndex>=0&&negativeIndex>=0,
+        "La adaptación query-wise requiere la cabeza neuronal de memoria preentrenada.");
+      const positiveWeight=artifact.training.classLossWeights["memory:signal-present"];
+      const negativeWeight=artifact.training.classLossWeights["memory:signal-absent"];
+      invariant(Number.isFinite(positiveWeight)&&positiveWeight>0&&Number.isFinite(negativeWeight)&&negativeWeight>0,
+        "La inicialización de memoria requiere pesos de clase positivos y finitos.");
+      retrievalWeights=memoryHead.weights[positiveIndex]!.map((weight,index)=>
+        weight-memoryHead.weights[negativeIndex]![index]!);
+      retrievalBias=memoryHead.bias[positiveIndex]!-memoryHead.bias[negativeIndex]!
+        -Math.log(positiveWeight)+Math.log(negativeWeight);
+      retrievalHeadInitialization="transferred-memory-logit-difference-v1";
+    }else retrievalWeights=Array.from({length:hiddenSize},()=>((random()*2)-1)*0.04);
     let inputWeights=artifact.inputWeights.map(row=>[...row]);
     let recurrentWeights=artifact.recurrentWeights.map(row=>[...row]);
     let recurrentBias=[...artifact.recurrentBias];
@@ -969,7 +992,7 @@ export class NarrativeNeuralSequenceEngine {
       report:Object.freeze({initialLoss,finalLoss:lossOnCurrent(),supervisedStates:examples.length,bpttTokens,positiveClassWeight,
         lossMetric:querywiseRanking?"querywise-listwise-ranking-bptt-v1":"unweighted-binary-cross-entropy-diagnostic",
         ...(querywiseRanking?{memoryPairRepresentation:"evidence-mean-query-interaction-v2" as const,
-          evidencePoolWeight,queryPoolWeight}:{}),
+          retrievalHeadInitialization,evidencePoolWeight,queryPoolWeight}:{}),
         ...(querywiseRanking?{querywiseBptt:Object.freeze({objective:"querywise-listwise-ranking-bptt-v1" as const,
           queries:queryGroups.length,answerableQueries:answerableQueryCount,unanswerableQueries:unanswerableQueryCount,
           answerableQueryWeight,unanswerableQueryWeight})}:{}),

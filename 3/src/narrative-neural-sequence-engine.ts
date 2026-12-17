@@ -203,7 +203,7 @@ export interface NarrativeNeuralMemoryPairTrainingResult {
   readonly engine:NarrativeNeuralSequenceEngine;
   readonly retrievalHead:Readonly<{weights:readonly number[];bias:number}>;
   readonly report:Readonly<{initialLoss:number;finalLoss:number;supervisedStates:number;bpttTokens:number;gradientClippedSteps:number;meanGradientNorm:number;maximumGradientNorm:number;truncatedSequences:number;queryTokensAvailable:number;queryTokensRetained:number;queryTokenCoverage:number;positiveClassWeight:number;negativeClassWeight:number;
-    pairwiseRankingPairs:number;pairwiseRankingInitialLoss:number;pairwiseRankingFinalLoss:number;pairwiseRankingMargin:number;pairwiseRankingGradientNorm:number;pairwiseRankingEncoderGradientNorm:number;pairwiseRankingAcceptedSteps:number}>;
+    pairwiseRankingPairs:number;pairwiseRankingInitialLoss:number;pairwiseRankingFinalLoss:number;pairwiseRankingMargin:number;pairwiseRankingGradientNorm:number;pairwiseRankingEncoderGradientNorm:number;pairwiseRankingEncoderAggregateGradientNorm:number;pairwiseRankingAcceptedSteps:number}>;
 }
 export interface NarrativeNeuralSequenceMemoryState {
   readonly modelVersion: string;
@@ -765,7 +765,7 @@ export class NarrativeNeuralSequenceEngine {
       return sum+Math.max(0,value)+Math.log1p(Math.exp(-Math.abs(value)));
     },0)/rankingPairs.length:0;
     const pairwiseRankingInitialLoss=rankingLoss();
-    let pairwiseRankingGradientNorm=0,pairwiseRankingEncoderGradientNorm=0,pairwiseRankingAcceptedSteps=0;
+    let pairwiseRankingGradientNorm=0,pairwiseRankingEncoderGradientNorm=0,pairwiseRankingEncoderAggregateGradientNorm=0,pairwiseRankingAcceptedSteps=0;
     for(let epoch=0;epoch<epochs&&rankingPairs.length>0;epoch++){
       const gradRetrieval=new Array<number>(hiddenSize).fill(0);
       const gradInput=Array.from({length:hiddenSize},()=>new Array<number>(tokenSize).fill(0));
@@ -786,6 +786,22 @@ export class NarrativeNeuralSequenceEngine {
           gradRetrieval[index]=gradRetrieval[index]!-scoreGradient*(positiveState[index]!-negativeState[index]!);
         const positiveGradient=backpropFinalState(pair.positive,positiveStateGradient);
         const negativeGradient=backpropFinalState(pair.negative,negativeStateGradient);
+        // Record the strongest individual pair gradient separately from the
+        // batch aggregate: valid pair gradients can cancel across examples.
+        let pairEncoderNormSquared=0;
+        for(let h=0;h<hiddenSize;h++){
+          const biasGradient=positiveGradient.bias[h]!+negativeGradient.bias[h]!;
+          pairEncoderNormSquared+=biasGradient*biasGradient;
+          for(let i=0;i<tokenSize;i++){
+            const value=positiveGradient.input[h]![i]!+negativeGradient.input[h]![i]!;
+            pairEncoderNormSquared+=value*value;
+          }
+          for(let j=0;j<hiddenSize;j++){
+            const value=positiveGradient.recurrent[h]![j]!+negativeGradient.recurrent[h]![j]!;
+            pairEncoderNormSquared+=value*value;
+          }
+        }
+        pairwiseRankingEncoderGradientNorm=Math.max(pairwiseRankingEncoderGradientNorm,Math.sqrt(pairEncoderNormSquared));
         for(let h=0;h<hiddenSize;h++){
           gradBias[h]=gradBias[h]!+positiveGradient.bias[h]!+negativeGradient.bias[h]!;
           for(let i=0;i<tokenSize;i++)
@@ -800,7 +816,7 @@ export class NarrativeNeuralSequenceEngine {
       for(const row of gradRecurrent)for(const value of row)encoderNormSquared+=value*value;
       const encoderNorm=Math.sqrt(encoderNormSquared);
       pairwiseRankingGradientNorm=Math.max(pairwiseRankingGradientNorm,retrievalNorm);
-      pairwiseRankingEncoderGradientNorm=Math.max(pairwiseRankingEncoderGradientNorm,encoderNorm);
+      pairwiseRankingEncoderAggregateGradientNorm=Math.max(pairwiseRankingEncoderAggregateGradientNorm,encoderNorm);
       if(retrievalNorm<=1e-14&&encoderNorm<=1e-14)continue;
       // Pairwise ranking now backpropagates through both candidate sequences.
       // The prior implementation froze the encoder, so near-identical recurrent
@@ -844,7 +860,7 @@ export class NarrativeNeuralSequenceEngine {
           return available?sequences.reduce((sum,sequence)=>sum+sequence.queryTokensRetained,0)/available:1;})(),
         positiveClassWeight,negativeClassWeight,pairwiseRankingPairs:rankingPairs.length,
         pairwiseRankingInitialLoss,pairwiseRankingFinalLoss,pairwiseRankingMargin:rankingMargin,pairwiseRankingGradientNorm,
-        pairwiseRankingEncoderGradientNorm,pairwiseRankingAcceptedSteps,
+        pairwiseRankingEncoderGradientNorm,pairwiseRankingEncoderAggregateGradientNorm,pairwiseRankingAcceptedSteps,
         encoderLearningRate,retrievalLearningRate})});
   }
 

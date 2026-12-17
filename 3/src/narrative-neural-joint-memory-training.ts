@@ -81,10 +81,22 @@ function nll(rows:readonly {probability:number;answer:boolean}[]):number{
   return rows.reduce((sum,row)=>sum-(row.answer?Math.log(Math.max(row.probability,1e-12)):
     Math.log(Math.max(1-row.probability,1e-12))),0)/rows.length;
 }
-function selectCalibrationThreshold(rows:readonly {probability:number;answer:boolean}[]):number{
+/**
+ * Calibrate the query-level abstention boundary on calibration data only.
+ * Balanced accuracy gives answerable and no-answer queries equal weight;
+ * positive F2 is only a tie-breaker, so answerable recall cannot overwhelm
+ * the model's ability to reject queries with no supporting fragment.
+ */
+export function selectNarrativeNeuralMemoryAbstentionThreshold(
+  rows:readonly {probability:number;answer:boolean}[]
+):number{
+  if(!Array.isArray(rows)||rows.some(row=>!row||!Number.isFinite(row.probability)||
+      row.probability<0||row.probability>1||typeof row.answer!=="boolean")){
+    throw new TypeError("Las puntuaciones de calibración de abstención son inválidas.");
+  }
   if(rows.length===0||!rows.some(x=>x.answer)||!rows.some(x=>!x.answer))return 0.5;
   const thresholds=[...new Set([0,0.5,1,...rows.map(x=>x.probability)])].sort((a,b)=>a-b);
-  let best=0.5,bestScore=-1;
+  let best=0.5,bestBalancedAccuracy=-1,bestPositiveF2=-1;
   for(const threshold of thresholds){
     let tp=0,fp=0,tn=0,fn=0;
     for(const row of rows){
@@ -94,15 +106,19 @@ function selectCalibrationThreshold(rows:readonly {probability:number;answer:boo
       else if(predicted)fp++;
       else tn++;
     }
-    const precision=tp+fp?tp/(tp+fp):0,recall=tp+fn?tp/(tp+fn):0;
-    const negativePrecision=tn+fn?tn/(tn+fn):0,negativeRecall=tn+fp?tn/(tn+fp):0;
-    const betaSquared=4;
-    const positiveF2=betaSquared*precision+recall?(1+betaSquared)*precision*recall/(betaSquared*precision+recall):0;
-    const negativeF1=negativePrecision+negativeRecall?2*negativePrecision*negativeRecall/(negativePrecision+negativeRecall):0;
-    // Evidence recall is more costly to miss than an extra candidate review.
-    const score=(positiveF2+negativeF1)/2;
-    if(score>bestScore+1e-12||(Math.abs(score-bestScore)<=1e-12&&Math.abs(threshold-0.5)<Math.abs(best-0.5))){
-      best=threshold;bestScore=score;
+    const positiveRecall=tp+fn?tp/(tp+fn):0;
+    const negativeRecall=tn+fp?tn/(tn+fp):0;
+    const balancedAccuracy=(positiveRecall+negativeRecall)/2;
+    const precision=tp+fp?tp/(tp+fp):0;
+    const positiveF2=4*precision+positiveRecall
+      ?5*precision*positiveRecall/(4*precision+positiveRecall):0;
+    const betterBalanced=balancedAccuracy>bestBalancedAccuracy+1e-12;
+    const tiedBalanced=Math.abs(balancedAccuracy-bestBalancedAccuracy)<=1e-12;
+    const betterF2=positiveF2>bestPositiveF2+1e-12;
+    const tiedF2=Math.abs(positiveF2-bestPositiveF2)<=1e-12;
+    if(betterBalanced||(tiedBalanced&&(betterF2||
+      (tiedF2&&Math.abs(threshold-0.5)<Math.abs(best-0.5))))){
+      best=threshold;bestBalancedAccuracy=balancedAccuracy;bestPositiveF2=positiveF2;
     }
   }
   return best;
@@ -230,8 +246,8 @@ export function trainNarrativeNeuralJointMemory(
   });
   // No-answer is a query-level decision: calibrate on each query's best candidate,
   // not on individual candidate pairs, otherwise two-candidate queries skew recall.
-  const finalNoAnswerThreshold=selectCalibrationThreshold(calibrationQueryRows);
-  const baselineNoAnswerThreshold=selectCalibrationThreshold(baselineCalibrationQueryRows);
+  const finalNoAnswerThreshold=selectNarrativeNeuralMemoryAbstentionThreshold(calibrationQueryRows);
+  const baselineNoAnswerThreshold=selectNarrativeNeuralMemoryAbstentionThreshold(baselineCalibrationQueryRows);
   const retrievalArtifact:NarrativeNeuralJointMemoryArtifact=Object.freeze({
     format:"comprension30-joint-narrative-memory",encoderModelVersion:encoder.encoderModelVersion,
     weights:Object.freeze([...trained.retrievalHead.weights]),bias:trained.retrievalHead.bias,

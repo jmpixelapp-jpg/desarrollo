@@ -812,6 +812,12 @@ test("native multisource wrapper is valid JavaScript syntax", () => {
   assert.equal(checked.status, 0, checked.stderr || checked.stdout || "native wrapper syntax check failed");
 });
 
+test("native wrapper clears an unresolved Wikisource path before handing off to other sources", () => {
+  assert.match(wrapper,
+    /preparedPath = null;\\s*process\\.stderr\\.write\\("DATA-30 source warning: no prepared Wikisource feed/u);
+  assert.match(wrapper, /DATA30_WIKISOURCE_PREPARED: preparedPath \\?\\? ""/u);
+});
+
 test("native public-source wrapper permits only transient-transport fallbacks", () => {
   assert.match(wrapper, /if \(!isRetryableData30TransportFailure\(error\)\) throw error;/u);
   assert.ok(wrapper.split("if (!isRetryableData30TransportFailure(error)) throw error;").length - 1 >= 3,

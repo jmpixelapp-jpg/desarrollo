@@ -37,7 +37,9 @@ function validateMetricGroups(model,label) {
   }
   return { model, languages, variants };
 }
-function validateReport(report,label) {
+function validateReport(envelope,label) {
+  const report = isObject(envelope?.data30NativeSubwordPairedRun)
+    ? envelope.data30NativeSubwordPairedRun : envelope;
   const ownedOnly = "experimental-trained-owned-original-corpus-only";
   const externalTrainOnly = "experimental-trained-owned-original-corpus-plus-approved-external-train-only";
   if (!obj(report) || report.schemaVersion !== "1.0.0" ||
@@ -80,14 +82,15 @@ function validateReport(report,label) {
           modelReceipt.samples < 1 || !obj(bySource) || !obj(byLanguageAndSource)) {
         fail(label + " has no " + modelName.toUpperCase() + " source-consumption receipt by source and language.");
       }
-      const allowedConsumedSources = new Set(["AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS", ...external.sources.map(source => source.sourceId)]);
+      const ownedSourceIds = Object.keys(bySource).filter(sourceId => sourceId.startsWith("AREA2-DATA"));
+      if (ownedSourceIds.length === 0) {
+        fail(label + " " + modelName.toUpperCase() + " receipt omits project-owned DATA-30 training sources.");
+      }
+      const allowedConsumedSources = new Set([...ownedSourceIds, ...external.sources.map(source => source.sourceId)]);
       const unexpectedConsumedSources = Object.keys(bySource).filter(sourceId => !allowedConsumedSources.has(sourceId));
       if (unexpectedConsumedSources.length > 0) {
         fail(label + " " + modelName.toUpperCase() +
           " consumed samples from undeclared or unapproved sources: " + unexpectedConsumedSources.join(", ") + ".");
-      }
-      if (!Object.hasOwn(bySource, "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS")) {
-        fail(label + " " + modelName.toUpperCase() + " receipt omits the project-owned DATA-30 training source.");
       }
       const consumedTotal = Object.values(bySource).reduce((sum,count) => {
         if (!Number.isSafeInteger(count) || count < 1 || !Number.isSafeInteger(sum + count)) {
@@ -153,7 +156,7 @@ function validateReport(report,label) {
     }, label + " MLP");
   }
   return { identity, model, languages: transformer.languages, variants: transformer.variants,
-    transformer, mlp,
+    transformer, mlp, report,
     optimizerConsumption: report.optimizerConsumption ?? null,
     externalSources: report.externalTrainingData?.sources ?? [] };
 }
@@ -222,9 +225,10 @@ export function compareData30NeuralRuns(baseline,candidate) {
   // Preserve the original Transformer top-level fields for existing consumers.
   const { overall, byLanguage, byVariant } = transformerComparison;
   const overallDelta = overall.deltaBitsPerByte;
-  const externalIds = candidate.trainingPolicy?.externalSourcesUsed ?? [];
+  const candidateReport = b.report;
+  const externalIds = candidateReport.trainingPolicy?.externalSourcesUsed ?? [];
   const externalSampleShareByModel = Object.fromEntries(["mlp","transformer"].map(modelName => {
-    const receipt = candidate.optimizerConsumption?.[modelName];
+    const receipt = candidateReport.optimizerConsumption?.[modelName];
     const total = receipt?.samples ?? 0;
     const bySource = receipt?.samplesBySource ?? {};
     return [modelName,Object.fromEntries(externalIds.map(sourceId => [
@@ -232,7 +236,7 @@ export function compareData30NeuralRuns(baseline,candidate) {
     ]))];
   }));
   const externalSampleShareByLanguageAndModel = Object.fromEntries(["mlp","transformer"].map(modelName => {
-    const byLanguageAndSource = candidate.optimizerConsumption?.[modelName]?.samplesByLanguageAndSource ?? {};
+    const byLanguageAndSource = candidateReport.optimizerConsumption?.[modelName]?.samplesByLanguageAndSource ?? {};
     const languages = new Map();
     for (const [pair,count] of Object.entries(byLanguageAndSource)) {
       const separator = pair.lastIndexOf("|");
@@ -256,12 +260,12 @@ export function compareData30NeuralRuns(baseline,candidate) {
     testDocuments:a.identity.testDocuments,
     architecture:a.model.architecture,
     byModel,
-    trainingComparison:{baselineStatus:baseline.status,candidateStatus:candidate.status,
-      candidateExternalTrainingDocuments:candidate.externalTrainingData?.documents??0,
-      candidateExternalSources:candidate.trainingPolicy?.externalSourcesUsed??[],
+    trainingComparison:{baselineStatus:a.report.status,candidateStatus:b.report.status,
+      candidateExternalTrainingDocuments:candidateReport.externalTrainingData?.documents??0,
+      candidateExternalSources:candidateReport.trainingPolicy?.externalSourcesUsed??[],
       candidateExternalSamplesConsumed:{
-        mlp:candidate.optimizerConsumption?.mlp?.samplesBySource??{},
-        transformer:candidate.optimizerConsumption?.transformer?.samplesBySource??{}
+        mlp:candidateReport.optimizerConsumption?.mlp?.samplesBySource??{},
+        transformer:candidateReport.optimizerConsumption?.transformer?.samplesBySource??{}
       },
       candidateExternalSampleShareByModel:externalSampleShareByModel,
       candidateExternalSampleShareByLanguageAndModel:externalSampleShareByLanguageAndModel},

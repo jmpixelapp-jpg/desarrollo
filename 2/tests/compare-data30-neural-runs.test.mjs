@@ -283,3 +283,16 @@ test("paired native DATA-30 subword comparison rejects an external held-out feed
   candidate.heldOutEvaluation.externalExamplesUsed=1;
   assert.throws(()=>compareData30NeuralRuns(baseline,candidate),/owned test split only/u);
 });
+
+test("paired comparator accepts a full neural training report containing the native BPE paired envelope",()=> {
+  const baseline=nativeSubwordReport(5.4,5.7);
+  const candidate=nativeSubwordReport(5.1,5.2);
+  const wrappedBaseline={status:"trained-and-evaluated-experimental-autoregressive-model",
+    data30NativeSubwordPairedRun:baseline};
+  const wrappedCandidate={status:"trained-and-evaluated-experimental-autoregressive-model",
+    data30NativeSubwordPairedRun:candidate};
+  const result=compareData30NeuralRuns(wrappedBaseline,wrappedCandidate);
+  assert.equal(result.sameHeldOutDocuments,true);
+  assert.equal(result.trainingComparison.baselineStatus,baseline.status);
+  assert.equal(result.byModel.mlp.overall.direction,"improved");
+});

@@ -1,6 +1,7 @@
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { admitNativeWikisourceTrainingRecords } from "./wikisource-native-training-intake.mjs";
+import { createData30NativeSubwordPairedReport } from "./data30-native-subword-paired-report.mjs";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
@@ -1785,6 +1786,24 @@ const baseCandidateIds = new Set([
   "expanded-sample-budget-v0.3",
   "expanded-external-feed-v0.5"
 ]);
+const pairedBpeTrainingDocuments = subwordTrainingDocuments.map(document =>
+  document.sourceId === "tatoeba-cc0"
+    ? { ...document, sourceVersion: tatoebaMetadata?.datasetVersion, sourceLicense: "cc0-1.0" }
+    : document
+);
+const data30NativeSubwordPairedRun = createData30NativeSubwordPairedReport({
+  heldOutDocuments: heldOut,
+  trainingDocuments: pairedBpeTrainingDocuments,
+  tokenizerVersion: subwordTokenizer.version,
+  mlp: subwordModel,
+  transformer: transformerModel,
+  mlpEvaluation: subwordEvaluation,
+  mlpByLanguage: subwordHeldOutByLanguage,
+  mlpByVariant: subwordHeldOutByVariant,
+  transformerEvaluation,
+  transformerByLanguage: transformerHeldOutByLanguage,
+  transformerByVariant: transformerHeldOutByVariant
+});
 const report = {
   status: "trained-and-evaluated-experimental-autoregressive-model",
   trainingCheckpointing: {
@@ -2006,6 +2025,7 @@ const report = {
     perDocumentMetadataRetained: false,
     failureBlocksOtherAuthorizedSources: false
   },
+  data30NativeSubwordPairedRun,
   trainOnlyExternalSources,
   dataSplit: "DATA-77 development=train; DATA-77 validation=calibration-only hyperparameter selection; DATA-77 test=held-out evaluation; " +
     trainOnlyExternalSources.join(", ") + " train-only; exact text overlap with calibration/test is excluded",

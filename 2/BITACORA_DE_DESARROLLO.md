@@ -4226,3 +4226,13 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Se conserva intacto el contrato de salida histórico de Transformer (`overall`, `byLanguage`, `byVariant`) y se añade `byModel.mlp` / `byModel.transformer` para inspeccionar los dos candidatos sin romper consumidores anteriores.
 - Se incorporaron pruebas sintéticas para mejora pareada MLP/Transformer, cobertura 30/97, fingerprint compartido, ausencia de ejemplos externos en test y compatibilidad con informes históricos que solo contienen Transformer.
 - Esto mejora la evaluación reproducible; no incorpora datos ni ejecuta un entrenamiento. La mejora o regresión real solo se declarará cuando existan dos informes de ejecución con el mismo fingerprint de test.
+
+
+## 2026-12-17 — informe pareado BPE dentro de la ejecución multifuente real
+
+- El entrenador autoregresivo ya ejecuta BPE-MLP y BPE-Transformer sobre los mismos documentos train-only. Ahora genera además `data30NativeSubwordPairedRun` dentro del informe privado existente, sin repetir descargas, tokenización ni optimización.
+- El nuevo recibo contiene el fingerprint SHA-256 del test propio (IDs, tags exactos y hash del texto normalizado), métricas globales y agrupadas de MLP/Transformer, consumo de muestras por fuente e idioma, checkpoints/épocas y recibos de licencia/versión de las fuentes externas efectivamente consumidas por ambos optimizadores.
+- Los documentos externos no consumidos por ninguno de los optimizadores se identifican separadamente y no se cuentan como aprendizaje. Una fuente externa consumida por solo uno de los dos modelos bloquea el recibo pareado. Tatoeba incorpora su versión y CC0 desde el recibo fresco de adquisición; Wikisource, MOT e IndicCorp conservan sus metadatos por documento.
+- El comparador admite tanto el recibo independiente como el informe completo existente que lo contiene. También permite los múltiples IDs propios `AREA2-DATA*` sin aceptar fuentes no declaradas.
+- Se añadieron pruebas sobre huellas, conciliación de muestras, fuentes no consumidas, fuentes parcialmente consumidas, metadatos/licencias train-only y envoltura del informe completo.
+- El siguiente push de este entrenador activa el flujo de adquisición/entrenamiento ya existente; solo los resultados CI posteriores podrán confirmar descarga, consumo de muestras, checkpoints y métricas reales. Esta implementación no afirma anticipadamente que el entrenamiento se haya completado ni que las métricas hayan mejorado.

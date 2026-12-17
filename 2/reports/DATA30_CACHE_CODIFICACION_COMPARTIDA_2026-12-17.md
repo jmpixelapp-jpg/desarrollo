@@ -77,6 +77,12 @@ El comparador `npm run compare:data30-neural-runs -- BASELINE CANDIDATE` mantien
 
 Esta extensión de evaluación no constituye por sí misma un entrenamiento ni una mejora de resultados. La comparación requiere dos reportes reales del runner nativo con el mismo fingerprint de prueba.
 
+
+
+## Informe pareado BPE de la ejecución real
+
+El workflow existente de Tatoeba CC0/Wikisource ejecuta `train-neural-character-language-model.mjs`, que entrena BPE-MLP y BPE-Transformer con el mismo feed. El informe privado incluye ahora `data30NativeSubwordPairedRun`: huella SHA-256 del test propio, métricas 30/97 de ambos modelos, recibos de muestras por fuente/idioma y procedencia de fuentes externas consumidas por ambos optimizadores. Los documentos que no llegaron a ninguno de los dos optimizadores se contabilizan aparte y no se declaran como aprendizaje. El comparador acepta el informe completo o el subinforme pareado. No se considera mejora hasta que haya dos ejecuciones reales con el mismo fingerprint.
+
 ## Limitaciones que permanecen
 
 - Sigue pendiente un recibo reciente de entrenamiento BPE con Tatoeba CC0, Wikisource e IndicCorpV2 cuando estén disponibles.

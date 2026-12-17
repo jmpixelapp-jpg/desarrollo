@@ -11,6 +11,18 @@ const MODEL_FIELDS = Object.freeze({
   perLanguageSampleLimit: { env: "DATA30_NATIVE_PER_LANGUAGE_SAMPLE_LIMIT", fallback: 120, min: 1, max: 100000 }
 });
 
+const TOKENIZER_FIELDS = Object.freeze({
+  maxVocabulary: { env: "DATA30_NATIVE_TOKENIZER_MAX_VOCABULARY", fallback: 768, min: 300, max: 8192 },
+  maxMergeOperations: { env: "DATA30_NATIVE_TOKENIZER_MAX_MERGE_OPERATIONS", fallback: 128, min: 0, max: 8000 },
+  minPairFrequency: { env: "DATA30_NATIVE_TOKENIZER_MIN_PAIR_FREQUENCY", fallback: 2, min: 2, max: 1000000 }
+});
+
+const NATIVE_OPTIMIZER_DEFAULTS = Object.freeze({
+  mlpSeed: 30121511,
+  transformerSeed: 30121512,
+  balanceSourceFamilies: true
+});
+
 const RATE_FIELDS = Object.freeze({
   mlpLearningRate: { env: "DATA30_NATIVE_MLP_LEARNING_RATE", fallback: 0.025, min: 0.000001, max: 0.1 },
   transformerLearningRate: { env: "DATA30_NATIVE_TRANSFORMER_LEARNING_RATE", fallback: 0.015, min: 0.000001, max: 0.1 }
@@ -76,6 +88,18 @@ export function resolveData30NativeTrainingConfig(environment = process.env, ove
     model[key] = configured;
   }
 
+  const tokenizerOverrides = overrides.tokenizer ?? {};
+  if (!tokenizerOverrides || typeof tokenizerOverrides !== "object" || Array.isArray(tokenizerOverrides)) {
+    throw new TypeError("trainingOptions.tokenizer debe ser un objeto.");
+  }
+  const tokenizer = {};
+  for (const [key, spec] of Object.entries(TOKENIZER_FIELDS)) {
+    const configured = tokenizerOverrides[key] === undefined
+      ? readBoundedInteger(environment, key, spec)
+      : validateOverride(key, tokenizerOverrides[key], spec);
+    tokenizer[key] = configured;
+  }
+
   const rates = {};
   for (const [key, spec] of Object.entries(RATE_FIELDS)) {
     const configured = overrides[key] === undefined
@@ -95,6 +119,8 @@ export function resolveData30NativeTrainingConfig(environment = process.env, ove
   const profile = Object.freeze({
     experimentId,
     model: Object.freeze({ ...model }),
+    tokenizer: Object.freeze({ ...tokenizer }),
+    optimizer: NATIVE_OPTIMIZER_DEFAULTS,
     mlpLearningRate: rates.mlpLearningRate,
     transformerLearningRate: rates.transformerLearningRate
   });
@@ -110,6 +136,8 @@ export function resolveData30NativeTrainingConfig(environment = process.env, ove
 
 export const DATA30_NATIVE_TRAINING_DEFAULTS = Object.freeze({
   ...Object.fromEntries(Object.entries(MODEL_FIELDS).map(([key, spec]) => [key, spec.fallback])),
+  ...Object.fromEntries(Object.entries(TOKENIZER_FIELDS).map(([key, spec]) => [key, spec.fallback])),
   ...Object.fromEntries(Object.entries(RATE_FIELDS).map(([key, spec]) => [key, spec.fallback])),
+  ...NATIVE_OPTIMIZER_DEFAULTS,
   experimentId: "default"
 });

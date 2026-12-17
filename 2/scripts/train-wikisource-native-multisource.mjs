@@ -22,7 +22,7 @@ const requireWikisource = process.argv.includes("--require-wikisource");
 const enableMotV111 = process.argv.includes("--with-mot-v111") || process.env.DATA30_ENABLE_MOT_V111_TRAINING === "1";
 const enableFullBudget = process.argv.includes("--full-budget");
 if (enableMotV111 || enableFullBudget) {
-  process.env.DATA30_ENABLE_MOT_V111_TRAINING = "1";
+  if (enableMotV111) process.env.DATA30_ENABLE_MOT_V111_TRAINING = "1";
   // MOT's dedicated run starts at the already measured larger BPE data budget.
   // Explicit operator settings always win; the resolved profile fingerprint
   // is computed only after these defaults have been applied.

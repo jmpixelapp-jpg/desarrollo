@@ -15,6 +15,12 @@ const wrapper = await readFile(new URL("../scripts/train-wikisource-native-multi
 const packageJson = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
 const externalPreparer = await readFile(new URL("../scripts/prepare-external-training-corpus.mjs", import.meta.url), "utf8");
 
+test("full-budget Wikisource run does not implicitly enable the optional MOT v1.11 source", () => {
+  assert.ok(wrapper.includes('if (enableMotV111) process.env.DATA30_ENABLE_MOT_V111_TRAINING = "1";'));
+  assert.ok(!wrapper.includes('if (enableMotV111 || enableFullBudget) {\n  process.env.DATA30_ENABLE_MOT_V111_TRAINING = "1";'));
+  assert.ok(wrapper.includes('const enableMotV111 = process.argv.includes("--with-mot-v111")'));
+});
+
 test("full-budget native wrapper exposes a separate reproducible 48k training mode", () => {
   assert.ok(wrapper.includes('process.argv.includes("--full-budget")'));
   assert.ok(wrapper.includes('wikisource-native-full-v1'));

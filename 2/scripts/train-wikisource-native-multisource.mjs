@@ -14,6 +14,7 @@ import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catal
 import { discoverFreshTatoebaPreparedFeed } from "./tatoeba-prepared-feed-discovery.mjs";
 import { resolveWikisourcePrivateOutputRoot } from "./prepare-wikisource-training-corpus.mjs";
 import { resolveData30NativeTrainingConfig } from "./data30-native-training-config.mjs";
+import { DATA30_RETRYABLE_TRANSPORT_EXIT_CODE, isRetryableData30TransportFailure } from "./data30-transport-failure-policy.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "../..");
@@ -78,8 +79,9 @@ try {
         throw new Error("Wikisource acquisition did not produce a non-empty prepared corpus.");
       }
     } catch (error) {
+      if (!isRetryableData30TransportFailure(error)) throw error;
       wikisourceAcquisitionWarning = boundedWarning(
-        "Wikisource pinned acquisition unavailable: ", error
+        "Wikisource pinned acquisition unavailable after transient transport failure: ", error
       );
       process.stderr.write("DATA-30 source warning: " + wikisourceAcquisitionWarning + "\n");
     }
@@ -99,8 +101,9 @@ try {
     process.stderr.write("DATA-30 source warning: no prepared Wikisource feed; continuing with other authorized sources.\n");
   }
 } catch (error) {
+  if (!isRetryableData30TransportFailure(error)) throw error;
   wikisourceAcquisitionWarning = boundedWarning(
-    "Wikisource manifest/intake unavailable: ", error
+    "Wikisource intake unavailable after transient transport failure: ", error
   );
   process.stderr.write("DATA-30 source warning: " + wikisourceAcquisitionWarning + "\n");
   manifest = null;
@@ -148,8 +151,10 @@ if (process.env.DATA30_TATOEBA_PREPARED) {
       });
       if (acquisition.error) throw acquisition.error;
       if (acquisition.status !== 0) {
-        throw new Error("Tatoeba download/preparation exited with status " +
+        const failure = new Error("Tatoeba download/preparation exited with status " +
           String(acquisition.status ?? "unknown") + ".");
+        if (acquisition.status === DATA30_RETRYABLE_TRANSPORT_EXIT_CODE) failure.code = "ECONNRESET";
+        throw failure;
       }
       tatoebaFeed = await discoverFreshTatoebaPreparedFeed({
         privateRoot: tatoebaPrivateRoot, retrievalDate
@@ -159,8 +164,9 @@ if (process.env.DATA30_TATOEBA_PREPARED) {
       }
       process.stderr.write("DATA-30 Tatoeba: today's CC0 feed is prepared for train-only use.\n");
     } catch (error) {
+      if (!isRetryableData30TransportFailure(error)) throw error;
       tatoebaAcquisitionWarning = boundedWarning(
-        "Tatoeba CC0 fresh acquisition unavailable: ", error
+        "Tatoeba CC0 acquisition unavailable after transient transport failure: ", error
       );
       process.stderr.write("DATA-30 source warning: " + tatoebaAcquisitionWarning + "\n");
       // Continue with Wikisource or IndicCorpV2; the native trainer fails closed

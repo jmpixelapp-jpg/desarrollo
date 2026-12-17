@@ -139,6 +139,11 @@ test("joint retrieval training sends train-only fact/query gradients through rec
     result.report.selectedEncoderStrategy==="legacy-baseline"
       ?"legacy-sequence-classifier-v1":"evidence-mean-plus-query-final-v1");
   assert.equal(result.retrieval.exportArtifact().pairTokenWindow,256);
+  assert.equal(result.retrieval.exportArtifact().training.encoderStrategy,result.report.selectedEncoderStrategy);
+  if(result.report.selectedEncoderStrategy==="legacy-baseline"){
+    assert.throws(()=>result.retrieval.score([0,0,0,0,0,0,0,0]),
+      /baseline de clasificador secuencial puntúa pares completos/u);
+  }
   const pooledFeatures=result.encoder.encodeMemoryPair(
     "Mara guarda la llave de bronce en el cajón cerrado. [QUERY] ¿Dónde guarda Mara la llave de bronce?",
     "es","es-ES",256);

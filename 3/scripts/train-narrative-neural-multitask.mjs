@@ -862,7 +862,7 @@ const report={
     combinedWithinBudget:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs+
       trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*Math.max(0,totalCandidateEpochs-selected.config.epochs)+
       memoryAdapterComputeBudget.totalEstimatedMultiplyAccumulateOperations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
-    maxTokens:selected.config.maxTokens,candidateCount:candidates.length,candidateEpochs:candidates.map(candidate=>candidate.config.epochs),candidateTrainingProfiles:candidates.map(candidate=>({classLossWeightExponent:candidate.config.classLossWeightExponent,priorContextSamplingStrategy:candidate.config.priorContextSamplingStrategy})),classLossWeightExponentComparison:"0.75-vs-1.0-same-seed-data-splits-epochs-and-recent-tail-context",contextSamplingComparison:"locked-recent-tail-v1-from-prior-DATA-77-calibration",windowPolicy:"preserve-current-paragraph-where-possible-and-reserve-up-to-one-third-of-content-window-for-prior-context"},
+    maxTokens:selected.config.maxTokens,hiddenSize:selected.config.hiddenSize,candidateCount:candidates.length,candidateEpochs:candidates.map(candidate=>candidate.config.epochs),candidateTrainingProfiles:candidates.map(candidate=>({classLossWeightExponent:candidate.config.classLossWeightExponent,priorContextSamplingStrategy:candidate.config.priorContextSamplingStrategy,hiddenSize:candidate.config.hiddenSize,maxTokens:candidate.config.maxTokens})),classLossWeightExponentComparison:"0.75-vs-1.0-same-seed-data-splits-epochs-and-recent-tail-context",contextSamplingComparison:"locked-recent-tail-v1-from-prior-DATA-77-calibration",windowPolicy:"preserve-current-paragraph-where-possible-and-reserve-up-to-one-third-of-content-window-for-prior-context"},
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,
   positiveClassSupportByTask,positiveClassSupportByTaskLanguageVariant,calibrationPositiveSupportReadyByTask,calibrationMinimumPositiveSupport:5,
   calibrationDiscriminationByTask,evaluationDiscriminationByTask,
@@ -871,7 +871,7 @@ const report={
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,
   hyperparameterSelectionObjective:"macro positive-class F2 and positive recall primary; macro balanced accuracy, balanced F1, macro F1, task accuracy and micro accuracy safeguards; calibration-only",
-  architectureScalingExperiment:{status:"calibration-selected-candidate",baselineHiddenSize:16,candidateHiddenSize:20,hiddenSizeScale:1.25,baselineMaxTokens:46,candidateMaxTokens:selected.config.maxTokens,selectionSplit:"calibration",testUsedForSelection:false,contextSamplingStrategyLocked:"recent-tail-v1"},
+  architectureScalingExperiment:{status:"controlled-architecture-scaling-experiment",baselineHiddenSize:16,candidateHiddenSize:20,hiddenSizeScale:1.25,baselineMaxTokens:46,candidateMaxTokens:selected.config.maxTokens,hiddenSizeSelectedByCalibration:false,selectionSplit:"calibration-for-class-weight-only",testUsedForSelection:false,contextSamplingStrategyLocked:"recent-tail-v1"},
   classLossWeighting:{selectionBasis:"global-class-loss-exponent-calibration-sweep-0.75-vs-1.0; no per-task overrides",
     overrideStatus:"per-task-overrides-disabled-after-diagnostic-regression",exponent:model.training.classLossWeightExponent,
     exponentByTask:model.training.classLossWeightExponentByTask,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
@@ -944,7 +944,7 @@ const report={
       test:discriminationByTask(candidate.testMetrics)
     })),
     sharedSeed:3012026,
-    selectionSplit:"calibration",
+    selectionSplit:"prior-calibration",
     testUsedForSelection:false,
     sameTrainingData:true,
     samePartitions:true,

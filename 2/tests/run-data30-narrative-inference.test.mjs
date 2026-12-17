@@ -1,6 +1,8 @@
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { trainMultilingualSubwordTokenizer } from "../scripts/multilingual-subword-tokenizer.mjs";
@@ -124,6 +126,46 @@ test("loads the exact SHA-256 checkpoint envelope emitted by the real trainer st
     const corruptedText = await readFile(checkpointPath, "utf8");
     assert.throws(() => unwrapData30TransformerCheckpoint(corruptedText),
       /SHA-256 verification failed/u);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+
+test("runs the complete narrative inference CLI from persisted trainer artifacts", async () => {
+  const { model, tokenizer, benchmark } = fixture();
+  const directory = await mkdtemp(join(tmpdir(), "data30-narrative-cli-"));
+  try {
+    const store = createNeuralTrainingCheckpointStore(join(directory, "checkpoints"));
+    store.save("data30-subword-transformer", JSON.parse(serializeNeuralSubwordTransformer(model)));
+    const modelPath = join(store.directory, "data30-subword-transformer.json");
+    const tokenizerPath = join(directory, "data30-tokenizer.json");
+    const benchmarkPath = join(directory, "benchmark.json");
+    const predictionsPath = join(directory, "predictions.jsonl");
+    const reportPath = join(directory, "report.json");
+    await Promise.all([
+      writeFile(tokenizerPath, JSON.stringify(tokenizer), "utf8"),
+      writeFile(benchmarkPath, JSON.stringify(benchmark), "utf8")
+    ]);
+    const scriptPath = fileURLToPath(new URL("../scripts/run-data30-narrative-inference.mjs", import.meta.url));
+    const run = spawnSync(process.execPath, [scriptPath, modelPath, tokenizerPath,
+      benchmarkPath, predictionsPath, reportPath], {
+      encoding: "utf8",
+      env: { ...process.env, DATA30_NARRATIVE_MAX_TOKENS: "4",
+        DATA30_NARRATIVE_OVERFLOW_POLICY: "abstain" }
+    });
+    assert.equal(run.status, 0, run.stderr || run.stdout);
+    const predictionLines = (await readFile(predictionsPath, "utf8")).trim().split("\\n");
+    assert.equal(predictionLines.length, 1);
+    const prediction = JSON.parse(predictionLines[0]);
+    assert.equal(prediction.sourceWorkId, "heldout-work-a");
+    const report = JSON.parse(await readFile(reportPath, "utf8"));
+    assert.equal(report.schemaVersion, "data30-narrative-inference-report/1.0.0");
+    assert.equal(report.evaluation.overall.examples, 1);
+    assert.equal(report.contextFit.overall.admitted, 1);
+    const stdout = JSON.parse(run.stdout.trim());
+    assert.equal(stdout.status, report.evaluation.status);
+    assert.equal(stdout.examples, 1);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

@@ -133,8 +133,8 @@ function resolveEncodedDocuments(tokenizer, documents, supplied) {
   for (let index = 0; index < documents.length; index += 1) {
     const source = documents[index];
     const encoded = supplied[index];
-    const identityMatches = ENCODED_DOCUMENT_IDENTITY_FIELDS.every(field =>
-      (encoded?.[field] ?? null) === (source[field] ?? null));
+    const identityMismatches = ENCODED_DOCUMENT_IDENTITY_FIELDS.filter(field =>
+      (encoded?.[field] ?? null) !== (source[field] ?? null));
     const tokenIdsAreValid = Array.isArray(encoded?.tokenIds) &&
       encoded.tokenIds.every(id => Number.isSafeInteger(id) && id >= 3 && id < tokenizer.vocabulary.length);
     const tokenByteLengthsAreValid = Array.isArray(encoded?.tokenByteLengths) &&
@@ -147,14 +147,24 @@ function resolveEncodedDocuments(tokenizer, documents, supplied) {
     // round-trip before any optimizer consumes a caller-supplied cache.
     const roundTripsToSourceText = tokenIdsAreValid &&
       decodeMultilingualSubwordTokens(tokenizer, encoded.tokenIds) === source.text;
-    assert(encoded && encoded.tokenizerFingerprint === expectedTokenizerFingerprint &&
-      encoded.text === source.text &&
-      encoded.language === source.language && encoded.variant === source.variant &&
-      encoded.split === source.split && encoded.sourceId === source.sourceId &&
-      identityMatches && tokenIdsAreValid && tokenByteLengthsAreValid && roundTripsToSourceText &&
-      encoded.tokenIds.length === encoded.tokenByteLengths.length &&
-      encodedByteLength === textEncoder.encode(source.text).byteLength,
-    "El cache BPE no corresponde al documento train original.");
+    const mismatches = [];
+    if (!encoded) mismatches.push("missing-cache-row");
+    if (encoded?.tokenizerFingerprint !== expectedTokenizerFingerprint) mismatches.push("tokenizerFingerprint");
+    if (encoded?.text !== source.text) mismatches.push("text");
+    if (encoded?.language !== source.language) mismatches.push("language");
+    if (encoded?.variant !== source.variant) mismatches.push("variant");
+    if (encoded?.split !== source.split) mismatches.push("split");
+    if (encoded?.sourceId !== source.sourceId) mismatches.push("sourceId");
+    if (identityMismatches.length) mismatches.push("identity:" + identityMismatches.join(","));
+    if (!tokenIdsAreValid) mismatches.push("tokenIds");
+    if (!tokenByteLengthsAreValid) mismatches.push("tokenByteLengths");
+    if (tokenIdsAreValid && !roundTripsToSourceText) mismatches.push("roundTrip");
+    if (encoded?.tokenIds?.length !== encoded?.tokenByteLengths?.length) mismatches.push("tokenLengthMismatch");
+    if (encodedByteLength !== textEncoder.encode(source.text).byteLength) mismatches.push("utf8ByteLength");
+    assert(mismatches.length === 0,
+      "El cache BPE no corresponde al documento train original (índice " + index +
+      ", documentId " + String(source.documentId ?? "sin-id") +
+      ", causas: " + mismatches.join("; ") + ").");
   }
   return supplied;
 }

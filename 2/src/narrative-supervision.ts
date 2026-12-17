@@ -373,7 +373,7 @@ export function createNarrativeSupervisionTrainingFeed(
       examplesByVariant[record.variantTag] = (examplesByVariant[record.variantTag] ?? 0) + 1;
       examplesByTask[question.task] += 1;
       examples.push(Object.freeze({
-        exampleId: record.storyId + "::" + question.id,
+        exampleId: JSON.stringify([record.storyId, question.id]),
         storyId: record.storyId,
         language: record.language,
         variantTag: record.variantTag,
@@ -594,7 +594,7 @@ export function evaluateNarrativeSupervisionPredictions(
   for (const record of records) {
     documentsByStory.set(record.storyId, new Map(record.documents.map(document => [document.documentId, document])));
     for (const question of record.questions) {
-      const key = record.storyId + "::" + question.id;
+      const key = JSON.stringify([record.storyId, question.id]);
       if (expected.has(key)) throw new TypeError("La evaluación contiene una identidad story/question duplicada.");
       expected.set(key, { record, question });
     }
@@ -634,7 +634,7 @@ export function evaluateNarrativeSupervisionPredictions(
     if (!isRecord(raw)) throw new TypeError("predictions[" + index + "] debe ser un objeto.");
     const storyId = requireText(raw.storyId, "prediction.storyId", 512);
     const questionId = requireText(raw.questionId, "prediction.questionId", 512);
-    const key = storyId + "::" + questionId;
+    const key = JSON.stringify([storyId, questionId]);
     const item = expected.get(key);
     if (!item) throw new TypeError("La predicción no corresponde a una pregunta del test: " + key);
     if (seenPredictions.has(key)) throw new TypeError("La evaluación contiene predicciones duplicadas: " + key);

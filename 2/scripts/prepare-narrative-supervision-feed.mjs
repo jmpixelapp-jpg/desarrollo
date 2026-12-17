@@ -80,7 +80,10 @@ async function main() {
     excludedCalibrationRecords: feed.excludedCalibrationRecordCount,
     excludedTestRecords: feed.excludedTestRecordCount,
     trainingExamples: feed.exampleCount,
-    recordsBySplit: feed.datasetAudit.recordsBySplit
+    recordsBySplit: feed.datasetAudit.recordsBySplit,
+    examplesByLanguage: feed.examplesByLanguage,
+    examplesByVariant: feed.examplesByVariant,
+    examplesByTask: feed.examplesByTask
   };
 
   await writeAtomically(outputPath, jsonl);

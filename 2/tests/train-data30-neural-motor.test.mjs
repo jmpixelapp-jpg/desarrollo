@@ -184,8 +184,8 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
    assert.equal(Object.values(receipt.samplesByLanguageAndSource).reduce((sum,count)=>sum+count,0),receipt.samples);
   }
   assert.equal(r.trainingPolicy.externalSourcesUsed.length,0);assert.equal(r.trainingPolicy.humanGold,false);assert.equal(r.trainingPolicy.productionEligible,false);
-  assert.equal(r.narrativeSupervision.documents,6);assert.equal(r.narrativeSupervision.humanGold,false);
-  assert.equal(r.narrativeSupervision.evaluationUse,false);assert.equal(r.narrativeSupervision.answerability.insufficient,1);assert.equal(r.narrativeSupervision.answerability.contradicted,0);
+  assert.equal(r.narrativeSupervision.documents,7);assert.equal(r.narrativeSupervision.humanGold,false);
+  assert.equal(r.narrativeSupervision.evaluationUse,false);assert.equal(r.narrativeSupervision.answerability.insufficient,1);assert.equal(r.narrativeSupervision.answerability.contradicted,1);
   for(const model of [r.models.subwordMlp,r.models.subwordTransformer])assert.ok(model.training.samplesBySource["AREA2-DATA30-NARRATIVE-SUPERVISION"]>0,
    "narrative QA examples must be consumed by both actual optimizers");
   assert.equal(r.externalTrainingData.enabled,false);

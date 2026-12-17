@@ -126,7 +126,9 @@ export async function loadData30OwnedTrainingSupplements({
     invariant(admitted.inventory.documents === source.documents,
       source.datasetId + " no concilia con el inventario esperado.");
 
-    trainingDocuments.push(...admitted.trainingDocuments);
+    trainingDocuments.push(...admitted.trainingDocuments.map(row => ({
+      ...row, text: row.text.normalize("NFC")
+    })));
     preparedDocuments += admitted.inventory.documents;
     excludedCalibrationDocuments += admitted.inventory.calibrationDocuments;
     excludedHeldOutDocuments += admitted.inventory.heldOutDocuments;

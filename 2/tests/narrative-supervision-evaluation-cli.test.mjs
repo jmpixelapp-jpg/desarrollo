@@ -67,6 +67,14 @@ test("CLI scores held-out narrative predictions and writes only an aggregate pri
     const report = JSON.parse(await readFile(reportPath, "utf8"));
     assert.equal(report.evaluationSplit, "test");
     assert.equal(report.questionCount, 1);
+    assert.equal(report.targetLanguageCount, 30);
+    assert.equal(report.observedLanguageCount, 1);
+    assert.equal(report.missingLanguages.length, 29);
+    assert.equal(report.targetVariantCount, 97);
+    assert.equal(report.observedVariantCount, 1);
+    assert.equal(report.missingVariants.length, 96);
+    assert.equal(Object.keys(report.byLanguage).length, 30);
+    assert.equal(Object.keys(report.byVariant).length, 97);
     assert.equal(report.metrics.targetKindAccuracy, 1);
     assert.equal(report.metrics.strictTextMatchAccuracy, 1);
     assert.equal(report.metrics.citationSupportRate, 1);

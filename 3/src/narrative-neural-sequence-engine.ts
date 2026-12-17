@@ -25,11 +25,11 @@ export interface NarrativeNeuralThresholdCalibrationRow {
 /**
  * Select a binary threshold using calibration data only.
  *
- * F2 is optimized only among thresholds that beat the weighted calibration
- * prevalence in positive precision and exceed chance balanced accuracy.
- * If no threshold demonstrates both properties, retain the neutral 0.5
- * threshold rather than collapsing to an all-positive classifier. This is a
- * safeguard against weak-label prevalence being mistaken for discrimination.
+ * Balanced accuracy is the primary objective so answerable and unanswerable
+ * examples receive equal weight. Positive F2, macro-F1 and precision are
+ * tie-breakers; eligible thresholds must also beat weighted prevalence in
+ * positive precision and exceed chance balanced accuracy. If none qualifies,
+ * retain the neutral 0.5 threshold rather than inventing discrimination.
  */
 export function selectNarrativeNeuralRecallAwareThreshold(
   rows: readonly NarrativeNeuralThresholdCalibrationRow[]
@@ -54,7 +54,7 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   const thresholds = [...new Set([0, 0.5, 1, ...rows.map(row => row.probability)])]
     .sort((a, b) => a - b);
   let bestThreshold = 0.5;
-  let bestF2 = -1, bestBalanced = -1, bestMacroF1 = -1, bestPrecision = -1;
+  let bestBalanced = -1, bestF2 = -1, bestMacroF1 = -1, bestPrecision = -1;
   let foundDiscriminativeThreshold = false;
   for (const threshold of thresholds) {
     let tp = 0, fp = 0, tn = 0, fn = 0;
@@ -82,25 +82,24 @@ export function selectNarrativeNeuralRecallAwareThreshold(
     const discriminative = precisionPositive > baselinePrecision + 1e-12 &&
       balancedAccuracy > 0.5 + 1e-12;
     if (!discriminative) continue;
-    const better =
-      !foundDiscriminativeThreshold ||
-      f2Positive > bestF2 + 1e-12 ||
-      (Math.abs(f2Positive - bestF2) <= 1e-12 && balancedAccuracy > bestBalanced + 1e-12) ||
-      (Math.abs(f2Positive - bestF2) <= 1e-12 &&
-        Math.abs(balancedAccuracy - bestBalanced) <= 1e-12 && macroF1 > bestMacroF1 + 1e-12) ||
-      (Math.abs(f2Positive - bestF2) <= 1e-12 &&
-        Math.abs(balancedAccuracy - bestBalanced) <= 1e-12 &&
-        Math.abs(macroF1 - bestMacroF1) <= 1e-12 && precisionPositive > bestPrecision + 1e-12) ||
-      (Math.abs(f2Positive - bestF2) <= 1e-12 &&
-        Math.abs(balancedAccuracy - bestBalanced) <= 1e-12 &&
-        Math.abs(macroF1 - bestMacroF1) <= 1e-12 &&
-        Math.abs(precisionPositive - bestPrecision) <= 1e-12 &&
-        Math.abs(threshold - 0.5) < Math.abs(bestThreshold - 0.5));
-    if (better) {
+    const betterBalanced = balancedAccuracy > bestBalanced + 1e-12;
+    const tiedBalanced = Math.abs(balancedAccuracy - bestBalanced) <= 1e-12;
+    const betterF2 = f2Positive > bestF2 + 1e-12;
+    const tiedF2 = Math.abs(f2Positive - bestF2) <= 1e-12;
+    const betterMacroF1 = macroF1 > bestMacroF1 + 1e-12;
+    const tiedMacroF1 = Math.abs(macroF1 - bestMacroF1) <= 1e-12;
+    const betterPrecision = precisionPositive > bestPrecision + 1e-12;
+    const tiedPrecision = Math.abs(precisionPositive - bestPrecision) <= 1e-12;
+    if (!foundDiscriminativeThreshold || betterBalanced ||
+        (tiedBalanced && (betterF2 ||
+          (tiedF2 && (betterMacroF1 ||
+            (tiedMacroF1 && (betterPrecision ||
+              (tiedPrecision && Math.abs(threshold - 0.5) <
+                Math.abs(bestThreshold - 0.5))))))))) {
       foundDiscriminativeThreshold = true;
       bestThreshold = threshold;
-      bestF2 = f2Positive;
       bestBalanced = balancedAccuracy;
+      bestF2 = f2Positive;
       bestMacroF1 = macroF1;
       bestPrecision = precisionPositive;
     }

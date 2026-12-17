@@ -47,3 +47,18 @@ MOT solo se contabilizará como entrenamiento real tras ejecutar el comando con 
 El entrenador considera MOT una fuente de respaldo válida para la adquisición opcional de IndicCorpV2. Si el comando específico activa MOT y no hay feed Wikisource/Tatoeba ya preparado, un fallo transitorio de transporte de IndicCorpV2 permite continuar hasta la admisión MOT. La prueba de integración se ha endurecido para ejecutar el runner BPE real con MOT como única fuente externa, simulando una desconexión de IndicCorpV2; exige consumo MOT positivo en MLP y Transformer en los nueve idiomas y mantiene intacto el split held-out propio.
 
 La recuperación de IndicCorpV2 y MOT usa la misma frontera de seguridad: solo errores transitorios de conexión, timeout y HTTP 408/425/429/5xx se pueden omitir cuando existe otra fuente admitida. Un SHA-256 incorrecto, licencia/atribución no aprobada, release distinta, feed malformado o cualquier fallo de admisión no se convierte en advertencia, aunque exista otra fuente. Las pruebas unitarias cubren explícitamente fallos de hash/licencia para evitar un fallback que los oculte.
+
+
+## Informe pareado y comparación baseline/candidato (17-12-2026)
+
+Cada ejecución nativa guarda además `data30NativeSubwordPairedRun` dentro de `report.json`. El sobre incluye el fingerprint held-out, evaluación MLP/Transformer general y por cada uno de los 30 idiomas y 97 variantes, licencias/releases admitidas, muestras consumidas por ambos optimizadores y el fingerprint del perfil efectivo.
+
+El comparador existente acepta directamente los dos `report.json` privados:
+
+```bash
+npm --prefix 2 run compare:data30-neural-runs -- "$BASELINE_REPORT" "$MOT_CANDIDATE_REPORT"
+```
+
+Rechaza pares que cambien el conjunto de evaluación o el fingerprint de entrenamiento. El perfil compara experimento, arquitectura/tamaños/contexto, presupuesto/épocas, cuotas y tasas de aprendizaje. El resultado muestra los deltas de bits por byte y perplejidad, regresiones por idioma/variante y muestras externas consumidas por MLP/Transformer. No presenta una reducción de pérdida como comprensión demostrada.
+
+Para un experimento causal de añadir MOT, la ejecución de control debe usar el mismo `DATA30_NATIVE_EXPERIMENT_ID` y los mismos overrides de `DATA30_NATIVE_*` que el candidato MOT; además, las demás fuentes y sus releases deben mantenerse iguales. El candidato MOT usa por defecto 48.000 muestras, 3 épocas, 64 posiciones por documento y 1.600 muestras por idioma/locale; el control debe aplicar esos mismos valores explícitamente. Si se comparan perfiles distintos, el comparador detiene la comparación en lugar de atribuir la diferencia a MOT.

@@ -575,6 +575,7 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
   sourceTrainingPositiveQueries:memoryTrainingPositiveQueries,
   sourceTrainingUnanswerableQueries:memoryTrainingUnanswerableQueries,
   selectedTrainingPositiveQueries:sampledAnswerableRecords.length,
+  trainingPositiveQueries:sampledAnswerableRecords.length,
   selectedTrainingUnanswerableQueries:sampledUnanswerableRecords.length,
   trainingPairExamples:memorySelectedPairExamples,
   sourceTrainingPairExamples:memoryTrainingPairExamples,

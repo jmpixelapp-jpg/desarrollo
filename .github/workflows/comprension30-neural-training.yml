@@ -49,7 +49,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: comprension30-neural-training
+  # Keep pull-request and branch training runs independent; otherwise a queued
+  # DATA-77 run on another branch can replace this branch's pending run.
+  group: comprension30-neural-training-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:

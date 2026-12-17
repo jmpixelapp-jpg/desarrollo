@@ -430,11 +430,11 @@ function sampleMemoryPairTokens(text: string, maxTokens: number, locale: string)
   const query = tokenizeComplete(text.slice(markerIndex + marker.length), locale);
   const boundary = tokenizeComplete("[QUERY]", locale);
   const contentBudget = Math.max(0, maxTokens - boundary.length);
-  // Reserve two thirds of the bounded window for the query when both sides are long.
-  // Query tokens are the conditioning signal for evidence selection; empirical DATA-77
-  // diagnostics showed only 73.6% query-token retention at a 50/50 split. Keep the
-  // evidence side non-empty when available, then spend any unused budget on the query.
-  let queryBudget = Math.min(query.length, Math.max(query.length > 0 ? 1 : 0, Math.ceil(contentBudget * 2 / 3)));
+  // Reserve half of the bounded window for the query when both sides are long.
+  // Keep evidence and query context balanced: the controlled DATA-77 comparison
+  // showed that stronger query priority increased query coverage but degraded
+  // calibration retrieval quality, so do not trade away evidence tokens blindly.
+  let queryBudget = Math.min(query.length, Math.max(query.length > 0 ? 1 : 0, Math.ceil(contentBudget / 2)));
   let evidenceBudget = Math.min(evidence.length, contentBudget - queryBudget);
   let remaining = contentBudget - queryBudget - evidenceBudget;
   const extraQuery = Math.min(remaining, query.length - queryBudget);

@@ -26,6 +26,8 @@ El comando de Carpeta 2 activa MOT sin requerir secretos ni claves API. El wrapp
 
 Las pruebas herméticas comprueban los nueve idiomas, los hashes por asset, licencia/release, exclusión de solapamiento held-out, deduplicación entre fuentes y mínimo de 32 documentos train por idioma después del filtrado. La suite CI debe pasar antes de aceptar la implementación.
 
+El presupuesto de 48.000 es un máximo, no una cuota que el sistema rellene artificialmente: si el feed autorizado de una lengua contiene menos muestras únicas, el optimizador consume solo las disponibles y el recibo conserva `availableSamplesByLanguage`, `selectedSamplesByLanguage`, `perLanguageSampleQuotas` y `unusedSampleBudget`. No se duplican ejemplos para aparentar el volumen objetivo.
+
 La ejecución del comando debe producir un recibo MLP y otro Transformer con muestras MOT positivas y por idioma, manteniendo idéntico el fingerprint del conjunto held-out respecto del baseline. Hasta completar ese job, la implementación está integrada en código pero MOT no debe contarse como entrenamiento nuevo.
 
 humanGold=false, comprehensionProven=false y productionEligible=false permanecen sin cambios.

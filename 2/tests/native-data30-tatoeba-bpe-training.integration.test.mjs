@@ -44,7 +44,7 @@ test("native DATA-30 BPE trainer consumes a prepared Tatoeba feed in both optimi
       tatoebaPreparedPath: feedPath,
       wikisourcePreparedPath: null,
       wikisourceManifestPath: null,
-      indicCorpFetchImpl: async () => { throw new Error("network disabled by deterministic CI fixture"); },
+      indicCorpFetchImpl: async () => ({ ok: false, status: 503, body: null }),
       trainingOptions: {
         tokenizer: { maxVocabulary: 512, maxMergeOperations: 64, minPairFrequency: 2 },
         model: { epochs: 1, maxSamples: 1200, perDocumentLimit: 12,
@@ -69,12 +69,20 @@ test("native DATA-30 BPE trainer consumes a prepared Tatoeba feed in both optimi
     }
     assert.equal(report.heldOutEvaluation.source, "project-owned-test-split-only");
     assert.equal(report.heldOutEvaluation.externalExamplesUsed, 0);
+    assert.equal(Object.keys(report.heldOutEvaluation.mlpByLanguage).length, 30);
+    assert.equal(Object.keys(report.heldOutEvaluation.mlpByVariant).length, 97);
     assert.equal(Object.keys(report.heldOutEvaluation.transformerByLanguage).length, 30);
     assert.equal(Object.keys(report.heldOutEvaluation.transformerByVariant).length, 97);
+    assert.equal(Object.keys(report.models.subwordMlp.testByLanguage).length, 30);
+    assert.equal(Object.keys(report.models.subwordMlp.testByVariant).length, 97);
+    assert.equal(Object.keys(report.models.subwordTransformer.testByLanguage).length, 30);
+    assert.equal(Object.keys(report.models.subwordTransformer.testByVariant).length, 97);
     assert.equal(report.comprehensionProven, false);
     assert.equal(report.productionEligible, false);
     const persisted = JSON.parse(await readFile(join(outputDirectory, "report.json"), "utf8"));
     assert.deepEqual(persisted.optimizerConsumption, report.optimizerConsumption);
+    assert.deepEqual(persisted.heldOutEvaluation, report.heldOutEvaluation);
+    assert.deepEqual(persisted.models, report.models);
     const checkpointStore = createNeuralTrainingCheckpointStore(outputDirectory);
     const mlpEpochCheckpoint = checkpointStore.load("data30-native-multisource-subword-mlp-epochs");
     const transformerEpochCheckpoint = checkpointStore.load("data30-native-multisource-subword-transformer-epochs");
@@ -109,7 +117,7 @@ test("native DATA-30 BPE trainer resumes both optimizers after a persisted epoch
   const options = {
     outputDirectory, tatoebaPreparedPath: feedPath,
     wikisourcePreparedPath: null, wikisourceManifestPath: null,
-    indicCorpFetchImpl: async () => { throw new Error("network disabled by deterministic CI fixture"); },
+    indicCorpFetchImpl: async () => ({ ok: false, status: 503, body: null }),
     trainingOptions: {
       tokenizer: { maxVocabulary: 512, maxMergeOperations: 64, minPairFrequency: 2 },
       model: { epochs: 2, maxSamples: 800, perDocumentLimit: 8,
@@ -258,7 +266,7 @@ test("native DATA-30 BPE trainer consumes Wikisource and Tatoeba together in bot
       tatoebaPreparedPath: tatoebaPath,
       wikisourcePreparedPath: wikisourcePath,
       wikisourceManifestPath: manifestPath,
-      indicCorpFetchImpl: async () => { throw new Error("network disabled by deterministic CI fixture"); },
+      indicCorpFetchImpl: async () => ({ ok: false, status: 503, body: null }),
       trainingOptions: {
         tokenizer: { maxVocabulary: 512, maxMergeOperations: 64, minPairFrequency: 2 },
         model: { epochs: 1, maxSamples: 1200, perDocumentLimit: 12,
@@ -283,6 +291,8 @@ test("native DATA-30 BPE trainer consumes Wikisource and Tatoeba together in bot
     }
     assert.equal(report.heldOutEvaluation.source, "project-owned-test-split-only");
     assert.equal(report.heldOutEvaluation.externalExamplesUsed, 0);
+    assert.equal(Object.keys(report.heldOutEvaluation.mlpByLanguage).length, 30);
+    assert.equal(Object.keys(report.heldOutEvaluation.mlpByVariant).length, 97);
     assert.equal(Object.keys(report.heldOutEvaluation.transformerByLanguage).length, 30);
     assert.equal(Object.keys(report.heldOutEvaluation.transformerByVariant).length, 97);
     assert.equal(report.comprehensionProven, false);

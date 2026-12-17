@@ -1,12 +1,32 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { createData30NativeEvaluationIdentity, assertData30NativeOptimizerCoverage, assertData30NativeOptimizerReceiptIntegrity, assertData30NativeTrainingInputCoverage, assertData30NativeEvaluationCoverage, prepareOptionalData30IndicCorpFeed, createData30SourceAcquisitionReceipt } from "../scripts/train-data30-native-wikisource-subword.mjs";
+import { createData30NativeEvaluationIdentity, assertData30NativeOptimizerCoverage, assertData30NativeOptimizerReceiptIntegrity, assertData30NativeTrainingInputCoverage, assertData30NativeEvaluationCoverage, prepareOptionalData30IndicCorpFeed, createData30SourceAcquisitionReceipt, resolveData30NativeTrainingOptionsFromEnvironment } from "../scripts/train-data30-native-wikisource-subword.mjs";
 import { trainMultilingualSubwordTokenizer } from "../scripts/multilingual-subword-tokenizer.mjs";
+import { isOptionalExternalSourceAvailabilityFailure } from "../scripts/wikisource-optional-source-fallback.mjs";
 import { trainNeuralSubwordLanguageModel, trainNeuralSubwordTransformer } from "../scripts/neural-subword-language-model.mjs";
 
 const runner = await readFile(new URL("../scripts/train-data30-native-wikisource-subword.mjs", import.meta.url), "utf8");
 const wrapper = await readFile(new URL("../scripts/train-wikisource-native-multisource.mjs", import.meta.url), "utf8");
+
+test("native CLI exposes an explicit cumulative checkpoint epoch target", () => {
+  assert.deepEqual(resolveData30NativeTrainingOptionsFromEnvironment({}),
+    { model: { epochs: 4 } });
+  assert.deepEqual(resolveData30NativeTrainingOptionsFromEnvironment({ DATA30_NATIVE_TARGET_EPOCHS: "3" }),
+    { model: { epochs: 3 } });
+  assert.deepEqual(resolveData30NativeTrainingOptionsFromEnvironment({ DATA30_NATIVE_TARGET_EPOCHS: "4" }),
+    { model: { epochs: 4 } });
+  assert.deepEqual(resolveData30NativeTrainingOptionsFromEnvironment({ DATA30_NATIVE_TARGET_EPOCHS: "1" }),
+    { model: { epochs: 1 } });
+  for (const value of ["0", "5", "-1", "2.5", " 3", "3 ", "many"]) {
+    assert.throws(() => resolveData30NativeTrainingOptionsFromEnvironment({
+      DATA30_NATIVE_TARGET_EPOCHS: value
+    }), /entero entre 1 y 4/u, "invalid target " + JSON.stringify(value));
+  }
+  assert.match(runner, /runData30NativeWikisourceTraining\(\{ trainingOptions \}\)/u,
+    "CLI must pass the parsed target into both optimizers through common model options");
+  assert.match(runner, /DATA30_NATIVE_TARGET_EPOCHS/u);
+});
 
 test("source acquisition receipt distinguishes admitted feeds from skipped feeds", () => {
   const admitted = createData30SourceAcquisitionReceipt({
@@ -20,11 +40,11 @@ test("source acquisition receipt distinguishes admitted feeds from skipped feeds
   assert.equal(Object.isFrozen(admitted), true);
 
   const skipped = createData30SourceAcquisitionReceipt({
-    documents: [], report: null, warning: "IndicCorpV2 unavailable; Tatoeba fallback used."
+    documents: [], report: null, warning: "IndicCorpV2 temporarily unavailable; Tatoeba fallback used."
   });
   assert.deepEqual(skipped, {
     status: "skipped-after-warning", preparedDocuments: 0,
-    warning: "IndicCorpV2 unavailable; Tatoeba fallback used."
+    warning: "IndicCorpV2 temporarily unavailable; Tatoeba fallback used."
   });
 
   assert.throws(() => createData30SourceAcquisitionReceipt({
@@ -39,7 +59,7 @@ test("source acquisition receipt distinguishes admitted feeds from skipped feeds
 });
 
 test("optional IndicCorp intake only falls back when another admitted feed exists", async () => {
-  const sourceFailure = new Error("pinned source unavailable");
+  const sourceFailure = Object.assign(new Error("pinned source unavailable (HTTP 503)"), { status: 503 });
   const warnings = [];
   const skipped = await prepareOptionalData30IndicCorpFeed({
     hasFallbackSource: true,
@@ -48,7 +68,7 @@ test("optional IndicCorp intake only falls back when another admitted feed exist
   });
   assert.deepEqual(skipped.documents, []);
   assert.equal(skipped.report, null);
-  assert.match(skipped.warning, /IndicCorpV2 unavailable/u);
+  assert.match(skipped.warning, /IndicCorpV2 temporarily unavailable/u);
   assert.equal(warnings.length, 1);
   assert.match(warnings[0], /pinned source unavailable/u);
 
@@ -380,8 +400,14 @@ test("external sources remain train-only and held-out evaluation uses owned data
   assert.match(runner, /evaluationIdentity,/u);
   assert.match(runner, /method: "sha256 of sorted held-out document IDs, exact locale tags and normalized text hashes"/u);
   assert.match(runner, /externalTrainingData: \{/u);
-  assert.match(runner, /testByLanguage: byLanguage/u);
-  assert.match(runner, /testByVariant: byVariant/u);
+  assert.match(runner, /testByLanguage: transformerByLanguage/u);
+  assert.match(runner, /testByVariant: transformerByVariant/u);
+  assert.match(runner, /mlpByLanguage, mlpByVariant/u);
+  assert.match(runner, /transformerByLanguage, transformerByVariant/u);
+  assert.match(runner, /subwordMlp: \{/u);
+  assert.match(runner, /subwordTransformer: \{/u);
+  assert.match(runner, /testByLanguage: mlpByLanguage/u);
+  assert.match(runner, /testByVariant: mlpByVariant/u);
 });
 
 test("Wikisource entrypoint invokes only the native DATA-30 subword trainer", () => {

@@ -19,12 +19,14 @@ import { admitNativeWikisourceTrainingRecords } from "./wikisource-native-traini
 import { trainMultilingualSubwordTokenizer } from "./multilingual-subword-tokenizer.mjs";
 import {
   trainNeuralSubwordLanguageModel, evaluateNeuralSubwordLanguageModel,
+  evaluateNeuralSubwordLanguageModelGroups,
   trainNeuralSubwordTransformer, evaluateNeuralSubwordTransformer,
   evaluateNeuralSubwordTransformerGroups, serializeNeuralSubwordLanguageModel,
   serializeNeuralSubwordTransformer
 } from "./neural-subword-language-model.mjs";
 import { createNeuralTrainingCheckpointStore } from "./neural-training-checkpoint-store.mjs";
 import { getNeuralCharacterSourceFamily } from "./neural-character-language-model.mjs";
+import { isOptionalExternalSourceAvailabilityFailure } from "./wikisource-optional-source-fallback.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "../..");
@@ -54,6 +56,20 @@ export function createData30NativeEvaluationIdentity(rows) {
     method: "sha256 of sorted held-out document IDs, exact locale tags and normalized text hashes",
     testDocuments: identityRows.length
   });
+}
+
+/**
+ * CLI continuation target. Checkpoints store the completed epoch count, so
+ * increasing this value resumes from the saved epoch instead of restarting.
+ * Keep the default conservative; CI/operators can explicitly request epochs 1-4.
+ */
+export function resolveData30NativeTrainingOptionsFromEnvironment(env = process.env) {
+  const raw = env.DATA30_NATIVE_TARGET_EPOCHS;
+  if (raw === undefined || raw === null || raw === "") return Object.freeze({ model: Object.freeze({ epochs: 4 }) });
+  if (typeof raw !== "string" || !/^[1-4]$/u.test(raw)) {
+    throw new RangeError("DATA30_NATIVE_TARGET_EPOCHS debe ser un entero entre 1 y 4.");
+  }
+  return Object.freeze({ model: Object.freeze({ epochs: Number(raw) }) });
 }
 
 const invariant = (value, message) => { if (!value) throw new Error("DATA-30 native multi-source feed: " + message); };
@@ -420,8 +436,8 @@ export async function prepareOptionalData30IndicCorpFeed({ prepare, hasFallbackS
   try {
     result = await prepare();
   } catch (error) {
-    if (!hasFallbackSource) throw error;
-    const warning = "DATA-30 source warning: IndicCorpV2 unavailable; continue with another admitted external source. " +
+    if (!hasFallbackSource || !isOptionalExternalSourceAvailabilityFailure(error)) throw error;
+    const warning = "DATA-30 source warning: IndicCorpV2 temporarily unavailable; continue with another admitted external source. " +
       String(error?.message ?? error);
     warn(warning);
     return { documents: [], report: null, warning };
@@ -578,12 +594,21 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
   const transformerHeldOut = evaluateNeuralSubwordTransformer(tokenizer, transformer, ownedTest, {
     maxSamples: 6000, perDocumentLimit: 8, perLocaleSampleLimit: 64, perLanguageSampleLimit: 300
   });
-  const byLanguage = evaluateNeuralSubwordTransformerGroups(tokenizer, transformer, ownedTest,
+  const mlpByLanguage = evaluateNeuralSubwordLanguageModelGroups(tokenizer, mlp, ownedTest,
     row => row.language, { maxSamplesPerGroup: 128, perDocumentLimit: 8 });
-  const byVariant = evaluateNeuralSubwordTransformerGroups(tokenizer, transformer, ownedTest,
+  const mlpByVariant = evaluateNeuralSubwordLanguageModelGroups(tokenizer, mlp, ownedTest,
     row => row.variant, { maxSamplesPerGroup: 64, perDocumentLimit: 8 });
-  invariant(Object.keys(byLanguage).length === 30 && Object.keys(byVariant).length === 97,
-    "la evaluación held-out propia no cubre los 30 idiomas y 97 variantes.");
+  const transformerByLanguage = evaluateNeuralSubwordTransformerGroups(tokenizer, transformer, ownedTest,
+    row => row.language, { maxSamplesPerGroup: 128, perDocumentLimit: 8 });
+  const transformerByVariant = evaluateNeuralSubwordTransformerGroups(tokenizer, transformer, ownedTest,
+    row => row.variant, { maxSamplesPerGroup: 64, perDocumentLimit: 8 });
+  for (const [modelName, byLanguage, byVariant] of [
+    ["MLP", mlpByLanguage, mlpByVariant],
+    ["Transformer", transformerByLanguage, transformerByVariant]
+  ]) {
+    invariant(Object.keys(byLanguage).length === 30 && Object.keys(byVariant).length === 97,
+      "la evaluación held-out propia de " + modelName + " no cubre los 30 idiomas y 97 variantes.");
+  }
 
   const tokenizerText = JSON.stringify(tokenizer);
   await writeFile(join(output, "data30-native-multisource-tokenizer.json"), tokenizerText + "\n", { mode: 0o600 });
@@ -627,11 +652,17 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
       indicCorpV2: indicCorpAcquisitionReceipt
     },
     models: {
+      subwordMlp: {
+        architecture: mlp.architecture,
+        test: mlpHeldOut,
+        testByLanguage: mlpByLanguage,
+        testByVariant: mlpByVariant
+      },
       subwordTransformer: {
         architecture: transformer.architecture,
         test: transformerHeldOut,
-        testByLanguage: byLanguage,
-        testByVariant: byVariant
+        testByLanguage: transformerByLanguage,
+        testByVariant: transformerByVariant
       }
     },
     architectureScope: "DATA-30 native BPE MLP and Transformer; no Area 3 imports or bridge",
@@ -699,7 +730,8 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     },
     heldOutEvaluation: { source: "project-owned-test-split-only", externalExamplesUsed: 0,
       mlp: mlpHeldOut, transformer: transformerHeldOut,
-      transformerByLanguage: byLanguage, transformerByVariant: byVariant },
+      mlpByLanguage, mlpByVariant,
+      transformerByLanguage, transformerByVariant },
     optimizerTraining: {
       mlp: { resumedFromEpoch: mlp.training.resumedFromEpoch,
         completedEpochs: mlp.training.completedEpochs,
@@ -719,14 +751,17 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
 }
 
 async function main() {
-  const result = await runData30NativeWikisourceTraining();
+  const trainingOptions = resolveData30NativeTrainingOptionsFromEnvironment();
+  const result = await runData30NativeWikisourceTraining({ trainingOptions });
   process.stdout.write(JSON.stringify({ outputDirectory: result.outputDirectory,
     status: result.report.status, source: result.report.source, additionalSources: result.report.additionalSources,
     optimizerConsumption: result.report.optimizerConsumption,
     heldOutEvaluation: { mlp: result.report.heldOutEvaluation.mlp,
       transformer: result.report.heldOutEvaluation.transformer,
-      evaluatedLanguages: Object.keys(result.report.heldOutEvaluation.transformerByLanguage).length,
-      evaluatedVariants: Object.keys(result.report.heldOutEvaluation.transformerByVariant).length },
+      mlpEvaluatedLanguages: Object.keys(result.report.heldOutEvaluation.mlpByLanguage).length,
+      mlpEvaluatedVariants: Object.keys(result.report.heldOutEvaluation.mlpByVariant).length,
+      transformerEvaluatedLanguages: Object.keys(result.report.heldOutEvaluation.transformerByLanguage).length,
+      transformerEvaluatedVariants: Object.keys(result.report.heldOutEvaluation.transformerByVariant).length },
     humanGold: false, comprehensionProven: false, productionEligible: false }, null, 2) + "\n");
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

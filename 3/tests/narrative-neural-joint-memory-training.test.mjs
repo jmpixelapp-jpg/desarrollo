@@ -62,6 +62,11 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(result.report.classificationHeads,"invalidated-requires-retraining");
   assert.equal(result.encoder.exportArtifact().headCompatibility,"requires-retraining");
   assert.equal(result.encoder.classificationHeadsCompatible,false);
+  // Retrieval fine-tuning must not mutate the caller's eight-head classifier.
+  assert.equal(initialEncoder.classificationHeadsCompatible,true);
+  assert.equal(initialEncoder.exportArtifact().headCompatibility,"compatible");
+  assert.equal(initialEncoder.encoderModelVersion,result.report.initialEncoderModelVersion);
+  assert.doesNotThrow(()=>initialEncoder.predict("memory","Mara recuerda la llave.",0));
   assert.throws(()=>result.encoder.predict("memory","Mara recuerda la llave.",0),
     /Las cabezas de clasificación quedaron invalidadas/u);
   assert.equal(result.report.trainingQueries,8);

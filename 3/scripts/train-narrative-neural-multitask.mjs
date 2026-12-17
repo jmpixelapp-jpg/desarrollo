@@ -420,7 +420,7 @@ const memorySelectedNegativePairExamples=selectedMemoryTrainingRecords.reduce((s
   sum+record.fragments.filter(fragment=>!fragment.answer).length,0);
 const memorySelectedPositiveClassWeight=memorySelectedPositivePairExamples>0
   ?Math.min(16,Math.max(1,Math.sqrt(memorySelectedNegativePairExamples/memorySelectedPositivePairExamples))):1;
-const memorySelectedPositiveClassWeightCandidates=[memorySelectedPositiveClassWeight];
+const memorySelectedPositiveClassWeightCandidates=[...new Set([1,memorySelectedPositiveClassWeight])].sort((a,b)=>a-b);
 const memoryTrainingConfig=Object.freeze({
   epochs:memoryTrainingEpochs,retrievalLearningRate:0.005,encoderLearningRate:0.0003,gradientClipNorm:5,
   bpttTokens:memoryTrainingBpttTokens,seed:301214,
@@ -432,7 +432,7 @@ const memoryTrainingConfig=Object.freeze({
   positiveClassWeight:memorySelectedPositiveClassWeight,positiveWeightingRule:"sqrt-negative-to-positive-pair-count-v1",
   positiveWeightingScope:"selected-train-split-pair-labels-only",
   positiveClassWeightCandidates:memorySelectedPositiveClassWeightCandidates,
-  positiveClassWeightSelection:"single-train-derived-class-balance-heuristic-no-calibration-sweep-v1",
+  positiveClassWeightSelection:"calibration-only-balanced-accuracy-subject-to-minimum-answerable-recall-v1",
   labelSource:"project-original-weak-lexical-anchor",
   queryUnit:"ordered-sentence-paragraph-or-dialogue-turn",
   querySegmentation:"locale-aware-sentence-only-with-verified-source-offset",
@@ -508,10 +508,22 @@ if(memoryTrainingCandidates.length>0&&
     engine.encoderModelVersion!==primaryEncoderModelVersionBeforeMemoryTraining)){
   throw new Error("COMPRENSION30_MEMORY_PRIMARY_ENCODER_MUTATED: el adaptador de memoria alteró el codificador o invalidó las ocho cabezas principales.");
 }
-if(memorySelectedPositiveClassWeightCandidates.length!==1){
-  throw new Error("COMPRENSION30_MEMORY_CANDIDATE_POLICY_MISMATCH: el piloto admite exactamente un peso positivo derivado de train, sin búsqueda por calibración/test.");
+if(memorySelectedPositiveClassWeightCandidates.length<1||memorySelectedPositiveClassWeightCandidates.length>2){
+  throw new Error("COMPRENSION30_MEMORY_CANDIDATE_POLICY_MISMATCH: se permiten como máximo dos pesos positivos predefinidos, seleccionados solo con calibración.");
 }
-const memoryTraining=memoryTrainingCandidates[0]??null;
+const memoryTraining=memoryTrainingCandidates.reduce((best,candidate)=>{
+  if(!best)return candidate;
+  const score=candidate.report.calibration.balancedAccuracy;
+  const bestScore=best.report.calibration.balancedAccuracy;
+  if(score>bestScore+1e-12)return candidate;
+  if(Math.abs(score-bestScore)<=1e-12){
+    const recall=candidate.report.calibration.answerableRecall;
+    const bestRecall=best.report.calibration.answerableRecall;
+    if(recall>bestRecall+1e-12)return candidate;
+    if(Math.abs(recall-bestRecall)<=1e-12&&candidate.positiveClassWeight<best.positiveClassWeight)return candidate;
+  }
+  return best;
+},null);
 const memoryAdapterComputeBudget=Object.freeze({
   estimator:"bptt-token-hidden-dimension-mac-v1",
   unit:"estimated-multiply-accumulate-operations",
@@ -532,8 +544,8 @@ const memoryAdapterComputeBudget=Object.freeze({
 });
 const memoryPositiveWeightCandidateDiagnostics=memoryTrainingCandidates.map(candidate=>({
   positiveClassWeight:candidate.positiveClassWeight,
-  selectedByCalibration:false,
-  selectedByTrainDerivedWeight:candidate===memoryTraining,
+  selectedByCalibration:candidate===memoryTraining,
+  selectedByTrainDerivedWeight:candidate.positiveClassWeight===memorySelectedPositiveClassWeight,
   calibration:candidate.report.calibration,
   test:candidate.report.test,
   pairedTestDelta:candidate.report.pairedTestDelta,
@@ -601,9 +613,9 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
     bpttTokens:memoryTrainingBpttTokens,epochs:memoryTrainingEpochs,
     calibrationAndTestUnchanged:true,
     candidateCount:memorySelectedPositiveClassWeightCandidates.length,
-    candidateSelectionPerformed:false,
-    selectionSplit:"not-applicable-single-train-derived-candidate",
-    selectionObjective:"single-train-derived-class-balance-heuristic-no-calibration-sweep-v1",
+    candidateSelectionPerformed:memoryTrainingCandidates.length===memorySelectedPositiveClassWeightCandidates.length,
+    selectionSplit:"calibration",
+    selectionObjective:"maximum-calibration-balanced-accuracy-subject-to-minimum-answerable-recall-v1",
     calibrationUsedOnlyForThreshold:true,
     testUsedForSelection:false
   }),
@@ -659,7 +671,7 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
     candidateCount:memorySelectedPositiveClassWeightCandidates.length,
     candidateSelectionPerformed:false,
     selectionSplit:"not-applicable-no-trained-candidate",
-    selectionObjective:"single-train-derived-class-balance-heuristic-no-calibration-sweep-v1",
+    selectionObjective:"maximum-calibration-balanced-accuracy-subject-to-minimum-answerable-recall-v1",
     calibrationUsedOnlyForThreshold:true,
     testUsedForSelection:false
   }),
@@ -897,7 +909,7 @@ const report={
     sourceTrainingPositiveClassWeight:selectedMemoryTrainingConfig.sourceTrainingPositiveClassWeight
   }),
   memoryAdapterIsolation:Object.freeze({
-    strategy:"isolated-memory-encoder-clone-single-train-derived-candidate-v2",
+    strategy:"isolated-memory-encoder-clone-calibration-selected-candidates-v3",
     candidateBaseEncoderModelVersion:primaryEncoderModelVersionBeforeMemoryTraining,
     selectedMemoryEncoderModelVersion:memoryTraining?.encoder.encoderModelVersion??null,
     primaryEncoderModelVersionAfterMemoryTraining:engine.encoderModelVersion,

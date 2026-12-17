@@ -45,3 +45,12 @@ Ejecutar el entrenador nativo DATA-30 con corpus preparado y autorizado; conserv
 
 **CI de suites e integración: validado en ambos circuitos.**  
 **Entrenamiento neuronal nativo DATA-30 y evidencia de mejora: pendiente.**
+
+
+## Validación del commit `a4ab79e` en PR #921
+
+El 17-12-2026, el circuito [Area 2-3 narrative integration — run 49946552004](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49946552004) terminó `completed/success` sobre el commit `a4ab79e3f6925545ccc1ae9ef064772c162382c0`. Confirmó type-check/build de Folder 2 y Folder 3, auditoría de corpus externos para 30 idiomas, preparación y auditoría del intake privado, auditoría de calidad/near-duplicates, suite completa de Folder 2, auditoría QA 30/97, suite de Folder 3 e integración real 2→3.
+
+En ese circuito se omitieron DATA-101, DATA-110, la exportación/publicación DATA-149 y la auditoría de solapamiento externo. El circuito transversal 1→2→3 del mismo commit seguía en ejecución al redactar esta actualización; no se registra como aprobado hasta recibir su conclusión final.
+
+Este resultado valida el commit indicado, no commits posteriores. La ejecución de entrenamiento neuronal nativo DATA-30 con fuentes externas reales sigue pendiente; DATA-77 continúa siendo un circuito distinto.

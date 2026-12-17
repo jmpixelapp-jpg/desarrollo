@@ -71,6 +71,7 @@ function nativeSubwordReport(transformerBitsPerByte, mlpBitsPerByte, fingerprint
     };
   };
   value.models.subwordMlp = { architecture: "test-mlp-v1", version: "mlp-v1" };
+  value.trainingProfile = nativeTrainingProfile();
   value.optimizerConsumption={mlp:consumption(),transformer:consumption()};
   const mlpMetrics=keys=>Object.fromEntries(keys.map(key=>[
     key,{bitsPerByte:mlpBitsPerByte,perplexity:Math.exp(mlpBitsPerByte),samples:10}
@@ -175,6 +176,15 @@ test("paired native comparison rejects a changed MLP architecture", () => {
   const candidate = nativeSubwordReport(5.1, 5.0);
   candidate.models.subwordMlp.architecture = "different-mlp-v2";
   assert.throws(() => compareData30NeuralRuns(baseline, candidate), /MLP architectures differ/u);
+});
+
+test("paired native BPE comparison rejects both reports when training profiles are absent", () => {
+  const baseline = nativeSubwordReport(5.4, 5.2);
+  const candidate = nativeSubwordReport(5.1, 5.0);
+  delete baseline.trainingProfile;
+  delete candidate.trainingProfile;
+  assert.throws(() => compareData30NeuralRuns(baseline, candidate),
+    /both native BPE runs must include an effective training-profile fingerprint/u);
 });
 
 test("paired comparison admits licensed external train-only candidates without changing held-out data",()=>{

@@ -225,7 +225,7 @@ export function trainNarrativeNeuralJointMemory(
   invariant(training.length>=2&&calibration.length>=1&&test.length>=1,"Se requieren particiones train, calibration y test no vacías.");
   const pairs:NarrativeNeuralMemoryPairExample[]=[];
   for(const record of training)for(const fragment of record.fragments){
-    pairs.push({text:pairText(fragment.text,record.query.text),language:record.language,variant:record.variant,answer:fragment.answer});
+    pairs.push({text:pairText(fragment.text,record.query.text),language:record.language,variant:record.variant,answer:fragment.answer,groupId:record.queryId});
   }
   invariant(pairs.some(x=>x.answer)&&pairs.some(x=>!x.answer),"El entrenamiento necesita evidencia positiva y distractores negativos.");
   const initialEncoderModelVersion=baseEncoder.encoderModelVersion;
@@ -334,7 +334,11 @@ export function trainNarrativeNeuralJointMemory(
     encoderUpdate:Object.freeze({sequences:training.length,supervisedStates:pairs.length,bpttTokens:trained.report.bpttTokens,
       gradientClippedSteps:trained.report.gradientClippedSteps,meanGradientNorm:trained.report.meanGradientNorm,
       maximumGradientNorm:trained.report.maximumGradientNorm,
-      positiveClassWeight:trained.report.positiveClassWeight,negativeClassWeight:trained.report.negativeClassWeight}),
+      positiveClassWeight:trained.report.positiveClassWeight,negativeClassWeight:trained.report.negativeClassWeight,
+      pairwiseRankingPairs:trained.report.pairwiseRankingPairs,
+      pairwiseRankingInitialLoss:trained.report.pairwiseRankingInitialLoss,
+      pairwiseRankingFinalLoss:trained.report.pairwiseRankingFinalLoss,
+      pairwiseRankingMargin:trained.report.pairwiseRankingMargin}),
     baselineNoAnswerThreshold,finalNoAnswerThreshold:retrievalArtifact.noAnswerThreshold,
     thresholdSelection,calibrationThresholdFit:true,calibrationMetricsAreInSample:true,
     baselineCalibration:Object.freeze({queries:calibration.length,...baselineCalibrationMetrics,labelQuality,goldEvaluation:false}),

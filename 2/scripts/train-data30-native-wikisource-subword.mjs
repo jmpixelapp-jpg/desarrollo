@@ -55,7 +55,7 @@ export function createData30NativeEvaluationIdentity(rows) {
     seen.add(row.documentId);
     return {
       documentId: row.documentId, language: row.language, variant: row.variant,
-      textSha256: sha256(row.text.normalize("NFKC").replace(/\\r\\n?/gu, "\n").replace(/\r\n?/gu, "\n").replace(/\s+/gu, " ").trim().toLowerCase())
+      textSha256: sha256(row.text.normalize("NFKC").replace(/\r\n?/gu, "\n").replace(/\s+/gu, " ").trim().toLowerCase())
     };
   }).sort((a, b) => a.documentId.localeCompare(b.documentId));
   return Object.freeze({

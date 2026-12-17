@@ -115,11 +115,25 @@ test("native training profile supports validated API overrides used by determini
   assert.equal(config.model.maxSamples, 120);
   assert.equal(config.model.epochs, 1);
   assert.equal(config.model.perLanguageSampleLimit, 4);
-  assert.deepEqual(config.tokenizer, { maxVocabulary: 512, maxMergeOperations: 64, minPairFrequency: 2 });
+  assert.deepEqual(config.tokenizer, { maxVocabulary: 512, maxMergeOperations: 64, minPairFrequency: 3 });
   assert.deepEqual(config.dataSelection, {
     tokenizerDocumentsPerLanguage: 80, subwordTrainingDocumentCapPerLanguage: 0
   });
   assert.equal(config.mlpLearningRate, 0.01);
+  assert.equal(config.optimizer.mlpSeed, 30121511);
+  assert.equal(config.optimizer.transformerSeed, 30121512);
+  assert.equal(config.optimizer.balanceSourceFamilies, true);
+  const seeded = resolveData30NativeTrainingConfig({}, {
+    optimizer: { mlpSeed: 101, transformerSeed: 202, balanceSourceFamilies: false }
+  });
+  assert.deepEqual(seeded.optimizer, { mlpSeed: 101, transformerSeed: 202, balanceSourceFamilies: false });
+  assert.notEqual(seeded.profileFingerprint, resolveData30NativeTrainingConfig({}).profileFingerprint);
+  assert.throws(() => resolveData30NativeTrainingConfig({}, {
+    optimizer: { mlpSeed: 0 }
+  }), /mlpSeed/u);
+  assert.throws(() => resolveData30NativeTrainingConfig({}, {
+    optimizer: { balanceSourceFamilies: "true" }
+  }), /balanceSourceFamilies/u);
 });
 
 

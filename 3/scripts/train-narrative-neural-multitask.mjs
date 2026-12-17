@@ -69,6 +69,9 @@ if (externalPackagePath) {
 }
 const externalAdmission={examples:[],report:null};
 const externalExamples=externalAdmission.examples;
+if (externalExamples.length !== 0) {
+  throw new Error("COMPRENSIÓN-30: DATA-77 training must remain project-original-only under the active corpus-use addendum.");
+}
 const externalAdmissionReport=externalAdmission.report;
 const outputDir=externalExamples.length || process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR
   ? await preparePrivateNarrativeArtifactDirectory(process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR,root)

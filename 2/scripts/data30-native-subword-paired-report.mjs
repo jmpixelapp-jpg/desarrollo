@@ -145,7 +145,7 @@ function validateTrainingProfile(profile) {
     model,
     tokenizer,
     dataSelection,
-    optimizer,
+    optimizer: { ...optimizer, balanceSourceFamilies: profile.optimizer.balanceSourceFamilies },
     mlpLearningRate: profile.mlpLearningRate,
     transformerLearningRate: profile.transformerLearningRate
   };

@@ -67,3 +67,16 @@ Para un experimento causal de añadir MOT, la ejecución de control debe usar el
 ## Política común de fallos para todas las adquisiciones auxiliares (17-12-2026)
 
 Wikisource, Tatoeba CC0, IndicCorpV2 y MOT comparten ahora `data30-transport-failure-policy.mjs`. Solo reset/rechazo temporal de conexión, errores de timeout y HTTP 408/425/429/5xx son reintentables. El downloader Tatoeba comunica ese caso mediante el código de proceso reservado `75`; los errores de derechos, SHA-256, manifiesto, schema, compresión/archive y HTTP 4xx no reintentables mantienen código no recuperable y no activan fallback. El wrapper inicial aplica el mismo clasificador tanto a la adquisición Wikisource como a la de Tatoeba. La suite dedica pruebas al clasificador compartido y verifica estáticamente que los tres puntos de fallback permanezcan fail-closed.
+
+
+## Diagnóstico de fallos posteriores a la adquisición (17-12-2026)
+
+El entrenador de COMPRENSIÓN/Área 2 que consume Tatoeba, Wikisource, IndicCorpV2 y MOT separa ahora el rechazo de MOT por cuota train-only de los errores de descarga. Cuando una fuente produce artículos válidos pero no quedan 32 documentos únicos en cada uno de los nueve idiomas después de deduplicar contra train propio/externo y held-out, el recibo agrega:
+
+- documentos MOT preparados y documentos únicos admitidos;
+- duplicados de entrenamiento excluidos y coincidencias con calibration/test excluidas;
+- mínimo exigido y conteo por cada idioma base, junto con los idiomas que quedan bajo cuota.
+
+No se incluyen texto, títulos, IDs de artículo ni URLs en este diagnóstico. El stage se identifica como `train-only-admission`; la fuente opcional se omite sin alterar los gates de las demás fuentes.
+
+La validación del caché BPE también informa el índice del documento y los tipos de comprobación fallida (huella de tokenizer, metadatos de procedencia, texto/idioma/variante, IDs de token, reconstrucción de texto y bytes UTF-8). Nunca imprime contenido fuente. Esto permite corregir una discrepancia real sin eliminar el control de integridad que protege al optimizador.

@@ -110,8 +110,8 @@ jobs:
                 report.memoryAdapterComputeBudget?.skippedForComputeBudget !== true ||
                 typeof report.memoryRetrieval.computeBudgetSkipReason !== "string")))],[21,Boolean((memoryAdapterTrainingExecuted && report.memoryRetrieval.runtimeArtifactCompatibility !== true))],[22,Boolean((!memoryAdapterTrainingExecuted && report.memoryRetrieval.runtimeArtifactCompatibility !== false))],[23,Boolean(report.memoryRetrieval.labelQuality !== "weak-label")],[24,Boolean(report.memoryRetrieval.goldEvaluation !== false)],[25,Boolean(report.memoryRetrieval.productionEligible !== false)],[26,Boolean(report.memoryRetrieval.generatedBySplit?.train < 2)],[27,Boolean(report.memoryRetrieval.generatedBySplit?.calibration < 1)],[28,Boolean(report.memoryRetrieval.generatedBySplit?.test < 1)],[29,Boolean(report.memoryRetrieval.trainingPositiveQueries < 1)],[30,Boolean(report.memoryRetrieval.trainingPairExamples < 4)],[31,Boolean(report.memoryAdapterIsolation?.strategy !== "isolated-memory-encoder-clone-single-train-derived-candidate-v2")],[32,Boolean(report.memoryAdapterIsolation?.primaryClassificationHeadsCompatible !== true)],[33,Boolean(report.memoryAdapterIsolation?.primaryEncoderPreserved !== true)],[34,Boolean(report.memoryAdapterIsolation?.candidateBaseEncoderModelVersion !==
                 report.memoryAdapterIsolation?.primaryEncoderModelVersionAfterMemoryTraining)],[35,Boolean((memoryAdapterTrainingExecuted &&
-                (!["baseline","adapted"].includes(report.memoryAdapterIsolation?.selectedEncoderStrategy) ||
-                 (report.memoryAdapterIsolation.selectedEncoderStrategy === "baseline" &&
+                (!["baseline","adapted","legacy-baseline"].includes(report.memoryAdapterIsolation?.selectedEncoderStrategy) ||
+                 (["baseline","legacy-baseline"].includes(report.memoryAdapterIsolation.selectedEncoderStrategy) &&
                   report.memoryAdapterIsolation.selectedMemoryEncoderModelVersion !==
                     report.memoryAdapterIsolation.candidateBaseEncoderModelVersion) ||
                  (report.memoryAdapterIsolation.selectedEncoderStrategy === "adapted" &&

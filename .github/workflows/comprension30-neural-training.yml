@@ -46,7 +46,7 @@ on:
       - "3/tests/narrative-neural-area2-wikisource-adapter.test.mjs"
       - ".github/workflows/comprension30-neural-training.yml"
   pull_request:
-    branches: [main]
+    branches: [main, codex/c30-locale-memory-rebased-20261216]
   workflow_dispatch:
 
 permissions:

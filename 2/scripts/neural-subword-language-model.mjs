@@ -802,11 +802,19 @@ export function evaluateNeuralSubwordLanguageModelGroups(tokenizer, model, docum
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(document);
   }
-  return Object.fromEntries([...groups].sort((a, b) => a[0].localeCompare(b[0])).map(([key, rows]) =>
-    [key, evaluateNeuralSubwordLanguageModel(tokenizer, model, rows, {
+  const maxSamplesPerGroup = options.maxSamplesPerGroup ?? 256;
+  return Object.fromEntries([...groups].sort((a, b) => a[0].localeCompare(b[0])).map(([key, rows]) => {
+    const metrics = evaluateNeuralSubwordLanguageModel(tokenizer, model, rows, {
       ...options, ...(encodedByDocument ? { encodedDocuments: rows.map(row => encodedByDocument.get(row)) } : {}),
-      maxSamples: options.maxSamplesPerGroup ?? 256
-    })]));
+      maxSamples: maxSamplesPerGroup
+    });
+    return [key, {
+      ...metrics,
+      documents: rows.length,
+      samplesPerDocument: rows.length > 0 ? metrics.samples / rows.length : 0,
+      sampleLimit: maxSamplesPerGroup
+    }];
+  }));
 }
 export function generateNeuralSubwordText(tokenizer, model, prompt, options = {}) {
   assert(model?.format === "data30-neural-subword-language-model" && model.tokenizerVersion === tokenizer.version,
@@ -1271,11 +1279,19 @@ export function evaluateNeuralSubwordTransformerGroups(tokenizer, model, documen
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(document);
   }
-  return Object.fromEntries([...groups].sort((a, b) => a[0].localeCompare(b[0])).map(([key, rows]) =>
-    [key, evaluateNeuralSubwordTransformer(tokenizer, model, rows, {
+  const maxSamplesPerGroup = options.maxSamplesPerGroup ?? 128;
+  return Object.fromEntries([...groups].sort((a, b) => a[0].localeCompare(b[0])).map(([key, rows]) => {
+    const metrics = evaluateNeuralSubwordTransformer(tokenizer, model, rows, {
       ...options, ...(encodedByDocument ? { encodedDocuments: rows.map(row => encodedByDocument.get(row)) } : {}),
-      maxSamples: options.maxSamplesPerGroup ?? 128
-    })]));
+      maxSamples: maxSamplesPerGroup
+    });
+    return [key, {
+      ...metrics,
+      documents: rows.length,
+      samplesPerDocument: rows.length > 0 ? metrics.samples / rows.length : 0,
+      sampleLimit: maxSamplesPerGroup
+    }];
+  }));
 }
 export function generateNeuralSubwordTransformerText(tokenizer, model, prompt, options = {}) {
   assert(model?.format === "data30-neural-subword-transformer" && model.tokenizerVersion === tokenizer.version,

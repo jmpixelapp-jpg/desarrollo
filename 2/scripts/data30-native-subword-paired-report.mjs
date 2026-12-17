@@ -18,6 +18,11 @@ function validateMetricGroups(overall, byLanguage, byVariant, label) {
     }
     for (const [key, metric] of Object.entries(rows)) {
       if (!key || !isMetric(metric)) fail(label + " has an invalid " + group + " metric: " + key);
+      if (!isPositiveInteger(metric.documents) || !isPositiveInteger(metric.sampleLimit) ||
+          !Number.isFinite(metric.samplesPerDocument) || metric.samplesPerDocument < 0 ||
+          Math.abs(metric.samplesPerDocument - metric.samples / metric.documents) > 1e-9) {
+        fail(label + " " + group + " metric has an invalid document-depth receipt: " + key);
+      }
     }
   }
 }

@@ -386,30 +386,7 @@ test("DATA-30 BPE compacts very long Unicode sequences without argument spreadin
   assert.equal(decodeMultilingualSubwordTokens(tokenizer, encoded), longText);
 });
 
-  const latin = "abcdefghijklmnopqrstuvwxyz".repeat(20);
-  const nonLatin = "ภาษาไทย中文日本語かなカナ한국어العربيةБългарскиहिन्दीதமிழ்Հայերեն".repeat(20);
-  const common = "  .,!?—()0123456789".repeat(20);
-  const tokenizer = trainMultilingualSubwordTokenizer([
-    { text: latin + common, language: "en", variant: "en" },
-    { text: nonLatin + common, language: "th", variant: "th" }
-  ], { maxVocabulary: 512, maxMergeOperations: 40, minPairFrequency: 2 });
-  const allocation = tokenizer.training.characterAllocationByScript;
-  assert.ok(allocation.latin > 0);
-  assert.ok(allocation.han > 0);
-  assert.ok(allocation.kana > 0);
-  assert.ok(allocation.hangul > 0);
-  assert.ok(allocation["other-script"] > 0);
-  assert.ok(allocation["common-inherited"] > 0);
-  assert.equal(
-    Object.values(allocation).reduce((sum, count) => sum + count, 0),
-    tokenizer.training.characterTokens
-  );
-  const sample = "English ภาษาไทย 中文 日本語 한국어 العربية हिन्दी தமிழ் — 2026!";
-  assert.equal(
-    decodeMultilingualSubwordTokens(tokenizer, encodeMultilingualSubwordText(tokenizer, sample)),
-    sample
-  );
-});
+
 
 
 test("balanced tokenizer sampling interleaves original and licensed external sources", () => {

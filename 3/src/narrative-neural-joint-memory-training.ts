@@ -32,7 +32,8 @@ export interface NarrativeNeuralJointMemoryArtifact {
   readonly noAnswerThreshold:number;
   readonly pairRepresentation?:"evidence-mean-plus-query-final-v1";
   readonly pairTokenWindow?:number;
-  readonly training:Readonly<{labelQuality:string;queries:number;supervision:"train-only"}>;
+  readonly training:Readonly<{labelQuality:string;queries:number;supervision:"train-only";
+    encoderStrategy?:"baseline"|"adapted"}>;
 }
 export class NarrativeNeuralJointMemoryRetriever {
   readonly #artifact:NarrativeNeuralJointMemoryArtifact;
@@ -43,6 +44,8 @@ export class NarrativeNeuralJointMemoryRetriever {
       Number.isFinite(artifact.bias)&&Number.isFinite(artifact.noAnswerThreshold)&&artifact.noAnswerThreshold>=0&&artifact.noAnswerThreshold<=1&&
       artifact.training?.supervision==="train-only"&&
       ["weak-label","human-adjudicated","synthetic-fixture"].includes(artifact.training.labelQuality)&&
+      (artifact.training.encoderStrategy===undefined||
+       artifact.training.encoderStrategy==="baseline"||artifact.training.encoderStrategy==="adapted")&&
       (artifact.pairRepresentation===undefined||artifact.pairRepresentation==="evidence-mean-plus-query-final-v1")&&
       (artifact.pairTokenWindow===undefined||Number.isSafeInteger(artifact.pairTokenWindow)&&
         artifact.pairTokenWindow>=16&&artifact.pairTokenWindow<=256),
@@ -345,8 +348,10 @@ export function loadNarrativeNeuralJointMemory(
   retrievalArtifact:NarrativeNeuralJointMemoryArtifact
 ):Readonly<{encoder:NarrativeNeuralSequenceEngine;retrieval:NarrativeNeuralJointMemoryRetriever}>{
   const encoder=NarrativeNeuralSequenceEngine.fromArtifact(encoderArtifact);
-  invariant(encoder.classificationHeadsCompatible===false,
-    "El codificador de memoria debe declarar sus cabezas de clasificación invalidadas.");
+  const encoderStrategy=retrievalArtifact.training.encoderStrategy;
+  invariant(encoderStrategy==="baseline"?encoder.classificationHeadsCompatible===true:
+    encoderStrategy==="adapted"||encoderStrategy===undefined?encoder.classificationHeadsCompatible===false:false,
+    "La compatibilidad de las ocho cabezas debe coincidir con la estrategia de codificador seleccionada.");
   invariant(retrievalArtifact.encoderModelVersion===encoder.encoderModelVersion,
     "El recuperador y el codificador pertenecen a versiones neuronales distintas.");
   invariant(retrievalArtifact.weights.length===encoderArtifact.hiddenSize,
@@ -610,7 +615,7 @@ export function trainNarrativeNeuralJointMemory(
     weights:Object.freeze([...finalRetrievalHead.weights]),bias:finalRetrievalHead.bias,
     noAnswerThreshold:finalNoAnswerThreshold,pairRepresentation:"evidence-mean-plus-query-final-v1",
     pairTokenWindow:encoderConfig.bpttTokens??256,training:Object.freeze({labelQuality,
-      queries:training.length,supervision:"train-only"})
+      queries:training.length,supervision:"train-only",encoderStrategy:selectedRankingCandidate.source})
   });
   const retrieval=new NarrativeNeuralJointMemoryRetriever(retrievalArtifact);
   const testRows=test.flatMap(record=>record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>{

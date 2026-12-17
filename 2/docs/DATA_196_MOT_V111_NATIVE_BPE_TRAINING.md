@@ -83,3 +83,14 @@ Los contadores deben reconciliar: preparados = admitidos únicos + duplicados in
 No se incluyen texto, títulos, IDs de artículo ni URLs en este diagnóstico. El stage se identifica como `train-only-admission`; la fuente opcional se omite sin alterar los gates de las demás fuentes.
 
 La validación del caché BPE también informa el índice del documento y los tipos de comprobación fallida (huella de tokenizer, metadatos de procedencia, texto/idioma/variante, IDs de token, reconstrucción de texto y bytes UTF-8). Nunca imprime contenido fuente. Esto permite corregir una discrepancia real sin eliminar el control de integridad que protege al optimizador.
+
+
+## Huella efectiva en ambos caminos BPE (17-12-2026)
+
+El perfil común `resolveData30NativeTrainingConfig` ya incorpora y valida cuatro grupos de configuración: dimensiones/épocas/presupuesto del modelo; vocabulario/merges/frecuencia del tokenizer; selección de documentos para tokenizer y feed BPE; semillas y política de balanceo de MLP/Transformer. La huella SHA-256 se guarda en el informe pareado y se utiliza en el identificador de checkpoints.
+
+El runner nativo `train-data30-native-wikisource-subword.mjs` resuelve el perfil antes de seleccionar datos. `tokenizerDocumentsPerLanguage` limita de forma equilibrada los documentos usados para ajustar el tokenizer. `subwordTrainingDocumentCapPerLanguage=0` significa sin recorte adicional del feed de entrenamiento BPE; un valor positivo activa el límite por idioma y vuelve a exigir cobertura de 30/97. Los recibos de fuentes externas cuentan los documentos seleccionados que efectivamente entran al feed BPE, mientras que los recibos de adquisición retienen por separado preparados/admitidos.
+
+El pipeline público que generó el recibo de IndicCorpV2 (`train-neural-character-language-model.mjs`) utiliza el mismo resolver y ahora entrega `trainingProfile` al informe `data30NativeSubwordPairedRun`. Su configuración histórica BPE quedó explícita: 8/16 dimensiones, contexto 4, 3 épocas, 48.000 muestras, 64 por documento, cuotas 1.600 por locale/idioma; vocabulario 4.096, merges 256, frecuencia mínima 2; tokenizer 192 documentos por idioma; feed BPE hasta 512 documentos por idioma; semillas MLP/Transformer 30.121.026; learning rates 0,025 y 0,015. Los IDs de checkpoints incorporan la huella del perfil para evitar reanudar pesos de otra configuración.
+
+La ejecución de 17-12-2026 resumida en `DATA30_NATIVE_BPE_INDICCORP_CI_RUN_2026-12-17.md` antecede a este cambio y llevaba `trainingProfile=null`; por ello sus métricas son una evidencia de entrenamiento real, pero no forman una pareja de comparación estricta con perfiles posteriores. La siguiente ejecución de ese pipeline debe emitir la huella antes de poder compararse de manera causal.

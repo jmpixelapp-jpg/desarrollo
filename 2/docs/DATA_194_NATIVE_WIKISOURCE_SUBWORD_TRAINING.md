@@ -189,9 +189,9 @@ Se corrigió `wikisource-native-training-intake.mjs` para normalizar la revisió
 
 Commits: `9145321f8a3744a88f9a84da0a5d953c2a983cd3` (corrección) y `9359aef7f8aa6d69233102972109909d70f68983` (regresión). La ejecución `49950124451` fallida corresponde al código anterior y no se cuenta como entrenamiento. La corrección queda pendiente de CI y de repetir la adquisición/validación con el nuevo head; solo después se podrá comprobar consumo MLP/Transformer y métricas held-out.
 
-## Ejecución nativa multifuente completada — run 49953463261 (17-12-2026)
+## Ejecución BPE multifuente en runner integrado — run 49953463261 (17-12-2026)
 
-Se descargó y revisó el artefacto publicado por [run 49953463261](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49953463261), ejecutado sobre el commit `bcafbcc58e266f96f458d150c196c5338ebd1d1e`. El job terminó en `success`; adquisición Tatoeba CC0, adquisición Wikisource fijada, conversión, entrenamiento, verificación y publicación de artefactos finalizaron correctamente.
+Se descargó y revisó el artefacto publicado por [run 49953463261](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/49953463261), ejecutado sobre el commit `bcafbcc58e266f96f458d150c196c5338ebd1d1e`. El job terminó en `success`; adquisición Tatoeba CC0, adquisición Wikisource fijada, conversión, entrenamiento, verificación y publicación finalizaron correctamente. **Clasificación precisa:** este job invocó `2/scripts/train-neural-character-language-model.mjs`; ese proceso ejecuta optimizadores BPE MLP y Transformer reales, pero también importa `../../3/dist/index.js` y utilidades de Área 3. Por eso sus pesos, consumo de muestras y métricas BPE son evidencia válida del entrenamiento BPE dentro de la ruta integrada, pero **no** prueban que el entrypoint standalone `npm run train:wikisource-native` se haya ejecutado independientemente de Área 3.
 
 **Artefacto:** `data30-tatoeba-cc0-neural-2026-12-16`, 3.888.940 bytes, SHA-256 `257e3679e7ca4a6702fb321cf6e77f00c84000ed94089d1a66ea44358540ca3a`. Contiene tokenizer BPE, pesos MLP, pesos Transformer, candidato BPE seleccionado y el informe agregado. No contiene textos fuente privados.
 
@@ -238,7 +238,7 @@ El diagnóstico del mismo run indica que MOT v1.11 fue omitido por el gate opcio
 
 ### Alcance y decisión
 
-Esta ejecución demuestra consumo real de Tatoeba, IndicCorpV2 y Wikisource por ambos optimizadores BPE y la existencia de checkpoints/artefactos. No demuestra comprensión semántica, traducción, razonamiento, calidad de generación útil ni dominio homogéneo de 30 lenguas/97 variantes. La presencia agregada de 30/30 y 97/97 no equivale a que cada fuente externa cubra todo el catálogo. `humanGold=false`, `comprehensionProven=false` y `productionEligible=false` se mantienen.
+Esta ejecución demuestra consumo real de Tatoeba, IndicCorpV2 y Wikisource por ambos optimizadores BPE en la ruta integrada y la existencia de checkpoints/artefactos. No demuestra todavía la ejecución independiente del entrenador standalone de Área 2. Tampoco demuestra comprensión semántica, traducción, razonamiento, calidad de generación útil ni dominio homogéneo de 30 lenguas/97 variantes. La presencia agregada de 30/30 y 97/97 no equivale a que cada fuente externa cubra todo el catálogo. `humanGold=false`, `comprehensionProven=false` y `productionEligible=false` se mantienen.
 
 **Pendientes técnicos prioritarios:** ampliar fuentes externas con cobertura efectiva para las lenguas que no reciben Tatoeba/IndicCorp; aumentar diversidad y profundidad de Wikisource sin degradar los gates de derechos/calidad; corregir y probar el parser/layout MOT; y mejorar arquitectura, contexto y entrenamiento iterativo usando evaluación held-out como criterio de avance, no solo pérdida de entrenamiento.
 
@@ -306,3 +306,15 @@ Para una ablación de contexto, repetir con un ID distinto, por ejemplo `balance
 El entrenador valida los límites antes de usar los parámetros, persiste el perfil efectivo y su SHA-256 en `report.json`, y el wrapper añade los primeros 12 caracteres de esa huella al directorio privado de artefactos/checkpoints. Así, repetir el mismo perfil puede reanudar sus checkpoints y una configuración distinta no reutiliza accidentalmente el mismo almacén. Una ruta manual `DATA30_NATIVE_ARTIFACT_DIRECTORY` sigue siendo responsabilidad del operador: debe ser exclusiva para ese perfil.
 
 La configuración nueva no modifica los valores por defecto ni la calidad del modelo por sí sola. La aceptación del perfil de 48.000 muestras o de contexto 8 requiere ejecución real, recibos de consumo MLP/Transformer y comparación contra el mismo holdout de 30 idiomas/97 variantes. Ningún resultado se etiqueta como comprensión o producción por el mero hecho de completar el entrenamiento.
+
+
+## Auditoría de dependencia del run BPE y estado del entrypoint standalone (17-12-2026)
+
+Se volvió a inspeccionar el workflow y el código fuente del run 49953463261 para separar evidencia de entrenamiento de evidencia de independencia arquitectónica:
+
+- El workflow .github/workflows/area2-external-corpus-intake.yml ejecuta node 2/scripts/train-neural-character-language-model.mjs.
+- Ese archivo contiene llamadas reales a trainNeuralSubwordLanguageModel y trainNeuralSubwordTransformer, con maxSamples de 48.000, configuredBpeEpochs, límites por locale/idioma de 1.600 y evaluación BPE por 30 idiomas/97 tags.
+- El mismo proceso importa módulos compilados desde 3/dist y almacenamiento narrativo de 3/scripts. En consecuencia, no es una prueba de ejecución independiente del motor nativo standalone de Área 2.
+- El entrypoint separado npm run train:wikisource-native llama a train-data30-native-wikisource-subword.mjs y esa ruta no importa 3/dist. En la consulta de este corte no se encontró un run de GitHub Actions que ejecutara directamente ese entrypoint con fuentes públicas reales.
+
+Los resultados de 48.000 muestras y las métricas de la sección anterior permanecen como evidencia del modelo BPE entrenado en el runner integrado. No se deben reutilizar como baseline de una comparación standalone hasta disponer de un informe report.json emitido por el entrypoint nativo. La nueva configuración reproducible documentada debajo habilita ese experimento sin alterar los valores predeterminados; no equivale a haberlo ejecutado.

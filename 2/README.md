@@ -360,3 +360,7 @@ El puente `run:narrative-inference` acepta directamente el checkpoint persistido
 
 
 Los nuevos checkpoints Transformer registran además un fingerprint SHA-256 del contenido del tokenizador (formato, versión, vocabulario, merges y tabla de texto). La carga rechaza un tokenizador alterado aunque conserve la misma versión y el mismo tamaño de vocabulario. Para checkpoints experimentales antiguos sin ese campo se mantiene compatibilidad de lectura con la comprobación previa de versión y tamaño; los nuevos entrenamientos ya incluyen la huella completa.
+
+
+### Identidad de obra en el entrenamiento narrativo propio
+El flujo de entrenamiento del corpus original DATA-30 conserva `documentId` como `sourceWorkId` porque cada registro del corpus original es una obra escrita independiente y completa. Ese identificador viaja al fingerprint y al checkpoint Transformer. La evaluación held-out solo puede declarar procedencia completa si todos los documentos train tienen identidad canónica; las fuentes externas que no aporten identidad de obra verificable mantienen el checkpoint fuera de la evaluación narrative source-work-held-out.

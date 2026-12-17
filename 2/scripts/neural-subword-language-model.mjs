@@ -1242,19 +1242,20 @@ export function evaluateNeuralSubwordTransformer(tokenizer, model, documents, op
   assert(model?.format === "data30-neural-subword-transformer" && model.tokenizerVersion === tokenizer.version,
     "Transformer o versión de tokenizador incompatible.");
   const samples = samplesForDocuments(tokenizer, model, documents, options);
-  let loss = 0, correct = 0, targetUtf8Bytes = 0;
+  let loss = 0, correct = 0, unknownTargets = 0, targetUtf8Bytes = 0;
   for (const sample of samples) {
     const probabilities = transformerForward(model, sample.context).probabilities;
     let best = 0;
     for (let i = 1; i < probabilities.length; i += 1) if (probabilities[i] > probabilities[best]) best = i;
     if (best === sample.target) correct += 1;
+    if (sample.target === 1) unknownTargets += 1;
     loss -= Math.log(Math.max(1e-12, probabilities[sample.target]));
     targetUtf8Bytes += sample.targetUtf8Bytes ?? 0;
   }
   const crossEntropy = samples.length ? loss / samples.length : 0;
   return {
     samples: samples.length, crossEntropy, perplexity: Math.exp(Math.min(20, crossEntropy)),
-    nextTokenAccuracy: samples.length ? correct / samples.length : 0, unknownTargets: 0,
+    nextTokenAccuracy: samples.length ? correct / samples.length : 0, unknownTargets,
     targetUtf8Bytes,
     bitsPerByte: targetUtf8Bytes > 0 ? loss / Math.LN2 / targetUtf8Bytes : null
   };

@@ -17,7 +17,7 @@ import { resolveWikisourcePrivateOutputRoot } from "./prepare-wikisource-trainin
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "../..");
 const requireWikisource = process.argv.includes("--require-wikisource");
-const enableMotV111 = process.argv.includes("--with-mot-v111");
+const enableMotV111 = process.argv.includes("--with-mot-v111") || process.env.DATA30_ENABLE_MOT_V111_TRAINING === "1";
 if (enableMotV111) process.env.DATA30_ENABLE_MOT_V111_TRAINING = "1";
 const privateRoot = resolveWikisourcePrivateOutputRoot(
   process.env.DATA30_WIKISOURCE_PRIVATE_ROOT || join(homedir(), ".data30-wikisource-native"), ROOT
@@ -156,7 +156,8 @@ if (process.env.DATA30_TATOEBA_PREPARED) {
   }
 }
 const artifactKey = "native-multisource-" + (manifest?.datasetVersion ?? "no-wikisource") +
-  (tatoebaFeed ? "-tatoeba-" + tatoebaFeed.datasetVersion : "-no-tatoeba");
+  (tatoebaFeed ? "-tatoeba-" + tatoebaFeed.datasetVersion : "-no-tatoeba") +
+  (enableMotV111 ? "-mot-v111" : "");
 const artifactDirectory = resolve(process.env.DATA30_NATIVE_ARTIFACT_DIRECTORY ||
   join(privateRoot, "neural-artifacts", artifactKey));
 await mkdir(artifactDirectory, { recursive: true, mode: 0o700 });

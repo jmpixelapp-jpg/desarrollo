@@ -441,7 +441,8 @@ const memoryTrainingConfig=Object.freeze({
   minimumAnswerableRecall:0.5,
   candidatePolicy:"positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant",
   trainingSplitOnly:true,
-  calibrationUsedOnlyForThreshold:true,
+  calibrationUsedOnlyForThreshold:false,
+  calibrationUsedForCandidateAndThresholdSelection:true,
   testUsedForSelection:false,
   testUsedForGradientUpdates:false
 });
@@ -617,7 +618,8 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
     candidateSelectionPerformed:memoryTrainingCandidates.length===memorySelectedPositiveClassWeightCandidates.length,
     selectionSplit:"calibration",
     selectionObjective:"maximum-calibration-balanced-accuracy-subject-to-minimum-answerable-recall-v1",
-    calibrationUsedOnlyForThreshold:true,
+    calibrationUsedOnlyForThreshold:false,
+    calibrationUsedForCandidateAndThresholdSelection:true,
     testUsedForSelection:false
   }),
   trainingConfig:selectedMemoryTrainingConfig,
@@ -673,7 +675,8 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
     candidateSelectionPerformed:false,
     selectionSplit:"not-applicable-no-trained-candidate",
     selectionObjective:"maximum-calibration-balanced-accuracy-subject-to-minimum-answerable-recall-v1",
-    calibrationUsedOnlyForThreshold:true,
+    calibrationUsedOnlyForThreshold:false,
+    calibrationUsedForCandidateAndThresholdSelection:false,
     testUsedForSelection:false
   }),
   trainingConfig:selectedMemoryTrainingConfig,

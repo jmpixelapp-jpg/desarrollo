@@ -201,8 +201,11 @@ export function trainMultilingualSubwordTokenizer(documents, options = {}) {
     }
   }
   const selectedCharacterSet = new Set();
+  const selectedCounts = new Map();
   for (const group of allocationOrder) {
-    for (const character of scriptGroups.get(group).slice(0, quotas[group])) selectedCharacterSet.add(character);
+    const count = Math.min(quotas[group], scriptGroups.get(group).length);
+    selectedCounts.set(group, count);
+    for (const character of scriptGroups.get(group).slice(0, count)) selectedCharacterSet.add(character);
   }
   // Refill unused quota from groups with remaining characters in a stable,
   // round-robin pass; active low-resource scripts keep their initial reserve.
@@ -210,10 +213,11 @@ export function trainMultilingualSubwordTokenizer(documents, options = {}) {
     let progressed = false;
     for (const group of allocationOrder) {
       const candidates = scriptGroups.get(group);
-      const selectedInGroup = [...selectedCharacterSet].filter(character => scriptGroup(character) === group).length;
+      const selectedInGroup = selectedCounts.get(group) ?? 0;
       const next = candidates[selectedInGroup];
-      if (next && !selectedCharacterSet.has(next)) {
+      if (next) {
         selectedCharacterSet.add(next);
+        selectedCounts.set(group, selectedInGroup + 1);
         progressed = true;
         if (selectedCharacterSet.size >= charBudget) break;
       }

@@ -358,7 +358,7 @@ test("memory abstention threshold maximizes balanced query-level recall before p
     {probability:0.25,answer:true},
     {probability:0.75,answer:false},
     {probability:0.60,answer:false},
-    {probability:0.20,answer:false},
+    {probability:0.55,answer:false},
     {probability:0.10,answer:false}
   ];
   // Threshold 0.80 yields 50% answerable recall and 100% no-answer recall.

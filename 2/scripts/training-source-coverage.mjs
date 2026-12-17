@@ -98,6 +98,13 @@ export function createMotTrainOnlyAdmissionError({
         .some(language => !targetLanguages.includes(language)))) {
     throw new TypeError("MOT admission diagnostic contains an unapproved language tag.");
   }
+  const preparedTotal = Object.values(preparedByLanguage).reduce((sum, count) => sum + count, 0);
+  const admittedTotal = Object.values(perLanguage).reduce((sum, count) => sum + count, 0);
+  if (preparedTotal !== preparedDocuments || admittedTotal !== admittedUniqueDocuments ||
+      duplicateTextsWithinSource + duplicateTextsAgainstExistingTrain !== duplicateTrainingTextsRejected ||
+      admittedUniqueDocuments + duplicateTrainingTextsRejected + calibrationOrTestOverlapRejected !== preparedDocuments) {
+    throw new TypeError("MOT admission diagnostic totals do not reconcile.");
+  }
   const underfilledLanguages = Object.entries(perLanguage)
     .filter(([, count]) => count < minimumDocumentsPerLanguage)
     .map(([language]) => language);

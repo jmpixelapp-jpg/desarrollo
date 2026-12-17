@@ -260,13 +260,13 @@ export function compareData30NeuralRuns(baseline,candidate) {
       a.trainingProfile.profileFingerprint !== b.trainingProfile.profileFingerprint) {
     fail("native training profiles differ; sample budgets, epochs, rates or architecture settings are not paired.");
   }
+  if (Boolean(a.mlp) !== Boolean(b.mlp)) {
+    fail("MLP held-out metrics must be present in both reports or neither.");
+  }
   if (a.model.architecture !== b.model.architecture) fail("Transformer architectures differ.");
   if (a.mlp && a.mlpArchitecture !== b.mlpArchitecture) fail("MLP architectures differ.");
   if (a.languages.some((key,index)=>key!==b.languages[index])) fail("language evaluation keys differ.");
   if (a.variants.some((key,index)=>key!==b.variants[index])) fail("exact variant evaluation keys differ.");
-  if (Boolean(a.mlp) !== Boolean(b.mlp)) {
-    fail("MLP held-out metrics must be present in both reports or neither.");
-  }
   const delta = (before,after) => Number((after-before).toFixed(8));
   const mean = values => Number((values.reduce((sum,value)=>sum+value,0)/values.length).toFixed(8));
   const improved = values => values.filter(value=>value<0).length;

@@ -25,7 +25,7 @@ test("native DATA-30 trainer uses MOT as the only external fallback in both BPE 
       tatoebaPreparedPath: null,
       wikisourcePreparedPath: null,
       wikisourceManifestPath: null,
-      indicCorpFetchImpl: async () => { throw new Error("network disabled by deterministic CI fixture"); },
+      indicCorpFetchImpl: async () => { throw Object.assign(new Error("network disabled by deterministic CI fixture"), { code: "ECONNRESET" }); },
       prepareMot: async () => {
         const privateRoot = process.env.DATA30_MOT_PRIVATE_ROOT;
         await mkdir(privateRoot, { recursive: true, mode: 0o700 });

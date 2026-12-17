@@ -637,9 +637,11 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     row => row.variant, { maxSamplesPerGroup: 64, perDocumentLimit: 8,
       encodedDocuments: encodedOwnedTest });
   const transformerByLanguage = evaluateNeuralSubwordTransformerGroups(tokenizer, transformer, ownedTest,
-    row => row.language, { maxSamplesPerGroup: 128, perDocumentLimit: 8 });
+    row => row.language, { maxSamplesPerGroup: 128, perDocumentLimit: 8,
+      encodedDocuments: encodedOwnedTest });
   const transformerByVariant = evaluateNeuralSubwordTransformerGroups(tokenizer, transformer, ownedTest,
-    row => row.variant, { maxSamplesPerGroup: 64, perDocumentLimit: 8 });
+    row => row.variant, { maxSamplesPerGroup: 64, perDocumentLimit: 8,
+      encodedDocuments: encodedOwnedTest });
   for (const [name, byLanguage, byVariant] of [
     ["MLP", mlpByLanguage, mlpByVariant],
     ["Transformer", transformerByLanguage, transformerByVariant]

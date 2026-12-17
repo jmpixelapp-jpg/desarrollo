@@ -643,3 +643,8 @@ La tanda BPE multifuente incorpora una validación de Unicode escalar antes de a
 ### DATA-199 — integridad Unicode en todos los optimizadores (17-12-2026)
 
 Se amplió la cuarentena de UTF-16 mal formado desde el camino BPE a todos los optimizadores del motor DATA-30. La lista `neuralTrainingDocuments` es ahora el feed efectivo del LM autoregresivo, BPE-MLP y BPE-Transformer; también gobierna cobertura de fuentes, selección de prefijos de generación y ablación IndicCorpV2. El informe separa documentos examinados antes del filtro y documentos realmente entregados al entrenamiento. Corpus originales sin modificar; la cobertura de 30 idiomas/97 variantes continúa siendo una condición obligatoria. Pendiente CI y recibo de entrenamiento completo: no contabilizar aún mejora de calidad ni checkpoint nuevo.
+
+
+### DATA-200 — cuarentena Unicode en particiones de evaluación (17-12-2026)
+
+La integridad Unicode se aplica ahora no solo al feed de los tres optimizadores, sino también a calibración, test reservado y test reservado de suplementos. El informe distingue examinados/aceptados/excluidos por partición. Se preserva la conciliación del inventario original usando el volumen examinado antes de cuarentena, y se mantienen las puertas de cobertura 30/97. Pendiente CI y entrenamiento completo para validar el cambio; no se declara aún una mejora de métricas.

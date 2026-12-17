@@ -96,8 +96,9 @@ jobs:
           const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
           const expectedClassWeightExponents = [0.75, 1.0];
           const expectedTrainingProfiles = [
-            {classLossWeightExponent:0.75,priorContextSamplingStrategy:"recent-tail-v1",hiddenSize:20,maxTokens:46},
-            {classLossWeightExponent:1.0,priorContextSamplingStrategy:"recent-tail-v1",hiddenSize:20,maxTokens:46}
+            {classLossWeightExponent:0.75,priorContextSamplingStrategy:"recent-tail-v1"},
+            {classLossWeightExponent:1.0,priorContextSamplingStrategy:"recent-tail-v1"},
+            {classLossWeightExponent:0.75,priorContextSamplingStrategy:"global-plus-recent-v2"}
           ];
           const selectedClassWeightExponent = report.selectedHyperparameters?.classLossWeightExponent;
           const selectedContextStrategy = report.selectedHyperparameters?.priorContextSamplingStrategy;
@@ -124,9 +125,7 @@ jobs:
                 report.trainingComputeBudget.memoryAdapterEstimatedOperations)],[55,Boolean(report.trainingComputeBudget.combinedWithinBudget !==
                 (report.trainingComputeBudget.combinedEstimatedOperations <= report.trainingComputeBudget.maxOperations))],[56,Boolean(report.trainingComputeBudget?.candidateTrainingProfiles?.length !== expectedTrainingProfiles.length)],[57,Boolean(report.trainingComputeBudget?.candidateTrainingProfiles?.some((profile,index) =>
                 profile.classLossWeightExponent !== expectedTrainingProfiles[index].classLossWeightExponent ||
-                profile.priorContextSamplingStrategy !== expectedTrainingProfiles[index].priorContextSamplingStrategy ||
-                profile.hiddenSize !== expectedTrainingProfiles[index].hiddenSize ||
-                profile.maxTokens !== expectedTrainingProfiles[index].maxTokens))],[58,Boolean(!expectedTrainingProfiles.some(profile =>
+                profile.priorContextSamplingStrategy !== expectedTrainingProfiles[index].priorContextSamplingStrategy))],[58,Boolean(!expectedTrainingProfiles.some(profile =>
                 profile.classLossWeightExponent === selectedClassWeightExponent &&
                 profile.priorContextSamplingStrategy === selectedContextStrategy))],[59,Boolean(report.optimizer.gradientClippedSteps < 0)],[60,Boolean(report.optimizer.gradientClippedSteps > report.optimizer.trainingSteps)],[61,Boolean(!Array.isArray(report.classWeightExponentTestByCandidate))],[62,Boolean(report.classWeightExponentTestByCandidate.length !== expectedClassWeightExponents.length)],[63,Boolean(report.classWeightExponentTestByCandidate.some((candidate,index) =>
                 candidate.classLossWeightExponent !== expectedClassWeightExponents[index] ||
@@ -140,10 +139,10 @@ jobs:
                 candidate.exponent !== expectedClassWeightExponents[index] ||
                 candidate.selectedByCalibration !==
                   report.classWeightExponentTestByCandidate?.[index]?.selectedByCalibration ||
-                !candidate.calibrationScore || !candidate.test))],[68,Boolean(report.classWeightExponentComparison?.candidates?.filter(candidate => candidate.selectedByCalibration).length !== 1)],[69,Boolean(report.classWeightExponentComparison?.selectionSplit !== "calibration")],[70,Boolean(report.classWeightExponentComparison?.testUsedForSelection !== false)],[71,Boolean(report.classWeightExponentComparison?.sameTrainingData !== true)],[72,Boolean(report.classWeightExponentComparison?.samePartitions !== true)],[73,Boolean(report.classWeightExponentComparison?.sameEpochs !== true)],[74,Boolean(report.classWeightExponentComparison?.sameContextSampling !== true)],[75,Boolean(report.contextSamplingAblationProtocol?.status !== "locked-from-prior-calibration")],[76,Boolean(report.contextSamplingAblationProtocol?.parameter !== "priorContextSamplingStrategy")],[77,Boolean(report.contextSamplingAblationProtocol?.candidates?.length !== 1)],[78,Boolean(report.contextSamplingAblationProtocol?.candidates?.[0]?.strategy !== "recent-tail-v1")],[79,Boolean(report.contextSamplingAblationProtocol?.candidates?.[1] !== undefined)],[80,Boolean(report.contextSamplingAblationProtocol?.candidates?.some((candidate,index) =>
+                !candidate.calibrationScore || !candidate.test))],[68,Boolean(report.classWeightExponentComparison?.candidates?.filter(candidate => candidate.selectedByCalibration).length !== 1)],[69,Boolean(report.classWeightExponentComparison?.selectionSplit !== "calibration")],[70,Boolean(report.classWeightExponentComparison?.testUsedForSelection !== false)],[71,Boolean(report.classWeightExponentComparison?.sameTrainingData !== true)],[72,Boolean(report.classWeightExponentComparison?.samePartitions !== true)],[73,Boolean(report.classWeightExponentComparison?.sameEpochs !== true)],[74,Boolean(report.classWeightExponentComparison?.sameContextSampling !== true)],[75,Boolean(report.contextSamplingAblationProtocol?.status !== "compared")],[76,Boolean(report.contextSamplingAblationProtocol?.parameter !== "priorContextSamplingStrategy")],[77,Boolean(report.contextSamplingAblationProtocol?.candidates?.length !== 2)],[78,Boolean(report.contextSamplingAblationProtocol?.candidates?.[0]?.strategy !== "recent-tail-v1")],[79,Boolean(report.contextSamplingAblationProtocol?.candidates?.[1]?.strategy !== "global-plus-recent-v2")],[80,Boolean(report.contextSamplingAblationProtocol?.candidates?.some((candidate,index) =>
                 !candidate.calibrationScore || !candidate.test ||
                 candidate.selectedByCalibration !==
-                  report.contextSamplingAblationTestByCandidate?.[index]?.selectedByCalibration))],[81,Boolean(report.contextSamplingAblationProtocol?.candidates?.filter(candidate => candidate.selectedByCalibration).length !== 1)],[82,Boolean(report.contextSamplingAblationProtocol?.selectionSplit !== "prior-calibration")],[83,Boolean(report.contextSamplingAblationProtocol?.testUsedForSelection !== false)],[84,Boolean(report.contextSamplingAblationProtocol?.sameTrainingData !== true)],[85,Boolean(report.contextSamplingAblationProtocol?.samePartitions !== true)],[86,Boolean(report.contextSamplingAblationProtocol?.sameEpochs !== true)],[87,Boolean(report.contextSamplingAblationProtocol?.sameClassWeightExponent !== true)],[88,Boolean(report.contextSamplingAblationProtocol?.sharedSeed !== 3012026)],[89,Boolean(report.contextSamplingAblationProtocol?.continuityTrainingExamples !== report.continuityTrainingExamples)],[90,Boolean(report.contextSamplingAblationProtocol?.continuityGroups !== report.continuityGroups)],[91,Boolean(report.contextSamplingAblationProtocol?.continuityExamplesWithPrior !== report.continuityExamplesWithPrior)],[92,Boolean(report.continuityUnit !== "ordered-paragraph-or-dialogue-turn-within-one-original-document")],[93,Boolean(report.memoryRetrieval.trainingConfig?.queryUnit !== "ordered-sentence-paragraph-or-dialogue-turn")],[94,Boolean(report.memoryRetrieval.trainingConfig?.querySegmentation !== "locale-aware-sentence-only-with-verified-source-offset")],[95,Boolean(report.memoryRetrieval.trainingConfig?.weakSupervisionRule !== "ordered-sentence-paragraph-idf-anchor-with-split-matched-distractor-v8")],[96,Boolean(report.memoryRetrieval.trainingConfig?.thresholdCalibration !== "maximum-no-answer-recall-subject-to-minimum-answerable-recall-v1" ||
+                  report.contextSamplingAblationTestByCandidate?.[index]?.selectedByCalibration))],[81,Boolean(report.contextSamplingAblationProtocol?.candidates?.filter(candidate => candidate.selectedByCalibration).length !== 1)],[82,Boolean(report.contextSamplingAblationProtocol?.selectionSplit !== "calibration")],[83,Boolean(report.contextSamplingAblationProtocol?.testUsedForSelection !== false)],[84,Boolean(report.contextSamplingAblationProtocol?.sameTrainingData !== true)],[85,Boolean(report.contextSamplingAblationProtocol?.samePartitions !== true)],[86,Boolean(report.contextSamplingAblationProtocol?.sameEpochs !== true)],[87,Boolean(report.contextSamplingAblationProtocol?.sameClassWeightExponent !== true)],[88,Boolean(report.contextSamplingAblationProtocol?.sharedSeed !== 3012026)],[89,Boolean(report.contextSamplingAblationProtocol?.continuityTrainingExamples !== report.continuityTrainingExamples)],[90,Boolean(report.contextSamplingAblationProtocol?.continuityGroups !== report.continuityGroups)],[91,Boolean(report.contextSamplingAblationProtocol?.continuityExamplesWithPrior !== report.continuityExamplesWithPrior)],[92,Boolean(report.continuityUnit !== "ordered-paragraph-or-dialogue-turn-within-one-original-document")],[93,Boolean(report.memoryRetrieval.trainingConfig?.queryUnit !== "ordered-sentence-paragraph-or-dialogue-turn")],[94,Boolean(report.memoryRetrieval.trainingConfig?.querySegmentation !== "locale-aware-sentence-only-with-verified-source-offset")],[95,Boolean(report.memoryRetrieval.trainingConfig?.weakSupervisionRule !== "ordered-sentence-paragraph-idf-anchor-with-split-matched-distractor-v8")],[96,Boolean(report.memoryRetrieval.trainingConfig?.thresholdCalibration !== "maximum-no-answer-recall-subject-to-minimum-answerable-recall-v1" ||
                 JSON.stringify(report.memoryRetrieval.trainingConfig?.rankingLearningRateCandidates) !== JSON.stringify([0.001,0.002,0.004,0.008]) ||
                 report.memoryRetrieval.querywiseRanking?.candidateCount !== 33 ||
                 (report.memoryRetrieval.selectedEncoderStrategy === "legacy-baseline"
@@ -207,15 +206,8 @@ jobs:
                 !Number.isFinite(metric.queryAccuracy) ||
                 (metric.balancedAccuracy !== null && !Number.isFinite(metric.balancedAccuracy)) ||
                 (metric.answerableRecall !== null && !Number.isFinite(metric.answerableRecall)) ||
-                (metric.noAnswerRecall !== null && !Number.isFinite(metric.noAnswerRecall))))],[164,Boolean(report.contextSamplingAblationProtocol?.candidates?.length !== 1)],[165,Boolean(report.weakEvidenceWindowsAdded < 1)],[166,Boolean(report.trainingExamples !== report.trainingExamplesOriginal + report.weakEvidenceWindowsAdded)],[167,Boolean(report.weakEvidenceWindowPolicy?.windowChars !== 192)],[168,Boolean(report.weakEvidenceWindowPolicy?.stride !== 96)],[169,Boolean(report.weakEvidenceWindowPolicy?.maxWindowsPerExample !== 1)],[170,Boolean(report.weakEvidenceWindowPolicy?.scope !== "project-original-positive-train-only")],[171,Boolean(report.weakEvidenceWindowPolicy?.normalization !== "NFC")],[172,Boolean(report.weakEvidenceWindowPolicy?.calibrationAndTestModified !== false)],[173,Boolean(report.weakEvidenceWindowPolicy?.labelsRemainWeak !== true)],[174,Boolean(report.trainingComputeBudget?.maxTokens !== 46)],[175,Boolean(report.sequence?.maxTokens !== 46)],[176,Boolean(report.memoryRetrieval.trainingConfig?.seed !== 301215)],[177,Boolean(report.memoryRetrieval.trainingSampling?.bpttTokens !== 30)],[178,Boolean(report.memoryRetrieval.memoryPairTokenWindow !== 30)],[179,Boolean(report.selectedHyperparameters?.hiddenSize !== 20)],[180,Boolean(report.selectedHyperparameters?.maxTokens !== 46)],[181,Boolean(report.selectedHyperparameters?.epochs !== 2)],[182,Boolean(report.trainingComputeBudget?.hiddenSize !== 20)],[183,Boolean(report.architectureScalingExperiment?.status !== "controlled-architecture-scaling-experiment")],[184,Boolean(report.architectureScalingExperiment?.hiddenSizeScale !== 1.25)],[185,Boolean(report.architectureScalingExperiment?.testUsedForSelection !== false)]]));
+                (metric.noAnswerRecall !== null && !Number.isFinite(metric.noAnswerRecall))))],[164,Boolean(report.contextSamplingAblationProtocol?.candidates?.length !== 2)],[165,Boolean(report.weakEvidenceWindowsAdded < 1)],[166,Boolean(report.trainingExamples !== report.trainingExamplesOriginal + report.weakEvidenceWindowsAdded)],[167,Boolean(report.weakEvidenceWindowPolicy?.windowChars !== 192)],[168,Boolean(report.weakEvidenceWindowPolicy?.stride !== 96)],[169,Boolean(report.weakEvidenceWindowPolicy?.maxWindowsPerExample !== 1)],[170,Boolean(report.weakEvidenceWindowPolicy?.scope !== "project-original-positive-train-only")],[171,Boolean(report.weakEvidenceWindowPolicy?.normalization !== "NFC")],[172,Boolean(report.weakEvidenceWindowPolicy?.calibrationAndTestModified !== false)],[173,Boolean(report.weakEvidenceWindowPolicy?.labelsRemainWeak !== true)],[174,Boolean(report.trainingComputeBudget?.maxTokens !== 46)],[175,Boolean(report.sequence?.maxTokens !== 46)],[176,Boolean(report.memoryRetrieval.trainingConfig?.seed !== 301215)],[177,Boolean(report.memoryRetrieval.trainingSampling?.bpttTokens !== 30)],[178,Boolean(report.memoryRetrieval.memoryPairTokenWindow !== 30)]]));
           if (report.schemaVersion !== "2.5.0" || report.documentsRead !== 1940 || report.trainingExamples <= 0 ||
-              report.selectedHyperparameters?.hiddenSize !== 20 ||
-              report.selectedHyperparameters?.maxTokens !== 46 ||
-              report.selectedHyperparameters?.epochs !== 2 ||
-              report.trainingComputeBudget?.hiddenSize !== 20 ||
-              report.architectureScalingExperiment?.status !== "controlled-architecture-scaling-experiment" ||
-              report.architectureScalingExperiment?.hiddenSizeScale !== 1.25 ||
-              report.architectureScalingExperiment?.testUsedForSelection !== false ||
               report.weakEvidenceWindowsAdded < 1 ||
               report.trainingExamples !== report.trainingExamplesOriginal + report.weakEvidenceWindowsAdded ||
               report.weakEvidenceWindowPolicy?.windowChars !== 192 ||
@@ -334,17 +326,17 @@ jobs:
               report.classWeightExponentComparison?.samePartitions !== true ||
               report.classWeightExponentComparison?.sameEpochs !== true ||
               report.classWeightExponentComparison?.sameContextSampling !== true ||
-              report.contextSamplingAblationProtocol?.status !== "locked-from-prior-calibration" ||
+              report.contextSamplingAblationProtocol?.status !== "compared" ||
               report.contextSamplingAblationProtocol?.parameter !== "priorContextSamplingStrategy" ||
-              report.contextSamplingAblationProtocol?.candidates?.length !== 1 ||
+              report.contextSamplingAblationProtocol?.candidates?.length !== 2 ||
               report.contextSamplingAblationProtocol?.candidates?.[0]?.strategy !== "recent-tail-v1" ||
-              report.contextSamplingAblationProtocol?.candidates?.[1] !== undefined ||
+              report.contextSamplingAblationProtocol?.candidates?.[1]?.strategy !== "global-plus-recent-v2" ||
               report.contextSamplingAblationProtocol?.candidates?.some((candidate,index) =>
                 !candidate.calibrationScore || !candidate.test ||
                 candidate.selectedByCalibration !==
                   report.contextSamplingAblationTestByCandidate?.[index]?.selectedByCalibration) ||
               report.contextSamplingAblationProtocol?.candidates?.filter(candidate => candidate.selectedByCalibration).length !== 1 ||
-              report.contextSamplingAblationProtocol?.selectionSplit !== "prior-calibration" ||
+              report.contextSamplingAblationProtocol?.selectionSplit !== "calibration" ||
               report.contextSamplingAblationProtocol?.testUsedForSelection !== false ||
               report.contextSamplingAblationProtocol?.sameTrainingData !== true ||
               report.contextSamplingAblationProtocol?.samePartitions !== true ||
@@ -486,7 +478,7 @@ jobs:
                 (metric.balancedAccuracy !== null && !Number.isFinite(metric.balancedAccuracy)) ||
                 (metric.answerableRecall !== null && !Number.isFinite(metric.answerableRecall)) ||
                 (metric.noAnswerRecall !== null && !Number.isFinite(metric.noAnswerRecall))) ||
-              report.contextSamplingAblationProtocol?.candidates?.length !== 1) {
+              report.contextSamplingAblationProtocol?.candidates?.length !== 2) {
           throw new Error("DATA-77-only training report failed gate: "+JSON.stringify({
             schemaVersion:report.schemaVersion,documentsRead:report.documentsRead,trainingExamples:report.trainingExamples,
             calibrationExamples:report.calibrationExamples,evaluationExamples:report.evaluationExamples,

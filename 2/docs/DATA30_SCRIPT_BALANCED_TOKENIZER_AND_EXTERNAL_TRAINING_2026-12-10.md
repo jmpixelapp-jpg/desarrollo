@@ -148,3 +148,8 @@ El entrenamiento nativo ahora emite `tokenizerEncodingCoverage` a partir de los 
 - los mismos contadores agrupados por idioma base y por tag exacto de variante.
 
 La medición reutiliza el cache codificado y valida su huella, metadatos, longitudes UTF-8 y reconstrucción exacta antes de calcular. No publica texto fuente ni IDs de documentos. Esto permite comparar la política de tokenización entre ejecuciones y detectar si una mejora media oculta regresiones en idiomas o variantes concretos. Los contadores son diagnóstico de representación, no una métrica de comprensión o calidad lingüística.
+
+
+### Separación entre entrenamiento y texto retenido
+
+El informe distingue ahora `tokenizerEncodingCoverage` (documentos que el optimizador realmente consume) de `tokenizerHeldOutEncodingCoverage` (partición propia reservada para evaluación). Ambas incluyen totales y desglose por idioma/tag. Esta segunda medición permite detectar caracteres no observados en el vocabulario de entrenamiento sin contaminar el entrenamiento ni reutilizar los documentos de evaluación para ajustar el tokenizador. Un fallback alto indica una limitación de cobertura de representación; por sí solo no prueba ni refuta comprensión.

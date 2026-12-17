@@ -404,6 +404,10 @@ test("external sources remain train-only and held-out evaluation uses owned data
   assert.match(runner, /testByVariant: transformerByVariant/u);
   assert.match(runner, /mlpByLanguage, mlpByVariant/u);
   assert.match(runner, /transformerByLanguage, transformerByVariant/u);
+  assert.match(runner, /subwordMlp: \{/u);
+  assert.match(runner, /subwordTransformer: \{/u);
+  assert.match(runner, /testByLanguage: mlpByLanguage/u);
+  assert.match(runner, /testByVariant: mlpByVariant/u);
 });
 
 test("Wikisource entrypoint invokes only the native DATA-30 subword trainer", () => {

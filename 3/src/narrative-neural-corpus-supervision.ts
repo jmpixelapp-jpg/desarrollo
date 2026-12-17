@@ -38,7 +38,7 @@ function hasTwoSidedNarrativeEvidence(text: string, task: "causal" | "coherence"
   if (!match || match.index === undefined) return false;
   const before = text.slice(0, match.index).trim();
   const after = text.slice(match.index + match[0].length).trim();
-  const hasClause = (value: string): boolean => Array.from(value.matchAll(/[\\p{L}\\p{N}]{2,}/gu)).length >= 1;
+  const hasClause = (value: string): boolean => Array.from(value.matchAll(/[\p{L}\p{N}]{2,}/gu)).length >= 1;
   if (hasClause(before) && hasClause(after)) return true;
 
   // Initial causal connectives can introduce the first clause. Accept them
@@ -46,7 +46,7 @@ function hasTwoSidedNarrativeEvidence(text: string, task: "causal" | "coherence"
   // clause in the same span (e.g. "because X, Y" / "vì X nên Y").
   if (task === "causal" && !hasClause(before) && hasClause(after)) {
     const punctuation = /[,;:，；：]/u.exec(after);
-    const paired = /(?<![\\p{L}\\p{N}])(?:so|therefore|thus|hence|por eso|por lo tanto|por isso|então|nên|所以|因此|だから|그结果|그 결과|इसलिए|لذلك|தனால்|அதனால்|จึง|তাই|તેથી)(?![\\p{L}\\p{N}])/iu.exec(after);
+    const paired = /(?<![\p{L}\p{N}])(?:so|therefore|thus|hence|por eso|por lo tanto|por isso|então|nên|所以|因此|だから|그结果|그 결과|इसलिए|لذلك|தனால்|அதனால்|จึง|তাই|તેથી)(?![\p{L}\p{N}])/iu.exec(after);
     const boundary = punctuation && paired
       ? Math.min(punctuation.index, paired.index)
       : punctuation?.index ?? paired?.index;

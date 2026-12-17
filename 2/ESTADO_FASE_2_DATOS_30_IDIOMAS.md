@@ -664,3 +664,17 @@ Archivos dentro de `2/`: `scripts/train-data30-native-wikisource-subword.mjs`, `
 La suite de Área 2 en el commit anterior registró 1.727 pruebas correctas y una falla: el test del caché/tokenizador comparaba literalmente la importación antigua y rechazaba la importación ampliada que incluye `filterWellFormedUnicodeDocuments`. Se actualizó la aserción para comprobar los tres símbolos requeridos sin imponer el orden exacto. La lógica del entrenador no se debilitó ni se retiró el filtro.
 
 **Pendiente:** CI de Área 2 sobre el nuevo HEAD y recibo de entrenamiento nativo BPE. No se contabiliza aún entrenamiento externo ni mejora de métricas.
+
+
+### DATA-203 — recibo de entrenamiento externo auditado y CI de integridad (17-12-2026)
+
+Se descargó y auditó el artefacto del workflow histórico `49953463261` (commit `bcafbcc58e266f96f458d150c196c5338ebd1d1e`). Los dos modelos BPE (MLP y Transformer) consumieron 48.000 muestras cada uno: 32.961 del corpus original y 15.039 de fuentes externas. El desglose externo del recibo es IndicCorpV2 CC0 2.043, Tatoeba CC0 10.362 y Wikisource 2.634 muestras. Se entrenaron tres épocas; el tokenizador usó 3.125 documentos, y los modelos registraron 5.671 documentos y 1.600 muestras por idioma base. El candidato MLP quedó seleccionado para experimentación; el Transformer mostró regresión en las 97 etiquetas de variante. Ninguno fue declarado apto para producción.
+
+**Alcance de la evidencia:** el artefacto histórico demuestra consumo real por los optimizadores, pero precede a DATA-201; no valida la cuarentena Unicode recién incorporada. La revisión de derechos de Wikisource fue asistida por IA, no una certificación humana/legal.
+
+**CI actual en HEAD `fc65d85815671bd2722e2ebd910517371915516c`:**
+- Área 2–3: 1.728 pruebas de Área 2, 3.078 de Área 3 y 19 de integración, todas correctas.
+- Integración transversal: 2.445 pruebas de Área 1, 1.728 de Área 2, 3.078 de Área 3 y 34 de integración transversal, todas correctas.
+- Builds independientes de Áreas 2 y 3, auditoría del corpus de 30 idiomas y auditorías de intake/calidad: correctas.
+
+**Pendiente:** ejecutar el entrenador BPE nativo multifuente en un commit con DATA-201 y comprobar sus recibos Unicode y consumo por fuente. El baseline DATA-77 no sustituye esa ejecución: su informe declara cero ejemplos externos.

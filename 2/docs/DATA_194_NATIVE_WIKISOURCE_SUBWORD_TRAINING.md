@@ -383,3 +383,31 @@ El informe report.json incorpora neuralUnicodeIntegrity con examinados/aceptados
 La ejecución de integración del HEAD anterior completó la suite de Área 2 con 1.727 pruebas correctas y una fallida. La única falla fue una aserción estática que exigía la importación exacta anterior del tokenizador y no contemplaba la nueva función `filterWellFormedUnicodeDocuments`. El importador real ya incluía el filtro; el test estaba desactualizado. Se sustituyó la comparación literal por una aserción que exige que el mismo import incluya los tres símbolos necesarios, sin fijar su orden ni omitir la cuarentena Unicode.
 
 **Validación pendiente:** la corrección debe pasar nuevamente la suite completa de Área 2 en CI sobre este commit. Este ajuste de prueba no demuestra por sí solo consumo de nuevas fuentes, entrenamiento finalizado ni mejora de calidad.
+
+
+## DATA-203 — auditoría del recibo nativo y validación posterior de integridad (17-12-2026)
+
+### Evidencia histórica de consumo real de fuentes externas
+
+Se descargó y verificó el artefacto `data30-tatoeba-cc0-neural-2026-12-16` del workflow `49953463261`, commit `bcafbcc58e266f96f458d150c196c5338ebd1d1e`. El informe y los dos modelos BPE coinciden en los recibos de consumo:
+
+- MLP BPE: 48.000 muestras de entrenamiento; 32.961 de corpus original del proyecto y 15.039 de fuentes externas con licencia compatible.
+- Transformer BPE: los mismos 48.000 ejemplos y el mismo reparto por fuente.
+- Desglose externo por muestra realmente consumida: IndicCorpV2 CC0 = 2.043; Tatoeba CC0 = 10.362; Wikisource = 2.634.
+- El tokenizador se ajustó con 3.125 documentos; los modelos BPE registran 5.671 documentos y 1.600 muestras por idioma base (30 idiomas).
+- Ambos modelos completaron tres épocas y publicaron huellas de checkpoint. La pérdida del MLP descendió de 6,6368 a 5,3977; la del Transformer, de 6,6742 a 6,3520.
+
+Esta es evidencia de que esas fuentes llegaron a los optimizadores, no solo a la fase de descarga o preparación. El artefacto corresponde a un commit anterior a DATA-201 y no acredita que la nueva cuarentena Unicode ya estuviera activa en aquella ejecución.
+
+### Selección y límites de calidad
+
+El informe seleccionó el candidato MLP BPE para continuar la experimentación, pero `selectedForProduction=false`. El Transformer registró regresión en las 97 etiquetas de variante y quedó fuera de la selección robusta. La ejecución no demuestra comprensión humana ni calidad apta para producción. El informe de Wikisource también declara revisión de derechos asistida por IA, no certificación humana o jurídica.
+
+### Validación actual de DATA-201/202
+
+En el HEAD `fc65d85815671bd2722e2ebd910517371915516c` terminaron correctamente:
+- Integración Área 2–3: suite de Área 2 (1.728 pruebas), suite de Área 3 (3.078) e integración entre ambas (19).
+- Integración transversal: suite de Área 1 (2.445), comprobaciones contractuales, suite de Área 2 (1.728), suite de Área 3 (3.078) e integración transversal (34).
+- Build independiente de Área 2 y Área 3, auditoría de unión de corpus y auditorías de calidad/intake también finalizaron correctamente.
+
+**Pendiente de cierre:** ejecutar el entrenamiento BPE nativo multifuente sobre un HEAD que incluya DATA-201, verificar en el nuevo artefacto `neuralUnicodeIntegrity` y `evaluationUnicodeIntegrity`, y volver a conciliar las muestras consumidas por cada fuente. Los workflows DATA-30 smoke actuales usan DATA-77; no sustituyen esa validación multifuente.

@@ -1,0 +1,39 @@
+# DATA-201 — Alimentación supervisada de comprensión narrativa
+
+**Estado:** productor de feed, comando CLI y pruebas implementados. La validación en CI está pendiente. No se ha declarado ningún nuevo corpus narrativo humano revisado ni se afirma entrenamiento del motor a partir de este feed.
+
+## Qué produce
+
+El módulo narrative-supervision.ts transforma registros revisados en ejemplos estructurados para un consumidor neuronal:
+
+- Mantiene juntos todos los documentos/capítulos de la historia para permitir preguntas que dependen de información distante.
+- Conserva idioma base, etiqueta regional, tarea, pregunta, respuesta objetivo y fragmentos de evidencia con offsets y revisión.
+- Conserva procedencia, licencia, revisor y fecha de revisión.
+- Convierte la abstención en el objetivo explícito [INSUFFICIENT_INFORMATION].
+- Mantiene contradicciones como una clase objetivo diferente de respuesta afirmativa.
+
+## Separación estricta
+
+Solo los registros train se convierten en ejemplos. Los registros calibration y test se cuentan en el reporte, pero no aparecen en la salida JSONL. Antes de preparar el feed, el validador de dataset rechaza IDs de historia/documento repetidos y contenido documental duplicado tras normalización. Cada evidencia debe coincidir exactamente con el texto y la revisión de su documento.
+
+La revisión debe estar declarada como human-verified, con identificador y fecha. El validador comprueba estructura y trazabilidad; no certifica por sí solo que la anotación humana sea semánticamente correcta. Los borradores sintéticos o automáticos no se deben promover a gold.
+
+## Uso
+
+Desde la carpeta 2/, después de instalar dependencias:
+
+    npm run prepare:narrative-supervision-feed -- --input ruta/records.jsonl --output ruta/train.jsonl --report ruta/report.json
+
+Cada línea del archivo de entrada es un registro NarrativeSupervisionRecord completo. La salida contiene una línea por pregunta de historias train. Los archivos de salida se crean con permisos de usuario 0600 y el reporte solo contiene conteos, particiones y cobertura documental, no el texto de las historias.
+
+## Esquema de salida
+
+Cada ejemplo incluye storyId, language, variantTag, task, question, contextDocuments[], target, evidence[] y provenance. El contexto no se reduce a los fragmentos de evidencia: el consumidor recibe la historia completa y puede aprender relaciones entre capítulos.
+
+## Integración pendiente
+
+DATA-30 entrega el feed versionado y trazable dentro de 2/. El consumidor que convierta estos ejemplos en lotes y objetivos de optimización del motor neuronal pertenece a la integración downstream de COMPRENSIÓN-30. No se modifica 3/ en esta entrega. La dependencia pendiente es conectar un consumidor que acepte este esquema, registre los ejemplos realmente consumidos y compare métricas por idioma/variante sobre historias no vistas.
+
+## Estado de datos y entrenamiento
+
+No se añadieron registros revisados a 2/data/ en esta entrega porque no existe una nueva revisión humana verificable que autorice su promoción. El comando queda listo para consumir tales registros cuando se incorporen con sus licencias y evidencias. La creación del feed no equivale a entrenamiento; el entrenamiento y la mejora solo se declararán después de una ejecución reproducible y de una comparación independiente.

@@ -3,7 +3,7 @@
  * DATA-30 resilient public-source intake + native Area 2 subword training.
  * This entrypoint never invokes the legacy Area 3-linked character trainer.
  */
-import { mkdir, readFile, stat } from "node:fs/promises";
+import { chmod, mkdir, readFile, stat } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
 import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
@@ -23,7 +23,9 @@ const privateRoot = resolveWikisourcePrivateOutputRoot(
 const wikisourceOutputRoot = join(privateRoot, "prepared-corpus");
 const tatoebaPrivateRoot = join(privateRoot, "external-training");
 await mkdir(privateRoot, { recursive: true, mode: 0o700 });
+await chmod(privateRoot, 0o700);
 await mkdir(tatoebaPrivateRoot, { recursive: true, mode: 0o700 });
+await chmod(tatoebaPrivateRoot, 0o700);
 
 function boundedWarning(prefix, error) {
   const detail = String(error instanceof Error ? error.message : error ?? "unknown error")

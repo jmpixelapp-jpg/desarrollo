@@ -1,4 +1,6 @@
-import { createHash } from "node:crypto";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { trainMultilingualSubwordTokenizer } from "../scripts/multilingual-subword-tokenizer.mjs";
@@ -8,6 +10,7 @@ import {
   deserializeNeuralSubwordTransformer
 } from "../scripts/neural-subword-language-model.mjs";
 import { runData30NarrativeInference, unwrapData30TransformerCheckpoint } from "../scripts/run-data30-narrative-inference.mjs";
+import { createNeuralTrainingCheckpointStore } from "../scripts/neural-training-checkpoint-store.mjs";
 
 function fixture() {
   const baseText = "Ana llegó a la estación y dejó una carta sobre la mesa. Luis encontró la carta y cerró la puerta. María regresó al día siguiente porque necesitaba hablar con Ana.";
@@ -100,20 +103,27 @@ test("rejects non-adjudicated or non-held-out benchmark rows", () => {
     /independently adjudicated gold/u);
 });
 
-test("unwraps the exact SHA-256 checkpoint envelope written by the trainer store", () => {
-  const { model } = fixture();
-  const payload = JSON.parse(serializeNeuralSubwordTransformer(model));
-  const payloadText = JSON.stringify(payload);
-  const envelope = {
-    schemaVersion: "data30-neural-checkpoint-store/1.0.0",
-    payloadSha256: createHash("sha256").update(payloadText, "utf8").digest("hex"),
-    payload
-  };
-  const unwrapped = unwrapData30TransformerCheckpoint(JSON.stringify(envelope));
-  assert.equal(unwrapped, payloadText);
-  const restored = deserializeNeuralSubwordTransformer(unwrapped, fixture().tokenizer);
-  assert.ok(restored.embeddings instanceof Float64Array);
-  envelope.payloadSha256 = "0".repeat(64);
-  assert.throws(() => unwrapData30TransformerCheckpoint(JSON.stringify(envelope)),
-    /SHA-256 verification failed/u);
+test("loads the exact SHA-256 checkpoint envelope emitted by the real trainer store", async () => {
+  const { model, tokenizer } = fixture();
+  const directory = await mkdtemp(join(tmpdir(), "data30-checkpoint-inference-"));
+  try {
+    const store = createNeuralTrainingCheckpointStore(directory);
+    const payload = JSON.parse(serializeNeuralSubwordTransformer(model));
+    store.save("transformer", payload);
+    const checkpointPath = join(directory, "transformer.json");
+    const envelopeText = await readFile(checkpointPath, "utf8");
+    const unwrapped = unwrapData30TransformerCheckpoint(envelopeText);
+    assert.equal(unwrapped, JSON.stringify(payload));
+    const restored = deserializeNeuralSubwordTransformer(unwrapped, tokenizer);
+    assert.ok(restored.embeddings instanceof Float64Array);
+    assert.equal(restored.training.checkpointFingerprint, model.training.checkpointFingerprint);
+
+    const envelope = JSON.parse(envelopeText);
+    envelope.payloadSha256 = "0".repeat(64);
+    await writeFile(checkpointPath, JSON.stringify(envelope) + "\\n", "utf8");
+    assert.throws(() => unwrapData30TransformerCheckpoint(await readFile(checkpointPath, "utf8")),
+      /SHA-256 verification failed/u);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
 });

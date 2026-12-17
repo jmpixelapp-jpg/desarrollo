@@ -305,7 +305,9 @@ test("query-wise ranking is invariant to test-label changes and never selects fr
     first.report.querywiseRanking.selectedUnanswerableQueryWeight);
   assert.deepEqual(first.report.querywiseRanking.rankingLearningRateCandidates,[0.0005,0.001,0.002]);
   assert.equal(first.report.querywiseRanking.candidateCount,25);
-  assert.ok([0.0005,0.001,0.002].includes(first.report.querywiseRanking.selectedRankingLearningRate));
+  if(first.report.selectedEncoderStrategy==="legacy-baseline")
+    assert.equal(first.report.querywiseRanking.selectedRankingLearningRate,null);
+  else assert.ok([0.0005,0.001,0.002].includes(first.report.querywiseRanking.selectedRankingLearningRate));
   assert.equal(second.report.querywiseRanking.selectedRankingLearningRate,
     first.report.querywiseRanking.selectedRankingLearningRate);
   assert.equal(second.report.selectedEncoderStrategy,first.report.selectedEncoderStrategy,

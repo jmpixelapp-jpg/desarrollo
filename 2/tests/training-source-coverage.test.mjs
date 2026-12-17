@@ -148,9 +148,14 @@ test("MOT train-only quota failures expose per-language counts without source co
     preparedDocuments: 1800,
     admittedUniqueDocuments: 250,
     duplicateTrainingTextsRejected: 1400,
+    duplicateTextsWithinSource: 1100,
+    duplicateTextsAgainstExistingTrain: 300,
     calibrationOrTestOverlapRejected: 150,
     minimumDocumentsPerLanguage: 32,
     targetLanguages: ["bn", "el", "fa", "ko", "pt", "th", "ur", "vi", "zh"],
+    preparedDocumentsByLanguage: {
+      bn: 200, el: 200, fa: 200, ko: 200, pt: 200, th: 200, ur: 200, vi: 200, zh: 200
+    },
     admittedDocumentsByLanguage: {
       bn: 34, el: 12, fa: 40, ko: 20, pt: 31, th: 28, ur: 35, vi: 27, zh: 23
     }
@@ -159,6 +164,9 @@ test("MOT train-only quota failures expose per-language counts without source co
   assert.equal(classifyMotTrainingFailure(error), "train-only-dedup-or-volume-gate-failed");
   assert.equal(error.motFailureMetrics.underfilledLanguages.length, 6);
   assert.equal(error.motFailureMetrics.admittedDocumentsByLanguage.el, 12);
+  assert.equal(error.motFailureMetrics.preparedDocumentsByLanguage.el, 200);
+  assert.equal(error.motFailureMetrics.duplicateTextsWithinSource, 1100);
+  assert.equal(error.motFailureMetrics.duplicateTextsAgainstExistingTrain, 300);
   assert.match(error.message, /admittedDocumentsByLanguage/u);
   assert.equal(error.message.includes("documentId"), false);
   assert.equal(error.message.includes("sourceUrl"), false);
@@ -168,6 +176,7 @@ test("MOT train-only quota failures expose per-language counts without source co
     duplicateTrainingTextsRejected: 0,
     calibrationOrTestOverlapRejected: 0,
     targetLanguages: ["bn", "el", "fa", "ko", "pt", "th", "ur", "vi", "zh"],
+    preparedDocumentsByLanguage: { bn: 12, el: 0, fa: 0, ko: 0, pt: 0, th: 0, ur: 0, vi: 0, zh: 0 },
     admittedDocumentsByLanguage: { bn: 12, el: 0, fa: 0, ko: 0, pt: 0, th: 0, ur: 0, vi: 0, zh: 0, en: 1 }
   }), /unapproved language/u);
 });

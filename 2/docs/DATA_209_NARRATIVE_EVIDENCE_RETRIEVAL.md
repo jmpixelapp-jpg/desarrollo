@@ -1,0 +1,31 @@
+# DATA-209 — Recuperación de evidencia narrativa por capítulos
+
+## Objetivo
+
+Incorporar un primer recuperador reproducible que ordene oraciones candidatas de todos los documentos de una historia usando únicamente la pregunta y el texto fuente. El resultado conserva documento, revisión y offsets UTF-16 exactos para poder inspeccionar la evidencia recuperada.
+
+## Implementación
+
+- Segmentación de oraciones Unicode con `Intl.Segmenter` (Node >=22.13, conforme al runtime declarado en `2/package.json`).
+- Ranking léxico de tokens normalizados NFKC y bigramas de caracteres; determinista y sin dependencias externas.
+- Recuperación entre capítulos/documentos, con top-K y límite configurable de candidatos por documento.
+- Evaluación exclusiva de la partición solicitada (por defecto `test`) con Recall@1, Recall@3, Recall@5 y MRR.
+- Desglose por idioma, variante y evidencia explícita/inferida.
+- El ranking no consulta `expectedAnswer`, `rationale`, ni los spans gold; estos últimos solo se usan después para calcular métricas.
+- Las preguntas sin evidencia anotada no se convierten en negativos y se excluyen de las métricas de recuperación.
+
+## Alcance y límites
+
+Este módulo es un baseline léxico, no un modelo neuronal ni una prueba de comprensión semántica. Puede fallar ante paráfrasis, correferencia, morfología rica, orden libre, escritura sin espacios y referencias implícitas. No genera respuestas ni demuestra cobertura efectiva en los 30 idiomas o 97 variantes. Recall y MRR solo son evidencia válida cuando se ejecutan sobre un conjunto revisado, con historias de test no vistas y suficiente muestra por idioma/variante.
+
+## Pruebas
+
+Las pruebas sintéticas verifican determinismo, aislamiento del texto de respuesta, offsets Unicode, recuperación multicapítulo, límites de candidatos y forma de las métricas. No cuentan como corpus humano ni como resultado de evaluación real.
+
+## Uso desde TypeScript
+
+Importar `retrieveNarrativeEvidence` desde el paquete compilado y pasar el registro narrativo validado, el ID de pregunta y `{ topK: 5 }`. Para medir un dataset separado:
+
+```ts
+evaluateNarrativeEvidenceRetrieval(records, { split: "test", topK: 5 });
+```

@@ -793,6 +793,7 @@ export function trainNarrativeNeuralJointMemory(
       positiveClassWeight:trained.report.positiveClassWeight,lossMetric:trained.report.lossMetric,
       querywiseBptt:trained.report.querywiseBptt,
       memoryPairRepresentation:(trained.report as Readonly<Record<string,any>>).memoryPairRepresentation,
+      retrievalHeadInitialization:(trained.report as Readonly<Record<string,any>>).retrievalHeadInitialization,
       evidencePoolWeight:(trained.report as Readonly<Record<string,any>>).evidencePoolWeight,
       queryPoolWeight:(trained.report as Readonly<Record<string,any>>).queryPoolWeight,
       truncatedSequences:trained.report.truncatedSequences,

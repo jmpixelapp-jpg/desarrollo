@@ -129,7 +129,7 @@ test("MOT native admission checks nine pinned base languages and retains train-o
     row.sourceVersion === "v1.11" && row.sourceLicense === "CC-BY-4.0" &&
     row.variant === row.language && row.sourceAttribution === MOT_TEST_ATTRIBUTION &&
     Array.isArray(row.sourceAuthors) && row.sourceAuthors.length === 1 &&
-    /^https:\\/\\//u.test(row.sourceUrl)));
+    row.sourceUrl.startsWith("https://")));
 });
 
 test("MOT native admission excludes held-out overlap and cross-source duplicates", () => {

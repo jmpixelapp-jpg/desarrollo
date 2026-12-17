@@ -136,6 +136,7 @@ test("native DATA-30 trainer uses MOT as the only external fallback in both BPE 
     const paired = report.data30NativeSubwordPairedRun;
     assert.equal(paired.evaluationIdentity.testSplitFingerprint, report.evaluationIdentity.testSplitFingerprint);
     assert.equal(paired.heldOutEvaluation.externalExamplesUsed, 0);
+    assert.equal(paired.trainingProfile.profileFingerprint, report.training.profileFingerprint);
     assert.ok(paired.trainingPolicy.externalSourcesUsed.includes("multilingual-open-text-mot"));
     assert.ok(paired.externalTrainingData.sources.some(source =>
       source.sourceId === "multilingual-open-text-mot" && source.documents === 288 &&
@@ -148,6 +149,7 @@ test("native DATA-30 trainer uses MOT as the only external fallback in both BPE 
       { data30NativeSubwordPairedRun: paired }
     );
     assert.equal(selfComparison.sameHeldOutDocuments, true);
+    assert.equal(selfComparison.trainingComparison.sameTrainingProfile, true);
     assert.equal(selfComparison.trainingComparison.candidateExternalSources.includes("multilingual-open-text-mot"), true);
     assert.equal(selfComparison.byModel.transformer.overall.deltaBitsPerByte, 0);
     assert.equal(selfComparison.byModel.mlp.overall.deltaBitsPerByte, 0);

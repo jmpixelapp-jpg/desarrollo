@@ -112,7 +112,9 @@ jobs:
               !report.memoryRetrieval || report.memoryRetrieval.status !== "joint-retrieval-to-encoder-bptt-completed" ||
               report.memoryRetrieval.runtimeArtifactCompatibility !== true ||
               report.memoryRetrieval.labelQuality !== "weak-label" ||
-              report.memoryRetrieval.thresholdSelection?.method !== "query-level-balanced-accuracy; positive-recall then positive-F2 tie-break" ||
+              report.memoryRetrieval.thresholdSelection?.method !== "query-level-max-positive-recall-subject-to-minimum-specificity; specificity then positive-F2 tie-break" ||
+              report.memoryRetrieval.thresholdSelection?.minimumSpecificity !== 0.75 ||
+              report.memoryRetrieval.thresholdSelection?.noAnswerRecall + 1e-12 < 0.75 ||
               report.memoryRetrieval.thresholdSelection?.split !== "calibration" ||
               report.memoryRetrieval.thresholdSelection?.testUsedForSelection !== false ||
               report.memoryRetrieval.thresholdSelection?.balancedAccuracy !== report.memoryRetrieval.calibration?.balancedAccuracy ||
@@ -157,7 +159,7 @@ jobs:
               report.contextSamplingAblationProtocol?.continuityExamplesWithPrior !== report.continuityExamplesWithPrior ||
               report.continuityUnit !== "ordered-paragraph-or-dialogue-turn-within-one-original-document" ||
               report.memoryRetrieval.trainingConfig?.queryUnit !== "ordered-paragraph-or-dialogue-turn" ||
-              report.memoryRetrieval.trainingConfig?.thresholdCalibration !== "query-level-balanced-accuracy; positive-recall then positive-F2 tie-break" ||
+              report.memoryRetrieval.trainingConfig?.thresholdCalibration !== "query-level-max-positive-recall-subject-to-minimum-specificity; specificity then positive-F2 tie-break (minimum-specificity=0.75)" ||
               report.memoryRetrieval.trainingConfig?.candidatePolicy !==
                 "positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant" ||
               report.memoryRetrieval.crossWorkDistractorsBySplit?.calibration < 1 ||

@@ -11,7 +11,7 @@ Este directorio introduce historias completas con preguntas y respuestas estruct
 - Calidad: controlada por construcción y validación de referencias; no es anotación humana gold.
 - Entrenamiento: las preguntas de la partición train se serializan como ejemplos autoregresivos y se incorporan al feed de entrenamiento de los dos optimizadores del motor DATA-30. No modifican el inventario del corpus original.
 - Calibración y test: sus historias se excluyen del adaptador de entrenamiento. El piloto todavía no constituye un benchmark gold humano ni una evaluación de comprensión narrativa.
-- Evidencia: el adaptador valida IDs únicos de historias, párrafos, eventos y preguntas; cronología contigua; evidencia de párrafos por evento; y referencias internas por pregunta antes de emitir ejemplos. Cada ejemplo conserva un hash de la historia de origen. El informe privado registra los ejemplos y las muestras realmente consumidas por cada optimizador, separados del corpus original y de las fuentes externas.
+- Evidencia y memoria: el adaptador construye un índice determinista de eventos, actores y párrafos con hashes; adjunta sus referencias a cada ejemplo que llega a los optimizadores. La memoria solo recupera anotaciones explícitas: no inventa causalidad ni resuelve identidades no anotadas. Las pruebas comprueban orden, procedencia y abstención. El informe privado registra los ejemplos y las muestras realmente consumidas por cada optimizador, separados del corpus original y de las fuentes externas.
 
 ## Esquema
 
@@ -30,4 +30,4 @@ El auditor declara humanGold=false y no mide aprendizaje. La ejecución `npm run
 
 ## Siguiente paso técnico
 
-Ampliar el contrato a más idiomas y variantes con historias originales revisadas por idioma; añadir memoria narrativa de personajes y acontecimientos; y crear un evaluador de preguntas con evidencia sobre historias independientes no vistas. Este piloto no cuenta como cobertura 30/97 ni como gold humano. Su inclusión en el entrenamiento se registra como supervisión auxiliar controlada, no como aumento del corpus original.
+Ampliar las historias y anotaciones a idiomas y variantes de baja cobertura; crear un evaluador de comprensión que exija respuestas y evidencia sobre historias independientes no vistas, con pruebas específicas de causalidad, referencias, contradicciones y abstención. La memoria actual es un índice de evidencia, no un motor de inferencia. Este piloto no cuenta como cobertura 30/97 ni como gold humano. Su inclusión en el entrenamiento se registra como supervisión auxiliar controlada, no como aumento del corpus original.

@@ -5,7 +5,9 @@ import {
   createMultilingualSubwordEncoder,
   encodeMultilingualSubwordText,
   decodeMultilingualSubwordTokens,
-  selectBalancedTokenizerDocuments
+  selectBalancedTokenizerDocuments,
+  isWellFormedUnicodeText,
+  filterWellFormedUnicodeDocuments
 } from "../scripts/multilingual-subword-tokenizer.mjs";
 
 function encodeWithSequentialReference(tokenizer, text, options = {}) {
@@ -32,6 +34,28 @@ function encodeWithSequentialReference(tokenizer, text, options = {}) {
   const ids = symbols.map(token => tokenIds.get(token));
   return options.addSpecialTokens === false ? ids : [0, ...ids, 2];
 }
+
+test("DATA-30 BPE quarantines ill-formed UTF-16 without losing valid multilingual records", () => {
+  const valid = { text: "தமிழ் 中文 🧪", language: "ta", variant: "ta", sourceId: "project-original" };
+  const loneHigh = { text: "bad\uD800text", language: "bn", variant: "bn", sourceId: "external-a" };
+  const loneLow = { text: "bad\uDC00text", language: "ur", variant: "ur", sourceId: "external-b" };
+  const prototypeKeySource = { text: "bad\uD800text", language: "fa", variant: "fa", sourceId: "__proto__" };
+  const validPair = { text: "emoji \uD83E\uDDEA", language: "en", variant: "en", sourceId: "project-original" };
+  assert.equal(isWellFormedUnicodeText(valid.text), true);
+  assert.equal(isWellFormedUnicodeText(validPair.text), true);
+  assert.equal(isWellFormedUnicodeText(loneHigh.text), false);
+  assert.equal(isWellFormedUnicodeText(loneLow.text), false);
+  const result = filterWellFormedUnicodeDocuments([valid, loneHigh, loneLow, prototypeKeySource, validPair]);
+  assert.deepEqual(result.documents, [valid, validPair]);
+  assert.equal(result.examinedDocuments, 5);
+  assert.equal(result.acceptedDocuments, 2);
+  assert.equal(result.excludedDocuments, 3);
+  assert.deepEqual(result.excludedByLanguage, { bn: 1, fa: 1, ur: 1 });
+  assert.deepEqual(result.excludedByVariant, { bn: 1, fa: 1, ur: 1 });
+  assert.deepEqual(result.excludedBySource, Object.fromEntries([["__proto__", 1], ["external-a", 1], ["external-b", 1]]));
+  assert.equal(Object.hasOwn(result.excludedBySource, "__proto__"), true);
+  assert.throws(() => isWellFormedUnicodeText(null), /texto para validar Unicode/u);
+});
 
 test("reusable BPE encoder matches the public API across scripts and byte fallback", () => {
   const documents = [

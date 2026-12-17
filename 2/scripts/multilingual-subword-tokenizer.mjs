@@ -9,6 +9,59 @@ function hex(value) { return Array.from(value).map(char => char.codePointAt(0).t
 function pairKey(left, right) { return left + "\u0001" + right; }
 function invariant(condition, message) { if (!condition) throw new TypeError(message); }
 
+/** Return false for lone UTF-16 surrogates that cannot be represented in UTF-8. */
+export function isWellFormedUnicodeText(text) {
+  invariant(typeof text === "string", "Se requiere texto para validar Unicode.");
+  for (let index = 0; index < text.length; index += 1) {
+    const unit = text.charCodeAt(index);
+    if (unit >= 0xd800 && unit <= 0xdbff) {
+      const next = text.charCodeAt(index + 1);
+      if (!(next >= 0xdc00 && next <= 0xdfff)) return false;
+      index += 1;
+    } else if (unit >= 0xdc00 && unit <= 0xdfff) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * Quarantine malformed UTF-16 records before BPE fitting/optimization.
+ * Counts are aggregate-only; original text and record identifiers are not copied.
+ */
+export function filterWellFormedUnicodeDocuments(documents) {
+  invariant(Array.isArray(documents), "Se requiere una lista de documentos para filtrar Unicode.");
+  const accepted = [];
+  const excludedByLanguage = new Map();
+  const excludedByVariant = new Map();
+  const excludedBySource = new Map();
+  const increment = (counts, key) => counts.set(key, (counts.get(key) ?? 0) + 1);
+  const sortedCounts = counts => Object.fromEntries([...counts].sort(([left], [right]) => left.localeCompare(right)));
+  for (const [index, document] of documents.entries()) {
+    invariant(document && typeof document.text === "string",
+      "El documento " + (index + 1) + " no contiene texto.");
+    if (isWellFormedUnicodeText(document.text)) {
+      accepted.push(document);
+      continue;
+    }
+    const language = typeof document.language === "string" ? document.language : "unknown";
+    const variant = typeof document.variant === "string" ? document.variant : "unknown";
+    const source = typeof document.sourceId === "string" ? document.sourceId : "unspecified";
+    increment(excludedByLanguage, language);
+    increment(excludedByVariant, variant);
+    increment(excludedBySource, source);
+  }
+  return {
+    documents: accepted,
+    examinedDocuments: documents.length,
+    acceptedDocuments: accepted.length,
+    excludedDocuments: documents.length - accepted.length,
+    excludedByLanguage: sortedCounts(excludedByLanguage),
+    excludedByVariant: sortedCounts(excludedByVariant),
+    excludedBySource: sortedCounts(excludedBySource)
+  };
+}
+
 
 /**
  * Select a deterministic, language-balanced tokenizer training sample.

@@ -42,7 +42,7 @@ import {
   isTatoebaFreshRetrievalDate
 } from "./external-training-source-policy.mjs";
 import { admitOwnedOriginalSupplement } from "./owned-original-supplement-intake.mjs";
-import { trainMultilingualSubwordTokenizer, encodeMultilingualSubwordText, decodeMultilingualSubwordTokens, selectBalancedTokenizerDocuments } from "./multilingual-subword-tokenizer.mjs";
+import { trainMultilingualSubwordTokenizer, encodeMultilingualSubwordText, decodeMultilingualSubwordTokens, selectBalancedTokenizerDocuments, filterWellFormedUnicodeDocuments } from "./multilingual-subword-tokenizer.mjs";
 import { summarizeTokenizerLocaleCoverage } from "./tokenizer-locale-coverage.mjs";
 import {
   trainNeuralCharacterLanguageModel,
@@ -356,12 +356,23 @@ for (const source of OWNED_ORIGINAL_SUPPLEMENT_SOURCES) {
   supplementInventory.push(admitted.inventory);
 }
 calibrationDocuments.push(...supplementCalibrationDocuments);
+
+// Evaluation partitions are quarantined independently from training. Keep the
+// original corpus arrays intact; only the in-memory model/evaluation feeds change.
+const calibrationUnicodeIntegrity = filterWellFormedUnicodeDocuments(calibrationDocuments);
+calibrationDocuments.splice(0, calibrationDocuments.length, ...calibrationUnicodeIntegrity.documents);
+const heldOutUnicodeIntegrity = filterWellFormedUnicodeDocuments(heldOut);
+heldOut.splice(0, heldOut.length, ...heldOutUnicodeIntegrity.documents);
+const supplementHeldOutUnicodeIntegrity = filterWellFormedUnicodeDocuments(supplementHeldOutDocuments);
+supplementHeldOutDocuments.splice(0, supplementHeldOutDocuments.length,
+  ...supplementHeldOutUnicodeIntegrity.documents);
+
 const supplementInventoryDocuments = supplementInventory.reduce((sum, item) => sum + item.documents, 0);
 const supplementDuplicatesExcluded = supplementInventory.reduce((sum, item) =>
   sum + item.duplicateTextRecordsExcluded, 0);
 if (supplementInventoryDocuments !== 1136 ||
     supplementTrainingDocuments.length + supplementCalibrationDocuments.length +
-      supplementHeldOutDocuments.length + supplementDuplicatesExcluded !== supplementInventoryDocuments ||
+      supplementHeldOutUnicodeIntegrity.examinedDocuments + supplementDuplicatesExcluded !== supplementInventoryDocuments ||
     supplementTrainingDocuments.length <= 0) {
   throw new Error("El inventario de suplementos originales DATA-30 no concilia con sus particiones/duplicados.");
 }
@@ -864,8 +875,12 @@ const nativeBpeTrainingConfig = resolveData30NativeTrainingConfig({
   transformerLearningRate: 0.015
 });
 
-// Train the tokenizer only on train partitions and use the fingerprinted per-language budget.
-const tokenizerTrainingDocuments = selectBalancedTokenizerDocuments(trainingDocuments, {
+// UTF-8 cannot represent lone UTF-16 surrogates. Keep malformed source
+// records out of every neural optimizer (character LM, BPE-MLP and BPE-Transformer)
+// instead of allowing replacement characters or tokenizer failures to corrupt training.
+const neuralUnicodeIntegrity = filterWellFormedUnicodeDocuments(trainingDocuments);
+const neuralTrainingDocuments = neuralUnicodeIntegrity.documents;
+const tokenizerTrainingDocuments = selectBalancedTokenizerDocuments(neuralTrainingDocuments, {
   maxPerLanguage: nativeBpeTrainingConfig.dataSelection.tokenizerDocumentsPerLanguage
 });
 const summarizeTokenizerFamilyCoverage = documents => {
@@ -879,7 +894,7 @@ const summarizeTokenizerFamilyCoverage = documents => {
   return Object.fromEntries([...byLanguage].sort(([a], [b]) => a.localeCompare(b)).map(([language, counts]) =>
     [language, Object.fromEntries([...counts].sort(([a], [b]) => a.localeCompare(b)))]));
 };
-const tokenizerAvailableFamilyCoverage = summarizeTokenizerFamilyCoverage(trainingDocuments);
+const tokenizerAvailableFamilyCoverage = summarizeTokenizerFamilyCoverage(neuralTrainingDocuments);
 const tokenizerSelectedFamilyCoverage = summarizeTokenizerFamilyCoverage(tokenizerTrainingDocuments);
 
 // A 30-language evaluation is not proof that the tokenizer actually saw all
@@ -947,10 +962,10 @@ const tokenizerHeldOutByVariant = evaluateTokenizerGroups(subwordTokenizer, held
 const subwordTrainingDocumentCapPerLanguage =
   nativeBpeTrainingConfig.dataSelection.subwordTrainingDocumentCapPerLanguage;
 const subwordTrainingDocuments = subwordTrainingDocumentCapPerLanguage > 0
-  ? selectBalancedTokenizerDocuments(trainingDocuments, {
+  ? selectBalancedTokenizerDocuments(neuralTrainingDocuments, {
       maxPerLanguage: subwordTrainingDocumentCapPerLanguage
     })
-  : trainingDocuments;
+  : neuralTrainingDocuments;
 const motTargetLanguages = ["bn", "el", "fa", "ko", "pt", "th", "ur", "vi", "zh"];
 const countMotDocumentsByLanguage = documents => Object.fromEntries(motTargetLanguages.map(language => [
   language, documents.filter(item =>
@@ -1467,7 +1482,7 @@ const candidateResults = [];
 for (const config of candidateConfigs) {
   const { candidateId, ...trainingConfig } = config;
   const priorCheckpoint = neuralCheckpointStore.load(candidateId);
-  const candidateModel = trainNeuralCharacterLanguageModel(trainingDocuments, {
+  const candidateModel = trainNeuralCharacterLanguageModel(neuralTrainingDocuments, {
     ...trainingConfig,
     checkpointId: candidateId,
     resumeCheckpoint: priorCheckpoint,
@@ -1505,7 +1520,7 @@ for (const config of candidateConfigs) {
     }
     const requiredExternalSources = new Set([
       ...tatoebaDocuments, ...externalDocuments, ...motDocuments, ...indicDocuments
-    ].map(item => item.sourceId));
+    ].filter(item => neuralTrainingDocuments.includes(item)).map(item => item.sourceId));
     const missingExternalSources = [...requiredExternalSources]
       .filter(sourceId => !(candidateModel.training.samplesBySource?.[sourceId] > 0));
     if (missingExternalSources.length > 0) {
@@ -1513,7 +1528,7 @@ for (const config of candidateConfigs) {
         missingExternalSources.join(", "));
     }
     const familyAvailabilityByLocale = new Map();
-    for (const document of trainingDocuments) {
+    for (const document of neuralTrainingDocuments) {
       const locale = document.language + "/" + document.variant;
       if (!familyAvailabilityByLocale.has(locale)) familyAvailabilityByLocale.set(locale, new Set());
       familyAvailabilityByLocale.get(locale).add(getNeuralCharacterSourceFamily(document.sourceId));
@@ -1744,7 +1759,7 @@ if (indicRequested) {
   // Controlled source ablation: identical selected hyperparameters and held-out
   // DATA-77 set; only the IndicCorpV2 training documents are removed.
   // The held-out test is used for measurement only, never for model selection.
-  const controlTrainingDocuments = trainingDocuments.filter(item =>
+  const controlTrainingDocuments = neuralTrainingDocuments.filter(item =>
     item.sourceId !== INDICCORP_V2_SOURCE_ID
   );
   const controlLanguages = new Set(controlTrainingDocuments.map(item => item.language));
@@ -1842,7 +1857,7 @@ const vocabularyCoverageByVariant = Object.fromEntries(Object.entries(vocabulary
 const evaluationLocalePairs = new Set(heldOut.map(item => item.language + "/" + item.variant)).size;
 const calibrationLocalePairs = new Set(calibrationDocuments.map(item => item.language + "/" + item.variant)).size;
 const generationChecks = expectedLanguages.map(language => {
-  const source = trainingDocuments.find(item => item.language === language);
+  const source = neuralTrainingDocuments.find(item => item.language === language);
   const prefix = source ? Array.from(source.text).slice(0, 24).join("") : "";
   const generatedText = source ? generateNeuralCharacterText(model, prefix, {
     maxCharacters: 48, temperature: 0.85, seed: 30120826
@@ -1858,9 +1873,9 @@ if (!Number.isFinite(evaluation.perplexity) || evaluation.samples <= 0 ||
     generationChecks.length !== 30 || generationChecks.some(check => !check.trained || !check.generated)) {
   throw new Error("La evaluación autoregresiva o las pruebas de generación no produjeron resultados válidos.");
 }
-const trainingSourceCoverage = summarizeTrainingSourceCoverage(trainingDocuments);
+const trainingSourceCoverage = summarizeTrainingSourceCoverage(neuralTrainingDocuments);
 const trainOnlyExternalSources = [...new Set(
-  [...tatoebaDocuments, ...externalDocuments, ...motDocuments, ...indicDocuments].map(item => item.sourceId)
+  [...tatoebaDocuments, ...externalDocuments, ...motDocuments, ...indicDocuments].filter(item => neuralTrainingDocuments.includes(item)).map(item => item.sourceId)
 )].sort();
 const serializeCandidateResult = item => ({
   candidateId:item.candidateId,
@@ -1947,6 +1962,39 @@ const report = {
     ]
   },
   trainingSourceCoverage,
+  neuralUnicodeIntegrity: {
+    examinedDocuments: neuralUnicodeIntegrity.examinedDocuments,
+    acceptedDocuments: neuralUnicodeIntegrity.acceptedDocuments,
+    excludedDocuments: neuralUnicodeIntegrity.excludedDocuments,
+    excludedByLanguage: neuralUnicodeIntegrity.excludedByLanguage,
+    excludedByVariant: neuralUnicodeIntegrity.excludedByVariant,
+    excludedBySource: neuralUnicodeIntegrity.excludedBySource,
+    policy: "quarantine-ill-formed-utf16-before-all-neural-optimizers; preserve-original-source-records"
+  },
+  evaluationUnicodeIntegrity: {
+    calibration: {
+      examinedDocuments: calibrationUnicodeIntegrity.examinedDocuments,
+      acceptedDocuments: calibrationUnicodeIntegrity.acceptedDocuments,
+      excludedDocuments: calibrationUnicodeIntegrity.excludedDocuments,
+      excludedByLanguage: calibrationUnicodeIntegrity.excludedByLanguage,
+      excludedByVariant: calibrationUnicodeIntegrity.excludedByVariant
+    },
+    heldOut: {
+      examinedDocuments: heldOutUnicodeIntegrity.examinedDocuments,
+      acceptedDocuments: heldOutUnicodeIntegrity.acceptedDocuments,
+      excludedDocuments: heldOutUnicodeIntegrity.excludedDocuments,
+      excludedByLanguage: heldOutUnicodeIntegrity.excludedByLanguage,
+      excludedByVariant: heldOutUnicodeIntegrity.excludedByVariant
+    },
+    supplementHeldOut: {
+      examinedDocuments: supplementHeldOutUnicodeIntegrity.examinedDocuments,
+      acceptedDocuments: supplementHeldOutUnicodeIntegrity.acceptedDocuments,
+      excludedDocuments: supplementHeldOutUnicodeIntegrity.excludedDocuments,
+      excludedByLanguage: supplementHeldOutUnicodeIntegrity.excludedByLanguage,
+      excludedByVariant: supplementHeldOutUnicodeIntegrity.excludedByVariant
+    },
+    policy: "quarantine-ill-formed-utf16-before-calibration-and-heldout-evaluation; preserve-original-source-records"
+  },
   tokenizerTrainingDocuments: tokenizerTrainingDocuments.length,
   tokenizerTrainingDocumentsBySourceFamily: Object.fromEntries(
     [...tokenizerTrainingDocuments.reduce((counts, document) => {
@@ -1962,12 +2010,14 @@ const report = {
   tokenizerMissingTargetLocales: missingTokenizerLocales,
   modelVersion: model.version,
   architecture: model.architecture,
-  trainingDocuments: trainingDocuments.length,
+  trainingDocuments: neuralTrainingDocuments.length,
+  sourceDocumentsBeforeUnicodeQuarantine: trainingDocuments.length,
   projectOriginalTrainingDocuments: ownedTraining.length,
   projectSupplementInventoryDocuments: supplementInventoryDocuments,
   projectSupplementTrainingDocuments: supplementTrainingDocuments.length,
   projectSupplementCalibrationDocuments: supplementCalibrationDocuments.length,
   projectSupplementHeldOutDocuments: supplementHeldOutDocuments.length,
+  projectSupplementHeldOutDocumentsBeforeUnicodeQuarantine: supplementHeldOutUnicodeIntegrity.examinedDocuments,
   projectSupplementDuplicateTextsExcluded: supplementDuplicatesExcluded,
   projectSupplementInventory: supplementInventory,
   projectSupplementTrainingSamplesByDataset: Object.fromEntries(

@@ -338,3 +338,76 @@ La prueba de integración MOT usa un fixture sintético hermético con el mismo 
 
 
 El comando específico `train:wikisource-native:mot` resuelve, antes de calcular la huella del perfil y de iniciar adquisiciones, un presupuesto predeterminado de 48.000 muestras, 3 épocas, 64 muestras máximas por documento y límites de 1.600 por locale/idioma. Los valores de entorno definidos explícitamente tienen prioridad. El perfil base `train:wikisource-native` mantiene sus valores conservadores. El fingerprint y directorio de checkpoints corresponden siempre a los valores efectivos, no al nombre del comando.
+
+
+## DATA-197 — cuarentena de UTF-16 mal formado antes del entrenamiento BPE (17-12-2026)
+
+La tanda BPE multifuente incorpora una validación de Unicode escalar antes de ajustar el tokenizador y antes de entregar documentos a MLP/Transformer. Un registro con surrogate UTF-16 aislado no puede representarse fielmente mediante UTF-8; el filtro lo aparta únicamente del feed BPE, conserva el corpus original intacto y publica solo conteos agregados por idioma, variante y fuente. No publica texto ni IDs.
+
+- Implementación: `scripts/multilingual-subword-tokenizer.mjs` (`isWellFormedUnicodeText`, `filterWellFormedUnicodeDocuments`).
+- Integración: `scripts/train-neural-character-language-model.mjs` aplica el filtro tanto al muestreo del tokenizador como al feed de optimización BPE.
+- Seguridad de cobertura: después del filtro siguen vigentes las comprobaciones de presencia de los 30 idiomas y 97 variantes; si falta un tag, la ejecución falla y no certifica cobertura.
+- Regresión: `tests/multilingual-subword-tokenizer.test.mjs` cubre surrogate alto/ bajo aislado, pares suplementarios válidos y contabilidad agregada.
+- Propuesta: [PR #938](https://github.com/jmpixelapp-jpg/desarrollo/pull/938).
+
+**Validación pendiente:** el workflow DATA-30 #50099629469 fue iniciado sobre el commit intermedio `2b583700` mientras se terminaba de ajustar el fixture unitario; no es la validación del HEAD final de la PR. Se requiere CI verde sobre el HEAD final y un nuevo recibo de entrenamiento BPE multifuente que confirme consumo real, muestras por fuente/idioma y evaluación held-out. Esta corrección es una defensa de integridad plausible frente al fallo de reconstrucción UTF-8 observado; todavía no se atribuye causalidad definitiva al registro fallido ni se declara resuelto el entrenamiento.
+
+
+## DATA-199 — cuarentena Unicode aplicada a todos los optimizadores (17-12-2026)
+
+La comprobación de secuencias UTF-16 mal formadas ahora alimenta una única lista de entrenamiento válida (`neuralTrainingDocuments`) usada por el modelo autoregresivo de caracteres, el BPE-MLP y el BPE-Transformer. Antes de este ajuste, el filtro protegía el tokenizador y el feed BPE, pero el candidato autoregresivo principal todavía recibía `trainingDocuments` sin filtrar. Se corrigió esa inconsistencia también en las comprobaciones de disponibilidad por fuente, la cobertura de familias, la generación de prefijos de prueba y la ablación de IndicCorpV2.
+
+El informe distingue ahora `sourceDocumentsBeforeUnicodeQuarantine` (registros examinados) de `trainingDocuments` (registros válidos que alimentan el motor). Los originales permanecen intactos. Se conservan las puertas de cobertura 30/97: si la cuarentena deja sin datos un idioma o una variante, la ejecución debe fallar en lugar de declarar cobertura ficticia.
+
+**Validación pendiente:** la CI debe compilar, ejecutar la suite unitaria y completar un entrenamiento con recibo real. No se afirma todavía que el modelo haya aprendido más ni que la nueva tanda haya producido un checkpoint nuevo.
+
+
+## DATA-200 — integridad Unicode también en calibración y evaluación (17-12-2026)
+
+Se amplió la cuarentena a los tres feeds de evaluación del entrenador: calibración (incluidos los suplementos originales), test reservado y test reservado de suplementos. Así, una cadena UTF-16 mal formada no puede convertirse silenciosamente en bytes de reemplazo y alterar la pérdida, bits por byte o métricas por idioma/variante. La limpieza se aplica solo a las listas en memoria; los corpus originales permanecen intactos. El informe registra por separado examinados, aceptados y excluidos para cada partición. La conciliación del inventario de suplementos usa el número examinado antes del filtro, evitando que la cuarentena falsee el balance documental. Las puertas de cobertura 30/97 siguen bloqueando ejecuciones que pierdan locales tras el filtrado.
+
+**Validación pendiente:** esperar CI en la última revisión y comprobar un entrenamiento completo. No hay todavía resultados nuevos de aprendizaje ni checkpoint confirmado para esta modificación.
+
+
+## DATA-201 — integridad Unicode en el entrenador BPE nativo (17-12-2026)
+
+La revisión del flujo nativo WikiSource detectó una ruta distinta al entrenador autoregresivo: el ejecutable independiente train-data30-native-wikisource-subword.mjs recibía documentos propios, Tatoeba, Wikisource, IndicCorpV2 y MOT directamente para tokenización/MLP/Transformer, sin aplicar la cuarentena DATA-197/199. También calculaba evaluación held-out sobre la lista original sin filtrar. Se cerró esa brecha: el entrenador nativo ahora filtra el conjunto combinado de entrenamiento antes de calcular cobertura, seleccionar documentos del tokenizador y alimentar ambos optimizadores; filtra el held-out propio antes de calcular su identidad, cobertura y métricas. Los registros originales permanecen intactos.
+
+El informe report.json incorpora neuralUnicodeIntegrity con examinados/aceptados/excluidos y conteos agregados por idioma, variante y fuente, además de evaluationUnicodeIntegrity.heldOut. Las puertas 30/97 siguen ejecutándose después de la cuarentena, de modo que una pérdida de cobertura detiene el entrenamiento en vez de certificar una cobertura incompleta. La prueba de integración comprueba que ambas rutas nativas invocan el filtro; las pruebas unitarias del filtro cubren surrogates aislados y pares válidos.
+
+**Validación pendiente:** ejecutar la suite completa de Área 2 y un entrenamiento BPE nativo con recibo. Este cambio amplía la protección de integridad, pero no constituye evidencia de entrenamiento nuevo, checkpoint nuevo ni mejora de calidad.
+
+
+## DATA-202 — regresión de aserción del importador nativo (17-12-2026)
+
+La ejecución de integración del HEAD anterior completó la suite de Área 2 con 1.727 pruebas correctas y una fallida. La única falla fue una aserción estática que exigía la importación exacta anterior del tokenizador y no contemplaba la nueva función `filterWellFormedUnicodeDocuments`. El importador real ya incluía el filtro; el test estaba desactualizado. Se sustituyó la comparación literal por una aserción que exige que el mismo import incluya los tres símbolos necesarios, sin fijar su orden ni omitir la cuarentena Unicode.
+
+**Validación pendiente:** la corrección debe pasar nuevamente la suite completa de Área 2 en CI sobre este commit. Este ajuste de prueba no demuestra por sí solo consumo de nuevas fuentes, entrenamiento finalizado ni mejora de calidad.
+
+
+## DATA-203 — auditoría del recibo nativo y validación posterior de integridad (17-12-2026)
+
+### Evidencia histórica de consumo real de fuentes externas
+
+Se descargó y verificó el artefacto `data30-tatoeba-cc0-neural-2026-12-16` del workflow `49953463261`, commit `bcafbcc58e266f96f458d150c196c5338ebd1d1e`. El informe y los dos modelos BPE coinciden en los recibos de consumo:
+
+- MLP BPE: 48.000 muestras de entrenamiento; 32.961 de corpus original del proyecto y 15.039 de fuentes externas con licencia compatible.
+- Transformer BPE: los mismos 48.000 ejemplos y el mismo reparto por fuente.
+- Desglose externo por muestra realmente consumida: IndicCorpV2 CC0 = 2.043; Tatoeba CC0 = 10.362; Wikisource = 2.634.
+- El tokenizador se ajustó con 3.125 documentos; los modelos BPE registran 5.671 documentos y 1.600 muestras por idioma base (30 idiomas).
+- Ambos modelos completaron tres épocas y publicaron huellas de checkpoint. La pérdida del MLP descendió de 6,6368 a 5,3977; la del Transformer, de 6,6742 a 6,3520.
+
+Esta es evidencia de que esas fuentes llegaron a los optimizadores, no solo a la fase de descarga o preparación. El artefacto corresponde a un commit anterior a DATA-201 y no acredita que la nueva cuarentena Unicode ya estuviera activa en aquella ejecución.
+
+### Selección y límites de calidad
+
+El informe seleccionó el candidato MLP BPE para continuar la experimentación, pero `selectedForProduction=false`. El Transformer registró regresión en las 97 etiquetas de variante y quedó fuera de la selección robusta. La ejecución no demuestra comprensión humana ni calidad apta para producción. El informe de Wikisource también declara revisión de derechos asistida por IA, no certificación humana o jurídica.
+
+### Validación actual de DATA-201/202
+
+En el HEAD `fc65d85815671bd2722e2ebd910517371915516c` terminaron correctamente:
+- Integración Área 2–3: suite de Área 2 (1.728 pruebas), suite de Área 3 (3.078) e integración entre ambas (19).
+- Integración transversal: suite de Área 1 (2.445), comprobaciones contractuales, suite de Área 2 (1.728), suite de Área 3 (3.078) e integración transversal (34).
+- Build independiente de Área 2 y Área 3, auditoría de unión de corpus y auditorías de calidad/intake también finalizaron correctamente.
+
+**Pendiente de cierre:** ejecutar el entrenamiento BPE nativo multifuente sobre un HEAD que incluya DATA-201, verificar en el nuevo artefacto `neuralUnicodeIntegrity` y `evaluationUnicodeIntegrity`, y volver a conciliar las muestras consumidas por cada fuente. Los workflows DATA-30 smoke actuales usan DATA-77; no sustituyen esa validación multifuente.

@@ -45,7 +45,7 @@ function motFixture(language, index, text = "MOT verified article " + language +
 test("MOT native intake verifies nine pinned base languages and keeps external data train-only", () => {
   const rows = MOT_LANGUAGES.flatMap(language =>
     Array.from({ length: 32 }, (_, index) => motFixture(language, index)));
-  const result = admitData30MotTrainingRecords(rows.map(row => JSON.stringify(row)).join("\n") + "\n");
+  const result = admitData30MotTrainingRecords(rows.map(row => JSON.stringify(row)).join("\n") + "\n", { expectedAttribution: MOT_TEST_ATTRIBUTION });
   assert.equal(result.admittedDocuments, 288);
   assert.deepEqual(Object.keys(result.admittedByLanguage), MOT_LANGUAGES);
   assert.ok(Object.values(result.admittedByLanguage).every(count => count === 32));
@@ -80,12 +80,12 @@ test("MOT native intake fails closed when source or archive pins are changed", (
     Array.from({ length: 32 }, (_, index) => motFixture(language, index)));
   rows[0].sourceArchiveSha256 = "0".repeat(64);
   assert.throws(() => admitData30MotTrainingRecords(
-    rows.map(row => JSON.stringify(row)).join("\n") + "\n"
+    rows.map(row => JSON.stringify(row)).join("\n") + "\n", { expectedAttribution: MOT_TEST_ATTRIBUTION }
   ), /immutable asset SHA-256 pin/u);
   rows[0].sourceArchiveSha256 = MOT_V111_ASSETS.find(item => item.baseLanguage === rows[0].language).sha256;
   rows[0].split = "test";
   assert.throws(() => admitData30MotTrainingRecords(
-    rows.map(row => JSON.stringify(row)).join("\n") + "\n"
+    rows.map(row => JSON.stringify(row)).join("\n") + "\n", { expectedAttribution: MOT_TEST_ATTRIBUTION }
   ), /source, release, license or split/u);
 });
 
@@ -95,7 +95,7 @@ test("MOT native intake rejects insufficient per-language train data after overl
   const heldOut = { documentId: "held-out-doc", text: rows[0].text };
   assert.throws(() => admitData30MotTrainingRecords(
     rows.map(row => JSON.stringify(row)).join("\n") + "\n",
-    { heldOutDocuments: [heldOut] }
+    { heldOutDocuments: [heldOut], expectedAttribution: MOT_TEST_ATTRIBUTION }
   ), /fewer than 32 train documents/u);
 });
 

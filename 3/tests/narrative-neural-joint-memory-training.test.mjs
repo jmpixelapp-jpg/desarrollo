@@ -9,7 +9,7 @@ import {
   selectNarrativeNeuralMemoryThreshold
 } from "../dist/narrative-neural-stateful-sequence-engine.js";
 
-test("memory abstention calibration is invariant to class-prior shift and maximizes balanced accuracy",()=>{
+test("memory abstention calibration is invariant to class-prior shift and maximizes recall under a specificity floor",()=>{
   const rows=[
     {probability:0.9,answer:true},{probability:0.8,answer:true},
     {probability:0.65,answer:true},{probability:0.6,answer:true},
@@ -20,15 +20,11 @@ test("memory abstention calibration is invariant to class-prior shift and maximi
   const threshold=selectNarrativeNeuralMemoryThreshold(rows);
   assert.equal(selectNarrativeNeuralMemoryThreshold(shifted),threshold,
     "Duplicar consultas answerable sin cambiar sus scores no debe mover el umbral por prevalencia.");
-  const balancedAccuracy=(source,cutoff)=>{
-    const positives=source.filter(row=>row.answer),negatives=source.filter(row=>!row.answer);
-    const recall=positives.filter(row=>row.probability>=cutoff).length/positives.length;
-    const specificity=negatives.filter(row=>row.probability<cutoff).length/negatives.length;
-    return (recall+specificity)/2;
-  };
-  const best=Math.max(...[...new Set([0,0.5,1,...rows.map(row=>row.probability)])]
-    .map(cutoff=>balancedAccuracy(rows,cutoff)));
-  assert.equal(balancedAccuracy(rows,threshold),best);
+  const positives=rows.filter(row=>row.answer),negatives=rows.filter(row=>!row.answer);
+  const recall=positives.filter(row=>row.probability>=threshold).length/positives.length;
+  const specificity=negatives.filter(row=>row.probability<threshold).length/negatives.length;
+  assert.equal(recall,1);
+  assert.ok(specificity>=0.75);
   assert.equal(threshold,0.6);
   assert.equal(selectNarrativeNeuralMemoryThreshold(rows,0.9),0.8,
     "Una exigencia de especificidad mayor debe reducir recall solo hasta el límite declarado.");

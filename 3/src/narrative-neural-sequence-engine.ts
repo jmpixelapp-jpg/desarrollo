@@ -216,7 +216,7 @@ export interface NarrativeNeuralMemoryPairTrainingResult {
     gradientClippedSteps:number;meanGradientNorm:number;maximumGradientNorm:number;truncatedSequences:number;
     queryTokensAvailable:number;queryTokensRetained:number;queryTokenCoverage:number;
     evidenceTokensAvailable:number;evidenceTokensRetained:number;evidenceTokenCoverage:number;
-    memoryPairRepresentation?:"evidence-mean-plus-query-final-v1";
+    memoryPairRepresentation?:"evidence-mean-query-interaction-v2";
     evidencePoolWeight?:number;queryPoolWeight?:number;
     estimatedMultiplyAccumulateOperations:number}>;
 }
@@ -706,8 +706,12 @@ export class NarrativeNeuralSequenceEngine {
       for(let index=start;index<end;index++)for(let dimension=0;dimension<hiddenSize;dimension++)
         result[dimension]=result[dimension]!+evidencePoolWeight*states[index]![dimension]!/evidenceCount;
       const queryState=states[states.length-1]!;
-      for(let dimension=0;dimension<hiddenSize;dimension++)
-        result[dimension]=result[dimension]!+queryPoolWeight*queryState[dimension]!;
+      for(let dimension=0;dimension<hiddenSize;dimension++){
+        const evidenceMean=result[dimension]!/evidencePoolWeight;
+        const query=queryState[dimension]!;
+        result[dimension]=Math.tanh(result[dimension]!+queryPoolWeight*query+
+          0.5*evidenceMean*query);
+      }
       return result;
     };
     const lossOnCurrent=():number=>{
@@ -947,7 +951,7 @@ export class NarrativeNeuralSequenceEngine {
       finalStates:Object.freeze(finalStates),
       report:Object.freeze({initialLoss,finalLoss:lossOnCurrent(),supervisedStates:examples.length,bpttTokens,positiveClassWeight,
         lossMetric:querywiseRanking?"querywise-listwise-ranking-bptt-v1":"unweighted-binary-cross-entropy-diagnostic",
-        ...(querywiseRanking?{memoryPairRepresentation:"evidence-mean-plus-query-final-v1" as const,
+        ...(querywiseRanking?{memoryPairRepresentation:"evidence-mean-query-interaction-v2" as const,
           evidencePoolWeight,queryPoolWeight}:{}),
         ...(querywiseRanking?{querywiseBptt:Object.freeze({objective:"querywise-listwise-ranking-bptt-v1" as const,
           queries:queryGroups.length,answerableQueries:answerableQueryCount,unanswerableQueries:unanswerableQueryCount,
@@ -1327,7 +1331,8 @@ export class NarrativeNeuralSequenceEngine {
       for(let h=0;h<this.#artifact.hiddenSize;h++)
         evidenceMean[h]=evidenceMean[h]!+states[index]![h]!/evidenceCount;
     const queryFinal=states[states.length-1]!;
-    return Object.freeze(evidenceMean.map((value,index)=>0.5*value+0.5*queryFinal[index]!));
+    return Object.freeze(evidenceMean.map((value,index)=>
+      Math.tanh(0.5*value+0.5*queryFinal[index]!+0.5*value*queryFinal[index]!)));
   }
 
   createInitialMemoryState(language:string,variant:string):NarrativeNeuralSequenceMemoryState{

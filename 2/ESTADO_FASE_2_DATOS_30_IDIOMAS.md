@@ -657,3 +657,10 @@ Se detectó que el ejecutable nativo `train-data30-native-wikisource-subword.mjs
 Archivos dentro de `2/`: `scripts/train-data30-native-wikisource-subword.mjs`, `tests/train-data30-native-wikisource-subword.test.mjs`, `docs/DATA_194_NATIVE_WIKISOURCE_SUBWORD_TRAINING.md`. PR #938, rama `data30/quarantine-illformed-unicode-bpe-20261217`.
 
 **Validación pendiente:** el HEAD actualizado aún no tiene ejecuciones CI asociadas en el último sondeo. El entrenamiento DATA-77 anterior sigue en ejecución y no valida este cambio nativo; la ejecución Tatoeba CC0 sigue en cola. No hay checkpoint, consumo externo nuevo ni mejora de métricas atribuible a DATA-201 confirmados.
+
+
+### DATA-202 — corrección de test de integración del tokenizador nativo (17-12-2026)
+
+La suite de Área 2 en el commit anterior registró 1.727 pruebas correctas y una falla: el test del caché/tokenizador comparaba literalmente la importación antigua y rechazaba la importación ampliada que incluye `filterWellFormedUnicodeDocuments`. Se actualizó la aserción para comprobar los tres símbolos requeridos sin imponer el orden exacto. La lógica del entrenador no se debilitó ni se retiró el filtro.
+
+**Pendiente:** CI de Área 2 sobre el nuevo HEAD y recibo de entrenamiento nativo BPE. No se contabiliza aún entrenamiento externo ni mejora de métricas.

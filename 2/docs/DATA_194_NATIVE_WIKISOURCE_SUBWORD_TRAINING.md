@@ -376,3 +376,10 @@ La revisión del flujo nativo WikiSource detectó una ruta distinta al entrenado
 El informe report.json incorpora neuralUnicodeIntegrity con examinados/aceptados/excluidos y conteos agregados por idioma, variante y fuente, además de evaluationUnicodeIntegrity.heldOut. Las puertas 30/97 siguen ejecutándose después de la cuarentena, de modo que una pérdida de cobertura detiene el entrenamiento en vez de certificar una cobertura incompleta. La prueba de integración comprueba que ambas rutas nativas invocan el filtro; las pruebas unitarias del filtro cubren surrogates aislados y pares válidos.
 
 **Validación pendiente:** ejecutar la suite completa de Área 2 y un entrenamiento BPE nativo con recibo. Este cambio amplía la protección de integridad, pero no constituye evidencia de entrenamiento nuevo, checkpoint nuevo ni mejora de calidad.
+
+
+## DATA-202 — regresión de aserción del importador nativo (17-12-2026)
+
+La ejecución de integración del HEAD anterior completó la suite de Área 2 con 1.727 pruebas correctas y una fallida. La única falla fue una aserción estática que exigía la importación exacta anterior del tokenizador y no contemplaba la nueva función `filterWellFormedUnicodeDocuments`. El importador real ya incluía el filtro; el test estaba desactualizado. Se sustituyó la comparación literal por una aserción que exige que el mismo import incluya los tres símbolos necesarios, sin fijar su orden ni omitir la cuarentena Unicode.
+
+**Validación pendiente:** la corrección debe pasar nuevamente la suite completa de Área 2 en CI sobre este commit. Este ajuste de prueba no demuestra por sí solo consumo de nuevas fuentes, entrenamiento finalizado ni mejora de calidad.

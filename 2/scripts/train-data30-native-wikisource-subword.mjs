@@ -19,6 +19,7 @@ import { admitNativeWikisourceTrainingRecords } from "./wikisource-native-traini
 import { trainMultilingualSubwordTokenizer } from "./multilingual-subword-tokenizer.mjs";
 import {
   trainNeuralSubwordLanguageModel, evaluateNeuralSubwordLanguageModel,
+  evaluateNeuralSubwordLanguageModelGroups,
   trainNeuralSubwordTransformer, evaluateNeuralSubwordTransformer,
   evaluateNeuralSubwordTransformerGroups, serializeNeuralSubwordLanguageModel,
   serializeNeuralSubwordTransformer

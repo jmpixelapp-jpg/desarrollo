@@ -1,0 +1,75 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { evaluateNarrativeEvidenceRetrieval, retrieveNarrativeEvidence } from "../dist/index.js";
+
+const chapterA = "Mara caminó hasta el faro al caer la tarde. Allí escondió la llave bajo una piedra azul. El viento apagó la última lámpara.";
+const chapterB = "Al amanecer, Leo buscó la llave donde Mara la había ocultado. Después regresó al pueblo.";
+const evidenceA = "bajo una piedra azul";
+const evidenceB = "donde Mara la había ocultado";
+const base = {
+  contractVersion: "1.0.0", storyId: "retrieval-story-es", language: "es", variantTag: "es-ES", split: "test",
+  source: { kind: "original", sourceId: "project-original", licenseId: "PROJECT-ORIGINAL" },
+  documents: [
+    { documentId: "chapter-a", revision: 1, text: chapterA },
+    { documentId: "chapter-b", revision: 2, text: chapterB }
+  ],
+  questions: [{
+    id: "q-location", task: "cross-document", question: "¿Dónde escondió Mara la llave?",
+    answerability: "answerable", expectedAnswer: "Bajo una piedra azul.",
+    evidence: [
+      { documentId: "chapter-a", revision: 1, start: chapterA.indexOf(evidenceA), end: chapterA.indexOf(evidenceA) + evidenceA.length, excerpt: evidenceA, interpretation: "explicit" },
+      { documentId: "chapter-b", revision: 2, start: chapterB.indexOf(evidenceB), end: chapterB.indexOf(evidenceB) + evidenceB.length, excerpt: evidenceB, interpretation: "inferred" }
+    ],
+    rationale: "La segunda mención enlaza con la ubicación del primer capítulo."
+  }],
+  review: { status: "human-verified", reviewerId: "reviewer-test", reviewedAt: "2026-12-17T12:00:00Z" }
+};
+
+test("ranks exact source sentences across chapters without using expectedAnswer", () => {
+  const result = retrieveNarrativeEvidence(base, "q-location", { topK: 5 });
+  assert.equal(result.candidateCount, 5);
+  assert.ok(result.candidates.some(item => item.documentId === "chapter-a" && item.text.includes(evidenceA)));
+  assert.ok(result.candidates.some(item => item.documentId === "chapter-b" && item.text.includes(evidenceB)));
+  assert.equal(result.limitation, "lexical-baseline-not-semantic-understanding");
+  const alteredAnswer = structuredClone(base);
+  alteredAnswer.questions[0].expectedAnswer = "Una respuesta completamente distinta y sin coincidencias.";
+  assert.deepEqual(
+    retrieveNarrativeEvidence(alteredAnswer, "q-location", { topK: 5 }).candidates,
+    result.candidates
+  );
+});
+
+test("reports held-out Recall@k, MRR and explicit/inferred evidence separately", () => {
+  const report = evaluateNarrativeEvidenceRetrieval([base]);
+  assert.equal(report.split, "test");
+  assert.equal(report.questionCount, 1);
+  assert.equal(report.evidenceCount, 2);
+  assert.ok(report.recallAt1 >= 0 && report.recallAt1 <= 1);
+  assert.ok(report.recallAt3 >= report.recallAt1);
+  assert.ok(report.recallAt5 >= report.recallAt3);
+  assert.equal(report.byInterpretation.explicit.evidenceCount, 1);
+  assert.equal(report.byInterpretation.inferred.evidenceCount, 1);
+  assert.equal(report.byLanguage.es.questionCount, 1);
+  assert.equal(report.byVariant["es-ES"].questionCount, 1);
+});
+
+test("rejects unknown questions, invalid limits and malformed datasets", () => {
+  assert.throws(() => retrieveNarrativeEvidence(base, "missing"), /No existe la pregunta/u);
+  assert.throws(() => retrieveNarrativeEvidence(base, "q-location", { topK: 0 }), /topK/u);
+  assert.throws(() => evaluateNarrativeEvidenceRetrieval([base], { split: "test", topK: 3 }), /topK/u);
+  assert.throws(() => evaluateNarrativeEvidenceRetrieval([]), /lista/u);
+});
+
+test("keeps evidence ranking bounded for long documents and preserves Unicode offsets", () => {
+  const longText = "第一章。Mara escondió la llave bajo el puente. ".repeat(300);
+  const longRecord = structuredClone(base);
+  longRecord.documents = [{ documentId: "long", revision: 1, text: longText }];
+  const phrase = "Mara escondió la llave";
+  longRecord.questions[0].evidence = [{
+    documentId: "long", revision: 1, start: longText.indexOf(phrase),
+    end: longText.indexOf(phrase) + phrase.length, excerpt: phrase, interpretation: "explicit"
+  }];
+  const result = retrieveNarrativeEvidence(longRecord, "q-location", { topK: 3, maxCandidatesPerDocument: 12 });
+  assert.equal(result.candidateCount, 12);
+  assert.ok(result.candidates.every(candidate => longText.slice(candidate.start, candidate.end) === candidate.text));
+});

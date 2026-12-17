@@ -4,6 +4,8 @@ import { validateMultilingualGoldAnnotation, validateMultilingualGoldAdjudicatio
 
 const corpusRecord = {
   recordId: "es-record-001",
+  snapshotReference: "snapshot-es-record-001-v1",
+  canonicalTextSha256: "a".repeat(64),
   language: "es",
   variantTag: "es-MX"
 };
@@ -12,6 +14,8 @@ function annotation(overrides = {}) {
   return {
     annotationId: "annotation-001",
     recordId: "es-record-001",
+    snapshotReference: "snapshot-es-record-001-v1",
+    canonicalTextSha256: "a".repeat(64),
     reviewUnitId: "es-record-001:lexical-sense:unit-1",
     language: "es",
     variantTag: "es-MX",
@@ -218,4 +222,25 @@ test("rejects adjudication when selected source judgments use a different guidel
   assert.equal(result.valid, false);
   assert.ok(result.errors.includes("adjudication-source-guideline-version-mismatch"));
   assert.equal(result.evaluationGold, null);
+});
+
+
+test("rejects annotation provenance detached from the canonical snapshot", () => {
+  const wrongSnapshot = validateMultilingualGoldAnnotation(annotation({ snapshotReference: "snapshot-other" }), corpusRecord, "Hola mundo");
+  assert.ok(wrongSnapshot.errors.includes("annotation-snapshot-reference-mismatch"));
+  const wrongDigest = validateMultilingualGoldAnnotation(annotation({ canonicalTextSha256: "b".repeat(64) }), corpusRecord, "Hola mundo");
+  assert.ok(wrongDigest.errors.includes("annotation-canonical-sha256-mismatch"));
+});
+
+test("rejects adjudication detached from the corpus snapshot and its source judgments", () => {
+  const wrongSnapshot = validateMultilingualGoldAdjudication(
+    adjudication({ snapshotReference: "snapshot-other" }), independentAnnotations(), corpusEvidence, "Hola mundo", guidelineApproval
+  );
+  assert.ok(wrongSnapshot.errors.includes("adjudication-snapshot-reference-mismatch"));
+  assert.equal(wrongSnapshot.evaluationGold, null);
+  const wrongDigest = validateMultilingualGoldAdjudication(
+    adjudication({ canonicalTextSha256: "b".repeat(64) }), independentAnnotations(), corpusEvidence, "Hola mundo", guidelineApproval
+  );
+  assert.ok(wrongDigest.errors.includes("adjudication-canonical-sha256-mismatch"));
+  assert.equal(wrongDigest.evaluationGold, null);
 });

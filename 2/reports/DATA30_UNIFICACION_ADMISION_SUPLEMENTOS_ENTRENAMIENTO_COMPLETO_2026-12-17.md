@@ -35,6 +35,8 @@ El entrenador multifuente completo añade al reporte `projectSupplementBpeOptimi
 
 El paso de entrenamiento falla si cualquiera de los dos candidatos no consume ninguna muestra suplementaria, si deja un idioma base sin consumo o si los recibos por shard, idioma y variante no concilian. También publica el inventario y la integridad de los archivos en `projectSupplementFileIntegrity`. Esto separa claramente corpus preparado de muestras realmente usadas por cada optimizador y permite localizar idiomas/variantes subrepresentados.
 
+Antes de iniciar los optimizadores, `validateNeuralSubwordEncodingCache` comprueba que la caché compartida de MLP/Transformer conserva la huella del tokenizador, identidad de origen, partición, bytes UTF-8 y reconstrucción exacta del texto. Su recibo agregado se publica como `subwordEncodingIntegrity`. Ante una discrepancia, el diagnóstico indica el índice, ID de documento y campos que no coinciden, sin imprimir el texto ni datos de la fuente.
+
 La prueba de integración verifica que los dos modos de configuración del catálogo —el registro local de Área 2 y el mapa de tags BCP 47 usado por el entrenador multifuente— resuelven los mismos 18 shards, los mismos hashes y las mismas particiones.
 
 ## Adquisición pública y alcance de las métricas

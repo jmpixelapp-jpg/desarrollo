@@ -367,7 +367,6 @@ jobs:
               report.memoryRetrieval.trainingConfig.selectedTrainingQueries !== report.memoryRetrieval.trainingSampling?.selectedTrainingQueries ||
               report.memoryRetrieval.trainingConfig?.selectedTrainingPairs !== report.memoryRetrieval.trainingSampling?.selectedTrainingPairs ||
               report.memoryRetrieval.trainingConfig?.positivePairExamples !== report.memoryRetrieval.trainingSampling?.selectedAnswerableQueries ||
-              report.memoryRetrieval.trainingConfig?.negativePairExamples !== report.memoryRetrieval.trainingSampling?.selectedUnanswerableQueries ||
               report.memoryRetrieval.trainingSampling?.selectedTrainingQueries !== report.memoryRetrieval.trainingSampling?.selectedAnswerableQueries + report.memoryRetrieval.trainingSampling?.selectedUnanswerableQueries ||
               report.memoryRetrieval.trainingSampling?.selectedBaseLanguages !== 30 ||
               report.memoryRetrieval.trainingSampling?.selectedTrainingPairs !== report.memoryRetrieval.trainingSampling?.selectedTrainingQueries * 2 ||

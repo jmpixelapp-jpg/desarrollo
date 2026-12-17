@@ -1,6 +1,6 @@
 import { NarrativeNeuralSequenceEngine } from "./narrative-neural-sequence-engine.js";
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
-type NarrativeNeuralMemoryPairExample={readonly text:string;readonly language:string;readonly variant:string;readonly answer:boolean};
+type NarrativeNeuralMemoryPairExample={readonly text:string;readonly language:string;readonly variant:string;readonly answer:boolean;readonly groupId?:string};
 
 export interface NarrativeNeuralJointMemoryRecord {
   readonly queryId:string; readonly sourceId:string; readonly workId:string;
@@ -81,10 +81,27 @@ function nll(rows:readonly {probability:number;answer:boolean}[]):number{
   return rows.reduce((sum,row)=>sum-(row.answer?Math.log(Math.max(row.probability,1e-12)):
     Math.log(Math.max(1-row.probability,1e-12))),0)/rows.length;
 }
-function selectCalibrationThreshold(rows:readonly {probability:number;answer:boolean}[]):number{
+/** Minimum negative-class recall retained while recovering answerable queries. */
+export const NARRATIVE_NEURAL_MEMORY_MINIMUM_SPECIFICITY=0.75 as const;
+/**
+ * Select a query-level no-answer threshold from calibration only.
+ * Maximize answerable-query recall subject to a specificity floor. This
+ * preserves class-prior invariance while making the recall/abstention tradeoff
+ * explicit; ties prefer specificity, positive F2, then the threshold nearest
+ * 0.5. Test labels are never consulted.
+ */
+export function selectNarrativeNeuralMemoryThreshold(
+  rows:readonly {probability:number;answer:boolean}[],
+  minimumSpecificity=NARRATIVE_NEURAL_MEMORY_MINIMUM_SPECIFICITY
+):number{
+  invariant(Number.isFinite(minimumSpecificity)&&minimumSpecificity>=0&&minimumSpecificity<=1,
+    "La especificidad mínima de calibración debe estar entre cero y uno.");
+  invariant(Array.isArray(rows)&&rows.every(row=>row&&typeof row.answer==="boolean"&&
+    Number.isFinite(row.probability)&&row.probability>=0&&row.probability<=1),
+    "Las filas de calibración de memoria deben contener probabilidades válidas y respuestas booleanas.");
   if(rows.length===0||!rows.some(x=>x.answer)||!rows.some(x=>!x.answer))return 0.5;
   const thresholds=[...new Set([0,0.5,1,...rows.map(x=>x.probability)])].sort((a,b)=>a-b);
-  let best=0.5,bestScore=-1;
+  let best=0.5,bestRecall=-1,bestSpecificity=-1,bestPositiveF2=-1;
   for(const threshold of thresholds){
     let tp=0,fp=0,tn=0,fn=0;
     for(const row of rows){
@@ -95,17 +112,23 @@ function selectCalibrationThreshold(rows:readonly {probability:number;answer:boo
       else tn++;
     }
     const precision=tp+fp?tp/(tp+fp):0,recall=tp+fn?tp/(tp+fn):0;
-    const negativePrecision=tn+fn?tn/(tn+fn):0,negativeRecall=tn+fp?tn/(tn+fp):0;
+    const specificity=tn+fp?tn/(tn+fp):0;
+    if(specificity+1e-12<minimumSpecificity)continue;
     const betaSquared=4;
-    const positiveF2=betaSquared*precision+recall?(1+betaSquared)*precision*recall/(betaSquared*precision+recall):0;
-    const negativeF1=negativePrecision+negativeRecall?2*negativePrecision*negativeRecall/(negativePrecision+negativeRecall):0;
-    // Evidence recall is more costly to miss than an extra candidate review.
-    const score=(positiveF2+negativeF1)/2;
-    if(score>bestScore+1e-12||(Math.abs(score-bestScore)<=1e-12&&Math.abs(threshold-0.5)<Math.abs(best-0.5))){
-      best=threshold;bestScore=score;
+    const positiveF2=betaSquared*precision+recall
+      ?(1+betaSquared)*precision*recall/(betaSquared*precision+recall):0;
+    const recallTied=Math.abs(recall-bestRecall)<=1e-12;
+    const specificityTied=Math.abs(specificity-bestSpecificity)<=1e-12;
+    const f2Tied=Math.abs(positiveF2-bestPositiveF2)<=1e-12;
+    if(recall>bestRecall+1e-12||
+      (recallTied&&specificity>bestSpecificity+1e-12)||
+      (recallTied&&specificityTied&&positiveF2>bestPositiveF2+1e-12)||
+      (recallTied&&specificityTied&&f2Tied&&Math.abs(threshold-0.5)<Math.abs(best-0.5))){
+      best=threshold;bestRecall=recall;bestSpecificity=specificity;bestPositiveF2=positiveF2;
     }
   }
-  return best;
+  // Threshold 1 always satisfies any specificity floor and is a safe fallback.
+  return bestRecall<0?1:best;
 }
 export type NarrativeNeuralMemoryEncoderArtifact=ReturnType<NarrativeNeuralSequenceEngine["exportArtifact"]>;
 export function loadNarrativeNeuralJointMemory(
@@ -202,7 +225,7 @@ export function trainNarrativeNeuralJointMemory(
   invariant(training.length>=2&&calibration.length>=1&&test.length>=1,"Se requieren particiones train, calibration y test no vacías.");
   const pairs:NarrativeNeuralMemoryPairExample[]=[];
   for(const record of training)for(const fragment of record.fragments){
-    pairs.push({text:pairText(fragment.text,record.query.text),language:record.language,variant:record.variant,answer:fragment.answer});
+    pairs.push({text:pairText(fragment.text,record.query.text),language:record.language,variant:record.variant,answer:fragment.answer,groupId:record.queryId});
   }
   invariant(pairs.some(x=>x.answer)&&pairs.some(x=>!x.answer),"El entrenamiento necesita evidencia positiva y distractores negativos.");
   const initialEncoderModelVersion=baseEncoder.encoderModelVersion;
@@ -230,8 +253,8 @@ export function trainNarrativeNeuralJointMemory(
   });
   // No-answer is a query-level decision: calibrate on each query's best candidate,
   // not on individual candidate pairs, otherwise two-candidate queries skew recall.
-  const finalNoAnswerThreshold=selectCalibrationThreshold(calibrationQueryRows);
-  const baselineNoAnswerThreshold=selectCalibrationThreshold(baselineCalibrationQueryRows);
+  const finalNoAnswerThreshold=selectNarrativeNeuralMemoryThreshold(calibrationQueryRows);
+  const baselineNoAnswerThreshold=selectNarrativeNeuralMemoryThreshold(baselineCalibrationQueryRows);
   const retrievalArtifact:NarrativeNeuralJointMemoryArtifact=Object.freeze({
     format:"comprension30-joint-narrative-memory",encoderModelVersion:encoder.encoderModelVersion,
     weights:Object.freeze([...trained.retrievalHead.weights]),bias:trained.retrievalHead.bias,
@@ -291,6 +314,14 @@ export function trainNarrativeNeuralJointMemory(
   // selected the thresholds and must never be presented as independent gold.
   const finalCalibrationMetrics=evaluateQueries(encoder,true,finalNoAnswerThreshold,calibration);
   const baselineCalibrationMetrics=evaluateQueries(baseEncoder,false,baselineNoAnswerThreshold,calibration);
+  const thresholdSelection=Object.freeze({
+    method:"query-level-max-positive-recall-subject-to-minimum-specificity; specificity then positive-F2 tie-break",
+    minimumSpecificity:NARRATIVE_NEURAL_MEMORY_MINIMUM_SPECIFICITY,
+    split:"calibration",testUsedForSelection:false,threshold:finalNoAnswerThreshold,
+    balancedAccuracy:finalCalibrationMetrics.balancedAccuracy,
+    answerableRecall:finalCalibrationMetrics.answerableRecall,
+    noAnswerRecall:finalCalibrationMetrics.noAnswerRecall
+  });
   const report=Object.freeze({
     status:"joint-retrieval-to-encoder-bptt-completed",goldEvaluation:false,productionEligible:false,
     labelQuality,
@@ -302,9 +333,20 @@ export function trainNarrativeNeuralJointMemory(
     initialRetrievalTrainingLoss:trained.report.initialLoss,finalRetrievalTrainingLoss:trained.report.finalLoss,
     encoderUpdate:Object.freeze({sequences:training.length,supervisedStates:pairs.length,bpttTokens:trained.report.bpttTokens,
       gradientClippedSteps:trained.report.gradientClippedSteps,meanGradientNorm:trained.report.meanGradientNorm,
-      maximumGradientNorm:trained.report.maximumGradientNorm}),
+      maximumGradientNorm:trained.report.maximumGradientNorm,
+      positiveClassWeight:trained.report.positiveClassWeight,negativeClassWeight:trained.report.negativeClassWeight,
+      pairwiseRankingPairs:trained.report.pairwiseRankingPairs,
+      pairwiseRankingInitialLoss:trained.report.pairwiseRankingInitialLoss,
+      pairwiseRankingFinalLoss:trained.report.pairwiseRankingFinalLoss,
+      pairwiseRankingMargin:trained.report.pairwiseRankingMargin,
+      pairwiseRankingGradientNorm:trained.report.pairwiseRankingGradientNorm,
+      pairwiseRankingEncoderGradientNorm:trained.report.pairwiseRankingEncoderGradientNorm,
+      pairwiseRankingEncoderAggregateGradientNorm:trained.report.pairwiseRankingEncoderAggregateGradientNorm,
+      pairwiseRankingRetrievalWeightNorm:trained.report.pairwiseRankingRetrievalWeightNorm,
+      pairwiseRankingCandidateStateDeltaNorm:trained.report.pairwiseRankingCandidateStateDeltaNorm,
+      pairwiseRankingAcceptedSteps:trained.report.pairwiseRankingAcceptedSteps}),
     baselineNoAnswerThreshold,finalNoAnswerThreshold:retrievalArtifact.noAnswerThreshold,
-    calibrationThresholdFit:true,calibrationMetricsAreInSample:true,
+    thresholdSelection,calibrationThresholdFit:true,calibrationMetricsAreInSample:true,
     baselineCalibration:Object.freeze({queries:calibration.length,...baselineCalibrationMetrics,labelQuality,goldEvaluation:false}),
     calibration:Object.freeze({queries:calibration.length,...finalCalibrationMetrics,labelQuality,goldEvaluation:false}),
     baselineTest:Object.freeze({queries:test.length,negativeLogLikelihood:baselineLoss,...baselineQueryMetrics,labelQuality,goldEvaluation:false}),

@@ -38,7 +38,7 @@ test("classifies a complete chapter with all eight heads and one shared recurren
     "Mara recuerda la carta, enfrenta la consecuencia y vuelve al pueblo "+index+"."
   ).join(" ");
   const report=classifyNarrativeDocumentWithSequenceEngine({
-    snapshot:snapshot("chapter-1",chapter), variant:"es-ES", engine, threshold:0
+    snapshot:snapshot("chapter-1",chapter), variant:"es-ES", continuityId:"mara-story", engine, threshold:0
   });
   assert.deepEqual(Object.keys(report.predictions).sort(),[...NARRATIVE_NEURAL_SEQUENCE_TASKS].sort());
   assert.equal(report.abstainedCount,0);
@@ -52,11 +52,11 @@ test("carries the shared state into the next chapter without resetting narrative
   const engine=model();
   const first=classifyNarrativeDocumentWithSequenceEngine({
     snapshot:snapshot("chapter-1","Mara encuentra la carta y recuerda su promesa."),
-    variant:"es-ES",engine,threshold:0
+    variant:"es-ES",continuityId:"mara-story",engine,threshold:0
   });
   const second=classifyNarrativeDocumentWithSequenceEngine({
     snapshot:snapshot("chapter-2","Al amanecer Mara vuelve a la casa y habla con Luis.",1),
-    variant:"es-ES",engine,previousState:first.memoryState,threshold:0
+    variant:"es-ES",continuityId:"mara-story",engine,previousState:first.memoryState,threshold:0
   });
   assert.equal(first.memoryState.chaptersSeen,1);
   assert.equal(second.memoryState.chaptersSeen,2);
@@ -67,10 +67,10 @@ test("carries the shared state into the next chapter without resetting narrative
 test("requires an explicit exact variant and abstains for an untrained pair",()=>{
   const engine=model();
   assert.throws(()=>classifyNarrativeDocumentWithSequenceEngine({
-    snapshot:snapshot("chapter-1","Mara vuelve a casa."),variant:" ",engine
+    snapshot:snapshot("chapter-1","Mara vuelve a casa."),variant:" ",continuityId:"mara-story",engine
   }),/variante BCP-47 exacta/u);
   const report=classifyNarrativeDocumentWithSequenceEngine({
-    snapshot:snapshot("chapter-1","Mara vuelve a casa."),variant:"es-MX",engine,threshold:0
+    snapshot:snapshot("chapter-1","Mara vuelve a casa."),variant:"es-MX",continuityId:"mara-story",engine,threshold:0
   });
   assert.equal(report.memoryState,undefined);
   assert.equal(report.abstainedCount,8);
@@ -79,11 +79,31 @@ test("requires an explicit exact variant and abstains for an untrained pair",()=
     assert.equal(prediction.confidence,0);
   }
 });
+test("rejects recurrent memory reuse across different stories in the same project",()=>{
+  const engine=model();
+  const first=classifyNarrativeDocumentWithSequenceEngine({
+    snapshot:snapshot("chapter-1","Mara encuentra la carta y recuerda su promesa."),
+    variant:"es-ES",continuityId:"mara-story",engine,threshold:0
+  });
+  assert.throws(()=>classifyNarrativeDocumentWithSequenceEngine({
+    snapshot:snapshot("other-story-chapter-1","Luis abre la puerta y sale al jardín."),
+    variant:"es-ES",continuityId:"luis-story",engine,previousState:first.memoryState,threshold:0
+  }),/misma continuidad narrativa/u);
+});
+
+test("requires a canonical continuity identity before creating document memory",()=>{
+  const engine=model();
+  assert.throws(()=>classifyNarrativeDocumentWithSequenceEngine({
+    snapshot:snapshot("chapter-1","Mara vuelve a casa."),
+    variant:"es-ES",continuityId:" ",engine
+  }),/identidad de continuidad narrativa/u);
+});
+
 
 test("rejects a document beyond the recurrent model's hard input budget",()=>{
   const engine=model();
   const oversized="x".repeat(262145);
   assert.throws(()=>classifyNarrativeDocumentWithSequenceEngine({
-    snapshot:snapshot("oversized",oversized),variant:"es-ES",engine
+    snapshot:snapshot("oversized",oversized),variant:"es-ES",continuityId:"mara-story",engine
   }),/límite neuronal/u);
 });

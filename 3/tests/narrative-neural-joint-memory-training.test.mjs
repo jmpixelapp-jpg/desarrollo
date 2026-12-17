@@ -4,7 +4,44 @@ import {
   NarrativeNeuralSequenceEngine,
   NARRATIVE_NEURAL_SEQUENCE_TASKS
 } from "../dist/narrative-neural-stateful-sequence-engine.js";
-import { trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory, NarrativeNeuralJointMemoryRetriever } from "../dist/narrative-neural-stateful-sequence-engine.js";
+import {
+  trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory, NarrativeNeuralJointMemoryRetriever,
+  selectNarrativeNeuralMemoryThreshold
+} from "../dist/narrative-neural-stateful-sequence-engine.js";
+
+test("memory abstention calibration is invariant to class-prior shift and maximizes recall under a specificity floor",()=>{
+  const rows=[
+    {probability:0.9,answer:true},{probability:0.8,answer:true},
+    {probability:0.65,answer:true},{probability:0.6,answer:true},
+    {probability:0.75,answer:false},{probability:0.55,answer:false},
+    {probability:0.5,answer:false},{probability:0.3,answer:false}
+  ];
+  const shifted=[...rows,...rows.filter(row=>row.answer).flatMap(row=>[row,row,row,row])];
+  const threshold=selectNarrativeNeuralMemoryThreshold(rows);
+  assert.equal(selectNarrativeNeuralMemoryThreshold(shifted),threshold,
+    "Duplicar consultas answerable sin cambiar sus scores no debe mover el umbral por prevalencia.");
+  const positives=rows.filter(row=>row.answer),negatives=rows.filter(row=>!row.answer);
+  const recall=positives.filter(row=>row.probability>=threshold).length/positives.length;
+  const specificity=negatives.filter(row=>row.probability<threshold).length/negatives.length;
+  assert.equal(recall,1);
+  assert.ok(specificity>=0.75);
+  assert.equal(threshold,0.6);
+  assert.equal(selectNarrativeNeuralMemoryThreshold(rows,0.9),0.8,
+    "Una exigencia de especificidad mayor debe reducir recall solo hasta el límite declarado.");
+  const recallFocused=[
+    {probability:0.3,answer:true},{probability:0.25,answer:true},
+    {probability:0.2,answer:true},{probability:0.15,answer:true},
+    {probability:0.35,answer:false},{probability:0.12,answer:false},
+    {probability:0.1,answer:false},{probability:0.05,answer:false}
+  ];
+  const recallThreshold=selectNarrativeNeuralMemoryThreshold(recallFocused,0.75);
+  const focusedRecall=recallFocused.filter(row=>row.answer&&row.probability>=recallThreshold).length/4;
+  const focusedSpecificity=recallFocused.filter(row=>!row.answer&&row.probability<recallThreshold).length/4;
+  assert.equal(focusedRecall,1,"Debe recuperar todos los positivos cuando la restricción de especificidad lo permite.");
+  assert.ok(focusedSpecificity>=0.75,"Nunca debe vulnerar el suelo explícito de especificidad.");
+  assert.throws(()=>selectNarrativeNeuralMemoryThreshold(rows,1.1),/especificidad mínima/u);
+  assert.throws(()=>selectNarrativeNeuralMemoryThreshold([{probability:1.1,answer:true}]),/probabilidades válidas/u);
+});
 
 function baseEncoder(){
   const examples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap((task,taskIndex)=>
@@ -261,6 +298,12 @@ test("project-original weak retrieval updates the recurrent encoder only with ex
     ...Array.from({length:8},(_,index)=>projectWeakRecord(index,"train")),
     projectWeakRecord(8,"calibration"),projectWeakRecord(9,"test")
   ];
+  for(const record of records.filter(item=>item.split==="train")){
+    record.fragments.push(
+      {fragmentId:record.queryId+"-extra-distractor-a",text:"El faro ilumina la costa durante la tormenta.",sequenceIndex:0,candidate:true,evidenceId:record.queryId+"-extra-evidence-a",answer:false},
+      {fragmentId:record.queryId+"-extra-distractor-b",text:"La tripulación prepara el barco antes del amanecer.",sequenceIndex:1,candidate:true,evidenceId:record.queryId+"-extra-evidence-b",answer:false}
+    );
+  }
   const result=trainNarrativeNeuralJointMemory(baseEncoder(),records,{
     allowWeakLabels:true,
     retrieval:{epochs:8,learningRate:0.005,seed:301216,allowWeakLabels:true},
@@ -271,6 +314,24 @@ test("project-original weak retrieval updates the recurrent encoder only with ex
   assert.equal(result.report.productionEligible,false);
   assert.equal(result.report.weakLabelTrainingQueries,8);
   assert.equal(result.report.humanAdjudicatedTrainingQueries,0);
+  assert.equal(result.report.encoderUpdate.positiveClassWeight,2);
+  assert.ok(Math.abs(result.report.encoderUpdate.negativeClassWeight-(2/3))<1e-12);
+  assert.ok(result.report.encoderUpdate.positiveClassWeight>result.report.encoderUpdate.negativeClassWeight);
+  assert.ok(result.report.encoderUpdate.pairwiseRankingPairs>0);
+  assert.ok(result.report.encoderUpdate.pairwiseRankingFinalLoss<=result.report.encoderUpdate.pairwiseRankingInitialLoss+1e-10);
+  assert.equal(result.report.encoderUpdate.pairwiseRankingMargin,0.5);
+  assert.ok(Number.isFinite(result.report.encoderUpdate.pairwiseRankingGradientNorm));
+  assert.ok(result.report.encoderUpdate.pairwiseRankingEncoderGradientNorm>0,
+    "El gradiente candidato debe alcanzar el codificador recurrente: "+JSON.stringify({
+      encoderGradient:result.report.encoderUpdate.pairwiseRankingEncoderGradientNorm,
+      retrievalWeightNorm:result.report.encoderUpdate.pairwiseRankingRetrievalWeightNorm,
+      candidateStateDelta:result.report.encoderUpdate.pairwiseRankingCandidateStateDeltaNorm
+    }));
+  assert.ok(Number.isFinite(result.report.encoderUpdate.pairwiseRankingEncoderAggregateGradientNorm),
+    "El gradiente agregado debe exponerse para detectar cancelación entre pares.");
+  assert.ok(Number.isInteger(result.report.encoderUpdate.pairwiseRankingAcceptedSteps)&&
+    result.report.encoderUpdate.pairwiseRankingAcceptedSteps>=0,
+    "Los pasos aceptados deben distinguirse de los gradientes calculados; no se fuerza una actualización si el lote ya está en un óptimo local.");
   assert.equal(result.report.test.labelQuality,"weak-label");
   assert.equal(result.report.test.goldEvaluation,false);
   assert.ok(Number.isFinite(result.report.test.queryAccuracy));
@@ -281,6 +342,14 @@ test("project-original weak retrieval updates the recurrent encoder only with ex
   assert.ok(Number.isFinite(retrievalArtifact.noAnswerThreshold));
   assert.ok(retrievalArtifact.noAnswerThreshold>=0&&retrievalArtifact.noAnswerThreshold<=1);
   assert.equal(result.report.finalNoAnswerThreshold,retrievalArtifact.noAnswerThreshold);
+  assert.equal(result.report.thresholdSelection.method,
+    "query-level-max-positive-recall-subject-to-minimum-specificity; specificity then positive-F2 tie-break");
+  assert.equal(result.report.thresholdSelection.minimumSpecificity,0.75);
+  assert.equal(result.report.thresholdSelection.split,"calibration");
+  assert.equal(result.report.thresholdSelection.testUsedForSelection,false);
+  assert.equal(result.report.thresholdSelection.balancedAccuracy,result.report.calibration.balancedAccuracy);
+  assert.equal(result.report.thresholdSelection.answerableRecall,result.report.calibration.answerableRecall);
+  assert.equal(result.report.thresholdSelection.noAnswerRecall,result.report.calibration.noAnswerRecall);
   assert.ok(Number.isFinite(result.report.baselineNoAnswerThreshold));
   assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
 });

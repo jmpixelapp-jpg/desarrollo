@@ -442,6 +442,8 @@ test("DATA-30 shares one validated BPE encoding cache across MLP and Transformer
   const encodedDocuments = encodeNeuralSubwordTrainingDocuments(tokenizer, train);
   assert.equal(encodedDocuments.length, train.length);
   assert.ok(encodedDocuments.every(item => item.tokenIds.length === item.tokenByteLengths.length));
+  assert.ok(encodedDocuments.every(item => /^[a-f0-9]{64}$/u.test(item.tokenizerFingerprint)));
+  assert.equal(new Set(encodedDocuments.map(item => item.tokenizerFingerprint)).size, 1);
   const shared = {
     embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 1,
     maxSamples: 256, perDocumentLimit: 64, perLocaleSampleLimit: 64, seed: 991

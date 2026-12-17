@@ -41,6 +41,8 @@ test("trains a response-mode MLP on train stories, selects by calibration and re
  assert.equal(result.trainingClassCounts.answer,1);
  assert.equal(result.trainingClassCounts.abstain,1);
  assert.equal(result.test.examples,4);
+ assert.equal(result.testMajorityBaseline.examples,4);
+ assert.equal(result.testMajorityBaseline.baseline,"train-majority-class");
  assert.equal(result.test.confusion.length,4);
  assert.equal(result.configuration.bestEpoch>=1,true);
  assert.equal(result.testByLanguage.es.examples,4);

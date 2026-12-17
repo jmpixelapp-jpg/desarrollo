@@ -102,7 +102,7 @@ export function scoreNarrativeNeuralCalibration(
     const prevalence = positive.support / item.examples;
     const precisionLiftRatio = prevalence > 0 ? positivePrecision / prevalence : 0;
     minimumTaskPositivePrecisionLiftRatio = Math.min(minimumTaskPositivePrecisionLiftRatio, precisionLiftRatio);
-    if (positiveRecall > 0 && precisionLiftRatio >= 1.5 && item.balancedAccuracy > 0.5) {
+    if (positiveRecall > 0 && positivePrecision + 1e-12 >= 1.5 * prevalence && item.balancedAccuracy > 0.5) {
       taskAcceptancePassCount += 1;
     }
     positivePrecisionLiftRatioSum += precisionLiftRatio;
@@ -154,7 +154,7 @@ export function scoreNarrativeNeuralCalibration(
       // Recompute balanced accuracy from class recalls, exactly as the gate does;
       // never trust a pre-aggregated scalar that could hide a weak negative recall.
       const gateBalancedAccuracy = (positive!.recall + negative!.recall) / 2;
-      if (positive!.recall > 0 && precisionLiftRatio >= 1.5 && gateBalancedAccuracy > 0.5) {
+      if (positive!.recall > 0 && positive!.precision + 1e-12 >= 1.5 * prevalence && gateBalancedAccuracy > 0.5) {
         languageVariantAcceptancePassCount += 1;
       }
     }

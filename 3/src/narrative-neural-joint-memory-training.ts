@@ -285,7 +285,7 @@ export function trainNarrativeNeuralJointMemory(
       epochs:retrievalConfig.epochs??8,encoderLearningRate,
       retrievalLearningRate:retrievalConfig.learningRate??0.005,
       gradientClipNorm:encoderConfig.gradientClipNorm??5,
-      seed:(retrievalConfig.seed??301214)+candidateIndex
+      seed:retrievalConfig.seed??301214
     });
     if(!fallbackTrained)fallbackTrained=candidateTrained;
     const rows:CalibrationQueryRow[]=calibration.map(record=>{

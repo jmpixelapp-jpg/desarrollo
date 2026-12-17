@@ -19,6 +19,27 @@ test("F2 calibration lowers the threshold to retain minority positive examples",
   assert.equal(rows.filter(row=>row.positive&&row.probability>=threshold).length,2);
 });
 
+test("prefers thresholds that meet the precision-enrichment floor and beat balanced chance",()=>{
+  const rows=[
+    {probability:0.95,positive:true},
+    {probability:0.85,positive:true},
+    {probability:0.4,positive:false},
+    {probability:0.3,positive:false},
+    {probability:0.2,positive:false},
+    {probability:0.1,positive:false}
+  ];
+  const threshold=selectNarrativeNeuralRecallAwareThreshold(rows);
+  const predicted=rows.filter(row=>row.probability>=threshold);
+  const tp=predicted.filter(row=>row.positive).length;
+  const precision=predicted.length?tp/predicted.length:0;
+  const recall=tp/rows.filter(row=>row.positive).length;
+  const tn=rows.filter(row=>!row.positive&&row.probability<threshold).length;
+  const specificity=tn/rows.filter(row=>!row.positive).length;
+  assert.ok(precision>=1.5*(2/6));
+  assert.ok((recall+specificity)/2>0.5);
+  assert.ok(threshold>0.4);
+});
+
 test("one-class calibration keeps the neutral threshold",()=>{
   assert.equal(selectNarrativeNeuralRecallAwareThreshold([
     {probability:0.9,positive:true},{probability:0.8,positive:true}

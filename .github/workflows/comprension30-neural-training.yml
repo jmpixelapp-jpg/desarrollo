@@ -119,7 +119,7 @@ jobs:
                 (Object.values(report.classLossWeighting.exponentByTask).some(value => value !== report.classLossWeighting.exponent)
                   ? "per-task exponent override active" : "no per-task exponent override active") ||
               report.classLossWeighting?.maxRatio !== 50 ||
-              report.hyperparameterSelectionObjective !== "macro positive-class F2 and positive recall primary; macro balanced accuracy, balanced F1, macro F1, task accuracy and micro accuracy safeguards; calibration-only" ||
+              report.hyperparameterSelectionObjective !== "macro positive precision lift ratio and precision primary; macro balanced accuracy, positive F2/recall, balanced F1, macro F1, task accuracy and micro accuracy safeguards; calibration-only" ||
               report.decisionThresholdCalibration?.method !== "per-task calibration-only threshold; compare precision lift floors 1.5x and 2.0x training prior; prefer balanced accuracy >0.5; fallback weighted macro-F1/balanced-accuracy/F2" ||
               JSON.stringify(report.decisionThresholdCalibration?.candidatePrecisionLiftFloors) !== JSON.stringify(expectedPrecisionLiftFloors) ||
               !expectedPrecisionLiftFloors.includes(report.decisionThresholdCalibration?.selectedPrecisionLiftFloor) ||

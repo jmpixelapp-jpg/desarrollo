@@ -90,6 +90,13 @@ El comando es una capacidad implementada, no evidencia de una ejecución ya real
 npm run train:wikisource-native:full
 ```
 
+
+## DATA-30 — recibo reconciliado de consumo del optimizador (17-12-2026)
+
+Los informes del motor neuronal nativo registran ahora el número de muestras ejecutadas por optimizador y exigen reconciliarlo con contadores por fuente, idioma base y locale exacto (baseLanguage/variantTag). La validación rechaza recibos con fuentes o etiquetas ajenas al catálogo, contadores no positivos, idiomas/variantes ausentes o sumas que no coincidan con el total de muestras consumidas. MLP y Transformer deben aportar sus propios recibos; los tests comprueban 30 idiomas y 97 locales exactos. Esta evidencia distingue el material efectivamente seleccionado por el optimizador del corpus meramente preparado o disponible.
+
+La primera CI de esta ampliación detectó que el auditor comparaba locales con etiquetas sin el prefijo del idioma base (en frente a en/en). Se corrigió la identidad esperada y se añadió una aserción de regresión sobre las claves exactas. La compilación y auditorías previas pasaron; la nueva suite de Área 2 y las integraciones disparadas para el commit de corrección están pendientes. No se declara entrenamiento full-budget ejecutado ni comprensión demostrada por esta modificación.
+
 ## DATA-114 — cola de revisión CJK por tag integrada
 
 DATA-114 está integrado en `main` mediante PR #113 (`be26e85`). La minería y la cola conservan evidencia train/holdout por los 13 tags CJK y concilian 415 documentos. Con umbrales aplicados por tag hay 16 evidencias n-grama y 21 ICU whole-word; al agrupar por idioma base aparecían 43 y 179, respectivamente. La diferencia identifica candidatos cuya recurrencia depende de mezclar variantes.

@@ -29,3 +29,11 @@ Importar `retrieveNarrativeEvidence` desde el paquete compilado y pasar el regis
 ```ts
 evaluateNarrativeEvidenceRetrieval(records, { split: "test", topK: 5 });
 ```
+
+## DATA-210 — Señales de analizadores existentes (extensión del recuperador)
+
+El recuperador admite ahora `anchors` opcionales de tipo `entity-mention`, `pronoun-antecedent` o `event-mention`. Cada ancla debe identificar una revisión y un rango UTF-16 cuyo extracto coincida exactamente con el documento. Las anclas solo elevan de forma acotada el score de la oración que las contiene y se devuelven como trazas (`source`, `status`, offsets y extracto).
+
+Los estados `candidate` y `ambiguous` se conservan; el ranking no convierte un candidato pronominal en correferencia confirmada. Las anclas no son gold, no se extraen de `expectedAnswer` y no sustituyen la anotación humana. Si documento, revisión, offsets o extracto no coinciden, la entrada se rechaza.
+
+Prueba de regresión: una ancla exacta eleva el fragmento correspondiente y conserva el estado de origen; revisiones o extractos incorrectos se rechazan.

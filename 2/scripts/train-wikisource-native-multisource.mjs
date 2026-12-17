@@ -27,7 +27,7 @@ await mkdir(tatoebaPrivateRoot, { recursive: true, mode: 0o700 });
 
 function boundedWarning(prefix, error) {
   const detail = String(error instanceof Error ? error.message : error ?? "unknown error")
-    .replace(/[\\r\\n\\t]+/gu, " ").slice(0, 500);
+    .replace(/[\r\n\t]+/gu, " ").slice(0, 500);
   return prefix + detail;
 }
 
@@ -114,7 +114,7 @@ if (process.env.DATA30_TATOEBA_PREPARED) {
   if (!tatoebaFeed) {
     try {
       process.stderr.write("DATA-30 Tatoeba: downloading today's official CC0 export (" +
-        retrievalDate + ") into private staging.\\n");
+        retrievalDate + ") into private staging.\n");
       const acquisition = spawnSync(process.execPath, [
         join(HERE, "prepare-external-training-corpus.mjs"),
         "--mode", "download-tatoeba-cc0",
@@ -140,12 +140,12 @@ if (process.env.DATA30_TATOEBA_PREPARED) {
       if (!tatoebaFeed) {
         throw new Error("the downloader completed but no fresh prepared CC0 feed was discovered.");
       }
-      process.stderr.write("DATA-30 Tatoeba: today's CC0 feed is prepared for train-only use.\\n");
+      process.stderr.write("DATA-30 Tatoeba: today's CC0 feed is prepared for train-only use.\n");
     } catch (error) {
       tatoebaAcquisitionWarning = boundedWarning(
         "Tatoeba CC0 fresh acquisition unavailable: ", error
       );
-      process.stderr.write("DATA-30 source warning: " + tatoebaAcquisitionWarning + "\\n");
+      process.stderr.write("DATA-30 source warning: " + tatoebaAcquisitionWarning + "\n");
       // Continue with Wikisource or IndicCorpV2; the native trainer fails closed
       // if no authorized external source remains available.
     }

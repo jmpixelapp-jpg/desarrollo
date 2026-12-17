@@ -120,6 +120,7 @@ else process.stdout.write(JSON.stringify({
   wikisourceAllowedTextQualityStatuses: admission?.metadata.allowedTextQualityStatuses ?? [],
   wikisourceExcludedByTextQualityStatus: admission?.metadata.excludedByTextQualityStatus ?? {},
   wikisourceSplit: admission ? "train-only" : null,
+  sourceAcquisition: result.report.sourceAcquisition,
   trainingReceiptDirectory: artifactDirectory,
   tatoebaPreparedFeedIncluded: Boolean(tatoebaFeed),
   tatoebaDatasetVersion: tatoebaFeed?.datasetVersion ?? null,

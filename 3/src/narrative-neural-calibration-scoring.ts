@@ -15,8 +15,22 @@ export interface NarrativeNeuralCalibrationMetrics {
       readonly f1: number;
     }>>;
   }>>;
+  /** Calibration-only per-task/language/variant cells used by the acceptance gate. */
+  readonly byTaskLanguageVariant?: Readonly<Record<string, {
+    readonly examples: number;
+    readonly accuracy: number;
+    readonly balancedAccuracy: number;
+    readonly byLabel: Readonly<Record<string, {
+      readonly support: number;
+      readonly precision: number;
+      readonly recall: number;
+    }>>;
+  }>>;
 }
 export interface NarrativeNeuralCalibrationScore {
+  readonly languageVariantAcceptancePassCount: number;
+  readonly languageVariantCellsEvaluated: number;
+  readonly taskAcceptancePassCount: number;
   readonly minimumTaskPositivePrecisionLiftRatio: number;
   readonly macroTaskPositivePrecisionLiftRatio: number;
   readonly macroTaskPositivePrecision: number;
@@ -36,9 +50,9 @@ export interface NarrativeNeuralCalibrationScore {
 
 /**
  * Select checkpoints for narrative evidence recovery, not raw accuracy.
- * The weakest task's positive-precision lift is primary because acceptance
- * requires every head to enrich positive predictions; macro precision lift,
- * balanced accuracy and F2 are secondary safeguards. Calibration only.
+ * First maximize calibration cells that satisfy the exact task/language/variant
+ * acceptance criteria, then aggregate task acceptance and precision lift.
+ * This aligns checkpoint selection with the independent gate without using test.
  */
 export function scoreNarrativeNeuralCalibration(
   metrics: NarrativeNeuralCalibrationMetrics
@@ -53,6 +67,9 @@ export function scoreNarrativeNeuralCalibration(
   const taskMacroF1 = {} as Record<NarrativeNeuralTask, number>;
   const taskPositiveF2 = {} as Record<NarrativeNeuralTask, number>;
   const taskPositiveRecall = {} as Record<NarrativeNeuralTask, number>;
+  let languageVariantAcceptancePassCount = 0;
+  let languageVariantCellsEvaluated = 0;
+  let taskAcceptancePassCount = 0;
   let accuracySum = 0;
   let balancedAccuracySum = 0;
   let macroF1Sum = 0;
@@ -85,6 +102,9 @@ export function scoreNarrativeNeuralCalibration(
     const prevalence = positive.support / item.examples;
     const precisionLiftRatio = prevalence > 0 ? positivePrecision / prevalence : 0;
     minimumTaskPositivePrecisionLiftRatio = Math.min(minimumTaskPositivePrecisionLiftRatio, precisionLiftRatio);
+    if (positiveRecall > 0 && precisionLiftRatio >= 1.5 && item.balancedAccuracy > 0.5) {
+      taskAcceptancePassCount += 1;
+    }
     positivePrecisionLiftRatioSum += precisionLiftRatio;
     positivePrecisionSum += positivePrecision;
     const positiveF2 = 4 * positivePrecision + positiveRecall === 0 ? 0 :
@@ -97,10 +117,43 @@ export function scoreNarrativeNeuralCalibration(
     positiveF2Sum += positiveF2;
     positiveRecallSum += positiveRecall;
   }
+  if (metrics.byTaskLanguageVariant !== undefined) {
+    if (!metrics.byTaskLanguageVariant || typeof metrics.byTaskLanguageVariant !== "object" ||
+        Array.isArray(metrics.byTaskLanguageVariant)) {
+      throw new TypeError("Métricas de calibración por tarea/idioma-variante inválidas.");
+    }
+    for (const [key, item] of Object.entries(metrics.byTaskLanguageVariant)) {
+      const positive = item?.byLabel?.["signal-present"];
+      const negative = item?.byLabel?.["signal-absent"];
+      if (!NARRATIVE_NEURAL_SEQUENCE_TASKS.some(task => key.startsWith(task + "/")) ||
+          !Number.isSafeInteger(item?.examples) || item.examples < 1 ||
+          !Number.isFinite(item?.balancedAccuracy) || item.balancedAccuracy < 0 || item.balancedAccuracy > 1 ||
+          !positive || !negative ||
+          !Number.isSafeInteger(positive.support) || positive.support < 0 ||
+          !Number.isSafeInteger(negative.support) || negative.support < 0 ||
+          positive.support + negative.support !== item.examples ||
+          !Number.isFinite(positive.precision) || positive.precision < 0 || positive.precision > 1 ||
+          !Number.isFinite(positive.recall) || positive.recall < 0 || positive.recall > 1) {
+        throw new RangeError("Celda de calibración inválida: " + key + ".");
+      }
+      // Single-class cells cannot establish both positive lift and balanced accuracy.
+      if (positive.support === 0 || negative.support === 0) continue;
+      languageVariantCellsEvaluated += 1;
+      const prevalence = positive.support / item.examples;
+      const precisionLiftRatio = prevalence > 0 ? positive.precision / prevalence : 0;
+      if (positive.recall > 0 && precisionLiftRatio >= 1.5 && item.balancedAccuracy > 0.5) {
+        languageVariantAcceptancePassCount += 1;
+      }
+    }
+  }
   const taskCount = NARRATIVE_NEURAL_SEQUENCE_TASKS.length;
   return Object.freeze({
-    // The acceptance gate requires positive precision enrichment, not recall
-    // alone. Rank candidates by per-task precision lift before recall-heavy F2.
+    languageVariantAcceptancePassCount,
+    languageVariantCellsEvaluated,
+    taskAcceptancePassCount,
+    // The gate evaluates task/language/variant cells independently. Use the
+    // count of calibration cells meeting all three conditions as the primary
+    // checkpoint objective; task-level precision lift remains a safeguard.
     minimumTaskPositivePrecisionLiftRatio,
     macroTaskPositivePrecisionLiftRatio: positivePrecisionLiftRatioSum / taskCount,
     macroTaskPositivePrecision: positivePrecisionSum / taskCount,
@@ -126,7 +179,7 @@ export function compareNarrativeNeuralCalibrationScores(
   left: NarrativeNeuralCalibrationScore,
   right: NarrativeNeuralCalibrationScore
 ): number {
-  for (const key of ["minimumTaskPositivePrecisionLiftRatio", "macroTaskPositivePrecisionLiftRatio", "macroTaskPositivePrecision", "macroTaskBalancedAccuracy", "macroTaskPositiveF2", "macroTaskPositiveRecall", "macroTaskBalancedF1", "macroTaskF1", "macroTaskAccuracy", "microAccuracy"] as const) {
+  for (const key of ["languageVariantAcceptancePassCount", "taskAcceptancePassCount", "minimumTaskPositivePrecisionLiftRatio", "macroTaskPositivePrecisionLiftRatio", "macroTaskPositivePrecision", "macroTaskBalancedAccuracy", "macroTaskPositiveF2", "macroTaskPositiveRecall", "macroTaskBalancedF1", "macroTaskF1", "macroTaskAccuracy", "microAccuracy"] as const) {
     if (left[key] !== right[key]) return left[key] > right[key] ? 1 : -1;
   }
   return 0;

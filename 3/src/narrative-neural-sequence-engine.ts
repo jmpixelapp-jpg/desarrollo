@@ -214,7 +214,9 @@ export interface NarrativeNeuralMemoryPairTrainingResult {
     querywiseBptt?:Readonly<{objective:"querywise-listwise-ranking-bptt-v1";queries:number;answerableQueries:number;
       unanswerableQueries:number;answerableQueryWeight:number;unanswerableQueryWeight:number}>;
     gradientClippedSteps:number;meanGradientNorm:number;maximumGradientNorm:number;truncatedSequences:number;
-    queryTokensAvailable:number;queryTokensRetained:number;queryTokenCoverage:number;estimatedMultiplyAccumulateOperations:number}>;
+    queryTokensAvailable:number;queryTokensRetained:number;queryTokenCoverage:number;
+    evidenceTokensAvailable:number;evidenceTokensRetained:number;evidenceTokenCoverage:number;
+    estimatedMultiplyAccumulateOperations:number}>;
 }
 export interface NarrativeNeuralSequenceMemoryState {
   readonly modelVersion: string;
@@ -409,12 +411,15 @@ function sampleMemoryPairTokens(text: string, maxTokens: number, locale: string)
   readonly tokens: readonly string[];
   readonly queryTokensAvailable: number;
   readonly queryTokensRetained: number;
+  readonly evidenceTokensAvailable:number;
+  readonly evidenceTokensRetained:number;
 } {
   const marker = " [QUERY] ";
   const markerIndex = text.lastIndexOf(marker);
   if (markerIndex < 0) {
     const tokens = sampleNarrativeSequenceTokens(text, maxTokens, locale);
-    return {tokens, queryTokensAvailable: 0, queryTokensRetained: 0};
+    return {tokens, queryTokensAvailable: 0, queryTokensRetained: 0,
+      evidenceTokensAvailable:0,evidenceTokensRetained:0};
   }
   const evidence = tokenizeComplete(text.slice(0, markerIndex), locale);
   const query = tokenizeComplete(text.slice(markerIndex + marker.length), locale);
@@ -430,7 +435,8 @@ function sampleMemoryPairTokens(text: string, maxTokens: number, locale: string)
   const tokens = [...sampleOrderedTokens(evidence, evidenceBudget), ...boundary,
     ...sampleOrderedTokens(query, queryBudget)];
   return Object.freeze({tokens: Object.freeze(tokens), queryTokensAvailable: query.length,
-    queryTokensRetained: Math.min(query.length, queryBudget)});
+    queryTokensRetained: Math.min(query.length, queryBudget),
+    evidenceTokensAvailable:evidence.length,evidenceTokensRetained:Math.min(evidence.length,evidenceBudget)});
 }
 
 export function sampleNarrativeSequenceTokens(text: string, maxTokens: number, locale = "und"): readonly string[] {
@@ -639,7 +645,8 @@ export class NarrativeNeuralSequenceEngine {
       const tokens=[...conditions,...content];
       return {queryId:example.queryId??"__independent_pair_"+sequenceIndex,
         vectors:tokens.map(token=>tokenVector(token,tokenSize,artifact.seed)),target:example.answer?1:0,
-        queryTokensAvailable:sampled.queryTokensAvailable,queryTokensRetained:sampled.queryTokensRetained};
+        queryTokensAvailable:sampled.queryTokensAvailable,queryTokensRetained:sampled.queryTokensRetained,
+        evidenceTokensAvailable:sampled.evidenceTokensAvailable,evidenceTokensRetained:sampled.evidenceTokensRetained};
     });
     const sequenceTokenCount=sequences.reduce((sum,sequence)=>sum+sequence.vectors.length,0);
     const queryGroupsById=new Map<string,number[]>();
@@ -918,6 +925,10 @@ export class NarrativeNeuralSequenceEngine {
         queryTokensRetained:sequences.reduce((sum,sequence)=>sum+sequence.queryTokensRetained,0),
         queryTokenCoverage:(()=>{const available=sequences.reduce((sum,sequence)=>sum+sequence.queryTokensAvailable,0);
           return available?sequences.reduce((sum,sequence)=>sum+sequence.queryTokensRetained,0)/available:1;})(),
+        evidenceTokensAvailable:sequences.reduce((sum,sequence)=>sum+sequence.evidenceTokensAvailable,0),
+        evidenceTokensRetained:sequences.reduce((sum,sequence)=>sum+sequence.evidenceTokensRetained,0),
+        evidenceTokenCoverage:(()=>{const available=sequences.reduce((sum,sequence)=>sum+sequence.evidenceTokensAvailable,0);
+          return available?sequences.reduce((sum,sequence)=>sum+sequence.evidenceTokensRetained,0)/available:1;})(),
         encoderLearningRate,retrievalLearningRate})});
   }
 

@@ -269,3 +269,40 @@ El recibo nativo incorpora `heldOutEvaluation.candidateComparison`, calculado so
 - La comparación falla si faltan grupos, los conjuntos de claves difieren, las muestras no coinciden o las métricas no son finitas.
 
 El ganador se define solo por cross-entropy held-out de ese grupo; no representa comprensión lingüística, calidad de generación ni aptitud de producción. La selección de checkpoint continúa separada y basada en calibración, sin usar el held-out para ajustar el modelo.
+
+## Perfil reproducible del entrenamiento BPE nativo (17-12-2026)
+
+Se incorporó configuración segura por variables de entorno al entrypoint `npm run train:wikisource-native`. Los valores por defecto se mantienen deliberadamente conservadores; un perfil mayor debe ejecutarse y compararse antes de convertirse en estándar.
+
+| Variable | Valor predeterminado | Rango admitido |
+|---|---:|---:|
+| `DATA30_NATIVE_EMBEDDING_SIZE` | 8 | 4–32 |
+| `DATA30_NATIVE_HIDDEN_SIZE` | 16 | 8–64 |
+| `DATA30_NATIVE_CONTEXT_LENGTH` | 4 | 2–8 |
+| `DATA30_NATIVE_EPOCHS` | 2 | 1–100 |
+| `DATA30_NATIVE_MAX_SAMPLES` | 2.400 | 100–250.000 |
+| `DATA30_NATIVE_PER_DOCUMENT_LIMIT` | 20 | 1–100.000 |
+| `DATA30_NATIVE_PER_LOCALE_SAMPLE_LIMIT` | 48 | 1–100.000 |
+| `DATA30_NATIVE_PER_LANGUAGE_SAMPLE_LIMIT` | 120 | 1–100.000 |
+| `DATA30_NATIVE_MLP_LEARNING_RATE` | 0,025 | 0,000001–0,1 |
+| `DATA30_NATIVE_TRANSFORMER_LEARNING_RATE` | 0,015 | 0,000001–0,1 |
+| `DATA30_NATIVE_EXPERIMENT_ID` | `default` | 1–48 caracteres seguros |
+
+Ejemplo de un experimento de mayor presupuesto, no de una configuración declarada ganadora:
+
+```bash
+DATA30_NATIVE_MAX_SAMPLES=48000 \
+DATA30_NATIVE_EPOCHS=3 \
+DATA30_NATIVE_CONTEXT_LENGTH=4 \
+DATA30_NATIVE_PER_DOCUMENT_LIMIT=64 \
+DATA30_NATIVE_PER_LOCALE_SAMPLE_LIMIT=1600 \
+DATA30_NATIVE_PER_LANGUAGE_SAMPLE_LIMIT=1600 \
+DATA30_NATIVE_EXPERIMENT_ID=balanced-48k-reproduction \
+npm run train:wikisource-native
+```
+
+Para una ablación de contexto, repetir con un ID distinto, por ejemplo `balanced-48k-context8`, manteniendo los demás valores idénticos. No comparar resultados si cambian simultáneamente datos, fingerprint held-out, tokenizador, presupuesto o semilla.
+
+El entrenador valida los límites antes de usar los parámetros, persiste el perfil efectivo y su SHA-256 en `report.json`, y el wrapper añade los primeros 12 caracteres de esa huella al directorio privado de artefactos/checkpoints. Así, repetir el mismo perfil puede reanudar sus checkpoints y una configuración distinta no reutiliza accidentalmente el mismo almacén. Una ruta manual `DATA30_NATIVE_ARTIFACT_DIRECTORY` sigue siendo responsabilidad del operador: debe ser exclusiva para ese perfil.
+
+La configuración nueva no modifica los valores por defecto ni la calidad del modelo por sí sola. La aceptación del perfil de 48.000 muestras o de contexto 8 requiere ejecución real, recibos de consumo MLP/Transformer y comparación contra el mismo holdout de 30 idiomas/97 variantes. Ningún resultado se etiqueta como comprensión o producción por el mero hecho de completar el entrenamiento.

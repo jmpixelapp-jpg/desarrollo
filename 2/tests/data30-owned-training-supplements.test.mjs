@@ -1,0 +1,76 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { loadArea2SourceCorpusTargetCatalog } from "../scripts/source-corpus-target-catalog.mjs";
+import { loadData30OriginalDocuments, rebalanceData30OriginalWritingSplits } from "../scripts/train-data30-neural-motor.mjs";
+import { loadData30OwnedTrainingSupplements, DATA30_OWNED_SUPPLEMENT_EXPECTED_DOCUMENTS } from "../scripts/data30-owned-training-supplements.mjs";
+import { assertData30NativeTrainingInputCoverage } from "../scripts/train-data30-native-wikisource-subword.mjs";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+
+test("native DATA-30 admits all fixed owned supplements as train-only records without contaminating held-out", async () => {
+  const targets = await loadArea2SourceCorpusTargetCatalog();
+  const baseDocuments = await loadData30OriginalDocuments({ root: ROOT, targetCatalog: targets });
+  const supplements = await loadData30OwnedTrainingSupplements({
+    root: ROOT,
+    targetCatalog: targets,
+    existingDocuments: baseDocuments
+  });
+
+  assert.equal(DATA30_OWNED_SUPPLEMENT_EXPECTED_DOCUMENTS, 1136);
+  assert.equal(supplements.schemaVersion, "data30-owned-training-supplements/1.0.0");
+  assert.equal(supplements.sourceCount, 18);
+  assert.equal(supplements.preparedDocuments, 1136);
+  assert.equal(supplements.inventory.reduce((sum, item) => sum + item.documents, 0), 1136);
+  assert.equal(supplements.inventory.reduce((sum, item) => sum +
+    item.partitionDocuments.development + item.partitionDocuments.validation + item.partitionDocuments.test, 0), 1136);
+  assert.equal(supplements.inventory.reduce((sum, item) => sum + item.partitionDocuments.validation, 0), 4);
+  assert.equal(supplements.inventory.reduce((sum, item) => sum + item.partitionDocuments.test, 0), 67);
+  assert.ok(supplements.trainingDocumentCount >= 1000,
+    "the fixed development partitions should supply a substantial additional train feed");
+  assert.ok(supplements.excludedCalibrationDocuments <= 4);
+  assert.ok(supplements.excludedHeldOutDocuments <= 67);
+  assert.ok(supplements.duplicateTextRecordsExcluded >= 0);
+
+  assert.equal(supplements.trainingDocuments.length, supplements.trainingDocumentCount);
+  assert.ok(supplements.inventory.every(item =>
+    Number.isSafeInteger(item.sourceFileBytes) && item.sourceFileBytes > 0 &&
+    /^[a-f0-9]{64}$/u.test(item.sourceFileSha256)
+  ));
+  assert.ok(supplements.trainingDocuments.every(row =>
+    row.split === "train" &&
+    row.sourceId.startsWith("AREA2-DATA") &&
+    row.sourceVersion === "1.0.0" &&
+    row.sourceLicense === "project-original-no-third-party" &&
+    typeof row.sourceRecordId === "string" &&
+    typeof row.documentId === "string" &&
+    row.text === row.text.normalize("NFC")
+  ));
+  assert.equal(new Set(supplements.trainingDocuments.map(row => row.documentId)).size,
+    supplements.trainingDocumentCount);
+  assert.equal(supplements.trainingDocuments.some(row => row.split !== "train"), false);
+
+  const baseTrain = rebalanceData30OriginalWritingSplits(baseDocuments, targets)
+    .filter(row => row.split === "train")
+    .map(row => ({
+      language: row.baseLanguage, variant: row.variantTag, text: row.text,
+      split: "train", documentId: row.documentId,
+      sourceId: "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"
+    }));
+  const combinedCoverage = assertData30NativeTrainingInputCoverage(
+    [...baseTrain, ...supplements.trainingDocuments], targets
+  );
+  assert.equal(combinedCoverage.baseLanguagesPresent, 30);
+  assert.equal(combinedCoverage.targetLocalesPresent, 97);
+
+  const runner = await (await import("node:fs/promises")).readFile(
+    new URL("../scripts/train-data30-native-wikisource-subword.mjs", import.meta.url), "utf8"
+  );
+  assert.match(runner, /loadData30OwnedTrainingSupplements/u);
+  assert.match(runner, /ownedSupplementTrainingDocuments/u);
+  assert.match(runner, /combinedProjectOwnedTrainDocuments/u);
+  assert.match(runner, /owned-supplements-v1/u);
+  assert.match(runner, /project-owned-test-split-only/u);
+  assert.match(runner, /externalExamplesUsed: 0/u);
+});

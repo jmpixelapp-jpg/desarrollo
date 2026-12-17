@@ -10,8 +10,8 @@ Este directorio introduce historias completas con preguntas y respuestas estruct
 - Particiones: train, calibration y test por historia completa; ninguna historia se reutiliza entre particiones.
 - Calidad: controlada por construcción y validación de referencias; no es anotación humana gold.
 - Entrenamiento: las preguntas de la partición train se serializan como ejemplos autoregresivos y se incorporan al feed de entrenamiento de los dos optimizadores del motor DATA-30. No modifican el inventario del corpus original.
-- Calibración y test: sus historias se excluyen del adaptador de entrenamiento. El piloto todavía no constituye un benchmark gold humano ni una evaluación de comprensión narrativa.
-- Evidencia y memoria: el adaptador construye un índice determinista de eventos, actores y párrafos con hashes; adjunta sus referencias a cada ejemplo que llega a los optimizadores. La memoria solo recupera anotaciones explícitas: no inventa causalidad ni resuelve identidades no anotadas. Las pruebas comprueban orden, procedencia y abstención. El informe privado registra los ejemplos y las muestras realmente consumidas por cada optimizador, separados del corpus original y de las fuentes externas.
+- Calibración y test: sus historias se excluyen del adaptador de entrenamiento. `evaluate-narrative-heldout.mjs` prepara preguntas de test por historia y puntúa coincidencia exacta, abstención y solapamiento de párrafos citados; exige predicciones completas y rechaza solapamiento con IDs de entrenamiento. Es una métrica reproducible de referencia, no evaluación semántica gold ni demostración de comprensión general.
+- Evidencia y memoria: el adaptador construye un índice determinista de eventos, actores y párrafos con hashes; adjunta sus referencias a cada ejemplo que llega a los optimizadores. `narrative-evidence-memory.mjs` recupera anotaciones explícitas, sin inventar causalidad ni resolver identidades no anotadas. Las pruebas comprueban orden, procedencia, referencias y abstención. El informe privado registra los ejemplos y las muestras realmente consumidas por cada optimizador, separados del corpus original y de las fuentes externas.
 
 ## Esquema
 
@@ -30,4 +30,4 @@ El auditor declara humanGold=false y no mide aprendizaje. La ejecución `npm run
 
 ## Siguiente paso técnico
 
-Ampliar las historias y anotaciones a idiomas y variantes de baja cobertura; crear un evaluador de comprensión que exija respuestas y evidencia sobre historias independientes no vistas, con pruebas específicas de causalidad, referencias, contradicciones y abstención. La memoria actual es un índice de evidencia, no un motor de inferencia. Este piloto no cuenta como cobertura 30/97 ni como gold humano. Su inclusión en el entrenamiento se registra como supervisión auxiliar controlada, no como aumento del corpus original.
+Ampliar las historias y anotaciones a idiomas y variantes de baja cobertura; elevar el evaluador desde coincidencia exacta a evaluación semántica con adjudicación independiente, y añadir casos de causalidad, referencias, contradicciones y relaciones de largo alcance. La memoria actual es un índice de evidencia, no un motor de inferencia. Este piloto no cuenta como cobertura 30/97 ni como gold humano. Su inclusión en el entrenamiento se registra como supervisión auxiliar controlada, no como aumento del corpus original.

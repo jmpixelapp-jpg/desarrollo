@@ -266,7 +266,7 @@ const memorySourceTrainingPositiveClassWeight=memoryTrainingPositivePairExamples
 // not a claim of full-corpus memory training.
 const memoryTrainingTargetAnswerableQueries=memoryTrainingPositiveQueries;
 const memoryTrainingTargetUnanswerableQueries=memoryTrainingUnanswerableQueries;
-const memoryTrainingBpttTokens=16;
+const memoryTrainingBpttTokens=32;
 const memoryTrainingEpochs=1;
 const selectRoundRobinByVariant=(records,count)=>{
   // First distribute one query per base language, then rotate through additional
@@ -420,7 +420,7 @@ const memorySelectedNegativePairExamples=selectedMemoryTrainingRecords.reduce((s
   sum+record.fragments.filter(fragment=>!fragment.answer).length,0);
 const memorySelectedPositiveClassWeight=memorySelectedPositivePairExamples>0
   ?Math.min(16,Math.max(1,Math.sqrt(memorySelectedNegativePairExamples/memorySelectedPositivePairExamples))):1;
-const memorySelectedPositiveClassWeightCandidates=[...new Set([1,memorySelectedPositiveClassWeight])].sort((a,b)=>a-b);
+const memorySelectedPositiveClassWeightCandidates=[memorySelectedPositiveClassWeight];
 const memoryTrainingConfig=Object.freeze({
   epochs:memoryTrainingEpochs,retrievalLearningRate:0.005,encoderLearningRate:0.0003,gradientClipNorm:5,
   bpttTokens:memoryTrainingBpttTokens,seed:301214,
@@ -432,7 +432,7 @@ const memoryTrainingConfig=Object.freeze({
   positiveClassWeight:memorySelectedPositiveClassWeight,positiveWeightingRule:"sqrt-negative-to-positive-pair-count-v1",
   positiveWeightingScope:"selected-train-split-pair-labels-only",
   positiveClassWeightCandidates:memorySelectedPositiveClassWeightCandidates,
-  positiveClassWeightSelection:"calibration-only-balanced-accuracy-subject-to-minimum-answerable-recall-v1",
+  positiveClassWeightSelection:"single-train-derived-candidate-no-calibration-selection-v1",
   labelSource:"project-original-weak-lexical-anchor",
   queryUnit:"ordered-sentence-paragraph-or-dialogue-turn",
   querySegmentation:"locale-aware-sentence-only-with-verified-source-offset",
@@ -441,8 +441,8 @@ const memoryTrainingConfig=Object.freeze({
   minimumAnswerableRecall:0.5,
   candidatePolicy:"positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant",
   trainingSplitOnly:true,
-  calibrationUsedOnlyForThreshold:false,
-  calibrationUsedForCandidateAndThresholdSelection:true,
+  calibrationUsedOnlyForThreshold:true,
+  calibrationUsedForCandidateAndThresholdSelection:false,
   testUsedForSelection:false,
   testUsedForGradientUpdates:false
 });
@@ -512,19 +512,7 @@ if(memoryTrainingCandidates.length>0&&
 if(memorySelectedPositiveClassWeightCandidates.length<1||memorySelectedPositiveClassWeightCandidates.length>2){
   throw new Error("COMPRENSION30_MEMORY_CANDIDATE_POLICY_MISMATCH: se permiten como máximo dos pesos positivos predefinidos, seleccionados solo con calibración.");
 }
-const memoryTraining=memoryTrainingCandidates.reduce((best,candidate)=>{
-  if(!best)return candidate;
-  const score=candidate.report.calibration.balancedAccuracy;
-  const bestScore=best.report.calibration.balancedAccuracy;
-  if(score>bestScore+1e-12)return candidate;
-  if(Math.abs(score-bestScore)<=1e-12){
-    const recall=candidate.report.calibration.answerableRecall;
-    const bestRecall=best.report.calibration.answerableRecall;
-    if(recall>bestRecall+1e-12)return candidate;
-    if(Math.abs(recall-bestRecall)<=1e-12&&candidate.positiveClassWeight<best.positiveClassWeight)return candidate;
-  }
-  return best;
-},null);
+const memoryTraining=memoryTrainingCandidates[0]??null;
 const memoryAdapterComputeBudget=Object.freeze({
   estimator:"bptt-token-hidden-dimension-mac-v1",
   unit:"estimated-multiply-accumulate-operations",
@@ -546,7 +534,7 @@ const memoryAdapterComputeBudget=Object.freeze({
 });
 const memoryPositiveWeightCandidateDiagnostics=memoryTrainingCandidates.map(candidate=>({
   positiveClassWeight:candidate.positiveClassWeight,
-  selectedByCalibration:candidate===memoryTraining,
+  selectedByCalibration:false,
   selectedByTrainDerivedWeight:candidate.positiveClassWeight===memorySelectedPositiveClassWeight,
   calibration:candidate.report.calibration,
   test:candidate.report.test,
@@ -556,7 +544,7 @@ const memoryPositiveWeightCandidateDiagnostics=memoryTrainingCandidates.map(cand
 }));
 const selectedMemoryTrainingConfig=Object.freeze({...memoryTrainingConfig,
   positiveClassWeight:memoryTraining?.positiveClassWeight??memoryTrainingConfig.positiveClassWeight,
-  calibrationUsedForCandidateAndThresholdSelection:memoryTraining!==null
+  calibrationUsedForCandidateAndThresholdSelection:false
 });
 const memoryEncoderArtifact=memoryTraining?.encoder.exportArtifact()??null;
 const memoryRetrievalArtifact=memoryTraining?.retrieval.exportArtifact()??null;
@@ -616,11 +604,11 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
     bpttTokens:memoryTrainingBpttTokens,epochs:memoryTrainingEpochs,
     calibrationAndTestUnchanged:true,
     candidateCount:memorySelectedPositiveClassWeightCandidates.length,
-    candidateSelectionPerformed:memoryTrainingCandidates.length===memorySelectedPositiveClassWeightCandidates.length,
-    selectionSplit:"calibration",
-    selectionObjective:"maximum-calibration-balanced-accuracy-subject-to-minimum-answerable-recall-v1",
-    calibrationUsedOnlyForThreshold:false,
-    calibrationUsedForCandidateAndThresholdSelection:true,
+    candidateSelectionPerformed:false,
+    selectionSplit:memoryTrainingCandidates.length>0?"not-applicable-single-train-derived-candidate":"not-applicable-no-trained-candidate",
+    selectionObjective:"single-train-derived-class-balance-heuristic-no-calibration-sweep-v1",
+    calibrationUsedOnlyForThreshold:true,
+    calibrationUsedForCandidateAndThresholdSelection:false,
     testUsedForSelection:false
   }),
   trainingConfig:selectedMemoryTrainingConfig,

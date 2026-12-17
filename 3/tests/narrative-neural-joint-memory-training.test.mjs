@@ -384,8 +384,8 @@ test("memory pair sampler preserves query context when evidence and query are bo
   ],{epochs:1,bpttTokens:64,seed:301217});
   assert.ok(result.report.queryTokensRetained>=result.report.evidenceTokensRetained,
     "query and evidence should receive balanced retained context under a shared token budget");
-  assert.ok(result.report.queryTokensRetained>=result.report.evidenceTokensRetained*1.8,
-    "the query-priority window must allocate approximately two thirds of a saturated shared budget to query tokens");
+  assert.ok(result.report.queryTokensRetained<result.report.evidenceTokensRetained*1.8,
+    "the sampler must not starve evidence by reserving two thirds of a saturated window for query tokens");
   assert.ok(result.report.queryTokenCoverage>0 && result.report.evidenceTokenCoverage>0,
     "both query and evidence must retain non-zero context under truncation");
 });

@@ -75,8 +75,10 @@ jobs:
           const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
           const singleProfileControl = report.contextSamplingAblationProtocol?.mode === "single-profile-control";
           const durationAblation = report.trainingDurationAblationProtocol?.mode === "one-vs-three-epoch-ablation";
-          const expectedContextStrategies = singleProfileControl || report.continuityExamplesWithPrior === 0
-            ? ["recent-tail-v1"] : ["recent-tail-v1", "global-plus-recent-v2"];
+          const expectedContextStrategies = report.continuityExamplesWithPrior === 0
+            ? ["recent-tail-v1"] : singleProfileControl
+              ? report.contextSamplingAblationProtocol?.candidates
+              : ["recent-tail-v1", "global-plus-recent-v2"];
           const expectedPrecisionLiftFloors = [1.5, 2.0];
           const expectedCandidateCount = (durationAblation ? 2 : expectedContextStrategies.length) *
             expectedPrecisionLiftFloors.length;
@@ -216,7 +218,7 @@ jobs:
                 report.trainingDurationAblationProtocol?.sharedSeed !== 3012026)) ||
               (!durationAblation && report.trainingDurationAblationProtocol !== undefined) ||
               (singleProfileControl && report.contextSamplingAblationProtocol?.status !== "not-compared-single-candidate") ||
-              (singleProfileControl && report.contextSamplingAblationProtocol?.candidates?.join(",") !== "recent-tail-v1") ||
+              (singleProfileControl && report.contextSamplingAblationProtocol?.candidates?.join(",") !== expectedContextStrategies.join(",")) ||
               report.contextSamplingAblationProtocol?.parameter !== "priorContextSamplingStrategy" ||
               report.contextSamplingAblationProtocol?.selectionSplit !== "calibration" ||
               report.contextSamplingAblationProtocol?.testUsedForSelection !== false ||

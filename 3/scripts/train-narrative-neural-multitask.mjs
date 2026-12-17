@@ -225,11 +225,12 @@ const classLossWeightExponentByTask=Object.freeze({
   character:0.35,memory:0.5,event:0.25,dialogue:0.5,
   reference:0.2,temporal:0.25,causal:0.5,coherence:0.7
 });
-// Run 4636 found no measurable calibration benefit from changing the context
-// sampler. Use a single-profile control so the compute budget can fund four
-// training epochs with the same seed, architecture, optimizer and DATA-77 split.
+// Re-test global-plus-recent-v2 under the v6 max-state-pooling encoder.
+// Run 4636 predates this encoder and its revised train-only evidence windows;
+// this isolated profile keeps the same seed, epochs, optimizer and DATA-77 split
+// as the recent-tail-v1 reference run 4720. Selection remains calibration-only.
 const candidateContextSamplingProfiles=[
-  {name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"}
+  {name:"global-plus-recent-v2",priorContextSamplingStrategy:"global-plus-recent-v2"}
 ];
 // Match the declared one-vs-three-epoch calibration ablation; test remains reserved for the selected candidate.
 const candidateEpochs=[1,3];

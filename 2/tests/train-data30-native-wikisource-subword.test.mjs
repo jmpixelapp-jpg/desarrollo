@@ -59,7 +59,7 @@ test("source acquisition receipt distinguishes admitted feeds from skipped feeds
 });
 
 test("optional IndicCorp intake only falls back when another admitted feed exists", async () => {
-  const sourceFailure = Object.assign(new Error("HTTP 503 source unavailable"), { status: 503 });
+  const sourceFailure = Object.assign(new Error("pinned source unavailable (HTTP 503)"), { status: 503 });
   const warnings = [];
   const skipped = await prepareOptionalData30IndicCorpFeed({
     hasFallbackSource: true,

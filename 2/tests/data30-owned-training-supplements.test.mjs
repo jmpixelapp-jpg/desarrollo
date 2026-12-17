@@ -72,6 +72,24 @@ test("native DATA-30 admits all fixed owned supplements as train-only records wi
   assert.equal(combinedCoverage.baseLanguagesPresent, 30);
   assert.equal(combinedCoverage.targetLocalesPresent, 97);
 
+  // The full autoregressive trainer imports the shared target-tag map through
+  // the Folder 3 contract; both entrypoints must resolve identical shards.
+  const sharedTargetVariantTagsByLanguage = Object.fromEntries(
+    [...targets.packages].map(([language, item]) => [language, item.targetVariantTags])
+  );
+  const fullTrainerSupplements = await loadData30OwnedTrainingSupplements({
+    root: ROOT,
+    targetVariantTagsByLanguage: sharedTargetVariantTagsByLanguage,
+    existingDocuments: baseDocuments
+  });
+  assert.equal(fullTrainerSupplements.trainingDocumentCount, supplements.trainingDocumentCount);
+  assert.equal(fullTrainerSupplements.calibrationDocumentCount, supplements.calibrationDocumentCount);
+  assert.equal(fullTrainerSupplements.heldOutDocumentCount, supplements.heldOutDocumentCount);
+  assert.deepEqual(
+    fullTrainerSupplements.inventory.map(item => [item.datasetId, item.sourceFileBytes, item.sourceFileSha256]),
+    supplements.inventory.map(item => [item.datasetId, item.sourceFileBytes, item.sourceFileSha256])
+  );
+
   const fs = await import("node:fs/promises");
   const runner = await fs.readFile(
     new URL("../scripts/train-data30-native-wikisource-subword.mjs", import.meta.url), "utf8"

@@ -56,35 +56,77 @@ function createEvaluationIdentity(documents) {
   };
 }
 
-const NATIVE_PROFILE_MODEL_KEYS = Object.freeze([
-  "embeddingSize", "hiddenSize", "contextLength", "epochs",
-  "maxSamples", "perDocumentLimit", "perLocaleSampleLimit", "perLanguageSampleLimit"
-]);
+const NATIVE_PROFILE_MODEL_RANGES = Object.freeze({
+  embeddingSize: [4, 32],
+  hiddenSize: [8, 64],
+  contextLength: [2, 8],
+  epochs: [1, 100],
+  maxSamples: [100, 250000],
+  perDocumentLimit: [1, 100000],
+  perLocaleSampleLimit: [1, 100000],
+  perLanguageSampleLimit: [1, 100000]
+});
+const NATIVE_PROFILE_TOKENIZER_RANGES = Object.freeze({
+  maxVocabulary: [300, 8192],
+  maxMergeOperations: [0, 8000],
+  minPairFrequency: [2, 1000000]
+});
+const NATIVE_PROFILE_OPTIMIZER = Object.freeze({
+  mlpSeed: 30121511,
+  transformerSeed: 30121512,
+  balanceSourceFamilies: true
+});
 
 function validateTrainingProfile(profile) {
   if (profile === undefined || profile === null) return null;
   if (!isObject(profile) || typeof profile.experimentId !== "string" ||
       !/^[a-z0-9][a-z0-9._-]{0,47}$/iu.test(profile.experimentId) ||
-      !isObject(profile.model)) {
-    fail("training profile is missing its bounded experiment identity or model settings.");
+      !isObject(profile.model) || !isObject(profile.tokenizer) ||
+      !isObject(profile.optimizer) || Object.keys(profile).length !== 7) {
+    fail("training profile is missing its bounded experiment identity, model, tokenizer or optimizer settings.");
   }
   const model = {};
-  for (const key of NATIVE_PROFILE_MODEL_KEYS) {
-    if (!isPositiveInteger(profile.model[key])) {
+  for (const [key, [minimum, maximum]] of Object.entries(NATIVE_PROFILE_MODEL_RANGES)) {
+    if (!Number.isSafeInteger(profile.model[key]) ||
+        profile.model[key] < minimum || profile.model[key] > maximum) {
       fail("training profile has an invalid model setting: " + key);
     }
     model[key] = profile.model[key];
   }
-  if (Object.keys(profile.model).length !== NATIVE_PROFILE_MODEL_KEYS.length ||
-      !Number.isFinite(profile.mlpLearningRate) || profile.mlpLearningRate <= 0 ||
-      !Number.isFinite(profile.transformerLearningRate) || profile.transformerLearningRate <= 0) {
+  if (Object.keys(profile.model).length !== Object.keys(NATIVE_PROFILE_MODEL_RANGES).length) {
+    fail("training profile contains unsupported model settings.");
+  }
+  const tokenizer = {};
+  for (const [key, [minimum, maximum]] of Object.entries(NATIVE_PROFILE_TOKENIZER_RANGES)) {
+    if (!Number.isSafeInteger(profile.tokenizer[key]) ||
+        profile.tokenizer[key] < minimum || profile.tokenizer[key] > maximum) {
+      fail("training profile has an invalid tokenizer setting: " + key);
+    }
+    tokenizer[key] = profile.tokenizer[key];
+  }
+  if (Object.keys(profile.tokenizer).length !== Object.keys(NATIVE_PROFILE_TOKENIZER_RANGES).length) {
+    fail("training profile contains unsupported tokenizer settings.");
+  }
+  const optimizer = {};
+  for (const [key, expected] of Object.entries(NATIVE_PROFILE_OPTIMIZER)) {
+    if (profile.optimizer[key] !== expected) {
+      fail("training profile has an unsupported optimizer setting: " + key);
+    }
+    optimizer[key] = expected;
+  }
+  if (Object.keys(profile.optimizer).length !== Object.keys(NATIVE_PROFILE_OPTIMIZER).length ||
+      !Number.isFinite(profile.mlpLearningRate) || profile.mlpLearningRate < 0.000001 ||
+      profile.mlpLearningRate > 0.1 || !Number.isFinite(profile.transformerLearningRate) ||
+      profile.transformerLearningRate < 0.000001 || profile.transformerLearningRate > 0.1) {
     fail("training profile contains unsupported settings or learning rates.");
   }
-  // Keep the same property order as resolveData30NativeTrainingConfig so the
-  // fingerprint independently verifies every effective optimizer setting.
+  // Keep property order identical to resolveData30NativeTrainingConfig:
+  // experiment identity, model, tokenizer, fixed optimizer behaviour, rates.
   const canonical = {
     experimentId: profile.experimentId,
     model,
+    tokenizer,
+    optimizer,
     mlpLearningRate: profile.mlpLearningRate,
     transformerLearningRate: profile.transformerLearningRate
   };

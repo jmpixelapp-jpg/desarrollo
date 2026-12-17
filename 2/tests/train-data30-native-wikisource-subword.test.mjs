@@ -850,7 +850,7 @@ test("native public-source wrapper permits only transient-transport fallbacks", 
   assert.match(wrapper, /acquisition\.status === DATA30_RETRYABLE_TRANSPORT_EXIT_CODE/u);
   assert.match(externalPreparer, /data30AcquisitionExitCode\(error\)/u);
   assert.match(wrapper, /DATA30_RETRYABLE_TRANSPORT_EXIT_CODE/u);
-  assert.match(externalPreparer, /data30AcquisitionExitCode\\(error\\)/u);
+  assert.ok(transportPolicy.includes("export const DATA30_RETRYABLE_TRANSPORT_EXIT_CODE = 75;"));
 });
 
 test("native wrapper resolves the MOT high-budget profile before fingerprinting and public acquisition", () => {

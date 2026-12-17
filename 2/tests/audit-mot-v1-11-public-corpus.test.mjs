@@ -211,8 +211,8 @@ test("MOT directory audit excludes non-article JSON but counts and admits valid 
   }
 });
 
-test("MOT directory audit remains fail-closed for wrong-language articles and malformed JSON", async () => {
-  const root = await mkdtemp(join(tmpdir(), "data30-mot-article-strict-"));
+test("MOT directory audit quarantines invalid records and admits only exact-language HTTPS articles", async () => {
+  const root = await mkdtemp(join(tmpdir(), "data30-mot-article-quarantine-"));
   const valid = {
     content_type: "article",
     site_language: "cmn",
@@ -226,12 +226,21 @@ test("MOT directory audit remains fail-closed for wrong-language articles and ma
       site_language: "kor",
       url: "https://www.voakorea.com/a/example/123.html"
     }), "utf8");
-    await assert.rejects(auditMotArticleDirectory(root, "cmn"), /metadatos MOT no admitidos/u);
-    await rm(root, { recursive: true, force: true });
-    await mkdir(root, { recursive: true });
-    await writeFile(join(root, "valid.json"), JSON.stringify(valid), "utf8");
     await writeFile(join(root, "malformed.json"), "{not-json", "utf8");
-    await assert.rejects(auditMotArticleDirectory(root, "cmn"), /metadatos MOT no admitidos/u);
+    await writeFile(join(root, "non-https.json"), JSON.stringify({
+      ...valid,
+      url: "http://www.voachinese.com/a/example/456.html"
+    }), "utf8");
+    const admitted = [];
+    const result = await auditMotArticleDirectory(root, "cmn", item => admitted.push(item.url));
+    assert.equal(result.articleFiles, 4);
+    assert.equal(result.validArticleDocuments, 1);
+    assert.equal(result.invalidArticleDocuments, 3);
+    assert.equal(result.invalidJsonDocuments, 1);
+    assert.equal(result.siteLanguageMismatches, 1);
+    assert.equal(result.invalidSourceUrls, 1);
+    assert.equal(result.validHttpsSourceUrls, 1);
+    assert.deepEqual(admitted, [valid.url]);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

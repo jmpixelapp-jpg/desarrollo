@@ -288,14 +288,14 @@ export function trainNarrativeNeuralJointMemory(
       seed:retrievalConfig.seed??301214
     });
     if(!fallbackTrained)fallbackTrained=candidateTrained;
-    const rows:CalibrationQueryRow[]=calibration.map(record=>{
-      const ranked=record.fragments.map(fragment=>{
+    const rows:CalibrationQueryRow[]=calibration.map((record:NarrativeNeuralJointMemoryRecord)=>{
+      const ranked:Array<{probability:number;answer:boolean}>=record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>{
         const state=candidateTrained.engine.advanceMemory(pairText(fragment.text,record.query.text),record.language,record.variant);
         const logit=candidateTrained.retrievalHead.weights.reduce((sum,weight,index)=>
           sum+weight*state.hiddenState[index]!,candidateTrained.retrievalHead.bias);
         return {probability:1/(1+Math.exp(-Math.max(-40,Math.min(40,logit)))),answer:fragment.answer};
-      }).sort((a,b)=>b.probability-a.probability);
-      const gold=ranked.find(item=>item.answer),goldRank=gold?ranked.indexOf(gold)+1:0;
+      }).sort((a:{probability:number;answer:boolean},b:{probability:number;answer:boolean})=>b.probability-a.probability);
+      const gold=ranked.find((item:{probability:number;answer:boolean})=>item.answer),goldRank=gold?ranked.indexOf(gold)+1:0;
       return {probability:ranked[0]!.probability,answer:Boolean(gold),top1Correct:Boolean(gold&&goldRank===1),
         reciprocalRank:goldRank?1/goldRank:0};
     });
@@ -322,13 +322,13 @@ export function trainNarrativeNeuralJointMemory(
   }
   const trained=selectedTrained??fallbackTrained!;
   const encoder=trained.engine;
-  const calibrationQueryRows=selectedRows.length?selectedRows:calibration.map(record=>{
-    const ranked=record.fragments.map(fragment=>{
+  const calibrationQueryRows=selectedRows.length?selectedRows:calibration.map((record:NarrativeNeuralJointMemoryRecord)=>{
+    const ranked:Array<{probability:number;answer:boolean}>=record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>{
       const state=encoder.advanceMemory(pairText(fragment.text,record.query.text),record.language,record.variant);
       const logit=trained.retrievalHead.weights.reduce((sum,weight,index)=>sum+weight*state.hiddenState[index]!,trained.retrievalHead.bias);
       return {probability:1/(1+Math.exp(-Math.max(-40,Math.min(40,logit)))),answer:fragment.answer};
-    }).sort((a,b)=>b.probability-a.probability);
-    const gold=ranked.find(item=>item.answer),goldRank=gold?ranked.indexOf(gold)+1:0;
+    }).sort((a:{probability:number;answer:boolean},b:{probability:number;answer:boolean})=>b.probability-a.probability);
+    const gold=ranked.find((item:{probability:number;answer:boolean})=>item.answer),goldRank=gold?ranked.indexOf(gold)+1:0;
     return {probability:ranked[0]!.probability,answer:Boolean(gold),top1Correct:Boolean(gold&&goldRank===1),
       reciprocalRank:goldRank?1/goldRank:0};
   });

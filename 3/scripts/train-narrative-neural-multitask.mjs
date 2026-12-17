@@ -440,7 +440,9 @@ const memoryTrainingConfig=Object.freeze({
   thresholdCalibration:"query-level-balanced-accuracy-positive-recall-tiebreak-v1",
   candidatePolicy:"positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant",
   trainingSplitOnly:true,
-  calibrationUsedOnlyForThreshold:true,testUsedForGradientUpdates:false
+  calibrationUsedOnlyForThreshold:true,
+  testUsedForSelection:false,
+  testUsedForGradientUpdates:false
 });
 const memoryTrainingCandidates=[];
 const primaryEncoderModelVersionBeforeMemoryTraining=engine.encoderModelVersion;

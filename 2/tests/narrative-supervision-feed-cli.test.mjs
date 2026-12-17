@@ -106,3 +106,25 @@ test("CLI refuses unreviewed records and does not write a training output", asyn
     await rm(root, { recursive: true, force: true });
   }
 });
+
+
+test("CLI rejects a well-formed but non-catalogued regional tag before writing the feed", async () => {
+  const root = await mkdtemp(join(tmpdir(), "data30-narrative-feed-unlisted-"));
+  const inputPath = join(root, "records.jsonl");
+  const outputPath = join(root, "train.jsonl");
+  const reportPath = join(root, "report.json");
+  try {
+    const invalid = record();
+    invalid.variantTag = "es-XX";
+    await writeFile(inputPath, JSON.stringify(invalid) + "\\n", { mode: 0o600 });
+    const run = spawnSync(process.execPath, [
+      scriptPath, "--input", inputPath, "--output", outputPath, "--report", reportPath
+    ], { cwd: dirname(dirname(scriptPath)), encoding: "utf8" });
+    assert.notEqual(run.status, 0);
+    assert.match(run.stderr, /catálogo esperado/u);
+    await assert.rejects(stat(outputPath), { code: "ENOENT" });
+    await assert.rejects(stat(reportPath), { code: "ENOENT" });
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

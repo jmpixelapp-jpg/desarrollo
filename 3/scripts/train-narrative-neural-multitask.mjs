@@ -135,26 +135,24 @@ const continuityExamplesWithPrior=trainingForModel.filter(example=>{
 // whether global-plus-recent context helps recover long-range narrative clues.
 // All candidates share seed, data, partitions and epochs; selection is
 // calibration-only and test remains diagnostic-only.
-// Prior DATA-77 calibration selected recent-tail-v1 over global-plus-recent-v2.
-// Lock that context policy and retain the 0.75-vs-1.0 class-weight comparison
-// while testing a 25% larger recurrent hidden state.
 const candidateTrainingProfiles=[
   {name:"class-weight-exponent-0.75",priorContextSamplingStrategy:"recent-tail-v1",classLossWeightExponent:0.75},
-  {name:"class-weight-exponent-1.0",priorContextSamplingStrategy:"recent-tail-v1",classLossWeightExponent:1.0}
+  {name:"class-weight-exponent-1.0",priorContextSamplingStrategy:"recent-tail-v1",classLossWeightExponent:1.0},
+  {name:"context-global-plus-recent-exponent-0.75",priorContextSamplingStrategy:"global-plus-recent-v2",classLossWeightExponent:0.75}
 ];
 const candidateEpochs=candidateTrainingProfiles.map(()=>2);
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   trainingExamples:trainingForModel.length,
   tokenSize:24,
-  hiddenSize:20,
+  hiddenSize:16,
   candidateEpochs,
   maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
   targetMaxTokens:46,
   minimumMaxTokens:32
 });
 const configs=candidateTrainingProfiles.map((profile,index)=>({
-  tokenSize:24,hiddenSize:20,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:0.025,
+  tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:0.025,
   seed:3012026,gradientClipNorm:1000,classLossWeightExponent:profile.classLossWeightExponent,
   priorContextSamplingStrategy:profile.priorContextSamplingStrategy,
   ...(profile.classLossWeightExponentByTask
@@ -456,7 +454,7 @@ const primaryEncoderModelVersionBeforeMemoryTraining=engine.encoderModelVersion;
 const primaryClassificationHeadsCompatibleBeforeMemoryTraining=engine.classificationHeadsCompatible;
 const primaryTrainingEstimatedOperations=trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*
   (selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs+
-  trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*Math.max(0,totalCandidateEpochs-selected.config.epochs);
+  trainingForModel.length*selected.config.maxTokens*16*(24+16)*Math.max(0,totalCandidateEpochs-selected.config.epochs);
 const memoryOperationsRemaining=Math.max(0,NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS-primaryTrainingEstimatedOperations);
 const memoryOperationsPerCandidate=Math.floor(memoryOperationsRemaining/Math.max(1,memorySelectedPositiveClassWeightCandidates.length));
 const memoryForwardMacsPerToken=selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize);
@@ -852,17 +850,17 @@ const report={
   weakEvidenceWindowPolicy:weakEvidenceAugmentation.policy,
   modelConsumedTrainingExamples:model.training.examplesSeen,augmentedLabelExampleCount,weakEvidenceWindowsByTask:weakEvidenceAugmentation.byTask,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
   calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
-  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*Math.max(0,totalCandidateEpochs-selected.config.epochs),
+  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*Math.max(0,totalCandidateEpochs-selected.config.epochs),
     memoryAdapterEstimatedOperations:memoryAdapterComputeBudget.totalEstimatedMultiplyAccumulateOperations,
     memoryAdapterSkippedForComputeBudget:memoryAdapterComputeBudget.skippedForComputeBudget,
     memoryAdapterSkipReason:memoryAdapterComputeBudget.skipReason,
     combinedEstimatedOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs+
-      trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*Math.max(0,totalCandidateEpochs-selected.config.epochs)+
+      trainingForModel.length*selected.config.maxTokens*16*(24+16)*Math.max(0,totalCandidateEpochs-selected.config.epochs)+
       memoryAdapterComputeBudget.totalEstimatedMultiplyAccumulateOperations,
     combinedWithinBudget:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs+
-      trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*Math.max(0,totalCandidateEpochs-selected.config.epochs)+
+      trainingForModel.length*selected.config.maxTokens*16*(24+16)*Math.max(0,totalCandidateEpochs-selected.config.epochs)+
       memoryAdapterComputeBudget.totalEstimatedMultiplyAccumulateOperations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
-    maxTokens:selected.config.maxTokens,hiddenSize:selected.config.hiddenSize,candidateCount:candidates.length,candidateEpochs:candidates.map(candidate=>candidate.config.epochs),candidateTrainingProfiles:candidates.map(candidate=>({classLossWeightExponent:candidate.config.classLossWeightExponent,priorContextSamplingStrategy:candidate.config.priorContextSamplingStrategy,hiddenSize:candidate.config.hiddenSize,maxTokens:candidate.config.maxTokens})),classLossWeightExponentComparison:"0.75-vs-1.0-same-seed-data-splits-epochs-and-recent-tail-context",contextSamplingComparison:"locked-recent-tail-v1-from-prior-DATA-77-calibration",windowPolicy:"preserve-current-paragraph-where-possible-and-reserve-up-to-one-third-of-content-window-for-prior-context"},
+    maxTokens:selected.config.maxTokens,candidateCount:candidates.length,candidateEpochs:candidates.map(candidate=>candidate.config.epochs),candidateTrainingProfiles:candidates.map(candidate=>({classLossWeightExponent:candidate.config.classLossWeightExponent,priorContextSamplingStrategy:candidate.config.priorContextSamplingStrategy})),classLossWeightExponentComparison:"0.75-vs-1.0-same-seed-data-splits-epochs-and-recent-tail-context",contextSamplingComparison:"recent-tail-v1-vs-global-plus-recent-v2-at-exponent-0.75",windowPolicy:"preserve-current-paragraph-where-possible-and-reserve-up-to-one-third-of-content-window-for-prior-context"},
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,
   positiveClassSupportByTask,positiveClassSupportByTaskLanguageVariant,calibrationPositiveSupportReadyByTask,calibrationMinimumPositiveSupport:5,
   calibrationDiscriminationByTask,evaluationDiscriminationByTask,
@@ -871,7 +869,6 @@ const report={
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,
   hyperparameterSelectionObjective:"macro positive-class F2 and positive recall primary; macro balanced accuracy, balanced F1, macro F1, task accuracy and micro accuracy safeguards; calibration-only",
-  architectureScalingExperiment:{status:"controlled-architecture-scaling-experiment",baselineHiddenSize:16,candidateHiddenSize:20,hiddenSizeScale:1.25,baselineMaxTokens:46,candidateMaxTokens:selected.config.maxTokens,hiddenSizeSelectedByCalibration:false,selectionSplit:"calibration-for-class-weight-only",testUsedForSelection:false,contextSamplingStrategyLocked:"recent-tail-v1"},
   classLossWeighting:{selectionBasis:"global-class-loss-exponent-calibration-sweep-0.75-vs-1.0; no per-task overrides",
     overrideStatus:"per-task-overrides-disabled-after-diagnostic-regression",exponent:model.training.classLossWeightExponent,
     exponentByTask:model.training.classLossWeightExponentByTask,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
@@ -933,10 +930,8 @@ const report={
       engine.classificationHeadsCompatible&&engine.encoderModelVersion===primaryEncoderModelVersionBeforeMemoryTraining
   }),
   contextSamplingAblationProtocol:{
-    status:"locked-from-prior-calibration",
+    status:"compared",
     parameter:"priorContextSamplingStrategy",
-    lockedStrategy:"recent-tail-v1",
-    historicalSelectionBasis:"prior-DATA-77-calibration-only-context-ablation",
     candidates:candidateTestMetrics.filter(candidate=>candidate.config.classLossWeightExponent===0.75).map(candidate=>({
       strategy:candidate.config.priorContextSamplingStrategy,
       selectedByCalibration:candidate.engine===bestContextSamplingCandidate.engine,
@@ -944,7 +939,7 @@ const report={
       test:discriminationByTask(candidate.testMetrics)
     })),
     sharedSeed:3012026,
-    selectionSplit:"prior-calibration",
+    selectionSplit:"calibration",
     testUsedForSelection:false,
     sameTrainingData:true,
     samePartitions:true,

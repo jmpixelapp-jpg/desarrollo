@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { access, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createNarrativeSupervisionTrainingFeed } from "../dist/index.js";
@@ -54,7 +54,7 @@ async function main() {
   }
 
   const raw = await readFile(inputPath, "utf8");
-  const lines = raw.split(/\\r?\\n/u);
+  const lines = raw.split(/\r?\n/u);
   if (lines.at(-1) === "") lines.pop();
   if (lines.length === 0 || lines.some(line => line.trim().length === 0)) {
     throw new Error("El JSONL de supervisión está vacío o contiene líneas en blanco.");
@@ -68,8 +68,8 @@ async function main() {
   });
 
   const feed = createNarrativeSupervisionTrainingFeed(records);
-  const jsonl = feed.examples.map(example => JSON.stringify(example)).join("\\n") +
-    (feed.examples.length ? "\\n" : "");
+  const jsonl = feed.examples.map(example => JSON.stringify(example)).join("\n") +
+    (feed.examples.length ? "\n" : "");
   const report = {
     schemaVersion: feed.schemaVersion,
     inputRecords: feed.datasetAudit.recordCount,
@@ -84,13 +84,13 @@ async function main() {
   };
 
   await writeAtomically(outputPath, jsonl);
-  if (reportPath) await writeAtomically(reportPath, JSON.stringify(report, null, 2) + "\\n");
-  process.stdout.write(JSON.stringify({ outputPath, reportPath, ...report }) + "\\n");
+  if (reportPath) await writeAtomically(reportPath, JSON.stringify(report, null, 2) + "\n");
+  process.stdout.write(JSON.stringify({ outputPath, reportPath, ...report }) + "\n");
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().catch(error => {
-    process.stderr.write((error instanceof Error ? error.message : String(error)) + "\\n");
+    process.stderr.write((error instanceof Error ? error.message : String(error)) + "\n");
     process.exitCode = 1;
   });
 }

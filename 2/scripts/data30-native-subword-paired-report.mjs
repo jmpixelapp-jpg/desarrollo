@@ -4,7 +4,6 @@ const fail = message => { throw new TypeError("DATA-30 native BPE paired report:
 const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
 const isPositiveInteger = value => Number.isSafeInteger(value) && value > 0;
 const normalizeComparisonText = text => text.normalize("NFKC")
-  .replace(/\\r\\n?/gu, "\n")
   .replace(/\r\n?/gu, "\n")
   .toLowerCase()
   .replace(/\s+/gu, " ")

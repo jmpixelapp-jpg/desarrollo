@@ -222,13 +222,19 @@ function validateReport(envelope,label) {
   }
   const transformer = validateMetricGroups(model, label + " Transformer");
   let mlp = null;
+  let mlpArchitecture = null;
   if (report.heldOutEvaluation !== undefined) {
     const nativeEvaluation = report.heldOutEvaluation;
+    const mlpModel = report.models?.subwordMlp;
     if (!obj(nativeEvaluation) ||
         nativeEvaluation.source !== "project-owned-test-split-only" ||
         nativeEvaluation.externalExamplesUsed !== 0) {
       fail(label + " native MLP evaluation must use the project-owned test split only.");
     }
+    if (!obj(mlpModel) || typeof mlpModel.architecture !== "string" || !mlpModel.architecture) {
+      fail(label + " native MLP model architecture is missing.");
+    }
+    mlpArchitecture = mlpModel.architecture;
     mlp = validateMetricGroups({
       test: nativeEvaluation.mlp,
       testByLanguage: nativeEvaluation.mlpByLanguage,
@@ -236,7 +242,7 @@ function validateReport(envelope,label) {
     }, label + " MLP");
   }
   return { identity, model, languages: transformer.languages, variants: transformer.variants,
-    transformer, mlp, report, trainingProfile,
+    transformer, mlp, mlpArchitecture, report, trainingProfile,
     optimizerConsumption: report.optimizerConsumption ?? null,
     externalSources: report.externalTrainingData?.sources ?? [] };
 }
@@ -255,6 +261,7 @@ export function compareData30NeuralRuns(baseline,candidate) {
     fail("native training profiles differ; sample budgets, epochs, rates or architecture settings are not paired.");
   }
   if (a.model.architecture !== b.model.architecture) fail("Transformer architectures differ.");
+  if (a.mlp && a.mlpArchitecture !== b.mlpArchitecture) fail("MLP architectures differ.");
   if (a.languages.some((key,index)=>key!==b.languages[index])) fail("language evaluation keys differ.");
   if (a.variants.some((key,index)=>key!==b.variants[index])) fail("exact variant evaluation keys differ.");
   if (Boolean(a.mlp) !== Boolean(b.mlp)) {

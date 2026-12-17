@@ -131,8 +131,8 @@ function encodeEvent(text: string, locale: string, size: number, seed: number): 
     output[index] = output[index]! + ((value & 1) === 0 ? weight : -weight);
   };
 
-  // Keep lexical content and add local order. A bag of words makes
-  // "Mara followed Luis" indistinguishable from "Luis followed Mara".
+  // Keep lexical content and add local order. A bag of words loses
+  // predicate/argument roles when the agent and patient exchange positions.
   for (let index = 0; index < tokens.length; index += 1) {
     const token = tokens[index]!;
     add("w:" + token, 1);

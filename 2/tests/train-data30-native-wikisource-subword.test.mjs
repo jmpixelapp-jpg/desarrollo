@@ -13,7 +13,7 @@ const runner = await readFile(new URL("../scripts/train-data30-native-wikisource
 const wrapper = await readFile(new URL("../scripts/train-wikisource-native-multisource.mjs", import.meta.url), "utf8");
 const packageJson = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
 const MOT_LANGUAGES = ["bn", "el", "fa", "ko", "pt", "th", "ur", "vi", "zh"];
-function motFixture(language, index, text = "MOT verified article " + language + " " + index + " ".repeat(110)) {
+function motFixture(language, index, text = "MOT verified article " + language + " " + index + ". ".repeat(60)) {
   const asset = MOT_V111_ASSETS.find(item => item.baseLanguage === language);
   const sourceRecordId = "mot-" + language + "-" + index;
   const normalizedText = text.normalize("NFC");
@@ -410,7 +410,7 @@ test("native runner validates all held-out locales before fingerprinting and rep
 test("native runner requires the owned project corpus to cover all 97 locales independently", () => {
   const ownedGate = runner.indexOf("assertData30NativeTrainingInputCoverage(ownedTrain, targets)");
   const ownedSupplementUnion = runner.indexOf("const ownedCombinedTrainingDocuments = [...ownedTrain, ...ownedSupplementTrainingDocuments]");
-  const externalUnion = runner.indexOf("const train = [...ownedCombinedTrainingDocuments, ...externalTrain, ...tatoebaTrain, ...wikisourceTrain]");
+  const externalUnion = runner.indexOf("const train = [...ownedCombinedTrainingDocuments, ...externalTrain, ...tatoebaTrain, ...wikisourceTrain, ...motTrain]");
   assert.ok(ownedGate >= 0, "el corpus base propio debe tener una puerta de cobertura independiente");
   assert.ok(ownedSupplementUnion > ownedGate, "los suplementos deben agregarse solo después de validar el corpus base");
   assert.ok(externalUnion > ownedSupplementUnion, "las fuentes externas no deben sustituir los documentos propios ni ocultar locales ausentes");

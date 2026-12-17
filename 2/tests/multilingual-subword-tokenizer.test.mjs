@@ -15,8 +15,8 @@ function encodeWithSequentialReference(tokenizer, text, options = {}) {
     const codepointToken = "c:" + Array.from(character)
       .map(value => value.codePointAt(0).toString(16)).join("-");
     if (tokenIds.has(codepointToken)) symbols.push(codepointToken);
-    else symbols.push(...new TextEncoder().encode(character)
-      .map(byte => "b:" + byte.toString(16).padStart(2, "0")));
+    else symbols.push(...Array.from(new TextEncoder().encode(character),
+      byte => "b:" + byte.toString(16).padStart(2, "0")));
   }
   for (const merge of tokenizer.merges) {
     const updated = [];

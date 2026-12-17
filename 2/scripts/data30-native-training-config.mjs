@@ -79,6 +79,15 @@ export function resolveData30NativeTrainingConfig(environment = process.env, ove
   if (!modelOverrides || typeof modelOverrides !== "object" || Array.isArray(modelOverrides)) {
     throw new TypeError("trainingOptions.model debe ser un objeto.");
   }
+  const unknownModelOverrides = Object.keys(modelOverrides).filter(key => !Object.hasOwn(MODEL_FIELDS, key));
+  if (unknownModelOverrides.length > 0) {
+    throw new TypeError("trainingOptions.model contiene opciones no fingerprinted: " + unknownModelOverrides.join(", ") + ".");
+  }
+  const unsupportedOverrides = Object.keys(overrides).filter(key =>
+    !["model", "tokenizer", "mlpLearningRate", "transformerLearningRate"].includes(key));
+  if (unsupportedOverrides.length > 0) {
+    throw new TypeError("Opciones DATA-30 no fingerprinted: " + unsupportedOverrides.join(", ") + ".");
+  }
 
   const model = {};
   for (const [key, spec] of Object.entries(MODEL_FIELDS)) {
@@ -91,6 +100,12 @@ export function resolveData30NativeTrainingConfig(environment = process.env, ove
   const tokenizerOverrides = overrides.tokenizer ?? {};
   if (!tokenizerOverrides || typeof tokenizerOverrides !== "object" || Array.isArray(tokenizerOverrides)) {
     throw new TypeError("trainingOptions.tokenizer debe ser un objeto.");
+  }
+  const unknownTokenizerOverrides = Object.keys(tokenizerOverrides)
+    .filter(key => !Object.hasOwn(TOKENIZER_FIELDS, key));
+  if (unknownTokenizerOverrides.length > 0) {
+    throw new TypeError("trainingOptions.tokenizer contiene opciones no fingerprinted: " +
+      unknownTokenizerOverrides.join(", ") + ".");
   }
   const tokenizer = {};
   for (const [key, spec] of Object.entries(TOKENIZER_FIELDS)) {

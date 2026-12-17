@@ -12,6 +12,11 @@ export interface NarrativeKnowledgeConflict {
   readonly earlier:NarrativeKnowledgeRecord; readonly later:NarrativeKnowledgeRecord;
   readonly status:"unresolved-opposing-attributions";
 }
+export interface NarrativeKnowledgeOpposition {
+  readonly workId:string; readonly characterId:string; readonly propositionId:string; readonly proposition:string;
+  readonly earlier:NarrativeKnowledgeRecord; readonly later:NarrativeKnowledgeRecord;
+  readonly status:"historical-opposition";
+}
 const STANCES=new Set<NarrativeKnowledgeStance>(["knows","believes","suspects","rejects"]);
 const CHANNELS=new Set<NarrativeKnowledgeChannel>(["witnessed","told","read","inferred"]);
 const NEGATIVE=new Set<NarrativeKnowledgeStance>(["rejects"]);
@@ -69,19 +74,20 @@ export class NarrativeCharacterKnowledgeLedger {
     return Object.freeze(history.filter(r=>r.acquiredAtSequenceIndex===latest.get(r.propositionId))
       .slice().sort((a,b)=>a.propositionId.localeCompare(b.propositionId)||a.id.localeCompare(b.id)));
   }
-  /** Conflicts are character-local; distinct character perspectives are not contradictions. */
+  /** Current unresolved conflicts use only each proposition's latest acquired state. */
   conflictsAt(workId:string,sequenceIndex:number):readonly NarrativeKnowledgeConflict[]{
     canonical(workId,"workId");index(sequenceIndex,"sequenceIndex");
     const groups=new Map<string,NarrativeKnowledgeRecord[]>();
     for(const r of this.#records)if(r.workId===workId&&r.acquiredAtSequenceIndex<=sequenceIndex){
-      const key=r.characterId+"\u0000"+r.propositionId, group=groups.get(key)??[];group.push(r);groups.set(key,group);
+      const key=r.characterId+"\\u0000"+r.propositionId,group=groups.get(key)??[];group.push(r);groups.set(key,group);
     }
     const out:NarrativeKnowledgeConflict[]=[];
     for(const group of groups.values()){
-      const ordered=[...group].sort((a,b)=>a.acquiredAtSequenceIndex-b.acquiredAtSequenceIndex||
-        a.evidenceSequenceIndex-b.evidenceSequenceIndex||a.id.localeCompare(b.id));
-      for(let i=0;i<ordered.length;i++)for(let j=i+1;j<ordered.length;j++){
-        const earlier=ordered[i]!,later=ordered[j]!;
+      const latestIndex=Math.max(...group.map(r=>r.acquiredAtSequenceIndex));
+      const current=group.filter(r=>r.acquiredAtSequenceIndex===latestIndex)
+        .sort((a,b)=>a.evidenceSequenceIndex-b.evidenceSequenceIndex||a.id.localeCompare(b.id));
+      for(let i=0;i<current.length;i++)for(let j=i+1;j<current.length;j++){
+        const earlier=current[i]!,later=current[j]!;
         if(NEGATIVE.has(earlier.stance)!==NEGATIVE.has(later.stance))out.push(Object.freeze({
           workId,characterId:earlier.characterId,propositionId:earlier.propositionId,proposition:earlier.proposition,
           earlier,later,status:"unresolved-opposing-attributions"
@@ -90,4 +96,24 @@ export class NarrativeCharacterKnowledgeLedger {
     }
     return Object.freeze(out);
   }
-}
+  /** Full opposition history remains queryable after a character revises a belief. */
+  oppositionHistoryAt(workId:string,sequenceIndex:number):readonly NarrativeKnowledgeOpposition[]{
+    canonical(workId,"workId");index(sequenceIndex,"sequenceIndex");
+    const groups=new Map<string,NarrativeKnowledgeRecord[]>();
+    for(const r of this.#records)if(r.workId===workId&&r.acquiredAtSequenceIndex<=sequenceIndex){
+      const key=r.characterId+"\\u0000"+r.propositionId,group=groups.get(key)??[];group.push(r);groups.set(key,group);
+    }
+    const out:NarrativeKnowledgeOpposition[]=[];
+    for(const group of groups.values()){
+      const ordered=[...group].sort((a,b)=>a.acquiredAtSequenceIndex-b.acquiredAtSequenceIndex||
+        a.evidenceSequenceIndex-b.evidenceSequenceIndex||a.id.localeCompare(b.id));
+      for(let i=0;i<ordered.length;i++)for(let j=i+1;j<ordered.length;j++){
+        const earlier=ordered[i]!,later=ordered[j]!;
+        if(NEGATIVE.has(earlier.stance)!==NEGATIVE.has(later.stance))out.push(Object.freeze({
+          workId,characterId:earlier.characterId,propositionId:earlier.propositionId,proposition:earlier.proposition,
+          earlier,later,status:"historical-opposition"
+        }));
+      }
+    }
+    return Object.freeze(out);
+  }}

@@ -168,3 +168,14 @@ Además, la inspección del workflow confirma que su paso de entrenamiento invoc
 La ejecución `49950090795` terminó correctamente, pero es un smoke test DATA-77 del modelo autoregresivo de caracteres, no una ejecución del entrenador BPE nativo. Su informe experimental registró 15.129 documentos de entrenamiento, 191 de calibración, 5.000 muestras held-out, bits por byte 3,0085, perplejidad 32,0957 y exactitud de siguiente carácter 0,1982; la producción quedó explícitamente deshabilitada. Estos valores no deben mezclarse con métricas del entrenador nativo.
 
 **Bloqueo de aceptación vigente:** falta una ejecución reproducible del entrypoint `npm run train:wikisource-native` (o una automatización equivalente) que produzca el informe `report.json`, recibos MLP y Transformer con consumo externo real, checkpoints privados y evaluación held-out propia sobre los 30 idiomas/97 variantes. La preparación de corpus, el smoke test de caracteres y la integración de áreas no sustituyen ese recibo.
+
+## Modo estricto de admisión Wikisource (17-12-2026)
+
+Se añadió un modo de ejecución que impide que un run etiquetado como entrenamiento Wikisource continúe silenciosamente con otras fuentes si Wikisource no produjo documentos autorizados:
+
+- Comando tolerante (conserva el fallback multi-fuente): `npm run train:wikisource-native`.
+- Comando estricto: `npm run train:wikisource-native:strict`.
+- El modo estricto exige al menos un documento Wikisource admitido para la partición `train` antes de iniciar los optimizadores MLP/Transformer. Si el manifiesto, la adquisición o la admisión fallan, termina con error y no presenta el fallback como entrenamiento Wikisource.
+- La prueba de regresión comprueba el guard y ambos comandos. La ejecución CI de esa prueba debe pasar antes de considerar validado el cambio.
+
+Este guard no demuestra por sí mismo que Wikisource se haya consumido; esa evidencia sigue siendo el informe del entrenador con `samplesBySource.wikimedia-wikisource > 0` para ambos optimizadores, junto con los recibos de cobertura y evaluación held-out.

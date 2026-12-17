@@ -3,6 +3,7 @@ import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { evaluateNarrativeSupervisionPredictions } from "../dist/index.js";
+import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
 function parseArguments(argv) {
   const result = {};
@@ -72,7 +73,9 @@ async function main() {
   }
   const records = await readJsonl(recordsPath, "Records");
   const predictions = await readJsonl(predictionsPath, "Predictions");
-  const report = evaluateNarrativeSupervisionPredictions(records, predictions);
+  const targetCatalog = await loadArea2SourceCorpusTargetCatalog();
+  const expectedVariantTags = targetCatalog.targets.map(target => target.languageTag);
+  const report = evaluateNarrativeSupervisionPredictions(records, predictions, { expectedVariantTags });
   const outputPath = await writePrivateReport(reportPath, report);
   process.stdout.write(JSON.stringify({
     outputPath,
@@ -80,6 +83,14 @@ async function main() {
     storyCount: report.storyCount,
     documentCount: report.documentCount,
     questionCount: report.questionCount,
+    targetLanguageCount: report.targetLanguageCount,
+    observedLanguageCount: report.observedLanguageCount,
+    languageCoverage: report.languageCoverage,
+    missingLanguages: report.missingLanguages,
+    targetVariantCount: report.targetVariantCount,
+    observedVariantCount: report.observedVariantCount,
+    variantCoverage: report.variantCoverage,
+    missingVariants: report.missingVariants,
     metrics: report.metrics,
     languages: Object.keys(report.byLanguage).length,
     variants: Object.keys(report.byVariant).length,

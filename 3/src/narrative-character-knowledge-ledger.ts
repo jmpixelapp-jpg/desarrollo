@@ -58,6 +58,17 @@ export class NarrativeCharacterKnowledgeLedger {
     canonical(workId,"workId");canonical(characterId,"characterId");index(sequenceIndex,"sequenceIndex");
     return Object.freeze(this.#records.filter(r=>r.workId===workId&&r.characterId===characterId&&r.acquiredAtSequenceIndex<=sequenceIndex));
   }
+  /**
+   * Returns the latest acquired attribution for each proposition at a narrative cut.
+   * Same-sequence competing attributions are all retained; history remains available via knowledgeAt().
+   */
+  stateAt(workId:string,characterId:string,sequenceIndex:number):readonly NarrativeKnowledgeRecord[]{
+    const history=this.knowledgeAt(workId,characterId,sequenceIndex);
+    const latest=new Map<string,number>();
+    for(const r of history){const previous=latest.get(r.propositionId);if(previous===undefined||r.acquiredAtSequenceIndex>previous)latest.set(r.propositionId,r.acquiredAtSequenceIndex);}
+    return Object.freeze(history.filter(r=>r.acquiredAtSequenceIndex===latest.get(r.propositionId))
+      .slice().sort((a,b)=>a.propositionId.localeCompare(b.propositionId)||a.id.localeCompare(b.id)));
+  }
   /** Conflicts are character-local; distinct character perspectives are not contradictions. */
   conflictsAt(workId:string,sequenceIndex:number):readonly NarrativeKnowledgeConflict[]{
     canonical(workId,"workId");index(sequenceIndex,"sequenceIndex");

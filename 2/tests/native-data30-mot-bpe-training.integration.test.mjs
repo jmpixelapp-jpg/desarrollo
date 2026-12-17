@@ -45,6 +45,13 @@ test("MOT duplicate and held-out checks are scoped to the exact base language", 
   assert.equal(result.duplicateTextsWithinSource, 1, "same-language duplicates remain excluded");
   assert.equal(result.admittedByLanguage.el, 1);
   assert.equal(result.admittedDocuments, 9);
+  assert.throws(() => admitData30MotTrainingRecords(rows.map(row => JSON.stringify(row)).join("\n") + "\n", {
+    ownedTrainingDocuments: [
+      { documentId: "reused-owned-id", language: "bn", text: "Owned Bengali record A." },
+      { documentId: "reused-owned-id", language: "bn", text: "Owned Bengali record B." }
+    ],
+    minimumPerLanguage: 1, expectedAttribution: MOT_ATTRIBUTION
+  }), /owned train corpus contains duplicate document IDs/u);
 });
 test("native DATA-30 trainer uses MOT as the only external fallback in both BPE optimizers", async () => {
   const tempRoot = await mkdtemp(join(tmpdir(), "data30-native-mot-bpe-ci-"));

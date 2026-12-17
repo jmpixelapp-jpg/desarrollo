@@ -93,6 +93,7 @@ export function admitData30MotTrainingRecords(preparedText, {
         typeof row.language === "string" && row.language.length > 0 &&
         typeof row.text === "string" && row.text.trim().length > 0,
       label + " contains an incomplete document.");
+      invariant(!ids.has(row.documentId), label + " contains duplicate document IDs.");
       ids.add(row.documentId);
       hashes.add(row.language + "|" + sha256(row.text.normalize("NFC")));
     }

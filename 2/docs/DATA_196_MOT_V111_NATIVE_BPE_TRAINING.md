@@ -98,3 +98,7 @@ La ejecución de 17-12-2026 resumida en `DATA30_NATIVE_BPE_INDICCORP_CI_RUN_2026
 ## Deduplicación con ámbito de idioma base (17-12-2026)
 
 La comparación de SHA-256 de MOT contra train propio, otras fuentes y el split held-out usa ahora la clave compuesta `baseLanguage + SHA-256(texto NFC)`. Un texto idéntico bajo etiquetas de idioma distintas no se descarta como duplicado ni como contaminación held-out; los duplicados del mismo idioma siguen excluyéndose. Los IDs de documento continúan siendo globalmente únicos. La regresión sintética cubre coincidencias cruzadas contra train y held-out, además de un duplicado real dentro del mismo idioma. No representa una descarga ni consumo real de MOT.
+
+### Identificadores únicos en corpus de referencia (17-12-2026)
+
+La readmisión MOT ahora rechaza corpus de entrenamiento propio, feeds externos o conjuntos held-out que repitan un `documentId` dentro de la misma colección. Los identificadores duplicados hacen ambiguos los recibos y la trazabilidad por documento, aunque el contenido textual difiera. La comprobación se ejecuta antes de comparar hashes por idioma base; los textos iguales entre idiomas distintos siguen siendo admisibles. La prueba de integración usa dos documentos propios con el mismo ID y contenidos diferentes, y exige rechazo explícito. Esta validación de contrato no acredita adquisición ni entrenamiento con assets remotos.

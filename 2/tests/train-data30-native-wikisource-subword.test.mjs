@@ -37,6 +37,16 @@ test("source acquisition receipt distinguishes admitted feeds from skipped feeds
   assert.throws(() => createData30SourceAcquisitionReceipt({
     documents: [], report: null, warning: null
   }), /debe conservar la advertencia/u);
+  assert.throws(() => createData30SourceAcquisitionReceipt({
+    documents: [{ documentId: "doc-1" }],
+    report: { admittedDocuments: 2, preparedDocuments: 2 },
+    warning: null
+  }), /no concilia con el feed entregado/u);
+  assert.throws(() => createData30SourceAcquisitionReceipt({
+    documents: [{ documentId: "doc-1" }],
+    report: { admittedDocuments: 2, preparedDocuments: 1 },
+    warning: null
+  }), /no concilia con el feed entregado/u);
 });
 
 test("optional IndicCorp intake only falls back when another admitted feed exists", async () => {

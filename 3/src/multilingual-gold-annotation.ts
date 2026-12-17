@@ -25,6 +25,8 @@ export type MultilingualGoldTask = typeof MULTILINGUAL_GOLD_TASKS[number];
 export interface MultilingualGoldAnnotation {
   readonly annotationId: string;
   readonly recordId: string;
+  readonly snapshotReference: string;
+  readonly canonicalTextSha256: string;
   readonly reviewUnitId: string;
   readonly language: string;
   readonly variantTag: string;
@@ -41,6 +43,8 @@ export interface MultilingualGoldAdjudication {
   readonly adjudicationId: string;
   readonly reviewUnitId: string;
   readonly recordId: string;
+  readonly snapshotReference: string;
+  readonly canonicalTextSha256: string;
   readonly language: string;
   readonly variantTag: string;
   readonly task: MultilingualGoldTask;
@@ -104,6 +108,10 @@ export function validateMultilingualGoldAnnotation(
   if (!nonEmpty(value.annotationId)) errors.push("annotation-id-invalid");
   if (!nonEmpty(value.reviewUnitId)) errors.push("annotation-review-unit-invalid");
   if (value.recordId !== corpusRecord.recordId) errors.push("annotation-record-mismatch");
+  if (!nonEmpty(value.snapshotReference)) errors.push("annotation-snapshot-reference-missing");
+  else if (value.snapshotReference !== corpusRecord.snapshotReference) errors.push("annotation-snapshot-reference-mismatch");
+  if (!/^[a-f0-9]{64}$/u.test(value.canonicalTextSha256 ?? "")) errors.push("annotation-canonical-sha256-invalid");
+  else if (value.canonicalTextSha256 !== corpusRecord.canonicalTextSha256) errors.push("annotation-canonical-sha256-mismatch");
   if (value.language !== corpusRecord.language) errors.push("annotation-language-mismatch");
   if (value.variantTag !== corpusRecord.variantTag) errors.push("annotation-variant-mismatch");
   const localeProfile = typeof value.variantTag === "string"
@@ -150,6 +158,7 @@ export function validateMultilingualGoldAdjudication(
     ["adjudicationId", "adjudication-id-invalid"],
     ["reviewUnitId", "adjudication-review-unit-invalid"],
     ["recordId", "adjudication-record-invalid"],
+    ["snapshotReference", "adjudication-snapshot-reference-missing"],
     ["language", "adjudication-language-invalid"],
     ["variantTag", "adjudication-variant-invalid"],
     ["label", "adjudication-label-missing"],
@@ -159,6 +168,7 @@ export function validateMultilingualGoldAdjudication(
   ] as const) {
     if (!nonEmpty(value[field])) errors.push(code);
   }
+  if (!/^[a-f0-9]{64}$/u.test(value.canonicalTextSha256 ?? "")) errors.push("adjudication-canonical-sha256-invalid");
   if (!MULTILINGUAL_GOLD_TASKS.includes(value.task as MultilingualGoldTask)) errors.push("adjudication-task-unsupported");
   const localeProfile = typeof value.variantTag === "string"
     ? getMultilingualLocaleReviewProfile(value.variantTag)
@@ -192,6 +202,8 @@ export function validateMultilingualGoldAdjudication(
   }
   if (corpusRecord && typeof corpusRecord === "object" && !Array.isArray(corpusRecord)) {
     if (value.recordId !== corpusRecord.recordId) errors.push("adjudication-record-mismatch");
+    if (value.snapshotReference !== corpusRecord.snapshotReference) errors.push("adjudication-snapshot-reference-mismatch");
+    if (value.canonicalTextSha256 !== corpusRecord.canonicalTextSha256) errors.push("adjudication-canonical-sha256-mismatch");
     if (value.language !== corpusRecord.language) errors.push("adjudication-language-mismatch");
     if (value.variantTag !== corpusRecord.variantTag) errors.push("adjudication-variant-mismatch");
   }
@@ -221,6 +233,8 @@ export function validateMultilingualGoldAdjudication(
       if (!validation.valid) errors.push("adjudication-source-annotation-invalid");
       if (annotation.reviewUnitId !== value.reviewUnitId ||
           annotation.recordId !== value.recordId ||
+          annotation.snapshotReference !== value.snapshotReference ||
+          annotation.canonicalTextSha256 !== value.canonicalTextSha256 ||
           annotation.language !== value.language ||
           annotation.variantTag !== value.variantTag ||
           annotation.task !== value.task) errors.push("adjudication-source-scope-mismatch");

@@ -216,6 +216,8 @@ export interface NarrativeNeuralMemoryPairTrainingResult {
     gradientClippedSteps:number;meanGradientNorm:number;maximumGradientNorm:number;truncatedSequences:number;
     queryTokensAvailable:number;queryTokensRetained:number;queryTokenCoverage:number;
     evidenceTokensAvailable:number;evidenceTokensRetained:number;evidenceTokenCoverage:number;
+    memoryPairRepresentation?:"evidence-mean-plus-query-final-v1";
+    evidencePoolWeight?:number;queryPoolWeight?:number;
     estimatedMultiplyAccumulateOperations:number}>;
 }
 export interface NarrativeNeuralSequenceMemoryState {

@@ -239,6 +239,8 @@ test("DATA-30 tiny causal self-attention Transformer trains BPE IDs and generate
   });
   assert.ok(evaluation.samples > 0);
   assert.ok(Number.isFinite(evaluation.perplexity));
+  assert.equal(evaluation.unknownTargets, 0,
+    "Transformer evaluation must report the actual unknown-token target count");
   assert.ok(evaluation.targetUtf8Bytes > 0);
   assert.ok(Number.isFinite(evaluation.bitsPerByte) && evaluation.bitsPerByte > 0);
   const byLanguage = evaluateNeuralSubwordTransformerGroups(

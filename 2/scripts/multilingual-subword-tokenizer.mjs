@@ -271,28 +271,43 @@ export function trainMultilingualSubwordTokenizer(documents, options = {}) {
   };
 }
 
-export function encodeMultilingualSubwordText(tokenizer, text, options = {}) {
-  invariant(tokenizer?.format === "data30-multilingual-character-bpe-byte-fallback" && typeof text === "string",
-    "Tokenizer o texto inválido.");
+/**
+ * Build one encoder per corpus pass. The vocabulary-to-ID map is immutable
+ * for a tokenizer, so constructing it once avoids one Map allocation per
+ * document when a large multilingual feed is tokenized.
+ */
+export function createMultilingualSubwordEncoder(tokenizer) {
+  invariant(tokenizer?.format === "data30-multilingual-character-bpe-byte-fallback" &&
+    Array.isArray(tokenizer.vocabulary) && Array.isArray(tokenizer.merges),
+  "Tokenizer inválido para crear un codificador.");
   const tokenIds = new Map(tokenizer.vocabulary.map((token, index) => [token, index]));
-  let symbols = codepoints(text).flatMap(character => {
-    const token = "c:" + hex(character);
-    return tokenIds.has(token) ? [token] : byteSymbols(character);
-  });
-  for (const merge of tokenizer.merges) {
-    const updated = [];
-    for (let index = 0; index < symbols.length; index += 1) {
-      if (index + 1 < symbols.length && symbols[index] === merge.left && symbols[index + 1] === merge.right) {
-        updated.push(merge.token);
-        index += 1;
-      } else updated.push(symbols[index]);
+  return Object.freeze({
+    encode(text, options = {}) {
+      invariant(typeof text === "string", "Tokenizer o texto inválido.");
+      let symbols = codepoints(text).flatMap(character => {
+        const token = "c:" + hex(character);
+        return tokenIds.has(token) ? [token] : byteSymbols(character);
+      });
+      for (const merge of tokenizer.merges) {
+        const updated = [];
+        for (let index = 0; index < symbols.length; index += 1) {
+          if (index + 1 < symbols.length && symbols[index] === merge.left && symbols[index + 1] === merge.right) {
+            updated.push(merge.token);
+            index += 1;
+          } else updated.push(symbols[index]);
+        }
+        symbols = updated;
+      }
+      const ids = symbols.map(token => tokenIds.get(token));
+      invariant(ids.every(Number.isSafeInteger), "La codificación produjo un token no registrado.");
+      if (options.addSpecialTokens === false) return ids;
+      return [0, ...ids, 2];
     }
-    symbols = updated;
-  }
-  const ids = symbols.map(token => tokenIds.get(token));
-  invariant(ids.every(Number.isSafeInteger), "La codificación produjo un token no registrado.");
-  if (options.addSpecialTokens === false) return ids;
-  return [0, ...ids, 2];
+  });
+}
+
+export function encodeMultilingualSubwordText(tokenizer, text, options = {}) {
+  return createMultilingualSubwordEncoder(tokenizer).encode(text, options);
 }
 
 export function decodeMultilingualSubwordTokens(tokenizer, ids) {

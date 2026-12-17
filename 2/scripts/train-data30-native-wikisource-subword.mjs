@@ -432,6 +432,48 @@ export async function prepareOptionalData30IndicCorpFeed({ prepare, hasFallbackS
   return { documents: result.documents, report: result.report, warning: null };
 }
 
+export function compareData30NativeHeldOutGroups(mlpGroups, transformerGroups, expectedGroupCount, label) {
+  invariant(mlpGroups && transformerGroups &&
+    typeof mlpGroups === "object" && typeof transformerGroups === "object" &&
+    Number.isSafeInteger(expectedGroupCount) && expectedGroupCount > 0 &&
+    typeof label === "string" && label.length > 0,
+  "La comparación held-out necesita mapas, cantidad y etiqueta válidos.");
+  const mlpKeys = Object.keys(mlpGroups).sort();
+  const transformerKeys = Object.keys(transformerGroups).sort();
+  invariant(mlpKeys.length === expectedGroupCount &&
+    transformerKeys.length === expectedGroupCount &&
+    mlpKeys.every((key, index) => key === transformerKeys[index]),
+  "La comparación held-out de " + label + " requiere cobertura idéntica de grupos.");
+  let mlpWins = 0, transformerWins = 0, ties = 0, deltaTotal = 0;
+  const groups = {};
+  for (const key of mlpKeys) {
+    const mlp = mlpGroups[key], transformer = transformerGroups[key];
+    invariant(mlp && transformer && Number.isSafeInteger(mlp.samples) &&
+      Number.isSafeInteger(transformer.samples) && mlp.samples > 0 &&
+      mlp.samples === transformer.samples &&
+      Number.isFinite(mlp.crossEntropy) && mlp.crossEntropy >= 0 &&
+      Number.isFinite(transformer.crossEntropy) && transformer.crossEntropy >= 0,
+    "Métricas held-out incompatibles para " + label + "/" + key + ".");
+    const deltaCrossEntropy = mlp.crossEntropy - transformer.crossEntropy;
+    const winner = Math.abs(deltaCrossEntropy) < 1e-12 ? "tie"
+      : deltaCrossEntropy < 0 ? "mlp" : "transformer";
+    if (winner === "mlp") mlpWins += 1;
+    else if (winner === "transformer") transformerWins += 1;
+    else ties += 1;
+    deltaTotal += deltaCrossEntropy;
+    groups[key] = Object.freeze({
+      samples: mlp.samples, mlpCrossEntropy: mlp.crossEntropy,
+      transformerCrossEntropy: transformer.crossEntropy,
+      deltaCrossEntropy, winner
+    });
+  }
+  return Object.freeze({
+    groupType: label, groups: Object.freeze(groups),
+    comparedGroups: mlpKeys.length, mlpWins, transformerWins, ties,
+    meanMlpMinusTransformerCrossEntropy: deltaTotal / mlpKeys.length
+  });
+}
+
 export async function runData30NativeWikisourceTraining({ outputDirectory, trainingOptions = {},
   wikisourcePreparedPath = process.env.DATA30_WIKISOURCE_PREPARED,
   wikisourceManifestPath = process.env.DATA30_WIKISOURCE_MANIFEST,
@@ -595,6 +637,11 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
       "la evaluación held-out de " + name + " no cubre los 30 idiomas y 97 variantes.");
   }
 
+  const heldOutComparison = {
+    byLanguage: compareData30NativeHeldOutGroups(mlpByLanguage, transformerByLanguage, 30, "idioma"),
+    byVariant: compareData30NativeHeldOutGroups(mlpByVariant, transformerByVariant, 97, "variante")
+  };
+
   const tokenizerText = JSON.stringify(tokenizer);
   await writeFile(join(output, "data30-native-multisource-tokenizer.json"), tokenizerText + "\n", { mode: 0o600 });
   store.save("data30-native-multisource-subword-mlp", JSON.parse(serializeNeuralSubwordLanguageModel(mlp)));
@@ -640,8 +687,8 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
       subwordTransformer: {
         architecture: transformer.architecture,
         test: transformerHeldOut,
-        testByLanguage: byLanguage,
-        testByVariant: byVariant
+        testByLanguage: transformerByLanguage,
+        testByVariant: transformerByVariant
       }
     },
     architectureScope: "DATA-30 native BPE MLP and Transformer; no Area 3 imports or bridge",
@@ -710,7 +757,8 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     heldOutEvaluation: { source: "project-owned-test-split-only", externalExamplesUsed: 0,
       mlp: mlpHeldOut, transformer: transformerHeldOut,
       mlpByLanguage, mlpByVariant,
-      transformerByLanguage, transformerByVariant },
+      transformerByLanguage, transformerByVariant,
+      candidateComparison: heldOutComparison },
     optimizerTraining: {
       mlp: { resumedFromEpoch: mlp.training.resumedFromEpoch,
         completedEpochs: mlp.training.completedEpochs,

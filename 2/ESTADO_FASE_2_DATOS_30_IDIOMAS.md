@@ -638,3 +638,8 @@ La tanda BPE multifuente incorpora una validación de Unicode escalar antes de a
 - Propuesta: [PR #938](https://github.com/jmpixelapp-jpg/desarrollo/pull/938).
 
 **Validación pendiente:** el workflow DATA-30 #50099629469 fue iniciado sobre el commit intermedio `2b583700` mientras se terminaba de ajustar el fixture unitario; no es la validación del HEAD final de la PR. Se requiere CI verde sobre el HEAD final y un nuevo recibo de entrenamiento BPE multifuente que confirme consumo real, muestras por fuente/idioma y evaluación held-out. Esta corrección es una defensa de integridad plausible frente al fallo de reconstrucción UTF-8 observado; todavía no se atribuye causalidad definitiva al registro fallido ni se declara resuelto el entrenamiento.
+
+
+### DATA-199 — integridad Unicode en todos los optimizadores (17-12-2026)
+
+Se amplió la cuarentena de UTF-16 mal formado desde el camino BPE a todos los optimizadores del motor DATA-30. La lista `neuralTrainingDocuments` es ahora el feed efectivo del LM autoregresivo, BPE-MLP y BPE-Transformer; también gobierna cobertura de fuentes, selección de prefijos de generación y ablación IndicCorpV2. El informe separa documentos examinados antes del filtro y documentos realmente entregados al entrenamiento. Corpus originales sin modificar; la cobertura de 30 idiomas/97 variantes continúa siendo una condición obligatoria. Pendiente CI y recibo de entrenamiento completo: no contabilizar aún mejora de calidad ni checkpoint nuevo.

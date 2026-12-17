@@ -69,6 +69,8 @@ test("native DATA-30 BPE trainer consumes a prepared Tatoeba feed in both optimi
     }
     assert.equal(report.heldOutEvaluation.source, "project-owned-test-split-only");
     assert.equal(report.heldOutEvaluation.externalExamplesUsed, 0);
+    assert.equal(Object.keys(report.heldOutEvaluation.mlpByLanguage).length, 30);
+    assert.equal(Object.keys(report.heldOutEvaluation.mlpByVariant).length, 97);
     assert.equal(Object.keys(report.heldOutEvaluation.transformerByLanguage).length, 30);
     assert.equal(Object.keys(report.heldOutEvaluation.transformerByVariant).length, 97);
     assert.equal(report.comprehensionProven, false);

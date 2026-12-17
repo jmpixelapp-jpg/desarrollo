@@ -422,7 +422,9 @@ const memorySelectedPositiveClassWeight=memorySelectedPositivePairExamples>0
   ?Math.min(16,Math.max(1,Math.sqrt(memorySelectedNegativePairExamples/memorySelectedPositivePairExamples))):1;
 const memorySelectedPositiveClassWeightCandidates=[memorySelectedPositiveClassWeight];
 const memoryTrainingConfig=Object.freeze({
-  epochs:memoryTrainingEpochs,retrievalLearningRate:0.005,encoderLearningRate:0.0003,gradientClipNorm:5,
+  // BPTT-32 follow-up: reduce encoder step size 10x to limit representation drift
+  // while retaining the train-derived class weight and calibration-only threshold fit.
+  epochs:memoryTrainingEpochs,retrievalLearningRate:0.005,encoderLearningRate:0.00003,gradientClipNorm:5,
   bpttTokens:memoryTrainingBpttTokens,seed:301214,
   positivePairExamples:memorySelectedPositivePairExamples,
   negativePairExamples:memorySelectedNegativePairExamples,

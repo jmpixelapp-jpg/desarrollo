@@ -106,3 +106,9 @@ La readmisión MOT ahora rechaza corpus de entrenamiento propio, feeds externos 
 ## Colisiones de IDs entre colecciones (17-12-2026)
 
 La admisión MOT compara ahora también la unicidad global de `documentId` entre las colecciones de evaluación reservada, entrenamiento propio y otras fuentes externas. Antes de admitir registros MOT, la suma de IDs únicos de cada colección debe coincidir con el tamaño de la unión; cualquier colisión cruzada aborta la admisión. La regresión cubre un ID reutilizado entre train propio y feed externo, además de los duplicados internos ya comprobados. Esto protege la trazabilidad por documento y evita que el mismo identificador represente procedencias distintas. La prueba es de integridad de entrada y no acredita nueva adquisición ni entrenamiento remoto.
+
+## Validación estricta de metadatos de procedencia (17-12-2026)
+
+La admisión de registros MOT ahora rechaza títulos vacíos o compuestos solo por espacios, nombres de autor no textuales/vacíos cuando se suministran y fechas de publicación que no puedan analizarse como fecha. Se permiten listas de autores vacías para no inventar autoría en registros anónimos. Se añadieron regresiones para IDs duplicados dentro del propio lote MOT, títulos vacíos y fechas inválidas; las pruebas mantienen la separación train/held-out y la trazabilidad por documento.
+
+Este endurecimiento valida la consistencia de metadatos, no certifica legalmente la licencia ni acredita nueva adquisición, ejecución de entrenamiento ni comprensión neuronal. La ejecución CI de los cambios debe revisarse por separado.

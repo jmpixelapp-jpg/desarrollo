@@ -1,0 +1,55 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { extractNarrativeResponseFeatures, trainNarrativeResponseModeHead } from "../scripts/train-narrative-response-mode-head.mjs";
+
+function makeRecord(index,split,kind){
+ const first="Relato "+index+": Mara escondió el mapa "+(index%2?"junto al faro":"bajo el puente")+" antes del amanecer.";
+ const second="Más tarde Leo encontró el mapa donde Mara lo había dejado en el relato "+index+".";
+ const docs=[{documentId:"story-"+index+"-chapter-1",revision:1,text:first},
+  {documentId:"story-"+index+"-chapter-2",revision:1,text:second}];
+ const location=index%2?"junto al faro":"bajo el puente";
+ const evidence=[{documentId:docs[0].documentId,revision:1,start:first.indexOf(location),end:first.indexOf(location)+location.length,excerpt:location,interpretation:"explicit"},
+  {documentId:docs[1].documentId,revision:1,start:second.indexOf("donde Mara lo había dejado"),end:second.indexOf("donde Mara lo había dejado")+"donde Mara lo había dejado".length,excerpt:"donde Mara lo había dejado",interpretation:"explicit"}];
+ const question={id:"q-"+index,task:"cross-document",question:"¿Dónde encontró Leo el mapa?",answerability:"answerable",expectedAnswer:location,evidence,rationale:"La referencia conecta el segundo capítulo con el primero."};
+ if(kind==="abstain")Object.assign(question,{task:"insufficient-information",question:"¿Qué ocurrió después de cien años?",answerability:"insufficient",expectedAnswer:null,evidence:[]});
+ if(kind==="contradiction")Object.assign(question,{task:"contradiction",answerability:"contradictory",expectedAnswer:"La historia presenta dos ubicaciones incompatibles.",evidence});
+ if(kind==="continuation")Object.assign(question,{task:"story-continuation",question:"Continúa manteniendo la ubicación del mapa.",answerability:"answerable",expectedAnswer:"Leo devolvió el mapa a Mara junto al faro.",evidence});
+ return {contractVersion:"1.0.0",storyId:"story-"+index,language:"es",variantTag:"es-ES",split,
+  source:{kind:"original",sourceId:"test-owned-"+index,licenseId:"PROJECT-ORIGINAL"},
+  documents:docs,questions:[question],review:{status:"human-verified",reviewerId:"reviewer-test",reviewedAt:"2026-12-17T12:00:00Z"}};
+}
+const kinds=["answer","abstain","contradiction","continuation"];
+function dataset(){
+ const records=[];let id=0;
+ for(const split of ["train","calibration","test"])for(const kind of kinds)records.push(makeRecord(id++,split,kind));
+ return records;
+}
+
+test("extracts deterministic Unicode character n-gram features from complete narrative context",()=>{
+ const text="第一章：Mara escondió la llave. الفصل الثاني: وجدها Leo.";
+ const first=extractNarrativeResponseFeatures(text),second=extractNarrativeResponseFeatures(text);
+ assert.deepEqual(first,second);
+ assert.ok(first.length>0);
+ assert.ok(first.every(id=>Number.isSafeInteger(id)&&id>=0&&id<8192));
+});
+
+test("trains a response-mode MLP on train stories, selects by calibration and reports held-out test",()=>{
+ const result=trainNarrativeResponseModeHead(dataset(),{epochs:5,patience:2});
+ assert.equal(result.scope,"response-mode-classification-only");
+ assert.equal(result.splitAudit.recordsBySplit.train,4);
+ assert.deepEqual(result.splitAudit.examples,{train:4,calibration:4,test:4});
+ assert.equal(result.trainingClassCounts.answer,1);
+ assert.equal(result.trainingClassCounts.abstain,1);
+ assert.equal(result.test.examples,4);
+ assert.equal(result.test.confusion.length,4);
+ assert.equal(result.configuration.bestEpoch>=1,true);
+ assert.equal(result.testByLanguage.es.examples,4);
+ assert.equal(result.testByVariant["es-ES"].examples,4);
+ assert.equal(result.model.labels.length,4);
+ assert.ok(result.limitations.some(item=>item.includes("does not generate answer text")));
+});
+
+test("rejects missing independent calibration/test partitions",()=>{
+ const records=dataset().filter(record=>record.split!=="test");
+ assert.throws(()=>trainNarrativeResponseModeHead(records),/train, calibration y test/u);
+});

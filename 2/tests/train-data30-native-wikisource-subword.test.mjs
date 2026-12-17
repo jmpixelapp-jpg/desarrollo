@@ -14,6 +14,7 @@ const runner = await readFile(new URL("../scripts/train-data30-native-wikisource
 const wrapper = await readFile(new URL("../scripts/train-wikisource-native-multisource.mjs", import.meta.url), "utf8");
 const packageJson = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
 const externalPreparer = await readFile(new URL("../scripts/prepare-external-training-corpus.mjs", import.meta.url), "utf8");
+const transportPolicy = await readFile(new URL("../scripts/data30-transport-failure-policy.mjs", import.meta.url), "utf8");
 
 test("native training profile resolves conservative defaults and a stable fingerprint", () => {
   const first = resolveData30NativeTrainingConfig({});
@@ -505,7 +506,7 @@ test("balanced tokenizer intake preserves all 30 languages and 97 variants withi
 
 test("native runner fits its BPE vocabulary on the balanced 30/97 subset, not on full optimizer rows", () => {
   const selection = runner.indexOf("const tokenizerTrainingDocuments = selectBalancedTokenizerDocuments(train,");
-  const tokenizerFit = runner.indexOf("trainMultilingualSubwordTokenizer(tokenizerTrainingDocuments,");
+  const tokenizerFit = runner.search(/trainMultilingualSubwordTokenizer\\(\\s*tokenizerTrainingDocuments,/u);
   const optimizer = runner.indexOf("trainNeuralSubwordLanguageModel(tokenizer, train,");
   const receipt = runner.indexOf("tokenizerTraining: {");
   assert.ok(selection >= 0 && tokenizerFit > selection && optimizer > tokenizerFit);
@@ -848,7 +849,8 @@ test("native public-source wrapper permits only transient-transport fallbacks", 
     "Wikisource inner/outer intake and Tatoeba must all use the same fail-closed transport policy");
   assert.match(wrapper, /acquisition\.status === DATA30_RETRYABLE_TRANSPORT_EXIT_CODE/u);
   assert.match(externalPreparer, /data30AcquisitionExitCode\(error\)/u);
-  assert.match(externalPreparer, /DATA30_RETRYABLE_TRANSPORT_EXIT_CODE/u);
+  assert.match(transportPolicy, /export const DATA30_RETRYABLE_TRANSPORT_EXIT_CODE = 75/u);
+  assert.match(transportPolicy, /export function data30AcquisitionExitCode\\(error\\)/u);
 });
 
 test("native wrapper resolves the MOT high-budget profile before fingerprinting and public acquisition", () => {

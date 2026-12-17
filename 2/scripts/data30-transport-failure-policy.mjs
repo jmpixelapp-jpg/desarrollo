@@ -31,12 +31,12 @@ export function isRetryableData30TransportFailure(error) {
     const message = typeof current.message === "string" ? current.message : "";
     const code = typeof current.code === "string" ? current.code.toUpperCase() : "";
     const explicitStatus = Number(current.status ?? current.statusCode ?? current.response?.status);
-    const messageStatus = message.match(/\\bHTTP\\s+(\\d{3})\\b/iu);
+    const messageStatus = message.match(/\bHTTP\s+(\d{3})\b/iu);
     const status = Number.isInteger(explicitStatus) && explicitStatus > 0
       ? explicitStatus : messageStatus ? Number(messageStatus[1]) : null;
 
     if (name === "TimeoutError" || name === "AbortError" ||
-        /timed?\\s*out|timeout|aborted by signal/iu.test(message)) return true;
+        /timed?\s*out|timeout|aborted by signal/iu.test(message)) return true;
     if (RETRYABLE_TRANSPORT_CODES.has(code)) return true;
     if (status !== null &&
         (status === 408 || status === 425 || status === 429 || (status >= 500 && status <= 599))) {

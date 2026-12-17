@@ -10,7 +10,7 @@ Este directorio introduce historias completas con preguntas y respuestas estruct
 - Particiones: train, calibration y test por historia completa; ninguna historia se reutiliza entre particiones.
 - Calidad: controlada por construcción y validación de referencias; no es anotación humana gold.
 - Entrenamiento: las preguntas de la partición train se serializan como ejemplos autoregresivos y se incorporan al feed de entrenamiento de los dos optimizadores del motor DATA-30. No modifican el inventario del corpus original.
-- Calibración y test: sus historias se excluyen del adaptador de entrenamiento. `evaluate-narrative-heldout.mjs` prepara preguntas de test por historia y puntúa coincidencia exacta, abstención y solapamiento de párrafos citados; exige predicciones completas y rechaza solapamiento con IDs de entrenamiento. Es una métrica reproducible de referencia, no evaluación semántica gold ni demostración de comprensión general.
+- Calibración y test: sus historias se excluyen del adaptador de entrenamiento. `evaluate-narrative-heldout.mjs` prepara preguntas de test por historia y puntúa coincidencia exacta, abstención, errores de answerability (respuestas no sustentadas y abstenciones falsas) y solapamiento de párrafos citados; exige predicciones completas, referencias de evidencia sin duplicados y rechaza solapamiento con IDs de entrenamiento. Es una métrica reproducible de referencia, no evaluación semántica gold ni demostración de comprensión general.
 - Evidencia y memoria: el adaptador construye un índice determinista de eventos, actores y párrafos con hashes; adjunta sus referencias a cada ejemplo que llega a los optimizadores. `narrative-evidence-memory.mjs` recupera anotaciones explícitas, sin inventar causalidad ni resolver identidades no anotadas. Las pruebas comprueban orden, procedencia, referencias y abstención. El informe privado registra los ejemplos y las muestras realmente consumidas por cada optimizador, separados del corpus original y de las fuentes externas.
 
 ## Esquema
@@ -30,7 +30,7 @@ Para evaluar predicciones sobre el conjunto held-out, prepara un JSON con objeto
 
     npm run evaluate:narrative-heldout -- --dataset data/narrative-supervision/pilot.jsonl --predictions /ruta/privada/predictions.json --split test --training-story-ids narrative-pilot-es-001
 
-El comando puntúa coincidencia exacta normalizada, abstención y solapamiento de párrafos; no interpreta paráfrasis ni sustituye la revisión semántica independiente.
+El comando puntúa coincidencia exacta normalizada, abstención, exactitud de answerability, respuestas no sustentadas, abstenciones falsas y solapamiento de párrafos; rechaza citas duplicadas. No interpreta paráfrasis ni sustituye la revisión semántica independiente.
 
 El auditor declara humanGold=false y no mide aprendizaje. La ejecución `npm run train:data30-neural-motor` incorpora únicamente las preguntas train; el informe privado debe demostrar consumo por ambos optimizadores. No equivale a comprensión demostrada.
 

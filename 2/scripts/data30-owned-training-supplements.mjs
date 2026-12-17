@@ -111,8 +111,8 @@ export async function loadData30OwnedTrainingSupplements({
   const heldOutDocuments = [];
   const inventory = [];
   let preparedDocuments = 0;
-  let excludedCalibrationDocuments = 0;
-  let excludedHeldOutDocuments = 0;
+  let duplicateCalibrationDocumentsExcluded = 0;
+  let duplicateHeldOutDocumentsExcluded = 0;
   let duplicateTextRecordsExcluded = 0;
 
   for (const source of SUPPLEMENT_SOURCES) {
@@ -150,8 +150,8 @@ export async function loadData30OwnedTrainingSupplements({
     calibrationDocuments.push(...admitted.calibrationDocuments.map(withSourceReceipt));
     heldOutDocuments.push(...admitted.heldOutDocuments.map(withSourceReceipt));
     preparedDocuments += admitted.inventory.documents;
-    excludedCalibrationDocuments += admitted.inventory.calibrationDocuments;
-    excludedHeldOutDocuments += admitted.inventory.heldOutDocuments;
+    duplicateCalibrationDocumentsExcluded += admitted.inventory.duplicateTextRecordsExcludedByPartition.validation;
+    duplicateHeldOutDocumentsExcluded += admitted.inventory.duplicateTextRecordsExcludedByPartition.test;
     duplicateTextRecordsExcluded += admitted.inventory.duplicateTextRecordsExcluded;
     inventory.push({
       ...admitted.inventory,
@@ -174,9 +174,9 @@ export async function loadData30OwnedTrainingSupplements({
   invariant(trainingDocuments.length + calibrationDocuments.length +
     heldOutDocuments.length + duplicateTextRecordsExcluded === preparedDocuments,
   "las particiones admitidas y los duplicados excluidos no concilian con los bytes preparados.");
-  invariant(calibrationDocuments.length + excludedCalibrationDocuments ===
+  invariant(calibrationDocuments.length + duplicateCalibrationDocumentsExcluded ===
     inventory.reduce((sum, row) => sum + row.partitionDocuments.validation, 0) &&
-    heldOutDocuments.length + excludedHeldOutDocuments ===
+    heldOutDocuments.length + duplicateHeldOutDocumentsExcluded ===
     inventory.reduce((sum, row) => sum + row.partitionDocuments.test, 0),
   "las particiones de calibración/test admitidas no concilian con el inventario.");
 
@@ -190,8 +190,8 @@ export async function loadData30OwnedTrainingSupplements({
     calibrationDocumentCount: calibrationDocuments.length,
     heldOutDocuments: Object.freeze(heldOutDocuments),
     heldOutDocumentCount: heldOutDocuments.length,
-    excludedCalibrationDocuments,
-    excludedHeldOutDocuments,
+    duplicateCalibrationDocumentsExcluded,
+    duplicateHeldOutDocumentsExcluded,
     duplicateTextRecordsExcluded,
     inventory: Object.freeze(inventory.map(row => Object.freeze(row)))
   });

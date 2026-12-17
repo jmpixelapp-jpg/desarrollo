@@ -10,7 +10,7 @@ El módulo narrative-supervision.ts transforma registros revisados en ejemplos e
 - Conserva idioma base, etiqueta regional, tarea, pregunta, respuesta objetivo y fragmentos de evidencia con offsets y revisión.
 - Conserva procedencia, licencia, revisor y fecha de revisión.
 - Convierte la abstención en el objetivo explícito [INSUFFICIENT_INFORMATION].
-- Mantiene contradicciones como una clase objetivo diferente de respuesta afirmativa.
+- Mantiene contradicciones como una clase objetivo diferente de respuesta afirmativa.\n- Distingue continuaciones narrativas con el objetivo continuation, separado de las respuestas factuales, para entrenar y evaluar generación condicionada por capítulos previos.
 
 ## Separación estricta
 
@@ -28,7 +28,7 @@ Cada línea del archivo de entrada es un registro NarrativeSupervisionRecord com
 
 ## Esquema de salida
 
-Cada ejemplo incluye storyId, language, variantTag, task, question, contextDocuments[], target, evidence[] y provenance. El contexto no se reduce a los fragmentos de evidencia: el consumidor recibe la historia completa y puede aprender relaciones entre capítulos.
+Cada ejemplo incluye storyId, language, variantTag, task, question, contextDocuments[], target, evidence[] y provenance. La tarea story-continuation produce target.kind=continuation; no se mezcla con target.kind=answer. El contexto no se reduce a los fragmentos de evidencia: el consumidor recibe la historia completa y puede aprender relaciones entre capítulos.
 
 ## Integración pendiente
 

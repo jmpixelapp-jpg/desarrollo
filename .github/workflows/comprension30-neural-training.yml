@@ -115,7 +115,7 @@ jobs:
                   ? "per-task exponent override active" : "no per-task exponent override active") ||
               report.classLossWeighting?.maxRatio !== 50 ||
               report.hyperparameterSelectionObjective !== "macro positive-class F2 and positive recall primary; macro balanced accuracy, balanced F1, macro F1, task accuracy and micro accuracy safeguards; calibration-only" ||
-              report.decisionThresholdCalibration?.method !== "per-task calibration-only recall-aware F2; macro-F1 and balanced accuracy safeguards; ties prefer recall" ||
+              report.decisionThresholdCalibration?.method !== "per-task calibration-only threshold; prefer precision lift >=1.5x training prior and balanced accuracy >0.5; fallback weighted macro-F1/balanced-accuracy/F2" ||
               !report.memoryRetrieval || report.memoryRetrieval.status !== "joint-retrieval-to-encoder-bptt-completed" ||
               report.memoryRetrieval.runtimeArtifactCompatibility !== true ||
               report.memoryRetrieval.labelQuality !== "weak-label" ||

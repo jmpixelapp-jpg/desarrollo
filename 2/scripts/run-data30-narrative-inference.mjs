@@ -138,13 +138,13 @@ async function main() {
   const tokenizer = JSON.parse(tokenizerText);
   const model = deserializeNeuralSubwordTransformer(modelText, tokenizer);
   const benchmark = JSON.parse(benchmarkText);
-  const { predictions, report } = runData30NarrativeInference({ tokenizer, model, benchmark,
+  const { predictions, report, contextFit } = runData30NarrativeInference({ tokenizer, model, benchmark,
     maxTokens: Number(process.env.DATA30_NARRATIVE_MAX_TOKENS ?? 64),
     temperature: Number(process.env.DATA30_NARRATIVE_TEMPERATURE ?? 0.35),
     overflowPolicy: process.env.DATA30_NARRATIVE_OVERFLOW_POLICY ?? "abstain" });
   await Promise.all([
     writeFile(predictionsPath, predictions.map(row => JSON.stringify(row)).join("\n") + "\n", "utf8"),
-    writeFile(reportPath, JSON.stringify(report, null, 2) + "\n", "utf8")
+    writeFile(reportPath, JSON.stringify({ schemaVersion: "data30-narrative-inference-report/1.0.0", evaluation: report, contextFit }, null, 2) + "\n", "utf8")
   ]);
   process.stdout.write(JSON.stringify({ status: report.status, examples: report.overall.examples,
     exactMatchAmongAll: report.overall.exactMatchAmongAll, abstained: report.overall.abstained,

@@ -93,6 +93,14 @@ test("audits story, document and normalized text isolation across dataset splits
   evaluation.storyId = "heldout-story";
   evaluation.documents[0].documentId = "heldout-chapter-1";
   evaluation.documents[1].documentId = "heldout-chapter-2";
+  evaluation.documents[0].text = "Nora escondió la llave bajo el puente al anochecer.";
+  evaluation.documents[1].text = "Después, Ivo halló la llave donde Nora la había dejado.";
+  const heldoutFirst = evaluation.documents[0].text;
+  const heldoutSecond = evaluation.documents[1].text;
+  evaluation.questions[0].evidence = [
+    { documentId: "heldout-chapter-1", revision: 1, start: heldoutFirst.indexOf("bajo el puente"), end: heldoutFirst.indexOf("bajo el puente") + "bajo el puente".length, excerpt: "bajo el puente", interpretation: "explicit" },
+    { documentId: "heldout-chapter-2", revision: 3, start: heldoutSecond.indexOf("donde Nora la había dejado"), end: heldoutSecond.indexOf("donde Nora la había dejado") + "donde Nora la había dejado".length, excerpt: "donde Nora la había dejado", interpretation: "explicit" }
+  ];
   const audit = validateNarrativeSupervisionDataset([training, evaluation]);
   assert.equal(audit.recordCount, 2);
   assert.equal(audit.recordsBySplit.train, 1);
@@ -105,5 +113,10 @@ test("audits story, document and normalized text isolation across dataset splits
 
   const leakedText = structuredClone(evaluation);
   leakedText.documents[0].text = training.documents[0].text;
+  const leakedSpan = leakedText.documents[0].text.indexOf("bajo el puente");
+  leakedText.questions[0].evidence[0] = {
+    documentId: "heldout-chapter-1", revision: 1, start: leakedSpan,
+    end: leakedSpan + "bajo el puente".length, excerpt: "bajo el puente", interpretation: "explicit"
+  };
   assert.throws(() => validateNarrativeSupervisionDataset([training, leakedText]), /texto documental duplicado/u);
 });

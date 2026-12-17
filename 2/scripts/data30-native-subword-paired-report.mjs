@@ -63,7 +63,7 @@ function createEvaluationIdentity(documents) {
     seen.add(row.documentId);
     const textSha256 = createHash("sha256")
       .update(row.text.normalize("NFC"), "utf8").digest("hex");
-    if (textSha256 === hashComparisonText("")) {
+    if (hashComparisonText(row.text) === hashComparisonText("")) {
       fail("held-out documents must contain non-whitespace comparison text.");
     }
     return {

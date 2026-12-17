@@ -593,12 +593,21 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
   const transformerHeldOut = evaluateNeuralSubwordTransformer(tokenizer, transformer, ownedTest, {
     maxSamples: 6000, perDocumentLimit: 8, perLocaleSampleLimit: 64, perLanguageSampleLimit: 300
   });
-  const byLanguage = evaluateNeuralSubwordTransformerGroups(tokenizer, transformer, ownedTest,
+  const mlpByLanguage = evaluateNeuralSubwordLanguageModelGroups(tokenizer, mlp, ownedTest,
     row => row.language, { maxSamplesPerGroup: 128, perDocumentLimit: 8 });
-  const byVariant = evaluateNeuralSubwordTransformerGroups(tokenizer, transformer, ownedTest,
+  const mlpByVariant = evaluateNeuralSubwordLanguageModelGroups(tokenizer, mlp, ownedTest,
     row => row.variant, { maxSamplesPerGroup: 64, perDocumentLimit: 8 });
-  invariant(Object.keys(byLanguage).length === 30 && Object.keys(byVariant).length === 97,
-    "la evaluación held-out propia no cubre los 30 idiomas y 97 variantes.");
+  const transformerByLanguage = evaluateNeuralSubwordTransformerGroups(tokenizer, transformer, ownedTest,
+    row => row.language, { maxSamplesPerGroup: 128, perDocumentLimit: 8 });
+  const transformerByVariant = evaluateNeuralSubwordTransformerGroups(tokenizer, transformer, ownedTest,
+    row => row.variant, { maxSamplesPerGroup: 64, perDocumentLimit: 8 });
+  for (const [modelName, byLanguage, byVariant] of [
+    ["MLP", mlpByLanguage, mlpByVariant],
+    ["Transformer", transformerByLanguage, transformerByVariant]
+  ]) {
+    invariant(Object.keys(byLanguage).length === 30 && Object.keys(byVariant).length === 97,
+      "la evaluación held-out propia de " + modelName + " no cubre los 30 idiomas y 97 variantes.");
+  }
 
   const tokenizerText = JSON.stringify(tokenizer);
   await writeFile(join(output, "data30-native-multisource-tokenizer.json"), tokenizerText + "\n", { mode: 0o600 });
@@ -645,8 +654,8 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
       subwordTransformer: {
         architecture: transformer.architecture,
         test: transformerHeldOut,
-        testByLanguage: byLanguage,
-        testByVariant: byVariant
+        testByLanguage: transformerByLanguage,
+        testByVariant: transformerByVariant
       }
     },
     architectureScope: "DATA-30 native BPE MLP and Transformer; no Area 3 imports or bridge",
@@ -714,7 +723,8 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     },
     heldOutEvaluation: { source: "project-owned-test-split-only", externalExamplesUsed: 0,
       mlp: mlpHeldOut, transformer: transformerHeldOut,
-      transformerByLanguage: byLanguage, transformerByVariant: byVariant },
+      mlpByLanguage, mlpByVariant,
+      transformerByLanguage, transformerByVariant },
     optimizerTraining: {
       mlp: { resumedFromEpoch: mlp.training.resumedFromEpoch,
         completedEpochs: mlp.training.completedEpochs,
@@ -741,8 +751,10 @@ async function main() {
     optimizerConsumption: result.report.optimizerConsumption,
     heldOutEvaluation: { mlp: result.report.heldOutEvaluation.mlp,
       transformer: result.report.heldOutEvaluation.transformer,
-      evaluatedLanguages: Object.keys(result.report.heldOutEvaluation.transformerByLanguage).length,
-      evaluatedVariants: Object.keys(result.report.heldOutEvaluation.transformerByVariant).length },
+      mlpEvaluatedLanguages: Object.keys(result.report.heldOutEvaluation.mlpByLanguage).length,
+      mlpEvaluatedVariants: Object.keys(result.report.heldOutEvaluation.mlpByVariant).length,
+      transformerEvaluatedLanguages: Object.keys(result.report.heldOutEvaluation.transformerByLanguage).length,
+      transformerEvaluatedVariants: Object.keys(result.report.heldOutEvaluation.transformerByVariant).length },
     humanGold: false, comprehensionProven: false, productionEligible: false }, null, 2) + "\n");
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

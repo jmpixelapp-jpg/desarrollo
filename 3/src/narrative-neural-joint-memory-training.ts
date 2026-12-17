@@ -378,6 +378,8 @@ export function trainNarrativeNeuralJointMemory(
   config:NarrativeNeuralJointMemoryConfig={}
 ):Readonly<{encoder:NarrativeNeuralSequenceEngine;retrieval:NarrativeNeuralJointMemoryRetriever;report:Readonly<Record<string,any>>}>{
   invariant(baseEncoder instanceof NarrativeNeuralSequenceEngine,"El codificador base debe ser un motor secuencial propio.");
+  invariant(baseEncoder.classificationHeadsCompatible,
+    "El candidato de referencia requiere las ocho cabezas originales compatibles.");
   invariant(Array.isArray(records)&&records.length>=3,"Se requieren consultas train, calibration y test.");
   const retrievalConfig=config.retrieval??{},encoderConfig=config.encoder??{};
   const minimumAnswerableRecall=retrievalConfig.minimumAnswerableRecall??0.5;

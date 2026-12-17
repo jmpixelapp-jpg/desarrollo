@@ -250,9 +250,6 @@ test("weak-label retrieval jointly trains the encoder but never reports gold or 
   assert.equal(result.report.productionEligible,false);
   assert.equal(result.report.weakLabelTrainingQueries,8);
   assert.equal(result.report.humanAdjudicatedTrainingQueries,0);
-  assert.equal(result.report.encoderUpdate.positiveClassWeight,2);
-  assert.ok(Math.abs(result.report.encoderUpdate.negativeClassWeight-(2/3))<1e-12);
-  assert.ok(result.report.encoderUpdate.positiveClassWeight>result.report.encoderUpdate.negativeClassWeight);
   assert.equal(result.retrieval.exportArtifact().training.labelQuality,"weak-label");
   assert.equal(result.report.test.labelQuality,"weak-label");
   assert.equal(result.report.test.goldEvaluation,false);
@@ -317,6 +314,9 @@ test("project-original weak retrieval updates the recurrent encoder only with ex
   assert.equal(result.report.productionEligible,false);
   assert.equal(result.report.weakLabelTrainingQueries,8);
   assert.equal(result.report.humanAdjudicatedTrainingQueries,0);
+  assert.equal(result.report.encoderUpdate.positiveClassWeight,2);
+  assert.ok(Math.abs(result.report.encoderUpdate.negativeClassWeight-(2/3))<1e-12);
+  assert.ok(result.report.encoderUpdate.positiveClassWeight>result.report.encoderUpdate.negativeClassWeight);
   assert.equal(result.report.test.labelQuality,"weak-label");
   assert.equal(result.report.test.goldEvaluation,false);
   assert.ok(Number.isFinite(result.report.test.queryAccuracy));

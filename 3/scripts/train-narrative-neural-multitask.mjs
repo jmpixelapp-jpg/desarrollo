@@ -259,13 +259,13 @@ const memoryTrainingPositivePairExamples=memoryTrainRecords.reduce((sum,record)=
 const memoryTrainingNegativePairExamples=memoryTrainingPairExamples-memoryTrainingPositivePairExamples;
 const memorySourceTrainingPositiveClassWeight=memoryTrainingPositivePairExamples>0
   ?Math.min(16,Math.max(1,Math.sqrt(memoryTrainingNegativePairExamples/memoryTrainingPositivePairExamples))):1;
-// Fit a reproducible, label-balanced training subset into the remaining
+// Fit a reproducible, abstention-aware training subset into the remaining
 // project compute budget. Calibration/test queries remain complete and untouched.
 // Each selected query contributes exactly two candidate pairs; BPTT is capped
 // at 16 tokens and one epoch. This is a deliberate compute-constrained pilot,
 // not a claim of full-corpus memory training.
-const memoryTrainingTargetAnswerableQueries=120;
-const memoryTrainingTargetUnanswerableQueries=29;
+const memoryTrainingTargetAnswerableQueries=75;
+const memoryTrainingTargetUnanswerableQueries=74;
 const memoryTrainingBpttTokens=16;
 const memoryTrainingEpochs=1;
 const selectRoundRobinByVariant=(records,count)=>{
@@ -321,7 +321,7 @@ const sampledUnanswerableRecords=selectRoundRobinByVariant(
 );
 if(sampledAnswerableRecords.length!==memoryTrainingTargetAnswerableQueries||
    sampledUnanswerableRecords.length!==memoryTrainingTargetUnanswerableQueries){
-  throw new Error("COMPRENSION30_MEMORY_BUDGET_SAMPLE_UNAVAILABLE: no se puede formar un subconjunto reproducible de 120 consultas respondibles y 29 no respondibles.");
+  throw new Error("COMPRENSION30_MEMORY_BUDGET_SAMPLE_UNAVAILABLE: no se puede formar un subconjunto reproducible de 75 consultas respondibles y 74 no respondibles.");
 }
 const selectedMemoryTrainingRecords=[
   ...sampledAnswerableRecords.map(record=>({...record,fragments:[
@@ -391,8 +391,8 @@ const memorySampleValidation={
   answerableCoverage:memoryAnswerableCoverageTotal===memoryTrainingTargetAnswerableQueries&&memoryLanguageCoverage.answerableCoverage,
   unanswerableCoverage:memoryUnanswerableCoverageTotal===memoryTrainingTargetUnanswerableQueries,
   variantCoverage:memoryVariantCoverageTotal===selectedMemoryTrainingRecords.length,
-  answerableQueryCount:selectedMemoryTrainingRecords.filter(record=>record.answerable).length===120,
-  unanswerableQueryCount:selectedMemoryTrainingRecords.filter(record=>!record.answerable).length===29,
+  answerableQueryCount:selectedMemoryTrainingRecords.filter(record=>record.answerable).length===memoryTrainingTargetAnswerableQueries,
+  unanswerableQueryCount:selectedMemoryTrainingRecords.filter(record=>!record.answerable).length===memoryTrainingTargetUnanswerableQueries,
   validSelectedPairs:!selectedMemoryTrainingRecords.some(record=>record.fragments.length!==2||
     (record.answerable
       ?record.fragments.filter(fragment=>fragment.answer).length!==1||
@@ -582,7 +582,7 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
   trainingPairExamples:memorySelectedPairExamples,
   sourceTrainingPairExamples:memoryTrainingPairExamples,
   trainingSampling:Object.freeze({
-    strategy:"round-robin-exact-language-variant;two-pairs-per-query;train-only-v1",
+    strategy:"round-robin-exact-language-variant;75-answerable-74-unanswerable;two-pairs-per-query;train-only-v2",
     sourceTrainingQueries:memoryTrainRecords.length,
     selectedTrainingQueries:selectedMemoryTrainingRecords.length,
     selectedAnswerableQueries:sampledAnswerableRecords.length,

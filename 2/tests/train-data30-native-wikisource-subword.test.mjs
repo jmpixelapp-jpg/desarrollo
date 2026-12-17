@@ -222,8 +222,8 @@ test("MOT native admission excludes held-out overlap and cross-source duplicates
   const result = admitData30MotTrainingRecords(
     rows.map(row => JSON.stringify(row)).join("\n") + "\n",
     {
-      heldOutDocuments: [{ documentId: "held-out-mot", text: rows[0].text }],
-      ownedTrainingDocuments: [{ documentId: "owned-train-mot", text: rows[1].text }],
+      heldOutDocuments: [{ documentId: "held-out-mot", language: rows[0].language, text: rows[0].text }],
+      ownedTrainingDocuments: [{ documentId: "owned-train-mot", language: rows[1].language, text: rows[1].text }],
       expectedAttribution: MOT_TEST_ATTRIBUTION
     }
   );
@@ -262,7 +262,7 @@ test("MOT native admission fails closed for bad pins, attribution, URLs and insu
   assert.throws(() => admitData30MotTrainingRecords(
     rows.map(row => JSON.stringify(row)).join("\n") + "\n",
     {
-      heldOutDocuments: [{ documentId: "held-out-only", text: rows[0].text }],
+      heldOutDocuments: [{ documentId: "held-out-only", language: rows[0].language, text: rows[0].text }],
       expectedAttribution: MOT_TEST_ATTRIBUTION
     }
   ), error => {

@@ -435,10 +435,10 @@ test("DATA-30 shares one validated BPE encoding cache across MLP and Transformer
   const train = [
     { language: "en", variant: "en", text: "The archive preserves a careful account of the old bridge. ".repeat(30), split: "train", sourceId: "AREA2-DATA30-TEST-PROJECT-SOURCE",
       documentId: "cache-en-doc-1", sourceVersion: "owned-v1", sourceLicense: "project-original",
-      sourceSha256: "a".repeat(64), provenanceId: "owned-source-1", sampleLimit: 17 },
+      sourceRecordId: "owned-record-1", sourceSha256: "a".repeat(64), provenanceId: "owned-source-1", sampleLimit: 17 },
     { language: "es", variant: "es", text: "El archivo conserva un relato cuidadoso del puente antiguo. ".repeat(30), split: "train", sourceId: "tatoeba-cc0",
       documentId: "cache-es-doc-1", sourceVersion: "2026-12-17", sourceLicense: "cc0-1.0",
-      sourceSha256: "b".repeat(64), provenanceId: "tatoeba-record-1", sampleLimit: 19 }
+      sourceRecordId: "tatoeba-record-1", sourceSha256: "b".repeat(64), provenanceId: "tatoeba-record-1", sampleLimit: 19 }
   ];
   const tokenizer = trainMultilingualSubwordTokenizer(train, {
     maxVocabulary: 400, maxMergeOperations: 8, minPairFrequency: 2
@@ -475,7 +475,7 @@ test("DATA-30 shares one validated BPE encoding cache across MLP and Transformer
     ...shared, encodedDocuments: mismatched
   }), /no corresponde/u);
 
-  for (const field of ["documentId", "sourceVersion", "sourceLicense", "sourceSha256", "provenanceId", "sampleLimit"]) {
+  for (const field of ["documentId", "sourceRecordId", "sourceVersion", "sourceLicense", "sourceSha256", "provenanceId", "sampleLimit"]) {
     const altered = encodedDocuments.map(item => ({ ...item }));
     const original = altered[0][field];
     altered[0][field] = typeof original === "number" ? original + 1 : original + "-changed";

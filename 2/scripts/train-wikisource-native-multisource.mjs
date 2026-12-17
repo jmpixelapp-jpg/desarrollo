@@ -98,6 +98,7 @@ try {
       throw new Error("Wikisource prepared corpus contains no unique authorized train-only documents.");
     }
   } else {
+    preparedPath = null;
     process.stderr.write("DATA-30 source warning: no prepared Wikisource feed; continuing with other authorized sources.\n");
   }
 } catch (error) {

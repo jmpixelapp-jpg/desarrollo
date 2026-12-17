@@ -132,6 +132,15 @@ test("native training input preflight rejects missing and unexpected locales bef
 });
 
 
+test("native runner reports per-language and per-variant held-out metrics for both BPE candidates", () => {
+  assert.match(runner, /evaluateNeuralSubwordLanguageModelGroups\\(tokenizer, mlp, ownedTest,/u);
+  assert.match(runner, /evaluateNeuralSubwordTransformerGroups\\(tokenizer, transformer, ownedTest,/u);
+  assert.match(runner, /mlpByLanguage, mlpByVariant/u);
+  assert.match(runner, /transformerByLanguage, transformerByVariant/u);
+  assert.match(runner, /\\["MLP", mlpByLanguage, mlpByVariant\\]/u);
+  assert.match(runner, /\\["Transformer", transformerByLanguage, transformerByVariant\\]/u);
+});
+
 test("native runner validates all held-out locales before fingerprinting and reports the receipt", () => {
   const heldOutGate = runner.indexOf("assertData30NativeEvaluationCoverage(ownedTest, targets)");
   const fingerprint = runner.indexOf("createData30NativeEvaluationIdentity(ownedTest)");

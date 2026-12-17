@@ -327,9 +327,11 @@ test("native runner validates all held-out locales before fingerprinting and rep
 
 test("native runner requires the owned project corpus to cover all 97 locales independently", () => {
   const ownedGate = runner.indexOf("assertData30NativeTrainingInputCoverage(ownedTrain, targets)");
-  const externalUnion = runner.indexOf("const train = [...ownedTrain, ...externalTrain, ...tatoebaTrain, ...wikisourceTrain]");
-  assert.ok(ownedGate >= 0, "el corpus propio debe tener una puerta de cobertura independiente");
-  assert.ok(externalUnion > ownedGate, "las fuentes externas no deben ocultar locales ausentes del corpus propio");
+  const ownedSupplementUnion = runner.indexOf("const ownedCombinedTrainingDocuments = [...ownedTrain, ...ownedSupplementTrainingDocuments]");
+  const externalUnion = runner.indexOf("const train = [...ownedCombinedTrainingDocuments, ...externalTrain, ...tatoebaTrain, ...wikisourceTrain]");
+  assert.ok(ownedGate >= 0, "el corpus base propio debe tener una puerta de cobertura independiente");
+  assert.ok(ownedSupplementUnion > ownedGate, "los suplementos deben agregarse solo después de validar el corpus base");
+  assert.ok(externalUnion > ownedSupplementUnion, "las fuentes externas no deben sustituir los documentos propios ni ocultar locales ausentes");
   assert.match(runner, /ownedTrainingInputCoverage,/u);
 });
 

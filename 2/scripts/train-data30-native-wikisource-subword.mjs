@@ -32,6 +32,7 @@ import { resolveData30NativeTrainingConfig } from "./data30-native-training-conf
 import { buildMotAssetSha256Index, prepareMotV111TrainingCorpus, MOT_V111_ASSETS } from "./audit-mot-v1-11-public-corpus.mjs";
 import { createData30NativeSubwordPairedReport } from "./data30-native-subword-paired-report.mjs";
 import { isRetryableData30TransportFailure } from "./data30-transport-failure-policy.mjs";
+import { createMotTrainOnlyAdmissionError } from "./training-source-coverage.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "../..");
@@ -108,6 +109,12 @@ export function admitData30MotTrainingRecords(preparedText, {
     "MOT prepared JSONL contains empty rows.");
   const documents = [];
   let duplicateTextsRejected = 0, heldOutOverlapRejected = 0;
+  let duplicateTextsWithinSource = 0, duplicateTextsAgainstExistingTrain = 0;
+  const zeroLanguageCounts = () => Object.fromEntries(MOT_BASE_LANGUAGES.map(language => [language, 0]));
+  const preparedDocumentsByLanguage = zeroLanguageCounts();
+  const duplicateTextsWithinSourceByLanguage = zeroLanguageCounts();
+  const duplicateTextsAgainstExistingTrainByLanguage = zeroLanguageCounts();
+  const heldOutOverlapsByLanguage = zeroLanguageCounts();
   for (let index = 0; index < lines.length; index += 1) {
     let row;
     try { row = JSON.parse(lines[index]); }
@@ -138,11 +145,26 @@ export function admitData30MotTrainingRecords(preparedText, {
     invariant(!seenIds.has(row.documentId),
       "MOT record documentId collides with an existing train or held-out document.");
     const hash = sha256(row.text);
+    preparedDocumentsByLanguage[row.language] += 1;
     if (heldOut.hashes.has(hash)) {
-      heldOutOverlapRejected += 1; seenIds.add(row.documentId); continue;
+      heldOutOverlapRejected += 1;
+      heldOutOverlapsByLanguage[row.language] += 1;
+      seenIds.add(row.documentId);
+      continue;
     }
-    if (seenTrainHashes.has(hash) || seenMotHashes.has(hash)) {
-      duplicateTextsRejected += 1; seenIds.add(row.documentId); continue;
+    if (seenMotHashes.has(hash)) {
+      duplicateTextsRejected += 1;
+      duplicateTextsWithinSource += 1;
+      duplicateTextsWithinSourceByLanguage[row.language] += 1;
+      seenIds.add(row.documentId);
+      continue;
+    }
+    if (seenTrainHashes.has(hash)) {
+      duplicateTextsRejected += 1;
+      duplicateTextsAgainstExistingTrain += 1;
+      duplicateTextsAgainstExistingTrainByLanguage[row.language] += 1;
+      seenIds.add(row.documentId);
+      continue;
     }
     seenIds.add(row.documentId);
     seenMotHashes.add(hash);
@@ -160,11 +182,32 @@ export function admitData30MotTrainingRecords(preparedText, {
     language, documents.filter(row => row.language === language).length
   ]));
   const underfilled = MOT_BASE_LANGUAGES.filter(language => byLanguage[language] < minimumPerLanguage);
-  invariant(underfilled.length === 0,
-    "MOT overlap screening left fewer than " + minimumPerLanguage + " train documents in: " + underfilled.join(", ") + ".");
+  if (underfilled.length > 0) {
+    throw createMotTrainOnlyAdmissionError({
+      preparedDocuments: Object.values(preparedDocumentsByLanguage).reduce((sum, count) => sum + count, 0),
+      admittedUniqueDocuments: documents.length,
+      duplicateTrainingTextsRejected: duplicateTextsRejected,
+      duplicateTextsWithinSource,
+      duplicateTextsAgainstExistingTrain,
+      calibrationOrTestOverlapRejected: heldOutOverlapRejected,
+      duplicateTextsWithinSourceByLanguage,
+      duplicateTextsAgainstExistingTrainByLanguage,
+      calibrationOrTestOverlapRejectedByLanguage: heldOutOverlapsByLanguage,
+      minimumDocumentsPerLanguage: minimumPerLanguage,
+      targetLanguages: MOT_BASE_LANGUAGES,
+      preparedDocumentsByLanguage,
+      admittedDocumentsByLanguage: byLanguage
+    });
+  }
   return Object.freeze({
     documents: Object.freeze(documents), admittedDocuments: documents.length,
-    admittedByLanguage: Object.freeze(byLanguage), duplicateTextsRejected, heldOutOverlapRejected
+    preparedDocumentsByLanguage: Object.freeze(preparedDocumentsByLanguage),
+    admittedByLanguage: Object.freeze(byLanguage),
+    duplicateTextsRejected, duplicateTextsWithinSource, duplicateTextsAgainstExistingTrain,
+    duplicateTextsWithinSourceByLanguage: Object.freeze(duplicateTextsWithinSourceByLanguage),
+    duplicateTextsAgainstExistingTrainByLanguage: Object.freeze(duplicateTextsAgainstExistingTrainByLanguage),
+    heldOutOverlapRejected,
+    heldOutOverlapsByLanguage: Object.freeze(heldOutOverlapsByLanguage)
   });
 }
 

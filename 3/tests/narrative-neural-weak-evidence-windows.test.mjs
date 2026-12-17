@@ -92,3 +92,25 @@ test("normalizes sliced evidence windows to NFC without mutating the source narr
   assert.ok(windows.every(item => item.text === item.text.normalize("NFC") && item.text === item.text.trim()));
   assert.equal(input.text, text);
 });
+
+test("keeps Unicode surrogate pairs intact when a window boundary crosses an astral character", () => {
+  const text = "x".repeat(63) + "😀" + " CAUSE " + "neutral ".repeat(30);
+  const input = example("astral-boundary", { text });
+  const result = augmentTrainingExamplesWithWeakEvidenceWindows([input], {
+    windowChars: 64,
+    stride: 64,
+    maxWindowsPerExample: 2,
+    signalDetector: (_task, window) => window.includes("CAUSE")
+  });
+  const windows = result.examples.filter(item => item.id.includes(":weak-window:"));
+  assert.ok(windows.length > 0);
+  for (const window of windows) {
+    assert.ok(!/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/u.test(window.text),
+      "Una ventana no debe comenzar ni terminar con medio par sustituto.");
+    assert.ok(window.text === window.text.normalize("NFC"));
+    assert.equal(window.provenance.workId, input.provenance.workId);
+    assert.equal(window.provenance.split, "train");
+    assert.equal(Object.hasOwn(window, "continuity"), false);
+  }
+  assert.equal(input.text, text);
+});

@@ -203,13 +203,13 @@ const contextSamplingExperimentEligible=continuityExamplesWithPrior>0;
 // Run 4210 isolates a minimal event encoder update (0.05): run 4209 set its
 // recurrent scale to zero, freezing the shared encoder for that task. Keep every
 // other parameter, seed, split and evidence window fixed; acceptance decides.
-// Run 4648's reduced positive-class exponents did not clear the acceptance
-// precision floor and lowered calibration macro positive F2 (0.4217 -> 0.3839).
-// Restore the best-known class weighting. Isolate input representation capacity:
-// increase the hashed Unicode token vector from 24 to 32 dimensions; the compute
-// budget will reduce the token window automatically. Keep hidden size, BPTT
-// scales, seed, learning rate, split and 1-vs-3 epochs fixed. Select on calibration
-// only and reserve the untouched test for one post-selection evaluation.
+// Run 4650 isolated a 32-dimensional hashed Unicode token vector. It reduced
+// the compute-budgeted context window from 79 to 66 tokens and lowered calibration
+// macro positive F2 from the best-known 0.4217 to 0.3581. Restore tokenSize 24 to
+// preserve the longer narrative context; keep hidden size, class weights, BPTT
+// scales, seed, learning rate, split and 1-vs-3 epoch comparison fixed. This is a
+// controlled rollback of the regressive representation change, not a new claim
+// of capability. Select on calibration only and evaluate the untouched test once.
 const classLossWeightExponentByTask=Object.freeze({
   character:0.35,memory:0.5,event:0.35,dialogue:0.5,
   reference:0.35,temporal:0.35,causal:0.7,coherence:0.7
@@ -224,7 +224,7 @@ const candidateEpochs=[1,3];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   trainingExamples:trainingForModel.length,
-  tokenSize:32,
+  tokenSize:24,
   hiddenSize:16,
   candidateEpochs,
   maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
@@ -232,7 +232,7 @@ const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
   minimumMaxTokens:32
 });
 const configs=candidateContextSamplingProfiles.flatMap(profile=>candidateEpochs.map(epochs=>({
-  tokenSize:32,hiddenSize:16,maxTokens:safeMaxTokens,epochs,learningRate:0.025,
+  tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs,learningRate:0.025,
   seed:3012026,gradientClipNorm:1000,classLossWeightExponent:0.5,
   classLossWeightExponentByTask,
   recurrentGradientScaleByTask:{event:0.05,causal:0.2},

@@ -430,7 +430,9 @@ function sampleMemoryPairTokens(text: string, maxTokens: number, locale: string)
   const query = tokenizeComplete(text.slice(markerIndex + marker.length), locale);
   const boundary = tokenizeComplete("[QUERY]", locale);
   const contentBudget = Math.max(0, maxTokens - boundary.length);
-  let queryBudget = Math.min(query.length, Math.max(query.length > 0 ? 1 : 0, Math.ceil(contentBudget / 3)));
+  // Reserve half the bounded window for the query when both sides are long.
+  // Query tokens are the conditioning signal for evidence selection, not expendable tail context.
+  let queryBudget = Math.min(query.length, Math.max(query.length > 0 ? 1 : 0, Math.ceil(contentBudget / 2)));
   let evidenceBudget = Math.min(evidence.length, contentBudget - queryBudget);
   let remaining = contentBudget - queryBudget - evidenceBudget;
   const extraQuery = Math.min(remaining, query.length - queryBudget);

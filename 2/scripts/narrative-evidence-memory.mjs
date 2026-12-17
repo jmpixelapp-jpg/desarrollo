@@ -75,7 +75,8 @@ export function buildNarrativeMemory(story) {
    temporalOrder: "explicit-event-order-only",
    causality: "not-inferred-from-adjacency",
    identity: "exact-annotated-actor-label-only",
-   unsupportedAnswer: "abstain"
+   unsupportedAnswer: "abstain",
+   contradictoryEvidence: "preserve-conflict-and-abstain"
   }
  });
 }

@@ -7,6 +7,7 @@ import {
   validateNativeWikisourceTrainingInput,
   COMPREHENSION30_WIKISOURCE_AREA3_BRIDGE_ENABLED
 } from "../scripts/build-wikisource-neural-training-package.mjs";
+import { validateRightsReview } from "../scripts/prepare-wikisource-training-corpus.mjs";
 
 const bridgeBlocked=/transferencia de texto externo de DATA-30 a COMPRENSIÓN-30 está deshabilitada/u;
 const hash = value => createHash("sha256").update(value, "utf8").digest("hex");
@@ -41,7 +42,7 @@ const row = {
     workLicense: "public-domain", workLicenseEvidenceUrl: spec.workLicenseEvidenceUrl,
     transcriptionLicense: "cc-by-sa-4.0",
     transcriptionLicenseEvidenceUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
-    rightsReview: spec.rightsReview,
+    rightsReview: validateRightsReview(spec.rightsReview, 1),
     reviewedSourcePin: {
       expectedPageId: 17, expectedRevisionId: 29,
       expectedTranscriptionLicenseId: "cc-by-sa-4.0", status: "exact-match"

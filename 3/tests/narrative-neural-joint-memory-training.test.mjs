@@ -129,6 +129,10 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(result.report.encoderUpdate.querywiseBptt.queries,8);
   assert.equal(result.report.encoderUpdate.querywiseBptt.answerableQueries,8);
   assert.equal(result.report.encoderUpdate.querywiseBptt.unanswerableQueries,0);
+  assert.ok(result.report.encoderUpdate.queryTokensAvailable>=result.report.encoderUpdate.queryTokensRetained);
+  assert.ok(result.report.encoderUpdate.queryTokenCoverage>0);
+  assert.ok(result.report.encoderUpdate.evidenceTokensAvailable>=result.report.encoderUpdate.evidenceTokensRetained);
+  assert.ok(result.report.encoderUpdate.evidenceTokenCoverage>0);
   assert.equal(result.report.encoderUpdate.estimatedMultiplyAccumulateOperations,
     result.report.encoderUpdate.bpttEstimatedMultiplyAccumulateOperations+
     result.report.encoderUpdate.rankingHeadEstimatedMultiplyAccumulateOperations);

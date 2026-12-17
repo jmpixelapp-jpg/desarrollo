@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { trainMultilingualSubwordTokenizer } from "../scripts/multilingual-subword-tokenizer.mjs";
 import {
   encodeNeuralSubwordTrainingDocuments,
+  validateNeuralSubwordEncodingCache,
   trainNeuralSubwordLanguageModel,
   evaluateNeuralSubwordLanguageModel,
   evaluateNeuralSubwordLanguageModelGroups,
@@ -444,6 +445,11 @@ test("DATA-30 shares one validated BPE encoding cache across MLP and Transformer
     maxVocabulary: 400, maxMergeOperations: 8, minPairFrequency: 2
   });
   const encodedDocuments = encodeNeuralSubwordTrainingDocuments(tokenizer, train);
+  assert.deepEqual(validateNeuralSubwordEncodingCache(tokenizer, train, encodedDocuments), {
+    documents: train.length,
+    tokenizerFingerprint: encodedDocuments[0].tokenizerFingerprint,
+    exactTextRoundTripsVerified: true
+  });
   assert.equal(encodedDocuments.length, train.length);
   assert.ok(encodedDocuments.every(item => item.tokenIds.length === item.tokenByteLengths.length));
   assert.ok(encodedDocuments.every(item => /^[a-f0-9]{64}$/u.test(item.tokenizerFingerprint)));
@@ -471,6 +477,8 @@ test("DATA-30 shares one validated BPE encoding cache across MLP and Transformer
   }), /número de documentos/u);
   const mismatched = encodedDocuments.map(item => ({ ...item }));
   mismatched[0].text = "different source";
+  assert.throws(() => validateNeuralSubwordEncodingCache(tokenizer, train, mismatched),
+    /causas: text/u, "the preflight should name the mismatched field without exposing source text");
   assert.throws(() => trainNeuralSubwordTransformer(tokenizer, train, {
     ...shared, encodedDocuments: mismatched
   }), /no corresponde/u);
@@ -482,6 +490,10 @@ test("DATA-30 shares one validated BPE encoding cache across MLP and Transformer
     assert.throws(() => trainNeuralSubwordLanguageModel(tokenizer, train, {
       ...shared, encodedDocuments: altered
     }), /no corresponde/u, "cache reuse must reject a changed " + field);
+    if (field === "sourceLicense") {
+      assert.throws(() => validateNeuralSubwordEncodingCache(tokenizer, train, altered),
+        /identity:sourceLicense/u);
+    }
   }
 
   const invalidTokenId = encodedDocuments.map(item => ({ ...item, tokenIds: [...item.tokenIds] }));
@@ -508,6 +520,8 @@ test("DATA-30 shares one validated BPE encoding cache across MLP and Transformer
     "the mutated token sequence must retain the original byte-length receipt"
   );
   sameLengthTokenMutation[0].tokenIds[oneBytePosition] = zeroByteTokenId;
+  assert.throws(() => validateNeuralSubwordEncodingCache(tokenizer, train, sameLengthTokenMutation),
+    /causas: roundTrip/u);
   assert.throws(() => trainNeuralSubwordLanguageModel(tokenizer, train, {
     ...shared, encodedDocuments: sameLengthTokenMutation
   }), /no corresponde/u,

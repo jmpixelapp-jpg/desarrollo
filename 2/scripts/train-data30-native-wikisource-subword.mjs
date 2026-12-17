@@ -27,6 +27,7 @@ import {
 } from "./neural-subword-language-model.mjs";
 import { createNeuralTrainingCheckpointStore } from "./neural-training-checkpoint-store.mjs";
 import { getNeuralCharacterSourceFamily } from "./neural-character-language-model.mjs";
+import { loadData30OwnedTrainingSupplements } from "./data30-owned-training-supplements.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "../..");
@@ -515,6 +516,10 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     "onEpochCheckpoint debe ser una función.");
   const targets = await loadArea2SourceCorpusTargetCatalog();
   const owned = await loadData30OriginalDocuments({ root: ROOT, targetCatalog: targets });
+  const ownedSupplements = await loadData30OwnedTrainingSupplements({
+    root: ROOT, targetCatalog: targets, existingDocuments: owned
+  });
+  const ownedSupplementTrainingDocuments = ownedSupplements.trainingDocuments;
   const ownedSplit = rebalanceData30OriginalWritingSplits(owned, targets);
   const ownedTrain = ownedSplit.filter(row => row.split === "train").map(row => ({
     text: row.text.normalize("NFC"), language: row.baseLanguage, variant: row.variantTag,
@@ -596,7 +601,11 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
   // The owned corpus must independently cover the complete catalog; external feeds
   // may enrich it but must never conceal a missing project-authored locale.
   const ownedTrainingInputCoverage = assertData30NativeTrainingInputCoverage(ownedTrain, targets);
-  const train = [...ownedTrain, ...externalTrain, ...tatoebaTrain, ...wikisourceTrain];
+  const ownedCombinedTrainingDocuments = [...ownedTrain, ...ownedSupplementTrainingDocuments];
+  const ownedProjectTrainingInputCoverage = assertData30NativeTrainingInputCoverage(
+    ownedCombinedTrainingDocuments, targets
+  );
+  const train = [...ownedCombinedTrainingDocuments, ...externalTrain, ...tatoebaTrain, ...wikisourceTrain];
   invariant(externalTrain.length + tatoebaTrain.length + wikisourceTrain.length > 0,
     "ninguna fuente externa autorizada produjo documentos para el optimizador.");
   invariant(new Set(train.map(row => row.documentId)).size === train.length,
@@ -654,8 +663,8 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
   };
   const output = await privateOutput(outputDirectory);
   const store = createNeuralTrainingCheckpointStore(output);
-  const mlpEpochCheckpointId = "data30-native-multisource-subword-mlp-epochs";
-  const transformerEpochCheckpointId = "data30-native-multisource-subword-transformer-epochs";
+  const mlpEpochCheckpointId = "data30-native-multisource-subword-mlp-epochs-owned-supplements-v1";
+  const transformerEpochCheckpointId = "data30-native-multisource-subword-transformer-epochs-owned-supplements-v1";
   const mlp = trainNeuralSubwordLanguageModel(tokenizer, train, {
     ...common, learningRate: 0.025, seed: 30121511,
     encodedDocuments: encodedTrain,
@@ -817,10 +826,22 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     ],
     ownedCorpus: { trainDocuments: ownedTrain.length, heldOutDocuments: ownedTest.length,
       trainingInputCoverage: ownedTrainingInputCoverage,
+      supplementalOriginalWriting: {
+        sourceCount: ownedSupplements.sourceCount,
+        preparedDocuments: ownedSupplements.preparedDocuments,
+        trainingDocuments: ownedSupplements.trainingDocumentCount,
+        excludedCalibrationDocuments: ownedSupplements.excludedCalibrationDocuments,
+        excludedHeldOutDocuments: ownedSupplements.excludedHeldOutDocuments,
+        duplicateTextRecordsExcluded: ownedSupplements.duplicateTextRecordsExcluded,
+        inventory: ownedSupplements.inventory
+      },
+      combinedProjectOwnedTrainDocuments: ownedCombinedTrainingDocuments.length,
+      combinedProjectOwnedTrainingCoverage: ownedProjectTrainingInputCoverage,
       heldOutEvaluationCoverage: ownedEvaluationCoverage,
       humanAuthored: false, goldEvaluation: false },
     combinedTrainingInputDocuments: train.length,
     ownedTrainingInputCoverage,
+    ownedProjectTrainingInputCoverage,
     trainingInputCoverage,
     tokenizerTraining: {
       documents: tokenizerTrainingDocuments.length,

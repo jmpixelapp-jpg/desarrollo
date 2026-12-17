@@ -119,7 +119,7 @@ function summarizeMemoryCalibrationAtThreshold(
   return Object.freeze({answerableRecall,noAnswerRecall,balancedAccuracy:(answerableRecall+noAnswerRecall)/2});
 }
 
-/** Binomial standard error for balanced accuracy on a fixed calibration set. */
+/** Plug-in binomial SE; it does not include uncertainty from fitting the threshold on these same rows. */
 function memoryBalancedAccuracyStandardError(
   rows:readonly {readonly probability:number;readonly answer:boolean}[],
   metrics:Readonly<{answerableRecall:number;noAnswerRecall:number}>
@@ -640,10 +640,10 @@ export function trainNarrativeNeuralJointMemory(
     bestCalibrationCandidate.calibrationRows,bestCalibrationCandidate.calibrationMetrics);
   const oneStandardErrorLowerBound=bestCalibrationCandidate.calibrationMetrics.balancedAccuracy-
     bestCandidateStandardError;
-  // The calibration set is small relative to the 33-candidate sweep. Apply
-  // the one-standard-error rule: among candidates statistically indistinguishable
-  // from the best calibration score, prefer the least complex/least invasive
-  // encoder. This reduces winner's-curse overfitting without consulting test.
+  // The calibration set is small relative to the candidate sweep. Apply an
+  // approximate one-standard-error rule: among candidates within one estimated
+  // calibration SE of the best score, prefer the least invasive encoder. This
+  // is a conservative selection heuristic, not a formal significance test.
   const oneStandardErrorEligibleCandidates=allRankingCandidateResults.filter(candidate=>
     candidate.calibrationMetrics.balancedAccuracy+1e-12>=oneStandardErrorLowerBound);
   const encoderComplexity=(source:string)=>source==="legacy-baseline"?0:source==="baseline"?1:2;
@@ -661,6 +661,7 @@ export function trainNarrativeNeuralJointMemory(
   });
   const selectionDiagnostics=Object.freeze({
     objective:"one-standard-error-calibration-balanced-accuracy-prefers-simpler-encoder-v1",
+    standardErrorMethod:"plug-in-binomial-balanced-accuracy;threshold-fit-uncertainty-not-included",
     bestCandidateBalancedAccuracy:bestCalibrationCandidate.calibrationMetrics.balancedAccuracy,
     bestCandidateStandardError,oneStandardErrorLowerBound,
     eligibleCandidateCount:oneStandardErrorEligibleCandidates.length,

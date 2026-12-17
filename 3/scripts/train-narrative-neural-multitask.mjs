@@ -203,9 +203,11 @@ const contextSamplingExperimentEligible=continuityExamplesWithPrior>0;
 // Run 4210 isolates a minimal event encoder update (0.05): run 4209 set its
 // recurrent scale to zero, freezing the shared encoder for that task. Keep every
 // other parameter, seed, split and evidence window fixed; acceptance decides.
-// Run 4212 tests stronger coherence positive supervision (class exponent 0.7)
-// because the prior calibration selected zero positive predictions. All other
-// task weights, architecture, seed, split, windows and optimizer scales stay fixed.
+// Run 4633 confirms the two context samplers differ on 296 of 3,552 prior-context
+// examples (4,576 token positions). Compare both on calibration under the same
+// seed, architecture, optimizer, class weights and split. The registered 1.5B
+// operation budget accommodates both two-epoch candidates at the 79-token window;
+// only the calibration-selected candidate is evaluated on the untouched test set.
 const classLossWeightExponentByTask=Object.freeze({
   character:0.35,memory:0.5,event:0.35,dialogue:0.5,
   reference:0.35,temporal:0.35,causal:0.7,coherence:0.7
@@ -214,7 +216,8 @@ const classLossWeightExponentByTask=Object.freeze({
 // recall. Restore the best measured 24-dimensional representation while
 // keeping the single-profile recent-tail control and causal 8/5 split.
 const candidateContextSamplingProfiles=[
-  {name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"}
+  {name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"},
+  {name:"global-plus-recent-v2",priorContextSamplingStrategy:"global-plus-recent-v2"}
 ];
 const candidateEpochs=candidateContextSamplingProfiles.map(()=>2);
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);

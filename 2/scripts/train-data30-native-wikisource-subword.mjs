@@ -877,7 +877,7 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
   "el tokenizador no observó los 30 idiomas base y los 97 tags exactos.");
   const common = {
     embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 3,
-    maxSamples: 48000, perDocumentLimit: 20, perLocaleSampleLimit: 48,
+    maxSamples: 48000, perDocumentLimit: 20, perLocaleSampleLimit: 800,
     perLanguageSampleLimit: 1600, ...(trainingOptions.model ?? {}), balanceSourceFamilies: true
   };
   const output = await privateOutput(outputDirectory);

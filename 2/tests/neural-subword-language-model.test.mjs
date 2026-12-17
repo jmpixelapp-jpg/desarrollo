@@ -433,8 +433,12 @@ test("DATA-30 only requires source-family admission when family balancing is ena
 
 test("DATA-30 shares one validated BPE encoding cache across MLP and Transformer without changing training", () => {
   const train = [
-    { language: "en", variant: "en", text: "The archive preserves a careful account of the old bridge. ".repeat(30), split: "train", sourceId: "AREA2-DATA30-TEST-PROJECT-SOURCE" },
-    { language: "es", variant: "es", text: "El archivo conserva un relato cuidadoso del puente antiguo. ".repeat(30), split: "train", sourceId: "tatoeba-cc0" }
+    { language: "en", variant: "en", text: "The archive preserves a careful account of the old bridge. ".repeat(30), split: "train", sourceId: "AREA2-DATA30-TEST-PROJECT-SOURCE",
+      documentId: "cache-en-doc-1", sourceVersion: "owned-v1", sourceLicense: "project-original",
+      sourceSha256: "a".repeat(64), provenanceId: "owned-source-1", sampleLimit: 17 },
+    { language: "es", variant: "es", text: "El archivo conserva un relato cuidadoso del puente antiguo. ".repeat(30), split: "train", sourceId: "tatoeba-cc0",
+      documentId: "cache-es-doc-1", sourceVersion: "2026-12-17", sourceLicense: "cc0-1.0",
+      sourceSha256: "b".repeat(64), provenanceId: "tatoeba-record-1", sampleLimit: 19 }
   ];
   const tokenizer = trainMultilingualSubwordTokenizer(train, {
     maxVocabulary: 400, maxMergeOperations: 8, minPairFrequency: 2
@@ -470,6 +474,27 @@ test("DATA-30 shares one validated BPE encoding cache across MLP and Transformer
   assert.throws(() => trainNeuralSubwordTransformer(tokenizer, train, {
     ...shared, encodedDocuments: mismatched
   }), /no corresponde/u);
+
+  for (const field of ["documentId", "sourceVersion", "sourceLicense", "sourceSha256", "provenanceId", "sampleLimit"]) {
+    const altered = encodedDocuments.map(item => ({ ...item }));
+    const original = altered[0][field];
+    altered[0][field] = typeof original === "number" ? original + 1 : original + "-changed";
+    assert.throws(() => trainNeuralSubwordLanguageModel(tokenizer, train, {
+      ...shared, encodedDocuments: altered
+    }), /no corresponde/u, "cache reuse must reject a changed " + field);
+  }
+
+  const invalidTokenId = encodedDocuments.map(item => ({ ...item, tokenIds: [...item.tokenIds] }));
+  invalidTokenId[0].tokenIds[0] = tokenizer.vocabulary.length;
+  assert.throws(() => trainNeuralSubwordLanguageModel(tokenizer, train, {
+    ...shared, encodedDocuments: invalidTokenId
+  }), /no corresponde/u, "cache reuse must reject token IDs outside the fitted vocabulary");
+
+  const invalidByteLength = encodedDocuments.map(item => ({ ...item, tokenByteLengths: [...item.tokenByteLengths] }));
+  invalidByteLength[0].tokenByteLengths[0] += 1;
+  assert.throws(() => trainNeuralSubwordLanguageModel(tokenizer, train, {
+    ...shared, encodedDocuments: invalidByteLength
+  }), /no corresponde/u, "cache reuse must reject byte-length receipts inconsistent with UTF-8 text");
 
   const otherTokenizer = trainMultilingualSubwordTokenizer(train, {
     maxVocabulary: 400, maxMergeOperations: 0, minPairFrequency: 2

@@ -53,7 +53,7 @@ test("rejects a same-size tokenizer whose vocabulary content differs from the tr
   assert.equal(alteredTokenizer.vocabulary.length, tokenizer.vocabulary.length);
   assert.throws(() => deserializeNeuralSubwordTransformer(
     serializeNeuralSubwordTransformer(model), alteredTokenizer),
-  /tokenizer.*fingerprint/u);
+  /contenido del tokenizador.*fingerprint/u);
 });
 
 test("hydrates a serialized DATA-30 Transformer and produces scored held-out predictions", () => {

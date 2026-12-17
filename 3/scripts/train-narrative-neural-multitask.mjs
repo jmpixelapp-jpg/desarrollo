@@ -203,10 +203,11 @@ const contextSamplingExperimentEligible=continuityExamplesWithPrior>0;
 // Run 4210 isolates a minimal event encoder update (0.05): run 4209 set its
 // recurrent scale to zero, freezing the shared encoder for that task. Keep every
 // other parameter, seed, split and evidence window fixed; acceptance decides.
-// Run 4636 showed that the paired context-sampler ablation changed inputs but
-// produced indistinguishable calibration scores and nearly identical training
-// loss. Hold the better-established recent-tail baseline fixed and spend the
-// same 1.5B operation budget on four epochs instead of two profiles x two epochs.
+// Run 4645 showed that longer shared-encoder training improves aggregate
+// calibration but leaves reference/coherence weak. Test whether reducing only
+// those two heads' BPTT contribution to the shared encoder mitigates gradient
+// interference. Keep their classifier heads fully trainable; preserve event and
+// causal scales, architecture, seed, split, token budget and 1-vs-3 epoch design.
 // Compare only on calibration; the untouched test remains reserved for one
 // post-selection evaluation.
 const classLossWeightExponentByTask=Object.freeze({
@@ -234,7 +235,7 @@ const configs=candidateContextSamplingProfiles.flatMap(profile=>candidateEpochs.
   tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs,learningRate:0.025,
   seed:3012026,gradientClipNorm:1000,classLossWeightExponent:0.5,
   classLossWeightExponentByTask,
-  recurrentGradientScaleByTask:{event:0.05,causal:0.2},
+  recurrentGradientScaleByTask:{event:0.05,causal:0.2,reference:0.5,coherence:0.5},
   priorContextSamplingStrategy:profile.priorContextSamplingStrategy
 })));
 const candidates=[];let selected;

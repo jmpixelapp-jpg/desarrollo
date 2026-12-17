@@ -34,7 +34,7 @@ export function extractNarrativeResponseFeatures(text,{vocabSize=VOCAB_SIZE,maxF
  invariant(Number.isSafeInteger(vocabSize)&&vocabSize>1&&Number.isSafeInteger(maxFeatures)&&maxFeatures>0&&Number.isSafeInteger(maxCodepoints)&&maxCodepoints>=100,"parámetros de características inválidos.");
  const normalized=text.normalize("NFKC").toLocaleLowerCase("und");
  let chars=Array.from(normalized);
- const questionMarker="\\u241eQUESTION\\u241e\\n";
+ const questionMarker="\u241eQUESTION\u241e\\n";
  const markerIndex=normalized.lastIndexOf(questionMarker);
  if(chars.length>maxCodepoints){
   const sampleEvenly=(source,limit)=>{

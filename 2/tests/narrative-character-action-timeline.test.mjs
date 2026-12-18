@@ -1,0 +1,125 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  buildNarrativeCharacterActionTimelines,
+  discoverNarrativeActionRelationCandidates,
+  discoverNarrativeObjectEventMentions,
+  discoverSharedSubjectCandidates,
+  projectReviewedNarrativeActionRelationsToGraph,
+  reviewNarrativeActionRelationCandidates
+} from "../dist/index.js";
+
+const projectId = "novel-character-memory";
+const chapterA = {
+  projectId, documentId: "chapter-a", revision: 1, language: "es",
+  text: "Ana abrió la puerta y sonrió.", sourceFormat: "txt"
+};
+const chapterB = {
+  projectId, documentId: "chapter-b", revision: 2, language: "es",
+  text: "Ana abrió la puerta y esperó.", sourceFormat: "txt"
+};
+const entity = { projectId, id: "ana", kind: "character", canonicalName: "Ana", aliases: [] };
+const objects = [{ projectId, id: "door", canonicalName: "la puerta", aliases: [] }];
+const actionLexicon = [{ phrase: "abrió", eventKind: "used" }];
+const metadata = {
+  reviewId: "character-memory-review",
+  reviewerId: "reviewer-a",
+  reviewedAt: "2026-12-18T10:00:00.000Z"
+};
+
+function projection(snapshot) {
+  const objectDiscovery = discoverNarrativeObjectEventMentions({
+    snapshot, objects, actionLexicon
+  });
+  const sharedSubjectDiscovery = discoverSharedSubjectCandidates({
+    snapshot, entities: [entity]
+  });
+  const discovery = discoverNarrativeActionRelationCandidates({
+    snapshot, objectDiscovery, sharedSubjectDiscovery
+  });
+  const review = reviewNarrativeActionRelationCandidates({
+    snapshot,
+    discovery,
+    decisions: [{ candidateId: discovery.candidates[0].id, outcome: "accept" }]
+  });
+  return projectReviewedNarrativeActionRelationsToGraph({
+    snapshot, ...metadata, review
+  });
+}
+
+function graphInput(snapshots) {
+  const projections = snapshots.map(projection);
+  return {
+    projectId,
+    documentIds: snapshots.map(item => item.documentId),
+    documentRevisions: Object.fromEntries(snapshots.map(item => [item.documentId, item.revision])),
+    snapshots,
+    projections: {
+      contractVersion: "1.0.0",
+      ...metadata,
+      documents: snapshots.map((snapshot, index) => ({
+        documentId: snapshot.documentId,
+        revision: snapshot.revision,
+        projection: projections[index]
+      }))
+    }
+  };
+}
+
+test("reúne acciones revisadas del mismo personaje entre capítulos y conserva la procedencia", () => {
+  const graph = graphInput([chapterA, chapterB]);
+  const aggregated = buildNarrativeCharacterActionTimelines({
+    graph,
+    assignments: [
+      { edgeId: projection(chapterA).edges[0].id, timelineId: "novel-main", chronologyOrder: 10 },
+      { edgeId: projection(chapterB).edges[0].id, timelineId: "novel-main", chronologyOrder: 20 }
+    ]
+  });
+  assert.equal(aggregated.projectId, projectId);
+  assert.equal(aggregated.documentCount, 2);
+  assert.equal(aggregated.acceptedActionCount, 2);
+  assert.equal(aggregated.characterCount, 1);
+  assert.equal(aggregated.ambiguousOrderCount, 0);
+  const timeline = aggregated.timelines[0];
+  assert.equal(timeline.characterReferenceId, "ana");
+  assert.equal(timeline.entries.length, 2);
+  assert.deepEqual(timeline.entries.map(item => item.documentId), ["chapter-a", "chapter-b"]);
+  assert.deepEqual(timeline.entries.map(item => item.chronologyStatus), ["ordered", "ordered"]);
+  assert.equal(timeline.entries[0].objectReferenceId, "door");
+  assert.equal(timeline.entries[0].actionPhrase, "abrió");
+  assert.equal(timeline.entries[0].reviewId, metadata.reviewId);
+  assert.equal(timeline.entries[0].evidence.action.excerpt, "abrió");
+});
+
+test("marca empates cronológicos sin inventar orden entre capítulos", () => {
+  const graph = graphInput([chapterA, chapterB]);
+  const edgeIds = [projection(chapterA).edges[0].id, projection(chapterB).edges[0].id];
+  const result = buildNarrativeCharacterActionTimelines({
+    graph,
+    assignments: edgeIds.map(edgeId => ({ edgeId, timelineId: "novel-main", chronologyOrder: 10 }))
+  });
+  assert.equal(result.ambiguousOrderCount, 2);
+  assert.deepEqual(result.timelines[0].entries.map(item => item.chronologyStatus), [
+    "ambiguous-order", "ambiguous-order"
+  ]);
+});
+
+test("exige asignación global explícita y única para cada arista aceptada", () => {
+  const graph = graphInput([chapterA, chapterB]);
+  const ids = [projection(chapterA).edges[0].id, projection(chapterB).edges[0].id];
+  assert.throws(() => buildNarrativeCharacterActionTimelines({
+    graph, assignments: [{ edgeId: ids[0], timelineId: "novel-main", chronologyOrder: 1 }]
+  }), /exactamente una asignación/u);
+  assert.throws(() => buildNarrativeCharacterActionTimelines({
+    graph, assignments: [
+      { edgeId: ids[0], timelineId: "novel-main", chronologyOrder: 1 },
+      { edgeId: ids[0], timelineId: "novel-main", chronologyOrder: 2 }
+    ]
+  }), /dos asignaciones/u);
+  assert.throws(() => buildNarrativeCharacterActionTimelines({
+    graph, assignments: [
+      { edgeId: ids[0], timelineId: "novel-main", chronologyOrder: 1 },
+      { edgeId: "not-an-accepted-edge", timelineId: "novel-main", chronologyOrder: 2 }
+    ]
+  }), /no aceptada/u);
+});

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { evaluateNarrativeEvidenceRetrieval, retrieveNarrativeEvidence } from "../dist/index.js";
+import { createNarrativeEvidenceAnchorsFromObjectEventGraphs, evaluateNarrativeEvidenceRetrieval, retrieveNarrativeEvidence } from "../dist/index.js";
 
 const chapterA = "Mara caminó hasta el faro al caer la tarde. Allí escondió la llave bajo una piedra azul. El viento apagó la última lámpara.";
 const chapterB = "Al amanecer, Leo buscó la llave donde Mara la había ocultado. Después regresó al pueblo.";
@@ -248,4 +248,37 @@ test("groups traceable anchors by document and revision without cross-chapter le
   assert.equal(second?.unconfirmedAnchorCount, 1);
   assert.equal(first?.matchedAnchors[0].source, "entity-mention");
   assert.equal(second?.matchedAnchors[0].source, "pronoun-antecedent");
+});
+
+
+test("adapts reviewed object-event graph evidence into revision-bound retrieval anchors", () => {
+  const start = chapterA.indexOf(evidenceA);
+  const graph = {
+    contractVersion: "1.0.0", projectId: "story-project", documentId: "chapter-a", revision: 1,
+    nodes: [{
+      kind: "object-event", projectId: "story-project", documentId: "chapter-a", revision: 1,
+      eventId: "event-key-hidden", evidence: {
+        projectId: "story-project", documentId: "chapter-a", revision: 1,
+        start, end: start + evidenceA.length, excerpt: evidenceA
+      }
+    }]
+  };
+  const anchors = createNarrativeEvidenceAnchorsFromObjectEventGraphs([graph]);
+  assert.equal(anchors.length, 1);
+  assert.equal(anchors[0].source, "event-mention");
+  assert.equal(anchors[0].status, "supported");
+  const result = retrieveNarrativeEvidence(base, "q-location", { topK: 5, anchors });
+  const candidate = result.candidates.find(item => item.documentId === "chapter-a" && item.text.includes(evidenceA));
+  assert.ok(candidate);
+  assert.equal(candidate.supportedAnchorCount, 1);
+  assert.equal(candidate.matchedAnchors[0].excerpt, evidenceA);
+
+  const stale = structuredClone(graph);
+  stale.nodes[0].evidence.revision = 2;
+  assert.throws(() => createNarrativeEvidenceAnchorsFromObjectEventGraphs([stale]), /evidencia documental exacta/u);
+  const wrongExcerpt = structuredClone(graph);
+  wrongExcerpt.nodes[0].evidence.excerpt = "texto que no existe";
+  assert.throws(() => retrieveNarrativeEvidence(base, "q-location", {
+    topK: 5, anchors: createNarrativeEvidenceAnchorsFromObjectEventGraphs([wrongExcerpt])
+  }), /rango\/extracto/u);
 });

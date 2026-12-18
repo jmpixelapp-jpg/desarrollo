@@ -276,3 +276,26 @@ test("requires a third human adjudicator and forbids inventing an unannotated la
     }
   }]), /no presente/u);
 });
+
+
+test("reports equal-weight narrative accuracy separately from example-weighted accuracy",()=>{
+  const engine=trainedEngine();
+  const short=[{
+    documentId:"short-narrative",
+    example:example("short-narrative-event","event","class-a","test","short-narrative-work"),
+    annotations:annotationPair("class-a","class-a")
+  }];
+  const long=Array.from({length:4},(_,index)=>({
+    documentId:"long-narrative",
+    example:example("long-narrative-event-"+index,"event","class-b","test","long-narrative-work"),
+    annotations:annotationPair("class-b","class-b")
+  }));
+  const report=evaluateNarrativeNeuralAgainstIndependentHumanGold(engine,[...short,...long]);
+  const shortAccuracy=engine.evaluate(short.map(record=>record.example),"test").accuracy;
+  const longAccuracy=engine.evaluate(long.map(record=>record.example),"test").accuracy;
+  assert.equal(report.documentMetrics.documents,2);
+  assert.equal(report.documentMetrics.documentMacroAccuracy,(shortAccuracy+longAccuracy)/2);
+  assert.equal(report.documentMetrics.microAccuracy,report.engineMetrics.accuracy);
+  assert.equal(report.documentMetrics.completeDocumentMacroAccuracy,null);
+  assert.equal(report.documentMetrics.byTask.event.documents,2);
+});

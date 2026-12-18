@@ -127,7 +127,9 @@ test("DATA-30 rejects cross-source duplicate text after combining IndicCorpV2 an
   /external sources contain overlapping same-language text/u);
  const distinct=makeTatoebaRecord(duplicateText+" Uma segunda frase distinta.");
  const combined=validateData30ExternalTrainingDocuments([...indic.documents,distinct],{tatoebaReceipt:receipt});
- assert.equal(combined.length,2);
+ assert.equal(combined.length,indic.documents.length+1);
+ assert.equal(combined.filter(item=>item.sourceId==="ai4bharat-indiccorp-v2-5k").length,indic.documents.length);
+ assert.equal(combined.filter(item=>item.sourceId==="tatoeba-cc0").length,1);
  assert.deepEqual(new Set(combined.map(item=>item.sourceId)),new Set(["ai4bharat-indiccorp-v2-5k","tatoeba-cc0"]));
  assert.ok(combined.every(item=>item.split==="train"&&item.language==="bn"));
 });

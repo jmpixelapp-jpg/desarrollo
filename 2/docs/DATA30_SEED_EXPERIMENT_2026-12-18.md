@@ -164,3 +164,24 @@ Commit `16fffa81b1116ac84fd0b68f109f097ca159159e` modifica únicamente los lími
 Se mantienen las 8 épocas, semillas, tokenizer, arquitectura, dimensiones, longitud de contexto, particiones y política de balance entre familias de fuentes. Así el experimento aísla principalmente el aumento del presupuesto de ejemplos, sin cambiar a la vez la arquitectura. La expectativa es que ambos modelos puedan consumir hasta 800 muestras por idioma si los documentos y los buckets de origen ofrecen suficiente material; el informe debe confirmar el número efectivo y cualquier idioma limitado por corpus. No se da por hecho que el presupuesto completo se alcance.
 
 Criterio: verificar que MLP y Transformer seleccionen más de 12.000 muestras, que las sumas por fuente e idioma concuerden, que se mantenga el equilibrio entre los 30 idiomas, y comparar BPC de validación y test con la misma huella de evaluación. Se conserva el checkpoint anterior hasta demostrar mejora sin regresiones importantes por idioma/variante. La ampliación no resuelve por sí sola la falta de fuentes externas para algunos idiomas ni prueba comprensión narrativa.
+
+
+## Nueva vía de entrenamiento nativo multifuente — Wikisource + Tatoeba + IndicCorpV2
+
+Se incorpora el workflow `.github/workflows/data30-native-multisource-training.yml` para ejecutar el entrenador nativo de Folder 2 `train-wikisource-native-multisource.mjs`. No usa el entrenador enlazado con Area 3 ni transfiere texto al runtime.
+
+Configuración declarada:
+- Wikisource: 50 páginas fijadas por ID/revisión y manifiesto con 30 idiomas base; la revisión de derechos está declarada como asistida por IA, no humana ni certificación legal.
+- Tatoeba: export oficial CC0 fresco, texto únicamente, train-only.
+- IndicCorpV2: subconjunto CC0 pinneado, train-only.
+- Modo full-budget: 48.000 muestras máximas, 3 épocas, límite de 64 posiciones por documento, 1.600 por locale e idioma, tokenizer de vocabulario 4.096 y 256 merges.
+- Los suplementos originales del proyecto también entran al entrenamiento; la evaluación usa exclusivamente el test propio, sin ejemplos externos.
+- El workflow exige que cada una de las tres fuentes aparezca en los contadores reales de muestras del optimizador de MLP y Transformer, que los contadores reconcilien, que ambos consuman datos en los 30 idiomas y que la evaluación held-out cubra 30 idiomas y 97 variantes.
+- Los checkpoints y el informe agregado se publican como artefacto; el texto fuente preparado permanece en el workspace privado temporal y se elimina al terminar. El reporte conserva `humanGold=false`, `comprehensionProven=false` y `productionEligible=false`.
+
+Commits:
+- `dfbfcfd642460f07d5e2999c9befc697d1876e64`: workflow inicial.
+- `c1c16f28e72ec1c4bbde9d1af3a17d7ab25646cb`: corrección de la lista de pruebas para usar el test de perfil nativo existente.
+- `2459a1964a78d0efa940723874a67081b723b29e`: mover las rutas `runner.temp` a los entornos de los pasos de ejecución y validación.
+
+Las dos primeras ejecuciones del workflow terminaron inmediatamente sin crear jobs; no se consideran pruebas de adquisición ni entrenamiento. Tras la corrección, la ejecución [50386398268](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50386398268) quedó en cola al 2026-12-18. No se afirma todavía que Wikisource haya sido adquirido ni que esta arquitectura haya entrenado: eso requiere el artefacto final y los contadores de consumo.

@@ -132,3 +132,8 @@ La reconstrucción de continuidad ahora incluye también los spans anteriores de
 ### Identidad estable de spans repetidos — 2026-12-18
 
 La metadata de continuidad admite ahora `sequenceSpanId`, una identidad estable de origen que permite distinguir apariciones diferentes de un mismo texto cuando no hay offsets de origen. La agrupación prioriza esa identidad; los ejemplos de distintas cabezas que apuntan al mismo span pueden compartirla, mientras que dos apariciones repetidas deben recibir IDs distintos. Si no existe ID ni offset, se conserva el comportamiento heredado de agrupación por texto, por lo que la distinción de repeticiones no puede recuperarse retroactivamente. El campo no genera posiciones ni evidencia: debe proceder de la segmentación autorizada de la fuente.
+
+
+### Métrica de elegibilidad de continuidad — 2026-12-18
+
+El informe de entrenamiento calcula `continuityExamplesWithPrior` mediante la misma reconstrucción de spans que utiliza BPTT. Así se reconocen los spans con orden de inserción e identidad `sequenceSpanId`, y se evita que la métrica de elegibilidad diverja del contexto realmente entregado al codificador. Las anotaciones de varias tareas que comparten un span reciben el mismo historial previo. Esta métrica cuenta ejemplos supervisados con contexto anterior; no mide por sí sola aprendizaje ni comprensión.

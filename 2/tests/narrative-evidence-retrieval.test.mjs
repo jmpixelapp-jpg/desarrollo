@@ -108,7 +108,9 @@ test("uses exact entity and pronoun anchors as traceable ranking hints without c
   assert.ok(anchored);
   assert.equal(anchored.matchedAnchors[0].source, "entity-mention");
   assert.equal(anchored.matchedAnchors[0].status, "supported");
-  assert.ok(anchored.score >= (plain.candidates.find(candidate => candidate.documentId === "chapter-a" && candidate.text.includes("bajo una piedra azul"))?.score ?? 0));
+  assert.equal(anchored.supportedAnchorCount, 1);
+  assert.equal(anchored.unconfirmedAnchorCount, 0);
+  assert.ok(anchored.score > (plain.candidates.find(candidate => candidate.documentId === "chapter-a" && candidate.text.includes("bajo una piedra azul"))?.score ?? 0));
   assert.throws(() => retrieveNarrativeEvidence(anchorRecord, "q-location", {
     anchors: [{ ...anchor, revision: 99 }]
   }), /Anchor/u);
@@ -118,4 +120,32 @@ test("uses exact entity and pronoun anchors as traceable ranking hints without c
   assert.throws(() => retrieveNarrativeEvidence(anchorRecord, "q-location", {
     anchors: [anchor], anchorBoost: 0.5
   }), /anchorBoost/u);
+});
+
+
+test("candidate and ambiguous anchors remain traceable but never boost retrieval scores", () => {
+  const plain = retrieveNarrativeEvidence(base, "q-location", { topK: 5 });
+  const excerpt = "bajo una piedra azul";
+  const start = chapterA.indexOf(excerpt);
+  const makeAnchor = status => ({
+    documentId: "chapter-a", revision: 1, start, end: start + excerpt.length,
+    excerpt, source: "entity-mention", status
+  });
+  for (const status of ["candidate", "ambiguous"]) {
+    const guided = retrieveNarrativeEvidence(base, "q-location", {
+      topK: 5, anchors: [makeAnchor(status)]
+    });
+    const target = guided.candidates.find(item =>
+      item.documentId === "chapter-a" && item.start <= start && item.end >= start + excerpt.length
+    );
+    const baseline = plain.candidates.find(item =>
+      item.documentId === "chapter-a" && item.start === target.start
+    );
+    assert.ok(target);
+    assert.ok(baseline);
+    assert.equal(target.score, baseline.score);
+    assert.equal(target.supportedAnchorCount, 0);
+    assert.equal(target.unconfirmedAnchorCount, 1);
+    assert.equal(target.matchedAnchors[0].status, status);
+  }
 });

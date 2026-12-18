@@ -283,6 +283,7 @@ test("validates reviewed event graph snapshots before adapting deduplicated retr
   const anchors = createNarrativeEvidenceAnchorsFromObjectEventGraphs([input], "story-project");
   assert.equal(anchors.length, 1, "dos eventos que comparten el mismo span producen una sola ancla");
   assert.throws(() => createNarrativeEvidenceAnchorsFromObjectEventGraphs([input], "another-project"), /otro proyecto/u);
+  assert.throws(() => createNarrativeEvidenceAnchorsFromObjectEventGraphs([input, input], "story-project"), /más de una proyección/u);
   assert.equal(anchors[0].source, "event-mention");
   assert.equal(anchors[0].status, "supported");
   const result = retrieveNarrativeEvidence(base, "q-location", { topK: 5, anchors });

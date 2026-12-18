@@ -448,7 +448,7 @@ export function trainNarrativeNeuralJointMemory(
     labelQuality,
     initialEncoderModelVersion,updatedEncoderModelVersion:encoder.encoderModelVersion,
     selectedEncoderModelVersion:selectedEncoder.encoderModelVersion,
-    classificationHeads:"invalidated-requires-retraining",
+    classificationHeads:selectedEncoder.classificationHeadsCompatible?"preserved-compatible":"invalidated-requires-retraining",
     selectedEncoderClassificationHeadsCompatible:selectedEncoder.classificationHeadsCompatible,
     candidateAcceptedByCalibration,selectionEligible,selectionDecisionReason,selectionSplit:"calibration",testUsedForSelection:false,
     selectedModelSource:candidateAcceptedByCalibration?"joint-retrieval-bptt":"baseline-sequence-memory-classifier",
@@ -461,7 +461,8 @@ export function trainNarrativeNeuralJointMemory(
       lexicalEmbeddingUpdatedBuckets:trained.report.lexicalEmbeddingUpdatedBuckets,
       gradientClippedSteps:trained.report.gradientClippedSteps,meanGradientNorm:trained.report.meanGradientNorm,
       maximumGradientNorm:trained.report.maximumGradientNorm}),
-    baselineNoAnswerThreshold,finalNoAnswerThreshold,selectedNoAnswerThreshold:selectedThreshold,
+    baselineNoAnswerThreshold,candidateNoAnswerThreshold:finalNoAnswerThreshold,
+    finalNoAnswerThreshold:selectedThreshold,selectedNoAnswerThreshold:selectedThreshold,
     calibrationThresholdFit:true,calibrationMetricsAreInSample:true,
     queryAnswerabilityTraining:selectedQueryAnswerability?Object.freeze({...selectedQueryAnswerability.training,
       featureVersion:selectedQueryAnswerability.featureVersion,objective:"binary-cross-entropy-query-labels-train-only"}):

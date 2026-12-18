@@ -126,3 +126,28 @@ test("rechaza mezcla de proyectos y snapshots duplicados", () => {
     batches: [{ snapshot: source, events: [] }, { snapshot: source, events: [] }]
   }), /lotes duplicados/u);
 });
+
+test("impide resucitar un objeto marcado como destruido", () => {
+  const first = snapshot("chapter-1", "La llave aparece.");
+  const second = snapshot("chapter-2", "La llave queda destruida.");
+  const third = snapshot("chapter-3", "La llave vuelve a aparecer.");
+  const result = buildNarrativeObjectStateTimelines({
+    projectId: "novel-a",
+    batches: [
+      { snapshot: first, events: [event(first, { eventId: "introduced", chronologyOrder: 1 })] },
+      { snapshot: second, events: [event(second, {
+        eventId: "destroyed", chronologyOrder: 2, eventKind: "destroyed"
+      })] },
+      { snapshot: third, events: [event(third, {
+        eventId: "found-after-destruction", chronologyOrder: 3, eventKind: "found"
+      })] }
+    ]
+  });
+  const timeline = result.timelines[0];
+  assert.equal(timeline.events[1].status, "applied");
+  assert.equal(timeline.events[2].status, "conflict");
+  assert.equal(timeline.events[2].conflicts[0], "event-after-destruction");
+  assert.equal(timeline.finalState.existence, "destroyed");
+  assert.equal(result.appliedEventCount, 2);
+  assert.equal(result.conflictingEventCount, 1);
+});

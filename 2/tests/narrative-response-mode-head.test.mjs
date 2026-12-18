@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { extractNarrativeResponseFeatures, predictNarrativeResponseMode, trainNarrativeResponseModeHead } from "../scripts/train-narrative-response-mode-head.mjs";
+import { extractNarrativeResponseFeatures, fitNarrativeResponseTemperature, predictNarrativeResponseMode, trainNarrativeResponseModeHead } from "../scripts/train-narrative-response-mode-head.mjs";
 
 function makeRecord(index,split,kind){
  const first="Relato "+index+": Mara escondió el mapa "+(index%2?"junto al faro":"bajo el puente")+" antes del amanecer.";
@@ -68,6 +68,29 @@ test("trains a response-mode MLP on train stories, selects by calibration and re
  assert.ok(Math.abs(Object.values(prediction.probabilities).reduce((sum,value)=>sum+value,0)-1)<1e-9);
 });
 
+test("fits probability temperature on calibration rows and preserves normalized inference",()=>{
+ const records=dataset();
+ const result=trainNarrativeResponseModeHead(records,{epochs:5,patience:2});
+ assert.equal(result.temperatureCalibration.fitSplit,"calibration");
+ assert.ok(result.temperatureCalibration.temperature>=0.25&&result.temperatureCalibration.temperature<=4);
+ assert.ok(Number.isFinite(result.temperatureCalibration.calibrated.crossEntropy));
+ assert.ok(Number.isFinite(result.test.crossEntropy));
+ assert.equal(result.schemaVersion,"data30-narrative-response-mode-head/1.1.0");
+ const modelWithoutTemperature={...result.model};delete modelWithoutTemperature.temperature;
+ const defaultPrediction=predictNarrativeResponseMode(modelWithoutTemperature,{
+  question:"¿Dónde estaba el mapa?",contextDocuments:[{documentId:"infer-1",revision:1,text:"Mara dejó el mapa junto al faro."}]
+ });
+ const calibrated=predictNarrativeResponseMode(result.model,{
+  question:"¿Dónde estaba el mapa?",contextDocuments:[{documentId:"infer-1",revision:1,text:"Mara dejó el mapa junto al faro."}]
+ });
+ assert.ok(Math.abs(Object.values(calibrated.probabilities).reduce((sum,value)=>sum+value,0)-1)<1e-9);
+ assert.ok(kinds.includes(defaultPrediction.targetKind));
+ assert.ok(kinds.includes(calibrated.targetKind));
+});
+test("rejects invalid calibration temperature search parameters",()=>{
+ assert.throws(()=>fitNarrativeResponseTemperature([],{},{}),/calibration/u);
+ assert.throws(()=>fitNarrativeResponseTemperature([{features:[],target:0}],{}, {minimum:2,maximum:1}),/temperatura/u);
+});
 test("rejects missing independent calibration/test partitions",()=>{
  const records=dataset().filter(record=>record.split!=="test");
  assert.throws(()=>trainNarrativeResponseModeHead(records),/train, calibration y test/u);

@@ -204,3 +204,36 @@ test("rechaza resultados de memoria con contrato o referencias internas alterada
     characterReferenceId: "ana"
   }), /entrada de acción inconsistente/u);
 });
+
+test("valida y limita toda la memoria aunque la consulta apunte a otro personaje", () => {
+  const graph = graphInput([chapterA]);
+  const edgeId = projection(chapterA).edges[0].id;
+  const memory = buildNarrativeCharacterActionTimelines({
+    graph,
+    assignments: [{ edgeId, timelineId: "novel-main", chronologyOrder: 1 }]
+  });
+  const original = memory.timelines[0].entries[0];
+  const unrelatedCorruption = {
+    ...memory,
+    timelines: [{
+      characterReferenceId: "otro-personaje",
+      timelineId: "otra-linea",
+      entries: [{ ...original, characterReferenceId: "otro-personaje", timelineId: "otra-linea", eventKind: "invented" }]
+    }]
+  };
+  assert.throws(() => queryNarrativeCharacterActions(unrelatedCorruption, {
+    characterReferenceId: "ana"
+  }), /entrada de acción inconsistente/u);
+  const oversized = {
+    ...memory,
+    timelines: [{
+      ...memory.timelines[0],
+      entries: Array.from({ length: 5001 }, (_, index) => ({
+        ...original, edgeId: "edge-" + index
+      }))
+    }]
+  };
+  assert.throws(() => queryNarrativeCharacterActions(oversized, {
+    characterReferenceId: "ana"
+  }), /límite de 5000/u);
+});

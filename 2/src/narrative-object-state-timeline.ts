@@ -19,7 +19,10 @@ export type NarrativeObjectStateConflictCode =
   | "event-after-destruction"
   | "duplicate-introduction";
 
+export type NarrativeObjectStateField = "existence" | "condition" | "holder" | "location";
+
 export interface NarrativeObjectStateSnapshot {
+  readonly uncertainFields: readonly NarrativeObjectStateField[];
   readonly existence: NarrativeObjectExistenceState;
   readonly condition: NarrativeObjectConditionState;
   readonly holderKnown: boolean;
@@ -69,6 +72,7 @@ interface ValidatedEvent {
 
 function emptyState(): NarrativeObjectStateSnapshot {
   return Object.freeze({
+    uncertainFields: Object.freeze([]),
     existence: "unknown",
     condition: "unknown",
     holderKnown: false,
@@ -85,8 +89,34 @@ function freezeState(state: {
   holderCharacterId: string | null;
   locationKnown: boolean;
   locationId: string | null;
+  uncertainFields: readonly NarrativeObjectStateField[];
 }): NarrativeObjectStateSnapshot {
-  return Object.freeze({ ...state });
+  return Object.freeze({ ...state, uncertainFields: Object.freeze([...state.uncertainFields]) });
+}
+
+function markUncertain(state: NarrativeObjectStateSnapshot, fields: readonly NarrativeObjectStateField[]): NarrativeObjectStateSnapshot {
+  return freezeState({ ...state, uncertainFields: [...new Set([...state.uncertainFields, ...fields])] });
+}
+
+function resolveUncertain(state: NarrativeObjectStateSnapshot, fields: readonly NarrativeObjectStateField[]): NarrativeObjectStateSnapshot {
+  const resolved = new Set(fields);
+  return freezeState({ ...state, uncertainFields: state.uncertainFields.filter(field => !resolved.has(field)) });
+}
+
+function affectedFields(event: NarrativeObjectEventCandidate): NarrativeObjectStateField[] {
+  switch (event.eventKind) {
+    case "introduced":
+    case "found":
+      return ["existence", ...(event.holderCharacterId ? ["holder" as const] : []), ...(event.locationId ? ["location" as const] : [])];
+    case "transferred": return ["holder"];
+    case "moved": return ["location"];
+    case "lost": return ["existence", "holder"];
+    case "damaged":
+    case "repaired": return ["condition"];
+    case "destroyed": return ["existence"];
+    case "unknown": return ["existence", "condition", "holder", "location"];
+    case "used": return [];
+  }
 }
 
 /**
@@ -172,14 +202,14 @@ export function buildNarrativeObjectStateTimelines(input: {
           event.eventKind !== "destroyed" && event.eventKind !== "unknown") {
         status = "conflict";
         conflicts.push("event-after-destruction");
-      } else if (event.eventKind === "introduced" && state.existence === "present") {
+      } else if (event.eventKind === "introduced" && state.existence === "present" && !state.uncertainFields.includes("existence")) {
         status = "conflict";
         conflicts.push("duplicate-introduction");
-      } else if (event.eventKind === "transferred" && state.holderKnown &&
+      } else if (event.eventKind === "transferred" && state.holderKnown && !state.uncertainFields.includes("holder") &&
           state.holderCharacterId !== event.fromHolderCharacterId) {
         status = "conflict";
         conflicts.push("holder-origin-mismatch");
-      } else if (event.eventKind === "moved" && state.locationKnown &&
+      } else if (event.eventKind === "moved" && state.locationKnown && !state.uncertainFields.includes("location") &&
           state.locationId !== event.fromLocationId) {
         status = "conflict";
         conflicts.push("location-origin-mismatch");
@@ -192,7 +222,8 @@ export function buildNarrativeObjectStateTimelines(input: {
           holderKnown: state.holderKnown,
           holderCharacterId: state.holderCharacterId,
           locationKnown: state.locationKnown,
-          locationId: state.locationId
+          locationId: state.locationId,
+          uncertainFields: state.uncertainFields
         };
         switch (event.eventKind) {
           case "introduced":
@@ -234,10 +265,16 @@ export function buildNarrativeObjectStateTimelines(input: {
             break;
         }
         state = freezeState(next);
+        state = resolveUncertain(state, affectedFields(event));
         appliedEventCount += 1;
       } else if (status === "ambiguous") {
+        state = markUncertain(state, affectedFields(event));
         ambiguousEventCount += 1;
       } else {
+        state = markUncertain(state, conflicts.includes("holder-origin-mismatch") ? ["holder"]
+          : conflicts.includes("location-origin-mismatch") ? ["location"]
+            : conflicts.includes("same-chronology-order") ? affectedFields(event)
+              : ["existence"]);
         conflictingEventCount += 1;
       }
 

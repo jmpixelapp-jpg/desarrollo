@@ -162,8 +162,10 @@ function sentenceCandidates(record: NarrativeSupervisionRecord, question: Narrat
   for (const document of record.documents) {
     const documentAnchors = anchors.filter(anchor =>
       anchor.documentId === document.documentId && anchor.revision === document.revision);
-    const sentenceCount = Array.from(segmenter.segment(document.text))
-      .reduce((count, part) => count + (part.segment.trim() ? 1 : 0), 0);
+    let sentenceCount = 0;
+    for (const part of segmenter.segment(document.text)) {
+      if (part.segment.trim()) sentenceCount += 1;
+    }
     // A per-document cap must not silently discard the tail of a long story.
     // Count first, then select evenly spaced indices in a second pass. This
     // bounds retained sentence objects by maxCandidatesPerDocument even when

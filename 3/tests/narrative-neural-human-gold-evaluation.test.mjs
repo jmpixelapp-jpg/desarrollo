@@ -32,8 +32,8 @@ function trainedEngine() {
 
 function annotationPair(a, b) {
   return [
-    { annotatorId: "reviewer-a", annotatorType: "human", independent: true, label: a },
-    { annotatorId: "reviewer-b", annotatorType: "human", independent: true, label: b }
+    { annotatorId: "reviewer-a", annotatorType: "human", independent: true, label: a, evidence: { start: 0, end: 31, quote: "A character remembers the event" } },
+    { annotatorId: "reviewer-b", annotatorType: "human", independent: true, label: b, evidence: { start: 0, end: 31, quote: "A character remembers the event" } }
   ];
 }
 
@@ -74,7 +74,7 @@ test("excludes unresolved disagreements and accepts a separately adjudicated dis
       annotations: annotationPair("class-a", "class-b"),
       adjudication: {
         adjudicatorId: "reviewer-c", adjudicatorType: "human",
-        decision: "class-a", rationale: "The source span explicitly states the event."
+        decision: "class-a", rationale: "The source span explicitly states the event.", evidence: { start: 0, end: 31, quote: "A character remembers the event" }
       }
     },
     {
@@ -142,8 +142,8 @@ test("measures all eight tasks within one complete narrative and stabilizes revi
     documentId: "same-complete-narrative",
     example: example("gold-story-event-second-span", "event", "class-a", "test", "gold-story-work"),
     annotations: [
-      { annotatorId: "reviewer-b", annotatorType: "human", independent: true, label: "class-a" },
-      { annotatorId: "reviewer-a", annotatorType: "human", independent: true, label: "class-a" }
+      { annotatorId: "reviewer-b", annotatorType: "human", independent: true, label: "class-a", evidence: { start: 0, end: 31, quote: "A character remembers the event" } },
+      { annotatorId: "reviewer-a", annotatorType: "human", independent: true, label: "class-a", evidence: { start: 0, end: 31, quote: "A character remembers the event" } }
     ]
   });
   const report = evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, records);
@@ -169,8 +169,8 @@ test("rejects mixed annotator pairs within a task before pooling Cohen kappa", (
       documentId: "gold-rater-pair-b",
       example: example("gold-rater-pair-b", "memory", "class-a", "test", "gold-rater-work-b"),
       annotations: [
-        { annotatorId: "reviewer-c", annotatorType: "human", independent: true, label: "class-a" },
-        { annotatorId: "reviewer-d", annotatorType: "human", independent: true, label: "class-a" }
+        { annotatorId: "reviewer-c", annotatorType: "human", independent: true, label: "class-a", evidence: { start: 0, end: 31, quote: "A character remembers the event" } },
+        { annotatorId: "reviewer-d", annotatorType: "human", independent: true, label: "class-a", evidence: { start: 0, end: 31, quote: "A character remembers the event" } }
       ]
     }
   ];
@@ -200,8 +200,8 @@ test("calculates independent Cohen kappa per exact language variant without pool
         documentId:"gold-"+prefix+"-"+index,
         example:{...base,language,variant},
         annotations:[
-          {annotatorId:prefix+"-reviewer-a",annotatorType:"human",independent:true,label},
-          {annotatorId:prefix+"-reviewer-b",annotatorType:"human",independent:true,label}
+          {annotatorId:prefix+"-reviewer-a",annotatorType:"human",independent:true,label,evidence: { start: 0, end: 31, quote: "A character remembers the event" }},
+          {annotatorId:prefix+"-reviewer-b",annotatorType:"human",independent:true,label,evidence: { start: 0, end: 31, quote: "A character remembers the event" }}
         ]
       });
     }
@@ -273,19 +273,19 @@ test("requires a third human adjudicator and permits correction to another train
   assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
     ...base, adjudication: {
       adjudicatorId: "reviewer-a", adjudicatorType: "human",
-      decision: "class-a", rationale: "Duplicate reviewer."
+      decision: "class-a", rationale: "Duplicate reviewer.", evidence: { start: 0, end: 31, quote: "A character remembers the event" }
     }
   }]), /tercera persona/u);
   assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
     ...base, adjudication: {
       adjudicatorId: "reviewer-c", adjudicatorType: "human",
-      decision: "class-d", rationale: "This class is outside the trained task ontology."
+      decision: "class-d", rationale: "This class is outside the trained task ontology.", evidence: { start: 0, end: 31, quote: "A character remembers the event" }
     }
   }]), /clase no presente/u);
   const report = evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
     ...base, adjudication: {
       adjudicatorId: "reviewer-c", adjudicatorType: "human",
-      decision: "class-c", rationale: "The source evidence supports a third ontology class missed by both initial reviewers."
+      decision: "class-c", rationale: "The source evidence supports a third ontology class missed by both initial reviewers.", evidence: { start: 0, end: 31, quote: "A character remembers the event" }
     }
   }]);
   assert.equal(report.acceptedRecords, 1);

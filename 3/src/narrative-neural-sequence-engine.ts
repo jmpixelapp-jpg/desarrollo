@@ -109,7 +109,7 @@ export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = O
   "character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"
 ]);
 
-export type NarrativeNeuralPriorContextSamplingStrategy = "recent-tail-v1" | "global-plus-recent-v2";
+export type NarrativeNeuralPriorContextSamplingStrategy = "recent-tail-v1" | "global-plus-recent-v2" | "source-ordered-stateful-v1";
 
 export interface NarrativeNeuralSequenceConfig {
   readonly tokenSize?: number;
@@ -125,7 +125,7 @@ export interface NarrativeNeuralSequenceConfig {
   /** Global L2 norm bound applied to the complete per-example BPTT gradient. */
   readonly gradientClipNorm?: number;
   /** Controls whether prior narrative evidence is sampled only from the tail or across the full history plus tail. */
-  readonly priorContextSamplingStrategy?: NarrativeNeuralPriorContextSamplingStrategy;
+  readonly priorContextSamplingStrategy?: "recent-tail-v1" | "global-plus-recent-v2";
   readonly allowSyntheticTestData?: boolean;
   /** Optional validated checkpoint used to continue SGD from existing neural weights. */
   readonly initialArtifact?: NarrativeNeuralSequenceArtifact;
@@ -1326,7 +1326,7 @@ export class NarrativeNeuralSequenceEngine {
       }
       const statefulReport: NarrativeNeuralSequenceTrainingReport={
         architecture:NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE,version:NARRATIVE_NEURAL_SEQUENCE_VERSION,
-        priorContextSamplingStrategy,recurrentStatePolicy:"stateful-tbptt-between-spans",
+        priorContextSamplingStrategy:"source-ordered-stateful-v1",recurrentStatePolicy:"stateful-tbptt-between-spans",
         statefulBpttWindows,statefulBpttWindowSpans,
         continuityGroups:continuityContext.groups,continuityExamples:continuityContext.examples,
         continuityExamplesWithPrior:examples.filter(example=>example.continuity!==undefined&&
@@ -1347,6 +1347,7 @@ export class NarrativeNeuralSequenceEngine {
         limitations:[
           "Elman-RNN entrenado con BPTT truncado real entre spans fuente ordenados; el estado oculto se transporta dentro de cada obra y se detiene el gradiente en cada frontera de ventana.",
           "El estado se reinicia al cambiar de obra; las obras sin continuidad verificable se procesan como ejemplos aislados.",
+          "Cada ventana actualiza pesos y transporta el estado calculado al siguiente tramo como estado detenido; no se propaga gradiente a través de la frontera ni se recalcula retrospectivamente el estado previo tras la actualización."
           "Cada span se representa con su texto actual y marcadores de idioma/variante; no se concatena ni vuelve a duplicar el prefijo textual.",
           "Los spans que exceden maxTokens se muestrean uniformemente; hechos omitidos pueden contener evidencia relevante.",
           "Las etiquetas débiles no equivalen a anotación narrativa gold ni a comprensión humana.",

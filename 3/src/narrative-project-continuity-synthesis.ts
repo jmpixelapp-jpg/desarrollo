@@ -177,12 +177,27 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
      throw new RangeError("Contexto de entidad del trazado interdocumental inválido.");
     validateTraceEvents(context.eventIds);validateTraceEvents(context.cooccurringEventIds);validateTraceEvents(context.impactEventIds);
     validateCanonicalList(context.impactIds);validateCanonicalList(context.sourceImpactIds);validateCanonicalList(context.targetImpactIds);
+    const expectedContextEvents=[...new Set([...context.cooccurringEventIds,...context.impactEventIds])].sort();
+    if(JSON.stringify([...context.eventIds].sort())!==JSON.stringify(expectedContextEvents)||
+       context.eventEvidence.length!==context.cooccurringEventIds.length||
+       context.impactEvidence.length!==context.impactIds.length||
+       context.sourceImpactIds.some(id=>!context.impactIds.includes(id))||
+       context.targetImpactIds.some(id=>!context.impactIds.includes(id)))
+     throw new RangeError("Los índices de eventos e impactos del contexto no están alineados.");
     for(const id of context.impactIds)tracedImpacts.add(id);
-    if(context.eventEvidence.some(e=>!e||e.projectId!==projectId||!Number.isSafeInteger(e.revision)||!Number.isSafeInteger(e.start)||!Number.isSafeInteger(e.end)||e.start<0||e.end<=e.start||typeof e.excerpt!=="string"||e.excerpt.length!==e.end-e.start)||
-       context.impactEvidence.some(e=>!e||e.projectId!==projectId||!Number.isSafeInteger(e.revision)||!Number.isSafeInteger(e.start)||!Number.isSafeInteger(e.end)||e.start<0||e.end<=e.start||typeof e.excerpt!=="string"||e.excerpt.length!==e.end-e.start))throw new RangeError("Evidencia del trazado interdocumental fuera del proyecto o mal formada.");
+    const validTraceEvidence=(e:any)=>!!e&&e.projectId===projectId&&typeof e.documentId==="string"&&e.documentId.trim()===e.documentId&&Number.isSafeInteger(e.revision)&&e.revision>=0&&Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&typeof e.excerpt==="string"&&e.excerpt.length===e.end-e.start;
+    if(context.eventEvidence.some((e,i)=>!validTraceEvidence(e)||eventDocuments.get(context.cooccurringEventIds[i])!==e.documentId)||
+       context.impactEvidence.some(e=>!validTraceEvidence(e)))throw new RangeError("Evidencia del trazado interdocumental fuera del proyecto o desalineada con sus eventos.");
    }
    validateTraceEvents(trace.sharedEventIds);validateTraceEvents(trace.sharedCooccurrenceEventIds);
    validateCanonicalList(trace.sharedEventIds);validateCanonicalList(trace.sharedCooccurrenceEventIds);
+   const expectedShared=[...trace.leftContext.eventIds].filter(id=>trace.rightContext.eventIds.includes(id)).sort();
+   const expectedSharedCooccurrence=[...trace.leftContext.cooccurringEventIds].filter(id=>trace.rightContext.cooccurringEventIds.includes(id)).sort();
+   const hasContext=trace.leftContext.eventIds.length+trace.rightContext.eventIds.length>0;
+   if(JSON.stringify([...trace.sharedEventIds].sort())!==JSON.stringify(expectedShared)||
+      JSON.stringify([...trace.sharedCooccurrenceEventIds].sort())!==JSON.stringify(expectedSharedCooccurrence)||
+      trace.interpretation!==(hasContext?"cross-document-context-linked-review-required":"no-event-context-found"))
+    throw new RangeError("Las intersecciones y la interpretación de la traza de relación no coinciden con sus contextos.");
   }
   for(const trace of crossDocumentEventTrace.cycleTraces){
    if(!trace||!Array.isArray(trace.entityIds)||!Array.isArray(trace.claimIds)||!Array.isArray(trace.evidence)||
@@ -190,7 +205,15 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
     throw new RangeError("Traza de ciclo de referencia interdocumental inválida.");
    addTrace(trace.traceId);validateTraceEvents(trace.eventIds);validateCanonicalList(trace.entityIds);validateCanonicalList(trace.claimIds);
    for(const id of trace.claimIds)tracedClaims.add(id);
-   if(trace.evidence.some(e=>!e||e.projectId!==projectId))throw new RangeError("Evidencia de ciclo interdocumental de otro proyecto.");
+   const expectedCycleEvents=[...new Set(trace.entityIds.flatMap(entityId=>{
+    const relationContexts=crossDocumentEventTrace.relationTraces.flatMap(t=>[t.leftContext,t.rightContext]).filter(c=>c.entityId===entityId);
+    return relationContexts.flatMap(c=>c.eventIds);
+   }))].sort();
+   if(trace.evidence.length!==trace.eventIds.length||trace.eventIds.some((id,i)=>i>0&&trace.eventIds[i-1]>=id)||
+      trace.evidence.some((e,i)=>!e||e.projectId!==projectId||!Number.isSafeInteger(e.revision)||e.revision<0||!Number.isSafeInteger(e.start)||!Number.isSafeInteger(e.end)||e.start<0||e.end<=e.start||typeof e.excerpt!=="string"||e.excerpt.length!==e.end-e.start||eventDocuments.get(trace.eventIds[i])!==e.documentId)||
+      (trace.eventIds.length>0&&trace.eventIds.some(id=>!eventIds.has(id)))||
+      trace.interpretation!==(trace.eventIds.length?"structural-cycle-with-event-context-review-required":"structural-cycle-without-event-context"))
+    throw new RangeError("La evidencia o interpretación del ciclo interdocumental no coincide con sus eventos.");
   }
   for(const trace of crossDocumentEventTrace.temporalTraces){
    if(!trace||typeof trace.relationId!=="string"||!trace.relationId.trim()||

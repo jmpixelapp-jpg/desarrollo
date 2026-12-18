@@ -1,0 +1,89 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, readFile, readdir, rm, stat, writeFile, chmod } from "node:fs/promises";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+import {
+  loadLatestPrivateNeuralCheckpoint,
+  savePrivateNeuralCheckpoint
+} from "../scripts/narrative-neural-checkpoint-store.mjs";
+
+const KEY = "0123456789abcdef".repeat(4);
+const model = (version = "0.7.0") => ({
+  format: "comprension30-sequence-neural-model",
+  version,
+  architecture: "locale-segmented-unicode-token-elman-rnn-bptt-multitask-v2",
+  marker: "PRIVATE-NEURAL-WEIGHTS-MUST-NOT-APPEAR-IN-PLAINTEXT"
+});
+const bundle = (version = "0.7.0") => ({
+  schemaVersion: "1.0.0",
+  model: model(version),
+  memoryEncoder: null,
+  memoryRetriever: null,
+  metadata: { calibrationScore: { macroTaskBalancedF1: 0.5 }, sourceDataset: "DATA-77" }
+});
+
+async function fixture(t) {
+  const root = await mkdtemp(join(tmpdir(), "comprension30-checkpoint-repo-"));
+  const outside = await mkdtemp(join(tmpdir(), "comprension30-checkpoint-private-"));
+  const store = join(outside, "store");
+  t.after(async () => {
+    await rm(root, { recursive: true, force: true });
+    await rm(outside, { recursive: true, force: true });
+  });
+  return { root, store };
+}
+
+test("encrypts and restores a complete checkpoint without exposing weights", async t => {
+  const { root, store } = await fixture(t);
+  const saved = await savePrivateNeuralCheckpoint(store, bundle(), KEY, root);
+  assert.equal(saved.retainedVersions, 1);
+  const files = await readdir(store);
+  const encrypted = files.find(file => file.endsWith(".enc"));
+  assert.ok(encrypted);
+  const raw = await readFile(join(store, encrypted), "utf8");
+  assert.equal(raw.includes("PRIVATE-NEURAL-WEIGHTS-MUST-NOT-APPEAR-IN-PLAINTEXT"), false);
+  assert.equal(raw.includes("comprension30-sequence-neural-model"), false);
+  const restored = await loadLatestPrivateNeuralCheckpoint(store, KEY, root);
+  assert.equal(restored.bundle.model.version, "0.7.0");
+  assert.equal(restored.bundle.metadata.sourceDataset, "DATA-77");
+  assert.equal((await stat(store)).mode & 0o077, 0);
+});
+
+test("rejects an incorrect key and authenticated ciphertext tampering", async t => {
+  const { root, store } = await fixture(t);
+  await savePrivateNeuralCheckpoint(store, bundle(), KEY, root);
+  await assert.rejects(loadLatestPrivateNeuralCheckpoint(store, "f".repeat(64), root), /clave|checkpoint|recuperable/iu);
+  const encrypted = (await readdir(store)).find(file => file.endsWith(".enc"));
+  const path = join(store, encrypted);
+  const envelope = JSON.parse(await readFile(path, "utf8"));
+  envelope.ciphertext = Buffer.from("tampered").toString("base64");
+  await writeFile(path, JSON.stringify(envelope), { mode: 0o600 });
+  await chmod(path, 0o600);
+  await assert.rejects(loadLatestPrivateNeuralCheckpoint(store, KEY, root), /SHA-256|recuperable/iu);
+});
+
+test("falls back to the previous valid checkpoint when the newest is damaged", async t => {
+  const { root, store } = await fixture(t);
+  await savePrivateNeuralCheckpoint(store, bundle("0.7.0"), KEY, root);
+  await savePrivateNeuralCheckpoint(store, bundle("0.7.1"), KEY, root);
+  const manifest = JSON.parse(await readFile(join(store, "latest.json"), "utf8"));
+  const newest = join(store, manifest.checkpoints[0].file);
+  const envelope = JSON.parse(await readFile(newest, "utf8"));
+  envelope.ciphertext = Buffer.from("damaged").toString("base64");
+  await writeFile(newest, JSON.stringify(envelope), { mode: 0o600 });
+  await chmod(newest, 0o600);
+  const restored = await loadLatestPrivateNeuralCheckpoint(store, KEY, root);
+  assert.equal(restored.bundle.model.version, "0.7.0");
+});
+
+test("refuses storage inside the repository and invalid bundle schemas", async t => {
+  const { root } = await fixture(t);
+  await assert.rejects(savePrivateNeuralCheckpoint(join(root, "checkpoints"), bundle(), KEY, root), /fuera del repositorio|privado/iu);
+  await assert.rejects(savePrivateNeuralCheckpoint(join(root, "bad"), { ...bundle(), schemaVersion: "99" }, KEY, root), /esquema|incompatible/iu);
+});
+
+test("returns null when no previous checkpoint exists", async t => {
+  const { root, store } = await fixture(t);
+  assert.equal(await loadLatestPrivateNeuralCheckpoint(store, KEY, root), null);
+});

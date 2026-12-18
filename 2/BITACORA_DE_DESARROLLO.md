@@ -4363,3 +4363,5 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 
 
 - 2026-12-18 — puente entre memoria de eventos y recuperación narrativa: nuevo `createNarrativeEvidenceAnchorsFromObjectEventGraphs` adapta evidencia de nodos de evento de grafos revisados a anclas `event-mention`, conservando proyecto/documento/revisión/offsets/extracto. El recuperador vuelve a validar el span contra el texto exacto antes del ranking y mantiene el impulso solo para anclas `supported`. Añadida regresión para conversión, trazabilidad y rechazo de revisión/extracto inconsistentes. El caller debe validar antes la proyección con snapshot y metadata humanos; el adaptador no autentica por sí mismo al revisor. Test sintético añadido, no ejecutado; build/typecheck/suite/CI/benchmark y evaluación con corpus revisado pendientes. No se afirma mejora de recuperación ni comprensión semántica.
+
+- Refinamiento del puente de eventos: cuando varios nodos comparten exactamente el mismo span documental, se deduplica la ancla por documento/revisión/rango para evitar impulsos repetidos sobre la misma evidencia. Test añadido; pendiente ejecución.

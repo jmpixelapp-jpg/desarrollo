@@ -77,11 +77,12 @@ Configuración: 4 épocas, 3.935 muestras por modelo, contexto 8, embedding 16, 
 
 | Modelo | Test perplexity | Test bits/byte | Test next-token accuracy |
 |---|---:|---:|---:|
-| MLP baseline (18452) | 169,13 | 5,237 | 3,80 % |
-| MLP primera tanda (18452) | 169,13 | 5,237 | 3,80 % |
-| Transformer (18456) | 238,03 | 5,586 | 3,23 % |
+| MLP baseline (run 18452) | 251,78 | 5,643 | 12,31 % |
+| MLP segunda tanda (run 18456) | 169,13 | 5,237 | 3,80 % |
+| Transformer baseline (run 18452) | 257,59 | 5,666 | 3,23 % |
+| Transformer segunda tanda (run 18456) | 238,03 | 5,586 | 3,23 % |
 
-Corrección: en esta tabla se compara la segunda tanda con el baseline 18452 anterior. El MLP baseline inicial fue perplexity 251,78 / bits por byte 5,643 / precisión 12,31%; el Transformer inicial fue 257,59 / 5,666 / 3,23%. La segunda tanda mejoró perplexity y bits por byte en ambos modelos, pero la precisión de siguiente token del MLP cayó; por eso no se declara una mejora global inequívoca.
+La segunda tanda mejoró perplexity y bits por byte en ambos modelos, pero la precisión de siguiente token del MLP cayó y la del Transformer quedó estable; por eso no se declara una mejora global inequívoca.
 
 El Transformer sigue mostrando su mayor dificultad en chino (7,068 bits/byte), japonés (6,615) y coreano (6,514). Estos resultados justifican aumentar muestras y épocas, manteniendo fijo el conjunto held-out.
 

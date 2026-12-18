@@ -166,3 +166,22 @@ Run 99 utilizó el umbral global 12,5. El entrenador registró 1.588 actualizaci
 Se cambia solo el valor predeterminado de `DATA30_TRANSFORMER_GRADIENT_CLIP_NORM` de 12,5 a 25,0. Se conservan muestras, particiones, semilla, tokenizer, contexto, arquitectura, épocas y conjunto de evaluación. Los valores de entorno explícitos siguen prevaleciendo. Las pruebas verifican el nuevo valor predeterminado y que el valor explícito siga siendo configurable.
 
 **Criterio de decisión:** comparar la nueva ejecución con run 99 usando la misma huella de test; comprobar validation/test BPC, pérdida por época, recuento de clipping, 30 idiomas y 97 variantes. Rechazar el candidato si aumenta la regresión de generalización, aunque mejore la pérdida train. Este experimento no demuestra comprensión narrativa ni añade corpus.
+
+
+## Resultado medido del experimento de clipping 25,0 — run 101
+
+La ejecución [run 101](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50370394669) terminó correctamente y publicó el artefacto `data30-neural-run-101`. Se comparó con run 99 usando la misma huella de test `e318cf666166c966d03054e72811ed149aae5057261e7e50b39bd95072b7be54`, 582 documentos y 4.216 ventanas.
+
+- Configuración: 8 épocas, 12.000 muestras por optimizador, 400 por cada idioma, contexto 16 y umbral de clipping 25,0.
+- MLP: validación 3,45636 BPC y test 3,42935 BPC; idéntico a run 99.
+- Transformer: validación 3,50818 BPC y test 3,48335 BPC, frente a 3,50370 y 3,47485 BPC en run 99. Test perplexity subió de 209,34 a 212,09; precisión de siguiente token bajó de 4,68% a 4,30%.
+- Transformer: mejoró en 9/30 idiomas y empeoró en 21/30; mejoró en 36/97 variantes y empeoró en 61/97.
+- Clipping: el umbral 25 recortó solo 3 pasos (uno en cada una de las tres últimas épocas), frente a 1.588 en run 99. La norma media por época subió de 5,61 a 8,61 y la máxima llegó a 26,49.
+
+**Decisión:** rechazar el umbral 25 como valor predeterminado. Aunque redujo los pasos recortados, empeoró la generalización del Transformer en el conjunto fijo. Se restaura 12,5 como baseline medido. El recuento de clipping no es un objetivo aislado y no justifica degradar BPC, validación o cobertura por idioma/variante. El MLP no cambió porque este parámetro solo afecta al Transformer.
+
+Esta ejecución sigue midiendo predicción del siguiente token; no acredita comprensión narrativa, razonamiento ni generación de calidad. El corpus de entrenamiento continúa siendo 1.940 documentos originales de proyecto más 4.096 documentos externos IndicCorp admitidos, con 800 ventanas externas consumidas por optimizador; Tatoeba no formó parte de esta ejecución.
+
+## Siguiente experimento controlado
+
+Con el umbral 12,5 restaurado, no se debe cambiar simultáneamente tokenizer, particiones, datos, contexto ni arquitectura. La siguiente hipótesis debe evaluarse como una modificación independiente del optimizador Transformer, con el mismo conjunto de test y el mismo presupuesto. Se aceptará solo si mejora BPC de validación y test sin degradación material de idiomas/variantes débiles; se conservará siempre el checkpoint de referencia. No se elevarán afirmaciones de comprensión a partir de métricas de siguiente token.

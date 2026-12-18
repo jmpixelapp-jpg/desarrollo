@@ -123,16 +123,18 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.ok(result.report.finalRetrievalTrainingLoss < result.report.initialRetrievalTrainingLoss,
     "La adaptación recurrente debe reducir la pérdida supervisada de recuperación.");
   assert.ok(result.report.encoderUpdate.meanGradientNorm>0);
-  assert.equal(result.report.baselineTest.queries,1);
   assert.equal(result.report.test.queries,1);
-  assert.ok(Number.isFinite(result.report.pairedTestDelta.negativeLogLikelihood));
+  assert.ok(Number.isFinite(result.report.test.negativeLogLikelihood));
   assert.ok(Number.isFinite(result.report.baselineNoAnswerThreshold));
   assert.ok(Number.isFinite(result.report.finalNoAnswerThreshold));
-  for(const metric of ["queryAccuracy","balancedAccuracy","answerableRecall","answerableTop1Accuracy","meanReciprocalRank","noAnswerRecall"]){
-    assert.equal(result.report.pairedTestDelta[metric],result.report.test[metric]-result.report.baselineTest[metric],
-      "El delta pareado debe coincidir con el mismo holdout y la misma métrica: "+metric);
-  }
-  assert.equal(result.report.test.queries,1);
+  assert.equal(result.report.testEvaluationProtocol.status,"selected-memory-model-only-single-pass");
+  assert.equal(result.report.testEvaluationProtocol.split,"test");
+  assert.equal(result.report.testEvaluationProtocol.candidateSelectionSplit,"calibration");
+  assert.equal(result.report.testEvaluationProtocol.baselineAndCandidateTestMetricsComputed,false);
+  assert.equal(result.report.testEvaluationProtocol.testUsedForSelection,false);
+  assert.equal("baselineTest" in result.report,false);
+  assert.equal("candidateTest" in result.report,false);
+  assert.equal("pairedTestDelta" in result.report,false);
 });
 
 test("learns and persists a separate train-only query-level answerability head",()=>{
@@ -301,7 +303,8 @@ test("weak-label retrieval jointly trains the encoder but never reports gold or 
   assert.equal(result.report.classificationHeads,"preserved-compatible");
   assert.equal(result.encoder.classificationHeadsCompatible,true);
   assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
-  assert.ok(Number.isFinite(result.report.pairedTestDelta.negativeLogLikelihood));
+  assert.equal(result.report.testEvaluationProtocol.status,"selected-memory-model-only-single-pass");
+  assert.equal("pairedTestDelta" in result.report,false);
 });
 test("weak-label retrieval requires all explicit opt-ins and traceable rules",()=>{
   const records=[

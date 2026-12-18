@@ -411,8 +411,16 @@ export function trainNarrativeNeuralJointMemory(
   const selectionEligible=finalQueryAnswerability!==undefined&&baselineQueryAnswerability!==undefined&&
     calibration.some((record:NarrativeNeuralJointMemoryRecord)=>record.fragments.some((fragment:NarrativeNeuralMemoryFragment)=>fragment.answer))&&
     calibration.some((record:NarrativeNeuralJointMemoryRecord)=>record.fragments.every((fragment:NarrativeNeuralMemoryFragment)=>!fragment.answer));
-  const candidateAcceptedByCalibration=!selectionEligible||
+  // Fail closed: a one-class calibration split cannot establish that the
+  // adapted retriever is safer or more accurate than the baseline. In that
+  // case retain the baseline instead of accepting an unverified candidate.
+  const candidateAcceptedByCalibration=selectionEligible&&
     candidateCalibrationMetrics.balancedAccuracy>=baselineCalibrationMetrics.balancedAccuracy+0.005;
+  const selectionDecisionReason=!selectionEligible
+    ?"baseline-retained-calibration-lacks-answerable-or-unanswerable-query-class"
+    :candidateAcceptedByCalibration
+      ?"candidate-improves-balanced-accuracy-by-required-margin"
+      :"baseline-retained-candidate-does-not-improve-balanced-accuracy-by-required-margin";
   const selectedEncoder=candidateAcceptedByCalibration?encoder:baseEncoder;
   const selectedQueryAnswerability=candidateAcceptedByCalibration?finalQueryAnswerability:baselineQueryAnswerability;
   const selectedThreshold=candidateAcceptedByCalibration?finalNoAnswerThreshold:baselineNoAnswerThreshold;
@@ -442,7 +450,7 @@ export function trainNarrativeNeuralJointMemory(
     selectedEncoderModelVersion:selectedEncoder.encoderModelVersion,
     classificationHeads:"invalidated-requires-retraining",
     selectedEncoderClassificationHeadsCompatible:selectedEncoder.classificationHeadsCompatible,
-    candidateAcceptedByCalibration,selectionEligible,selectionSplit:"calibration",testUsedForSelection:false,
+    candidateAcceptedByCalibration,selectionEligible,selectionDecisionReason,selectionSplit:"calibration",testUsedForSelection:false,
     selectedModelSource:candidateAcceptedByCalibration?"joint-retrieval-bptt":"baseline-sequence-memory-classifier",
     selectedPairScorer,runtimeArtifactCompatibility,
     trainingQueries:training.length,calibrationQueries:calibration.length,testQueries:test.length,

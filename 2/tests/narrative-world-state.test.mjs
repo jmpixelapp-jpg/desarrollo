@@ -10,3 +10,5 @@ test("builds ordered event timeline and causal links with provenance",()=>{const
 test("rejects unknown participants, stale evidence and missing causal events",()=>{assert.throws(()=>buildNarrativeWorldState(record,memory,[{...relation("r","devolvió"),subjectCharacterId:"ghost"}],[]),/personaje desconocido/u);assert.throws(()=>buildNarrativeWorldState(record,memory,[],[{...event("e",0,"devolvió"),revision:2}]),/documento\/revisión\/offsets/u);assert.throws(()=>buildNarrativeWorldState(record,memory,[],[event("e",0,"devolvió",["missing"])]),/inexistente/u);});
 test("rejects causal cycles",()=>{assert.throws(()=>buildNarrativeWorldState(record,memory,[],[event("e1",1,"encontró",["e2"]),event("e2",2,"devolvió",["e1"])]),/ciclo/u);});
 test("rejects memory from another story",()=>{assert.throws(()=>buildNarrativeWorldState({...record,storyId:"other"},memory,[],[]),/otra historia/u);});
+
+test("rejects a cause that is not earlier than its effect",()=>{assert.throws(()=>buildNarrativeWorldState(record,memory,[],[event("cause",3,"encontró"),event("effect",2,"devolvió",["cause"])]),/debe preceder al efecto/u);});

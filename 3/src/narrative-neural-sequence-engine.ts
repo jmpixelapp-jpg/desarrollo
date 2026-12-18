@@ -286,7 +286,15 @@ function validate(example: NarrativeNeuralExample, split: "train" | "calibration
 const localeSegmenters = new Map<string, Intl.Segmenter>();
 
 function tokenizeComplete(text: string, locale = "und"): string[] {
-  const normalized = text.normalize("NFKC").toLocaleLowerCase("und");
+  const normalizedBase = text.normalize("NFKC");
+  let normalized: string;
+  try {
+    // Locale-sensitive lowercasing must happen before segmentation and
+    // feature hashing. In Turkish/Azeri, I/İ/ı/i encode distinct letters.
+    normalized = normalizedBase.toLocaleLowerCase(locale);
+  } catch {
+    normalized = normalizedBase.toLocaleLowerCase("und");
+  }
   try {
     let segmenter = localeSegmenters.get(locale);
     if (!segmenter) {

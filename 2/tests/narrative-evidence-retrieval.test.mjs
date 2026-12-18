@@ -291,6 +291,10 @@ test("validates reviewed event graph snapshots before adapting deduplicated retr
   assert.ok(candidate);
   assert.equal(candidate.supportedAnchorCount, 1);
   assert.equal(candidate.matchedAnchors[0].excerpt, evidenceA);
+  assert.deepEqual(candidate.matchedAnchors[0].events.map(item => [item.eventId, item.eventKind, item.chronologyOrder]), [
+    ["event-key-hidden", "found", 1], ["event-key-used", "used", 2]
+  ]);
+  assert.equal(candidate.matchedAnchors[0].events[0].reviewerId, "reviewer-1");
 
   const stale = structuredClone(input);
   stale.projection.revision = 2;

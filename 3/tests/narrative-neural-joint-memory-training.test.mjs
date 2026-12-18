@@ -144,6 +144,21 @@ test("learns and persists a separate train-only query-level answerability head",
   assert.ok(Number.isFinite(prediction.answerabilityProbability));
   assert.ok(prediction.answerabilityProbability>=0&&prediction.answerabilityProbability<=1);
   assert.equal(prediction.answerable,prediction.answerabilityProbability>=artifact.noAnswerThreshold);
+  assert.equal(result.report.runtimeArtifactCompatibility,true);
+  assert.equal(result.report.selectedEncoderModelVersion,result.encoder.encoderModelVersion);
+  assert.equal(artifact.encoderModelVersion,result.encoder.encoderModelVersion);
+  if(artifact.pairScorer==="sequence-memory-classifier"){
+    assert.equal(result.encoder.classificationHeadsCompatible,true);
+    const state=result.encoder.advanceMemory("Mara guarda la llave de bronce en el cajón cerrado. [QUERY] ¿Dónde guarda Mara la llave?", "es","es-ES");
+    const expected=result.encoder.predictFromMemoryState("memory",state,0).alternatives
+      .find(item=>item.label==="signal-present")?.probability;
+    assert.ok(Number.isFinite(expected));
+    assert.ok(Math.abs(result.retrieval.score(state.hiddenState)-expected)<1e-10,
+      "El modo clasificador debe reproducir exactamente la posterior corregida por pesos de clase.");
+  }else{
+    assert.equal(artifact.pairScorer,"joint-retrieval-bptt");
+    assert.equal(result.encoder.classificationHeadsCompatible,false);
+  }
 });
 
 test("memory pair BPTT preserves query tokens when long evidence spans exceed the token budget",()=>{

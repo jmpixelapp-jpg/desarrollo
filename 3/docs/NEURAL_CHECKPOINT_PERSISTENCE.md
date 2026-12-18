@@ -4,7 +4,7 @@
 
 La implementación está integrada en el workflow `comprension30-neural-training.yml` y se valida en la suite completa del Área 3.
 
-El modelo secuencial de ocho cabezas se guarda como un paquete cifrado con AES-256-GCM. El paquete incluye el artefacto de clasificación, los artefactos de memoria/recuperación disponibles y metadatos de versión, huella del modelo, configuración, procedencia del conjunto, commit y puntuación de calibración. El índice conserva hasta cinco versiones para permitir fallback cuando una versión nueva está dañada.
+El modelo secuencial de ocho cabezas se guarda como un paquete cifrado con AES-256-GCM. El paquete incluye el artefacto de clasificación, los artefactos de memoria/recuperación disponibles y metadatos de versión, huella del modelo, configuración, procedencia del conjunto, commit y puntuación de calibración. El índice conserva hasta cinco versiones para permitir fallback cuando una versión nueva está dañada. Tras escribir atómicamente el índice actualizado, elimina archivos fuera de esas cinco versiones; si el índice previo está dañado, conserva los archivos existentes.
 
 La clave nunca se almacena en el repositorio ni en los artefactos. El repositorio es público: GitHub Actions publica únicamente el sobre cifrado, nunca los pesos en claro. El nombre, el hash, la huella y otros metadatos mínimos del sobre sí son visibles públicamente. Sin la clave de 256 bits, el contenido cifrado no se puede descifrar.
 

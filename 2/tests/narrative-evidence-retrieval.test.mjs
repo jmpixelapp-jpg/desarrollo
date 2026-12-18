@@ -251,12 +251,12 @@ test("does not count partial span retrieval as a completely supported narrative 
   partial.storyId = "retrieval-story-partial-evidence";
   const sentences = [
     "Mara encontró la llave al amanecer.",
-    "Mara encontró la llave de repuesto junto a la puerta.",
-    "Mara encontró la llave antigua dentro de una caja.",
-    "Mara encontró la llave pequeña detrás del libro.",
-    "Mara encontró la llave metálica cerca del río.",
-    "Mara encontró la llave oxidada bajo la escalera.",
-    "Mara encontró la llave brillante al lado del faro.",
+    "Mara encontró la llave de repuesto al amanecer junto a la puerta.",
+    "Mara encontró la llave antigua al amanecer dentro de una caja.",
+    "Mara encontró la llave pequeña al amanecer detrás del libro.",
+    "Mara encontró la llave metálica al amanecer cerca del río.",
+    "Mara encontró la llave oxidada al amanecer bajo la escalera.",
+    "Mara encontró la llave brillante al amanecer junto al faro.",
     "Leo encontró la señal al anochecer."
   ];
   const longText = sentences.join(" ");

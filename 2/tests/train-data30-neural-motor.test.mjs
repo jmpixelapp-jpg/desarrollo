@@ -7,9 +7,16 @@ import { join,resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { compareData30NeuralRuns } from "../scripts/compare-data30-neural-runs.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "../scripts/source-corpus-target-catalog.mjs";
-import { loadData30OriginalDocuments,rebalanceData30OriginalWritingSplits,runData30NeuralTraining,summarizeData30TrainingBalance,validateData30ExternalTrainingDocuments,validateData30TatoebaCc0TrainingDocuments,validateData30TatoebaDatasetVersion } from "../scripts/train-data30-neural-motor.mjs";
+import { loadData30OriginalDocuments,rebalanceData30OriginalWritingSplits,resolveData30TransformerGradientClipNorm,runData30NeuralTraining,summarizeData30TrainingBalance,validateData30ExternalTrainingDocuments,validateData30TatoebaCc0TrainingDocuments,validateData30TatoebaDatasetVersion } from "../scripts/train-data30-neural-motor.mjs";
 import { INDICCORP_V2_LANGUAGES,prepareIndicCorpV2LanguageRecords } from "../scripts/prepare-indiccorp-v2-training-corpus.mjs";
 const ROOT=resolve(fileURLToPath(new URL("../../",import.meta.url)));
+test("DATA-30 resolves a bounded numeric Transformer gradient clipping threshold",()=>{
+ assert.equal(resolveData30TransformerGradientClipNorm(undefined),12.5);
+ assert.equal(resolveData30TransformerGradientClipNorm("8.75"),8.75);
+ assert.throws(()=>resolveData30TransformerGradientClipNorm("0"),/greater than 0/u);
+ assert.throws(()=>resolveData30TransformerGradientClipNorm("101"),/at most 100/u);
+ assert.throws(()=>resolveData30TransformerGradientClipNorm("NaN"),/finite number/u);
+});
 test("DATA-30 validates Tatoeba acquisition dates as real ISO calendar dates",()=>{
  assert.equal(validateData30TatoebaDatasetVersion("2026-12-16"),"2026-12-16");
  assert.equal(validateData30TatoebaDatasetVersion("2024-02-29"),"2024-02-29");
@@ -145,6 +152,7 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.equal(r.tokenizationReuse.rawTextPersisted,false);
   assert.deepEqual(r.trainingConfiguration,{epochs:3,maxSamples:2400,perDocumentLimit:20,
    perLocaleSampleLimit:32,perLanguageSampleLimit:120,balanceSourceFamilies:false,embeddingSize:8,hiddenSize:16,contextLength:4,
+   transformerGradientClipNorm:12.5,
    configurationSource:"environment-overrides-with-bounded-validation; explicit trainingOptions take precedence"});
   for(const [name,balance] of Object.entries(r.trainingBalance)){
    assert.equal(balance.baseLanguageCount,30,name+" must expose all base languages");

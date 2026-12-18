@@ -137,3 +137,9 @@ La metadata de continuidad admite ahora `sequenceSpanId`, una identidad estable 
 ### Métrica de elegibilidad de continuidad — 2026-12-18
 
 El informe de entrenamiento calcula `continuityExamplesWithPrior` mediante la misma reconstrucción de spans que utiliza BPTT. Así se reconocen los spans con orden de inserción e identidad `sequenceSpanId`, y se evita que la métrica de elegibilidad diverja del contexto realmente entregado al codificador. Las anotaciones de varias tareas que comparten un span reciben el mismo historial previo. Esta métrica cuenta ejemplos supervisados con contexto anterior; no mide por sí sola aprendizaje ni comprensión.
+
+### Unicidad de posiciones de origen y alcance real de BPTT — 2026-12-18
+
+La reconstrucción de continuidad rechaza ahora que dos spans narrativos distintos declaren el mismo `sequenceOffset` dentro del mismo capítulo. Las anotaciones multitarea del mismo span siguen compartiendo una única identidad y posición; dos spans distintos requieren posiciones de origen distintas. Esto impide que el orden de inserción oculte colisiones de offsets y cambie silenciosamente qué texto se considera anterior.
+
+Alcance del entrenamiento: el motor reconstruye el prefijo narrativo disponible para cada ejemplo supervisado, lo tokeniza y ejecuta BPTT sobre esa secuencia acotada. El estado recurrente se inicializa de nuevo para cada ejemplo; no se mantiene un estado oculto continuo entre actualizaciones de párrafos consecutivos. Por tanto, esto es aprendizaje recurrente condicionado por prefijos repetidos, no entrenamiento stateful de una novela completa ni memoria ilimitada. El límite de tokens puede omitir evidencia previa y debe quedar reflejado en cobertura de contexto.

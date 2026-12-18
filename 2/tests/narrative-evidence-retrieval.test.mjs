@@ -250,7 +250,7 @@ test("does not count partial span retrieval as a completely supported narrative 
   const partial = structuredClone(base);
   partial.storyId = "retrieval-story-partial-evidence";
   const sentences = [
-    "Mara encontró la llave al amanecer.",
+    "Mara encontró la llave al amanecer, mientras Leo esperaba junto al muelle.",
     "Mara encontró la llave de repuesto al amanecer junto a la puerta.",
     "Mara encontró la llave antigua al amanecer dentro de una caja.",
     "Mara encontró la llave pequeña al amanecer detrás del libro.",

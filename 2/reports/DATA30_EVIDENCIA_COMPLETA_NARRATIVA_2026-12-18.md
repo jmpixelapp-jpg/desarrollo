@@ -98,3 +98,8 @@ El informe de cobertura neural ahora publica `trainAcquisitionPriority` y `heldO
 Los faltantes de ejemplos y de obras independientes se suman por celdas tarea/etiqueta; son slots de soporte, no recuentos de documentos únicos. No se transfieren ejemplos entre splits. Se añadió una regresión que cambia el ranking train sin cambiar el ranking held-out.
 
 **Alcance:** mejora de priorización y trazabilidad agregada. No se incorporan documentos nuevos ni se declaran métricas de aprendizaje.
+
+
+## Corrección de regresiones de CI — 2026-12-18
+
+La ejecución de CI del HEAD `fa02cc866f65a8aca274dbefa4860b30c5a74bae` completó compilación independiente de `2/`, auditoría de unión de corpus externo, auditoría de intake y calidad, compilación de `3/`, suite de `3/` e integración real `2→3`; sin embargo, la suite de `2/` terminó con 2 fallos entre 3.078 pruebas. La primera regresión esperaba una frase de limitación anterior; el informe ahora expresa de forma explícita que el balance observado no implica cobertura de 30 idiomas ni 97 variantes. La segunda esperaba seis ejemplos españoles en el fixture regional, aunque el fixture contiene tres ejemplos `es-ES` y seis `es-MX` (nueve en total). Se corrigieron las expectativas y la documentación, sin cambiar la ponderación, el dataset, ni las particiones. La repetición de CI debe confirmar esta corrección; no se anticipa su resultado.

@@ -157,7 +157,7 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
         // not sufficient evidence that a prior paragraph answers a query.
         // Ambiguous one-anchor pairs become abstention negatives with the
         // prior span retained as a hard candidate.
-        if(overlapCount===1){ambiguousQueries+=1;ambiguousQueriesIncludedAsUnanswerable+=1;}
+        if(overlapCount===1)ambiguousQueries+=1;
         answerable=overlapCount>=2;
         const distractor=pool.find(candidate=>{
           if(candidate.workId===p.workId)return false;
@@ -165,6 +165,7 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
           return [...queryTokens].filter(token=>candidateTokens.has(token)).length<2;
         });
         if(!distractor)continue;
+        if(overlapCount===1)ambiguousQueriesIncludedAsUnanswerable+=1;
         const additionalDistractors=pool.filter(candidate=>{
           if(candidate.workId===p.workId)return false;
           const candidateTokens=new Set(tokens(candidate.item.example.text,candidate.item.example.variant));

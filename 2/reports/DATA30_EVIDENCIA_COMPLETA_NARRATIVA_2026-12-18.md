@@ -80,3 +80,12 @@ Se corrigió además una aserción obsoleta que todavía esperaba el identificad
 
 
 La prueba de aislamiento añade `es-AR` únicamente al split `test`, manteniendo el catálogo esperado de seis tags. El reporte de `train` conserva cuatro tags observados y marca `es-AR` y `fr-FR` como faltantes (cero ejemplos), aunque `es-AR` exista en el conjunto retenido. Así se comprueba que la cobertura del entrenamiento no se infla con variantes vistas solo fuera de `train`.
+
+
+## Incremento — cobertura explícita de train, calibration y test
+
+Se amplió el resumen de cobertura de cada partición para informar el denominador objetivo, idiomas observados, proporción de cobertura, variantes objetivo, variantes observadas, proporción y faltantes, además de recuentos por idioma, tag y tarea. Los recuentos se construyen en una sola pasada por los ejemplos de la partición, evitando recorrer todas las filas una vez por cada idioma, variante y tarea. La salida breve de CLI muestra ahora también la cobertura train y sus listas de faltantes; el detalle completo permanece en el reporte JSON privado.
+
+Las pruebas verifican que una variante que aparece solo en test se cuenta en test, sigue con cero ejemplos en train y continúa apareciendo como faltante del entrenamiento. La cobertura de calibration y test es descriptiva y no participa en el balance ni en los gradientes.
+
+**Interpretación:** esta tanda mejora la observabilidad y el coste del cálculo. No incorpora corpus, no cambia la cantidad de ejemplos entrenados y no demuestra comprensión narrativa ni competencia en 30 idiomas/97 variantes.

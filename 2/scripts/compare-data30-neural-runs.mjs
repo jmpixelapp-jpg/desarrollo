@@ -46,6 +46,7 @@ const NATIVE_PROFILE_MODEL_RANGES = Object.freeze({
   maxSamples: [100, 250000],
   perDocumentLimit: [1, 100000],
   perLocaleSampleLimit: [1, 100000],
+  perExternalLocaleSampleLimit: [1, 1000],
   perLanguageSampleLimit: [1, 100000]
 });
 const NATIVE_PROFILE_TOKENIZER_RANGES = Object.freeze({
@@ -63,7 +64,7 @@ function validateTrainingProfile(profile,label) {
       !/^[a-z0-9][a-z0-9._-]{0,47}$/iu.test(profile.experimentId) ||
       !obj(profile.model) || !obj(profile.tokenizer) ||
       !obj(profile.dataSelection) || !obj(profile.optimizer) ||
-      Object.keys(profile).length !== 8) {
+      Object.keys(profile).length !== 9) {
     fail(label + " has an invalid native training-profile identity or missing tokenizer/data-selection/optimizer settings.");
   }
   const model = {};
@@ -111,8 +112,10 @@ function validateTrainingProfile(profile,label) {
       Object.keys(profile.optimizer).length !== 3 ||
       !Number.isFinite(profile.mlpLearningRate) || profile.mlpLearningRate < 0.000001 ||
       profile.mlpLearningRate > 0.1 || !Number.isFinite(profile.transformerLearningRate) ||
-      profile.transformerLearningRate < 0.000001 || profile.transformerLearningRate > 0.1) {
-    fail(label + " has incomplete native optimizer settings.");
+      profile.transformerLearningRate < 0.000001 || profile.transformerLearningRate > 0.1 ||
+       !Number.isFinite(profile.transformerGradientClipNorm) ||
+       profile.transformerGradientClipNorm < 0.000001 || profile.transformerGradientClipNorm > 100) {
+    fail(label + " has incomplete native optimizer settings or Transformer gradient clipping.");
   }
   // Match data30-native-training-config.mjs and the paired-report producer:
   // preserve the validated nested setting order while fixing the top-level order.
@@ -125,7 +128,8 @@ function validateTrainingProfile(profile,label) {
     dataSelection: { ...profile.dataSelection },
     optimizer: { ...profile.optimizer },
     mlpLearningRate: profile.mlpLearningRate,
-    transformerLearningRate: profile.transformerLearningRate
+    transformerLearningRate: profile.transformerLearningRate,
+    transformerGradientClipNorm: profile.transformerGradientClipNorm
   };
   // The training-config producer hashes the exact emitted profile object.
   // Validate its schema above, then verify the original payload minus the digest;
@@ -144,12 +148,19 @@ function validateReport(envelope,label) {
   const report = obj(envelope?.data30NativeSubwordPairedRun)
     ? envelope.data30NativeSubwordPairedRun : envelope;
   const ownedOnly = "experimental-trained-owned-original-corpus-only";
+  const ownedWithSupplements = "experimental-trained-owned-original-corpus-plus-project-original-supplements";
   const externalTrainOnly = "experimental-trained-owned-original-corpus-plus-approved-external-train-only";
-  if (!obj(report) || report.schemaVersion !== "1.0.0" ||
-      ![ownedOnly,externalTrainOnly].includes(report.status)) {
+  const externalWithSupplements =
+    "experimental-trained-owned-original-corpus-plus-project-original-supplements-and-approved-external-train-only";
+  const supportedStatuses = new Set([ownedOnly, ownedWithSupplements, externalTrainOnly, externalWithSupplements]);
+  const externalTrainOnlyStatuses = new Set([externalTrainOnly, externalWithSupplements]);
+  if (!obj(report) || report.schemaVersion !== "1.0.0" || !supportedStatuses.has(report.status)) {
     fail(label + " is not a supported DATA-30 neural report.");
   }
-  if (report.status === externalTrainOnly) {
+  // Project-original supplements remain owned train-only additions; they do not
+  // change the external-source receipt contract. Validate external provenance
+  // for both report variants that include approved third-party training feeds.
+  if (externalTrainOnlyStatuses.has(report.status)) {
     const policy = report.trainingPolicy;
     const external = report.externalTrainingData;
     if (!obj(policy) || !Array.isArray(policy.externalSourcesUsed) ||

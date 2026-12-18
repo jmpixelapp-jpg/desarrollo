@@ -23,20 +23,32 @@ export function measureGlobalGradientClip(gradientArrays, maximumNorm = 1) {
     "Se requieren tensores de gradiente para clipping global.");
   assert(Number.isFinite(maximumNorm) && maximumNorm > 0,
     "El umbral de clipping global debe ser positivo y finito.");
-  let normSquared = 0;
+  // Scaled sum-of-squares (LASSQ) avoids overflowing intermediate squares.
+  let scale = 0;
+  let sumSquares = 1;
   for (const values of gradientArrays) {
     assert(ArrayBuffer.isView(values) && !(values instanceof DataView),
       "Cada gradiente global debe ser un arreglo numérico tipado.");
     for (const value of values) {
-      assert(Number.isFinite(value), "El gradiente global del Transformer no es finito.");
-      normSquared += value * value;
+      assert(Number.isFinite(value), "El gradiente global contiene valores no finitos.");
+      const magnitude = Math.abs(value);
+      if (magnitude === 0) continue;
+      if (scale < magnitude) {
+        const ratio = scale / magnitude;
+        sumSquares = 1 + sumSquares * ratio * ratio;
+        scale = magnitude;
+      } else {
+        const ratio = magnitude / scale;
+        sumSquares += ratio * ratio;
+      }
     }
   }
-  const gradientNorm = Math.sqrt(normSquared);
-  assert(Number.isFinite(gradientNorm), "La norma global del gradiente del Transformer no es finita.");
+  const gradientNorm = scale === 0 ? 0 : scale * Math.sqrt(sumSquares);
+  assert(Number.isFinite(gradientNorm),
+    "La norma L2 global del gradiente excede el rango numérico finito.");
   return {
     gradientNorm,
-    clipScale: Math.min(1, maximumNorm / Math.max(gradientNorm, 1e-12)),
+    clipScale: gradientNorm === 0 ? 1 : Math.min(1, maximumNorm / gradientNorm),
     clipped: gradientNorm > maximumNorm
   };
 }
@@ -190,6 +202,7 @@ export function summarizeNeuralSubwordEncodingCoverage(tokenizer, documents, sup
   const overall = createTotals();
   const languages = new Map();
   const variants = new Map();
+  const languageVariants = new Map();
   const encoder = new TextEncoder();
   const add = (totals, document, encodedDocument) => {
     const fallbackTokens = encodedDocument.tokenIds.reduce((count, id) =>
@@ -210,8 +223,11 @@ export function summarizeNeuralSubwordEncodingCoverage(tokenizer, documents, sup
     add(overall, document, encodedDocument);
     if (!languages.has(document.language)) languages.set(document.language, createTotals());
     if (!variants.has(document.variant)) variants.set(document.variant, createTotals());
+    const languageVariant = document.language + "/" + document.variant;
+    if (!languageVariants.has(languageVariant)) languageVariants.set(languageVariant, createTotals());
     add(languages.get(document.language), document, encodedDocument);
     add(variants.get(document.variant), document, encodedDocument);
+    add(languageVariants.get(languageVariant), document, encodedDocument);
   }
   const finish = totals => ({
     ...totals,
@@ -223,19 +239,63 @@ export function summarizeNeuralSubwordEncodingCoverage(tokenizer, documents, sup
   return {
     overall: finish(overall),
     byLanguage: sorted(languages),
-    byVariant: sorted(variants)
+    byVariant: sorted(variants),
+    byLanguageVariant: sorted(languageVariants)
   };
 }
-function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLocaleLimit, perLanguageLimit, balanceSourceFamilies = false) {
+function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLocaleLimit, perLanguageLimit,
+  balanceSourceFamilies = false, perExternalLocaleLimit = perLocaleLimit,
+  samplingUnit = "token-position-v1") {
+  assert(samplingUnit === "token-position-v1" || samplingUnit === "utf8-byte-window-v1",
+    "Política de muestreo de evaluación desconocida.");
   const byLocale = new Map();
+  let documentOrdinal = 0;
   for (const document of encoded) {
-    if (!document.tokenIds.length) continue;
+    if (!document.tokenIds.length) { documentOrdinal += 1; continue; }
     const locale = document.language + "/" + document.variant;
+    // Stable fallback identity prevents same-locale documents from collapsing
+    // into one fingerprint when upstream sources omit document IDs.
+    const documentIdentity = document.documentId ?? document.sourceRecordId ?? locale + "#" + documentOrdinal;
+    documentOrdinal += 1;
     if (!byLocale.has(locale)) byLocale.set(locale, new Map());
     const sources = byLocale.get(locale);
     const source = document.sourceId ?? "unspecified";
     if (!sources.has(source)) sources.set(source, []);
     const bucket = sources.get(source);
+    if (samplingUnit === "utf8-byte-window-v1") {
+      const totalBytes = document.tokenByteLengths.reduce((sum, length) => sum + length, 0);
+      const count = Math.min(perDocumentLimit, totalBytes);
+      let tokenIndex = 0, tokenStart = 0;
+      for (let i = 0; i < count; i += 1) {
+        const byteStart = Math.floor(i * totalBytes / count);
+        const byteEnd = Math.floor((i + 1) * totalBytes / count);
+        while (tokenIndex < document.tokenIds.length - 1 &&
+          byteStart >= tokenStart + document.tokenByteLengths[tokenIndex]) {
+          tokenStart += document.tokenByteLengths[tokenIndex];
+          tokenIndex += 1;
+        }
+        const context = Array.from({ length: contextLength }, (_, offset) => {
+          const index = tokenIndex - contextLength + offset;
+          return index < 0 ? BOS : document.tokenIds[index];
+        });
+        const targetTokenBytes = document.tokenByteLengths[tokenIndex];
+        const windowBytes = byteEnd - byteStart;
+        assert(Number.isSafeInteger(targetTokenBytes) && targetTokenBytes > 0 &&
+          Number.isSafeInteger(windowBytes) && windowBytes > 0,
+        "La ventana UTF-8 debe apuntar a un token objetivo con bytes positivos.");
+        // Extrapolate the sampled token NLL across the fixed byte window. The
+        // same window coordinates remain comparable across tokenizer versions.
+        const lossWeight = windowBytes / targetTokenBytes;
+        assert(Number.isFinite(lossWeight) && lossWeight > 0, "Peso de pérdida UTF-8 inválido.");
+        bucket.push({
+          context, target: document.tokenIds[tokenIndex], locale, source,
+          targetUtf8Bytes: windowBytes, lossWeight, samplingUnit,
+          documentId: documentIdentity,
+          byteWindowStart: byteStart, byteWindowEnd: byteEnd
+        });
+      }
+      continue;
+    }
     const count = Math.min(perDocumentLimit, document.tokenIds.length + 1);
     for (let i = 0; i < count; i += 1) {
       const position = (count === 1 ? document.tokenIds.length : Math.round(i * document.tokenIds.length / (count - 1)));
@@ -245,7 +305,7 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
       });
       const target = position === document.tokenIds.length ? EOS : document.tokenIds[position];
       const targetUtf8Bytes = position === document.tokenIds.length ? 0 : document.tokenByteLengths[position];
-      bucket.push({ context, target, locale, source, targetUtf8Bytes });
+      bucket.push({ context, target, locale, source, targetUtf8Bytes, samplingUnit });
     }
   }
 
@@ -253,9 +313,15 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
   // Dividing by all 97 locale tags penalizes languages with fewer variants.
   const localeCountByLanguage = new Map();
   const sourceFamilyBucketCountByLanguage = new Map();
+  const licensedExternalLocaleCountByLanguage = new Map();
   for (const [locale, sources] of byLocale) {
     const language = locale.split("/", 1)[0];
     localeCountByLanguage.set(language, (localeCountByLanguage.get(language) ?? 0) + 1);
+    if (balanceSourceFamilies && [...sources.keys()].some(source =>
+      getNeuralCharacterSourceFamily(source) === "licensed-external")) {
+      licensedExternalLocaleCountByLanguage.set(language,
+        (licensedExternalLocaleCountByLanguage.get(language) ?? 0) + 1);
+    }
     // Source-family admission is required only when family balancing is
     // enabled. Ordinary source round-robin must remain usable for unclassified
     // fixtures and intake candidates without promoting them to a family.
@@ -269,9 +335,8 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
   const desiredLanguageQuota = Math.min(perLanguageLimit, globalLanguageBudget);
   const localeSampleQuotasByLanguage = Object.fromEntries([...localeCountByLanguage].sort((a, b) =>
     a[0].localeCompare(b[0])).map(([language, count]) => [
-      language, Math.min(perLocaleLimit, balanceSourceFamilies
-        ? desiredLanguageQuota
-        : Math.max(1, Math.ceil(desiredLanguageQuota / count)))
+      language, Math.min(balanceSourceFamilies ? Math.max(perLocaleLimit, perExternalLocaleLimit) : perLocaleLimit,
+        balanceSourceFamilies ? desiredLanguageQuota : Math.max(1, Math.ceil(desiredLanguageQuota / count)))
     ]));
 
   // Interleave sources within each exact locale. When enabled, balance
@@ -353,10 +418,12 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
         }
         for (const [family, samples] of familiesAtLocale) {
           if (!localeBucketsByFamily.has(family)) localeBucketsByFamily.set(family, new Map());
-          // Per-locale ceilings apply per source family in balanced mode;
-          // the base-language quota is still the hard total optimizer budget.
-          localeBucketsByFamily.get(family).set(locale, samples.slice(0,
-            localeSampleQuotasByLanguage[language]));
+          // Licensed external corpora have their own explicit locale ceiling.
+          // Project-original and unclassified sources retain the normal cap.
+          // The base-language quota remains the hard total optimizer budget.
+          const familyLocaleLimit = family === "licensed-external"
+            ? perExternalLocaleLimit : perLocaleLimit;
+          localeBucketsByFamily.get(family).set(locale, samples.slice(0, familyLocaleLimit));
         }
       }
       const familySamples = new Map();
@@ -446,10 +513,13 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
     localeCountByLanguage: Object.fromEntries([...localeCountByLanguage].sort((a,b)=>a[0].localeCompare(b[0]))),
     sourceFamilyBucketCountByLanguage: Object.fromEntries([...sourceFamilyBucketCountByLanguage]
       .sort((a,b)=>a[0].localeCompare(b[0]))),
+    licensedExternalLocaleCountByLanguage: Object.fromEntries([...licensedExternalLocaleCountByLanguage]
+      .sort((a,b)=>a[0].localeCompare(b[0]))),
     commonLanguageQuota,
     globalLanguageBudget,
     perLocaleSampleQuotasByLanguage: localeSampleQuotasByLanguage,
     configuredPerLocaleSampleLimit: perLocaleLimit,
+    configuredPerExternalLocaleSampleLimit: perExternalLocaleLimit,
     configuredPerLanguageLimit: perLanguageLimit,
     configuredPerDocumentLimit: perDocumentLimit,
     balanceSourceFamilies
@@ -479,57 +549,96 @@ function forward(model, context) {
   }
   return { features, hidden, probabilities: softmax(logits) };
 }
-function trainStep(model, sample, learningRate) {
+function createMlpGradientBuffers(model) {
+  return {
+    outputWeights: new Float64Array(model.outputWeights.length),
+    outputBias: new Float64Array(model.outputBias.length),
+    inputWeights: new Float64Array(model.inputWeights.length),
+    inputBias: new Float64Array(model.inputBias.length),
+    embeddings: new Float64Array(model.embeddings.length),
+    hidden: new Float64Array(model.hiddenSize),
+    features: new Float64Array(model.contextLength * model.embeddingSize)
+  };
+}
+function trainStep(model, sample, learningRate, gradientClipNorm, gradients) {
   const { context, target } = sample;
   const pass = forward(model, context);
   const errors = pass.probabilities;
   const loss = -Math.log(Math.max(1e-12, errors[target]));
   errors[target] -= 1;
-  const hiddenGradient = new Float64Array(model.hiddenSize);
+  const { outputWeights, outputBias, inputWeights, inputBias, embeddings, hidden, features } = gradients;
+  outputWeights.fill(0);
+  outputBias.set(errors);
+  inputWeights.fill(0);
+  inputBias.fill(0);
+  embeddings.fill(0);
+  hidden.fill(0);
+  features.fill(0);
+
+  // Backpropagate against the same pre-update parameter snapshot. The former
+  // in-loop SGD update mixed old and new output weights while calculating the
+  // hidden gradient, and clipped each hidden unit independently rather than
+  // controlling the norm of the complete MLP update.
   for (let token = 0; token < model.vocabularySize; token += 1) {
     const gradient = errors[token];
     const offset = token * model.hiddenSize;
     for (let h = 0; h < model.hiddenSize; h += 1) {
-      hiddenGradient[h] += model.outputWeights[offset + h] * gradient;
-      model.outputWeights[offset + h] -= learningRate * gradient * pass.hidden[h];
+      hidden[h] += model.outputWeights[offset + h] * gradient;
+      outputWeights[offset + h] = gradient * pass.hidden[h];
     }
-    model.outputBias[token] -= learningRate * gradient;
   }
-  const featureGradient = new Float64Array(pass.features.length);
   for (let h = 0; h < model.hiddenSize; h += 1) {
-    const gradient = Math.max(-5, Math.min(5, hiddenGradient[h] * (1 - pass.hidden[h] ** 2)));
+    const gradient = hidden[h] * (1 - pass.hidden[h] ** 2);
+    inputBias[h] = gradient;
     const offset = h * pass.features.length;
     for (let j = 0; j < pass.features.length; j += 1) {
-      featureGradient[j] += model.inputWeights[offset + j] * gradient;
-      model.inputWeights[offset + j] -= learningRate * gradient * pass.features[j];
+      features[j] += model.inputWeights[offset + j] * gradient;
+      inputWeights[offset + j] = gradient * pass.features[j];
     }
-    model.inputBias[h] -= learningRate * gradient;
   }
   for (let p = 0; p < context.length; p += 1) {
-    const offset = context[p] * model.embeddingSize;
+    const tokenOffset = context[p] * model.embeddingSize;
     for (let d = 0; d < model.embeddingSize; d += 1) {
-      model.embeddings[offset + d] -= learningRate * featureGradient[p * model.embeddingSize + d];
+      embeddings[tokenOffset + d] += features[p * model.embeddingSize + d];
     }
   }
-  return loss;
+
+  const clipping = measureGlobalGradientClip(
+    [outputWeights, outputBias, inputWeights, inputBias, embeddings], gradientClipNorm
+  );
+  const scale = clipping.clipScale;
+  const apply = (parameters, values) => {
+    for (let i = 0; i < parameters.length; i += 1) {
+      parameters[i] -= learningRate * values[i] * scale;
+    }
+  };
+  apply(model.outputWeights, outputWeights);
+  apply(model.outputBias, outputBias);
+  apply(model.inputWeights, inputWeights);
+  apply(model.inputBias, inputBias);
+  apply(model.embeddings, embeddings);
+  return { loss, gradientNorm: clipping.gradientNorm, clipped: clipping.clipped };
 }
 function score(model, samples) {
-  let loss = 0, correct = 0, unknownTargets = 0, targetUtf8Bytes = 0;
+  let loss = 0, effectiveSamples = 0, correctWeight = 0, unknownTargets = 0, targetUtf8Bytes = 0;
   for (const sample of samples) {
     const probabilities = forward(model, sample.context).probabilities;
     let best = 0;
     for (let i = 1; i < probabilities.length; i += 1) if (probabilities[i] > probabilities[best]) best = i;
-    if (best === sample.target) correct += 1;
+    const weight = sample.lossWeight ?? 1;
+    if (best === sample.target) correctWeight += weight;
     if (sample.target === 1) unknownTargets += 1;
-    loss -= Math.log(Math.max(1e-12, probabilities[sample.target]));
+    loss -= Math.log(Math.max(1e-12, probabilities[sample.target])) * weight;
+    effectiveSamples += weight;
     targetUtf8Bytes += sample.targetUtf8Bytes ?? 0;
   }
-  const crossEntropy = samples.length ? loss / samples.length : 0;
+  const crossEntropy = effectiveSamples > 0 ? loss / effectiveSamples : 0;
   return {
-    samples: samples.length, crossEntropy, perplexity: Math.exp(Math.min(20, crossEntropy)),
-    nextTokenAccuracy: samples.length ? correct / samples.length : 0, unknownTargets,
+    samples: samples.length, effectiveSamples, crossEntropy, perplexity: Math.exp(Math.min(20, crossEntropy)),
+    nextTokenAccuracy: effectiveSamples > 0 ? correctWeight / effectiveSamples : 0, unknownTargets,
     targetUtf8Bytes,
-    bitsPerByte: targetUtf8Bytes > 0 ? loss / Math.LN2 / targetUtf8Bytes : null
+    bitsPerByte: targetUtf8Bytes > 0 ? loss / Math.LN2 / targetUtf8Bytes : null,
+    ...summarizeSamplePositionIdentity(samples)
   };
 }
 function createSubwordTrainingFingerprint(modelType, tokenizer, documents, config, checkpointId) {
@@ -618,7 +727,24 @@ function samplesForDocuments(tokenizer, model, documents, options = {}) {
   const encoded = resolveEncodedDocuments(tokenizer, documents, options.encodedDocuments);
   const maxSamples = options.maxSamples ?? 5000;
   return makeSamples(encoded, model.contextLength, options.perDocumentLimit ?? 12,
-    maxSamples, options.perLocaleSampleLimit ?? 64, options.perLanguageSampleLimit ?? maxSamples).samples;
+    maxSamples, options.perLocaleSampleLimit ?? 64, options.perLanguageSampleLimit ?? maxSamples,
+    false, options.perExternalLocaleSampleLimit ?? options.perLocaleSampleLimit ?? 64,
+    options.samplingUnit ?? "token-position-v1").samples;
+}
+function summarizeSamplePositionIdentity(samples) {
+  const byteWindows = samples.filter(sample => sample.samplingUnit === "utf8-byte-window-v1");
+  if (byteWindows.length === 0) return {
+    samplingUnit: "token-position-v1", byteWindowCount: 0, byteWindowPositionFingerprint: null
+  };
+  const identity = byteWindows.map(sample => [
+    sample.documentId, sample.locale, sample.byteWindowStart, sample.byteWindowEnd
+  ]);
+  const fingerprint = createHash("sha256").update(JSON.stringify(identity), "utf8").digest("hex");
+  return {
+    samplingUnit: "utf8-byte-window-v1",
+    byteWindowCount: byteWindows.length,
+    byteWindowPositionFingerprint: fingerprint
+  };
 }
 export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, options = {}) {
   assert(tokenizer?.format === "data30-multilingual-character-bpe-byte-fallback", "Tokenizador BPE DATA-30 inválido.");
@@ -632,9 +758,11 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
     contextLength: options.contextLength ?? 4,
     epochs: options.epochs ?? 1,
     learningRate: options.learningRate ?? 0.025,
+    gradientClipNorm: options.gradientClipNorm ?? 5,
     maxSamples: options.maxSamples ?? 5000,
     perDocumentLimit: options.perDocumentLimit ?? 12,
     perLocaleSampleLimit: options.perLocaleSampleLimit ?? 64,
+    perExternalLocaleSampleLimit: options.perExternalLocaleSampleLimit ?? options.perLocaleSampleLimit ?? 64,
     perLanguageSampleLimit: options.perLanguageSampleLimit ?? options.maxSamples ?? 5000,
     seed: options.seed ?? 30121026,
     balanceSourceFamilies: options.balanceSourceFamilies === true,
@@ -645,13 +773,18 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
   assert(Number.isSafeInteger(config.contextLength) && config.contextLength >= 2 && config.contextLength <= 64, "contextLength debe estar entre 2 y 64 tokens.");
   assert(Number.isSafeInteger(config.epochs) && config.epochs >= 1 && config.epochs <= 100, "epochs inválidos.");
   assert(Number.isFinite(config.learningRate) && config.learningRate > 0 && config.learningRate <= 0.1, "learningRate inválido.");
+  assert(Number.isFinite(config.gradientClipNorm) && config.gradientClipNorm > 0 &&
+    config.gradientClipNorm <= 100, "gradientClipNorm debe estar entre 0 y 100.");
   assert(Number.isSafeInteger(config.perLanguageSampleLimit) && config.perLanguageSampleLimit >= 1 &&
     config.perLanguageSampleLimit <= 100000, "perLanguageSampleLimit inválido.");
+  assert(Number.isSafeInteger(config.perExternalLocaleSampleLimit) &&
+    config.perExternalLocaleSampleLimit >= 1 && config.perExternalLocaleSampleLimit <= 1000,
+  "perExternalLocaleSampleLimit inválido.");
   const checkpointOptions = assertCheckpointOptions(options, "data30-neural-subword-language-model");
   const encodedDocuments = resolveEncodedDocuments(tokenizer, trainingDocuments, options.encodedDocuments);
   const sampleSelection = makeSamples(encodedDocuments, config.contextLength,
     config.perDocumentLimit, config.maxSamples, config.perLocaleSampleLimit, config.perLanguageSampleLimit,
-    config.balanceSourceFamilies);
+    config.balanceSourceFamilies, config.perExternalLocaleSampleLimit);
   const samples = sampleSelection.samples;
   assert(samples.length >= 100, "Muestras insuficientes para el modelo subléxico.");
   const trainingFingerprint = createSubwordTrainingFingerprint(
@@ -694,11 +827,16 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
       globalLanguageSampleBudget: sampleSelection.globalLanguageBudget,
       perLocaleSampleQuotasByLanguage: sampleSelection.perLocaleSampleQuotasByLanguage,
       configuredPerLocaleSampleLimit: sampleSelection.configuredPerLocaleSampleLimit,
+      configuredPerExternalLocaleSampleLimit: sampleSelection.configuredPerExternalLocaleSampleLimit,
+      licensedExternalLocaleCountByLanguage: sampleSelection.licensedExternalLocaleCountByLanguage,
       configuredPerLanguageSampleLimit: sampleSelection.configuredPerLanguageLimit,
       configuredPerDocumentSampleLimit: sampleSelection.configuredPerDocumentLimit,
       sourceFamilyBalancingEnabled: sampleSelection.balanceSourceFamilies,
       epochs: config.epochs,
-      lossByEpoch: []
+      gradientClipNorm: config.gradientClipNorm,
+      lossByEpoch: [],
+      gradientNormByEpoch: [],
+      clippedStepsByEpoch: []
     }
   });
   let model = createInitialModel(), startEpoch = 0;
@@ -716,20 +854,36 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
         outputWeights: tokenizer.vocabulary.length * config.hiddenSize,
         outputBias: tokenizer.vocabulary.length
       }, "mlp"),
-      training: { ...saved.training, epochs: config.epochs, lossByEpoch: [...saved.training.lossByEpoch] }
+      training: {
+        ...saved.training, epochs: config.epochs,
+        lossByEpoch: [...saved.training.lossByEpoch],
+        gradientNormByEpoch: [...(saved.training.gradientNormByEpoch ?? [])],
+        clippedStepsByEpoch: [...(saved.training.clippedStepsByEpoch ?? [])]
+      }
     };
     random.setState(checkpointOptions.resumeCheckpoint.randomState);
     startEpoch = checkpointOptions.resumeCheckpoint.nextEpoch;
   }
+  const gradientBuffers = createMlpGradientBuffers(model);
   for (let epoch = startEpoch; epoch < config.epochs; epoch += 1) {
     const order = samples.map((_, index) => index);
     for (let i = order.length - 1; i > 0; i -= 1) {
       const j = Math.floor(random() * (i + 1));
       [order[i], order[j]] = [order[j], order[i]];
     }
-    let loss = 0;
-    for (const index of order) loss += trainStep(model, samples[index], config.learningRate);
+    let loss = 0, gradientNormSum = 0, maximumGradientNorm = 0, clippedSteps = 0;
+    for (const index of order) {
+      const step = trainStep(model, samples[index], config.learningRate, config.gradientClipNorm, gradientBuffers);
+      loss += step.loss;
+      gradientNormSum += step.gradientNorm;
+      maximumGradientNorm = Math.max(maximumGradientNorm, step.gradientNorm);
+      if (step.clipped) clippedSteps += 1;
+    }
     model.training.lossByEpoch.push(loss / samples.length);
+    model.training.gradientNormByEpoch.push({
+      mean: gradientNormSum / samples.length, maximum: maximumGradientNorm
+    });
+    model.training.clippedStepsByEpoch.push(clippedSteps);
     if (checkpointOptions.onEpochCheckpoint) {
       checkpointOptions.onEpochCheckpoint({
         schemaVersion: "data30-neural-subword-epoch-checkpoint/1.0.0",
@@ -1015,7 +1169,10 @@ function transformerTrainStep(model, sample, learningRate) {
   }
   // Clip the complete Transformer gradient. A single outlier in one script
   // must not destabilize embeddings, attention and feed-forward weights.
-  const gradientArrays = [dX, dOutputWeights, dLogits, dFeedForwardOut,
+  // dX is applied independently to both token and position embeddings.
+  // Count it twice in the global norm because these are two parameter tensors
+  // receiving the same gradient, not one shared parameter block.
+  const gradientArrays = [dX, dX, dOutputWeights, dLogits, dFeedForwardOut,
     dFeedForwardOutBias, dFeedForwardIn, dFeedForwardBias,
     dQueryWeights, dKeyWeights, dValueWeights];
   const clipping = measureGlobalGradientClip(
@@ -1058,6 +1215,7 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
     learningRate: options.learningRate ?? 0.015, gradientClipNorm: options.gradientClipNorm ?? 1,
     maxSamples: options.maxSamples ?? 3000,
     perDocumentLimit: options.perDocumentLimit ?? 8, perLocaleSampleLimit: options.perLocaleSampleLimit ?? 40,
+    perExternalLocaleSampleLimit: options.perExternalLocaleSampleLimit ?? options.perLocaleSampleLimit ?? 40,
     perLanguageSampleLimit: options.perLanguageSampleLimit ?? options.maxSamples ?? 3000,
     seed: options.seed ?? 30121027,
     balanceSourceFamilies: options.balanceSourceFamilies === true,
@@ -1075,7 +1233,7 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
   const encodedDocuments = resolveEncodedDocuments(tokenizer, trainingDocuments, options.encodedDocuments);
   const sampleSelection = makeSamples(encodedDocuments, config.contextLength,
     config.perDocumentLimit, config.maxSamples, config.perLocaleSampleLimit, config.perLanguageSampleLimit,
-    config.balanceSourceFamilies);
+    config.balanceSourceFamilies, config.perExternalLocaleSampleLimit);
   const samples = sampleSelection.samples;
   assert(samples.length >= 100, "Muestras insuficientes para el Transformer.");
   const trainingFingerprint = createSubwordTrainingFingerprint(
@@ -1121,6 +1279,8 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
       globalLanguageSampleBudget: sampleSelection.globalLanguageBudget,
       perLocaleSampleQuotasByLanguage: sampleSelection.perLocaleSampleQuotasByLanguage,
       configuredPerLocaleSampleLimit: sampleSelection.configuredPerLocaleSampleLimit,
+      configuredPerExternalLocaleSampleLimit: sampleSelection.configuredPerExternalLocaleSampleLimit,
+      licensedExternalLocaleCountByLanguage: sampleSelection.licensedExternalLocaleCountByLanguage,
       configuredPerLanguageSampleLimit: sampleSelection.configuredPerLanguageLimit,
       configuredPerDocumentSampleLimit: sampleSelection.configuredPerDocumentLimit,
       sourceFamilyBalancingEnabled: sampleSelection.balanceSourceFamilies,
@@ -1250,22 +1410,25 @@ export function evaluateNeuralSubwordTransformer(tokenizer, model, documents, op
   assert(model?.format === "data30-neural-subword-transformer" && model.tokenizerVersion === tokenizer.version,
     "Transformer o versión de tokenizador incompatible.");
   const samples = samplesForDocuments(tokenizer, model, documents, options);
-  let loss = 0, correct = 0, unknownTargets = 0, targetUtf8Bytes = 0;
+  let loss = 0, effectiveSamples = 0, correctWeight = 0, unknownTargets = 0, targetUtf8Bytes = 0;
   for (const sample of samples) {
     const probabilities = transformerForward(model, sample.context).probabilities;
     let best = 0;
     for (let i = 1; i < probabilities.length; i += 1) if (probabilities[i] > probabilities[best]) best = i;
-    if (best === sample.target) correct += 1;
+    const weight = sample.lossWeight ?? 1;
+    if (best === sample.target) correctWeight += weight;
     if (sample.target === 1) unknownTargets += 1;
-    loss -= Math.log(Math.max(1e-12, probabilities[sample.target]));
+    loss -= Math.log(Math.max(1e-12, probabilities[sample.target])) * weight;
+    effectiveSamples += weight;
     targetUtf8Bytes += sample.targetUtf8Bytes ?? 0;
   }
-  const crossEntropy = samples.length ? loss / samples.length : 0;
+  const crossEntropy = effectiveSamples > 0 ? loss / effectiveSamples : 0;
   return {
-    samples: samples.length, crossEntropy, perplexity: Math.exp(Math.min(20, crossEntropy)),
-    nextTokenAccuracy: samples.length ? correct / samples.length : 0, unknownTargets,
+    samples: samples.length, effectiveSamples, crossEntropy, perplexity: Math.exp(Math.min(20, crossEntropy)),
+    nextTokenAccuracy: effectiveSamples > 0 ? correctWeight / effectiveSamples : 0, unknownTargets,
     targetUtf8Bytes,
-    bitsPerByte: targetUtf8Bytes > 0 ? loss / Math.LN2 / targetUtf8Bytes : null
+    bitsPerByte: targetUtf8Bytes > 0 ? loss / Math.LN2 / targetUtf8Bytes : null,
+    ...summarizeSamplePositionIdentity(samples)
   };
 }
 export function evaluateNeuralSubwordTransformerGroups(tokenizer, model, documents, keyFor, options = {}) {

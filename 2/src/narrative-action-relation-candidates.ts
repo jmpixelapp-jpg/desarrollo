@@ -4,7 +4,8 @@ import { normalizeProjectLookupKey } from "./project-unicode-view.js";
 import {
   NARRATIVE_OBJECT_EVENT_MENTION_EXTRACTOR_VERSION,
   MAX_OBJECT_EVENT_MENTION_CANDIDATES,
-  type NarrativeObjectEventMentionDiscovery
+  type NarrativeObjectEventMentionDiscovery,
+  type NarrativeObjectContextMarkerKind
 } from "./narrative-object-event-mentions.js";
 import {
   MAX_SHARED_SUBJECT_CANDIDATES,
@@ -41,6 +42,9 @@ export interface NarrativeActionRelationCandidate {
   readonly agentEvidence: TextEvidence;
   readonly actionEvidence: TextEvidence;
   readonly objectEvidence: TextEvidence;
+  readonly contextFlags: readonly NarrativeObjectContextMarkerKind[];
+  readonly contextEvidence: NarrativeObjectEventMentionDiscovery["candidates"][number]["contextEvidence"];
+  readonly localPolarityHint: NarrativeObjectEventMentionDiscovery["candidates"][number]["localPolarityHint"];
   readonly limitations: readonly string[];
 }
 
@@ -86,10 +90,10 @@ export function discoverNarrativeActionRelationCandidates(input: {
     throw new Error("Los descubrimientos de objetos o sujetos no son compatibles.");
   }
 
-  const sharedPredicates: Array<{
+  const sharedPredicatesByKey = new Map<string, Array<{
     finding: SharedSubjectDiscoveryResult["findings"][number];
     predicate: TextEvidence;
-  }> = [];
+  }>>();
   for (const finding of sharedDiscovery.findings) {
     if (!finding || typeof finding.id !== "string" || !finding.id.trim() ||
         finding.kind !== "shared-subject" ||
@@ -105,7 +109,10 @@ export function discoverNarrativeActionRelationCandidates(input: {
     validateTextEvidence(input.snapshot, finding.value.subjectEvidence);
     for (const predicate of finding.value.predicateEvidence) {
       validateTextEvidence(input.snapshot, predicate);
-      sharedPredicates.push({ finding, predicate });
+      const key = normalizeProjectLookupKey(predicate.excerpt, { language: input.snapshot.language });
+      const bucket = sharedPredicatesByKey.get(key) ?? [];
+      bucket.push({ finding, predicate });
+      sharedPredicatesByKey.set(key, bucket);
     }
   }
 
@@ -124,11 +131,12 @@ export function discoverNarrativeActionRelationCandidates(input: {
     }
     validateTextEvidence(input.snapshot, objectCandidate.evidence);
 
-    const matches = sharedPredicates.filter(({ predicate }) =>
+    const actionKey = normalizeProjectLookupKey(objectCandidate.actionPhrase, {
+      language: input.snapshot.language
+    });
+    const matches = (sharedPredicatesByKey.get(actionKey) ?? []).filter(({ predicate }) =>
       predicate.start >= objectCandidate.evidence.start &&
-      predicate.end <= objectCandidate.evidence.end &&
-      normalizeProjectLookupKey(predicate.excerpt, { language: input.snapshot.language }) ===
-        normalizeProjectLookupKey(objectCandidate.actionPhrase, { language: input.snapshot.language })
+      predicate.end <= objectCandidate.evidence.end
     );
     if (matches.length === 0) {
       unmatched += 1;
@@ -163,6 +171,9 @@ export function discoverNarrativeActionRelationCandidates(input: {
         agentEvidence: Object.freeze({ ...agentEvidence }),
         actionEvidence: Object.freeze({ ...actionEvidence }),
         objectEvidence: Object.freeze({ ...objectEvidence }),
+        contextFlags: Object.freeze([...objectCandidate.contextFlags]),
+        contextEvidence: Object.freeze(objectCandidate.contextEvidence.map((item: { readonly kind: NarrativeObjectContextMarkerKind; readonly phrase: string; readonly start: number; readonly end: number; readonly excerpt: string }) => Object.freeze({ ...item }))),
+        localPolarityHint: objectCandidate.localPolarityHint,
         limitations: Object.freeze([
           "El sujeto procede de una propuesta de sujeto compartido anclada en una mención explícita; no se resuelve la sintaxis completa.",
           "La coincidencia exacta del predicado vincula evidencias, pero no demuestra que el objeto sea argumento directo o indirecto de la acción.",

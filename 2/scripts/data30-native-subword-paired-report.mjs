@@ -62,10 +62,11 @@ function createEvaluationIdentity(documents) {
     }
     if (seen.has(row.documentId)) fail("held-out document IDs must be unique.");
     seen.add(row.documentId);
-    const comparisonTextSha256 = hashComparisonText(row.text);
-    if (comparisonTextSha256 === hashComparisonText("")) {
+    const normalizedTextHash = hashComparisonText(row.text);
+    if (normalizedTextHash === hashComparisonText("")) {
       fail("held-out documents must contain non-whitespace comparison text.");
     }
+    const comparisonTextSha256 = row.language + "|" + normalizedTextHash;
     if (seenComparisonTexts.has(comparisonTextSha256)) {
       fail("held-out split must not contain duplicate normalized document text.");
     }
@@ -99,6 +100,7 @@ const NATIVE_PROFILE_MODEL_RANGES = Object.freeze({
   maxSamples: [100, 250000],
   perDocumentLimit: [1, 100000],
   perLocaleSampleLimit: [1, 100000],
+  perExternalLocaleSampleLimit: [1, 1000],
   perLanguageSampleLimit: [1, 100000]
 });
 const NATIVE_PROFILE_TOKENIZER_RANGES = Object.freeze({
@@ -117,7 +119,7 @@ function validateTrainingProfile(profile) {
       !/^[a-z0-9][a-z0-9._-]{0,47}$/iu.test(profile.experimentId) ||
       !isObject(profile.model) || !isObject(profile.tokenizer) ||
       !isObject(profile.dataSelection) || !isObject(profile.optimizer) ||
-      Object.keys(profile).length !== 8) {
+      Object.keys(profile).length !== 9) {
     fail("training profile is missing its bounded experiment identity, model, tokenizer, data-selection or optimizer settings.");
   }
   const model = {};
@@ -165,7 +167,10 @@ function validateTrainingProfile(profile) {
       Object.keys(profile.optimizer).length !== 3 ||
       !Number.isFinite(profile.mlpLearningRate) || profile.mlpLearningRate < 0.000001 ||
       profile.mlpLearningRate > 0.1 || !Number.isFinite(profile.transformerLearningRate) ||
-      profile.transformerLearningRate < 0.000001 || profile.transformerLearningRate > 0.1) {
+      profile.transformerLearningRate < 0.000001 || profile.transformerLearningRate > 0.1 ||
+      !Number.isFinite(profile.transformerGradientClipNorm) ||
+      profile.transformerGradientClipNorm < 0.000001 ||
+      profile.transformerGradientClipNorm > 100) {
     fail("training profile contains unsupported settings or learning rates.");
   }
   // The producer fingerprints the exact JSON property order it emits.
@@ -182,7 +187,8 @@ function validateTrainingProfile(profile) {
     dataSelection,
     optimizer: { ...optimizer, balanceSourceFamilies: profile.optimizer.balanceSourceFamilies },
     mlpLearningRate: profile.mlpLearningRate,
-    transformerLearningRate: profile.transformerLearningRate
+    transformerLearningRate: profile.transformerLearningRate,
+    transformerGradientClipNorm: profile.transformerGradientClipNorm
   };
   if (profile.profileFingerprint !== fingerprint) {
     fail("training profile fingerprint does not match its effective configuration.");
@@ -262,7 +268,7 @@ export function createData30NativeSubwordPairedReport({
     fail("the exact BPE training feed must contain training documents.");
   }
   const heldOutDocumentIds = new Set(heldOutDocuments.map(row => row.documentId));
-  const heldOutTextHashes = new Set(heldOutDocuments.map(row => hashComparisonText(row.text)));
+  const heldOutTextHashes = new Set(heldOutDocuments.map(row => row.language + "|" + hashComparisonText(row.text)));
   const documentIds = new Set();
   const trainingTextHashes = new Set();
   const documentsBySource = new Map();
@@ -280,10 +286,11 @@ export function createData30NativeSubwordPairedReport({
       fail("BPE training document IDs must be disjoint from the held-out test split.");
     }
     documentIds.add(row.documentId);
-    const textHash = hashComparisonText(row.text);
-    if (textHash === hashComparisonText("")) {
+    const normalizedTextHash = hashComparisonText(row.text);
+    if (normalizedTextHash === hashComparisonText("")) {
       fail("BPE training documents must contain non-whitespace comparison text.");
     }
+    const textHash = row.language + "|" + normalizedTextHash;
     if (heldOutTextHashes.has(textHash)) {
       fail("BPE training text must be content-disjoint from the held-out test split after NFKC, case and whitespace normalization.");
     }

@@ -155,6 +155,15 @@ const COORDINATORS: Readonly<Record<SupportedLanguage, readonly string[]>> = {
   en: ["and", "or", "but"]
 };
 
+// A narrowly bounded negator may occur between an explicit subject and its
+// first predicate. This preserves the predicate anchor without assigning
+// syntactic scope; downstream object-event evidence carries the local cue.
+const LEADING_NEGATION_MARKERS: Readonly<Record<SupportedLanguage, readonly string[]>> = {
+  es: ["no"],
+  pt: ["não", "nao"],
+  en: ["not"]
+};
+
 const OPENING_MARKS = /^[ \t"'“”‘’«»„‟‹›([{]*$/u;
 const SENTENCE_BOUNDARY = /[.!?;。！？；\r\n]/u;
 
@@ -225,6 +234,16 @@ function findTrailingCoordinator(
   if (!match || !match[1] || match.index === undefined) return undefined;
   const start = match.index + match[0].lastIndexOf(match[1]);
   return { text: match[1], start, end: start + match[1].length };
+}
+
+function isLeadingNegationGap(gap: string, language: SupportedLanguage | "und"): boolean {
+  if (language === "und") return false;
+  const markers = LEADING_NEGATION_MARKERS[language];
+  const expression = new RegExp(
+    "^[ \\t]+(?:" + markers.map(escapeRegExp).join("|") + ")[ \\t]+$",
+    "iu"
+  );
+  return expression.test(gap);
 }
 
 function isCompleteCharacterAnchor(
@@ -389,10 +408,11 @@ export function discoverSharedSubjectCandidates(
     const sentenceText = input.snapshot.text.slice(sentenceStart, sentenceEnd);
     const verbs = collectVerbMatches(sentenceText, input.snapshot.language);
     const anchorEndInSentence = subjectEvidence.end - sentenceStart;
-    const firstPredicateIndex = verbs.findIndex(verb =>
-      verb.start >= anchorEndInSentence &&
-      /^[ \t]+$/u.test(sentenceText.slice(anchorEndInSentence, verb.start))
-    );
+    const firstPredicateIndex = verbs.findIndex(verb => {
+      if (verb.start < anchorEndInSentence) return false;
+      const gap = sentenceText.slice(anchorEndInSentence, verb.start);
+      return /^[ \t]+$/u.test(gap) || isLeadingNegationGap(gap, input.snapshot.language);
+    });
     if (firstPredicateIndex < 0) continue;
 
     const predicateMatches: VerbMatch[] = [verbs[firstPredicateIndex]!];

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { admitNativeWikisourceTrainingRecords } from "../scripts/wikisource-native-training-intake.mjs";
+import { admitNativeWikisourceTrainingRecords, screenWikisourceTrainingText } from "../scripts/wikisource-native-training-intake.mjs";
 import { validateRightsReview } from "../scripts/prepare-wikisource-training-corpus.mjs";
 
 const hash = value => createHash("sha256").update(value, "utf8").digest("hex");
@@ -56,8 +56,53 @@ test("admits exact pinned Wikisource rows as native train-only DATA-30 documents
   assert.equal(result.documents[0].sourceSha256, hash(text));
   assert.equal(result.metadata.admittedDocuments, 1);
   assert.deepEqual(result.metadata.textQualityStatusByAdmittedDocument, { "not-recorded": 1 });
+  assert.deepEqual(result.metadata.automatedTextScreening.byLanguage.en, { screened: 1, passedScreen: 1, admitted: 1, rejected: 0 });
+  assert.equal(result.metadata.automatedTextScreening.assurance,
+    "automated-script-and-text-integrity-screen-not-human-proofreading");
   assert.equal(result.metadata.rightsReviewAssurance,
     "assistant-ai-reviewed-not-human-or-legal-certification");
+});
+
+test("automated Wikisource text screen checks Unicode integrity and language script without claiming proofreading", () => {
+  const english = screenWikisourceTrainingText(text, "en");
+  assert.equal(english.accepted, true);
+  assert.equal(english.status, "automated-screened-unproofread");
+  assert.equal(english.version, "data30-wikisource-text-screen-v1");
+  const arabicTaggedLatin = screenWikisourceTrainingText(
+    "This is Latin script text repeated many times for the automated language script screening. ".repeat(4),
+    "ar"
+  );
+  assert.equal(arabicTaggedLatin.accepted, false);
+  assert.ok(arabicTaggedLatin.reasons.includes("expected-script-ratio-below-threshold"));
+  const replacement = screenWikisourceTrainingText(
+    ("Valid transcription letters ".repeat(8)) + "\uFFFD",
+    "en"
+  );
+  assert.ok(replacement.reasons.includes("unicode-replacement-character"));
+  const scriptSamples = {
+    zh: "汉字中文文章内容", ja: "日本語の文章とかな", ko: "한국어 문장과 내용",
+    ru: "Русский текст и предложения", uk: "Український текст і речення",
+    ar: "النص العربي والجمل", ur: "اردو متن اور جملے", fa: "متن فارسی و جمله‌ها",
+    hi: "हिन्दी भाषा और वाक्य", bn: "বাংলা ভাষা ও বাক্য", el: "Ελληνικό κείμενο και προτάσεις",
+    he: "טקסט עברי ומשפטים", th: "ข้อความภาษาไทยและประโยค", ta: "தமிழ் உரையும் வாக்கியங்களும்"
+  };
+  for (const [language, sample] of Object.entries(scriptSamples)) {
+    const screened = screenWikisourceTrainingText((sample + " ").repeat(20), language);
+    assert.equal(screened.accepted, true, language);
+    assert.ok(screened.expectedScriptRatio >= 0.30, language);
+  }
+  // Ensure all Latin-script DATA-30 languages reject text in an unrelated script.
+  const latinLanguages = ["en", "es", "fr", "de", "pt", "it", "nl", "tr", "pl", "sv", "id", "vi", "ro", "cs", "da", "no"];
+  const validLatin = ("A sufficiently long Latin-script passage for language screening. ").repeat(5);
+  const wrongCyrillic = ("Русский текст для проверки ошибочной языковой метки. ").repeat(5);
+  for (const language of latinLanguages) {
+    const accepted = screenWikisourceTrainingText(validLatin, language);
+    assert.equal(accepted.accepted, true, language);
+    assert.ok(accepted.expectedScriptRatio >= 0.30, language);
+    const rejected = screenWikisourceTrainingText(wrongCyrillic, language);
+    assert.equal(rejected.accepted, false, language);
+    assert.ok(rejected.reasons.includes("expected-script-ratio-below-threshold"), language);
+  }
 });
 
 test("rejects page/revision mismatches and tampered text hashes", () => {
@@ -109,6 +154,8 @@ test("deduplicates identical text while retaining a truthful admitted count", ()
   assert.equal(result.metadata.preparedDocuments, 2);
   assert.equal(result.metadata.admittedDocuments, 1);
   assert.equal(result.metadata.duplicateTextRejected, 1);
+  assert.deepEqual(result.metadata.automatedTextScreening.byLanguage.en,
+    { screened: 2, passedScreen: 2, admitted: 1, rejected: 0 });
 });
 
 test("excludes explicitly unproofread transcriptions by default and records the exclusion", () => {

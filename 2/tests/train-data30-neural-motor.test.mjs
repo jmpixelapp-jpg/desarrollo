@@ -7,9 +7,23 @@ import { join,resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { compareData30NeuralRuns } from "../scripts/compare-data30-neural-runs.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "../scripts/source-corpus-target-catalog.mjs";
-import { loadData30OriginalDocuments,rebalanceData30OriginalWritingSplits,runData30NeuralTraining,summarizeData30TrainingBalance,validateData30ExternalTrainingDocuments,validateData30TatoebaCc0TrainingDocuments,validateData30TatoebaDatasetVersion } from "../scripts/train-data30-neural-motor.mjs";
+import { loadData30OriginalDocuments,loadData30OriginalSupplementTrainingDocuments,rebalanceData30OriginalWritingSplits,resolveData30TransformerGradientClipNorm,resolveData30TrainingSeed,runData30NeuralTraining,summarizeData30TrainingBalance,validateData30ExternalTrainingDocuments,validateData30TatoebaCc0TrainingDocuments,validateData30TatoebaDatasetVersion } from "../scripts/train-data30-neural-motor.mjs";
 import { INDICCORP_V2_LANGUAGES,prepareIndicCorpV2LanguageRecords } from "../scripts/prepare-indiccorp-v2-training-corpus.mjs";
 const ROOT=resolve(fileURLToPath(new URL("../../",import.meta.url)));
+test("DATA-30 resolves a bounded numeric Transformer gradient clipping threshold",()=>{
+ assert.equal(resolveData30TransformerGradientClipNorm(undefined),12.5);
+ assert.equal(resolveData30TransformerGradientClipNorm("8.75"),8.75);
+ assert.throws(()=>resolveData30TransformerGradientClipNorm("0"),/greater than 0/u);
+ assert.throws(()=>resolveData30TransformerGradientClipNorm("101"),/at most 100/u);
+ assert.throws(()=>resolveData30TransformerGradientClipNorm("NaN"),/finite number/u);
+});
+test("DATA-30 resolves a bounded reproducible training seed and preserves legacy defaults",()=>{
+ assert.equal(resolveData30TrainingSeed(""),30121501);
+ assert.equal(resolveData30TrainingSeed("20261218"),20261218);
+ assert.throws(()=>resolveData30TrainingSeed("0"),/integer from 1/u);
+ assert.throws(()=>resolveData30TrainingSeed("4294967294"),/integer from 1/u);
+ assert.throws(()=>resolveData30TrainingSeed("not-a-seed"),/integer from 1/u);
+});
 test("DATA-30 validates Tatoeba acquisition dates as real ISO calendar dates",()=>{
  assert.equal(validateData30TatoebaDatasetVersion("2026-12-16"),"2026-12-16");
  assert.equal(validateData30TatoebaDatasetVersion("2024-02-29"),"2024-02-29");
@@ -61,6 +75,11 @@ test("DATA-30 admits only receipt-verified Tatoeba CC0 base-language sentences i
  const admitted=validateData30TatoebaCc0TrainingDocuments([record],receipt);
  assert.equal(admitted.length,1);
  assert.equal(admitted[0].sourceId,"tatoeba-cc0");
+ const sharedFeed=validateData30ExternalTrainingDocuments([record],{tatoebaReceipt:receipt});
+ assert.equal(sharedFeed.length,1);
+ assert.equal(sharedFeed[0].sourceId,"tatoeba-cc0");
+ assert.equal(sharedFeed[0].sourceLicense,"cc0-1.0");
+ assert.equal(sharedFeed[0].split,"train");
  assert.equal(admitted[0].split,"train");
  assert.equal(admitted[0].variant,"en");
  const wrongSplit={...record,split:"validation"};
@@ -73,6 +92,46 @@ test("DATA-30 admits only receipt-verified Tatoeba CC0 base-language sentences i
  assert.throws(()=>validateData30TatoebaCc0TrainingDocuments([record],badReceipt),/receipt is not an approved/u);
  const missingPreparedIntegrity={...receipt,preparedSha256:undefined};
  assert.throws(()=>validateData30TatoebaCc0TrainingDocuments([record],missingPreparedIntegrity),/export hash, byte count, license or accepted-document count is inconsistent/u);
+});
+test("DATA-30 rejects cross-source duplicate text after combining IndicCorpV2 and Tatoeba",()=>{
+ const version="2026-12-16",spec=INDICCORP_V2_LANGUAGES.bn;
+ const sourceText=Array.from({length:128},(_,index)=>
+  ("বাংলা ভাষার নমুনা পাঠ এবং তথ্যের বিবরণ সূচি "+index+"। ").repeat(8)).join("\n");
+ const indic=prepareIndicCorpV2LanguageRecords(sourceText,{
+  language:"bn",sourceBlobSha1:spec.blobSha1,sourceFileSha256:spec.sha256,
+  maxDocumentsPerLanguage:32,expectedNonemptyLines:128
+ });
+ assert.equal(indic.documents.length,32);
+ const duplicateText=indic.documents[0].text;
+ const makeReceipt=()=>({
+  datasetId:"tatoeba-cc0",datasetVersion:version,datasetUrl:"https://downloads.tatoeba.org/exports/sentences_CC0.csv",
+  downloadUrl:"https://downloads.tatoeba.org/exports/sentences_CC0.csv",finalDownloadHost:"downloads.tatoeba.org",
+  license:"CC0-1.0",sourceAcquisitionMode:"fresh-official-export",trainingOnly:true,
+  audioIncluded:false,speakerIdentifiersIncluded:false,demographicMetadataIncluded:false,
+  data30InventoryEffect:"none",productCorpusEffect:"none",gateEffect:"none",auxiliaryProfileTrainingSkipped:true,
+  sourceBytes:123,downloadedSourceBytes:123,sourceSha256:"a".repeat(64),preparedBytes:456,preparedSha256:"b".repeat(64),
+  acceptedDocuments:1,licenses:{"cc0-1.0":1}
+ });
+ const makeTatoebaRecord=text=>{
+  const id="987654321";
+  return {schemaVersion:"1.0.0",datasetId:"tatoeba-cc0",datasetVersion:version,baseLanguage:"bn",
+   languageTag:"bn",languageTagWasExplicit:false,sourceLanguageCode:"ben",textType:"sentence",
+   title:"Tatoeba CC0 Bengali sentence "+id,creator:"Tatoeba CC0 contributors",sourceRecordId:id,
+   documentId:"tatoeba-cc0-"+version+"-"+id,sourceUrl:"https://tatoeba.org/en/sentences/show/"+id,
+   license:"cc0-1.0",attributionRequired:false,audioIncluded:false,speakerMetadataIncluded:false,
+   textSha256:createHash("sha256").update(text,"utf8").digest("hex"),text,variant:"bn",split:"train"};
+ };
+ const receipt=makeReceipt();
+ const duplicate=makeTatoebaRecord(duplicateText);
+ assert.throws(()=>validateData30ExternalTrainingDocuments([...indic.documents,duplicate],{tatoebaReceipt:receipt}),
+  /external sources contain overlapping same-language text/u);
+ const distinct=makeTatoebaRecord(duplicateText+" Uma segunda frase distinta.");
+ const combined=validateData30ExternalTrainingDocuments([...indic.documents,distinct],{tatoebaReceipt:receipt});
+ assert.equal(combined.length,indic.documents.length+1);
+ assert.equal(combined.filter(item=>item.sourceId==="ai4bharat-indiccorp-v2-5k").length,indic.documents.length);
+ assert.equal(combined.filter(item=>item.sourceId==="tatoeba-cc0").length,1);
+ assert.deepEqual(new Set(combined.map(item=>item.sourceId)),new Set(["ai4bharat-indiccorp-v2-5k","tatoeba-cc0"]));
+ assert.ok(combined.every(item=>item.split==="train"&&item.language==="bn"));
 });
 test("training balance receipt flags a real corpus bottleneck but not a configured quota",()=>{
  const languages=Array.from({length:30},(_,index)=>"lang-"+String(index).padStart(2,"0"));
@@ -118,9 +177,28 @@ test("training balance receipt flags a real corpus bottleneck but not a configur
  assert.equal(familyBalanced.sourceFamilyBalancingEnabled,true);
  assert.equal(familyBalanced.quotaLimitedByCorpus,false);
  assert.equal(familyBalanced.quotaLimitedByCorpus,false);
+ const externalLocaleCap=summarizeData30TrainingBalance({
+  availableSamplesByLanguage:Object.fromEntries(languages.map(language=>[language,100])),
+  localeCountByLanguage:Object.fromEntries(languages.map(language=>[language,1])),
+  sourceFamilyBucketCountByLanguage:Object.fromEntries(languages.map(language=>[language,2])),
+  licensedExternalLocaleCountByLanguage:Object.fromEntries(languages.map(language=>[language,1])),
+  samples:1440,commonLanguageSampleQuota:48,globalLanguageSampleBudget:80,
+  configuredPerLocaleSampleLimit:8,configuredPerExternalLocaleSampleLimit:40,
+  configuredPerLanguageSampleLimit:120,configuredPerDocumentSampleLimit:20,
+  sourceFamilyBalancingEnabled:true
+ });
+ assert.equal(externalLocaleCap.effectiveConfiguredQuotaPerLanguage,48,
+  "the independent external locale ceiling must contribute only its incremental capacity");
+ assert.equal(externalLocaleCap.configuredPerExternalLocaleSampleLimit,40);
 });
 test("DATA-30 standalone neural motor trains the owned original corpus across all 30 languages and 97 variants",async()=>{
  const targets=await loadArea2SourceCorpusTargetCatalog(),documents=await loadData30OriginalDocuments({root:ROOT,targetCatalog:targets});
+ const supplements=await loadData30OriginalSupplementTrainingDocuments({root:ROOT,targetCatalog:targets,baseDocuments:documents});
+ assert.equal(supplements.length,194);
+ assert.equal(supplements.filter(x=>x.sourceId==="AREA2-DATA95-ORIGINAL-MICROSTORY-SUPPLEMENT").length,97);
+ assert.equal(supplements.filter(x=>x.sourceId==="AREA2-DATA105-ORIGINAL-ORAL-HISTORY-SUPPLEMENT-30-97").length,97);
+ assert.equal(new Set(supplements.map(x=>x.language)).size,30);assert.equal(new Set(supplements.map(x=>x.variant)).size,97);
+ assert.ok(supplements.every(x=>x.split==="train"&&x.sourceLicense==="project-original-no-third-party"&&x.sampleLimit===16));
  const split=rebalanceData30OriginalWritingSplits(documents,targets);
  for(const name of ["train","validation","test"]){const rows=split.filter(x=>x.split===name);
   assert.equal(new Set(rows.map(x=>x.baseLanguage)).size,30);assert.equal(new Set(rows.map(x=>x.variantTag)).size,97);}
@@ -128,14 +206,31 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
  const externalOutput=await mkdtemp(join(tmpdir(),"data30-neural-motor-test-external-"));
  const candidateOutput=await mkdtemp(join(tmpdir(),"data30-neural-motor-test-candidate-"));
  const contextOutput=await mkdtemp(join(tmpdir(),"data30-neural-motor-test-context-"));
- try{const result=await runData30NeuralTraining({root:ROOT,documents,targetCatalog:targets,outputDirectory:output}),r=result.report;
-  assert.equal(r.status,"experimental-trained-owned-original-corpus-only");assert.equal(r.sourceData.documentCount,1940);
+ try{const result=await runData30NeuralTraining({root:ROOT,documents,targetCatalog:targets,supplementalTrainingDocuments:supplements,outputDirectory:output}),r=result.report;
+  assert.equal(r.status,"experimental-trained-owned-original-corpus-plus-project-original-supplements");assert.equal(r.sourceData.documentCount,1940);
+  assert.equal(r.projectOriginalSupplementData.documents,194);
+  assert.equal(r.trainingPolicy.projectOriginalSupplementDocumentsBySource["AREA2-DATA95-ORIGINAL-MICROSTORY-SUPPLEMENT"],97);
+  assert.equal(r.trainingPolicy.projectOriginalSupplementDocumentsBySource["AREA2-DATA105-ORIGINAL-ORAL-HISTORY-SUPPLEMENT-30-97"],97);
+  assert.ok(r.optimizerConsumption.mlp.samplesBySource["AREA2-DATA95-ORIGINAL-MICROSTORY-SUPPLEMENT"]>0);
+  assert.ok(r.optimizerConsumption.mlp.samplesBySource["AREA2-DATA105-ORIGINAL-ORAL-HISTORY-SUPPLEMENT-30-97"]>0);
+  assert.ok(r.optimizerConsumption.transformer.samplesBySource["AREA2-DATA95-ORIGINAL-MICROSTORY-SUPPLEMENT"]>0);
+  assert.ok(r.optimizerConsumption.transformer.samplesBySource["AREA2-DATA105-ORIGINAL-ORAL-HISTORY-SUPPLEMENT-30-97"]>0);
   assert.match(r.evaluationIdentity.testSplitFingerprint,/^[a-f0-9]{64}$/u);
+  assert.equal(r.trainingConfiguration.contextLength,16,
+   "the default DATA-30 motor experiment must train with the expanded 16-token context");
+  assert.equal(r.trainingConfiguration.maxSamples,12000);
+  assert.equal(r.trainingConfiguration.perDocumentLimit,48);
+  assert.equal(r.trainingConfiguration.perLocaleSampleLimit,200);
+  assert.equal(r.trainingConfiguration.perLanguageSampleLimit,512);
+  assert.equal(r.models.subwordMlp.training.samples,12000);
+  assert.equal(r.models.subwordTransformer.training.samples,12000);
+  assert.equal(r.trainingBalance.subwordMlp.commonLanguageSampleQuota,400);
+  assert.equal(r.trainingBalance.subwordTransformer.commonLanguageSampleQuota,400);
   assert.equal(r.evaluationIdentity.method,"sha256 of sorted held-out document IDs, exact locale tags and normalized text hashes");
   assert.equal(r.evaluationIdentity.testDocuments,r.targetCoverage.test.documents);
   assert.equal(r.sourceData.humanAuthored,false);assert.equal(r.sourceData.thirdPartyContentUsed,false);
   assert.deepEqual(r.tokenizationReuse.encodedDocumentsBySplit,{
-   train:r.targetCoverage.train.documents,validation:r.targetCoverage.validation.documents,test:r.targetCoverage.test.documents});
+   train:r.targetCoverage.train.documents+supplements.length,validation:r.targetCoverage.validation.documents,test:r.targetCoverage.test.documents});
   for(const count of Object.values(r.tokenizationReuse.encodedTokensBySplit))assert.ok(count>0);
   assert.equal(r.tokenizationReuse.trainingModelConsumers,2);
   assert.equal(r.tokenizationReuse.evaluationModelConsumers,2);
@@ -143,8 +238,11 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.equal(r.tokenizationReuse.eachSplitTokenizedOnce,true);
   assert.equal(r.tokenizationReuse.groupEvaluationReusedTestTokens,true);
   assert.equal(r.tokenizationReuse.rawTextPersisted,false);
-  assert.deepEqual(r.trainingConfiguration,{epochs:3,maxSamples:2400,perDocumentLimit:20,
-   perLocaleSampleLimit:32,perLanguageSampleLimit:120,balanceSourceFamilies:false,embeddingSize:8,hiddenSize:16,contextLength:4,
+  const expectedSeed=resolveData30TrainingSeed();
+  assert.deepEqual(r.trainingConfiguration,{epochs:3,maxSamples:12000,perDocumentLimit:48,
+   perLocaleSampleLimit:200,externalPerLocaleSampleLimit:200,perLanguageSampleLimit:512,
+   balanceSourceFamilies:false,embeddingSize:32,hiddenSize:64,contextLength:16,
+   transformerGradientClipNorm:12.5,trainingSeed:expectedSeed,mlpSeed:expectedSeed,transformerSeed:expectedSeed+1,
    configurationSource:"environment-overrides-with-bounded-validation; explicit trainingOptions take precedence"});
   for(const [name,balance] of Object.entries(r.trainingBalance)){
    assert.equal(balance.baseLanguageCount,30,name+" must expose all base languages");
@@ -200,12 +298,18 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.equal(Object.keys(r.models.subwordTransformer.testByLanguage).length,30);
   assert.equal(Object.keys(r.models.subwordTransformer.testByVariant).length,97);
   assert.equal(r.generationSmoke.outputCount,30);assert.equal(r.generationSmoke.generatedTextPublished,false);
-  const names=await readdir(output);for(const name of ["data30-tokenizer.json","data30-subword-mlp.json","data30-subword-transformer.json","data30-subword-mlp-epochs.json","data30-subword-transformer-epochs.json","report.json"])assert.ok(names.includes(name),name+" must persist in the private artifact directory.");
+  const names=await readdir(output);for(const name of ["data30-tokenizer.json","data30-subword-mlp.json","data30-subword-transformer.json",
+   "data30-subword-mlp-epochs.json","data30-subword-transformer-epochs.json","report.json"])
+   assert.ok(names.includes(name),name+" must persist in the private artifact directory.");
+  assert.ok(names.includes("data30-subword-mlp-epochs-vocab4096-e32-h64-c16-s"+expectedSeed+".json"),
+   "MLP resume checkpoints must be isolated by training seed.");
+  assert.ok(names.includes("data30-subword-transformer-epochs-vocab4096-e32-h64-c16-s"+expectedSeed+".json"),
+   "Transformer resume checkpoints must be isolated by training seed.");
   const info=await stat(join(output,"report.json"));if(process.platform!=="win32")assert.equal(info.mode&0o077,0);
   assert.equal(JSON.parse(await readFile(join(output,"report.json"),"utf8")).runId,r.runId);
   // A second process invocation against the same private directory must load
   // both completed epoch checkpoints instead of silently restarting training.
-  const resumed=await runData30NeuralTraining({root:ROOT,documents,targetCatalog:targets,outputDirectory:output}),rr=resumed.report;
+  const resumed=await runData30NeuralTraining({root:ROOT,documents,targetCatalog:targets,supplementalTrainingDocuments:supplements,outputDirectory:output}),rr=resumed.report;
   assert.equal(rr.models.subwordMlp.training.resumedFromEpoch,rr.models.subwordMlp.training.completedEpochs);
   assert.equal(rr.models.subwordTransformer.training.resumedFromEpoch,rr.models.subwordTransformer.training.completedEpochs);
   assert.deepEqual(rr.models.subwordMlp.training.lossByEpoch,r.models.subwordMlp.training.lossByEpoch);
@@ -286,10 +390,10 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.equal(Object.keys(externalReport.models.subwordTransformer.testByVariant).length,97);
   // Train a second, higher-budget candidate on the identical documents and
   // compare it against the baseline on the exact same held-out fingerprint.
-  const candidate=await runData30NeuralTraining({root:ROOT,documents,targetCatalog:targets,outputDirectory:candidateOutput,
+  const candidate=await runData30NeuralTraining({root:ROOT,documents,targetCatalog:targets,supplementalTrainingDocuments:supplements,outputDirectory:candidateOutput,
    trainingOptions:{
-    mlp:{epochs:4,maxSamples:4800,perDocumentLimit:32,perLocaleSampleLimit:64,perLanguageSampleLimit:240},
-    transformer:{epochs:4,maxSamples:4800,perDocumentLimit:32,perLocaleSampleLimit:64,perLanguageSampleLimit:240}
+    mlp:{epochs:4,maxSamples:4800,perDocumentLimit:32,perLocaleSampleLimit:64,perLanguageSampleLimit:240,contextLength:4},
+    transformer:{epochs:4,maxSamples:4800,perDocumentLimit:32,perLocaleSampleLimit:64,perLanguageSampleLimit:240,contextLength:4}
    }});
   const paired=compareData30NeuralRuns(r,candidate.report);
   assert.equal(paired.sameHeldOutDocuments,true);
@@ -315,7 +419,7 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   // Isolate context-window capacity from the already measured higher-sample candidate.
   // The candidate keeps the exact training data, sample budget, epochs and seed;
   // only contextLength changes from four to sixteen.
-  const contextCandidate=await runData30NeuralTraining({root:ROOT,documents,targetCatalog:targets,outputDirectory:contextOutput,
+  const contextCandidate=await runData30NeuralTraining({root:ROOT,documents,targetCatalog:targets,supplementalTrainingDocuments:supplements,outputDirectory:contextOutput,
    trainingOptions:{
     mlp:{epochs:4,maxSamples:4800,perDocumentLimit:32,perLocaleSampleLimit:64,perLanguageSampleLimit:240,contextLength:16},
     transformer:{epochs:4,maxSamples:4800,perDocumentLimit:32,perLocaleSampleLimit:64,perLanguageSampleLimit:240,contextLength:16}

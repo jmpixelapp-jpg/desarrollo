@@ -183,6 +183,49 @@ function validateAndCloneFinding(
   ).map((item, limitationIndex) =>
     boundedString(item, label + ".value.limitations[" + limitationIndex + "]", 2_000)
   );
+  const hasContextEvidence = value.contextEvidence !== undefined;
+  const hasContextFlags = value.contextFlags !== undefined;
+  const hasPolarityHint = value.localPolarityHint !== undefined;
+  let clonedContextEvidence: NarrativeActionRelationCandidate["contextEvidence"] | undefined;
+  if (hasContextEvidence || hasContextFlags || hasPolarityHint) {
+    if (!hasContextEvidence || !hasContextFlags || !hasPolarityHint) {
+      throw new Error(label + " debe conservar juntos los metadatos contextuales.");
+    }
+    const allowedKinds = ["negation", "modality", "conditional", "reported"];
+    const flags = denseArray<unknown>(value.contextFlags, label + ".value.contextFlags", 4);
+    if (flags.some(item => typeof item !== "string" || !allowedKinds.includes(item)) ||
+        new Set(flags).size !== flags.length) {
+      throw new Error(label + ".value.contextFlags es inválido.");
+    }
+    const markers = denseArray<unknown>(value.contextEvidence, label + ".value.contextEvidence", 2_000);
+    const cloned = markers.map((rawMarker, markerIndex) => {
+      if (!plainRecord(rawMarker)) throw new TypeError(label + ".value.contextEvidence[" + markerIndex + "] es inválido.");
+      const kind = rawMarker.kind;
+      const phrase = boundedString(rawMarker.phrase, label + ".contextEvidence.phrase", 160);
+      const start = rawMarker.start;
+      const end = rawMarker.end;
+      const excerpt = boundedString(rawMarker.excerpt, label + ".contextEvidence.excerpt", 160);
+      if (typeof kind !== "string" || !allowedKinds.includes(kind) ||
+          !Number.isSafeInteger(start) || !Number.isSafeInteger(end) ||
+          (start as number) < 0 || (end as number) <= (start as number) ||
+          (end as number) > snapshot.text.length ||
+          snapshot.text.slice(start as number, end as number) !== excerpt) {
+        throw new Error(label + ".value.contextEvidence no coincide con el texto fuente.");
+      }
+      return Object.freeze({ kind: kind as NarrativeActionRelationCandidate["contextFlags"][number],
+        phrase, start: start as number, end: end as number, excerpt });
+    });
+    const derivedFlags = [...new Set(cloned.map(item => item.kind))].sort();
+    if (JSON.stringify(derivedFlags) !== JSON.stringify([...flags].sort())) {
+      throw new Error(label + ".value.contextFlags no coincide con la evidencia.");
+    }
+    const expectedHint = derivedFlags.includes("negation") ? "negated" :
+      derivedFlags.length > 0 ? "uncertain" : "unmarked";
+    if (value.localPolarityHint !== expectedHint) {
+      throw new Error(label + ".value.localPolarityHint no coincide con los marcadores.");
+    }
+    clonedContextEvidence = Object.freeze(cloned);
+  }
   const agentEvidence = value.agentEvidence;
   const actionEvidence = value.actionEvidence;
   const objectEvidence = value.objectEvidence;
@@ -209,6 +252,11 @@ function validateAndCloneFinding(
     agentEvidence: cloneEvidence(agentEvidence),
     actionEvidence: cloneEvidence(actionEvidence),
     objectEvidence: cloneEvidence(objectEvidence),
+    ...(clonedContextEvidence === undefined ? {} : {
+      contextEvidence: clonedContextEvidence,
+      contextFlags: Object.freeze([...(value.contextFlags ?? [])]) as NarrativeActionRelationCandidate["contextFlags"],
+      localPolarityHint: value.localPolarityHint
+    }),
     limitations: Object.freeze([...valueLimitations])
   });
   return Object.freeze({

@@ -211,6 +211,7 @@ else {
   wikisourceByLanguage: admission?.metadata.byLanguage ?? {},
   wikisourceByVariant: admission?.metadata.byVariant ?? {},
   wikisourceTextQualityStatus: admission?.metadata.textQualityStatusByAdmittedDocument ?? {},
+  wikisourceAutomatedTextScreening: admission?.metadata.automatedTextScreening ?? null,
   wikisourceAllowedTextQualityStatuses: admission?.metadata.allowedTextQualityStatuses ?? [],
   wikisourceExcludedByTextQualityStatus: admission?.metadata.excludedByTextQualityStatus ?? {},
   wikisourceSplit: admission ? "train-only" : null,

@@ -102,12 +102,24 @@ test("uses exact entity and pronoun anchors as traceable ranking hints without c
     end: chapterA.indexOf("bajo una piedra azul") + "bajo una piedra azul".length,
     excerpt: "bajo una piedra azul", source: "entity-mention", status: "supported"
   };
+  const anchorB = {
+    documentId: "chapter-b", revision: 2,
+    start: chapterB.indexOf("donde Mara la había ocultado"),
+    end: chapterB.indexOf("donde Mara la había ocultado") + "donde Mara la había ocultado".length,
+    excerpt: "donde Mara la había ocultado", source: "event-mention", status: "candidate"
+  };
   const plain = retrieveNarrativeEvidence(anchorRecord, "q-location", { topK: 5 });
-  const guided = retrieveNarrativeEvidence(anchorRecord, "q-location", { topK: 5, anchors: [anchor] });
+  const guided = retrieveNarrativeEvidence(anchorRecord, "q-location", { topK: 5, anchors: [anchor, anchorB] });
   const anchored = guided.candidates.find(candidate => candidate.documentId === "chapter-a" && candidate.matchedAnchors.length > 0);
+  const anchoredB = guided.candidates.find(candidate => candidate.documentId === "chapter-b" && candidate.matchedAnchors.length > 0);
   assert.ok(anchored);
+  assert.ok(anchoredB);
   assert.equal(anchored.matchedAnchors[0].source, "entity-mention");
   assert.equal(anchored.matchedAnchors[0].status, "supported");
+  assert.equal(anchoredB.matchedAnchors[0].source, "event-mention");
+  assert.equal(anchoredB.matchedAnchors[0].status, "candidate");
+  assert.ok(guided.candidates.filter(candidate => candidate.documentId === "chapter-a")
+    .every(candidate => candidate.matchedAnchors.every(item => item.excerpt !== anchorB.excerpt)));
   assert.ok(anchored.score >= (plain.candidates.find(candidate => candidate.documentId === "chapter-a" && candidate.text.includes("bajo una piedra azul"))?.score ?? 0));
   assert.throws(() => retrieveNarrativeEvidence(anchorRecord, "q-location", {
     anchors: [{ ...anchor, revision: 99 }]
@@ -293,4 +305,88 @@ test("does not count partial span retrieval as a completely supported narrative 
   assert.equal(report.byDocumentDistance["long-range-within-document"].questionCount, 1);
   assert.equal(report.byDocumentDistance["long-range-within-document"].recallAt5, 0.5);
   assert.equal(report.byDocumentDistance["long-range-within-document"].completeEvidenceQuestionRecallAt5, 0);
+});
+
+
+test("samples the full document span when the candidate cap is smaller than the story", () => {
+  const longRecord = structuredClone(base);
+  const sentences = [
+    "La lluvia cubrió el camino durante toda la mañana.",
+    "Los vecinos cerraron las ventanas antes del mediodía.",
+    "El faro permaneció apagado durante varias horas.",
+    "Al caer la noche, Mara escondió la llave al final."
+  ];
+  const text = sentences.join(" ");
+  const target = "Mara escondió la llave al final";
+  longRecord.documents = [{ documentId: "bounded-long-story", revision: 1, text }];
+  longRecord.questions[0] = {
+    ...longRecord.questions[0],
+    question: "¿Qué escondió Mara al final?",
+    expectedAnswer: "La llave.",
+    evidence: [{
+      documentId: "bounded-long-story", revision: 1,
+      start: text.indexOf(target), end: text.indexOf(target) + target.length,
+      excerpt: target, interpretation: "explicit"
+    }]
+  };
+
+  const result = retrieveNarrativeEvidence(longRecord, "q-location", {
+    topK: 2, maxCandidatesPerDocument: 2
+  });
+  assert.equal(result.candidateCount, 2);
+  assert.ok(result.candidates.some(candidate => candidate.text.includes(target)),
+    "the final chapter sentence must remain eligible after deterministic downsampling");
+});
+
+
+test("uses the middle sentence when a long document has a one-candidate budget", () => {
+  const longRecord = structuredClone(base);
+  const sentences = [
+    "Primera oración sin relación con la consulta.",
+    "La lluvia cubrió el valle durante horas.",
+    "Mara escondió la llave bajo el puente.",
+    "Los vecinos regresaron al pueblo al anochecer.",
+    "Última oración sin relación con la consulta."
+  ];
+  const text = sentences.join(" ");
+  longRecord.documents = [{ documentId: "single-slot-story", revision: 1, text }];
+  longRecord.questions[0] = {
+    ...longRecord.questions[0],
+    question: "¿Qué ocurrió en el centro de la historia?",
+    evidence: [{
+      documentId: "single-slot-story", revision: 1,
+      start: text.indexOf(sentences[2]), end: text.indexOf(sentences[2]) + sentences[2].length,
+      excerpt: sentences[2], interpretation: "explicit"
+    }]
+  };
+  const result = retrieveNarrativeEvidence(longRecord, "q-location", {
+    topK: 1, maxCandidatesPerDocument: 1
+  });
+  assert.equal(result.candidateCount, 1);
+  assert.equal(result.candidates[0].text, sentences[2]);
+  assert.equal(text.slice(result.candidates[0].start, result.candidates[0].end), sentences[2]);
+});
+
+test("keeps only a global top-K shortlist across many documents while counting all candidates", () => {
+  const manyDocuments = structuredClone(base);
+  manyDocuments.documents = Array.from({ length: 12 }, (_, index) => ({
+    documentId: index === 0 ? "chapter-a" : "chapter-" + index,
+    revision: index === 0 ? 1 : index + 1,
+    text: chapterA
+  }));
+  // The retrieval fixture removes chapter-b, so retain only evidence that
+  // still belongs to a document/revision in the modified story.
+  manyDocuments.questions[0].evidence = base.questions[0].evidence.filter(item =>
+    item.documentId === "chapter-a"
+  );
+  const result = retrieveNarrativeEvidence(manyDocuments, "q-location", {
+    topK: 2, maxCandidatesPerDocument: 3
+  });
+  assert.equal(result.candidateCount, 36);
+  assert.equal(result.candidates.length, 2);
+  assert.deepEqual(result.candidates.map(candidate => candidate.rank), [1, 2]);
+  assert.ok(result.candidates.every(candidate => manyDocuments.documents.some(document =>
+    document.documentId === candidate.documentId && document.revision === candidate.revision &&
+    document.text.slice(candidate.start, candidate.end) === candidate.text
+  )));
 });

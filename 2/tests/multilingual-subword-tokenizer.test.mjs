@@ -129,6 +129,19 @@ test("DATA-30 byte fallback reuses UTF-8 encoding without changing exact roundtr
   );
 });
 
+test("DATA-30 byte fallback preserves a leading or embedded Unicode BOM exactly", () => {
+  const tokenizer = trainMultilingualSubwordTokenizer([
+    { text: "plain Latin alphabet and words ".repeat(20), language: "en", variant: "en" }
+  ], { maxVocabulary: 300, maxMergeOperations: 0 });
+  const samples = ["\\uFEFFதமிழ்中文🧪", "prefix\\uFEFFmiddle\\uFEFFsuffix"];
+  for (const sample of samples) {
+    const encoded = encodeMultilingualSubwordText(tokenizer, sample, { addSpecialTokens: false });
+    assert.ok(encoded.some(id => tokenizer.vocabulary[id]?.startsWith("b:")),
+      "the BOM probe must exercise UTF-8 byte fallback");
+    assert.equal(decodeMultilingualSubwordTokens(tokenizer, encoded), sample);
+  }
+});
+
 test("DATA-30 subword tokenizer preserves exact Unicode when special tokens are disabled", () => {
   const tokenizer = trainMultilingualSubwordTokenizer([
     { text: "абвгдежз абвгдежз", language: "ru", variant: "ru" }

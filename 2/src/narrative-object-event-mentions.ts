@@ -93,6 +93,8 @@ export interface NarrativeObjectEventMentionCandidate {
   readonly evidence: TextEvidence & { readonly projectId: string };
   readonly limitations: readonly string[];
   readonly contextFlags: readonly NarrativeObjectContextMarkerKind[];
+  readonly contextEvidence: readonly { readonly kind: NarrativeObjectContextMarkerKind; readonly phrase: string; readonly start: number; readonly end: number; readonly excerpt: string }[];
+  readonly localPolarityHint: "unmarked" | "negated" | "uncertain";
 }
 
 export interface NarrativeObjectEventMentionDiscovery {
@@ -178,6 +180,9 @@ export function discoverNarrativeObjectEventMentions(input: {
   ));
   if (uniquePhrases.size !== lexicon.length) {
     throw new Error("El léxico contiene frases de acción duplicadas.");
+  }
+  if (!Array.isArray(input.contextMarkers ?? []) || (input.contextMarkers?.length ?? 0) > MAX_OBJECT_EVENT_CONTEXT_MARKERS) {
+    throw new RangeError("Los marcadores contextuales superan el máximo permitido.");
   }
   const contextMarkers = (input.contextMarkers ?? []).map(marker => {
     if (!marker || typeof marker.phrase !== "string" || !marker.phrase.trim() ||
@@ -266,9 +271,23 @@ export function discoverNarrativeObjectEventMentions(input: {
       ) + 1;
       const actionLocalStart = Math.max(clauseStart, actionHit.start - sentenceStart - 120);
       const actionContext = sentence.slice(actionLocalStart, actionHit.start - sentenceStart);
-      const contextFlags = [...new Set(contextMarkers
-        .filter(marker => findLiteralPhraseMatches(actionContext, marker.phrase).length > 0)
-        .map(marker => marker.kind))];
+      const contextEvidence = contextMarkers.flatMap(marker =>
+        findLiteralPhraseMatches(actionContext, marker.phrase).map(match => Object.freeze({
+          kind: marker.kind,
+          phrase: marker.phrase,
+          start: sentenceStart + actionLocalStart + match.start,
+          end: sentenceStart + actionLocalStart + match.end,
+          excerpt: input.snapshot.text.slice(
+            sentenceStart + actionLocalStart + match.start,
+            sentenceStart + actionLocalStart + match.end
+          )
+        }))
+      ).sort((a, b) => a.start - b.start || a.end - b.end || a.kind.localeCompare(b.kind));
+      const contextFlags = [...new Set(contextEvidence.map(item => item.kind))];
+      // Local cue only: it is not a syntactic scope decision.
+      const localPolarityHint = contextFlags.includes("negation")
+        ? "negated" as const
+        : contextFlags.length > 0 ? "uncertain" as const : "unmarked" as const;
       const candidateStatus = ambiguous || contextFlags.length > 0 ? "ambiguous" : "review-required";
       candidates.push(Object.freeze({
         candidateId: "object-event-mention:" + JSON.stringify([
@@ -283,6 +302,8 @@ export function discoverNarrativeObjectEventMentions(input: {
         status: candidateStatus,
         evidence: Object.freeze({ ...evidence, projectId: input.snapshot.projectId }),
         contextFlags: Object.freeze(contextFlags),
+        contextEvidence: Object.freeze(contextEvidence),
+        localPolarityHint,
         limitations: Object.freeze([
           "La coocurrencia en una oración no demuestra por sí sola que la acción recaiga sobre el objeto.",
           "Los marcadores contextuales son alertas locales; no constituyen análisis sintáctico ni resolución completa de su alcance.",

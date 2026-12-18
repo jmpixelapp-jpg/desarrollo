@@ -1,0 +1,211 @@
+name: DATA-30 neural training
+
+on:
+  push:
+    branches:
+      - main
+      - "codex/**"
+    paths:
+      - "2/scripts/train-data30-neural-motor.mjs"
+      - "2/scripts/neural-subword-language-model.mjs"
+      - "2/scripts/multilingual-subword-tokenizer.mjs"
+      - "2/scripts/neural-training-checkpoint-store.mjs"
+      - "2/scripts/source-corpus-target-catalog.mjs"
+      - "2/scripts/external-training-source-policy.mjs"
+      - "2/scripts/prepare-external-training-corpus.mjs"
+      - "2/scripts/prepare-indiccorp-v2-training-corpus.mjs"
+      - "2/data/original-written-corpus-30/**"
+      - "2/package.json"
+      - "2/package-lock.json"
+      - ".github/workflows/data30-neural-training.yml"
+  pull_request:
+    paths:
+      - "2/scripts/train-data30-neural-motor.mjs"
+      - "2/scripts/neural-subword-language-model.mjs"
+      - "2/scripts/multilingual-subword-tokenizer.mjs"
+      - "2/scripts/neural-training-checkpoint-store.mjs"
+      - "2/scripts/source-corpus-target-catalog.mjs"
+      - "2/scripts/external-training-source-policy.mjs"
+      - "2/scripts/prepare-external-training-corpus.mjs"
+      - "2/scripts/prepare-indiccorp-v2-training-corpus.mjs"
+      - "2/data/original-written-corpus-30/**"
+      - "2/package.json"
+      - "2/package-lock.json"
+      - ".github/workflows/data30-neural-training.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # Push and pull_request refs for the same head branch must share one training slot.
+  group: data30-neural-training-v2-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  train:
+    name: Train and evaluate DATA-30 neural baseline
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      DATA30_TRAINING_EPOCHS: "8"
+      # Controlled alternate initialization/sampling seed; compare against run 115.
+      DATA30_TRAINING_SEED: "20261218"
+      # Declare the trainer's effective floors explicitly (not lower values that Math.max would override).
+      DATA30_MAX_TRAINING_SAMPLES: "24000"
+      DATA30_PER_DOCUMENT_LIMIT: "48"
+      DATA30_PER_LOCALE_SAMPLE_LIMIT: "400"
+      DATA30_EXTERNAL_PER_LOCALE_SAMPLE_LIMIT: "512"
+      DATA30_PER_LANGUAGE_SAMPLE_LIMIT: "1024"
+      DATA30_EMBEDDING_SIZE: "32"
+      DATA30_HIDDEN_SIZE: "64"
+      DATA30_CONTEXT_LENGTH: "16"
+      DATA30_INCLUDE_INDICCORP_V2: "true"
+      DATA30_INCLUDE_TATOEBA_CC0: "true"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Folder 2 dependencies
+        run: npm install --prefix 2 --no-audit --no-fund
+
+      - name: Acquire fresh official Tatoeba CC0 text for training only
+        env:
+          AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT: ${{ runner.temp }}/area2-external-training-corpus
+        run: |
+          set -euo pipefail
+          DATASET_DATE="$(date -u +%F)"
+          echo "DATA30_TATOEBA_CC0_VERSION=$DATASET_DATE" >> "$GITHUB_ENV"
+          npm run download:tatoeba-cc0-training --prefix 2 -- --dataset-version "$DATASET_DATE" --skip-profile
+
+      - name: Run the real DATA-30 trainer
+        id: train
+        env:
+          DATA30_NEURAL_ARTIFACT_DIR: ${{ runner.temp }}/data30-neural-artifacts
+          AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT: ${{ runner.temp }}/area2-external-training-corpus
+        run: |
+          set -o pipefail
+          npm run train:data30-neural-motor --prefix 2 | tee "$RUNNER_TEMP/data30-training-console.json"
+
+      - name: Validate report and publish privacy-safe run summary
+        if: ${{ success() }}
+        env:
+          DATA30_NEURAL_ARTIFACT_DIR: ${{ runner.temp }}/data30-neural-artifacts
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync, appendFileSync } from "node:fs";
+          const report = JSON.parse(readFileSync(process.env.DATA30_NEURAL_ARTIFACT_DIR + "/report.json", "utf8"));
+          const modelSummary = model => ({
+            optimizerSamples: model.training.samples,
+            optimizerSamplesBySource: model.training.samplesBySource,
+            optimizerSamplesByLanguageAndSource: model.training.samplesByLanguageAndSource,
+            optimizerSamplesBySourceFamily: model.training.samplesBySourceFamily ?? null,
+            trainingLossByEpoch: model.training.lossByEpoch,
+            validation: {
+              perplexity: model.validation.perplexity,
+              nextTokenAccuracy: model.validation.nextTokenAccuracy,
+              bitsPerByte: model.validation.bitsPerByte
+            },
+            heldOut: {
+              samples: model.test.samples,
+              perplexity: model.test.perplexity,
+              nextTokenAccuracy: model.test.nextTokenAccuracy,
+              bitsPerByte: model.test.bitsPerByte
+            }
+          });
+          // Fail closed if source telemetry is absent or does not reconcile with optimizer samples.
+          for (const [name, model] of Object.entries({
+            subwordMlp: report.models.subwordMlp,
+            subwordTransformer: report.models.subwordTransformer
+          })) {
+            const bySource = model.training.samplesBySource ?? {};
+            const byLanguageAndSource = model.training.samplesByLanguageAndSource ?? {};
+            const sourceTotal = Object.values(bySource).reduce((sum, count) => sum + count, 0);
+            const languageSourceTotal = Object.values(byLanguageAndSource).reduce((sum, count) => sum + count, 0);
+            if (sourceTotal !== model.training.samples || languageSourceTotal !== model.training.samples) {
+              throw new Error(name + " optimizer source telemetry does not reconcile with selected samples.");
+            }
+            if (report.trainingPolicy.externalTrainingDocumentsBySource?.["tatoeba-cc0"] > 0 &&
+                !(bySource["tatoeba-cc0"] > 0)) {
+              throw new Error(name + " admitted Tatoeba documents but selected no Tatoeba optimizer samples.");
+            }
+          }
+          const worstLanguages = Object.fromEntries(["subwordMlp", "subwordTransformer"].map(name => [
+            name, Object.entries(report.models[name].testByLanguage)
+              .map(([language, metric]) => ({ language, bitsPerByte: metric.bitsPerByte,
+                perplexity: metric.perplexity, nextTokenAccuracy: metric.nextTokenAccuracy }))
+              .sort((a, b) => b.bitsPerByte - a.bitsPerByte).slice(0, 8)
+          ]));
+          const worstVariants = Object.fromEntries(["subwordMlp", "subwordTransformer"].map(name => [
+            name, Object.entries(report.models[name].testByVariant)
+              .map(([variant, metric]) => ({ variant, bitsPerByte: metric.bitsPerByte,
+                perplexity: metric.perplexity, nextTokenAccuracy: metric.nextTokenAccuracy }))
+              .sort((a, b) => b.bitsPerByte - a.bitsPerByte).slice(0, 8)
+          ]));
+          const summary = {
+            status: report.status,
+            sourceDocuments: report.sourceData.documentCount,
+            targetCoverage: {
+              baseLanguages: report.targetCoverage.baseLanguageCount,
+              exactVariants: report.targetCoverage.exactVariantTagCount
+            },
+            splitDocuments: {
+              train: report.targetCoverage.train.documents,
+              validation: report.targetCoverage.validation.documents,
+              test: report.targetCoverage.test.documents
+            },
+            tokenizer: {
+              vocabularySize: report.tokenizer.vocabularySize,
+              mergeOperations: report.tokenizer.mergeOperations
+            },
+            configuration: report.trainingConfiguration,
+            models: {
+              mlp: modelSummary(report.models.subwordMlp),
+              transformer: modelSummary(report.models.subwordTransformer)
+            },
+            worstLanguagesByModel: worstLanguages,
+            worstVariantsByModel: worstVariants,
+            evaluatedLanguages: {
+              mlp: Object.keys(report.models.subwordMlp.testByLanguage).length,
+              transformer: Object.keys(report.models.subwordTransformer.testByLanguage).length
+            },
+            evaluatedVariants: {
+              mlp: Object.keys(report.models.subwordMlp.testByVariant).length,
+              transformer: Object.keys(report.models.subwordTransformer.testByVariant).length
+            },
+            externalSourcesUsed: report.trainingPolicy.externalSourcesUsed,
+            externalTrainingDocumentsByLanguage: report.trainingPolicy.externalTrainingDocumentsByLanguage,
+            generationSmokeLanguages: report.generationSmoke.outputCount,
+            externalTrainingDocuments: report.trainingPolicy.externalTrainingDocuments,
+            productionEligible: report.trainingPolicy.productionEligible
+          };
+          appendFileSync(process.env.GITHUB_STEP_SUMMARY, "# DATA-30 training result\n\n" + JSON.stringify(summary, null, 2) + "\n");
+          console.log(JSON.stringify(summary, null, 2));
+          if (summary.targetCoverage.baseLanguages !== 30 || summary.targetCoverage.exactVariants !== 97 ||
+              summary.evaluatedLanguages.mlp !== 30 || summary.evaluatedLanguages.transformer !== 30 ||
+              summary.evaluatedVariants.mlp !== 97 || summary.evaluatedVariants.transformer !== 97 ||
+              summary.generationSmokeLanguages !== 30) {
+            throw new Error("The completed run does not cover all required DATA-30 targets.");
+          }
+          NODE
+
+      - name: Upload model checkpoints, tokenizer and metrics (no corpus text)
+        if: ${{ always() && steps.train.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: data30-neural-run-${{ github.run_number }}
+          path: |
+            ${{ runner.temp }}/data30-neural-artifacts/report.json
+            ${{ runner.temp }}/data30-neural-artifacts/data30-tokenizer.json
+            ${{ runner.temp }}/data30-neural-artifacts/data30-subword-mlp.json
+            ${{ runner.temp }}/data30-neural-artifacts/data30-subword-transformer.json
+            ${{ runner.temp }}/data30-neural-artifacts/data30-subword-mlp-epochs.json
+            ${{ runner.temp }}/data30-neural-artifacts/data30-subword-transformer-epochs.json
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 6

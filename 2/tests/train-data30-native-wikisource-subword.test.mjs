@@ -14,6 +14,21 @@ const runner = await readFile(new URL("../scripts/train-data30-native-wikisource
 const wrapper = await readFile(new URL("../scripts/train-wikisource-native-multisource.mjs", import.meta.url), "utf8");
 const packageJson = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
 const externalPreparer = await readFile(new URL("../scripts/prepare-external-training-corpus.mjs", import.meta.url), "utf8");
+const nativeWorkflow = await readFile(new URL("../../.github/workflows/data30-native-multisource-training.yml", import.meta.url), "utf8");
+
+test("native multisource CI explicitly enables MOT and fails closed unless all nine languages reach both optimizers", () => {
+  assert.match(nativeWorkflow, /DATA30_ENABLE_MOT_V111_TRAINING: "1"/u);
+  assert.match(nativeWorkflow, /DATA30_MOT_MAX_DOCUMENTS_PER_LANGUAGE: "128"/u);
+  assert.match(nativeWorkflow, /"multilingual-open-text-mot"/u);
+  assert.match(nativeWorkflow, /samplesByLanguageAndSource/u);
+  for (const language of MOT_TEST_LANGUAGES) {
+    assert.ok(nativeWorkflow.includes('languageSourceCounts[language + "|multilingual-open-text-mot"] > 0'));
+  }
+  for (const language of ["id", "ro", "tr"]) {
+    assert.ok(nativeWorkflow.includes('languageSourceCounts[language + "|wikimedia-wikisource"] > 0'));
+  }
+  assert.match(nativeWorkflow, /2\/tests\/audit-mot-v1-11-public-corpus\.test\.mjs/u);
+});
 
 test("full-budget Wikisource run does not implicitly enable the optional MOT v1.11 source", () => {
   assert.ok(wrapper.includes('if (enableMotV111) process.env.DATA30_ENABLE_MOT_V111_TRAINING = "1";'));
@@ -41,7 +56,7 @@ test("native training profile resolves conservative defaults and a stable finger
   assert.deepEqual(first.model, {
     embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 2,
     maxSamples: 2400, perDocumentLimit: 20, perLocaleSampleLimit: 48,
-    perLanguageSampleLimit: 120
+    perExternalLocaleSampleLimit: 256, perLanguageSampleLimit: 120
   });
   assert.equal(first.mlpLearningRate, 0.025);
   assert.equal(first.transformerLearningRate, 0.015);
@@ -942,6 +957,8 @@ test("native BPE applies document-selection limits from the fingerprinted profil
   assert.ok(optimizerSelectionPosition > optimizerBudgetPosition);
   assert.match(runner, /trainingDocuments: optimizerTrainingDocuments/u);
   assert.match(runner, /trainingProfile: nativeTrainingConfig/u);
+  assert.match(runner, /transformerGradientClipNorm: nativeTrainingConfig\.transformerGradientClipNorm/u,
+    "the top-level run receipt must expose the effective Transformer clipping threshold");
 });
 
 test("native wrapper resolves explicit MOT/full high-budget profiles before fingerprinting and public acquisition", () => {

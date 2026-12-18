@@ -19,13 +19,15 @@ function createTrainingProfile() {
       maxSamples: 1000,
       perDocumentLimit: 20,
       perLocaleSampleLimit: 48,
+      perExternalLocaleSampleLimit: 256,
       perLanguageSampleLimit: 120
     },
     tokenizer: { maxVocabulary: 768, maxMergeOperations: 128, minPairFrequency: 2 },
     dataSelection: { tokenizerDocumentsPerLanguage: 48, subwordTrainingDocumentCapPerLanguage: 0 },
     optimizer: { mlpSeed: 30121511, transformerSeed: 30121512, balanceSourceFamilies: true },
     mlpLearningRate: 0.025,
-    transformerLearningRate: 0.015
+    transformerLearningRate: 0.015,
+    transformerGradientClipNorm: 15
   };
   return {
     ...profile,
@@ -92,10 +94,12 @@ test("native DATA-30 BPE paired report fingerprints the complete effective train
   assert.equal(report.trainingProfile.experimentId, "native-paired-test");
   assert.match(report.trainingProfile.profileFingerprint, /^[a-f0-9]{64}$/u);
   assert.equal(report.trainingProfile.model.maxSamples, 1000);
+  assert.equal(report.trainingProfile.model.perExternalLocaleSampleLimit, 256);
   assert.equal(report.trainingProfile.tokenizer.maxVocabulary, 768);
   assert.equal(report.trainingProfile.optimizer.mlpSeed, 30121511);
   assert.equal(report.trainingProfile.mlpLearningRate, 0.025);
   assert.equal(report.trainingProfile.transformerLearningRate, 0.015);
+  assert.equal(report.trainingProfile.transformerGradientClipNorm, 15);
 });
 
 test("native DATA-30 BPE paired report rejects a training-profile fingerprint that does not match its settings", () => {
@@ -217,9 +221,24 @@ test("native DATA-30 BPE paired report rejects normalized train/test text leakag
   assert.throws(() => createData30NativeSubwordPairedReport(fixture({
     mutate(input) {
       input.heldOutDocuments[0].text = "Café — texto retenido";
+      input.trainingDocuments[0].language = input.heldOutDocuments[0].language;
+      input.trainingDocuments[0].variant = input.heldOutDocuments[0].variant;
       input.trainingDocuments[0].text = "Cafe\u0301 — texto retenido";
     }
   })), /content-disjoint from the held-out test split/u);
+});
+
+test("native DATA-30 BPE paired report permits identical normalized text across different base languages", () => {
+  const report = createData30NativeSubwordPairedReport(fixture({
+    mutate(input) {
+      input.trainingDocuments[1].language = "fr";
+      input.trainingDocuments[1].variant = "fr";
+      input.trainingDocuments[1].text = input.trainingDocuments[0].text;
+      input.heldOutDocuments[1].text = input.heldOutDocuments[0].text;
+    }
+  }));
+  assert.equal(report.training.documents, 2);
+  assert.equal(report.evaluationIdentity.testDocuments, 97);
 });
 
 test("native DATA-30 BPE paired report rejects duplicate normalized documents in its training feed", () => {
@@ -238,6 +257,8 @@ test("native DATA-30 BPE paired report rejects NFKC, case and whitespace-equival
   assert.throws(() => createData30NativeSubwordPairedReport(fixture({
     mutate(input) {
       input.heldOutDocuments[0].text = "ＡＢＣ   Café\r\n  texto retenido";
+      input.trainingDocuments[0].language = input.heldOutDocuments[0].language;
+      input.trainingDocuments[0].variant = input.heldOutDocuments[0].variant;
       input.trainingDocuments[0].text = "abc café texto retenido";
     }
   })), /after NFKC, case and whitespace normalization/u);
@@ -246,6 +267,7 @@ test("native DATA-30 BPE paired report rejects NFKC, case and whitespace-equival
 test("native DATA-30 BPE paired report rejects duplicate normalized text inside held-out evaluation", () => {
   assert.throws(() => createData30NativeSubwordPairedReport(fixture({
     mutate(input) {
+      input.heldOutDocuments[1].language = input.heldOutDocuments[0].language;
       input.heldOutDocuments[1].text = input.heldOutDocuments[0].text.normalize("NFKC").toUpperCase();
     }
   })), /held-out split must not contain duplicate normalized document text/u);
@@ -258,4 +280,54 @@ test("native DATA-30 BPE paired report rejects whitespace-only train and held-ou
   assert.throws(() => createData30NativeSubwordPairedReport(fixture({
     mutate(input) { input.heldOutDocuments[0].text = "  \t "; }
   })), /non-whitespace comparison text/u);
+});
+
+function refreshTrainingProfileFingerprint(profile) {
+  const { profileFingerprint: _previousFingerprint, ...settings } = profile;
+  profile.profileFingerprint = createHash("sha256")
+    .update(JSON.stringify(settings), "utf8")
+    .digest("hex");
+}
+
+test("native DATA-30 BPE paired report fingerprints and bounds Transformer gradient clipping", () => {
+  for (const clipNorm of [12.5, 15, 16]) {
+    const report = createData30NativeSubwordPairedReport(fixture({
+      mutate(input) {
+        input.trainingProfile.transformerGradientClipNorm = clipNorm;
+        refreshTrainingProfileFingerprint(input.trainingProfile);
+      }
+    }));
+    assert.equal(report.trainingProfile.transformerGradientClipNorm, clipNorm);
+  }
+  for (const invalidClipNorm of [0, 100.01, "15"]) {
+    assert.throws(() => createData30NativeSubwordPairedReport(fixture({
+      mutate(input) {
+        input.trainingProfile.transformerGradientClipNorm = invalidClipNorm;
+        refreshTrainingProfileFingerprint(input.trainingProfile);
+      }
+    })), /unsupported settings or learning rates/u);
+  }
+});
+
+test("native DATA-30 BPE paired report accepts both external locale sample-limit boundaries", () => {
+  for (const limit of [1, 1000]) {
+    const report = createData30NativeSubwordPairedReport(fixture({
+      mutate(input) {
+        input.trainingProfile.model.perExternalLocaleSampleLimit = limit;
+        refreshTrainingProfileFingerprint(input.trainingProfile);
+      }
+    }));
+    assert.equal(report.trainingProfile.model.perExternalLocaleSampleLimit, limit);
+  }
+});
+
+test("native DATA-30 BPE paired report rejects out-of-range and non-integer external locale sample limits", () => {
+  for (const invalidLimit of [0, 1001, 1.5, "256"]) {
+    assert.throws(() => createData30NativeSubwordPairedReport(fixture({
+      mutate(input) {
+        input.trainingProfile.model.perExternalLocaleSampleLimit = invalidLimit;
+        refreshTrainingProfileFingerprint(input.trainingProfile);
+      }
+    })), /invalid model setting: perExternalLocaleSampleLimit/u);
+  }
 });

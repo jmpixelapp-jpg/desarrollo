@@ -954,7 +954,9 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
     }
   });
   const transformer = trainNeuralSubwordTransformer(tokenizer, optimizerTrainingDocuments, {
-    ...common, learningRate: nativeTrainingConfig.transformerLearningRate, seed: nativeTrainingConfig.optimizer.transformerSeed,
+    ...common, learningRate: nativeTrainingConfig.transformerLearningRate,
+    gradientClipNorm: nativeTrainingConfig.transformerGradientClipNorm,
+    seed: nativeTrainingConfig.optimizer.transformerSeed,
     encodedDocuments: encodedTrain,
     checkpointId: transformerEpochCheckpointId,
     resumeCheckpoint: store.load(transformerEpochCheckpointId),
@@ -1256,6 +1258,7 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
       ...common,
       mlpLearningRate: nativeTrainingConfig.mlpLearningRate,
       transformerLearningRate: nativeTrainingConfig.transformerLearningRate,
+      transformerGradientClipNorm: nativeTrainingConfig.transformerGradientClipNorm,
       experimentId: nativeTrainingConfig.experimentId,
       tokenizer: nativeTrainingConfig.tokenizer,
       optimizer: nativeTrainingConfig.optimizer,

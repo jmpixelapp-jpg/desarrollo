@@ -34,13 +34,15 @@ function nativeTrainingProfile(experimentId = "paired-profile-v1", epochs = 3, m
       maxSamples: 48000,
       perDocumentLimit: 64,
       perLocaleSampleLimit: 1600,
+      perExternalLocaleSampleLimit: 256,
       perLanguageSampleLimit: 1600
     },
     tokenizer: { maxVocabulary, maxMergeOperations: 128, minPairFrequency: 2 },
     dataSelection: { tokenizerDocumentsPerLanguage: 48, subwordTrainingDocumentCapPerLanguage: 0 },
     optimizer: { mlpSeed: 30121511, transformerSeed: 30121512, balanceSourceFamilies: true },
     mlpLearningRate: 0.025,
-    transformerLearningRate: 0.015
+    transformerLearningRate: 0.015,
+    transformerGradientClipNorm: 15
   };
   return {
     ...profile,
@@ -95,6 +97,27 @@ test("paired neural comparison reports overall and 30/97 per-locale deltas",()=>
   assert.equal(result.byVariant.improved,97);
   assert.equal(result.byVariant.regressed,0);
 });
+test("paired comparator accepts project-original train-only supplements as owned training data", () => {
+  const baseline = report(5.4);
+  const candidate = report(5.1);
+  baseline.status = "experimental-trained-owned-original-corpus-plus-project-original-supplements";
+  candidate.status = "experimental-trained-owned-original-corpus-plus-project-original-supplements";
+  const result = compareData30NeuralRuns(baseline, candidate);
+  assert.equal(result.sameHeldOutDocuments, true);
+  assert.equal(result.overall.direction, "improved");
+});
+
+test("paired comparator validates external consumption when project-original supplements are also present", () => {
+  const baseline = nativeSubwordReport(5.4, 5.7);
+  const candidate = nativeSubwordReport(5.1, 5.2);
+  candidate.status =
+    "experimental-trained-owned-original-corpus-plus-project-original-supplements-and-approved-external-train-only";
+  const result = compareData30NeuralRuns(baseline, candidate);
+  assert.equal(result.sameHeldOutDocuments, true);
+  assert.equal(result.trainingComparison.candidateExternalTrainingDocuments, 512);
+  assert.deepEqual(result.trainingComparison.candidateExternalSources, ["ai4bharat-indiccorp-v2-5k"]);
+});
+
 test("paired neural comparison requires the same effective native training-profile fingerprint", () => {
   const baseline = report(5.4);
   const candidate = report(5.1);
@@ -107,6 +130,62 @@ test("paired neural comparison requires the same effective native training-profi
 
   candidate.trainingProfile = nativeTrainingProfile("paired-profile-v1", 2);
   assert.throws(() => compareData30NeuralRuns(baseline, candidate), /native training profiles differ/u);
+});
+
+test("paired neural comparison includes the external locale quota in the effective profile", () => {
+  const baseline = report(5.4);
+  const candidate = report(5.1);
+  baseline.trainingProfile = nativeTrainingProfile();
+  candidate.trainingProfile = nativeTrainingProfile();
+  candidate.trainingProfile.model.perExternalLocaleSampleLimit = 512;
+  const profile = { ...candidate.trainingProfile };
+  delete profile.profileFingerprint;
+  candidate.trainingProfile.profileFingerprint = createHash("sha256")
+    .update(JSON.stringify(profile), "utf8").digest("hex");
+  assert.throws(() => compareData30NeuralRuns(baseline, candidate),
+    /native training profiles differ/u);
+});
+
+test("paired neural comparison rejects an external locale quota above the trainer contract", () => {
+  const baseline = report(5.4);
+  const candidate = report(5.1);
+  baseline.trainingProfile = nativeTrainingProfile();
+  candidate.trainingProfile = nativeTrainingProfile();
+  candidate.trainingProfile.model.perExternalLocaleSampleLimit = 1001;
+  const profile = { ...candidate.trainingProfile };
+  delete profile.profileFingerprint;
+  candidate.trainingProfile.profileFingerprint = createHash("sha256")
+    .update(JSON.stringify(profile), "utf8").digest("hex");
+  assert.throws(() => compareData30NeuralRuns(baseline, candidate),
+    /invalid native training-profile model setting: perExternalLocaleSampleLimit/u);
+});
+
+
+test("paired neural comparison includes Transformer gradient clipping in the effective profile", () => {
+  const baseline = report(5.4);
+  const candidate = report(5.1);
+  baseline.trainingProfile = nativeTrainingProfile();
+  candidate.trainingProfile = nativeTrainingProfile();
+  candidate.trainingProfile.transformerGradientClipNorm = 12;
+  const fingerprinted = { ...candidate.trainingProfile };
+  delete fingerprinted.profileFingerprint;
+  candidate.trainingProfile.profileFingerprint = createHash("sha256")
+    .update(JSON.stringify(fingerprinted), "utf8").digest("hex");
+  assert.throws(() => compareData30NeuralRuns(baseline, candidate), /native training profiles differ/u);
+});
+
+test("paired neural comparison rejects an invalid Transformer gradient clipping threshold", () => {
+  const baseline = report(5.4);
+  const candidate = report(5.1);
+  baseline.trainingProfile = nativeTrainingProfile();
+  candidate.trainingProfile = nativeTrainingProfile();
+  candidate.trainingProfile.transformerGradientClipNorm = 101;
+  const fingerprinted = { ...candidate.trainingProfile };
+  delete fingerprinted.profileFingerprint;
+  candidate.trainingProfile.profileFingerprint = createHash("sha256")
+    .update(JSON.stringify(fingerprinted), "utf8").digest("hex");
+  assert.throws(() => compareData30NeuralRuns(baseline, candidate),
+    /incomplete native optimizer settings or Transformer gradient clipping/u);
 });
 
 test("paired neural comparison rejects a different tokenizer document-selection budget", () => {
@@ -123,7 +202,8 @@ test("paired neural comparison rejects a different tokenizer document-selection 
       dataSelection: candidate.trainingProfile.dataSelection,
       optimizer: candidate.trainingProfile.optimizer,
       mlpLearningRate: candidate.trainingProfile.mlpLearningRate,
-      transformerLearningRate: candidate.trainingProfile.transformerLearningRate
+      transformerLearningRate: candidate.trainingProfile.transformerLearningRate,
+      transformerGradientClipNorm: candidate.trainingProfile.transformerGradientClipNorm
     }), "utf8").digest("hex");
   assert.throws(() => compareData30NeuralRuns(baseline, candidate), /native training profiles differ/u);
 });

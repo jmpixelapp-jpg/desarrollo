@@ -1080,6 +1080,7 @@ const priorTransformerCheckpoint = neuralCheckpointStore.load(transformerCheckpo
 const transformerModel = trainNeuralSubwordTransformer(subwordTokenizer, subwordTrainingDocuments, {
   ...nativeBpeTrainingConfig.model,
   learningRate: nativeBpeTrainingConfig.transformerLearningRate,
+  gradientClipNorm: nativeBpeTrainingConfig.transformerGradientClipNorm,
   seed: nativeBpeTrainingConfig.optimizer.transformerSeed,
   balanceSourceFamilies: nativeBpeTrainingConfig.optimizer.balanceSourceFamilies,
   encodedDocuments: encodedSubwordTrainingDocuments,

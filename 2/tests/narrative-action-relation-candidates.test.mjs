@@ -182,3 +182,53 @@ test("action relation matching does not invoke runtime normalization or locale c
   assert.equal(source.includes(".toLocaleLowerCase("), false);
   assert.ok(source.includes('from "./project-unicode-view.js"'));
 });
+
+test("propagates local negation cue and exact marker span into the linked relation candidate", () => {
+  const source = snapshot("Ana no perdió la llave y sonrió.");
+  const objectDiscovery = discoverNarrativeObjectEventMentions({
+    snapshot: source, objects, actionLexicon,
+    contextMarkers: [{ phrase: "no", kind: "negation" }]
+  });
+  const sharedSubjectDiscovery = discoverSharedSubjectCandidates({
+    snapshot: source, entities
+  });
+  const result = discoverNarrativeActionRelationCandidates({
+    snapshot: source, objectDiscovery, sharedSubjectDiscovery
+  });
+  assert.equal(result.candidates.length, 1);
+  const value = result.candidates[0].value;
+  assert.equal(value.localPolarityHint, "negated");
+  assert.deepEqual(value.contextFlags, ["negation"]);
+  assert.equal(value.contextEvidence[0].excerpt, "no");
+  assert.equal(source.text.slice(value.contextEvidence[0].start, value.contextEvidence[0].end), "no");
+  assert.equal(result.candidates[0].status, "ambiguous");
+});
+
+
+test("indexes shared predicates by Unicode lookup key while preserving all exact-span matches", () => {
+  const source = snapshot("Ana perdió la llave y sonrió.");
+  const objectDiscovery = discoverNarrativeObjectEventMentions({
+    snapshot: source, objects, actionLexicon
+  });
+  const shared = discoverSharedSubjectCandidates({ snapshot: source, entities });
+  const finding = shared.findings[0];
+  const predicate = finding.value.predicateEvidence[0];
+  const duplicatedFinding = {
+    ...finding,
+    id: finding.id + ":duplicate",
+    value: {
+      ...finding.value,
+      predicateEvidence: [{ ...predicate }]
+    }
+  };
+  const result = discoverNarrativeActionRelationCandidates({
+    snapshot: source,
+    objectDiscovery,
+    sharedSubjectDiscovery: { ...shared, findings: [finding, duplicatedFinding] }
+  });
+  assert.equal(result.candidates.length, 2);
+  assert.deepEqual(
+    result.candidates.map(item => item.value.actionEvidence.excerpt),
+    ["perdió", "perdió"]
+  );
+});

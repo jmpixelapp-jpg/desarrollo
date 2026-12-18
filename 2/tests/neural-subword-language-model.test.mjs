@@ -29,11 +29,108 @@ test("global Transformer gradient clipping uses one finite norm and preserves re
   assert.equal(belowThreshold.clipScale, 1);
   assert.equal(belowThreshold.clipped, false);
   assert.throws(() => measureGlobalGradientClip([new Float64Array([1, Number.NaN])], 1),
-    /gradiente global.*no es finito/u);
+    /gradiente global contiene valores no finitos/u);
   assert.throws(() => measureGlobalGradientClip([new Float64Array([1])], 0),
     /umbral.*positivo y finito/u);
+  const large = measureGlobalGradientClip([new Float64Array([1e200, 1e200])], 1e100);
+  assert.ok(Number.isFinite(large.gradientNorm));
+  assert.ok(Math.abs(large.gradientNorm / 1e200 - Math.SQRT2) < 1e-12);
+  assert.ok(large.clipScale > 0 && large.clipScale < 1e-100);
+  assert.throws(() => measureGlobalGradientClip(
+    [new Float64Array([Number.MAX_VALUE, Number.MAX_VALUE])], 1
+  ), /excede el rango numérico finito/u);
+  const sharedGradient = new Float64Array([3, 4]);
+  const duplicatedParameterGradient = measureGlobalGradientClip(
+    [sharedGradient, sharedGradient], 5
+  );
+  assert.equal(duplicatedParameterGradient.gradientNorm, Math.sqrt(50),
+    "the same derivative applied to two independent parameter tensors counts twice");
+  const tiny = measureGlobalGradientClip([new Float64Array([3e-13, 4e-13])], 1e-13);
+  assert.equal(tiny.gradientNorm, 5e-13);
+  assert.ok(Math.abs(tiny.clipScale - 0.2) < 1e-12,
+    "small but nonzero gradients must use the exact clipping ratio");
+  assert.equal(measureGlobalGradientClip([new Float64Array([0, 0])], 1e-20).clipScale, 1);
 });
 
+
+test("MLP optimizer applies one finite global clipping scale to all parameter groups", () => {
+  const train = [
+    { language: "en", variant: "en", split: "train", sourceId: "fixture",
+      text: "A traveller entered the house and discovered a hidden letter. ".repeat(80) },
+    { language: "es", variant: "es", split: "train", sourceId: "fixture",
+      text: "Una viajera entró en la casa y descubrió una carta escondida. ".repeat(80) },
+    { language: "zh", variant: "zh", split: "train", sourceId: "fixture",
+      text: "旅人走进房子，发现了一封隐藏的信。".repeat(80) },
+    { language: "ko", variant: "ko", split: "train", sourceId: "fixture",
+      text: "여행자는 집에 들어가 숨겨진 편지를 발견했다. ".repeat(80) }
+  ];
+  const tokenizer = trainMultilingualSubwordTokenizer(train, {
+    maxVocabulary: 400, maxMergeOperations: 8, minPairFrequency: 2
+  });
+  const common = {
+    embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 1,
+    learningRate: 0.02, maxSamples: 256, perDocumentLimit: 64,
+    perLocaleSampleLimit: 64, seed: 1701
+  };
+  const clipped = trainNeuralSubwordLanguageModel(tokenizer, train, {
+    ...common, gradientClipNorm: 1e-8
+  });
+  const reference = trainNeuralSubwordLanguageModel(tokenizer, train, {
+    ...common, gradientClipNorm: 100
+  });
+  assert.equal(clipped.config.gradientClipNorm, 1e-8);
+  assert.equal(clipped.training.gradientClipNorm, 1e-8);
+  assert.equal(clipped.training.gradientNormByEpoch.length, 1);
+  assert.equal(clipped.training.clippedStepsByEpoch.length, 1);
+  assert.ok(clipped.training.clippedStepsByEpoch[0] > 0,
+    "the deliberately low threshold must clip actual optimizer updates");
+  assert.ok(clipped.training.gradientNormByEpoch.every(item =>
+    Number.isFinite(item.mean) && Number.isFinite(item.maximum) && item.maximum >= item.mean));
+  const parameterKeys = ["embeddings", "inputWeights", "inputBias", "outputWeights", "outputBias"];
+  for (const key of parameterKeys) {
+    assert.ok(Array.from(clipped[key]).every(Number.isFinite), key + " must remain finite");
+  }
+  const updateDistance = parameterKeys.reduce((sum, key) => {
+    const a = clipped[key], b = reference[key];
+    return sum + a.reduce((total, value, index) => total + (value - b[index]) ** 2, 0);
+  }, 0);
+  assert.ok(updateDistance > 1e-12,
+    "global clipping must measurably change the complete MLP parameter update");
+});
+
+test("licensed external training gets a separate per-locale sample ceiling", () => {
+  const train = [];
+  for (const [language, variant, sourceId, text] of [
+    ["bn", "bn", "AREA2-DATA30-ORIGINAL", "বাংলা ভাষার নিজস্ব প্রকল্প পাঠ্য এবং বর্ণনা। ".repeat(20)],
+    ["bn", "bn-BD", "AREA2-DATA30-ORIGINAL", "বাংলাদেশি বাংলা প্রকল্প পাঠ্য এবং কথোপকথন। ".repeat(20)],
+    ["bn", "bn-IN", "AREA2-DATA30-ORIGINAL", "ভারতীয় বাংলা প্রকল্প পাঠ্য এবং বিবরণ। ".repeat(20)],
+    ["bn", "bn", "ai4bharat-indiccorp-v2-5k", "বাংলা ভাষার অনুমোদিত বহিরাগত কর্পাস পাঠ। ".repeat(20)]
+  ]) {
+    for (let index = 0; index < 10; index += 1) {
+      train.push({ language, variant, sourceId, split: "train",
+        documentId: sourceId + "-" + variant + "-" + index, text: text + index + "।" });
+    }
+  }
+  const tokenizer = trainMultilingualSubwordTokenizer(train, {
+    maxVocabulary: 400, maxMergeOperations: 16, minPairFrequency: 2
+  });
+  const options = {
+    embeddingSize: 4, hiddenSize: 8, contextLength: 2, epochs: 1,
+    learningRate: 0.01, maxSamples: 100, perDocumentLimit: 10,
+    perLocaleSampleLimit: 20, perExternalLocaleSampleLimit: 40,
+    perLanguageSampleLimit: 100, balanceSourceFamilies: true, seed: 30121819
+  };
+  const mlp = trainNeuralSubwordLanguageModel(tokenizer, train, options);
+  const transformer = trainNeuralSubwordTransformer(tokenizer, train, options);
+  for (const model of [mlp, transformer]) {
+    assert.equal(model.training.samples, 100);
+    assert.equal(model.training.samplesBySource["ai4bharat-indiccorp-v2-5k"], 40);
+    assert.equal(model.training.samplesBySource["AREA2-DATA30-ORIGINAL"], 60);
+    assert.equal(model.training.configuredPerLocaleSampleLimit, 20);
+    assert.equal(model.training.configuredPerExternalLocaleSampleLimit, 40);
+    assert.deepEqual(model.training.licensedExternalLocaleCountByLanguage, { bn: 1 });
+  }
+});
 
 test("a low-resource language no longer caps the optimizer sample budget for every language", () => {
   const train = [
@@ -99,6 +196,14 @@ test("DATA-30 reports byte-fallback burden by base language and exact variant", 
   assert.equal(report.overall.documents, 4);
   assert.equal(report.byLanguage.en.documents, 2);
   assert.equal(report.byVariant["en-US"].documents, 1);
+  assert.equal(report.byLanguageVariant["en/en"].documents, 1);
+  assert.equal(report.byLanguageVariant["en/en-US"].documents, 1);
+  assert.equal(report.byLanguageVariant["zh/zh"].byteFallbackBytes, 0);
+  assert.equal(
+    Object.values(report.byLanguageVariant).reduce((sum, item) => sum + item.documents, 0),
+    report.overall.documents,
+    "exact language/variant buckets must partition all encoded documents"
+  );
   assert.ok(report.byLanguage.en.byteFallbackBytes > 0,
     "unseen emoji must be counted as UTF-8 byte fallback");
   assert.equal(report.byLanguage.ta.byteFallbackBytes, 0,
@@ -725,4 +830,86 @@ test("trains both native subword architectures with a 16-token narrative context
   assert.equal(transformer.training.completedEpochs, 1);
   assert.equal(typeof generateNeuralSubwordTransformerText(tokenizer, transformer,
     "Mara guardó la llave", { maxTokens: 4, seed: 30121717 }), "string");
+});
+
+test("UTF-8 byte-window evaluation scores the same document byte coordinates across locales", () => {
+  const train = [
+    { language: "zh", variant: "zh", split: "train", documentId: "train-zh",
+      text: "春天的故事继续发展，人物沿着河岸寻找失踪的朋友。".repeat(100) },
+    { language: "ja", variant: "ja", split: "train", documentId: "train-ja",
+      text: "春の物語は続き、登場人物は川岸で友人を探しています。".repeat(100) }
+  ];
+  const heldOut = [
+    { language: "zh", variant: "zh", split: "test", documentId: "heldout-zh",
+      text: "清晨，孩子发现门没有上锁，于是沿着小路回到村庄。".repeat(2) },
+    { language: "ja", variant: "ja", split: "test", documentId: "heldout-ja",
+      text: "朝、子どもは扉が開いていることに気づき、小道を歩いて村へ戻った。".repeat(2) }
+  ];
+  const tokenizer = trainMultilingualSubwordTokenizer(train, {
+    maxVocabulary: 512, maxMergeOperations: 32, minPairFrequency: 2
+  });
+  const trainingOptions = {
+    embeddingSize: 4, hiddenSize: 8, contextLength: 2, epochs: 1,
+    learningRate: 0.01, maxSamples: 512, perDocumentLimit: 128,
+    perLocaleSampleLimit: 256, perLanguageSampleLimit: 256, seed: 30121818
+  };
+  const mlp = trainNeuralSubwordLanguageModel(tokenizer, train, trainingOptions);
+  const transformer = trainNeuralSubwordTransformer(tokenizer, train, trainingOptions);
+  const options = {
+    maxSamples: 64, perDocumentLimit: 4,
+    samplingUnit: "utf8-byte-window-v1"
+  };
+  const expectedBytes = heldOut.reduce((sum, document) =>
+    sum + new TextEncoder().encode(document.text).byteLength, 0);
+  for (const metrics of [
+    evaluateNeuralSubwordLanguageModel(tokenizer, mlp, heldOut, options),
+    evaluateNeuralSubwordTransformer(tokenizer, transformer, heldOut, options)
+  ]) {
+    assert.equal(metrics.samplingUnit, "utf8-byte-window-v1");
+    assert.equal(metrics.samples, 8);
+    assert.equal(metrics.byteWindowCount, 8);
+    assert.equal(metrics.targetUtf8Bytes, expectedBytes,
+      "the selected byte windows must partition all held-out document bytes");
+    assert.match(metrics.byteWindowPositionFingerprint, /^[a-f0-9]{64}$/u);
+    assert.ok(Number.isFinite(metrics.effectiveSamples) &&
+      metrics.effectiveSamples > metrics.samples,
+      "byte-window loss must be expanded by window bytes / predicted-token bytes");
+    assert.ok(Number.isFinite(metrics.bitsPerByte) && metrics.bitsPerByte > 0.5,
+      "window loss must be scaled by the predicted token's UTF-8 length, not diluted by window bytes");
+  }
+  const grouped = evaluateNeuralSubwordTransformerGroups(
+    tokenizer, transformer, heldOut, item => item.language,
+    { maxSamplesPerGroup: 64, perDocumentLimit: 4, samplingUnit: "utf8-byte-window-v1" }
+  );
+  assert.deepEqual(Object.keys(grouped), ["ja", "zh"]);
+  assert.ok(Object.values(grouped).every(metrics =>
+    metrics.samplingUnit === "utf8-byte-window-v1" &&
+    metrics.byteWindowCount === 4 &&
+    metrics.targetUtf8Bytes > 0 &&
+    /^[a-f0-9]{64}$/u.test(metrics.byteWindowPositionFingerprint)
+  ));
+
+  // A tokenizer with a different merge budget must still be evaluated on
+  // identical document/byte coordinates, not on tokenizer-relative offsets.
+  const alternateTokenizer = trainMultilingualSubwordTokenizer(train, {
+    maxVocabulary: 384, maxMergeOperations: 8, minPairFrequency: 2
+  });
+  const alternateModel = trainNeuralSubwordLanguageModel(
+    alternateTokenizer, train, trainingOptions
+  );
+  const alternateMetrics = evaluateNeuralSubwordLanguageModel(
+    alternateTokenizer, alternateModel, heldOut, options
+  );
+  const baselineMetrics = evaluateNeuralSubwordLanguageModel(
+    tokenizer, mlp, heldOut, options
+  );
+  assert.notDeepEqual(alternateTokenizer.vocabulary, tokenizer.vocabulary,
+    "the fixture must exercise two genuinely different vocabularies");
+  assert.equal(alternateMetrics.samples, baselineMetrics.samples);
+  assert.equal(alternateMetrics.targetUtf8Bytes, baselineMetrics.targetUtf8Bytes);
+  assert.equal(
+    alternateMetrics.byteWindowPositionFingerprint,
+    baselineMetrics.byteWindowPositionFingerprint,
+    "different tokenizers must score exactly the same held-out UTF-8 windows"
+  );
 });

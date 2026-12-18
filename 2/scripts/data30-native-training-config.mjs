@@ -8,6 +8,7 @@ const MODEL_FIELDS = Object.freeze({
   maxSamples: { env: "DATA30_NATIVE_MAX_SAMPLES", fallback: 2400, min: 100, max: 250000 },
   perDocumentLimit: { env: "DATA30_NATIVE_PER_DOCUMENT_LIMIT", fallback: 20, min: 1, max: 100000 },
   perLocaleSampleLimit: { env: "DATA30_NATIVE_PER_LOCALE_SAMPLE_LIMIT", fallback: 48, min: 1, max: 100000 },
+  perExternalLocaleSampleLimit: { env: "DATA30_NATIVE_PER_EXTERNAL_LOCALE_SAMPLE_LIMIT", fallback: 256, min: 1, max: 1000 },
   perLanguageSampleLimit: { env: "DATA30_NATIVE_PER_LANGUAGE_SAMPLE_LIMIT", fallback: 120, min: 1, max: 100000 }
 });
 
@@ -40,7 +41,8 @@ const DATA_SELECTION_FIELDS = Object.freeze({
 
 const RATE_FIELDS = Object.freeze({
   mlpLearningRate: { env: "DATA30_NATIVE_MLP_LEARNING_RATE", fallback: 0.025, min: 0.000001, max: 0.1 },
-  transformerLearningRate: { env: "DATA30_NATIVE_TRANSFORMER_LEARNING_RATE", fallback: 0.015, min: 0.000001, max: 0.1 }
+  transformerLearningRate: { env: "DATA30_NATIVE_TRANSFORMER_LEARNING_RATE", fallback: 0.015, min: 0.000001, max: 0.1 },
+  transformerGradientClipNorm: { env: "DATA30_NATIVE_TRANSFORMER_GRADIENT_CLIP_NORM", fallback: 15, min: 0.000001, max: 100 }
 });
 
 function readBoundedInteger(environment, key, spec) {
@@ -99,7 +101,8 @@ export function resolveData30NativeTrainingConfig(environment = process.env, ove
     throw new TypeError("trainingOptions.model contiene opciones sin huella de configuración: " + unknownModelOverrides.join(", ") + ".");
   }
   const unsupportedOverrides = Object.keys(overrides).filter(key =>
-    !["model", "tokenizer", "dataSelection", "optimizer", "mlpLearningRate", "transformerLearningRate"].includes(key));
+    !["model", "tokenizer", "dataSelection", "optimizer", "mlpLearningRate", "transformerLearningRate",
+      "transformerGradientClipNorm"].includes(key));
   if (unsupportedOverrides.length > 0) {
     throw new TypeError("Opciones DATA-30 sin huella de configuración: " + unsupportedOverrides.join(", ") + ".");
   }
@@ -199,7 +202,8 @@ export function resolveData30NativeTrainingConfig(environment = process.env, ove
     dataSelection: Object.freeze({ ...dataSelection }),
     optimizer: Object.freeze({ ...optimizer }),
     mlpLearningRate: rates.mlpLearningRate,
-    transformerLearningRate: rates.transformerLearningRate
+    transformerLearningRate: rates.transformerLearningRate,
+    transformerGradientClipNorm: rates.transformerGradientClipNorm
   });
   const profileFingerprint = createHash("sha256")
     .update(JSON.stringify(profile), "utf8")

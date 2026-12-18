@@ -31,7 +31,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
-      DATA30_NATIVE_EXPERIMENT_ID: "wikisource-tatoeba-indic-48k-v1"
+      DATA30_NATIVE_EXPERIMENT_ID: "wikisource-tatoeba-indic-mot-48k-v2"
+      DATA30_ENABLE_MOT_V111_TRAINING: "1"
+      DATA30_MOT_MAX_DOCUMENTS_PER_LANGUAGE: "128"
       DATA30_NATIVE_MAX_SAMPLES: "48000"
       DATA30_NATIVE_EPOCHS: "3"
       DATA30_NATIVE_PER_DOCUMENT_LIMIT: "64"
@@ -60,7 +62,8 @@ jobs:
             2/tests/train-data30-native-wikisource-subword.test.mjs \
             2/tests/data30-native-bpe-profile-integration.test.mjs \
             2/tests/external-training-source-policy.test.mjs \
-            2/tests/external-training-corpus.test.mjs
+            2/tests/external-training-corpus.test.mjs \
+            2/tests/audit-mot-v1-11-public-corpus.test.mjs
 
       - name: Restore epoch checkpoints when rerunning this workflow
         id: restore_checkpoints
@@ -76,7 +79,7 @@ jobs:
           chmod 700 "$RUNNER_TEMP/data30-native-artifacts"
           find "$RUNNER_TEMP/data30-native-artifacts" -type f -name '*.json' -exec chmod 600 {} +
 
-      - name: Acquire exact pinned Wikisource, fresh Tatoeba CC0 and IndicCorpV2; train MLP and Transformer
+      - name: Acquire pinned Wikisource, Tatoeba CC0, IndicCorpV2 and MOT v1.11; train MLP and Transformer
         env:
           DATA30_WIKISOURCE_PRIVATE_ROOT: ${{ runner.temp }}/data30-native-private
           DATA30_NATIVE_ARTIFACT_DIRECTORY: ${{ runner.temp }}/data30-native-artifacts
@@ -97,7 +100,8 @@ jobs:
           const requiredSources = [
             "wikimedia-wikisource",
             "tatoeba-cc0",
-            "ai4bharat-indiccorp-v2-5k"
+            "ai4bharat-indiccorp-v2-5k",
+            "multilingual-open-text-mot"
           ];
           const used = new Set(report.trainingPolicy?.externalSourcesUsed ?? []);
           for (const source of requiredSources) {
@@ -125,6 +129,12 @@ jobs:
             for (const source of requiredSources) {
               if (!(model.samplesBySource?.[source] > 0)) {
                 throw new Error(name + " did not consume " + source + " samples.");
+              }
+            }
+            const languageSourceCounts = model.samplesByLanguageAndSource ?? {};
+            for (const language of ["bn", "el", "fa", "ko", "pt", "th", "ur", "vi", "zh"]) {
+              if (!(languageSourceCounts[language + "|multilingual-open-text-mot"] > 0)) {
+                throw new Error(name + " did not consume MOT samples for " + language + ".");
               }
             }
             const selected = model.selectedSamplesByLanguage ?? {};

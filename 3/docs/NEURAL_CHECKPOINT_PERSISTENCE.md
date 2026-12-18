@@ -192,3 +192,4 @@ La primera integración de la huella SHA-256 obligatoria en el almacén hizo fal
 El evaluador gold exige que cada ejemplo proceda de material `project-original`, con `rightsVerified: true` y `licenseId` canónico, además de partición `test` y finalidad `evaluation`. Los ejemplos sintéticos, externos o con derechos/licencia no acreditados no pueden entrar en gold. El evaluador sigue contrastando el split y las huellas de obra con el artefacto entrenado para impedir fuga train/test.
 
 La adjudicación por una tercera persona puede corregir a ambos anotadores y elegir cualquier clase válida de la ontología de la cabeza neuronal; no se restringe a las dos etiquetas en disputa. Una clase inexistente en la cabeza continúa siendo rechazada.
+

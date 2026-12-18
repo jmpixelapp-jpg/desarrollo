@@ -218,7 +218,7 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
         isUtf16CodePointBoundary(manifest.sourceText, span.start) &&
         isUtf16CodePointBoundary(manifest.sourceText, span.end) &&
         Array.isArray(span.requiredTasks) && span.requiredTasks.length > 0 &&
-        span.requiredTasks.every(task => NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task)) &&
+        span.requiredTasks.every((task: NarrativeNeuralTask) => NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task)) &&
         new Set(span.requiredTasks).size === span.requiredTasks.length,
         "Los spans del manifiesto deben ser únicos, contiguos, válidos y declarar tareas requeridas.");
       spanIds.add(span.spanId);
@@ -492,10 +492,10 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
   let expectedSpanCount = 0;
   let coveredSpanCount = 0;
   for (const manifest of manifests) {
-    const uncoveredSpanIds = manifest.spans.filter(span => {
+    const uncoveredSpanIds = manifest.spans.filter((span: NarrativeNeuralGoldExpectedSpan) => {
       const tasks = acceptedTasksBySpan.get(JSON.stringify([manifest.documentId, span.spanId])) ?? new Set<NarrativeNeuralTask>();
-      return !span.requiredTasks.every(task => tasks.has(task));
-    }).map(span => span.spanId);
+      return !span.requiredTasks.every((task: NarrativeNeuralTask) => tasks.has(task));
+    }).map((span: NarrativeNeuralGoldExpectedSpan) => span.spanId);
     const coveredSpans = manifest.spans.length - uncoveredSpanIds.length;
     expectedSpanCount += manifest.spans.length;
     coveredSpanCount += coveredSpans;

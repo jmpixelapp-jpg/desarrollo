@@ -70,24 +70,33 @@ export function auditNarrativeEpistemicDivergence(input:{
    const ambiguous=a.event.status==="ambiguous"||b.event.status==="ambiguous"||a.tied||b.tied;
    const epistemic=a.event.epistemicKind!==b.event.epistemicKind;
    const stance=a.event.eventKind!==b.event.eventKind;
-   if(!conflict&&!ambiguous&&!epistemic&&!stance)continue;
-   const kind:EpistemicDivergenceKind=conflict?"identity-conflict":ambiguous?"ambiguous-observation":epistemic?"epistemic-classification-differs":"event-stance-differs";
+   const chainDiff=JSON.stringify(a.event.sourceChain??null)!==JSON.stringify(b.event.sourceChain??null);
+   const provenance=a.event.sourceId!==b.event.sourceId||a.event.sourceRelation!==b.event.sourceRelation||chainDiff;
+   if(!conflict&&!ambiguous&&!epistemic&&!stance&&!provenance)continue;
+   const kind:EpistemicDivergenceKind=conflict?"identity-conflict":ambiguous?"ambiguous-observation":epistemic?"epistemic-classification-differs":stance?"event-stance-differs":"declared-provenance-differs";
    findings.push(Object.freeze({findingId:"epistemic-divergence:"+JSON.stringify([key,a.scoped,b.scoped]),kind,knowledgeId:a.event.knowledgeId,timelineId:a.event.timelineId,
     leftScopedCharacterId:a.scoped,rightScopedCharacterId:b.scoped,leftEventId:a.event.eventId,rightEventId:b.event.eventId,
     leftEventKind:a.event.eventKind,rightEventKind:b.event.eventKind,leftEpistemicKind:a.event.epistemicKind,rightEpistemicKind:b.event.epistemicKind,
-    leftStatus:a.event.status,rightStatus:b.event.status,leftEvidence:Object.freeze({...a.event.evidence}),rightEvidence:Object.freeze({...b.event.evidence}),
+    leftStatus:a.event.status,rightStatus:b.event.status,
+    ...(a.event.sourceId!==undefined?{leftSourceId:a.event.sourceId}:{}),...(b.event.sourceId!==undefined?{rightSourceId:b.event.sourceId}:{}),
+    ...(a.event.sourceRelation!==undefined?{leftSourceRelation:a.event.sourceRelation}:{}),...(b.event.sourceRelation!==undefined?{rightSourceRelation:b.event.sourceRelation}:{}),
+    ...(a.event.sourceChain!==undefined?{leftSourceChain:Object.freeze([...a.event.sourceChain])}:{}),...(b.event.sourceChain!==undefined?{rightSourceChain:Object.freeze([...b.event.sourceChain])}:{}),
+    ...(a.event.useMode!==undefined?{leftUseMode:a.event.useMode}:{}),...(b.event.useMode!==undefined?{rightUseMode:b.event.useMode}:{}),
+    leftDeclaredProvenanceDiffers:provenance,leftEvidence:Object.freeze({...a.event.evidence}),rightEvidence:Object.freeze({...b.event.evidence}),
     interpretation:conflict||ambiguous?"not-comparable":"review-required"}));
   }
  }
  findings.sort((a,b)=>a.findingId.localeCompare(b.findingId));
  return Object.freeze({version:NARRATIVE_EPISTEMIC_DIVERGENCE_VERSION,projectId,findings:Object.freeze(findings),counts:Object.freeze({
   comparedPairs:findings.length,epistemicDifferences:findings.filter(f=>f.kind==="epistemic-classification-differs").length,
-  stanceDifferences:findings.filter(f=>f.kind==="event-stance-differs").length,ambiguousPairs:findings.filter(f=>f.kind==="ambiguous-observation").length,
+  stanceDifferences:findings.filter(f=>f.kind==="event-stance-differs").length,
+  provenanceDifferences:findings.filter(f=>f.leftDeclaredProvenanceDiffers).length,ambiguousPairs:findings.filter(f=>f.kind==="ambiguous-observation").length,
   identityConflictPairs:findings.filter(f=>f.kind==="identity-conflict").length,characters:new Set(normalized.map(x=>x.scoped)).size}),
   limitations:Object.freeze(["knowledgeId y timelineId deben ser asignados deliberadamente por la anotación; no se infiere equivalencia semántica entre frases.",
    "Solo se compara la última observación por personaje según documentOrder y chronologyOrder declarados; los empates no se desempatan mediante posición textual.",
    "Las categorías fact, rumor, suspicion, deception y unknown son etiquetas de anotación, no determinaciones de verdad.",
-   "Diferencias de clasificación o postura son señales de revisión; no demuestran que dos personajes se contradigan sobre un hecho real.",
+   "Diferencias de clasificación, postura o procedencia declarada son señales de revisión; no demuestran que dos personajes se contradigan sobre un hecho real.",
+   "sourceRelation, sourceChain y useMode se conservan como etiquetas editoriales; una relación contradicted no demuestra falsedad, una cadena no autentica intermediarios y relied-on no demuestra creencia psicológica.",
    "Observaciones ambiguas y grupos con conflicto de identidad se muestran como no comparables.",
    "La ausencia de eventos no demuestra desconocimiento ni una postura contraria.",
    "La evidencia se valida contra snapshots exactos; este módulo no interpreta lenguaje libre ni autentica anotaciones humanas."])});

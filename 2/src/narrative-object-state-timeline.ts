@@ -370,7 +370,19 @@ export function queryNarrativeObjectState(
     item.objectId === objectId && item.timelineId === timelineId);
   if (!timeline) return null;
   if (!timeline.finalState || !Array.isArray(timeline.finalState.uncertainFields) ||
-      timeline.finalState.uncertainFields.some(field => !allowedFields.includes(field))) {
+      timeline.finalState.uncertainFields.length > allowedFields.length ||
+      timeline.finalState.uncertainFields.some(field => !allowedFields.includes(field)) ||
+      new Set(timeline.finalState.uncertainFields).size !== timeline.finalState.uncertainFields.length ||
+      !["unknown", "present", "lost", "destroyed"].includes(timeline.finalState.existence) ||
+      !["unknown", "damaged", "repaired"].includes(timeline.finalState.condition) ||
+      typeof timeline.finalState.holderKnown !== "boolean" ||
+      typeof timeline.finalState.locationKnown !== "boolean" ||
+      (timeline.finalState.holderKnown
+        ? typeof timeline.finalState.holderCharacterId !== "string" || !timeline.finalState.holderCharacterId
+        : timeline.finalState.holderCharacterId !== null) ||
+      (timeline.finalState.locationKnown
+        ? typeof timeline.finalState.locationId !== "string" || !timeline.finalState.locationId
+        : timeline.finalState.locationId !== null)) {
     throw new TypeError("La timeline contiene un estado final inválido.");
   }
   if (!Array.isArray(timeline.events) || timeline.events.length > MAX_NARRATIVE_OBJECT_STATE_EVENTS) {
@@ -384,19 +396,26 @@ export function queryNarrativeObjectState(
       throw new TypeError("La timeline contiene un evento inconsistente.");
     }
   }
+  const state = Object.freeze({
+    ...timeline.finalState,
+    uncertainFields: Object.freeze([...timeline.finalState.uncertainFields])
+  });
   const uncertainRequiredFields = Object.freeze(
-    required.filter(field => timeline.finalState.uncertainFields.includes(field))
+    required.filter(field => state.uncertainFields.includes(field))
   );
-  const certainty = timeline.finalState.uncertainFields.length === 0 ? "certain" : "uncertain";
+  const certainty = state.uncertainFields.length === 0 ? "certain" : "uncertain";
+  const events = query.includeEvents === false
+    ? Object.freeze([])
+    : Object.freeze(timeline.events.map(event => Object.freeze({ ...event })));
   return Object.freeze({
     projectId: result.projectId,
     objectId,
     timelineId,
-    state: timeline.finalState,
+    state,
     certainty,
     uncertainRequiredFields,
     satisfiesCertaintyRequirement: uncertainRequiredFields.length === 0,
-    events: query.includeEvents === false ? Object.freeze([]) : timeline.events,
+    events,
     limitation: "reviewed-explicit-object-events-only-no-character-or-causal-inference"
   });
 }

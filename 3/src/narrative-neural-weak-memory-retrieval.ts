@@ -8,6 +8,8 @@ export interface NarrativeNeuralWeakMemoryFragment {
   readonly answer: boolean;
   readonly sourceWorkId: string;
   readonly sourceSplit: "train"|"calibration"|"test";
+  readonly sourceOrigin: "external-corpus"|"project-original";
+  readonly sourceId: string;
 }
 export interface NarrativeNeuralWeakMemoryRecord {
   readonly queryId: string;

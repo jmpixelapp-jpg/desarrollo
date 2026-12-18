@@ -180,7 +180,14 @@ test("builds full-context training examples and excludes calibration and test re
 
   const synthetic = structuredClone(training);
   synthetic.storyId = "synthetic-training-fixture";
-  synthetic.documents = synthetic.documents.map(document => ({ ...document, documentId: "synthetic-" + document.documentId }));
+  synthetic.documents = synthetic.documents.map(document => ({
+    ...document, documentId: "synthetic-" + document.documentId,
+    text: document.text + " Fixture sintetizado."
+  }));
+  synthetic.questions = synthetic.questions.map(question => ({
+    ...question,
+    evidence: question.evidence.map(item => ({ ...item, documentId: "synthetic-" + item.documentId }))
+  }));
   synthetic.review = { status: "synthetic-test", fixtureId: "feed-fixture-v1" };
   const feed = createNarrativeSupervisionTrainingFeed([training, calibration, evaluation, synthetic]);
   assert.equal(feed.trainRecordCount, 1);

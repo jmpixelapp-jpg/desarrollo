@@ -433,6 +433,8 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     documentMetrics,
     limitations: Object.freeze([
       "El reporte solo acredita la evaluación del lote humano suministrado; no acredita por sí mismo la identidad real de los anotadores.",
+      "Las métricas micro y macro se calculan solo con ejemplos de consenso o adjudicados; los desacuerdos no resueltos se excluyen del rendimiento del motor y se informan por separado.",
+      "La macro por documento da el mismo peso a cada narración; la macro de narraciones completas incluye solo documentos con las ocho tareas aceptadas.",
       "La aceptación del producto requiere revisión independiente de la custodia, competencia lingüística y protocolo de anotación.",
       "No demuestra cobertura ni competencia en los 30 idiomas y 97 variantes.",
       "Las 97 parejas objetivo se informan individualmente; una pareja sin anotaciones tiene cero cobertura y no se infiere desde otra variante."

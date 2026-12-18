@@ -65,3 +65,18 @@ Pruebas nuevas:
 - Una misma obra y secuencia representadas en `es-ES` y `es-MX`: se comprueba que los IDs generados son únicos.
 
 Estas pruebas validan aislamiento de datos, no comprensión semántica. Las etiquetas siguen siendo débiles y el generador continúa marcado como no-gold y no apto para producción.
+
+## Tercera corrección: procedencia de cada fragmento candidato en entrenamiento de memoria
+
+La auditoría del límite entre generador y entrenador encontró una brecha: el generador segmentaba sus pools por origen y colección, pero el contrato de entrenamiento conjunto solo conservaba `sourceWorkId` y `sourceSplit` por fragmento. Por tanto, el entrenador no podía verificar de forma independiente que un distractor de otra obra perteneciera a la misma procedencia y colección que la consulta.
+
+Cambios:
+
+- Cada fragmento producido por el generador conserva ahora `sourceOrigin` y `sourceId`, además de obra y partición.
+- El entrenador rechaza distractores de otra obra si no declaran origen y colección de forma explícita.
+- El entrenador rechaza fragmentos cuya procedencia o colección difiera de la consulta.
+- La identidad usada para detectar fugas entre train/calibration/test ahora es la tupla codificada `(origin, sourceId, workId)`, no solo `workId`. Esto evita falsos cruces cuando distintas colecciones reutilizan un identificador de obra.
+- La evidencia positiva sigue obligada a proceder de la misma obra que la consulta.
+- Se añadieron regresiones para procedencia ausente, distractor de origen externo, distractor interno con procedencia explícita y colisión de identificadores de obra entre colecciones.
+
+Límite: estas validaciones aseguran integridad y aislamiento de los registros suministrados. No demuestran que la etiqueta débil identifique la evidencia semánticamente correcta, ni convierten los datos en gold. No se ejecutó entrenamiento neuronal en esta tanda.

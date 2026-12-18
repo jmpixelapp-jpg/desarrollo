@@ -38,7 +38,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: data30-neural-training-${{ github.ref }}
+  # Push and pull_request refs for the same head branch must share one training slot.
+  group: data30-neural-training-${{ github.head_ref || github.ref }}
   cancel-in-progress: false
 
 jobs:

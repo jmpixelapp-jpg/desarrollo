@@ -174,9 +174,10 @@ export async function savePrivateNeuralCheckpoint(directory, bundle, secret, rep
         .filter(file => typeof file === "string" && /^checkpoint-[A-Za-z0-9-]+\.enc$/u.test(file));
     }
   } catch { /* Reconstruct from the bounded on-disk scan. */ }
-  const diskFiles = (await readdir(targetDirectory))
-    .filter(file => /^checkpoint-[A-Za-z0-9-]+\.enc$/u.test(file) && file !== filename);
-  const existingFiles = [...new Set([...indexedFiles, ...diskFiles])].filter(file => file !== filename);
+  // Prefer the authenticated prior index when available. When it is damaged,
+  // let listSafeCheckpointFiles apply its deterministic newest-first filename
+  // ordering instead of trusting filesystem readdir order.
+  const existingFiles = [...new Set(indexedFiles)].filter(file => file !== filename);
   const scannedFiles = new Set((await listSafeCheckpointFiles(targetDirectory, existingFiles))
     .filter(file => file !== filename));
   for (const file of scannedFiles) {

@@ -124,3 +124,8 @@ La prueba de regresión verifica que un déficit de `train` altera el ranking de
 
 
 La salida compacta de CLI presenta además los diez primeros locales de cada ranking: adquisición train y evaluación retenida. Para el segundo incluye los déficits de calibración y test por separado. El JSON completo conserva los 97 locales y todas las celdas de soporte.
+
+
+## Precisión de límites y fixture regional
+
+El resumen de `trainingBalance` explicita que el balance observado no implica cobertura de 30 idiomas ni de 97 variantes: solo se ponderan idiomas y tags con ejemplos elegibles en `train`. La regresión regional contiene tres ejemplos base `es-ES` y seis adicionales `es-MX`, por lo que el total español esperado en `train` es nueve; la cuota nominal por variante sigue siendo igual, aunque los recuentos sean 3 frente a 6. La prueba se ajusta a ese fixture real sin modificar el algoritmo ni incorporar ejemplos a `calibration` o `test`.

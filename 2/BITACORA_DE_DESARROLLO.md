@@ -4275,3 +4275,14 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 **Pruebas:** respuesta española de dos frases con una sola frase presente (cobertura 0,5, estado global no exacto); respuesta china con segmento completo; metadatos y offsets Unicode.
 
 **Límite:** segmentación por puntuación heurística; cobertura literal no demuestra implicación, relevancia ni causalidad. No se afirma comprensión ni mejora de calidad sin evaluación semántica independiente.
+
+
+
+## 2026-12-18 — cobertura y frecuencia de evidencia entre capítulos
+
+- El verificador léxico mantiene un localizador por documento coincidente y añade `occurrenceCount` para contar todas las apariciones exactas del segmento en el texto NFC, incluidas las solapadas. El offset conservado corresponde a la primera aparición del documento.
+- Se agregan `evidenceDocumentCount`, `contextDocumentCount` y `evidenceDocumentCoverage`, calculados sobre los documentos que contienen al menos un segmento de la respuesta. La métrica describe distribución textual entre capítulos, no calidad semántica.
+- Regresiones: una frase presente en dos capítulos y ausente en un tercero (cobertura documental 2/3), además de una palabra repetida tres veces en un documento.
+- Archivos: `2/scripts/train-narrative-answer-generator.mjs`, `2/tests/narrative-answer-generator.test.mjs`, documentación DATA-211 e informe de evidencia narrativa.
+- No se incorporó corpus externo ni se ejecutó entrenamiento en esta tanda. No se afirma comprensión narrativa: relevancia, implicación y causalidad siguen requiriendo evaluación independiente.
+- Validación CI del nuevo HEAD pendiente; el workflow transversal del HEAD anterior aún estaba en ejecución al iniciar esta tanda.

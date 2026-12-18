@@ -147,3 +147,11 @@ El verificador conserva un localizador por documento y ahora cuenta todas las ap
 La regresión incluye una frase localizada en dos documentos, un tercer documento sin coincidencia y un término repetido tres veces. Se cuentan también coincidencias solapadas; el desplazamiento publicado sigue siendo el de la primera aparición por documento y usa puntos de código sobre texto NFC.
 
 **Límite:** frecuencia y distribución documental no equivalen a relevancia, implicación, causalidad ni corrección narrativa. No se ha incorporado un corpus nuevo ni se ha ejecutado entrenamiento nuevo con este cambio.
+
+
+
+## Regresión adicional — offsets Unicode y apariciones solapadas
+
+Se añadieron casos para el recuento solapado de `ana` en `banana` (dos apariciones), un emoji suplementario previo al fragmento y un acento descompuesto que coincide con la respuesta NFC. Se verifican offsets en puntos de código, no unidades UTF-16, y se conserva la normalización NFC.
+
+**Límite:** son pruebas del contrato de localización y conteo literal normalizado, no evaluación semántica ni ampliación del corpus.

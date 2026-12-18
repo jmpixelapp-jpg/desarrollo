@@ -4317,3 +4317,6 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 
 
 - Corrección DATA-30 del evaluador narrativo: Recall@1/3/5 usaba `questionCount` (todas las preguntas) como denominador, aunque las preguntas sin spans gold se excluían del ranking. Ahora usa `questionWithEvidenceCount`, alineado con MRR y con la definición de recuperación. Regresión añadida: incorporar una pregunta `insufficient-information` no debe alterar Recall/MRR del conjunto respondible. Código, test, DATA_209 y bitácora actualizados; pendiente CI de esta rama, sin entrenamiento nuevo ni mejora de capacidad declarada.
+
+
+- 2026-12-18 — recuperación narrativa de documentos largos: corregido el límite prefix-only que descartaba toda oración posterior a `maxCandidatesPerDocument`. El recuperador ahora cuenta oraciones y selecciona posiciones deterministas distribuidas por el documento completo (incluye principio y final; con presupuesto 1 toma el centro), manteniendo offsets y anclas trazables. Añadidas regresiones para evidencia al final de una historia larga y presupuesto unitario. Pendiente compilación/CI; no se ejecutó entrenamiento ni se declara mejora semántica. El muestreo uniforme puede omitir evidencia intermedia y debe compararse en test real antes de aumentar su presupuesto por defecto.

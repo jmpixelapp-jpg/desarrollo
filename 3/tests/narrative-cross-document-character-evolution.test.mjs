@@ -16,7 +16,12 @@ function input(overrides={}){
   {eventId:"e1",evidence:evidence("d1",1),facets:[{kind:"knowledge-observation",itemIds:["k"],characterIds:["g"],classification:"acquired",status:"supported",evidence:evidence("d1",1)}]},
   {eventId:"e2",evidence:evidence("d2",1),facets:[{kind:"action-review",itemIds:["a1"],characterIds:["a"],classification:"review",status:"review-required",evidence:evidence("d2",1)}]}
  ]};
- return {work,continuity,eventState,documentOrders:[{documentId:"d1",revision:1,documentOrder:0},{documentId:"d2",revision:1,documentOrder:1}],...overrides};
+ const result={work,continuity,eventState,documentOrders:[{documentId:"d1",revision:1,documentOrder:0},{documentId:"d2",revision:1,documentOrder:1}],...overrides};
+ if(!overrides.work) result.work={...result.work,characters:result.continuity.groups.flatMap(group=>group.memberScopedCharacterIds.map(scopedCharacterId=>{
+  const match=/^(.+)@(\\d+)::(.+)$/.exec(scopedCharacterId);
+  return {scopedCharacterId,documentId:match?.[1],revision:Number(match?.[2]),sourceCharacterId:match?.[3]};
+ }))};
+ return result;
 }
 test("1. enlaza facetas a continuidad revisada explícita",()=>{const r=buildNarrativeCrossDocumentCharacterEvolution(input());assert.equal(r.groups[0].facetCount,2);});
 test("2. conserva orden editorial explícito",()=>{const r=buildNarrativeCrossDocumentCharacterEvolution(input());assert.deepEqual(r.groups[0].documents.map(x=>x.documentId),["d1","d2"]);});
@@ -61,4 +66,21 @@ test("uses locale-independent ordinal ordering for Unicode group and event IDs",
  const oneGroup=input({continuity:{version:"0.1.0",projectId:"p",groups:[{groupId:"Z",memberScopedCharacterIds:["d1@1::c","d2@1::c"],status:"reviewed-continuity"}]},eventState:{version:"0.1.0",projectId:"p",events:ids.map(id=>({eventId:id,evidence:evidence("d1",1),facets:[{kind:"knowledge-observation",itemIds:["item-"+id],characterIds:["Z"],classification:"known",status:"supported",evidence:evidence("d1",1)}]}))}});
  const oneGroupResult=buildNarrativeCrossDocumentCharacterEvolution(oneGroup);
  assert.deepEqual(oneGroupResult.groups[0].documents[0].facets.map(facet=>facet.eventId),["Z","a","ä"]);
+});
+
+test("rejects continuity groups that omit a source scoped character",()=>{
+ const x=input();x.continuity={...x.continuity,groups:x.continuity.groups.slice(0,2)};
+ assert.throws(()=>buildNarrativeCrossDocumentCharacterEvolution(x),/no particionan exactamente/u);
+});
+test("rejects a continuity group with a member absent from the work inventory",()=>{
+ const x=input();x.continuity={...x.continuity,groups:[{groupId:"g",memberScopedCharacterIds:["d1@1::ghost","d2@1::a"],status:"reviewed-continuity"}]};
+ assert.throws(()=>buildNarrativeCrossDocumentCharacterEvolution(x),/miembros ausentes/u);
+});
+test("rejects reviewed continuity with singleton cardinality",()=>{
+ const x=input();x.continuity={...x.continuity,groups:[{groupId:"g",memberScopedCharacterIds:["d1@1::a"],status:"reviewed-continuity"}]};
+ assert.throws(()=>buildNarrativeCrossDocumentCharacterEvolution(x),/cardinalidad incompatible/u);
+});
+test("rejects unlinked continuity with multiple scoped characters",()=>{
+ const x=input();x.continuity={...x.continuity,groups:[{groupId:"g",memberScopedCharacterIds:["d1@1::a","d2@1::a"],status:"unlinked"}]};
+ assert.throws(()=>buildNarrativeCrossDocumentCharacterEvolution(x),/cardinalidad incompatible/u);
 });

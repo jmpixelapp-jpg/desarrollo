@@ -28,7 +28,7 @@ export interface NarrativeNeuralJointMemoryConfig {
     readonly allowSyntheticTestData?:boolean;readonly allowWeakLabels?:boolean};
 }
 export interface NarrativeNeuralQueryAnswerabilityHead {
-  readonly featureVersion:"max-second-margin-mean-v1";
+  readonly featureVersion:"max-second-margin-mean-v1"|"max-second-margin-mean-dispersion-count-v2";
   readonly means:readonly number[];
   readonly scales:readonly number[];
   readonly weights:readonly number[];
@@ -58,10 +58,10 @@ export class NarrativeNeuralJointMemoryRetriever {
       (artifact.pairScorer===undefined||["joint-retrieval-bptt","sequence-memory-classifier"].includes(artifact.pairScorer))&&
       artifact.training?.supervision==="train-only"&&
       ["weak-label","human-adjudicated","synthetic-fixture"].includes(artifact.training.labelQuality)&&
-      (queryHead===undefined||(queryHead.featureVersion==="max-second-margin-mean-v1"&&
-        Array.isArray(queryHead.means)&&queryHead.means.length===4&&queryHead.means.every(Number.isFinite)&&
-        Array.isArray(queryHead.scales)&&queryHead.scales.length===4&&queryHead.scales.every(value=>Number.isFinite(value)&&value>0)&&
-        Array.isArray(queryHead.weights)&&queryHead.weights.length===4&&queryHead.weights.every(Number.isFinite)&&
+      (queryHead===undefined||(["max-second-margin-mean-v1","max-second-margin-mean-dispersion-count-v2"].includes(queryHead.featureVersion)&&
+        Array.isArray(queryHead.means)&&queryHead.means.length===(queryHead.featureVersion==="max-second-margin-mean-v1"?4:6)&&queryHead.means.every(Number.isFinite)&&
+        Array.isArray(queryHead.scales)&&queryHead.scales.length===queryHead.means.length&&queryHead.scales.every(value=>Number.isFinite(value)&&value>0)&&
+        Array.isArray(queryHead.weights)&&queryHead.weights.length===queryHead.means.length&&queryHead.weights.every(Number.isFinite)&&
         Number.isFinite(queryHead.bias)&&queryHead.training?.supervision==="train-only"&&
         Number.isSafeInteger(queryHead.training.examples)&&queryHead.training.examples>=2&&
         Number.isSafeInteger(queryHead.training.epochs)&&queryHead.training.epochs>=1&&
@@ -108,11 +108,14 @@ export class NarrativeNeuralJointMemoryRetriever {
 }
 function invariant(ok:unknown,message:string):asserts ok{if(!ok)throw new TypeError(message);}
 type QueryAnswerabilityRow={readonly scores:readonly number[];readonly answer:boolean};
-function queryScoreFeatures(scores:readonly number[]):number[]{
+function queryScoreFeatures(scores:readonly number[],featureVersion:"max-second-margin-mean-v1"|"max-second-margin-mean-dispersion-count-v2"="max-second-margin-mean-dispersion-count-v2"):number[]{
   invariant(Array.isArray(scores)&&scores.length>0&&scores.every(value=>Number.isFinite(value)&&value>=0&&value<=1),
     "Puntuaciones candidatas inválidas para la cabeza de respuesta.");
   const ordered=[...scores].sort((a,b)=>b-a),best=ordered[0]!,second=ordered[1]??0;
-  return [best,second,best-second,scores.reduce((sum,value)=>sum+value,0)/scores.length];
+  const mean=scores.reduce((sum,value)=>sum+value,0)/scores.length;
+  if(featureVersion==="max-second-margin-mean-v1")return [best,second,best-second,mean];
+  const variance=scores.reduce((sum,value)=>sum+(value-mean)**2,0)/scores.length;
+  return [best,second,best-second,mean,Math.sqrt(variance),Math.log1p(scores.length)];
 }
 function queryAnswerabilityProbability(head:NarrativeNeuralQueryAnswerabilityHead|undefined,scores:readonly number[]):number{
   const features=queryScoreFeatures(scores);
@@ -128,21 +131,21 @@ function trainQueryAnswerabilityHead(rows:readonly QueryAnswerabilityRow[]):Narr
   if(rows.length<2||positives===0||negatives===0)return undefined;
   const features=rows.map(row=>queryScoreFeatures(row.scores));
   const means=Array.from({length:4},(_,index)=>features.reduce((sum,row)=>sum+row[index]!,0)/features.length);
-  const scales=Array.from({length:4},(_,index)=>{
+  const scales=Array.from({length:featureCount},(_,index)=>{
     const variance=features.reduce((sum,row)=>sum+(row[index]!-means[index]!)**2,0)/features.length;
     return Math.sqrt(variance)||1;
   });
   const standardized=features.map(row=>row.map((value,index)=>(value-means[index]!)/scales[index]!));
-  let weights=new Array<number>(4).fill(0),bias=Math.log((positives+0.5)/(negatives+0.5));
+  let weights=new Array<number>(featureCount).fill(0),bias=Math.log((positives+0.5)/(negatives+0.5));
   const epochs=500,learningRate=0.08,l2=0.02;
   const sigmoid=(value:number)=>1/(1+Math.exp(-Math.max(-40,Math.min(40,value))));
   for(let epoch=0;epoch<epochs;epoch++){
-    const gradient=new Array<number>(4).fill(0);let biasGradient=0;
+    const gradient=new Array<number>(featureCount).fill(0);let biasGradient=0;
     for(let index=0;index<rows.length;index++){
       const logit=weights.reduce((sum,weight,feature)=>sum+weight*standardized[index]![feature]!,bias);
       const delta=sigmoid(logit)-(rows[index]!.answer?1:0);
       biasGradient+=delta;
-      for(let feature=0;feature<4;feature++)gradient[feature]=gradient[feature]!+delta*standardized[index]![feature]!;
+      for(let feature=0;feature<featureCount;feature++)gradient[feature]=gradient[feature]!+delta*standardized[index]![feature]!;
     }
     for(let feature=0;feature<4;feature++)
       weights[feature]=weights[feature]!-learningRate*(gradient[feature]!/rows.length+l2*weights[feature]!);
@@ -153,7 +156,7 @@ function trainQueryAnswerabilityHead(rows:readonly QueryAnswerabilityRow[]):Narr
     const probability=sigmoid(weights.reduce((sum,weight,feature)=>sum+weight*standardized[index]![feature]!,bias));
     loss-=rows[index]!.answer?Math.log(Math.max(probability,1e-12)):Math.log(Math.max(1-probability,1e-12));
   }
-  return Object.freeze({featureVersion:"max-second-margin-mean-v1",means:Object.freeze(means),scales:Object.freeze(scales),
+  return Object.freeze({featureVersion,means:Object.freeze(means),scales:Object.freeze(scales),
     weights:Object.freeze(weights),bias,training:Object.freeze({examples:rows.length,epochs,learningRate,l2,
       loss:loss/rows.length,supervision:"train-only"})});
 }

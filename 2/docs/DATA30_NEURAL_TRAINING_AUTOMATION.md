@@ -91,3 +91,30 @@ El Transformer sigue mostrando su mayor dificultad en chino (7,068 bits/byte), j
 Se amplía a 8 épocas, hasta 6.000 muestras, cuota de 240 por idioma y se conserva el contexto de 8, embedding 16 y hidden 32. El límite del entrenador se amplió de 4 a 12 épocas con validación de entrada. El paso de resumen ahora valida las métricas en su nueva estructura y el artefacto conserva el tokenizer junto a los dos modelos y sus checkpoints de época.
 
 La tercera tanda se juzgará con test idéntico y comparación de ambos modelos. Si el entrenamiento mejora pero validation/test empeoran, se tratará como sobreajuste y no se conservará como mejor modelo.
+
+## Tercera ejecución — más capacidad y convergencia (run 18463)
+
+La ejecución dedicada de GitHub Actions `50344997663` terminó con éxito: entrenador, validación del informe y subida del artefacto `data30-neural-run-5` (artifact ID `17249290540`). El artefacto contiene tokenizer y checkpoints MLP/Transformer con checkpoints por época; no contiene textos del corpus.
+
+Configuración: 8 épocas, 5.120 muestras por modelo, contexto 8, embedding 16, hidden 32, vocabulario 768 y 128 merges. Particiones propias idénticas a las tandas anteriores.
+
+| Modelo | Test perplexity | Test bits/byte | Test next-token accuracy |
+|---|---:|---:|---:|
+| MLP (run 18452) | 251,78 | 5,643 | 12,31 % |
+| MLP (run 18456) | 169,13 | 5,237 | 3,80 % |
+| MLP (run 18463) | 52,24 | 4,038 | 19,50 % |
+| Transformer (run 18452) | 257,59 | 5,666 | 3,23 % |
+| Transformer (run 18456) | 238,03 | 5,586 | 3,23 % |
+| Transformer (run 18463) | 210,90 | 5,462 | 12,67 % |
+
+La tercera tanda mejoró claramente los indicadores held-out de ambos modelos respecto de la segunda. El MLP es el mejor de los dos baselines en esta evaluación. Aun así, estos resultados miden predicción de siguiente token sobre el corpus sintético del proyecto, no comprensión narrativa ni competencia humana.
+
+El Transformer sigue teniendo una brecha fuerte en chino (7,008 bits/byte) y japonés (6,649); el chino tradicional de Hong Kong es la variante más débil (8,263 bits/byte). La cuarta tanda se orienta a mejorar la base de datos de idiomas índicos y la cobertura subléxica, y añade métricas MLP por idioma/variante para no evaluar solo el Transformer.
+
+## Cuarta tanda — datos CC0 verificables y cobertura de ambos modelos
+
+La siguiente ejecución incorpora únicamente el subconjunto IndicCorpV2 previamente admitido por la política DATA-30: cuatro archivos inmutables CC0 para bengalí, hindi, tamil y urdu, con revisión de commit, árbol, Git blob SHA-1, tamaño, SHA-256, licencia y texto por registro. Son datos auxiliares train-only: no se agregan al inventario propio, validation ni test. No requiere API key.
+
+También se amplía el tokenizer a vocabulario máximo 1.536 y 512 merges, manteniendo byte fallback y asignación de caracteres estratificada por escritura. El presupuesto se eleva a 8.000 muestras máximas y 300 por idioma; los límites reales dependerán de la disponibilidad por locale. El informe calculará held-out por idioma y variante para MLP y Transformer.
+
+El criterio de selección sigue siendo el mismo test propio y el mismo fingerprint de partición. Si una mejora en cuatro idiomas perjudica de forma importante al resto, no se considerará una mejora general.

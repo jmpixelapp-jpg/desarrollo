@@ -193,10 +193,11 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.equal(r.tokenizationReuse.eachSplitTokenizedOnce,true);
   assert.equal(r.tokenizationReuse.groupEvaluationReusedTestTokens,true);
   assert.equal(r.tokenizationReuse.rawTextPersisted,false);
+  const expectedSeed=resolveData30TrainingSeed();
   assert.deepEqual(r.trainingConfiguration,{epochs:3,maxSamples:12000,perDocumentLimit:48,
    perLocaleSampleLimit:200,externalPerLocaleSampleLimit:200,perLanguageSampleLimit:512,
    balanceSourceFamilies:false,embeddingSize:32,hiddenSize:64,contextLength:16,
-   transformerGradientClipNorm:12.5,
+   transformerGradientClipNorm:12.5,trainingSeed:expectedSeed,mlpSeed:expectedSeed,transformerSeed:expectedSeed+1,
    configurationSource:"environment-overrides-with-bounded-validation; explicit trainingOptions take precedence"});
   for(const [name,balance] of Object.entries(r.trainingBalance)){
    assert.equal(balance.baseLanguageCount,30,name+" must expose all base languages");
@@ -253,10 +254,12 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.equal(Object.keys(r.models.subwordTransformer.testByVariant).length,97);
   assert.equal(r.generationSmoke.outputCount,30);assert.equal(r.generationSmoke.generatedTextPublished,false);
   const names=await readdir(output);for(const name of ["data30-tokenizer.json","data30-subword-mlp.json","data30-subword-transformer.json",
-   "data30-subword-mlp-epochs-vocab4096-e32-h64-c16.json",
-   "data30-subword-transformer-epochs-vocab4096-e32-h64-c16.json",
    "data30-subword-mlp-epochs.json","data30-subword-transformer-epochs.json","report.json"])
    assert.ok(names.includes(name),name+" must persist in the private artifact directory.");
+  assert.ok(names.includes("data30-subword-mlp-epochs-vocab4096-e32-h64-c16-s"+expectedSeed+".json"),
+   "MLP resume checkpoints must be isolated by training seed.");
+  assert.ok(names.includes("data30-subword-transformer-epochs-vocab4096-e32-h64-c16-s"+expectedSeed+".json"),
+   "Transformer resume checkpoints must be isolated by training seed.");
   const info=await stat(join(output,"report.json"));if(process.platform!=="win32")assert.equal(info.mode&0o077,0);
   assert.equal(JSON.parse(await readFile(join(output,"report.json"),"utf8")).runId,r.runId);
   // A second process invocation against the same private directory must load

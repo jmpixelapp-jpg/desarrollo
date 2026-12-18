@@ -65,3 +65,6 @@ test("rejects external examples and missing provenance", () => {
 test("fingerprint is invariant to object key order", () => {
   assert.equal(fingerprintNarrativeNeuralTrainingExamples([{ a: 1, b: 2 }]), fingerprintNarrativeNeuralTrainingExamples([{ b: 2, a: 1 }]));
 });
+test("fingerprint preserves source sequence order for recurrent training", () => {
+  assert.notEqual(fingerprintNarrativeNeuralTrainingExamples([{ id: "first" }, { id: "second" }]), fingerprintNarrativeNeuralTrainingExamples([{ id: "second" }, { id: "first" }]));
+});

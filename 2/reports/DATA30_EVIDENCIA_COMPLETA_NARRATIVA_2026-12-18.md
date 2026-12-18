@@ -34,9 +34,11 @@ En `tests/narrative-supervision.test.mjs`:
 ## Separación de estados
 
 **Implementado:** código y pruebas nuevas en esta rama.  
-**Ejecutado:** no se ejecutó entrenamiento neuronal en esta tanda.  
-**Validado:** pendiente de CI en GitHub; las pruebas locales no se ejecutaron en este entorno de trabajo remoto.  
-**Mejorado mediante evidencia:** todavía no se declara mejora del modelo. Esta modificación mejora la medición y detectabilidad de respuestas narrativas incompletas, no el rendimiento aprendido.
+**Ejecutado:** build y pruebas de GitHub Actions ejecutadas sobre el commit `de3212e0d30e508738aa59c6fe89eee513dc929f`; no se ejecutó entrenamiento neuronal DATA-30 en esta tanda.  
+**Validado:** el workflow [Area 2-3 narrative integration #50265727296](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50265727296) terminó `success`. El build independiente de `2/` pasó; la suite de `2/` registró **3.078 aprobadas, 0 fallidas**; la integración real `2 → 3` registró **19 aprobadas, 0 fallidas**.  
+**Mejorado mediante evidencia:** las pruebas verifican que una pregunta con dos spans en dos documentos obtiene completitud 1,0 al citar ambos y 0,0 al citar solo uno. Esto valida el nuevo cálculo, no una mejora del modelo aprendido.
+
+El workflow transversal [Cross-area contract integration #50265727261](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50265727261) seguía en ejecución al actualizar este informe; no se incluye como aprobado.
 
 ## Datos y entrenamiento
 

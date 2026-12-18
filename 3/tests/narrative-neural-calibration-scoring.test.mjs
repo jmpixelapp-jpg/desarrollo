@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   scoreNarrativeNeuralCalibration,
   compareNarrativeNeuralCalibrationScores,
+  assessNarrativeNeuralCalibrationNonRegression,
   NARRATIVE_NEURAL_SEQUENCE_TASKS
 } from "../dist/index.js";
 
@@ -118,4 +119,37 @@ test("rejects missing or invalid task metrics instead of silently reducing the m
   const missingPositive = metrics(Array(8).fill(0.5));
   delete missingPositive.byTask.causal.byLabel["signal-present"];
   assert.throws(() => scoreNarrativeNeuralCalibration(missingPositive), /causal/u);
+});
+
+
+test("rejects shared-encoder adaptation when any narrative head materially regresses on calibration", () => {
+  const baseline = scoreNarrativeNeuralCalibration(metrics(Array(8).fill(0.70), 0.70,
+    Array(8).fill(0.65), Array(8).fill(0.66)));
+  const candidate = scoreNarrativeNeuralCalibration(metrics(
+    [0.40, 0.76, 0.76, 0.76, 0.76, 0.76, 0.76, 0.76], 0.72,
+    [0.40, 0.70, 0.70, 0.70, 0.70, 0.70, 0.70, 0.70],
+    [0.40, 0.71, 0.71, 0.71, 0.71, 0.71, 0.71, 0.71]
+  ));
+  const gate = assessNarrativeNeuralCalibrationNonRegression(baseline, candidate);
+  assert.equal(gate.accepted, false);
+  assert.ok(gate.regressions.some(item => item.metric === "character/positiveRecall"));
+  assert.ok(gate.regressions.some(item => item.metric === "character/balancedAccuracy"));
+});
+
+test("allows only small calibration variation within the explicit non-regression tolerance", () => {
+  const baseline = scoreNarrativeNeuralCalibration(metrics(Array(8).fill(0.70), 0.70,
+    Array(8).fill(0.65), Array(8).fill(0.66)));
+  const candidate = scoreNarrativeNeuralCalibration(metrics(Array(8).fill(0.695), 0.695,
+    Array(8).fill(0.645), Array(8).fill(0.655)));
+  const gate = assessNarrativeNeuralCalibrationNonRegression(baseline, candidate, 0.01);
+  assert.equal(gate.accepted, true);
+  assert.deepEqual(gate.regressions, []);
+});
+
+test("rejects invalid calibration gate tolerances", () => {
+  const score = scoreNarrativeNeuralCalibration(metrics(Array(8).fill(0.7)));
+  assert.throws(() => assessNarrativeNeuralCalibrationNonRegression(score, score, -0.01),
+    /puerta de no-regresión/u);
+  assert.throws(() => assessNarrativeNeuralCalibrationNonRegression(score, score, 0.2),
+    /puerta de no-regresión/u);
 });

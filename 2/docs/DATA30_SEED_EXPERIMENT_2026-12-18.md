@@ -122,3 +122,31 @@ Commit `7cfb3653f99bedcb1523872ae247e57477c3dd31`:
 - Comprueba que una misma cadena, normalizada y con el mismo idioma base, no pueda duplicarse entre dos fuentes externas.
 - Comprueba también el caso positivo: dos textos distintos del mismo idioma y de fuentes CC0 distintas pueden convivir en el feed train-only.
 - La prueba no cambia los datos de entrenamiento ni altera el test; protege la deduplicación que se ejecuta antes del tokenizador y del optimizador.
+
+
+## Entrenamiento Tatoeba integrado — run 142
+
+Run [50382654802](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50382654802) terminó con conclusión **success** el 2026-12-18. Artifact `data30-neural-run-142` (11.580.320 bytes; SHA-256 del ZIP `1a28b42c10952725c5bca288d0ae718938bfdb41173f786fef0c2170bce00601`). La huella de test permanece `e318cf666166c966d03054e72811ed149aae5057261e7e50b39bd95072b7be54`, con 582 documentos y 4.216 ventanas evaluadas.
+
+**La integración sí llegó al optimizador**: MLP y Transformer registran exactamente 12.000 muestras, repartidas de forma idéntica por fuente:
+- Tatoeba CC0: 3.176 muestras.
+- AI4Bharat IndicCorpV2 CC0: 600.
+- Corpus original del proyecto: 3.075.
+- Suplemento DATA105 original: 2.612.
+- Suplemento DATA95 original: 2.537.
+
+El export Tatoeba aportó 86.970 documentos admitidos en 20 idiomas base; IndicCorpV2 aportó 4.096 en bn/hi/ta/ur. El total externo admitido fue 91.066 documentos. Las muestras se balancearon a 400 por cada uno de los 30 idiomas para ambas arquitecturas; por eso el volumen bruto de Tatoeba no se traduce en 86.970 ejemplos de optimizador. Los tags de variante proceden del corpus del proyecto y no de una inferencia regional sobre Tatoeba.
+
+**Métricas agregadas del run 142** (test independiente):
+| Modelo | Validación BPC | Test BPC | Test perplexity | Test next-token accuracy |
+|---|---:|---:|---:|---:|
+| MLP | 3,481347 | 3,542591 | 232,51 | 3,9339% |
+| Transformer | 3,408927 | 3,443561 | 199,66 | 3,5551% |
+
+Frente al run 119, que usó la misma huella de test y semilla de entrenamiento pero no Tatoeba, el Transformer baja de 3,452851 a 3,443561 BPC (cambio relativo aproximado -0,27%); el MLP pasa de 3,535554 a 3,542591 (ligero empeoramiento aproximado +0,20%). No es una comparación causal aislada: run 142 incorpora una fuente nueva y más datos, por lo que hay varias diferencias de entrenamiento. No se promueve checkpoint por esta comparación.
+
+Los grupos con mayor BPC del Transformer siguen siendo checo (5,187), turco (5,087), polaco (4,924), sueco (4,788), portugués (4,450), vietnamita (4,433), rumano (4,406) e indonesio (4,385). En variantes, destacan cs-CZ (5,598), tr-TR (5,150), pl-PL (5,097), sv-FI (5,051), vi-VN (4,805) y zh-CN (4,719). Esto confirma que la media global oculta brechas graves; los próximos experimentos deben aumentar datos útiles y capacidad por idioma sin permitir que inglés/ruso/francés dominen el muestreo.
+
+Ambos modelos completaron 8 épocas. La pérdida de entrenamiento descendió en cada época, pero eso no demuestra generalización. La exactitud de siguiente token y BPC no son comprensión narrativa; la generación smoke de 30 idiomas solo verifica que la ruta de inferencia emite texto, no su corrección lingüística.
+
+**Decisión**: conservar el checkpoint de referencia y no declarar el modelo listo para producción. Run 142 acredita por primera vez la incorporación efectiva de Tatoeba CC0 al optimizador, pero el aporte está limitado por el presupuesto de 400 muestras por idioma y la baja disponibilidad de textos externos para 10 idiomas objetivo. Próxima tanda: ampliar el presupuesto equilibrado de muestras por idioma, y luego evaluar por idioma/variante con la misma huella de test; no usar test para seleccionar hiperparámetros.

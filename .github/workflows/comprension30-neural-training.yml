@@ -186,8 +186,8 @@ jobs:
                 !Number.isFinite(candidate.calibrationScore?.macroTaskBalancedAccuracy) ||
                 !Number.isFinite(candidate.test?.memory?.positiveRecall)) ||
               ["character","memory","event","dialogue","reference","temporal","causal","coherence"].some(task => {
-                const selectedTaskSpecific = report.selectedHyperparameters?.trainingProfileName === "rare-positive-task-weighting-v1";
-                const expected = selectedTaskSpecific && expectedRarePositiveTasks.includes(task) ? 0.85 : 0.5;
+                const selectedTaskSpecific = report.selectedHyperparameters?.trainingProfileName === "rare-positive-task-weighting-0.65-v2";
+                const expected = selectedTaskSpecific && expectedRarePositiveTasks.includes(task) ? 0.65 : 0.5;
                 return report.classLossWeighting?.exponentByTask?.[task] !== expected;
               }) ||
               report.classLossWeighting?.comparisonBaselineExponent !== 0.5 ||

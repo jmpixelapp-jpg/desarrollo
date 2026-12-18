@@ -185,3 +185,10 @@ La ejecución #5402 aprobó sintaxis y 3.130 pruebas, pero falló deliberadament
 ### Verificación del fingerprint del modelo — ejecución #5407 (2026-12-18)
 
 La primera integración de la huella SHA-256 obligatoria en el almacén hizo fallar 10 fixtures (#5405): nueve reutilizaban una huella calculada para la revisión 0.7.0 aunque guardaban revisiones distintas; el test nuevo de rechazo tampoco creaba previamente su directorio temporal. Se corrigió el constructor de fixtures para calcular la huella sobre el mismo artefacto que se persiste y se inicializó el directorio de prueba. La ejecución #5407 confirmó **3.132/3.132 pruebas aprobadas, 0 fallos** y syntax-check aprobado. Después se detuvo en la validación del secreto ausente `COMPRENSION30_CHECKPOINT_KEY`; restauración y entrenamiento fueron omitidos. No se generó ni persistió un checkpoint nuevo.
+
+
+### Reglas de admisión de gold humano — 2026-12-18
+
+El evaluador gold exige que cada ejemplo proceda de material `project-original`, con `rightsVerified: true` y `licenseId` canónico, además de partición `test` y finalidad `evaluation`. Los ejemplos sintéticos, externos o con derechos/licencia no acreditados no pueden entrar en gold. El evaluador sigue contrastando el split y las huellas de obra con el artefacto entrenado para impedir fuga train/test.
+
+La adjudicación por una tercera persona puede corregir a ambos anotadores y elegir cualquier clase válida de la ontología de la cabeza neuronal; no se restringe a las dos etiquetas en disputa. Una clase inexistente en la cabeza continúa siendo rechazada.

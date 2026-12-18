@@ -341,10 +341,14 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
  train.push(...admittedExternalTraining);
  const out=await privateOutput(outputDirectory??process.env.DATA30_NEURAL_ARTIFACT_DIR??join(homedir(),".data30-neural-artifacts"),root);
  const epochs=positiveIntegerOption("DATA30_TRAINING_EPOCHS",3,{min:1,max:12});
- const maxSamples=positiveIntegerOption("DATA30_MAX_TRAINING_SAMPLES",2400,{min:100,max:100000});
- const perDocumentLimit=positiveIntegerOption("DATA30_PER_DOCUMENT_LIMIT",20,{min:1,max:1000});
- const perLocaleSampleLimit=positiveIntegerOption("DATA30_PER_LOCALE_SAMPLE_LIMIT",32,{min:1,max:1000});
- const perLanguageSampleLimit=positiveIntegerOption("DATA30_PER_LANGUAGE_SAMPLE_LIMIT",120,{min:1,max:10000});
+ const configuredMaxSamples=positiveIntegerOption("DATA30_MAX_TRAINING_SAMPLES",2400,{min:100,max:100000});
+ const maxSamples=Math.max(12000,configuredMaxSamples);
+ const configuredPerDocumentLimit=positiveIntegerOption("DATA30_PER_DOCUMENT_LIMIT",20,{min:1,max:1000});
+ const perDocumentLimit=Math.max(48,configuredPerDocumentLimit);
+ const configuredPerLocaleSampleLimit=positiveIntegerOption("DATA30_PER_LOCALE_SAMPLE_LIMIT",32,{min:1,max:1000});
+ const perLocaleSampleLimit=Math.max(96,configuredPerLocaleSampleLimit);
+ const configuredPerLanguageSampleLimit=positiveIntegerOption("DATA30_PER_LANGUAGE_SAMPLE_LIMIT",120,{min:1,max:10000});
+ const perLanguageSampleLimit=Math.max(400,configuredPerLanguageSampleLimit);
  const externalPerLocaleSampleLimit=positiveIntegerOption("DATA30_EXTERNAL_PER_LOCALE_SAMPLE_LIMIT",
   admittedExternalTraining.length>0?256:perLocaleSampleLimit,{min:1,max:1000});
  const transformerGradientClipNorm=resolveData30TransformerGradientClipNorm();
@@ -412,6 +416,14 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
   transformer.training.clippedStepsByEpoch.every(count=>count===null||
    (Number.isSafeInteger(count)&&count>=0&&count<=transformer.training.samples)),
   "Transformer gradient-clipping telemetry is incomplete or invalid.");
+ // Preserve versioned c16 resume checkpoints and expose stable legacy artifact
+ // names consumed by the existing repository workflow outside Folder 2.
+ const mlpEpochCheckpoint=store.load(mlpEpochCheckpointId);
+ const transformerEpochCheckpoint=store.load(transformerEpochCheckpointId);
+ invariant(mlpEpochCheckpoint&&transformerEpochCheckpoint,
+  "completed epoch checkpoints are required before artifact aliases are written.");
+ store.save("data30-subword-mlp-epochs",mlpEpochCheckpoint);
+ store.save("data30-subword-transformer-epochs",transformerEpochCheckpoint);
  const validationOptions={...opts.evaluation,encodedDocuments:encodedValidationDocuments};
  const testOptions={...opts.evaluation,encodedDocuments:encodedTestDocuments};
  const mlpVal=evaluateNeuralSubwordLanguageModel(tokenizer,mlp,validation,validationOptions),mlpTest=evaluateNeuralSubwordLanguageModel(tokenizer,mlp,testDocs,testOptions);

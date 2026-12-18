@@ -48,6 +48,13 @@ test("encrypts and restores a complete checkpoint without exposing weights", asy
   assert.equal(restored.bundle.model.version, "0.7.0");
   assert.equal(restored.bundle.metadata.sourceDataset, "DATA-77");
   assert.equal((await stat(store)).mode & 0o077, 0);
+  const indexMetadata = await stat(join(store, "latest.json"));
+  assert.equal(indexMetadata.mode & 0o077, 0,
+    "The committed checkpoint index must remain private.");
+  for (const file of (await readdir(store)).filter(name => name.endsWith(".enc"))) {
+    assert.equal((await stat(join(store, file))).mode & 0o077, 0,
+      "Every retained encrypted checkpoint must remain private.");
+  }
 });
 
 test("rejects an incorrect key and authenticated ciphertext tampering", async t => {

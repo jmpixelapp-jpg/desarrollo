@@ -1116,3 +1116,51 @@ test("calibration finds rare-positive decision boundaries below a fixed probabil
   const predictions=rows.map(row=>row.probability>=threshold);
   assert.deepEqual(predictions,[false,false,true,true]);
 });
+
+test("incremental weighted threshold sweep matches exhaustive decision-boundary scoring",()=>{
+  const fixtures=[
+    [
+      {probability:0.01,positive:true,weight:2},
+      {probability:0.01,positive:false,weight:0.5},
+      {probability:0.2,positive:true,weight:1.5},
+      {probability:0.7,positive:false,weight:3},
+      {probability:0.99,positive:true,weight:0.75}
+    ],
+    Array.from({length:73},(_,index)=>({
+      probability:((index*37)%101)/100,
+      positive:index%7===0||index%11===0,
+      weight:0.25+((index*13)%9)/4
+    }))
+  ];
+  const reference=rows=>{
+    const thresholds=[...new Set([0,0.5,1,...rows.map(row=>row.probability)])].sort((a,b)=>a-b);
+    let best={threshold:0.5,score:-1,f2:-1,balanced:-1,macroF1:-1,precision:-1};
+    for(const threshold of thresholds){
+      let tp=0,fp=0,tn=0,fn=0;
+      for(const row of rows){
+        const predicted=row.probability>=threshold,weight=row.weight??1;
+        if(row.positive&&predicted)tp+=weight;
+        else if(row.positive)fn+=weight;
+        else if(predicted)fp+=weight;
+        else tn+=weight;
+      }
+      const pp=tp+fp?tp/(tp+fp):0,rp=tp+fn?tp/(tp+fn):0;
+      const pn=tn+fn?tn/(tn+fn):0,rn=tn+fp?tn/(tn+fp):0;
+      const f1p=pp+rp?2*pp*rp/(pp+rp):0,f1n=pn+rn?2*pn*rn/(pn+rn):0;
+      const f2=4*pp+rp?5*pp*rp/(4*pp+rp):0;
+      const macro=(f1p+f1n)/2,balanced=(rp+rn)/2;
+      const score=0.55*macro+0.35*balanced+0.10*f2;
+      const better=score>best.score+1e-12||
+        (Math.abs(score-best.score)<=1e-12&&macro>best.macroF1+1e-12)||
+        (Math.abs(score-best.score)<=1e-12&&Math.abs(macro-best.macroF1)<=1e-12&&balanced>best.balanced+1e-12)||
+        (Math.abs(score-best.score)<=1e-12&&Math.abs(macro-best.macroF1)<=1e-12&&Math.abs(balanced-best.balanced)<=1e-12&&f2>best.f2+1e-12)||
+        (Math.abs(score-best.score)<=1e-12&&Math.abs(macro-best.macroF1)<=1e-12&&Math.abs(balanced-best.balanced)<=1e-12&&Math.abs(f2-best.f2)<=1e-12&&pp>best.precision+1e-12)||
+        (Math.abs(score-best.score)<=1e-12&&Math.abs(macro-best.macroF1)<=1e-12&&Math.abs(balanced-best.balanced)<=1e-12&&Math.abs(f2-best.f2)<=1e-12&&Math.abs(pp-best.precision)<=1e-12&&Math.abs(threshold-0.5)<Math.abs(best.threshold-0.5));
+      if(better)best={threshold,score,f2,balanced,macroF1:macro,precision:pp};
+    }
+    return best.threshold;
+  };
+  for(const rows of fixtures)assert.equal(
+    selectNarrativeNeuralRecallAwareThreshold(rows),reference(rows)
+  );
+});

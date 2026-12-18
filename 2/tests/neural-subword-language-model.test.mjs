@@ -808,7 +808,9 @@ test("UTF-8 byte-window evaluation scores the same document byte coordinates acr
     assert.equal(metrics.targetUtf8Bytes, expectedBytes,
       "the selected byte windows must partition all held-out document bytes");
     assert.match(metrics.byteWindowPositionFingerprint, /^[a-f0-9]{64}$/u);
-    assert.ok(Number.isFinite(metrics.bitsPerByte) && metrics.bitsPerByte > 0);
+    assert.ok(Number.isFinite(metrics.effectiveSamples) && metrics.effectiveSamples > 0);
+    assert.ok(Number.isFinite(metrics.bitsPerByte) && metrics.bitsPerByte > 0.5,
+      "window loss must be scaled by the predicted token's UTF-8 length, not diluted by window bytes");
   }
   const grouped = evaluateNeuralSubwordTransformerGroups(
     tokenizer, transformer, heldOut, item => item.language,

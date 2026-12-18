@@ -41,6 +41,13 @@ function positiveIntegerOption(name,fallback,{min=1,max=100000}={}){
  * (run 101). Run 101 clipped only 3 updates but regressed on 21/30 languages
  * and 61/97 variants. Keep the measured 12.5 baseline.
  */
+export function resolveData30TrainingSeed(raw=process.env.DATA30_TRAINING_SEED) {
+ if(raw===undefined||raw==="")return 30121501;
+ const value=Number(raw);
+ invariant(Number.isSafeInteger(value)&&value>=1&&value<=4294967293,
+  "DATA30_TRAINING_SEED must be an integer from 1 to 4294967293.");
+ return value;
+}
 export function resolveData30TransformerGradientClipNorm(raw=process.env.DATA30_TRANSFORMER_GRADIENT_CLIP_NORM) {
  if(raw===undefined||raw==="")return 12.5;
  const value=Number(raw);
@@ -389,6 +396,7 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
  const externalPerLocaleSampleLimit=positiveIntegerOption("DATA30_EXTERNAL_PER_LOCALE_SAMPLE_LIMIT",
   admittedExternalTraining.length>0?256:perLocaleSampleLimit,{min:1,max:1000});
  const transformerGradientClipNorm=resolveData30TransformerGradientClipNorm();
+ const trainingSeed=resolveData30TrainingSeed();
  const configuredEmbeddingSize=positiveIntegerOption("DATA30_EMBEDDING_SIZE",8,{min:4,max:32});
  const configuredHiddenSize=positiveIntegerOption("DATA30_HIDDEN_SIZE",16,{min:8,max:64});
  // The 4,096-vocabulary experiment exposes 2,651 direct character IDs.
@@ -407,12 +415,12 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
   tokenizer:{maxVocabulary:4096,maxMergeOperations:512,minPairFrequency:2,...(trainingOptions.tokenizer??{})},
   mlp:{embeddingSize,hiddenSize,contextLength,epochs,learningRate:0.025,maxSamples,
    perDocumentLimit,perLocaleSampleLimit,perExternalLocaleSampleLimit:externalPerLocaleSampleLimit,
-   perLanguageSampleLimit,seed:30121501,
+   perLanguageSampleLimit,seed:trainingSeed,
    balanceSourceFamilies:admittedExternalTraining.length>0,...(trainingOptions.mlp??{})},
   transformer:{embeddingSize,hiddenSize,contextLength,epochs,learningRate:0.015,
    gradientClipNorm:transformerGradientClipNorm,maxSamples,
    perDocumentLimit,perLocaleSampleLimit,perExternalLocaleSampleLimit:externalPerLocaleSampleLimit,
-   perLanguageSampleLimit,seed:30121502,
+   perLanguageSampleLimit,seed:trainingSeed+1,
    balanceSourceFamilies:admittedExternalTraining.length>0,...(trainingOptions.transformer??{})},
   evaluation:{maxSamples:6000,perDocumentLimit:8,perLocaleSampleLimit:64,perLanguageSampleLimit:300,
    samplingUnit:"utf8-byte-window-v1",...(trainingOptions.evaluation??{})}
@@ -437,8 +445,8 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
   test:summarizeNeuralSubwordEncodingCoverage(tokenizer,testDocs,encodedTestDocuments)
  };
  const store=createNeuralTrainingCheckpointStore(out.path);
- const mlpEpochCheckpointId="data30-subword-mlp-epochs-vocab4096-e32-h64-c16";
- const transformerEpochCheckpointId="data30-subword-transformer-epochs-vocab4096-e32-h64-c16";
+ const mlpEpochCheckpointId="data30-subword-mlp-epochs-vocab4096-e32-h64-c16-s"+trainingSeed;
+ const transformerEpochCheckpointId="data30-subword-transformer-epochs-vocab4096-e32-h64-c16-s"+trainingSeed;
  const mlp=trainNeuralSubwordLanguageModel(tokenizer,train,{...opts.mlp,encodedDocuments:encodedTrainingDocuments,
   checkpointId:mlpEpochCheckpointId,resumeCheckpoint:store.load(mlpEpochCheckpointId),
   onEpochCheckpoint:checkpoint=>store.save(mlpEpochCheckpointId,checkpoint)});
@@ -479,7 +487,7 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
   "held-out Transformer evaluation misses target languages or variants.");
  const generation=[];
  for(const language of targets.packages.keys()){const d=train.find(x=>x.language===language);invariant(d,"generation prompt missing for "+language);
-  const prompt=Array.from(d.text).slice(0,20).join(""),generated=generateNeuralSubwordTransformerText(tokenizer,transformer,prompt,{maxTokens:8,temperature:0.85,seed:30121503});
+  const prompt=Array.from(d.text).slice(0,20).join(""),generated=generateNeuralSubwordTransformerText(tokenizer,transformer,prompt,{maxTokens:8,temperature:0.85,seed:trainingSeed+2});
   invariant(generated.startsWith(prompt),"Transformer inference did not preserve prompt for "+language);
   generation.push({language,promptCodepoints:Array.from(prompt).length,generatedSuffixCodepoints:Array.from(generated.slice(prompt.length)).length});}
  const mlpSaved=store.save("data30-subword-mlp",JSON.parse(serializeNeuralSubwordLanguageModel(mlp)));
@@ -539,6 +547,7 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
    balanceSourceFamilies:opts.transformer.balanceSourceFamilies,embeddingSize:opts.transformer.embeddingSize,
    hiddenSize:opts.transformer.hiddenSize,contextLength:opts.transformer.contextLength,
    transformerGradientClipNorm:opts.transformer.gradientClipNorm,
+   trainingSeed,mlpSeed:opts.mlp.seed,transformerSeed:opts.transformer.seed,
    configurationSource:"environment-overrides-with-bounded-validation; explicit trainingOptions take precedence"},
   tokenizer:{format:tokenizer.format,version:tokenizer.version,vocabularySize:tokenizer.vocabulary.length,mergeOperations:tokenizer.merges.length,
    training:tokenizer.training,artifact:{file:"data30-tokenizer.json",sha256:tokenizerHash,bytes:Buffer.byteLength(tokenizerText+"\n","utf8")}},

@@ -338,12 +338,7 @@ test("an oversized stale manifest cannot hide a newer authenticated disk checkpo
 test("rejects malformed persisted query-answerability heads before writing", async t => {
   const { root, store } = await fixture(t);
   await mkdir(store, { mode: 0o700 });
-  const encoder = {
-    format: "comprension30-sequence-neural-model",
-    version: "0.7.0",
-    architecture: "locale-segmented-unicode-token-elman-rnn-bptt-multitask-v2",
-    hiddenSize: 8
-  };
+  const encoder = model("0.7.0");
   const retriever = {
     format: "comprension30-joint-narrative-memory",
     encoderModelVersion: "0.7.0@memory-model-v1",
@@ -375,6 +370,7 @@ test("rejects malformed persisted query-answerability heads before writing", asy
 
 test("rejects sequence checkpoints without all eight dimensionally valid neural heads", async t => {
   const { root, store } = await fixture(t);
+  await mkdir(store, { mode: 0o700 });
   const invalid = model();
   invalid.heads = { character: invalid.heads.character };
   await assert.rejects(

@@ -48,6 +48,8 @@ jobs:
     timeout-minutes: 60
     env:
       DATA30_TRAINING_EPOCHS: "8"
+      # Controlled alternate initialization/sampling seed; compare against run 115.
+      DATA30_TRAINING_SEED: "20261218"
       DATA30_MAX_TRAINING_SAMPLES: "8000"
       DATA30_PER_DOCUMENT_LIMIT: "32"
       DATA30_PER_LOCALE_SAMPLE_LIMIT: "64"

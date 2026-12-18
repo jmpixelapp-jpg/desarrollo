@@ -301,7 +301,8 @@ export function evaluateNarrativeEvidenceRetrieval(
   for (const task of new Set(scores.map(item => item.task))) byTask[task] = summarize(scores.filter(item => item.task === task));
   const questionWithEvidenceCount = scores.length;
   const questionCount = records.reduce((sum, record) => sum + record.questions.length, 0);
-  const recall = (k: number) => questionCount ? scores.reduce((sum, item) => sum + item.recallAt(k), 0) / questionCount : 0;
+  const recall = (k: number) => questionWithEvidenceCount
+    ? scores.reduce((sum, item) => sum + item.recallAt(k), 0) / questionWithEvidenceCount : 0;
   return Object.freeze({
     split, questionCount, questionWithEvidenceCount, questionWithoutEvidenceCount,
     answerabilityCounts: Object.freeze({ ...answerabilityCounts }), evidenceCount,

@@ -66,3 +66,5 @@ export * from "./source-punctuation-observations.js";
 export * from "./source-surface-acquisition-handler.js";
 
 export * from "./narrative-character-memory.js";
+
+export * from "./narrative-world-state.js";

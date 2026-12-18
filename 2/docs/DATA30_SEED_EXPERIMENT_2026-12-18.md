@@ -307,3 +307,9 @@ La primera ejecución con MOT (`50391231673`) no llegó a adquirir datos: 107/10
 - Telemetry deliberately excludes article text, titles, source URLs and document IDs. A unit test captures stderr and verifies event framing and absence of source text in the emitted records.
 - The prior native run 50388989182 failed after its 50-page Wikisource and Tatoeba acquisition because it used the earlier invalid external-locale quota; it is not a training result. The subsequent active native run 50391348126 had passed the native intake safeguards but its acquisition/training step had not yet published logs or artifacts at the last check. Its source consumption and model metrics therefore remain unverified.
 - The new observability changes are in commits d87e5dbdf464138b0b4439d1394a1de8bc0ad30a, c04162743f1d21bdbc9371455fcd03b653a06b07 and 795f59dafb135106659dddfe98f0c7efac8065f. They must pass the repository Actions suite before being treated as validated.
+
+## Corrección del comparador de perfiles nativos — 18/12/2026
+
+Al revisar el perfil que usa el entrenamiento multifuente MOT se detectó que el comparador de ejecuciones no reconocía `perExternalLocaleSampleLimit`, aunque el entrenador ya lo incluye en la huella del perfil. Esto podía rechazar un informe nativo válido o impedir comparar de forma coherente dos ejecuciones que difirieran precisamente en el límite externo por variante/locale. Se añadió el campo al esquema validado con rango entero 1–1000 y una prueba que modifica 256→512, recalcula la huella y exige que el comparador detecte que los perfiles ya no son equivalentes. No se modifican datos, entrenamiento ni criterios de calidad; se corrige la validación de comparabilidad.
+
+Commits: `7b8d7bd3a82fc218b68458901c95c72eda2e81d0` (comparador) y `eef3b640cc03fd61f9fa214593c93586c2545d09` (prueba).

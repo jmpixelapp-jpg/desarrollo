@@ -34,6 +34,7 @@ function nativeTrainingProfile(experimentId = "paired-profile-v1", epochs = 3, m
       maxSamples: 48000,
       perDocumentLimit: 64,
       perLocaleSampleLimit: 1600,
+      perExternalLocaleSampleLimit: 256,
       perLanguageSampleLimit: 1600
     },
     tokenizer: { maxVocabulary, maxMergeOperations: 128, minPairFrequency: 2 },
@@ -128,6 +129,20 @@ test("paired neural comparison requires the same effective native training-profi
 
   candidate.trainingProfile = nativeTrainingProfile("paired-profile-v1", 2);
   assert.throws(() => compareData30NeuralRuns(baseline, candidate), /native training profiles differ/u);
+});
+
+test("paired neural comparison includes the external locale quota in the effective profile", () => {
+  const baseline = report(5.4);
+  const candidate = report(5.1);
+  baseline.trainingProfile = nativeTrainingProfile();
+  candidate.trainingProfile = nativeTrainingProfile();
+  candidate.trainingProfile.model.perExternalLocaleSampleLimit = 512;
+  const profile = { ...candidate.trainingProfile };
+  delete profile.profileFingerprint;
+  candidate.trainingProfile.profileFingerprint = createHash("sha256")
+    .update(JSON.stringify(profile), "utf8").digest("hex");
+  assert.throws(() => compareData30NeuralRuns(baseline, candidate),
+    /native training profiles differ/u);
 });
 
 test("paired neural comparison rejects a different tokenizer document-selection budget", () => {

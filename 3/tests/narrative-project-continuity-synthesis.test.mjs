@@ -152,3 +152,29 @@ test("rechaza ciclos interdocumentales que no corresponden a las aristas auditad
   knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,crossDocumentTemporalAudit
  }),/ciclo temporal interdocumental no coincide/u);
 });
+
+
+test("rechaza conteos temporales que no coinciden con el contenido del informe",()=>{
+ const crossDocumentTemporalAudit={version:"0.1.0",projectId:"p",relations:[
+  {relationId:"cross-time-1",fromEventId:"e1",toEventId:"e2",fromDocumentId:"d1",toDocumentId:"d2",relation:"before",status:"candidate",normalizedBeforeEdge:true,
+   evidence:{projectId:"p",documentId:"d1",revision:1,start:0,end:5,excerpt:"event"}}
+ ],cycles:[],counts:{annotations:2,crossDocumentRelations:1,ambiguous:0,precedenceCycles:0},limitations:[]};
+ assert.throws(()=>buildNarrativeProjectContinuitySynthesis({
+  chronology:{...chronology,eventIndex:[...chronology.eventIndex,{eventId:"e2",documentId:"d2"}]},
+  knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,crossDocumentTemporalAudit
+ }),/conteos del informe temporal interdocumental no coinciden/u);
+});
+
+test("rechaza ciclos temporales no simples aunque sus aristas cierren",()=>{
+ const crossDocumentTemporalAudit={version:"0.1.0",projectId:"p",relations:[
+  {relationId:"cross-time-a",fromEventId:"e1",toEventId:"e2",fromDocumentId:"d1",toDocumentId:"d2",relation:"before",status:"candidate",normalizedBeforeEdge:true,
+   evidence:{projectId:"p",documentId:"d1",revision:1,start:0,end:5,excerpt:"event"}},
+  {relationId:"cross-time-b",fromEventId:"e2",toEventId:"e1",fromDocumentId:"d2",toDocumentId:"d1",relation:"before",status:"ambiguous",normalizedBeforeEdge:true,
+   evidence:{projectId:"p",documentId:"d2",revision:1,start:0,end:5,excerpt:"event"}}
+ ],cycles:[{eventIds:["e1","e2","e1","e1"],relationIds:["cross-time-a","cross-time-b","cross-time-b"]}],
+ counts:{annotations:2,crossDocumentRelations:2,ambiguous:1,precedenceCycles:1},limitations:[]};
+ assert.throws(()=>buildNarrativeProjectContinuitySynthesis({
+  chronology:{...chronology,eventIndex:[...chronology.eventIndex,{eventId:"e2",documentId:"d2"}]},
+  knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,crossDocumentTemporalAudit
+ }),/ruta cerrada de eventos válida/u);
+});

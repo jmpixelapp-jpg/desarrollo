@@ -168,6 +168,8 @@ function buildFeatureBag(segments, { maximumCodepoints, maximumFeatures, segment
   invariant(Array.isArray(segments) && segments.length > 0, "la entrada narrativa no puede estar vacía.");
   const budgets = segmentBudgets ?? allocateNarrativeContextDocumentBudgets(segments, maximumCodepoints);
   const counts = new Map();
+  const bucketCounts = Array.from({ length: 4 }, () => new Map());
+  const positionBucketsById = new Map();
   for (let segmentIndex = 0; segmentIndex < segments.length; segmentIndex += 1) {
     const segment = segments[segmentIndex];
     invariant(typeof segment.text === "string", "cada segmento debe contener texto.");
@@ -184,17 +186,45 @@ function buildFeatureBag(segments, { maximumCodepoints, maximumFeatures, segment
           const key = String(segment.namespace) + "|" + positionBucket + "|" + size + "|" + gram;
           const id = hashFeature(key) % FEATURE_VOCABULARY_SIZE;
           counts.set(id, (counts.get(id) ?? 0) + 1);
+          const bucket = bucketCounts[positionBucket];
+          bucket.set(id, (bucket.get(id) ?? 0) + 1);
+          const memberships = positionBucketsById.get(id) ?? new Set();
+          memberships.add(positionBucket);
+          positionBucketsById.set(id, memberships);
         }
       }
     }
   }
-  const selected = [...counts.entries()]
-    .sort((left, right) => right[1] - left[1] || left[0] - right[0])
-    .slice(0, maximumFeatures);
+  // Select features round-robin from the four narrative regions before
+  // filling remaining capacity globally. A global frequency-only cutoff
+  // can otherwise let repeated boilerplate crowd out rare opening/ending
+  // details, even though the text sampler retained those regions.
+  const rankedByBucket = bucketCounts.map(bucket => [...bucket.entries()]
+    .sort((left, right) => right[1] - left[1] || left[0] - right[0]));
+  const selectedIds = new Set();
+  for (let rank = 0; selectedIds.size < maximumFeatures; rank += 1) {
+    let added = false;
+    for (const ranked of rankedByBucket) {
+      if (rank >= ranked.length) continue;
+      selectedIds.add(ranked[rank][0]);
+      added = true;
+      if (selectedIds.size >= maximumFeatures) break;
+    }
+    if (!added) break;
+  }
+  const globallyRanked = [...counts.entries()]
+    .sort((left, right) => right[1] - left[1] || left[0] - right[0]);
+  for (const [id] of globallyRanked) {
+    if (selectedIds.size >= maximumFeatures) break;
+    selectedIds.add(id);
+  }
+  const selected = [...selectedIds].map(id => [id, counts.get(id)])
+    .sort((left, right) => right[1] - left[1] || left[0] - right[0]);
   const total = selected.reduce((sum, item) => sum + item[1], 0) || 1;
   return Object.freeze(selected.map(([id, count]) => Object.freeze({
     id,
-    weight: count / total
+    weight: count / total,
+    positionBuckets: Object.freeze([...(positionBucketsById.get(id) ?? [])].sort())
   })));
 }
 

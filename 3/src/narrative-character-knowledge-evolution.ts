@@ -39,6 +39,8 @@ export interface NarrativeKnowledgeEvolutionEntry {
   readonly sourceRelation?: "transmitted" | "corroborated" | "contradicted" | "unknown";
   readonly sourceChain?: readonly string[];
   readonly sourceEventId?: string;
+  /** Distingue un origen enlazado de una referencia externa aún no resuelta. */
+  readonly sourceEventResolution?: "linked-supported" | "linked-ambiguous" | "external-unresolved";
   readonly evidence: TextEvidence;
   readonly sourceStatus: "supported" | "ambiguous";
   readonly sequenceStatus: "ordered" | "order-tie";
@@ -170,10 +172,12 @@ export function buildNarrativeCharacterKnowledgeEvolution(input:{
       if(sourceId===undefined||sourceChain[0]!==sourceId) throw new RangeError("sourceChain debe comenzar en la fuente inmediata declarada en sourceId.");
     }
     if(sourceEventId!==undefined) requireId(sourceEventId,"sourceEventId");
+    const sourceEvent=sourceEventId===undefined?undefined:sourceEventsById.get(sourceEventId);
+    const sourceEventResolution=sourceEventId===undefined?undefined:sourceEvent===undefined?"external-unresolved":sourceEvent.status==="ambiguous"?"linked-ambiguous":"linked-supported";
     entries.push(Object.freeze({entryId:domain+":"+event.eventId,domain,continuityGroupId:groupId,sourceCharacterId:event.characterId,
       scopedCharacterId,itemId,timelineId:event.timelineId,documentId:s.documentId,revision:s.revision,
       documentOrder:orderByDocument.get(s.documentId)!,chronologyOrder:event.chronologyOrder,eventKind:kind,
-      epistemicOrOriginKind:epistemic,...(useMode!==undefined?{useMode}:{}),...(sourceId!==undefined?{sourceId}:{}),...(sourceRelation!==undefined?{sourceRelation}:{}),...(sourceChain?{sourceChain:Object.freeze([...sourceChain])}:{}),...(sourceEventId!==undefined?{sourceEventId}:{}),evidence:Object.freeze({...e}),sourceStatus:event.status,sequenceStatus:"ordered"}));
+      epistemicOrOriginKind:epistemic,...(useMode!==undefined?{useMode}:{}),...(sourceId!==undefined?{sourceId}:{}),...(sourceRelation!==undefined?{sourceRelation}:{}),...(sourceChain?{sourceChain:Object.freeze([...sourceChain])}:{}),...(sourceEventId!==undefined?{sourceEventId,sourceEventResolution}:{}),evidence:Object.freeze({...e}),sourceStatus:event.status,sequenceStatus:"ordered"}));
   };
   const sourceEventsById=new Map<string,CharacterKnowledgeEventInput|CharacterMemoryEventInput>();
   for(const event of [...input.knowledgeEvents,...input.memoryEvents]){

@@ -89,3 +89,12 @@ Se amplió el resumen de cobertura de cada partición para informar el denominad
 Las pruebas verifican que una variante que aparece solo en test se cuenta en test, sigue con cero ejemplos en train y continúa apareciendo como faltante del entrenamiento. La cobertura de calibration y test es descriptiva y no participa en el balance ni en los gradientes.
 
 **Interpretación:** esta tanda mejora la observabilidad y el coste del cálculo. No incorpora corpus, no cambia la cantidad de ejemplos entrenados y no demuestra comprensión narrativa ni competencia en 30 idiomas/97 variantes.
+
+
+## Incremento — prioridades separadas para adquisición y evaluación retenida
+
+El informe de cobertura neural ahora publica `trainAcquisitionPriority` y `heldOutEvaluationPriority` por idioma-variante exacta. El primer ranking considera exclusivamente faltantes de `train`; el segundo considera exclusivamente `calibration` y `test` y conserva sus subtotales separados. Esto evita que una buena cobertura retenida oculte faltantes de entrenamiento, y evita que la adquisición para train se interprete como cobertura de evaluación.
+
+Los faltantes de ejemplos y de obras independientes se suman por celdas tarea/etiqueta; son slots de soporte, no recuentos de documentos únicos. No se transfieren ejemplos entre splits. Se añadió una regresión que cambia el ranking train sin cambiar el ranking held-out.
+
+**Alcance:** mejora de priorización y trazabilidad agregada. No se incorporan documentos nuevos ni se declaran métricas de aprendizaje.

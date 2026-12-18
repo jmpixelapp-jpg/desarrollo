@@ -303,7 +303,7 @@ test("binds recurrent memory to one explicit story and blocks cross-story contin
   assert.equal(continued.memoryScopeId,"work-mara");
   assert.equal(continued.chaptersSeen,2);
   assert.throws(()=>model.createInitialMemoryState("es","es-ES","  work-mara"),/Identidad de obra inválida/u);
-  assert.throws(()=>model.createInitialMemoryState("es","es-ES","work\\u0000mara"),/Identidad de obra inválida/u);
+  assert.throws(()=>model.createInitialMemoryState("es","es-ES","work\u0000mara"),/Identidad de obra inválida/u);
   assert.throws(()=>model.predictFromMemoryState("memory",{...continued,memoryScopeId:undefined}),
     /Estado de memoria incompatible/u);
 });

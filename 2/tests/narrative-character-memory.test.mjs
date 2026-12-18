@@ -43,3 +43,13 @@ test("does not force ambiguous mentions into character identities",()=>{
  assert.equal(memory.characters.length,0); assert.equal(memory.unresolvedMentions.length,1);
  assert.equal(memory.unresolvedMentions[0].characterId,null);
 });
+
+test("orders mentions by document offsets rather than caller array order",()=>{
+ const later=m(a,"chapter-1",1,"later","la","pronoun","candidate","mara","earlier");
+ const earlier=m(a,"chapter-1",1,"earlier","Mara","name","supported","mara");
+ const memory=buildNarrativeCharacterMemory(record,[later,earlier]);
+ assert.deepEqual(memory.characters[0].mentions.map(item=>item.mentionId),["earlier","later"]);
+ const badAntecedent={...later,antecedentMentionId:"future"};
+ const future=m(a,"chapter-1",1,"future","Mara","name","supported","mara");
+ assert.throws(()=>buildNarrativeCharacterMemory(record,[badAntecedent,future]),/debe existir y preceder/u);
+});

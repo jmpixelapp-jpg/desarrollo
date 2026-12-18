@@ -400,13 +400,13 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
  const mlpVal=evaluateNeuralSubwordLanguageModel(tokenizer,mlp,validation,validationOptions),mlpTest=evaluateNeuralSubwordLanguageModel(tokenizer,mlp,testDocs,testOptions);
  const trVal=evaluateNeuralSubwordTransformer(tokenizer,transformer,validation,validationOptions),trTest=evaluateNeuralSubwordTransformer(tokenizer,transformer,testDocs,testOptions);
  const mlpByLang=evaluateNeuralSubwordLanguageModelGroups(tokenizer,mlp,testDocs,x=>x.language,
-  {maxSamplesPerGroup:128,perDocumentLimit:8,encodedDocuments:encodedTestDocuments});
+  {maxSamplesPerGroup:128,perDocumentLimit:8,samplingUnit:opts.evaluation.samplingUnit,encodedDocuments:encodedTestDocuments});
  const mlpByVariant=evaluateNeuralSubwordLanguageModelGroups(tokenizer,mlp,testDocs,x=>x.variant,
-  {maxSamplesPerGroup:64,perDocumentLimit:8,encodedDocuments:encodedTestDocuments});
+  {maxSamplesPerGroup:64,perDocumentLimit:8,samplingUnit:opts.evaluation.samplingUnit,encodedDocuments:encodedTestDocuments});
  const byLang=evaluateNeuralSubwordTransformerGroups(tokenizer,transformer,testDocs,x=>x.language,
-  {maxSamplesPerGroup:128,perDocumentLimit:8,encodedDocuments:encodedTestDocuments});
+  {maxSamplesPerGroup:128,perDocumentLimit:8,samplingUnit:opts.evaluation.samplingUnit,encodedDocuments:encodedTestDocuments});
  const byVariant=evaluateNeuralSubwordTransformerGroups(tokenizer,transformer,testDocs,x=>x.variant,
-  {maxSamplesPerGroup:64,perDocumentLimit:8,encodedDocuments:encodedTestDocuments});
+  {maxSamplesPerGroup:64,perDocumentLimit:8,samplingUnit:opts.evaluation.samplingUnit,encodedDocuments:encodedTestDocuments});
  invariant(Object.keys(mlpByLang).length===30&&Object.keys(mlpByVariant).length===97,
   "held-out MLP evaluation misses target languages or variants.");
  invariant(Object.keys(byLang).length===30&&Object.keys(byVariant).length===97,

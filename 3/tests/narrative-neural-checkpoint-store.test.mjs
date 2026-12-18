@@ -185,3 +185,26 @@ test("refuses checkpoint key rotation without deleting backups encrypted by the 
   const restored = await loadLatestPrivateNeuralCheckpoint(store, KEY, root);
   assert.equal(restored.bundle.model.version, "0.7.0");
 });
+
+
+test("does not delete valid backups outside the bounded retention scan", async t => {
+  const { root, store } = await fixture(t);
+  await savePrivateNeuralCheckpoint(store, bundle("0.7.0"), KEY, root);
+  const prior = JSON.parse(await readFile(join(store, "latest.json"), "utf8"));
+  const backupFile = prior.checkpoints[0].file;
+  prior.checkpoints = [];
+  await writeFile(join(store, "latest.json"), JSON.stringify(prior), { mode: 0o600 });
+  for (let index = 0; index < 100; index += 1) {
+    await writeFile(join(store, "checkpoint-zz" + String(index).padStart(3, "0") + ".enc"), "stale", { mode: 0o600 });
+  }
+  await savePrivateNeuralCheckpoint(store, bundle("0.7.1"), KEY, root);
+  assert.ok((await readdir(store)).includes(backupFile));
+  const latest = JSON.parse(await readFile(join(store, "latest.json"), "utf8"));
+  const newestPath = join(store, latest.checkpoints[0].file);
+  const envelope = JSON.parse(await readFile(newestPath, "utf8"));
+  envelope.ciphertext = Buffer.from("damaged-newest").toString("base64");
+  await writeFile(newestPath, JSON.stringify(envelope), { mode: 0o600 });
+  await chmod(newestPath, 0o600);
+  const restored = await loadLatestPrivateNeuralCheckpoint(store, KEY, root);
+  assert.equal(restored.bundle.model.version, "0.7.0");
+});

@@ -105,7 +105,11 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(retrieved.abstained,!retrieved.answerable);
   const loaded=loadNarrativeNeuralJointMemory(result.encoder.exportArtifact(),result.retrieval.exportArtifact());
   assert.equal(loaded.encoder.encoderModelVersion,result.encoder.encoderModelVersion);
-  assert.equal(loaded.encoder.classificationHeadsCompatible,false);
+  assert.equal(loaded.encoder.classificationHeadsCompatible,true,
+    "El artefacto restaurado debe conservar las cabezas porque la calibración rechazó el candidato y seleccionó el baseline.");
+  assert.ok(loaded.encoder.predict("memory","Mara recuerda la llave.",0).alternatives.length>0,
+    "Las ocho cabezas del baseline seleccionado deben seguir operativas después de restaurar el recuperador.");
+  assert.equal(loaded.retrieval.exportArtifact().pairScorer,"sequence-memory-classifier");
   assert.equal(loaded.retrieval.exportArtifact().encoderModelVersion,result.encoder.encoderModelVersion);
   const loadedPrediction=loaded.retrieval.retrieve(loaded.encoder,"¿Dónde guarda Mara la llave de bronce?",[
     {id:"key",text:"Mara guarda la llave de bronce en el cajón cerrado."},

@@ -108,8 +108,12 @@ async function listSafeCheckpointFiles(directory, preferred = []) {
   const names = (await readdir(directory))
     .filter(file => /^checkpoint-[A-Za-z0-9-]+\.enc$/u.test(file));
   const available = new Set(names);
+  // The manifest is an untrusted hint, not an authority over scan order.
+  // Bound its priority so an oversized/stale index cannot starve newer disk
+  // checkpoints from the bounded recovery scan.
+  const preferredExisting = preferred.filter(file => available.has(file)).slice(0, MAX_RETAINED_CHECKPOINTS);
   const ordered = [...new Set([
-    ...preferred.filter(file => available.has(file)),
+    ...preferredExisting,
     ...names.sort().reverse()
   ])];
   const safe = [];

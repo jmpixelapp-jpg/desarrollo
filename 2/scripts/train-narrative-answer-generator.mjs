@@ -22,7 +22,7 @@ import {
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
 export const NARRATIVE_TEXT_GENERATOR_SCHEMA_VERSION = "data30-narrative-answer-generator/1.0.0";
-export const NARRATIVE_TEXT_GENERATOR_ARCHITECTURE = "hashed-unicode-context-query-encoder-character-rnn-v1";
+export const NARRATIVE_TEXT_GENERATOR_ARCHITECTURE = "hashed-unicode-context-query-encoder-character-rnn-v2";
 const FEATURE_VOCABULARY_SIZE = 8192;
 const DEFAULT_EMBEDDING_SIZE = 24;
 const DEFAULT_HIDDEN_SIZE = 32;

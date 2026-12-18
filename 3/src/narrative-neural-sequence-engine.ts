@@ -1147,6 +1147,8 @@ export class NarrativeNeuralSequenceEngine {
       const windows=buildNarrativeNeuralBpttWindows(examples,statefulBpttWindowSpans);
       invariant(windows.some(window=>window.spans.length>1),
         "TBPTT stateful requiere al menos dos spans narrativos consecutivos con identidad de origen.");
+      invariant(windows.every(window=>window.spans.every(span=>span.independent||span.sequenceOffset!==undefined)),
+        "TBPTT stateful requiere sequenceOffset explícito para verificar el orden fuente de cada obra.");
       const spanTokens=new Map<NarrativeNeuralOrderedSpan,readonly string[]>();
       let statefulTotalTokens=0,statefulRetainedTokens=0,statefulTruncatedExamples=0;
       for(const window of windows)for(const span of window.spans){
@@ -1177,10 +1179,8 @@ export class NarrativeNeuralSequenceEngine {
           const flatStates:number[][]=[];
           const flatVectors:number[][]=[];
           const flatTokens:string[]=[];
-          const spanFinalPositions=new Map<NarrativeNeuralOrderedSpan,number>();
           const hiddenDeltas=new Map<number,number[]>();
           const gradHeads=new Map<string,{weights:number[][];bias:number[]}>();
-          const spanWeights=new Map<string,number>();
           let previous=[...carriedState];
           for(const span of window.spans){
             const tokens=spanTokens.get(span)!;
@@ -1196,7 +1196,6 @@ export class NarrativeNeuralSequenceEngine {
               previous=state;
             }
             const finalPosition=flatStates.length-1;
-            spanFinalPositions.set(span,finalPosition);
             const finalState=flatStates[finalPosition]!;
             for(const ex of span.examples){
               const head=heads[ex.task]!;
@@ -1221,7 +1220,6 @@ export class NarrativeNeuralSequenceEngine {
                   grad.weights[o]![h]=grad.weights[o]![h]!+outputDelta[o]!*finalState[h]!;
                 }
               }
-              spanWeights.set(ex.id,sampleWeight);
             }
           }
           const gradInput=Array.from({length:hiddenSize},()=>new Array<number>(tokenSize).fill(0));

@@ -832,6 +832,17 @@ test("includes earlier insertion-ordered spans from the same chapter when source
     "Los spans sin offsets explícitos también deben aportar contexto narrativo previo.");
 });
 
+test("rejects one stable source span identity assigned to different text",()=>{
+  const conflicting=train.map((row,index)=>({...row,
+    provenance:{...row.provenance,workId:"conflicting-span-identity"},
+    continuity:{continuityId:"conflicting-span-identity",sequenceIndex:0,
+      sequenceSpanId:"same-source-span"}
+  }));
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(conflicting,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:301215
+  }),/identidad de span u offset de origen/u);
+});
+
 test("rejects empty or whitespace-padded source span identities",()=>{
   for(const sequenceSpanId of [""," span-1","span-1 "]) {
     const malformed=train.map((row,index)=>({...row,

@@ -65,7 +65,7 @@ export function auditNarrativeEpistemicTrajectories(input:{
     !g.memberScopedCharacterIds.includes(e.scopedCharacterId))throw new RangeError("La entrada no pertenece al personaje acotado del grupo de continuidad.");
    if(e.sourceId!==undefined&&(typeof e.sourceId!=="string"||!e.sourceId.trim()||e.sourceId!==e.sourceId.trim())||
     e.sourceRelation!==undefined&&(!["transmitted","corroborated","contradicted","unknown"].includes(e.sourceRelation)||e.sourceId===undefined)||
-    e.sourceChain!==undefined&&(!Array.isArray(e.sourceChain)||e.sourceChain.length===0||e.sourceChain.length>64||e.sourceId===undefined||e.sourceChain[0]!==e.sourceId||new Set(e.sourceChain).size!==e.sourceChain.length||e.sourceChain.some(id=>typeof id!=="string"||!id.trim()||id!==id.trim())))
+    e.sourceChain!==undefined&&(!Array.isArray(e.sourceChain)||e.sourceChain.length===0||e.sourceChain.length>64||e.sourceId===undefined||e.sourceChain[0]!==e.sourceId||new Set(e.sourceChain).size!==e.sourceChain.length||e.sourceChain.some((id: string)=>typeof id!=="string"||!id.trim()||id!==id.trim())))
     throw new RangeError("La procedencia de la anotación de evolución es inválida.");
    if(!["supported","ambiguous"].includes(e.sourceStatus)||!["ordered","order-tie"].includes(e.sequenceStatus)||
     !Number.isSafeInteger(e.documentOrder)||e.documentOrder<0||!Number.isSafeInteger(e.chronologyOrder)||e.chronologyOrder<0||

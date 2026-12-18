@@ -4311,3 +4311,6 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 
 
 - Recuperación narrativa: el ranking solo recibe `anchorBoost` de anclas `supported`. Los estados `candidate` y `ambiguous` permanecen visibles y trazables, pero no modifican scores. Nuevos contadores `supportedAnchorCount` / `unconfirmedAnchorCount` y tests que comparan resultados con/sin anclas. Es un endurecimiento contra sesgo de hipótesis, no una mejora de recall declarada.
+
+
+- Evaluador narrativo: añadió `questionWithoutEvidenceCount`, `answerabilityCounts` y `byTask`. `questionCount` ahora refleja todas las preguntas del split, mientras Recall@k/MRR usan explícitamente solo preguntas con evidencia. Test añadido con pregunta insuficiente sin spans: se cuenta en cobertura/answerability sin contaminar recall de localización.

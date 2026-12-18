@@ -4389,3 +4389,5 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Nueva memoria de acciones por personaje: `buildNarrativeCharacterActionTimelines` consume el grafo agregado de asociaciones acción-objeto revisadas, exige una asignación explícita de timeline y orden global por arista aceptada, agrupa por referencia estable de personaje y marca empates como `ambiguous-order`. Conserva evidencia y procedencia por capítulo/revisión. No infiere cronología, alias, relaciones interpersonales ni causalidad. Añadidos tres tests y comando focalizado; typecheck/build/tests/CI pendientes.
 
 - Endurecimiento de la memoria de acciones por personaje: `timelineId`/`edgeId` rechazan espacios exteriores y `chronologyOrder` negativo; test adicional.
+
+- Se añade `queryNarrativeCharacterActions`: consulta memoria por referencia estable de personaje, filtros opcionales por timeline/objeto/tipo de evento, exclusión predeterminada de cronología ambigua con contador explícito y límite de salida. Se incorporan dos tests de consulta/filtros; suite focalizada ahora tiene seis escenarios. Pendiente typecheck/build/ejecución CI.

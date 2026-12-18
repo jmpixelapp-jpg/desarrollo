@@ -477,7 +477,7 @@ const calibrationPositiveSupportReadyByTask=Object.fromEntries(tasks.map(task=>[
 ]));
 const report={
   schemaVersion:"2.6.0",model:model.architecture,modelVersion:model.version,
-  checkpointSelection,
+  modelFingerprint:engine.memoryModelVersion,checkpointSelection,
   sourceDataset:externalExamples.length?"DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
   sourceRelease:externalExamples.length?"DATA-77-1940 + external-manifest-pinned":"DATA-77-1940",
   externalExamples:externalExamples.length,
@@ -632,10 +632,17 @@ if(checkpointKey){
     memoryEncoder:memoryEncoderArtifact,
     memoryRetriever:memoryRetrievalArtifact,
     metadata:{
-      modelVersion:model.version,architecture:model.architecture,
+      modelVersion:model.version,modelFingerprint:engine.memoryModelVersion,architecture:model.architecture,
       sourceDataset:report.sourceDataset,sourceRelease:report.sourceRelease,
+      dataProvenance:{
+        documentsRead:report.documentsRead,trainingExamples:report.trainingExamples,
+        calibrationExamples:report.calibrationExamples,evaluationExamples:report.evaluationExamples,
+        externalExamples:report.externalExamples,trainingWorkHashes:model.trainingWorkHashes
+      },
+      gitCommit:process.env.GITHUB_SHA??null,workflowRunId:process.env.GITHUB_RUN_ID??null,
       calibrationScore:report.selectedCalibrationScore,
       selectedHyperparameters:report.selectedHyperparameters,
+      checkpointSelection:report.checkpointSelection,
       trainingExamples:report.trainingExamples,createdAt:new Date().toISOString(),
       memoryRetrievalStatus:memoryTrainingReport.status
     }

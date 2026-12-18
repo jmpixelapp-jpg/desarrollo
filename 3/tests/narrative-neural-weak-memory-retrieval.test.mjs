@@ -280,6 +280,8 @@ test("memory report exposes per-split prevalence and work concentration without 
       projectExample(workId,"train",1,"Mara recuerda la llave de bronce al volver a casa.",128)
     );
   }
+  examples.push(projectExample("diagnostic-train-distractor","train",0,
+    "El satélite observa galaxias lejanas durante la misión.",0));
   const negativeWork="diagnostic-negative";
   examples.push(
     projectExample(negativeWork,"test",0,"El barco cruza el océano durante la noche.",0),

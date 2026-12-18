@@ -258,6 +258,15 @@ jobs:
                 (report.memoryRetrieval.selectionEligible &&
                  report.memoryRetrieval.candidateBalancedAccuracyImprovement &&
                  report.memoryRetrieval.candidateRankingNonRegression) ||
+              !["previous-joint-memory-checkpoint","retrained-train-only-fallback","train-only-baseline"].includes(
+                report.memoryRetrieval.baselineQueryAnswerabilitySource) ||
+              typeof report.memoryRetrieval.previousQueryAnswerabilityPreserved !== "boolean" ||
+              report.memoryRetrieval.previousQueryAnswerabilityPreserved !==
+                (report.memoryRetrieval.baselineQueryAnswerabilitySource === "previous-joint-memory-checkpoint" &&
+                 report.memoryRetrieval.candidateAcceptedByCalibration === false) ||
+              (report.memoryRetrieval.warmStartedFromCheckpoint &&
+               report.memoryRetrieval.candidateAcceptedByCalibration === false &&
+               report.memoryRetrieval.selectedModelSource !== "previous-joint-memory-checkpoint") ||
               report.memoryRetrieval.selectedEncoderModelVersion == null ||
               !["joint-retrieval-bptt","sequence-memory-classifier"].includes(report.memoryRetrieval.selectedPairScorer) ||
               report.memoryRetrieval.labelQuality !== "weak-label" ||

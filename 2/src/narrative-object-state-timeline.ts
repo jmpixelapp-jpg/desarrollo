@@ -1,0 +1,280 @@
+import type { DocumentSnapshot } from "./contracts.js";
+import {
+  validateNarrativeObjectEventBatch,
+  type NarrativeObjectEventCandidate,
+  type NarrativeObjectEventKind
+} from "./narrative-object-events.js";
+
+export const NARRATIVE_OBJECT_STATE_TIMELINE_CONTRACT_VERSION = "0.1.0";
+export const MAX_NARRATIVE_OBJECT_STATE_BATCHES = 1_000;
+export const MAX_NARRATIVE_OBJECT_STATE_EVENTS = 100_000;
+
+export type NarrativeObjectExistenceState = "unknown" | "present" | "lost" | "destroyed";
+export type NarrativeObjectConditionState = "unknown" | "damaged" | "repaired";
+export type NarrativeObjectEventReplayStatus = "applied" | "ambiguous" | "conflict";
+export type NarrativeObjectStateConflictCode =
+  | "same-chronology-order"
+  | "holder-origin-mismatch"
+  | "location-origin-mismatch"
+  | "event-after-destruction"
+  | "duplicate-introduction";
+
+export interface NarrativeObjectStateSnapshot {
+  readonly existence: NarrativeObjectExistenceState;
+  readonly condition: NarrativeObjectConditionState;
+  readonly holderKnown: boolean;
+  readonly holderCharacterId: string | null;
+  readonly locationKnown: boolean;
+  readonly locationId: string | null;
+}
+
+export interface NarrativeObjectStateEventResult {
+  readonly eventId: string;
+  readonly eventKind: NarrativeObjectEventKind;
+  readonly timelineId: string;
+  readonly chronologyOrder: number;
+  readonly documentId: string;
+  readonly revision: number;
+  readonly status: NarrativeObjectEventReplayStatus;
+  readonly conflicts: readonly NarrativeObjectStateConflictCode[];
+  readonly before: NarrativeObjectStateSnapshot;
+  readonly after: NarrativeObjectStateSnapshot;
+  readonly evidence: NarrativeObjectEventCandidate["evidence"];
+}
+
+export interface NarrativeObjectTimeline {
+  readonly objectId: string;
+  readonly timelineId: string;
+  readonly events: readonly NarrativeObjectStateEventResult[];
+  readonly finalState: NarrativeObjectStateSnapshot;
+}
+
+export interface NarrativeObjectStateTimelineResult {
+  readonly contractVersion: typeof NARRATIVE_OBJECT_STATE_TIMELINE_CONTRACT_VERSION;
+  readonly projectId: string;
+  readonly documentCount: number;
+  readonly eventCount: number;
+  readonly appliedEventCount: number;
+  readonly ambiguousEventCount: number;
+  readonly conflictingEventCount: number;
+  readonly timelines: readonly NarrativeObjectTimeline[];
+  readonly limitation: "reviewed-explicit-object-events-only-no-character-or-causal-inference";
+}
+
+interface ValidatedEvent {
+  readonly documentId: string;
+  readonly revision: number;
+  readonly event: NarrativeObjectEventCandidate;
+}
+
+function emptyState(): NarrativeObjectStateSnapshot {
+  return Object.freeze({
+    existence: "unknown",
+    condition: "unknown",
+    holderKnown: false,
+    holderCharacterId: null,
+    locationKnown: false,
+    locationId: null
+  });
+}
+
+function freezeState(state: {
+  existence: NarrativeObjectExistenceState;
+  condition: NarrativeObjectConditionState;
+  holderKnown: boolean;
+  holderCharacterId: string | null;
+  locationKnown: boolean;
+  locationId: string | null;
+}): NarrativeObjectStateSnapshot {
+  return Object.freeze({ ...state });
+}
+
+/**
+ * Replays only explicitly reviewed object events. It does not infer missing
+ * participants, chronology between tied events, character identity, or causes.
+ * Conflicting transitions are surfaced and never silently applied.
+ */
+export function buildNarrativeObjectStateTimelines(input: {
+  readonly projectId: string;
+  readonly batches: readonly {
+    readonly snapshot: DocumentSnapshot;
+    readonly events: readonly NarrativeObjectEventCandidate[];
+  }[];
+}): NarrativeObjectStateTimelineResult {
+  if (!input || typeof input !== "object" ||
+      typeof input.projectId !== "string" || !input.projectId.trim() || input.projectId.length > 256) {
+    throw new TypeError("projectId debe identificar el proyecto narrativo.");
+  }
+  if (!Array.isArray(input.batches) || input.batches.length < 1 ||
+      input.batches.length > MAX_NARRATIVE_OBJECT_STATE_BATCHES) {
+    throw new RangeError("batches debe contener entre 1 y 1000 documentos.");
+  }
+
+  const seenDocuments = new Set<string>();
+  const events: ValidatedEvent[] = [];
+  for (const batchInput of input.batches) {
+    if (!batchInput || !batchInput.snapshot || batchInput.snapshot.projectId !== input.projectId) {
+      throw new Error("Todos los snapshots deben pertenecer al proyecto narrativo esperado.");
+    }
+    const documentKey = JSON.stringify([batchInput.snapshot.documentId, batchInput.snapshot.revision]);
+    if (seenDocuments.has(documentKey)) {
+      throw new Error("No se permiten lotes duplicados para el mismo documento y revisión.");
+    }
+    seenDocuments.add(documentKey);
+    const batch = validateNarrativeObjectEventBatch(batchInput);
+    for (const event of batch.events) {
+      events.push({ documentId: batch.documentId, revision: batch.revision, event });
+      if (events.length > MAX_NARRATIVE_OBJECT_STATE_EVENTS) {
+        throw new RangeError("La reconstrucción supera 100000 eventos.");
+      }
+    }
+  }
+
+  const grouped = new Map<string, ValidatedEvent[]>();
+  for (const item of events) {
+    const key = JSON.stringify([item.event.objectId, item.event.timelineId]);
+    const group = grouped.get(key);
+    if (group) group.push(item);
+    else grouped.set(key, [item]);
+  }
+
+  const timelines: NarrativeObjectTimeline[] = [];
+  let appliedEventCount = 0;
+  let ambiguousEventCount = 0;
+  let conflictingEventCount = 0;
+
+  for (const [key, group] of grouped) {
+    const [objectId, timelineId] = JSON.parse(key) as [string, string];
+    group.sort((left, right) =>
+      left.event.chronologyOrder - right.event.chronologyOrder ||
+      left.documentId.localeCompare(right.documentId) ||
+      left.event.eventId.localeCompare(right.event.eventId));
+
+    const orderCounts = new Map<number, number>();
+    for (const item of group) {
+      orderCounts.set(item.event.chronologyOrder, (orderCounts.get(item.event.chronologyOrder) ?? 0) + 1);
+    }
+
+    let state = emptyState();
+    const replayed: NarrativeObjectStateEventResult[] = [];
+    for (const item of group) {
+      const event = item.event;
+      const before = state;
+      const conflicts: NarrativeObjectStateConflictCode[] = [];
+      let status: NarrativeObjectEventReplayStatus = "applied";
+
+      if (event.status === "ambiguous") {
+        status = "ambiguous";
+      } else if ((orderCounts.get(event.chronologyOrder) ?? 0) > 1) {
+        status = "conflict";
+        conflicts.push("same-chronology-order");
+      } else if (state.existence === "destroyed" &&
+          event.eventKind !== "destroyed" && event.eventKind !== "unknown") {
+        status = "conflict";
+        conflicts.push("event-after-destruction");
+      } else if (event.eventKind === "introduced" && state.existence === "present") {
+        status = "conflict";
+        conflicts.push("duplicate-introduction");
+      } else if (event.eventKind === "transferred" && state.holderKnown &&
+          state.holderCharacterId !== event.fromHolderCharacterId) {
+        status = "conflict";
+        conflicts.push("holder-origin-mismatch");
+      } else if (event.eventKind === "moved" && state.locationKnown &&
+          state.locationId !== event.fromLocationId) {
+        status = "conflict";
+        conflicts.push("location-origin-mismatch");
+      }
+
+      if (status === "applied") {
+        const next = {
+          existence: state.existence,
+          condition: state.condition,
+          holderKnown: state.holderKnown,
+          holderCharacterId: state.holderCharacterId,
+          locationKnown: state.locationKnown,
+          locationId: state.locationId
+        };
+        switch (event.eventKind) {
+          case "introduced":
+          case "found":
+            next.existence = "present";
+            if (event.holderCharacterId !== undefined) {
+              next.holderKnown = true;
+              next.holderCharacterId = event.holderCharacterId;
+            }
+            if (event.locationId !== undefined) {
+              next.locationKnown = true;
+              next.locationId = event.locationId;
+            }
+            break;
+          case "transferred":
+            next.holderKnown = true;
+            next.holderCharacterId = event.toHolderCharacterId!;
+            break;
+          case "moved":
+            next.locationKnown = true;
+            next.locationId = event.toLocationId!;
+            break;
+          case "lost":
+            next.existence = "lost";
+            next.holderKnown = false;
+            next.holderCharacterId = null;
+            break;
+          case "damaged":
+            next.condition = "damaged";
+            break;
+          case "repaired":
+            next.condition = "repaired";
+            break;
+          case "destroyed":
+            next.existence = "destroyed";
+            break;
+          case "used":
+          case "unknown":
+            break;
+        }
+        state = freezeState(next);
+        appliedEventCount += 1;
+      } else if (status === "ambiguous") {
+        ambiguousEventCount += 1;
+      } else {
+        conflictingEventCount += 1;
+      }
+
+      replayed.push(Object.freeze({
+        eventId: event.eventId,
+        eventKind: event.eventKind,
+        timelineId: event.timelineId,
+        chronologyOrder: event.chronologyOrder,
+        documentId: item.documentId,
+        revision: item.revision,
+        status,
+        conflicts: Object.freeze(conflicts),
+        before,
+        after: state,
+        evidence: event.evidence
+      }));
+    }
+    timelines.push(Object.freeze({
+      objectId,
+      timelineId,
+      events: Object.freeze(replayed),
+      finalState: state
+    }));
+  }
+
+  timelines.sort((left, right) =>
+    left.objectId.localeCompare(right.objectId) || left.timelineId.localeCompare(right.timelineId));
+
+  return Object.freeze({
+    contractVersion: NARRATIVE_OBJECT_STATE_TIMELINE_CONTRACT_VERSION,
+    projectId: input.projectId,
+    documentCount: seenDocuments.size,
+    eventCount: events.length,
+    appliedEventCount,
+    ambiguousEventCount,
+    conflictingEventCount,
+    timelines: Object.freeze(timelines),
+    limitation: "reviewed-explicit-object-events-only-no-character-or-causal-inference"
+  });
+}

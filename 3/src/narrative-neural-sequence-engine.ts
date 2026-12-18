@@ -623,15 +623,15 @@ export class NarrativeNeuralSequenceEngine {
     invariant(positiveIndex>=0&&negativeIndex>=0&&memoryHead.labels.length===2&&
       memoryHead.weights[positiveIndex]?.length===hiddenSize&&memoryHead.weights[negativeIndex]?.length===hiddenSize,
       "La cabeza de memoria base debe contener exactamente las dos clases binarias esperadas.");
-    const positiveClassWeight=artifact.training.classLossWeights["memory:signal-present"];
-    const negativeClassWeight=artifact.training.classLossWeights["memory:signal-absent"];
-    invariant(Number.isFinite(positiveClassWeight)&&positiveClassWeight>0&&
-      Number.isFinite(negativeClassWeight)&&negativeClassWeight>0,
+    const memoryPositivePriorWeight=artifact.training.classLossWeights["memory:signal-present"];
+    const memoryNegativePriorWeight=artifact.training.classLossWeights["memory:signal-absent"];
+    invariant(typeof memoryPositivePriorWeight==="number"&&Number.isFinite(memoryPositivePriorWeight)&&memoryPositivePriorWeight>0&&
+      typeof memoryNegativePriorWeight==="number"&&Number.isFinite(memoryNegativePriorWeight)&&memoryNegativePriorWeight>0,
       "La cabeza de memoria base requiere pesos de clase válidos para inicializar el log-odds.");
     const retrievalWeights=memoryHead.weights[positiveIndex]!.map((weight,index)=>
       weight-memoryHead.weights[negativeIndex]![index]!);
     let retrievalBias=memoryHead.bias[positiveIndex]!-memoryHead.bias[negativeIndex]!-
-      Math.log(positiveClassWeight)+Math.log(negativeClassWeight);
+      Math.log(memoryPositivePriorWeight)+Math.log(memoryNegativePriorWeight);
     let inputWeights=artifact.inputWeights.map(row=>[...row]);
     let recurrentWeights=artifact.recurrentWeights.map(row=>[...row]);
     let recurrentBias=[...artifact.recurrentBias];

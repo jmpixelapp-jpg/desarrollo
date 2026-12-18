@@ -73,8 +73,31 @@ test("calibrates per-task decision thresholds from calibration only and stores t
   assert.equal(Object.keys(thresholds).length,8);
   for(const value of Object.values(thresholds)) assert.ok(Number.isFinite(value)&&value>=0&&value<=1);
   assert.equal(model.exportArtifact().decisionThresholds,undefined);
-  assert.notEqual(model.memoryModelVersion,calibrated.memoryModelVersion);
+  assert.equal(model.memoryModelVersion,calibrated.memoryModelVersion,
+    "Cambiar umbrales de clasificación no altera el estado recurrente persistente.");
   assert.throws(()=>model.calibrateDecisionThresholds(holdout),/calibration|Calibración|Fuga|Finalidad sintética|Partición/u);
+});
+
+test("retrained classification heads remain compatible with the memory-adapted encoder",()=>{
+  const base=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:4488
+  });
+  const adapted=base.trainMemoryPairAdapter([
+    {text:"Mara encontró la carta [QUERY] Mara encontró la carta",language:"es",variant:"es-ES",answer:true},
+    {text:"El barco cruzó el río [QUERY] Mara encontró la carta",language:"es",variant:"es-ES",answer:false}
+  ],{epochs:1,bpttTokens:32,seed:4489});
+  assert.equal(adapted.engine.classificationHeadsCompatible,false);
+  assert.throws(()=>adapted.engine.predict("memory","Mara encontró la carta"),/invalidadas/u);
+  const retrained=adapted.engine.retrainClassificationHeads(train,{
+    allowSyntheticTestData:true,epochs:2,learningRate:0.01,seed:4490
+  });
+  assert.equal(retrained.classificationHeadsCompatible,true);
+  assert.equal(retrained.encoderModelVersion,adapted.engine.encoderModelVersion,
+    "El ajuste de cabezas no debe cambiar la identidad del codificador recurrente.");
+  assert.equal(retrained.memoryModelVersion,adapted.engine.memoryModelVersion);
+  for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
+    assert.ok(retrained.predict(task,"Mara recordó la promesa.").alternatives.length>=2);
+  }
 });
 
 test("reports prior-context truncation separately from current-span truncation",()=>{
@@ -315,11 +338,22 @@ test("does not infer cross-language coverage from independent language and varia
 });
 
 test("routes only admitted project-owned models by exact language and variant",()=>{
-  const projectExamples=[...train,...NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
-    {...example("project-es-"+task+"-a",task,"class-a"),language:"es",variant:"es-ES"},
-    {...example("project-es-"+task+"-b",task,"class-b"),language:"es",variant:"es-ES"}
-  ])];
-  const project=NarrativeNeuralSequenceEngine.train(projectExamples,{allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:54});
+  // This fixture must be project-original only. Mixing the shared synthetic
+  // training fixture into it would correctly make the resulting checkpoint
+  // ineligible for production routing.
+  const projectExamples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+    {...example("project-es-"+task+"-a",task,"class-a"),language:"es",variant:"es-ES",
+      provenance:{...example("project-es-"+task+"-a",task,"class-a").provenance,
+        origin:"project-original",sourceId:"project-original-selection-fixture",
+        licenseId:"project-created-internal",rightsVerified:true}},
+    {...example("project-es-"+task+"-b",task,"class-b"),language:"es",variant:"es-ES",
+      provenance:{...example("project-es-"+task+"-b",task,"class-b").provenance,
+        origin:"project-original",sourceId:"project-original-selection-fixture",
+        licenseId:"project-created-internal",rightsVerified:true}}
+  ]);
+  const project=NarrativeNeuralSequenceEngine.train(projectExamples,{tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:54});
+  assert.equal(project.exportArtifact().training.provenanceCounts["project-original"],16);
+  assert.equal(project.exportArtifact().training.provenanceCounts["synthetic-test"]??0,0);
   assert.equal(selectNarrativeNeuralSequenceEngineForDocument([project],"es","es-ES"),project);
   assert.equal(selectNarrativeNeuralSequenceEngineForDocument([project],"es","es-MX"),undefined);
   assert.equal(selectNarrativeNeuralSequenceEngineForDocument([project],"en","en"),undefined);

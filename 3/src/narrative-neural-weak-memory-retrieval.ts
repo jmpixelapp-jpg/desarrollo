@@ -8,6 +8,8 @@ export interface NarrativeNeuralWeakMemoryFragment {
   readonly answer: boolean;
   readonly sourceWorkId: string;
   readonly sourceSplit: "train"|"calibration"|"test";
+  readonly sourceOrigin: "external-corpus"|"project-original";
+  readonly sourceId: string;
 }
 export interface NarrativeNeuralWeakMemoryRecord {
   readonly queryId: string;
@@ -93,12 +95,12 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
     invariant(typeof ex.provenance.sourceId==="string"&&ex.provenance.sourceId.trim().length>0&&
       typeof ex.provenance.workId==="string"&&ex.provenance.workId.trim().length>0,
       "La procedencia de la obra es incompleta.");
-    const key=[ex.provenance.sourceId,ex.provenance.workId,ex.provenance.split,ex.language,ex.variant].join("\u0000");
+    const key=[ex.provenance.origin,ex.provenance.sourceId,ex.provenance.workId,ex.provenance.split,ex.language,ex.variant].join("\u0000");
     let group=groups.get(key);
     if(!group){group={first:ex,items:[]};groups.set(key,group);}
     group.items.push({example:ex,inputOrder:index});
   }
-  type SpanItem={item:{example:NarrativeNeuralExample;inputOrder:number};workId:string};
+  type SpanItem={item:{example:NarrativeNeuralExample;inputOrder:number};workId:string;origin:"external-corpus"|"project-original";sourceId:string};
   const prepared:Array<{group:WorkGroup;ordered:Array<{example:NarrativeNeuralExample;inputOrder:number}>}>=[];
   const spanPools=new Map<string,SpanItem[]>();
   for(const group of groups.values()){
@@ -121,9 +123,9 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
     });
     prepared.push({group,ordered});
     const first=group.first,p=first.provenance;
-    const poolKey=[p.sourceId,p.split,first.language,first.variant].join("\u0000");
+    const poolKey=[p.origin,p.sourceId,p.split,first.language,first.variant].join("\u0000");
     const pool=spanPools.get(poolKey)??[];
-    for(const item of ordered)pool.push({item,workId:p.workId});
+    for(const item of ordered)pool.push({item,workId:p.workId,origin:p.origin as "external-corpus"|"project-original",sourceId:p.sourceId});
     spanPools.set(poolKey,pool);
   }
   const candidates:Array<NarrativeNeuralWeakMemoryRecord>=[];
@@ -131,7 +133,7 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
   for(const preparedGroup of prepared){
     const {group,ordered}=preparedGroup;
     const first=group.first,p=first.provenance;
-    const poolKey=[p.sourceId,p.split,first.language,first.variant].join("\u0000");
+    const poolKey=[p.origin,p.sourceId,p.split,first.language,first.variant].join("\u0000");
     const pool=spanPools.get(poolKey)??[];
     for(let queryIndex=1;queryIndex<ordered.length;queryIndex++){
       const queryItem=ordered[queryIndex]!;
@@ -162,7 +164,7 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
           return [...queryTokens].filter(token=>candidateTokens.has(token)).length<2;
         });
         if(!distractor)continue;
-        selected=[{item:priorItem,workId:p.workId},distractor];
+        selected=[{item:priorItem,workId:p.workId,origin:p.origin as "external-corpus"|"project-original",sourceId:p.sourceId},distractor];
       }else{
         const priorTokenSets=prior.map(item=>new Set(tokens(item.example.text,item.example.variant)));
         const documentFrequency=new Map<string,number>();
@@ -184,15 +186,16 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
           const distractor=scored.find(candidate=>candidate.item!==best.item);
           if(!distractor)continue;
           selected=[
-            {item:best.item,workId:p.workId},
-            {item:distractor.item,workId:p.workId}
+            {item:best.item,workId:p.workId,origin:p.origin as "external-corpus"|"project-original",sourceId:p.sourceId},
+            {item:distractor.item,workId:p.workId,origin:p.origin as "external-corpus"|"project-original",sourceId:p.sourceId}
           ];
         }else{
-          selected=prior.slice(0,2).map(item=>({item,workId:p.workId}));
+          selected=prior.slice(0,2).map(item=>({item,workId:p.workId,origin:p.origin as "external-corpus"|"project-original",sourceId:p.sourceId}));
         }
       }
       const sequence=queryItem.example.continuity!.sequenceIndex;
-      const sourceKey=p.sourceId+"-"+p.workId+"-"+p.split+"-"+sequence;
+      const sourceKey=[p.origin,p.sourceId,p.workId,p.split,first.language,first.variant,sequence]
+        .map(part=>encodeURIComponent(String(part))).join("|");
       candidates.push(Object.freeze({
         queryId:"weak-memory-query-"+sourceKey,sourceId:p.sourceId,workId:p.workId,
         language:first.language,variant:first.variant,continuityId:first.continuity!.continuityId,
@@ -205,7 +208,7 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
           fragmentId:"memory-fragment-"+sourceKey+"-"+index,text:span.item.example.text,
           sequenceIndex:span.item.example.continuity!.sequenceIndex,candidate:true,
           evidenceId:"memory-evidence-"+sourceKey+"-"+index,answer:answerable&&index===0,
-          sourceWorkId:span.workId,sourceSplit:p.split as Split
+          sourceWorkId:span.workId,sourceSplit:p.split as Split,sourceOrigin:span.origin,sourceId:span.sourceId
         }))),
         query:Object.freeze({text:queryItem.example.text,sequenceIndex:sequence}),
         answerable

@@ -6,8 +6,8 @@ import {
 } from "../dist/narrative-neural-stateful-sequence-engine.js";
 import { trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory, NarrativeNeuralJointMemoryRetriever } from "../dist/narrative-neural-stateful-sequence-engine.js";
 
-function baseEncoder(){
-  const examples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap((task,taskIndex)=>
+function baseTrainingExamples(){
+  return NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap((task,taskIndex)=>
     ["signal-absent","signal-present"].map((label,labelIndex)=>{
       const sequenceIndex=taskIndex*2+labelIndex;
       return {
@@ -21,8 +21,10 @@ function baseEncoder(){
         continuity:{continuityId:"joint-memory-base-work",sequenceIndex,sequenceOffset:sequenceIndex*96}
       };
     }));
-  return NarrativeNeuralSequenceEngine.train(examples,{
-    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,bpttTokens:32,
+}
+function baseEncoder(){
+  return NarrativeNeuralSequenceEngine.train(baseTrainingExamples(),{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,
     epochs:1,learningRate:0.01,seed:301214,gradientClipNorm:100
   });
 }
@@ -35,13 +37,34 @@ function record(index,split){
     annotation:{status:"synthetic-fixture",queryEvidenceId:"query-evidence-"+index,reviewerReferences:[]},
     fragments:[
       {fragmentId:"fact-key-"+index,text:"Mara guarda la llave de bronce en el cajón cerrado.",
-        sequenceIndex:0,candidate:true,evidenceId:"evidence-key-"+index,answer:true},
+        sequenceIndex:0,candidate:true,evidenceId:"evidence-key-"+index,answer:true,
+        sourceWorkId:workId,sourceSplit:split,sourceOrigin:"synthetic-test",sourceId:"joint-memory-software-fixture"},
       {fragmentId:"fact-road-"+index,text:"Luis camina por el sendero junto al río.",
-        sequenceIndex:1,candidate:true,evidenceId:"evidence-road-"+index,answer:false}
+        sequenceIndex:1,candidate:true,evidenceId:"evidence-road-"+index,answer:false,
+        sourceWorkId:workId,sourceSplit:split,sourceOrigin:"synthetic-test",sourceId:"joint-memory-software-fixture"}
     ],
     query:{text:"¿Dónde guarda Mara la llave de bronce?",sequenceIndex:2}
   };
 }
+test("retrieval artifact remains compatible after classification heads are retrained",()=>{
+  const result=trainNarrativeNeuralJointMemory(baseEncoder(),[
+    ...Array.from({length:8},(_,index)=>record(index,"train")),
+    record(8,"calibration"),record(9,"test")
+  ],{
+    allowWeakLabels:false,
+    retrieval:{epochs:1,allowSyntheticTestData:true,seed:301215},
+    encoder:{allowSyntheticTestData:true,learningRate:0.001,bpttTokens:32}
+  });
+  const retrained=result.encoder.retrainClassificationHeads(baseTrainingExamples(),{
+    allowSyntheticTestData:true,epochs:1,learningRate:0.01,seed:301216
+  });
+  assert.equal(retrained.classificationHeadsCompatible,true);
+  assert.equal(retrained.encoderModelVersion,result.retrieval.exportArtifact().encoderModelVersion);
+  const loaded=loadNarrativeNeuralJointMemory(retrained.exportArtifact(),result.retrieval.exportArtifact());
+  assert.equal(loaded.encoder.classificationHeadsCompatible,true);
+  assert.equal(loaded.retrieval.exportArtifact().encoderModelVersion,loaded.encoder.encoderModelVersion);
+});
+
 test("joint retrieval training sends train-only fact/query gradients through recurrent BPTT and re-encodes",()=>{
   const records=[
     ...Array.from({length:8},(_,index)=>record(index,"train")),
@@ -104,6 +127,19 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.ok(Number.isFinite(result.report.pairedTestDelta.negativeLogLikelihood));
   assert.ok(Number.isFinite(result.report.baselineNoAnswerThreshold));
   assert.ok(Number.isFinite(result.report.finalNoAnswerThreshold));
+  assert.equal(result.report.thresholdCalibrationAblation.selectionSplit,"calibration");
+  assert.equal(result.report.thresholdCalibrationAblation.testUsedForSelection,false);
+  assert.equal(result.report.thresholdCalibrationAblation.diagnosticOnly,true);
+  assert.deepEqual(result.report.thresholdCalibrationAblation.candidates.map(x=>x.strategy),[
+    "positive-f2-negative-f1","balanced-accuracy","macro-f1"
+  ]);
+  for(const candidate of result.report.thresholdCalibrationAblation.candidates){
+    assert.ok(Number.isFinite(candidate.threshold));
+    for(const metric of ["balancedAccuracy","answerableRecall","noAnswerRecall"]){
+      assert.ok(Number.isFinite(candidate.calibration[metric]));
+      assert.ok(Number.isFinite(candidate.test[metric]));
+    }
+  }
   for(const metric of ["queryAccuracy","balancedAccuracy","answerableRecall","answerableTop1Accuracy","meanReciprocalRank","noAnswerRecall"]){
     assert.equal(result.report.pairedTestDelta[metric],result.report.test[metric]-result.report.baselineTest[metric],
       "El delta pareado debe coincidir con el mismo holdout y la misma métrica: "+metric);
@@ -191,9 +227,11 @@ function weakRecord(index,split){
       queryEvidenceId:"weak-query-evidence-"+split+"-"+index,reviewerReferences:[]},
     fragments:[
       {fragmentId:"weak-fact-key-"+split+"-"+index,text:"Mara guarda la llave de bronce en el cajón cerrado.",
-        sequenceIndex:0,candidate:true,evidenceId:"weak-evidence-key-"+split+"-"+index,answer:true},
+        sequenceIndex:0,candidate:true,evidenceId:"weak-evidence-key-"+split+"-"+index,answer:true,
+        sourceWorkId:workId,sourceSplit:split,sourceOrigin:"project-original",sourceId:"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"},
       {fragmentId:"weak-fact-road-"+split+"-"+index,text:"Luis camina por el sendero junto al río.",
-        sequenceIndex:1,candidate:true,evidenceId:"weak-evidence-road-"+split+"-"+index,answer:false}
+        sequenceIndex:1,candidate:true,evidenceId:"weak-evidence-road-"+split+"-"+index,answer:false,
+        sourceWorkId:workId,sourceSplit:split,sourceOrigin:"project-original",sourceId:"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"}
     ],
     query:{text:"Mara recuerda la llave de bronce.",sequenceIndex:2}
   };
@@ -249,9 +287,11 @@ function projectWeakRecord(index,split){
       queryEvidenceId:"project-weak-query-evidence-"+split+"-"+index,reviewerReferences:[]},
     fragments:[
       {fragmentId:"project-weak-fact-key-"+split+"-"+index,text:"Mara guarda la llave de bronce en el cajón cerrado.",
-        sequenceIndex:0,candidate:true,evidenceId:"project-weak-evidence-key-"+split+"-"+index,answer:true},
+        sequenceIndex:0,candidate:true,evidenceId:"project-weak-evidence-key-"+split+"-"+index,answer:true,
+        sourceWorkId:workId,sourceSplit:split,sourceOrigin:"project-original",sourceId:"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"},
       {fragmentId:"project-weak-fact-road-"+split+"-"+index,text:"Luis camina por el sendero junto al río.",
-        sequenceIndex:1,candidate:true,evidenceId:"project-weak-evidence-road-"+split+"-"+index,answer:false}
+        sequenceIndex:1,candidate:true,evidenceId:"project-weak-evidence-road-"+split+"-"+index,answer:false,
+        sourceWorkId:workId,sourceSplit:split,sourceOrigin:"project-original",sourceId:"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"}
     ],
     query:{text:"Mara recuerda la llave de bronce.",sequenceIndex:2}
   };
@@ -334,6 +374,8 @@ test("joint memory training rejects future fragments, duplicate candidates and u
   const crossWorkDistractor=makeRecords();
   crossWorkDistractor[0].fragments[1].sourceWorkId="independent-distractor-work";
   crossWorkDistractor[0].fragments[1].sourceSplit="train";
+  crossWorkDistractor[0].fragments[1].sourceOrigin="synthetic-test";
+  crossWorkDistractor[0].fragments[1].sourceId=crossWorkDistractor[0].sourceId;
   crossWorkDistractor[0].fragments[1].sequenceIndex=99;
   assert.doesNotThrow(()=>trainNarrativeNeuralJointMemory(baseEncoder(),crossWorkDistractor,{
     retrieval:{epochs:2,allowSyntheticTestData:true},
@@ -346,4 +388,64 @@ test("joint memory training rejects future fragments, duplicate candidates and u
     retrieval:{epochs:2,allowSyntheticTestData:true},
     encoder:{bpttTokens:256,allowSyntheticTestData:true}
   }),/pareja exacta idioma\/variante/u);
+});
+
+test("joint memory training rejects cross-work fragments with missing or foreign provenance",()=>{
+  const makeRecords=()=>[
+    ...Array.from({length:8},(_,index)=>record(index,"train")),
+    record(8,"calibration"),record(9,"test")
+  ];
+  const missing=makeRecords();
+  Object.assign(missing[0].fragments[1],{sourceWorkId:"unregistered-work",sourceSplit:"train"});
+  delete missing[0].fragments[1].sourceWorkId;
+  delete missing[0].fragments[1].sourceSplit;
+  delete missing[0].fragments[1].sourceOrigin;
+  delete missing[0].fragments[1].sourceId;
+  assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),missing,{
+    retrieval:{epochs:2,allowSyntheticTestData:true},
+    encoder:{bpttTokens:256,allowSyntheticTestData:true}
+  }),/fragmentos de memoria deben ser únicos/u);
+
+  const foreign=makeRecords();
+  Object.assign(foreign[0].fragments[1],{
+    sourceWorkId:"external-work",sourceSplit:"train",
+    sourceOrigin:"external-corpus",sourceId:"external-source"
+  });
+  assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),foreign,{
+    retrieval:{epochs:2,allowSyntheticTestData:true},
+    encoder:{bpttTokens:256,allowSyntheticTestData:true}
+  }),/fragmentos candidatos no pueden cruzar procedencia/u);
+});
+
+test("joint memory training rejects candidate provenance from a different split",()=>{
+  const records=[
+    ...Array.from({length:8},(_,index)=>record(index,"train")),
+    record(8,"calibration"),record(9,"test")
+  ];
+  records[0].fragments[1].sourceSplit="calibration";
+  assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),records,{
+    retrieval:{epochs:2,allowSyntheticTestData:true},
+    encoder:{bpttTokens:256,allowSyntheticTestData:true}
+  }),/pertenecer a su partición/u);
+});
+
+test("joint memory work-split identity is scoped by origin and source collection",()=>{
+  const records=[
+    ...Array.from({length:8},(_,index)=>record(index,"train")),
+    record(8,"calibration"),record(9,"test")
+  ];
+  records[0].workId="shared-work-id";
+  records[0].continuityId="shared-work-id";
+  records[1].workId="shared-work-id";
+  records[1].continuityId="shared-work-id";
+  records[1].sourceId="independent-internal-fixture-source";
+  for(const fragment of records[0].fragments)fragment.sourceWorkId=records[0].workId;
+  for(const fragment of records[1].fragments){
+    fragment.sourceWorkId=records[1].workId;
+    fragment.sourceId=records[1].sourceId;
+  }
+  assert.doesNotThrow(()=>trainNarrativeNeuralJointMemory(baseEncoder(),records,{
+    retrieval:{epochs:2,allowSyntheticTestData:true},
+    encoder:{bpttTokens:256,allowSyntheticTestData:true}
+  }));
 });

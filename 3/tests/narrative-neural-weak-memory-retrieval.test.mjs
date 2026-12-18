@@ -111,6 +111,10 @@ test("two-span works use a same-split cross-work distractor without leaking posi
   assert.ok(answerable.fragments.some(fragment=>fragment.sourceWorkId!==answerable.workId));
   assert.ok(answerable.fragments.every(fragment=>fragment.sourceSplit==="train"));
   assert.ok(unanswerable.fragments.every(fragment=>fragment.sourceSplit==="train"));
+  for(const record of result.records){
+    assert.ok(record.fragments.every(fragment=>fragment.sourceOrigin===record.origin));
+    assert.ok(record.fragments.every(fragment=>fragment.sourceId===record.sourceId));
+  }
   assert.equal(result.report.crossWorkDistractorsBySplit.train,2);
 });
 test("project-original weak retrieval is opt-in, work-separated, rights-scoped and never gold",()=>{
@@ -218,4 +222,50 @@ test("weak memory generator keeps multi-anchor evidence and excludes distractors
   assert.ok(record.fragments.find(fragment=>fragment.answer));
   assert.ok(record.fragments.every(fragment=>fragment.sourceWorkId!=="distractor-two-anchor-work"));
   assert.equal(record.annotation.ruleId,"ordered-paragraph-idf-anchor-with-split-matched-distractor-v8");
+});
+
+
+test("weak-memory pools never mix external and project-original provenance even when source/work identifiers collide",()=>{
+  const sourceId="AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS";
+  const externalMain=[
+    example("external-main","train",0,"Mara guarda la llave de bronce.",0),
+    example("external-main","train",1,"Mara recuerda la llave de bronce al regresar.",128)
+  ];
+  const projectMain=[
+    projectExample("shared-work","train",0,"Lucía conserva el mapa antiguo.",0),
+    projectExample("shared-work","train",1,"Lucía vuelve a consultar el mapa antiguo.",128)
+  ];
+  const externalDistractor=example("external-distractor","train",0,"El barco cruza el océano.",0);
+  const projectDistractor=projectExample("project-distractor","train",0,"El violinista ensaya una melodía.",0);
+  for(const item of [...externalMain,externalDistractor])item.provenance.sourceId=sourceId;
+  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(
+    [...externalMain,...projectMain,externalDistractor,projectDistractor],
+    {allowProjectOriginalWeakLabels:true}
+  );
+  const external=result.records.find(record=>record.origin==="external-corpus");
+  const project=result.records.find(record=>record.origin==="project-original");
+  assert.ok(external);
+  assert.ok(project);
+  assert.equal(external.origin,"external-corpus");
+  assert.equal(project.origin,"project-original");
+  assert.ok(external.fragments.every(fragment=>fragment.sourceWorkId!=="project-distractor"));
+  assert.ok(project.fragments.every(fragment=>fragment.sourceWorkId!=="external-distractor"));
+  assert.ok(external.fragments.every(fragment=>fragment.sourceSplit==="train"));
+  assert.ok(project.fragments.every(fragment=>fragment.sourceSplit==="train"));
+});
+
+test("weak-memory query identities remain unique across exact language variants",()=>{
+  const examples=[];
+  for(const variant of ["es-ES","es-MX"]){
+    const a0=example("same-work-a","train",0,"Mara guarda la llave de bronce.",0);
+    const a1=example("same-work-a","train",1,"Mara recuerda la llave de bronce.",128);
+    const b0=example("same-work-b","train",0,"El barco cruza el océano.",0);
+    const b1=example("same-work-b","train",1,"El barco recuerda el océano durante la noche.",128);
+    for(const item of [a0,a1,b0,b1])item.variant=variant;
+    examples.push(a0,a1,b0,b1);
+  }
+  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples);
+  assert.equal(result.records.length,4);
+  assert.equal(new Set(result.records.map(record=>record.queryId)).size,4);
+  assert.deepEqual(new Set(result.records.map(record=>record.variant)),new Set(["es-ES","es-MX"]));
 });

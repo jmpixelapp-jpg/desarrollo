@@ -10,7 +10,7 @@ export interface NarrativeNeuralJointMemoryRecord {
   readonly rightsVerified?:boolean; readonly rightsEvidenceUrl?:string; readonly licenseId?:string;
   readonly annotation:{readonly status:"weak-label"|"synthetic-fixture"|"human-adjudicated";readonly ruleId?:string;readonly reviewerReferences?:readonly string[]};
   readonly fragments:readonly {readonly fragmentId:string;readonly text:string;readonly sequenceIndex:number;
-    readonly candidate:boolean;readonly evidenceId:string;readonly answer:boolean;readonly sourceWorkId?:string;readonly sourceSplit?:"train"|"calibration"|"test"}[];
+    readonly candidate:boolean;readonly evidenceId:string;readonly answer:boolean;readonly sourceWorkId:string;readonly sourceSplit:"train"|"calibration"|"test";readonly sourceOrigin:"synthetic-test"|"project-original"|"external-corpus";readonly sourceId:string}[];
   readonly query:{readonly text:string;readonly sequenceIndex:number};
 }
 type NarrativeNeuralMemoryFragment=NarrativeNeuralJointMemoryRecord["fragments"][number];
@@ -81,7 +81,11 @@ function nll(rows:readonly {probability:number;answer:boolean}[]):number{
   return rows.reduce((sum,row)=>sum-(row.answer?Math.log(Math.max(row.probability,1e-12)):
     Math.log(Math.max(1-row.probability,1e-12))),0)/rows.length;
 }
-function selectCalibrationThreshold(rows:readonly {probability:number;answer:boolean}[]):number{
+type CalibrationThresholdObjective="positive-f2-negative-f1"|"balanced-accuracy"|"macro-f1";
+function selectCalibrationThreshold(
+  rows:readonly {probability:number;answer:boolean}[],
+  objective:CalibrationThresholdObjective="positive-f2-negative-f1"
+):number{
   if(rows.length===0||!rows.some(x=>x.answer)||!rows.some(x=>!x.answer))return 0.5;
   const thresholds=[...new Set([0,0.5,1,...rows.map(x=>x.probability)])].sort((a,b)=>a-b);
   let best=0.5,bestScore=-1;
@@ -96,11 +100,19 @@ function selectCalibrationThreshold(rows:readonly {probability:number;answer:boo
     }
     const precision=tp+fp?tp/(tp+fp):0,recall=tp+fn?tp/(tp+fn):0;
     const negativePrecision=tn+fn?tn/(tn+fn):0,negativeRecall=tn+fp?tn/(tn+fp):0;
+    const positiveF1=precision+recall?2*precision*recall/(precision+recall):0;
+    const negativeF1=negativePrecision+negativeRecall
+      ?2*negativePrecision*negativeRecall/(negativePrecision+negativeRecall):0;
     const betaSquared=4;
-    const positiveF2=betaSquared*precision+recall?(1+betaSquared)*precision*recall/(betaSquared*precision+recall):0;
-    const negativeF1=negativePrecision+negativeRecall?2*negativePrecision*negativeRecall/(negativePrecision+negativeRecall):0;
-    // Evidence recall is more costly to miss than an extra candidate review.
-    const score=(positiveF2+negativeF1)/2;
+    const positiveF2=betaSquared*precision+recall
+      ?(1+betaSquared)*precision*recall/(betaSquared*precision+recall):0;
+    // The existing policy favors evidence recall. Alternative objectives are
+    // diagnostic-only and are evaluated on the same calibration/test queries.
+    const score=objective==="balanced-accuracy"
+      ?(recall+negativeRecall)/2
+      :objective==="macro-f1"
+        ?(positiveF1+negativeF1)/2
+        :(positiveF2+negativeF1)/2;
     if(score>bestScore+1e-12||(Math.abs(score-bestScore)<=1e-12&&Math.abs(threshold-0.5)<Math.abs(best-0.5))){
       best=threshold;bestScore=score;
     }
@@ -113,8 +125,8 @@ export function loadNarrativeNeuralJointMemory(
   retrievalArtifact:NarrativeNeuralJointMemoryArtifact
 ):Readonly<{encoder:NarrativeNeuralSequenceEngine;retrieval:NarrativeNeuralJointMemoryRetriever}>{
   const encoder=NarrativeNeuralSequenceEngine.fromArtifact(encoderArtifact);
-  invariant(encoder.classificationHeadsCompatible===false,
-    "El codificador de memoria debe declarar sus cabezas de clasificación invalidadas.");
+  // Retrieval compatibility is tied to recurrent encoder weights, not to
+  // whether the same checkpoint also carries compatible classification heads.
   invariant(retrievalArtifact.encoderModelVersion===encoder.encoderModelVersion,
     "El recuperador y el codificador pertenecen a versiones neuronales distintas.");
   invariant(retrievalArtifact.weights.length===encoderArtifact.hiddenSize,
@@ -142,6 +154,7 @@ export function trainNarrativeNeuralJointMemory(
       "Las etiquetas débiles internas requieren opt-in explícito en los tres niveles.");
   }
   const workSplits=new Map<string,string>(),queryIds=new Set<string>();
+  const workIdentity=(origin:string,sourceId:string,workId:string)=>[origin,sourceId,workId].map(part=>encodeURIComponent(part)).join("|");
   for(const record of records){
     invariant(record&&typeof record==="object"&&typeof record.queryId==="string"&&record.queryId.length>0&&
       typeof record.sourceId==="string"&&record.sourceId.trim().length>0&&
@@ -155,9 +168,10 @@ export function trainNarrativeNeuralJointMemory(
     invariant(Array.isArray(allowedVariants)&&allowedVariants.includes(record.variant),
       "La consulta de memoria debe usar una pareja exacta idioma/variante del catálogo 30/97.");
     invariant(!queryIds.has(record.queryId),"ID de consulta duplicado.");queryIds.add(record.queryId);
-    const previous=workSplits.get(record.workId);
+    const identity=workIdentity(record.origin,record.sourceId,record.workId);
+    const previous=workSplits.get(identity);
     invariant(!previous||previous===record.split,"Fuga de obra train/calibration: "+record.workId);
-    workSplits.set(record.workId,record.split);
+    workSplits.set(identity,record.split);
     invariant(record.continuityId===record.workId,"La continuidad debe coincidir con la identidad de obra.");
     invariant(record.origin!==("external-corpus" as NarrativeNeuralJointMemoryRecord["origin"]),
       "El corpus externo está prohibido para entrenamiento y evaluación neuronal del Área 3.");
@@ -182,19 +196,29 @@ export function trainNarrativeNeuralJointMemory(
       typeof fragment.text==="string"&&fragment.text.trim().length>0&&typeof fragment.sequenceIndex==="number"&&
       Number.isSafeInteger(fragment.sequenceIndex)&&fragment.sequenceIndex>=0&&
       typeof fragment.answer==="boolean"&&fragment.candidate===true&&typeof fragment.evidenceId==="string"&&fragment.evidenceId.length>0&&
-      (fragment.sourceWorkId===undefined||(typeof fragment.sourceWorkId==="string"&&fragment.sourceWorkId.length>0))&&
-      (fragment.sourceSplit===undefined||fragment.sourceSplit===record.split))&&
+      typeof fragment.sourceWorkId==="string"&&fragment.sourceWorkId.trim().length>0&&
+      ["train","calibration","test"].includes(fragment.sourceSplit)&&fragment.sourceSplit===record.split&&
+      ["synthetic-test","project-original","external-corpus"].includes(fragment.sourceOrigin)&&
+      typeof fragment.sourceId==="string"&&fragment.sourceId.trim().length>0)&&
       new Set(record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>fragment.fragmentId)).size===record.fragments.length,
       "Los fragmentos de memoria deben ser únicos, tener secuencia válida y pertenecer a su partición.");
     invariant(record.fragments.filter((fragment:NarrativeNeuralMemoryFragment)=>fragment.answer).length<=1,"Una consulta no puede tener más de una respuesta positiva.");
     for(const fragment of record.fragments){
-      const sourceWorkId=fragment.sourceWorkId??record.workId;
-      const sourceSplit=fragment.sourceSplit??record.split;
+      const sourceWorkId=fragment.sourceWorkId;
+      const sourceSplit=fragment.sourceSplit;
       invariant(sourceWorkId!==record.workId||fragment.sequenceIndex<record.query.sequenceIndex,
         "Los fragmentos de la misma obra deben ser anteriores a la consulta.");
-      const knownSourceSplit=workSplits.get(sourceWorkId);
+      if(sourceWorkId!==record.workId){
+        invariant(fragment.sourceOrigin!==undefined&&fragment.sourceId!==undefined,
+          "Los distractores de otra obra requieren procedencia explícita de origen y colección.");
+      }
+      const sourceOrigin=fragment.sourceOrigin;
+      const sourceId=fragment.sourceId;
+      invariant(sourceOrigin===record.origin&&sourceId===record.sourceId,
+        "Los fragmentos candidatos no pueden cruzar procedencia ni colección fuente.");
+      const knownSourceSplit=workSplits.get(workIdentity(sourceOrigin,sourceId,sourceWorkId));
       invariant(!knownSourceSplit||knownSourceSplit===sourceSplit,"Fuga de obra en fragmento candidato: "+sourceWorkId);
-      workSplits.set(sourceWorkId,sourceSplit);
+      workSplits.set(workIdentity(sourceOrigin,sourceId,sourceWorkId),sourceSplit);
       if(fragment.answer)invariant(sourceWorkId===record.workId,"La evidencia positiva debe proceder de la misma obra que la consulta.");
     }
   }
@@ -286,6 +310,15 @@ export function trainNarrativeNeuralJointMemory(
       noAnswerRecall});
   };
   const finalQueryMetrics=evaluateQueries(encoder,true,finalNoAnswerThreshold);
+  const thresholdCalibrationAblation=Object.freeze([
+    {strategy:"positive-f2-negative-f1" as const,threshold:finalNoAnswerThreshold},
+    {strategy:"balanced-accuracy" as const,threshold:selectCalibrationThreshold(calibrationQueryRows,"balanced-accuracy")},
+    {strategy:"macro-f1" as const,threshold:selectCalibrationThreshold(calibrationQueryRows,"macro-f1")}
+  ].map(candidate=>Object.freeze({
+    ...candidate,
+    calibration:Object.freeze(evaluateQueries(encoder,true,candidate.threshold,calibration)),
+    test:Object.freeze(evaluateQueries(encoder,true,candidate.threshold,test))
+  })));
   const baselineQueryMetrics=evaluateQueries(baseEncoder,false,baselineNoAnswerThreshold);
   // Calibration metrics are explicitly marked in-sample: these same queries
   // selected the thresholds and must never be presented as independent gold.
@@ -304,6 +337,8 @@ export function trainNarrativeNeuralJointMemory(
       gradientClippedSteps:trained.report.gradientClippedSteps,meanGradientNorm:trained.report.meanGradientNorm,
       maximumGradientNorm:trained.report.maximumGradientNorm}),
     baselineNoAnswerThreshold,finalNoAnswerThreshold:retrievalArtifact.noAnswerThreshold,
+    thresholdCalibrationAblation:Object.freeze({selectionSplit:"calibration",testUsedForSelection:false,
+      diagnosticOnly:true,candidates:thresholdCalibrationAblation}),
     calibrationThresholdFit:true,calibrationMetricsAreInSample:true,
     baselineCalibration:Object.freeze({queries:calibration.length,...baselineCalibrationMetrics,labelQuality,goldEvaluation:false}),
     calibration:Object.freeze({queries:calibration.length,...finalCalibrationMetrics,labelQuality,goldEvaluation:false}),

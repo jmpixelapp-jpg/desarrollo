@@ -42,6 +42,26 @@ function record(index,split){
     query:{text:"¿Dónde guarda Mara la llave de bronce?",sequenceIndex:2}
   };
 }
+test("memory abstention threshold uses recall-weighted F3 while retaining a no-answer penalty",async()=>{
+  const {selectNarrativeNeuralMemoryThreshold}=await import("../dist/narrative-neural-joint-memory-training.js");
+  const rows=[
+    {probability:0.70,answer:true},{probability:0.30,answer:true},
+    {probability:0.45,answer:true},{probability:0.15,answer:true},
+    {probability:0.85,answer:true},{probability:0.15,answer:false},
+    {probability:0.70,answer:false},{probability:0.10,answer:false},
+    {probability:0.20,answer:false},{probability:0.30,answer:false},
+    {probability:0.85,answer:false},{probability:0.45,answer:false},
+    {probability:0.50,answer:false},{probability:0.90,answer:false},
+    {probability:0.60,answer:false}
+  ];
+  const threshold=selectNarrativeNeuralMemoryThreshold(rows);
+  assert.equal(threshold,0.30,
+    "F3 debe conservar más consultas con evidencia que F2 en este caso de calibración controlado.");
+  assert.equal(selectNarrativeNeuralMemoryThreshold([]),0.5);
+  assert.equal(selectNarrativeNeuralMemoryThreshold([{probability:0.2,answer:true}]),0.5);
+  assert.throws(()=>selectNarrativeNeuralMemoryThreshold([{probability:1.2,answer:true}]),
+    /Filas de calibración de memoria inválidas/u);
+});
 test("joint retrieval training sends train-only fact/query gradients through recurrent BPTT and re-encodes",()=>{
   const records=[
     ...Array.from({length:8},(_,index)=>record(index,"train")),

@@ -219,3 +219,20 @@ test("weak memory generator keeps multi-anchor evidence and excludes distractors
   assert.ok(record.fragments.every(fragment=>fragment.sourceWorkId!=="distractor-two-anchor-work"));
   assert.equal(record.annotation.ruleId,"ordered-paragraph-idf-anchor-with-split-matched-distractor-v8");
 });
+
+ 
+test("weak memory lexical anchors use the exact locale for Turkish dotted and dotless I",()=>{
+  const examples=[
+    {...projectExample("tr-anchor-work","train",0,"Işık gece boyunca feneri taşır.",0),language:"tr",variant:"tr-TR"},
+    {...projectExample("tr-anchor-work","train",1,"ışık sabah feneri bulur.",128),language:"tr",variant:"tr-TR"},
+    {...projectExample("tr-distractor-work","train",0,"Deniz uzakta yıldızları izler.",0),language:"tr",variant:"tr-TR"},
+    {...projectExample("tr-distractor-work","train",1,"Kıyıda sessizce bekler.",128),language:"tr",variant:"tr-TR"}
+  ];
+  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples,{allowProjectOriginalWeakLabels:true});
+  const record=result.records.find(item=>item.workId==="tr-anchor-work");
+  assert.ok(record,"La consulta turca debe generar un registro evaluable.");
+  assert.equal(record.answerable,true,
+    "Işık/ışık deben compartir el ancla tras aplicar el case-folding tr-TR.");
+  assert.equal(record.fragments.filter(fragment=>fragment.answer).length,1);
+  assert.equal(record.fragments.find(fragment=>fragment.answer).sourceWorkId,"tr-anchor-work");
+});

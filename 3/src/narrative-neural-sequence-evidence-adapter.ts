@@ -94,6 +94,8 @@ export function classifyNarrativeDocumentWithSequenceEngine(input: {
   readonly variant: string;
   readonly engine: NarrativeNeuralSequenceEngine;
   readonly previousState?: NarrativeNeuralSequenceMemoryState;
+  /** Identidad estable compartida por todos los capítulos de una misma obra. */
+  readonly memoryScopeId: string;
   readonly threshold?: number;
 }): NarrativeNeuralDocumentPredictionReport {
   if (!input || !input.snapshot || !(input.engine instanceof NarrativeNeuralSequenceEngine)) {
@@ -110,12 +112,17 @@ export function classifyNarrativeDocumentWithSequenceEngine(input: {
   if (typeof input.variant !== "string" || !input.variant.trim() || input.variant !== input.variant.trim()) {
     throw new TypeError("La variante BCP-47 exacta es obligatoria; no se infiere.");
   }
+  if (typeof input.memoryScopeId !== "string" || !input.memoryScopeId ||
+      input.memoryScopeId.length > 512 || input.memoryScopeId.trim() !== input.memoryScopeId ||
+      /[\u0000-\u001f\u007f]/u.test(input.memoryScopeId)) {
+    throw new TypeError("La identidad estable de obra es obligatoria para conservar memoria entre capítulos.");
+  }
   const threshold = input.threshold ?? 0.55;
   if (!Number.isFinite(threshold) || threshold < 0 || threshold > 1) {
     throw new RangeError("Umbral fuera de rango.");
   }
   const batch = input.engine.predictAllForDocument(
-    snapshot.text, snapshot.language, input.variant, threshold, input.previousState
+    snapshot.text, snapshot.language, input.variant, threshold, input.previousState, input.memoryScopeId
   );
   const predictions = batch.predictions;
   return Object.freeze({

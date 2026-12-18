@@ -257,7 +257,7 @@ test("requires exact training language and variant before inference",()=>{
 });
 test("rejects corrupted recurrent memory counters before prediction",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:5101});
-  const state=model.createInitialMemoryState("es","es-ES");
+  const state=model.createInitialMemoryState("es","es-ES","scope-validation");
   assert.throws(()=>model.predictFromMemoryState("memory",{...state,processedChunks:-1}),/Estado de memoria incompatible/u);
   assert.throws(()=>model.predictFromMemoryState("memory",{...state,processedChunks:0.5}),/Estado de memoria incompatible/u);
   assert.throws(()=>model.predictFromMemoryState("memory",{...state,chaptersSeen:-1}),/Estado de memoria incompatible/u);
@@ -267,22 +267,22 @@ test("incremental chapter processing matches one continuous stream without repea
   const firstChapter="Mara encontró la carta y recordó la promesa.";
   const secondChapter="Al día siguiente regresó a la casa.";
   const continuous=model.advanceMemory(firstChapter+" "+secondChapter,"es","es-ES");
-  const streamedFirst=model.advanceMemory(firstChapter,"es","es-ES");
-  const streamedSecond=model.advanceMemory(secondChapter,"es","es-ES",streamedFirst);
+  const streamedFirst=model.advanceMemory(firstChapter,"es","es-ES",undefined,"story-continuity");
+  const streamedSecond=model.advanceMemory(secondChapter,"es","es-ES",streamedFirst,"story-continuity");
   assert.deepEqual(streamedSecond.hiddenState,continuous.hiddenState);
   assert.equal(streamedSecond.processedChunks,continuous.processedChunks);
   assert.equal(streamedSecond.chaptersSeen,2);
-  const initialized=model.createInitialMemoryState("es","es-ES");
-  const initializedFirst=model.advanceMemory(firstChapter,"es","es-ES",initialized);
-  const initializedSecond=model.advanceMemory(secondChapter,"es","es-ES",initializedFirst);
+  const initialized=model.createInitialMemoryState("es","es-ES","story-continuity");
+  const initializedFirst=model.advanceMemory(firstChapter,"es","es-ES",initialized,"story-continuity");
+  const initializedSecond=model.advanceMemory(secondChapter,"es","es-ES",initializedFirst,"story-continuity");
   assert.deepEqual(initializedSecond.hiddenState,continuous.hiddenState);
   assert.equal(initializedSecond.processedChunks,continuous.processedChunks);
 });
 
 test("carries recurrent memory state across chapters and rejects incompatible state",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:2,seed:51});
-  const first=model.advanceMemory("Mara encontró la carta y recordó la promesa.","es","es-ES");
-  const second=model.advanceMemory("Al día siguiente regresó a la casa.","es","es-ES",first);
+  const first=model.advanceMemory("Mara encontró la carta y recordó la promesa.","es","es-ES",undefined,"story-mara");
+  const second=model.advanceMemory("Al día siguiente regresó a la casa.","es","es-ES",first,"story-mara");
   const fresh=model.advanceMemory("Al día siguiente regresó a la casa.","es","es-ES");
   assert.equal(first.chaptersSeen,1);
   assert.equal(second.chaptersSeen,2);
@@ -291,6 +291,24 @@ test("carries recurrent memory state across chapters and rejects incompatible st
   assert.throws(()=>model.advanceMemory("Otro capítulo.","es","es-MX",first),/no cubre/u);
   assert.throws(()=>model.predictFromMemoryState("event",{...second,modelVersion:"0.0.0"}),/incompatible/u);
 });
+test("binds recurrent memory to one explicit story and blocks cross-story continuation",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:5104});
+  const first=model.advanceMemory("Mara encontró la carta.","es","es-ES",undefined,"work-mara");
+  assert.equal(first.memoryScopeId,"work-mara");
+  assert.throws(()=>model.advanceMemory("Leo encontró otra carta.","es","es-ES",first,"work-leo"),
+    /identidad de obra no coincide/u);
+  assert.throws(()=>model.advanceMemory("Mara abrió la carta.","es","es-ES",first),
+    /identidad de obra no coincide/u);
+  const continued=model.advanceMemory("Mara leyó la carta.","es","es-ES",first,"work-mara");
+  assert.equal(continued.memoryScopeId,"work-mara");
+  assert.equal(continued.chaptersSeen,2);
+  assert.throws(()=>model.createInitialMemoryState("es","es-ES"),/Identidad de obra inválida/u);
+  assert.throws(()=>model.createInitialMemoryState("es","es-ES","  work-mara"),/Identidad de obra inválida/u);
+  assert.throws(()=>model.createInitialMemoryState("es","es-ES","work\u0000mara"),/Identidad de obra inválida/u);
+  assert.throws(()=>model.predictFromMemoryState("memory",{...continued,memoryScopeId:undefined}),
+    /Estado de memoria incompatible/u);
+});
+
 test("does not infer cross-language coverage from independent language and variant sets",()=>{
   const portuguese=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
     {...example("pt-"+task+"-a",task,"class-a"),language:"pt",variant:"pt-BR"},
@@ -414,9 +432,9 @@ test("balances shared recurrent gradients across unevenly represented narrative 
 test("binds persistent narrative memory to the exact trained checkpoint, not only its semantic version",()=>{
   const first=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:6101});
   const second=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:6102});
-  const state=first.advanceMemory("Mara recordó la promesa.","es","es-ES");
+  const state=first.advanceMemory("Mara recordó la promesa.","es","es-ES",undefined,"story-checkpoint");
   assert.notEqual(first.memoryModelVersion,second.memoryModelVersion);
-  assert.throws(()=>second.advanceMemory("Mara volvió a casa.","es","es-ES",state),/no corresponde a este modelo/u);
+  assert.throws(()=>second.advanceMemory("Mara volvió a casa.","es","es-ES",state,"story-checkpoint"),/no corresponde a este modelo/u);
   assert.throws(()=>second.predictFromMemoryState("memory",state),/incompatible con el checkpoint/u);
 });
 
@@ -425,14 +443,14 @@ test("rejects forged or numerically impossible persistent recurrent memory state
   const model=NarrativeNeuralSequenceEngine.train(train,{
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:6103
   });
-  const state=model.advanceMemory("Mara recordó la promesa.","es","es-ES");
+  const state=model.advanceMemory("Mara recordó la promesa.","es","es-ES",undefined,"story-forgery");
   const outOfRange={...state,hiddenState:state.hiddenState.map((value,index)=>index===0?1.001:value)};
-  assert.throws(()=>model.advanceMemory("Mara volvió a casa.","es","es-ES",outOfRange),
+  assert.throws(()=>model.advanceMemory("Mara volvió a casa.","es","es-ES",outOfRange,"story-forgery"),
     /no corresponde a este modelo/u);
   assert.throws(()=>model.predictFromMemoryState("memory",outOfRange),
     /incompatible con el checkpoint/u);
   const inconsistentCounters={...state,processedChunks:0,chaptersSeen:2};
-  assert.throws(()=>model.advanceMemory("Mara volvió a casa.","es","es-ES",inconsistentCounters),
+  assert.throws(()=>model.advanceMemory("Mara volvió a casa.","es","es-ES",inconsistentCounters,"story-forgery"),
     /no corresponde a este modelo/u);
   assert.throws(()=>model.predictFromMemoryState("unknown-task",state),
     /incompatible con el checkpoint/u);
@@ -740,4 +758,22 @@ test("clips the complete BPTT gradient by one global norm and reports unclipped 
   assert.throws(()=>NarrativeNeuralSequenceEngine.train(train,{
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,gradientClipNorm:1001
   }),/gradientClipNorm/u);
+});
+
+test("tokenizes recurrent narrative input with locale-specific Turkish casing",()=>{
+  const tokens=sampleNarrativeSequenceTokens("Işık ışık İpek ipek",8,"tr-TR");
+  assert.deepEqual(tokens,["ışık","ışık","ipek","ipek"]);
+  const defaultTokens=sampleNarrativeSequenceTokens("Işık ışık İpek ipek",8,"und");
+  assert.notDeepEqual(tokens,defaultTokens,
+    "La codificación turca debe conservar las distinciones de I/İ/ı/i.");
+});
+
+test("rejects pre-locale recurrent checkpoints after the tokenization contract changes",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:8842
+  });
+  const legacy=JSON.parse(JSON.stringify(model.exportArtifact()));
+  legacy.version="0.7.0";
+  legacy.architecture="locale-segmented-unicode-token-elman-rnn-bptt-multitask-v2";
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(legacy),/Checkpoint secuencial incompatible/u);
 });

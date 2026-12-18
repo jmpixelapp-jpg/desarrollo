@@ -68,3 +68,25 @@ La primera ejecución reveló un cuello de botella de capacidad de muestreo y co
 - El resumen de CI ahora informa MLP y Transformer por separado y lista los idiomas/variantes con peor bits/byte.
 
 La mejora solo se aceptará si la segunda tanda reduce bits/byte/perplexity o mejora precisión en test sin degradar de forma grave otros idiomas. Un aumento de capacidad o de pérdida de entrenamiento no es por sí mismo una mejora.
+
+## Segunda ejecución — experimento de capacidad (run 18456)
+
+El entrenamiento en sí terminó correctamente y el artefacto `data30-neural-run-18456` se subió con checkpoints y tokenizer. El job quedó marcado como fallido únicamente porque el paso de resumen conservaba una referencia antigua a `summary.heldOut`; las métricas se habían movido al nivel superior del resumen. Ese defecto de validación se corrigió en el siguiente commit y se vuelve a ejecutar.
+
+Configuración: 4 épocas, 3.935 muestras por modelo, contexto 8, embedding 16, hidden 32. Corpus y particiones idénticos al baseline.
+
+| Modelo | Test perplexity | Test bits/byte | Test next-token accuracy |
+|---|---:|---:|---:|
+| MLP baseline (18452) | 169,13 | 5,237 | 3,80 % |
+| MLP primera tanda (18452) | 169,13 | 5,237 | 3,80 % |
+| Transformer (18456) | 238,03 | 5,586 | 3,23 % |
+
+Corrección: en esta tabla se compara la segunda tanda con el baseline 18452 anterior. El MLP baseline inicial fue perplexity 251,78 / bits por byte 5,643 / precisión 12,31%; el Transformer inicial fue 257,59 / 5,666 / 3,23%. La segunda tanda mejoró perplexity y bits por byte en ambos modelos, pero la precisión de siguiente token del MLP cayó; por eso no se declara una mejora global inequívoca.
+
+El Transformer sigue mostrando su mayor dificultad en chino (7,068 bits/byte), japonés (6,615) y coreano (6,514). Estos resultados justifican aumentar muestras y épocas, manteniendo fijo el conjunto held-out.
+
+## Tercera tanda — más muestras y convergencia
+
+Se amplía a 8 épocas, hasta 6.000 muestras, cuota de 240 por idioma y se conserva el contexto de 8, embedding 16 y hidden 32. El límite del entrenador se amplió de 4 a 12 épocas con validación de entrada. El paso de resumen ahora valida las métricas en su nueva estructura y el artefacto conserva el tokenizer junto a los dos modelos y sus checkpoints de época.
+
+La tercera tanda se juzgará con test idéntico y comparación de ambos modelos. Si el entrenamiento mejora pero validation/test empeoran, se tratará como sobreajuste y no se conservará como mejor modelo.

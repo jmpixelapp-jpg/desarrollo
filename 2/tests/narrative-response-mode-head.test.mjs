@@ -54,7 +54,7 @@ test("preserves question signal when long story context exceeds the feature budg
 });
 
 test("reserves question features when long context competes for a small feature budget",()=>{
- const question="\\u241eQUESTION\\u241e\\n¿Quién conservó la llave?";
+ const question="\u241eQUESTION\u241e\n¿Quién conservó la llave?";
  const contextA="Mara caminó junto al río y encontró una caja. ".repeat(900);
  const contextB="Leo esperó junto a la estación y encontró una carta. ".repeat(900);
  const first=extractNarrativeResponseFeatures(contextA+question,{maxFeatures:8,maxCodepoints:24000});

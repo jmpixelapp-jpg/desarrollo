@@ -71,12 +71,12 @@ function initialize(seed){
  for(let i=0;i<w2.length;i++)w2[i]=(rand()*2-1)*o;
  return {embed,w1,b1,w2,b2};
 }
-function forward(features,model){
+function forward(features,model,temperature=1){
  const x=new Float32Array(EMBEDDING_DIM),h=new Float32Array(HIDDEN_DIM),pre=new Float32Array(HIDDEN_DIM),logits=new Float64Array(4);
  for(const id of features){const offset=id*EMBEDDING_DIM;for(let d=0;d<EMBEDDING_DIM;d++)x[d]+=model.embed[offset+d]/features.length;}
  for(let j=0;j<HIDDEN_DIM;j++){let sum=model.b1[j];for(let d=0;d<EMBEDDING_DIM;d++)sum+=x[d]*model.w1[d*HIDDEN_DIM+j];pre[j]=sum;h[j]=Math.max(0,sum);}
  let max=-Infinity;for(let c=0;c<4;c++){let sum=model.b2[c];for(let j=0;j<HIDDEN_DIM;j++)sum+=h[j]*model.w2[j*4+c];logits[c]=sum;max=Math.max(max,sum);}
- let total=0;for(let c=0;c<4;c++){logits[c]=Math.exp(logits[c]-max);total+=logits[c];}for(let c=0;c<4;c++)logits[c]/=total;
+ let total=0;for(let c=0;c<4;c++){logits[c]=Math.exp((logits[c]-max)/temperature);total+=logits[c];}for(let c=0;c<4;c++)logits[c]/=total;
  return {x,h,pre,probabilities:logits};
 }
 /** Inference adapter for a serialized private model; returns mode probabilities only. */
@@ -88,7 +88,8 @@ export function predictNarrativeResponseMode(model,{question,contextDocuments}={
  invariant(typeof question==="string"&&Array.isArray(contextDocuments)&&contextDocuments.length>0&&
   contextDocuments.every(item=>item&&typeof item.text==="string"),"se requiere una pregunta y todos los documentos de contexto.");
  const features=extractNarrativeResponseFeatures(narrativeText({question,documents:contextDocuments}));
- const output=forward(features,{embed:model.embed,w1:model.w1,b1:model.b1,w2:model.w2,b2:model.b2}).probabilities;
+ const temperature=Number.isFinite(model.temperature)&&model.temperature>0?model.temperature:1;
+ const output=forward(features,{embed:model.embed,w1:model.w1,b1:model.b1,w2:model.w2,b2:model.b2},temperature).probabilities;
  let best=0;for(let i=1;i<4;i++)if(output[i]>output[best])best=i;
  return {targetKind:NARRATIVE_RESPONSE_KINDS[best],probabilities:Object.fromEntries(NARRATIVE_RESPONSE_KINDS.map((label,index)=>[label,output[index]]))};
 }
@@ -101,13 +102,29 @@ function trainOne(features,target,model,rate,weight){
  for(let c=0;c<4;c++)model.b2[c]-=rate*delta[c];
  return -Math.log(Math.max(1e-12,f.probabilities[target]));
 }
-function score(rows,model){
+function score(rows,model,temperature=1){
  const confusion=Array.from({length:4},()=>Array(4).fill(0));let correct=0,loss=0;
- for(const row of rows){const p=forward(row.features,model).probabilities;let predicted=0;for(let i=1;i<4;i++)if(p[i]>p[predicted])predicted=i;
+ for(const row of rows){const p=forward(row.features,model,temperature).probabilities;let predicted=0;for(let i=1;i<4;i++)if(p[i]>p[predicted])predicted=i;
   confusion[row.target][predicted]++;if(predicted===row.target)correct++;loss-=Math.log(Math.max(1e-12,p[row.target]));}
  const perClass=confusion.map((line,c)=>{const tp=line[c],support=line.reduce((a,b)=>a+b,0),predicted=confusion.reduce((sum,row)=>sum+row[c],0),precision=tp/(predicted||1),recall=tp/(support||1),f1=precision+recall?2*precision*recall/(precision+recall):0;return{support,predicted,precision,recall,f1};});
  const active=perClass.filter(x=>x.support>0);
  return {examples:rows.length,accuracy:rows.length?correct/rows.length:0,macroF1:active.length?active.reduce((s,x)=>s+x.f1,0)/active.length:null,balancedAccuracy:active.length?active.reduce((s,x)=>s+x.recall,0)/active.length:null,crossEntropy:rows.length?loss/rows.length:null,confusion,perClass};
+}
+/** Fit one scalar temperature on calibration only; test labels are never consulted. */
+export function fitNarrativeResponseTemperature(rows,model,{minimum=0.25,maximum=4,steps=76}={}){
+ invariant(Array.isArray(rows)&&rows.length>0,"se requieren ejemplos de calibration.");
+ invariant(Number.isFinite(minimum)&&minimum>0&&Number.isFinite(maximum)&&maximum>minimum&&
+  Number.isSafeInteger(steps)&&steps>=2&&steps<=500,"rango de temperatura inválido.");
+ let best={temperature:1,crossEntropy:score(rows,model,1).crossEntropy};
+ for(let index=0;index<=steps;index++){
+  const fraction=index/steps;
+  const temperature=Math.exp(Math.log(minimum)+(Math.log(maximum)-Math.log(minimum))*fraction);
+  const candidate=score(rows,model,temperature);
+  if(candidate.crossEntropy<best.crossEntropy-1e-12){
+   best={temperature,crossEntropy:candidate.crossEntropy};
+  }
+ }
+ return Object.freeze(best);
 }
 function recordsToRows(records,split){
  const rows=[];
@@ -152,15 +169,21 @@ export function trainNarrativeResponseModeHead(records,{epochs=12,learningRate=0
   if(improved){bestScore=validation.macroF1;bestLoss=validation.crossEntropy;best=cloneModel(model);bestEpoch=completed;stale=0;}else stale++;
  }
  invariant(best!==null,"no se obtuvo un modelo seleccionado por calibración.");
- const heldout=score(test,best),majorityClass=counts.indexOf(Math.max(...counts)),majorityBaseline=scoreConstant(test,majorityClass);
- return {schemaVersion:"data30-narrative-response-mode-head/1.0.0",architecture:"hashed-unicode-character-ngram-embedding-mlp",scope:"response-mode-classification-only",labels:[...NARRATIVE_RESPONSE_KINDS],
+ const temperatureFit=fitNarrativeResponseTemperature(calibration,best);
+ const calibratedModel={...best,temperature:temperatureFit.temperature};
+ const rawCalibration=score(calibration,best),calibratedCalibration=score(calibration,best,temperatureFit.temperature);
+ const rawTest=score(test,best),heldout=score(test,best,temperatureFit.temperature);
+ const majorityClass=counts.indexOf(Math.max(...counts)),majorityBaseline=scoreConstant(test,majorityClass);
+ return {schemaVersion:"data30-narrative-response-mode-head/1.1.0",architecture:"hashed-unicode-character-ngram-embedding-mlp",scope:"response-mode-classification-only",labels:[...NARRATIVE_RESPONSE_KINDS],
   configuration:{vocabularySize:VOCAB_SIZE,embeddingSize:EMBEDDING_DIM,hiddenSize:HIDDEN_DIM,featureLimit:FEATURE_LIMIT,epochsRequested:epochs,epochsCompleted:completed,bestEpoch,learningRate,seed,patience},
   splitAudit:{stories:audit.storyCount,records:audit.recordCount,questions:audit.questionCount,recordsBySplit:audit.recordsBySplit,examples:{train:train.length,calibration:calibration.length,test:test.length}},
   trainingClassCounts:Object.fromEntries(NARRATIVE_RESPONSE_KINDS.map((label,i)=>[label,counts[i]])),
-  calibrationHistory:history,calibration:score(calibration,best),test:heldout,testMajorityBaseline:majorityBaseline,
+  calibrationHistory:history,temperatureCalibration:{fitSplit:"calibration",temperature:temperatureFit.temperature,raw:rawCalibration,calibrated:calibratedCalibration},
+  calibration:calibratedCalibration,test:heldout,testRaw:rawTest,testMajorityBaseline:majorityBaseline,
   testByLanguage:summarizeGroups(test,best,"language"),testByVariant:summarizeGroups(test,best,"variantTag"),
-  limitations:["This head predicts only answer/abstain/contradiction/continuation mode; it does not generate answer text.","Character n-gram features are a small supervised baseline, not proof of narrative understanding or long-range reasoning.","Test metrics are meaningful only when records are independently human-reviewed and story-disjoint."],
-  model:{...best,labels:[...NARRATIVE_RESPONSE_KINDS]}};
+  limitations:["This head predicts only answer/abstain/contradiction/continuation mode; it does not generate answer text.","Character n-gram features are a small supervised baseline, not proof of narrative understanding or long-range reasoning.","Test metrics are meaningful only when records are independently human-reviewed and story-disjoint.",
+   "A single scalar temperature is fitted on calibration cross-entropy; it does not improve class ranking or establish semantic understanding."],
+  model:{...calibratedModel,labels:[...NARRATIVE_RESPONSE_KINDS]}};
 }
 async function ensurePrivateDirectory(requested,projectRoot){
  const target=resolve(requested);await mkdir(target,{recursive:true,mode:0o700});await chmod(target,0o700);

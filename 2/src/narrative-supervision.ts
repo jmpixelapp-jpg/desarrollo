@@ -464,6 +464,16 @@ export interface NarrativeSupervisionEvaluationGroup {
   readonly citations: number;
   readonly supportedCitations: number;
   readonly citationSupportRate: number | null;
+  /** Counts only required, reviewed evidence spans cited with exact source offsets. */
+  readonly evidenceSpanCount: number;
+  readonly evidenceSpansCited: number;
+  readonly evidenceSpanRecall: number | null;
+  readonly evidenceBearingQuestions: number;
+  readonly completeEvidenceQuestions: number;
+  readonly completeEvidenceRate: number | null;
+  readonly crossDocumentEvidenceQuestions: number;
+  readonly completeCrossDocumentEvidenceQuestions: number;
+  readonly crossDocumentEvidenceCompleteness: number | null;
 }
 export interface NarrativeSupervisionEvaluationReport {
   readonly schemaVersion: "1.0.0";
@@ -499,6 +509,12 @@ interface MutableNarrativeEvaluationGroup {
   predictionsWithCitations: number;
   citations: number;
   supportedCitations: number;
+  evidenceSpanCount: number;
+  evidenceSpansCited: number;
+  evidenceBearingQuestions: number;
+  completeEvidenceQuestions: number;
+  crossDocumentEvidenceQuestions: number;
+  completeCrossDocumentEvidenceQuestions: number;
 }
 function createMutableNarrativeEvaluationGroup(): MutableNarrativeEvaluationGroup {
   const targetKindConfusion = Object.fromEntries(NARRATIVE_TARGET_KINDS.map(gold =>
@@ -507,7 +523,10 @@ function createMutableNarrativeEvaluationGroup(): MutableNarrativeEvaluationGrou
   return {
     examples: 0, targetKindCorrect: 0, targetKindConfusion,
     exactTextCompared: 0, exactTextMatches: 0,
-    predictionsWithCitations: 0, citations: 0, supportedCitations: 0
+    predictionsWithCitations: 0, citations: 0, supportedCitations: 0,
+    evidenceSpanCount: 0, evidenceSpansCited: 0,
+    evidenceBearingQuestions: 0, completeEvidenceQuestions: 0,
+    crossDocumentEvidenceQuestions: 0, completeCrossDocumentEvidenceQuestions: 0
   };
 }
 function freezeNarrativeEvaluationGroup(group: MutableNarrativeEvaluationGroup): NarrativeSupervisionEvaluationGroup {
@@ -548,7 +567,19 @@ function freezeNarrativeEvaluationGroup(group: MutableNarrativeEvaluationGroup):
     citations: group.citations,
     supportedCitations: group.supportedCitations,
     citationSupportRate: group.citations
-      ? group.supportedCitations / group.citations : null
+      ? group.supportedCitations / group.citations : null,
+    evidenceSpanCount: group.evidenceSpanCount,
+    evidenceSpansCited: group.evidenceSpansCited,
+    evidenceSpanRecall: group.evidenceSpanCount
+      ? group.evidenceSpansCited / group.evidenceSpanCount : null,
+    evidenceBearingQuestions: group.evidenceBearingQuestions,
+    completeEvidenceQuestions: group.completeEvidenceQuestions,
+    completeEvidenceRate: group.evidenceBearingQuestions
+      ? group.completeEvidenceQuestions / group.evidenceBearingQuestions : null,
+    crossDocumentEvidenceQuestions: group.crossDocumentEvidenceQuestions,
+    completeCrossDocumentEvidenceQuestions: group.completeCrossDocumentEvidenceQuestions,
+    crossDocumentEvidenceCompleteness: group.crossDocumentEvidenceQuestions
+      ? group.completeCrossDocumentEvidenceQuestions / group.crossDocumentEvidenceQuestions : null
   });
 }
 function normalizeNarrativeAnswer(value: string): string {
@@ -653,6 +684,7 @@ export function evaluateNarrativeSupervisionPredictions(
     const storyDocuments = documentsByStory.get(storyId)!;
     const goldEvidence = item.question.evidence;
     const citationKeys = new Set<string>();
+    const citedEvidenceKeys = new Set<string>();
     let supportedCitations = 0;
     for (let citationIndex = 0; citationIndex < rawCitations.length; citationIndex += 1) {
       const rawCitation = rawCitations[citationIndex];
@@ -676,8 +708,17 @@ export function evaluateNarrativeSupervisionPredictions(
           evidence.revision === revision && evidence.start === start && evidence.end === end &&
           evidence.excerpt === excerpt)) {
         supportedCitations += 1;
+        citedEvidenceKeys.add(citationKey);
       }
     }
+
+    const evidenceSpansCited = goldEvidence.filter(evidence =>
+      citedEvidenceKeys.has(evidence.documentId + ":" + evidence.revision + ":" +
+        evidence.start + ":" + evidence.end)
+    ).length;
+    const hasRequiredEvidence = goldEvidence.length > 0;
+    const completeEvidence = hasRequiredEvidence && evidenceSpansCited === goldEvidence.length;
+    const needsCrossDocumentEvidence = new Set(goldEvidence.map(evidence => evidence.documentId)).size > 1;
 
     const gold = expectedNarrativeTarget(item.question);
     const targetKindCorrect = targetKind === gold.kind;
@@ -711,6 +752,21 @@ export function evaluateNarrativeSupervisionPredictions(
       group.citations += rawCitations.length;
       group.supportedCitations += supportedCitations;
     }
+    // A complete answer must cite every reviewed span required by its gold
+    // annotation. Multi-document cases are tracked separately to expose
+    // answers that cite only the nearest chapter while ignoring distant facts.
+    for (const group of [metrics, localeGroup, variantGroup, taskGroup]) {
+      group.evidenceSpanCount += goldEvidence.length;
+      group.evidenceSpansCited += evidenceSpansCited;
+      if (hasRequiredEvidence) {
+        group.evidenceBearingQuestions += 1;
+        if (completeEvidence) group.completeEvidenceQuestions += 1;
+      }
+      if (needsCrossDocumentEvidence) {
+        group.crossDocumentEvidenceQuestions += 1;
+        if (completeEvidence) group.completeCrossDocumentEvidenceQuestions += 1;
+      }
+    }
     byLanguage.set(item.record.language, localeGroup);
     byVariant.set(item.record.variantTag, variantGroup);
   }
@@ -743,6 +799,8 @@ export function evaluateNarrativeSupervisionPredictions(
     limitations: Object.freeze([
       "Normalized exact text match is a strict string metric, not semantic equivalence.",
       "Exact citation support measures matching reviewed spans, not the truth of an inference.",
+      "Evidence completeness measures coverage of supplied reviewed spans only; it cannot prove that those spans exhaust all relevant evidence or that an interpretation is true.",
+      "Cross-document evidence completeness requires every reviewed span across every cited source document to be present.",
       "Story continuation needs separate human or adjudicated coherence scoring; exact-match alone is not a quality judgment.",
       "One held-out story collection is not sufficient to claim generalization across all 30 languages and 97 variants."
     ])

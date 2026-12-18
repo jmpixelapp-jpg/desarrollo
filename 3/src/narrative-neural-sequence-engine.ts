@@ -143,6 +143,7 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly priorContextSamplingStrategy: NarrativeNeuralPriorContextSamplingStrategy;
   /** Each supervised example starts from zero after reconstructing its available narrative prefix. */
   readonly recurrentStatePolicy: "zero-per-example-with-reconstructed-prefix" | "stateful-tbptt-between-spans";
+  readonly languageConditioningPolicy: "per-example" | "once-per-continuity-sequence";
   /** Number of ordered TBPTT windows actually optimized; zero for the legacy trainer. */
   readonly statefulBpttWindows: number;
   /** Maximum number of source spans whose recurrent state and gradients are joined in one update. */
@@ -1150,14 +1151,18 @@ export class NarrativeNeuralSequenceEngine {
       invariant(windows.every(window=>window.spans.every(span=>span.independent||span.sequenceOffset!==undefined)),
         "TBPTT stateful requiere sequenceOffset explícito para verificar el orden fuente de cada obra.");
       const spanTokens=new Map<NarrativeNeuralOrderedSpan,readonly string[]>();
+      const conditionedContinuities=new Set<string>();
       let statefulTotalTokens=0,statefulRetainedTokens=0,statefulTruncatedExamples=0;
       for(const window of windows)for(const span of window.spans){
         const complete=tokenizeComplete(span.text,span.examples[0]!.variant);
-        const sampled=sampleOrderedTokens(complete,Math.max(1,maxTokens-languageConditionTokens(
-          span.examples[0]!.language,span.examples[0]!.variant).length));
-        const tokens=[...languageConditionTokens(span.examples[0]!.language,span.examples[0]!.variant),...sampled];
+        const firstSpanInSequence=!conditionedContinuities.has(span.continuityId);
+        const conditions=firstSpanInSequence
+          ?languageConditionTokens(span.examples[0]!.language,span.examples[0]!.variant):[];
+        conditionedContinuities.add(span.continuityId);
+        const sampled=sampleOrderedTokens(complete,Math.max(1,maxTokens-conditions.length));
+        const tokens=[...conditions,...sampled];
         spanTokens.set(span,Object.freeze(tokens));
-        statefulTotalTokens+=complete.length+2;
+        statefulTotalTokens+=complete.length+2+conditions.length;
         statefulRetainedTokens+=tokens.length;
         if(sampled.length<complete.length)statefulTruncatedExamples+=span.examples.length;
       }
@@ -1342,6 +1347,7 @@ export class NarrativeNeuralSequenceEngine {
       const statefulReport: NarrativeNeuralSequenceTrainingReport={
         architecture:NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE,version:NARRATIVE_NEURAL_SEQUENCE_VERSION,
         priorContextSamplingStrategy:"source-ordered-stateful-v1",recurrentStatePolicy:"stateful-tbptt-between-spans",
+        languageConditioningPolicy:"once-per-continuity-sequence",
         statefulBpttWindows,statefulBpttWindowSpans,
         continuityGroups:continuityContext.groups,continuityExamples:continuityContext.examples,
         continuityExamplesWithPrior:examples.filter(example=>example.continuity!==undefined&&
@@ -1493,6 +1499,7 @@ export class NarrativeNeuralSequenceEngine {
       architecture:NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE,version:NARRATIVE_NEURAL_SEQUENCE_VERSION,
       priorContextSamplingStrategy,
       recurrentStatePolicy:"zero-per-example-with-reconstructed-prefix",
+      languageConditioningPolicy:"per-example",
       statefulBpttWindows:0,statefulBpttWindowSpans:null,
       continuityGroups:continuityContext.groups,continuityExamples:continuityContext.examples,
       continuityExamplesWithPrior:examples.filter(example=>example.continuity!==undefined &&

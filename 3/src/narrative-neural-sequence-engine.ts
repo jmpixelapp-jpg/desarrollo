@@ -1073,7 +1073,8 @@ export class NarrativeNeuralSequenceEngine {
       priorContextSamplingStrategy,
       recurrentStatePolicy:"zero-per-example-with-reconstructed-prefix",
       continuityGroups:continuityContext.groups,continuityExamples:continuityContext.examples,
-      continuityExamplesWithPrior:countNarrativeContinuityExamplesWithPrior(examples),
+      continuityExamplesWithPrior:examples.filter(example=>example.continuity!==undefined &&
+        (continuityContext.priorTextsById.get(example.id)??"").length>0).length,
       maximumContinuityDepth:continuityContext.maximumDepth,
       meanContinuityDepth:continuityContext.meanDepth,
       examplesSeen:examples.length,tokenVectorCacheHits,tokenVectorCacheEntries:tokenVectorCache.size,

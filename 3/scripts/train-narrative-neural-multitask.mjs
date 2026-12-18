@@ -259,13 +259,9 @@ if(initialModelArtifact){
 const preThresholdCalibrationMetrics=selected.preThresholdMetrics;
 const engine=selected.engine;
 const thresholdFitCalibrationMetrics=selected.metrics;
-const candidateTestMetrics=candidates.map(candidate=>({
-  ...candidate,
-  testMetrics:candidate.engine.evaluate(evaluationSupported,"test")
-}));
-const selectedCandidate=candidateTestMetrics.find(candidate=>candidate.engine===engine);
-if(!selectedCandidate)throw new Error("El candidato seleccionado no tiene evaluación test.");
-const metrics=selectedCandidate?.testMetrics??engine.evaluate(evaluationSupported,"test");
+// The test partition is a one-shot final evaluation. Candidate selection and
+// checkpoint retention use calibration only; never score unselected candidates on test.
+const metrics=engine.evaluate(evaluationSupported,"test");
 for(const task of tasks)if(!metrics.byTask[task]||metrics.byTask[task].examples===0)throw new Error("Evaluación vacía para "+task);
 if(Object.keys(metrics.byLanguage).length!==30||Object.keys(metrics.byVariant).length!==trainingVariants.size)throw new Error("El test puntuado no cubre exactamente los pares idioma/variante entrenados.");
 const unsupportedEvaluationPairs=[...new Set(evaluationUnsupported.map(x=>x.language+"/"+x.variant))].sort();
@@ -290,12 +286,14 @@ const discriminationByTask = evaluation => Object.fromEntries(tasks.map(task => 
 }));
 const calibrationDiscriminationByTask=discriminationByTask(thresholdFitCalibrationMetrics);
 const evaluationDiscriminationByTask=discriminationByTask(metrics);
-const trainingProfileEvaluationByCandidate=candidateTestMetrics.map(candidate=>({
+const trainingProfileEvaluationByCandidate=candidates.map(candidate=>({
   name:candidate.config.trainingProfileName,
   selectedByCalibration:candidate.engine===engine,
   priorContextSamplingStrategy:candidate.config.priorContextSamplingStrategy,
   classLossWeightExponentByTask:candidate.config.classLossWeightExponentByTask??null,
   calibrationScore:candidate.calibrationScore,
+  calibration:discriminationByTask(candidate.metrics),
+  preThresholdCalibration:discriminationByTask(candidate.preThresholdMetrics),
   trainingSampling:{
     sampledExamples:candidate.engine.exportArtifact().training.sampledExamples,
     sampledPriorContextExamples:candidate.engine.exportArtifact().training.sampledPriorContextExamples,
@@ -310,27 +308,9 @@ const trainingProfileEvaluationByCandidate=candidateTestMetrics.map(candidate=>(
     meanGradientNorm:candidate.engine.exportArtifact().training.meanGradientNorm,
     maximumGradientNorm:candidate.engine.exportArtifact().training.maximumGradientNorm,
     trainingSteps:candidate.engine.exportArtifact().training.examplesSeen*candidate.engine.exportArtifact().training.epochs
-  },
-  test:discriminationByTask(candidate.testMetrics),
-  testByTaskLanguageVariant:Object.fromEntries(Object.entries(candidate.testMetrics.byTaskLanguageVariant).map(([key,metric])=>{
-    const positive=metric.byLabel["signal-present"]??{support:0,predicted:0,precision:0,recall:0,f1:0};
-    return [key,{examples:metric.examples,macroF1:metric.macroF1,balancedAccuracy:metric.balancedAccuracy,
-      positiveSupport:positive.support,positivePredicted:positive.predicted,
-      positivePrecision:positive.precision,positiveRecall:positive.recall,positiveF1:positive.f1}];
-  })),
-  testByLanguageVariant:Object.fromEntries(Object.entries(candidate.testMetrics.byLanguageVariant).map(([key,metric])=>
-    [key,{examples:metric.examples,accuracy:metric.accuracy}]))
+  }
 }));
-const contextSamplingAblationTestByCandidate=trainingProfileEvaluationByCandidate.map(candidate=>({
-  name:candidate.name,
-  selectedByCalibration:candidate.selectedByCalibration,
-  priorContextSamplingStrategy:candidate.priorContextSamplingStrategy,
-  trainingSampling:candidate.trainingSampling,
-  optimizer:candidate.optimizer,
-  test:candidate.test,
-  testByTaskLanguageVariant:candidate.testByTaskLanguageVariant,
-  testByLanguageVariant:candidate.testByLanguageVariant
-}));
+const contextSamplingAblationTestByCandidate=[];
 // Build and train a separate recurrent retrieval model from ordered paragraphs
 // in DATA-77. It uses project-original weak labels only; test/calibration works
 // remain disjoint and are never used to update recurrent weights.

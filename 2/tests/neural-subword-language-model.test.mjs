@@ -35,6 +35,51 @@ test("global Transformer gradient clipping uses one finite norm and preserves re
 });
 
 
+test("MLP optimizer applies one finite global clipping scale to all parameter groups", () => {
+  const train = [
+    { language: "en", variant: "en", split: "train", sourceId: "fixture",
+      text: "A traveller entered the house and discovered a hidden letter. ".repeat(80) },
+    { language: "es", variant: "es", split: "train", sourceId: "fixture",
+      text: "Una viajera entró en la casa y descubrió una carta escondida. ".repeat(80) },
+    { language: "zh", variant: "zh", split: "train", sourceId: "fixture",
+      text: "旅人走进房子，发现了一封隐藏的信。".repeat(80) },
+    { language: "ko", variant: "ko", split: "train", sourceId: "fixture",
+      text: "여행자는 집에 들어가 숨겨진 편지를 발견했다. ".repeat(80) }
+  ];
+  const tokenizer = trainMultilingualSubwordTokenizer(train, {
+    maxVocabulary: 400, maxMergeOperations: 8, minPairFrequency: 2
+  });
+  const common = {
+    embeddingSize: 4, hiddenSize: 8, contextLength: 3, epochs: 1,
+    learningRate: 0.02, maxSamples: 256, perDocumentLimit: 64,
+    perLocaleSampleLimit: 64, seed: 1701
+  };
+  const clipped = trainNeuralSubwordLanguageModel(tokenizer, train, {
+    ...common, gradientClipNorm: 1e-8
+  });
+  const reference = trainNeuralSubwordLanguageModel(tokenizer, train, {
+    ...common, gradientClipNorm: 100
+  });
+  assert.equal(clipped.config.gradientClipNorm, 1e-8);
+  assert.equal(clipped.training.gradientClipNorm, 1e-8);
+  assert.equal(clipped.training.gradientNormByEpoch.length, 1);
+  assert.equal(clipped.training.clippedStepsByEpoch.length, 1);
+  assert.ok(clipped.training.clippedStepsByEpoch[0] > 0,
+    "the deliberately low threshold must clip actual optimizer updates");
+  assert.ok(clipped.training.gradientNormByEpoch.every(item =>
+    Number.isFinite(item.mean) && Number.isFinite(item.maximum) && item.maximum >= item.mean));
+  const parameterKeys = ["embeddings", "inputWeights", "inputBias", "outputWeights", "outputBias"];
+  for (const key of parameterKeys) {
+    assert.ok(Array.from(clipped[key]).every(Number.isFinite), key + " must remain finite");
+  }
+  const updateDistance = parameterKeys.reduce((sum, key) => {
+    const a = clipped[key], b = reference[key];
+    return sum + a.reduce((total, value, index) => total + (value - b[index]) ** 2, 0);
+  }, 0);
+  assert.ok(updateDistance > 1e-12,
+    "global clipping must measurably change the complete MLP parameter update");
+});
+
 test("licensed external training gets a separate per-locale sample ceiling", () => {
   const train = [];
   for (const [language, variant, sourceId, text] of [

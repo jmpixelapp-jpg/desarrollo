@@ -100,3 +100,15 @@ Revisión del workflow y del entrenador en la rama de trabajo:
 - A la última consulta de esta auditoría, ambos runs continuaban en el paso del entrenador; no había informe final ni artefactos. No se atribuyen resultados de entrenamiento hasta disponer de esos informes.
 
 Acciones de cierre: (1) esperar el resultado de los dos runs ya iniciados; (2) verificar que el siguiente evento comparte el grupo de concurrencia corregido; (3) comprobar en ambos artefactos los contadores de muestras seleccionadas por fuente/idioma para MLP y Transformer y su exposición en el resumen; (4) comparar resultados por idioma/variante contra el baseline y documentar regresiones, no solo promedios.
+
+
+## Validación estricta de la telemetría del optimizador
+
+Commit `c2f84ff1d08154cfcf5dbd2e1ac2abbc12fb5680`:
+
+- El paso de resumen ahora comprueba por separado MLP y Transformer que la suma de `samplesBySource` y `samplesByLanguageAndSource` coincide exactamente con `training.samples`.
+- Si se admitieron documentos Tatoeba CC0, exige que cada arquitectura haya seleccionado al menos una muestra Tatoeba para su optimizador. Esto impide presentar la adquisición como entrenamiento efectivo cuando el muestreo la dejó fuera.
+- La comprobación no cambia corpus, particiones, hiperparámetros, selección de muestras ni checkpoints; solo hace fallar el workflow si la trazabilidad no concuerda.
+- El resumen sigue publicando contadores y métricas, nunca texto del corpus.
+
+La ejecución debe completar esta validación antes de que sus métricas se consideren evidencia aceptada. Los dos entrenamientos iniciados antes de la corrección de concurrencia permanecen en ejecución; los nuevos eventos se mantienen en cola o cancelados por las actualizaciones sucesivas de la rama. No se atribuye todavía ningún resultado al experimento Tatoeba.

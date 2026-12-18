@@ -43,8 +43,6 @@ export function buildNarrativeCharacterMemory(recordValue:unknown, mentionValues
   if(!["name","pronoun","description"].includes(raw.kind)||!["supported","candidate","ambiguous"].includes(raw.resolution))
    throw new TypeError("Tipo o estado de resolución inválido: "+mentionId);
   if(raw.resolution==="ambiguous"&&raw.characterId!==null) throw new TypeError("Una mención ambigua no puede fijar characterId: "+mentionId);
-  if(raw.resolution==="ambiguous"&&raw.antecedentMentionId!==null)
-   throw new TypeError("Una mención ambigua no puede fijar un antecedente: "+mentionId);
   if(raw.resolution!=="ambiguous") requireText(raw.characterId,"characterId");
   // An unresolved ambiguous pronoun must remain unlinked; only supported or
   // candidate pronouns need an explicit proposed antecedent.

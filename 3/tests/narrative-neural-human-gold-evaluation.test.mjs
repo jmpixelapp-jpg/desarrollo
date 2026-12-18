@@ -47,6 +47,8 @@ test("runs the actual engine against two independent human annotations and repor
   const report = evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, records);
   assert.equal(report.goldEvaluation, true);
   assert.equal(report.productionEligible, false);
+  assert.equal(report.narrativeCoverage.completionDefinition, "all-eight-tasks-have-accepted-labels");
+  assert.equal(report.narrativeCoverage.fullTextCoverageVerified, false);
   assert.equal(report.submittedRecords, 1);
   assert.equal(report.acceptedRecords, 1);
   assert.equal(report.engineMetrics.examples, 1);
@@ -172,6 +174,31 @@ test("measures all eight tasks within one complete narrative and stabilizes revi
   assert.deepEqual(report.narrativeCoverage.byDocument["same-complete-narrative"].missingTasks, []);
 });
 
+test("rejects source evidence that is whitespace-only or splits a UTF-16 surrogate pair", () => {
+  const engine = trainedEngine();
+  const base = {
+    documentId: "gold-evidence-boundaries",
+    example: example("gold-evidence-boundaries", "event", "class-a", "test", "gold-evidence-work"),
+    annotations: annotationPair("class-a", "class-a")
+  };
+  assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+    ...base,
+    annotations: [
+      { ...base.annotations[0], evidence: { start: 1, end: 2, quote: " " } },
+      base.annotations[1]
+    ]
+  }]), /fragmento literal y verificable/u);
+  const emojiText = "😀" + base.example.text;
+  assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+    ...base,
+    example: { ...base.example, text: emojiText },
+    annotations: [
+      { ...base.annotations[0], evidence: { start: 1, end: 2, quote: emojiText.slice(1, 2) } },
+      { ...base.annotations[1], evidence: { start: 2, end: 33, quote: emojiText.slice(2, 33) } }
+    ]
+  }]), /fragmento literal y verificable/u);
+});
+
 test("rejects mixed annotator pairs within a task before pooling Cohen kappa", () => {
   const engine = trainedEngine();
   const records = [
@@ -186,6 +213,32 @@ test("rejects mixed annotator pairs within a task before pooling Cohen kappa", (
       annotations: [
         { annotatorId: "reviewer-c", annotatorType: "human", independent: true, label: "class-a", evidence: { start: 0, end: 31, quote: "A character remembers the event" } },
         { annotatorId: "reviewer-d", annotatorType: "human", independent: true, label: "class-a", evidence: { start: 0, end: 31, quote: "A character remembers the event" } }
+      ]
+    }
+  ];
+  assert.throws(
+    () => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, records),
+    /mismo par de anotadores/u
+  );
+});
+
+test("does not collide reviewer-pair identities when annotator IDs contain the old delimiter", () => {
+  const engine = trainedEngine();
+  const records = [
+    {
+      documentId: "gold-reviewer-collision-a",
+      example: example("gold-reviewer-collision-a", "memory", "class-a", "test", "gold-reviewer-collision-work-a"),
+      annotations: [
+        { annotatorId: "a\\u0000b", annotatorType: "human", independent: true, label: "class-a", evidence: { start: 0, end: 31, quote: "A character remembers the event" } },
+        { annotatorId: "c", annotatorType: "human", independent: true, label: "class-a", evidence: { start: 0, end: 31, quote: "A character remembers the event" } }
+      ]
+    },
+    {
+      documentId: "gold-reviewer-collision-b",
+      example: example("gold-reviewer-collision-b", "memory", "class-a", "test", "gold-reviewer-collision-work-b"),
+      annotations: [
+        { annotatorId: "a", annotatorType: "human", independent: true, label: "class-a", evidence: { start: 0, end: 31, quote: "A character remembers the event" } },
+        { annotatorId: "b\\u0000c", annotatorType: "human", independent: true, label: "class-a", evidence: { start: 0, end: 31, quote: "A character remembers the event" } }
       ]
     }
   ];

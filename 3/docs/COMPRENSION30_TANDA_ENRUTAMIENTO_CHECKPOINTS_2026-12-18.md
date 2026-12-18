@@ -133,3 +133,45 @@ El fallo ocurrió en el guard final de contrato del informe (DATA-77-only traini
 Como endurecimiento de trazabilidad, el serializador del trainer se modificó para expandir explícitamente el exponente efectivo global o específico en cada tarea al construir classLossWeighting.exponentByTask. Este cambio es defensivo y no demuestra que fuera la causa del fallo: el próximo entrenamiento debe verificarlo. No cambia pesos, optimizador, muestreo, selección ni métricas. La ejecución del último SHA fue cancelada y no sustituye al run fallido anterior.
 
 No se publica checkpoint de producción. El PR sigue draft y sin merge; no se modifica 1/ ni 2/, no se incorporan corpus externos y no se presenta ninguna fixture sintética como evidencia humana.
+
+
+## Séptima tanda: resultados reales del ciclo DATA-77 con refit de las ocho cabezas
+
+La ejecución DATA-77 del commit 1b1dac4378b53146d8c83bf1ec6aaa85e40ac05b terminó SUCCESS (run 50277708386) y publicó el informe agregado. Área 3 también terminó SUCCESS (3.089/3.089 pruebas). La integración Área 2–3 terminó SUCCESS; la integración transversal seguía en curso en la última comprobación. El resultado corresponde al commit de código del trainer; los commits posteriores de documentación no alteraron el código de esa ejecución.
+
+Cobertura y procedencia:
+- 1.940 escritos originales del proyecto; 7.304 train, 3.352 calibration y 18.296 test; cero ejemplos externos.
+- 30/30 idiomas y 97/97 tags de variante presentes en train, calibration y test. Esta cobertura describe distribución, no competencia demostrada.
+- Las ocho cabezas se reentrenaron después de la adaptación recurrente: 7.304 ejemplos, dos épocas, encoder version 0.7.0@ab185e2ac894260b y headsCompatible=true.
+- El artefacto y el informe mantienen goldEvaluation=false y productionEligible=false.
+
+Comparación pareada de clasificación, mismo test y mismo candidato inicial antes/después de adaptar memoria y reentrenar cabezas (métricas sobre etiquetas débiles):
+
+| Tarea | F1 positivo antes | F1 positivo después | Recall positivo después |
+|---|---:|---:|---:|
+| character | 0,0658 | 0,0719 | 0,0735 |
+| memory | 0,0000 | 0,0000 | 0,0000 |
+| event | 0,0606 | 0,0496 | 0,0380 |
+| dialogue | 0,2263 | 0,2594 | 0,6917 |
+| reference | 0,4698 | 0,4617 | 0,5978 |
+| temporal | 0,0989 | 0,0952 | 0,0703 |
+| causal | 0,1129 | 0,1413 | 0,1130 |
+| coherence | 0,0206 | 0,0195 | 0,0118 |
+
+La adaptación no mejoró de forma general las ocho tareas. Diálogo elevó recall a costa de balanced accuracy ligeramente inferior y precisión baja; causalidad elevó precisión/F1 pero perdió recall. Evento, referencia, temporalidad y coherencia retrocedieron en F1. Memoria siguió sin detectar positivos. Ninguna tarea tiene validación gold humana independiente.
+
+Recuperación de memoria, antes/después de BPTT en el mismo test de 789 consultas:
+- NLL: 1,9482 → 0,7817.
+- Exactitud de consulta: 0,4512 → 0,3726.
+- Balanced accuracy: 0,4840 → 0,5694.
+- Recall de consultas respondibles: 0,4892 → 0,2080.
+- Top-1 respondible: 0,8985 → 0,8785; MRR: 0,9493 → 0,9393.
+- Recall de no-respuesta: 0,4787 → 0,9309.
+
+Interpretación: la adaptación separó mejor las consultas no respondibles según la etiqueta débil, pero se volvió mucho más abstencionista y perdió gran parte de las consultas respondibles. La caída de NLL y la subida de balanced accuracy no bastan para llamarlo mejora global de recuperación.
+
+## Octava tanda: ablación de umbrales de abstención (implementada; pendiente de CI y entrenamiento)
+
+La inspección del selector encontró que el umbral de no-respuesta se optimizaba con la media de F2 positivo y F1 negativo. Dado el intercambio observado entre recall respondible y recall de no-respuesta, se añadió una ablación diagnóstica de tres objetivos de umbral calculados exclusivamente con calibration: F2 positivo/F1 negativo (actual), balanced accuracy y macro-F1. Cada umbral se informa con métricas de calibration y test; testUsedForSelection=false y diagnosticOnly=true. El umbral de producción experimental no cambia en esta tanda: la ablación no elige una alternativa a partir del test.
+
+La prueba de contrato comprueba que los tres umbrales son finitos, que se evalúan sobre las mismas consultas y que test no interviene en selección. El nuevo entrenamiento debe indicar si el objetivo actual produce abstención excesiva y si una alternativa elegida solo con calibration conserva mejor el equilibrio en test. No se interpretará ningún resultado de esta ablación como gold humano.

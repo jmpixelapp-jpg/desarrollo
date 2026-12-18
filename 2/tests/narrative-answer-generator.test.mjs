@@ -203,6 +203,19 @@ test("reports sentence-level literal evidence coverage without upgrading partial
     { documentId: "repeated", revision: 1, text: "llave, otra llave y una tercera llave" }
   ]);
   assert.equal(repeated.evidence[0].occurrenceCount, 3);
+
+  const overlapping = verifyNarrativeAnswerEvidence("ana", [
+    { documentId: "overlap", revision: 1, text: "banana" }
+  ]);
+  assert.equal(overlapping.evidence[0].occurrenceCount, 2);
+
+  const normalized = verifyNarrativeAnswerEvidence("café", [
+    { documentId: "unicode", revision: 2, text: "😀 cafe\u0301 junto al río" }
+  ]);
+  assert.equal(normalized.status, "exact-match-found");
+  assert.equal(normalized.evidence[0].startCodepoint, 2);
+  assert.equal(normalized.evidence[0].endCodepoint, 6);
+  assert.equal(normalized.evidence[0].excerpt, "café");
 });
 
 test("extracts deterministic context and question feature bags from multilingual Unicode", () => {

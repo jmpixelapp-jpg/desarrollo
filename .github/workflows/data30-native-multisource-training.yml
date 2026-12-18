@@ -57,7 +57,7 @@ jobs:
           node --test \
             2/tests/wikisource-native-training-intake.test.mjs \
             2/tests/train-data30-native-wikisource-subword.test.mjs \
-            2/tests/data30-native-training-config.test.mjs \
+            2/tests/data30-native-bpe-profile-integration.test.mjs \
             2/tests/external-training-source-policy.test.mjs \
             2/tests/external-training-corpus.test.mjs
 

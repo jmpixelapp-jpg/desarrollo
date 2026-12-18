@@ -352,3 +352,5 @@ La memoria de objetos incluye `uncertainFields`: conserva el último valor confi
 `src/narrative-character-action-timeline.ts` reúne entre capítulos las asociaciones acción-objeto aceptadas por revisión humana. Requiere orden cronológico global explícito por arista y marca los empates como ambiguos. Ejecución focalizada: `npm run test:narrative-character-action-timeline`. No infiere alias, relaciones interpersonales ni causalidad.
 
 La memoria de acciones también se puede consultar con `queryNarrativeCharacterActions`, filtrando por personaje, timeline, objeto o tipo de evento. Las acciones con cronología ambigua se excluyen por defecto y se contabilizan; pueden incluirse de forma explícita.
+
+La memoria de objetos puede consultarse con `queryNarrativeObjectState`, que devuelve el estado confirmado y señala explícitamente los campos inciertos. Puede exigirse certeza sobre atributos concretos sin ocultar la incertidumbre.

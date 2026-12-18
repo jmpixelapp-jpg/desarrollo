@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { countNarrativeContinuityExamplesWithPrior } from "../dist/narrative-neural-sequence-engine.js";
+import { countNarrativeContinuityExamplesWithPrior, orderNarrativeNeuralTrainingSpans } from "../dist/narrative-neural-sequence-engine.js";
 import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
 
 function example(id,task,label,split="train",workId=id){
@@ -885,4 +885,42 @@ test("shares one source span across multiple task annotations without duplicatin
   assert.equal(report.continuityExamples,annotated.length);
   assert.equal(report.maximumContinuityDepth,8,
     "Dos anotaciones del mismo span no deben crear dos posiciones narrativas.");
+});
+
+
+test("orders source spans deterministically and keeps multitask annotations on one span",()=>{
+  const make=(source,index,spanId,offset,text)=>({
+    ...source,text,
+    provenance:{...source.provenance,workId:"ordered-source-work"},
+    continuity:{continuityId:"ordered-source-work",sequenceIndex:index,sequenceOffset:offset,sequenceSpanId:spanId}
+  });
+  const firstA=make(train[0],0,"span-a",10,"Mara encuentra la llave.");
+  const firstB=make(train[1],0,"span-a",10,"Mara encuentra la llave.");
+  const second=make(train[2],0,"span-b",40,"La puerta se abre.");
+  const nextChapter=make(train[3],1,"span-c",0,"Mara entra en la habitación.");
+  const plan=orderNarrativeNeuralTrainingSpans([nextChapter,second,firstB,firstA]);
+  assert.deepEqual(plan.map(span=>[span.sequenceIndex,span.sequenceOffset,span.sequenceSpanId]),
+    [[0,10,"span-a"],[0,40,"span-b"],[1,0,"span-c"]]);
+  assert.equal(plan[0].examples.length,2,"Las anotaciones multitarea del mismo span deben compartir una unidad fuente.");
+  assert.deepEqual(plan[0].examples.map(item=>item.task),
+    [...plan[0].examples].map(item=>item.task).sort((a,b)=>
+      NARRATIVE_NEURAL_SEQUENCE_TASKS.indexOf(a)-NARRATIVE_NEURAL_SEQUENCE_TASKS.indexOf(b)));
+  assert.equal(plan[0].text,"Mara encuentra la llave.");
+});
+
+test("rejects ambiguous source ordering and cross-partition continuity",()=>{
+  const make=(source,spanId,offset)=>({
+    ...source,provenance:{...source.provenance,workId:"ambiguous-work"},
+    continuity:{continuityId:"ambiguous-work",sequenceIndex:0,sequenceOffset:offset,sequenceSpanId:spanId}
+  });
+  assert.throws(()=>orderNarrativeNeuralTrainingSpans([
+    make(train[0],"span-a",5),make(train[1],"span-b",5)
+  ]),/compartir sequenceOffset/u);
+  const implicit={...make(train[0],"span-a",5),continuity:{continuityId:"ambiguous-work",sequenceIndex:0,sequenceSpanId:"span-a"}};
+  assert.throws(()=>orderNarrativeNeuralTrainingSpans([make(train[0],"span-a",5),implicit]),
+    /mezclar spans/u);
+  const testWork={...make(train[1],"span-b",10),
+    provenance:{...make(train[1],"span-b",10).provenance,split:"test",purpose:"evaluation"}};
+  assert.throws(()=>orderNarrativeNeuralTrainingSpans([make(train[0],"span-a",0),testWork]),
+    /mezclar particiones/u);
 });

@@ -5,6 +5,8 @@
 > El desarrollo neuronal continúa con código propio, datos originales del proyecto que estén admitidos y fixtures sintéticos claramente identificados, sin presentarlos como corpus humano. Los workflows de adquisición/entrenamiento con corpus externos permanecen deshabilitados. Para cambiar esta restricción se requiere una revisión explícita y documentada de la política vigente; una autorización anterior o una licencia pública por sí sola no la revoca.
 >
 > El resto de controles de derechos, privacidad, cuarentena histórica, separación de particiones y desarrollo propio sigue vigente.
+>
+> **Exclusión específica — Callas:** la licencia sigue pendiente de verificación. Callas queda fuera de cualquier adquisición, importación, almacenamiento, procesamiento, fixture, calibración, evaluación y entrenamiento. No debe desbloquearse por una autorización general del propietario ni por la licencia de un contenedor; requiere evidencia propia de derechos y una revisión explícita de esta política. El desarrollo continúa con fuentes originales admitidas y pruebas sintéticas claramente identificadas.
 
 # Política de uso de corpus externos — COMPRENSIÓN-30
 

@@ -13,7 +13,7 @@ export interface EpistemicTrajectoryCheckpoint {
  readonly leftSourceChain?:readonly string[];readonly rightSourceChain?:readonly string[];
  readonly leftSourceRelation?:"transmitted"|"corroborated"|"contradicted"|"unknown";readonly rightSourceRelation?:"transmitted"|"corroborated"|"contradicted"|"unknown";
  readonly leftEvidence:TextEvidence;readonly rightEvidence:TextEvidence;
- readonly comparable:boolean;readonly sameAnnotationState:boolean;
+ readonly comparable:boolean;readonly sameAnnotationState:boolean;readonly sameDeclaredProvenance:boolean;
 }
 export interface EpistemicTrajectoryFinding {
  readonly findingId:string;readonly knowledgeId:string;readonly timelineId:string;
@@ -28,6 +28,7 @@ export interface NarrativeEpistemicTrajectoryReport {
  readonly limitations:readonly string[];
 }
 function sameState(a:NarrativeKnowledgeEvolutionEntry,b:NarrativeKnowledgeEvolutionEntry):boolean{return a.eventKind===b.eventKind&&a.epistemicOrOriginKind===b.epistemicOrOriginKind;}
+function sameDeclaredProvenance(a:NarrativeKnowledgeEvolutionEntry,b:NarrativeKnowledgeEvolutionEntry):boolean{return a.sourceId===b.sourceId&&a.sourceRelation===b.sourceRelation&&((a.sourceChain===undefined&&b.sourceChain===undefined)||(a.sourceChain!==undefined&&b.sourceChain!==undefined&&a.sourceChain.length===b.sourceChain.length&&a.sourceChain.every((id,index)=>id===b.sourceChain![index])));}
 function cmp(a:NarrativeKnowledgeEvolutionEntry,b:NarrativeKnowledgeEvolutionEntry):number{return a.documentOrder-b.documentOrder||a.chronologyOrder-b.chronologyOrder;}
 /**
  * Convierte secuencias de anotaciones ya consolidadas en trayectorias comparables.
@@ -118,7 +119,7 @@ export function auditNarrativeEpistemicTrajectories(input:{
      ...(previousLeft.sourceId!==undefined?{leftSourceId:previousLeft.sourceId}:{}),...(previousRight.sourceId!==undefined?{rightSourceId:previousRight.sourceId}:{}),
       ...(previousLeft.sourceChain!==undefined?{leftSourceChain:Object.freeze([...previousLeft.sourceChain])}:{}),...(previousRight.sourceChain!==undefined?{rightSourceChain:Object.freeze([...previousRight.sourceChain])}:{}),
      ...(previousLeft.sourceRelation!==undefined?{leftSourceRelation:previousLeft.sourceRelation}:{}),...(previousRight.sourceRelation!==undefined?{rightSourceRelation:previousRight.sourceRelation}:{}),
-     comparable,sameAnnotationState:sameState(previousLeft,previousRight)}));
+     comparable,sameAnnotationState:sameState(previousLeft,previousRight),sameDeclaredProvenance:sameDeclaredProvenance(previousLeft,previousRight)}));
    }
    const valid=checkpoints.filter(c=>c.comparable),firstDifference=valid.find(c=>!c.sameAnnotationState),firstAgreement=valid.find(c=>c.sameAnnotationState);
    const hasAmbiguous=checkpoints.some(c=>!c.comparable);

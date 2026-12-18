@@ -56,3 +56,8 @@ La ejecución #5215 completó el experimento 0.85 sobre DATA-77. En calibration,
 ## Ajuste de calibración de recuperación de memoria — 2026-12-18
 
 La ejecución #5220 mostró una regresión de cobertura: el umbral de abstención elevó el recall de consultas sin respuesta en test a 0.9309, pero redujo el recall de consultas respondibles a 0.2080 (baseline: 0.4892). Se sustituye la maximización libre de la media F2/F1 por una selección exclusivamente en calibration que exige recall de consultas respondibles >= 0.5 y, dentro de los umbrales factibles, maximiza exactitud balanceada. Los empates favorecen recall respondible y luego recall de abstención. El test sigue siendo diagnóstico y nunca participa en la selección. La prueba de regresión exige el suelo de recall en calibración. La evidencia continúa siendo weak-label, no gold humano.
+
+
+### Resultado del suelo de recall — ejecución #5222
+
+El entrenamiento y la suite completa terminaron, pero la validación del informe falló porque el script proyectaba un subconjunto de los campos del módulo de memoria y omitía thresholdPolicy y minimumAnswerableRecall. La corrección del umbral sí se ejecutó: en calibration el recall respondible fue 0.9744 (baseline 1.0000) y el recall sin respuesta 0.1034 (baseline 0.0805). En test el recall respondible fue 0.8985 (baseline 0.9068), el recall sin respuesta 0.1383 (baseline 0.1330) y la exactitud balanceada 0.5184 (baseline 0.5199). La mejora de abstención fue marginal y la exactitud balanceada no mejoró; no se considera una mejora demostrada. Se corrige la proyección del informe antes de repetir la ejecución. La selección sigue siendo solo de calibration; test es diagnóstico y las etiquetas son débiles.

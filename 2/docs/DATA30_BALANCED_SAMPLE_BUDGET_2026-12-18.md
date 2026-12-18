@@ -4,7 +4,7 @@
 **Rama:** `codex/data30-long-doc-balanced-retrieval-20261218`  
 **Ámbito:** `2/`  
 **Experimento:** contexto 16 tokens + presupuesto de muestras ampliado  
-**Estado:** enviado a CI; resultados pendientes.
+**Estado:** run 91 completado y medido; validación del commit más reciente en curso.
 
 ## Evidencia que motiva el cambio
 
@@ -68,3 +68,29 @@ La revisión del artefacto run 72 mostró que el workflow solo encontró cuatro 
 - Las pruebas exigen la presencia de ambos nombres en el directorio privado de artefactos.
 
 La corrección está en `2/scripts/train-data30-neural-motor.mjs` y su prueba en `2/tests/train-data30-neural-motor.test.mjs`. Los cambios temporales de workflow fuera del ámbito fueron revertidos; no forman parte del estado final del trabajo. La confirmación definitiva requiere que una ejecución CI termine y que el ZIP contenga los seis archivos esperados.
+
+
+## Resultado medido del presupuesto ampliado — run 91
+
+La ejecución [run 91](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50361537503) terminó correctamente en el commit `a59213bfe50c53352193ed57e06e5b27575bec9c`. Su artefacto `data30-neural-run-91` contiene los seis archivos esperados: reporte, tokenizador, pesos MLP/Transformer y checkpoints por época MLP/Transformer.
+
+- Configuración efectiva: 8 épocas, contexto 16, presupuesto máximo configurado 12.000, 400 por idioma, 96 por locale y 48 por documento.
+- Consumo real: 8.880 muestras por optimizador (no 12.000); 8.072 del corpus original y 808 de IndicCorpV2 CC0. El recibo concilia 30 idiomas y 97 variantes, sin idiomas ni variantes ausentes.
+- La huella de test coincide exactamente con la de los runs 72 y 74 (`e318cf...b7be54`); se evaluaron los mismos 582 documentos y 4.216 ventanas/targets.
+
+| Modelo | Run 74 test BPC | Run 91 test BPC | Cambio relativo | Run 91 test perplexity |
+|---|---:|---:|---:|---:|
+| MLP | 3,7222 | 3,5722 | -4,03% | 243,13 |
+| Transformer | 3,7539 | 3,6353 | -3,16% | 267,90 |
+
+La validación también mejoró frente al run 74: MLP 3,6954 → 3,5444 BPC; Transformer 3,7387 → 3,6493 BPC. En test por idioma, MLP mejoró en 22/30 idiomas y empeoró en 8; Transformer mejoró en 19/30 y empeoró en 11. Entre los idiomas que aún necesitan atención están polaco, checo, turco y vietnamita; en el Transformer también aparecen retrocesos relativos en español, italiano, rumano y francés.
+
+**Interpretación limitada:** es una mejora observada con el mismo conjunto de test, pero run 91 cambió simultáneamente presupuesto, topes por documento/locale/idioma y contexto frente a run 74. No permite atribuir la mejora a un único parámetro ni demuestra comprensión narrativa. El Transformer tampoco supera al MLP en esta evaluación.
+
+## Corrección de la comparación pareada de contexto
+
+Una ejecución de integración previa registró una comparación pareada inválida: la prueba esperaba que el candidato corto declarara contexto 4, pero el entrenador recibió contexto 16 (`16 !== 4`). La salida de aquella comparación (8.432 vs. 4.448 muestras; 4,1718 vs. 4,2784 BPC) no se acepta como evidencia de que contexto 4 sea peor, porque la configuración candidata no era la declarada. El commit `f07b3d8e2407ddbca62487ed377cad150f7c9173` corrigió la prueba para pasar explícitamente `contextLength: 4` a MLP y Transformer en el candidato; el rerun correspondiente sigue pendiente de resultado.
+
+## Validación posterior
+
+Los workflows del commit `f07b3d8e2407ddbca62487ed377cad150f7c9173` siguen en curso: entrenamiento [run 50363372841](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50363372841), integración narrativa [run 50363372801](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50363372801) e integración entre áreas [run 50363373156](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50363373156). No se declara validado el commit hasta que finalicen.

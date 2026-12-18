@@ -503,7 +503,7 @@ test("rejects distinct narrative spans that claim the same explicit source offse
   const colliding=train.map((row,index)=>({...row,
     provenance:{...row.provenance,workId:"colliding-source-offsets"},
     continuity:{continuityId:"colliding-source-offsets",sequenceIndex:0,
-      sequenceOffset:index===0?0:index===1?0:index}
+      sequenceSpanId:"source-span-"+index,sequenceOffset:index===0?0:index===1?0:index}
   }));
   assert.throws(()=>NarrativeNeuralSequenceEngine.train(colliding,{
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:301216

@@ -134,6 +134,7 @@ test("trains one original recurrent neural model with eight simultaneous task he
   assert.ok(artifact.training.tokenVectorCacheEntries>0);
   assert.ok(artifact.training.tokenVectorCacheEntries<=65536);
   assert.ok(Number.isFinite(artifact.training.finalTrainingLoss));
+  assert.equal(artifact.training.recurrentStatePolicy,"zero-per-example-with-reconstructed-prefix");
   assert.equal(artifact.training.trainingAccuracyByTask.event.examples,2);
   assert.ok(model.predict("event","La reina abrió la puerta y salió.",0).confidence>0);
 });

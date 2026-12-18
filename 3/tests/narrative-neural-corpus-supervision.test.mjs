@@ -214,3 +214,29 @@ test("calibrates available sparse memory positives without consuming the five tr
   assert.equal(countMemory(calibration),3);
   assert.equal(countMemory(training),5);
 });
+
+\ntest("reserves positive training evidence independently in each exact language-variant cell",()=>{
+  const docs=[];
+  for(let locale=0;locale<8;locale++){
+    const language="lang"+locale;
+    const variant="lang"+locale+"-region";
+    for(let index=0;index<10;index++){
+      docs.push({
+        documentId:language+"-"+index,sourceId:language+"-source-"+index,
+        baseLanguage:language,variantTag:variant,partition:"development",
+        text:index<2?"She remembered the promise.":"The road was quiet."
+      });
+    }
+  }
+  const split=rebalanceArea2OriginalWritingSplits(docs);
+  for(let locale=0;locale<8;locale++){
+    const variant="lang"+locale+"-region";
+    const rows=split.filter(row=>row.variantTag===variant);
+    const trainPositive=rows.filter(row=>row.partition==="development"&&hasNarrativeWeakSignal("memory",row.text)).length;
+    const calibrationPositive=rows.filter(row=>row.partition==="validation"&&hasNarrativeWeakSignal("memory",row.text)).length;
+    assert.ok(trainPositive>=1,"training lost memory evidence for "+variant);
+    assert.ok(calibrationPositive<=1,"calibration consumed multiple positives for "+variant);
+  }
+  const totalCalibrationPositive=split.filter(row=>row.partition==="validation"&&hasNarrativeWeakSignal("memory",row.text)).length;
+  assert.equal(totalCalibrationPositive,8);
+});

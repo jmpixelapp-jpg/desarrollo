@@ -4308,3 +4308,6 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 
 
 - Tercera ejecución DATA-77 #50281153449 (HEAD `bd24a0d`) finalizó SUCCESS: build + suite COMPRENSIÓN-30, entrenamiento de ocho cabezas, verificación de procedencia, publicación solo de métricas agregadas y eliminación del checkpoint privado pasaron. El JSON del artefacto se comparó byte a byte con los JSON de #50280183362 y #50280617835: mismo SHA-256 `e1dbb282b7526635b25803ce43dc05989b38d931802e71b43a7a92fff9d4afa4`. Tres ejecuciones reproducibles; no mejora de calidad. Las métricas siguen débiles y no gold; el HEAD posterior con fingerprints de evidencia necesita CI propio.
+
+
+- Recuperación narrativa: el ranking solo recibe `anchorBoost` de anclas `supported`. Los estados `candidate` y `ambiguous` permanecen visibles y trazables, pero no modifican scores. Nuevos contadores `supportedAnchorCount` / `unconfirmedAnchorCount` y tests que comparan resultados con/sin anclas. Es un endurecimiento contra sesgo de hipótesis, no una mejora de recall declarada.

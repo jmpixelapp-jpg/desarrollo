@@ -37,6 +37,66 @@ function annotationPair(a, b) {
   ];
 }
 
+test("verifies complete source coverage only with a contiguous full-text span manifest and accepted required tasks", () => {
+  const engine = trainedEngine();
+  const base = example("gold-manifest-span", "event", "class-a", "test", "gold-manifest-work");
+  const sourceText = base.text;
+  const record = {
+    documentId: "gold-manifest-doc",
+    example: {
+      ...base,
+      continuity: { continuityId: "gold-manifest-doc", sequenceIndex: 0, sequenceOffset: 0, sequenceSpanId: "span-0" }
+    },
+    annotations: annotationPair("class-a", "class-a")
+  };
+  const manifest = {
+    documentId: "gold-manifest-doc", language: "en", variant: "en-US",
+    sourceId: base.provenance.sourceId, workId: base.provenance.workId,
+    release: base.provenance.release, sourceText,
+    spans: [{ spanId: "span-0", start: 0, end: sourceText.length, requiredTasks: ["event"] }]
+  };
+  const verified = evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [record], [manifest]);
+  assert.equal(verified.narrativeCoverage.fullTextCoverageVerified, true);
+  assert.equal(verified.narrativeCoverage.expectedSpans, 1);
+  assert.equal(verified.narrativeCoverage.coveredSpans, 1);
+  assert.equal(verified.narrativeCoverage.spanCoverageByDocument["gold-manifest-doc"].complete, true);
+
+  const incompleteManifest = {
+    ...manifest,
+    spans: [{ ...manifest.spans[0], requiredTasks: ["event", "causal"] }]
+  };
+  const incomplete = evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [record], [incompleteManifest]);
+  assert.equal(incomplete.narrativeCoverage.fullTextCoverageVerified, false);
+  assert.deepEqual(incomplete.narrativeCoverage.spanCoverageByDocument["gold-manifest-doc"].uncoveredSpanIds, ["span-0"]);
+});
+
+test("rejects source-span manifests with gaps, overlaps or truncated source text", () => {
+  const engine = trainedEngine();
+  const base = example("gold-manifest-invalid", "event", "class-a", "test", "gold-manifest-invalid-work");
+  const record = {
+    documentId: "gold-manifest-invalid-doc",
+    example: {
+      ...base,
+      continuity: { continuityId: "gold-manifest-invalid-doc", sequenceIndex: 0, sequenceOffset: 0, sequenceSpanId: "span-0" }
+    },
+    annotations: annotationPair("class-a", "class-a")
+  };
+  const sourceText = base.text;
+  const manifest = {
+    documentId: "gold-manifest-invalid-doc", language: "en", variant: "en-US",
+    sourceId: base.provenance.sourceId, workId: base.provenance.workId,
+    release: base.provenance.release, sourceText,
+    spans: [
+      { spanId: "span-0", start: 0, end: 10, requiredTasks: ["event"] },
+      { spanId: "span-1", start: 11, end: sourceText.length, requiredTasks: ["event"] }
+    ]
+  };
+  assert.throws(
+    () => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [record], [manifest]),
+    /contiguos, válidos y declarar tareas requeridas/u
+  );
+});
+
 test("runs the actual engine against two independent human annotations and reports agreement", () => {
   const engine = trainedEngine();
   const records = [{

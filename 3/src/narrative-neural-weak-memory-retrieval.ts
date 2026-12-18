@@ -240,6 +240,7 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
     generatedBySplit:Object.freeze(generatedBySplit),answerableBySplit:Object.freeze(answerableBySplit),
     unanswerableBySplit:Object.freeze(unanswerableBySplit),
     crossWorkDistractorsBySplit:Object.freeze(crossWorkDistractorsBySplit),ambiguousQueries,
+    ambiguousQueriesIncludedAsUnanswerable,
     goldEvaluation:false as const,productionEligible:false as const,rawTextPublished:false as const
   })});
 }

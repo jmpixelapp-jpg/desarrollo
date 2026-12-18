@@ -212,7 +212,7 @@ let calibrationDiscriminationByTask=discriminationByTask(thresholdFitCalibration
 let evaluationDiscriminationByTask=discriminationByTask(metrics);
 const contextSamplingAblationTestByCandidate=candidateTestMetrics.map(candidate=>({
   name:candidate.config.priorContextSamplingStrategy,
-  selectedByCalibration:candidate.engine===engine,
+  selectedByCalibration:candidate.engine===selected.engine,
   priorContextSamplingStrategy:candidate.config.priorContextSamplingStrategy,
   calibrationScore:candidate.calibrationScore,
   trainingSampling:{

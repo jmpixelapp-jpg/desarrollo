@@ -131,7 +131,7 @@ export async function savePrivateNeuralCheckpoint(directory, bundle, secret, rep
   // encrypted files before publishing a replacement index. Never strand valid backups.
   if (!manifestWasValid) {
     const existing = (await readdir(targetDirectory))
-      .filter(file => /^checkpoint-[A-Za-z0-9-]+\\.enc$/u.test(file) && file !== filename)
+      .filter(file => /^checkpoint-[A-Za-z0-9-]+\.enc$/u.test(file) && file !== filename)
       .sort().reverse();
     for (const file of existing) {
       try {
@@ -191,7 +191,7 @@ export async function loadLatestPrivateNeuralCheckpoint(directory, secret, repos
   // Include orphaned encrypted files after indexed entries. This recovers a valid
   // backup even when an index was replaced, partially written, or lost an entry.
   const diskCandidates = (await readdir(targetDirectory))
-    .filter(file => /^checkpoint-[A-Za-z0-9-]+\\.enc$/u.test(file)).sort().reverse();
+    .filter(file => /^checkpoint-[A-Za-z0-9-]+\.enc$/u.test(file)).sort().reverse();
   candidates = [...new Set([...candidates, ...diskCandidates])];
   const failures = [];
   for (const filename of [...new Set(candidates)].slice(0, MAX_RETAINED_CHECKPOINTS)) {

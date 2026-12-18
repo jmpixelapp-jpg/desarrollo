@@ -34,6 +34,18 @@ function positiveIntegerOption(name,fallback,{min=1,max=100000}={}){
   name+" must be an integer between "+min+" and "+max+".");
  return value;
 }
+/**
+ * Resolve the Transformer global gradient-clipping threshold. The previous
+ * full run clipped every optimizer step (5,820/5,820); this bounded default
+ * is an experiment to reduce excessive clipping, not an assumed improvement.
+ */
+export function resolveData30TransformerGradientClipNorm(raw=process.env.DATA30_TRANSFORMER_GRADIENT_CLIP_NORM) {
+ if(raw===undefined||raw==="")return 12.5;
+ const value=Number(raw);
+ invariant(Number.isFinite(value)&&value>0&&value<=100,
+  "DATA30_TRANSFORMER_GRADIENT_CLIP_NORM must be a finite number greater than 0 and at most 100.");
+ return value;
+}
 function sha256(v){return createHash("sha256").update(v,"utf8").digest("hex");}
 export function validateData30TatoebaDatasetVersion(value){
  invariant(typeof value==="string"&&/^\d{4}-\d{2}-\d{2}$/u.test(value),
@@ -326,6 +338,7 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
  const perDocumentLimit=positiveIntegerOption("DATA30_PER_DOCUMENT_LIMIT",20,{min:1,max:1000});
  const perLocaleSampleLimit=positiveIntegerOption("DATA30_PER_LOCALE_SAMPLE_LIMIT",32,{min:1,max:1000});
  const perLanguageSampleLimit=positiveIntegerOption("DATA30_PER_LANGUAGE_SAMPLE_LIMIT",120,{min:1,max:10000});
+ const transformerGradientClipNorm=resolveData30TransformerGradientClipNorm();
  const embeddingSize=positiveIntegerOption("DATA30_EMBEDDING_SIZE",8,{min:4,max:32});
  const hiddenSize=positiveIntegerOption("DATA30_HIDDEN_SIZE",16,{min:8,max:64});
  const contextLength=positiveIntegerOption("DATA30_CONTEXT_LENGTH",4,{min:2,max:64});
@@ -334,7 +347,8 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
   mlp:{embeddingSize,hiddenSize,contextLength,epochs,learningRate:0.025,maxSamples,
    perDocumentLimit,perLocaleSampleLimit,perLanguageSampleLimit,seed:30121501,
    balanceSourceFamilies:admittedExternalTraining.length>0,...(trainingOptions.mlp??{})},
-  transformer:{embeddingSize,hiddenSize,contextLength,epochs,learningRate:0.015,maxSamples,
+  transformer:{embeddingSize,hiddenSize,contextLength,epochs,learningRate:0.015,
+   gradientClipNorm:transformerGradientClipNorm,maxSamples,
    perDocumentLimit,perLocaleSampleLimit,perLanguageSampleLimit,seed:30121502,
    balanceSourceFamilies:admittedExternalTraining.length>0,...(trainingOptions.transformer??{})},
   evaluation:{maxSamples:6000,perDocumentLimit:8,perLocaleSampleLimit:64,perLanguageSampleLimit:300,...(trainingOptions.evaluation??{})}
@@ -447,6 +461,7 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
    perLanguageSampleLimit:opts.transformer.perLanguageSampleLimit,
    balanceSourceFamilies:opts.transformer.balanceSourceFamilies,embeddingSize:opts.transformer.embeddingSize,
    hiddenSize:opts.transformer.hiddenSize,contextLength:opts.transformer.contextLength,
+   transformerGradientClipNorm:opts.transformer.gradientClipNorm,
    configurationSource:"environment-overrides-with-bounded-validation; explicit trainingOptions take precedence"},
   tokenizer:{format:tokenizer.format,version:tokenizer.version,vocabularySize:tokenizer.vocabulary.length,mergeOperations:tokenizer.merges.length,
    training:tokenizer.training,artifact:{file:"data30-tokenizer.json",sha256:tokenizerHash,bytes:Buffer.byteLength(tokenizerText+"\n","utf8")}},

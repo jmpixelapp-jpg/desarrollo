@@ -371,19 +371,10 @@ export function trainNarrativeNeuralJointMemory(
   // Thresholds are calibrated only on query-level calibration rows; test is untouched.
   const finalNoAnswerThreshold=selectCalibrationThreshold(calibrationQueryRows);
   const baselineNoAnswerThreshold=selectCalibrationThreshold(baselineCalibrationQueryRows);
-  const candidateRows=test.flatMap(record=>record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>{
-    const state=encoder.advanceMemory(pairText(fragment.text,record.query.text),record.language,record.variant);
-    const logit=trained.retrievalHead.weights.reduce((sum,weight,index)=>sum+weight*state.hiddenState[index]!,trained.retrievalHead.bias);
-    return {probability:1/(1+Math.exp(-Math.max(-40,Math.min(40,logit)))),answer:fragment.answer};
-  }));
-  const baselineRows=test.flatMap(record=>record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>({
-    probability:scoreWithBaseEncoder(record,fragment),answer:fragment.answer
-  })));
-  const candidateLoss=nll(candidateRows),baselineLoss=nll(baselineRows);
   const evaluateQueries=(source:NarrativeNeuralSequenceEngine,final:boolean,threshold:number,
     queryRecords:readonly NarrativeNeuralJointMemoryRecord[]=test)=>{
     let correct=0,answerableTotal=0,answerableFound=0,noAnswerTotal=0,noAnswerCorrect=0;
-    let answerableTop1Correct=0,reciprocalRankSum=0;
+    let answerableTop1Correct=0,reciprocalRankSum=0,fragmentLoss=0,fragmentCount=0;
     for(const record of queryRecords){
       const ranked:Array<{id:string;probability:number;answer:boolean}>=record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>{
         const text=pairText(fragment.text,record.query.text);
@@ -393,6 +384,9 @@ export function trainNarrativeNeuralJointMemory(
           const logit=trained.retrievalHead.weights.reduce((sum,weight,index)=>sum+weight*state.hiddenState[index]!,trained.retrievalHead.bias);
           probability=1/(1+Math.exp(-Math.max(-40,Math.min(40,logit))));
         }else probability=positiveProbability(source,text,record.language,record.variant);
+        const bounded=Math.max(1e-12,Math.min(1-1e-12,probability));
+        fragmentLoss-=fragment.answer?Math.log(bounded):Math.log(1-bounded);
+        fragmentCount++;
         return {id:fragment.fragmentId,probability,answer:fragment.answer};
       }).sort((a:{id:string;probability:number;answer:boolean},b:{id:string;probability:number;answer:boolean})=>
         b.probability-a.probability||(a.id<b.id?-1:a.id>b.id?1:0));
@@ -411,7 +405,8 @@ export function trainNarrativeNeuralJointMemory(
     }
     const answerableRecall=answerableTotal?answerableFound/answerableTotal:0;
     const noAnswerRecall=noAnswerTotal?noAnswerCorrect/noAnswerTotal:0;
-    return Object.freeze({queryAccuracy:queryRecords.length?correct/queryRecords.length:0,
+    return Object.freeze({negativeLogLikelihood:fragmentCount?fragmentLoss/fragmentCount:0,
+      queryAccuracy:queryRecords.length?correct/queryRecords.length:0,
       balancedAccuracy:(answerableRecall+noAnswerRecall)/2,
       answerableRecall,
       answerableTop1Accuracy:answerableTotal?answerableTop1Correct/answerableTotal:0,
@@ -450,10 +445,9 @@ export function trainNarrativeNeuralJointMemory(
   const retrieval=new NarrativeNeuralJointMemoryRetriever(retrievalArtifact);
   const loadedSelectedRuntime=loadNarrativeNeuralJointMemory(selectedEncoder.exportArtifact(),retrievalArtifact);
   const runtimeArtifactCompatibility=loadedSelectedRuntime.encoder.encoderModelVersion===retrievalArtifact.encoderModelVersion;
-  const candidateQueryMetrics=evaluateQueries(encoder,true,finalNoAnswerThreshold);
-  const baselineQueryMetrics=evaluateQueries(baseEncoder,false,baselineNoAnswerThreshold);
-  const selectedQueryMetrics=candidateAcceptedByCalibration?candidateQueryMetrics:baselineQueryMetrics;
-  const selectedTestLoss=candidateAcceptedByCalibration?candidateLoss:baselineLoss;
+  // The held-out test is evaluated exactly once, after calibration has selected
+  // the encoder, scorer and threshold. Never score the rejected alternative on test.
+  const selectedQueryMetrics=evaluateQueries(selectedEncoder,candidateAcceptedByCalibration,selectedThreshold,test);
   const selectedCalibrationMetrics=candidateAcceptedByCalibration?candidateCalibrationMetrics:baselineCalibrationMetrics;
   const report=Object.freeze({
     status:"joint-retrieval-to-encoder-bptt-completed",goldEvaluation:false,productionEligible:false,
@@ -489,17 +483,14 @@ export function trainNarrativeNeuralJointMemory(
     baselineCalibration:Object.freeze({queries:calibration.length,...baselineCalibrationMetrics,labelQuality,goldEvaluation:false}),
     candidateCalibration:Object.freeze({queries:calibration.length,...candidateCalibrationMetrics,labelQuality,goldEvaluation:false}),
     calibration:Object.freeze({queries:calibration.length,...selectedCalibrationMetrics,labelQuality,goldEvaluation:false}),
-    baselineTest:Object.freeze({queries:test.length,negativeLogLikelihood:baselineLoss,...baselineQueryMetrics,labelQuality,goldEvaluation:false}),
-    candidateTest:Object.freeze({queries:test.length,negativeLogLikelihood:candidateLoss,...candidateQueryMetrics,labelQuality,goldEvaluation:false}),
-    test:Object.freeze({queries:test.length,negativeLogLikelihood:selectedTestLoss,...selectedQueryMetrics,labelQuality,goldEvaluation:false}),
-    pairedTestDelta:Object.freeze({
-      negativeLogLikelihood:selectedTestLoss-baselineLoss,
-      queryAccuracy:selectedQueryMetrics.queryAccuracy-baselineQueryMetrics.queryAccuracy,
-      balancedAccuracy:selectedQueryMetrics.balancedAccuracy-baselineQueryMetrics.balancedAccuracy,
-      answerableRecall:selectedQueryMetrics.answerableRecall-baselineQueryMetrics.answerableRecall,
-      answerableTop1Accuracy:selectedQueryMetrics.answerableTop1Accuracy-baselineQueryMetrics.answerableTop1Accuracy,
-      meanReciprocalRank:selectedQueryMetrics.meanReciprocalRank-baselineQueryMetrics.meanReciprocalRank,
-      noAnswerRecall:selectedQueryMetrics.noAnswerRecall-baselineQueryMetrics.noAnswerRecall
+    test:Object.freeze({queries:test.length,...selectedQueryMetrics,labelQuality,goldEvaluation:false}),
+    testEvaluationProtocol:Object.freeze({
+      status:"selected-memory-model-only-single-pass",
+      split:"test",
+      selectedModelSource:candidateAcceptedByCalibration?"joint-retrieval-bptt":"baseline-sequence-memory-classifier",
+      candidateSelectionSplit:"calibration",
+      baselineAndCandidateTestMetricsComputed:false,
+      testUsedForSelection:false
     })
   });
   return Object.freeze({encoder:selectedEncoder,retrieval,report});

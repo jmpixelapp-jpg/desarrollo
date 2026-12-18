@@ -497,3 +497,10 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 
 - [Verificación de main, CI y recibo de entrenamiento neuronal propio](reports/DATA30_VERIFICACION_MAIN_2026-12-16.md): HEAD `1401e8e`, dos workflows CI `success`, suite de Área 2 con 3.078 pruebas aprobadas y entrenamiento del motor propio con 1.940 escritos, 1.920 muestras por optimizador y evaluación técnica 30/30 idiomas + 97/97 variantes.
 - Límite explícito: el entrenamiento con corpus propio está verificado; el entrenamiento BPE con snapshots públicos frescos, la mejora pareada y la comprensión/fluidez general siguen pendientes de evidencia.
+
+
+## CALLAS — bloqueo de licencia vigente (2026-12-18)
+
+- CALLAS permanece bloqueado: la licencia sigue pendiente y no hay evidencia compatible registrada para adquisición o entrenamiento.
+- No contabilizarlo como fuente aprobada/adquirida ni como corpus incorporado o entrenado. No inventar URL, release o condiciones de licencia.
+- La ficha source-specific está en [registro externo](data/external-training-sources/registry.json). Continuar adquisición y desarrollo con fuentes alternativas verificables.

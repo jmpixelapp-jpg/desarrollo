@@ -161,3 +161,10 @@ El verificador conserva el indicador estricto `exactMatch` para la respuesta com
 Una respuesta de dos frases con solo una frase presente puede obtener cobertura 0,5, pero continúa con `exactMatch: false` y `status: no-exact-match`. Así se evita que el respaldo parcial se convierta en respaldo total. La segmentación es heurística de puntuación y no una segmentación lingüística completa.
 
 **Límite:** ni una coincidencia completa ni una cobertura alta demuestran implicación, relevancia para la pregunta o causalidad. Los valores son métricas de trazabilidad léxica; no sustituyen evaluación semántica independiente.
+
+
+## Distribución y frecuencia de evidencia literal
+
+Cada segmento conserva un localizador por documento coincidente e informa `occurrenceCount`, que cuenta todas las apariciones literales (incluidas las solapadas) dentro del texto NFC de ese documento. La respuesta también expone `evidenceDocumentCount`, `contextDocumentCount` y `evidenceDocumentCoverage`: proporción de documentos de contexto donde aparece al menos un segmento de la respuesta. Esto permite observar si el soporte léxico está concentrado en un capítulo o distribuido entre varios, sin multiplicar innecesariamente los fragmentos devueltos.
+
+**Límite:** la distribución documental y la frecuencia son propiedades de coincidencia textual. No miden si los documentos son pertinentes, si la frase responde a la pregunta ni si la relación entre capítulos es causal o semánticamente válida. La búsqueda cuenta coincidencias literales NFC; no reconoce paráfrasis.

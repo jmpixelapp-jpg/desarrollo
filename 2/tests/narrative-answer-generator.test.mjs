@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   allocateNarrativeContextDocumentBudgets,
+  sampleNarrativeContextWindows,
   extractNarrativeTextGeneratorFeatures,
   generateNarrativeAnswer,
   verifyNarrativeAnswerEvidence,
@@ -482,4 +483,32 @@ test("keeps model scope and limitations explicit", () => {
   assert.ok(result.report.limitations.some(item => item.includes("not a foundation language model")));
   assert.ok(result.report.limitations.some(item => item.includes("does not emit verified evidence citations")));
   assert.ok(result.report.limitations.some(item => item.includes("Insufficient-information examples are excluded")));
+});
+
+
+test("distributes small per-document context budgets across opening, middle and ending", () => {
+  const text = Array.from({ length: 2000 }, (_, index) => String.fromCharCode(0x4e00 + (index % 2000))).join("");
+  for (const budget of [4, 64, 255, 256, 511]) {
+    const windows = sampleNarrativeContextWindows(text, budget);
+    const used = windows.reduce((sum, window) => sum + Array.from(window.text).length, 0);
+    assert.ok(used <= budget, "no debe exceder el presupuesto " + budget);
+    assert.ok(windows.length <= 4);
+    assert.ok(windows[0].startCodepoint <= Math.floor(text.length * 0.01),
+      "debe conservar contexto cercano al inicio para presupuesto " + budget);
+    assert.ok(windows.at(-1).endCodepoint >= Math.floor(text.length * 0.99),
+      "debe conservar contexto cercano al final para presupuesto " + budget);
+    for (let index = 1; index < windows.length; index += 1) {
+      assert.ok(windows[index - 1].endCodepoint <= windows[index].startCodepoint,
+        "las ventanas no deben solaparse");
+    }
+  }
+});
+
+test("uses all available context capacity when sampling a long document", () => {
+  const text = "x".repeat(5000);
+  for (const budget of [4, 64, 255, 256, 511]) {
+    const windows = sampleNarrativeContextWindows(text, budget);
+    const used = windows.reduce((sum, window) => sum + Array.from(window.text).length, 0);
+    assert.equal(used, budget);
+  }
 });

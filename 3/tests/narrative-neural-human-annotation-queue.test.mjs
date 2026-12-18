@@ -62,3 +62,50 @@ test("does not oversample or fabricate missing language-variant pairs", () => {
   assert.equal(queue.records.length, 8);
   assert.deepEqual(queue.sampling.documentsByLanguageVariant, {"en/en":1});
 });
+
+
+import {
+  evaluateNarrativeNeuralAgainstIndependentHumanGold,
+  NarrativeNeuralSequenceEngine
+} from "../dist/index.js";
+
+test("the blinded queue is directly consumable by the independent gold evaluator with complete source manifests", () => {
+  const source = doc("gold-integration");
+  const queue = createNarrativeHumanGoldAnnotationQueue([source]);
+  const training = NARRATIVE_GOLD_TASKS.flatMap((task, index) => [
+    {
+      id: "train-" + task + "-positive", task, text: "Mara remembered the promise.",
+      label: "signal-present", language: "en", variant: "en",
+      provenance: {origin:"project-original",sourceId:"fixture",workId:"train-"+task+"-positive",
+        release:"fixture",licenseId:"fixture",rightsVerified:true,purpose:"training",split:"train"}
+    },
+    {
+      id: "train-" + task + "-negative", task, text: "The road was empty.",
+      label: "signal-absent", language: "en", variant: "en",
+      provenance: {origin:"project-original",sourceId:"fixture",workId:"train-"+task+"-negative",
+        release:"fixture",licenseId:"fixture",rightsVerified:true,purpose:"training",split:"train"}
+    }
+  ]);
+  const engine = NarrativeNeuralSequenceEngine.train(training, {
+    tokenSize:16, hiddenSize:8, maxTokens:8, epochs:1, seed:907
+  });
+  const quote = source.text.slice(0, 5);
+  const records = queue.records.map(record => ({
+    ...record,
+    annotations: [
+      {annotatorId:"human-a",annotatorType:"human",independent:true,label:"signal-present",
+        evidence:{start:0,end:quote.length,quote}},
+      {annotatorId:"human-b",annotatorType:"human",independent:true,label:"signal-present",
+        evidence:{start:0,end:quote.length,quote}}
+    ]
+  }));
+  const report = evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, records, queue.manifests);
+  assert.equal(report.goldEvaluation, true);
+  assert.equal(report.productionEligible, false);
+  assert.equal(report.submittedRecords, 8);
+  assert.equal(report.acceptedRecords, 8);
+  assert.equal(report.narrativeCoverage.fullTextCoverageVerified, true);
+  assert.equal(report.narrativeCoverage.expectedSpans, 1);
+  assert.equal(report.narrativeCoverage.coveredSpans, 1);
+  assert.equal(report.narrativeCoverage.completeDocuments, 1);
+});

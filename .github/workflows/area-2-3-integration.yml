@@ -155,11 +155,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      DATA30_TRAINING_EPOCHS: "4"
-      DATA30_MAX_TRAINING_SAMPLES: "4000"
+      DATA30_TRAINING_EPOCHS: "8"
+      DATA30_MAX_TRAINING_SAMPLES: "6000"
       DATA30_PER_DOCUMENT_LIMIT: "32"
       DATA30_PER_LOCALE_SAMPLE_LIMIT: "64"
-      DATA30_PER_LANGUAGE_SAMPLE_LIMIT: "160"
+      DATA30_PER_LANGUAGE_SAMPLE_LIMIT: "240"
       DATA30_EMBEDDING_SIZE: "16"
       DATA30_HIDDEN_SIZE: "32"
       DATA30_CONTEXT_LENGTH: "8"
@@ -248,7 +248,7 @@ jobs:
           appendFileSync(process.env.GITHUB_STEP_SUMMARY, "# DATA-30 training result\n\n" + JSON.stringify(summary, null, 2) + "\n");
           console.log(JSON.stringify(summary, null, 2));
           if (summary.targetCoverage.baseLanguages !== 30 || summary.targetCoverage.exactVariants !== 97 ||
-              summary.heldOut.evaluatedLanguages !== 30 || summary.heldOut.evaluatedVariants !== 97 ||
+              summary.evaluatedLanguages !== 30 || summary.evaluatedVariants !== 97 ||
               summary.generationSmokeLanguages !== 30) {
             throw new Error("The completed run does not cover all required DATA-30 targets.");
           }

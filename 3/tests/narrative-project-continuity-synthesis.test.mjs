@@ -144,9 +144,11 @@ test("valida que los ciclos interdocumentales cierren con las aristas before/aft
 test("rechaza ciclos interdocumentales que no corresponden a las aristas auditadas",()=>{
  const crossDocumentTemporalAudit={version:"0.1.0",projectId:"p",relations:[
   {relationId:"cross-time-1",fromEventId:"e1",toEventId:"e2",fromDocumentId:"d1",toDocumentId:"d2",relation:"before",status:"candidate",normalizedBeforeEdge:true,
+   evidence:{projectId:"p",documentId:"d1",revision:1,start:0,end:5,excerpt:"event"}},
+  {relationId:"cross-time-2",fromEventId:"e1",toEventId:"e2",fromDocumentId:"d1",toDocumentId:"d2",relation:"before",status:"candidate",normalizedBeforeEdge:true,
    evidence:{projectId:"p",documentId:"d1",revision:1,start:0,end:5,excerpt:"event"}}
- ],cycles:[{eventIds:["e1","e2","e1"],relationIds:["cross-time-1","cross-time-1"]}],
- counts:{annotations:1,crossDocumentRelations:1,ambiguous:0,precedenceCycles:1},limitations:[]};
+ ],cycles:[{eventIds:["e1","e2","e1"],relationIds:["cross-time-1","cross-time-2"]}],
+ counts:{annotations:2,crossDocumentRelations:2,ambiguous:0,precedenceCycles:1},limitations:[]};
  assert.throws(()=>buildNarrativeProjectContinuitySynthesis({
   chronology:{...chronology,eventIndex:[...chronology.eventIndex,{eventId:"e2",documentId:"d2"}]},
   knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,crossDocumentTemporalAudit

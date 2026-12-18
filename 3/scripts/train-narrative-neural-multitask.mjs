@@ -554,6 +554,7 @@ const report={
   trainingExamplesByTaskAndLabel:observedTrainingLabelCounts,
   augmentedTrainingExamplesByTaskAndLabel:augmentedTrainingLabelCounts,
   weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,
+  weakEvidenceWindowDiagnostics:weakEvidenceAugmentation.diagnostics,
   weakEvidenceWindowsByTaskAndLabel:weakWindowLabelCounts,
   externalExamplesByTaskAndLabel:externalExamples.reduce((counts,x)=>{
     const key=x.task+":"+x.label;

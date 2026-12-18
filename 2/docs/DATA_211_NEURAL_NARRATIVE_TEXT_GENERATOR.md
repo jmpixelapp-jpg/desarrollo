@@ -103,3 +103,12 @@ La regresión usa un train sintético deliberadamente desbalanceado: añade espa
 El bloque `trainingBalance.coverage` informa por separado el universo objetivo y lo realmente presente en ejemplos elegibles de `train`: 30 idiomas base, tags regionales del catálogo esperado (hasta 97), proporciones de cobertura, listas explícitas de faltantes y recuentos por idioma/tag. No usa ejemplos de `calibration` ni de `test`. En la CLI, el catálogo esperado procede del catálogo de objetivos de Área 2; las pruebas pueden inyectar un catálogo reducido para comprobar huecos controlados. Una regresión incorpora un tag adicional solo en `test` y confirma que no se contabiliza como observado en `train`.
 
 Esta telemetría evita que el balance nominal dé una falsa impresión de cobertura: igualar pesos entre tres idiomas observados no significa entrenar los otros 27, y la cuota entre variantes solo existe para tags con ejemplos. Los tags ausentes permanecen enumerados con cero ejemplos y no se generan datos artificiales para cubrirlos.
+
+
+## Telemetría homogénea por partición y resumen de CLI
+
+La cobertura de `dataset.coverageBySplit` ahora expone denominadores y proporciones explícitas para los 30 idiomas y el catálogo de variantes esperado en cada una de las tres particiones (`train`, `calibration`, `test`). Los recuentos de idioma, variante y tarea se construyen en una sola pasada por las filas de cada partición; los tags objetivo ausentes conservan recuento cero y aparecen en `missingVariants`. La salida breve de CLI también muestra la cobertura train y sus faltantes, mientras que `report.json` conserva el detalle completo.
+
+Las regresiones comprueban que una variante incluida exclusivamente en `test` aparece en la cobertura de test, permanece con cero ejemplos en train y no reduce artificialmente la lista de faltantes del entrenamiento. La cobertura de calibración y test es descriptiva: no interviene en pesos, vocabulario ni gradientes.
+
+**Alcance:** esta mejora hace explícita y menos costosa la telemetría; no añade textos, no cambia los datos entrenados y no demuestra calidad lingüística ni comprensión narrativa.

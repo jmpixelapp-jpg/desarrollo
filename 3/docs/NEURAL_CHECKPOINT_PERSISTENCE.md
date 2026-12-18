@@ -175,7 +175,7 @@ El workflow DATA-77 configura `statefulBpttWindowSpans: 4` en ambos candidatos. 
 
 ### Identidad criptográfica del modelo y procedencia — 2026-12-18
 
-Cada checkpoint nuevo registra una huella SHA-256 canónica del artefacto neuronal completo (`metadata.modelSha256`) además de la huella SHA-256 del conjunto exacto de entrenamiento, que conserva el orden de los ejemplos (`dataProvenance.trainingFingerprint`). Al restaurar, se recalculan ambas huellas y se rechaza el checkpoint si los pesos, los ejemplos, las obras, las variantes, el dataset o el release no coinciden. El hash corto histórico usado como identidad runtime no sustituye estas huellas criptográficas.
+Cada checkpoint nuevo registra una huella SHA-256 canónica del artefacto neuronal completo (`metadata.modelSha256`) además de la huella SHA-256 del conjunto exacto de entrenamiento, que conserva el orden de los ejemplos (`dataProvenance.trainingFingerprint`). El almacén verifica la huella de los pesos antes de cifrar/escribir y vuelve a calcularla al evaluar compatibilidad en una ejecución posterior; también se recalcula la huella de entrenamiento y se rechaza el checkpoint si los pesos, los ejemplos, las obras, las variantes, el dataset o el release no coinciden. El hash corto histórico usado como identidad runtime no sustituye estas huellas criptográficas.
 
 ### Estado operacional verificado — 2026-12-18
 

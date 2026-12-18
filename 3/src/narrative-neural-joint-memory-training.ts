@@ -10,7 +10,7 @@ export interface NarrativeNeuralJointMemoryRecord {
   readonly rightsVerified?:boolean; readonly rightsEvidenceUrl?:string; readonly licenseId?:string;
   readonly annotation:{readonly status:"weak-label"|"synthetic-fixture"|"human-adjudicated";readonly ruleId?:string;readonly reviewerReferences?:readonly string[]};
   readonly fragments:readonly {readonly fragmentId:string;readonly text:string;readonly sequenceIndex:number;
-    readonly candidate:boolean;readonly evidenceId:string;readonly answer:boolean;readonly sourceWorkId?:string;readonly sourceSplit?:"train"|"calibration"|"test";readonly sourceOrigin:"synthetic-test"|"project-original"|"external-corpus";readonly sourceId:string}[];
+    readonly candidate:boolean;readonly evidenceId:string;readonly answer:boolean;readonly sourceWorkId:string;readonly sourceSplit:"train"|"calibration"|"test";readonly sourceOrigin:"synthetic-test"|"project-original"|"external-corpus";readonly sourceId:string}[];
   readonly query:{readonly text:string;readonly sequenceIndex:number};
 }
 type NarrativeNeuralMemoryFragment=NarrativeNeuralJointMemoryRecord["fragments"][number];
@@ -184,16 +184,16 @@ export function trainNarrativeNeuralJointMemory(
       typeof fragment.text==="string"&&fragment.text.trim().length>0&&typeof fragment.sequenceIndex==="number"&&
       Number.isSafeInteger(fragment.sequenceIndex)&&fragment.sequenceIndex>=0&&
       typeof fragment.answer==="boolean"&&fragment.candidate===true&&typeof fragment.evidenceId==="string"&&fragment.evidenceId.length>0&&
-      (fragment.sourceWorkId===undefined||(typeof fragment.sourceWorkId==="string"&&fragment.sourceWorkId.length>0))&&
-      (fragment.sourceSplit===undefined||fragment.sourceSplit===record.split)&&
+      typeof fragment.sourceWorkId==="string"&&fragment.sourceWorkId.trim().length>0&&
+      ["train","calibration","test"].includes(fragment.sourceSplit)&&fragment.sourceSplit===record.split&&
       ["synthetic-test","project-original","external-corpus"].includes(fragment.sourceOrigin)&&
       typeof fragment.sourceId==="string"&&fragment.sourceId.trim().length>0)&&
       new Set(record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>fragment.fragmentId)).size===record.fragments.length,
       "Los fragmentos de memoria deben ser únicos, tener secuencia válida y pertenecer a su partición.");
     invariant(record.fragments.filter((fragment:NarrativeNeuralMemoryFragment)=>fragment.answer).length<=1,"Una consulta no puede tener más de una respuesta positiva.");
     for(const fragment of record.fragments){
-      const sourceWorkId=fragment.sourceWorkId??record.workId;
-      const sourceSplit=fragment.sourceSplit??record.split;
+      const sourceWorkId=fragment.sourceWorkId;
+      const sourceSplit=fragment.sourceSplit;
       invariant(sourceWorkId!==record.workId||fragment.sequenceIndex<record.query.sequenceIndex,
         "Los fragmentos de la misma obra deben ser anteriores a la consulta.");
       if(sourceWorkId!==record.workId){

@@ -374,7 +374,7 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
   }
   const observationIds=new Set<string>(),knowledgeObservationIds=new Set<string>();
   const knowledgeObservationsByEntryId=new Map<string,{readonly eventId:string;readonly itemId:string;readonly timelineId:string;readonly eventKind:string;readonly epistemicOrOriginKind:string}>();
-  const observationsByEntryId=new Map<string,{readonly eventId:string;readonly sourceStatus:"supported"|"ambiguous"}>();
+  const observationsByEntryId=new Map<string,{readonly eventId:string;readonly sourceStatus:"supported"|"ambiguous";readonly domain:"knowledge"|"memory"}>();
   for(const observation of eventEpistemicBridge.observations){
    if(!observation||typeof observation.entryId!=="string"||!observation.entryId.trim()||observation.entryId!==observation.entryId.trim()||
     observationIds.has(observation.entryId)||!["knowledge","memory"].includes(observation.domain)||

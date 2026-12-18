@@ -129,3 +129,12 @@ La salida compacta de CLI presenta además los diez primeros locales de cada ran
 ## Precisión de límites y fixture regional
 
 El resumen de `trainingBalance` explicita que el balance observado no implica cobertura de 30 idiomas ni de 97 variantes: solo se ponderan idiomas y tags con ejemplos elegibles en `train`. La regresión regional contiene tres ejemplos base `es-ES` y seis adicionales `es-MX`, por lo que el total español esperado en `train` es nueve; la cuota nominal por variante sigue siendo igual, aunque los recuentos sean 3 frente a 6. La prueba se ajusta a ese fixture real sin modificar el algoritmo ni incorporar ejemplos a `calibration` o `test`.
+
+
+## Presupuesto de contexto equilibrado entre capítulos
+
+Cuando el texto total supera el límite de contexto, la extracción de rasgos ya no reparte el presupuesto estrictamente en proporción a la longitud de cada documento. Primero reserva una cuota inicial igual para cada capítulo/documento; después distribuye la capacidad no utilizada proporcionalmente entre los documentos que todavía tienen texto disponible. Así, un capítulo corto que contiene una pista narrativa no queda reducido a una fracción mínima solo porque otro capítulo sea mucho más largo.
+
+El informe de extracción identifica la política `equal-document-floor-then-proportional-unused-capacity`, el presupuesto asignado y cuántos documentos fueron truncados. La prueba de regresión usa un capítulo de 1.000 puntos de código y otro de 100 con un máximo de 500: asigna 400 y 100, respectivamente; con tres documentos (1.000, 100, 100) y máximo 600, asigna 400, 100 y 100.
+
+**Límite:** esto mejora la cobertura estructural de capítulos bajo una ventana acotada; no identifica por sí solo los capítulos con evidencia correcta ni demuestra mejor comprensión. La validación de calidad requiere respuestas revisadas y comparación en test independiente.

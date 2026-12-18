@@ -4383,3 +4383,5 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Regresión adicional del replay: un evento `found` posterior a `destroyed` se marca como conflicto y no restaura el objeto a presente; el estado destruido permanece. Test añadido.
 
 - Corrección guiada por CI: la primera ejecución de integración detectó `TS7006` en los callbacks que clonan referencias de evento dentro de `validateAnchors`. Se tiparon explícitamente como `NarrativeEvidenceEventReference` ambos callbacks anidados; nueva ejecución de typecheck/build pendiente.
+
+- Memoria de objetos: se añade `uncertainFields` para distinguir el último valor confirmado de un atributo cuyo estado pudo cambiar por un evento ambiguo o conflictivo. Transferencias/movimientos contradictorios invalidan certeza de poseedor/ubicación; empates marcan los atributos afectados. Eventos posteriores explícitos pueden resolver campos inciertos. Tests cubren ambigüedad seguida de confirmación y contradicción de poseedor. CI/typecheck aún debe validar esta tanda.

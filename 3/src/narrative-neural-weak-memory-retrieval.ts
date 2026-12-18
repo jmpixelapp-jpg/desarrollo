@@ -36,7 +36,7 @@ export interface NarrativeNeuralWeakMemoryRetrievalReport {
   readonly answerableBySplit: Readonly<Record<"train"|"calibration"|"test",number>>;
   readonly unanswerableBySplit: Readonly<Record<"train"|"calibration"|"test",number>>;
   readonly crossWorkDistractorsBySplit: Readonly<Record<"train"|"calibration"|"test",number>>;
-  readonly ambiguousQueries: number;
+  readonly ambiguousQueries: number;\n  readonly ambiguousQueriesIncludedAsUnanswerable: number;
   readonly goldEvaluation: false;
   readonly productionEligible: false;
   readonly rawTextPublished: false;
@@ -46,7 +46,7 @@ export interface NarrativeNeuralWeakMemoryRetrievalOptions {
   readonly maxQueriesPerSplit?: Partial<Record<"train"|"calibration"|"test",number>>;
 }
 type NarrativeNeuralExample={readonly id:string;readonly text:string;readonly language:string;readonly variant:string;readonly task:string;readonly label:string;readonly provenance:{readonly origin:string;readonly sourceId:string;readonly workId:string;readonly split:string;readonly rightsVerified?:boolean;readonly rightsEvidenceUrl?:string;readonly licenseId?:string;readonly sequenceOrderKnown?:boolean};readonly continuity?:{readonly continuityId:string;readonly sequenceIndex:number;readonly sequenceOffset?:number}};
-const RULE="ordered-paragraph-idf-anchor-with-expanded-hard-negative-pool-v9";
+const RULE="ordered-paragraph-idf-anchor-with-ambiguity-aware-hard-negative-pool-v10";
 const MAX_FRAGMENTS_PER_QUERY=4;
 const STOP=new Set(["a","al","de","del","el","la","las","los","un","una","unos","unas","y","o","en","por","para","con","sin","que","se","su","sus","the","a","an","and","or","of","to","in","on","at","is","was","were","be","as","it","he","she","they","his","her","their","this","that","by"]);
 function tokens(text:string,locale:string):string[]{
@@ -128,7 +128,7 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
     spanPools.set(poolKey,pool);
   }
   const candidates:Array<NarrativeNeuralWeakMemoryRecord>=[];
-  let ambiguousQueries=0;
+  let ambiguousQueries=0,ambiguousQueriesIncludedAsUnanswerable=0;
   for(const preparedGroup of prepared){
     const {group,ordered}=preparedGroup;
     const first=group.first,p=first.provenance;
@@ -155,7 +155,7 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
         // A single shared word (often a character name or generic noun) is
         // not sufficient evidence that a prior paragraph answers a query.
         // Ambiguous one-anchor pairs are omitted rather than mislabeled.
-        if(overlapCount===1){ambiguousQueries+=1;continue;}
+        if(overlapCount===1){ambiguousQueries+=1;ambiguousQueriesIncludedAsUnanswerable+=1;}
         answerable=overlapCount>=2;
         const distractor=pool.find(candidate=>{
           if(candidate.workId===p.workId)return false;

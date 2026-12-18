@@ -4305,3 +4305,6 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 
 
 - Se añadieron huellas SHA-256 sobre UTF-8/NFC para respuesta (`answerSha256`), fragmento (`excerptSha256`) y documento completo (`documentSha256`). El hash documental se calcula una vez por documento por llamada. Tests comprueban formato, estabilidad con revisión distinta y cambio ante modificación de contenido. Los hashes detectan identidad/cambio de snapshot, pero no autentican origen ni demuestran respaldo semántico.
+
+
+- Tercera ejecución DATA-77 #50281153449 (HEAD `bd24a0d`) finalizó SUCCESS: build + suite COMPRENSIÓN-30, entrenamiento de ocho cabezas, verificación de procedencia, publicación solo de métricas agregadas y eliminación del checkpoint privado pasaron. El JSON del artefacto se comparó byte a byte con los JSON de #50280183362 y #50280617835: mismo SHA-256 `e1dbb282b7526635b25803ce43dc05989b38d931802e71b43a7a92fff9d4afa4`. Tres ejecuciones reproducibles; no mejora de calidad. Las métricas siguen débiles y no gold; el HEAD posterior con fingerprints de evidencia necesita CI propio.

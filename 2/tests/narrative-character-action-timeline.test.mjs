@@ -179,3 +179,28 @@ test("valida filtros de consulta y limita resultados", () => {
     characterReferenceId: " ana "
   }), /identificador no vacío/u);
 });
+
+test("rechaza resultados de memoria con contrato o referencias internas alteradas", () => {
+  const graph = graphInput([chapterA]);
+  const edgeId = projection(chapterA).edges[0].id;
+  const memory = buildNarrativeCharacterActionTimelines({
+    graph,
+    assignments: [{ edgeId, timelineId: "novel-main", chronologyOrder: 1 }]
+  });
+  assert.throws(() => queryNarrativeCharacterActions({
+    ...memory, contractVersion: "9.9.9"
+  }, { characterReferenceId: "ana" }), /resultado válido/u);
+  const corrupted = {
+    ...memory,
+    timelines: [{
+      ...memory.timelines[0],
+      entries: [{
+        ...memory.timelines[0].entries[0],
+        characterReferenceId: "another-person"
+      }]
+    }]
+  };
+  assert.throws(() => queryNarrativeCharacterActions(corrupted, {
+    characterReferenceId: "ana"
+  }), /entrada de acción inconsistente/u);
+});

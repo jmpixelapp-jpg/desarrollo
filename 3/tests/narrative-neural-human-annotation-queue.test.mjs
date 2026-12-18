@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createNarrativeHumanGoldAnnotationQueue, NARRATIVE_GOLD_TASKS } from "../scripts/narrative-neural-human-annotation-queue.mjs";
+import { createNarrativeHumanGoldAnnotationQueue, createNarrativeHumanGoldReviewerPacket, NARRATIVE_GOLD_TASKS } from "../scripts/narrative-neural-human-annotation-queue.mjs";
 
 function doc(id, language="en", variant="en", partition="test") {
   return {
@@ -115,4 +115,27 @@ test("the blinded queue is directly consumable by the independent gold evaluator
   assert.equal(report.narrativeCoverage.expectedSpans, 1);
   assert.equal(report.narrativeCoverage.coveredSpans, 1);
   assert.equal(report.narrativeCoverage.completeDocuments, 1);
+});
+
+test("creates isolated, blinded reviewer packets with no cross-review annotations", () => {
+  const queue = createNarrativeHumanGoldAnnotationQueue([doc("packet-a"), doc("packet-b")]);
+  const first = createNarrativeHumanGoldReviewerPacket(queue, "reviewer-1");
+  const second = createNarrativeHumanGoldReviewerPacket(queue, "reviewer-2");
+  assert.equal(first.purpose, "independent-human-gold-annotation");
+  assert.equal(first.records.length, queue.records.length);
+  assert.equal(second.records.length, queue.records.length);
+  assert.equal(first.reviewerSlot, "reviewer-1");
+  assert.equal(second.reviewerSlot, "reviewer-2");
+  assert.equal(first.blinding.otherReviewerAnnotationsIncluded, false);
+  assert.equal(second.blinding.otherReviewerAnnotationsIncluded, false);
+  for (const packet of [first, second]) {
+    for (const record of packet.records) {
+      assert.equal(record.reviewerSlot, packet.reviewerSlot);
+      assert.deepEqual(record.annotations, []);
+      assert.equal("label" in record.example, false);
+    }
+  }
+  assert.notEqual(first.records, second.records);
+  assert.notEqual(first.records[0], second.records[0]);
+  assert.throws(() => createNarrativeHumanGoldReviewerPacket(queue, "reviewer-3"), /slot de revisor/u);
 });

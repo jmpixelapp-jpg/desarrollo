@@ -51,10 +51,10 @@ export function integrateNarrativeEventEpistemicBridge(input:{
    const outgoing=expectedOutgoing.get(edge.fromEventId),incoming=expectedIncoming.get(edge.toEventId);
    if(!source||!target||!outgoing||!incoming)throw new RangeError("Arista "+kind+" sin evento extremo.");
    const evidence=edge.evidence;
-   if(!evidence||evidence.projectId!==evolution.projectId||
-      ![source.evidence.documentId,target.evidence.documentId].includes(evidence.documentId)||
-      evidence.documentId!== (evidence.documentId===source.evidence.documentId?source.evidence.documentId:target.evidence.documentId)||
-      !Number.isSafeInteger(evidence.revision)||evidence.revision<0||
+   const evidenceMatchesEndpoint=!!evidence&&(
+      (evidence.documentId===source.evidence.documentId&&evidence.revision===source.evidence.revision)||
+      (evidence.documentId===target.evidence.documentId&&evidence.revision===target.evidence.revision));
+   if(!evidence||evidence.projectId!==evolution.projectId||!evidenceMatchesEndpoint||
       !Number.isSafeInteger(evidence.start)||!Number.isSafeInteger(evidence.end)||
       evidence.start<0||evidence.end<=evidence.start||typeof evidence.excerpt!=="string"||
       evidence.excerpt.length!==evidence.end-evidence.start||
@@ -67,9 +67,6 @@ export function integrateNarrativeEventEpistemicBridge(input:{
    }
    const allowedRelations=kind==="temporal"?["before","after"]:["causes","contributes-to","enables","prevents"];
    if(!allowedRelations.includes(edge.relation))throw new RangeError("Relación "+kind+" no admitida en la cadena de eventos.");
-   const endpointRevision=evidence.documentId===source.evidence.documentId
-      ?source.evidence.revision:target.evidence.revision;
-   if(evidence.revision!==endpointRevision)throw new RangeError("La revisión de evidencia de arista "+kind+" no coincide con el evento extremo.");
    outgoing.push(edge.edgeId);incoming.push(edge.edgeId);
   }
   // Build expected sets once: array.includes per declared edge makes a

@@ -18,7 +18,7 @@ test("DATA-30 resolves a bounded numeric Transformer gradient clipping threshold
  assert.throws(()=>resolveData30TransformerGradientClipNorm("NaN"),/finite number/u);
 });
 test("DATA-30 resolves a bounded reproducible training seed and preserves legacy defaults",()=>{
- assert.equal(resolveData30TrainingSeed(undefined),30121501);
+ assert.equal(resolveData30TrainingSeed(""),30121501);
  assert.equal(resolveData30TrainingSeed("20261218"),20261218);
  assert.throws(()=>resolveData30TrainingSeed("0"),/integer from 1/u);
  assert.throws(()=>resolveData30TrainingSeed("4294967294"),/integer from 1/u);

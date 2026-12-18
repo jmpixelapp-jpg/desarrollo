@@ -6,6 +6,10 @@ import {
   trainNarrativeAnswerGenerator
 } from "../scripts/train-narrative-answer-generator.mjs";
 
+function trainSyntheticFixtureGenerator(records, options = {}) {
+  return trainNarrativeAnswerGenerator(records, { ...options, allowSyntheticFixtures: true });
+}
+
 function makeRecord(index, split, language, variantTag, location, expectedAnswer) {
   let firstText;
   let secondText;
@@ -67,9 +71,8 @@ function makeRecord(index, split, language, variantTag, location, expectedAnswer
     documents,
     questions: [questionRecord],
     review: {
-      status: "human-verified",
-      reviewerId: "synthetic-test-fixture-reviewer",
-      reviewedAt: "2026-12-18T12:00:00Z"
+      status: "synthetic-test",
+      fixtureId: "narrative-answer-generator-fixtures-v1"
     }
   };
 }
@@ -98,9 +101,8 @@ function makeInsufficient(index, split) {
       rationale: "La historia no contiene ese dato."
     }],
     review: {
-      status: "human-verified",
-      reviewerId: "synthetic-test-fixture-reviewer",
-      reviewedAt: "2026-12-18T12:00:00Z"
+      status: "synthetic-test",
+      fixtureId: "narrative-answer-generator-fixtures-v1"
     }
   };
 }
@@ -159,10 +161,13 @@ test("keeps document positions distinct beyond sixteen chapters and encodes thei
 
 test("trains a conditional text decoder, selects on calibration and evaluates held-out generations", () => {
   const records = dataset();
-  const result = trainNarrativeAnswerGenerator(records, {
+  assert.throws(() => trainNarrativeAnswerGenerator(records, { epochs: 1 }), /rechaza registros synthetic-test/u);
+  const result = trainSyntheticFixtureGenerator(records, {
     epochs: 4, patience: 2, seed: 30121817, maxTargetCodepoints: 64
   });
   assert.equal(result.report.status, "experimental-neural-text-generator-trained-calibrated-and-heldout-evaluated");
+  assert.equal(result.report.trainingDataTrustLevel, "synthetic-test-only");
+  assert.equal(result.report.dataset.audit.recordsByReviewStatus["synthetic-test"], records.length);
   assert.equal(result.report.dataset.examplesBySplit.train, 9);
   assert.equal(result.report.dataset.examplesBySplit.calibration, 9);
   assert.equal(result.report.dataset.examplesBySplit.test, 9);
@@ -200,7 +205,7 @@ test("trains a conditional text decoder, selects on calibration and evaluates he
 });
 
 test("test answers do not enter training, vocabulary construction or calibration selection", () => {
-  const first = trainNarrativeAnswerGenerator(dataset(), {
+  const first = trainSyntheticFixtureGenerator(dataset(), {
     epochs: 3, patience: 2, seed: 30121818, maxTargetCodepoints: 64
   });
   const altered = dataset();
@@ -211,7 +216,7 @@ test("test answers do not enter training, vocabulary construction or calibration
       }
     }
   }
-  const second = trainNarrativeAnswerGenerator(altered, {
+  const second = trainSyntheticFixtureGenerator(altered, {
     epochs: 3, patience: 2, seed: 30121818, maxTargetCodepoints: 64
   });
   assert.deepEqual(first.model.vocabulary, second.model.vocabulary);
@@ -222,7 +227,7 @@ test("test answers do not enter training, vocabulary construction or calibration
 
 test("rejects missing splits, answerless train data and silent target truncation", () => {
   const records = dataset();
-  assert.throws(() => trainNarrativeAnswerGenerator(records.filter(item => item.split !== "test")),
+  assert.throws(() => trainSyntheticFixtureGenerator(records.filter(item => item.split !== "test")),
     /train, calibration y test/u);
 
   const onlyInsufficient = records.map(record => structuredClone(record)).filter(record => record.split !== "test");
@@ -233,16 +238,16 @@ test("rejects missing splits, answerless train data and silent target truncation
       answerability: "insufficient", expectedAnswer: null, evidence: []
     }));
   }
-  assert.throws(() => trainNarrativeAnswerGenerator(onlyInsufficient),
+  assert.throws(() => trainSyntheticFixtureGenerator(onlyInsufficient),
     /train, calibration y test deben contener respuestas textuales revisadas/u);
 
-  assert.throws(() => trainNarrativeAnswerGenerator(dataset(), {
+  assert.throws(() => trainSyntheticFixtureGenerator(dataset(), {
     epochs: 1, maxTargetCodepoints: 8
   }), /no se truncará silenciosamente/u);
 });
 
 test("keeps model scope and limitations explicit", () => {
-  const result = trainNarrativeAnswerGenerator(dataset(), {
+  const result = trainSyntheticFixtureGenerator(dataset(), {
     epochs: 1, patience: 1, seed: 30121819, maxTargetCodepoints: 64
   });
   assert.equal(result.model.architecture, "hashed-unicode-context-query-encoder-character-rnn-v1");

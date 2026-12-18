@@ -24,6 +24,14 @@ const base = {
   review: { status: "human-verified", reviewerId: "reviewer-01", reviewedAt: "2026-12-17T12:00:00Z" }
 };
 
+test("accepts explicitly synthetic fixtures without representing them as human-reviewed", () => {
+  const fixture = structuredClone(base);
+  fixture.review = { status: "synthetic-test", fixtureId: "narrative-supervision-unit-fixture-v1" };
+  const validated = validateNarrativeSupervisionRecord(fixture);
+  assert.equal(validated.review.status, "synthetic-test");
+  assert.equal(validateNarrativeSupervisionDataset([fixture]).recordsByReviewStatus["synthetic-test"], 1);
+});
+
 test("accepts multi-document questions with exact, revision-bound evidence", () => {
   const record = validateNarrativeSupervisionRecord(base);
   assert.equal(record.questions[0].evidence.length, 2);
@@ -170,8 +178,13 @@ test("builds full-context training examples and excludes calibration and test re
         excerpt: "donde Ravi lo había dejado", interpretation: "explicit" }
     ] };
 
-  const feed = createNarrativeSupervisionTrainingFeed([training, calibration, evaluation]);
+  const synthetic = structuredClone(training);
+  synthetic.storyId = "synthetic-training-fixture";
+  synthetic.documents = synthetic.documents.map(document => ({ ...document, documentId: "synthetic-" + document.documentId }));
+  synthetic.review = { status: "synthetic-test", fixtureId: "feed-fixture-v1" };
+  const feed = createNarrativeSupervisionTrainingFeed([training, calibration, evaluation, synthetic]);
   assert.equal(feed.trainRecordCount, 1);
+  assert.equal(feed.excludedSyntheticRecordCount, 1);
   assert.equal(feed.excludedCalibrationRecordCount, 1);
   assert.equal(feed.excludedTestRecordCount, 1);
   assert.equal(feed.exampleCount, 1);

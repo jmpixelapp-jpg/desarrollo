@@ -2,7 +2,7 @@
 
 **Fecha:** 18 de diciembre de 2026  
 **Área:** exclusivamente `2/` (DATA-30)  
-**Estado:** implementación y pruebas añadidas en PR #949; corrección de identidad posicional de capítulos añadida en la revisión siguiente.
+**Estado:** implementación, pruebas y corrección de identidad posicional de capítulos en PR #949; separación explícita de registros humanos y sintéticos añadida en la revisión siguiente.
 
 ## Objetivo
 
@@ -24,7 +24,9 @@ La inferencia `generateNarrativeAnswer(model, { question, contextDocuments })` r
 ## Política de datos
 
 El entrenador valida todo el dataset con el contrato DATA-200:
-- Solo se admite la estructura declarada `human-verified`, con revisor y fecha; el validador verifica formato, procedencia declarada y aislamiento, pero no autentica la identidad ni la corrección semántica del revisor.
+- El contrato distingue `human-verified` (revisor y fecha) de `synthetic-test` (identificador de fixture, sin atribución humana). El validador comprueba estructura y procedencia declarada, pero no autentica identidad ni corrección semántica.
+- El feed DATA-200/201 solo exporta registros `human-verified`; cuenta y excluye fixtures sintéticos.
+- El entrenador normal rechaza cualquier dataset `synthetic-test` y prohíbe mezclar registros sintéticos y humanos. Solo las pruebas del componente pueden activar `allowSyntheticFixtures: true`; la CLI no expone ese interruptor.
 - Solo se optimizan respuestas de registros `train`.
 - `calibration` selecciona la época y `test` permanece fuera de gradientes, vocabulario y selección.
 - Preguntas `insufficient` se excluyen del decodificador textual. No se crea una frase ficticia para ellas; la abstención corresponde a DATA-207 y debe evaluarse por separado.
@@ -58,7 +60,7 @@ La salida privada se puede cambiar con `--output` o `DATA30_NARRATIVE_GENERATOR_
 - `package.json` — comando `train:narrative-answer-generator`
 - `README.md` — enlace a esta ficha
 
-Las pruebas usan fixtures sintéticos declarados como tales para verificar aprendizaje del decodificador, caracteres Unicode, separación de particiones, aislamiento de test, cobertura por idioma/variante y abstención. No constituyen respuestas humanas gold ni una medición lingüística del producto.
+Las pruebas usan fixtures con estado contractual `synthetic-test` para verificar la mecánica del decodificador, caracteres Unicode, separación de particiones, aislamiento de test, cobertura por idioma/variante y abstención. El modo sintético es explícito y está aislado del camino normal de entrenamiento. No constituyen respuestas humanas gold ni una medición lingüística del producto.
 
 ## Separación de estados y límites
 
@@ -77,3 +79,8 @@ DATA-201 documenta que todavía no se han incorporado registros narrativos human
 La primera versión asignaba a cada documento el namespace `document-(índice módulo 16)`. En historias con más de 16 documentos, esa operación reutilizaba identidades posicionales y podía hacer que capítulos separados compartieran el mismo espacio de características. Se sustituyó por el índice completo del documento (`document-0`, `document-1`, etc.), manteniendo determinismo y el orden recibido.
 
 Se añadió una regresión con 18 capítulos: intercambiar el capítulo 1 y el 17 debe cambiar la representación del contexto. Esto verifica que las posiciones no colisionan al superar el antiguo límite de 16. La corrección conserva el límite de ventanas y no convierte el codificador en un Transformer ni prueba comprensión semántica; únicamente elimina una colisión estructural de entrada.
+
+
+## Separación contractual entre revisión humana y fixtures sintéticos
+
+El contrato admite dos estados distintos: `human-verified`, que requiere identificador de revisor y fecha, y `synthetic-test`, que requiere un identificador de fixture y no permite fingir un revisor. La auditoría cuenta ambos estados por separado. El feed DATA-200/201 excluye fixtures sintéticos de los ejemplos de entrenamiento. El generador rechaza por defecto cualquier registro sintético y también rechaza mezclas de registros sintéticos y humanos; únicamente las pruebas del módulo habilitan explícitamente `allowSyntheticFixtures`. La CLI de entrenamiento no ofrece ese parámetro. Esta separación evita que los tests de software se contabilicen como supervisión humana o como entrenamiento real del producto.

@@ -749,6 +749,16 @@ export function generateNarrativeAnswer(modelValue, input, options = {}) {
  */
 export function trainNarrativeAnswerGenerator(records, options = {}) {
   const audit = validateNarrativeSupervisionDataset(records);
+  const syntheticFixtureMode = options.allowSyntheticFixtures === true;
+  const hasSyntheticRecords = audit.recordsByReviewStatus["synthetic-test"] > 0;
+  const hasHumanReviewedRecords = audit.recordsByReviewStatus["human-verified"] > 0;
+  invariant(!(hasSyntheticRecords && hasHumanReviewedRecords),
+    "no se pueden mezclar registros sintéticos y revisados por personas en un mismo entrenamiento.");
+  invariant(!hasSyntheticRecords || syntheticFixtureMode,
+    "el entrenamiento real rechaza registros synthetic-test; solo las pruebas pueden habilitar allowSyntheticFixtures.");
+  invariant(!syntheticFixtureMode || hasSyntheticRecords,
+    "allowSyntheticFixtures solo se permite con un dataset exclusivamente synthetic-test.");
+  const trainingDataTrustLevel = hasSyntheticRecords ? "synthetic-test-only" : "human-verified-only";
   const epochs = options.epochs ?? 8;
   const patience = options.patience ?? 3;
   const learningRate = options.learningRate ?? 0.02;
@@ -917,6 +927,7 @@ export function trainNarrativeAnswerGenerator(records, options = {}) {
     schemaVersion: NARRATIVE_TEXT_GENERATOR_SCHEMA_VERSION,
     status: "experimental-neural-text-generator-trained-calibrated-and-heldout-evaluated",
     architecture: NARRATIVE_TEXT_GENERATOR_ARCHITECTURE,
+    trainingDataTrustLevel,
     dataset: {
       audit,
       examplesBySplit: {
@@ -978,7 +989,8 @@ export function trainNarrativeAnswerGenerator(records, options = {}) {
       "The context encoder uses bounded hashed Unicode n-gram feature bags; it does not preserve a full learned token-by-token story representation.",
       "Normalized edit similarity and exact match are string metrics, not semantic correctness or narrative coherence judgments.",
       "Inference produces text only; it does not emit verified evidence citations or prove factual support.",
-      "Only DATA-200/201 records declaring human-verified review are admitted by the input contract; the validator does not authenticate reviewer identity or semantic correctness.",
+      "Human-reviewed and synthetic-test records have distinct contract states; the trainer rejects synthetic-test records unless the explicit test-only allowSyntheticFixtures option is set, and never mixes the two states.",
+      "A human-verified declaration is structurally checked but does not authenticate reviewer identity or semantic correctness.",
       "Insufficient-information examples are excluded from text generation and remain the responsibility of a separately evaluated abstention head.",
       "Results are meaningful only with adequate independent reviewed examples per language and exact regional variant."
     ])

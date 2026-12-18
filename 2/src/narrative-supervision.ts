@@ -48,7 +48,9 @@ export interface NarrativeSupervisionRecord {
   readonly source: { readonly kind: "original" | "external"; readonly sourceId: string; readonly licenseId: string; };
   readonly documents: readonly NarrativeSupervisionDocument[];
   readonly questions: readonly NarrativeSupervisionQuestion[];
-  readonly review: { readonly status: "human-verified"; readonly reviewerId: string; readonly reviewedAt: string; };
+  readonly review:
+    | { readonly status: "human-verified"; readonly reviewerId: string; readonly reviewedAt: string; }
+    | { readonly status: "synthetic-test"; readonly fixtureId: string; };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -201,14 +203,19 @@ export function validateNarrativeSupervisionRecord(value: unknown): NarrativeSup
       expectedAnswer, evidence: Object.freeze(evidence), rationale });
   });
 
-  if (!isRecord(value.review) || value.review.status !== "human-verified") {
-    throw new TypeError("La supervisión debe declarar revisión humana verificada.");
-  }
-  const review = Object.freeze({
-    status: "human-verified" as const,
-    reviewerId: requireText(value.review.reviewerId, "review.reviewerId", 512),
-    reviewedAt: requireReviewDate(value.review.reviewedAt)
-  });
+  if (!isRecord(value.review)) throw new TypeError("review debe declarar una procedencia de supervisión válida.");
+  const review = value.review.status === "human-verified"
+    ? Object.freeze({
+      status: "human-verified" as const,
+      reviewerId: requireText(value.review.reviewerId, "review.reviewerId", 512),
+      reviewedAt: requireReviewDate(value.review.reviewedAt)
+    })
+    : value.review.status === "synthetic-test"
+      ? Object.freeze({
+        status: "synthetic-test" as const,
+        fixtureId: requireText(value.review.fixtureId, "review.fixtureId", 512)
+      })
+      : (() => { throw new TypeError("review.status debe ser human-verified o synthetic-test; las etiquetas no verificadas no se admiten."); })();
   return Object.freeze({
     contractVersion: NARRATIVE_SUPERVISION_CONTRACT_VERSION, storyId,
     language: language as DocumentLanguageCode, variantTag, split, source,
@@ -223,6 +230,7 @@ export interface NarrativeSupervisionDatasetAudit {
   readonly documentCount: number;
   readonly questionCount: number;
   readonly recordsBySplit: Readonly<Record<NarrativeSupervisionSplit, number>>;
+  readonly recordsByReviewStatus: Readonly<Record<"human-verified" | "synthetic-test", number>>;
 }
 
 /**
@@ -237,6 +245,7 @@ export function validateNarrativeSupervisionDataset(values: readonly unknown[]):
   const recordsBySplit: Record<NarrativeSupervisionSplit, number> = {
     train: 0, calibration: 0, test: 0
   };
+  const recordsByReviewStatus = { "human-verified": 0, "synthetic-test": 0 };
   let documentCount = 0;
   let questionCount = 0;
 
@@ -247,6 +256,7 @@ export function validateNarrativeSupervisionDataset(values: readonly unknown[]):
     }
     stories.add(record.storyId);
     recordsBySplit[record.split] += 1;
+    recordsByReviewStatus[record.review.status] += 1;
     questionCount += record.questions.length;
 
     for (const document of record.documents) {
@@ -271,7 +281,8 @@ export function validateNarrativeSupervisionDataset(values: readonly unknown[]):
     storyCount: stories.size,
     documentCount,
     questionCount,
-    recordsBySplit: Object.freeze({ ...recordsBySplit })
+    recordsBySplit: Object.freeze({ ...recordsBySplit }),
+    recordsByReviewStatus: Object.freeze({ ...recordsByReviewStatus })
   });
 }
 
@@ -303,6 +314,7 @@ export interface NarrativeSupervisionTrainingFeed {
   readonly schemaVersion: "1.0.0";
   readonly datasetAudit: NarrativeSupervisionDatasetAudit;
   readonly trainRecordCount: number;
+  readonly excludedSyntheticRecordCount: number;
   readonly excludedCalibrationRecordCount: number;
   readonly excludedTestRecordCount: number;
   readonly exampleCount: number;
@@ -347,7 +359,8 @@ export function createNarrativeSupervisionTrainingFeed(
       throw new TypeError("La variante del feed no pertenece al catálogo esperado: " + record.variantTag);
     }
   }
-  const trainingRecords = records.filter(record => record.split === "train");
+  const trainingRecords = records.filter(record => record.split === "train" && record.review.status === "human-verified");
+  const excludedSyntheticRecordCount = records.filter(record => record.split === "train" && record.review.status === "synthetic-test").length;
   const calibrationRecords = records.filter(record => record.split === "calibration");
   const testRecords = records.filter(record => record.split === "test");
   const examples: NarrativeSupervisionTrainingExample[] = [];
@@ -406,6 +419,7 @@ export function createNarrativeSupervisionTrainingFeed(
     schemaVersion: "1.0.0",
     datasetAudit,
     trainRecordCount: trainingRecords.length,
+    excludedSyntheticRecordCount,
     excludedCalibrationRecordCount: calibrationRecords.length,
     excludedTestRecordCount: testRecords.length,
     exampleCount: examples.length,

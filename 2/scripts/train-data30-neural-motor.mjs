@@ -216,7 +216,7 @@ export async function loadData30OriginalDocuments({root=DEFAULT_PROJECT_ROOT,tar
 }
 
 const ORIGINAL_SUPPLEMENT_SOURCES=[
- {datasetId:"AREA2-DATA95-ORIGINAL-MICROSTORY-SUPPLEMENT",path:"2/data/original-written-microstory-supplement-30/written-microstory-supplement-30-data95.jsonl",genre:"original-community-microstory-1",paragraphs:2,min:80},
+ {datasetId:"AREA2-DATA95-ORIGINAL-MICROSTORY-SUPPLEMENT",path:"2/data/original-written-microstory-supplement-30/written-microstory-supplement-30-data95.jsonl",genres:["original-community-microstory-1","original-variant-community-microstory-1"],paragraphs:2,min:80},
  {datasetId:"AREA2-DATA105-ORIGINAL-ORAL-HISTORY-SUPPLEMENT-30-97",path:"2/data/original-written-oral-history-supplement-30/written-oral-history-supplement-data105.jsonl",genre:"original-oral-history-105",paragraphs:3,min:150}
 ];
 export async function loadData30OriginalSupplementTrainingDocuments({root=DEFAULT_PROJECT_ROOT,targetCatalog,baseDocuments}={}){
@@ -228,7 +228,7 @@ export async function loadData30OriginalSupplementTrainingDocuments({root=DEFAUL
   const records=parseJsonl(await readFile(resolve(root,spec.path),"utf8"),spec.datasetId),tags=new Set();invariant(records.length===97,spec.datasetId+" count invalid.");
   for(const [i,r] of records.entries()){
    const where=spec.datasetId+" record "+(i+1);
-   invariant(r?.schemaVersion==="1.0.0"&&r.datasetId===spec.datasetId&&r.family==="literary-corpus"&&r.genre===spec.genre&&r.partition==="development",where+" metadata invalid.");
+   invariant(r?.schemaVersion==="1.0.0"&&r.datasetId===spec.datasetId&&r.family==="literary-corpus"&&spec.genres.includes(r.genre)&&r.partition==="development",where+" metadata invalid.");
    invariant(allowed.get(r.variantTag)===r.baseLanguage&&!tags.has(r.variantTag),where+" locale invalid.");tags.add(r.variantTag);
    invariant(typeof r.documentId==="string"&&!ids.has(r.documentId)&&typeof r.sourceId==="string"&&!sourceIds.has(r.sourceId),where+" identity invalid.");ids.add(r.documentId);sourceIds.add(r.sourceId);
    invariant(r.authorshipClass===AUTHORSHIP_CLASS&&r.creatorReference==="assistant:openai-gpt-6"&&r.origin==="project-created"&&r.humanAuthored===false&&r.thirdPartyContentUsed===false&&r.translationSource===null&&r.sharedSeedReference===null&&r.goldStatus==="not-gold"&&r.productIntakeEligible===false,where+" provenance invalid.");

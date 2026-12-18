@@ -155,8 +155,8 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
    "the default DATA-30 motor experiment must train with the expanded 16-token context");
   assert.equal(r.trainingConfiguration.maxSamples,12000);
   assert.equal(r.trainingConfiguration.perDocumentLimit,48);
-  assert.equal(r.trainingConfiguration.perLocaleSampleLimit,96);
-  assert.equal(r.trainingConfiguration.perLanguageSampleLimit,400);
+  assert.equal(r.trainingConfiguration.perLocaleSampleLimit,128);
+  assert.equal(r.trainingConfiguration.perLanguageSampleLimit,512);
   assert.equal(r.evaluationIdentity.method,"sha256 of sorted held-out document IDs, exact locale tags and normalized text hashes");
   assert.equal(r.evaluationIdentity.testDocuments,r.targetCoverage.test.documents);
   assert.equal(r.sourceData.humanAuthored,false);assert.equal(r.sourceData.thirdPartyContentUsed,false);
@@ -170,7 +170,7 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.equal(r.tokenizationReuse.groupEvaluationReusedTestTokens,true);
   assert.equal(r.tokenizationReuse.rawTextPersisted,false);
   assert.deepEqual(r.trainingConfiguration,{epochs:3,maxSamples:12000,perDocumentLimit:48,
-   perLocaleSampleLimit:96,externalPerLocaleSampleLimit:96,perLanguageSampleLimit:400,
+   perLocaleSampleLimit:128,externalPerLocaleSampleLimit:128,perLanguageSampleLimit:512,
    balanceSourceFamilies:false,embeddingSize:32,hiddenSize:64,contextLength:16,
    transformerGradientClipNorm:12.5,
    configurationSource:"environment-overrides-with-bounded-validation; explicit trainingOptions take precedence"});

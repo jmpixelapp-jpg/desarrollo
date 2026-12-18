@@ -85,38 +85,70 @@ function sampleWindows(codepoints, maximum) {
   return windows;
 }
 
-function allocateSegmentBudgets(segments, maximum) {
-  const lengths = segments.map(item => Array.from(item.text).length);
+export function allocateNarrativeContextDocumentBudgets(segments, maximum) {
+  invariant(Array.isArray(segments) && segments.length > 0,
+    "se necesita al menos un documento para asignar presupuesto de contexto.");
+  positiveInteger(maximum, "maximumCodepoints", 1, 200_000);
+  const lengths = segments.map(item => {
+    invariant(item && typeof item.text === "string", "cada documento debe contener texto.");
+    return Array.from(item.text).length;
+  });
+  invariant(lengths.length <= maximum,
+    "el presupuesto de contexto no puede asignar al menos un punto de código a cada documento.");
   const total = lengths.reduce((sum, length) => sum + length, 0);
   if (total <= maximum) return lengths;
-  const budgets = lengths.map(length => Math.max(1, Math.floor(maximum * length / total)));
+
+  // Reserve an equal floor for every chapter/document before distributing
+  // unused capacity. This prevents one long chapter from consuming almost
+  // the entire context window while short but narratively decisive chapters
+  // are reduced to a handful of characters.
+  const equalFloor = Math.floor(maximum / lengths.length);
+  const budgets = lengths.map(length => Math.min(length, equalFloor));
   let used = budgets.reduce((sum, value) => sum + value, 0);
-  while (used > maximum) {
-    let selected = -1;
-    for (let index = 0; index < budgets.length; index += 1) {
-      if (budgets[index] > 1 && (selected < 0 || budgets[index] > budgets[selected])) selected = index;
-    }
-    if (selected < 0) break;
-    budgets[selected] -= 1;
-    used -= 1;
-  }
+
   while (used < maximum) {
-    let selected = -1;
-    for (let index = 0; index < lengths.length; index += 1) {
-      if (budgets[index] < lengths[index] && (selected < 0 || lengths[index] - budgets[index] > lengths[selected] - budgets[selected])) {
-        selected = index;
+    const remaining = maximum - used;
+    const active = lengths.map((length, index) => ({
+      index,
+      capacity: length - budgets[index]
+    })).filter(item => item.capacity > 0);
+    if (active.length === 0) break;
+    const totalCapacity = active.reduce((sum, item) => sum + item.capacity, 0);
+    if (totalCapacity <= remaining) {
+      for (const item of active) budgets[item.index] += item.capacity;
+      used += totalCapacity;
+      break;
+    }
+
+    const shares = active.map(item => {
+      const exact = remaining * item.capacity / totalCapacity;
+      const whole = Math.floor(exact);
+      return { ...item, whole, remainder: exact - whole };
+    });
+    let distributed = 0;
+    for (const item of shares) {
+      budgets[item.index] += item.whole;
+      distributed += item.whole;
+    }
+    let leftover = remaining - distributed;
+    shares.sort((left, right) => right.remainder - left.remainder || left.index - right.index);
+    for (const item of shares) {
+      if (leftover === 0) break;
+      if (budgets[item.index] < lengths[item.index]) {
+        budgets[item.index] += 1;
+        leftover -= 1;
       }
     }
-    if (selected < 0) break;
-    budgets[selected] += 1;
-    used += 1;
+    const added = remaining - leftover;
+    invariant(added > 0, "no se pudo distribuir el presupuesto de contexto.");
+    used += added;
   }
   return budgets;
 }
 
-function buildFeatureBag(segments, { maximumCodepoints, maximumFeatures }) {
+function buildFeatureBag(segments, { maximumCodepoints, maximumFeatures, segmentBudgets = null }) {
   invariant(Array.isArray(segments) && segments.length > 0, "la entrada narrativa no puede estar vacía.");
-  const budgets = allocateSegmentBudgets(segments, maximumCodepoints);
+  const budgets = segmentBudgets ?? allocateNarrativeContextDocumentBudgets(segments, maximumCodepoints);
   const counts = new Map();
   for (let segmentIndex = 0; segmentIndex < segments.length; segmentIndex += 1) {
     const segment = segments[segmentIndex];
@@ -166,14 +198,28 @@ export function extractNarrativeTextGeneratorFeatures(question, contextDocuments
     namespace: "document-" + index,
     text: document.text
   }));
+  const contextDocumentBudgets = allocateNarrativeContextDocumentBudgets(
+    contextSegments, maxContextCodepoints
+  );
   return Object.freeze({
     context: buildFeatureBag(contextSegments, {
       maximumCodepoints: maxContextCodepoints,
-      maximumFeatures: maxContextFeatures
+      maximumFeatures: maxContextFeatures,
+      segmentBudgets: contextDocumentBudgets
     }),
     question: buildFeatureBag([{ namespace: "question", text: question }], {
       maximumCodepoints: maxQuestionCodepoints,
       maximumFeatures: maxQuestionFeatures
+    }),
+    contextDocumentBudgeting: Object.freeze({
+      policy: "equal-document-floor-then-proportional-unused-capacity",
+      maximumCodepoints: maxContextCodepoints,
+      allocatedCodepoints: contextDocumentBudgets.reduce((sum, value) => sum + value, 0),
+      documentCount: contextSegments.length,
+      documentsTruncated: contextDocumentBudgets.filter((budget, index) =>
+        budget < Array.from(contextSegments[index].text).length
+      ).length,
+      budgets: Object.freeze(contextDocumentBudgets)
     })
   });
 }
@@ -853,7 +899,8 @@ export function trainNarrativeAnswerGenerator(records, options = {}) {
     featureVocabularySize: FEATURE_VOCABULARY_SIZE,
     outputVocabularySize: vocabulary.length,
     decoder: "tanh-character-rnn-with-autoregressive-teacher-forcing",
-    conditioning: "separate-hashed-unicode-context-and-question-feature-bags"
+    conditioning: "separate-hashed-unicode-context-and-question-feature-bags",
+    contextDocumentBudgetingPolicy: "equal-document-floor-then-proportional-unused-capacity"
   };
   const trainCountsByLanguageVariant = Object.create(null);
   const trainCountsByLanguage = Object.create(null);
@@ -1091,6 +1138,7 @@ export function trainNarrativeAnswerGenerator(records, options = {}) {
     limitations: Object.freeze([
       "This is a small experimental character-level conditional generator, not a foundation language model.",
       "The context encoder uses bounded hashed Unicode n-gram feature bags; it does not preserve a full learned token-by-token story representation.",
+      "When the context exceeds its budget, each document receives an equal initial code-point floor and unused capacity is redistributed proportionally; this protects short chapters from length domination but does not guarantee semantic evidence coverage.",
       "Normalized edit similarity and exact match are string metrics, not semantic correctness or narrative coherence judgments.",
       "Inference produces text only; it does not emit verified evidence citations or prove factual support.",
       "Human-reviewed and synthetic-test records have distinct contract states; the trainer rejects synthetic-test records unless the explicit test-only allowSyntheticFixtures option is set, and never mixes the two states.",

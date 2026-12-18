@@ -79,7 +79,7 @@ async function privateStoreDirectory(directory, repositoryRoot) {
 
 async function listSafeCheckpointFiles(directory, preferred = []) {
   const names = (await readdir(directory))
-    .filter(file => /^checkpoint-[A-Za-z0-9-]+\\.enc$/u.test(file));
+    .filter(file => /^checkpoint-[A-Za-z0-9-]+\.enc$/u.test(file));
   const available = new Set(names);
   const ordered = [...new Set([
     ...preferred.filter(file => available.has(file)),
@@ -236,7 +236,7 @@ export async function loadLatestPrivateNeuralCheckpoint(directory, secret, repos
   // Include orphaned encrypted files after indexed entries. This recovers a valid
   // backup even when an index was replaced, partially written, or lost an entry.
   const diskCheckpointFiles = (await readdir(targetDirectory))
-    .filter(file => /^checkpoint-[A-Za-z0-9-]+\\.enc$/u.test(file));
+    .filter(file => /^checkpoint-[A-Za-z0-9-]+\.enc$/u.test(file));
   const checkpointFilesExist = candidates.length > 0 || diskCheckpointFiles.length > 0;
   candidates = await listSafeCheckpointFiles(targetDirectory, [...candidates, ...diskCheckpointFiles]);
   const failures = [];

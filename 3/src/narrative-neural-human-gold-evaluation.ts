@@ -36,6 +36,9 @@ export interface HumanGoldAgreement {
 }
 
 export interface NarrativeNeuralHumanGoldNarrativeCoverage {
+  /** Completeness means all eight task heads have accepted labels; it is not proof of full-text coverage. */
+  readonly completionDefinition: "all-eight-tasks-have-accepted-labels";
+  readonly fullTextCoverageVerified: false;
   readonly documents: number;
   readonly completeDocuments: number;
   readonly incompleteDocuments: number;
@@ -87,6 +90,13 @@ function canonical(value: unknown): value is string {
   return typeof value === "string" && value.length > 0 && value.trim() === value;
 }
 
+function isUtf16CodePointBoundary(text: string, offset: number): boolean {
+  if (offset === 0 || offset === text.length) return true;
+  const previous = text.charCodeAt(offset - 1);
+  const next = text.charCodeAt(offset);
+  return !(previous >= 0xD800 && previous <= 0xDBFF && next >= 0xDC00 && next <= 0xDFFF);
+}
+
 function validateSourceEvidence(
   evidence: { readonly start: number; readonly end: number; readonly quote: string } | undefined,
   sourceText: string,
@@ -94,7 +104,9 @@ function validateSourceEvidence(
 ): void {
   invariant(evidence && Number.isSafeInteger(evidence.start) && Number.isSafeInteger(evidence.end) &&
     evidence.start >= 0 && evidence.end > evidence.start &&
-    evidence.end <= sourceText.length && canonical(evidence.quote) &&
+    evidence.end <= sourceText.length && canonical(evidence.quote) && evidence.quote.trim().length > 0 &&
+    isUtf16CodePointBoundary(sourceText, evidence.start) &&
+    isUtf16CodePointBoundary(sourceText, evidence.end) &&
     sourceText.slice(evidence.start, evidence.end) === evidence.quote,
     description + " debe señalar un fragmento literal y verificable del texto fuente.");
 }
@@ -382,6 +394,8 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     byLanguageVariant: Object.freeze(byLanguageVariant)
   });
   const narrativeCoverage = Object.freeze({
+    completionDefinition: "all-eight-tasks-have-accepted-labels" as const,
+    fullTextCoverageVerified: false as const,
     documents: submittedTasksByDocument.size,
     completeDocuments,
     incompleteDocuments: submittedTasksByDocument.size - completeDocuments,
@@ -405,7 +419,8 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
       "El reporte solo acredita la evaluación del lote humano suministrado; no acredita por sí mismo la identidad real de los anotadores.",
       "La aceptación del producto requiere revisión independiente de la custodia, competencia lingüística y protocolo de anotación.",
       "No demuestra cobertura ni competencia en los 30 idiomas y 97 variantes.",
-      "Las 97 parejas objetivo se informan individualmente; una pareja sin anotaciones tiene cero cobertura y no se infiere desde otra variante."
+      "Las 97 parejas objetivo se informan individualmente; una pareja sin anotaciones tiene cero cobertura y no se infiere desde otra variante.",
+      "completeDocuments solo significa que las ocho tareas tienen al menos una etiqueta gold aceptada; no demuestra que todo el texto, todos los capítulos ni todos los spans de la obra estén cubiertos."
     ])
   });
 }

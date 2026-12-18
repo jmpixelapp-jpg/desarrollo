@@ -65,6 +65,22 @@ Interpretación:
 
 Artifact de run119: `data30-neural-run-119` (11.324.804 bytes; SHA-256 del ZIP `fefdf8ab38a8d136c56ab413261bd4cf4b58ebe3b786c3958915a13f25fa8b51`). Sus métricas no deben confundirse con las del futuro run que incorpora Tatoeba.
 
+## Primera adquisición Tatoeba y corrección del integrador
+
+Run [50382217333](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50382217333) ejecutó la adquisición real de Tatoeba el 2026-12-18:
+- Descarga oficial CC0: 41.878.100 bytes; SHA-256 `f0638ae2554c98fd1d9ffcd0c0036f1da2c3d38514b25c6d3cf1208b149fa5dc`.
+- 86.970 frases/documentos admitidos y 475.363 rechazados por filtros. Los admitidos cubren 20 idiomas base del catálogo; no hay tags regionales explícitos. La fuente no representa 97 variantes ni los 30 idiomas.
+- Distribución más significativa: inglés 41.515, ruso 23.143, francés 14.202 y bengalí 7.151; hindi 57. El resto tiene volúmenes mucho menores. No se debe confundir este inventario con documentos ya consumidos por el optimizador.
+- El importador respetó CC0, excluyó audio, identificadores de hablantes y datos demográficos, y mantuvo los datos fuera del repositorio.
+
+La adquisición terminó correctamente, pero el entrenamiento falló antes del optimizador: el cargador había convertido los registros Tatoeba al esquema normalizado antes de pasarlos al validador compartido, mientras este exige recibir el esquema de origen unido al recibo de integridad. El fallo fue `external training feed contains an unapproved source family`; por tanto, **cero documentos Tatoeba fueron consumidos por el optimizador en ese run**.
+
+Corrección aplicada:
+- Commit `40ac2a0ab80fea704c5cbcad097f84de6384cf20`: el cargador conserva el esquema Tatoeba preparado y su recibo hasta la puerta compartida de validación; esa puerta hace la comprobación de licencia/procedencia/hash y la normalización una sola vez.
+- Commit `dd703f6a0b8af19185662d3cae5c07a4471fd250`: se añade una prueba que recorre la ruta real de admisión Tatoeba a través del feed externo común, verificando licencia CC0 y split train.
+
+El siguiente run debe demostrar tanto la aprobación de tests como el recuento de documentos Tatoeba que llega al entrenamiento. Hasta que complete esa ejecución, esta fuente cuenta como adquisición preparada, no como entrenamiento efectivo.
+
 ## Criterio de aceptación
 
 Comparar contra el run 115 usando la misma huella del test `e318cf666166c966d03054e72811ed149aae5057261e7e50b39bd95072b7be54`. Revisar BPC, perplexity, precisión de siguiente token y resultados por los 30 idiomas y 97 variantes. Aceptar el checkpoint alternativo solo si mejora validation y no causa regresiones graves en test o grupos débiles. La prueba smoke de generación no es una evaluación narrativa.

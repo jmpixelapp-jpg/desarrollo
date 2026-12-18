@@ -266,7 +266,6 @@ jobs:
                 "positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant" ||
               report.memoryRetrieval.crossWorkDistractorsBySplit?.calibration < 1 ||
               report.contextSamplingAblationProtocol?.candidates?.join(",") !== expectedContextStrategies.join(",") ||
-remove stale context weights
               (process.env.COMPRENSION30_CHECKPOINT_KEY
                 ? report.checkpointPersistence?.status !== "encrypted-checkpoint-saved"
                 : report.checkpointPersistence?.weightsPersisted !== false)) {

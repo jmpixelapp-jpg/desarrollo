@@ -123,3 +123,7 @@ Se corrigió una expectativa obsoleta en la prueba de integración del recuperad
 ### Orden verificable de spans dentro de un capítulo — 2026-12-18
 
 La reconstrucción de continuidad ahora rechaza un capítulo que mezcle spans con `sequenceOffset` explícito y spans sin offset. En ese escenario no existe un orden total verificable: ordenar por inserción cuando falta el offset y por posición de origen cuando existe puede mezclar criterios, y los spans sin offset no pueden participar de forma segura en el contexto previo de un span indexado. Se exige que todos los spans del capítulo usen offsets explícitos o que todos usen el orden de entrada heredado. La nueva prueba de regresión verifica el rechazo antes de construir los ejemplos de BPTT.
+
+### Reconstrucción de contexto en capítulos sin offsets — 2026-12-18
+
+La reconstrucción de continuidad ahora incluye también los spans anteriores del mismo capítulo cuando todos sus fragmentos carecen de `sequenceOffset`. En ese caso utiliza el orden de inserción como contrato heredado y conserva la validación que rechaza mezclar offsets explícitos e implícitos dentro de un capítulo. La prueba de regresión comprueba que la profundidad de contexto del último span incluye todos los fragmentos anteriores. Este cambio corrige la disponibilidad de contexto para BPTT; no demuestra por sí mismo que el modelo haya aprendido relaciones narrativas ni sustituye offsets de origen verificables.

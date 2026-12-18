@@ -211,6 +211,8 @@ export interface NarrativeNeuralSequenceMemoryState {
   readonly hiddenState: readonly number[];
   readonly processedChunks: number;
   readonly chaptersSeen: number;
+  /** Identidad estable de la obra; null solo para inferencia aislada sin continuidad. */
+  readonly memoryScopeId: string | null;
   /** Generación CAS del repositorio durable; no interviene en el cálculo neuronal. */
   readonly generation?: number;
 }
@@ -235,6 +237,10 @@ export interface NarrativeNeuralSequenceTaskMetrics extends Metrics {
   readonly macroF1: number;
   readonly balancedAccuracy: number;
   readonly byLabel: Readonly<Record<string, NarrativeNeuralSequenceClassMetrics>>;
+}
+function isCanonicalMemoryScopeId(value: unknown): value is string {
+  return typeof value === "string" && value.length > 0 && value.length <= 512 &&
+    value.trim() === value && !/[\\u0000-\\u001f\\u007f]/u.test(value);
 }
 function invariant(condition: unknown, message: string): asserts condition {
   if (!condition) throw new TypeError(message);
@@ -1029,15 +1035,21 @@ export class NarrativeNeuralSequenceEngine {
     return this.#artifact.training.languageVariants.includes(language+"/"+variant);
   }
 
-  createInitialMemoryState(language:string,variant:string):NarrativeNeuralSequenceMemoryState{
+  createInitialMemoryState(language:string,variant:string,memoryScopeId?:string):NarrativeNeuralSequenceMemoryState{
     invariant(this.supportsLanguageVariant(language,variant),"El modelo no cubre el par idioma/variante solicitado.");
-    return Object.freeze({modelVersion:this.#memoryModelVersion,language,variant,
+    invariant(memoryScopeId===undefined||isCanonicalMemoryScopeId(memoryScopeId),"Identidad de obra inválida.");
+    return Object.freeze({modelVersion:this.#memoryModelVersion,language,variant,memoryScopeId:memoryScopeId??null,
       hiddenState:Object.freeze(new Array<number>(this.#artifact.hiddenSize).fill(0)),processedChunks:0,chaptersSeen:0});
   }
 
-  advanceMemory(text:string,language:string,variant:string,previousState?:NarrativeNeuralSequenceMemoryState):NarrativeNeuralSequenceMemoryState{
+  advanceMemory(text:string,language:string,variant:string,previousState?:NarrativeNeuralSequenceMemoryState,memoryScopeId?:string):NarrativeNeuralSequenceMemoryState{
     invariant(this.supportsLanguageVariant(language,variant),"El modelo no cubre el par idioma/variante solicitado.");
     invariant(typeof text==="string"&&text.trim().length>0&&text.length<=NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS,"Texto de memoria vacío o demasiado largo.");
+    invariant(memoryScopeId===undefined||isCanonicalMemoryScopeId(memoryScopeId),"Identidad de obra inválida.");
+    if(previousState){
+      invariant(isCanonicalMemoryScopeId(memoryScopeId)&&previousState.memoryScopeId===memoryScopeId,
+        "La identidad de obra no coincide con el estado de memoria; se bloquea la mezcla entre narraciones.");
+    }
     let state=previousState?Array.from(previousState.hiddenState):new Array<number>(this.#artifact.hiddenSize).fill(0);
     let processedChunks=previousState?.processedChunks??0;
     const chaptersSeen=(previousState?.chaptersSeen??0)+1;
@@ -1065,7 +1077,7 @@ export class NarrativeNeuralSequenceEngine {
         this.#artifact.recurrentBias,this.#artifact.hiddenSize,state);
       processedChunks+=1;
     }
-    return Object.freeze({modelVersion:this.#memoryModelVersion,language,variant,
+    return Object.freeze({modelVersion:this.#memoryModelVersion,language,variant,memoryScopeId:previousState?.memoryScopeId??memoryScopeId??null,
       hiddenState:Object.freeze(state),processedChunks,chaptersSeen});
   }
 
@@ -1073,6 +1085,7 @@ export class NarrativeNeuralSequenceEngine {
     this.#assertClassificationHeadsCompatible();
     invariant(state.modelVersion===this.#memoryModelVersion&&this.supportsLanguageVariant(state.language,state.variant)&&
       NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task)&&
+      (state.memoryScopeId===null||isCanonicalMemoryScopeId(state.memoryScopeId))&&
       Array.isArray(state.hiddenState)&&state.hiddenState.length===this.#artifact.hiddenSize&&
       state.hiddenState.every(value=>Number.isFinite(value)&&value>=-1&&value<=1)&&
       Number.isSafeInteger(state.processedChunks)&&state.processedChunks>=0&&state.processedChunks<Number.MAX_SAFE_INTEGER&&
@@ -1100,8 +1113,8 @@ export class NarrativeNeuralSequenceEngine {
   }
 
   predictWithMemory(task:NarrativeNeuralTask,text:string,language:string,variant:string,
-    previousState?:NarrativeNeuralSequenceMemoryState,threshold=0.55):Readonly<{prediction:NarrativeNeuralSequencePrediction;memoryState:NarrativeNeuralSequenceMemoryState}>{
-    const memoryState=this.advanceMemory(text,language,variant,previousState);
+    previousState?:NarrativeNeuralSequenceMemoryState,threshold=0.55,memoryScopeId?:string):Readonly<{prediction:NarrativeNeuralSequencePrediction;memoryState:NarrativeNeuralSequenceMemoryState}>{
+    const memoryState=this.advanceMemory(text,language,variant,previousState,memoryScopeId);
     return Object.freeze({prediction:this.predictFromMemoryState(task,memoryState,threshold),memoryState});
   }
 
@@ -1111,7 +1124,7 @@ export class NarrativeNeuralSequenceEngine {
    * para el siguiente capítulo de la misma obra.
    */
   predictAllForDocument(text:string,language:string,variant:string|undefined,threshold=0.55,
-    previousState?:NarrativeNeuralSequenceMemoryState):Readonly<{
+    previousState?:NarrativeNeuralSequenceMemoryState,memoryScopeId?:string):Readonly<{
       predictions:Readonly<Record<NarrativeNeuralTask,NarrativeNeuralSequencePrediction>>;
       memoryState?:NarrativeNeuralSequenceMemoryState;
     }>{
@@ -1128,7 +1141,7 @@ export class NarrativeNeuralSequenceEngine {
       }
       return Object.freeze({predictions:Object.freeze(predictions)});
     }
-    const memoryState=this.advanceMemory(text,language,variant,previousState);
+    const memoryState=this.advanceMemory(text,language,variant,previousState,memoryScopeId);
     for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
       predictions[task]=this.predictFromMemoryState(task,memoryState,threshold);
     }
@@ -1136,14 +1149,14 @@ export class NarrativeNeuralSequenceEngine {
   }
 
   predictForDocument(task:NarrativeNeuralTask,text:string,language:string,variant:string|undefined,
-    threshold=0.55,previousState?:NarrativeNeuralSequenceMemoryState):NarrativeNeuralSequencePrediction{
+    threshold=0.55,previousState?:NarrativeNeuralSequenceMemoryState,memoryScopeId?:string):NarrativeNeuralSequencePrediction{
     if(!variant||!this.supportsLanguageVariant(language,variant)){
       invariant(typeof text==="string"&&text.trim().length>0&&text.length<=NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS,"Texto de inferencia vacío o demasiado largo.");
       invariant(Number.isFinite(threshold)&&threshold>=0&&threshold<=1,"Umbral inválido.");
       invariant(this.#artifact.heads[task],"No existe cabeza entrenada para "+task+".");
       return Object.freeze({task,label:"",confidence:0,alternatives:Object.freeze([]),modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,abstained:true});
     }
-    const memoryState=this.advanceMemory(text,language,variant,previousState);
+    const memoryState=this.advanceMemory(text,language,variant,previousState,memoryScopeId);
     return this.predictFromMemoryState(task,memoryState,threshold);
   }
 

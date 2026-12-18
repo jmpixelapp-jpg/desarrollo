@@ -479,8 +479,8 @@ test("trains BPTT with ordered prior narrative fragments and isolates each work"
   const report=model.exportArtifact().training;
   assert.equal(report.continuityGroups,2);
   assert.equal(report.continuityExamples,16);
-  assert.equal(report.continuityExamplesWithPrior,15,
-    "Sólo los spans posteriores al primero de cada capítulo reciben contexto previo.");
+  assert.equal(report.continuityExamplesWithPrior,14,
+    "Los dos primeros spans, uno por obra, no tienen contexto previo.");
   assert.equal(report.maximumContinuityDepth,8);
   const orderedHoldout=holdout.map((row,index)=>{
     const continuityId=index%2===0?"story-test-a":"story-test-b";

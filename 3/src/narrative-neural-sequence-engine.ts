@@ -143,6 +143,8 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly recurrentStatePolicy: "zero-per-example-with-reconstructed-prefix";
   readonly continuityGroups: number;
   readonly continuityExamples: number;
+  /** Supervised examples whose source span has at least one earlier narrative span. */
+  readonly continuityExamplesWithPrior: number;
   readonly maximumContinuityDepth: number;
   readonly meanContinuityDepth: number;
   readonly examplesSeen: number;
@@ -1071,6 +1073,7 @@ export class NarrativeNeuralSequenceEngine {
       priorContextSamplingStrategy,
       recurrentStatePolicy:"zero-per-example-with-reconstructed-prefix",
       continuityGroups:continuityContext.groups,continuityExamples:continuityContext.examples,
+      continuityExamplesWithPrior:countNarrativeContinuityExamplesWithPrior(examples),
       maximumContinuityDepth:continuityContext.maximumDepth,
       meanContinuityDepth:continuityContext.meanDepth,
       examplesSeen:examples.length,tokenVectorCacheHits,tokenVectorCacheEntries:tokenVectorCache.size,

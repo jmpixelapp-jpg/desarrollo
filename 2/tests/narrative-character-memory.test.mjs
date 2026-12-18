@@ -10,7 +10,7 @@ const record={contractVersion:NARRATIVE_SUPERVISION_CONTRACT_VERSION,storyId:"ch
  evidence:[{documentId:"chapter-1",revision:1,start:a.indexOf("Mara"),end:a.indexOf("Mara")+4,excerpt:"Mara",interpretation:"explicit"}],rationale:"El nombre aparece explícitamente."}],
  review:{status:"human-verified",reviewerId:"reviewer-01",reviewedAt:"2026-12-17T12:00:00Z"}};
 const m=(text,documentId,revision,mentionId,excerpt,kind,resolution,characterId,antecedentMentionId=null)=>({mentionId,documentId,revision,
- start:text.indexOf(excerpt),end:text.indexOf(excerpt)+excerpt.length,excerpt,kind,resolution,characterId,antecedentMentionId});
+ start:text.lastIndexOf(excerpt),end:text.lastIndexOf(excerpt)+excerpt.length,excerpt,kind,resolution,characterId,antecedentMentionId});
 test("builds cross-chapter character memory and preserves unresolved mentions",()=>{
  const memory=buildNarrativeCharacterMemory(record,[
   m(a,"chapter-1",1,"mara-1","Mara","name","supported","mara"),
@@ -50,6 +50,6 @@ test("orders mentions by document offsets rather than caller array order",()=>{
  const memory=buildNarrativeCharacterMemory(record,[later,earlier]);
  assert.deepEqual(memory.characters[0].mentions.map(item=>item.mentionId),["earlier","later"]);
  const badAntecedent={...later,antecedentMentionId:"future"};
- const future=m(a,"chapter-1",1,"future","Mara","name","supported","mara");
+ const future=m(a,"chapter-1",1,"future","amanecer","name","supported","mara");
  assert.throws(()=>buildNarrativeCharacterMemory(record,[badAntecedent,future]),/debe existir y preceder/u);
 });

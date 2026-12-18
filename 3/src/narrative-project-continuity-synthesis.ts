@@ -530,7 +530,7 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
   for(const observation of eventEpistemicBridge.observations){
    if(observation.domain!=="memory"||!observation.sourceEventChainEventId)continue;
    const path=findExplicitPrecedencePath(chronology.edges,observation.eventId,observation.sourceEventChainEventId);
-   if(path)memoryOriginTemporalReviewIds.push(...[observation.entryId,observation.sourceEventChainEventId,...path]);
+   if(path){memoryOriginsWithTemporalInversionIds.push(observation.entryId);memoryOriginTemporalReviewIds.push(...[observation.entryId,observation.sourceEventEntryId??"",observation.sourceEventId??"",observation.sourceEventChainEventId,...path].filter(Boolean));}
   }
  }
  if(memoryOriginTemporalReviewIds.length)reviewQueue.push(Object.freeze({kind:"memory-origin-temporal-review",referenceIds:Object.freeze([...new Set(memoryOriginTemporalReviewIds)].sort())}));

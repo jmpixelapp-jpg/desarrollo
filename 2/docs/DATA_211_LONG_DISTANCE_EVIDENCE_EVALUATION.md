@@ -102,3 +102,12 @@ La prueba modifica etiquetas del conjunto `test` y exige que no cambien ni la te
 
 
 Los desgloses `testByLanguage` y `testByVariant` aplican la misma temperatura y el mismo umbral seleccionados en `calibration`; no mezclan resultados de argmax sin calibrar con el resultado de la política operativa. Cada grupo conserva matriz de confusión y métricas por clase, para hacer visible si el punto operativo global perjudica una lengua o variante concreta.
+
+
+## DATA-217 — precisión mínima configurable y auditoría de calibración por grupo
+
+La precisión mínima del umbral `answer` ya no queda fijada únicamente en el código. `trainNarrativeResponseModeHead` acepta `minimumAnswerPrecision` (por defecto 0,80), valida el rango estricto (0, 1] y registra el valor en `configuration`. El CLI admite `--minimum-answer-precision`; el cambio no permite leer ni configurar decisiones desde la partición `test`.
+
+El reporte añade `calibrationByLanguage` y `calibrationByVariant`, aplicando la misma temperatura y el mismo umbral global a cada grupo observado en calibración. Junto con `testByLanguage` y `testByVariant`, esto permite comparar el punto operativo seleccionado con el comportamiento por grupo y descubrir disparidades. No se crean umbrales específicos para grupos con muestras pequeñas: eso sobreajustaría calibraciones escasas. Los grupos ausentes no se interpretan como rendimiento cero.
+
+La prueba cubre un valor configurable, el rechazo de valores fuera de rango y la existencia de métricas por idioma/variante en calibración. Esta ampliación hace visible el riesgo de un umbral global, pero no garantiza precisión mínima en cada idioma ni variante: la restricción se optimiza en el conjunto de calibración agregado. El umbral debe rechazarse para producción si los grupos relevantes no tienen soporte suficiente o muestran errores inaceptables.

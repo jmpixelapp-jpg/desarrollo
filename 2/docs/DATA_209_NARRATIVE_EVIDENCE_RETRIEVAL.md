@@ -52,3 +52,10 @@ El límite `maxCandidatesPerDocument` ya no conserva únicamente el prefijo. El 
 ## Muestreo híbrido: cobertura documental + relevancia de consulta (18-12-2026)
 
 El presupuesto por documento se divide de forma determinista: aproximadamente la mitad (mínimo uno) se reserva a posiciones distribuidas desde el principio hasta el final; el resto se asigna a las oraciones con mayor puntuación léxica respecto de la pregunta. Los mejores candidatos léxicos se mantienen mediante un min-heap acotado, sin almacenar todas las oraciones ni consultar la respuesta esperada. Los empates favorecen posiciones anteriores. Con presupuesto uno se conserva la selección central de cobertura. Así se reduce el riesgo de perder evidencia central relevante sin abandonar cobertura global. La selección sigue siendo léxica, puede omitir paráfrasis y no demuestra comprensión semántica. Se añadió una regresión con evidencia relevante en la zona central de una historia extensa.
+
+
+## Índice de anclas por documento y revisión (18-12-2026)
+
+Las anclas validadas se agrupan una sola vez por la clave compuesta `documentId + revision` antes de recorrer los capítulos. Cada documento consulta únicamente su grupo, en lugar de volver a filtrar la lista completa de anclas. La revisión forma parte de la clave para impedir que señales de una versión se mezclen con otra. La asociación con oraciones sigue verificando solapamientos de offsets y conserva el comportamiento de ranking. Una regresión coloca anclas de entidad y de antecedente pronominal en capítulos distintos y comprueba que sus contadores y tipos no se filtren entre documentos.
+
+Esta optimización reduce el trabajo repetido de indexación de O(documentos × anclas) a O(anclas + documentos) para construir y consultar los grupos, aparte del coste real de asociar intervalos con las oraciones seleccionadas. No se presenta como mejora de calidad de recuperación ni comprensión narrativa; falta medir rendimiento con corpus representativos.

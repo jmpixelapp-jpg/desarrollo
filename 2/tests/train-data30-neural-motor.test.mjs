@@ -93,6 +93,43 @@ test("DATA-30 admits only receipt-verified Tatoeba CC0 base-language sentences i
  const missingPreparedIntegrity={...receipt,preparedSha256:undefined};
  assert.throws(()=>validateData30TatoebaCc0TrainingDocuments([record],missingPreparedIntegrity),/export hash, byte count, license or accepted-document count is inconsistent/u);
 });
+test("DATA-30 rejects cross-source duplicate text after combining IndicCorpV2 and Tatoeba",()=>{
+ const version="2026-12-16",spec=INDICCORP_V2_LANGUAGES.bn;
+ const sourceText=("বাংলা ভাষার নমুনা পাঠ এবং তথ্যের বিবরণ সূচি 0। ").repeat(3).trim();
+ const indic=prepareIndicCorpV2LanguageRecords(sourceText,{
+  language:"bn",sourceBlobSha1:spec.blobSha1,sourceFileSha256:spec.sha256,
+  maxDocumentsPerLanguage:1,expectedNonemptyLines:1
+ });
+ assert.equal(indic.documents.length,1);
+ const duplicateText=indic.documents[0].text;
+ const makeReceipt=()=>({
+  datasetId:"tatoeba-cc0",datasetVersion:version,datasetUrl:"https://downloads.tatoeba.org/exports/sentences_CC0.csv",
+  downloadUrl:"https://downloads.tatoeba.org/exports/sentences_CC0.csv",finalDownloadHost:"downloads.tatoeba.org",
+  license:"CC0-1.0",sourceAcquisitionMode:"fresh-official-export",trainingOnly:true,
+  audioIncluded:false,speakerIdentifiersIncluded:false,demographicMetadataIncluded:false,
+  data30InventoryEffect:"none",productCorpusEffect:"none",gateEffect:"none",auxiliaryProfileTrainingSkipped:true,
+  sourceBytes:123,downloadedSourceBytes:123,sourceSha256:"a".repeat(64),preparedBytes:456,preparedSha256:"b".repeat(64),
+  acceptedDocuments:1,licenses:{"cc0-1.0":1}
+ });
+ const makeTatoebaRecord=text=>{
+  const id="987654321";
+  return {schemaVersion:"1.0.0",datasetId:"tatoeba-cc0",datasetVersion:version,baseLanguage:"bn",
+   languageTag:"bn",languageTagWasExplicit:false,sourceLanguageCode:"ben",textType:"sentence",
+   title:"Tatoeba CC0 Bengali sentence "+id,creator:"Tatoeba CC0 contributors",sourceRecordId:id,
+   documentId:"tatoeba-cc0-"+version+"-"+id,sourceUrl:"https://tatoeba.org/en/sentences/show/"+id,
+   license:"cc0-1.0",attributionRequired:false,audioIncluded:false,speakerMetadataIncluded:false,
+   textSha256:createHash("sha256").update(text,"utf8").digest("hex"),text,variant:"bn",split:"train"};
+ };
+ const receipt=makeReceipt();
+ const duplicate=makeTatoebaRecord(duplicateText);
+ assert.throws(()=>validateData30ExternalTrainingDocuments([...indic.documents,duplicate],{tatoebaReceipt:receipt}),
+  /external sources contain overlapping same-language text/u);
+ const distinct=makeTatoebaRecord(duplicateText+" Uma segunda frase distinta.");
+ const combined=validateData30ExternalTrainingDocuments([...indic.documents,distinct],{tatoebaReceipt:receipt});
+ assert.equal(combined.length,2);
+ assert.deepEqual(new Set(combined.map(item=>item.sourceId)),new Set(["ai4bharat-indiccorp-v2-5k","tatoeba-cc0"]));
+ assert.ok(combined.every(item=>item.split==="train"&&item.language==="bn"));
+});
 test("training balance receipt flags a real corpus bottleneck but not a configured quota",()=>{
  const languages=Array.from({length:30},(_,index)=>"lang-"+String(index).padStart(2,"0"));
  const constrained=Object.fromEntries(languages.map((language,index)=>[language,index===0?12:100]));

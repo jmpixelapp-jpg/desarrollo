@@ -1020,6 +1020,43 @@ test("earlier source spans influence later-head updates inside one truncated-BPT
     "El estado del primer span debe influir en la actualización de la cabeza supervisada en el segundo span.");
 });
 
+test("calibration and test inference replay stateful models as ordered streaming spans",()=>{
+  const story=train.map((item,index)=>({...item,text:"Training span "+index+" remembers an event and its cause.",
+    provenance:{...item.provenance,workId:"streaming-train-story"},
+    continuity:{continuityId:"streaming-train-story",sequenceIndex:0,
+      sequenceOffset:index*100,sequenceSpanId:"streaming-train-span-"+index}}));
+  const model=NarrativeNeuralSequenceEngine.train(story,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:88205,
+    statefulBpttWindowSpans:4
+  });
+  const texts=["Mara remembered the brass key beside the archive.",
+    "The next morning, she opened the cabinet because the letter explained the delay."];
+  const examples=holdout.map(item=>{
+    const sequenceIndex=item.label==="class-a"?0:1;
+    return {...item,text:texts[sequenceIndex],
+      provenance:{...item.provenance,workId:"streaming-evaluation-story"},
+      continuity:{continuityId:"streaming-evaluation-story",sequenceIndex:0,
+        sequenceOffset:sequenceIndex*100,sequenceSpanId:"streaming-eval-span-"+sequenceIndex}
+    };
+  });
+  const actual=model.evaluate(examples,"test");
+  let memoryState;
+  const expected=new Map();
+  for(let sequenceIndex=0;sequenceIndex<texts.length;sequenceIndex++){
+    const result=model.predictAllForDocument(texts[sequenceIndex],"es","es-ES",0,memoryState);
+    memoryState=result.memoryState;
+    for(const item of examples.filter(example=>example.continuity.sequenceOffset===sequenceIndex*100))
+      expected.set(item.id,result.predictions[item.task].label);
+  }
+  const expectedCorrect=examples.filter(item=>expected.get(item.id)===item.label).length;
+  assert.equal(actual.correct,expectedCorrect,
+    "La evaluación stateful debe coincidir con inferencia streaming real, no reconstruir prefijos reiniciando el estado.");
+  const calibration=examples.map(item=>({...item,id:"cal-"+item.id,
+    provenance:{...item.provenance,split:"calibration",purpose:"calibration"}}));
+  const calibrated=model.calibrateDecisionThresholds(calibration);
+  assert.equal(calibrated.evaluate(calibration,"calibration").examples,calibration.length);
+});
+
 test("stateful TBPTT refuses a schedule without consecutive source-identified spans",()=>{
   const isolated=train.map((item,index)=>({...item,
     provenance:{...item.provenance,workId:"isolated-stateful-"+index}}));

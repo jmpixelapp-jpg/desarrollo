@@ -317,6 +317,16 @@ test("integrates memory-to-event provenance and unresolved epistemic entries int
  inconsistentBridge.observations[1].sourceEventResolution="linked-supported";
  inconsistentBridge.counts.ambiguousMemoryOrigins=0;
  assert.throws(()=>buildNarrativeProjectContinuitySynthesis({chronology,knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,eventEpistemicBridge:inconsistentBridge}),/resolución de origen no coincide/u);
+ const forgedComparisonBridge=structuredClone(eventEpistemicBridge);
+ forgedComparisonBridge.observations.push({...forgedComparisonBridge.observations[0],entryId:"knowledge:second",eventKind:"questioned"});
+ forgedComparisonBridge.counts.knowledgeEntries=3;
+ forgedComparisonBridge.counts.matchedObservations=2;
+ forgedComparisonBridge.counts.trajectoryCheckpoints=1;
+ forgedComparisonBridge.counts.eventComparisons=1;
+ forgedComparisonBridge.comparisons=[{findingId:"finding-1",knowledgeId:"knowledge-1",timelineId:"t",status:"annotation-states-diverge",
+  leftEventId:"e1",rightEventId:"e1",leftEntryId:"knowledge:origin",rightEntryId:"knowledge:second",
+  sameAnnotationState:true,comparable:true}];
+ assert.throws(()=>buildNarrativeProjectContinuitySynthesis({chronology,knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,eventEpistemicBridge:forgedComparisonBridge}),/comparación epistémica no coincide/u);
 });
 test("rejects event-epistemic observations whose event evidence belongs to another document",()=>{
  const eventEpistemicBridge={version:"0.2.0",projectId:"p",observations:[{

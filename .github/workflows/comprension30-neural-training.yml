@@ -232,7 +232,7 @@ jobs:
               report.memoryRetrieval.trainingConfig?.queryUnit !== "ordered-sentence-paragraph-or-dialogue-turn" ||
               report.memoryRetrieval.trainingConfig?.querySegmentation !== "locale-aware-sentence-only-with-verified-source-offset" ||
               report.memoryRetrieval.trainingConfig?.weakSupervisionRule !== "ordered-sentence-paragraph-idf-anchor-with-split-matched-distractor-v8" ||
-              report.memoryRetrieval.trainingConfig?.thresholdCalibration !== "maximum-no-answer-recall-subject-to-minimum-answerable-recall-v1" ||
+              report.memoryRetrieval.trainingConfig?.thresholdCalibration !== "maximum-no-answer-recall-subject-to-wilson-lower-answerable-recall-v2" ||
                 report.memoryRetrieval.trainingConfig?.minimumAnswerableRecall !== 0.5 ||
                 report.memoryRetrieval.calibration?.answerableRecall < report.memoryRetrieval.trainingConfig?.minimumAnswerableRecall ||
               report.memoryRetrieval.thresholdCalibration?.abstentionFrontier?.baseline?.status !== "compared" ||

@@ -1689,7 +1689,7 @@ export class NarrativeNeuralSequenceEngine {
   #buildOrderedMemoryStates(examples:readonly NarrativeNeuralExample[]):Map<string,NarrativeNeuralSequenceMemoryState>{
     const statesByContinuity=new Map<string,NarrativeNeuralSequenceMemoryState>();
     const statesByExample=new Map<string,NarrativeNeuralSequenceMemoryState>();
-    for(const span of buildNarrativeNeuralOrderedSpans(examples)){
+    for(const span of orderNarrativeNeuralTrainingSpans(examples)){
       const first=span.examples[0]!;
       const previous=span.independent?undefined:statesByContinuity.get(span.continuityId);
       const state=this.advanceMemory(span.text,first.language,first.variant,previous);

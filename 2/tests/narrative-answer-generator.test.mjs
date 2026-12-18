@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   extractNarrativeTextGeneratorFeatures,
   generateNarrativeAnswer,
+  getNarrativeSampleGradientClipNorm,
   trainNarrativeAnswerGenerator
 } from "../scripts/train-narrative-answer-generator.mjs";
 
@@ -220,12 +221,47 @@ test("balances nominal training sample weight across observed base languages", (
   assert.equal(balance.byLanguage.es.examples, 6);
   assert.equal(balance.byLanguage.zh.examples, 3);
   assert.equal(balance.byLanguage.ar.examples, 3);
+  assert.equal(balance.policy, "equal-nominal-sample-weight-per-observed-base-language-then-variant");
   assert.ok(Math.abs(balance.byLanguage.es.totalNominalWeight - 4) < 1e-10);
   assert.ok(Math.abs(balance.byLanguage.zh.totalNominalWeight - 4) < 1e-10);
   assert.ok(Math.abs(balance.byLanguage.ar.totalNominalWeight - 4) < 1e-10);
-  assert.ok(balance.byLanguage.es.perExampleWeight < balance.byLanguage.zh.perExampleWeight);
+  assert.ok(balance.byLanguage.es.byVariant["es-ES"].perExampleWeight <
+    balance.byLanguage.zh.byVariant["zh-CN"].perExampleWeight);
   assert.ok(balance.limitation.includes("does not imply 30-language"));
 });
+
+test("balances observed regional variants within each base language", () => {
+  const records = dataset();
+  for (let index = 0; index < 3; index += 1) {
+    records.push(makeRecord(500 + index, "train", "es", "es-MX",
+      ["al borde del camino", "cerca del mercado", "tras la colina"][index],
+      ["Al borde del camino.", "Cerca del mercado.", "Tras la colina."][index]));
+  }
+  const result = trainSyntheticFixtureGenerator(records, {
+    epochs: 1, patience: 1, seed: 30121821, maxTargetCodepoints: 64
+  });
+  const balance = result.report.trainingBalance;
+  assert.equal(balance.policy, "equal-nominal-sample-weight-per-observed-base-language-then-variant");
+  assert.equal(balance.byLanguage.es.observedVariantCount, 2);
+  assert.equal(balance.byLanguage.es.byVariant["es-ES"].examples, 3);
+  assert.equal(balance.byLanguage.es.byVariant["es-MX"].examples, 3);
+  assert.ok(Math.abs(balance.byLanguage.es.byVariant["es-ES"].totalNominalWeight - 2.5) < 1e-10);
+  assert.ok(Math.abs(balance.byLanguage.es.byVariant["es-MX"].totalNominalWeight - 2.5) < 1e-10);
+  assert.ok(Math.abs(balance.byLanguage.es.totalNominalWeight - 5) < 1e-10);
+  assert.ok(Math.abs(balance.byLanguage.zh.totalNominalWeight - 5) < 1e-10);
+  assert.ok(Math.abs(balance.byLanguage.ar.totalNominalWeight - 5) < 1e-10);
+});
+
+test("scales per-example gradient clipping with the nominal sample weight", () => {
+  const base = getNarrativeSampleGradientClipNorm(1.25, 1);
+  const weighted = getNarrativeSampleGradientClipNorm(1.25, 7.5);
+  assert.equal(base, 1.25);
+  assert.equal(weighted, 9.375);
+  assert.equal(weighted / 7.5, base);
+  assert.throws(() => getNarrativeSampleGradientClipNorm(1, 0), /sampleWeight/u);
+  assert.throws(() => getNarrativeSampleGradientClipNorm(101, 1), /gradientClipNorm/u);
+});
+
 test("test answers do not enter training, vocabulary construction or calibration selection", () => {
   const first = trainSyntheticFixtureGenerator(dataset(), {
     epochs: 3, patience: 2, seed: 30121818, maxTargetCodepoints: 64

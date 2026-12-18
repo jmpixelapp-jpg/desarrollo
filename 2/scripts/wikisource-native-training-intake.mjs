@@ -208,7 +208,7 @@ export function admitNativeWikisourceTrainingRecords(input, manifest, {
       continue;
     }
     const screening = screenWikisourceTrainingText(row.text, row.baseLanguage);
-    const languageScreening = automatedTextScreeningByLanguage[row.baseLanguage] ?? { screened: 0, admitted: 0, rejected: 0 };
+    const languageScreening = automatedTextScreeningByLanguage[row.baseLanguage] ?? { screened: 0, passedScreen: 0, admitted: 0, rejected: 0 };
     languageScreening.screened += 1;
     automatedTextScreeningByLanguage[row.baseLanguage] = languageScreening;
     if (!screening.accepted) {
@@ -216,13 +216,14 @@ export function admitNativeWikisourceTrainingRecords(input, manifest, {
       languageScreening.rejected += 1;
       continue;
     }
-    languageScreening.admitted += 1;
+    languageScreening.passedScreen += 1;
     const textHash = sha256(row.text.normalize("NFC"));
     if (seenText.has(row.languageTag + ":" + textHash)) {
       rejected.duplicateText += 1;
       continue;
     }
     seenText.add(row.languageTag + ":" + textHash);
+    languageScreening.admitted += 1;
     documents.push({
       text: row.text,
       language: row.baseLanguage,

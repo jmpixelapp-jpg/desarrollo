@@ -101,3 +101,38 @@ test("retains only the five newest indexed checkpoint versions",async t=>{
   const latest=await loadLatestPrivateNeuralCheckpoint(store,KEY,root);
   assert.equal(latest.bundle.model.version,"0.7.6");
 });
+
+
+test("rebuilds a damaged index from authenticated backups before saving a new version", async t => {
+  const { root, store } = await fixture(t);
+  await savePrivateNeuralCheckpoint(store, bundle("0.7.0"), KEY, root);
+  await savePrivateNeuralCheckpoint(store, bundle("0.7.1"), KEY, root);
+  await writeFile(join(store, "latest.json"), "{damaged-index", { mode: 0o600 });
+  const saved = await savePrivateNeuralCheckpoint(store, bundle("0.7.2"), KEY, root);
+  assert.equal(saved.retainedVersions, 3);
+  const manifest = JSON.parse(await readFile(join(store, "latest.json"), "utf8"));
+  assert.deepEqual(manifest.checkpoints.map(item => item.modelVersion), ["0.7.2", "0.7.1", "0.7.0"]);
+  const newest = join(store, manifest.checkpoints[0].file);
+  const envelope = JSON.parse(await readFile(newest, "utf8"));
+  envelope.ciphertext = Buffer.from("damaged-newest").toString("base64");
+  await writeFile(newest, JSON.stringify(envelope), { mode: 0o600 });
+  await chmod(newest, 0o600);
+  const restored = await loadLatestPrivateNeuralCheckpoint(store, KEY, root);
+  assert.equal(restored.bundle.model.version, "0.7.1");
+});
+
+test("finds an authenticated backup omitted from an otherwise valid index", async t => {
+  const { root, store } = await fixture(t);
+  await savePrivateNeuralCheckpoint(store, bundle("0.7.0"), KEY, root);
+  await savePrivateNeuralCheckpoint(store, bundle("0.7.1"), KEY, root);
+  const manifest = JSON.parse(await readFile(join(store, "latest.json"), "utf8"));
+  manifest.checkpoints = manifest.checkpoints.slice(0, 1);
+  await writeFile(join(store, "latest.json"), JSON.stringify(manifest), { mode: 0o600 });
+  const newest = join(store, manifest.checkpoints[0].file);
+  const envelope = JSON.parse(await readFile(newest, "utf8"));
+  envelope.ciphertext = Buffer.from("damaged-newest").toString("base64");
+  await writeFile(newest, JSON.stringify(envelope), { mode: 0o600 });
+  await chmod(newest, 0o600);
+  const restored = await loadLatestPrivateNeuralCheckpoint(store, KEY, root);
+  assert.equal(restored.bundle.model.version, "0.7.0");
+});

@@ -127,6 +127,33 @@ export async function savePrivateNeuralCheckpoint(directory, bundle, secret, rep
       manifestWasValid = true;
     }
   } catch { /* A damaged index never overwrites or deletes existing checkpoint files. */ }
+  // If the index is missing or damaged, reconstruct its history from authenticated
+  // encrypted files before publishing a replacement index. Never strand valid backups.
+  if (!manifestWasValid) {
+    const existing = (await readdir(targetDirectory))
+      .filter(file => /^checkpoint-[A-Za-z0-9-]+\\.enc$/u.test(file) && file !== filename)
+      .sort().reverse();
+    for (const file of existing) {
+      try {
+        const filePath = resolve(targetDirectory, file);
+        const metadata = await lstat(filePath);
+        if (metadata.isSymbolicLink() || !metadata.isFile() || metadata.size < 64 || metadata.size > 256 * 1024 * 1024) continue;
+        if (process.platform !== "win32" && (metadata.mode & 0o077) !== 0) continue;
+        const storedEnvelope = JSON.parse(await readFile(filePath, "utf8"));
+        const storedBundle = decodeEnvelope(storedEnvelope, key);
+        previous.push({
+          version: file.slice("checkpoint-".length, -".enc".length),
+          file,
+          createdAt: metadata.mtime.toISOString(),
+          modelVersion: storedBundle.model.version,
+          architecture: storedBundle.model.architecture,
+          keyId: storedEnvelope.keyId,
+          sha256: storedEnvelope.sha256
+        });
+        if (previous.length >= MAX_RETAINED_CHECKPOINTS - 1) break;
+      } catch { /* Ignore only the invalid candidate; preserve every verified backup. */ }
+    }
+  }
   const entry = {
     version, file: filename, createdAt: new Date().toISOString(),
     modelVersion: bundle.model.version, architecture: bundle.model.architecture,
@@ -161,10 +188,11 @@ export async function loadLatestPrivateNeuralCheckpoint(directory, secret, repos
         .filter(file => typeof file === "string" && /^checkpoint-[A-Za-z0-9-]+\.enc$/u.test(file));
     }
   } catch { /* Fall back to a bounded scan of encrypted files. */ }
-  if (!candidates.length) {
-    candidates = (await readdir(targetDirectory))
-      .filter(file => /^checkpoint-[A-Za-z0-9-]+\.enc$/u.test(file)).sort().reverse();
-  }
+  // Include orphaned encrypted files after indexed entries. This recovers a valid
+  // backup even when an index was replaced, partially written, or lost an entry.
+  const diskCandidates = (await readdir(targetDirectory))
+    .filter(file => /^checkpoint-[A-Za-z0-9-]+\\.enc$/u.test(file)).sort().reverse();
+  candidates = [...new Set([...candidates, ...diskCandidates])];
   const failures = [];
   for (const filename of [...new Set(candidates)].slice(0, MAX_RETAINED_CHECKPOINTS)) {
     try {

@@ -86,6 +86,7 @@ jobs:
         id: train
         env:
           DATA30_NEURAL_ARTIFACT_DIR: ${{ runner.temp }}/data30-neural-artifacts
+          AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT: ${{ runner.temp }}/area2-external-training-corpus
         run: |
           set -o pipefail
           npm run train:data30-neural-motor --prefix 2 | tee "$RUNNER_TEMP/data30-training-console.json"

@@ -113,29 +113,64 @@ El test usa los mismos 4.216 targets y los mismos 7.602 bytes objetivo en ambas 
 
 Esta mejora queda aceptada como avance medido del Transformer bajo este corpus y test. No demuestra comprensión narrativa ni aptitud de producción.
 
-## 8. Próxima mejora: aprovechamiento externo limitado por locale
+## 8. Tercera tanda: aumento y verificación del consumo externo
 
-El run 16 sigue admitiendo 4.096 documentos IndicCorp, pero los optimizadores solo consumen 256 muestras externas (64 por cada uno de bn, hi, ta y ur), frente a 5.564 muestras propias. El límite por locale de 64 está impidiendo aprovechar la mayor parte de los documentos externos.
+El nuevo límite separado para locales con fuente licenciada quedó validado en dos entrenamientos reales:
+- [Run 50349811898 — run 29](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50349811898), artefacto [data30-neural-run-29](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50349811898/artifacts/17250673172).
+- [Run 50350936317 — run 30](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50350936317), artefacto [data30-neural-run-30](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50350936317/artifacts/17251421358).
 
-La siguiente hipótesis aislada será introducir un presupuesto separado y explícito para locales con fuente externa CC0, manteniendo el límite actual para locales de escritura propia. No se inferirán variantes regionales; los registros IndicCorp permanecen etiquetados solo como idioma base. Se medirá el número real de muestras externas consumidas por cada optimizador y se comprobará que las 30 lenguas/97 variantes del corpus propio conservan su cobertura.
+Run 27 detectó que el MLP recibía el nuevo límite, pero el Transformer seguía llamando al muestreador con el límite antiguo. Se corrigió esa segunda llamada en [fdae0cb](https://github.com/jmpixelapp-jpg/desarrollo/commit/fdae0cb1dacd1179b4d1bd4e57e2632ca2a091a6). Se completó además el recibo de configuración del Transformer en [2466a32](https://github.com/jmpixelapp-jpg/desarrollo/commit/2466a32f545be9f0fa73d1d00bdc0cc2b0ff41e8).
 
-## 9. Estado de pruebas de Área 2
+**Consumo reconciliado en ambos optimizadores (runs 29 y 30):**
+- Total: 5.914 muestras por modelo.
+- IndicCorpV2 CC0: 537 muestras por modelo.
+- Corpus original del proyecto: 5.377 muestras por modelo.
+- Idiomas externos: bn 133, hi 138, ta 133 y ur 133 (el reparto puede variar levemente por modelo/selección).
+- Presupuesto externo configurado: 256 por locale; límite propio conservado en 64.
+- 8 épocas y 4.216 targets de test por modelo.
 
-La ejecución [50346589339](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50346589339) terminó con fallo en la suite de Área 2: 1.808 aprobadas y 6 fallidas (de 1.814). Los seis fallos detectados:
-1. Propagación de negación/polaridad a candidatos de relaciones.
-2. Descubrimiento de candidatos en revisión de relaciones.
-3. Contrato de antecedente propuesto para pronombres ambiguos.
-4. Validación de evidencia asociada a documentos ajenos al relato.
-5. Orden de validación de ciclos causales frente a secuencia temporal.
-6. Validación de predicado en relaciones del estado narrativo.
+El consumo externo subió de 256 a 537 muestras por optimizador respecto al run 16. No se atribuyen las 4.096 entradas admitidas a muestras entrenadas: se informa por separado la cantidad realmente consumida.
 
-Las 19 pruebas de integración Área 2→3 de esa ejecución pasaron. Los seis fallos de la suite siguen abiertos; no deben ocultarse por el éxito del entrenamiento.
+**Métricas run 30:**
+
+| Métrica | MLP | Transformer |
+|---|---:|---:|
+| Pérdida final de entrenamiento | 5,3429 | 5,1739 |
+| Perplexity validation | 143,5128 | 130,3410 |
+| Bits/byte validation | 4,0644 | 3,9856 |
+| Precisión validation | 14,2397% | 15,2706% |
+| Perplexity test | 155,5255 | 139,2419 |
+| Bits/byte test | 4,0380 | 3,9495 |
+| Precisión test | 14,6110% | 14,5398% |
+
+Frente al run 16, el test agregado mejora ligeramente en bits/byte para ambos modelos, pero la validación empeora ligeramente:
+- MLP: validation 4,0611 → 4,0644 bits/byte.
+- Transformer: validation 3,9830 → 3,9856 bits/byte.
+
+Por el criterio de selección basado en validation, el run 16 sigue siendo el checkpoint preferido para ambas arquitecturas. Run 30 queda como candidato con mayor aprovechamiento de fuente externa, no como reemplazo del mejor checkpoint.
+
+El cambio de distribución produce resultados mixtos por idioma: mejoran 16/30 idiomas y 53/97 variantes en MLP; 17/30 idiomas y 51/97 variantes en Transformer, medido en bits/byte de test frente al run 16. Chino, coreano, japonés, vietnamita y checo siguen entre los puntos débiles. El aumento de IndicCorp no resuelve las carencias de CJK.
+
+Run 29 y run 30 reproducen las mismas matrices de pesos y el mismo tokenizador; el segundo corrige la trazabilidad del límite externo en los metadatos. Los artefactos no incluyen texto del corpus y su retención es de 14 días.
+
+## 9. Estado de validación narrativa y de Área 2
+
+La suite anterior [run 50348849534](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50348849534) reportó siete fallos: seis defectos narrativos ya localizados y un test nuevo que detectó que el límite externo no se aplicaba al Transformer. Este último quedó corregido en `fdae0cb`; su recibo se corrigió en `2466a32`.
+
+Se modificaron los siguientes comportamientos dentro de `2/`:
+1. Detectar predicados precedidos por negación explícita (español, portugués e inglés) sin perder el sujeto compartido.
+2. Mantener pronombres ambiguos sin asignarles personaje ni antecedente.
+3. Aceptar espacios variables en predicados y normalizarlos al comparar relaciones.
+4. Priorizar el diagnóstico de ciclos causales antes de comprobar el orden temporal.
+5. Mantener las evidencias de test vinculadas a documentos y revisiones que siguen presentes en el fixture.
+
+El build y type-check independientes de Área 2 y Área 3 pasaron en [run 50351393853](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50351393853). Al registrar esta nota, la suite completa de Área 2 seguía en ejecución; no se declara aprobada hasta obtener el resultado final. La integración Área 2→3 también permanece pendiente de su validación final.
 
 ## 10. Próxima tanda
 
-1. Completar el experimento con clipping 12.5 y comparar la fracción de pasos recortados, normas, pérdida por época y métricas held-out.
-2. Repetir el mismo protocolo con una evaluación byte-span fija para hacer más justa la comparación entre tokenizadores distintos.
-3. Aumentar el aprovechamiento de corpus externos sin inferir etiquetas regionales ni usar test.
-4. Mejorar cobertura de caracteres/subpalabras de chino, japonés y coreano.
-5. Corregir los seis fallos de la suite de Área 2 y volver a ejecutar integración.
-6. Mantener MLP/Transformer, tokenizador y checkpoints por ejecución; no sustituir un modelo mejor sin comparación reproducible.
+1. Completar la suite de Área 2 y la integración Área 2→3; corregir cualquier fallo restante.
+2. Mejorar la cobertura de caracteres y subpalabras para chino, japonés y coreano, usando solo el corpus de entrenamiento para diseñar el tokenizador.
+3. Añadir evaluación de test por documento completo o ventanas UTF-8 fijas para que las comparaciones entre tokenizadores utilicen exactamente los mismos bytes.
+4. Ampliar fuentes externas autorizadas más allá de los cuatro idiomas IndicCorp; no inferir variantes regionales y no introducir datos sin procedencia/licencia.
+5. Ejecutar evaluaciones narrativas independientes de continuidad de personajes, referencias, temporalidad, causalidad, contradicciones e inferencias justificadas.
+6. Mantener el run 16 como mejor checkpoint por validation hasta que otro experimento lo supere; conservar run 30 como candidato de mayor consumo externo.

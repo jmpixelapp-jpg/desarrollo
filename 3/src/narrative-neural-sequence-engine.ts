@@ -1252,6 +1252,23 @@ export class NarrativeNeuralSequenceEngine {
               priorDelta[j]=priorDelta[j]!+recurrentWeights[h]![j]!*delta[h]!;
             hiddenDelta=priorDelta;
           }
+          // Average the complete multi-head window gradient by annotated spans
+          // before clipping, so the effective learning rate does not grow with
+          // the number of labels packed into a TBPTT window.
+          const windowExampleCount=window.spans.reduce((sum,span)=>sum+span.examples.length,0);
+          invariant(windowExampleCount>0,"Ventana TBPTT sin anotaciones supervisadas.");
+          const inverseWindowExamples=1/windowExampleCount;
+          for(const grad of gradHeads.values()){
+            for(const row of grad.weights)for(let h=0;h<hiddenSize;h++)row[h]=row[h]!*inverseWindowExamples;
+            for(let o=0;o<grad.bias.length;o++)grad.bias[o]=grad.bias[o]!*inverseWindowExamples;
+          }
+          for(let h=0;h<hiddenSize;h++){
+            gradBias[h]=gradBias[h]!*inverseWindowExamples;
+            for(let i=0;i<tokenSize;i++)gradInput[h]![i]=gradInput[h]![i]!*inverseWindowExamples;
+            for(let j=0;j<hiddenSize;j++)gradRecurrent[h]![j]=gradRecurrent[h]![j]!*inverseWindowExamples;
+          }
+          for(const gradient of gradLexical.values())for(let i=0;i<tokenSize;i++)
+            gradient[i]=gradient[i]!*inverseWindowExamples;
           let squaredGradientNorm=0;
           const accumulateNorm=(values:readonly number[])=>{for(const value of values)squaredGradientNorm+=value*value;};
           for(const grad of gradHeads.values()){

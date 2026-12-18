@@ -800,3 +800,19 @@ test("continues BPTT training from a validated previous neural checkpoint",()=>{
     ...config,tokenSize:32,initialArtifact:previous
   }),/dimensiones incompatibles/u);
 });
+test("includes earlier insertion-ordered spans from the same chapter when source offsets are absent",()=>{
+  const ordered=train.map((item,index)=>({...item,
+    text:"Fragmento narrativo único "+index+" "+item.text,
+    provenance:{...item.provenance,workId:"implicit-order-story"},
+    continuity:{continuityId:"implicit-order-story",sequenceIndex:0}
+  }));
+  const model=NarrativeNeuralSequenceEngine.train(ordered,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:442
+  });
+  const report=model.exportArtifact().training;
+  assert.equal(report.continuityExamples,ordered.length);
+  assert.equal(report.maximumContinuityDepth,ordered.length,
+    "El último span debe recibir como contexto todos los spans anteriores del capítulo.");
+  assert.ok(report.totalPriorContextTokens>0,
+    "Los spans sin offsets explícitos también deben aportar contexto narrativo previo.");
+});

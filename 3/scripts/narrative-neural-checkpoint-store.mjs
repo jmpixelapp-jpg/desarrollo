@@ -118,43 +118,33 @@ export async function savePrivateNeuralCheckpoint(directory, bundle, secret, rep
   const filename = "checkpoint-" + version + ".enc";
   await atomicWrite(targetDirectory, filename, JSON.stringify(envelope) + "\n");
 
-  let previous = [];
-  let manifestWasValid = false;
-  try {
-    const manifest = JSON.parse(await readFile(resolve(targetDirectory, MANIFEST_NAME), "utf8"));
-    if (manifest?.schemaVersion === BUNDLE_SCHEMA && Array.isArray(manifest.checkpoints)) {
-      previous = manifest.checkpoints.filter(item =>
-        item && typeof item.file === "string" && /^checkpoint-[A-Za-z0-9-]+\.enc$/u.test(item.file) &&
-        item.file !== filename);
-      manifestWasValid = true;
-    }
-  } catch { /* A damaged index never overwrites or deletes existing checkpoint files. */ }
-  // If the index is missing or damaged, reconstruct its history from authenticated
-  // encrypted files before publishing a replacement index. Never strand valid backups.
-  if (!manifestWasValid) {
-    const existing = (await readdir(targetDirectory))
-      .filter(file => /^checkpoint-[A-Za-z0-9-]+\.enc$/u.test(file) && file !== filename)
-      .sort().reverse();
-    for (const file of existing) {
-      try {
-        const filePath = resolve(targetDirectory, file);
-        const metadata = await lstat(filePath);
-        if (metadata.isSymbolicLink() || !metadata.isFile() || metadata.size < 64 || metadata.size > 256 * 1024 * 1024) continue;
-        if (process.platform !== "win32" && (metadata.mode & 0o077) !== 0) continue;
-        const storedEnvelope = JSON.parse(await readFile(filePath, "utf8"));
-        const storedBundle = decodeEnvelope(storedEnvelope, key);
-        previous.push({
-          version: file.slice("checkpoint-".length, -".enc".length),
-          file,
-          createdAt: metadata.mtime.toISOString(),
-          modelVersion: storedBundle.model.version,
-          architecture: storedBundle.model.architecture,
-          keyId: storedEnvelope.keyId,
-          sha256: storedEnvelope.sha256
-        });
-        if (previous.length >= MAX_RETAINED_CHECKPOINTS - 1) break;
-      } catch { /* Ignore only the invalid candidate; preserve every verified backup. */ }
-    }
+  // Rebuild retention from files that actually authenticate with this key.
+  // A syntactically valid manifest is only an index, never proof that its
+  // entries exist or that omitted backups may safely be deleted.
+  const previous = [];
+  const existingFiles = (await readdir(targetDirectory))
+    .filter(file => /^checkpoint-[A-Za-z0-9-]+\\.enc$/u.test(file) && file !== filename)
+    .sort().reverse();
+  for (const file of existingFiles.slice(0, MAX_CHECKPOINT_SCAN)) {
+    try {
+      const filePath = resolve(targetDirectory, file);
+      const metadata = await lstat(filePath);
+      if (metadata.isSymbolicLink() || !metadata.isFile() ||
+          metadata.size < 64 || metadata.size > 256 * 1024 * 1024) continue;
+      if (process.platform !== "win32" && (metadata.mode & 0o077) !== 0) continue;
+      const storedEnvelope = JSON.parse(await readFile(filePath, "utf8"));
+      const storedBundle = decodeEnvelope(storedEnvelope, key);
+      previous.push({
+        version: file.slice("checkpoint-".length,-" .enc".length),
+        file,
+        createdAt: metadata.mtime.toISOString(),
+        modelVersion: storedBundle.model.version,
+        architecture: storedBundle.model.architecture,
+        keyId: storedEnvelope.keyId,
+        sha256: storedEnvelope.sha256
+      });
+      if (previous.length >= MAX_RETAINED_CHECKPOINTS - 1) break;
+    } catch { /* Preserve only authenticated, compatible checkpoint files. */ }
   }
   const entry = {
     version, file: filename, createdAt: new Date().toISOString(),
@@ -167,7 +157,7 @@ export async function savePrivateNeuralCheckpoint(directory, bundle, secret, rep
   }, null, 2) + "\n");
   // Prune only after the new index is durable. If the old index was damaged,
   // retain every old file until a later successful save can safely reconcile it.
-  if (manifestWasValid) {
+  {
     const retained = new Set(checkpoints.map(item => item.file));
     const obsolete = (await readdir(targetDirectory))
       .filter(file => /^checkpoint-[A-Za-z0-9-]+\.enc$/u.test(file) && !retained.has(file));

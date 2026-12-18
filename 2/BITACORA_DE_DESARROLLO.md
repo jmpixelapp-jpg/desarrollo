@@ -1,3 +1,11 @@
+## 2026-12-18 — DATA-30: selección de rasgos equilibrada por posición narrativa
+
+- Se detectó que, aunque el muestreo conserva ventanas de principio a fin, el corte global de los 512 rasgos por frecuencia podía favorecer patrones repetidos y excluir rasgos raros de apertura o desenlace.
+- `buildFeatureBag` ahora agrupa conteos por cuatro regiones posicionales, reserva rasgos mediante selección round-robin entre regiones y completa la capacidad restante por frecuencia global.
+- Cada rasgo expone `positionBuckets` para auditar de qué regiones procede; `id` y `weight` permanecen compatibles con la capa de embeddings existente.
+- Se añadió regresión con documento de cuatro regiones, presupuesto 256 y ocho rasgos; exige cobertura de las cuatro regiones. Actualizados generador, tests, DATA_209 y bitácora. Cambios exclusivamente en `2/`.
+- Validación: no se ejecutó la suite del repositorio, build, benchmark ni entrenamiento. La prueba nueva está añadida pero aún no ejecutada. No se atribuye mejora de comprensión ni de calidad de generación; el cambio solo protege diversidad posicional de rasgos.
+ 
 ## 2026-12-18 — DATA-30: cobertura de principio a fin con presupuestos pequeños de contexto
 
 - Se detectó que `sampleWindows` calculaba el número de ventanas como `floor(maximum / 256)`. Para presupuestos de 256–511 puntos de código asignados a un documento, esto producía una sola ventana central y podía excluir el inicio y el desenlace.

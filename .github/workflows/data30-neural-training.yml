@@ -46,7 +46,7 @@ jobs:
   train:
     name: Train and evaluate DATA-30 neural baseline
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     env:
       DATA30_TRAINING_EPOCHS: "8"
       # Controlled alternate initialization/sampling seed; compare against run 115.
@@ -60,7 +60,7 @@ jobs:
       DATA30_HIDDEN_SIZE: "64"
       DATA30_CONTEXT_LENGTH: "16"
       DATA30_INCLUDE_INDICCORP_V2: "true"
-      DATA30_INCLUDE_TATOEBA_CC0: "false"
+      DATA30_INCLUDE_TATOEBA_CC0: "true"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -72,6 +72,15 @@ jobs:
 
       - name: Install Folder 2 dependencies
         run: npm install --prefix 2 --no-audit --no-fund
+
+      - name: Acquire fresh official Tatoeba CC0 text for training only
+        env:
+          AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT: ${{ runner.temp }}/area2-external-training-corpus
+        run: |
+          set -euo pipefail
+          DATASET_DATE="$(date -u +%F)"
+          echo "DATA30_TATOEBA_CC0_VERSION=$DATASET_DATE" >> "$GITHUB_ENV"
+          npm run download:tatoeba-cc0-training --prefix 2 -- --dataset-version "$DATASET_DATE" --skip-profile
 
       - name: Run the real DATA-30 trainer
         id: train

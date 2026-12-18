@@ -172,7 +172,9 @@ export function buildNarrativeWorldState(
     const id = text(raw.relationId, "relationId");
     if (relationIds.has(id)) throw new TypeError("relationId duplicado: " + id);
     relationIds.add(id);
-    text(raw.predicate, "predicate", 512);
+    if (typeof raw.predicate !== "string" || !raw.predicate.trim() || raw.predicate.length > 512) {
+      throw new TypeError("predicate debe ser texto no vacío y acotado.");
+    }
     if (!characters.has(raw.subjectCharacterId) || !characters.has(raw.objectCharacterId)) {
       throw new TypeError("La relación referencia un personaje desconocido: " + id);
     }
@@ -222,13 +224,19 @@ export function buildNarrativeWorldState(
     for (const causeEventId of event.causedByEventIds) {
       const cause = byId.get(causeEventId);
       if (!cause) throw new TypeError("Causa apunta a un evento inexistente: " + causeEventId);
-      if (cause.sequenceIndex >= event.sequenceIndex) {
-        throw new TypeError("La causa debe preceder al efecto en la secuencia narrativa: " + causeEventId);
-      }
       edges.push(Object.freeze({ causeEventId, effectEventId: event.eventId }));
     }
   }
+  // Report graph cycles before checking chronology so cyclic graphs receive the
+  // most specific diagnostic even when one of their edges is also out of order.
   assertAcyclic(eventIds, edges);
+  for (const edge of edges) {
+    const cause = byId.get(edge.causeEventId)!;
+    const effect = byId.get(edge.effectEventId)!;
+    if (cause.sequenceIndex >= effect.sequenceIndex) {
+      throw new TypeError("La causa debe preceder al efecto en la secuencia narrativa: " + edge.causeEventId);
+    }
+  }
   const chronology = [...events]
     .sort((a, b) => a.sequenceIndex - b.sequenceIndex || a.eventId.localeCompare(b.eventId))
     .map((event) => Object.freeze({

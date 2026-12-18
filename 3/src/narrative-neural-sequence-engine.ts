@@ -1157,7 +1157,7 @@ export class NarrativeNeuralSequenceEngine {
         spanTokens.set(span,Object.freeze(tokens));
         statefulTotalTokens+=complete.length+2;
         statefulRetainedTokens+=tokens.length;
-        if(sampled.length<complete.length)statefulTruncatedExamples+=1;
+        if(sampled.length<complete.length)statefulTruncatedExamples+=span.examples.length;
       }
       // In stateful mode the model consumes each source span exactly once; the
       // reconstructed-prefix sampler above is intentionally excluded from telemetry.

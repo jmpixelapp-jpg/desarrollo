@@ -145,11 +145,24 @@ jobs:
           node --input-type=module - "$RUNNER_TEMP/comprension30-private/comprension30-neural-training-report.json" <<'NODE' >> "$GITHUB_STEP_SUMMARY"
           import { readFileSync } from "node:fs";
           const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
-          const expectedContextStrategies = report.contextSamplingAblationProtocol?.status === "compared"
-            ? ["recent-tail-v1", "global-plus-recent-v2"] : ["recent-tail-v1"];
-          const expectedContextStatus = expectedContextStrategies.length > 1
-            ? "compared" : report.continuityExamplesWithPrior > 0
-              ? "not-applicable-no-prior-context-truncation" : "not-applicable-no-prior-context";
+          const deferredContextAblation =
+            report.contextSamplingAblationProtocol?.status === "deferred-prioritizing-task-specific-positive-weighting";
+          const expectedContextStrategies = deferredContextAblation ? [] :
+            report.contextSamplingAblationProtocol?.status === "compared"
+              ? ["recent-tail-v1", "global-plus-recent-v2"] : ["recent-tail-v1"];
+          const expectedContextStatus = deferredContextAblation
+            ? "deferred-prioritizing-task-specific-positive-weighting"
+            : expectedContextStrategies.length > 1 ? "compared" :
+              report.continuityExamplesWithPrior > 0
+                ? "not-applicable-no-prior-context-truncation" : "not-applicable-no-prior-context";
+          const taskSpecific = report.taskSpecificPositiveWeightingExperiment;
+          const expectedRarePositiveTasks = ["character","memory","event","dialogue","reference","temporal","causal","coherence"]
+            .filter(task => {
+              const counts = report.augmentedTrainingExamplesByTaskAndLabel ?? {};
+              const positive = counts[task + ":signal-present"] ?? 0;
+              const negative = counts[task + ":signal-absent"] ?? 0;
+              return positive + negative > 0 && positive / (positive + negative) <= 0.15;
+            });
           if (report.schemaVersion !== "2.6.0" || report.documentsRead !== 1940 || report.trainingExamples <= 0 ||
               report.calibrationExamples <= 0 || report.evaluationExamples <= 0 ||
               report.externalExamples !== 0 || report.goldEvaluation !== false ||
@@ -158,10 +171,25 @@ jobs:
               report.evaluationStatus !== "development-diagnostic-not-final-independent-holdout" ||
               report.classLossWeighting?.selectionBasis !== "global-baseline-exponent-0.5-retained-after-0.85-calibration-safeguard-regression" ||
               report.classLossWeighting?.overrideStatus !== "disabled-after-lower-macro-f1-and-balanced-accuracy" ||
-              report.classLossWeighting?.exponentByTask?.memory !== 0.5 ||
-              report.classLossWeighting?.exponentByTask?.event !== 0.5 ||
-              report.classLossWeighting?.exponentByTask?.temporal !== 0.5 ||
-              report.classLossWeighting?.exponentByTask?.coherence !== 0.5 ||
+              !taskSpecific || taskSpecific.status !== "calibration-only-candidate-comparison" ||
+              taskSpecific.trainingPositivePrevalenceThreshold !== 0.15 ||
+              taskSpecific.baselineExponent !== 0.5 || taskSpecific.targetedExponent !== 0.85 ||
+              taskSpecific.selectionSplit !== "calibration" || taskSpecific.testUsedForSelection !== false ||
+              taskSpecific.targetedTasks?.join(",") !== expectedRarePositiveTasks.join(",") ||
+              !Array.isArray(report.trainingProfileEvaluationByCandidate) ||
+              report.trainingProfileEvaluationByCandidate.length !== 2 ||
+              report.trainingProfileEvaluationByCandidate[0]?.name !== "baseline-class-weight-exponent-0.5" ||
+              report.trainingProfileEvaluationByCandidate[1]?.name !== "rare-positive-task-weighting-v1" ||
+              report.trainingProfileEvaluationByCandidate.filter(candidate => candidate.selectedByCalibration).length !== 1 ||
+              report.trainingProfileEvaluationByCandidate.some(candidate =>
+                !Number.isFinite(candidate.calibrationScore?.macroTaskPositiveF2) ||
+                !Number.isFinite(candidate.calibrationScore?.macroTaskBalancedAccuracy) ||
+                !Number.isFinite(candidate.test?.memory?.positiveRecall)) ||
+              ["character","memory","event","dialogue","reference","temporal","causal","coherence"].some(task => {
+                const selectedTaskSpecific = report.selectedHyperparameters?.trainingProfileName === "rare-positive-task-weighting-v1";
+                const expected = selectedTaskSpecific && expectedRarePositiveTasks.includes(task) ? 0.85 : 0.5;
+                return report.classLossWeighting?.exponentByTask?.[task] !== expected;
+              }) ||
               report.classLossWeighting?.comparisonBaselineExponent !== 0.5 ||
               report.classLossWeighting?.comparisonExperimentExponent !== 0.85 ||
               report.classLossWeighting?.selectedExponent !== 0.5 ||

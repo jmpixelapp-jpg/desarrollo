@@ -636,6 +636,7 @@ const report={
     acceptanceObjective:"existing-macro-positive-F2-and-balanced-accuracy-safeguards"
   },
   trainingProfileEvaluationByCandidate,
+  contextSamplingAblationTestByCandidate:[],
   sequence:{maxTokens:model.maxTokens,sampling:"uniform-ordered-document-wide",samplingVersion:"uniform-stride-v1",
     priorContextSamplingStrategy:model.training.priorContextSamplingStrategy,
     sampledTrainingExamples:model.training.sampledExamples,
@@ -720,6 +721,7 @@ console.log(JSON.stringify({
   evaluationAccuracyWeakLabels:report.evaluationAccuracyWeakLabels,
   evaluationByTaskWeakLabels:report.evaluationByTaskWeakLabels,
   taskDiagnosticReadiness:report.taskDiagnosticReadiness,
+  taskSpecificPositiveWeightingExperiment:report.taskSpecificPositiveWeightingExperiment,
   contextSamplingAblationProtocol:report.contextSamplingAblationProtocol,
   memoryRetrieval:report.memoryRetrieval,
   trainingProfileEvaluationByCandidate:report.trainingProfileEvaluationByCandidate,

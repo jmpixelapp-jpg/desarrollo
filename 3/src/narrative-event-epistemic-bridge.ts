@@ -47,8 +47,29 @@ export function integrateNarrativeEventEpistemicBridge(input:{
   for(const edge of edges){
    if(typeof edge.edgeId!=="string"||!edge.edgeId.trim()||edgeIds.has(edge.edgeId))throw new RangeError("La cadena de eventos contiene edgeId "+kind+" ausente o duplicado.");
    edgeIds.add(edge.edgeId);
+   const source=nodes.get(edge.fromEventId),target=nodes.get(edge.toEventId);
    const outgoing=expectedOutgoing.get(edge.fromEventId),incoming=expectedIncoming.get(edge.toEventId);
-   if(!outgoing||!incoming)throw new RangeError("Arista "+kind+" sin evento extremo.");
+   if(!source||!target||!outgoing||!incoming)throw new RangeError("Arista "+kind+" sin evento extremo.");
+   const evidence=edge.evidence;
+   if(!evidence||evidence.projectId!==evolution.projectId||
+      ![source.evidence.documentId,target.evidence.documentId].includes(evidence.documentId)||
+      evidence.documentId!== (evidence.documentId===source.evidence.documentId?source.evidence.documentId:target.evidence.documentId)||
+      !Number.isSafeInteger(evidence.revision)||evidence.revision<0||
+      !Number.isSafeInteger(evidence.start)||!Number.isSafeInteger(evidence.end)||
+      evidence.start<0||evidence.end<=evidence.start||typeof evidence.excerpt!=="string"||
+      evidence.excerpt.length!==evidence.end-evidence.start||
+      edge.sourceDocumentId!==source.evidence.documentId||
+      edge.targetDocumentId!==target.evidence.documentId||
+      edge.crossDocument!==(source.evidence.documentId!==target.evidence.documentId)||
+      !["candidate","ambiguous","supported"].includes(edge.status)||
+      typeof edge.relation!=="string"||!edge.relation.trim()){
+     throw new RangeError("Metadatos, evidencia o estado de arista "+kind+" incompatibles con sus eventos extremos.");
+   }
+   const allowedRelations=kind==="temporal"?["before","after"]:["causes","contributes-to","enables","prevents"];
+   if(!allowedRelations.includes(edge.relation))throw new RangeError("Relación "+kind+" no admitida en la cadena de eventos.");
+   const endpointRevision=evidence.documentId===source.evidence.documentId
+      ?source.evidence.revision:target.evidence.revision;
+   if(evidence.revision!==endpointRevision)throw new RangeError("La revisión de evidencia de arista "+kind+" no coincide con el evento extremo.");
    outgoing.push(edge.edgeId);incoming.push(edge.edgeId);
   }
   // Build expected sets once: array.includes per declared edge makes a

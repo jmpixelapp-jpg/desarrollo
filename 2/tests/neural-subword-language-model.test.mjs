@@ -133,6 +133,14 @@ test("DATA-30 reports byte-fallback burden by base language and exact variant", 
   assert.equal(report.overall.documents, 4);
   assert.equal(report.byLanguage.en.documents, 2);
   assert.equal(report.byVariant["en-US"].documents, 1);
+  assert.equal(report.byLanguageVariant["en/en-US"].documents, 1);
+  assert.equal(report.byLanguageVariant["en/en-GB"].documents, 1);
+  assert.equal(report.byLanguageVariant["zh/zh"].byteFallbackBytes, 0);
+  assert.equal(
+    Object.values(report.byLanguageVariant).reduce((sum, item) => sum + item.documents, 0),
+    report.overall.documents,
+    "exact language/variant buckets must partition all encoded documents"
+  );
   assert.ok(report.byLanguage.en.byteFallbackBytes > 0,
     "unseen emoji must be counted as UTF-8 byte fallback");
   assert.equal(report.byLanguage.ta.byteFallbackBytes, 0,

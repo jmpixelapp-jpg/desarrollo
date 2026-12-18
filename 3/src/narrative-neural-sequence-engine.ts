@@ -553,7 +553,7 @@ export class NarrativeNeuralSequenceEngine {
       version: artifact.version, architecture: artifact.architecture, tokenSize: artifact.tokenSize,
       hiddenSize: artifact.hiddenSize, maxTokens: artifact.maxTokens, seed: artifact.seed,
       inputWeights: artifact.inputWeights, recurrentWeights: artifact.recurrentWeights,
-      recurrentBias: artifact.recurrentBias, heads: artifact.heads, decisionThresholds: artifact.decisionThresholds
+      recurrentBias: artifact.recurrentBias
     });
     const forward = hash(identity).toString(16).padStart(8, "0");
     const reverse = hash(identity.split("").reverse().join("") + ":" + identity.length).toString(16).padStart(8, "0");
@@ -702,6 +702,145 @@ export class NarrativeNeuralSequenceEngine {
         queryTokenCoverage:(()=>{const available=sequences.reduce((sum,sequence)=>sum+sequence.queryTokensAvailable,0);
           return available?sequences.reduce((sum,sequence)=>sum+sequence.queryTokensRetained,0)/available:1;})(),
         encoderLearningRate,retrievalLearningRate})});
+  }
+
+  /**
+   * Re-fits all eight classification heads on a fixed, already-adapted encoder.
+   * This restores classifier/encoder compatibility after retrieval BPTT without
+   * silently reverting the recurrent representation learned by memory training.
+   */
+  retrainClassificationHeads(
+    examples:readonly NarrativeNeuralExample[],
+    config:Pick<NarrativeNeuralSequenceConfig,"epochs"|"learningRate"|"seed"|"gradientClipNorm"|"classLossWeightExponent"|"classLossWeightExponentByTask"|"priorContextSamplingStrategy"|"allowSyntheticTestData">={}
+  ):NarrativeNeuralSequenceEngine{
+    invariant(Array.isArray(examples)&&examples.length>=16&&examples.length<=25000,
+      "Se requieren entre 16 y 25.000 ejemplos para reentrenar las cabezas.");
+    validateExternalExamples(examples);
+    const epochs=config.epochs??2,learningRate=config.learningRate??0.025,seed=config.seed??3012027;
+    const gradientClipNorm=config.gradientClipNorm??1000;
+    const exponent=config.classLossWeightExponent??this.#artifact.training.classLossWeightExponent;
+    const supplied=config.classLossWeightExponentByTask??{};
+    const strategy=config.priorContextSamplingStrategy??this.#artifact.training.priorContextSamplingStrategy;
+    invariant(Number.isSafeInteger(epochs)&&epochs>=1&&epochs<=100&&Number.isFinite(learningRate)&&
+      learningRate>0&&learningRate<=0.5&&Number.isSafeInteger(seed)&&Number.isFinite(gradientClipNorm)&&
+      gradientClipNorm>0&&gradientClipNorm<=1000&&Number.isFinite(exponent)&&exponent>=0&&exponent<=2&&
+      (strategy==="recent-tail-v1"||strategy==="global-plus-recent-v2")&&
+      supplied&&typeof supplied==="object"&&!Array.isArray(supplied)&&
+      Object.entries(supplied).every(([task,value])=>NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task as NarrativeNeuralTask)&&
+        Number.isFinite(value)&&value!>=0&&value!<=2),
+      "Configuración de reentrenamiento de cabezas inválida.");
+    const artifact=this.#artifact,hiddenSize=artifact.hiddenSize,tokenSize=artifact.tokenSize;
+    const ids=new Set<string>(),workHashes=new Set<string>(),labels=new Map<string,Set<string>>();
+    const taskCounts:Record<string,number>={},labelCounts:Record<string,number>={};
+    const languages=new Set<string>(),variants=new Set<string>(),pairs=new Set<string>();
+    for(const example of examples){
+      validate(example,"train");
+      invariant(this.supportsLanguageVariant(example.language,example.variant),
+        "El reentrenamiento incluye una variante no cubierta por el codificador: "+example.language+"/"+example.variant);
+      invariant(!ids.has(example.id),"ID de reentrenamiento duplicado: "+example.id);ids.add(example.id);
+      workHashes.add(workHash(example.provenance.workId));
+      languages.add(example.language);variants.add(example.variant);pairs.add(example.language+"/"+example.variant);
+      const taskLabels=labels.get(example.task)??new Set<string>();taskLabels.add(example.label);labels.set(example.task,taskLabels);
+      taskCounts[example.task]=(taskCounts[example.task]??0)+1;
+      const key=example.task+":"+example.label;labelCounts[key]=(labelCounts[key]??0)+1;
+      if(example.provenance.origin==="synthetic-test"&&config.allowSyntheticTestData!==true)
+        throw new TypeError("Datos sintéticos solo permitidos con allowSyntheticTestData=true.");
+    }
+    invariant(JSON.stringify([...workHashes].sort())===JSON.stringify([...artifact.trainingWorkHashes].sort()),
+      "El reentrenamiento debe conservar exactamente las obras de entrenamiento del codificador.");
+    const missing=NARRATIVE_NEURAL_SEQUENCE_TASKS.filter(task=>!labels.has(task)||labels.get(task)!.size<2);
+    invariant(missing.length===0,"Faltan tareas o clases para reentrenar: "+missing.join(", "));
+    const total=Object.values(taskCounts).reduce((sum,count)=>sum+count,0);
+    const rawTask=Object.fromEntries(Object.entries(taskCounts).map(([task,count])=>
+      [task,Math.sqrt(total/(NARRATIVE_NEURAL_SEQUENCE_TASKS.length*count))]));
+    const meanTask=Object.entries(rawTask).reduce((sum,[task,weight])=>sum+taskCounts[task]!*weight,0)/total;
+    const taskLossWeights=Object.fromEntries(Object.entries(rawTask).map(([task,weight])=>[task,weight/meanTask]));
+    const exponentByTask=Object.fromEntries(NARRATIVE_NEURAL_SEQUENCE_TASKS.map(task=>
+      [task,supplied[task as NarrativeNeuralTask]??exponent]));
+    const classLossWeights:Record<string,number>={};
+    for(const [task,taskLabels] of labels){
+      const raw=Object.fromEntries([...taskLabels].map(label=>{
+        const key=task+":"+label;
+        return [key,Math.pow(taskCounts[task]!/(taskLabels.size*labelCounts[key]!),exponentByTask[task as NarrativeNeuralTask]!)];
+      }));
+      const max=Math.max(...Object.values(raw)),minimum=max/NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO;
+      const capped=Object.fromEntries(Object.entries(raw).map(([key,value])=>[key,Math.max(value,minimum)]));
+      const mean=[...taskLabels].reduce((sum,label)=>sum+labelCounts[task+":"+label]!*capped[task+":"+label]!,0)/taskCounts[task]!;
+      for(const label of taskLabels)classLossWeights[task+":"+label]=capped[task+":"+label]!/mean;
+    }
+    const continuity=buildContinuityContexts(examples),random=rng(seed);
+    const heads:Record<string,SequenceHead>={};
+    for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
+      const sorted=[...labels.get(task)!].sort();
+      heads[task]={labels:sorted,weights:sorted.map(()=>Array.from({length:hiddenSize},()=>random()*0.08-0.04)),
+        bias:new Array<number>(sorted.length).fill(0)};
+    }
+    const vectorCache=new Map<string,number[]>();
+    const vectorize=(token:string)=>{
+      let value=vectorCache.get(token);
+      if(!value){value=tokenVector(token,tokenSize,artifact.seed);if(vectorCache.size<65536)vectorCache.set(token,value);}
+      return value;
+    };
+    const states=examples.map(example=>{
+      const prior=continuity.priorTextsById.get(example.id)??"";
+      const sampled=sampleNarrativeContextTokens(prior,example.text,artifact.maxTokens-2,example.variant,strategy);
+      const vectors=[...languageConditionTokens(example.language,example.variant),...sampled].map(vectorize);
+      return thisForward(vectors,artifact.inputWeights,artifact.recurrentWeights,artifact.recurrentBias,hiddenSize);
+    });
+    let finalLoss=0,clipped=0,steps=0,normSum=0,maxNorm=0;
+    for(let epoch=0;epoch<epochs;epoch++){
+      const order=examples.map((_,index)=>index);
+      for(let index=order.length-1;index>0;index--){
+        const swap=Math.floor(random()*(index+1));[order[index],order[swap]]=[order[swap]!,order[index]!];
+      }
+      let loss=0;
+      for(const index of order){
+        const example=examples[index]!,head=heads[example.task]!,state=states[index]!;
+        const probabilities=softmax(head.weights.map((row,i)=>
+          row.reduce((sum,weight,h)=>sum+weight*state[h]!,head.bias[i]!)));
+        const target=head.labels.indexOf(example.label);
+        const sampleWeight=taskLossWeights[example.task]!*classLossWeights[example.task+":"+example.label]!;
+        loss-=sampleWeight*Math.log(Math.max(probabilities[target]!,1e-12));
+        const delta=probabilities.map((probability,i)=>(probability-(i===target?1:0))*sampleWeight);
+        const gradWeights=head.weights.map(()=>new Array<number>(hiddenSize).fill(0));
+        for(let output=0;output<head.labels.length;output++)for(let h=0;h<hiddenSize;h++)
+          gradWeights[output]![h]=delta[output]!*state[h]!;
+        const norm=Math.sqrt(gradWeights.reduce((sum,row)=>sum+row.reduce((inner,value)=>inner+value*value,0),0)+
+          delta.reduce((sum,value)=>sum+value*value,0));
+        invariant(Number.isFinite(norm),"Gradiente de cabeza no finito.");
+        normSum+=norm;maxNorm=Math.max(maxNorm,norm);steps++;
+        const scale=norm>gradientClipNorm?gradientClipNorm/norm:1;if(scale<1)clipped++;
+        for(let output=0;output<head.labels.length;output++){
+          for(let h=0;h<hiddenSize;h++)head.weights[output]![h]=head.weights[output]![h]!-learningRate*scale*gradWeights[output]![h]!;
+          head.bias[output]=head.bias[output]!-learningRate*scale*delta[output]!;
+        }
+      }
+      finalLoss=loss/examples.length;
+    }
+    let correct=0;
+    const accuracyByTask:Record<string,{examples:number;correct:number;accuracy:number}>={};
+    for(let index=0;index<examples.length;index++){
+      const example=examples[index]!,head=heads[example.task]!;
+      const probabilities=correctClassWeightedProbabilities(head.labels,head.weights.map((row,i)=>
+        row.reduce((sum,weight,h)=>sum+weight*states[index]![h]!,head.bias[i]!)),
+        example.task,classLossWeights);
+      const matched=head.labels[probabilities.indexOf(Math.max(...probabilities))]===example.label;
+      if(matched)correct++;
+      const stats=accuracyByTask[example.task]??{examples:0,correct:0,accuracy:0};
+      stats.examples++;if(matched)stats.correct++;stats.accuracy=stats.correct/stats.examples;accuracyByTask[example.task]=stats;
+    }
+    const training=Object.freeze({...artifact.training,examplesSeen:examples.length,epochs,finalTrainingLoss:finalLoss,
+      gradientClipNorm,gradientClippedSteps:clipped,meanGradientNorm:steps?normSum/steps:0,
+      maximumGradientNorm:maxNorm,trainingAccuracy:correct/examples.length,trainingAccuracyByTask:Object.freeze(accuracyByTask),
+      taskCounts:Object.freeze(taskCounts),taskLossWeights:Object.freeze(taskLossWeights),
+      classLossWeights:Object.freeze(classLossWeights),classLossWeightExponent:exponent,
+      classLossWeightExponentByTask:Object.freeze(exponentByTask),labelCounts:Object.freeze(labelCounts),
+      languages:Object.freeze([...languages].sort()),variants:Object.freeze([...variants].sort()),
+      languageVariants:Object.freeze([...pairs].sort()),provenanceCounts:Object.freeze(examples.reduce((counts,example)=>{
+        counts[example.provenance.origin]=(counts[example.provenance.origin]??0)+1;return counts;
+      },{"external-corpus":0,"project-original":0,"synthetic-test":0} as Record<string,number>))});
+    return new NarrativeNeuralSequenceEngine({...artifact,heads:Object.freeze(heads),training,
+      decisionThresholds:undefined,headCompatibility:"compatible"});
   }
 
   static train(examples: readonly NarrativeNeuralExample[], config: NarrativeNeuralSequenceConfig = {}): NarrativeNeuralSequenceEngine {

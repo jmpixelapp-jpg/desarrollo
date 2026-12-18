@@ -35,10 +35,39 @@ export interface HumanGoldAgreement {
   readonly reviewerPairCount: number;
 }
 
+export interface NarrativeNeuralGoldExpectedSpan {
+  readonly spanId: string;
+  readonly start: number;
+  readonly end: number;
+  readonly requiredTasks: readonly NarrativeNeuralTask[];
+}
+
+export interface NarrativeNeuralGoldDocumentManifest {
+  readonly documentId: string;
+  readonly language: string;
+  readonly variant: string;
+  readonly sourceId: string;
+  readonly workId: string;
+  readonly release: string;
+  readonly sourceText: string;
+  /** Ordered, gap-free source spans whose union must equal the complete source text. */
+  readonly spans: readonly NarrativeNeuralGoldExpectedSpan[];
+}
+
 export interface NarrativeNeuralHumanGoldNarrativeCoverage {
-  /** Completeness means all eight task heads have accepted labels; it is not proof of full-text coverage. */
+  /** Document completion requires all eight task heads; span completion is separately measured. */
   readonly completionDefinition: "all-eight-tasks-have-accepted-labels";
-  readonly fullTextCoverageVerified: false;
+  readonly fullTextCoverageVerified: boolean;
+  readonly manifestDocuments: number;
+  readonly expectedSpans: number;
+  readonly coveredSpans: number;
+  readonly uncoveredSpans: number;
+  readonly spanCoverageByDocument: Readonly<Record<string, {
+    readonly expectedSpans: number;
+    readonly coveredSpans: number;
+    readonly uncoveredSpanIds: readonly string[];
+    readonly complete: boolean;
+  }>>;
   readonly documents: number;
   readonly completeDocuments: number;
   readonly incompleteDocuments: number;
@@ -164,12 +193,43 @@ function agreementAcrossReviewerPairs(
  */
 export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
   engine: NarrativeNeuralSequenceEngine,
-  records: readonly IndependentHumanGoldRecord[]
+  records: readonly IndependentHumanGoldRecord[],
+  manifests: readonly NarrativeNeuralGoldDocumentManifest[] = []
 ): NarrativeNeuralHumanGoldReport {
   invariant(engine instanceof NarrativeNeuralSequenceEngine, "Se requiere el motor secuencial COMPRENSIÓN-30.");
   invariant(Array.isArray(records) && records.length > 0 && records.length <= 100_000,
     "Se requiere un conjunto gold no vacío y acotado.");
 
+  invariant(Array.isArray(manifests), "El manifiesto gold debe ser una lista.");
+  const manifestByDocument = new Map<string, NarrativeNeuralGoldDocumentManifest>();
+  for (const manifest of manifests) {
+    invariant(manifest && canonical(manifest.documentId) && canonical(manifest.language) &&
+      canonical(manifest.variant) && canonical(manifest.sourceId) && canonical(manifest.workId) &&
+      canonical(manifest.release) && typeof manifest.sourceText === "string" &&
+      manifest.sourceText.length > 0 && Array.isArray(manifest.spans) && manifest.spans.length > 0,
+      "Cada manifiesto requiere identidad de obra y texto fuente completo.");
+    invariant(!manifestByDocument.has(manifest.documentId), "Manifiesto de documento duplicado.");
+    let cursor = 0;
+    const spanIds = new Set<string>();
+    for (const span of manifest.spans) {
+      invariant(span && canonical(span.spanId) && !spanIds.has(span.spanId) &&
+        Number.isSafeInteger(span.start) && Number.isSafeInteger(span.end) &&
+        span.start === cursor && span.end > span.start && span.end <= manifest.sourceText.length &&
+        isUtf16CodePointBoundary(manifest.sourceText, span.start) &&
+        isUtf16CodePointBoundary(manifest.sourceText, span.end) &&
+        Array.isArray(span.requiredTasks) && span.requiredTasks.length > 0 &&
+        span.requiredTasks.every(task => NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task)) &&
+        new Set(span.requiredTasks).size === span.requiredTasks.length,
+        "Los spans del manifiesto deben ser únicos, contiguos, válidos y declarar tareas requeridas.");
+      spanIds.add(span.spanId);
+      cursor = span.end;
+    }
+    invariant(cursor === manifest.sourceText.length,
+      "El manifiesto debe cubrir el texto fuente completo, sin huecos ni truncamientos.");
+    manifestByDocument.set(manifest.documentId, manifest);
+  }
+  const acceptedTasksBySpan = new Map<string, Set<NarrativeNeuralTask>>();
+  const seenSpanRecords = new Set<string>();
   const trainedLabels = engine.exportArtifact().heads;
   const exampleIds = new Set<string>();
   const documentIdentityById = new Map<string, string>();
@@ -203,6 +263,27 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
       canonical(record.example.provenance.licenseId),
       "El gold humano requiere material original del proyecto con derechos verificados y licencia identificada.");
     const provenance = record.example.provenance;
+    const manifest = manifestByDocument.get(record.documentId);
+    if (manifests.length > 0) {
+      invariant(manifest !== undefined, "Cada documento gold debe tener un manifiesto de cobertura.");
+      invariant(manifest.language === record.example.language && manifest.variant === record.example.variant &&
+        manifest.sourceId === provenance.sourceId && manifest.workId === provenance.workId &&
+        manifest.release === provenance.release,
+        "El manifiesto y los registros gold deben compartir identidad exacta de fuente y variante.");
+      const continuity = record.example.continuity;
+      invariant(continuity && canonical(continuity.sequenceSpanId) &&
+        Number.isSafeInteger(continuity.sequenceOffset),
+        "Cada registro gold debe identificar su span y offset absoluto en el manifiesto.");
+      const expectedSpan = manifest.spans.find(span => span.spanId === continuity.sequenceSpanId);
+      invariant(expectedSpan && continuity.sequenceOffset === expectedSpan.start &&
+        record.example.text === manifest.sourceText.slice(expectedSpan.start, expectedSpan.end),
+        "El texto de cada registro gold debe coincidir exactamente con su span fuente declarado.");
+      invariant(expectedSpan.requiredTasks.includes(record.example.task),
+        "La tarea gold no está declarada como requerida para este span.");
+      const spanRecordKey = JSON.stringify([record.documentId, expectedSpan.spanId, record.example.task]);
+      invariant(!seenSpanRecords.has(spanRecordKey), "Tarea duplicada para un span gold.");
+      seenSpanRecords.add(spanRecordKey);
+    }
     invariant(canonical(record.example.language) && canonical(record.example.variant) &&
       canonical(provenance.sourceId) && canonical(provenance.workId) &&
       canonical(provenance.release),
@@ -285,6 +366,12 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
 
     if (left.label === right.label) {
       accepted.push(Object.freeze({ ...record.example, label: left.label }));
+      if (manifest) {
+        const spanKey = JSON.stringify([record.documentId, record.example.continuity!.sequenceSpanId]);
+        const spanTasks = acceptedTasksBySpan.get(spanKey) ?? new Set<NarrativeNeuralTask>();
+        spanTasks.add(record.example.task);
+        acceptedTasksBySpan.set(spanKey, spanTasks);
+      }
       locale.acceptedRecords += 1;
       locale.acceptedTasks.add(record.example.task);
       const acceptedTasks = acceptedTasksByDocument.get(record.documentId) ?? new Set<NarrativeNeuralTask>();
@@ -309,6 +396,12 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     // must belong to the trained task ontology, but need not repeat either
     // disputed label; otherwise systematic shared annotator errors are locked in.
     accepted.push(Object.freeze({ ...record.example, label: decision.decision }));
+    if (manifest) {
+      const spanKey = JSON.stringify([record.documentId, record.example.continuity!.sequenceSpanId]);
+      const spanTasks = acceptedTasksBySpan.get(spanKey) ?? new Set<NarrativeNeuralTask>();
+      spanTasks.add(record.example.task);
+      acceptedTasksBySpan.set(spanKey, spanTasks);
+    }
     locale.acceptedRecords += 1;
     locale.acceptedTasks.add(record.example.task);
     const acceptedTasks = acceptedTasksByDocument.get(record.documentId) ?? new Set<NarrativeNeuralTask>();
@@ -393,9 +486,34 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     ),
     byLanguageVariant: Object.freeze(byLanguageVariant)
   });
+  const spanCoverageByDocument: Record<string, {
+    expectedSpans: number; coveredSpans: number; uncoveredSpanIds: readonly string[]; complete: boolean;
+  }> = {};
+  let expectedSpanCount = 0;
+  let coveredSpanCount = 0;
+  for (const manifest of manifests) {
+    const uncoveredSpanIds = manifest.spans.filter(span => {
+      const tasks = acceptedTasksBySpan.get(JSON.stringify([manifest.documentId, span.spanId])) ?? new Set<NarrativeNeuralTask>();
+      return !span.requiredTasks.every(task => tasks.has(task));
+    }).map(span => span.spanId);
+    const coveredSpans = manifest.spans.length - uncoveredSpanIds.length;
+    expectedSpanCount += manifest.spans.length;
+    coveredSpanCount += coveredSpans;
+    spanCoverageByDocument[manifest.documentId] = Object.freeze({
+      expectedSpans: manifest.spans.length, coveredSpans,
+      uncoveredSpanIds: Object.freeze(uncoveredSpanIds), complete: uncoveredSpanIds.length === 0
+    });
+  }
   const narrativeCoverage = Object.freeze({
     completionDefinition: "all-eight-tasks-have-accepted-labels" as const,
-    fullTextCoverageVerified: false as const,
+    fullTextCoverageVerified: manifests.length > 0 &&
+      manifests.length === submittedTasksByDocument.size &&
+      Object.values(spanCoverageByDocument).every(document => document.complete),
+    manifestDocuments: manifests.length,
+    expectedSpans: expectedSpanCount,
+    coveredSpans: coveredSpanCount,
+    uncoveredSpans: expectedSpanCount - coveredSpanCount,
+    spanCoverageByDocument: Object.freeze(spanCoverageByDocument),
     documents: submittedTasksByDocument.size,
     completeDocuments,
     incompleteDocuments: submittedTasksByDocument.size - completeDocuments,
@@ -420,7 +538,7 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
       "La aceptación del producto requiere revisión independiente de la custodia, competencia lingüística y protocolo de anotación.",
       "No demuestra cobertura ni competencia en los 30 idiomas y 97 variantes.",
       "Las 97 parejas objetivo se informan individualmente; una pareja sin anotaciones tiene cero cobertura y no se infiere desde otra variante.",
-      "completeDocuments solo significa que las ocho tareas tienen al menos una etiqueta gold aceptada; no demuestra que todo el texto, todos los capítulos ni todos los spans de la obra estén cubiertos."
+      "completeDocuments solo significa que las ocho tareas tienen al menos una etiqueta gold aceptada; no demuestra cobertura integral. fullTextCoverageVerified solo puede ser true cuando un manifiesto externo cubre sin huecos todo el texto fuente y cada span tiene todas sus tareas requeridas aceptadas."
     ])
   });
 }

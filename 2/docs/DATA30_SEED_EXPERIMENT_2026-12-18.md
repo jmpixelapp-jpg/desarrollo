@@ -112,3 +112,13 @@ Commit `c2f84ff1d08154cfcf5dbd2e1ac2abbc12fb5680`:
 - El resumen sigue publicando contadores y métricas, nunca texto del corpus.
 
 La ejecución debe completar esta validación antes de que sus métricas se consideren evidencia aceptada. Los dos entrenamientos iniciados antes de la corrección de concurrencia permanecen en ejecución; los nuevos eventos se mantienen en cola o cancelados por las actualizaciones sucesivas de la rama. No se atribuye todavía ningún resultado al experimento Tatoeba.
+
+
+## Prueba adicional de integridad entre familias externas
+
+Commit `7cfb3653f99bedcb1523872ae247e57477c3dd31`:
+
+- Añade una prueba de integración del límite común de admisión con registros IndicCorpV2 y Tatoeba CC0 en el mismo feed.
+- Comprueba que una misma cadena, normalizada y con el mismo idioma base, no pueda duplicarse entre dos fuentes externas.
+- Comprueba también el caso positivo: dos textos distintos del mismo idioma y de fuentes CC0 distintas pueden convivir en el feed train-only.
+- La prueba no cambia los datos de entrenamiento ni altera el test; protege la deduplicación que se ejecuta antes del tokenizador y del optimizador.

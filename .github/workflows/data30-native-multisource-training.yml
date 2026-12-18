@@ -24,7 +24,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: data30-native-multisource-v2-${{ github.ref_name }}
+  group: data30-native-multisource-v3-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:

@@ -203,3 +203,32 @@ test("propagates local negation cue and exact marker span into the linked relati
   assert.equal(source.text.slice(value.contextEvidence[0].start, value.contextEvidence[0].end), "no");
   assert.equal(result.candidates[0].status, "ambiguous");
 });
+
+
+test("indexes shared predicates by Unicode lookup key while preserving all exact-span matches", () => {
+  const source = snapshot("Ana perdió la llave y sonrió.");
+  const objectDiscovery = discoverNarrativeObjectEventMentions({
+    snapshot: source, objects, actionLexicon
+  });
+  const shared = discoverSharedSubjectCandidates({ snapshot: source, entities });
+  const finding = shared.findings[0];
+  const predicate = finding.value.predicateEvidence[0];
+  const duplicatedFinding = {
+    ...finding,
+    id: finding.id + ":duplicate",
+    value: {
+      ...finding.value,
+      predicateEvidence: [{ ...predicate }]
+    }
+  };
+  const result = discoverNarrativeActionRelationCandidates({
+    snapshot: source,
+    objectDiscovery,
+    sharedSubjectDiscovery: { ...shared, findings: [finding, duplicatedFinding] }
+  });
+  assert.equal(result.candidates.length, 2);
+  assert.deepEqual(
+    result.candidates.map(item => item.value.actionEvidence.excerpt),
+    ["perdió", "perdió"]
+  );
+});

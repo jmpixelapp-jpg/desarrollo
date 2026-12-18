@@ -216,7 +216,7 @@ export function buildNarrativeCharacterKnowledgeEvolution(input:{
   return Object.freeze({version:NARRATIVE_CHARACTER_KNOWLEDGE_EVOLUTION_VERSION,projectId,tracks:Object.freeze(tracks),
     counts:Object.freeze({tracks:tracks.length,entries:all.length,knowledgeEntries:all.filter(e=>e.domain==="knowledge").length,memoryEntries:all.filter(e=>e.domain==="memory").length,
       ambiguousEntries:all.filter(e=>e.sourceStatus==="ambiguous").length,tiedEntries:all.filter(e=>e.sequenceStatus==="order-tie").length,
-      characters:new Set(all.map(e=>e.continuityGroupId)).size,sourceEventLinks:all.filter(e=>e.sourceEventId!==undefined).length,
+      characters:new Set(all.map(e=>e.scopedCharacterId)).size,sourceEventLinks:all.filter(e=>e.sourceEventId!==undefined).length,
       linkedSourceEvents:all.filter(e=>e.sourceEventResolution==="linked-supported").length,
       ambiguousSourceEvents:all.filter(e=>e.sourceEventResolution==="linked-ambiguous").length,
       unresolvedSourceEvents:all.filter(e=>e.sourceEventResolution==="external-unresolved").length}),

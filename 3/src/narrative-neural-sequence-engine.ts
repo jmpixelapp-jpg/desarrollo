@@ -1172,11 +1172,24 @@ export class NarrativeNeuralSequenceEngine {
       sampledExamples=statefulTruncatedExamples;sampledPriorContextExamples=0;
       sampledCurrentTextExamples=statefulTruncatedExamples;
       totalPriorContextTokens=0;retainedPriorContextTokens=0;
+      const windowsByContinuity=new Map<string,typeof windows>();
+      for(const window of windows){
+        const group=windowsByContinuity.get(window.continuityId)??[];
+        group.push(window);windowsByContinuity.set(window.continuityId,group);
+      }
+      const orderedSequenceGroups=[...windowsByContinuity.values()];
       for(let epoch=0;epoch<epochs;epoch+=1){
         let loss=0;
+        // Shuffle complete works, never paragraphs within a work. This avoids
+        // alphabetical source-order bias while preserving each narrative stream.
+        const sequenceOrder=[...orderedSequenceGroups];
+        for(let i=sequenceOrder.length-1;i>0;i--){
+          const j=Math.floor(random()*(i+1));
+          [sequenceOrder[i],sequenceOrder[j]]=[sequenceOrder[j]!,sequenceOrder[i]!];
+        }
         let carriedContinuity:string|undefined;
         let carriedState=new Array<number>(hiddenSize).fill(0);
-        for(const window of windows){
+        for(const sequenceWindows of sequenceOrder)for(const window of sequenceWindows){
           if(window.startsSequence||carriedContinuity!==window.continuityId){
             carriedState=new Array<number>(hiddenSize).fill(0);
             carriedContinuity=window.continuityId;

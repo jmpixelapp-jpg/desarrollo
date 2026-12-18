@@ -337,3 +337,11 @@ La exclusión de duplicados entre el corpus propio y los candidatos externos aho
 ## Calidad de fuentes narrativas
 
 - [DATA-205 — validación estricta del CSV StorySparkQA](docs/DATA_205_STORYSPARKQA_STRICT_CSV_VALIDATION.md): rechaza comillas malformadas y conserva campos multilínea/CRLF; no promueve anotaciones pendientes a gold.
+
+
+## Bloqueo de fuente externa — CALLAS (2026-12-18)
+
+- **Estado: bloqueado; licencia pendiente.** La limitación de CALLAS continúa sin resolverse, según confirmación del propietario del proyecto.
+- No adquirir, incorporar, transformar para entrenamiento ni entrenar con contenido de CALLAS mientras no exista evidencia verificable de una licencia o permiso compatible con el uso previsto.
+- No contar CALLAS como fuente aprobada, corpus adquirido, datos entrenados ni cobertura DATA-30. No inferir URL, release, titularidad ni licencia.
+- Mantener el bloqueo en [registro de fuentes externas](data/external-training-sources/registry.json) y continuar DATA-30 en paralelo con fuentes alternativas verificables.

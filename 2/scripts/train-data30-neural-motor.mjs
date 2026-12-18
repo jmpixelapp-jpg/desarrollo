@@ -454,7 +454,15 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
  const transformer=trainNeuralSubwordTransformer(tokenizer,train,{...opts.transformer,encodedDocuments:encodedTrainingDocuments,
   checkpointId:transformerEpochCheckpointId,resumeCheckpoint:store.load(transformerEpochCheckpointId),
   onEpochCheckpoint:checkpoint=>store.save(transformerEpochCheckpointId,checkpoint)});
- invariant(mlp.training.gradientClipNorm===(opts.mlp.gradientClipNorm??5)&&\n  mlp.training.gradientNormByEpoch.length===mlp.training.completedEpochs&&\n  mlp.training.clippedStepsByEpoch.length===mlp.training.completedEpochs&&\n  mlp.training.gradientNormByEpoch.every(item=>item===null||\n   (Number.isFinite(item.mean)&&Number.isFinite(item.maximum)&&item.maximum>=item.mean))&&\n  mlp.training.clippedStepsByEpoch.every(count=>count===null||\n   (Number.isSafeInteger(count)&&count>=0&&count<=mlp.training.samples)),\n  "MLP gradient-clipping telemetry is incomplete or invalid.");\n invariant(transformer.training.gradientClipNorm===(opts.transformer.gradientClipNorm??1)&&
+ invariant(mlp.training.gradientClipNorm===(opts.mlp.gradientClipNorm??5)&&
+  mlp.training.gradientNormByEpoch.length===mlp.training.completedEpochs&&
+  mlp.training.clippedStepsByEpoch.length===mlp.training.completedEpochs&&
+  mlp.training.gradientNormByEpoch.every(item=>item===null||
+   (Number.isFinite(item.mean)&&Number.isFinite(item.maximum)&&item.maximum>=item.mean))&&
+  mlp.training.clippedStepsByEpoch.every(count=>count===null||
+   (Number.isSafeInteger(count)&&count>=0&&count<=mlp.training.samples)),
+  "MLP gradient-clipping telemetry is incomplete or invalid.");
+ invariant(transformer.training.gradientClipNorm===(opts.transformer.gradientClipNorm??1)&&
   transformer.training.gradientNormByEpoch.length===transformer.training.completedEpochs&&
   transformer.training.clippedStepsByEpoch.length===transformer.training.completedEpochs&&
   transformer.training.gradientNormByEpoch.every(item=>item===null||

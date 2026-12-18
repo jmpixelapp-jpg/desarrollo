@@ -269,15 +269,29 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
   for(const group of characterEvolution.groups){
    if(!group||typeof group.continuityGroupId!=="string"||!group.continuityGroupId.trim()||groupIds.has(group.continuityGroupId)||!Array.isArray(group.documents))throw new RangeError("Grupo de evolución de identidad ausente o duplicado.");
    groupIds.add(group.continuityGroupId);
-   const documentIds=new Set<string>();
+   const memberIds=group.memberScopedCharacterIds??[];
+   if(!Array.isArray(memberIds)||memberIds.some((id:string)=>typeof id!=="string"||!id.trim()||id!==id.trim())||new Set(memberIds).size!==memberIds.length)throw new RangeError("El grupo de evolución contiene scopedCharacterId ausente, no canónico o duplicado.");
+   const documentIds=new Set<string>(),facetKeys=new Set<string>();
+   let groupFacetCount=0,groupAmbiguousCount=0,groupReviewCount=0;
+   let previousDocumentOrder=-1;
    for(const document of group.documents){
-    if(!document||typeof document.documentId!=="string"||!document.documentId.trim()||documentIds.has(document.documentId)||!Number.isInteger(document.revision)||document.revision<1||!Array.isArray(document.facets))throw new TypeError("Documento de evolución de identidad inválido o duplicado.");
-    documentIds.add(document.documentId);
+    if(!document||typeof document.documentId!=="string"||!document.documentId.trim()||documentIds.has(document.documentId)||!Number.isInteger(document.revision)||document.revision<1||!Number.isSafeInteger(document.documentOrder)||document.documentOrder<0||document.documentOrder<=previousDocumentOrder||!Array.isArray(document.facets))throw new TypeError("Documento de evolución de identidad inválido, duplicado o fuera del orden editorial.");
+    documentIds.add(document.documentId);previousDocumentOrder=document.documentOrder;
     for(const facet of document.facets){
-     identityEvolutionFacets++;
-     if(!facet||facet.documentId!==document.documentId||facet.revision!==document.revision||!eventIds.has(facet.eventId)||eventDocuments.get(facet.eventId)!==document.documentId||!facet.evidence||facet.evidence.documentId!==document.documentId||facet.evidence.revision!==document.revision||!Array.isArray(facet.itemIds)||facet.itemIds.length===0||facet.itemIds.some((id:string)=>typeof id!=="string"||!id.trim())||!["supported","ambiguous","review-required"].includes(facet.status))throw new RangeError("La faceta de evolución de identidad no coincide con el evento, documento, revisión o estado de la cronología.");
-     if(facet.status==="ambiguous"){ambiguousIdentityEvolutionFacets++;identityEvolutionReviewIds.push(...facet.itemIds);}
-     if(facet.status==="review-required"){reviewRequiredIdentityEvolutionFacets++;identityEvolutionReviewIds.push(...facet.itemIds);}
+     identityEvolutionFacets++;groupFacetCount++;
+     const evidence=facet?.evidence;
+     if(!facet||facet.documentId!==document.documentId||facet.revision!==document.revision||facet.documentOrder!==document.documentOrder||!eventIds.has(facet.eventId)||eventDocuments.get(facet.eventId)!==document.documentId||
+       !evidence||evidence.projectId!==projectId||evidence.documentId!==document.documentId||evidence.revision!==document.revision||
+       !Number.isSafeInteger(evidence.start)||!Number.isSafeInteger(evidence.end)||evidence.start<0||evidence.end<=evidence.start||
+       typeof evidence.excerpt!=="string"||evidence.excerpt.length!==evidence.end-evidence.start||
+       !Array.isArray(facet.itemIds)||facet.itemIds.length===0||facet.itemIds.some((id:string)=>typeof id!=="string"||!id.trim()||id!==id.trim())||
+       new Set(facet.itemIds).size!==facet.itemIds.length||!["supported","ambiguous","review-required"].includes(facet.status))
+      throw new RangeError("La faceta de evolución de identidad no coincide con el evento, documento, revisión, orden o evidencia de la cronología.");
+     const facetKey=JSON.stringify([facet.eventId,facet.kind,[...facet.itemIds].sort(),facet.timelineId??null]);
+     if(facetKeys.has(facetKey))throw new RangeError("La evolución de identidad repite una faceta dentro del mismo documento.");
+     facetKeys.add(facetKey);
+     if(facet.status==="ambiguous"){ambiguousIdentityEvolutionFacets++;groupAmbiguousCount++;identityEvolutionReviewIds.push(...facet.itemIds);}
+     if(facet.status==="review-required"){reviewRequiredIdentityEvolutionFacets++;groupReviewCount++;identityEvolutionReviewIds.push(...facet.itemIds);}
      if(facet.timelineId){
       const key=JSON.stringify([group.continuityGroupId,facet.timelineId,facet.eventId,facet.kind,[...facet.itemIds].sort(),facet.documentId,facet.revision]);
       if(!chronologyFacetKeys.has(key))throw new RangeError("Una faceta de evolución de identidad con timeline no tiene correspondencia exacta en la cronología de estados.");
@@ -285,6 +299,10 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
      }
     }
    }
+   if(group.documentCount!==undefined&&group.documentCount!==documentIds.size)throw new RangeError("documentCount del grupo de evolución no coincide con sus documentos.");
+   if(group.facetCount!==undefined&&group.facetCount!==groupFacetCount)throw new RangeError("facetCount del grupo de evolución no coincide con sus facetas.");
+   if(group.ambiguousFacetCount!==undefined&&group.ambiguousFacetCount!==groupAmbiguousCount)throw new RangeError("ambiguousFacetCount del grupo de evolución no coincide con sus facetas.");
+   if(group.reviewRequiredFacetCount!==undefined&&group.reviewRequiredFacetCount!==groupReviewCount)throw new RangeError("reviewRequiredFacetCount del grupo de evolución no coincide con sus facetas.");
   }
  }
  let referenceChainContexts=0,linkedIndirectClaims=0,referenceClaimsMatchedToIdentityGroups=0,referenceClaimsWithIdentityConflict=0,referenceClaimsWithoutIdentityGroup=0;

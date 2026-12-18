@@ -85,7 +85,7 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
  const eventIds=new Set(eventDocuments.keys());
  const relationIds=new Set<string>(),actualIncoming=new Map<string,string[]>(),actualOutgoing=new Map<string,string[]>(),edgeById=new Map<string,typeof chronology.edges[number]>();
  for(const edge of chronology.edges){
-  if(!edge||typeof edge.relationId!=="string"||!edge.relationId.trim()||relationIds.has(edge.relationId))throw new RangeError("La cronología contiene relationId ausente o duplicado.");
+  if(!edge||typeof edge.relationId!=="string"||!edge.relationId.trim()||relationIds.has(edge.relationId))throw new RangeError("La cronología contiene relationId ausente o duplicado (relaciones duplicadas).");
   if(!eventIds.has(edge.fromEventId)||!eventIds.has(edge.toEventId))throw new RangeError("Una relación temporal apunta a un evento ausente.");
   if(eventDocuments.get(edge.fromEventId)!==edge.fromDocumentId||eventDocuments.get(edge.toEventId)!==edge.toDocumentId)throw new RangeError("Los documentos de una relación temporal no coinciden con el índice de eventos.");
   if(!["before","after","during","contains","overlaps","starts","finishes","equals"].includes(edge.relation)||!["candidate","ambiguous"].includes(edge.status)||!["within-document","cross-document"].includes(edge.scope))throw new RangeError("La cronología contiene una relación, estado o ámbito no admitido.");

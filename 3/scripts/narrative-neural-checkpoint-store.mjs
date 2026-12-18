@@ -102,7 +102,7 @@ export async function savePrivateNeuralCheckpoint(directory, bundle, secret, rep
   // Never silently prune backups encrypted with a previous key. Key rotation
   // requires an explicit decrypt-and-reencrypt migration with the old key.
   const existingCheckpointFiles = (await readdir(targetDirectory))
-    .filter(file => /^checkpoint-[A-Za-z0-9-]+\\.enc$/u.test(file));
+    .filter(file => /^checkpoint-[A-Za-z0-9-]+\.enc$/u.test(file));
   for (const file of existingCheckpointFiles) {
     try {
       const filePath = resolve(targetDirectory, file);

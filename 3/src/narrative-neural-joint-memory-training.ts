@@ -112,7 +112,7 @@ export class NarrativeNeuralJointMemoryRetriever {
 function invariant(ok:unknown,message:string):asserts ok{if(!ok)throw new TypeError(message);}
 type QueryAnswerabilityRow={readonly scores:readonly number[];readonly answer:boolean;readonly query?:string;readonly candidates?:readonly string[]};
 function lexicalQueryCoverage(query:string,candidate:string):number{
-  const tokens=(value:string)=>new Set((value.normalize("NFKC").toLocaleLowerCase().match(/[\p{L}\p{N}]+/gu)??[]).filter(token=>token.length>2));
+  const tokens=(value:string)=>new Set((value.normalize("NFKC").toLowerCase().match(/[\p{L}\p{N}]+/gu)??[]).filter(token=>token.length>2));
   const queryTokens=tokens(query),candidateTokens=tokens(candidate);
   if(!queryTokens.size)return 0;
   let matched=0;for(const token of queryTokens)if(candidateTokens.has(token))matched++;

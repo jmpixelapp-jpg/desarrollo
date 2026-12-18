@@ -125,6 +125,19 @@ test("training balance receipt flags a real corpus bottleneck but not a configur
  assert.equal(familyBalanced.sourceFamilyBalancingEnabled,true);
  assert.equal(familyBalanced.quotaLimitedByCorpus,false);
  assert.equal(familyBalanced.quotaLimitedByCorpus,false);
+ const externalLocaleCap=summarizeData30TrainingBalance({
+  availableSamplesByLanguage:Object.fromEntries(languages.map(language=>[language,100])),
+  localeCountByLanguage:Object.fromEntries(languages.map(language=>[language,1])),
+  sourceFamilyBucketCountByLanguage:Object.fromEntries(languages.map(language=>[language,2])),
+  licensedExternalLocaleCountByLanguage:Object.fromEntries(languages.map(language=>[language,1])),
+  samples:1440,commonLanguageSampleQuota:48,globalLanguageSampleBudget:80,
+  configuredPerLocaleSampleLimit:8,configuredPerExternalLocaleSampleLimit:40,
+  configuredPerLanguageSampleLimit:120,configuredPerDocumentSampleLimit:20,
+  sourceFamilyBalancingEnabled:true
+ });
+ assert.equal(externalLocaleCap.effectiveConfiguredQuotaPerLanguage,48,
+  "the independent external locale ceiling must contribute only its incremental capacity");
+ assert.equal(externalLocaleCap.configuredPerExternalLocaleSampleLimit,40);
 });
 test("DATA-30 standalone neural motor trains the owned original corpus across all 30 languages and 97 variants",async()=>{
  const targets=await loadArea2SourceCorpusTargetCatalog(),documents=await loadData30OriginalDocuments({root:ROOT,targetCatalog:targets});
@@ -151,7 +164,8 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.equal(r.tokenizationReuse.groupEvaluationReusedTestTokens,true);
   assert.equal(r.tokenizationReuse.rawTextPersisted,false);
   assert.deepEqual(r.trainingConfiguration,{epochs:3,maxSamples:2400,perDocumentLimit:20,
-   perLocaleSampleLimit:32,perLanguageSampleLimit:120,balanceSourceFamilies:false,embeddingSize:8,hiddenSize:16,contextLength:4,
+   perLocaleSampleLimit:32,externalPerLocaleSampleLimit:32,perLanguageSampleLimit:120,
+   balanceSourceFamilies:false,embeddingSize:8,hiddenSize:16,contextLength:4,
    transformerGradientClipNorm:12.5,
    configurationSource:"environment-overrides-with-bounded-validation; explicit trainingOptions take precedence"});
   for(const [name,balance] of Object.entries(r.trainingBalance)){

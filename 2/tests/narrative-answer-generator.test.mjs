@@ -1,0 +1,236 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  extractNarrativeTextGeneratorFeatures,
+  generateNarrativeAnswer,
+  trainNarrativeAnswerGenerator
+} from "../scripts/train-narrative-answer-generator.mjs";
+
+function makeRecord(index, split, language, variantTag, location, expectedAnswer) {
+  let firstText;
+  let secondText;
+  let question;
+  let firstEvidence;
+  let secondEvidence;
+  if (language === "zh") {
+    firstText = "故事" + index + "：玛拉把钥匙藏在" + location + "，然后离开了村庄。";
+    secondText = "第二天，李明找到了玛拉藏的钥匙。故事编号" + index + "。";
+    question = "玛拉把钥匙藏在哪里？";
+    firstEvidence = location;
+    secondEvidence = "玛拉藏的钥匙";
+  } else if (language === "ar") {
+    firstText = "القصة " + index + ": أخفت مريم المفتاح " + location + " قبل الفجر.";
+    secondText = "في اليوم التالي وجد سامر المفتاح في المكان الذي أخفته فيه مريم. رقم " + index + ".";
+    question = "أين أخفت مريم المفتاح؟";
+    firstEvidence = location;
+    secondEvidence = "المكان الذي أخفته فيه مريم";
+  } else {
+    firstText = "Relato " + index + ": Mara escondió la llave " + location + " antes del amanecer.";
+    secondText = "Al día siguiente, Leo encontró la llave donde Mara la había dejado. Relato " + index + ".";
+    question = "¿Dónde escondió Mara la llave?";
+    firstEvidence = location;
+    secondEvidence = "donde Mara la había dejado";
+  }
+  const documents = [
+    { documentId: "story-" + index + "-chapter-1", revision: 1, text: firstText },
+    { documentId: "story-" + index + "-chapter-2", revision: 2, text: secondText }
+  ];
+  const questionRecord = {
+    id: "question-" + index,
+    task: "cross-document",
+    question,
+    answerability: "answerable",
+    expectedAnswer,
+    evidence: [
+      {
+        documentId: documents[0].documentId, revision: 1,
+        start: firstText.indexOf(firstEvidence),
+        end: firstText.indexOf(firstEvidence) + firstEvidence.length,
+        excerpt: firstEvidence, interpretation: "explicit"
+      },
+      {
+        documentId: documents[1].documentId, revision: 2,
+        start: secondText.indexOf(secondEvidence),
+        end: secondText.indexOf(secondEvidence) + secondEvidence.length,
+        excerpt: secondEvidence, interpretation: "explicit"
+      }
+    ],
+    rationale: "La respuesta enlaza la ubicación del primer documento con la referencia del segundo."
+  };
+  return {
+    contractVersion: "1.0.0",
+    storyId: "story-" + index,
+    language,
+    variantTag,
+    split,
+    source: { kind: "original", sourceId: "fixture-source-" + index, licenseId: "PROJECT-ORIGINAL" },
+    documents,
+    questions: [questionRecord],
+    review: {
+      status: "human-verified",
+      reviewerId: "synthetic-test-fixture-reviewer",
+      reviewedAt: "2026-12-18T12:00:00Z"
+    }
+  };
+}
+
+function makeInsufficient(index, split) {
+  const first = "Relato incompleto " + index + ": Nora salió del puerto al mediodía.";
+  const second = "Nadie registró qué ocurrió después del viaje número " + index + ".";
+  return {
+    contractVersion: "1.0.0",
+    storyId: "insufficient-story-" + index,
+    language: "es",
+    variantTag: "es-ES",
+    split,
+    source: { kind: "original", sourceId: "insufficient-source-" + index, licenseId: "PROJECT-ORIGINAL" },
+    documents: [
+      { documentId: "insufficient-" + index + "-a", revision: 1, text: first },
+      { documentId: "insufficient-" + index + "-b", revision: 1, text: second }
+    ],
+    questions: [{
+      id: "insufficient-question-" + index,
+      task: "insufficient-information",
+      question: "¿Qué ocurrió cincuenta años después?",
+      answerability: "insufficient",
+      expectedAnswer: null,
+      evidence: [],
+      rationale: "La historia no contiene ese dato."
+    }],
+    review: {
+      status: "human-verified",
+      reviewerId: "synthetic-test-fixture-reviewer",
+      reviewedAt: "2026-12-18T12:00:00Z"
+    }
+  };
+}
+
+function dataset() {
+  const records = [];
+  let id = 0;
+  for (const split of ["train", "calibration", "test"]) {
+    for (const [language, tag, variants] of [
+      ["es", "es-ES", [["bajo el puente", "Bajo el puente."], ["junto al faro", "Junto al faro."], ["detrás del molino", "Detrás del molino."]]],
+      ["zh", "zh-CN", [["桥下", "桥下。"], ["灯塔旁边", "灯塔旁边。"], ["旧城门后面", "旧城门后面。"]]],
+      ["ar", "ar-EG", [["تحت الجسر", "تحت الجسر."], ["بجوار المنارة", "بجوار المنارة."], ["خلف الطاحونة", "خلف الطاحونة."]]]
+    ]) {
+      for (const [location, answer] of variants) {
+        const current = split === "train" ? id++ : id + (split === "calibration" ? 100 : 200);
+        records.push(makeRecord(current, split, language, tag, location, answer));
+      }
+    }
+    if (split === "train") records.push(makeInsufficient(300, split));
+    if (split === "calibration") records.push(makeInsufficient(301, split));
+    if (split === "test") records.push(makeInsufficient(302, split));
+  }
+  return records;
+}
+
+test("extracts deterministic context and question feature bags from multilingual Unicode", () => {
+  const documents = [
+    { documentId: "chapter-one", revision: 1, text: "Mara dejó la llave bajo el puente." },
+    { documentId: "chapter-two", revision: 2, text: "第二天，李明找到了钥匙。" }
+  ];
+  const first = extractNarrativeTextGeneratorFeatures("¿Dónde dejó Mara la llave?", documents);
+  const second = extractNarrativeTextGeneratorFeatures("¿Dónde dejó Mara la llave?", documents);
+  const changedQuestion = extractNarrativeTextGeneratorFeatures("¿Quién encontró la llave?", documents);
+  const changedContext = extractNarrativeTextGeneratorFeatures("¿Dónde dejó Mara la llave?", [
+    { ...documents[0], text: "Mara dejó la llave junto a la estación." },
+    documents[1]
+  ]);
+  assert.deepEqual(first, second);
+  assert.ok(first.context.length > 0);
+  assert.ok(first.question.length > 0);
+  assert.notDeepEqual(first.question, changedQuestion.question);
+  assert.notDeepEqual(first.context, changedContext.context);
+});
+
+test("trains a conditional text decoder, selects on calibration and evaluates held-out generations", () => {
+  const records = dataset();
+  const result = trainNarrativeAnswerGenerator(records, {
+    epochs: 4, patience: 2, seed: 30121817, maxTargetCodepoints: 64
+  });
+  assert.equal(result.report.status, "experimental-neural-text-generator-trained-calibrated-and-heldout-evaluated");
+  assert.equal(result.report.dataset.examplesBySplit.train, 9);
+  assert.equal(result.report.dataset.examplesBySplit.calibration, 9);
+  assert.equal(result.report.dataset.examplesBySplit.test, 9);
+  assert.equal(result.report.dataset.skippedInsufficientBySplit.train, 1);
+  assert.equal(result.report.dataset.skippedInsufficientBySplit.calibration, 1);
+  assert.equal(result.report.dataset.skippedInsufficientBySplit.test, 1);
+  assert.ok(result.report.configuration.bestEpoch >= 1);
+  assert.ok(result.report.test.examples === 9);
+  assert.equal(result.report.testByLanguage.es.examples, 3);
+  assert.equal(result.report.testByLanguage.zh.examples, 3);
+  assert.equal(result.report.testByLanguage.ar.examples, 3);
+  assert.equal(result.report.testByVariant["es-ES"].examples, 3);
+  assert.equal(result.report.testByVariant["zh-CN"].examples, 3);
+  assert.equal(result.report.testByVariant["ar-EG"].examples, 3);
+  assert.equal(result.report.testByTask["cross-document"].examples, 9);
+  assert.equal(result.report.testMajorityTargetBaseline.baseline, "most-frequent-train-target");
+  assert.equal(result.report.testByLanguage.en.examples, 0);
+  assert.ok(result.report.test.exactMatchAccuracy >= 0 && result.report.test.exactMatchAccuracy <= 1);
+  assert.ok(result.report.test.normalizedEditSimilarity >= 0 && result.report.test.normalizedEditSimilarity <= 1);
+
+  const prediction = generateNarrativeAnswer(result.model, {
+    question: "¿Dónde escondió Mara la llave?",
+    contextDocuments: [
+      { documentId: "inference-a", revision: 1, text: "Mara escondió la llave bajo el puente." },
+      { documentId: "inference-b", revision: 2, text: "Después, Leo encontró la llave donde Mara la había dejado." }
+    ]
+  }, { maxTokens: 48 });
+  assert.equal(typeof prediction.text, "string");
+  assert.ok(prediction.generatedCodepoints > 0);
+  assert.equal(typeof prediction.stoppedByEos, "boolean");
+});
+
+test("test answers do not enter training, vocabulary construction or calibration selection", () => {
+  const first = trainNarrativeAnswerGenerator(dataset(), {
+    epochs: 3, patience: 2, seed: 30121818, maxTargetCodepoints: 64
+  });
+  const altered = dataset();
+  for (const record of altered.filter(item => item.split === "test")) {
+    for (const question of record.questions) {
+      if (question.answerability !== "insufficient") {
+        question.expectedAnswer = "respuesta test modificada que no se debe aprender";
+      }
+    }
+  }
+  const second = trainNarrativeAnswerGenerator(altered, {
+    epochs: 3, patience: 2, seed: 30121818, maxTargetCodepoints: 64
+  });
+  assert.deepEqual(first.model.vocabulary, second.model.vocabulary);
+  assert.deepEqual(Array.from(first.model.outputBias), Array.from(second.model.outputBias));
+  assert.deepEqual(Array.from(first.model.outputProjection), Array.from(second.model.outputProjection));
+  assert.equal(first.report.configuration.bestEpoch, second.report.configuration.bestEpoch);
+});
+
+test("rejects missing splits, answerless train data and silent target truncation", () => {
+  const records = dataset();
+  assert.throws(() => trainNarrativeAnswerGenerator(records.filter(item => item.split !== "test")),
+    /train, calibration y test/u);
+
+  const onlyInsufficient = records.map(record => structuredClone(record)).filter(record => record.split !== "test");
+  onlyInsufficient.push(makeInsufficient(999, "test"));
+  for (const record of onlyInsufficient.filter(item => item.split === "train")) {
+    record.questions = record.questions.map(question => ({
+      ...question, task: "insufficient-information",
+      answerability: "insufficient", expectedAnswer: null, evidence: []
+    }));
+  }
+  assert.throws(() => trainNarrativeAnswerGenerator(onlyInsufficient),
+    /train, calibration y test deben contener respuestas textuales revisadas/u);
+
+  assert.throws(() => trainNarrativeAnswerGenerator(dataset(), {
+    epochs: 1, maxTargetCodepoints: 8
+  }), /no se truncará silenciosamente/u);
+});
+
+test("keeps model scope and limitations explicit", () => {
+  const result = trainNarrativeAnswerGenerator(dataset(), {
+    epochs: 1, patience: 1, seed: 30121819, maxTargetCodepoints: 64
+  });
+  assert.equal(result.model.architecture, "hashed-unicode-context-query-encoder-character-rnn-v1");
+  assert.ok(result.report.limitations.some(item => item.includes("not a foundation language model")));
+  assert.ok(result.report.limitations.some(item => item.includes("does not emit verified evidence citations")));
+  assert.ok(result.report.limitations.some(item => item.includes("Insufficient-information examples are excluded")));
+});

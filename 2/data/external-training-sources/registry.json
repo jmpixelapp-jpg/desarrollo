@@ -1365,26 +1365,6 @@
       "productRuntimeIntake": false,
       "evaluationUse": false,
       "trainingEligibility": "train-only-after-commit-tree-blob-and-record-gates"
-    },
-    {
-      "datasetId": "callas",
-      "use": "not authorized for acquisition, processing for training, or model training while license remains unresolved",
-      "status": "blocked-pending-license",
-      "licenseStatus": "pending",
-      "requires": [
-        "verified license or explicit permission covering the exact resource and intended acquisition/processing/training uses",
-        "record of the exact resource/release, rights holder or licensor, license terms, evidence URL, review date and reviewer before any status change"
-      ],
-      "blockers": [
-        "The project owner reports that the CALLAS license limitation remains pending.",
-        "No verified compatible license or permission evidence is currently recorded in this registry."
-      ],
-      "restrictions": [
-        "Do not acquire, ingest, transform for training, or train on CALLAS content while blocked.",
-        "Do not count CALLAS as acquired, approved, trained, or covered corpus.",
-        "Do not infer or invent a dataset URL, release, license, or rights status.",
-        "Continue DATA-30 work and seek independently verifiable alternative sources."
-      ]
     }
   ],
   "storage": {

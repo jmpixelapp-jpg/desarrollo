@@ -152,16 +152,36 @@ const MOT_AUDIT_STAGES = new Set([
 ]);
 
 /** Attach only pinned asset/stage metadata to a failure; never echo archive content. */
+function emitMotProgress(event, details = {}) {
+  // Aggregate operational telemetry only: never log article text, titles, URLs or IDs.
+  process.stderr.write(JSON.stringify({
+    sourceId: SOURCE_ID,
+    event: "mot-" + event,
+    ...details
+  }) + "\\n");
+}
+
 export async function withMotAuditStage(asset, stage, operation) {
   invariant(MOT_V111_ASSETS.some(item => item.asset === asset) &&
     MOT_AUDIT_STAGES.has(stage) && typeof operation === "function",
     "contexto de diagnóstico MOT inválido.");
+  const startedAt = Date.now();
+  emitMotProgress("stage-started", { asset, stage });
   try {
-    return await operation();
+    const result = await operation();
+    emitMotProgress("stage-completed", {
+      asset, stage, elapsedMs: Date.now() - startedAt
+    });
+    return result;
   } catch (error) {
     const failure = error instanceof Error ? error : new Error("MOT operation failed with a non-Error value.");
     failure.motAsset = asset;
     failure.motStage = stage;
+    emitMotProgress("stage-failed", {
+      asset, stage, elapsedMs: Date.now() - startedAt,
+      errorName: failure.name || "Error",
+      httpStatus: Number.isSafeInteger(failure.status) ? failure.status : null
+    });
     throw failure;
   }
 }
@@ -418,6 +438,7 @@ async function downloadAsset(asset, targetPath, expectedSha256) {
   validateMotDeclaredContentLength(response.headers.get("content-length"), asset.size);
   const hash = createHash("sha256");
   let bytes = 0;
+  let nextProgressBytes = 64 * 1024 * 1024;
   const meter = new Transform({
     transform(chunk, encoding, callback) {
       bytes += chunk.length;
@@ -426,6 +447,12 @@ async function downloadAsset(asset, targetPath, expectedSha256) {
         return;
       }
       hash.update(chunk);
+      if (bytes >= nextProgressBytes) {
+        emitMotProgress("download-progress", {
+          asset: asset.name, downloadedBytes: bytes, expectedBytes: asset.size
+        });
+        nextProgressBytes = (Math.floor(bytes / (64 * 1024 * 1024)) + 1) * 64 * 1024 * 1024;
+      }
       callback(null, chunk);
     }
   });

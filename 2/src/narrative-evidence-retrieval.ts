@@ -138,9 +138,28 @@ function sentenceCandidates(record: NarrativeSupervisionRecord, question: Narrat
       documentId: string; revision: number; start: number; end: number; text: string;
       baseScore: number; matchedAnchors: NarrativeEvidenceAnchor[];
     }[] = [];
+    // Count first, then select evenly spaced sentence positions across the
+    // entire document. A prefix-only cap silently discarded late plot events.
+    let totalSentenceCount = 0;
+    for (const part of segmenter.segment(document.text)) {
+      if (part.segment.trim()) totalSentenceCount += 1;
+    }
+    const selectedCount = Math.min(totalSentenceCount, maxCandidatesPerDocument);
+    const selectedIndices = new Set<number>();
+    if (selectedCount === 1) {
+      selectedIndices.add(Math.floor((totalSentenceCount - 1) / 2));
+    } else if (selectedCount > 1) {
+      for (let slot = 0; slot < selectedCount; slot += 1) {
+        selectedIndices.add(Math.floor(slot * (totalSentenceCount - 1) / (selectedCount - 1)));
+      }
+    }
+    let sentenceIndex = 0;
     for (const part of segmenter.segment(document.text)) {
       const text = part.segment.trim();
       if (!text) continue;
+      const currentIndex = sentenceIndex;
+      sentenceIndex += 1;
+      if (!selectedIndices.has(currentIndex)) continue;
       const leading = part.segment.length - part.segment.trimStart().length;
       const start = part.index + leading;
       const end = start + text.length;
@@ -148,9 +167,8 @@ function sentenceCandidates(record: NarrativeSupervisionRecord, question: Narrat
         documentId: document.documentId, revision: document.revision, start, end, text,
         baseScore: scoreCandidate(queryTokens, queryBigrams, text), matchedAnchors: []
       });
-      if (sentences.length >= maxCandidatesPerDocument) break;
     }
-    // Sentence intervals are ordered and non-overlapping. Binary search each
+    // Selected sentence intervals remain ordered and non-overlapping. Binary search each
     // anchor's first possible sentence, then visit only actual overlaps.
     for (const anchor of documentAnchors) {
       let low = 0;

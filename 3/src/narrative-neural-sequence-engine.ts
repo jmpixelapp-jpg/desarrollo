@@ -548,9 +548,17 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
       .filter(([index]) => index < example.continuity!.sequenceIndex)
       .sort(([a], [b]) => a - b)
       .flatMap(([, chunks]) => ordered(chunks));
-    const currentChapterPrior = ordered(chapters.get(example.continuity.sequenceIndex)!)
-      .filter(chunk => example.continuity!.sequenceOffset !== undefined &&
-        chunk.offset !== undefined && chunk.offset < example.continuity!.sequenceOffset);
+    const currentChapterChunks = chapters.get(example.continuity.sequenceIndex)!;
+    const currentChunkKey = example.continuity.sequenceOffset === undefined
+      ? "text:" + example.text
+      : "offset:" + example.continuity.sequenceOffset;
+    const currentChunk = currentChunkKey === undefined ? undefined : currentChapterChunks.get(currentChunkKey);
+    invariant(currentChunk, "No se pudo resolver el span actual dentro de su capítulo.");
+    const currentChapterPrior = ordered(currentChapterChunks).filter(chunk =>
+      currentChunk.offset !== undefined
+        ? chunk.offset !== undefined && chunk.offset < currentChunk.offset
+        : chunk.order < currentChunk.order
+    );
     const context = [...priorChapters, ...currentChapterPrior].map(chunk => chunk.text);
     priorTextsById.set(example.id, context.join(" "));
     const depth = context.length + 1;

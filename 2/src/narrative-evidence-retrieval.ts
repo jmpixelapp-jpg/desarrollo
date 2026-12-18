@@ -159,9 +159,18 @@ function sentenceCandidates(record: NarrativeSupervisionRecord, question: Narrat
   const queryTokens = tokens(question.question);
   const queryBigrams = characterBigrams(question.question);
   const candidates: NarrativeEvidenceCandidate[] = [];
+  // Index anchors once: filtering the complete anchor list for every document
+  // made multi-document stories pay O(documentCount * anchorCount) just to
+  // partition evidence. The composite key keeps revisions isolated.
+  const anchorsByDocument = new Map<string, NarrativeEvidenceAnchor[]>();
+  for (const anchor of anchors) {
+    const key = anchor.documentId + "\u0000" + anchor.revision;
+    const group = anchorsByDocument.get(key);
+    if (group) group.push(anchor);
+    else anchorsByDocument.set(key, [anchor]);
+  }
   for (const document of record.documents) {
-    const documentAnchors = anchors.filter(anchor =>
-      anchor.documentId === document.documentId && anchor.revision === document.revision);
+    const documentAnchors = anchorsByDocument.get(document.documentId + "\u0000" + document.revision) ?? [];
     let sentenceCount = 0;
     for (const part of segmenter.segment(document.text)) {
       if (part.segment.trim()) sentenceCount += 1;

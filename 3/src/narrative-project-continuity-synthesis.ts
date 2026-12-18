@@ -205,10 +205,6 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
     throw new RangeError("Traza de ciclo de referencia interdocumental inválida.");
    addTrace(trace.traceId);validateTraceEvents(trace.eventIds);validateCanonicalList(trace.entityIds);validateCanonicalList(trace.claimIds);
    for(const id of trace.claimIds)tracedClaims.add(id);
-   const expectedCycleEvents=[...new Set(trace.entityIds.flatMap(entityId=>{
-    const relationContexts=crossDocumentEventTrace.relationTraces.flatMap(t=>[t.leftContext,t.rightContext]).filter(c=>c.entityId===entityId);
-    return relationContexts.flatMap(c=>c.eventIds);
-   }))].sort();
    if(trace.evidence.length!==trace.eventIds.length||trace.eventIds.some((id,i)=>i>0&&trace.eventIds[i-1]>=id)||
       trace.evidence.some((e,i)=>!e||e.projectId!==projectId||!Number.isSafeInteger(e.revision)||e.revision<0||!Number.isSafeInteger(e.start)||!Number.isSafeInteger(e.end)||e.start<0||e.end<=e.start||typeof e.excerpt!=="string"||e.excerpt.length!==e.end-e.start||eventDocuments.get(trace.eventIds[i])!==e.documentId)||
       (trace.eventIds.length>0&&trace.eventIds.some(id=>!eventIds.has(id)))||

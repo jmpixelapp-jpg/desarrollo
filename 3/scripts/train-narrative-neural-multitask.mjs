@@ -313,7 +313,7 @@ const trainingProfileEvaluationByCandidate=candidates.map(candidate=>({
     meanGradientNorm:candidate.engine.exportArtifact().training.meanGradientNorm,
     maximumGradientNorm:candidate.engine.exportArtifact().training.maximumGradientNorm,
     trainingSteps:candidate.engine.exportArtifact().training.recurrentStatePolicy==="stateful-tbptt-between-spans"
-      ?candidate.engine.exportArtifact().training.statefulBpttWindows*candidate.engine.exportArtifact().training.epochs
+      ?candidate.engine.exportArtifact().training.statefulBpttWindows
       :candidate.engine.exportArtifact().training.examplesSeen*candidate.engine.exportArtifact().training.epochs
   }
 }));
@@ -636,7 +636,7 @@ const report={
     meanGradientNorm:model.training.meanGradientNorm,
     maximumGradientNorm:model.training.maximumGradientNorm,
     trainingSteps:model.training.recurrentStatePolicy==="stateful-tbptt-between-spans"
-      ?model.training.statefulBpttWindows*model.training.epochs
+      ?model.training.statefulBpttWindows
       :model.training.examplesSeen*model.training.epochs},
   continuityTrainingExamples,
   continuityGroups,

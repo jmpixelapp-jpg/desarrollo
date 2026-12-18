@@ -30,6 +30,12 @@ test("adds bounded local evidence windows only for positive project-original tra
   assert.deepEqual(result.byTask, { causal: 2 });
   assert.equal(result.policy.calibrationAndTestModified, false);
   assert.equal(result.policy.labelsRemainWeak, true);
+  assert.equal(result.diagnostics.byTask.causal.eligibleLongPositiveExamples, 1);
+  assert.ok(result.diagnostics.byTask.causal.signalMatchedWindows >= 2);
+  assert.equal(result.diagnostics.byTask.causal.addedWindows, 2);
+  assert.equal(result.diagnostics.skippedByReason.nonTrainingSplit, 2);
+  assert.equal(result.diagnostics.skippedByReason.nonProjectOriginal, 1);
+  assert.equal(result.diagnostics.skippedByReason.nonPositiveLabel, 1);
   const windows = result.examples.filter(item => item.id.startsWith("train-positive:weak-window:"));
   assert.equal(windows.length, 2);
   assert.ok(windows.every(item => item.text.length > 0 && item.text === item.text.trim() && item.text.includes("CAUSE")));
@@ -49,6 +55,9 @@ test("does not duplicate short examples or invent windows without a local weak s
   });
   assert.equal(result.addedExamples, 0);
   assert.equal(result.examples.length, inputs.length);
+  assert.equal(result.diagnostics.skippedByReason.textNotLongEnough, 1);
+  assert.equal(result.diagnostics.skippedByReason.noLocalWeakSignal, 1);
+  assert.equal(result.diagnostics.byTask.causal.examplesWithoutLocalSignal, 1);
 });
 
 test("selects deterministic windows and respects the per-example cap", () => {

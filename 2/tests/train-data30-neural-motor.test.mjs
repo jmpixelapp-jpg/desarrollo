@@ -146,7 +146,7 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
  assert.equal(supplements.filter(x=>x.sourceId==="AREA2-DATA95-ORIGINAL-MICROSTORY-SUPPLEMENT").length,97);
  assert.equal(supplements.filter(x=>x.sourceId==="AREA2-DATA105-ORIGINAL-ORAL-HISTORY-SUPPLEMENT-30-97").length,97);
  assert.equal(new Set(supplements.map(x=>x.language)).size,30);assert.equal(new Set(supplements.map(x=>x.variant)).size,97);
- assert.ok(supplements.every(x=>x.split==="train"&&x.sourceLicense==="project-original-no-third-party"));
+ assert.ok(supplements.every(x=>x.split==="train"&&x.sourceLicense==="project-original-no-third-party"&&x.sampleLimit===16));
  const split=rebalanceData30OriginalWritingSplits(documents,targets);
  for(const name of ["train","validation","test"]){const rows=split.filter(x=>x.split===name);
   assert.equal(new Set(rows.map(x=>x.baseLanguage)).size,30);assert.equal(new Set(rows.map(x=>x.variantTag)).size,97);}
@@ -178,7 +178,7 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.equal(r.evaluationIdentity.testDocuments,r.targetCoverage.test.documents);
   assert.equal(r.sourceData.humanAuthored,false);assert.equal(r.sourceData.thirdPartyContentUsed,false);
   assert.deepEqual(r.tokenizationReuse.encodedDocumentsBySplit,{
-   train:r.targetCoverage.train.documents,validation:r.targetCoverage.validation.documents,test:r.targetCoverage.test.documents});
+   train:r.targetCoverage.train.documents+supplements.length,validation:r.targetCoverage.validation.documents,test:r.targetCoverage.test.documents});
   for(const count of Object.values(r.tokenizationReuse.encodedTokensBySplit))assert.ok(count>0);
   assert.equal(r.tokenizationReuse.trainingModelConsumers,2);
   assert.equal(r.tokenizationReuse.evaluationModelConsumers,2);
@@ -254,7 +254,7 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.equal(JSON.parse(await readFile(join(output,"report.json"),"utf8")).runId,r.runId);
   // A second process invocation against the same private directory must load
   // both completed epoch checkpoints instead of silently restarting training.
-  const resumed=await runData30NeuralTraining({root:ROOT,documents,targetCatalog:targets,outputDirectory:output}),rr=resumed.report;
+  const resumed=await runData30NeuralTraining({root:ROOT,documents,targetCatalog:targets,supplementalTrainingDocuments:supplements,outputDirectory:output}),rr=resumed.report;
   assert.equal(rr.models.subwordMlp.training.resumedFromEpoch,rr.models.subwordMlp.training.completedEpochs);
   assert.equal(rr.models.subwordTransformer.training.resumedFromEpoch,rr.models.subwordTransformer.training.completedEpochs);
   assert.deepEqual(rr.models.subwordMlp.training.lossByEpoch,r.models.subwordMlp.training.lossByEpoch);
@@ -335,7 +335,7 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.equal(Object.keys(externalReport.models.subwordTransformer.testByVariant).length,97);
   // Train a second, higher-budget candidate on the identical documents and
   // compare it against the baseline on the exact same held-out fingerprint.
-  const candidate=await runData30NeuralTraining({root:ROOT,documents,targetCatalog:targets,outputDirectory:candidateOutput,
+  const candidate=await runData30NeuralTraining({root:ROOT,documents,targetCatalog:targets,supplementalTrainingDocuments:supplements,outputDirectory:candidateOutput,
    trainingOptions:{
     mlp:{epochs:4,maxSamples:4800,perDocumentLimit:32,perLocaleSampleLimit:64,perLanguageSampleLimit:240,contextLength:4},
     transformer:{epochs:4,maxSamples:4800,perDocumentLimit:32,perLocaleSampleLimit:64,perLanguageSampleLimit:240,contextLength:4}
@@ -364,7 +364,7 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   // Isolate context-window capacity from the already measured higher-sample candidate.
   // The candidate keeps the exact training data, sample budget, epochs and seed;
   // only contextLength changes from four to sixteen.
-  const contextCandidate=await runData30NeuralTraining({root:ROOT,documents,targetCatalog:targets,outputDirectory:contextOutput,
+  const contextCandidate=await runData30NeuralTraining({root:ROOT,documents,targetCatalog:targets,supplementalTrainingDocuments:supplements,outputDirectory:contextOutput,
    trainingOptions:{
     mlp:{epochs:4,maxSamples:4800,perDocumentLimit:32,perLocaleSampleLimit:64,perLanguageSampleLimit:240,contextLength:16},
     transformer:{epochs:4,maxSamples:4800,perDocumentLimit:32,perLocaleSampleLimit:64,perLanguageSampleLimit:240,contextLength:16}

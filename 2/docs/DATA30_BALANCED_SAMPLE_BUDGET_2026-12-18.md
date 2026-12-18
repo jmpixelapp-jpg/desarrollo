@@ -194,3 +194,12 @@ Se conectan 194 narrativas originales asistidas por IA: 97 microhistorias DATA-9
 Los documentos se incorporan exclusivamente al conjunto de entrenamiento. El corpus principal continúa con 1.940 documentos; validación y prueba no se modifican. El informe separa las dos fuentes y exige recibos positivos de consumo por MLP y Transformer para contar esta integración como entrenamiento real.
 
 No son datos gold ni humanos certificados. Su uso amplía la exposición a narrativas, pero no demuestra comprensión narrativa. BPC, perplejidad y precisión siguen midiendo predicción del siguiente token.
+
+
+## Resultado de integración de narrativas DATA-95/DATA-105 — run 111
+
+El run 111 incorporó 194 documentos originales asistidos por IA (97 por cada fuente) solo a train. Ambos optimizadores consumieron 12.000 muestras: 800 IndicCorp CC0, 4.479 DATA-30 principal, 3.326 DATA-95 y 3.395 DATA-105. Se conservó el test fijo de 582 documentos/4.216 ventanas.
+
+El Transformer mejoró de 3,47485 a 3,45367 BPC en test y de 3,50370 a 3,42895 en validación; mejoró 17/30 idiomas y 55/97 variantes. El MLP empeoró de 3,42935 a 3,56382 en test y de 3,45636 a 3,49832 en validación; solo mejoró 5/30 idiomas y 27/97 variantes. Run 112 reprodujo los mismos resultados, por lo que no cuenta como ganancia independiente.
+
+**Decisión:** el consumo de suplementos está probado, pero no se declara una mejora general del motor. Se limita la exposición suplementaria a 16 ventanas por documento (frente al tope principal de 48) y se ejecutará una comparación controlada con el mismo test. El criterio de aceptación considera los dos modelos y el desglose por idioma/variante; no basta la mejora agregada del Transformer.

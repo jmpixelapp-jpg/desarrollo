@@ -1172,7 +1172,7 @@ export class NarrativeNeuralSequenceEngine {
       sampledExamples=statefulTruncatedExamples;sampledPriorContextExamples=0;
       sampledCurrentTextExamples=statefulTruncatedExamples;
       totalPriorContextTokens=0;retainedPriorContextTokens=0;
-      const windowsByContinuity=new Map<string,typeof windows>();
+      const windowsByContinuity=new Map<string,Array<(typeof windows)[number]>>();
       for(const window of windows){
         const group=windowsByContinuity.get(window.continuityId)??[];
         group.push(window);windowsByContinuity.set(window.continuityId,group);

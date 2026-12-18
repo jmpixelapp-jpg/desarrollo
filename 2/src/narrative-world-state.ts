@@ -15,7 +15,7 @@ export function findNarrativeRelationContradictions(relations:readonly Narrative
  const groups=new Map<string,{positive:NarrativeRelationInput[];negative:NarrativeRelationInput[]}>();
  for(const relation of relations) {
   if(relation.polarity!=="positive"&&relation.polarity!=="negative") continue;
-  const predicate=relation.predicate.normalize("NFKC").toLowerCase().trim().replace(/\\s+/gu," ");
+  const predicate=relation.predicate.normalize("NFKC").toLowerCase().trim().replace(/\s+/gu," ");
   const key=JSON.stringify([relation.subjectCharacterId,predicate,relation.objectCharacterId]);
   const group=groups.get(key)??{positive:[],negative:[]};group[relation.polarity].push(relation);groups.set(key,group);
  }

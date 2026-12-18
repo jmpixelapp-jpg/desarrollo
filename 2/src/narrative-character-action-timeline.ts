@@ -247,22 +247,27 @@ export function queryNarrativeCharacterActions(
     const currentCharacterId = boundedId(timeline.characterReferenceId, "timeline.characterReferenceId");
     const currentTimelineId = boundedId(timeline.timelineId, "timeline.timelineId");
     if (!Array.isArray(timeline.entries)) throw new TypeError("timeline.entries debe ser un array.");
-    if (currentCharacterId !== characterReferenceId ||
-        (timelineId !== undefined && currentTimelineId !== timelineId)) continue;
+    inspectedEntries += timeline.entries.length;
+    if (inspectedEntries > MAX_NARRATIVE_CHARACTER_ACTION_TIMELINE_ASSIGNMENTS) {
+      throw new RangeError("La consulta supera el límite de 5000 entradas.");
+    }
     for (const entry of timeline.entries) {
-      inspectedEntries += 1;
-      if (inspectedEntries > MAX_NARRATIVE_CHARACTER_ACTION_TIMELINE_ASSIGNMENTS) {
-        throw new RangeError("La consulta supera el límite de 5000 entradas.");
-      }
       if (!entry || typeof entry !== "object" ||
           entry.characterReferenceId !== currentCharacterId ||
           entry.timelineId !== currentTimelineId ||
           !Number.isSafeInteger(entry.chronologyOrder) || entry.chronologyOrder < 0 ||
-          (entry.chronologyStatus !== "ordered" && entry.chronologyStatus !== "ambiguous-order")) {
+          (entry.chronologyStatus !== "ordered" && entry.chronologyStatus !== "ambiguous-order") ||
+          !(["introduced", "used", "moved", "transferred", "lost", "found", "damaged", "repaired", "destroyed", "unknown"] as readonly string[]).includes(entry.eventKind)) {
         throw new TypeError("La memoria contiene una entrada de acción inconsistente.");
       }
       boundedId(entry.edgeId, "entry.edgeId");
       boundedId(entry.objectReferenceId, "entry.objectReferenceId");
+      boundedId(entry.documentId, "entry.documentId");
+      if (!Number.isSafeInteger(entry.revision) || entry.revision < 0) {
+        throw new TypeError("La memoria contiene una revisión inválida.");
+      }
+      if (currentCharacterId !== characterReferenceId ||
+          (timelineId !== undefined && currentTimelineId !== timelineId)) continue;
       if (objectReferenceId !== undefined && entry.objectReferenceId !== objectReferenceId) continue;
       if (eventKinds.length > 0 && !eventKinds.includes(entry.eventKind)) continue;
       if (entry.chronologyStatus === "ambiguous-order" && query.includeAmbiguousOrder !== true) {

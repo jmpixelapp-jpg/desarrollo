@@ -7,6 +7,8 @@ const ENVELOPE_FORMAT = "comprension30-encrypted-neural-checkpoint";
 const BUNDLE_SCHEMA = "1.0.0";
 const MANIFEST_NAME = "latest.json";
 const MAX_RETAINED_CHECKPOINTS = 5;
+// A damaged but syntactically valid manifest must not hide an authenticated backup.
+const MAX_CHECKPOINT_SCAN = 100;
 
 function isInside(parent, candidate) {
   const rel = relative(parent, candidate);
@@ -192,9 +194,9 @@ export async function loadLatestPrivateNeuralCheckpoint(directory, secret, repos
   // backup even when an index was replaced, partially written, or lost an entry.
   const diskCandidates = (await readdir(targetDirectory))
     .filter(file => /^checkpoint-[A-Za-z0-9-]+\.enc$/u.test(file)).sort().reverse();
-  candidates = [...new Set([...candidates, ...diskCandidates])];
+  candidates = [...new Set([...candidates, ...diskCandidates])].sort().reverse();
   const failures = [];
-  for (const filename of [...new Set(candidates)].slice(0, MAX_RETAINED_CHECKPOINTS)) {
+  for (const filename of [...new Set(candidates)].slice(0, MAX_CHECKPOINT_SCAN)) {
     try {
       const filePath = resolve(targetDirectory, filename);
       const metadata = await lstat(filePath);

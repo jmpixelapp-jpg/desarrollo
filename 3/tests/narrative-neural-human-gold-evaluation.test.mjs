@@ -22,7 +22,8 @@ function example(id, task, label, split, workId) {
 function trainedEngine() {
   const training = NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task => [
     example("train-" + task + "-a", task, "class-a", "train", "train-work-" + task + "-a"),
-    example("train-" + task + "-b", task, "class-b", "train", "train-work-" + task + "-b")
+    example("train-" + task + "-b", task, "class-b", "train", "train-work-" + task + "-b"),
+    example("train-" + task + "-c", task, "class-c", "train", "train-work-" + task + "-c")
   ]);
   return NarrativeNeuralSequenceEngine.train(training, {
     tokenSize: 16, hiddenSize: 8, maxTokens: 8, epochs: 1, seed: 731
@@ -250,7 +251,7 @@ test("rejects a gold record tagged with a non-target locale instead of silently 
   );
 });
 
-test("requires a third human adjudicator and forbids inventing an unannotated label", () => {
+test("requires a third human adjudicator and permits correction to another trained class", () => {
   const engine = trainedEngine();
   const base = {
     documentId: "gold-doc-adjudication",
@@ -263,10 +264,14 @@ test("requires a third human adjudicator and forbids inventing an unannotated la
       decision: "class-a", rationale: "Duplicate reviewer."
     }
   }]), /tercera persona/u);
-  assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+  const report = evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
     ...base, adjudication: {
       adjudicatorId: "reviewer-c", adjudicatorType: "human",
-      decision: "class-c", rationale: "Unsupported third label."
+      decision: "class-c", rationale: "The source evidence supports a third ontology class missed by both initial reviewers."
     }
-  }]), /no presente/u);
+  }]);
+  assert.equal(report.acceptedRecords, 1);
+  assert.equal(report.adjudicatedDisagreements, 1);
+  assert.equal(report.unresolvedDisagreements, 0);
+  assert.equal(report.engineMetrics.examples, 1);
 });

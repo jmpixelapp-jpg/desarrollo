@@ -35,6 +35,40 @@ test("global Transformer gradient clipping uses one finite norm and preserves re
 });
 
 
+test("licensed external training gets a separate per-locale sample ceiling", () => {
+  const train = [];
+  for (const [language, variant, sourceId, text] of [
+    ["bn", "bn", "AREA2-DATA30-ORIGINAL", "বাংলা ভাষার নিজস্ব প্রকল্প পাঠ্য এবং বর্ণনা। ".repeat(20)],
+    ["bn", "bn-BD", "AREA2-DATA30-ORIGINAL", "বাংলাদেশি বাংলা প্রকল্প পাঠ্য এবং কথোপকথন। ".repeat(20)],
+    ["bn", "bn-IN", "AREA2-DATA30-ORIGINAL", "ভারতীয় বাংলা প্রকল্প পাঠ্য এবং বিবরণ। ".repeat(20)],
+    ["bn", "bn", "ai4bharat-indiccorp-v2-5k", "বাংলা ভাষার অনুমোদিত বহিরাগত কর্পাস পাঠ। ".repeat(20)]
+  ]) {
+    for (let index = 0; index < 10; index += 1) {
+      train.push({ language, variant, sourceId, split: "train",
+        documentId: sourceId + "-" + variant + "-" + index, text: text + index + "।" });
+    }
+  }
+  const tokenizer = trainMultilingualSubwordTokenizer(train, {
+    maxVocabulary: 400, maxMergeOperations: 16, minPairFrequency: 2
+  });
+  const options = {
+    embeddingSize: 4, hiddenSize: 8, contextLength: 2, epochs: 1,
+    learningRate: 0.01, maxSamples: 100, perDocumentLimit: 10,
+    perLocaleSampleLimit: 20, perExternalLocaleSampleLimit: 40,
+    perLanguageSampleLimit: 100, balanceSourceFamilies: true, seed: 30121819
+  };
+  const mlp = trainNeuralSubwordLanguageModel(tokenizer, train, options);
+  const transformer = trainNeuralSubwordTransformer(tokenizer, train, options);
+  for (const model of [mlp, transformer]) {
+    assert.equal(model.training.samples, 100);
+    assert.equal(model.training.samplesBySource["ai4bharat-indiccorp-v2-5k"], 40);
+    assert.equal(model.training.samplesBySource["AREA2-DATA30-ORIGINAL"], 60);
+    assert.equal(model.training.configuredPerLocaleSampleLimit, 20);
+    assert.equal(model.training.configuredPerExternalLocaleSampleLimit, 40);
+    assert.deepEqual(model.training.licensedExternalLocaleCountByLanguage, { bn: 1 });
+  }
+});
+
 test("a low-resource language no longer caps the optimizer sample budget for every language", () => {
   const train = [
     { language: "en", variant: "en", sourceId: "AREA2-DATA30-ORIGINAL", split: "train",

@@ -2,7 +2,7 @@ import { readFile, readdir, mkdir, writeFile, chmod } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS, NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/narrative-neural-sequence-engine.js";
-import { scoreNarrativeNeuralCalibration, compareNarrativeNeuralCalibrationScores } from "../dist/narrative-neural-calibration-scoring.js";
+import { scoreNarrativeNeuralCalibration, compareNarrativeNeuralCalibrationScores, assessNarrativeNeuralCalibrationNonRegression } from "../dist/narrative-neural-calibration-scoring.js";
 import { diagnoseNarrativeNeuralTask } from "../dist/narrative-neural-task-diagnostics.js";
 import { annotateArea2OriginalWriting, rebalanceArea2OriginalWritingSplits } from "../dist/narrative-neural-corpus-supervision.js";
 import { hasNarrativeWeakSignal } from "../dist/narrative-neural-corpus-supervision.js";
@@ -272,6 +272,7 @@ if(memoryTrainRecords.length>=2&&memoryTrainingPositiveQueries>0&&
 }
 let classificationHeadRetraining=Object.freeze({status:"not-run-no-memory-adaptation"});
 let finalCalibrationScore=selected.calibrationScore;
+const baselineClassifierEngine=engine;
 if(memoryTraining){
   const adaptedEncoder=memoryTraining.encoder;
   const retrainedHeads=adaptedEncoder.retrainClassificationHeads(trainingForModel,{
@@ -280,39 +281,76 @@ if(memoryTraining){
     classLossWeightExponentByTask:selected.config.classLossWeightExponentByTask,
     priorContextSamplingStrategy:selected.config.priorContextSamplingStrategy
   });
-  preThresholdCalibrationMetrics=retrainedHeads.evaluate(calibrationSupported,"calibration");
-  engine=retrainedHeads.calibrateDecisionThresholds(
+  const candidateEngine=retrainedHeads.calibrateDecisionThresholds(
     calibrationSupported,training.filter(example=>example.provenance.origin==="project-original")
   );
-  thresholdFitCalibrationMetrics=engine.evaluate(calibrationSupported,"calibration");
-  metrics=engine.evaluate(evaluationSupported,"test");
-  calibrationDiscriminationByTask=discriminationByTask(thresholdFitCalibrationMetrics);
-  evaluationDiscriminationByTask=discriminationByTask(metrics);
-  finalCalibrationScore=scoreNarrativeNeuralCalibration(thresholdFitCalibrationMetrics);
-  classificationHeadRetraining=Object.freeze({
-    status:"retrained-on-memory-adapted-encoder",
-    encoderModelVersion:engine.encoderModelVersion,
-    examples:trainingForModel.length,
-    epochs:engine.exportArtifact().training.epochs,
-    finalTrainingLoss:engine.exportArtifact().training.finalTrainingLoss,
-    trainingAccuracyWeakLabels:engine.exportArtifact().training.trainingAccuracy,
-    headsCompatible:engine.classificationHeadsCompatible,
-    calibrationExamples:calibrationSupported.length,
-    evaluationExamples:evaluationSupported.length
-  });
+  const candidatePreThresholdMetrics=retrainedHeads.evaluate(calibrationSupported,"calibration");
+  const candidateCalibrationMetrics=candidateEngine.evaluate(calibrationSupported,"calibration");
+  const candidateCalibrationScore=scoreNarrativeNeuralCalibration(candidateCalibrationMetrics);
+  const calibrationGate=assessNarrativeNeuralCalibrationNonRegression(
+    selected.calibrationScore,candidateCalibrationScore,0.01
+  );
+  if(calibrationGate.accepted){
+    engine=candidateEngine;
+    preThresholdCalibrationMetrics=candidatePreThresholdMetrics;
+    thresholdFitCalibrationMetrics=candidateCalibrationMetrics;
+    metrics=engine.evaluate(evaluationSupported,"test");
+    calibrationDiscriminationByTask=discriminationByTask(thresholdFitCalibrationMetrics);
+    evaluationDiscriminationByTask=discriminationByTask(metrics);
+    finalCalibrationScore=candidateCalibrationScore;
+    classificationHeadRetraining=Object.freeze({
+      status:"retrained-on-memory-adapted-encoder",
+      encoderModelVersion:engine.encoderModelVersion,
+      examples:trainingForModel.length,
+      epochs:engine.exportArtifact().training.epochs,
+      finalTrainingLoss:engine.exportArtifact().training.finalTrainingLoss,
+      trainingAccuracyWeakLabels:engine.exportArtifact().training.trainingAccuracy,
+      headsCompatible:engine.classificationHeadsCompatible,
+      calibrationExamples:calibrationSupported.length,
+      evaluationExamples:evaluationSupported.length,
+      selectionSplit:"calibration",
+      testUsedForSelection:false,
+      calibrationGate
+    });
+  }else{
+    // Keep the original eight-head checkpoint when memory BPTT harms any
+    // material calibration objective. The adapted memory encoder remains a
+    // separate artifact paired with its own retrieval head.
+    engine=baselineClassifierEngine;
+    classificationHeadRetraining=Object.freeze({
+      status:"baseline-retained-after-calibration-regression",
+      encoderModelVersion:engine.encoderModelVersion,
+      candidateEncoderModelVersion:candidateEngine.encoderModelVersion,
+      examples:trainingForModel.length,
+      epochs:retrainedHeads.exportArtifact().training.epochs,
+      finalTrainingLoss:retrainedHeads.exportArtifact().training.finalTrainingLoss,
+      trainingAccuracyWeakLabels:retrainedHeads.exportArtifact().training.trainingAccuracy,
+      headsCompatible:engine.classificationHeadsCompatible,
+      calibrationExamples:calibrationSupported.length,
+      evaluationExamples:evaluationSupported.length,
+      selectionSplit:"calibration",
+      testUsedForSelection:false,
+      baselineCalibrationScore:selected.calibrationScore,
+      candidateCalibrationScore,
+      calibrationGate
+    });
+  }
 }
-const memoryEncoderArtifact=memoryTraining?engine.exportArtifact():null;
+const memoryEncoderArtifact=memoryTraining?memoryTraining.encoder.exportArtifact():null;
 const memoryRetrievalArtifact=memoryTraining?.retrieval.exportArtifact()??null;
 let memoryRuntimeArtifactCompatible=false;
 if(memoryEncoderArtifact&&memoryRetrievalArtifact){
   const loadedMemoryRuntime=loadNarrativeNeuralJointMemory(memoryEncoderArtifact,memoryRetrievalArtifact);
   memoryRuntimeArtifactCompatible=loadedMemoryRuntime.encoder.encoderModelVersion===memoryRetrievalArtifact.encoderModelVersion;
 }
-if(memoryTraining&&(!memoryRuntimeArtifactCompatible||
-  classificationHeadRetraining.status!=="retrained-on-memory-adapted-encoder"||
-  !engine.classificationHeadsCompatible||
-  engine.encoderModelVersion!==memoryRetrievalArtifact.encoderModelVersion)){
-  throw new Error("El checkpoint final debe conservar las ocho cabezas reentrenadas sobre el codificador adaptado y compartir su identidad con el recuperador.");
+const classifierEncoderCompatibility=!memoryTraining?"not-applicable":
+  engine.encoderModelVersion===memoryRetrievalArtifact?.encoderModelVersion
+    ?"shared-adapted-encoder"
+    :engine.encoderModelVersion===memoryTraining.report.initialEncoderModelVersion
+      ?"baseline-classifier-retained-memory-encoder-isolated":"mismatch";
+if(memoryTraining&&(!memoryRuntimeArtifactCompatible||!engine.classificationHeadsCompatible||
+  classifierEncoderCompatibility==="mismatch")){
+  throw new Error("Los checkpoints de clasificación y memoria deben conservar identidades neuronales compatibles y procedencia validada.");
 }
 const memoryTrainingReport=memoryTraining?Object.freeze({
   runtimeArtifactCompatibility:memoryRuntimeArtifactCompatible,
@@ -331,7 +369,8 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
   initialEncoderModelVersion:memoryTraining.report.initialEncoderModelVersion,
   updatedEncoderModelVersion:memoryTraining.report.updatedEncoderModelVersion,
   classificationHeads:classificationHeadRetraining.status==="retrained-on-memory-adapted-encoder"
-    ?"retrained-on-adapted-encoder":memoryTraining.report.classificationHeads,
+    ?"retrained-on-adapted-encoder":"baseline-preserved-after-calibration-regression",
+  classifierEncoderCompatibility,
   classificationHeadRetraining,
   initialRetrievalTrainingLoss:memoryTraining.report.initialRetrievalTrainingLoss,
   finalRetrievalTrainingLoss:memoryTraining.report.finalRetrievalTrainingLoss,

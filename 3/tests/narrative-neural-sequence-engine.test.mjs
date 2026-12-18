@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { selectNarrativeNeuralRecallAwareThreshold } from "../dist/narrative-neural-sequence-engine.js";
 import { countNarrativeContinuityExamplesWithPrior, orderNarrativeNeuralTrainingSpans, buildNarrativeNeuralBpttWindows } from "../dist/narrative-neural-sequence-engine.js";
 import { buildNarrativeNeuralBpttWindows as buildBpttWindowsFromStatefulEntry } from "../dist/narrative-neural-stateful-sequence-engine.js";
 import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
@@ -1099,4 +1100,19 @@ test("stateful trainer rejects span IDs without explicit source offsets",()=>{
 
 test("publishes the bounded BPTT planner through the stateful engine entry point",()=>{
   assert.equal(buildBpttWindowsFromStatefulEntry,buildNarrativeNeuralBpttWindows);
+});
+
+test("calibration finds rare-positive decision boundaries below a fixed probability grid",()=>{
+  // Rare weak-positive tasks can have corrected posterior scores far below 0.01.
+  // A coarse 0.01..0.99 grid would collapse this separable fixture to all-negative.
+  const rows=[
+    {probability:0.0001,positive:false},
+    {probability:0.0002,positive:false},
+    {probability:0.0010,positive:true},
+    {probability:0.0020,positive:true}
+  ];
+  const threshold=selectNarrativeNeuralRecallAwareThreshold(rows);
+  assert.equal(threshold,0.0010);
+  const predictions=rows.map(row=>row.probability>=threshold);
+  assert.deepEqual(predictions,[false,false,true,true]);
 });

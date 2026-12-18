@@ -7,6 +7,7 @@ import { diagnoseNarrativeNeuralTask } from "../dist/narrative-neural-task-diagn
 import { annotateArea2OriginalWriting, rebalanceArea2OriginalWritingSplits } from "../dist/narrative-neural-corpus-supervision.js";
 import { hasNarrativeWeakSignal } from "../dist/narrative-neural-corpus-supervision.js";
 import { augmentTrainingExamplesWithWeakEvidenceWindows } from "./narrative-neural-weak-evidence-windows.mjs";
+import { summarizeNarrativeWeakSupervisionCoverage } from "./narrative-neural-supervision-coverage.mjs";
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "../dist/multilingual-corpus-target-variants.js";
 import { buildNarrativeNeuralWeakMemoryRetrievalRecords } from "../dist/narrative-neural-weak-memory-retrieval.js";
 import { trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory } from "../dist/narrative-neural-stateful-sequence-engine.js";
@@ -500,6 +501,9 @@ if (model.training.examplesSeen !== trainingForModel.length ||
     sumCounts(augmentedTrainingLabelCounts) !== trainingForModel.length) {
   throw new Error("El motor no consumió exactamente todos los ejemplos aumentados reconciliados.");
 }
+const weakSupervisionCoverageByTask=summarizeNarrativeWeakSupervisionCoverage({
+  training,calibration,evaluation
+});
 const positiveClassSupportByTask=Object.fromEntries(tasks.map(task=>[task,{
   trainingPositive:trainingForModel.filter(x=>x.task===task&&x.label==="signal-present").length,
   trainingPositiveOriginal:training.filter(x=>x.task===task&&x.label==="signal-present").length,
@@ -597,6 +601,7 @@ const report={
   calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
   trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(2*selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(2*24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateCount:candidates.length,candidateEpochs:candidates.map(candidate=>candidate.config.epochs),candidateTrainingProfiles:candidates.map(candidate=>candidate.config.trainingProfileName),contextSamplingAblation:"held-fixed-recent-tail-after-run-5247-no-measurable-difference",windowPolicy:"preserve-current-paragraph-where-possible-and-reserve-up-to-one-third-of-content-window-for-prior-context"},
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,
+  weakSupervisionCoverageByTask,
   positiveClassSupportByTask,positiveClassSupportByTaskLanguageVariant,calibrationPositiveSupportReadyByTask,calibrationMinimumPositiveSupport:5,
   calibrationDiscriminationByTask,evaluationDiscriminationByTask,
   taskDiagnosticReadiness:Object.fromEntries(tasks.map(task=>[task,diagnoseNarrativeNeuralTask(evaluationDiscriminationByTask[task])])),

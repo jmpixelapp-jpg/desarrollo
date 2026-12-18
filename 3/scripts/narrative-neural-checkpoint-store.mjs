@@ -205,18 +205,7 @@ export async function savePrivateNeuralCheckpoint(directory, bundle, secret, rep
   const previous = [];
   // Prefer entries from the prior index, then inspect disk orphans. Bound the
   // work, but never delete files outside the set actually inspected.
-  let indexedFiles = [];
-  try {
-    const priorIndex = JSON.parse(await readFile(resolve(targetDirectory, MANIFEST_NAME), "utf8"));
-    if (priorIndex?.schemaVersion === BUNDLE_SCHEMA && Array.isArray(priorIndex.checkpoints)) {
-      indexedFiles = priorIndex.checkpoints.map(item => item?.file)
-        .filter(file => typeof file === "string" && /^checkpoint-[A-Za-z0-9-]+\.enc$/u.test(file));
-    }
-  } catch { /* Reconstruct from the bounded on-disk scan. */ }
-  // Prefer the authenticated prior index when available. When it is damaged,
-  // let listSafeCheckpointFiles apply its deterministic newest-first filename
-  // ordering instead of trusting filesystem readdir order.
-  const existingFiles = [...new Set(indexedFiles)].filter(file => file !== filename);
+  // Rebuild retention from the bounded on-disk scan, never from manifest order.
   const scannedFiles = new Set((await listSafeCheckpointFiles(targetDirectory))
     .filter(file => file !== filename));
   for (const file of scannedFiles) {
@@ -271,22 +260,12 @@ export async function savePrivateNeuralCheckpoint(directory, bundle, secret, rep
 export async function loadLatestPrivateNeuralCheckpoint(directory, secret, repositoryRoot) {
   const key = keyBytes(secret);
   const targetDirectory = await privateStoreDirectory(directory, repositoryRoot);
-  let candidates = [];
-  try {
-    const manifest = JSON.parse(await readFile(resolve(targetDirectory, MANIFEST_NAME), "utf8"));
-    if (manifest?.schemaVersion === BUNDLE_SCHEMA && Array.isArray(manifest.checkpoints)) {
-      candidates = manifest.checkpoints.map(item => item?.file)
-        .filter(file => typeof file === "string" && /^checkpoint-[A-Za-z0-9-]+\.enc$/u.test(file));
-    }
-  } catch { /* Fall back to a bounded scan of encrypted files. */ }
-  // Include orphaned encrypted files after indexed entries. This recovers a valid
-  // backup even when an index was replaced, partially written, or lost an entry.
+  // The manifest is advisory only. Enumerate disk checkpoints directly so a
+  // stale, truncated or attacker-reordered index cannot hide a newer backup.
   const diskCheckpointFiles = (await readdir(targetDirectory))
     .filter(file => /^checkpoint-[A-Za-z0-9-]+\.enc$/u.test(file));
-  const checkpointFilesExist = candidates.length > 0 || diskCheckpointFiles.length > 0;
-  // Only manifest entries receive priority. Disk discovery is already handled
-  // by listSafeCheckpointFiles in deterministic newest-first filename order.
-  candidates = await listSafeCheckpointFiles(targetDirectory);
+  const checkpointFilesExist = diskCheckpointFiles.length > 0;
+  const candidates = await listSafeCheckpointFiles(targetDirectory);
   const failures = [];
   for (const filename of candidates) {
     try {

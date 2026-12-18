@@ -177,7 +177,8 @@ export async function savePrivateNeuralCheckpoint(directory, bundle, secret, rep
   const diskFiles = (await readdir(targetDirectory))
     .filter(file => /^checkpoint-[A-Za-z0-9-]+\.enc$/u.test(file) && file !== filename);
   const existingFiles = [...new Set([...indexedFiles, ...diskFiles])].filter(file => file !== filename);
-  const scannedFiles = new Set(await listSafeCheckpointFiles(targetDirectory, existingFiles));
+  const scannedFiles = new Set((await listSafeCheckpointFiles(targetDirectory, existingFiles))
+    .filter(file => file !== filename));
   for (const file of scannedFiles) {
     try {
       const filePath = resolve(targetDirectory, file);
@@ -204,7 +205,10 @@ export async function savePrivateNeuralCheckpoint(directory, bundle, secret, rep
     modelVersion: bundle.model.version, architecture: bundle.model.architecture,
     keyId: envelope.keyId, sha256: envelope.sha256
   };
-  const checkpoints = [entry, ...previous].slice(0, MAX_RETAINED_CHECKPOINTS);
+  const uniquePrevious = [...new Map(previous
+    .filter(item => item.file !== filename)
+    .map(item => [item.file, item])).values()];
+  const checkpoints = [entry, ...uniquePrevious].slice(0, MAX_RETAINED_CHECKPOINTS);
   await atomicWrite(targetDirectory, MANIFEST_NAME, JSON.stringify({
     format: "comprension30-checkpoint-index", schemaVersion: BUNDLE_SCHEMA, checkpoints
   }, null, 2) + "\n");

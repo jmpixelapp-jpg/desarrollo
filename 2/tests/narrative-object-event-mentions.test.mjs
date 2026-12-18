@@ -277,3 +277,56 @@ test("usa la vista Unicode propia para deduplicar marcadores y no invoca normali
   assert.equal(moduleSource.includes(".toLocaleLowerCase("), false);
   assert.ok(moduleSource.includes('from "./project-unicode-view.js"'));
 });
+
+
+test("conserva span exacto del marcador y distingue negación local de modalidad incierta", () => {
+  const negativeText = "Ana no perdió la llave.";
+  const negativeSource = snapshot(negativeText);
+  const negative = discoverNarrativeObjectEventMentions({
+    snapshot: negativeSource, objects,
+    actionLexicon: [{ phrase: "perdió", eventKind: "lost" }],
+    contextMarkers: [{ phrase: "no", kind: "negation" }]
+  });
+  const negativeCandidate = negative.candidates[0];
+  assert.equal(negativeCandidate.localPolarityHint, "negated");
+  assert.deepEqual(negativeCandidate.contextEvidence, [{
+    kind: "negation", phrase: "no", start: negativeText.indexOf("no"),
+    end: negativeText.indexOf("no") + 2, excerpt: "no"
+  }]);
+  assert.equal(negativeText.slice(
+    negativeCandidate.contextEvidence[0].start,
+    negativeCandidate.contextEvidence[0].end
+  ), "no");
+
+  const uncertainText = "Ana quizá perdió la llave.";
+  const uncertain = discoverNarrativeObjectEventMentions({
+    snapshot: snapshot(uncertainText), objects,
+    actionLexicon: [{ phrase: "perdió", eventKind: "lost" }],
+    contextMarkers: [{ phrase: "quizá", kind: "modality" }]
+  });
+  assert.equal(uncertain.candidates[0].localPolarityHint, "uncertain");
+  assert.equal(uncertain.candidates[0].contextEvidence[0].excerpt, "quizá");
+});
+
+test("mantiene la pista sin marcar cuando no hay un marcador contextual anterior", () => {
+  const source = snapshot("Ana perdió la llave, aunque no lo recuerda.");
+  const result = discoverNarrativeObjectEventMentions({
+    snapshot: source, objects,
+    actionLexicon: [{ phrase: "perdió", eventKind: "lost" }],
+    contextMarkers: [{ phrase: "no", kind: "negation" }]
+  });
+  assert.equal(result.candidates[0].localPolarityHint, "unmarked");
+  assert.deepEqual(result.candidates[0].contextEvidence, []);
+});
+
+test("rechaza listas de marcadores contextuales que superan el presupuesto", () => {
+  const source = snapshot("Ana perdió la llave.");
+  const contextMarkers = Array.from({ length: 2001 }, (_, index) => ({
+    phrase: "marker-" + index, kind: "negation"
+  }));
+  assert.throws(() => discoverNarrativeObjectEventMentions({
+    snapshot: source, objects,
+    actionLexicon: [{ phrase: "perdió", eventKind: "lost" }],
+    contextMarkers
+  }), /superan el máximo/u);
+});

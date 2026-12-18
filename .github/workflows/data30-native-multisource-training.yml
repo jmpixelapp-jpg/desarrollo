@@ -139,6 +139,11 @@ jobs:
                 throw new Error(name + " did not consume MOT samples for " + language + ".");
               }
             }
+            for (const language of ["id", "ro", "tr"]) {
+              if (!(languageSourceCounts[language + "|wikimedia-wikisource"] > 0)) {
+                throw new Error(name + " did not consume Wikisource samples for " + language + ".");
+              }
+            }
             const selected = model.selectedSamplesByLanguage ?? {};
             if (Object.keys(selected).length !== 30 ||
                 Object.values(selected).some(count => !Number.isSafeInteger(count) || count <= 0)) {

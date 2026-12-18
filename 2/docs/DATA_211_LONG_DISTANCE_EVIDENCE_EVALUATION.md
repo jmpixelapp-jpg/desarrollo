@@ -72,3 +72,12 @@ La corrección DATA-212 preservaba los extremos del documento, pero primero acum
 DATA-213 cuenta los segmentos en una primera pasada iterativa y selecciona sus índices de forma determinista; en una segunda pasada materializa únicamente los segmentos seleccionados. La colección de candidatos retenidos queda limitada por `maxCandidatesPerDocument` por documento, sin construir una matriz intermedia con todas las oraciones. La segmentación recorre el texto dos veces, por lo que reduce memoria retenida a cambio de trabajo adicional de CPU.
 
 Se añadió una prueba para el presupuesto mínimo de un candidato, que debe seleccionar la oración central y conservar offsets exactos. Junto con la regresión DATA-212, cubre selección del extremo final y el caso límite de una sola plaza. Son pruebas sintéticas del algoritmo; todavía no hay medición de memoria, latencia ni mejora en un corpus narrativo multilingüe real.
+
+
+## Optimización DATA-214 — índice de anclas por documento/revisión
+
+La recuperación agrupaba las anclas con un `filter` sobre la lista completa para cada documento. En relatos divididos en muchos documentos, el coste de esa partición crecía como documentos × anclas aunque la mayoría de las anclas perteneciera a otros capítulos.
+
+DATA-214 construye una sola vez un índice por identificador de documento y revisión, y consulta el grupo correspondiente al procesar cada capítulo. Esto reduce la fase de partición de O(D×A) a O(D+A), donde D es el número de documentos y A el número de anclas; la búsqueda de solapamientos con oraciones conserva su recorrido ordenado existente. La clave incluye revisión para impedir mezclar referencias a distintas versiones.
+
+La suite ya contiene casos de relatos con varios capítulos, offsets y anclas verificables; la ejecución CI del nuevo HEAD debe confirmar que permanecen verdes. No se presenta una mejora de latencia medida: aún no se ha añadido un benchmark reproducible.

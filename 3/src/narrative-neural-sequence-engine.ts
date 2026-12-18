@@ -534,6 +534,17 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
       if (offsetModes.size > 1) {
         throw new TypeError("Un capítulo no puede mezclar spans con y sin sequenceOffset: el orden narrativo sería ambiguo.");
       }
+      // Distinct spans cannot occupy the same source position: stable insertion
+      // order would otherwise conceal corrupt or insufficient source offsets.
+      const spanByOffset = new Map<number, Chunk>();
+      for (const chunk of chunks.values()) {
+        if (chunk.offset === undefined) continue;
+        const collision = spanByOffset.get(chunk.offset);
+        if (collision && collision !== chunk) {
+          throw new TypeError("Dos spans narrativos distintos no pueden compartir el mismo sequenceOffset de origen.");
+        }
+        spanByOffset.set(chunk.offset, chunk);
+      }
     }
   }
   const ordered = (chunks: Map<string, Chunk>): Chunk[] => [...chunks.values()].sort((a, b) =>

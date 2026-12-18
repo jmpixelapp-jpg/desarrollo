@@ -189,3 +189,35 @@ export function createNarrativeHumanGoldAnnotationQueue(documents, options = {})
     records: Object.freeze(records)
   });
 }
+/**
+ * Create one reviewer-isolated packet. The two packets contain identical
+ * source examples but never share annotation payloads or reviewer identity.
+ */
+export function createNarrativeHumanGoldReviewerPacket(queue, reviewerSlot) {
+  if (!queue || queue.purpose !== "independent-human-gold-evaluation" ||
+      !Array.isArray(queue.records) || !Array.isArray(queue.manifests) ||
+      !["reviewer-1", "reviewer-2"].includes(reviewerSlot)) {
+    throw new TypeError("Se requiere una cola gold válida y un slot de revisor autorizado.");
+  }
+  const records = queue.records.map(record => Object.freeze({
+    ...record,
+    reviewerSlot,
+    annotations: Object.freeze([])
+  }));
+  return Object.freeze({
+    schemaVersion: "1.0.0",
+    purpose: "independent-human-gold-annotation",
+    sourceRelease: queue.sourceRelease,
+    sourcePartition: queue.sourcePartition,
+    reviewerSlot,
+    independentSubmissionRequired: true,
+    reviewerAssignmentPlan: queue.reviewerAssignmentPlan,
+    blinding: Object.freeze({
+      weakLabelsIncluded: false,
+      modelPredictionsIncluded: false,
+      otherReviewerAnnotationsIncluded: false
+    }),
+    manifests: queue.manifests,
+    records: Object.freeze(records)
+  });
+}

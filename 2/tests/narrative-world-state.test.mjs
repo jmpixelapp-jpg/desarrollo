@@ -12,3 +12,26 @@ test("rejects causal cycles",()=>{assert.throws(()=>buildNarrativeWorldState(rec
 test("rejects memory from another story",()=>{assert.throws(()=>buildNarrativeWorldState({...record,storyId:"other"},memory,[],[]),/otra historia/u);});
 
 test("rejects a cause that is not earlier than its effect",()=>{assert.throws(()=>buildNarrativeWorldState(record,memory,[],[event("cause",3,"encontró"),event("effect",2,"devolvió",["cause"])]),/debe preceder al efecto/u);});
+
+test("flags only explicit opposite-polarity claims with matching normalized relation keys",()=>{
+ const positive={...relation("r-positive","devolvió"),predicate:"  Conoce   a ",subjectCharacterId:"mara",objectCharacterId:"leo",polarity:"positive"};
+ const negative={...relation("r-negative","encontró"),predicate:"conoce a",subjectCharacterId:"mara",objectCharacterId:"leo",polarity:"negative",status:"candidate"};
+ const unrelated={...relation("r-unrelated","devolvió"),predicate:"conoce a",subjectCharacterId:"leo",objectCharacterId:"mara",polarity:"negative"};
+ const state=buildNarrativeWorldState(record,memory,[positive,negative,unrelated],[]);
+ assert.equal(state.relationContradictions.length,1);
+ assert.equal(state.relationContradictions[0].leftRelationId,"r-negative");
+ assert.equal(state.relationContradictions[0].rightRelationId,"r-positive");
+ assert.equal(state.relationContradictions[0].status,"candidate-contradiction-not-semantic-proof");
+ assert.equal(state.relationContradictions[0].leftEvidence.excerpt,"encontró");
+});
+test("does not infer contradiction from missing polarity and rejects invalid polarity",()=>{
+ const unpolarized={...relation("r-unpolarized","devolvió"),subjectCharacterId:"mara",objectCharacterId:"leo"};
+ const state=buildNarrativeWorldState(record,memory,[unpolarized],[]);
+ assert.equal(state.relationContradictions.length,0);
+ assert.throws(()=>buildNarrativeWorldState(record,memory,[{...unpolarized,polarity:"maybe"}],[]),/Polaridad/u);
+});
+test("caps combinatorial contradiction pairs instead of unbounded expansion",()=>{
+ const many=Array.from({length:448},(_,i)=>({...relation("p"+i,"devolvió"),subjectCharacterId:"mara",objectCharacterId:"leo",predicate:"misma relación",polarity:"positive"}));
+ const negatives=Array.from({length:224},(_,i)=>({...relation("n"+i,"encontró"),subjectCharacterId:"mara",objectCharacterId:"leo",predicate:"misma relación",polarity:"negative"}));
+ assert.throws(()=>buildNarrativeWorldState(record,memory,[...many,...negatives],[]),/100000 pares/u);
+});

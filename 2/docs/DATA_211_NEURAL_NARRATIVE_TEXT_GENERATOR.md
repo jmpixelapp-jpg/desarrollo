@@ -193,3 +193,12 @@ El recuperador distingue hallazgos `supported`, `candidate` y `ambiguous`. Solo 
 Cada candidato expone `supportedAnchorCount` y `unconfirmedAnchorCount`, para que los consumidores puedan distinguir evidencia estructural respaldada de hallazgos aún no confirmados. La etiqueta `supported` sigue siendo una afirmación del analizador productor y no equivale a gold humano ni a prueba de correferencia o semántica.
 
 La regresión compara las puntuaciones sin anclas con las puntuaciones al adjuntar por separado un ancla `candidate` y una `ambiguous`: deben permanecer idénticas. También verifica que una ancla `supported` sí aporta el impulso configurado. Esta política reduce la posibilidad de que una hipótesis estructural débil sesgue la recuperación; no mejora por sí sola la calidad lingüística del analizador que produce las anclas.
+
+
+## Métricas de recuperación por tarea y answerability
+
+El evaluador de recuperación ahora informa por separado `questionCount` (todas las preguntas del split seleccionado), `questionWithEvidenceCount` (preguntas con evidencia localizable) y `questionWithoutEvidenceCount` (preguntas sin spans de evidencia). También publica `answerabilityCounts` para `answerable`, `insufficient` y `contradictory`, y desglosa Recall@5/MRR por tarea en `byTask`, además de idioma y variante.
+
+Las preguntas sin evidencia —incluidas las de información insuficiente— cuentan en cobertura y answerability, pero no se introducen como fallos de recuperación de spans ni contaminan el denominador de Recall@k/MRR. Las preguntas contradictorias con spans permanecen en el subconjunto con evidencia y sus métricas se pueden analizar por tarea y answerability.
+
+La prueba añade una pregunta insuficiente a un relato de test y comprueba que el total pasa a dos, una tiene evidencia, una no la tiene, y el recall se mantiene calculado sobre la única pregunta con evidencia. Esto evita ocultar preguntas de abstención al informar cobertura, sin atribuir al recuperador una capacidad de decidir answerability que esta métrica no evalúa.

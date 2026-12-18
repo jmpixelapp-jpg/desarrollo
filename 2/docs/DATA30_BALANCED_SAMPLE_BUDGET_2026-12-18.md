@@ -108,3 +108,15 @@ Hay dos fuentes aprobadas que deben convertirse en consumo neural real, no queda
 - Mozilla Common Voice v27: el catálogo acredita 30 idiomas y 33 etiquetas publicadas con texto CC0 de frases, pero las 33 colecciones siguen marcadas `imported:false` y `downloaded:false`; no se deben contar como datos incorporados. Es útil como suplemento de superficie lingüística, no como corpus narrativo.
 
 Próxima prioridad técnica: ampliar el texto train de las 21 lenguas con menos de 400 muestras, obtener datos de lectura larga con derechos verificados para comprensión narrativa, y después repetir el mismo test fijo con recibos por fuente/idioma/variante. No elevar cuotas ni inventar variantes para simular cobertura.
+
+
+## Experimento siguiente: elevar el techo por locale sin tocar el conjunto de test
+
+El cuello de botella detectado en run 91 justificó una prueba controlada de mayor utilización de las ventanas train ya existentes, sin cambiar documentos, particiones, tokenizer, arquitectura ni el test independiente:
+
+- El suelo efectivo por locale pasa de 96 a 128 muestras.
+- El suelo efectivo por idioma pasa de 400 a 512 muestras, para que los idiomas con cuatro etiquetas objetivo puedan utilizar el techo local ampliado.
+- El máximo global permanece en 12.000; el máximo por documento permanece en 48; contexto 16 y 8 épocas permanecen sin cambios en la ejecución de entrenamiento.
+- La prueba unitaria exige la nueva configuración efectiva. Los valores explícitos de `trainingOptions` siguen teniendo precedencia para experimentos pequeños.
+
+**Hipótesis, no resultado:** esto puede aumentar el consumo real y reducir la infrautilización de las ventanas train por locale. También puede empeorar la generalización si las ventanas adicionales repiten demasiado los mismos documentos. Se aceptará únicamente si el recibo confirma mayor consumo real, conserva la huella exacta del test y no produce regresión material de BPC global ni de idiomas/variantes débiles. No se considera nueva adquisición de documentos ni prueba de comprensión narrativa. El resultado queda pendiente del workflow que se dispara con los commits de este experimento.

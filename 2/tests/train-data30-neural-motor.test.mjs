@@ -151,6 +151,8 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
  try{const result=await runData30NeuralTraining({root:ROOT,documents,targetCatalog:targets,outputDirectory:output}),r=result.report;
   assert.equal(r.status,"experimental-trained-owned-original-corpus-only");assert.equal(r.sourceData.documentCount,1940);
   assert.match(r.evaluationIdentity.testSplitFingerprint,/^[a-f0-9]{64}$/u);
+  assert.equal(r.trainingConfiguration.contextLength,16,
+   "the default DATA-30 motor experiment must train with the expanded 16-token context");
   assert.equal(r.evaluationIdentity.method,"sha256 of sorted held-out document IDs, exact locale tags and normalized text hashes");
   assert.equal(r.evaluationIdentity.testDocuments,r.targetCoverage.test.documents);
   assert.equal(r.sourceData.humanAuthored,false);assert.equal(r.sourceData.thirdPartyContentUsed,false);
@@ -223,8 +225,8 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.equal(Object.keys(r.models.subwordTransformer.testByVariant).length,97);
   assert.equal(r.generationSmoke.outputCount,30);assert.equal(r.generationSmoke.generatedTextPublished,false);
   const names=await readdir(output);for(const name of ["data30-tokenizer.json","data30-subword-mlp.json","data30-subword-transformer.json",
-   "data30-subword-mlp-epochs-vocab4096-e32-h64.json",
-   "data30-subword-transformer-epochs-vocab4096-e32-h64.json","report.json"])
+   "data30-subword-mlp-epochs-vocab4096-e32-h64-c16.json",
+   "data30-subword-transformer-epochs-vocab4096-e32-h64-c16.json","report.json"])
    assert.ok(names.includes(name),name+" must persist in the private artifact directory.");
   const info=await stat(join(output,"report.json"));if(process.platform!=="win32")assert.equal(info.mode&0o077,0);
   assert.equal(JSON.parse(await readFile(join(output,"report.json"),"utf8")).runId,r.runId);

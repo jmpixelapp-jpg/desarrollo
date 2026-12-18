@@ -62,10 +62,11 @@ function createEvaluationIdentity(documents) {
     }
     if (seen.has(row.documentId)) fail("held-out document IDs must be unique.");
     seen.add(row.documentId);
-    const comparisonTextSha256 = row.language + "|" + hashComparisonText(row.text);
-    if (comparisonTextSha256 === hashComparisonText("")) {
+    const normalizedTextHash = hashComparisonText(row.text);
+    if (normalizedTextHash === hashComparisonText("")) {
       fail("held-out documents must contain non-whitespace comparison text.");
     }
+    const comparisonTextSha256 = row.language + "|" + normalizedTextHash;
     if (seenComparisonTexts.has(comparisonTextSha256)) {
       fail("held-out split must not contain duplicate normalized document text.");
     }
@@ -285,10 +286,11 @@ export function createData30NativeSubwordPairedReport({
       fail("BPE training document IDs must be disjoint from the held-out test split.");
     }
     documentIds.add(row.documentId);
-    const textHash = row.language + "|" + hashComparisonText(row.text);
-    if (textHash === hashComparisonText("")) {
+    const normalizedTextHash = hashComparisonText(row.text);
+    if (normalizedTextHash === hashComparisonText("")) {
       fail("BPE training documents must contain non-whitespace comparison text.");
     }
+    const textHash = row.language + "|" + normalizedTextHash;
     if (heldOutTextHashes.has(textHash)) {
       fail("BPE training text must be content-disjoint from the held-out test split after NFKC, case and whitespace normalization.");
     }

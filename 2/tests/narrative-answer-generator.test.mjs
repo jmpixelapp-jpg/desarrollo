@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  allocateNarrativeContextDocumentBudgets,
   extractNarrativeTextGeneratorFeatures,
   generateNarrativeAnswer,
   getNarrativeSampleGradientClipNorm,
@@ -145,6 +146,28 @@ test("extracts deterministic context and question feature bags from multilingual
   assert.ok(first.question.length > 0);
   assert.notDeepEqual(first.question, changedQuestion.question);
   assert.notDeepEqual(first.context, changedContext.context);
+});
+
+test("reserves a fair minimum context budget for short chapters before redistributing unused capacity", () => {
+  const documents = [
+    { documentId: "long-chapter", revision: 1, text: "L".repeat(1000) },
+    { documentId: "short-chapter", revision: 1, text: "S".repeat(100) }
+  ];
+  const budgets = allocateNarrativeContextDocumentBudgets(documents, 500);
+  assert.deepEqual(budgets, [400, 100]);
+  assert.equal(budgets.reduce((sum, value) => sum + value, 0), 500);
+
+  const threeDocuments = [
+    { documentId: "long", revision: 1, text: "L".repeat(1000) },
+    { documentId: "short-a", revision: 1, text: "A".repeat(100) },
+    { documentId: "short-b", revision: 1, text: "B".repeat(100) }
+  ];
+  const threeBudgets = allocateNarrativeContextDocumentBudgets(threeDocuments, 600);
+  assert.deepEqual(threeBudgets, [400, 100, 100]);
+  assert.equal(threeBudgets.reduce((sum, value) => sum + value, 0), 600);
+  assert.throws(() => allocateNarrativeContextDocumentBudgets(
+    Array.from({ length: 3 }, () => ({ text: "x" })), 2
+  ), /al menos un punto de código a cada documento/u);
 });
 
 test("keeps document positions distinct beyond sixteen chapters and encodes their order", () => {

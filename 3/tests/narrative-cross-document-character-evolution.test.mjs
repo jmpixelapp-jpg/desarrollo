@@ -18,7 +18,7 @@ function input(overrides={}){
  ]};
  const result={work,continuity,eventState,documentOrders:[{documentId:"d1",revision:1,documentOrder:0},{documentId:"d2",revision:1,documentOrder:1}],...overrides};
  if(!overrides.work) result.work={...result.work,characters:result.continuity.groups.flatMap(group=>group.memberScopedCharacterIds.map(scopedCharacterId=>{
-  const match=/^(.+)@(\\d+)::(.+)$/.exec(scopedCharacterId);
+  const match=/^(.+)@(\d+)::(.+)$/.exec(scopedCharacterId);
   return {scopedCharacterId,documentId:match?.[1],revision:Number(match?.[2]),sourceCharacterId:match?.[3]};
  }))};
  return result;

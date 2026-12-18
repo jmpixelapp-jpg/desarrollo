@@ -11,7 +11,9 @@ export {
   sampleNarrativeContextTokens,
   sampleNarrativeSequenceTokens,
   correctClassWeightedProbabilities,
-  selectNarrativeNeuralRecallAwareThreshold
+  selectNarrativeNeuralRecallAwareThreshold,
+  orderNarrativeNeuralTrainingSpans,
+  buildNarrativeNeuralBpttWindows
 } from "./narrative-neural-sequence-engine.js";
 export type {
   NarrativeNeuralSequenceArtifact,
@@ -19,7 +21,9 @@ export type {
   NarrativeNeuralSequenceMemoryState,
   NarrativeNeuralSequencePrediction,
   NarrativeNeuralSequenceTrainingReport,
-  NarrativeNeuralPriorContextSamplingStrategy
+  NarrativeNeuralPriorContextSamplingStrategy,
+  NarrativeNeuralOrderedSpan,
+  NarrativeNeuralBpttWindow
 } from "./narrative-neural-sequence-engine.js";
 
 export {

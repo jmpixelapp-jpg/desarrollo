@@ -117,6 +117,15 @@ test("fits probability temperature on calibration rows and preserves normalized 
  assert.ok(["uncalibrated-argmax","calibration-answer-recall-at-precision-floor"].includes(calibrated.decisionPolicy));
  assert.equal(calibrated.decisionPolicy,result.model.answerThreshold===null?
   "uncalibrated-argmax":"calibration-answer-recall-at-precision-floor");
+ assert.throws(()=>predictNarrativeResponseMode({...result.model,temperature:0},{
+  question:"¿Dónde estaba el mapa?",contextDocuments:[{documentId:"infer-1",revision:1,text:"Mara dejó el mapa junto al faro."}]
+ }),/temperatura serializada/u);
+ assert.throws(()=>predictNarrativeResponseMode({...result.model,answerThreshold:1.5},{
+  question:"¿Dónde estaba el mapa?",contextDocuments:[{documentId:"infer-1",revision:1,text:"Mara dejó el mapa junto al faro."}]
+ }),/umbral answer serializado/u);
+ assert.throws(()=>predictNarrativeResponseMode({...result.model,answerThresholdMinimumPrecision:0},{
+  question:"¿Dónde estaba el mapa?",contextDocuments:[{documentId:"infer-1",revision:1,text:"Mara dejó el mapa junto al faro."}]
+ }),/precisión mínima serializada/u);
 });
 test("answer threshold chooses maximum calibration recall under a precision floor",()=>{
  const result=trainNarrativeResponseModeHead(dataset(),{epochs:5,patience:2});

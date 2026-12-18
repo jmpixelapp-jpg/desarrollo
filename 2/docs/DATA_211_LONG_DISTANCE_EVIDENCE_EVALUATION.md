@@ -81,3 +81,12 @@ La recuperación agrupaba las anclas con un `filter` sobre la lista completa par
 DATA-214 construye una sola vez un índice por identificador de documento y revisión, y consulta el grupo correspondiente al procesar cada capítulo. Esto reduce la fase de partición de O(D×A) a O(D+A), donde D es el número de documentos y A el número de anclas; la búsqueda de solapamientos con oraciones conserva su recorrido ordenado existente. La clave incluye revisión para impedir mezclar referencias a distintas versiones.
 
 La suite ya contiene casos de relatos con varios capítulos, offsets y anclas verificables; la ejecución CI del nuevo HEAD debe confirmar que permanecen verdes. No se presenta una mejora de latencia medida: aún no se ha añadido un benchmark reproducible.
+
+
+## DATA-215 — calibración de confianza del modo de respuesta
+
+El clasificador neuronal experimental de modo narrativo producía probabilidades softmax sin calibración posterior. Se añade un ajuste escalar de temperatura en una búsqueda determinista sobre escala logarítmica, minimizando entropía cruzada **solo en la partición `calibration`**. El valor se serializa con los pesos y se aplica en inferencia; modelos anteriores sin ese campo conservan temperatura 1.0.
+
+El reporte conserva métricas de calibración antes/después y métricas finales de test con la temperatura ajustada. La prueba modifica las etiquetas de `test` y comprueba que la temperatura seleccionada no cambia, protegiendo el aislamiento del conjunto final. La temperatura no cambia el orden de clases ni el argmax: calibra la confianza, no corrige por sí sola los errores de clasificación ni aumenta el recall positivo. La métrica por idioma/variante sigue siendo una medida del baseline, no evidencia de comprensión narrativa.
+
+No se ha ejecutado el entrenamiento sobre un corpus nuevo ni se han publicado pesos/checkpoints; los artefactos de entrenamiento continúan guardándose fuera del repositorio. La validación CI del nuevo HEAD queda pendiente.

@@ -225,3 +225,7 @@ Esto permite recuperar épocas completadas al volver a ejecutar un mismo workflo
 
 
 La restauración de checkpoints también normaliza permisos POSIX antes de abrir el almacén: directorio `0700`, archivos JSON `0600`. Esto es necesario porque el empaquetado de artefactos puede normalizar los permisos; sin este paso, el almacén privado rechazaría los checkpoints restaurados. Commit `d36bd665b1134aecd9d311c1dba46b8bfd1b91b1`.
+
+## Corrección de la prueba de deduplicación entre fuentes — 18/12/2026
+
+La ejecución de integración [50386850170](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50386850170) completó las 3.078 pruebas de Folder 2 con un único fallo en la prueba de unión IndicCorpV2 + Tatoeba. La aserción esperaba dos documentos en el conjunto combinado, aunque el fixture IndicCorpV2 prepara 32 documentos únicos y Tatoeba aporta un documento distinto: el resultado correcto es 33. El rechazo del registro Tatoeba duplicado sí se produjo como se esperaba. Se corrige la aserción para verificar el total derivado `indic.documents.length + 1` y el desglose exacto por fuente, evitando un número fijo que ocultaría cambios futuros en el fixture. No se modifica el filtro de deduplicación ni el corpus de entrenamiento.

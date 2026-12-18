@@ -110,7 +110,7 @@ export function findNarrativeRelationContradictions(
   for (const relation of relations) {
     const polarity = relation.polarity;
     if (polarity !== "positive" && polarity !== "negative") continue;
-    const predicate = relation.predicate.normalize("NFKC").toLowerCase().trim().replace(/\\s+/gu, " ");
+    const predicate = relation.predicate.normalize("NFKC").toLowerCase().trim().replace(/\s+/gu, " ");
     const key = JSON.stringify([relation.subjectCharacterId, predicate, relation.objectCharacterId]);
     const group = groups.get(key) ?? { positive: [], negative: [] };
     if (polarity === "positive") group.positive.push(relation);

@@ -4393,3 +4393,5 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Se añade `queryNarrativeCharacterActions`: consulta memoria por referencia estable de personaje, filtros opcionales por timeline/objeto/tipo de evento, exclusión predeterminada de cronología ambigua con contador explícito y límite de salida. Se incorporan dos tests de consulta/filtros; suite focalizada ahora tiene seis escenarios. Pendiente typecheck/build/ejecución CI.
 
 - Endurecimiento de consulta de memoria: se verifica versión del contrato, identificadores de timeline y consistencia de cada entrada con su personaje/línea temporal; se rechazan resultados manipulados. Test adicional de integridad; la suite focalizada queda con siete escenarios. Ejecución real de typecheck/tests/CI aún pendiente.
+
+- Nueva API `queryNarrativeObjectState`: recupera estado final de un objeto por timeline, expone incertidumbre global y por campos, permite exigir certeza selectiva y omitir eventos; valida el contrato y la coherencia de snapshots/eventos. Se añaden cuatro tests de consulta, incertidumbre, ausencia de timeline e integridad. Pendiente ejecutar build y suite.

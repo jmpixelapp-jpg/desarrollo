@@ -65,7 +65,21 @@ function validateBundle(bundle) {
         retriever.noAnswerThreshold < 0 || retriever.noAnswerThreshold > 1 ||
         typeof retriever.encoderModelVersion !== "string" || !retriever.encoderModelVersion ||
         (retriever.pairScorer !== undefined &&
-          !["joint-retrieval-bptt", "sequence-memory-classifier"].includes(retriever.pairScorer))) {
+          !["joint-retrieval-bptt", "sequence-memory-classifier"].includes(retriever.pairScorer)) ||
+        (retriever.queryAnswerability !== undefined && (() => {
+          const head = retriever.queryAnswerability;
+          const training = head?.training;
+          return head?.featureVersion !== "max-second-margin-mean-v1" ||
+            !Array.isArray(head.means) || head.means.length !== 4 || !head.means.every(Number.isFinite) ||
+            !Array.isArray(head.scales) || head.scales.length !== 4 ||
+            !head.scales.every(value => Number.isFinite(value) && value > 0) ||
+            !Array.isArray(head.weights) || head.weights.length !== 4 || !head.weights.every(Number.isFinite) ||
+            !Number.isFinite(head.bias) || training?.supervision !== "train-only" ||
+            !Number.isSafeInteger(training.examples) || training.examples < 2 ||
+            !Number.isSafeInteger(training.epochs) || training.epochs < 1 ||
+            !Number.isFinite(training.learningRate) || training.learningRate <= 0 ||
+            !Number.isFinite(training.l2) || training.l2 < 0 || !Number.isFinite(training.loss);
+        })())) {
       throw new TypeError("El encoder y el recuperador de memoria tienen dimensiones o parámetros incompatibles.");
     }
   }

@@ -144,12 +144,19 @@ function validateReport(envelope,label) {
   const report = obj(envelope?.data30NativeSubwordPairedRun)
     ? envelope.data30NativeSubwordPairedRun : envelope;
   const ownedOnly = "experimental-trained-owned-original-corpus-only";
+  const ownedWithSupplements = "experimental-trained-owned-original-corpus-plus-project-original-supplements";
   const externalTrainOnly = "experimental-trained-owned-original-corpus-plus-approved-external-train-only";
-  if (!obj(report) || report.schemaVersion !== "1.0.0" ||
-      ![ownedOnly,externalTrainOnly].includes(report.status)) {
+  const externalWithSupplements =
+    "experimental-trained-owned-original-corpus-plus-project-original-supplements-and-approved-external-train-only";
+  const supportedStatuses = new Set([ownedOnly, ownedWithSupplements, externalTrainOnly, externalWithSupplements]);
+  const externalTrainOnlyStatuses = new Set([externalTrainOnly, externalWithSupplements]);
+  if (!obj(report) || report.schemaVersion !== "1.0.0" || !supportedStatuses.has(report.status)) {
     fail(label + " is not a supported DATA-30 neural report.");
   }
-  if (report.status === externalTrainOnly) {
+  // Project-original supplements remain owned train-only additions; they do not
+  // change the external-source receipt contract. Validate external provenance
+  // for both report variants that include approved third-party training feeds.
+  if (externalTrainOnlyStatuses.has(report.status)) {
     const policy = report.trainingPolicy;
     const external = report.externalTrainingData;
     if (!obj(policy) || !Array.isArray(policy.externalSourcesUsed) ||

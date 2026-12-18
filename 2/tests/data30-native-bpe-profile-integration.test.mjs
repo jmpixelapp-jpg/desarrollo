@@ -12,7 +12,8 @@ const nativeTrainer = await readFile(
 
 function resolveLegacyBpeProfile() {
   return resolveData30NativeTrainingConfig({
-    DATA30_NATIVE_EXPERIMENT_ID: "data30-bpe-multisource-v1"
+    DATA30_NATIVE_EXPERIMENT_ID: "data30-bpe-multisource-v1",
+    DATA30_NATIVE_PER_EXTERNAL_LOCALE_SAMPLE_LIMIT: "512"
   }, {
     model: {
       embeddingSize: 8,
@@ -22,6 +23,7 @@ function resolveLegacyBpeProfile() {
       maxSamples: 48000,
       perDocumentLimit: 64,
       perLocaleSampleLimit: 1600,
+      perExternalLocaleSampleLimit: 512,
       perLanguageSampleLimit: 1600
     },
     tokenizer: {
@@ -54,6 +56,7 @@ test("real external-feed BPE pipeline fingerprints its complete effective profil
     maxSamples: 48000,
     perDocumentLimit: 64,
     perLocaleSampleLimit: 1600,
+    perExternalLocaleSampleLimit: 512,
     perLanguageSampleLimit: 1600
   });
   assert.deepEqual(profile.tokenizer, {

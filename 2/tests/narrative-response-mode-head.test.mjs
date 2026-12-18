@@ -71,6 +71,20 @@ test("trains a response-mode MLP on train stories, selects by calibration and re
 test("fits probability temperature on calibration rows and preserves normalized inference",()=>{
  const records=dataset();
  const result=trainNarrativeResponseModeHead(records,{epochs:5,patience:2});
+ const changedTest=structuredClone(records);
+ for(const record of changedTest.filter(item=>item.split==="test")){
+  const question=record.questions[0];
+  if(question.answerability==="answerable"){
+   question.answerability="insufficient";question.task="insufficient-information";question.expectedAnswer=null;question.evidence=[];
+  }else{
+   question.answerability="answerable";question.task="cross-document";question.expectedAnswer="Respuesta de prueba.";question.evidence=[{
+    documentId:record.documents[0].documentId,revision:1,start:0,end:6,excerpt:record.documents[0].text.slice(0,6),interpretation:"explicit"
+   }];
+  }
+ }
+ const changedResult=trainNarrativeResponseModeHead(changedTest,{epochs:5,patience:2});
+ assert.equal(result.temperatureCalibration.temperature,changedResult.temperatureCalibration.temperature,
+  "cambiar etiquetas test no puede alterar la temperatura ajustada con calibration");
  assert.equal(result.temperatureCalibration.fitSplit,"calibration");
  assert.ok(result.temperatureCalibration.temperature>=0.25&&result.temperatureCalibration.temperature<=4);
  assert.ok(Number.isFinite(result.temperatureCalibration.calibrated.crossEntropy));

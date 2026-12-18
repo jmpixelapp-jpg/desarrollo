@@ -370,7 +370,7 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
    throw new RangeError("Los conteos del puente de memoria, conocimiento y eventos no coinciden con sus observaciones.");
   }
   const observationIds=new Set<string>(),knowledgeObservationIds=new Set<string>();
-  const observationsByEntryId=new Map<string,any>();
+  const observationsByEntryId=new Map<string,{readonly eventId:string}>();
   for(const observation of eventEpistemicBridge.observations){
    if(!observation||typeof observation.entryId!=="string"||!observation.entryId.trim()||observation.entryId!==observation.entryId.trim()||
     observationIds.has(observation.entryId)||!["knowledge","memory"].includes(observation.domain)||

@@ -168,16 +168,16 @@ function buildFeatureBag(segments, { maximumCodepoints, maximumFeatures, segment
   invariant(Array.isArray(segments) && segments.length > 0, "la entrada narrativa no puede estar vacía.");
   const budgets = segmentBudgets ?? allocateNarrativeContextDocumentBudgets(segments, maximumCodepoints);
   const counts = new Map();
-  const bucketCounts = Array.from({ length: 4 }, () => new Map());
+  const bucketCounts = Array.from({ length: segments.length * 4 }, () => new Map());
   const positionBucketsById = new Map();
+  const documentIndexesById = new Map();
   for (let segmentIndex = 0; segmentIndex < segments.length; segmentIndex += 1) {
     const segment = segments[segmentIndex];
     invariant(typeof segment.text === "string", "cada segmento debe contener texto.");
     const normalized = Array.from(segment.text.normalize("NFKC").toLocaleLowerCase("und"));
     if (normalized.length === 0) continue;
     const windows = sampleWindows(normalized, Math.max(1, budgets[segmentIndex] ?? normalized.length));
-    for (let windowIndex = 0; windowIndex < windows.length; windowIndex += 1) {
-      const window = windows[windowIndex];
+    for (const window of windows) {
       for (let size = 1; size <= 4; size += 1) {
         for (let offset = 0; offset + size <= window.values.length; offset += 1) {
           const absolute = window.start + offset;
@@ -186,22 +186,29 @@ function buildFeatureBag(segments, { maximumCodepoints, maximumFeatures, segment
           const key = String(segment.namespace) + "|" + positionBucket + "|" + size + "|" + gram;
           const id = hashFeature(key) % FEATURE_VOCABULARY_SIZE;
           counts.set(id, (counts.get(id) ?? 0) + 1);
-          const bucket = bucketCounts[positionBucket];
+          const bucket = bucketCounts[segmentIndex * 4 + positionBucket];
           bucket.set(id, (bucket.get(id) ?? 0) + 1);
           const memberships = positionBucketsById.get(id) ?? new Set();
           memberships.add(positionBucket);
           positionBucketsById.set(id, memberships);
+          const documents = documentIndexesById.get(id) ?? new Set();
+          documents.add(segmentIndex);
+          documentIndexesById.set(id, documents);
         }
       }
     }
   }
-  // Select features round-robin from the four narrative regions before
-  // filling remaining capacity globally. A global frequency-only cutoff
-  // can otherwise let repeated boilerplate crowd out rare opening/ending
-  // details, even though the text sampler retained those regions.
+  // First reserve one feature for each document. Then rotate across every
+  // document/region pair so a long chapter cannot monopolize the feature cap.
   const rankedByBucket = bucketCounts.map(bucket => [...bucket.entries()]
     .sort((left, right) => right[1] - left[1] || left[0] - right[0]));
   const selectedIds = new Set();
+  for (let documentIndex = 0; documentIndex < segments.length &&
+      selectedIds.size < maximumFeatures; documentIndex += 1) {
+    const ranked = rankedByBucket.slice(documentIndex * 4, documentIndex * 4 + 4)
+      .flat().sort((left, right) => right[1] - left[1] || left[0] - right[0]);
+    if (ranked.length > 0) selectedIds.add(ranked[0][0]);
+  }
   for (let rank = 0; selectedIds.size < maximumFeatures; rank += 1) {
     let added = false;
     for (const ranked of rankedByBucket) {
@@ -224,7 +231,8 @@ function buildFeatureBag(segments, { maximumCodepoints, maximumFeatures, segment
   return Object.freeze(selected.map(([id, count]) => Object.freeze({
     id,
     weight: count / total,
-    positionBuckets: Object.freeze([...(positionBucketsById.get(id) ?? [])].sort())
+    positionBuckets: Object.freeze([...(positionBucketsById.get(id) ?? [])].sort()),
+    documentIndexes: Object.freeze([...(documentIndexesById.get(id) ?? [])].sort((a, b) => a - b))
   })));
 }
 

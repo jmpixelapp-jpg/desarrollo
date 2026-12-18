@@ -125,3 +125,12 @@ El ajuste del umbral de respuesta evaluaba cada umbral recorriendo de nuevo toda
 Las puntuaciones empatadas se incorporan juntas mediante la misma condición probability >= threshold; se conserva la política de desempate (máximo recall, luego precisión y finalmente umbral más alto), el suelo de precisión y el comportamiento cuando ningún umbral cumple. La prueba nueva comprueba consistencia de contadores, recall, precisión y empates repetidos. El cambio no modifica datos, etiquetas, pesos ni el conjunto de test: solo optimiza el ajuste sobre calibration.
 
 La reducción de complejidad se deriva del algoritmo; no se presenta como benchmark de latencia medido. La ejecución de CI para el nuevo commit sigue siendo necesaria.
+
+ 
+## DATA-220 — shortlist global acotada para relatos multidocumento
+
+La recuperación conservaba todos los candidatos de todos los documentos en una lista global y solo aplicaba `topK` al final. En relatos con muchos capítulos, el límite por documento todavía permitía acumular hasta 500 × el presupuesto por documento. DATA-220 conserva únicamente los mejores `topK` de cada documento y los fusiona con la shortlist global, truncando de nuevo a `topK`. Ningún candidato fuera del top-K local de un documento puede pertenecer al top-K global, por lo que la selección exacta y el desempate determinista se preservan.
+
+El recuento total de candidatos se mantiene por separado y sigue incluyendo todas las oraciones admitidas por los límites por documento. La memoria de la lista global pasa de O(total de candidatos de todos los documentos) a O(topK); durante el procesamiento se mantiene además el presupuesto local de un documento. Se añade una regresión con doce documentos que comprueba el total de 36 candidatos, el retorno de solo dos resultados ordenados y la integridad de offsets frente a cada texto fuente.
+
+La cota describe las listas de candidatos retenidas; no implica que la segmentación de dos pasadas ni el almacenamiento de los documentos de entrada sean constantes. No se declara benchmark de corpus real ni mejora de comprensión semántica.

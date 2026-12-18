@@ -9,6 +9,14 @@ import type { NarrativeCrossDocumentCharacterEvolutionReport } from "./narrative
 import type { NarrativeReferenceChainContextReport } from "./narrative-reference-chain-context.js";
 
 function compareOrdinal(left:string,right:string):number{return left<right?-1:left>right?1:0;}
+function validateConsequenceEvidence(evidence:unknown,projectId:string,documentId:string,label:string):asserts evidence is {projectId:string;documentId:string;revision:number;start:number;end:number;excerpt:string}{
+ if(!evidence||typeof evidence!=="object")throw new TypeError(label+" requiere evidencia documental.");
+ const value=evidence as Record<string,unknown>;
+ if(value.projectId!==projectId||value.documentId!==documentId||!Number.isSafeInteger(value.revision)||(value.revision as number)<0||
+  !Number.isSafeInteger(value.start)||!Number.isSafeInteger(value.end)||(value.start as number)<0||(value.end as number)<=(value.start as number)||
+  typeof value.excerpt!=="string"||value.excerpt.length!==(value.end as number)-(value.start as number))
+  throw new RangeError(label+" no conserva evidencia válida del proyecto, documento y revisión.");
+}
 export const NARRATIVE_PROJECT_CONTINUITY_SYNTHESIS_VERSION="0.1.0" as const;
 export interface NarrativeProjectContinuitySynthesisReport {
  readonly version:typeof NARRATIVE_PROJECT_CONTINUITY_SYNTHESIS_VERSION;
@@ -162,11 +170,14 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
  if(eventConsequences){
   const consequenceEventIds=new Set<string>();
   for(const event of eventConsequences.events){
-   if(!event||typeof event.eventId!=="string"||!event.evidence||!Array.isArray(event.characterImpacts)||!eventIds.has(event.eventId)||eventDocuments.get(event.eventId)!==event.evidence.documentId)throw new RangeError("El contexto de consecuencias apunta a un evento o documento ausente en la cronología.");
+   if(!event||typeof event.eventId!=="string"||!Array.isArray(event.characterImpacts)||!eventIds.has(event.eventId)||eventDocuments.get(event.eventId)!==event.evidence?.documentId)throw new RangeError("El contexto de consecuencias apunta a un evento o documento ausente en la cronología.");
    if(consequenceEventIds.has(event.eventId))throw new RangeError("El puente de consecuencias repite eventId.");
+   validateConsequenceEvidence(event.evidence,projectId,eventDocuments.get(event.eventId)!,"La evidencia del acontecimiento con consecuencias");
    consequenceEventIds.add(event.eventId);
    for(const impact of event.characterImpacts){
     if(!impact||typeof impact.impactId!=="string"||!impact.impactId.trim()||consequenceImpactIds.has(impact.impactId)||(impact.status!=="supported"&&impact.status!=="ambiguous"))throw new RangeError("El puente de consecuencias contiene impactId ausente, duplicado o estado inválido.");
+    validateConsequenceEvidence(impact.evidence,projectId,event.evidence.documentId,"La evidencia del impacto de personaje");
+    if(impact.evidence.revision!==event.evidence.revision)throw new RangeError("La evidencia del impacto y del acontecimiento pertenece a revisiones distintas.");
     consequenceImpactIds.add(impact.impactId);consequenceReviewIds.push(impact.impactId);
    }
   }

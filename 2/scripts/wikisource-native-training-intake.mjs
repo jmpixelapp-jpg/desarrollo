@@ -30,6 +30,52 @@ function pageKey(edition, pageId, revisionId) {
   return [edition, pageId, revisionId].join(":");
 }
 
+const EXPECTED_SCRIPT_PATTERNS = Object.freeze({
+  zh: /\\p{Script=Han}/gu,
+  ja: /[\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}]/gu,
+  ko: /\\p{Script=Hangul}/gu,
+  ru: /\\p{Script=Cyrillic}/gu,
+  uk: /\\p{Script=Cyrillic}/gu,
+  ar: /\\p{Script=Arabic}/gu,
+  ur: /\\p{Script=Arabic}/gu,
+  fa: /\\p{Script=Arabic}/gu,
+  hi: /\\p{Script=Devanagari}/gu,
+  bn: /\\p{Script=Bengali}/gu,
+  el: /\\p{Script=Greek}/gu,
+  he: /\\p{Script=Hebrew}/gu,
+  th: /\\p{Script=Thai}/gu,
+  ta: /\\p{Script=Tamil}/gu
+});
+
+export function screenWikisourceTrainingText(text, baseLanguage, {
+  minimumLetters = 60,
+  minimumExpectedScriptRatio = 0.30
+} = {}) {
+  invariant(typeof text === "string" && text.length > 0, "texto ausente para screening.");
+  invariant(typeof baseLanguage === "string" && /^[a-z]{2,3}$/u.test(baseLanguage),
+    "idioma base inválido para screening.");
+  invariant(Number.isSafeInteger(minimumLetters) && minimumLetters >= 1 &&
+    Number.isFinite(minimumExpectedScriptRatio) && minimumExpectedScriptRatio > 0 &&
+    minimumExpectedScriptRatio <= 1, "límites de screening inválidos.");
+  const letters = [...text.matchAll(/\\p{L}/gu)].length;
+  const replacementCharacters = [...text.matchAll(/\\uFFFD/gu)].length;
+  const forbiddenControls = [...text.matchAll(/[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]/gu)].length;
+  const scriptPattern = EXPECTED_SCRIPT_PATTERNS[baseLanguage];
+  const expectedScriptLetters = scriptPattern ? [...text.matchAll(scriptPattern)].length : null;
+  const expectedScriptRatio = expectedScriptLetters === null || letters === 0 ? null : expectedScriptLetters / letters;
+  const reasons = [];
+  if (letters < minimumLetters) reasons.push("too-few-letters");
+  if (replacementCharacters > 0) reasons.push("unicode-replacement-character");
+  if (forbiddenControls > 0) reasons.push("forbidden-control-character");
+  if (expectedScriptRatio !== null && expectedScriptRatio < minimumExpectedScriptRatio) reasons.push("expected-script-ratio-below-threshold");
+  return Object.freeze({
+    accepted: reasons.length === 0, status: "automated-screened-unproofread",
+    version: "data30-wikisource-text-screen-v1", baseLanguage, letterCount: letters,
+    expectedScriptLetters, expectedScriptRatio, replacementCharacters, forbiddenControls,
+    reasons: Object.freeze(reasons)
+  });
+}
+
 /**
  * Converts the private DATA-148 prepared records directly into Area-2-owned
  * train-only documents. No Area 3 bridge/package/schema is used here.
@@ -89,10 +135,11 @@ export function admitNativeWikisourceTrainingRecords(input, manifest, {
   const seenPages = new Set();
   const seenText = new Set();
   const documents = [];
-  const rejected = { duplicateText: 0, textQualityStatus: {} };
+  const rejected = { duplicateText: 0, textQualityStatus: {}, automatedTextScreening: {} };
   const byLanguage = {};
   const byVariant = {};
   const textQualityStatusByAdmittedDocument = {};
+  const automatedTextScreeningByLanguage = {};
 
   for (const [index, row] of rows.entries()) {
     const meta = row?.wikisource;
@@ -160,6 +207,16 @@ export function admitNativeWikisourceTrainingRecords(input, manifest, {
         (rejected.textQualityStatus[qualityStatus] ?? 0) + 1;
       continue;
     }
+    const screening = screenWikisourceTrainingText(row.text, row.baseLanguage);
+    const languageScreening = automatedTextScreeningByLanguage[row.baseLanguage] ?? { screened: 0, admitted: 0, rejected: 0 };
+    languageScreening.screened += 1;
+    automatedTextScreeningByLanguage[row.baseLanguage] = languageScreening;
+    if (!screening.accepted) {
+      for (const reason of screening.reasons) rejected.automatedTextScreening[reason] = (rejected.automatedTextScreening[reason] ?? 0) + 1;
+      languageScreening.rejected += 1;
+      continue;
+    }
+    languageScreening.admitted += 1;
     const textHash = sha256(row.text.normalize("NFC"));
     if (seenText.has(row.languageTag + ":" + textHash)) {
       rejected.duplicateText += 1;
@@ -200,6 +257,7 @@ export function admitNativeWikisourceTrainingRecords(input, manifest, {
       byLanguage: Object.freeze(byLanguage),
       byVariant: Object.freeze(byVariant),
       textQualityStatusByAdmittedDocument: Object.freeze(textQualityStatusByAdmittedDocument),
+      automatedTextScreening: Object.freeze({ version: "data30-wikisource-text-screen-v1", byLanguage: Object.freeze(automatedTextScreeningByLanguage), rejectedByReason: Object.freeze(rejected.automatedTextScreening), assurance: "automated-script-and-text-integrity-screen-not-human-proofreading" }),
       excludedByTextQualityStatus: Object.freeze(rejected.textQualityStatus),
       allowedTextQualityStatuses: Object.freeze([...allowedTextQualityStatuses]),
       excludedTextQualityStatuses: Object.freeze([...excludedTextQualityStatuses]),

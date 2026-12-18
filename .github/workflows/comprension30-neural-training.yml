@@ -90,7 +90,13 @@ jobs:
           fi
           echo "DATA-77 project-original only; external package input is unset."
 
-      - name: Validate mandatory checkpoint encryption key before expensive tests
+      - name: Install TypeScript
+        working-directory: 3
+        run: npm install --no-audit --no-fund
+      - name: Build and run the complete COMPRENSIÓN-30 test suite
+        working-directory: 3
+        run: npm test
+      - name: Validate mandatory checkpoint encryption key before weight updates
         shell: bash
         env:
           COMPRENSION30_CHECKPOINT_KEY: ${{ secrets.COMPRENSION30_CHECKPOINT_KEY }}
@@ -108,12 +114,6 @@ jobs:
           console.log("Checkpoint key format validated; secret value is not printed.");
           NODE
 
-      - name: Install TypeScript
-        working-directory: 3
-        run: npm install --no-audit --no-fund
-      - name: Build and run the complete COMPRENSIÓN-30 test suite
-        working-directory: 3
-        run: npm test
       - name: Restore previous encrypted neural checkpoint
         id: restore-checkpoint
         shell: bash

@@ -499,6 +499,17 @@ test("rejects continuity metadata that attempts to join a different source work"
 });
 
 
+test("rejects distinct narrative spans that claim the same explicit source offset",()=>{
+  const colliding=train.map((row,index)=>({...row,
+    provenance:{...row.provenance,workId:"colliding-source-offsets"},
+    continuity:{continuityId:"colliding-source-offsets",sequenceIndex:0,
+      sequenceOffset:index===0?0:index===1?0:index}
+  }));
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(colliding,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:301216
+  }),/Dos spans narrativos distintos no pueden compartir el mismo sequenceOffset/u);
+});
+
 test("rejects mixed explicit and implicit source offsets within one narrative chapter",()=>{
   const ambiguous=train.map((row,index)=>({
     ...row,

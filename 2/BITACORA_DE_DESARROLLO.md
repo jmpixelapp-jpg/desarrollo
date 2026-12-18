@@ -1,3 +1,11 @@
+## 2026-12-18 — DATA-30: reserva de rasgos entre capítulos
+
+- Se amplió la selección estratificada: además de alternar las cuatro regiones de cada documento, reserva primero al menos un rasgo por documento de contexto cuando el límite de rasgos lo permite.
+- Los grupos de selección ahora son documento × región narrativa; los rasgos publican `documentIndexes` y `positionBuckets` para auditar cobertura por capítulo y posición.
+- Se añadió una regresión con dos capítulos largos, presupuestos limitados y ocho rasgos; exige representación de ambos documentos.
+- Actualizados el generador, su test, DATA_209 y esta bitácora. Cambios exclusivamente en `2/`.
+- Validación honesta: el test está añadido, pero no ejecutado; suite, build, benchmark, CI y entrenamiento no están confirmados. No se declara memoria narrativa ni comprensión de acontecimientos: la bolsa de rasgos sigue perdiendo el orden fino y las relaciones semánticas.
+ 
 ## 2026-12-18 — DATA-30: selección de rasgos equilibrada por posición narrativa
 
 - Se detectó que, aunque el muestreo conserva ventanas de principio a fin, el corte global de los 512 rasgos por frecuencia podía favorecer patrones repetidos y excluir rasgos raros de apertura o desenlace.

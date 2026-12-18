@@ -51,3 +51,11 @@ La completitud se calcula contra los spans revisados suministrados por cada anot
 ## Validación posterior — CI del commit 14df640
 
 Las ejecuciones [Área 2→3 #50272176914](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50272176914) y [transversal #50272177041](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50272177041) finalizaron en success. Se completaron la suite de 2/, las auditorías de corpus de calidad y QA 30/97, las suites de 3/ y las integraciones reales 2→3 y transversales. Estos resultados validan el código y los contratos en CI; no representan entrenamiento narrativo con respuestas humanas gold.
+
+## Incremento de entrenamiento narrativo — balance nominal por idioma base
+
+El generador ahora calcula pesos de muestra inversamente proporcionales al número de respuestas del idioma base en train. La suma nominal de pesos de cada idioma observado queda igual, para que un idioma con más ejemplos no domine automáticamente el objetivo de entrenamiento. El reporte expone los recuentos y pesos por idioma. La corrección no crea ejemplos para idiomas ausentes ni equilibra todavía variantes dentro de cada idioma.
+
+Se añadió una regresión con un train sintético intencionalmente desbalanceado (6 ejemplos en español y 3 en chino y árabe): comprueba que los tres idiomas reciben el mismo peso nominal agregado. El fixture solo valida la aritmética; no mide calidad ni aprendizaje lingüístico. El clipping por ejemplo puede cambiar las magnitudes efectivas del gradiente.
+
+**Validación de este incremento:** pendiente de CI sobre el commit más reciente; no se declara aprobado hasta completar compilación, suite de 2/ e integraciones.

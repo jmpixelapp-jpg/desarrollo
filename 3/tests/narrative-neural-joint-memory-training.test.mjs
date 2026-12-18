@@ -51,7 +51,8 @@ test("joint retrieval training sends train-only fact/query gradients through rec
     ...Array.from({length:8},(_,index)=>record(index,"train")),
     record(8,"calibration"),record(9,"test")
   ];
-  const result=trainNarrativeNeuralJointMemory(baseEncoder(),records,{
+  const baselineEncoder=baseEncoder();
+  const result=trainNarrativeNeuralJointMemory(baselineEncoder,records,{
     retrieval:{epochs:8,learningRate:0.005,seed:301214,allowSyntheticTestData:true},
     encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,allowSyntheticTestData:true}
   });
@@ -82,7 +83,7 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(result.report.selectionDecisionReason,
     "baseline-retained-calibration-lacks-answerable-or-unanswerable-query-class");
   assert.equal(result.report.selectedModelSource,"baseline-sequence-memory-classifier");
-  assert.equal(result.encoder.encoderModelVersion,baseEncoder().encoderModelVersion,
+  assert.equal(result.encoder.encoderModelVersion,baselineEncoder.encoderModelVersion,
     "La selección sin evidencia suficiente debe conservar el codificador baseline.");
   assert.ok(Number.isFinite(result.report.calibration.balancedAccuracy));
   assert.ok(Number.isFinite(result.report.baselineCalibration.balancedAccuracy));

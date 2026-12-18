@@ -75,6 +75,15 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.ok(result.report.calibration.answerableRecall>=0.5,
     "La calibración no debe elevar la abstención a costa de perder más de la mitad de las consultas respondibles.");
   assert.equal(result.report.calibration.queries,1);
+  assert.equal(result.report.selectionEligible,false,
+    "Una calibración con una sola clase de consulta no permite comparar candidato y baseline.");
+  assert.equal(result.report.candidateAcceptedByCalibration,false,
+    "El candidato no debe aceptarse cuando la calibración no contiene consultas respondibles y no respondibles.");
+  assert.equal(result.report.selectionDecisionReason,
+    "baseline-retained-calibration-lacks-answerable-or-unanswerable-query-class");
+  assert.equal(result.report.selectedModelSource,"baseline-sequence-memory-classifier");
+  assert.equal(result.encoder.encoderModelVersion,baseEncoder().encoderModelVersion,
+    "La selección sin evidencia suficiente debe conservar el codificador baseline.");
   assert.ok(Number.isFinite(result.report.calibration.balancedAccuracy));
   assert.ok(Number.isFinite(result.report.baselineCalibration.balancedAccuracy));
   assert.equal(result.report.encoderUpdate.sequences,8);

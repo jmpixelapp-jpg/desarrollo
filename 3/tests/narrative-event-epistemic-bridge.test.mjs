@@ -51,3 +51,24 @@ test("indexes unmatched checkpoint evidence for large knowledge histories",()=>{
  assert.equal(report.counts.eventComparisons,0);
  assert.equal(report.unmatchedEntryIds.length,count);
 });
+
+test("links memory observations to exact event evidence and preserves source-event resolution",()=>{
+ const memoryEntry={...entry("m1","ana","d1"),domain:"memory",itemId:"memory-1",eventKind:"recalled",epistemicOrOriginKind:"told-by-other",sourceEventId:"origin-event",sourceEventResolution:"linked-ambiguous"};
+ const e={...evolution,tracks:[...evolution.tracks,{trackId:"memory-track",continuityGroupId:"ana",domain:"memory",itemId:"memory-1",timelineId:"main",entries:[memoryEntry]}]};
+ const r=run(e,trajectories,chains);
+ const memory=r.observations.find(o=>o.domain==="memory");
+ assert.equal(memory.eventId,"e1");
+ assert.equal(memory.sourceEventId,"origin-event");
+ assert.equal(memory.sourceEventResolution,"linked-ambiguous");
+ assert.equal(r.counts.memoryEntries,1);
+ assert.equal(r.counts.matchedMemoryObservations,1);
+ assert.equal(r.counts.ambiguousMemoryOrigins,1);
+ assert.equal(r.counts.knowledgeEntries,2);
+});
+test("keeps external unresolved memory origins distinct from linked events",()=>{
+ const memoryEntry={...entry("m1","ana","d1"),domain:"memory",itemId:"memory-1",sourceEventId:"external",sourceEventResolution:"external-unresolved"};
+ const e={...evolution,tracks:[...evolution.tracks,{trackId:"memory-track",continuityGroupId:"ana",domain:"memory",itemId:"memory-1",timelineId:"main",entries:[memoryEntry]}]};
+ const r=run(e,trajectories,chains);
+ assert.equal(r.observations.find(o=>o.domain==="memory").sourceEventResolution,"external-unresolved");
+ assert.equal(r.counts.unresolvedMemoryOrigins,1);
+});

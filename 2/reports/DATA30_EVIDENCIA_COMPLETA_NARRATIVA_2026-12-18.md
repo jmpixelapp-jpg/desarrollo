@@ -1,0 +1,47 @@
+# DATA-30 — completitud de evidencia narrativa entre documentos
+
+**Fecha:** 2026-12-18  
+**Área:** exclusivamente `2/` (DATA-30)  
+**Rama:** `data30/narrative-evidence-completeness-20261218`  
+**Estado:** implementado en rama; validación CI pendiente.
+
+## Problema corregido
+
+El evaluador de supervisión narrativa ya medía la clase de respuesta, el texto exacto y la proporción de citas que coincidían con spans revisados. Sin embargo, un modelo podía citar correctamente una sola parte de una pregunta cuya respuesta dependía de varias evidencias repartidas entre capítulos y conservar un `citationSupportRate` del 100 %. Esa cifra no demostraba que hubiese integrado todas las partes necesarias.
+
+## Cambio implementado
+
+En `src/narrative-supervision.ts` se añadieron métricas compatibles con las existentes:
+
+- `evidenceSpanCount`: cantidad total de spans revisados requeridos.
+- `evidenceSpansCited`: spans requeridos citados con offsets, documento y revisión exactos.
+- `evidenceSpanRecall`: spans requeridos correctamente citados / spans requeridos.
+- `evidenceBearingQuestions`: preguntas cuyo gold contiene evidencia.
+- `completeEvidenceQuestions` y `completeEvidenceRate`: preguntas con todos los spans requeridos citados / preguntas con evidencia.
+- `crossDocumentEvidenceQuestions`: preguntas cuya evidencia requerida procede de más de un documento.
+- `completeCrossDocumentEvidenceQuestions` y `crossDocumentEvidenceCompleteness`: preguntas multi-documento con todos los spans requeridos citados / preguntas multi-documento.
+
+Las mismas métricas se calculan en agregado y por idioma, variante exacta y tarea. Se conservan las métricas anteriores para mantener comparabilidad. Las citas siguen validándose contra el texto y la revisión exactos; citas inventadas, duplicadas o fuera de la historia continúan rechazándose.
+
+## Pruebas agregadas
+
+En `tests/narrative-supervision.test.mjs`:
+1. Un caso con dos documentos y dos spans requeridos comprueba que citar ambos produce completitud 1,0.
+2. El mismo caso con una sola cita produce recall 0,5 y completitud 0,0.
+3. El caso con varias preguntas verifica que el porcentaje de citas respaldadas puede ser 1,0 mientras la completitud de evidencia sigue siendo 0,0; evita confundir precisión de las citas con cobertura íntegra.
+4. Se comprueba el desglose por idioma, variante y tarea.
+
+## Separación de estados
+
+**Implementado:** código y pruebas nuevas en esta rama.  
+**Ejecutado:** no se ejecutó entrenamiento neuronal en esta tanda.  
+**Validado:** pendiente de CI en GitHub; las pruebas locales no se ejecutaron en este entorno de trabajo remoto.  
+**Mejorado mediante evidencia:** todavía no se declara mejora del modelo. Esta modificación mejora la medición y detectabilidad de respuestas narrativas incompletas, no el rendimiento aprendido.
+
+## Datos y entrenamiento
+
+No se añadió corpus, no se modificaron licencias ni manifiestos y no se incorporaron datos al optimizador. No hay nuevos checkpoints ni métricas de aprendizaje en esta tanda. El siguiente avance tras CI es aplicar este evaluador a predicciones retenidas independientes, con datos gold ya revisados, y comparar respuestas parciales frente a respuestas que integren evidencias de varios capítulos.
+
+## Límites
+
+La completitud se calcula contra los spans revisados suministrados por cada anotación. No certifica que la anotación contenga toda la evidencia relevante ni que una inferencia sea verdadera. Tampoco mide por sí sola equivalencia semántica, calidad de continuación o comprensión general en los 30 idiomas y 97 variantes.

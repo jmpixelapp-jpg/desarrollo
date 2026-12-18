@@ -58,7 +58,9 @@ function validateBundle(bundle) {
   if (hasMemoryEncoder) {
     const encoder = bundle.memoryEncoder;
     const retriever = bundle.memoryRetriever;
-    if (!Number.isSafeInteger(encoder.hiddenSize) || encoder.hiddenSize < 8 ||
+    if (typeof encoder.version !== "string" || !encoder.version ||
+        !Number.isSafeInteger(encoder.hiddenSize) || encoder.hiddenSize < 8 ||
+        !retriever.encoderModelVersion.startsWith(encoder.version + "@") ||
         !Array.isArray(retriever.weights) || retriever.weights.length !== encoder.hiddenSize ||
         !retriever.weights.every(Number.isFinite) || !Number.isFinite(retriever.bias) ||
         !Number.isFinite(retriever.noAnswerThreshold) ||

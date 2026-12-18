@@ -158,7 +158,10 @@ test("learns and persists a separate train-only query-level answerability head",
     result.report.selectionEligible&&result.report.candidateBalancedAccuracyImprovement&&result.report.candidateRankingNonRegression,
     "El candidato solo puede sustituir al baseline si mejora abstención sin degradar el ranking de evidencia.");
   const artifact=result.retrieval.exportArtifact();
-  assert.equal(artifact.queryAnswerability.featureVersion,"max-second-margin-mean-v1");
+  assert.equal(artifact.queryAnswerability.featureVersion,"max-second-margin-mean-dispersion-count-v2");
+  assert.equal(artifact.queryAnswerability.means.length,6);
+  assert.equal(artifact.queryAnswerability.scales.length,6);
+  assert.equal(artifact.queryAnswerability.weights.length,6);
   assert.equal(artifact.queryAnswerability.training.examples,8);
   assert.equal(artifact.queryAnswerability.training.supervision,"train-only");
   assert.ok(Number.isFinite(artifact.queryAnswerability.training.loss));
@@ -375,7 +378,8 @@ test("project-original weak retrieval updates the recurrent encoder only with ex
   assert.ok(Number.isFinite(retrievalArtifact.noAnswerThreshold));
   assert.ok(retrievalArtifact.noAnswerThreshold>=0&&retrievalArtifact.noAnswerThreshold<=1);
   if(retrievalArtifact.queryAnswerability){
-    assert.equal(retrievalArtifact.queryAnswerability.featureVersion,"max-second-margin-mean-v1");
+    assert.equal(retrievalArtifact.queryAnswerability.featureVersion,"max-second-margin-mean-dispersion-count-v2");
+     assert.equal(retrievalArtifact.queryAnswerability.weights.length,6);
     assert.equal(retrievalArtifact.queryAnswerability.training.supervision,"train-only");
     assert.equal(retrievalArtifact.queryAnswerability.training.examples,8);
     assert.ok(retrievalArtifact.queryAnswerability.training.loss>=0);

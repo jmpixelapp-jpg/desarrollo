@@ -198,3 +198,10 @@ La adjudicación por una tercera persona puede corregir a ambos anotadores y ele
 ### Evidencia textual obligatoria en anotaciones gold — 2026-12-18
 
 Cada anotación humana y cada adjudicación debe incluir offsets UTF-16 `start/end` y una cita literal `quote`. El evaluador comprueba que el fragmento coincide exactamente con el texto fuente del ejemplo antes de aceptar la etiqueta. Esto hace trazable la evidencia usada y detecta citas alteradas, desplazadas o inventadas. La coincidencia literal no demuestra por sí sola que la interpretación semántica sea correcta: esa valoración sigue siendo responsabilidad de los anotadores humanos y debe auditarse.
+
+
+### Endurecimiento de evidencia y alcance de cobertura — 2026-12-18
+
+La validación de evidencia gold exige citas no vacías (no solo espacios), offsets UTF-16 enteros dentro del texto y límites que no partan pares sustitutos Unicode. La cita debe coincidir exactamente con el segmento fuente. La identidad del par de anotadores se serializa como una tupla JSON ordenada, evitando colisiones de delimitadores en IDs.
+
+El indicador histórico `completeDocuments` tiene un alcance acotado: significa que el documento aporta al menos una etiqueta gold aceptada para cada una de las ocho tareas. El reporte ahora declara explícitamente `completionDefinition: all-eight-tasks-have-accepted-labels` y `fullTextCoverageVerified: false`. No debe interpretarse como cobertura de todos los párrafos, capítulos o spans de la obra; para certificar esa cobertura hará falta un manifiesto independiente de spans fuente esperados.

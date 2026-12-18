@@ -146,9 +146,9 @@ const rarePositiveTaskExponents75=Object.fromEntries(tasks.map(task=>[
   task,rarePositiveTasks.includes(task)?0.75:0.5
 ]));
 const candidateTrainingProfiles=[
-  {name:"rare-positive-task-weighting-0.65-recent-tail-v3",priorContextSamplingStrategy:"recent-tail-v1",
+  {name:"rare-positive-task-weighting-0.65-source-ordered-tbptt-v1",priorContextSamplingStrategy:"recent-tail-v1",
     classLossWeightExponentByTask:rarePositiveTaskExponents65},
-  {name:"rare-positive-task-weighting-0.75-recent-tail-v4",priorContextSamplingStrategy:"recent-tail-v1",
+  {name:"rare-positive-task-weighting-0.75-source-ordered-tbptt-v1",priorContextSamplingStrategy:"recent-tail-v1",
     classLossWeightExponentByTask:rarePositiveTaskExponents75}
 ];
 const candidateEpochs=candidateTrainingProfiles.map(()=>2);
@@ -166,6 +166,7 @@ const configs=candidateTrainingProfiles.map((profile,index)=>({
   trainingProfileName:profile.name,
   tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:0.025,
   seed:3012026,gradientClipNorm:1000,classLossWeightExponent:0.5,
+  statefulBpttWindowSpans:4,
   priorContextSamplingStrategy:profile.priorContextSamplingStrategy,
   ...(profile.classLossWeightExponentByTask
     ? {classLossWeightExponentByTask:profile.classLossWeightExponentByTask} : {})
@@ -290,6 +291,10 @@ const trainingProfileEvaluationByCandidate=candidates.map(candidate=>({
   name:candidate.config.trainingProfileName,
   selectedByCalibration:candidate.engine===engine,
   priorContextSamplingStrategy:candidate.config.priorContextSamplingStrategy,
+  recurrentStatePolicy:candidate.engine.exportArtifact().training.recurrentStatePolicy,
+  languageConditioningPolicy:candidate.engine.exportArtifact().training.languageConditioningPolicy,
+  statefulBpttWindowSpans:candidate.engine.exportArtifact().training.statefulBpttWindowSpans,
+  statefulBpttWindows:candidate.engine.exportArtifact().training.statefulBpttWindows,
   classLossWeightExponentByTask:candidate.config.classLossWeightExponentByTask??null,
   calibrationScore:candidate.calibrationScore,
   calibration:discriminationByTask(candidate.metrics),
@@ -307,7 +312,9 @@ const trainingProfileEvaluationByCandidate=candidates.map(candidate=>({
     gradientClippedSteps:candidate.engine.exportArtifact().training.gradientClippedSteps,
     meanGradientNorm:candidate.engine.exportArtifact().training.meanGradientNorm,
     maximumGradientNorm:candidate.engine.exportArtifact().training.maximumGradientNorm,
-    trainingSteps:candidate.engine.exportArtifact().training.examplesSeen*candidate.engine.exportArtifact().training.epochs
+    trainingSteps:candidate.engine.exportArtifact().training.recurrentStatePolicy==="stateful-tbptt-between-spans"
+      ?candidate.engine.exportArtifact().training.statefulBpttWindows*candidate.engine.exportArtifact().training.epochs
+      :candidate.engine.exportArtifact().training.examplesSeen*candidate.engine.exportArtifact().training.epochs
   }
 }));
 const contextSamplingAblationTestByCandidate=[];
@@ -621,16 +628,24 @@ const report={
   modelEvaluationCoverage:{languages:modelEvaluationLanguages.size,variants:modelEvaluationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:modelEvaluationVariants.size/targetVariantTags.length*100},
   evaluationScope:"accuracy is scored only on exact language/variant pairs present in the training checkpoint; other variants are not scored",
   untrainedVariantAbstention:{unsupportedVariantTags:unsupportedEvaluationPairs.length,evaluationExamples:evaluationUnsupported.length,pairs:unsupportedEvaluationPairs,policy:"selectNarrativeNeuralSequenceEngineForDocument returns undefined; inference abstains"},
-  optimizer:{algorithm:"online-sgd-global-l2-gradient-clipping-v1",
+  optimizer:{algorithm:model.training.recurrentStatePolicy==="stateful-tbptt-between-spans"
+      ?"ordered-window-sgd-global-l2-gradient-clipping-truncated-bptt-v1"
+      :"online-sgd-global-l2-gradient-clipping-v1",
     gradientClipNorm:model.training.gradientClipNorm,
     gradientClippedSteps:model.training.gradientClippedSteps,
     meanGradientNorm:model.training.meanGradientNorm,
     maximumGradientNorm:model.training.maximumGradientNorm,
-    trainingSteps:model.training.examplesSeen*model.training.epochs},
+    trainingSteps:model.training.recurrentStatePolicy==="stateful-tbptt-between-spans"
+      ?model.training.statefulBpttWindows*model.training.epochs
+      :model.training.examplesSeen*model.training.epochs},
   continuityTrainingExamples,
   continuityGroups,
   continuityExamplesWithPrior,
   continuityUnit:"ordered-paragraph-or-dialogue-turn-within-one-original-document",
+  recurrentStatePolicy:model.training.recurrentStatePolicy,
+  languageConditioningPolicy:model.training.languageConditioningPolicy,
+  statefulBpttWindowSpans:model.training.statefulBpttWindowSpans,
+  statefulBpttWindows:model.training.statefulBpttWindows,
   memoryRetrieval:memoryTrainingReport,
   contextSamplingAblationProtocol:{
     status:"held-fixed-after-run-5247-no-measurable-difference",

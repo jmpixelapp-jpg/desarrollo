@@ -329,6 +329,7 @@ test("integrates memory-to-event provenance and unresolved epistemic entries int
  forgedComparisonBridge.observations.push({...forgedComparisonBridge.observations[0],entryId:"knowledge:second",eventKind:"questioned"});
  forgedComparisonBridge.counts.knowledgeEntries=3;
  forgedComparisonBridge.counts.matchedObservations=2;
+ forgedComparisonBridge.counts.ambiguousObservations=2;
  forgedComparisonBridge.counts.trajectoryCheckpoints=1;
  forgedComparisonBridge.counts.eventComparisons=1;
  forgedComparisonBridge.comparisons=[{findingId:"finding-1",knowledgeId:"knowledge-1",timelineId:"t",status:"annotation-states-diverge",

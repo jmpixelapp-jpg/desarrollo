@@ -998,6 +998,24 @@ test("executes stateful truncated BPTT across source-ordered spans and persists 
   assert.deepEqual(repeated.recurrentWeights,artifact.recurrentWeights);
 });
 
+
+test("earlier source spans influence later-head updates inside one truncated-BPTT window",()=>{
+  const makeStory=firstText=>train.map((item,index)=>({
+    ...item,
+    text:index===0?firstText:"Narrative span "+index+" preserves a distinct event and character reference.",
+    provenance:{...item.provenance,workId:"stateful-gradient-story"},
+    continuity:{continuityId:"stateful-gradient-story",sequenceIndex:0,
+      sequenceOffset:index*100,sequenceSpanId:"gradient-span-"+index}
+  }));
+  const config={allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:88203,
+    statefulBpttWindowSpans:16};
+  const first=NarrativeNeuralSequenceEngine.train(makeStory("Mara recuerda la llave y la promesa."),config).exportArtifact();
+  const changed=NarrativeNeuralSequenceEngine.train(makeStory("El río destruye el puente durante la tormenta."),config).exportArtifact();
+  assert.equal(first.training.statefulBpttWindows,1);
+  assert.notDeepEqual(first.heads.event.weights,changed.heads.event.weights,
+    "El estado de spans anteriores debe influir en el gradiente aplicado a una cabeza posterior dentro de la misma ventana.");
+});
+
 test("stateful TBPTT refuses a schedule without consecutive source-identified spans",()=>{
   const isolated=train.map((item,index)=>({...item,
     provenance:{...item.provenance,workId:"isolated-stateful-"+index}}));

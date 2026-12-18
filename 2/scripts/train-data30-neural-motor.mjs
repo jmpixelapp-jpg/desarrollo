@@ -220,7 +220,7 @@ const ORIGINAL_SUPPLEMENT_SOURCES=[
  {datasetId:"AREA2-DATA105-ORIGINAL-ORAL-HISTORY-SUPPLEMENT-30-97",path:"2/data/original-written-oral-history-supplement-30/written-oral-history-supplement-data105.jsonl",genres:["original-oral-history-105"],paragraphs:3,min:150}
 ];
 export async function loadData30OriginalSupplementTrainingDocuments({root=DEFAULT_PROJECT_ROOT,targetCatalog,baseDocuments,supplementSampleLimit=16}={}){
- invariant(Number.isSafeInteger(supplementSampleLimit)&&supplementSampleLimit>=1&&supplementSampleLimit<=48,\"supplementSampleLimit must be an integer from 1 to 48.\");
+ invariant(Number.isSafeInteger(supplementSampleLimit)&&supplementSampleLimit>=1&&supplementSampleLimit<=48,"supplementSampleLimit must be an integer from 1 to 48.");
  const targets=targetCatalog??await loadArea2SourceCorpusTargetCatalog(),owned=baseDocuments??await loadData30OriginalDocuments({root,targetCatalog:targets});
  // DATA-95 and DATA-105 are validated directly below at the optimizer boundary. Avoid importing their optional observer build into the standalone trainer.
  const allowed=new Map(targets.targets.map(x=>[x.languageTag,x.baseLanguage])),ownedHashes=new Set(owned.map(x=>x.baseLanguage+"|"+sha256(x.text.normalize("NFC"))));

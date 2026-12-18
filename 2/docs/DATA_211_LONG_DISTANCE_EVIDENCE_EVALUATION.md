@@ -63,3 +63,12 @@ La primera implementación detenía la segmentación al alcanzar `maxCandidatesP
 DATA-212 sustituye ese corte por un muestreo determinista y uniformemente espaciado sobre el documento completo cuando se supera el límite. Se conservan el primer y el último segmento (si el límite permite al menos dos), sin consultar spans gold, respuestas esperadas ni particiones de evaluación para elegir posiciones. Para un límite de un único candidato se selecciona el segmento central. El límite de memoria/candidatos por documento se mantiene.
 
 Se añadió una regresión que fuerza un límite de dos candidatos en una historia de cuatro oraciones y exige que la oración final siga siendo elegible. Esta prueba demuestra cobertura posicional del muestreo, no comprensión semántica ni mejora medida en corpus real. El cambio requiere CI propio en esta rama antes de considerarse validado.
+
+
+## Corrección DATA-213 — presupuesto de memoria del muestreo
+
+La corrección DATA-212 preservaba los extremos del documento, pero primero acumulaba todos los objetos de oración y solo después reducía la lista. Eso mantenía un pico de memoria proporcional al tamaño completo del documento y debilitaba el propósito del límite.
+
+DATA-213 cuenta los segmentos en una primera pasada iterativa y selecciona sus índices de forma determinista; en una segunda pasada materializa únicamente los segmentos seleccionados. La colección de candidatos retenidos queda limitada por `maxCandidatesPerDocument` por documento, sin construir una matriz intermedia con todas las oraciones. La segmentación recorre el texto dos veces, por lo que reduce memoria retenida a cambio de trabajo adicional de CPU.
+
+Se añadió una prueba para el presupuesto mínimo de un candidato, que debe seleccionar la oración central y conservar offsets exactos. Junto con la regresión DATA-212, cubre selección del extremo final y el caso límite de una sola plaza. Son pruebas sintéticas del algoritmo; todavía no hay medición de memoria, latencia ni mejora en un corpus narrativo multilingüe real.

@@ -258,7 +258,7 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     validateSourceEvidence(left.evidence, record.example.text, "La evidencia del primer anotador");
     validateSourceEvidence(right.evidence, record.example.text, "La evidencia del segundo anotador");
     const orderedRaters = [left.annotatorId, right.annotatorId].sort();
-    const raterPair = orderedRaters.join("\\u0000");
+    const raterPair = JSON.stringify(orderedRaters);
     const localeKey = record.example.task + "/" + record.example.language + "/" + record.example.variant;
     const establishedPair = raterPairByTaskLocale.get(localeKey);
     invariant(establishedPair === undefined || establishedPair === raterPair,

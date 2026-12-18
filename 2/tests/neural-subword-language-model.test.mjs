@@ -760,3 +760,57 @@ test("trains both native subword architectures with a 16-token narrative context
   assert.equal(typeof generateNeuralSubwordTransformerText(tokenizer, transformer,
     "Mara guardó la llave", { maxTokens: 4, seed: 30121717 }), "string");
 });
+
+test("UTF-8 byte-window evaluation scores the same document byte coordinates across locales", () => {
+  const train = [
+    { language: "zh", variant: "zh", split: "train", documentId: "train-zh",
+      text: "春天的故事继续发展，人物沿着河岸寻找失踪的朋友。".repeat(3) },
+    { language: "ja", variant: "ja", split: "train", documentId: "train-ja",
+      text: "春の物語は続き、登場人物は川岸で友人を探しています。".repeat(3) }
+  ];
+  const heldOut = [
+    { language: "zh", variant: "zh", split: "test", documentId: "heldout-zh",
+      text: "清晨，孩子发现门没有上锁，于是沿着小路回到村庄。".repeat(2) },
+    { language: "ja", variant: "ja", split: "test", documentId: "heldout-ja",
+      text: "朝、子どもは扉が開いていることに気づき、小道を歩いて村へ戻った。".repeat(2) }
+  ];
+  const tokenizer = trainMultilingualSubwordTokenizer(train, {
+    maxVocabulary: 512, maxMergeOperations: 32, minPairFrequency: 2
+  });
+  const trainingOptions = {
+    embeddingSize: 4, hiddenSize: 8, contextLength: 2, epochs: 1,
+    learningRate: 0.01, maxSamples: 64, perDocumentLimit: 4,
+    perLocaleSampleLimit: 32, perLanguageSampleLimit: 32, seed: 30121818
+  };
+  const mlp = trainNeuralSubwordLanguageModel(tokenizer, train, trainingOptions);
+  const transformer = trainNeuralSubwordTransformer(tokenizer, train, trainingOptions);
+  const options = {
+    maxSamples: 64, perDocumentLimit: 4,
+    samplingUnit: "utf8-byte-window-v1"
+  };
+  const expectedBytes = heldOut.reduce((sum, document) =>
+    sum + new TextEncoder().encode(document.text).byteLength, 0);
+  for (const metrics of [
+    evaluateNeuralSubwordLanguageModel(tokenizer, mlp, heldOut, options),
+    evaluateNeuralSubwordTransformer(tokenizer, transformer, heldOut, options)
+  ]) {
+    assert.equal(metrics.samplingUnit, "utf8-byte-window-v1");
+    assert.equal(metrics.samples, 8);
+    assert.equal(metrics.byteWindowCount, 8);
+    assert.equal(metrics.targetUtf8Bytes, expectedBytes,
+      "the selected byte windows must partition all held-out document bytes");
+    assert.match(metrics.byteWindowPositionFingerprint, /^[a-f0-9]{64}$/u);
+    assert.ok(Number.isFinite(metrics.bitsPerByte) && metrics.bitsPerByte > 0);
+  }
+  const grouped = evaluateNeuralSubwordTransformerGroups(
+    tokenizer, transformer, heldOut, item => item.language,
+    { maxSamplesPerGroup: 64, perDocumentLimit: 4, samplingUnit: "utf8-byte-window-v1" }
+  );
+  assert.deepEqual(Object.keys(grouped), ["ja", "zh"]);
+  assert.ok(Object.values(grouped).every(metrics =>
+    metrics.samplingUnit === "utf8-byte-window-v1" &&
+    metrics.byteWindowCount === 4 &&
+    metrics.targetUtf8Bytes > 0 &&
+    /^[a-f0-9]{64}$/u.test(metrics.byteWindowPositionFingerprint)
+  ));
+});

@@ -294,3 +294,34 @@ test("does not count partial span retrieval as a completely supported narrative 
   assert.equal(report.byDocumentDistance["long-range-within-document"].recallAt5, 0.5);
   assert.equal(report.byDocumentDistance["long-range-within-document"].completeEvidenceQuestionRecallAt5, 0);
 });
+
+
+test("samples the full document span when the candidate cap is smaller than the story", () => {
+  const longRecord = structuredClone(base);
+  const sentences = [
+    "La lluvia cubrió el camino durante toda la mañana.",
+    "Los vecinos cerraron las ventanas antes del mediodía.",
+    "El faro permaneció apagado durante varias horas.",
+    "Al caer la noche, Mara escondió la llave al final."
+  ];
+  const text = sentences.join(" ");
+  const target = "Mara escondió la llave al final";
+  longRecord.documents = [{ documentId: "bounded-long-story", revision: 1, text }];
+  longRecord.questions[0] = {
+    ...longRecord.questions[0],
+    question: "¿Qué escondió Mara al final?",
+    expectedAnswer: "La llave.",
+    evidence: [{
+      documentId: "bounded-long-story", revision: 1,
+      start: text.indexOf(target), end: text.indexOf(target) + target.length,
+      excerpt: target, interpretation: "explicit"
+    }]
+  };
+
+  const result = retrieveNarrativeEvidence(longRecord, "q-location", {
+    topK: 2, maxCandidatesPerDocument: 2
+  });
+  assert.equal(result.candidateCount, 2);
+  assert.ok(result.candidates.some(candidate => candidate.text.includes(target)),
+    "the final chapter sentence must remain eligible after deterministic downsampling");
+});

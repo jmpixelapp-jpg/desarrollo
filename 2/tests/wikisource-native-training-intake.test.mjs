@@ -91,6 +91,18 @@ test("automated Wikisource text screen checks Unicode integrity and language scr
     assert.equal(screened.accepted, true, language);
     assert.ok(screened.expectedScriptRatio >= 0.30, language);
   }
+  // Ensure all Latin-script DATA-30 languages reject text in an unrelated script.
+  const latinLanguages = ["en", "es", "fr", "de", "pt", "it", "nl", "tr", "pl", "sv", "id", "vi", "ro", "cs", "da", "no"];
+  const validLatin = ("A sufficiently long Latin-script passage for language screening. ").repeat(5);
+  const wrongCyrillic = ("Русский текст для проверки ошибочной языковой метки. ").repeat(5);
+  for (const language of latinLanguages) {
+    const accepted = screenWikisourceTrainingText(validLatin, language);
+    assert.equal(accepted.accepted, true, language);
+    assert.ok(accepted.expectedScriptRatio >= 0.30, language);
+    const rejected = screenWikisourceTrainingText(wrongCyrillic, language);
+    assert.equal(rejected.accepted, false, language);
+    assert.ok(rejected.reasons.includes("expected-script-ratio-below-threshold"), language);
+  }
 });
 
 test("rejects page/revision mismatches and tampered text hashes", () => {

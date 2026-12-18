@@ -31,6 +31,22 @@ function pageKey(edition, pageId, revisionId) {
 }
 
 const EXPECTED_SCRIPT_PATTERNS = Object.freeze({
+  en: /\p{Script=Latin}/u,
+  es: /\p{Script=Latin}/u,
+  fr: /\p{Script=Latin}/u,
+  de: /\p{Script=Latin}/u,
+  pt: /\p{Script=Latin}/u,
+  it: /\p{Script=Latin}/u,
+  nl: /\p{Script=Latin}/u,
+  tr: /\p{Script=Latin}/u,
+  pl: /\p{Script=Latin}/u,
+  sv: /\p{Script=Latin}/u,
+  id: /\p{Script=Latin}/u,
+  vi: /\p{Script=Latin}/u,
+  ro: /\p{Script=Latin}/u,
+  cs: /\p{Script=Latin}/u,
+  da: /\p{Script=Latin}/u,
+  no: /\p{Script=Latin}/u,
   zh: /\p{Script=Han}/u,
   ja: /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u,
   ko: /\p{Script=Hangul}/u,

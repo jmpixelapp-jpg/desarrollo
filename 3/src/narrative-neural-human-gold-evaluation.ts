@@ -7,6 +7,8 @@ export interface IndependentHumanNarrativeAnnotation {
   readonly annotatorType: "human";
   readonly independent: true;
   readonly label: string;
+  /** Exact UTF-16 offsets and verbatim quote from the source example. */
+  readonly evidence: { readonly start: number; readonly end: number; readonly quote: string };
 }
 
 export interface HumanNarrativeAdjudication {
@@ -14,6 +16,8 @@ export interface HumanNarrativeAdjudication {
   readonly adjudicatorType: "human";
   readonly decision: string;
   readonly rationale: string;
+  /** Exact source span supporting the adjudicated decision. */
+  readonly evidence: { readonly start: number; readonly end: number; readonly quote: string };
 }
 
 export interface IndependentHumanGoldRecord {
@@ -81,6 +85,18 @@ function invariant(condition: unknown, message: string): asserts condition {
 
 function canonical(value: unknown): value is string {
   return typeof value === "string" && value.length > 0 && value.trim() === value;
+}
+
+function validateSourceEvidence(
+  evidence: { readonly start: number; readonly end: number; readonly quote: string } | undefined,
+  sourceText: string,
+  description: string
+): void {
+  invariant(evidence && Number.isSafeInteger(evidence.start) && Number.isSafeInteger(evidence.end) &&
+    evidence.start >= 0 && evidence.end > evidence.start &&
+    evidence.end <= sourceText.length && canonical(evidence.quote) &&
+    sourceText.slice(evidence.start, evidence.end) === evidence.quote,
+    description + " debe señalar un fragmento literal y verificable del texto fuente.");
 }
 
 function agreement(records: readonly IndependentHumanGoldRecord[]): HumanGoldAgreement {
@@ -227,6 +243,8 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
       left.independent === true && right.independent === true &&
       canonical(left.label) && canonical(right.label),
       "Las dos anotaciones deben proceder de personas distintas y declararse independientes.");
+    validateSourceEvidence(left.evidence, record.example.text, "La evidencia del primer anotador");
+    validateSourceEvidence(right.evidence, record.example.text, "La evidencia del segundo anotador");
     const orderedRaters = [left.annotatorId, right.annotatorId].sort();
     const raterPair = orderedRaters.join("\\u0000");
     const localeKey = record.example.task + "/" + record.example.language + "/" + record.example.variant;
@@ -272,6 +290,7 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
       decision.adjudicatorId !== left.annotatorId && decision.adjudicatorId !== right.annotatorId &&
       canonical(decision.decision) && canonical(decision.rationale),
       "La adjudicación debe identificar a una tercera persona y justificar la decisión.");
+    validateSourceEvidence(decision.evidence, record.example.text, "La evidencia de adjudicación");
     invariant(modelLabels.includes(decision.decision),
       "La adjudicación selecciona una clase no presente en la cabeza entrenada.");
     // A qualified third reviewer may correct both annotators. The decision

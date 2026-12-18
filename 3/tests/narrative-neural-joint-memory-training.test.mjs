@@ -161,6 +161,22 @@ test("learns and persists a separate train-only query-level answerability head",
   }
 });
 
+test("memory pair BPTT learns and persists lexical residual embeddings with global clipping",()=>{
+  const model=baseEncoder();
+  const before=model.exportArtifact().lexicalEmbeddingBuckets;
+  const result=model.trainMemoryPairAdapter([
+    {text:"Mara conserva la llave de bronce en el cajón cerrado. [QUERY] ¿Dónde está la llave?",language:"es",variant:"es-ES",answer:true},
+    {text:"Luis camina por el sendero junto al río. [QUERY] ¿Dónde está la llave?",language:"es",variant:"es-ES",answer:false}
+  ],{epochs:3,encoderLearningRate:0.01,retrievalLearningRate:0.01,bpttTokens:64,seed:301217});
+  const after=result.engine.exportArtifact().lexicalEmbeddingBuckets;
+  assert.ok(result.report.lexicalEmbeddingUpdatedBuckets>0);
+  assert.ok(after.some((row,i)=>row.some((value,j)=>value!==(before?.[i]?.[j]??0))),
+    "El BPTT de recuperación debe modificar residuos léxicos del codificador.");
+  const restored=NarrativeNeuralSequenceEngine.fromArtifact(JSON.parse(JSON.stringify(result.engine.exportArtifact())));
+  assert.equal(restored.memoryModelVersion,result.engine.memoryModelVersion);
+  assert.equal(restored.classificationHeadsCompatible,false);
+});
+
 test("memory pair BPTT preserves query tokens when long evidence spans exceed the token budget",()=>{
   const model=baseEncoder();
   const query="consultaexclusiva ".repeat(12);

@@ -210,7 +210,7 @@ export interface NarrativeNeuralMemoryPairTrainingConfig {
 export interface NarrativeNeuralMemoryPairTrainingResult {
   readonly engine:NarrativeNeuralSequenceEngine;
   readonly retrievalHead:Readonly<{weights:readonly number[];bias:number}>;
-  readonly report:Readonly<{initialLoss:number;finalLoss:number;supervisedStates:number;bpttTokens:number;gradientClippedSteps:number;meanGradientNorm:number;maximumGradientNorm:number;truncatedSequences:number;queryTokensAvailable:number;queryTokensRetained:number;queryTokenCoverage:number}>;
+  readonly report:Readonly<{initialLoss:number;finalLoss:number;supervisedStates:number;bpttTokens:number;gradientClippedSteps:number;meanGradientNorm:number;maximumGradientNorm:number;truncatedSequences:number;queryTokensAvailable:number;queryTokensRetained:number;queryTokenCoverage:number;lexicalEmbeddingUpdatedBuckets:number}>;
 }
 export interface NarrativeNeuralSequenceMemoryState {
   readonly modelVersion: string;
@@ -616,6 +616,10 @@ export class NarrativeNeuralSequenceEngine {
     let inputWeights=artifact.inputWeights.map(row=>[...row]);
     let recurrentWeights=artifact.recurrentWeights.map(row=>[...row]);
     let recurrentBias=[...artifact.recurrentBias];
+    const lexicalEmbeddingBuckets=artifact.lexicalEmbeddingBuckets
+      ? artifact.lexicalEmbeddingBuckets.map(row=>[...row])
+      : Array.from({length:NARRATIVE_NEURAL_LEXICAL_EMBEDDING_BUCKETS},()=>new Array<number>(tokenSize).fill(0));
+    const updatedLexicalBuckets=new Set<number>();
     let truncatedSequences=0;
     const sequences=examples.map(example=>{
       invariant(example&&typeof example.text==="string"&&example.text.trim().length>0&&example.text.length<=NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS&&
@@ -627,7 +631,7 @@ export class NarrativeNeuralSequenceEngine {
       const content=sampled.tokens;
       if(content.length<complete.length)truncatedSequences+=1;
       const tokens=[...conditions,...content];
-      return {vectors:tokens.map(token=>tokenVector(token,tokenSize,artifact.seed,artifact.lexicalEmbeddingBuckets)),target:example.answer?1:0,
+      return {tokens,target:example.answer?1:0,
         queryTokensAvailable:sampled.queryTokensAvailable,queryTokensRetained:sampled.queryTokensRetained};
     });
     let initialLoss=0,finalLoss=0,clipped=0,normSum=0,maxNorm=0,steps=0;
@@ -635,7 +639,8 @@ export class NarrativeNeuralSequenceEngine {
       let loss=0;
       for(const sequence of sequences){
         let state=new Array<number>(hiddenSize).fill(0);
-        for(const x of sequence.vectors){
+        const vectors=sequence.tokens.map(token=>tokenVector(token,tokenSize,artifact.seed,lexicalEmbeddingBuckets));
+        for(const x of vectors){
           const next=new Array<number>(hiddenSize);
           for(let h=0;h<hiddenSize;h++){
             let z=recurrentBias[h]!;
@@ -657,9 +662,10 @@ export class NarrativeNeuralSequenceEngine {
       const order=sequences.map((_,i)=>i);
       for(let i=order.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[order[i],order[j]]=[order[j]!,order[i]!];}
       for(const index of order){
-        const sequence=sequences[index]!,states:number[][]=[];
+        const sequence=sequences[index]!,states:number[][]=[],
+          vectors=sequence.tokens.map(token=>tokenVector(token,tokenSize,artifact.seed,lexicalEmbeddingBuckets));
         let previous=new Array<number>(hiddenSize).fill(0);
-        for(const x of sequence.vectors){
+        for(const x of vectors){
           const state=new Array<number>(hiddenSize);
           for(let h=0;h<hiddenSize;h++){
             let z=recurrentBias[h]!;
@@ -678,14 +684,23 @@ export class NarrativeNeuralSequenceEngine {
         const gradInput=Array.from({length:hiddenSize},()=>new Array<number>(tokenSize).fill(0));
         const gradRecurrent=Array.from({length:hiddenSize},()=>new Array<number>(hiddenSize).fill(0));
         const gradBias=new Array<number>(hiddenSize).fill(0);
+        const gradLexical=new Map<number,number[]>();
         const hiddenDelta=retrievalWeights.map(weight=>weight*outputDelta);
         for(let t=states.length-1;t>=0;t--){
-          const state=states[t]!,prior=t===0?new Array<number>(hiddenSize).fill(0):states[t-1]!,x=sequence.vectors[t]!;
+          const state=states[t]!,prior=t===0?new Array<number>(hiddenSize).fill(0):states[t-1]!,x=vectors[t]!;
           const delta=hiddenDelta.map((value,h)=>value*(1-state[h]!*state[h]!));
           for(let h=0;h<hiddenSize;h++){
             gradBias[h]=gradBias[h]!+delta[h]!;
             for(let i=0;i<tokenSize;i++)gradInput[h]![i]=gradInput[h]![i]!+delta[h]!*x[i]!;
             for(let j=0;j<hiddenSize;j++)gradRecurrent[h]![j]=gradRecurrent[h]![j]!+delta[h]!*prior[j]!;
+          }
+          const bucket=lexicalEmbeddingBucket(sequence.tokens[t]!,artifact.seed);
+          let lexicalGradient=gradLexical.get(bucket);
+          if(!lexicalGradient){lexicalGradient=new Array<number>(tokenSize).fill(0);gradLexical.set(bucket,lexicalGradient);}
+          for(let i=0;i<tokenSize;i++){
+            let value=0;
+            for(let h=0;h<hiddenSize;h++)value+=inputWeights[h]![i]!*delta[h]!;
+            lexicalGradient[i]=lexicalGradient[i]!+value;
           }
           const priorDelta=new Array<number>(hiddenSize).fill(0);
           for(let j=0;j<hiddenSize;j++)for(let h=0;h<hiddenSize;h++)priorDelta[j]=priorDelta[j]!+recurrentWeights[h]![j]!*delta[h]!;
@@ -695,6 +710,7 @@ export class NarrativeNeuralSequenceEngine {
         for(const row of gradInput)for(const value of row)normSquared+=value*value;
         for(const row of gradRecurrent)for(const value of row)normSquared+=value*value;
         for(const value of gradBias)normSquared+=value*value;
+        for(const row of gradLexical.values())for(const value of row)normSquared+=value*value;
         const norm=Math.sqrt(normSquared);invariant(Number.isFinite(norm),"Gradiente de memoria no finito.");
         normSum+=norm;steps++;maxNorm=Math.max(maxNorm,norm);
         const scale=norm>gradientClipNorm?gradientClipNorm/norm:1;if(scale<1)clipped++;
@@ -704,14 +720,21 @@ export class NarrativeNeuralSequenceEngine {
           for(let i=0;i<tokenSize;i++)inputWeights[h]![i]=inputWeights[h]![i]!-encoderLearningRate*scale*gradInput[h]![i]!
           for(let j=0;j<hiddenSize;j++)recurrentWeights[h]![j]=recurrentWeights[h]![j]!-encoderLearningRate*scale*gradRecurrent[h]![j]!
         }
+        for(const [bucket,gradient] of gradLexical){
+          updatedLexicalBuckets.add(bucket);
+          const weights=lexicalEmbeddingBuckets[bucket]!;
+          for(let i=0;i<tokenSize;i++)weights[i]=weights[i]!-encoderLearningRate*scale*gradient[i]!;
+        }
         retrievalBias-=retrievalLearningRate*scale*outputDelta;
       }
       finalLoss=epochLoss/sequences.length;
     }
-    const updated=new NarrativeNeuralSequenceEngine({...artifact,inputWeights,recurrentWeights,recurrentBias,headCompatibility:"requires-retraining"});
+    const updated=new NarrativeNeuralSequenceEngine({...artifact,inputWeights,recurrentWeights,recurrentBias,
+      lexicalEmbeddingBuckets,headCompatibility:"requires-retraining"});
     return Object.freeze({engine:updated,retrievalHead:Object.freeze({weights:Object.freeze([...retrievalWeights]),bias:retrievalBias}),
       report:Object.freeze({initialLoss,finalLoss:lossOnCurrent(),supervisedStates:examples.length,bpttTokens,
         gradientClippedSteps:clipped,meanGradientNorm:steps?normSum/steps:0,maximumGradientNorm:maxNorm,truncatedSequences,
+        lexicalEmbeddingUpdatedBuckets:updatedLexicalBuckets.size,
         queryTokensAvailable:sequences.reduce((sum,sequence)=>sum+sequence.queryTokensAvailable,0),
         queryTokensRetained:sequences.reduce((sum,sequence)=>sum+sequence.queryTokensRetained,0),
         queryTokenCoverage:(()=>{const available=sequences.reduce((sum,sequence)=>sum+sequence.queryTokensAvailable,0);

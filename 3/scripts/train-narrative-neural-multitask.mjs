@@ -40,8 +40,9 @@ const outputDir=externalExamples.length || process.env.COMPRENSION30_PRIVATE_ART
   : artifactDir;
 const privateArtifacts=outputDir!==artifactDir;
 const checkpointKey=process.env.COMPRENSION30_CHECKPOINT_KEY;
-const checkpointDir=checkpointKey ? process.env.COMPRENSION30_CHECKPOINT_DIR : null;
-if(checkpointKey && !checkpointDir)throw new Error("COMPRENSION30_CHECKPOINT_DIR es obligatorio cuando se habilita la persistencia neuronal.");
+const checkpointDir=process.env.COMPRENSION30_CHECKPOINT_DIR;
+if(typeof checkpointKey!=="string"||!checkpointKey.trim())throw new Error("La persistencia cifrada es obligatoria: falta COMPRENSION30_CHECKPOINT_KEY; se cancela el entrenamiento para evitar pesos efímeros.");
+if(!process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR||!checkpointDir)throw new Error("Se requieren directorios privados de artefactos y checkpoint antes del entrenamiento.");
 let previousCheckpoint=null;
 let checkpointLoadStatus=checkpointKey?"no-previous-checkpoint":"disabled-no-encryption-key";
 if(checkpointKey){

@@ -4373,3 +4373,5 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - 2026-12-18 — conservación de cronología en recuperación: cada ancla de evento incluye `eventId`, `timelineId`, `chronologyOrder`, tipo y procedencia de revisión. Si varios eventos comparten span, se conserva una sola ancla para evitar boost duplicado, pero su lista `events` retiene todos los eventos ordenados; `matchedAnchors` devuelve esa estructura al consumidor. Test verifica ambos eventos y su orden declarado. Esto no infiere causalidad ni cronología global entre capítulos. Test pendiente de ejecución.
 
 - Refuerzo de entrada: `validateAnchors` valida cada referencia de evento (IDs únicos, timeline, orden entero, tipo permitido y timestamp ISO 8601 con zona). Tests negativos añadidos para orden fraccionario y procedencia temporal inválida; pendientes de ejecución.
+
+- Ajuste de capacidad: el máximo de referencias de evento por ancla se alinea a 5.000, igual al límite de eventos de una proyección. La deduplicación de span mantiene todos los eventos sin duplicar el impulso de ranking.

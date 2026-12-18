@@ -192,7 +192,8 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
         }
       }
       const sequence=queryItem.example.continuity!.sequenceIndex;
-      const sourceKey=[p.origin,p.sourceId,p.workId,p.split,first.language,first.variant,sequence]\n        .map(part=>encodeURIComponent(String(part))).join("|");
+      const sourceKey=[p.origin,p.sourceId,p.workId,p.split,first.language,first.variant,sequence]
+        .map(part=>encodeURIComponent(String(part))).join("|");
       candidates.push(Object.freeze({
         queryId:"weak-memory-query-"+sourceKey,sourceId:p.sourceId,workId:p.workId,
         language:first.language,variant:first.variant,continuityId:first.continuity!.continuityId,

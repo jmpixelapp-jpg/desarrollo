@@ -169,8 +169,8 @@ jobs:
             ${{ runner.temp }}/data30-neural-artifacts/data30-tokenizer.json
             ${{ runner.temp }}/data30-neural-artifacts/data30-subword-mlp.json
             ${{ runner.temp }}/data30-neural-artifacts/data30-subword-transformer.json
-            ${{ runner.temp }}/data30-neural-artifacts/data30-subword-mlp-epochs.json
-            ${{ runner.temp }}/data30-neural-artifacts/data30-subword-transformer-epochs.json
+            ${{ runner.temp }}/data30-neural-artifacts/data30-subword-mlp-epochs-vocab4096-e32-h64-c16.json
+            ${{ runner.temp }}/data30-neural-artifacts/data30-subword-transformer-epochs-vocab4096-e32-h64-c16.json
           if-no-files-found: error
           retention-days: 14
           compression-level: 6

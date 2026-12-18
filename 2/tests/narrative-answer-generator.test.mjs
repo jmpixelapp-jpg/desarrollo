@@ -232,10 +232,12 @@ test("balances nominal training sample weight across observed base languages", (
 
 test("balances observed regional variants within each base language", () => {
   const records = dataset();
-  for (let index = 0; index < 3; index += 1) {
+  for (let index = 0; index < 6; index += 1) {
     records.push(makeRecord(500 + index, "train", "es", "es-MX",
-      ["al borde del camino", "cerca del mercado", "tras la colina"][index],
-      ["Al borde del camino.", "Cerca del mercado.", "Tras la colina."][index]));
+      ["al borde del camino", "cerca del mercado", "tras la colina",
+        "junto a la estación", "detrás del teatro", "frente al ayuntamiento"][index],
+      ["Al borde del camino.", "Cerca del mercado.", "Tras la colina.",
+        "Junto a la estación.", "Detrás del teatro.", "Frente al ayuntamiento."][index]));
   }
   const result = trainSyntheticFixtureGenerator(records, {
     epochs: 1, patience: 1, seed: 30121821, maxTargetCodepoints: 64
@@ -244,9 +246,11 @@ test("balances observed regional variants within each base language", () => {
   assert.equal(balance.policy, "equal-nominal-sample-weight-per-observed-base-language-then-variant");
   assert.equal(balance.byLanguage.es.observedVariantCount, 2);
   assert.equal(balance.byLanguage.es.byVariant["es-ES"].examples, 3);
-  assert.equal(balance.byLanguage.es.byVariant["es-MX"].examples, 3);
+  assert.equal(balance.byLanguage.es.byVariant["es-MX"].examples, 6);
   assert.ok(Math.abs(balance.byLanguage.es.byVariant["es-ES"].totalNominalWeight - 2.5) < 1e-10);
   assert.ok(Math.abs(balance.byLanguage.es.byVariant["es-MX"].totalNominalWeight - 2.5) < 1e-10);
+  assert.ok(balance.byLanguage.es.byVariant["es-MX"].perExampleWeight <
+    balance.byLanguage.es.byVariant["es-ES"].perExampleWeight);
   assert.ok(Math.abs(balance.byLanguage.es.totalNominalWeight - 5) < 1e-10);
   assert.ok(Math.abs(balance.byLanguage.zh.totalNominalWeight - 5) < 1e-10);
   assert.ok(Math.abs(balance.byLanguage.ar.totalNominalWeight - 5) < 1e-10);

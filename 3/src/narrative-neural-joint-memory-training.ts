@@ -81,7 +81,11 @@ function nll(rows:readonly {probability:number;answer:boolean}[]):number{
   return rows.reduce((sum,row)=>sum-(row.answer?Math.log(Math.max(row.probability,1e-12)):
     Math.log(Math.max(1-row.probability,1e-12))),0)/rows.length;
 }
-function selectCalibrationThreshold(rows:readonly {probability:number;answer:boolean}[]):number{
+type CalibrationThresholdObjective="positive-f2-negative-f1"|"balanced-accuracy"|"macro-f1";
+function selectCalibrationThreshold(
+  rows:readonly {probability:number;answer:boolean}[],
+  objective:CalibrationThresholdObjective="positive-f2-negative-f1"
+):number{
   if(rows.length===0||!rows.some(x=>x.answer)||!rows.some(x=>!x.answer))return 0.5;
   const thresholds=[...new Set([0,0.5,1,...rows.map(x=>x.probability)])].sort((a,b)=>a-b);
   let best=0.5,bestScore=-1;
@@ -96,11 +100,19 @@ function selectCalibrationThreshold(rows:readonly {probability:number;answer:boo
     }
     const precision=tp+fp?tp/(tp+fp):0,recall=tp+fn?tp/(tp+fn):0;
     const negativePrecision=tn+fn?tn/(tn+fn):0,negativeRecall=tn+fp?tn/(tn+fp):0;
+    const positiveF1=precision+recall?2*precision*recall/(precision+recall):0;
+    const negativeF1=negativePrecision+negativeRecall
+      ?2*negativePrecision*negativeRecall/(negativePrecision+negativeRecall):0;
     const betaSquared=4;
-    const positiveF2=betaSquared*precision+recall?(1+betaSquared)*precision*recall/(betaSquared*precision+recall):0;
-    const negativeF1=negativePrecision+negativeRecall?2*negativePrecision*negativeRecall/(negativePrecision+negativeRecall):0;
-    // Evidence recall is more costly to miss than an extra candidate review.
-    const score=(positiveF2+negativeF1)/2;
+    const positiveF2=betaSquared*precision+recall
+      ?(1+betaSquared)*precision*recall/(betaSquared*precision+recall):0;
+    // The existing policy favors evidence recall. Alternative objectives are
+    // diagnostic-only and are evaluated on the same calibration/test queries.
+    const score=objective==="balanced-accuracy"
+      ?(recall+negativeRecall)/2
+      :objective==="macro-f1"
+        ?(positiveF1+negativeF1)/2
+        :(positiveF2+negativeF1)/2;
     if(score>bestScore+1e-12||(Math.abs(score-bestScore)<=1e-12&&Math.abs(threshold-0.5)<Math.abs(best-0.5))){
       best=threshold;bestScore=score;
     }
@@ -298,6 +310,15 @@ export function trainNarrativeNeuralJointMemory(
       noAnswerRecall});
   };
   const finalQueryMetrics=evaluateQueries(encoder,true,finalNoAnswerThreshold);
+  const thresholdCalibrationAblation=Object.freeze([
+    {strategy:"positive-f2-negative-f1" as const,threshold:finalNoAnswerThreshold},
+    {strategy:"balanced-accuracy" as const,threshold:selectCalibrationThreshold(calibrationQueryRows,"balanced-accuracy")},
+    {strategy:"macro-f1" as const,threshold:selectCalibrationThreshold(calibrationQueryRows,"macro-f1")}
+  ].map(candidate=>Object.freeze({
+    ...candidate,
+    calibration:Object.freeze(evaluateQueries(encoder,true,candidate.threshold,calibration)),
+    test:Object.freeze(evaluateQueries(encoder,true,candidate.threshold,test))
+  })));
   const baselineQueryMetrics=evaluateQueries(baseEncoder,false,baselineNoAnswerThreshold);
   // Calibration metrics are explicitly marked in-sample: these same queries
   // selected the thresholds and must never be presented as independent gold.
@@ -316,6 +337,8 @@ export function trainNarrativeNeuralJointMemory(
       gradientClippedSteps:trained.report.gradientClippedSteps,meanGradientNorm:trained.report.meanGradientNorm,
       maximumGradientNorm:trained.report.maximumGradientNorm}),
     baselineNoAnswerThreshold,finalNoAnswerThreshold:retrievalArtifact.noAnswerThreshold,
+    thresholdCalibrationAblation:Object.freeze({selectionSplit:"calibration",testUsedForSelection:false,
+      diagnosticOnly:true,candidates:thresholdCalibrationAblation}),
     calibrationThresholdFit:true,calibrationMetricsAreInSample:true,
     baselineCalibration:Object.freeze({queries:calibration.length,...baselineCalibrationMetrics,labelQuality,goldEvaluation:false}),
     calibration:Object.freeze({queries:calibration.length,...finalCalibrationMetrics,labelQuality,goldEvaluation:false}),

@@ -4399,3 +4399,5 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Endurecimiento de `queryNarrativeCharacterActions`: ahora aplica el límite global de 5000 entradas y valida tipos de evento/revisiones en toda la memoria, incluso en timelines que no coinciden con el filtro consultado. Se añade test de corrupción fuera del filtro y de límite global; la suite focalizada de acciones queda con ocho escenarios.
 
 - Endurecimiento adicional de `queryNarrativeObjectState`: comprueba IDs únicos de eventos, revisiones, tipos de evento y coherencia de snapshots `before/after`, rechazando combinaciones imposibles entre flags y referencias de poseedor/ubicación. Test adicional de transición manipulada; la suite de estado de objetos queda con doce escenarios.
+
+- Corrección semántica de certeza en `queryNarrativeObjectState`: un atributo `unknown` o sin poseedor/ubicación conocidos ya no cuenta como cierto por el mero hecho de no tener contradicción. Los requisitos selectivos se satisfacen solo con valores conocidos y no inciertos. Se ajusta la regresión para distinguir certeza global de certeza de un campo solicitado.

@@ -208,3 +208,13 @@ test("does not delete valid backups outside the bounded retention scan", async t
   const restored = await loadLatestPrivateNeuralCheckpoint(store, KEY, root);
   assert.equal(restored.bundle.model.version, "0.7.0");
 });
+
+
+test("fails closed instead of treating an unsafe-only checkpoint directory as a fresh install", async t => {
+  const { root, store } = await fixture(t);
+  await writeFile(join(store, "checkpoint-corrupt.enc"), "truncated", { mode: 0o600 });
+  await assert.rejects(
+    loadLatestPrivateNeuralCheckpoint(store, KEY, root),
+    /No existe un checkpoint recuperable/iu
+  );
+});

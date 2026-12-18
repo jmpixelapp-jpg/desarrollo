@@ -817,6 +817,7 @@ export function trainNarrativeAnswerGenerator(records, options = {}) {
     conditioning: "separate-hashed-unicode-context-and-question-feature-bags"
   };
   const model = initializeModel(vocabulary, modelConfiguration);
+  const untrainedBaselineModel = cloneModel(model);
   const history = [];
   let bestModel = null;
   let bestSimilarity = -Infinity;
@@ -870,8 +871,23 @@ export function trainNarrativeAnswerGenerator(records, options = {}) {
   }
   invariant(bestModel !== null, "no se conservó un modelo seleccionado por calibration.");
 
+  // Both initial and selected models are measured on the same held-out rows.
+  // The test split is never used for epoch selection or parameter updates.
+  const initialTestEvaluation = evaluateRows(encoded.test, untrainedBaselineModel, maxTargetCodepoints);
   const testEvaluation = evaluateRows(encoded.test, bestModel, maxTargetCodepoints);
   const baseline = majorityTargetBaseline(extracted.train.rows, encoded.test);
+  const testImprovementOverInitialization = Object.freeze({
+    exactMatchAccuracyDelta:
+      (testEvaluation.metrics.exactMatchAccuracy ?? 0) -
+      (initialTestEvaluation.metrics.exactMatchAccuracy ?? 0),
+    normalizedEditSimilarityDelta:
+      (testEvaluation.metrics.normalizedEditSimilarity ?? 0) -
+      (initialTestEvaluation.metrics.normalizedEditSimilarity ?? 0),
+    characterErrorRateDelta:
+      (testEvaluation.metrics.characterErrorRate ?? 0) -
+      (initialTestEvaluation.metrics.characterErrorRate ?? 0),
+    interpretation: "paired-heldout-diagnostic-only; never used for calibration or selection"
+  });
   const testByLanguage = groupMetrics(encoded.test, testEvaluation.predictions, bestModel,
     row => row.language, DOCUMENT_LANGUAGE_CODES);
   const testByVariant = groupMetrics(encoded.test, testEvaluation.predictions, bestModel,
@@ -951,6 +967,8 @@ export function trainNarrativeAnswerGenerator(records, options = {}) {
     },
     calibrationHistory: Object.freeze(history),
     test: testEvaluation.metrics,
+    testUntrainedInitializationBaseline: initialTestEvaluation.metrics,
+    testImprovementOverInitialization,
     testMajorityTargetBaseline: baseline,
     testByLanguage,
     testByVariant,

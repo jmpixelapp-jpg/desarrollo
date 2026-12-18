@@ -511,7 +511,11 @@ const report={
   hyperparameterSelectionObjective:"macro positive-class F2 and positive recall primary; macro balanced accuracy, balanced F1, macro F1, task accuracy and micro accuracy safeguards; calibration-only",
   classLossWeighting:{selectionBasis:"global-baseline-exponent-0.5; per-task-overrides-reverted-after-diagnostic-regression",
     overrideStatus:"disabled-after-lower-macro-f1-and-balanced-accuracy",exponent:model.training.classLossWeightExponent,
-    exponentByTask:model.training.classLossWeightExponentByTask,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
+    // Publish the effective exponent for every head, including the global fallback.
+    // The CI contract must not mistake an omitted override map for missing task coverage.
+    exponentByTask:Object.fromEntries(tasks.map(task=>[task,
+      model.training.classLossWeightExponentByTask?.[task]??model.training.classLossWeightExponent])),
+    maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
   selectedCalibrationScore:selected.calibrationScore,
   hyperparameterCandidates:candidates.map(x=>({config:x.config,calibrationAccuracyWeakLabels:x.metrics.accuracy,
     preThresholdCalibrationAccuracyWeakLabels:x.preThresholdMetrics.accuracy,

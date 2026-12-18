@@ -201,3 +201,10 @@ La repetición confirma reproducibilidad, no progreso de calidad: se mantienen l
 Se endureció la política de recuperación: solo anclas `supported` suman al score. Las anclas `candidate` y `ambiguous` se conservan como metadatos trazables, pero no alteran la puntuación. Los candidatos informan `supportedAnchorCount` y `unconfirmedAnchorCount`. Pruebas de regresión comparan scores con y sin cada tipo de ancla y confirman que los dos estados no confirmados no cambian el ranking, mientras que `supported` sí aplica el impulso configurado.
 
 Esto es una mejora de seguridad/calibración del recuperador, no una mejora demostrada de recall o comprensión. La calidad de la etiqueta `supported` depende del analizador que la produce y no es automáticamente gold humano.
+
+
+## Evaluación narrativa: cobertura de preguntas y métricas por tarea
+
+Se amplió el informe del recuperador con total de preguntas del split, preguntas con/sin evidencia, conteos por answerability y métricas Recall@5/MRR por tarea. Las preguntas sin evidencia ya no desaparecen silenciosamente del reporte, pero tampoco se cuentan como fallos de localización de spans: el denominador de Recall@k y MRR sigue limitado a preguntas con evidencia. Se añadió una regresión con pregunta `insufficient-information` que verifica la separación.
+
+No se declara una mejora de precisión, recall o comprensión a partir de esta instrumentación. El resultado mejora la observabilidad del conjunto de evaluación y permite detectar si la cobertura de abstención está ausente o desbalanceada.

@@ -61,7 +61,7 @@ export interface NarrativeNeuralHumanGoldMemoryReport {
   readonly distinctSources:number;
   readonly distinctAnnotators:number;
   readonly distinctAdjudicators:number;
-  readonly byLanguageVariant:Readonly<Record<string,{readonly submitted:number;readonly evaluated:number;readonly answerable:number;readonly noAnswer:number}>>;
+  readonly byLanguageVariant:Readonly<Record<string,{readonly submitted:number;readonly evaluated:number;readonly answerable:number;readonly noAnswer:number;readonly exactQueryAccuracy:number|null;readonly answerableRecall:number|null;readonly noAnswerRecall:number|null;readonly balancedAccuracy:number|null;readonly answerableTop1Accuracy:number|null;readonly meanReciprocalRank:number|null}>>;
   readonly limitations:readonly string[];
 }
 function invariant(ok:unknown,message:string):asserts ok{if(!ok)throw new TypeError(message);}
@@ -88,7 +88,7 @@ export function evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(
   const queryIds=new Set<string>(),normalizedQueries=new Set<string>(),documentIdentity=new Map<string,string>();
   const documentIds=new Set<string>(),workIds=new Set<string>(),sourceIds=new Set<string>();
   const annotatorIds=new Set<string>(),adjudicatorIds=new Set<string>();
-  const byLocale=new Map<string,{submitted:number;evaluated:number;answerable:number;noAnswer:number}>();
+  const byLocale=new Map<string,{submitted:number;evaluated:number;answerable:number;noAnswer:number;exact:number;answerableFound:number;noAnswerFound:number;top1:number;reciprocalRankSum:number}>();
   const accepted:Array<{record:IndependentHumanMemoryGoldRecord;decision:string}>=[];
   let unresolvedDisagreements=0,adjudicatedDisagreements=0,agreementCount=0;
   for(const record of records){
@@ -138,7 +138,7 @@ export function evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(
     invariant(validDecision(a.decision)&&validDecision(b.decision),
       "Cada anotación debe elegir un candidato disponible o no-answer.");
     const localeKey=record.language+"/"+record.variant;
-    const locale=byLocale.get(localeKey)??{submitted:0,evaluated:0,answerable:0,noAnswer:0};
+    const locale=byLocale.get(localeKey)??{submitted:0,evaluated:0,answerable:0,noAnswer:0,exact:0,answerableFound:0,noAnswerFound:0,top1:0,reciprocalRankSum:0};
     locale.submitted+=1;byLocale.set(localeKey,locale);
     const same=a.decision===b.decision;
     let decision:string;
@@ -170,13 +170,13 @@ export function evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(
     if(isAnswerable){
       answerable+=1;locale.answerable+=1;
       const rank=result.ranked.findIndex(candidate=>candidate.id===decision)+1;
-      if(rank>0){rr+=1/rank;if(rank===1)top1++;}
-      if(result.answerable)answerableFound++;
+      if(rank>0){rr+=1/rank;locale.reciprocalRankSum+=1/rank;if(rank===1){top1++;locale.top1++;}}
+      if(result.answerable){answerableFound++;locale.answerableFound++;}
     }else{
       noAnswer+=1;locale.noAnswer+=1;
-      if(result.abstained)noAnswerFound++;
+      if(result.abstained){noAnswerFound++;locale.noAnswerFound++;}
     }
-    if((isAnswerable&&result.selectedId===decision)||(!isAnswerable&&result.selectedId===null))exact++;
+    if((isAnswerable&&result.selectedId===decision)||(!isAnswerable&&result.selectedId===null)){exact++;locale.exact++;}
   }
   const evaluated=accepted.length;
   const answerableRecall=answerable?answerableFound/answerable:null;
@@ -195,7 +195,19 @@ export function evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(
     answerableQueries:answerable,noAnswerQueries:noAnswer,
     distinctDocuments:documentIds.size,distinctWorks:workIds.size,distinctSources:sourceIds.size,
     distinctAnnotators:annotatorIds.size,distinctAdjudicators:adjudicatorIds.size,
-    byLanguageVariant:Object.freeze(Object.fromEntries([...byLocale].map(([key,value])=>[key,Object.freeze({...value})]))),
+    byLanguageVariant:Object.freeze(Object.fromEntries([...byLocale].map(([key,value])=>{
+      const localeAnswerableRecall=value.answerable?value.answerableFound/value.answerable:null;
+      const localeNoAnswerRecall=value.noAnswer?value.noAnswerFound/value.noAnswer:null;
+      return [key,Object.freeze({
+        submitted:value.submitted,evaluated:value.evaluated,answerable:value.answerable,noAnswer:value.noAnswer,
+        exactQueryAccuracy:value.evaluated?value.exact/value.evaluated:null,
+        answerableRecall:localeAnswerableRecall,noAnswerRecall:localeNoAnswerRecall,
+        balancedAccuracy:localeAnswerableRecall!==null&&localeNoAnswerRecall!==null
+          ?(localeAnswerableRecall+localeNoAnswerRecall)/2:null,
+        answerableTop1Accuracy:value.answerable?value.top1/value.answerable:null,
+        meanReciprocalRank:value.answerable?value.reciprocalRankSum/value.answerable:null
+      })];
+    }))),
     limitations:Object.freeze([
       "El gold humano independiente mide recuperación de fragmentos candidatos y abstención; no demuestra comprensión narrativa general.",
       "Los resultados no habilitan producción ni sustituyen cobertura por capítulos, obras, tareas e idiomas.",

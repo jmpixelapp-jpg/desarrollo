@@ -75,6 +75,11 @@ test("DATA-30 admits only receipt-verified Tatoeba CC0 base-language sentences i
  const admitted=validateData30TatoebaCc0TrainingDocuments([record],receipt);
  assert.equal(admitted.length,1);
  assert.equal(admitted[0].sourceId,"tatoeba-cc0");
+ const sharedFeed=validateData30ExternalTrainingDocuments([record],{tatoebaReceipt:receipt});
+ assert.equal(sharedFeed.length,1);
+ assert.equal(sharedFeed[0].sourceId,"tatoeba-cc0");
+ assert.equal(sharedFeed[0].sourceLicense,"cc0-1.0");
+ assert.equal(sharedFeed[0].split,"train");
  assert.equal(admitted[0].split,"train");
  assert.equal(admitted[0].variant,"en");
  const wrongSplit={...record,split:"validation"};

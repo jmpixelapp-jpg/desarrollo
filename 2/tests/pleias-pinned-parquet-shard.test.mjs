@@ -23,7 +23,7 @@ function fakeMetadata() {
         { num_rows: 1200, total_byte_size: 500000000, columns: [
           { meta_data: { path_in_schema: ["identifier"], total_compressed_size: 1000, statistics: {} } },
           { meta_data: { path_in_schema: ["collection"], total_compressed_size: 1200, statistics: {} } },
-          { meta_data: { path_in_schema: ["open_type"], total_compressed_size: 400n, total_uncompressed_size: 700n, statistics: {} } },
+          { meta_data: { path_in_schema: ["open_type"], total_compressed_size: 400n, total_uncompressed_size: 700n, statistics: { min_value: "Open Culture" } } },
           { meta_data: { path_in_schema: ["license"], total_compressed_size: 900, statistics: {} } },
           { meta_data: { path_in_schema: ["date"], total_compressed_size: 500, statistics: {} } },
           { meta_data: { path_in_schema: ["title"], total_compressed_size: 300, statistics: {} } },
@@ -159,6 +159,9 @@ test("DATA-183 resolves the exact pinned shard and reports only schema/row-group
   assert.equal(report.parquet.requiredColumnsPresent.open_type, true);
   assert.equal(report.parquet.selectedColumnMetadata.open_type.compressedBytes, 400);
   assert.equal(report.parquet.selectedColumnMetadata.open_type.uncompressedBytes, 700);
+  assert.equal(report.parquet.selectedColumnMetadata.open_type.chunksWithStatistics, 1);
+  assert.equal(report.parquet.selectedColumnMetadata.collection.chunksWithStatistics, 0,
+    "an empty statistics object must not be reported as usable column statistics");
   assert.equal(report.parquet.metadataColumnsCompressedBytes, 5300);
   assert.deepEqual(sampledOptions.columns, ["identifier", "collection", "open_type", "license", "date", "title", "creator", "language", "language_type", "word_count", "token_count", "__index_level_0__"]);
   assert.equal(sampledOptions.rowStart, 0);

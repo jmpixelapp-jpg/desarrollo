@@ -1,3 +1,11 @@
+## 2026-12-18 — DATA-30: cobertura de principio a fin con presupuestos pequeños de contexto
+
+- Se detectó que `sampleWindows` calculaba el número de ventanas como `floor(maximum / 256)`. Para presupuestos de 256–511 puntos de código asignados a un documento, esto producía una sola ventana central y podía excluir el inicio y el desenlace.
+- Se cambió la selección a hasta cuatro ventanas distribuidas por todo el documento. El presupuesto se reparte entre las ventanas sin solapamiento y se aprovecha por completo, incluso con presupuestos pequeños.
+- Se expuso `sampleNarrativeContextWindows` como función determinista de inspección y se añadieron pruebas con presupuestos 4, 64, 255, 256 y 511: cobertura de ambos extremos, ausencia de solapamiento y uso exacto del presupuesto.
+- Cambios solo en `2/`: generador, tests, DATA_209 y bitácora.
+- Límite: mejora la cobertura posicional del contexto, no demuestra comprensión de relaciones entre fragmentos. No se ejecutó la suite del repositorio, entrenamiento ni evaluación en historias no vistas. Los artefactos anteriores requieren reentrenamiento para medir el efecto.
+
 ## 2026-12-18 — DATA-30: índice de anclas narrativas por capítulo y revisión
 
 - El recuperador agrupaba las anclas recorriendo y filtrando la lista completa una vez por documento. Se sustituyó ese patrón por un índice construido en una pasada y consultado mediante clave compuesta `documentId + revision`.

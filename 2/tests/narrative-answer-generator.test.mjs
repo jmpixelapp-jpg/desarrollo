@@ -109,19 +109,19 @@ function dataset() {
   const records = [];
   let id = 0;
   for (const split of ["train", "calibration", "test"]) {
+    const splitBase = split === "train" ? 0 : split === "calibration" ? 100 : 200;
+    let splitOffset = 0;
     for (const [language, tag, variants] of [
       ["es", "es-ES", [["bajo el puente", "Bajo el puente."], ["junto al faro", "Junto al faro."], ["detrás del molino", "Detrás del molino."]]],
       ["zh", "zh-CN", [["桥下", "桥下。"], ["灯塔旁边", "灯塔旁边。"], ["旧城门后面", "旧城门后面。"]]],
       ["ar", "ar-EG", [["تحت الجسر", "تحت الجسر."], ["بجوار المنارة", "بجوار المنارة."], ["خلف الطاحونة", "خلف الطاحونة."]]]
     ]) {
       for (const [location, answer] of variants) {
-        const current = split === "train" ? id++ : id + (split === "calibration" ? 100 : 200);
+        const current = splitBase + splitOffset++;
         records.push(makeRecord(current, split, language, tag, location, answer));
       }
     }
-    if (split === "train") records.push(makeInsufficient(300, split));
-    if (split === "calibration") records.push(makeInsufficient(301, split));
-    if (split === "test") records.push(makeInsufficient(302, split));
+    records.push(makeInsufficient(splitBase + 99, split));
   }
   return records;
 }

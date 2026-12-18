@@ -4286,3 +4286,6 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Archivos: `2/scripts/train-narrative-answer-generator.mjs`, `2/tests/narrative-answer-generator.test.mjs`, documentación DATA-211 e informe de evidencia narrativa.
 - No se incorporó corpus externo ni se ejecutó entrenamiento en esta tanda. No se afirma comprensión narrativa: relevancia, implicación y causalidad siguen requiriendo evaluación independiente.
 - Validación CI del nuevo HEAD pendiente; el workflow transversal del HEAD anterior aún estaba en ejecución al iniciar esta tanda.
+
+
+- Regresión complementaria de trazabilidad narrativa: cuenta dos apariciones solapadas de `ana` en `banana`; verifica que un emoji suplementario anterior al fragmento cuenta como un punto de código y que `cafe\u0301` coincide con `café` después de NFC. Esto protege offsets y frecuencias sin convertir coincidencia literal en evidencia semántica.

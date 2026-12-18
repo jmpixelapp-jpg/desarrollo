@@ -240,7 +240,7 @@ export interface NarrativeNeuralSequenceTaskMetrics extends Metrics {
 }
 function isCanonicalMemoryScopeId(value: unknown): value is string {
   return typeof value === "string" && value.length > 0 && value.length <= 512 &&
-    value.trim() === value && !/[\\u0000-\\u001f\\u007f]/u.test(value);
+    value.trim() === value && !/[\u0000-\u001f\u007f]/u.test(value);
 }
 function invariant(condition: unknown, message: string): asserts condition {
   if (!condition) throw new TypeError(message);

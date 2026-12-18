@@ -44,3 +44,8 @@ El CLI carga el catálogo canónico DATA-30, fija los 97 tags esperados y genera
 ## Próxima integración técnica
 
 Usar estos desgloses como diagnósticos para seleccionar negativos difíciles de entrenamiento del recuperador neuronal: errores por tarea, distancia narrativa e interpretación de evidencia. La optimización solo debe consumir registros `train` revisados; `calibration` selecciona configuración y `test` permanece reservado para evaluación final. La limitación del baseline léxico se mantiene explícita hasta que un modelo entrenado supere la comparación independiente en historias no vistas.
+
+## Evidencia de CI relacionada
+
+La validación de la primera revisión del código DATA-211 se completó en el workflow [Area 2-3 narrative integration](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50314232690), incluyendo compilación, suite de pruebas de Área 2, suite de Área 3 y pruebas de integración 2→3. El commit validado fue `0cd9c382ff35b3b33dbc0a78d90327610d29ffdd`, anterior al añadido posterior del CLI y las filas de cobertura cero; esa extensión posterior requiere su propio CI. La ejecución paralela del baseline DATA-77 se documenta por separado en [el informe diagnóstico](../reports/DATA211_CI_AND_DATA77_DIAGNOSTIC_2026-12-18.md) y no debe atribuirse como mejora causada por DATA-211.
+

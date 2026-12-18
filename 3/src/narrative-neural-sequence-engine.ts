@@ -600,6 +600,124 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
   });
 }
 
+/** One source span with every task annotation attached to that same narrative fragment. */
+export interface NarrativeNeuralOrderedSpan {
+  readonly continuityId: string;
+  readonly sequenceIndex: number;
+  readonly sequenceOffset?: number;
+  readonly sequenceSpanId?: string;
+  readonly text: string;
+  readonly examples: readonly NarrativeNeuralExample[];
+}
+
+/**
+ * Build a deterministic source-order schedule for future stateful sequence training.
+ * This is deliberately only a scheduler: it does not carry recurrent state or claim BPTT.
+ * Examples without continuity metadata remain isolated instead of being guessed into a story.
+ */
+export function orderNarrativeNeuralTrainingSpans(
+  examples: readonly NarrativeNeuralExample[]
+): readonly NarrativeNeuralOrderedSpan[] {
+  invariant(Array.isArray(examples) && examples.length > 0, "No hay ejemplos para ordenar en secuencias.");
+  type MutableSpan = {
+    continuityId: string; sequenceIndex: number; offset?: number; spanId?: string;
+    text: string; order: number; examples: NarrativeNeuralExample[];
+  };
+  type Chapter = { continuityId: string; sequenceIndex: number; spans: Map<string, MutableSpan>; offsetMode?: "explicit" | "implicit" };
+  const chapters = new Map<string, Chapter>();
+  const workPartitions = new Map<string, string>();
+  const workPurposes = new Map<string, string>();
+  const independent: NarrativeNeuralOrderedSpan[] = [];
+  let insertionOrder = 0;
+  for (const example of examples) {
+    invariant(example && typeof example === "object" && typeof example.id === "string" &&
+      typeof example.text === "string" && example.text.length > 0 &&
+      typeof example.provenance?.workId === "string" && example.provenance.workId.length > 0 &&
+      typeof example.provenance?.split === "string" && typeof example.provenance?.purpose === "string",
+      "Ejemplo incompleto al construir la secuencia narrativa.");
+    const workId = example.provenance.workId;
+    const priorSplit = workPartitions.get(workId);
+    const priorPurpose = workPurposes.get(workId);
+    invariant(priorSplit === undefined || priorSplit === example.provenance.split,
+      "Una obra no puede mezclar particiones durante la secuenciación: " + workId);
+    invariant(priorPurpose === undefined || priorPurpose === example.provenance.purpose,
+      "Una obra no puede mezclar finalidades durante la secuenciación: " + workId);
+    workPartitions.set(workId, example.provenance.split);
+    workPurposes.set(workId, example.provenance.purpose);
+    if (example.continuity === undefined) {
+      independent.push(Object.freeze({
+        continuityId: "independent:" + example.id, sequenceIndex: 0, text: example.text,
+        examples: Object.freeze([example])
+      }));
+      continue;
+    }
+    const continuity = example.continuity;
+    invariant(continuity.continuityId === workId && Number.isSafeInteger(continuity.sequenceIndex) &&
+      continuity.sequenceIndex >= 0 &&
+      (continuity.sequenceOffset === undefined ||
+        Number.isSafeInteger(continuity.sequenceOffset) && continuity.sequenceOffset >= 0) &&
+      (continuity.sequenceSpanId === undefined ||
+        typeof continuity.sequenceSpanId === "string" && continuity.sequenceSpanId.length > 0),
+      "Metadatos de continuidad inválidos al construir la secuencia narrativa.");
+    const chapterKey = continuity.continuityId + "\\u0000" + continuity.sequenceIndex;
+    let chapter = chapters.get(chapterKey);
+    if (!chapter) {
+      chapter = { continuityId: continuity.continuityId, sequenceIndex: continuity.sequenceIndex, spans: new Map() };
+      chapters.set(chapterKey, chapter);
+    }
+    const mode = continuity.sequenceOffset === undefined ? "implicit" : "explicit";
+    invariant(chapter.offsetMode === undefined || chapter.offsetMode === mode,
+      "Un capítulo no puede mezclar spans con y sin sequenceOffset.");
+    chapter.offsetMode = mode;
+    const spanKey = continuity.sequenceSpanId !== undefined ? "span:" + continuity.sequenceSpanId :
+      continuity.sequenceOffset !== undefined ? "offset:" + continuity.sequenceOffset : "text:" + example.text;
+    let span = chapter.spans.get(spanKey);
+    if (!span) {
+      span = {
+        continuityId: continuity.continuityId, sequenceIndex: continuity.sequenceIndex,
+        ...(continuity.sequenceOffset === undefined ? {} : { offset: continuity.sequenceOffset }),
+        ...(continuity.sequenceSpanId === undefined ? {} : { spanId: continuity.sequenceSpanId }),
+        text: example.text, order: insertionOrder++, examples: []
+      };
+      chapter.spans.set(spanKey, span);
+    } else {
+      invariant(span.text === example.text && span.offset === continuity.sequenceOffset,
+        "Una identidad de span no puede representar textos u offsets de origen distintos.");
+    }
+    span.examples.push(example);
+  }
+  const ordered: NarrativeNeuralOrderedSpan[] = [];
+  const orderedChapters = [...chapters.values()].sort((a, b) =>
+    a.continuityId < b.continuityId ? -1 : a.continuityId > b.continuityId ? 1 : a.sequenceIndex - b.sequenceIndex);
+  for (const chapter of orderedChapters) {
+    const spans = [...chapter.spans.values()];
+    if (chapter.offsetMode === "explicit") {
+      const seenOffsets = new Set<number>();
+      for (const span of spans) {
+        invariant(span.offset !== undefined && !seenOffsets.has(span.offset),
+          "Dos spans narrativos distintos no pueden compartir sequenceOffset.");
+        seenOffsets.add(span.offset);
+      }
+    }
+    spans.sort((a, b) => chapter.offsetMode === "explicit"
+      ? a.offset! - b.offset! : a.order - b.order);
+    for (const span of spans) {
+      span.examples.sort((a, b) => {
+        const ai = NARRATIVE_NEURAL_SEQUENCE_TASKS.indexOf(a.task);
+        const bi = NARRATIVE_NEURAL_SEQUENCE_TASKS.indexOf(b.task);
+        return ai - bi || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+      });
+      ordered.push(Object.freeze({
+        continuityId: span.continuityId, sequenceIndex: span.sequenceIndex,
+        ...(span.offset === undefined ? {} : { sequenceOffset: span.offset }),
+        ...(span.spanId === undefined ? {} : { sequenceSpanId: span.spanId }),
+        text: span.text, examples: Object.freeze([...span.examples])
+      }));
+    }
+  }
+  return Object.freeze([...ordered, ...independent]);
+}
+
 /** Counts supervised examples whose current source span has earlier narrative evidence. */
 export function countNarrativeContinuityExamplesWithPrior(examples: readonly NarrativeNeuralExample[]): number {
   const contexts = buildContinuityContexts(examples);

@@ -217,7 +217,7 @@ export async function loadData30OriginalDocuments({root=DEFAULT_PROJECT_ROOT,tar
 
 const ORIGINAL_SUPPLEMENT_SOURCES=[
  {datasetId:"AREA2-DATA95-ORIGINAL-MICROSTORY-SUPPLEMENT",path:"2/data/original-written-microstory-supplement-30/written-microstory-supplement-30-data95.jsonl",genres:["original-community-microstory-1","original-variant-community-microstory-1"],paragraphs:2,min:80},
- {datasetId:"AREA2-DATA105-ORIGINAL-ORAL-HISTORY-SUPPLEMENT-30-97",path:"2/data/original-written-oral-history-supplement-30/written-oral-history-supplement-data105.jsonl",genre:"original-oral-history-105",paragraphs:3,min:150}
+ {datasetId:"AREA2-DATA105-ORIGINAL-ORAL-HISTORY-SUPPLEMENT-30-97",path:"2/data/original-written-oral-history-supplement-30/written-oral-history-supplement-data105.jsonl",genres:["original-oral-history-105"],paragraphs:3,min:150}
 ];
 export async function loadData30OriginalSupplementTrainingDocuments({root=DEFAULT_PROJECT_ROOT,targetCatalog,baseDocuments}={}){
  const targets=targetCatalog??await loadArea2SourceCorpusTargetCatalog(),owned=baseDocuments??await loadData30OriginalDocuments({root,targetCatalog:targets});

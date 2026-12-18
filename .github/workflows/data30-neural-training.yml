@@ -50,13 +50,14 @@ jobs:
       DATA30_TRAINING_EPOCHS: "8"
       # Controlled alternate initialization/sampling seed; compare against run 115.
       DATA30_TRAINING_SEED: "20261218"
-      DATA30_MAX_TRAINING_SAMPLES: "8000"
-      DATA30_PER_DOCUMENT_LIMIT: "32"
-      DATA30_PER_LOCALE_SAMPLE_LIMIT: "64"
-      DATA30_PER_LANGUAGE_SAMPLE_LIMIT: "300"
-      DATA30_EMBEDDING_SIZE: "16"
-      DATA30_HIDDEN_SIZE: "32"
-      DATA30_CONTEXT_LENGTH: "8"
+      # Declare the trainer's effective floors explicitly (not lower values that Math.max would override).
+      DATA30_MAX_TRAINING_SAMPLES: "12000"
+      DATA30_PER_DOCUMENT_LIMIT: "48"
+      DATA30_PER_LOCALE_SAMPLE_LIMIT: "200"
+      DATA30_PER_LANGUAGE_SAMPLE_LIMIT: "512"
+      DATA30_EMBEDDING_SIZE: "32"
+      DATA30_HIDDEN_SIZE: "64"
+      DATA30_CONTEXT_LENGTH: "16"
       DATA30_INCLUDE_INDICCORP_V2: "true"
       DATA30_INCLUDE_TATOEBA_CC0: "false"
     steps:

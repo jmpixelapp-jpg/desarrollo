@@ -119,5 +119,6 @@ test("rechaza cadenas de transmisión malformadas",()=>{
  assert.throws(()=>run([sourceEvent,{...transfer,sourceChain:["marta","origen"]}]),/sourceId debe coincidir/u);
  assert.throws(()=>run([sourceEvent,{...transfer,sourceRelation:"contradicted",sourceChain:["luis","origen"]}]),/solo puede acompañar/u);
  assert.throws(()=>run([sourceEvent,{...transfer,sourceChain:["luis","luis"]}]),/ciclos ni fuentes duplicadas/u);
- assert.throws(()=>run([sourceEvent,{...transfer,sourceRelation:"transmitted"}]),/sourceChain|/u);
+ assert.throws(()=>run([sourceEvent,{...transfer,sourceChain:["luis"]}]),/entre 2 y 32/u);
+ assert.throws(()=>run([sourceEvent,{...transfer,sourceRelation:"invented"}]),/sourceRelation no admitida/u);
 });

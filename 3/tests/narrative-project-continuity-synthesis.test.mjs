@@ -303,7 +303,7 @@ test("integrates memory-to-event provenance and unresolved epistemic entries int
    temporalEdges:[],causalEdges:[]
   }],
   comparisons:[],unmatchedEntryIds:["missing-entry"],
-  counts:{events:1,knowledgeEntries:1,memoryEntries:1,matchedObservations:1,matchedMemoryObservations:1,
+  counts:{events:1,knowledgeEntries:2,memoryEntries:1,matchedObservations:1,matchedMemoryObservations:1,
    unmatchedEntries:1,trajectoryCheckpoints:0,eventComparisons:0,ambiguousObservations:1,ambiguousMemoryOrigins:1,
    unresolvedMemoryOrigins:0,memoryOriginsWithSourceEvent:1,memoryOriginsLinkedToNarrativeEvent:1,memoryOriginsWithoutNarrativeEvent:0}
  };

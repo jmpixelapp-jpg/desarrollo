@@ -226,7 +226,8 @@ export function summarizeNeuralSubwordEncodingCoverage(tokenizer, documents, sup
     byVariant: sorted(variants)
   };
 }
-function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLocaleLimit, perLanguageLimit, balanceSourceFamilies = false) {
+function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLocaleLimit, perLanguageLimit,
+  balanceSourceFamilies = false, perExternalLocaleLimit = perLocaleLimit) {
   const byLocale = new Map();
   for (const document of encoded) {
     if (!document.tokenIds.length) continue;
@@ -253,9 +254,15 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
   // Dividing by all 97 locale tags penalizes languages with fewer variants.
   const localeCountByLanguage = new Map();
   const sourceFamilyBucketCountByLanguage = new Map();
+  const licensedExternalLocaleCountByLanguage = new Map();
   for (const [locale, sources] of byLocale) {
     const language = locale.split("/", 1)[0];
     localeCountByLanguage.set(language, (localeCountByLanguage.get(language) ?? 0) + 1);
+    if (balanceSourceFamilies && [...sources.keys()].some(source =>
+      getNeuralCharacterSourceFamily(source) === "licensed-external")) {
+      licensedExternalLocaleCountByLanguage.set(language,
+        (licensedExternalLocaleCountByLanguage.get(language) ?? 0) + 1);
+    }
     // Source-family admission is required only when family balancing is
     // enabled. Ordinary source round-robin must remain usable for unclassified
     // fixtures and intake candidates without promoting them to a family.
@@ -269,9 +276,8 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
   const desiredLanguageQuota = Math.min(perLanguageLimit, globalLanguageBudget);
   const localeSampleQuotasByLanguage = Object.fromEntries([...localeCountByLanguage].sort((a, b) =>
     a[0].localeCompare(b[0])).map(([language, count]) => [
-      language, Math.min(perLocaleLimit, balanceSourceFamilies
-        ? desiredLanguageQuota
-        : Math.max(1, Math.ceil(desiredLanguageQuota / count)))
+      language, Math.min(balanceSourceFamilies ? Math.max(perLocaleLimit, perExternalLocaleLimit) : perLocaleLimit,
+        balanceSourceFamilies ? desiredLanguageQuota : Math.max(1, Math.ceil(desiredLanguageQuota / count)))
     ]));
 
   // Interleave sources within each exact locale. When enabled, balance
@@ -353,10 +359,12 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
         }
         for (const [family, samples] of familiesAtLocale) {
           if (!localeBucketsByFamily.has(family)) localeBucketsByFamily.set(family, new Map());
-          // Per-locale ceilings apply per source family in balanced mode;
-          // the base-language quota is still the hard total optimizer budget.
-          localeBucketsByFamily.get(family).set(locale, samples.slice(0,
-            localeSampleQuotasByLanguage[language]));
+          // Licensed external corpora have their own explicit locale ceiling.
+          // Project-original and unclassified sources retain the normal cap.
+          // The base-language quota remains the hard total optimizer budget.
+          const familyLocaleLimit = family === "licensed-external"
+            ? perExternalLocaleLimit : perLocaleLimit;
+          localeBucketsByFamily.get(family).set(locale, samples.slice(0, familyLocaleLimit));
         }
       }
       const familySamples = new Map();
@@ -446,10 +454,13 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
     localeCountByLanguage: Object.fromEntries([...localeCountByLanguage].sort((a,b)=>a[0].localeCompare(b[0]))),
     sourceFamilyBucketCountByLanguage: Object.fromEntries([...sourceFamilyBucketCountByLanguage]
       .sort((a,b)=>a[0].localeCompare(b[0]))),
+    licensedExternalLocaleCountByLanguage: Object.fromEntries([...licensedExternalLocaleCountByLanguage]
+      .sort((a,b)=>a[0].localeCompare(b[0]))),
     commonLanguageQuota,
     globalLanguageBudget,
     perLocaleSampleQuotasByLanguage: localeSampleQuotasByLanguage,
     configuredPerLocaleSampleLimit: perLocaleLimit,
+    configuredPerExternalLocaleSampleLimit: perExternalLocaleLimit,
     configuredPerLanguageLimit: perLanguageLimit,
     configuredPerDocumentLimit: perDocumentLimit,
     balanceSourceFamilies
@@ -635,6 +646,7 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
     maxSamples: options.maxSamples ?? 5000,
     perDocumentLimit: options.perDocumentLimit ?? 12,
     perLocaleSampleLimit: options.perLocaleSampleLimit ?? 64,
+    perExternalLocaleSampleLimit: options.perExternalLocaleSampleLimit ?? options.perLocaleSampleLimit ?? 64,
     perLanguageSampleLimit: options.perLanguageSampleLimit ?? options.maxSamples ?? 5000,
     seed: options.seed ?? 30121026,
     balanceSourceFamilies: options.balanceSourceFamilies === true,
@@ -647,11 +659,14 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
   assert(Number.isFinite(config.learningRate) && config.learningRate > 0 && config.learningRate <= 0.1, "learningRate inválido.");
   assert(Number.isSafeInteger(config.perLanguageSampleLimit) && config.perLanguageSampleLimit >= 1 &&
     config.perLanguageSampleLimit <= 100000, "perLanguageSampleLimit inválido.");
+  assert(Number.isSafeInteger(config.perExternalLocaleSampleLimit) &&
+    config.perExternalLocaleSampleLimit >= 1 && config.perExternalLocaleSampleLimit <= 1000,
+  "perExternalLocaleSampleLimit inválido.");
   const checkpointOptions = assertCheckpointOptions(options, "data30-neural-subword-language-model");
   const encodedDocuments = resolveEncodedDocuments(tokenizer, trainingDocuments, options.encodedDocuments);
   const sampleSelection = makeSamples(encodedDocuments, config.contextLength,
     config.perDocumentLimit, config.maxSamples, config.perLocaleSampleLimit, config.perLanguageSampleLimit,
-    config.balanceSourceFamilies);
+    config.balanceSourceFamilies, config.perExternalLocaleSampleLimit);
   const samples = sampleSelection.samples;
   assert(samples.length >= 100, "Muestras insuficientes para el modelo subléxico.");
   const trainingFingerprint = createSubwordTrainingFingerprint(
@@ -694,6 +709,8 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
       globalLanguageSampleBudget: sampleSelection.globalLanguageBudget,
       perLocaleSampleQuotasByLanguage: sampleSelection.perLocaleSampleQuotasByLanguage,
       configuredPerLocaleSampleLimit: sampleSelection.configuredPerLocaleSampleLimit,
+      configuredPerExternalLocaleSampleLimit: sampleSelection.configuredPerExternalLocaleSampleLimit,
+      licensedExternalLocaleCountByLanguage: sampleSelection.licensedExternalLocaleCountByLanguage,
       configuredPerLanguageSampleLimit: sampleSelection.configuredPerLanguageLimit,
       configuredPerDocumentSampleLimit: sampleSelection.configuredPerDocumentLimit,
       sourceFamilyBalancingEnabled: sampleSelection.balanceSourceFamilies,
@@ -1058,6 +1075,7 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
     learningRate: options.learningRate ?? 0.015, gradientClipNorm: options.gradientClipNorm ?? 1,
     maxSamples: options.maxSamples ?? 3000,
     perDocumentLimit: options.perDocumentLimit ?? 8, perLocaleSampleLimit: options.perLocaleSampleLimit ?? 40,
+    perExternalLocaleSampleLimit: options.perExternalLocaleSampleLimit ?? options.perLocaleSampleLimit ?? 40,
     perLanguageSampleLimit: options.perLanguageSampleLimit ?? options.maxSamples ?? 3000,
     seed: options.seed ?? 30121027,
     balanceSourceFamilies: options.balanceSourceFamilies === true,

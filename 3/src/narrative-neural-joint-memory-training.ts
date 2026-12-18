@@ -118,8 +118,8 @@ function queryScoreFeatures(scores:readonly number[],featureVersion:"max-second-
   return [best,second,best-second,mean,Math.sqrt(variance),Math.log1p(scores.length)];
 }
 function queryAnswerabilityProbability(head:NarrativeNeuralQueryAnswerabilityHead|undefined,scores:readonly number[]):number{
+  const features=queryScoreFeatures(scores,head?.featureVersion??"max-second-margin-mean-dispersion-count-v2");
   if(!head)return Math.max(...scores);
-  const features=queryScoreFeatures(scores,head.featureVersion);
   const logit=head.weights.reduce((sum,weight,index)=>
     sum+weight*(features[index]!-head.means[index]!)/head.scales[index]!,head.bias);
   return 1/(1+Math.exp(-Math.max(-40,Math.min(40,logit))));

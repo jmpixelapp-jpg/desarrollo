@@ -42,3 +42,29 @@ Un entrenamiento exitoso solo acredita que el código ejecutó los optimizadores
 La primera prueba del workflow independiente no llegó a ejecutar jobs. El job se integró en el workflow Área 2-3, que ya se ejecuta en este PR. El job integrado debe considerarse no probado hasta que una ejecución nueva termine y se inspeccionen su resumen, métricas y artefacto. Un fallo del entrenador no debe interpretarse como entrenamiento completado.
 
 En el HEAD previo a esta automatización, los pasos de typecheck/build de las áreas 2 y 3 pasaron, pero la suite de pruebas de Área 2 falló en varios contratos de memoria de personajes, candidatos de relaciones con polaridad y validación de evidencia narrativa. Esos fallos son independientes del nuevo workflow de entrenamiento y siguen requiriendo reparación y nueva CI.
+
+## Primera ejecución real — baseline 18452
+
+Run de GitHub Actions: `50343907492` (job `Train and evaluate DATA-30 neural baseline`). El entrenador terminó correctamente y se publicó el artefacto `data30-neural-run-18452`, sin textos del corpus.
+
+- Corpus propio: 1.940 documentos; 1.164 train, 194 validation y 582 test.
+- Consumo por optimizador: 2.224 muestras para MLP y 2.224 para Transformer.
+- Evaluación held-out del Transformer: 4.216 muestras, 30 idiomas y 97 variantes.
+- Transformer: perplexity 257,59; next-token accuracy 3,23%; bits/byte 5,666.
+- MLP: perplexity 251,78; next-token accuracy 12,31%; bits/byte 5,643.
+- Pérdida de entrenamiento descendente, pero métricas held-out todavía débiles.
+- Idiomas con mayor bits/byte en Transformer: chino, japonés, coreano, checo y polaco.
+- Estado: experimental; `productionEligible=false`. El smoke test de generación solo comprueba preservación del prefijo y que la rutina puede producir salida; no demuestra calidad lingüística ni comprensión narrativa.
+
+## Segunda tanda — ajuste experimental
+
+La primera ejecución reveló un cuello de botella de capacidad de muestreo y contexto: 2.224 muestras por modelo, contexto de 4 tokens, embedding 8 y capa oculta 16. Se eleva la configuración de la segunda tanda para probar más contexto, mayor capacidad y más muestras por variante:
+
+- 4 épocas.
+- Hasta 4.000 muestras, con 32 posiciones por documento, 64 por locale y 160 por idioma.
+- Embedding 16, capa oculta 32 y contexto de 8 tokens.
+- Se mantienen intactos los splits y el test held-out; el test nunca se usa para actualizar pesos.
+- Se publicará tokenizer junto con checkpoints, para que los pesos puedan reconstruirse y usarse con su vocabulario exacto.
+- El resumen de CI ahora informa MLP y Transformer por separado y lista los idiomas/variantes con peor bits/byte.
+
+La mejora solo se aceptará si la segunda tanda reduce bits/byte/perplexity o mejora precisión en test sin degradar de forma grave otros idiomas. Un aumento de capacidad o de pérdida de entrenamiento no es por sí mismo una mejora.

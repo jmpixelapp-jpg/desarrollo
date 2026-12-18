@@ -102,12 +102,24 @@ test("uses exact entity and pronoun anchors as traceable ranking hints without c
     end: chapterA.indexOf("bajo una piedra azul") + "bajo una piedra azul".length,
     excerpt: "bajo una piedra azul", source: "entity-mention", status: "supported"
   };
+  const anchorB = {
+    documentId: "chapter-b", revision: 2,
+    start: chapterB.indexOf("donde Mara la había ocultado"),
+    end: chapterB.indexOf("donde Mara la había ocultado") + "donde Mara la había ocultado".length,
+    excerpt: "donde Mara la había ocultado", source: "event-mention", status: "candidate"
+  };
   const plain = retrieveNarrativeEvidence(anchorRecord, "q-location", { topK: 5 });
-  const guided = retrieveNarrativeEvidence(anchorRecord, "q-location", { topK: 5, anchors: [anchor] });
+  const guided = retrieveNarrativeEvidence(anchorRecord, "q-location", { topK: 5, anchors: [anchor, anchorB] });
   const anchored = guided.candidates.find(candidate => candidate.documentId === "chapter-a" && candidate.matchedAnchors.length > 0);
+  const anchoredB = guided.candidates.find(candidate => candidate.documentId === "chapter-b" && candidate.matchedAnchors.length > 0);
   assert.ok(anchored);
+  assert.ok(anchoredB);
   assert.equal(anchored.matchedAnchors[0].source, "entity-mention");
   assert.equal(anchored.matchedAnchors[0].status, "supported");
+  assert.equal(anchoredB.matchedAnchors[0].source, "event-mention");
+  assert.equal(anchoredB.matchedAnchors[0].status, "candidate");
+  assert.ok(guided.candidates.filter(candidate => candidate.documentId === "chapter-a")
+    .every(candidate => candidate.matchedAnchors.every(item => item.excerpt !== anchorB.excerpt)));
   assert.ok(anchored.score >= (plain.candidates.find(candidate => candidate.documentId === "chapter-a" && candidate.text.includes("bajo una piedra azul"))?.score ?? 0));
   assert.throws(() => retrieveNarrativeEvidence(anchorRecord, "q-location", {
     anchors: [{ ...anchor, revision: 99 }]

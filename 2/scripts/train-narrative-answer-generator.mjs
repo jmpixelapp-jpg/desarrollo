@@ -70,10 +70,16 @@ function sampleWindows(codepoints, maximum) {
   if (codepoints.length <= maximum) {
     return [{ start: 0, values: codepoints }];
   }
-  const windowCount = Math.min(4, Math.max(1, Math.floor(maximum / 256)));
-  const windowLength = Math.max(1, Math.floor(maximum / windowCount));
+  // Use up to four windows even when each document receives a small share
+  // of the total context budget. The previous floor(maximum / 256) policy
+  // collapsed budgets of 256-511 codepoints into one central window, losing
+  // both the chapter opening and ending.
+  const windowCount = Math.min(4, maximum);
+  const baseLength = Math.floor(maximum / windowCount);
+  const remainder = maximum % windowCount;
   const windows = [];
   for (let index = 0; index < windowCount; index += 1) {
+    const windowLength = baseLength + (index < remainder ? 1 : 0);
     const start = windowCount === 1
       ? Math.floor((codepoints.length - windowLength) / 2)
       : Math.floor(index * (codepoints.length - windowLength) / (windowCount - 1));
@@ -83,6 +89,18 @@ function sampleWindows(codepoints, maximum) {
     });
   }
   return windows;
+}
+
+/** Returns deterministic, document-wide context windows for inspection and tests. */
+export function sampleNarrativeContextWindows(text, maximum) {
+  invariant(typeof text === "string", "el contexto debe ser texto.");
+  positiveInteger(maximum, "maximumCodepoints", 1, 200_000);
+  const codepoints = Array.from(text.normalize("NFKC").toLocaleLowerCase("und"));
+  return Object.freeze(sampleWindows(codepoints, maximum).map(window => Object.freeze({
+    startCodepoint: window.start,
+    endCodepoint: window.start + window.values.length,
+    text: window.values.join("")
+  })));
 }
 
 export function allocateNarrativeContextDocumentBudgets(segments, maximum) {

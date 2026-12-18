@@ -77,7 +77,8 @@ test("resolves a memory source-event reference to its exact event-chain node wit
  const origin={...entry("knowledge:origin","ana","d1",0,"ambiguous"),entryId:"knowledge:origin"};
  const recall={...entry("memory:recall","ana","d2",5),domain:"memory",itemId:"memory-1",eventKind:"recalled",sourceEventId:"origin",sourceEventResolution:"linked-ambiguous"};
  const e={...evolution,tracks:[
-  {...evolution.tracks[0],entries:[origin]},
+  evolution.tracks[0],
+  {trackId:"origin-track",continuityGroupId:"ana",domain:"knowledge",itemId:"secret",timelineId:"main",entries:[origin]},
   {trackId:"memory-track",continuityGroupId:"ana",domain:"memory",itemId:"memory-1",timelineId:"main",entries:[recall]}
  ]};
  const r=run(e,trajectories,chains);

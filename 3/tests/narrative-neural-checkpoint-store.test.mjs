@@ -212,6 +212,7 @@ test("does not delete valid backups outside the bounded retention scan", async t
 
 test("fails closed instead of treating an unsafe-only checkpoint directory as a fresh install", async t => {
   const { root, store } = await fixture(t);
+  await mkdir(store, { recursive: true, mode: 0o700 });
   await writeFile(join(store, "checkpoint-corrupt.enc"), "truncated", { mode: 0o600 });
   await assert.rejects(
     loadLatestPrivateNeuralCheckpoint(store, KEY, root),

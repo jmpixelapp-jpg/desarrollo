@@ -537,39 +537,75 @@ function forward(model, context) {
   }
   return { features, hidden, probabilities: softmax(logits) };
 }
-function trainStep(model, sample, learningRate) {
+function createMlpGradientBuffers(model) {
+  return {
+    outputWeights: new Float64Array(model.outputWeights.length),
+    outputBias: new Float64Array(model.outputBias.length),
+    inputWeights: new Float64Array(model.inputWeights.length),
+    inputBias: new Float64Array(model.inputBias.length),
+    embeddings: new Float64Array(model.embeddings.length),
+    hidden: new Float64Array(model.hiddenSize),
+    features: new Float64Array(model.contextLength * model.embeddingSize)
+  };
+}
+function trainStep(model, sample, learningRate, gradientClipNorm, gradients) {
   const { context, target } = sample;
   const pass = forward(model, context);
   const errors = pass.probabilities;
   const loss = -Math.log(Math.max(1e-12, errors[target]));
   errors[target] -= 1;
-  const hiddenGradient = new Float64Array(model.hiddenSize);
+  const { outputWeights, outputBias, inputWeights, inputBias, embeddings, hidden, features } = gradients;
+  outputWeights.fill(0);
+  outputBias.set(errors);
+  inputWeights.fill(0);
+  inputBias.fill(0);
+  embeddings.fill(0);
+  hidden.fill(0);
+  features.fill(0);
+
+  // Backpropagate against the same pre-update parameter snapshot. The former
+  // in-loop SGD update mixed old and new output weights while calculating the
+  // hidden gradient, and clipped each hidden unit independently rather than
+  // controlling the norm of the complete MLP update.
   for (let token = 0; token < model.vocabularySize; token += 1) {
     const gradient = errors[token];
     const offset = token * model.hiddenSize;
     for (let h = 0; h < model.hiddenSize; h += 1) {
-      hiddenGradient[h] += model.outputWeights[offset + h] * gradient;
-      model.outputWeights[offset + h] -= learningRate * gradient * pass.hidden[h];
+      hidden[h] += model.outputWeights[offset + h] * gradient;
+      outputWeights[offset + h] = gradient * pass.hidden[h];
     }
-    model.outputBias[token] -= learningRate * gradient;
   }
-  const featureGradient = new Float64Array(pass.features.length);
   for (let h = 0; h < model.hiddenSize; h += 1) {
-    const gradient = Math.max(-5, Math.min(5, hiddenGradient[h] * (1 - pass.hidden[h] ** 2)));
+    const gradient = hidden[h] * (1 - pass.hidden[h] ** 2);
+    inputBias[h] = gradient;
     const offset = h * pass.features.length;
     for (let j = 0; j < pass.features.length; j += 1) {
-      featureGradient[j] += model.inputWeights[offset + j] * gradient;
-      model.inputWeights[offset + j] -= learningRate * gradient * pass.features[j];
+      features[j] += model.inputWeights[offset + j] * gradient;
+      inputWeights[offset + j] = gradient * pass.features[j];
     }
-    model.inputBias[h] -= learningRate * gradient;
   }
   for (let p = 0; p < context.length; p += 1) {
-    const offset = context[p] * model.embeddingSize;
+    const tokenOffset = context[p] * model.embeddingSize;
     for (let d = 0; d < model.embeddingSize; d += 1) {
-      model.embeddings[offset + d] -= learningRate * featureGradient[p * model.embeddingSize + d];
+      embeddings[tokenOffset + d] += features[p * model.embeddingSize + d];
     }
   }
-  return loss;
+
+  const clipping = measureGlobalGradientClip(
+    [outputWeights, outputBias, inputWeights, inputBias, embeddings], gradientClipNorm
+  );
+  const scale = clipping.clipScale;
+  const apply = (parameters, values) => {
+    for (let i = 0; i < parameters.length; i += 1) {
+      parameters[i] -= learningRate * values[i] * scale;
+    }
+  };
+  apply(model.outputWeights, outputWeights);
+  apply(model.outputBias, outputBias);
+  apply(model.inputWeights, inputWeights);
+  apply(model.inputBias, inputBias);
+  apply(model.embeddings, embeddings);
+  return { loss, gradientNorm: clipping.gradientNorm, clipped: clipping.clipped };
 }
 function score(model, samples) {
   let loss = 0, effectiveSamples = 0, correctWeight = 0, unknownTargets = 0, targetUtf8Bytes = 0;
@@ -710,6 +746,7 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
     contextLength: options.contextLength ?? 4,
     epochs: options.epochs ?? 1,
     learningRate: options.learningRate ?? 0.025,
+    gradientClipNorm: options.gradientClipNorm ?? 5,
     maxSamples: options.maxSamples ?? 5000,
     perDocumentLimit: options.perDocumentLimit ?? 12,
     perLocaleSampleLimit: options.perLocaleSampleLimit ?? 64,
@@ -724,6 +761,8 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
   assert(Number.isSafeInteger(config.contextLength) && config.contextLength >= 2 && config.contextLength <= 64, "contextLength debe estar entre 2 y 64 tokens.");
   assert(Number.isSafeInteger(config.epochs) && config.epochs >= 1 && config.epochs <= 100, "epochs inválidos.");
   assert(Number.isFinite(config.learningRate) && config.learningRate > 0 && config.learningRate <= 0.1, "learningRate inválido.");
+  assert(Number.isFinite(config.gradientClipNorm) && config.gradientClipNorm > 0 &&
+    config.gradientClipNorm <= 100, "gradientClipNorm debe estar entre 0 y 100.");
   assert(Number.isSafeInteger(config.perLanguageSampleLimit) && config.perLanguageSampleLimit >= 1 &&
     config.perLanguageSampleLimit <= 100000, "perLanguageSampleLimit inválido.");
   assert(Number.isSafeInteger(config.perExternalLocaleSampleLimit) &&
@@ -782,7 +821,10 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
       configuredPerDocumentSampleLimit: sampleSelection.configuredPerDocumentLimit,
       sourceFamilyBalancingEnabled: sampleSelection.balanceSourceFamilies,
       epochs: config.epochs,
-      lossByEpoch: []
+      gradientClipNorm: config.gradientClipNorm,
+      lossByEpoch: [],
+      gradientNormByEpoch: [],
+      clippedStepsByEpoch: []
     }
   });
   let model = createInitialModel(), startEpoch = 0;
@@ -800,20 +842,36 @@ export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, op
         outputWeights: tokenizer.vocabulary.length * config.hiddenSize,
         outputBias: tokenizer.vocabulary.length
       }, "mlp"),
-      training: { ...saved.training, epochs: config.epochs, lossByEpoch: [...saved.training.lossByEpoch] }
+      training: {
+        ...saved.training, epochs: config.epochs,
+        lossByEpoch: [...saved.training.lossByEpoch],
+        gradientNormByEpoch: [...(saved.training.gradientNormByEpoch ?? [])],
+        clippedStepsByEpoch: [...(saved.training.clippedStepsByEpoch ?? [])]
+      }
     };
     random.setState(checkpointOptions.resumeCheckpoint.randomState);
     startEpoch = checkpointOptions.resumeCheckpoint.nextEpoch;
   }
+  const gradientBuffers = createMlpGradientBuffers(model);
   for (let epoch = startEpoch; epoch < config.epochs; epoch += 1) {
     const order = samples.map((_, index) => index);
     for (let i = order.length - 1; i > 0; i -= 1) {
       const j = Math.floor(random() * (i + 1));
       [order[i], order[j]] = [order[j], order[i]];
     }
-    let loss = 0;
-    for (const index of order) loss += trainStep(model, samples[index], config.learningRate);
+    let loss = 0, gradientNormSum = 0, maximumGradientNorm = 0, clippedSteps = 0;
+    for (const index of order) {
+      const step = trainStep(model, samples[index], config.learningRate, config.gradientClipNorm, gradientBuffers);
+      loss += step.loss;
+      gradientNormSum += step.gradientNorm;
+      maximumGradientNorm = Math.max(maximumGradientNorm, step.gradientNorm);
+      if (step.clipped) clippedSteps += 1;
+    }
     model.training.lossByEpoch.push(loss / samples.length);
+    model.training.gradientNormByEpoch.push({
+      mean: gradientNormSum / samples.length, maximum: maximumGradientNorm
+    });
+    model.training.clippedStepsByEpoch.push(clippedSteps);
     if (checkpointOptions.onEpochCheckpoint) {
       checkpointOptions.onEpochCheckpoint({
         schemaVersion: "data30-neural-subword-epoch-checkpoint/1.0.0",

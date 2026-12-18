@@ -1,7 +1,7 @@
 import { readFile, readdir, mkdir, writeFile, chmod } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS, NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/narrative-neural-sequence-engine.js";
+import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS, NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA, selectNarrativeNeuralSequenceEngineForDocument, countNarrativeContinuityExamplesWithPrior } from "../dist/narrative-neural-sequence-engine.js";
 import { scoreNarrativeNeuralCalibration, compareNarrativeNeuralCalibrationScores } from "../dist/narrative-neural-calibration-scoring.js";
 import { diagnoseNarrativeNeuralTask } from "../dist/narrative-neural-task-diagnostics.js";
 import { annotateArea2OriginalWriting, rebalanceArea2OriginalWritingSplits } from "../dist/narrative-neural-corpus-supervision.js";
@@ -132,17 +132,8 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
 const continuityTrainingExamples=trainingForModel.filter(example=>example.continuity).length;
 const continuityGroups=new Set(trainingForModel.filter(example=>example.continuity)
   .map(example=>example.continuity.continuityId)).size;
-const continuityExamplesWithPrior=trainingForModel.filter(example=>{
-  const current=example.continuity;
-  if(!current)return false;
-  return trainingForModel.some(other=>{
-    const prior=other.continuity;
-    if(!prior||prior.continuityId!==current.continuityId||other===example)return false;
-    return prior.sequenceIndex<current.sequenceIndex ||
-      (prior.sequenceIndex===current.sequenceIndex&&current.sequenceOffset!==undefined&&
-       prior.sequenceOffset!==undefined&&prior.sequenceOffset<current.sequenceOffset);
-  });
-}).length;
+// Share the BPTT reconstruction rules, including insertion-ordered stable span IDs.
+const continuityExamplesWithPrior=countNarrativeContinuityExamplesWithPrior(trainingForModel);
 const contextSamplingExperimentEligible=continuityExamplesWithPrior>0;
 // Hold the calibration-selected 0.65 rare-positive weighting fixed and isolate
 // prior-context sampling. Candidates share data, seed, architecture, epochs,

@@ -271,7 +271,8 @@ function summarizeOptimizerConsumption(model,expectedLanguages,expectedVariants)
   missingLanguages:language.missing,missingVariants:variant.missing,
   completeLanguageCoverage:language.missing.length===0,completeVariantCoverage:variant.missing.length===0,reconciled:true};
 }
-function summarizeMetric(m){const keys=["samples","crossEntropy","perplexity","nextTokenAccuracy","unknownTargets","targetUtf8Bytes","bitsPerByte"];
+function summarizeMetric(m){const keys=["samples","crossEntropy","perplexity","nextTokenAccuracy","unknownTargets","targetUtf8Bytes","bitsPerByte",
+  "samplingUnit","byteWindowCount","byteWindowPositionFingerprint"];
  return Object.fromEntries(keys.filter(k=>m[k]!==undefined).map(k=>[k,m[k]]));}
 export function summarizeData30TrainingBalance(training){
  const available=training.availableSamplesByLanguage??{};
@@ -360,7 +361,8 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
    perDocumentLimit,perLocaleSampleLimit,perExternalLocaleSampleLimit:externalPerLocaleSampleLimit,
    perLanguageSampleLimit,seed:30121502,
    balanceSourceFamilies:admittedExternalTraining.length>0,...(trainingOptions.transformer??{})},
-  evaluation:{maxSamples:6000,perDocumentLimit:8,perLocaleSampleLimit:64,perLanguageSampleLimit:300,...(trainingOptions.evaluation??{})}
+  evaluation:{maxSamples:6000,perDocumentLimit:8,perLocaleSampleLimit:64,perLanguageSampleLimit:300,
+   samplingUnit:"utf8-byte-window-v1",...(trainingOptions.evaluation??{})}
  };
  const tokenizer=trainMultilingualSubwordTokenizer(train,opts.tokenizer);
  invariant(tokenizer.training.observedLanguages.length===30&&tokenizer.training.observedVariants.length===97,"BPE tokenizer did not observe all 30/97 targets.");

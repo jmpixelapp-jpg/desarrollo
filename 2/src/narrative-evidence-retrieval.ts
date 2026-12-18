@@ -44,8 +44,11 @@ export interface NarrativeEvidenceRetrievalResult {
 }
 export interface NarrativeEvidenceRetrievalMetrics {
   readonly split: NarrativeSupervisionSplit;
+  /** Todas las preguntas del split seleccionado, incluidas las no respondibles sin evidencia. */
   readonly questionCount: number;
   readonly questionWithEvidenceCount: number;
+  readonly questionWithoutEvidenceCount: number;
+  readonly answerabilityCounts: Readonly<Record<"answerable" | "insufficient" | "contradictory", number>>;
   readonly evidenceCount: number;
   readonly recallAt1: number;
   readonly recallAt3: number;
@@ -221,6 +224,7 @@ export function retrieveNarrativeEvidence(
 interface QuestionScore {
   readonly language: string;
   readonly variant: string;
+  readonly task: NarrativeSupervisionQuestion["task"];
   readonly evidence: readonly NarrativeSupervisionEvidence[];
   readonly reciprocalRank: number;
   readonly recallAt: (k: number) => number;
@@ -246,12 +250,18 @@ export function evaluateNarrativeEvidenceRetrieval(
   if (!Number.isSafeInteger(topK) || topK < 5 || topK > 100) throw new RangeError("topK debe estar entre 5 y 100 para informar Recall@5.");
   const records = values.map(validateNarrativeSupervisionRecord).filter(record => record.split === split);
   const scores: QuestionScore[] = [];
+  const answerabilityCounts = { answerable: 0, insufficient: 0, contradictory: 0 };
+  let questionWithoutEvidenceCount = 0;
   const interpretationTotals = { explicit: 0, inferred: 0 };
   const interpretationHits = { explicit: 0, inferred: 0 };
   let evidenceCount = 0;
   for (const record of records) {
     for (const question of record.questions) {
-      if (question.evidence.length === 0) continue;
+      answerabilityCounts[question.answerability] += 1;
+      if (question.evidence.length === 0) {
+        questionWithoutEvidenceCount += 1;
+        continue;
+      }
       const result = retrieveNarrativeEvidence(record, question.id, { topK });
       const evidence = question.evidence;
       evidenceCount += evidence.length;
@@ -272,7 +282,7 @@ export function evaluateNarrativeEvidenceRetrieval(
         }
       }
       scores.push({
-        language: record.language, variant: record.variantTag, evidence,
+        language: record.language, variant: record.variantTag, task: question.task, evidence,
         reciprocalRank: firstRank ? 1 / firstRank : 0,
         recallAt: (k: number) => k === 1
           ? evidence.filter(item => result.candidates.slice(0, 1).some(candidate => overlaps(candidate, item))).length / evidence.length
@@ -284,15 +294,20 @@ export function evaluateNarrativeEvidenceRetrieval(
   }
   const byLanguage: Record<string, ReturnType<typeof summarize>> = Object.create(null);
   const byVariant: Record<string, ReturnType<typeof summarize>> = Object.create(null);
+  const byTask: Record<string, ReturnType<typeof summarize>> = Object.create(null);
   for (const language of new Set(scores.map(item => item.language))) byLanguage[language] = summarize(scores.filter(item => item.language === language));
   for (const variant of new Set(scores.map(item => item.variant))) byVariant[variant] = summarize(scores.filter(item => item.variant === variant));
-  const questionCount = scores.length;
+  for (const task of new Set(scores.map(item => item.task))) byTask[task] = summarize(scores.filter(item => item.task === task));
+  const questionWithEvidenceCount = scores.length;
+  const questionCount = records.reduce((sum, record) => sum + record.questions.length, 0);
   const recall = (k: number) => questionCount ? scores.reduce((sum, item) => sum + item.recallAt(k), 0) / questionCount : 0;
   return Object.freeze({
-    split, questionCount, questionWithEvidenceCount: questionCount, evidenceCount,
+    split, questionCount, questionWithEvidenceCount, questionWithoutEvidenceCount,
+    answerabilityCounts: Object.freeze({ ...answerabilityCounts }), evidenceCount,
     recallAt1: recall(1), recallAt3: recall(3), recallAt5: recall(5),
-    meanReciprocalRank: questionCount ? scores.reduce((sum, item) => sum + item.reciprocalRank, 0) / questionCount : 0,
-    byLanguage: Object.freeze(byLanguage), byVariant: Object.freeze(byVariant),
+    meanReciprocalRank: questionWithEvidenceCount
+      ? scores.reduce((sum, item) => sum + item.reciprocalRank, 0) / questionWithEvidenceCount : 0,
+    byLanguage: Object.freeze(byLanguage), byVariant: Object.freeze(byVariant), byTask: Object.freeze(byTask),
     byInterpretation: Object.freeze({
       explicit: Object.freeze({ evidenceCount: interpretationTotals.explicit,
         recallAt5: interpretationTotals.explicit ? interpretationHits.explicit / interpretationTotals.explicit : 0 }),

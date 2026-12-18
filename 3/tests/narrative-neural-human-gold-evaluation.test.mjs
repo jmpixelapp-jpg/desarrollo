@@ -105,7 +105,19 @@ test("rejects synthetic data, non-independent annotators, duplicate documents an
       ...base.example,
       provenance: { ...base.example.provenance, origin: "synthetic-test" }
     }
-  }]), /sintéticos/u);
+  }]), /material original del proyecto/u);
+  assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+    ...base, example: {
+      ...base.example,
+      provenance: { ...base.example.provenance, rightsVerified: false }
+    }
+  }]), /derechos verificados/u);
+  assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+    ...base, example: {
+      ...base.example,
+      provenance: { ...base.example.provenance, licenseId: "" }
+    }
+  }]), /derechos verificados/u);
   assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
     ...base, annotations: [
       base.annotations[0],

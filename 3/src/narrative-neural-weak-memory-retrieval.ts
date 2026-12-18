@@ -197,7 +197,7 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
               .map(candidate=>({item:candidate.item,workId:p.workId}))
           ];
         }else{
-          selected=prior.slice(0,MAX_FRAGMENTS_PER_QUERY).map(item=>({item,workId:p.workId}));
+          selected=scored.slice(0,MAX_FRAGMENTS_PER_QUERY).map(candidate=>({item:candidate.item,workId:p.workId}));
         }
       }
       const sequence=queryItem.example.continuity!.sequenceIndex;

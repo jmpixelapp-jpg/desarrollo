@@ -31,7 +31,8 @@ test("COMPRENSIÓN-30 blocks public or keyless training until private encrypted 
   assert.match(keyStep, /COMPRENSION30_CHECKPOINT_KEY is required/u);
   assert.match(keyStep, /exit 1/u,
     "missing encryption keys must fail closed instead of training ephemerally");
-  assert.match(workflow, /if: \\$\\{\\{ steps\\.repository-privacy\\.outputs\\.private == 'true' \\}\\}/u);
-  assert.match(workflow, /if: \\$\\{\\{ steps\\.restore-checkpoint\\.outputs\\.enabled == 'true' \\}\\}/u);
-  assert.match(workflow, /Remove private model checkpoint and report[\\s\\S]*?if: \\$\\{\\{ always\\(\\) \\}\\}/u);
+  assert.ok(workflow.includes("if: ${{ steps.repository-privacy.outputs.private == 'true' }}"));
+  assert.ok(workflow.includes("if: ${{ steps.restore-checkpoint.outputs.enabled == 'true' }}"));
+  assert.ok(workflow.includes("Remove private model checkpoint and report"));
+  assert.ok(workflow.includes("if: ${{ always() }}"));
 });

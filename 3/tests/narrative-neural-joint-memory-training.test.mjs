@@ -148,6 +148,15 @@ test("learns and persists a separate train-only query-level answerability head",
     retrieval:{epochs:2,learningRate:0.005,seed:301220,allowSyntheticTestData:true},
     encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,allowSyntheticTestData:true}
   });
+  assert.equal(result.report.candidateRankingNonRegression,
+    result.report.candidateCalibration.answerableTop1Accuracy>=result.report.baselineCalibration.answerableTop1Accuracy&&
+    result.report.candidateCalibration.meanReciprocalRank>=result.report.baselineCalibration.meanReciprocalRank,
+    "La protección de selección debe comparar top-1 y MRR sobre las mismas consultas de calibración.");
+  assert.equal(result.report.candidateBalancedAccuracyImprovement,
+    result.report.candidateCalibration.balancedAccuracy>=result.report.baselineCalibration.balancedAccuracy+0.005);
+  assert.equal(result.report.candidateAcceptedByCalibration,
+    result.report.selectionEligible&&result.report.candidateBalancedAccuracyImprovement&&result.report.candidateRankingNonRegression,
+    "El candidato solo puede sustituir al baseline si mejora abstención sin degradar el ranking de evidencia.");
   const artifact=result.retrieval.exportArtifact();
   assert.equal(artifact.queryAnswerability.featureVersion,"max-second-margin-mean-v1");
   assert.equal(artifact.queryAnswerability.training.examples,8);

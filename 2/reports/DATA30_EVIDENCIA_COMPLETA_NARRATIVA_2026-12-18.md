@@ -178,3 +178,11 @@ Recall positivo por tarea: character 7,35% (68 positivos); memory 0% (85); event
 En recuperación de memoria (789 consultas test), la comparación pareada baseline→actual mantiene balanced accuracy 48,40%→56,94% y recall de no-respuesta 47,87%→93,09%, pero recall de consultas respondibles cae 48,92%→20,80%; exactitud de consulta cae 45,12%→37,26% y MRR 94,93%→93,93%. La mejora de abstención no es una mejora global: debe recuperarse sensibilidad a consultas respondibles sin perder control de falsas respuestas.
 
 **Validez:** `evaluationStatus=development-diagnostic-not-final-independent-holdout`, `goldEvaluation=false`, `productionEligible=false`; la supervisión es débil, generada por reglas léxicas/estructurales versionadas. La cobertura 30/30 y 97/97 describe representación de los tags objetivo en el dataset, no paridad de calidad ni rendimiento por variante. No se consumió corpus externo. Runs #50280183362 y #50280617835 publicaron informes agregados; no se publicaron textos fuente ni checkpoints.
+
+
+
+## Huellas criptográficas de trazabilidad narrativa
+
+El verificador incorpora `answerSha256` (respuesta NFC), `excerptSha256` (segmento literal NFC) y `documentSha256` (documento completo NFC), calculados con SHA-256 sobre UTF-8. Se calculan los hashes documentales una vez por documento en cada llamada. Las regresiones verifican formato de digest, estabilidad para el mismo texto aunque cambie el campo de revisión y variación cuando cambia el contenido.
+
+Esto permite detectar cambios de snapshot sin copiar los textos al reporte de evidencia. No autentica procedencia ni autoría y no prueba implicación o corrección narrativa. La procedencia verificable sigue dependiendo de los metadatos y registros del corpus.

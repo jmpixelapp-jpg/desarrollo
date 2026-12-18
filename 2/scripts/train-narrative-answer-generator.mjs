@@ -981,16 +981,21 @@ function serializeModel(model) {
 }
 
 async function ensurePrivateDirectory(requested, projectRoot) {
+  const project = resolve(projectRoot);
   const target = resolve(requested);
+  const requestedRelative = relative(project, target);
+  invariant(!(requestedRelative === "" ||
+    (requestedRelative !== ".." && !requestedRelative.startsWith(".." + sep) && !isAbsolute(requestedRelative))),
+  "los pesos y reportes deben quedar fuera del repositorio.");
   await mkdir(target, { recursive: true, mode: 0o700 });
   await chmod(target, 0o700);
   const info = await lstat(target);
   invariant(!info.isSymbolicLink() && info.isDirectory(),
     "la salida debe ser un directorio privado real y no un enlace simbólico.");
   const actual = await realpath(target);
-  const rel = relative(resolve(projectRoot), actual);
+  const rel = relative(project, actual);
   invariant(!(rel === "" || (rel !== ".." && !rel.startsWith(".." + sep) && !isAbsolute(rel))),
-    "los pesos y reportes deben quedar fuera del repositorio.");
+    "la salida real resuelve dentro del repositorio.");
   if (process.platform !== "win32") {
     invariant(((await lstat(actual)).mode & 0o077) === 0,
       "el directorio de artefactos debe tener permisos privados.");
@@ -1054,7 +1059,7 @@ async function main() {
   const targetCatalog = await loadArea2SourceCorpusTargetCatalog();
   const outputDirectory = await ensurePrivateDirectory(
     args.output ?? process.env.DATA30_NARRATIVE_GENERATOR_DIR ?? DEFAULT_OUTPUT,
-    resolve(dirname(fileURLToPath(import.meta.url)), "..")
+    resolve(dirname(fileURLToPath(import.meta.url)), "../..")
   );
   const result = trainNarrativeAnswerGenerator(records, {
     expectedVariantTags: targetCatalog.targets.map(target => target.languageTag)

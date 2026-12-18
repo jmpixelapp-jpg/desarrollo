@@ -77,3 +77,6 @@ Se amplió `trainingBalance.coverage` para informar los 30 idiomas objetivo, los
 Se corrigió además una aserción obsoleta que todavía esperaba el identificador de la política anterior. La prueba de variantes usa ahora un catálogo esperado de cinco tags, cuatro presentes y uno ausente, y comprueba que el informe refleja 3/30 idiomas y 4/5 variantes (fixture sintético de software, no cobertura real del corpus).
 
 **Validación de este incremento:** pendiente de CI del commit más reciente. No se declara mejora de calidad narrativa ni cobertura real del modelo.
+
+
+La prueba de aislamiento añade `es-AR` únicamente al split `test`, manteniendo el catálogo esperado de seis tags. El reporte de `train` conserva cuatro tags observados y marca `es-AR` y `fr-FR` como faltantes (cero ejemplos), aunque `es-AR` exista en el conjunto retenido. Así se comprueba que la cobertura del entrenamiento no se infla con variantes vistas solo fuera de `train`.

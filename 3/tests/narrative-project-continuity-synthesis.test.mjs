@@ -71,3 +71,38 @@ test("rejects empty or repeated unlinked knowledge entry identifiers",()=>{
  assert.throws(()=>buildNarrativeProjectContinuitySynthesis({chronology,knowledgeChronology:{...knowledge,unlinkedEntryIds:["orphan","orphan"]},characterStateChronology:states,epistemicCoherence:epistemic}),/duplicada/u);
  assert.throws(()=>buildNarrativeProjectContinuitySynthesis({chronology,knowledgeChronology:{...knowledge,unlinkedEntryIds:[""]},characterStateChronology:states,epistemicCoherence:epistemic}),/ID no vacío/u);
 });
+
+
+test("integra dossiers de interpretación por acontecimiento y expone señales de revisión sin promoverlas a hechos",()=>{
+ const eventInterpretation={version:"0.1.0",projectId:"p",dossiers:[
+  {eventId:"e1",documentId:"d1",revision:1,evidence:{projectId:"p",documentId:"d1",revision:1,start:0,end:5,excerpt:"event"},
+   reviewSignals:["ambiguous-speaker-attribution","unresolved-retrospective-claim"]},
+  {eventId:"e2",documentId:"d2",revision:1,evidence:{projectId:"p",documentId:"d2",revision:1,start:0,end:5,excerpt:"event"},
+   reviewSignals:[]}
+ ],counts:{events:2,eventsRequiringReview:1},limitations:[]};
+ const r=buildNarrativeProjectContinuitySynthesis({
+  chronology:{...chronology,eventIndex:[...chronology.eventIndex,{eventId:"e2",documentId:"d2"}]},
+  knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,eventInterpretation
+ });
+ assert.equal(r.counts.eventInterpretationDossiers,2);
+ assert.equal(r.counts.eventsWithIntegratedInterpretation,2);
+ assert.equal(r.counts.eventInterpretationReviewSignals,2);
+ assert.equal(r.counts.eventsRequiringInterpretationReview,1);
+ assert.equal(r.eventInterpretation,eventInterpretation);
+ assert.ok(r.reviewQueue.some(x=>x.kind==="event-interpretation-review"&&
+  x.referenceIds.join(",")==="e1::ambiguous-speaker-attribution,e1::unresolved-retrospective-claim"));
+});
+
+test("rejects event interpretation dossiers with missing event or stale evidence revision",()=>{
+ const base={version:"0.1.0",projectId:"p",dossiers:[
+  {eventId:"e1",documentId:"d1",revision:1,evidence:{projectId:"p",documentId:"d1",revision:1,start:0,end:5,excerpt:"event"},reviewSignals:[]}
+ ],counts:{},limitations:[]};
+ assert.throws(()=>buildNarrativeProjectContinuitySynthesis({
+  chronology,knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,
+  eventInterpretation:{...base,dossiers:[{...base.dossiers[0],eventId:"missing"}]}
+ }),/evento\/documento ausente/u);
+ assert.throws(()=>buildNarrativeProjectContinuitySynthesis({
+  chronology,knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,
+  eventInterpretation:{...base,dossiers:[{...base.dossiers[0],evidence:{...base.dossiers[0].evidence,revision:2}}]}
+ }),/evidencia\/estado inválido/u);
+});

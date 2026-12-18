@@ -215,7 +215,8 @@ test("calibrates available sparse memory positives without consuming the five tr
   assert.equal(countMemory(training),5);
 });
 
-\ntest("reserves positive training evidence independently in each exact language-variant cell",()=>{
+
+test("reserves positive training evidence independently in each exact language-variant cell",()=>{
   const docs=[];
   for(let locale=0;locale<8;locale++){
     const language="lang"+locale;

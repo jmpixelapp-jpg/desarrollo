@@ -99,6 +99,8 @@ test("preserves source provenance at each epistemic comparison checkpoint",()=>{
  const checkpoint=result.findings[0].checkpoints[0];
  assert.equal(checkpoint.leftSourceId,"speaker:bea");
  assert.equal(checkpoint.leftSourceRelation,"transmitted");
+ assert.deepEqual(checkpoint.leftSourceChain,["speaker:bea","archive:one"]);
+ assert.equal(Object.isFrozen(checkpoint.leftSourceChain),true);
  assert.equal(checkpoint.rightSourceId,"archive:one");
  assert.equal(checkpoint.rightSourceRelation,"corroborated");
  assert.equal(checkpoint.sameAnnotationState,true);

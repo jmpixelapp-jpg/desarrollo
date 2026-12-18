@@ -4375,3 +4375,5 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Refuerzo de entrada: `validateAnchors` valida cada referencia de evento (IDs únicos, timeline, orden entero, tipo permitido y timestamp ISO 8601 con zona). Tests negativos añadidos para orden fraccionario y procedencia temporal inválida; pendientes de ejecución.
 
 - Ajuste de capacidad: el máximo de referencias de evento por ancla se alinea a 5.000, igual al límite de eventos de una proyección. La deduplicación de span mantiene todos los eventos sin duplicar el impulso de ranking.
+
+- Inmutabilidad de procedencia: al validar anclas, se clonan y congelan las referencias de evento y su array anidado; test comprueba que la salida no expone metadatos mutables del caller.

@@ -41,6 +41,27 @@ export function integrateNarrativeEventEpistemicBridge(input:{
  if(!evolution.projectId||evolution.projectId!==trajectories.projectId||evolution.projectId!==eventChains.projectId)throw new RangeError("Los informes deben pertenecer al mismo proyecto.");
  const nodes=new Map(eventChains.nodes.map(n=>[n.eventId,n]));if(nodes.size!==eventChains.nodes.length)throw new RangeError("eventId duplicado en cadenas de eventos.");
  const byEvidence=new Map<string,string>();for(const n of eventChains.nodes){const k=evidenceKey(n.evidence);if(byEvidence.has(k))throw new RangeError("Dos eventos comparten exactamente el mismo tramo de evidencia; enlace ambiguo.");byEvidence.set(k,n.eventId);}
+ const validateEdgeAdjacency=(kind:"temporal"|"causal",edges:readonly NarrativeEventChainEdge[])=>{
+  const expectedIncoming=new Map<string,string[]>(),expectedOutgoing=new Map<string,string[]>(),edgeIds=new Set<string>();
+  for(const node of nodes.values()){expectedIncoming.set(node.eventId,[]);expectedOutgoing.set(node.eventId,[]);}
+  for(const edge of edges){
+   if(typeof edge.edgeId!=="string"||!edge.edgeId.trim()||edgeIds.has(edge.edgeId))throw new RangeError("La cadena de eventos contiene edgeId "+kind+" ausente o duplicado.");
+   edgeIds.add(edge.edgeId);
+   const outgoing=expectedOutgoing.get(edge.fromEventId),incoming=expectedIncoming.get(edge.toEventId);
+   if(!outgoing||!incoming)throw new RangeError("Arista "+kind+" sin evento extremo.");
+   outgoing.push(edge.edgeId);incoming.push(edge.edgeId);
+  }
+  const verify=(actual:readonly string[],expected:readonly string[],label:string)=>{
+   if(!Array.isArray(actual)||actual.length!==expected.length||new Set(actual).size!==actual.length||
+      actual.some(id=>!expected.includes(id)))throw new RangeError("La adyacencia "+kind+" declarada en "+label+" no coincide con las aristas y sus extremos.");
+  };
+  for(const node of nodes.values()){
+   verify(kind==="temporal"?node.incomingTemporalEdgeIds:node.incomingCausalEdgeIds,expectedIncoming.get(node.eventId)!,node.eventId+" incoming");
+   verify(kind==="temporal"?node.outgoingTemporalEdgeIds:node.outgoingCausalEdgeIds,expectedOutgoing.get(node.eventId)!,node.eventId+" outgoing");
+  }
+ };
+ validateEdgeAdjacency("temporal",eventChains.temporalEdges);
+ validateEdgeAdjacency("causal",eventChains.causalEdges);
  const edgeIndex=new Map<string,{it:string[];ot:string[];ic:string[];oc:string[];temporal:EventKnowledgeEdgeTrace[];causal:EventKnowledgeEdgeTrace[]}>();
  for(const n of eventChains.nodes)edgeIndex.set(n.eventId,{it:[...n.incomingTemporalEdgeIds],ot:[...n.outgoingTemporalEdgeIds],ic:[...n.incomingCausalEdgeIds],oc:[...n.outgoingCausalEdgeIds],temporal:[],causal:[]});
  for(const edge of eventChains.temporalEdges){const from=edgeIndex.get(edge.fromEventId),to=edgeIndex.get(edge.toEventId);if(!from||!to)throw new RangeError("Arista temporal sin evento extremo.");from.temporal.push(Object.freeze({...edge,direction:"outgoing"}));to.temporal.push(Object.freeze({...edge,direction:"incoming"}));}

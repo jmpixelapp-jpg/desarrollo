@@ -6,14 +6,16 @@ La implementación está integrada en el workflow `comprension30-neural-training
 
 El modelo secuencial de ocho cabezas se guarda como un paquete cifrado con AES-256-GCM. El paquete incluye el artefacto de clasificación, los artefactos de memoria/recuperación disponibles y metadatos de versión, huella del modelo, configuración, procedencia del conjunto, commit y puntuación de calibración. El índice conserva hasta cinco versiones para permitir fallback cuando una versión nueva está dañada. Tras escribir atómicamente el índice actualizado, elimina archivos fuera de esas cinco versiones; si el índice previo está dañado, conserva los archivos existentes.
 
-La clave nunca se almacena en el repositorio ni en los artefactos. El repositorio es público: GitHub Actions publica únicamente el sobre cifrado, nunca los pesos en claro. El nombre, el hash, la huella y otros metadatos mínimos del sobre sí son visibles públicamente. Sin la clave de 256 bits, el contenido cifrado no se puede descifrar.
+La clave nunca se almacena en el repositorio ni en los artefactos. **El repositorio es público y, por tanto, el workflow bloquea la restauración, el entrenamiento y la publicación de checkpoints antes de tocar pesos.** No se considera suficiente cifrar un artefacto que cualquier lector del repositorio público pueda descargar: el cifrado protege la confidencialidad del contenido, pero no la privacidad de acceso al archivo ni sus metadatos. La publicación como artefacto de Actions solo se permite cuando la API confirma `private: true` para el repositorio.
 
 ## Activación
 
-1. Generar una clave aleatoria de 32 bytes, por ejemplo con `openssl rand -hex 32`.
-2. Guardarla en GitHub como secreto de repositorio `COMPRENSION30_CHECKPOINT_KEY`.
-3. No escribirla en archivos, commits, logs, variables públicas ni mensajes de CI.
-4. Ejecutar el workflow `comprension30-neural-training.yml`.
+1. Cambiar el repositorio a **Private** o configurar e implementar un backend de almacenamiento de objetos privado con credenciales de solo acceso necesarias.
+2. Confirmar que el artefacto cifrado no queda accesible públicamente; no basta con mantener la clave en GitHub Secrets.
+3. Generar una clave aleatoria de 32 bytes, por ejemplo con `openssl rand -hex 32`.
+4. Guardarla en GitHub como secreto de repositorio `COMPRENSION30_CHECKPOINT_KEY`.
+5. No escribirla en archivos, commits, logs, variables públicas ni mensajes de CI.
+6. Ejecutar el workflow `comprension30-neural-training.yml`.
 
 Sin ese secreto, el workflow ejecuta primero las comprobaciones de código y la suite completa, pero se detiene antes de restaurar checkpoints, actualizar pesos, calibrar, evaluar o publicar un nuevo informe. No debe afirmarse que hubo entrenamiento en esa ejecución.
 
@@ -32,7 +34,9 @@ La partición test no participa en la selección ni en la decisión de rollback.
 
 ## Límites actuales
 
-- Los artefactos de GitHub Actions tienen una retención máxima configurada de 90 días en este workflow; no constituyen almacenamiento permanente. Una ejecución posterior restaura la versión cifrada más reciente que siga disponible.
+- Los artefactos de GitHub Actions tienen una retención configurada de 90 días en este workflow; no constituyen almacenamiento permanente. Una ejecución posterior restaura la versión cifrada más reciente que siga disponible.
+- El guard de privacidad consulta la visibilidad real del repositorio en cada ejecución y falla de forma cerrada si `private` no es `true`. No se restauran ni publican checkpoints desde un repositorio público.
+- Para retención duradera más allá del límite de Actions debe implementarse un backend privado de objetos (por ejemplo, almacenamiento S3-compatible o Supabase Storage) con autenticación de servidor; esa integración no está configurada ni verificada todavía.
 - El runner de GitHub es efímero. La persistencia entre ejecuciones depende de que el secreto esté configurado y de que el artefacto cifrado no haya expirado.
 - La adaptación del recuperador de memoria se vuelve a entrenar desde el encoder de clasificación en cada ciclo; los artefactos de memoria sí se incluyen en el paquete cifrado, pero esta primera integración de warm-start continúa específicamente el modelo de clasificación de ocho cabezas.
 - Los pesos no son elegibles para producción por el hecho de persistir. La supervisión DATA-77 continúa siendo débil y la evaluación gold independiente sigue siendo falsa.
@@ -212,3 +216,8 @@ El indicador histórico `completeDocuments` tiene un alcance acotado: significa 
 El evaluador humano acepta ahora un tercer argumento opcional de manifiestos de documento. Cada manifiesto identifica idioma/variante, fuente, obra, release y texto fuente completo; declara spans ordenados, no solapados y contiguos desde el offset cero hasta el final exacto del texto, con las tareas requeridas por span. Cada registro gold asociado debe declarar `continuity.sequenceSpanId` y `continuity.sequenceOffset`, y su texto debe coincidir exactamente con el segmento fuente manifestado. Una tarea repetida para el mismo span se rechaza.
 
 La cobertura por span solo se considera satisfecha cuando todas las tareas requeridas tienen una anotación gold aceptada (consenso o adjudicación humana válida). `fullTextCoverageVerified` solo puede ser verdadero si hay manifiestos para todos los documentos evaluados, los manifiestos cubren el texto completo sin huecos y todos los spans satisfacen sus tareas requeridas. Sin manifiestos, el campo permanece falso y la evaluación anterior sigue siendo compatible. Esta verificación demuestra cobertura estructural del texto suministrado, no calidad semántica de las etiquetas ni competencia general del modelo.
+
+
+### Guard de privacidad de artefactos — ejecución #5427 (2026-12-18)
+
+Se añadió un paso obligatorio antes de restaurar checkpoints o iniciar entrenamiento. El workflow consulta `repos/$GITHUB_REPOSITORY` y exige `private: true`; si el repositorio es público, aborta antes de validar el secreto, descargar artefactos o actualizar pesos. La ejecución #5427 verificó que sintaxis y suite completa pasaron, y luego se detuvo exactamente en este guard porque `jmpixelapp-jpg/desarrollo` continúa siendo público. Este fallo es intencional y seguro: no hubo entrenamiento ni publicación de checkpoint. La suite de Área 3 también pasó en la revisión que incorpora el guard. La retención de Actions sigue siendo temporal; un backend privado duradero es trabajo pendiente.

@@ -34,7 +34,7 @@ export function buildNarrativeCrossDocumentCharacterEvolution(input:{
  if(!input) throw new TypeError("input es obligatorio.");
  const {work,continuity,eventState,documentOrders}=input;
  if(!work||!continuity||!eventState||work.version!=="0.1.0"||continuity.version!=="0.1.0"||!["0.1.0","0.2.0"].includes(eventState.version as string)||
-   work.projectId!==continuity.projectId||work.projectId!==eventState.projectId||!Array.isArray(documentOrders)||!Array.isArray(eventState.events))
+   work.projectId!==continuity.projectId||work.projectId!==eventState.projectId||!Array.isArray(work.documents)||!Array.isArray(work.characters)||!Array.isArray(continuity.groups)||!Array.isArray(documentOrders)||!Array.isArray(eventState.events))
    throw new TypeError("Se requieren informes compatibles del mismo proyecto y órdenes documentales explícitos.");
  const docs=new Map(work.documents.map(d=>[d.documentId,d]));
  if(docs.size!==work.documents.length) throw new RangeError("documentId duplicado en el contexto de obra.");
@@ -47,9 +47,11 @@ export function buildNarrativeCrossDocumentCharacterEvolution(input:{
  }
  if(order.size!==docs.size||new Set(order.values()).size!==order.size) throw new RangeError("Se requiere un orden editorial único para cada documento.");
  if(!Array.isArray(continuity.groups)||!Array.isArray(work.characters)) throw new TypeError("La continuidad y el contexto de personajes deben contener colecciones válidas.");
+ if(work.characters.some(character=>!character||typeof character.scopedCharacterId!=="string"||!character.scopedCharacterId.trim()||character.scopedCharacterId!==character.scopedCharacterId.trim()||!docs.has(character.documentId)||docs.get(character.documentId)!.revision!==character.revision))
+  throw new RangeError("El inventario de personajes contiene IDs inválidos o no coincide con las revisiones documentales.");
  const sourceCharacterIds=new Set(work.characters.map(character=>character.scopedCharacterId));
- if(sourceCharacterIds.size!==work.characters.length||work.characters.some(character=>!character||typeof character.scopedCharacterId!=="string"||!character.scopedCharacterId.trim()||character.scopedCharacterId!==character.scopedCharacterId.trim()||!docs.has(character.documentId)||docs.get(character.documentId)!.revision!==character.revision))
-  throw new RangeError("El inventario de personajes contiene IDs duplicados o no coincide con las revisiones documentales.");
+ if(sourceCharacterIds.size!==work.characters.length)throw new RangeError("El inventario de personajes contiene IDs duplicados.");
+ if(continuity.groups.some(group=>!group||typeof group.groupId!=="string"))throw new TypeError("El informe de continuidad contiene un grupo inválido.");
  const groups=new Map(continuity.groups.map(g=>[g.groupId,g]));
  if(groups.size!==continuity.groups.length) throw new RangeError("groupId duplicado.");
  const scopedToGroup=new Map<string,string>();

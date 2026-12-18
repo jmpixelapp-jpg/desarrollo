@@ -15,7 +15,7 @@ La clave nunca se almacena en el repositorio ni en los artefactos. El repositori
 3. No escribirla en archivos, commits, logs, variables públicas ni mensajes de CI.
 4. Ejecutar el workflow `comprension30-neural-training.yml`.
 
-Sin ese secreto, el workflow sigue ejecutando entrenamiento y evaluación, pero no restaura ni persiste pesos. El informe lo declara expresamente.
+Sin ese secreto, el workflow ejecuta primero las comprobaciones de código y la suite completa, pero se detiene antes de restaurar checkpoints, actualizar pesos, calibrar, evaluar o publicar un nuevo informe. No debe afirmarse que hubo entrenamiento en esa ejecución.
 
 ## Ciclo de cada ejecución
 
@@ -165,10 +165,18 @@ Se incorpora `orderNarrativeNeuralTrainingSpans` como una capa preparatoria veri
 Este planificador no ejecuta forward recurrente, no transporta estados ocultos, no calcula gradientes entre spans y no modifica pesos. Es infraestructura de ordenación y validación, no BPTT stateful. La siguiente etapa debe integrar este plan en un bucle de entrenamiento con ventanas de gradiente entre fragmentos, pesos fijos durante cada ventana y clipping global antes de actualizar; hasta que esa etapa y sus pruebas pasen, el informe de entrenamiento debe seguir declarando `zero-per-example-with-reconstructed-prefix`.
 
 
-### Ventanas de truncamiento para BPTT stateful — 2026-12-18
+### BPTT stateful ejecutado — 2026-12-18
 
-Se añade `buildNarrativeNeuralBpttWindows` sobre el planificador de spans. Agrupa una obra completa en ventanas consecutivas de tamaño máximo configurable, conserva el orden entre capítulos, y nunca mezcla obras. Cada ventana expone `startsSequence`, `endsSequence` e índice local; una implementación de entrenamiento podrá transportar el estado oculto entre ventanas y detener allí el gradiente.
+La ruta `NarrativeNeuralSequenceEngine.train(..., { statefulBpttWindowSpans: 4 })` ya consume las ventanas en un bucle neuronal real. Agrupa anotaciones multitarea del mismo span, conserva el orden fuente por obra y actualiza un único encoder compartido con las ocho cabezas. El estado oculto se transporta entre spans y ventanas de una misma obra; se reinicia al cambiar de obra. La retropropagación atraviesa los tokens y spans de cada ventana, y se detiene en sus fronteras.
 
-Para impedir que la memoria recurrente se construya sobre fragmentos ambiguos, este planificador exige `sequenceSpanId` o `sequenceOffset` verificable en cada span con continuidad. Los ejemplos sin continuidad quedan aislados individualmente. Se prueban el límite de tamaño, la continuidad entre ventanas, el reinicio entre obras y el rechazo de identidades ambiguas.
+Los gradientes de las ocho cabezas, encoder recurrente y embeddings léxicos se acumulan y promedian por anotaciones supervisadas de la ventana, se someten a clipping L2 global y producen una actualización SGD por ventana. Tras el entrenamiento, el motor reconstruye estados con los pesos finales para mantener coherencia entre evaluación y streaming. Los tests de secuencia verifican actualización influida por spans previos, determinismo, round-trip del artefacto, orden streaming de calibration/test y rechazo de secuencias sin offsets verificables.
 
-**Límite funcional:** estas ventanas son todavía un plan de ejecución, no un bucle neuronal. No realizan forward recurrente, no transportan el estado oculto ni acumulan/propagan gradientes entre fragmentos. El entrenamiento actual mantiene la política `zero-per-example-with-reconstructed-prefix` hasta que la integración BPTT completa pase pruebas numéricas de gradiente y equivalencia de inferencia.
+El workflow DATA-77 configura `statefulBpttWindowSpans: 4` en ambos candidatos. Esta implementación es entrenamiento TBPTT stateful real sobre secuencias de párrafos/turnos dentro de cada documento original; no implica memoria ilimitada ni continuidad entre documentos distintos. En cada frontera de ventana, el estado transportado se calculó antes de la actualización de pesos de esa ventana y se usa como estado detenido en la siguiente; no se retropropaga ni recalcula retrospectivamente a través de la frontera.
+
+### Identidad criptográfica del modelo y procedencia — 2026-12-18
+
+Cada checkpoint nuevo registra una huella SHA-256 canónica del artefacto neuronal completo (`metadata.modelSha256`) además de la huella SHA-256 del conjunto exacto de entrenamiento, que conserva el orden de los ejemplos (`dataProvenance.trainingFingerprint`). Al restaurar, se recalculan ambas huellas y se rechaza el checkpoint si los pesos, los ejemplos, las obras, las variantes, el dataset o el release no coinciden. El hash corto histórico usado como identidad runtime no sustituye estas huellas criptográficas.
+
+### Estado operacional verificado — 2026-12-18
+
+La ejecución #5402 aprobó sintaxis y 3.130 pruebas, pero falló deliberadamente al validar el secreto ausente `COMPRENSION30_CHECKPOINT_KEY`. Por tanto, no restauró checkpoint, no ejecutó entrenamiento, no calibró ni evaluó y no publicó pesos. La ejecución #5403 vuelve a validar los cambios de huella; su resultado debe leerse desde GitHub Actions antes de declarar la suite aprobada. No hay checkpoint DATA-77 persistido confirmado en este estado.

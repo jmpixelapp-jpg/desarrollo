@@ -2,6 +2,7 @@ import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:
 import { chmod, lstat, readFile, readdir, rename, realpath, unlink, writeFile } from "node:fs/promises";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import { preparePrivateNarrativeArtifactDirectory } from "./narrative-neural-private-storage.mjs";
+import { fingerprintNarrativeNeuralModelArtifact } from "./narrative-neural-checkpoint-compatibility.mjs";
 
 const ENVELOPE_FORMAT = "comprension30-encrypted-neural-checkpoint";
 const BUNDLE_SCHEMA = "1.0.0";
@@ -95,6 +96,9 @@ function validateBundle(bundle) {
     throw new TypeError("El paquete de checkpoint COMPRENSIÓN-30 tiene un esquema o modelo incompatible.");
   }
   validateSequenceArtifact(bundle.model, "El modelo principal");
+  if (bundle.metadata.modelSha256 !== fingerprintNarrativeNeuralModelArtifact(bundle.model)) {
+    throw new TypeError("La huella SHA-256 del modelo no coincide con los pesos del checkpoint.");
+  }
   if (bundle.memoryEncoder !== null && bundle.memoryEncoder !== undefined) {
     validateSequenceArtifact(bundle.memoryEncoder, "El encoder de memoria");
   }

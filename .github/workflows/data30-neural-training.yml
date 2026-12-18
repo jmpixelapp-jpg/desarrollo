@@ -48,14 +48,14 @@ jobs:
     timeout-minutes: 60
     env:
       DATA30_TRAINING_EPOCHS: "8"
-      DATA30_MAX_TRAINING_SAMPLES: "6000"
+      DATA30_MAX_TRAINING_SAMPLES: "8000"
       DATA30_PER_DOCUMENT_LIMIT: "32"
       DATA30_PER_LOCALE_SAMPLE_LIMIT: "64"
-      DATA30_PER_LANGUAGE_SAMPLE_LIMIT: "240"
+      DATA30_PER_LANGUAGE_SAMPLE_LIMIT: "300"
       DATA30_EMBEDDING_SIZE: "16"
       DATA30_HIDDEN_SIZE: "32"
       DATA30_CONTEXT_LENGTH: "8"
-      DATA30_INCLUDE_INDICCORP_V2: "false"
+      DATA30_INCLUDE_INDICCORP_V2: "true"
       DATA30_INCLUDE_TATOEBA_CC0: "false"
     steps:
       - name: Checkout
@@ -100,14 +100,18 @@ jobs:
               bitsPerByte: model.test.bitsPerByte
             }
           });
-          const worstLanguages = Object.entries(report.models.subwordTransformer.testByLanguage)
-            .map(([language, metric]) => ({ language, bitsPerByte: metric.bitsPerByte,
-              perplexity: metric.perplexity, nextTokenAccuracy: metric.nextTokenAccuracy }))
-            .sort((a, b) => b.bitsPerByte - a.bitsPerByte).slice(0, 8);
-          const worstVariants = Object.entries(report.models.subwordTransformer.testByVariant)
-            .map(([variant, metric]) => ({ variant, bitsPerByte: metric.bitsPerByte,
-              perplexity: metric.perplexity, nextTokenAccuracy: metric.nextTokenAccuracy }))
-            .sort((a, b) => b.bitsPerByte - a.bitsPerByte).slice(0, 8);
+          const worstLanguages = Object.fromEntries(["subwordMlp", "subwordTransformer"].map(name => [
+            name, Object.entries(report.models[name].testByLanguage)
+              .map(([language, metric]) => ({ language, bitsPerByte: metric.bitsPerByte,
+                perplexity: metric.perplexity, nextTokenAccuracy: metric.nextTokenAccuracy }))
+              .sort((a, b) => b.bitsPerByte - a.bitsPerByte).slice(0, 8)
+          ]));
+          const worstVariants = Object.fromEntries(["subwordMlp", "subwordTransformer"].map(name => [
+            name, Object.entries(report.models[name].testByVariant)
+              .map(([variant, metric]) => ({ variant, bitsPerByte: metric.bitsPerByte,
+                perplexity: metric.perplexity, nextTokenAccuracy: metric.nextTokenAccuracy }))
+              .sort((a, b) => b.bitsPerByte - a.bitsPerByte).slice(0, 8)
+          ]));
           const summary = {
             status: report.status,
             sourceDocuments: report.sourceData.documentCount,
@@ -129,10 +133,18 @@ jobs:
               mlp: modelSummary(report.models.subwordMlp),
               transformer: modelSummary(report.models.subwordTransformer)
             },
-            transformerWorstLanguages: worstLanguages,
-            transformerWorstVariants: worstVariants,
-            evaluatedLanguages: Object.keys(report.models.subwordTransformer.testByLanguage).length,
-            evaluatedVariants: Object.keys(report.models.subwordTransformer.testByVariant).length,
+            worstLanguagesByModel: worstLanguages,
+            worstVariantsByModel: worstVariants,
+            evaluatedLanguages: {
+              mlp: Object.keys(report.models.subwordMlp.testByLanguage).length,
+              transformer: Object.keys(report.models.subwordTransformer.testByLanguage).length
+            },
+            evaluatedVariants: {
+              mlp: Object.keys(report.models.subwordMlp.testByVariant).length,
+              transformer: Object.keys(report.models.subwordTransformer.testByVariant).length
+            },
+            externalSourcesUsed: report.trainingPolicy.externalSourcesUsed,
+            externalTrainingDocumentsByLanguage: report.trainingPolicy.externalTrainingDocumentsByLanguage,
             generationSmokeLanguages: report.generationSmoke.outputCount,
             externalTrainingDocuments: report.trainingPolicy.externalTrainingDocuments,
             productionEligible: report.trainingPolicy.productionEligible
@@ -140,7 +152,8 @@ jobs:
           appendFileSync(process.env.GITHUB_STEP_SUMMARY, "# DATA-30 training result\n\n" + JSON.stringify(summary, null, 2) + "\n");
           console.log(JSON.stringify(summary, null, 2));
           if (summary.targetCoverage.baseLanguages !== 30 || summary.targetCoverage.exactVariants !== 97 ||
-              summary.evaluatedLanguages !== 30 || summary.evaluatedVariants !== 97 ||
+              summary.evaluatedLanguages.mlp !== 30 || summary.evaluatedLanguages.transformer !== 30 ||
+              summary.evaluatedVariants.mlp !== 97 || summary.evaluatedVariants.transformer !== 97 ||
               summary.generationSmokeLanguages !== 30) {
             throw new Error("The completed run does not cover all required DATA-30 targets.");
           }

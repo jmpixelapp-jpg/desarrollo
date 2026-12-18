@@ -47,7 +47,10 @@ export function buildNarrativeCrossDocumentCharacterEvolution(input:{
  }
  if(order.size!==docs.size||new Set(order.values()).size!==order.size) throw new RangeError("Se requiere un orden editorial único para cada documento.");
  if(!Array.isArray(continuity.groups)||!Array.isArray(work.characters)) throw new TypeError("La continuidad y el contexto de personajes deben contener colecciones válidas.");
- if(work.characters.some(character=>!character||typeof character.scopedCharacterId!=="string"||!character.scopedCharacterId.trim()||character.scopedCharacterId!==character.scopedCharacterId.trim()||!docs.has(character.documentId)||docs.get(character.documentId)!.revision!==character.revision))
+ if(work.characters.some(character=>!character||typeof character.scopedCharacterId!=="string"||!character.scopedCharacterId.trim()||character.scopedCharacterId!==character.scopedCharacterId.trim()||
+   typeof character.sourceCharacterId!=="string"||!character.sourceCharacterId.trim()||character.sourceCharacterId!==character.sourceCharacterId.trim()||
+   !docs.has(character.documentId)||docs.get(character.documentId)!.revision!==character.revision||
+   character.scopedCharacterId!==character.documentId+"@"+character.revision+"::"+character.sourceCharacterId))
   throw new RangeError("El inventario de personajes contiene IDs inválidos o no coincide con las revisiones documentales.");
  const sourceCharacterIds=new Set(work.characters.map(character=>character.scopedCharacterId));
  if(sourceCharacterIds.size!==work.characters.length)throw new RangeError("El inventario de personajes contiene IDs duplicados.");
@@ -76,7 +79,8 @@ export function buildNarrativeCrossDocumentCharacterEvolution(input:{
  const byGroup=new Map<string,Map<string,CrossDocumentCharacterFacet[]>>();
  const seenEvents=new Set<string>(); let unmatchedFacets=0;
  for(const event of eventState.events){
-  if(!event||!event.eventId||seenEvents.has(event.eventId)) throw new RangeError("eventId inválido o duplicado.");
+  if(!event||typeof event.eventId!=="string"||!event.eventId.trim()||event.eventId!==event.eventId.trim()||event.eventId.length>256||seenEvents.has(event.eventId)||
+    !Array.isArray(event.facets)||!event.evidence) throw new RangeError("eventId, evidencia o colección de facetas inválidos o duplicados.");
   seenEvents.add(event.eventId);
   const doc=docs.get(event.evidence.documentId);
   if(!doc||doc.revision!==event.evidence.revision||event.evidence.projectId!==work.projectId||
@@ -84,7 +88,11 @@ export function buildNarrativeCrossDocumentCharacterEvolution(input:{
     event.evidence.end<=event.evidence.start||event.evidence.excerpt.length!==event.evidence.end-event.evidence.start)
    throw new RangeError("La evidencia del evento no coincide con el inventario documental.");
   for(const facet of event.facets){
-   if(!facet||!Array.isArray(facet.characterIds)||!Array.isArray(facet.itemIds)||!facet.evidence||
+   if(!facet||!["goal-decision-signal","action-review","character-impact","knowledge-observation"].includes(facet.kind)||
+    !["supported","ambiguous","review-required"].includes(facet.status)||typeof facet.classification!=="string"||!facet.classification.trim()||
+    !Array.isArray(facet.characterIds)||facet.characterIds.some((id:string)=>typeof id!=="string"||!id.trim()||id!==id.trim())||new Set(facet.characterIds).size!==facet.characterIds.length||
+    !Array.isArray(facet.itemIds)||facet.itemIds.length===0||facet.itemIds.some((id:string)=>typeof id!=="string"||!id.trim()||id!==id.trim())||new Set(facet.itemIds).size!==facet.itemIds.length||
+    (facet.timelineId!==undefined&&(typeof facet.timelineId!=="string"||!facet.timelineId.trim()||facet.timelineId!==facet.timelineId.trim()))||!facet.evidence||
     facet.evidence.projectId!==work.projectId||facet.evidence.documentId!==event.evidence.documentId||
     facet.evidence.revision!==event.evidence.revision||!Number.isSafeInteger(facet.evidence.start)||
     !Number.isSafeInteger(facet.evidence.end)||facet.evidence.start<0||facet.evidence.end<=facet.evidence.start||

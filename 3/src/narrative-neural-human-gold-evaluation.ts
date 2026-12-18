@@ -170,8 +170,10 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
       record.example.provenance?.split === "test" &&
       record.example.provenance.purpose === "evaluation",
       "Cada registro gold debe ser una obra de test/evaluation.");
-    invariant(record.example.provenance.origin !== "synthetic-test",
-      "Los datos sintéticos no pueden formar parte del gold humano.");
+    invariant(record.example.provenance.origin === "project-original" &&
+      record.example.provenance.rightsVerified === true &&
+      canonical(record.example.provenance.licenseId),
+      "El gold humano requiere material original del proyecto con derechos verificados y licencia identificada.");
     const provenance = record.example.provenance;
     invariant(canonical(record.example.language) && canonical(record.example.variant) &&
       canonical(provenance.sourceId) && canonical(provenance.workId) &&

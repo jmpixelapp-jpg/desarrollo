@@ -320,8 +320,8 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   // compare it against the baseline on the exact same held-out fingerprint.
   const candidate=await runData30NeuralTraining({root:ROOT,documents,targetCatalog:targets,outputDirectory:candidateOutput,
    trainingOptions:{
-    mlp:{epochs:4,maxSamples:4800,perDocumentLimit:32,perLocaleSampleLimit:64,perLanguageSampleLimit:240},
-    transformer:{epochs:4,maxSamples:4800,perDocumentLimit:32,perLocaleSampleLimit:64,perLanguageSampleLimit:240}
+    mlp:{epochs:4,maxSamples:4800,perDocumentLimit:32,perLocaleSampleLimit:64,perLanguageSampleLimit:240,contextLength:4},
+    transformer:{epochs:4,maxSamples:4800,perDocumentLimit:32,perLocaleSampleLimit:64,perLanguageSampleLimit:240,contextLength:4}
    }});
   const paired=compareData30NeuralRuns(r,candidate.report);
   assert.equal(paired.sameHeldOutDocuments,true);

@@ -10,6 +10,7 @@ export interface EpistemicTrajectoryCheckpoint {
  readonly leftEpistemicKind:string;readonly rightEpistemicKind:string;
  readonly leftSourceStatus:"supported"|"ambiguous";readonly rightSourceStatus:"supported"|"ambiguous";
  readonly leftSourceId?:string;readonly rightSourceId?:string;
+ readonly leftSourceChain?:readonly string[];readonly rightSourceChain?:readonly string[];
  readonly leftSourceRelation?:"transmitted"|"corroborated"|"contradicted"|"unknown";readonly rightSourceRelation?:"transmitted"|"corroborated"|"contradicted"|"unknown";
  readonly leftEvidence:TextEvidence;readonly rightEvidence:TextEvidence;
  readonly comparable:boolean;readonly sameAnnotationState:boolean;
@@ -115,6 +116,7 @@ export function auditNarrativeEpistemicTrajectories(input:{
      rightEpistemicKind:previousRight.epistemicOrOriginKind,leftSourceStatus:previousLeft.sourceStatus,rightSourceStatus:previousRight.sourceStatus,
      leftEvidence:Object.freeze({...previousLeft.evidence}),rightEvidence:Object.freeze({...previousRight.evidence}),
      ...(previousLeft.sourceId!==undefined?{leftSourceId:previousLeft.sourceId}:{}),...(previousRight.sourceId!==undefined?{rightSourceId:previousRight.sourceId}:{}),
+      ...(previousLeft.sourceChain!==undefined?{leftSourceChain:Object.freeze([...previousLeft.sourceChain])}:{}),...(previousRight.sourceChain!==undefined?{rightSourceChain:Object.freeze([...previousRight.sourceChain])}:{}),
      ...(previousLeft.sourceRelation!==undefined?{leftSourceRelation:previousLeft.sourceRelation}:{}),...(previousRight.sourceRelation!==undefined?{rightSourceRelation:previousRight.sourceRelation}:{}),
      comparable,sameAnnotationState:sameState(previousLeft,previousRight)}));
    }

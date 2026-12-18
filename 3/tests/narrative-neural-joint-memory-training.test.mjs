@@ -617,3 +617,22 @@ test("validates v2 query-answerability dimensions without breaking v1 artifacts"
   assert.equal(legacyLoaded.exportArtifact().queryAnswerability.weights.length,4);
   assert.ok(legacyLoaded.scoreQuery([0.8,0.4,0.2])>=0&&legacyLoaded.scoreQuery([0.8,0.4,0.2])<=1);
 });
+
+test("class-balances query abstention using training labels only",()=>{
+  const records=[
+    ...Array.from({length:2},(_,index)=>record(index,"train")),
+    ...Array.from({length:6},(_,index)=>unanswerableRecord(index+20,"train")),
+    record(40,"calibration"),unanswerableRecord(41,"calibration"),
+    ...Array.from({length:6},(_,index)=>record(index+50,"test")),
+    unanswerableRecord(60,"test")
+  ];
+  const result=trainNarrativeNeuralJointMemory(baseEncoder(),records,{
+    retrieval:{epochs:2,learningRate:0.005,seed:301221,allowSyntheticTestData:true},
+    encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,allowSyntheticTestData:true}
+  });
+  const head=result.retrieval.exportArtifact().queryAnswerability;
+  assert.equal(head.training.examples,8);
+  assert.equal(head.training.positiveClassWeight,2);
+  assert.ok(Math.abs(head.training.negativeClassWeight-(2/3))<1e-12);
+  assert.equal(head.training.supervision,"train-only");
+});

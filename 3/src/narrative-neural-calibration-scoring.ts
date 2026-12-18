@@ -105,6 +105,69 @@ export function scoreNarrativeNeuralCalibration(
   });
 }
 
+
+export interface NarrativeNeuralCalibrationGate {
+  readonly accepted: boolean;
+  readonly tolerance: number;
+  readonly regressions: readonly Readonly<{
+    metric: string;
+    baseline: number;
+    candidate: number;
+  }>[];
+}
+
+/**
+ * Reject a shared-encoder adaptation when calibration shows a material
+ * regression in any of the eight narrative heads. The comparison is
+ * calibration-only; test metrics are deliberately not accepted by this API.
+ */
+export function assessNarrativeNeuralCalibrationNonRegression(
+  baseline: NarrativeNeuralCalibrationScore,
+  candidate: NarrativeNeuralCalibrationScore,
+  tolerance = 0.01
+): NarrativeNeuralCalibrationGate {
+  if (!baseline || !candidate || !Number.isFinite(tolerance) || tolerance < 0 || tolerance > 0.1) {
+    throw new TypeError("Configuración de puerta de no-regresión narrativa inválida.");
+  }
+  const regressions: Array<{metric: string; baseline: number; candidate: number}> = [];
+  const aggregateMetrics = [
+    "macroTaskPositiveF2",
+    "macroTaskPositiveRecall",
+    "macroTaskBalancedAccuracy",
+    "macroTaskBalancedF1",
+    "macroTaskF1",
+    "macroTaskAccuracy",
+    "microAccuracy"
+  ] as const;
+  for (const metric of aggregateMetrics) {
+    const before = baseline[metric], after = candidate[metric];
+    if (!Number.isFinite(before) || !Number.isFinite(after) || before < 0 || before > 1 || after < 0 || after > 1) {
+      throw new TypeError("Puntuación de calibración inválida para " + metric + ".");
+    }
+    if (after + tolerance < before) regressions.push(Object.freeze({metric, baseline: before, candidate: after}));
+  }
+  for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
+    for (const [metric, beforeMap, afterMap] of [
+      ["positiveRecall", baseline.taskPositiveRecall, candidate.taskPositiveRecall],
+      ["balancedAccuracy", baseline.taskBalancedAccuracy, candidate.taskBalancedAccuracy],
+      ["macroF1", baseline.taskMacroF1, candidate.taskMacroF1]
+    ] as const) {
+      const before = beforeMap[task], after = afterMap[task];
+      if (!Number.isFinite(before) || !Number.isFinite(after) || before < 0 || before > 1 || after < 0 || after > 1) {
+        throw new TypeError("Puntuación de calibración inválida para " + task + "/" + metric + ".");
+      }
+      if (after + tolerance < before) {
+        regressions.push(Object.freeze({metric: task + "/" + metric, baseline: before, candidate: after}));
+      }
+    }
+  }
+  return Object.freeze({
+    accepted: regressions.length === 0,
+    tolerance,
+    regressions: Object.freeze(regressions)
+  });
+}
+
 /** Positive means left is preferred; negative means right is preferred. */
 export function compareNarrativeNeuralCalibrationScores(
   left: NarrativeNeuralCalibrationScore,

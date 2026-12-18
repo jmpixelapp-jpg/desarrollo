@@ -57,3 +57,18 @@ Se conserva el límite independiente de 256 muestras por locale externo y la pol
 - La siguiente ejecución incorpora el nuevo presupuesto ampliado; todavía no hay métricas para aceptarlo o rechazarlo.
 
 No se reemplaza ningún checkpoint anterior. El run 72 y sus artefactos se conservan como referencia hasta completar la comparación.
+
+## Corrección de empaquetado de checkpoints por época
+
+La revisión de la ruta de artefactos detectó una incompatibilidad introducida al versionar los checkpoints con el contexto c16: el entrenador guarda los archivos con identificadores explícitos `data30-subword-*-epochs-vocab4096-e32-h64-c16.json`, pero el workflow todavía intentaba subir los nombres históricos `data30-subword-*-epochs.json`. El artefacto del run 72 confirma que la configuración anterior subió cuatro archivos, aunque la lista de upload declara seis rutas; por tanto, no se debe asumir que los checkpoints por época estaban incluidos.
+
+Corrección:
+- El workflow ahora sube los dos nombres c16 exactos.
+- La prueba de contrato del workflow exige ambos paths.
+- El reporte, tokenizador y pesos finales continúan formando parte del artefacto; no se incluye texto del corpus.
+- Se mantiene la política de 14 días de retención de artefactos.
+
+Commit de workflow: `fe89670538dd106ca03f581e8cd24d70ba4949af`.  
+Commit de prueba: `e452ce935ea2a89d64b18945a83c79a082e2275c`.
+
+La corrección aún debe ser confirmada por una ejecución CI completada y por el inventario real del ZIP. No se declara que los checkpoints c16 ya estén publicados.

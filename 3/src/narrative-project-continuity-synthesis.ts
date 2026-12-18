@@ -409,6 +409,11 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
       (observation.sourceEventResolution!=="linked-supported"||observation.sourceEventChainEventId===undefined))
     eventEpistemicReviewIds.push(observation.entryId+"::"+observation.sourceEventId);
   }
+  const unmatchedIds=new Set<string>();
+  for(const id of eventEpistemicBridge.unmatchedEntryIds){
+   if(typeof id!=="string"||!id.trim()||id!==id.trim()||unmatchedIds.has(id)||observationIds.has(id))throw new RangeError("El puente epistémico contiene IDs de entrada sin enlace duplicados o no canónicos.");
+   unmatchedIds.add(id);eventEpistemicReviewIds.push(id);
+  }
   for(const observation of eventEpistemicBridge.observations){
    if(observation.domain!=="memory"||observation.sourceEventId===undefined)continue;
    if(observation.sourceEventResolution==="external-unresolved"&&observation.sourceEventChainEventId!==undefined)
@@ -429,19 +434,6 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
    if(observation.sourceEventChainEventId!==undefined&&
       (!sourceObservation||sourceObservation.eventId!==observation.sourceEventChainEventId))
     throw new RangeError("El nodo de evento de origen no corresponde a la entrada fuente declarada.");
-  }
-  const unmatchedIds=new Set<string>();
-  for(const id of eventEpistemicBridge.unmatchedEntryIds){
-   if(typeof id!=="string"||!id.trim()||id!==id.trim()||unmatchedIds.has(id)||observationIds.has(id))throw new RangeError("El puente epistémico contiene IDs de entrada sin enlace duplicados o no canónicos.");
-   unmatchedIds.add(id);eventEpistemicReviewIds.push(id);
-  }
-  for(const observation of eventEpistemicBridge.observations){
-   if(observation.domain!=="memory"||observation.sourceEventId===undefined)continue;
-   const localSource=observation.sourceEventEntryId!==undefined;
-   if(observation.sourceEventResolution==="external-unresolved"&&localSource)
-    throw new RangeError("Una referencia marcada externa tiene una entrada de origen local en el puente.");
-   if(observation.sourceEventResolution!=="external-unresolved"&&!localSource)
-    throw new RangeError("Una referencia marcada enlazada no declara la identidad de su entrada de origen local.");
   }
   const comparisonIds=new Set<string>();
   for(const comparison of eventEpistemicBridge.comparisons){

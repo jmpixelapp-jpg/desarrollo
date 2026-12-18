@@ -194,3 +194,20 @@ Commits:
 - [a7ffbcf — prueba de partición por locale exacto](https://github.com/jmpixelapp-jpg/desarrollo/commit/a7ffbcfe667834627739ac0392724fc78d66e2f3).
 
 La CI de estos cambios se disparó automáticamente en GitHub Actions. A fecha de esta actualización, las ejecuciones asociadas al HEAD nuevo están pendientes; no se declara todavía que la nueva prueba haya pasado ni que el entrenamiento de ese HEAD haya terminado. Las ejecuciones duplicadas push/PR del mismo SHA se mantienen diferenciadas por su evento. No se modificaron los datos de test ni se añadió texto de corpus a los artefactos.
+
+## 12. Corrección de ponderación de la estimación BPC
+
+La ejecución [run 49 — 50355315244](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50355315244) completó el entrenamiento y publicó el artefacto [data30-neural-run-49](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50355315244/artifacts/17252478355). Se procesaron 1.164 documentos train, 194 validation y 582 test; vocabulario de 1.536 entradas, 512 merges, ocho épocas y 5.914 muestras de optimizador por arquitectura. Se admitieron 4.096 documentos IndicCorp, 1.024 por cada uno de bn, hi, ta y ur. Las pérdidas de entrenamiento descendieron de 6,9822 a 5,3429 (MLP) y de 6,9655 a 5,1739 (Transformer).
+
+La revisión del reporte detectó que la primera implementación de `utf8-byte-window-v1` sumaba el NLL de una muestra por ventana, pero dividía por todos los bytes de la ventana. Esto diluía la estimación BPC (por ejemplo, el run 49 reportó 0,1591 en test del Transformer), por lo que esos valores **no son comparables ni se deben interpretar como una mejora**. El run 49 queda conservado como evidencia de entrenamiento/checkpoint, pero sus valores BPC quedan invalidados.
+
+Corrección aplicada:
+- Cada ventana conserva sus coordenadas UTF-8 fijas y el mismo conjunto de documentos.
+- La contribución del NLL se pondera por `bytes_de_ventana / bytes_UTF8_del_token_objetivo`.
+- La entropía cruzada y precisión se agregan usando el peso efectivo; se expone `effectiveSamples`.
+- Los bytes evaluados siguen contabilizando las ventanas; el BPC representa una estimación dispersa por ventanas, no una pasada exhaustiva de todos los tokens.
+- MLP y Transformer usan la misma regla. Las evaluaciones sin ventanas mantienen peso unitario y su comportamiento anterior.
+
+Commit correctivo: [2b5ee4c — ponderación por bytes del token objetivo](https://github.com/jmpixelapp-jpg/desarrollo/commit/2b5ee4cdf760a1d1c4b8f132e19136a716591ee7). El informe expone `effectiveSamples` en [6a9d95d](https://github.com/jmpixelapp-jpg/desarrollo/commit/6a9d95d9834f870568b76e6325739ceaf7e8170a). La prueba ahora exige pesos efectivos superiores al número de ventanas y rechaza la dilución BPC detectada: [ff84b17](https://github.com/jmpixelapp-jpg/desarrollo/commit/ff84b17a84b975a3994edae5e40b76f02db77718).
+
+Las ejecuciones CI del código corregido deben terminar antes de aceptar esta estimación. No se cambió el conjunto test ni se usó para entrenar; no se promovió el checkpoint run 49 por encima del checkpoint de referencia.

@@ -169,3 +169,11 @@ El extractor de menciones de eventos ahora conserva, para cada marcador contextu
 Esta etiqueta es deliberadamente una pista local, no una decisión sobre el alcance sintáctico de la negación. Por ejemplo, `no` puede afectar otra proposición o formar parte de una estructura más compleja. Los candidatos con cualquier marcador contextual siguen siendo ambiguos y no pueden promoverse automáticamente a eventos confirmados. El límite de marcadores configurados queda validado en 2000 entradas.
 
 Pruebas añadidas para offsets exactos del marcador, distinción negación/modalidad, ausencia de marcadores anteriores y rechazo de lotes que exceden el límite. El mecanismo sigue dependiendo de marcadores proporcionados por configuración; no hay cobertura lingüística automática acreditada para los 30 idiomas ni análisis neuronal del alcance.
+
+## DATA-225 — propagación y validación de polaridad en relaciones de acción
+
+La salida de `discoverNarrativeActionRelationCandidates` ya no descarta los marcadores contextuales calculados en la mención de evento: conserva `contextFlags`, los spans exactos de `contextEvidence` y `localPolarityHint`. Así la pista de negación/modo acompaña al candidato cuando se vinculan sujeto, predicado y objeto, en vez de perderse en el paso intermedio.
+
+El módulo de revisión valida que cada marcador coincida con el texto fuente, que los offsets sean válidos, que los flags correspondan a los marcadores y que la pista de polaridad sea coherente. Los lotes antiguos sin metadatos contextuales siguen siendo aceptables como artefactos previos; si un artefacto nuevo incluye estos metadatos, exige el conjunto completo. La revisión no cambia la polaridad ni eleva el candidato ambiguo a confirmado.
+
+Pruebas añadidas para propagación desde extracción de evento a relación y conservación/validación al pasar por revisión. No se amplía la cobertura de marcadores ni se demuestra alcance sintáctico.

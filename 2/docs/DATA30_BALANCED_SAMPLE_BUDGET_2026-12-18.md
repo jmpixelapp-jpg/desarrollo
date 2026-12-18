@@ -35,8 +35,8 @@ Se conserva el límite independiente de 256 muestras por locale externo y la pol
 
 ## Cambios
 
-- `.github/workflows/data30-neural-training.yml`: aumenta los límites global, por idioma, locale y documento.
-- `2/tests/train-data30-neural-motor.test.mjs`: agrega una prueba que fija los límites del workflow y comprueba que el contexto configurado en CI se eleva al experimento efectivo de 16 en el entrenador.
+- `2/scripts/train-data30-neural-motor.mjs`: eleva dentro del propio entrenador los mínimos efectivos a 12.000 muestras globales, 400 por idioma, 96 por locale y 48 por documento. Los valores de entorno del workflow quedan como entradas mínimas configuradas, pero no pueden reducir el presupuesto experimental.
+- `2/tests/train-data30-neural-motor.test.mjs`: verifica los límites efectivos, contexto 16 y persistencia de los checkpoints versionados y sus alias compatibles.
 - `2/docs/DATA30_BALANCED_SAMPLE_BUDGET_2026-12-18.md`: este registro.
 
 ## Criterios para aceptar
@@ -58,17 +58,13 @@ Se conserva el límite independiente de 256 muestras por locale externo y la pol
 
 No se reemplaza ningún checkpoint anterior. El run 72 y sus artefactos se conservan como referencia hasta completar la comparación.
 
-## Corrección de empaquetado de checkpoints por época
+## Corrección de empaquetado de checkpoints por época — dentro de 2/
 
-La revisión de la ruta de artefactos detectó una incompatibilidad introducida al versionar los checkpoints con el contexto c16: el entrenador guarda los archivos con identificadores explícitos `data30-subword-*-epochs-vocab4096-e32-h64-c16.json`, pero el workflow todavía intentaba subir los nombres históricos `data30-subword-*-epochs.json`. El artefacto del run 72 confirma que la configuración anterior subió cuatro archivos, aunque la lista de upload declara seis rutas; por tanto, no se debe asumir que los checkpoints por época estaban incluidos.
+La revisión del artefacto run 72 mostró que el workflow solo encontró cuatro de las seis rutas declaradas. Los nombres versionados de los checkpoints no coincidían con los nombres históricos que consume el workflow. Como el ámbito autorizado es exclusivamente `2/`, se mantuvo intacto `.github/workflows/data30-neural-training.yml` y se corrigió el entrenador:
 
-Corrección:
-- El workflow ahora sube los dos nombres c16 exactos.
-- La prueba de contrato del workflow exige ambos paths.
-- El reporte, tokenizador y pesos finales continúan formando parte del artefacto; no se incluye texto del corpus.
-- Se mantiene la política de 14 días de retención de artefactos.
+- El entrenador conserva los checkpoints versionados c16 para reanudación segura.
+- Después de validar que ambos checkpoints existen, escribe alias de contenido idéntico con los nombres históricos `data30-subword-mlp-epochs.json` y `data30-subword-transformer-epochs.json`.
+- El workflow existente puede incluir esos alias sin modificaciones fuera de `2/`.
+- Las pruebas exigen la presencia de ambos nombres en el directorio privado de artefactos.
 
-Commit de workflow: `fe89670538dd106ca03f581e8cd24d70ba4949af`.  
-Commit de prueba: `e452ce935ea2a89d64b18945a83c79a082e2275c`.
-
-La corrección aún debe ser confirmada por una ejecución CI completada y por el inventario real del ZIP. No se declara que los checkpoints c16 ya estén publicados.
+La corrección está en `2/scripts/train-data30-neural-motor.mjs` y su prueba en `2/tests/train-data30-neural-motor.test.mjs`. Los cambios temporales de workflow fuera del ámbito fueron revertidos; no forman parte del estado final del trabajo. La confirmación definitiva requiere que una ejecución CI termine y que el ZIP contenga los seis archivos esperados.

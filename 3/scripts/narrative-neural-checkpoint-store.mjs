@@ -229,7 +229,9 @@ export async function savePrivateNeuralCheckpoint(directory, bundle, secret, rep
       .filter(file => scannedFiles.has(file) && !retained.has(file));
     await Promise.all(obsolete.map(file => unlink(resolve(targetDirectory, file)).catch(() => {})));
   }
-  await chmod(targetDirectory, 0o700);
+  // privateStoreDirectory already verified the directory mode before writing.
+  // Avoid a fallible post-commit chmod that could report failure after the new
+  // checkpoint and manifest have both been committed successfully.
   return Object.freeze({ version, filename, keyId: envelope.keyId, sha256: envelope.sha256,
     retainedVersions: checkpoints.length });
 }

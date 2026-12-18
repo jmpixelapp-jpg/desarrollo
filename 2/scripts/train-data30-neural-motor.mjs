@@ -272,7 +272,7 @@ function summarizeOptimizerConsumption(model,expectedLanguages,expectedVariants)
   missingLanguages:language.missing,missingVariants:variant.missing,
   completeLanguageCoverage:language.missing.length===0,completeVariantCoverage:variant.missing.length===0,reconciled:true};
 }
-function summarizeMetric(m){const keys=["samples","crossEntropy","perplexity","nextTokenAccuracy","unknownTargets","targetUtf8Bytes","bitsPerByte",
+function summarizeMetric(m){const keys=["samples","effectiveSamples","crossEntropy","perplexity","nextTokenAccuracy","unknownTargets","targetUtf8Bytes","bitsPerByte",
   "samplingUnit","byteWindowCount","byteWindowPositionFingerprint"];
  return Object.fromEntries(keys.filter(k=>m[k]!==undefined).map(k=>[k,m[k]]));}
 export function summarizeData30TrainingBalance(training){

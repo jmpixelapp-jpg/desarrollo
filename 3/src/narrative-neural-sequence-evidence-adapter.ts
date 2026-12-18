@@ -114,7 +114,7 @@ export function classifyNarrativeDocumentWithSequenceEngine(input: {
   }
   if (typeof input.memoryScopeId !== "string" || !input.memoryScopeId ||
       input.memoryScopeId.length > 512 || input.memoryScopeId.trim() !== input.memoryScopeId ||
-      /[\\u0000-\\u001f\\u007f]/u.test(input.memoryScopeId)) {
+      /[\u0000-\u001f\u007f]/u.test(input.memoryScopeId)) {
     throw new TypeError("La identidad estable de obra es obligatoria para conservar memoria entre capítulos.");
   }
   const threshold = input.threshold ?? 0.55;

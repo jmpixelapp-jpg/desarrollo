@@ -111,6 +111,9 @@ export class NarrativeNeuralJointMemoryRetriever {
 }
 function invariant(ok:unknown,message:string):asserts ok{if(!ok)throw new TypeError(message);}
 type QueryAnswerabilityRow={readonly scores:readonly number[];readonly answer:boolean;readonly query?:string;readonly candidates?:readonly string[]};
+// This deliberately exposes lexical overlap as an auditable abstention signal. Because DATA-77's
+// weak labels are themselves lexical, gains on this benchmark can reflect shortcut alignment;
+// only independently human-adjudicated examples can establish semantic generalization.
 function lexicalQueryCoverage(query:string,candidate:string):number{
   const tokens=(value:string)=>new Set((value.normalize("NFKC").toLowerCase().match(/[\p{L}\p{N}]+/gu)??[]).filter(token=>token.length>2));
   const queryTokens=tokens(query),candidateTokens=tokens(candidate);

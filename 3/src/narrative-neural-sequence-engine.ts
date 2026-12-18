@@ -45,22 +45,25 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   if (positives === 0 || negatives === 0) return 0.5;
 
   const betaSquared = NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA ** 2;
-  // Search every decision boundary present in calibration scores. A fixed
-  // 0.01..0.99 grid can miss all positive examples when corrected posteriors
-  // are small (common with rare weak labels), silently selecting an
-  // all-negative classifier despite available positive calibration evidence.
+  // Evaluate every observed decision boundary without rescanning all rows
+  // for each threshold. The previous O(n * uniqueScores) sweep became costly
+  // on larger per-task calibration partitions. Sorted incremental confusion
+  // counts preserve the exact >= threshold semantics and weighted metrics.
+  const sortedRows = [...rows].sort((a, b) => a.probability - b.probability);
   const thresholds = [...new Set([0, 0.5, 1, ...rows.map(row => row.probability)])]
     .sort((a, b) => a - b);
+  let tp = rows.reduce((sum, row) => sum + (row.positive ? row.weight ?? 1 : 0), 0);
+  let fp = rows.reduce((sum, row) => sum + (!row.positive ? row.weight ?? 1 : 0), 0);
+  let tn = 0, fn = 0, cursor = 0;
   let bestThreshold = 0.5, bestScore = -1, bestF2 = -1, bestBalanced = -1, bestMacroF1 = -1, bestPrecision = -1;
   for (const threshold of thresholds) {
-    let tp = 0, fp = 0, tn = 0, fn = 0;
-    for (const row of rows) {
-      const predicted = row.probability >= threshold;
+    // A row leaves the predicted-positive set only when its score is strictly
+    // below the candidate threshold; equal-score rows remain positive.
+    while (cursor < sortedRows.length && sortedRows[cursor]!.probability < threshold) {
+      const row = sortedRows[cursor++]!;
       const weight = row.weight ?? 1;
-      if (row.positive && predicted) tp += weight;
-      else if (row.positive) fn += weight;
-      else if (predicted) fp += weight;
-      else tn += weight;
+      if (row.positive) { tp -= weight; fn += weight; }
+      else { fp -= weight; tn += weight; }
     }
     const precisionPositive = tp + fp ? tp / (tp + fp) : 0;
     const recallPositive = tp + fn ? tp / (tp + fn) : 0;
@@ -75,9 +78,6 @@ export function selectNarrativeNeuralRecallAwareThreshold(
         (betaSquared * precisionPositive + recallPositive) : 0;
     const macroF1 = (f1Positive + f1Negative) / 2;
     const balancedAccuracy = (recallPositive + recallNegative) / 2;
-    // Keep class balance and macro-F1 ahead of the recall-oriented F2
-    // component. F2 breaks ties and nudges recall, but cannot justify flooding
-    // the model with positives when precision collapses to base prevalence.
     const score = 0.55 * macroF1 + 0.35 * balancedAccuracy + 0.10 * f2Positive;
     if (score > bestScore + 1e-12 ||
         (Math.abs(score - bestScore) <= 1e-12 && macroF1 > bestMacroF1 + 1e-12) ||

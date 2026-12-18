@@ -112,12 +112,13 @@ function validateBundle(bundle) {
     const retriever = bundle.memoryRetriever;
     if (typeof encoder.version !== "string" || !encoder.version ||
         !Number.isSafeInteger(encoder.hiddenSize) || encoder.hiddenSize < 8 ||
+        typeof retriever.encoderModelVersion !== "string" || !retriever.encoderModelVersion ||
         !retriever.encoderModelVersion.startsWith(encoder.version + "@") ||
         !Array.isArray(retriever.weights) || retriever.weights.length !== encoder.hiddenSize ||
-        !retriever.weights.every(Number.isFinite) || !Number.isFinite(retriever.bias) ||
+        !retriever.weights.every(value => Number.isFinite(value) && Math.abs(value) <= MAX_MODEL_WEIGHT) ||
+        !Number.isFinite(retriever.bias) || Math.abs(retriever.bias) > MAX_MODEL_WEIGHT ||
         !Number.isFinite(retriever.noAnswerThreshold) ||
         retriever.noAnswerThreshold < 0 || retriever.noAnswerThreshold > 1 ||
-        typeof retriever.encoderModelVersion !== "string" || !retriever.encoderModelVersion ||
         (retriever.pairScorer !== undefined &&
           !["joint-retrieval-bptt", "sequence-memory-classifier"].includes(retriever.pairScorer)) ||
         (retriever.queryAnswerability !== undefined && (() => {

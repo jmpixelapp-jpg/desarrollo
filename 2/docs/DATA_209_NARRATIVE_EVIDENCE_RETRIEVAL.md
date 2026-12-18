@@ -145,3 +145,5 @@ La consulta valida también la versión de contrato, la identidad estable de cad
 ### Consulta de estado de objetos con incertidumbre explícita
 
 Se incorpora `queryNarrativeObjectState(result, query)` para recuperar una única línea temporal por `objectId + timelineId`. Devuelve el estado final, la certeza global, los campos inciertos y los eventos revisados. Puede exigir certeza para campos concretos sin ocultar el estado ni convertir incertidumbre en un valor supuesto. Permite omitir los eventos cuando solo se necesita el snapshot. Rechaza versiones de contrato, estados y eventos inconsistentes; devuelve `null` si la combinación objeto/línea temporal no existe. La consulta no infiere identidad de personajes ni causalidad.
+
+La consulta de acciones valida y contabiliza la memoria completa, no solo las timelines que coinciden con el filtro, para impedir que datos ajenos al personaje consultado eludan los límites o la validación. También verifica tipos de evento y revisiones documentales antes de devolver resultados.

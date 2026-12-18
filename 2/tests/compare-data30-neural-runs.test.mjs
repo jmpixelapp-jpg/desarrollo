@@ -41,7 +41,8 @@ function nativeTrainingProfile(experimentId = "paired-profile-v1", epochs = 3, m
     dataSelection: { tokenizerDocumentsPerLanguage: 48, subwordTrainingDocumentCapPerLanguage: 0 },
     optimizer: { mlpSeed: 30121511, transformerSeed: 30121512, balanceSourceFamilies: true },
     mlpLearningRate: 0.025,
-    transformerLearningRate: 0.015
+    transformerLearningRate: 0.015,
+    transformerGradientClipNorm: 15
   };
   return {
     ...profile,
@@ -159,6 +160,34 @@ test("paired neural comparison rejects an external locale quota above the traine
     /invalid native training-profile model setting: perExternalLocaleSampleLimit/u);
 });
 
+
+test("paired neural comparison includes Transformer gradient clipping in the effective profile", () => {
+  const baseline = report(5.4);
+  const candidate = report(5.1);
+  baseline.trainingProfile = nativeTrainingProfile();
+  candidate.trainingProfile = nativeTrainingProfile();
+  candidate.trainingProfile.transformerGradientClipNorm = 12;
+  const fingerprinted = { ...candidate.trainingProfile };
+  delete fingerprinted.profileFingerprint;
+  candidate.trainingProfile.profileFingerprint = createHash("sha256")
+    .update(JSON.stringify(fingerprinted), "utf8").digest("hex");
+  assert.throws(() => compareData30NeuralRuns(baseline, candidate), /native training profiles differ/u);
+});
+
+test("paired neural comparison rejects an invalid Transformer gradient clipping threshold", () => {
+  const baseline = report(5.4);
+  const candidate = report(5.1);
+  baseline.trainingProfile = nativeTrainingProfile();
+  candidate.trainingProfile = nativeTrainingProfile();
+  candidate.trainingProfile.transformerGradientClipNorm = 101;
+  const fingerprinted = { ...candidate.trainingProfile };
+  delete fingerprinted.profileFingerprint;
+  candidate.trainingProfile.profileFingerprint = createHash("sha256")
+    .update(JSON.stringify(fingerprinted), "utf8").digest("hex");
+  assert.throws(() => compareData30NeuralRuns(baseline, candidate),
+    /incomplete native optimizer settings or Transformer gradient clipping/u);
+});
+
 test("paired neural comparison rejects a different tokenizer document-selection budget", () => {
   const baseline = report(5.4);
   const candidate = report(5.1);
@@ -173,7 +202,8 @@ test("paired neural comparison rejects a different tokenizer document-selection 
       dataSelection: candidate.trainingProfile.dataSelection,
       optimizer: candidate.trainingProfile.optimizer,
       mlpLearningRate: candidate.trainingProfile.mlpLearningRate,
-      transformerLearningRate: candidate.trainingProfile.transformerLearningRate
+      transformerLearningRate: candidate.trainingProfile.transformerLearningRate,
+      transformerGradientClipNorm: candidate.trainingProfile.transformerGradientClipNorm
     }), "utf8").digest("hex");
   assert.throws(() => compareData30NeuralRuns(baseline, candidate), /native training profiles differ/u);
 });

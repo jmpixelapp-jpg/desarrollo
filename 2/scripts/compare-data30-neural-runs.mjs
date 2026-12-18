@@ -64,7 +64,7 @@ function validateTrainingProfile(profile,label) {
       !/^[a-z0-9][a-z0-9._-]{0,47}$/iu.test(profile.experimentId) ||
       !obj(profile.model) || !obj(profile.tokenizer) ||
       !obj(profile.dataSelection) || !obj(profile.optimizer) ||
-      Object.keys(profile).length !== 8) {
+      Object.keys(profile).length !== 9) {
     fail(label + " has an invalid native training-profile identity or missing tokenizer/data-selection/optimizer settings.");
   }
   const model = {};
@@ -112,8 +112,10 @@ function validateTrainingProfile(profile,label) {
       Object.keys(profile.optimizer).length !== 3 ||
       !Number.isFinite(profile.mlpLearningRate) || profile.mlpLearningRate < 0.000001 ||
       profile.mlpLearningRate > 0.1 || !Number.isFinite(profile.transformerLearningRate) ||
-      profile.transformerLearningRate < 0.000001 || profile.transformerLearningRate > 0.1) {
-    fail(label + " has incomplete native optimizer settings.");
+      profile.transformerLearningRate < 0.000001 || profile.transformerLearningRate > 0.1 ||
+       !Number.isFinite(profile.transformerGradientClipNorm) ||
+       profile.transformerGradientClipNorm < 0.000001 || profile.transformerGradientClipNorm > 100) {
+    fail(label + " has incomplete native optimizer settings or Transformer gradient clipping.");
   }
   // Match data30-native-training-config.mjs and the paired-report producer:
   // preserve the validated nested setting order while fixing the top-level order.
@@ -126,7 +128,8 @@ function validateTrainingProfile(profile,label) {
     dataSelection: { ...profile.dataSelection },
     optimizer: { ...profile.optimizer },
     mlpLearningRate: profile.mlpLearningRate,
-    transformerLearningRate: profile.transformerLearningRate
+    transformerLearningRate: profile.transformerLearningRate,
+    transformerGradientClipNorm: profile.transformerGradientClipNorm
   };
   // The training-config producer hashes the exact emitted profile object.
   // Validate its schema above, then verify the original payload minus the digest;

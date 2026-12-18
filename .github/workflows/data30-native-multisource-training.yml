@@ -11,6 +11,7 @@ on:
       - "2/tests/wikisource-native-training-intake.test.mjs"
       - "2/tests/data30-native-bpe-profile-integration.test.mjs"
       - "2/tests/audit-mot-v1-11-public-corpus.test.mjs"
+      - "2/tests/train-data30-native-wikisource-subword.test.mjs"
       - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
       - "2/data/external-training-sources/registry.json"
       - "2/data/original-written-corpus-30/**"

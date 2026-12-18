@@ -235,7 +235,10 @@ export async function loadLatestPrivateNeuralCheckpoint(directory, secret, repos
   } catch { /* Fall back to a bounded scan of encrypted files. */ }
   // Include orphaned encrypted files after indexed entries. This recovers a valid
   // backup even when an index was replaced, partially written, or lost an entry.
-  candidates = await listSafeCheckpointFiles(targetDirectory, candidates);
+  const diskCheckpointFiles = (await readdir(targetDirectory))
+    .filter(file => /^checkpoint-[A-Za-z0-9-]+\\.enc$/u.test(file));
+  const checkpointFilesExist = candidates.length > 0 || diskCheckpointFiles.length > 0;
+  candidates = await listSafeCheckpointFiles(targetDirectory, [...candidates, ...diskCheckpointFiles]);
   const failures = [];
   for (const filename of candidates) {
     try {
@@ -254,6 +257,6 @@ export async function loadLatestPrivateNeuralCheckpoint(directory, secret, repos
       failures.push(filename + ": " + (error instanceof Error ? error.message : String(error)));
     }
   }
-  if (candidates.length) throw new Error("No existe un checkpoint recuperable; se rechazaron las versiones encontradas: " + failures.join(" | "));
+  if (checkpointFilesExist) throw new Error("No existe un checkpoint recuperable; se rechazaron las versiones encontradas: " + failures.join(" | "));
   return null;
 }

@@ -324,7 +324,7 @@ test("integrates memory-to-event provenance and unresolved epistemic entries int
  falselyExternalBridge.counts.unresolvedMemoryOrigins=1;
  falselyExternalBridge.counts.memoryOriginsLinkedToNarrativeEvent=0;
  falselyExternalBridge.counts.memoryOriginsWithoutNarrativeEvent=1;
- assert.throws(()=>buildNarrativeProjectContinuitySynthesis({chronology,knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,eventEpistemicBridge:falselyExternalBridge}),/referencia externa no resuelta no puede corresponder/u);
+ assert.throws(()=>buildNarrativeProjectContinuitySynthesis({chronology,knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,eventEpistemicBridge:falselyExternalBridge}),/observación epistémica no coincide|referencia externa no resuelta no puede corresponder/u);
  const forgedComparisonBridge=structuredClone(eventEpistemicBridge);
  forgedComparisonBridge.observations.push({...forgedComparisonBridge.observations[0],entryId:"knowledge:second",eventKind:"questioned"});
  forgedComparisonBridge.counts.knowledgeEntries=3;

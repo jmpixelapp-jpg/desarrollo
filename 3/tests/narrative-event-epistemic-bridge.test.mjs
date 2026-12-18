@@ -72,3 +72,27 @@ test("keeps external unresolved memory origins distinct from linked events",()=>
  assert.equal(r.observations.find(o=>o.domain==="memory").sourceEventResolution,"external-unresolved");
  assert.equal(r.counts.unresolvedMemoryOrigins,1);
 });
+
+test("resolves a memory source-event reference to its exact event-chain node without promoting ambiguity",()=>{
+ const origin={...entry("knowledge:origin","ana","d1",0,"ambiguous"),entryId:"knowledge:origin"};
+ const recall={...entry("memory:recall","ana","d2",5),domain:"memory",itemId:"memory-1",eventKind:"recalled",sourceEventId:"origin",sourceEventResolution:"linked-ambiguous"};
+ const e={...evolution,tracks:[
+  {...evolution.tracks[0],entries:[origin]},
+  {trackId:"memory-track",continuityGroupId:"ana",domain:"memory",itemId:"memory-1",timelineId:"main",entries:[recall]}
+ ]};
+ const r=run(e,trajectories,chains);
+ const observation=r.observations.find(o=>o.domain==="memory");
+ assert.equal(observation.sourceEventChainEventId,"e1");
+ assert.equal(observation.sourceEventResolution,"linked-ambiguous");
+ assert.equal(r.counts.memoryOriginsWithSourceEvent,1);
+ assert.equal(r.counts.memoryOriginsLinkedToNarrativeEvent,1);
+ assert.equal(r.counts.memoryOriginsWithoutNarrativeEvent,0);
+});
+test("reports memory source-event references whose origin has no exact event-chain evidence",()=>{
+ const recall={...entry("memory:recall","ana","d2",5),domain:"memory",itemId:"memory-1",sourceEventId:"origin",sourceEventResolution:"linked-supported"};
+ const e={...evolution,tracks:[...evolution.tracks,{trackId:"memory-track",continuityGroupId:"ana",domain:"memory",itemId:"memory-1",timelineId:"main",entries:[recall]}]};
+ const r=run(e,trajectories,chains);
+ assert.equal(r.counts.memoryOriginsWithSourceEvent,1);
+ assert.equal(r.counts.memoryOriginsLinkedToNarrativeEvent,0);
+ assert.equal(r.counts.memoryOriginsWithoutNarrativeEvent,1);
+});

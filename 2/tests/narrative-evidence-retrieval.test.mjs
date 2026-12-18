@@ -64,6 +64,7 @@ test("counts insufficient questions without contaminating evidence-retrieval rec
     expectedAnswer: null, evidence: [],
     rationale: "Ningún documento menciona un carruaje."
   });
+  const baseline = evaluateNarrativeEvidenceRetrieval([base]);
   const report = evaluateNarrativeEvidenceRetrieval([withInsufficient]);
   assert.equal(report.questionCount, 2);
   assert.equal(report.questionWithEvidenceCount, 1);
@@ -72,6 +73,10 @@ test("counts insufficient questions without contaminating evidence-retrieval rec
   assert.equal(report.byTask["cross-document"].questionCount, 1);
   assert.equal(report.byTask["insufficient-information"], undefined);
   assert.equal(report.evidenceCount, 2);
+  assert.equal(report.recallAt1, baseline.recallAt1);
+  assert.equal(report.recallAt3, baseline.recallAt3);
+  assert.equal(report.recallAt5, baseline.recallAt5);
+  assert.equal(report.meanReciprocalRank, baseline.meanReciprocalRank);
 });
 
 test("rejects unknown questions, invalid limits and malformed datasets", () => {

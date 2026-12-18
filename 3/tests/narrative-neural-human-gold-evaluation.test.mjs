@@ -276,6 +276,12 @@ test("requires a third human adjudicator and permits correction to another train
       decision: "class-a", rationale: "Duplicate reviewer."
     }
   }]), /tercera persona/u);
+  assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+    ...base, adjudication: {
+      adjudicatorId: "reviewer-c", adjudicatorType: "human",
+      decision: "class-d", rationale: "This class is outside the trained task ontology."
+    }
+  }]), /clase que no existe/u);
   const report = evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
     ...base, adjudication: {
       adjudicatorId: "reviewer-c", adjudicatorType: "human",

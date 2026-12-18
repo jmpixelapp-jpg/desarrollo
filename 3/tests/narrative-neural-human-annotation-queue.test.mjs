@@ -70,7 +70,7 @@ import {
 } from "../dist/index.js";
 
 test("the blinded queue is directly consumable by the independent gold evaluator with complete source manifests", () => {
-  const source = doc("gold-integration");
+  const source = {...doc("gold-integration"), text:"Mara said, “I remember yesterday.” Then she opened the door because the alarm rang. However, she returned."};
   const queue = createNarrativeHumanGoldAnnotationQueue([source]);
   const training = NARRATIVE_GOLD_TASKS.flatMap((task, index) => [
     {
@@ -89,7 +89,7 @@ test("the blinded queue is directly consumable by the independent gold evaluator
   const engine = NarrativeNeuralSequenceEngine.train(training, {
     tokenSize:16, hiddenSize:8, maxTokens:8, epochs:1, seed:907
   });
-  const quote = source.text.slice(0, 4);
+  const quote = source.text;
   const records = queue.records.map(record => ({
     ...record,
     annotations: [

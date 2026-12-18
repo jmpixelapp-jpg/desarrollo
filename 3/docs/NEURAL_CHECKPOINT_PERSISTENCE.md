@@ -115,3 +115,7 @@ La prueba de regresión usa deliberadamente una calibración de una sola clase y
 ### Coherencia del informe tras rollback (2026-12-18)
 
 La salida de entrenamiento distingue ahora entre el codificador candidato que sí recibió gradientes BPTT y el codificador que finalmente fue seleccionado. Si calibration no permite aceptar el candidato, el runtime devuelve el baseline y el informe declara `classificationHeads: preserved-compatible`; solo declara `invalidated-requires-retraining` cuando el candidato adaptado es realmente el seleccionado. El informe separa `candidateNoAnswerThreshold` de `finalNoAnswerThreshold`, que representa el umbral del artefacto efectivamente seleccionado. Esto evita reportar como activo un umbral o un estado de cabezas que pertenecen a un candidato descartado.
+
+### Regresión de restauración del baseline — 2026-12-18
+
+Se corrigió una expectativa obsoleta en la prueba de integración del recuperador conjunto. Cuando calibration no contiene ambas clases, el candidato recurrente se descarta y el artefacto seleccionado usa el baseline `sequence-memory-classifier`; por tanto, sus ocho cabezas deben permanecer compatibles también después de serializar y restaurar el par codificador/recuperador. La prueba ahora verifica explícitamente la predicción de la cabeza de memoria tras la restauración y el tipo de scorer seleccionado. El caso alternativo en el que el candidato BPTT sí se selecciona continúa exigiendo cabezas invalidadas hasta su reentrenamiento.

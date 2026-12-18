@@ -128,3 +128,19 @@ El workflow publicó el reporte agregado y ejecutó el paso de eliminación del 
 - **Validado:** primer parche DATA-211 pasó el workflow de integración narrativa 2→3 y sus suites de Área 2/3.
 - **No validado todavía en ese run:** CLI posterior y filas explícitas de cobertura cero del commit `1dfef99a719489ca7162e122f7b116b1ca81338d`.
 - **No demostrado:** comprensión narrativa real, generación coherente, causalidad generalizable o rendimiento gold en los 30 idiomas y 97 variantes.
+
+## Repetición del entrenamiento DATA-77 sobre el HEAD de DATA-211
+
+Run: [50317926796 — COMPRENSIÓN-30 neural multitask training — DATA-77 baseline](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50317926796)
+
+- **Commit evaluado:** `64a49f7c787fa4d6c0b11250e0b7e88270d472b2`, HEAD del PR #959.
+- **Resultado:** success. Completó la verificación de entrada project-original-only, build y suite COMPRENSIÓN-30, entrenamiento/calibración/evaluación de las ocho cabezas RNN, verificación de procedencia, publicación agregada y eliminación del checkpoint privado.
+- **Repetibilidad:** el JSON agregado vuelve a tener SHA-256 `e1dbb282b7526635b25803ce43dc05989b38d931802e71b43a7a92fff9d4afa4`, idéntico al del run anterior. El ZIP de esta ejecución tiene SHA-256 `22171ceb82bd4d5515eb509df1ef1b92d8009899d94ed81952657d864fe6b818`.
+- **Datos/modelo:** 1.940 documentos; 7.304 ejemplos de entrenamiento consumidos; 3.352 de calibración; 18.296 de evaluación; 14.608 pasos SGD; dos épocas; loss final 0,489617; exactitud test 81,2965 % sobre etiquetas débiles.
+- **Cobertura:** el corpus original asistido por IA registra 30/30 idiomas y 97/97 tags en train/calibration/test. La cobertura de corpus externo admitido continúa en 0/30 idiomas y 0/97 tags; no se admitieron ejemplos externos.
+- **Fallos positivos que persisten:** recall test de memoria 0 %, coherencia 1,18 %, acontecimientos 5,06 %, personajes 7,35 % y temporalidad 7,35 %. El recall positivo de causalidad es 21,74 %. La exactitud global no compensa estos fallos.
+- **Memoria:** el subcomponente BPTT vuelve a reducir NLL 1,9482→0,7817 y aumenta recall de no-respuesta 47,87 %→93,09 %, pero reduce recall de consultas respondibles 48,92 %→20,80 % y exactitud de consulta 45,12 %→37,26 %. Sigue siendo un trade-off desfavorable para responder preguntas contestables.
+- **Checkpoint:** el workflow eliminó el checkpoint privado; el artefacto publicado contiene únicamente el reporte agregado. No queda un checkpoint recuperable de esta ejecución.
+- **Límite:** es una repetición reproducible del baseline RNN preexistente, no entrenamiento del generador textual DATA-211 ni consumo del nuevo CLI de recuperación. Las etiquetas son débiles, `goldEvaluation=false`, `productionEligible=false`; no demuestra comprensión narrativa real.
+
+La igualdad byte a byte del reporte confirma reproducibilidad del pipeline y de sus métricas, no mejora de calidad. La corrección prioritaria continúa siendo aumentar supervisión positiva revisada para memoria, coherencia, acontecimientos, temporalidad y causalidad; corregir el sesgo de abstención usando solo calibration; y ejecutar después una evaluación narrativa independiente con historias no vistas.

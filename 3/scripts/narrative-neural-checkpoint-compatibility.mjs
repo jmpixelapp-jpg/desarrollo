@@ -7,6 +7,13 @@ function stableSerialize(value) {
   return "{" + Object.keys(value).sort().map(key => JSON.stringify(key) + ":" + stableSerialize(value[key])).join(",") + "}";
 }
 
+export function fingerprintNarrativeNeuralModelArtifact(model) {
+  if (!model || typeof model !== "object" || Array.isArray(model)) {
+    throw new TypeError("La huella del modelo requiere un artefacto neuronal.");
+  }
+  return createHash("sha256").update(stableSerialize(model), "utf8").digest("hex");
+}
+
 export function fingerprintNarrativeNeuralTrainingExamples(trainingExamples) {
   if (!Array.isArray(trainingExamples) || trainingExamples.length === 0) {
     throw new TypeError("La huella de procedencia requiere ejemplos de entrenamiento.");
@@ -73,5 +80,7 @@ export function assessNarrativeNeuralCheckpointProvenance({
   if (metadata.dataProvenance?.externalExamples !== 0) reasons.push("checkpoint-contains-unapproved-external-examples");
   const expectedFingerprint = fingerprintNarrativeNeuralTrainingExamples(trainingExamples);
   if (metadata.dataProvenance?.trainingFingerprint !== expectedFingerprint) reasons.push("training-content-fingerprint-mismatch");
+  const expectedModelFingerprint = fingerprintNarrativeNeuralModelArtifact(model);
+  if (metadata.modelSha256 !== expectedModelFingerprint) reasons.push("model-content-fingerprint-mismatch");
   return Object.freeze({ compatible: reasons.length === 0, reasons: Object.freeze(reasons) });
 }

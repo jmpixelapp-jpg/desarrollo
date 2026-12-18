@@ -197,3 +197,41 @@ test("rechaza ciclos temporales duplicados aunque cada ruta individual sea váli
   knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,crossDocumentTemporalAudit
  }),/repite un ciclo/u);
 });
+
+
+test("integra trazas de relación, tiempo y causalidad entre documentos en la continuidad del proyecto",()=>{
+ const crossDocumentEventTrace={
+  version:"0.1.0",projectId:"p",
+  relationTraces:[{traceId:"trace-rel-1",entityPair:["A","B"],claimIds:["claim-1"],sourceDocumentIds:["d1","d2"],signals:["relation-shift"],
+   leftContext:{entityId:"A",eventIds:[],cooccurringEventIds:[],impactEventIds:[],eventEvidence:[],impactIds:[],impactEvidence:[],sourceImpactIds:[],targetImpactIds:[]},
+   rightContext:{entityId:"B",eventIds:[],cooccurringEventIds:[],impactEventIds:[],eventEvidence:[],impactIds:[],impactEvidence:[],sourceImpactIds:[],targetImpactIds:[]},
+   sharedEventIds:[],sharedCooccurrenceEventIds:[],interpretation:"no-event-context-found"}],
+  cycleTraces:[],
+  temporalTraces:[{relationId:"trace-time-1",fromEventId:"e1",toEventId:"e2",relation:"before",status:"candidate",evidence:{projectId:"p",documentId:"d1",revision:1,start:0,end:5,excerpt:"event"}}],
+  causalTraces:[{linkId:"trace-cause-1",causeEventId:"e1",effectEventId:"e2",relation:"causes",status:"ambiguous",evidence:{projectId:"p",documentId:"d2",revision:1,start:0,end:5,excerpt:"event"}}],
+  counts:{relationTraces:1,relationTracesWithEventContext:0,cycleTraces:0,cyclesWithEventContext:0,temporalTraces:1,causalTraces:1,uniqueEvents:0,uniqueClaims:1,uniqueImpacts:0},
+  limitations:[]
+ };
+ const r=buildNarrativeProjectContinuitySynthesis({
+  chronology:{...chronology,eventIndex:[...chronology.eventIndex,{eventId:"e2",documentId:"d2"}]},
+  knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,crossDocumentEventTrace
+ });
+ assert.equal(r.counts.crossDocumentRelationEventTraces,1);
+ assert.equal(r.counts.crossDocumentTemporalEventTraces,1);
+ assert.equal(r.counts.crossDocumentCausalEventTraces,1);
+ assert.equal(r.crossDocumentEventTrace,crossDocumentEventTrace);
+ assert.ok(r.reviewQueue.some(x=>x.kind==="cross-document-event-trace-review"&&x.referenceIds.join(",")==="trace-cause-1,trace-rel-1,trace-time-1"));
+});
+
+test("rechaza trazas interdocumentales cuyos eventos no existen en la cronología",()=>{
+ const crossDocumentEventTrace={version:"0.1.0",projectId:"p",relationTraces:[],cycleTraces:[],
+  temporalTraces:[{relationId:"trace-time-missing",fromEventId:"e1",toEventId:"missing",relation:"before",status:"candidate",evidence:{projectId:"p",documentId:"d1",revision:1,start:0,end:5,excerpt:"event"}}],
+  causalTraces:[],counts:{relationTraces:0,relationTracesWithEventContext:0,cycleTraces:0,cyclesWithEventContext:0,temporalTraces:1,causalTraces:0,uniqueEvents:0,uniqueClaims:0,uniqueImpacts:0},limitations:[]};
+ assert.throws(()=>buildNarrativeProjectContinuitySynthesis({chronology,knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,crossDocumentEventTrace}),/eventos ausentes/u);
+});
+
+test("rechaza conteos únicos de trazas que no coinciden con sus referencias",()=>{
+ const crossDocumentEventTrace={version:"0.1.0",projectId:"p",relationTraces:[],cycleTraces:[],temporalTraces:[],causalTraces:[],
+  counts:{relationTraces:0,relationTracesWithEventContext:0,cycleTraces:0,cyclesWithEventContext:0,temporalTraces:0,causalTraces:0,uniqueEvents:0,uniqueClaims:1,uniqueImpacts:0},limitations:[]};
+ assert.throws(()=>buildNarrativeProjectContinuitySynthesis({chronology,knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,crossDocumentEventTrace}),/totales únicos del trazado/u);
+});

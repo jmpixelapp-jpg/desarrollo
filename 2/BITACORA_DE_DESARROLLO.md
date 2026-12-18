@@ -4292,3 +4292,13 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 
 
 - Diagnóstico CI #50280183540 del HEAD `11cf648`: compilaciones de `2/` y `3/`, auditoría de unión externa, preparación privada de intake, auditoría de disponibilidad/calidad y auditoría del corpus original pasaron; la suite de `2/` encontró un único fallo en la nueva prueba de distribución documental. El fixture esperaba dos coincidencias exactas de una frase con punto final, pero el primer documento contenía la frase seguida de una conjunción sin ese punto. El verificador se comportó correctamente: coincidencia literal estricta. Se corrigió el fixture para que ambos documentos contengan la misma frase exacta, sin relajar el verificador. La suite de `3/` y la integración 2→3 seguían en curso en ese momento. La repetición sobre HEAD posterior debe confirmar el arreglo.
+
+
+
+## 2026-12-18 — repetición DATA-77 y diagnóstico de memoria
+
+- DATA-77 run #50280183362 (HEAD `11cf648`) y run #50280617835 (HEAD `609a024`) terminaron SUCCESS. Se descargaron ambos artefactos de informe agregado y se comparó su JSON completo: todos los campos y valores son idénticos. Es evidencia de repetibilidad de los informes bajo la misma configuración/semilla, no de aprendizaje adicional ni de comprensión humana.
+- Ambos informan 1.940 escritos originales; 457/187/1.296 documentos train/calibration/test; 7.304/3.352/18.296 ejemplos; 0 ejemplos externos; cobertura nominal 30/30 idiomas y 97/97 variantes.
+- Métricas débiles de test repetidas: recall positivo macro 17,63%, macro-F1 50,34%, balanced accuracy macro 51,76%. Recall positivo por tarea: character 7,35%; memory 0%; event 5,06%; dialogue 36,46%; reference 61,87%; temporal 7,35%; causal 21,74%; coherence 1,18%.
+- Memoria, 789 consultas test: balanced accuracy 48,40%→56,94% y no-answer recall 47,87%→93,09%, a costa de answerable recall 48,92%→20,80%, query accuracy 45,12%→37,26% y MRR 94,93%→93,93%. Es un trade-off de abstención, no una mejora global.
+- Ambos informes siguen marcados `development-diagnostic-not-final-independent-holdout`, `goldEvaluation=false`, `productionEligible=false`; no son evaluación gold humana. No consumieron corpus externo ni publicaron texto fuente/checkpoints.

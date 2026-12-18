@@ -135,3 +135,7 @@ El caller debe aportar exactamente una asignación `edgeId + timelineId + chrono
 La salida es un historial de acciones asociadas a objetos, no un estado mental ni una biografía del personaje. No resuelve alias, no extrae nuevas acciones de prosa, no infiere relaciones interpersonales ni causalidad. Prueba focalizada: `npm run test:narrative-character-action-timeline` (pendiente de ejecución en CI).
 
 La asignación de timeline también exige identificadores canónicos sin espacios exteriores y órdenes enteros no negativos. La prueba focalizada cubre estas dos validaciones adicionales.
+
+### Consulta de memoria de acciones por personaje
+
+La función `queryNarrativeCharacterActions(result, query)` permite recuperar asociaciones revisadas por referencia estable de personaje, y filtrar opcionalmente por timeline, objeto y tipos de evento. Excluye por defecto las entradas con orden cronológico ambiguo; informa cuántas excluyó. El llamante puede incluirlas explícitamente. `limit` acota las entradas devueltas y la respuesta diferencia coincidencias de elementos omitidos por límite. La consulta no resuelve identidad ni alias, ni infiere causas o hechos no presentes en las aristas aceptadas.

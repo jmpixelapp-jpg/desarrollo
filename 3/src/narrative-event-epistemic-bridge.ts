@@ -51,13 +51,19 @@ export function integrateNarrativeEventEpistemicBridge(input:{
    if(!outgoing||!incoming)throw new RangeError("Arista "+kind+" sin evento extremo.");
    outgoing.push(edge.edgeId);incoming.push(edge.edgeId);
   }
-  const verify=(actual:readonly string[],expected:readonly string[],label:string)=>{
-   if(!Array.isArray(actual)||actual.length!==expected.length||new Set(actual).size!==actual.length||
-      actual.some(id=>!expected.includes(id)))throw new RangeError("La adyacencia "+kind+" declarada en "+label+" no coincide con las aristas y sus extremos.");
+  // Build expected sets once: array.includes per declared edge makes a
+  // high-degree event quadratic and lets adversarial graphs exhaust CPU.
+  const expectedIncomingSets=new Map<string,Set<string>>();
+  const expectedOutgoingSets=new Map<string,Set<string>>();
+  for(const [eventId,ids] of expectedIncoming)expectedIncomingSets.set(eventId,new Set(ids));
+  for(const [eventId,ids] of expectedOutgoing)expectedOutgoingSets.set(eventId,new Set(ids));
+  const verify=(actual:readonly string[],expected:Set<string>,label:string)=>{
+   if(!Array.isArray(actual)||actual.length!==expected.size||new Set(actual).size!==actual.length||
+      actual.some(id=>!expected.has(id)))throw new RangeError("La adyacencia "+kind+" declarada en "+label+" no coincide con las aristas y sus extremos.");
   };
   for(const node of nodes.values()){
-   verify(kind==="temporal"?node.incomingTemporalEdgeIds:node.incomingCausalEdgeIds,expectedIncoming.get(node.eventId)!,node.eventId+" incoming");
-   verify(kind==="temporal"?node.outgoingTemporalEdgeIds:node.outgoingCausalEdgeIds,expectedOutgoing.get(node.eventId)!,node.eventId+" outgoing");
+   verify(kind==="temporal"?node.incomingTemporalEdgeIds:node.incomingCausalEdgeIds,expectedIncomingSets.get(node.eventId)!,node.eventId+" incoming");
+   verify(kind==="temporal"?node.outgoingTemporalEdgeIds:node.outgoingCausalEdgeIds,expectedOutgoingSets.get(node.eventId)!,node.eventId+" outgoing");
   }
  };
  validateEdgeAdjacency("temporal",eventChains.temporalEdges);

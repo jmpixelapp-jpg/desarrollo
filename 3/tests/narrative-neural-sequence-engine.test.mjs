@@ -749,3 +749,13 @@ test("tokenizes recurrent narrative input with locale-specific Turkish casing",(
   assert.notDeepEqual(tokens,defaultTokens,
     "La codificación turca debe conservar las distinciones de I/İ/ı/i.");
 });
+
+test("rejects pre-locale recurrent checkpoints after the tokenization contract changes",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:8842
+  });
+  const legacy=JSON.parse(JSON.stringify(model.exportArtifact()));
+  legacy.version="0.7.0";
+  legacy.architecture="locale-segmented-unicode-token-elman-rnn-bptt-multitask-v2";
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(legacy),/version|arquitectura/iu);
+});

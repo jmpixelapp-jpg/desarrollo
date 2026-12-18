@@ -6,7 +6,7 @@ import type {NarrativeWorkContextReport} from "./narrative-work-context.js";
 export const NARRATIVE_EPISTEMIC_DIVERGENCE_VERSION="0.1.0" as const;
 export interface EpistemicDivergenceOrder {readonly documentId:string;readonly revision:number;readonly documentOrder:number;}
 export interface EpistemicDivergenceBinding {readonly scopedCharacterId:string;readonly continuityGroupId:string;}
-export type EpistemicDivergenceKind="epistemic-classification-differs"|"event-stance-differs"|"ambiguous-observation"|"identity-conflict";
+export type EpistemicDivergenceKind="epistemic-classification-differs"|"event-stance-differs"|"declared-provenance-differs"|"ambiguous-observation"|"identity-conflict";
 export interface EpistemicDivergenceFinding {
  readonly findingId:string;readonly kind:EpistemicDivergenceKind;readonly knowledgeId:string;readonly timelineId:string;
  readonly leftScopedCharacterId:string;readonly rightScopedCharacterId:string;
@@ -14,13 +14,18 @@ export interface EpistemicDivergenceFinding {
  readonly leftEventKind:string;readonly rightEventKind:string;
  readonly leftEpistemicKind:string;readonly rightEpistemicKind:string;
  readonly leftStatus:"supported"|"ambiguous";readonly rightStatus:"supported"|"ambiguous";
+ readonly leftSourceId?:string;readonly rightSourceId?:string;
+ readonly leftSourceRelation?:"transmitted"|"corroborated"|"contradicted"|"unknown";readonly rightSourceRelation?:"transmitted"|"corroborated"|"contradicted"|"unknown";
+ readonly leftSourceChain?:readonly string[];readonly rightSourceChain?:readonly string[];
+ readonly leftUseMode?:string;readonly rightUseMode?:string;
+ readonly leftDeclaredProvenanceDiffers:boolean;
  readonly leftEvidence:TextEvidence;readonly rightEvidence:TextEvidence;
  readonly interpretation:"review-required"|"not-comparable";
 }
 export interface NarrativeEpistemicDivergenceReport {
  readonly version:typeof NARRATIVE_EPISTEMIC_DIVERGENCE_VERSION;readonly projectId:string;
  readonly findings:readonly EpistemicDivergenceFinding[];
- readonly counts:Readonly<{comparedPairs:number;epistemicDifferences:number;stanceDifferences:number;ambiguousPairs:number;identityConflictPairs:number;characters:number}>;
+ readonly counts:Readonly<{comparedPairs:number;epistemicDifferences:number;stanceDifferences:number;provenanceDifferences:number;ambiguousPairs:number;identityConflictPairs:number;characters:number}>;
  readonly limitations:readonly string[];
 }
 function id(v:unknown,n:string):asserts v is string{if(typeof v!=="string"||!v.trim()||v!==v.trim()||v.length>256)throw new TypeError(n+" inválido.");}
@@ -45,7 +50,7 @@ export function auditNarrativeEpistemicDivergence(input:{
  if(orders.size!==snapshots.size||new Set(orders.values()).size!==orders.size)throw new RangeError("Cada snapshot necesita un orden editorial único.");
  const groupByCharacter=new Map<string,string>();
  for(const b of input.bindings){id(b.scopedCharacterId,"scopedCharacterId");id(b.continuityGroupId,"continuityGroupId");const g=groups.get(b.continuityGroupId);if(!chars.has(b.scopedCharacterId)||!g||!g.memberScopedCharacterIds.includes(b.scopedCharacterId)||groupByCharacter.has(b.scopedCharacterId))throw new RangeError("Binding de continuidad inválido o duplicado.");groupByCharacter.set(b.scopedCharacterId,b.continuityGroupId);}
- const normalized=input.events.map(e=>{id(e.eventId,"eventId");id(e.characterId,"characterId");id(e.knowledgeId,"knowledgeId");id(e.timelineId,"timelineId");if(!Number.isSafeInteger(e.chronologyOrder)||e.chronologyOrder<0||!["supported","ambiguous"].includes(e.status)||!["fact","rumor","suspicion","deception","unknown"].includes(e.epistemicKind))throw new TypeError("Evento epistemológico inválido.");const s=snapshots.get(e.evidence?.documentId);if(!s||!validEvidence(e.evidence,s))throw new RangeError("Evidencia no coincide con snapshot.");const scoped=s.documentId+"@"+s.revision+"::"+e.characterId;if(!chars.has(scoped)||!groupByCharacter.has(scoped))throw new RangeError("Personaje sin binding explícito.");return {event:e,scoped,groupId:groupByCharacter.get(scoped)!,documentOrder:orders.get(s.documentId)!,chronologyOrder:e.chronologyOrder};});
+ const normalized=input.events.map(e=>{id(e.eventId,"eventId");id(e.characterId,"characterId");id(e.knowledgeId,"knowledgeId");id(e.timelineId,"timelineId");if(!Number.isSafeInteger(e.chronologyOrder)||e.chronologyOrder<0||!["supported","ambiguous"].includes(e.status)||!["fact","rumor","suspicion","deception","unknown"].includes(e.epistemicKind))throw new TypeError("Evento epistemológico inválido.");if(e.useMode!==undefined&&!["relied-on","mentioned","investigated","unknown"].includes(e.useMode))throw new TypeError("useMode no admitido.");if(e.sourceId!==undefined)id(e.sourceId,"sourceId");if(e.sourceRelation!==undefined&&!["transmitted","corroborated","contradicted","unknown"].includes(e.sourceRelation))throw new TypeError("sourceRelation no admitida.");if(e.sourceRelation!==undefined&&e.sourceId===undefined)throw new TypeError("sourceId es obligatorio cuando se declara sourceRelation.");if(e.sourceChain!==undefined){if(e.sourceRelation!==undefined&&e.sourceRelation!=="transmitted")throw new RangeError("sourceChain solo puede acompañar a una relación transmitted.");if(!Array.isArray(e.sourceChain)||e.sourceChain.length<2||e.sourceChain.length>32)throw new RangeError("sourceChain debe contener entre 2 y 32 fuentes.");const chain=new Set<string>();for(const source of e.sourceChain){id(source,"sourceChain[]");if(chain.has(source))throw new RangeError("sourceChain no puede contener ciclos ni fuentes duplicadas.");chain.add(source);}if(e.sourceId!==e.sourceChain[0])throw new RangeError("sourceId debe coincidir con la primera fuente de sourceChain.");}const s=snapshots.get(e.evidence?.documentId);if(!s||!validEvidence(e.evidence,s))throw new RangeError("Evidencia no coincide con snapshot.");const scoped=s.documentId+"@"+s.revision+"::"+e.characterId;if(!chars.has(scoped)||!groupByCharacter.has(scoped))throw new RangeError("Personaje sin binding explícito.");return {event:e,scoped,groupId:groupByCharacter.get(scoped)!,documentOrder:orders.get(s.documentId)!,chronologyOrder:e.chronologyOrder};});
  if(new Set(normalized.map(x=>x.event.eventId)).size!==normalized.length)throw new RangeError("eventId duplicado.");
  const buckets=new Map<string,typeof normalized>();
  for(const x of normalized){const k=JSON.stringify([x.event.knowledgeId,x.event.timelineId]);const a=buckets.get(k)??[];a.push(x);buckets.set(k,a);}

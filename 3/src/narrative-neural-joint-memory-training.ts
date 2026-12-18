@@ -421,13 +421,22 @@ export function trainNarrativeNeuralJointMemory(
   // Fail closed: a one-class calibration split cannot establish that the
   // adapted retriever is safer or more accurate than the baseline. In that
   // case retain the baseline instead of accepting an unverified candidate.
-  const candidateAcceptedByCalibration=selectionEligible&&
+  // A safer abstention threshold must not hide a worse evidence ranking.
+  // Require both top-1 retrieval accuracy and MRR to be non-regressive on the
+  // same calibration queries before replacing the baseline retriever.
+  const candidateRankingNonRegression=
+    candidateCalibrationMetrics.answerableTop1Accuracy+1e-12>=baselineCalibrationMetrics.answerableTop1Accuracy&&
+    candidateCalibrationMetrics.meanReciprocalRank+1e-12>=baselineCalibrationMetrics.meanReciprocalRank;
+  const candidateBalancedAccuracyImprovement=
     candidateCalibrationMetrics.balancedAccuracy>=baselineCalibrationMetrics.balancedAccuracy+0.005;
+  const candidateAcceptedByCalibration=selectionEligible&&candidateBalancedAccuracyImprovement&&candidateRankingNonRegression;
   const selectionDecisionReason=!selectionEligible
     ?"baseline-retained-calibration-lacks-answerable-or-unanswerable-query-class"
-    :candidateAcceptedByCalibration
-      ?"candidate-improves-balanced-accuracy-by-required-margin"
-      :"baseline-retained-candidate-does-not-improve-balanced-accuracy-by-required-margin";
+    :!candidateRankingNonRegression
+      ?"baseline-retained-candidate-regresses-top1-or-mrr-on-calibration"
+      :candidateAcceptedByCalibration
+        ?"candidate-improves-balanced-accuracy-with-nonregressive-retrieval-ranking"
+        :"baseline-retained-candidate-does-not-improve-balanced-accuracy-by-required-margin";
   const selectedEncoder=candidateAcceptedByCalibration?encoder:baseEncoder;
   const selectedQueryAnswerability=candidateAcceptedByCalibration?finalQueryAnswerability:baselineQueryAnswerability;
   const selectedThreshold=candidateAcceptedByCalibration?finalNoAnswerThreshold:baselineNoAnswerThreshold;
@@ -458,7 +467,8 @@ export function trainNarrativeNeuralJointMemory(
     selectedEncoderModelVersion:selectedEncoder.encoderModelVersion,
     classificationHeads:selectedEncoder.classificationHeadsCompatible?"preserved-compatible":"invalidated-requires-retraining",
     selectedEncoderClassificationHeadsCompatible:selectedEncoder.classificationHeadsCompatible,
-    candidateAcceptedByCalibration,selectionEligible,selectionDecisionReason,selectionSplit:"calibration",testUsedForSelection:false,
+    candidateAcceptedByCalibration,candidateBalancedAccuracyImprovement,candidateRankingNonRegression,
+    selectionEligible,selectionDecisionReason,selectionSplit:"calibration",testUsedForSelection:false,
     selectedModelSource:candidateAcceptedByCalibration?"joint-retrieval-bptt":"baseline-sequence-memory-classifier",
     selectedPairScorer,runtimeArtifactCompatibility,
     trainingQueries:training.length,calibrationQueries:calibration.length,testQueries:test.length,

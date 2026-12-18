@@ -366,7 +366,13 @@ export function trainNarrativeNeuralJointMemory(
   // learns from best score, runner-up, margin and mean instead of treating the
   // single best candidate score as a sufficient abstention statistic.
   const finalQueryAnswerability=trainQueryAnswerabilityHead(finalTrainingQueryRows);
-  const baselineQueryAnswerability=trainQueryAnswerabilityHead(baselineTrainingQueryRows);
+  // When comparing against a prior checkpoint, preserve its learned query-level
+  // abstention head. Re-fitting this head would silently replace part of the
+  // supposedly retained model with a newly trained component.
+  const previousQueryAnswerability=warmStartRuntime?.retrieval.exportArtifact().queryAnswerability;
+  const baselineQueryAnswerability=previousQueryAnswerability??trainQueryAnswerabilityHead(baselineTrainingQueryRows);
+  const baselineQueryAnswerabilitySource=previousQueryAnswerability?"previous-joint-memory-checkpoint":
+    warmStartRuntime?"retrained-train-only-fallback":"train-only-baseline";
   const calibrationQueryRows=calibration.map((record:NarrativeNeuralJointMemoryRecord)=>{
     const scores=record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>scoreWithUpdatedEncoder(record,fragment));
     return {probability:queryAnswerabilityProbability(finalQueryAnswerability,scores),
@@ -479,6 +485,9 @@ export function trainNarrativeNeuralJointMemory(
     initialEncoderModelVersion,updatedEncoderModelVersion:encoder.encoderModelVersion,
     warmStartedFromCheckpoint:warmStartRuntime!==undefined,
     initialRetrievalHeadUsed:trained.report.initialRetrievalHeadUsed,
+    baselineQueryAnswerabilitySource,
+    previousQueryAnswerabilityPreserved:previousQueryAnswerability!==undefined&&
+      (!candidateAcceptedByCalibration&&selectedQueryAnswerability===previousQueryAnswerability),
     selectedEncoderModelVersion:selectedEncoder.encoderModelVersion,
     classificationHeads:selectedEncoder.classificationHeadsCompatible?"preserved-compatible":"invalidated-requires-retraining",
     selectedEncoderClassificationHeadsCompatible:selectedEncoder.classificationHeadsCompatible,

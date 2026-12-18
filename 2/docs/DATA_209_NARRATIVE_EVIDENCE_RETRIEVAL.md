@@ -149,3 +149,5 @@ Se incorpora `queryNarrativeObjectState(result, query)` para recuperar una únic
 La consulta de acciones valida y contabiliza la memoria completa, no solo las timelines que coinciden con el filtro, para impedir que datos ajenos al personaje consultado eludan los límites o la validación. También verifica tipos de evento y revisiones documentales antes de devolver resultados.
 
 La consulta de estado también valida unicidad de IDs de evento, revisión documental, tipo de evento y snapshots `before/after` de cada transición. Una transición con estado internamente imposible (por ejemplo, poseedor marcado como conocido pero sin identificador) se rechaza antes de devolver el historial.
+
+La clasificación de certeza no confunde ausencia de contradicción con conocimiento completo: los campos explícitamente inciertos y los campos con valor `unknown`/sin poseedor o ubicación conocidos se consideran no resueltos. `requireCertainFields` solo se satisface cuando cada campo solicitado tiene un valor conocido y no está marcado incierto. El resultado puede ser globalmente incierto y, a la vez, satisfacer una exigencia limitada a un campo que sí está confirmado.

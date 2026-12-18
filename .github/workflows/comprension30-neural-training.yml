@@ -187,6 +187,11 @@ jobs:
               report.productionEligible !== false ||
               report.testMetricsReviewedForEngineeringDiagnostics !== true ||
               report.evaluationStatus !== "development-diagnostic-not-final-independent-holdout" ||
+              report.testEvaluationProtocol?.status !== "selected-model-only-single-pass" ||
+              report.testEvaluationProtocol?.split !== "test" ||
+              report.testEvaluationProtocol?.candidateSelectionSplit !== "calibration" ||
+              report.testEvaluationProtocol?.candidateTestMetricsComputed !== false ||
+              report.testEvaluationProtocol?.testUsedForSelection !== false ||
               report.classLossWeighting?.selectionBasis !== "rare-positive-task-weighting-0.65-vs-0.75-calibration-only-comparison" ||
               report.classLossWeighting?.overrideStatus !== "enabled-for-rare-positive-tasks" ||
               !taskSpecific || taskSpecific.status !== "calibration-only-candidate-comparison" ||

@@ -204,6 +204,9 @@ jobs:
               report.calibrationExamples <= 0 || report.evaluationExamples <= 0 ||
               report.externalExamples !== 0 || report.goldEvaluation !== false ||
               report.productionEligible !== false ||
+              report.checkpointPersistence?.status !== "encrypted-checkpoint-saved" ||
+              report.checkpointPersistence?.weightsPersisted !== true ||
+              report.checkpointPersistence?.filename === undefined ||
               report.testMetricsReviewedForEngineeringDiagnostics !== true ||
               report.evaluationStatus !== "development-diagnostic-not-final-independent-holdout" ||
               report.testEvaluationProtocol?.status !== "selected-model-only-single-pass" ||

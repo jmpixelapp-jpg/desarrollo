@@ -8,8 +8,13 @@ Esta ampliación profundiza el baseline de recuperación narrativa existente, si
 
 1. **Ponderación según incertidumbre de las anclas.** Las señales `supported`, `candidate` y `ambiguous` ya no reciben el mismo impulso de ranking. El factor relativo de confianza es 1,0, 0,5 y 0,25, respectivamente; el impulso total continúa limitado por el máximo configurado. La traza conserva la fuente y el estado originales. Una ancla candidata o ambigua nunca se convierte por ranking en una correferencia confirmada.
 2. **Evaluación explícita de dependencias entre documentos.** Cada pregunta con evidencia se agrupa por la posición de sus documentos en la secuencia narrativa: `single-document`, `adjacent-documents` o `long-range-documents`. Una brecha de dos o más índices de documento identifica evidencia separada por al menos un documento intermedio.
-3. **Desglose por tarea.** El reporte añade recall@1, recall@3, recall@5 y MRR por tarea, además de los desgloses existentes por idioma, variante e interpretación explícita/inferida.
-4. **Resumen cruzado.** Se exponen el número de preguntas con evidencia multidocumento, su recall@5 y su MRR, de forma que un buen resultado local no pueda ocultar fallos de recuperación entre capítulos.
+3. **Desglose por tarea y cobertura.** El reporte añade recall@1/3/5 y MRR por tarea, con filas explícitas de cero ejemplos para los 30 idiomas y los 97 tags canónicos del CLI.
+4. **Recuperación completa.** Además del recall medio de spans, se mide si todos los fragmentos de evidencia de una pregunta aparecen a la vez en top-1/3/5. Esto evita contar una recuperación parcial como respuesta con soporte completo.
+5. **Distancia narrativa doble.** Se distinguen dependencias locales, dependencias separadas por cinco o más oraciones dentro del mismo documento, capítulos adyacentes y capítulos separados por un documento intermedio o más.
+
+
+
+La métrica `completeEvidenceQuestionRecallAt5` es especialmente importante: vale 1 solo si **todos** los spans gold de la pregunta se recuperan en top-5; se reporta también de forma separada para las preguntas multidocumento. La distancia `long-range-within-document` se asigna cuando spans de la misma historia están separados por cinco o más posiciones de oración, aunque pertenezcan a un único archivo.
 
 ## Validación incluida
 

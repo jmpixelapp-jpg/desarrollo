@@ -44,6 +44,7 @@ export interface NarrativeEvidenceRetrievalResult {
 }
 export type NarrativeEvidenceDistanceBand =
   | "single-document"
+  | "long-range-within-document"
   | "adjacent-documents"
   | "long-range-documents";
 
@@ -52,6 +53,9 @@ export interface NarrativeEvidenceRetrievalGroupMetrics {
   readonly recallAt1: number;
   readonly recallAt3: number;
   readonly recallAt5: number;
+  readonly completeEvidenceQuestionRecallAt1: number;
+  readonly completeEvidenceQuestionRecallAt3: number;
+  readonly completeEvidenceQuestionRecallAt5: number;
   readonly meanReciprocalRank: number;
 }
 
@@ -69,9 +73,13 @@ export interface NarrativeEvidenceRetrievalMetrics {
   readonly recallAt1: number;
   readonly recallAt3: number;
   readonly recallAt5: number;
+  readonly completeEvidenceQuestionRecallAt1: number;
+  readonly completeEvidenceQuestionRecallAt3: number;
+  readonly completeEvidenceQuestionRecallAt5: number;
   readonly meanReciprocalRank: number;
   readonly crossDocumentQuestionCount: number;
   readonly crossDocumentRecallAt5: number;
+  readonly crossDocumentCompleteEvidenceQuestionRecallAt5: number;
   readonly crossDocumentMeanReciprocalRank: number;
   readonly byLanguage: Readonly<Record<string, NarrativeEvidenceRetrievalGroupMetrics>>;
   readonly byVariant: Readonly<Record<string, NarrativeEvidenceRetrievalGroupMetrics>>;
@@ -212,6 +220,26 @@ function overlaps(candidate: NarrativeEvidenceCandidate, evidence: NarrativeSupe
   return candidate.documentId === evidence.documentId && candidate.revision === evidence.revision &&
     candidate.start < evidence.end && evidence.start < candidate.end;
 }
+function sentenceStartOffsets(text: string): number[] {
+  const starts: number[] = [];
+  for (const part of segmenter.segment(text)) {
+    const sentence = part.segment.trim();
+    if (!sentence) continue;
+    const leading = part.segment.length - part.segment.trimStart().length;
+    starts.push(part.index + leading);
+  }
+  return starts;
+}
+function sentenceIndexAt(starts: readonly number[], offset: number): number {
+  let low = 0;
+  let high = starts.length;
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (starts[middle]! <= offset) low = middle + 1;
+    else high = middle;
+  }
+  return Math.max(0, low - 1);
+}
 
 /** Ranks source sentences using only the question and narrative documents. expectedAnswer is never read. */
 export function retrieveNarrativeEvidence(
@@ -252,6 +280,9 @@ interface QuestionScore {
   readonly recallAt1: number;
   readonly recallAt3: number;
   readonly recallAt5: number;
+  readonly completeEvidenceAt1: number;
+  readonly completeEvidenceAt3: number;
+  readonly completeEvidenceAt5: number;
 }
 function summarize(items: readonly QuestionScore[]): NarrativeEvidenceRetrievalGroupMetrics {
   const count = items.length;
@@ -262,6 +293,9 @@ function summarize(items: readonly QuestionScore[]): NarrativeEvidenceRetrievalG
     recallAt1: mean(item => item.recallAt1),
     recallAt3: mean(item => item.recallAt3),
     recallAt5: mean(item => item.recallAt5),
+    completeEvidenceQuestionRecallAt1: mean(item => item.completeEvidenceAt1),
+    completeEvidenceQuestionRecallAt3: mean(item => item.completeEvidenceAt3),
+    completeEvidenceQuestionRecallAt5: mean(item => item.completeEvidenceAt5),
     meanReciprocalRank: mean(item => item.reciprocalRank)
   });
 }
@@ -303,6 +337,9 @@ export function evaluateNarrativeEvidenceRetrieval(
 
   for (const record of records) {
     const documentOrder = new Map<string, number>(record.documents.map((document, index) => [document.documentId, index] as const));
+    const sentenceStartsByDocument = new Map(record.documents.map(document =>
+      [document.documentId, sentenceStartOffsets(document.text)] as const
+    ));
     for (const question of record.questions) {
       if (question.evidence.length === 0) continue;
       const result = retrieveNarrativeEvidence(record, question.id, { topK });
@@ -324,18 +361,29 @@ export function evaluateNarrativeEvidenceRetrieval(
         }
       }
 
-      // Distance is measured in the canonical document order of this story.
-      // One document means local evidence; adjacent indexes are cross-chapter;
-      // a gap of two or more indexes is a long-range dependency.
+      // Distance follows both canonical document order and sentence order.
+      // A same-document gap of five or more sentence positions is long-range,
+      // rather than being hidden inside the local-retrieval bucket.
+      const evidencePositions = evidence.map(item => ({
+        documentIndex: documentOrder.get(item.documentId)!,
+        sentenceIndex: sentenceIndexAt(sentenceStartsByDocument.get(item.documentId)!, item.start)
+      }));
       const evidenceDocumentIndexes = [...new Set(
-        evidence.map(item => documentOrder.get(item.documentId)!)
+        evidencePositions.map(item => item.documentIndex)
       )].sort((a, b) => a - b);
       const documentGap = evidenceDocumentIndexes.length > 1
         ? evidenceDocumentIndexes.at(-1)! - evidenceDocumentIndexes[0]!
         : 0;
-      const distanceBand: NarrativeEvidenceDistanceBand = evidenceDocumentIndexes.length < 2
-        ? "single-document"
-        : documentGap === 1 ? "adjacent-documents" : "long-range-documents";
+      const sentenceGap = evidencePositions.length > 1
+        ? Math.max(...evidencePositions.map(item => item.sentenceIndex)) -
+          Math.min(...evidencePositions.map(item => item.sentenceIndex))
+        : 0;
+      const distanceBand: NarrativeEvidenceDistanceBand = evidenceDocumentIndexes.length > 1
+        ? documentGap === 1 ? "adjacent-documents" : "long-range-documents"
+        : sentenceGap >= 5 ? "long-range-within-document" : "single-document";
+      const completeAt = (k: number) => evidence.every(item =>
+        result.candidates.slice(0, k).some(candidate => overlaps(candidate, item))
+      ) ? 1 : 0;
 
       scores.push({
         language: record.language,
@@ -345,7 +393,10 @@ export function evaluateNarrativeEvidenceRetrieval(
         reciprocalRank: firstRank ? 1 / firstRank : 0,
         recallAt1: hitsAt(1),
         recallAt3: hitsAt(3),
-        recallAt5: hitsAt(5)
+        recallAt5: hitsAt(5),
+        completeEvidenceAt1: completeAt(1),
+        completeEvidenceAt3: completeAt(3),
+        completeEvidenceAt5: completeAt(5)
       });
     }
   }
@@ -366,10 +417,13 @@ export function evaluateNarrativeEvidenceRetrieval(
   };
   const byDocumentDistance = Object.freeze({
     "single-document": summarize(scores.filter(item => item.distanceBand === "single-document")),
+    "long-range-within-document": summarize(scores.filter(item => item.distanceBand === "long-range-within-document")),
     "adjacent-documents": summarize(scores.filter(item => item.distanceBand === "adjacent-documents")),
     "long-range-documents": summarize(scores.filter(item => item.distanceBand === "long-range-documents"))
   });
-  const crossDocument = summarize(scores.filter(item => item.distanceBand !== "single-document"));
+  const crossDocument = summarize(scores.filter(item =>
+    item.distanceBand === "adjacent-documents" || item.distanceBand === "long-range-documents"
+  ));
   const questionCount = scores.length;
   const overall = summarize(scores);
   const observedLanguages = new Set(scores.map(item => item.language));
@@ -389,9 +443,13 @@ export function evaluateNarrativeEvidenceRetrieval(
     recallAt1: overall.recallAt1,
     recallAt3: overall.recallAt3,
     recallAt5: overall.recallAt5,
+    completeEvidenceQuestionRecallAt1: overall.completeEvidenceQuestionRecallAt1,
+    completeEvidenceQuestionRecallAt3: overall.completeEvidenceQuestionRecallAt3,
+    completeEvidenceQuestionRecallAt5: overall.completeEvidenceQuestionRecallAt5,
     meanReciprocalRank: overall.meanReciprocalRank,
     crossDocumentQuestionCount: crossDocument.questionCount,
     crossDocumentRecallAt5: crossDocument.recallAt5,
+    crossDocumentCompleteEvidenceQuestionRecallAt5: crossDocument.completeEvidenceQuestionRecallAt5,
     crossDocumentMeanReciprocalRank: crossDocument.meanReciprocalRank,
     byLanguage: groupBy("language", DOCUMENT_LANGUAGE_CODES),
     byVariant: groupBy("variant", expectedVariantTags),

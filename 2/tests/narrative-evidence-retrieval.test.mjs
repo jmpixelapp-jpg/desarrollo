@@ -175,15 +175,51 @@ test("reports narrative task and cross-document distance without hiding long-ran
     rationale: "El capítulo final remite al lugar establecido en el primero."
   };
 
-  const report = evaluateNarrativeEvidenceRetrieval([base, longRange]);
-  assert.equal(report.byTask["cross-document"].questionCount, 2);
+  const intraLongRange = structuredClone(base);
+  intraLongRange.storyId = "retrieval-story-long-range-single-document";
+  const intraText = [
+    "Mara guardó la llave dentro del faro antiguo.",
+    "Al amanecer comenzó una lluvia muy intensa sobre el valle.",
+    "Los caminos permanecieron cerrados durante varios días.",
+    "Leo revisó los mapas que habían quedado en la biblioteca.",
+    "Una vecina recordó que Mara había visitado la costa.",
+    "La comunidad organizó una búsqueda por los senderos cercanos.",
+    "Al final, Leo encontró la llave donde Mara la había escondido."
+  ].join(" ");
+  intraLongRange.documents = [
+    { documentId: "long-single-document", revision: 1, text: intraText }
+  ];
+  const firstSpan = "dentro del faro antiguo";
+  const lastSpan = "donde Mara la había escondido";
+  intraLongRange.questions[0] = {
+    ...intraLongRange.questions[0],
+    id: "q-long-range-within-one-document",
+    task: "cross-document",
+    question: "¿Dónde guardó Mara la llave y dónde la encontró Leo?",
+    expectedAnswer: "Dentro del faro antiguo; Leo la encontró donde Mara la había escondido.",
+    evidence: [
+      { documentId: "long-single-document", revision: 1,
+        start: intraText.indexOf(firstSpan), end: intraText.indexOf(firstSpan) + firstSpan.length,
+        excerpt: firstSpan, interpretation: "explicit" },
+      { documentId: "long-single-document", revision: 1,
+        start: intraText.indexOf(lastSpan), end: intraText.indexOf(lastSpan) + lastSpan.length,
+        excerpt: lastSpan, interpretation: "inferred" }
+    ],
+    rationale: "La respuesta exige relacionar el lugar establecido al inicio con el hallazgo final."
+  };
+
+  const report = evaluateNarrativeEvidenceRetrieval([base, longRange, intraLongRange]);
+  assert.equal(report.byTask["cross-document"].questionCount, 3);
   assert.equal(report.byDocumentDistance["adjacent-documents"].questionCount, 1);
   assert.equal(report.byDocumentDistance["long-range-documents"].questionCount, 1);
+  assert.equal(report.byDocumentDistance["long-range-within-document"].questionCount, 1);
   assert.equal(report.crossDocumentQuestionCount, 2);
   assert.equal(report.crossDocumentRecallAt5, 1);
+  assert.equal(report.crossDocumentCompleteEvidenceQuestionRecallAt5, 1);
   assert.equal(report.crossDocumentMeanReciprocalRank, 1);
+  assert.equal(report.completeEvidenceQuestionRecallAt5, 1);
   assert.equal(report.byLanguage.es.recallAt1 >= 0, true);
-  assert.equal(report.byVariant["es-ES"].questionCount, 2);
+  assert.equal(report.byVariant["es-ES"].questionCount, 3);
 });
 
 

@@ -505,9 +505,7 @@ test("retains the previous jointly trained memory retriever when a warm-start ca
   assert.equal(result.report.candidateAcceptedByCalibration,false,
     "La calibración de una sola clase debe rechazar la nueva adaptación.");
   assert.equal(result.report.selectedModelSource,"previous-joint-memory-checkpoint");
-  assert.equal(result.encoder.encoderModelVersion,previousEncoderArtifact.memoryModelVersion
-    ? previousEncoderArtifact.version
-    : previousEncoderArtifact.version);
+  assert.equal(result.encoder.encoderModelVersion,originalAdaptation.engine.encoderModelVersion);
   assert.equal(result.retrieval.exportArtifact().pairScorer,"joint-retrieval-bptt");
   assert.deepEqual(result.retrieval.exportArtifact().weights,previousRetrievalArtifact.weights);
   assert.equal(result.retrieval.exportArtifact().bias,previousRetrievalArtifact.bias);

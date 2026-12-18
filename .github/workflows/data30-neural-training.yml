@@ -117,6 +117,23 @@ jobs:
               bitsPerByte: model.test.bitsPerByte
             }
           });
+          // Fail closed if source telemetry is absent or does not reconcile with optimizer samples.
+          for (const [name, model] of Object.entries({
+            subwordMlp: report.models.subwordMlp,
+            subwordTransformer: report.models.subwordTransformer
+          })) {
+            const bySource = model.training.samplesBySource ?? {};
+            const byLanguageAndSource = model.training.samplesByLanguageAndSource ?? {};
+            const sourceTotal = Object.values(bySource).reduce((sum, count) => sum + count, 0);
+            const languageSourceTotal = Object.values(byLanguageAndSource).reduce((sum, count) => sum + count, 0);
+            if (sourceTotal !== model.training.samples || languageSourceTotal !== model.training.samples) {
+              throw new Error(name + " optimizer source telemetry does not reconcile with selected samples.");
+            }
+            if (report.trainingPolicy.externalTrainingDocumentsBySource?.["tatoeba-cc0"] > 0 &&
+                !(bySource["tatoeba-cc0"] > 0)) {
+              throw new Error(name + " admitted Tatoeba documents but selected no Tatoeba optimizer samples.");
+            }
+          }
           const worstLanguages = Object.fromEntries(["subwordMlp", "subwordTransformer"].map(name => [
             name, Object.entries(report.models[name].testByLanguage)
               .map(([language, metric]) => ({ language, bitsPerByte: metric.bitsPerByte,

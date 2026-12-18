@@ -147,9 +147,9 @@ const rarePositiveTaskExponents75=Object.fromEntries(tasks.map(task=>[
   task,rarePositiveTasks.includes(task)?0.75:0.5
 ]));
 const candidateTrainingProfiles=[
-  {name:"rare-positive-task-weighting-0.65-source-ordered-tbptt-v1",priorContextSamplingStrategy:"recent-tail-v1",
+  {name:"rare-positive-task-weighting-0.65-recent-tail-v3",priorContextSamplingStrategy:"recent-tail-v1",
     classLossWeightExponentByTask:rarePositiveTaskExponents65},
-  {name:"rare-positive-task-weighting-0.75-source-ordered-tbptt-v1",priorContextSamplingStrategy:"recent-tail-v1",
+  {name:"rare-positive-task-weighting-0.75-recent-tail-v4",priorContextSamplingStrategy:"recent-tail-v1",
     classLossWeightExponentByTask:rarePositiveTaskExponents75}
 ];
 const candidateEpochs=candidateTrainingProfiles.map(()=>2);

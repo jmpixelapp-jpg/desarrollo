@@ -19,6 +19,7 @@ function createTrainingProfile() {
       maxSamples: 1000,
       perDocumentLimit: 20,
       perLocaleSampleLimit: 48,
+      perExternalLocaleSampleLimit: 256,
       perLanguageSampleLimit: 120
     },
     tokenizer: { maxVocabulary: 768, maxMergeOperations: 128, minPairFrequency: 2 },
@@ -92,6 +93,7 @@ test("native DATA-30 BPE paired report fingerprints the complete effective train
   assert.equal(report.trainingProfile.experimentId, "native-paired-test");
   assert.match(report.trainingProfile.profileFingerprint, /^[a-f0-9]{64}$/u);
   assert.equal(report.trainingProfile.model.maxSamples, 1000);
+  assert.equal(report.trainingProfile.model.perExternalLocaleSampleLimit, 256);
   assert.equal(report.trainingProfile.tokenizer.maxVocabulary, 768);
   assert.equal(report.trainingProfile.optimizer.mlpSeed, 30121511);
   assert.equal(report.trainingProfile.mlpLearningRate, 0.025);

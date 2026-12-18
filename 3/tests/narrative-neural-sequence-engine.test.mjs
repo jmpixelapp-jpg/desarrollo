@@ -498,6 +498,21 @@ test("rejects continuity metadata that attempts to join a different source work"
 });
 
 
+test("rejects mixed explicit and implicit source offsets within one narrative chapter",()=>{
+  const ambiguous=train.map((row,index)=>({
+    ...row,
+    provenance:{...row.provenance,workId:"mixed-offset-story"},
+    continuity:{
+      continuityId:"mixed-offset-story",
+      sequenceIndex:0,
+      ...(index===0?{sequenceOffset:0}:{})
+    }
+  }));
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(ambiguous,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:301209
+  }),/no puede mezclar spans con y sin sequenceOffset/u);
+});
+
 test("groups multiple evidence spans from one chapter into the same recurrent context",()=>{
   const chapterGrouped=train.map((row,index)=>{
     const continuityId=index%2===0?"story-chapter-a":"story-chapter-b";

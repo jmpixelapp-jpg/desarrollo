@@ -119,3 +119,7 @@ La salida de entrenamiento distingue ahora entre el codificador candidato que s�
 ### Regresión de restauración del baseline — 2026-12-18
 
 Se corrigió una expectativa obsoleta en la prueba de integración del recuperador conjunto. Cuando calibration no contiene ambas clases, el candidato recurrente se descarta y el artefacto seleccionado usa el baseline `sequence-memory-classifier`; por tanto, sus ocho cabezas deben permanecer compatibles también después de serializar y restaurar el par codificador/recuperador. La prueba ahora verifica explícitamente la predicción de la cabeza de memoria tras la restauración y el tipo de scorer seleccionado. El caso alternativo en el que el candidato BPTT sí se selecciona continúa exigiendo cabezas invalidadas hasta su reentrenamiento.
+
+### Orden verificable de spans dentro de un capítulo — 2026-12-18
+
+La reconstrucción de continuidad ahora rechaza un capítulo que mezcle spans con `sequenceOffset` explícito y spans sin offset. En ese escenario no existe un orden total verificable: ordenar por inserción cuando falta el offset y por posición de origen cuando existe puede mezclar criterios, y los spans sin offset no pueden participar de forma segura en el contexto previo de un span indexado. Se exige que todos los spans del capítulo usen offsets explícitos o que todos usen el orden de entrada heredado. La nueva prueba de regresión verifica el rechazo antes de construir los ejemplos de BPTT.

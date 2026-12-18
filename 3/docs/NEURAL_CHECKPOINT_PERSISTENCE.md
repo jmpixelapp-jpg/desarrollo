@@ -145,3 +145,14 @@ La reconstrucción de continuidad rechaza ahora que dos spans narrativos distint
 Alcance del entrenamiento: el motor reconstruye el prefijo narrativo disponible para cada ejemplo supervisado, lo tokeniza y ejecuta BPTT sobre esa secuencia acotada. El estado recurrente se inicializa de nuevo para cada ejemplo; no se mantiene un estado oculto continuo entre actualizaciones de párrafos consecutivos. Por tanto, esto es aprendizaje recurrente condicionado por prefijos repetidos, no entrenamiento stateful de una novela completa ni memoria ilimitada. El límite de tokens puede omitir evidencia previa y debe quedar reflejado en cobertura de contexto.
 
 El artefacto y el informe de entrenamiento exponen esta limitación mediante `recurrentStatePolicy: "zero-per-example-with-reconstructed-prefix"`, de modo que los consumidores no tengan que inferir el régimen de estado a partir de la implementación. La prueba de entrenamiento comprueba que el campo se emite con ese valor.
+
+
+### Métricas de continuidad reconstruida
+
+El informe de entrenamiento distingue tres magnitudes que no deben confundirse:
+
+- `continuityExamples`: número de ejemplos supervisados que declaran metadatos de continuidad narrativa.
+- `continuityExamplesWithPrior`: subconjunto de esos ejemplos cuyo span actual recibe al menos un span anterior al reconstruir el prefijo de su obra/capítulo. Varias anotaciones de tareas sobre el mismo span se cuentan como ejemplos supervisados separados, porque cada una recibe su propia pérdida.
+- `maximumContinuityDepth` y `meanContinuityDepth`: profundidad de spans narrativos únicos, no número de anotaciones multitarea ni longitud de memoria recurrente persistente.
+
+Estas métricas describen el contexto textual que se reconstruye para cada ejemplo. No significan que el estado oculto sobreviva entre ejemplos: la política actual sigue siendo `zero-per-example-with-reconstructed-prefix`, con BPTT limitado a la ventana tokenizada de cada ejemplo. No deben interpretarse como entrenamiento stateful a través de una obra completa.

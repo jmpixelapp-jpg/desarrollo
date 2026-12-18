@@ -4289,3 +4289,6 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 
 
 - Regresión complementaria de trazabilidad narrativa: cuenta dos apariciones solapadas de `ana` en `banana`; verifica que un emoji suplementario anterior al fragmento cuenta como un punto de código y que `cafe\u0301` coincide con `café` después de NFC. Esto protege offsets y frecuencias sin convertir coincidencia literal en evidencia semántica.
+
+
+- Diagnóstico CI #50280183540 del HEAD `11cf648`: compilaciones de `2/` y `3/`, auditoría de unión externa, preparación privada de intake, auditoría de disponibilidad/calidad y auditoría del corpus original pasaron; la suite de `2/` encontró un único fallo en la nueva prueba de distribución documental. El fixture esperaba dos coincidencias exactas de una frase con punto final, pero el primer documento contenía la frase seguida de una conjunción sin ese punto. El verificador se comportó correctamente: coincidencia literal estricta. Se corrigió el fixture para que ambos documentos contengan la misma frase exacta, sin relajar el verificador. La suite de `3/` y la integración 2→3 seguían en curso en ese momento. La repetición sobre HEAD posterior debe confirmar el arreglo.

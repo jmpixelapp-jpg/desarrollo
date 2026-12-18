@@ -236,18 +236,37 @@ let checkpointSelection={
 };
 if(initialModelArtifact){
   const previousEngine=NarrativeNeuralSequenceEngine.fromArtifact(initialModelArtifact);
-  const previousMetrics=previousEngine.evaluate(calibrationSupported,"calibration");
+  // Compare the restored baseline and every new candidate under the same
+  // calibration protocol. Reusing stale checkpoint thresholds biases the
+  // comparison against a valid prior model when calibration distributions move.
+  const previousCalibratedEngine=previousEngine.calibrateDecisionThresholds(
+    calibrationSupported,
+    training.filter(example=>example.provenance.origin==="project-original")
+  );
+  const previousPreThresholdMetrics=previousEngine.evaluate(calibrationSupported,"calibration");
+  const previousMetrics=previousCalibratedEngine.evaluate(calibrationSupported,"calibration");
   const previousScore=scoreNarrativeNeuralCalibration(previousMetrics);
-  checkpointSelection={...checkpointSelection,previousCalibrationScore:previousScore};
+  checkpointSelection={...checkpointSelection,
+    previousCalibrationScore:previousScore,
+    previousPreThresholdCalibrationAccuracyWeakLabels:previousPreThresholdMetrics.accuracy,
+    previousThresholdCalibration:{
+      applied:true,
+      method:"per-task-calibration-only-recall-aware-f2-with-macro-f1-and-balanced-accuracy-safeguards",
+      split:"calibration",
+      testUsedForSelection:false,
+      thresholds:previousCalibratedEngine.exportArtifact().decisionThresholds
+    },
+    comparisonProtocol:"both-prior-checkpoint-and-new-candidates-recalibrated-on-identical-calibration-split"
+  };
   if(compareNarrativeNeuralCalibrationScores(previousScore,candidateCalibrationScore)>0){
-    selected={...selected,engine:previousEngine,metrics:previousMetrics,preThresholdMetrics:previousMetrics,
-      calibrationScore:previousScore};
+    selected={...selected,engine:previousCalibratedEngine,metrics:previousMetrics,
+      preThresholdMetrics:previousPreThresholdMetrics,calibrationScore:previousScore};
     checkpointSelection={...checkpointSelection,status:"previous-checkpoint-retained",
       selectedModelVersion:initialModelArtifact.version,
-      decision:"new-candidate-regressed-on-calibration"};
+      decision:"new-candidate-regressed-on-calibration-after-symmetric-threshold-calibration"};
   }else{
     checkpointSelection={...checkpointSelection,selectedModelVersion:selected.engine.exportArtifact().version,
-      decision:"new-candidate-not-worse-on-calibration"};
+      decision:"new-candidate-not-worse-on-calibration-after-symmetric-threshold-calibration"};
   }
 }
 const preThresholdCalibrationMetrics=selected.preThresholdMetrics;

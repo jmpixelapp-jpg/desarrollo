@@ -300,3 +300,10 @@ Para evitar que la ejecución antigua de Wikisource/Tatoeba/IndicCorp (iniciada 
 ### Corrección detectada por la CI nativa
 
 La primera ejecución con MOT (`50391231673`) no llegó a adquirir datos: 107/108 pruebas pasaron y falló una expectativa antigua del perfil por no incluir el campo `perExternalLocaleSampleLimit=256` que ya existe en la configuración. Se actualizó la expectativa para reflejar el contrato real; no se relajó ninguna validación de adquisición, licencia ni consumo. La prueba se vuelve a ejecutar en la siguiente CI.
+
+## MOT v1.11 acquisition observability — 2026-12-18
+
+- Added private-safe stage telemetry to the MOT v1.11 acquisition audit: each pinned asset emits start/completion/failure events for download, tar listing, extraction, article-directory discovery and article validation. Download progress is emitted at approximately 64 MiB intervals with only asset name and byte counters.
+- Telemetry deliberately excludes article text, titles, source URLs and document IDs. A unit test captures stderr and verifies event framing and absence of source text in the emitted records.
+- The prior native run 50388989182 failed after its 50-page Wikisource and Tatoeba acquisition because it used the earlier invalid external-locale quota; it is not a training result. The subsequent active native run 50391348126 had passed the native intake safeguards but its acquisition/training step had not yet published logs or artifacts at the last check. Its source consumption and model metrics therefore remain unverified.
+- The new observability changes are in commits d87e5dbdf464138b0b4439d1394a1de8bc0ad30a, c04162743f1d21bdbc9371455fcd03b653a06b07 and 795f59dafb135106659dddfe98f0c7efac8065f. They must pass the repository Actions suite before being treated as validated.

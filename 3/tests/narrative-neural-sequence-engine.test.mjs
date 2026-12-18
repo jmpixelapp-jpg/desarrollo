@@ -1058,7 +1058,7 @@ test("calibration and test inference replay stateful models as ordered streaming
   assert.equal(calibrated.evaluate(calibration,"calibration").examples,calibration.length);
 });
 
-test("ordered narrative spans reject source offsets that reset or overlap across chapters",()=>{
+test("ordered narrative spans preserve chapter order when offsets are chapter-local",()=>{
   const make=(chapter,offset,id)=>({
     id:"cross-chapter-"+chapter+"-"+id,task:"memory",text:"Source span "+chapter+" "+id,
     label:"signal-absent",language:"es",variant:"es-ES",
@@ -1066,15 +1066,12 @@ test("ordered narrative spans reject source offsets that reset or overlap across
       sequenceSpanId:"cross-chapter-span-"+chapter+"-"+id},
     provenance:{...train[0].provenance,workId:"cross-chapter-work",split:"train",purpose:"training"}
   });
-  assert.throws(()=>orderNarrativeNeuralTrainingSpans([
-    make(0,100,"a"),make(1,90,"b")
-  ]),/sequenceOffset deben avanzar estrictamente/u);
-  assert.throws(()=>orderNarrativeNeuralTrainingSpans([
-    make(0,100,"a"),make(1,100,"b")
-  ]),/sequenceOffset deben avanzar estrictamente/u);
-  assert.equal(orderNarrativeNeuralTrainingSpans([
-    make(0,100,"a"),make(1,101,"b")
-  ]).length,2);
+  const ordered=orderNarrativeNeuralTrainingSpans([
+    make(1,0,"b"),make(0,100,"a")
+  ]);
+  assert.deepEqual(ordered.map(span=>span.sequenceIndex),[0,1],
+    "La posición de capítulo gobierna el orden entre capítulos; los offsets sólo ordenan spans dentro del capítulo.");
+  assert.deepEqual(ordered.map(span=>span.sequenceOffset),[100,0]);
 });
 
 test("stateful TBPTT refuses a schedule without consecutive source-identified spans",()=>{

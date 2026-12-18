@@ -4302,3 +4302,6 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Métricas débiles de test repetidas: recall positivo macro 17,63%, macro-F1 50,34%, balanced accuracy macro 51,76%. Recall positivo por tarea: character 7,35%; memory 0%; event 5,06%; dialogue 36,46%; reference 61,87%; temporal 7,35%; causal 21,74%; coherence 1,18%.
 - Memoria, 789 consultas test: balanced accuracy 48,40%→56,94% y no-answer recall 47,87%→93,09%, a costa de answerable recall 48,92%→20,80%, query accuracy 45,12%→37,26% y MRR 94,93%→93,93%. Es un trade-off de abstención, no una mejora global.
 - Ambos informes siguen marcados `development-diagnostic-not-final-independent-holdout`, `goldEvaluation=false`, `productionEligible=false`; no son evaluación gold humana. No consumieron corpus externo ni publicaron texto fuente/checkpoints.
+
+
+- Se añadieron huellas SHA-256 sobre UTF-8/NFC para respuesta (`answerSha256`), fragmento (`excerptSha256`) y documento completo (`documentSha256`). El hash documental se calcula una vez por documento por llamada. Tests comprueban formato, estabilidad con revisión distinta y cambio ante modificación de contenido. Los hashes detectan identidad/cambio de snapshot, pero no autentican origen ni demuestran respaldo semántico.

@@ -1058,6 +1058,25 @@ test("calibration and test inference replay stateful models as ordered streaming
   assert.equal(calibrated.evaluate(calibration,"calibration").examples,calibration.length);
 });
 
+test("ordered narrative spans reject source offsets that reset or overlap across chapters",()=>{
+  const make=(chapter,offset,id)=>({
+    id:"cross-chapter-"+chapter+"-"+id,task:"memory",text:"Source span "+chapter+" "+id,
+    label:"signal-absent",language:"es",variant:"es-ES",
+    continuity:{continuityId:"cross-chapter-work",sequenceIndex:chapter,sequenceOffset:offset,
+      sequenceSpanId:"cross-chapter-span-"+chapter+"-"+id},
+    provenance:{...train[0].provenance,workId:"cross-chapter-work",split:"train",purpose:"training"}
+  });
+  assert.throws(()=>orderNarrativeNeuralTrainingSpans([
+    make(0,100,"a"),make(1,90,"b")
+  ]),/sequenceOffset deben avanzar estrictamente/u);
+  assert.throws(()=>orderNarrativeNeuralTrainingSpans([
+    make(0,100,"a"),make(1,100,"b")
+  ]),/sequenceOffset deben avanzar estrictamente/u);
+  assert.equal(orderNarrativeNeuralTrainingSpans([
+    make(0,100,"a"),make(1,101,"b")
+  ]).length,2);
+});
+
 test("stateful TBPTT refuses a schedule without consecutive source-identified spans",()=>{
   const isolated=train.map((item,index)=>({...item,
     provenance:{...item.provenance,workId:"isolated-stateful-"+index}}));

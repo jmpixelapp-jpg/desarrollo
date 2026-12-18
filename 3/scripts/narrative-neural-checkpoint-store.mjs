@@ -49,6 +49,21 @@ function validateSequenceArtifact(artifact, label) {
       !Number.isSafeInteger(artifact.seed) ||
       !Array.isArray(artifact.trainingWorkHashes) ||
       !artifact.trainingWorkHashes.every(value => typeof value === "string" && /^[0-9a-f]{8}$/u.test(value))) fail();
+  const training = artifact.training;
+  const sortedStrings = value => Array.isArray(value) && value.length > 0 &&
+    value.every((item, index, values) => typeof item === "string" && item.length > 0 &&
+      item.trim() === item && (index === 0 || values[index - 1] < item));
+  if (!sortedStrings(training?.languages) || !sortedStrings(training?.variants) ||
+      !Array.isArray(training?.languageVariants) || training.languageVariants.length === 0 ||
+      !training.languageVariants.every((pair, index, values) =>
+        typeof pair === "string" && pair.includes("/") && pair.indexOf("/") > 0 &&
+        pair.indexOf("/") < pair.length - 1 && (index === 0 || values[index - 1] < pair) &&
+        training.languages.includes(pair.slice(0, pair.indexOf("/"))) &&
+        training.variants.includes(pair.slice(pair.indexOf("/") + 1))) ||
+      (artifact.decisionThresholds !== undefined &&
+        (!artifact.decisionThresholds || typeof artifact.decisionThresholds !== "object" ||
+          Object.entries(artifact.decisionThresholds).some(([task, value]) =>
+            !SEQUENCE_TASKS.includes(task) || !Number.isFinite(value) || value < 0 || value > 1)))) fail();
   const h = artifact.hiddenSize, t = artifact.tokenSize;
   const bounded = value => Number.isFinite(value) && Math.abs(value) <= MAX_MODEL_WEIGHT;
   const matrix = (value, rows, columns) => Array.isArray(value) && value.length === rows &&

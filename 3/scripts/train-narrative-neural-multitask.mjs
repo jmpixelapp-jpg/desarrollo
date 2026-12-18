@@ -284,13 +284,6 @@ const discriminationByTask = evaluation => Object.fromEntries(tasks.map(task => 
 }));
 const calibrationDiscriminationByTask=discriminationByTask(thresholdFitCalibrationMetrics);
 const evaluationDiscriminationByTask=discriminationByTask(metrics);
-const contextSamplingAblationTestByCandidate=trainingProfileEvaluationByCandidate.map(candidate=>({
-  priorContextSamplingStrategy:candidate.priorContextSamplingStrategy,
-  trainingSampling:candidate.trainingSampling,
-  optimizer:candidate.optimizer,
-  testByTaskLanguageVariant:candidate.testByTaskLanguageVariant,
-  testByLanguageVariant:candidate.testByLanguageVariant
-}));
 const trainingProfileEvaluationByCandidate=candidateTestMetrics.map(candidate=>({
   name:candidate.config.trainingProfileName,
   selectedByCalibration:candidate.engine===engine,
@@ -321,6 +314,13 @@ const trainingProfileEvaluationByCandidate=candidateTestMetrics.map(candidate=>(
   })),
   testByLanguageVariant:Object.fromEntries(Object.entries(candidate.testMetrics.byLanguageVariant).map(([key,metric])=>
     [key,{examples:metric.examples,accuracy:metric.accuracy}]))
+}));
+const contextSamplingAblationTestByCandidate=trainingProfileEvaluationByCandidate.map(candidate=>({
+  priorContextSamplingStrategy:candidate.priorContextSamplingStrategy,
+  trainingSampling:candidate.trainingSampling,
+  optimizer:candidate.optimizer,
+  testByTaskLanguageVariant:candidate.testByTaskLanguageVariant,
+  testByLanguageVariant:candidate.testByLanguageVariant
 }));
 // Build and train a separate recurrent retrieval model from ordered paragraphs
 // in DATA-77. It uses project-original weak labels only; test/calibration works

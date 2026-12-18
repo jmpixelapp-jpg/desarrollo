@@ -42,6 +42,10 @@ function record(index,split){
     query:{text:"¿Dónde guarda Mara la llave de bronce?",sequenceIndex:2}
   };
 }
+function unanswerableRecord(index,split){
+  const item=record(index,split);
+  return {...item,fragments:item.fragments.map(fragment=>({...fragment,answer:false}))};
+}
 test("joint retrieval training sends train-only fact/query gradients through recurrent BPTT and re-encodes",()=>{
   const records=[
     ...Array.from({length:8},(_,index)=>record(index,"train")),
@@ -67,7 +71,7 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(result.report.calibrationThresholdFit,true);
   assert.equal(result.report.calibrationMetricsAreInSample,true);
   assert.equal(result.report.minimumAnswerableRecall,0.5);
-  assert.equal(result.report.thresholdPolicy,"calibration-only-max-balanced-accuracy-with-minimum-answerable-recall-0.5");
+  assert.equal(result.report.thresholdPolicy,"calibration-only-query-level-logistic-head-max-balanced-accuracy-with-minimum-answerable-recall-0.5");
   assert.ok(result.report.calibration.answerableRecall>=0.5,
     "La calibración no debe elevar la abstención a costa de perder más de la mitad de las consultas respondibles.");
   assert.equal(result.report.calibration.queries,1);
@@ -115,6 +119,33 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   }
   assert.equal(result.report.test.queries,1);
 });
+
+test("learns and persists a separate train-only query-level answerability head",()=>{
+  const records=[
+    ...Array.from({length:4},(_,index)=>record(index,"train")),
+    ...Array.from({length:4},(_,index)=>unanswerableRecord(index+4,"train")),
+    record(20,"calibration"),unanswerableRecord(21,"calibration"),
+    record(22,"test"),unanswerableRecord(23,"test")
+  ];
+  const result=trainNarrativeNeuralJointMemory(baseEncoder(),records,{
+    retrieval:{epochs:2,learningRate:0.005,seed:301220,allowSyntheticTestData:true},
+    encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,allowSyntheticTestData:true}
+  });
+  const artifact=result.retrieval.exportArtifact();
+  assert.equal(artifact.queryAnswerability.featureVersion,"max-second-margin-mean-v1");
+  assert.equal(artifact.queryAnswerability.training.examples,8);
+  assert.equal(artifact.queryAnswerability.training.supervision,"train-only");
+  assert.ok(Number.isFinite(artifact.queryAnswerability.training.loss));
+  const loaded=loadNarrativeNeuralJointMemory(result.encoder.exportArtifact(),artifact);
+  const prediction=loaded.retrieval.retrieve(loaded.encoder,"¿Dónde guarda Mara la llave?",[
+    {id:"evidence",text:"Mara guarda la llave de bronce en el cajón cerrado."},
+    {id:"distractor",text:"Luis camina por el sendero junto al río."}
+  ],"es","es-ES");
+  assert.ok(Number.isFinite(prediction.answerabilityProbability));
+  assert.ok(prediction.answerabilityProbability>=0&&prediction.answerabilityProbability<=1);
+  assert.equal(prediction.answerable,prediction.answerabilityProbability>=artifact.noAnswerThreshold);
+});
+
 test("memory pair BPTT preserves query tokens when long evidence spans exceed the token budget",()=>{
   const model=baseEncoder();
   const query="consultaexclusiva ".repeat(12);

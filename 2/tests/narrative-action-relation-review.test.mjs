@@ -181,3 +181,30 @@ test("action relation review has no runtime Unicode normalization calls", async 
   assert.equal(source.includes(".toLocaleLowerCase("), false);
   assert.ok(source.includes('from "./project-unicode-view.js"'));
 });
+
+test("preserves local polarity evidence through review and rejects altered marker spans", () => {
+  const source = snapshot("Ana no perdió la llave antigua y sonrió.");
+  const discovery = discover(source.text);
+  assert.ok(discovery.candidates.length > 0);
+  assert.equal(discovery.candidates[0].value.localPolarityHint, "negated");
+  const pending = reviewNarrativeActionRelationCandidates({
+    snapshot: source, discovery, decisions: []
+  });
+  assert.equal(pending.items[0].finding.value.localPolarityHint, "negated");
+  assert.equal(pending.items[0].finding.value.contextEvidence[0].excerpt, "no");
+  const tampered = {
+    ...discovery,
+    candidates: discovery.candidates.map(item => ({
+      ...item,
+      value: {
+        ...item.value,
+        contextEvidence: item.value.contextEvidence.map(marker => ({
+          ...marker, excerpt: "sí"
+        }))
+      }
+    }))
+  };
+  assert.throws(() => reviewNarrativeActionRelationCandidates({
+    snapshot: source, discovery: tampered, decisions: []
+  }), /no coincide con el texto fuente/u);
+});

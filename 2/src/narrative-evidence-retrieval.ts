@@ -131,9 +131,17 @@ function sentenceCandidates(record: NarrativeSupervisionRecord, question: Narrat
   const queryTokens = tokens(question.question);
   const queryBigrams = characterBigrams(question.question);
   const candidates: NarrativeEvidenceCandidate[] = [];
+  // Index anchors once instead of rescanning the full anchor list for every
+  // chapter. The composite key preserves revision isolation for document IDs.
+  const anchorsByDocument = new Map<string, NarrativeEvidenceAnchor[]>();
+  for (const anchor of anchors) {
+    const key = JSON.stringify([anchor.documentId, anchor.revision]);
+    const group = anchorsByDocument.get(key);
+    if (group) group.push(anchor);
+    else anchorsByDocument.set(key, [anchor]);
+  }
   for (const document of record.documents) {
-    const documentAnchors = anchors.filter(anchor =>
-      anchor.documentId === document.documentId && anchor.revision === document.revision);
+    const documentAnchors = anchorsByDocument.get(JSON.stringify([document.documentId, document.revision])) ?? [];
     const sentences: {
       documentId: string; revision: number; start: number; end: number; text: string;
       baseScore: number; matchedAnchors: NarrativeEvidenceAnchor[];

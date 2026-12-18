@@ -77,6 +77,28 @@ async function privateStoreDirectory(directory, repositoryRoot) {
   return canonical;
 }
 
+async function listSafeCheckpointFiles(directory, preferred = []) {
+  const names = (await readdir(directory))
+    .filter(file => /^checkpoint-[A-Za-z0-9-]+\\.enc$/u.test(file));
+  const available = new Set(names);
+  const ordered = [...new Set([
+    ...preferred.filter(file => available.has(file)),
+    ...names.sort().reverse()
+  ])];
+  const safe = [];
+  for (const file of ordered) {
+    try {
+      const metadata = await lstat(resolve(directory, file));
+      if (metadata.isSymbolicLink() || !metadata.isFile() ||
+          metadata.size < 64 || metadata.size > 256 * 1024 * 1024) continue;
+      if (process.platform !== "win32" && (metadata.mode & 0o077) !== 0) continue;
+      safe.push(file);
+    } catch { /* Ignore files that disappear or cannot be inspected. */ }
+    if (safe.length >= MAX_CHECKPOINT_SCAN) break;
+  }
+  return safe;
+}
+
 function decodeEnvelope(envelope, key) {
   if (!envelope || envelope.format !== ENVELOPE_FORMAT || envelope.schemaVersion !== BUNDLE_SCHEMA ||
       envelope.algorithm !== "aes-256-gcm" || envelope.keyId !== keyIdentifier(key) ||
@@ -153,10 +175,9 @@ export async function savePrivateNeuralCheckpoint(directory, bundle, secret, rep
     }
   } catch { /* Reconstruct from the bounded on-disk scan. */ }
   const diskFiles = (await readdir(targetDirectory))
-    .filter(file => /^checkpoint-[A-Za-z0-9-]+\.enc$/u.test(file) && file !== filename)
-    .sort().reverse();
+    .filter(file => /^checkpoint-[A-Za-z0-9-]+\.enc$/u.test(file) && file !== filename);
   const existingFiles = [...new Set([...indexedFiles, ...diskFiles])].filter(file => file !== filename);
-  const scannedFiles = new Set(existingFiles.slice(0, MAX_CHECKPOINT_SCAN));
+  const scannedFiles = new Set(await listSafeCheckpointFiles(targetDirectory, existingFiles));
   for (const file of scannedFiles) {
     try {
       const filePath = resolve(targetDirectory, file);
@@ -214,11 +235,9 @@ export async function loadLatestPrivateNeuralCheckpoint(directory, secret, repos
   } catch { /* Fall back to a bounded scan of encrypted files. */ }
   // Include orphaned encrypted files after indexed entries. This recovers a valid
   // backup even when an index was replaced, partially written, or lost an entry.
-  const diskCandidates = (await readdir(targetDirectory))
-    .filter(file => /^checkpoint-[A-Za-z0-9-]+\.enc$/u.test(file)).sort().reverse();
-  candidates = [...new Set([...candidates, ...diskCandidates])].sort().reverse();
+  candidates = await listSafeCheckpointFiles(targetDirectory, candidates);
   const failures = [];
-  for (const filename of [...new Set(candidates)].slice(0, MAX_CHECKPOINT_SCAN)) {
+  for (const filename of candidates) {
     try {
       const filePath = resolve(targetDirectory, filename);
       const metadata = await lstat(filePath);

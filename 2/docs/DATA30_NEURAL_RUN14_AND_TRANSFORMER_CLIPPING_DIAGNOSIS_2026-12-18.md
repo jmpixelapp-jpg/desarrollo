@@ -211,3 +211,66 @@ Corrección aplicada:
 Commit correctivo: [2b5ee4c — ponderación por bytes del token objetivo](https://github.com/jmpixelapp-jpg/desarrollo/commit/2b5ee4cdf760a1d1c4b8f132e19136a716591ee7). El informe expone `effectiveSamples` en [6a9d95d](https://github.com/jmpixelapp-jpg/desarrollo/commit/6a9d95d9834f870568b76e6325739ceaf7e8170a). La prueba ahora exige pesos efectivos superiores al número de ventanas y rechaza la dilución BPC detectada: [ff84b17](https://github.com/jmpixelapp-jpg/desarrollo/commit/ff84b17a84b975a3994edae5e40b76f02db77718).
 
 Las ejecuciones CI del código corregido deben terminar antes de aceptar esta estimación. No se cambió el conjunto test ni se usó para entrenar; no se promovió el checkpoint run 49 por encima del checkpoint de referencia.
+
+## 13. Resultados de evaluación corregida y expansión CJK — runs 65, 67 y 70
+
+### Baseline fijo por ventanas UTF-8 — run 65
+
+La ejecución [50356600301 / run 65](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50356600301) completó con el vocabulario de 1.536 y arquitectura embedding 16 / hidden 32. El artefacto [data30-neural-run-65](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50356600301/artifacts/17253871634) contiene los checkpoints y el reporte, sin texto del corpus.
+
+- MLP: BPC validación 4,0833; test 4,0357; perplexity test 266,47; precisión 2,98%.
+- Transformer: BPC validación 3,9830; test 3,9246; perplexity test 228,51; precisión 3,55%.
+- Ambos optimizadores procesaron 5.914 muestras; la pérdida bajó de 6,9822 a 5,3429 (MLP) y de 6,9655 a 5,1739 (Transformer).
+- La comparación SHA-256 entre los payloads de pesos/tokenizador de runs 49 y 65 dio igualdad exacta: run 65 sirve para validar la corrección del estimador, no como un nuevo entrenamiento distinto.
+
+### Expansión de caracteres — run 67
+
+La hipótesis era que 765 tokens de caracteres eran insuficientes para 2.651 puntos de código observados. Se elevó el presupuesto de vocabulario a 4.096, conservando 512 merges BPE. El vocabulario efectivo resultó 3.422, con 2.651 tokens de caracteres directos.
+
+La ejecución [50357549695 / run 67](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50357549695) terminó correctamente. Artefacto [data30-neural-run-67](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50357549695/artifacts/17255020225).
+
+| Test | MLP | Transformer |
+|---|---:|---:|
+| BPC | 3,9384 | 3,8701 |
+| Perplexity | 427,01 | 384,42 |
+| Precisión siguiente token | 3,10% | 2,85% |
+
+El BPC bajó frente al run 65, pero la perplexity subió y la precisión del Transformer bajó. La mayor cobertura de caracteres no bastó para mantener el rendimiento de predicción con la capacidad 16/32.
+
+Cobertura de fallback por bytes:
+- Test global: 7,2884% → 0,3150% (reducción 95,7%).
+- Chino: 50,48% → 3,28% (reducción 93,5%).
+- Coreano: 28,06% → 2,63% (reducción 90,6%).
+- Japonés: 23,24% → 2,49% (reducción 89,3%).
+- En entrenamiento, el fallback por bytes quedó en 0%; en validación, 0,3528%; en test, 0,3150%.
+
+La asignación observada de caracteres fue Han 1.384, Kana 77, Hangul 399, Cyrillic 62, Greek 54, Hebrew 29, Arabic 112, Devanagari 74, Bengali 74, Tamil 48, Thai 58, Latin 195 y Common/Inherited 58, además de las categorías minoritarias. Las 97 etiquetas exactas se conservan en `byLanguageVariant`; el peor fallback residual de test se concentra en variantes chinas tradicionales y algunas etiquetas japonesas/coreanas.
+
+### Capacidad de modelo — run 70
+
+Como el vocabulario grande había mejorado BPC pero perjudicado perplexity, se mantuvo exactamente el mismo presupuesto de datos y se amplió la arquitectura a embedding 32 / hidden 64. Los identificadores de checkpoint se versionaron como `vocab4096-e32-h64` para impedir que se reanuden pesos de la configuración 16/32.
+
+La ejecución [50358517734 / run 70](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50358517734) terminó correctamente. Artefacto [data30-neural-run-70](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50358517734/artifacts/17254786180).
+
+| Test | MLP | Transformer |
+|---|---:|---:|
+| BPC validación | 3,7003 | 3,7412 |
+| BPC test | 3,7579 | 3,7863 |
+| Perplexity test | 323,52 | 337,97 |
+| Precisión siguiente token | 2,69% | 3,48% |
+
+Frente al run 67 con el mismo vocabulario:
+- MLP BPC test mejora 3,9384 → 3,7579 y perplexity 427,01 → 323,52.
+- Transformer BPC test mejora 3,8701 → 3,7863 y perplexity 384,42 → 337,97; precisión test mejora 2,85% → 3,48%.
+- La cobertura de fallback se conserva: 0% train, 0,3528% validation y 0,3150% test.
+
+El run 70 es la mejor candidata experimental de esta tanda para el equilibrio de las métricas observadas, pero no se declara modelo definitivo: la precisión MLP sigue baja, la precisión agregada es limitada y no se ha demostrado comprensión narrativa general. Los checkpoints anteriores permanecen disponibles.
+
+### Validación del código y estado de PR
+
+Los fallos de la suite detectados en la tanda intermedia fueron de expectativas de prueba: una etiqueta `en/en-GB` inexistente en el fixture, el tamaño insuficiente del fixture de entrenamiento CJK y, después, expectativas antiguas de embedding/hidden y nombres de checkpoints. Se corrigieron las expectativas y el fixture sin relajar validaciones del motor.
+
+- [Commit a12d62c — capacidad 32/64 y checkpoints versionados](https://github.com/jmpixelapp-jpg/desarrollo/commit/a12d62ce3b02b361a9f09afe03a47101d645be6b).
+- [Commit 79b6fa2 — expectativas de configuración y artefactos actualizadas](https://github.com/jmpixelapp-jpg/desarrollo/commit/79b6fa2afdf215a9ffc39bc82d04c3e5c700606c).
+
+La ejecución [50359396270](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50359396270) está ejecutando la suite de Área 2 para el HEAD 79b6fa2; las ejecuciones de entrenamiento y contrato del mismo HEAD siguen pendientes/en curso. Por ello, la corrección de expectativas aún no se declara aprobada por CI. El PR 961 permanece abierto y sin fusionar. No se modificó ningún archivo fuera de `2/`.

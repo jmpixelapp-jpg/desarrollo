@@ -295,6 +295,12 @@ test("validates reviewed event graph snapshots before adapting deduplicated retr
     ["event-key-hidden", "found", 1], ["event-key-used", "used", 2]
   ]);
   assert.equal(candidate.matchedAnchors[0].events[0].reviewerId, "reviewer-1");
+  const invalidChronology = structuredClone(anchors);
+  invalidChronology[0].events[0].chronologyOrder = 1.5;
+  assert.throws(() => retrieveNarrativeEvidence(base, "q-location", { topK: 5, anchors: invalidChronology }), /cronología/u);
+  const invalidProvenance = structuredClone(anchors);
+  invalidProvenance[0].events[0].reviewedAt = "not-a-date";
+  assert.throws(() => retrieveNarrativeEvidence(base, "q-location", { topK: 5, anchors: invalidProvenance }), /cronología ni procedencia/u);
 
   const stale = structuredClone(input);
   stale.projection.revision = 2;

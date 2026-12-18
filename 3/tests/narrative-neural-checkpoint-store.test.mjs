@@ -149,3 +149,24 @@ test("recovers an authenticated disk checkpoint when a valid-shaped manifest is 
   const restored = await loadLatestPrivateNeuralCheckpoint(store, KEY, root);
   assert.equal(restored.bundle.model.version, "0.7.0");
 });
+
+
+test("preserves authenticated disk backups when a valid-shaped manifest contains only stale entries", async t => {
+  const { root, store } = await fixture(t);
+  await savePrivateNeuralCheckpoint(store, bundle("0.7.0"), KEY, root);
+  const manifest = JSON.parse(await readFile(join(store, "latest.json"), "utf8"));
+  manifest.checkpoints = Array.from({ length: 5 }, (_, index) => ({
+    file: "checkpoint-zz-stale-" + index + ".enc"
+  }));
+  await writeFile(join(store, "latest.json"), JSON.stringify(manifest), { mode: 0o600 });
+  await savePrivateNeuralCheckpoint(store, bundle("0.7.1"), KEY, root);
+  const rebuilt = JSON.parse(await readFile(join(store, "latest.json"), "utf8"));
+  assert.deepEqual(rebuilt.checkpoints.map(item => item.modelVersion), ["0.7.1", "0.7.0"]);
+  const newest = join(store, rebuilt.checkpoints[0].file);
+  const envelope = JSON.parse(await readFile(newest, "utf8"));
+  envelope.ciphertext = Buffer.from("damaged-newest").toString("base64");
+  await writeFile(newest, JSON.stringify(envelope), { mode: 0o600 });
+  await chmod(newest, 0o600);
+  const restored = await loadLatestPrivateNeuralCheckpoint(store, KEY, root);
+  assert.equal(restored.bundle.model.version, "0.7.0");
+});

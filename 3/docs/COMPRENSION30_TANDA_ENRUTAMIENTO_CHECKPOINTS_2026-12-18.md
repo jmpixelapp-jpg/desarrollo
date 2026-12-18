@@ -115,3 +115,21 @@ Correcciones implementadas:
 Esta corrección cierra la incompatibilidad estructural, no garantiza mejora de las métricas. El nuevo ciclo completo debe demostrar sus resultados tras el reentrenamiento. La validación de esta quinta tanda está en curso; no se declara aún aprobada.
 
 No se habilita producción: los datos siguen teniendo etiquetas débiles, sin gold humano independiente. Tampoco se incorporan corpus externos ni se modifica DATA-30/RUNTIME-30.
+
+
+## Sexta tanda: diagnóstico del gate de publicación DATA-77 y trazabilidad de pesos
+
+La primera ejecución posterior al refit completó el entrenamiento de las ocho cabezas, la adaptación BPTT del encoder de memoria, el refit de cabezas sobre el encoder adaptado, la calibración y la evaluación de test. Sin embargo, el job terminó en fallo en el paso final de validación del informe agregado, por lo que el resultado no se considera una ejecución publicada ni una aprobación del pipeline.
+
+Datos que sí aparecen en los logs del job fallido (solo diagnóstico de ingeniería; etiquetas débiles):
+- 1.940 escritos de proyecto, 7.304 ejemplos train, 3.352 calibration y 18.296 test; 0 ejemplos externos.
+- El recuperador procesó 298 consultas train, 126 calibration y 789 test; 101 consultas train respondibles y 596 pares/estados supervisados para la actualización del encoder.
+- La adaptación recurrente terminó y las ocho cabezas se reentrenaron sobre el encoder adaptado: headsCompatible=true, 7.304 ejemplos, 2 épocas.
+- En recuperación, test mostró balanced accuracy 0,5694, answerableTop1Accuracy 0,8785, MRR 0,9393 y no-answer recall 0,9309; la calibración elevó la abstención, con answerable recall 0,2564. Estos valores son métricas de concordancia con weak labels y no prueban comprensión semántica.
+- La evaluación por tareas mantuvo déficits severos: memoria recall positivo 0; coherencia 0,0118; temporal 0,0703; causal 0,1130. Referencia obtuvo 0,5978, pero tampoco es gold humano.
+
+El fallo ocurrió en el guard final de contrato del informe (DATA-77-only training report failed provenance, split, continuity-eligibility, or optimizer-telemetry checks), no en type-check, build ni suite de Área 3 (3.089/3.089 en ese job). La auditoría del serializador encontró que classLossWeighting.exponentByTask publicaba únicamente el mapa de overrides explícitos; cuando el modelo usa el exponente global común, las ocho tareas podían quedar omitidas en el informe aunque el valor efectivo fuera conocido. El guard requiere que las ocho tareas declaren el exponente efectivo (0,5), por lo que se corrigió el serializador para expandir el fallback global por tarea.
+
+La corrección no cambia los pesos, el optimizador, el muestreo, la selección ni las métricas del modelo: solo hace explícito en el informe el exponente realmente aplicado por cada cabeza. El siguiente run debe confirmar si este era el único incumplimiento del contrato; hasta entonces no se declara reparado el entrenamiento. La ejecución del último SHA fue cancelada y no sustituye al run fallido anterior.
+
+No se publica checkpoint de producción. El PR sigue draft y sin merge; no se modifica 1/ ni 2/, no se incorporan corpus externos y no se presenta ninguna fixture sintética como evidencia humana.

@@ -260,6 +260,7 @@ test("cleans failed atomic manifest writes and keeps the previous encrypted chec
 
 test("rejects incomplete and dimensionally incompatible memory checkpoint pairs", async t => {
   const { root, store } = await fixture(t);
+  await mkdir(store, { mode: 0o700 });
   const encoder = {
     format: "comprension30-sequence-neural-model",
     version: "0.7.0",

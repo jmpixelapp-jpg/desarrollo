@@ -151,3 +151,51 @@ test("impide resucitar un objeto marcado como destruido", () => {
   assert.equal(result.appliedEventCount, 2);
   assert.equal(result.conflictingEventCount, 1);
 });
+
+test("marca atributos afectados por eventos ambiguos y permite resolverlos con evidencia posterior", () => {
+  const first = snapshot("chapter-1", "Ana tiene la llave.");
+  const second = snapshot("chapter-2", "Quizá Ana entrega la llave a Luis.");
+  const third = snapshot("chapter-3", "Luis entrega la llave a Mara.");
+  const result = buildNarrativeObjectStateTimelines({
+    projectId: "novel-a",
+    batches: [
+      { snapshot: first, events: [event(first, {
+        eventId: "initial-holder", chronologyOrder: 1, holderCharacterId: "ana"
+      })] },
+      { snapshot: second, events: [event(second, {
+        eventId: "uncertain-transfer", chronologyOrder: 2, status: "ambiguous",
+        eventKind: "transferred", fromHolderCharacterId: "ana", toHolderCharacterId: "luis"
+      })] },
+      { snapshot: third, events: [event(third, {
+        eventId: "confirmed-transfer", chronologyOrder: 3, eventKind: "transferred",
+        fromHolderCharacterId: "luis", toHolderCharacterId: "mara"
+      })] }
+    ]
+  });
+  const timeline = result.timelines[0];
+  assert.deepEqual(timeline.events[1].after.uncertainFields, ["holder"]);
+  assert.equal(timeline.events[1].after.holderCharacterId, "ana");
+  assert.equal(timeline.events[2].status, "applied");
+  assert.equal(timeline.finalState.holderCharacterId, "mara");
+  assert.deepEqual(timeline.finalState.uncertainFields, []);
+});
+
+test("una contradicción de transferencia invalida la certeza del poseedor sin borrar el último valor confirmado", () => {
+  const first = snapshot("chapter-1", "Ana tiene la llave.");
+  const second = snapshot("chapter-2", "Mara entrega la llave a Luis.");
+  const result = buildNarrativeObjectStateTimelines({
+    projectId: "novel-a",
+    batches: [
+      { snapshot: first, events: [event(first, {
+        eventId: "initial-holder", chronologyOrder: 1, holderCharacterId: "ana"
+      })] },
+      { snapshot: second, events: [event(second, {
+        eventId: "contradictory-transfer", chronologyOrder: 2, eventKind: "transferred",
+        fromHolderCharacterId: "mara", toHolderCharacterId: "luis"
+      })] }
+    ]
+  });
+  const finalState = result.timelines[0].finalState;
+  assert.equal(finalState.holderCharacterId, "ana");
+  assert.deepEqual(finalState.uncertainFields, ["holder"]);
+});

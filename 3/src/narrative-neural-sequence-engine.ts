@@ -109,7 +109,7 @@ export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = O
   "character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"
 ]);
 
-export type NarrativeNeuralPriorContextSamplingStrategy = "recent-tail-v1" | "global-plus-recent-v2" | "source-ordered-stateful-v1";
+export type NarrativeNeuralPriorContextSamplingStrategy = "recent-tail-v1" | "global-plus-recent-v2";
 
 export interface NarrativeNeuralSequenceConfig {
   readonly tokenSize?: number;
@@ -140,7 +140,7 @@ interface SequenceHead {
 export interface NarrativeNeuralSequenceTrainingReport {
   readonly architecture: typeof NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE;
   readonly version: typeof NARRATIVE_NEURAL_SEQUENCE_VERSION;
-  readonly priorContextSamplingStrategy: NarrativeNeuralPriorContextSamplingStrategy;
+  readonly priorContextSamplingStrategy: "recent-tail-v1" | "global-plus-recent-v2" | "source-ordered-stateful-v1";
   /** Each supervised example starts from zero after reconstructing its available narrative prefix. */
   readonly recurrentStatePolicy: "zero-per-example-with-reconstructed-prefix" | "stateful-tbptt-between-spans";
   readonly languageConditioningPolicy: "per-example" | "once-per-continuity-sequence";

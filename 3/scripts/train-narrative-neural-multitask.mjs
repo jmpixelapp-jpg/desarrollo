@@ -43,15 +43,11 @@ if(checkpointKey && !checkpointDir)throw new Error("COMPRENSION30_CHECKPOINT_DIR
 let previousCheckpoint=null;
 let checkpointLoadStatus=checkpointKey?"no-previous-checkpoint":"disabled-no-encryption-key";
 if(checkpointKey){
-  try{
-    previousCheckpoint=await loadLatestPrivateNeuralCheckpoint(checkpointDir,checkpointKey,root);
-    if(previousCheckpoint)checkpointLoadStatus="encrypted-checkpoint-loaded";
-  }catch(error){
-    const message=error instanceof Error?error.message:String(error);
-    if(/clave disponible|clave del checkpoint/iu.test(message))throw error;
-    checkpointLoadStatus="corrupt-checkpoint-rejected";
-    console.error("COMPRENSIÓN-30: se rechazó el checkpoint dañado; se entrenará desde cero. "+message);
-  }
+  // Fail closed when checkpoint files exist but none can be authenticated or
+  // restored. Silently starting from random weights would destroy continuity
+  // and could be mistaken for a resumed training run.
+  previousCheckpoint=await loadLatestPrivateNeuralCheckpoint(checkpointDir,checkpointKey,root);
+  if(previousCheckpoint)checkpointLoadStatus="encrypted-checkpoint-loaded";
 }
 const examples=[...projectExamples,...externalExamples];
 if(new Set(examples.map(x=>x.id)).size!==examples.length)throw new Error("IDs duplicados entre DATA-77 y paquete externo.");

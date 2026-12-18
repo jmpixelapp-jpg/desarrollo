@@ -180,6 +180,29 @@ test("reports sentence-level literal evidence coverage without upgrading partial
   const completeCjk = verifyNarrativeAnswerEvidence("李明找到了钥匙。", documents);
   assert.equal(completeCjk.segmentCoverage, 1);
   assert.equal(completeCjk.segmentEvidence[0].evidence[0].documentId, "chapter-two");
+
+  const distributed = verifyNarrativeAnswerEvidence(
+    "La llave estaba bajo el puente.",
+    [
+      { documentId: "chapter-a", revision: 1, text: "La llave estaba bajo el puente y Mara se marchó." },
+      { documentId: "chapter-b", revision: 2, text: "La llave estaba bajo el puente. La encontraron al alba." },
+      { documentId: "chapter-c", revision: 1, text: "Un puente cruzaba el río." }
+    ]
+  );
+  assert.equal(distributed.segmentCoverage, 1);
+  assert.equal(distributed.evidenceDocumentCount, 2);
+  assert.equal(distributed.contextDocumentCount, 3);
+  assert.equal(distributed.evidenceDocumentCoverage, 2 / 3);
+  assert.equal(distributed.segmentEvidence[0].evidence.length, 2);
+  assert.deepEqual(
+    distributed.segmentEvidence[0].evidence.map(item => item.occurrenceCount),
+    [1, 1]
+  );
+
+  const repeated = verifyNarrativeAnswerEvidence("llave", [
+    { documentId: "repeated", revision: 1, text: "llave, otra llave y una tercera llave" }
+  ]);
+  assert.equal(repeated.evidence[0].occurrenceCount, 3);
 });
 
 test("extracts deterministic context and question feature bags from multilingual Unicode", () => {

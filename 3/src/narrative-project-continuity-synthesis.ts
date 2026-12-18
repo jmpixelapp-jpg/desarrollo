@@ -116,15 +116,19 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
    }
    crossDocumentTemporalReviewIds.push(relation.relationId);
   }
+  const crossDocumentTemporalCycleSignatures=new Set<string>();
   for(const cycle of crossDocumentTemporalAudit.cycles){
    if(!cycle||!Array.isArray(cycle.eventIds)||!Array.isArray(cycle.relationIds)||
-      cycle.eventIds.length<2||cycle.eventIds.length!==cycle.relationIds.length+1||
+      cycle.eventIds.length<3||cycle.eventIds.length!==cycle.relationIds.length+1||
       cycle.eventIds[0]!==cycle.eventIds[cycle.eventIds.length-1]||
       new Set(cycle.eventIds.slice(0,-1)).size!==cycle.eventIds.length-1||
       new Set(cycle.relationIds).size!==cycle.relationIds.length||
       cycle.eventIds.some(id=>!eventIds.has(id))){
     throw new RangeError("El ciclo temporal interdocumental no contiene una ruta cerrada de eventos válida.");
    }
+   const cycleSignature=[...cycle.relationIds].sort().join("|");
+   if(crossDocumentTemporalCycleSignatures.has(cycleSignature))throw new RangeError("El informe temporal interdocumental repite un ciclo.");
+   crossDocumentTemporalCycleSignatures.add(cycleSignature);
    for(let i=0;i<cycle.relationIds.length;i++){
     const edge=crossDocumentTemporalEdges.get(cycle.relationIds[i]);
     if(!edge||edge.from!==cycle.eventIds[i]||edge.to!==cycle.eventIds[i+1]){

@@ -2,9 +2,9 @@
 
 ## Cambio incorporado
 
-Se añadió `.github/workflows/data30-neural-training.yml` en la raíz del repositorio. Esta excepción de ubicación es necesaria porque GitHub Actions solo descubre workflows en `.github/workflows/`; el código, los datos y la documentación del proyecto siguen dentro de `2/`.
+Se añadió un job `data30-neural-training` al workflow existente `.github/workflows/area-2-3-integration.yml`, en la raíz del repositorio. Esta excepción de ubicación es necesaria porque GitHub Actions solo descubre workflows en `.github/workflows/`; el entrenador, los datos y esta documentación siguen dentro de `2/`. Se descartó el workflow independiente de prueba porque GitHub registró el evento, pero no creó jobs para él.
 
-El workflow se ejecuta al cambiar el entrenador, el modelo subword, el tokenizador, el almacén de checkpoints o el corpus original de DATA-30. También permite ejecución manual desde GitHub Actions.
+El job se ejecuta en los eventos `pull_request` que ya cubren cambios en `2/**` o `3/**`, en los `push` a `main` configurados por el workflow existente y mediante `workflow_dispatch`.
 
 ## Qué ejecuta
 
@@ -39,6 +39,6 @@ Un entrenamiento exitoso solo acredita que el código ejecutó los optimizadores
 
 ## Estado de validación
 
-El workflow nuevo debe considerarse no probado hasta que su ejecución de GitHub Actions termine y se inspeccionen su resumen, métricas y artefacto. Un fallo del entrenador no debe interpretarse como entrenamiento completado.
+La primera prueba del workflow independiente no llegó a ejecutar jobs. El job se trasladó al workflow de integración existente, que ya se había ejecutado en el PR. El job integrado debe considerarse no probado hasta que una ejecución nueva termine y se inspeccionen su resumen, métricas y artefacto. Un fallo del entrenador no debe interpretarse como entrenamiento completado.
 
 En el HEAD previo a esta automatización, los pasos de typecheck/build de las áreas 2 y 3 pasaron, pero la suite de pruebas de Área 2 falló en varios contratos de memoria de personajes, candidatos de relaciones con polaridad y validación de evidencia narrativa. Esos fallos son independientes del nuevo workflow de entrenamiento y siguen requiriendo reparación y nueva CI.

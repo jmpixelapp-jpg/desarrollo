@@ -97,3 +97,17 @@ test("reports memory source-event references whose origin has no exact event-cha
  assert.equal(r.counts.memoryOriginsLinkedToNarrativeEvent,0);
  assert.equal(r.counts.memoryOriginsWithoutNarrativeEvent,1);
 });
+
+test("counts a linked source event even when the memory observation itself has no event node",()=>{
+ const origin={...entry("knowledge:origin","ana","d1"),entryId:"knowledge:origin"};
+ const recall={...entry("memory:recall","ana","unmatched-memory-document"),domain:"memory",itemId:"memory-1",sourceEventId:"origin",sourceEventResolution:"linked-supported"};
+ const e={...evolution,tracks:[
+  {trackId:"origin-track",continuityGroupId:"ana",domain:"knowledge",itemId:"secret",timelineId:"main",entries:[origin]},
+  {trackId:"memory-track",continuityGroupId:"ana",domain:"memory",itemId:"memory-1",timelineId:"main",entries:[recall]}
+ ]};
+ const r=run(e,trajectories,chains);
+ assert.equal(r.counts.memoryOriginsWithSourceEvent,1);
+ assert.equal(r.counts.memoryOriginsLinkedToNarrativeEvent,1);
+ assert.equal(r.counts.memoryOriginsWithoutNarrativeEvent,0);
+ assert.deepEqual(r.unmatchedEntryIds,["memory:recall"]);
+});

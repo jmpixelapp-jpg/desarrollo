@@ -169,9 +169,9 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.equal(r.tokenizationReuse.eachSplitTokenizedOnce,true);
   assert.equal(r.tokenizationReuse.groupEvaluationReusedTestTokens,true);
   assert.equal(r.tokenizationReuse.rawTextPersisted,false);
-  assert.deepEqual(r.trainingConfiguration,{epochs:3,maxSamples:2400,perDocumentLimit:20,
-   perLocaleSampleLimit:32,externalPerLocaleSampleLimit:32,perLanguageSampleLimit:120,
-   balanceSourceFamilies:false,embeddingSize:32,hiddenSize:64,contextLength:4,
+  assert.deepEqual(r.trainingConfiguration,{epochs:3,maxSamples:12000,perDocumentLimit:48,
+   perLocaleSampleLimit:96,externalPerLocaleSampleLimit:96,perLanguageSampleLimit:400,
+   balanceSourceFamilies:false,embeddingSize:32,hiddenSize:64,contextLength:16,
    transformerGradientClipNorm:12.5,
    configurationSource:"environment-overrides-with-bounded-validation; explicit trainingOptions take precedence"});
   for(const [name,balance] of Object.entries(r.trainingBalance)){

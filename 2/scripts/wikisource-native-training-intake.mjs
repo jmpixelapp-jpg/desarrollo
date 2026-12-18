@@ -31,8 +31,8 @@ function pageKey(edition, pageId, revisionId) {
 }
 
 const EXPECTED_SCRIPT_PATTERNS = Object.freeze({
-  zh: /\\p{Script=Han}/gu,
-  ja: /[\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}]/gu,
+  zh: /\p{Script=Han}/gu,
+  ja: /[\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}]/gu,
   ko: /\\p{Script=Hangul}/gu,
   ru: /\\p{Script=Cyrillic}/gu,
   uk: /\\p{Script=Cyrillic}/gu,
@@ -57,9 +57,9 @@ export function screenWikisourceTrainingText(text, baseLanguage, {
   invariant(Number.isSafeInteger(minimumLetters) && minimumLetters >= 1 &&
     Number.isFinite(minimumExpectedScriptRatio) && minimumExpectedScriptRatio > 0 &&
     minimumExpectedScriptRatio <= 1, "límites de screening inválidos.");
-  const letters = [...text.matchAll(/\\p{L}/gu)].length;
-  const replacementCharacters = [...text.matchAll(/\\uFFFD/gu)].length;
-  const forbiddenControls = [...text.matchAll(/[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]/gu)].length;
+  const letters = [...text.matchAll(/\p{L}/gu)].length;
+  const replacementCharacters = [...text.matchAll(/\uFFFD/gu)].length;
+  const forbiddenControls = [...text.matchAll(/[\u0000-\\u0008\u000B\\u000C\u000E-\\u001F\u007F]/gu)].length;
   const scriptPattern = EXPECTED_SCRIPT_PATTERNS[baseLanguage];
   const expectedScriptLetters = scriptPattern ? [...text.matchAll(scriptPattern)].length : null;
   const expectedScriptRatio = expectedScriptLetters === null || letters === 0 ? null : expectedScriptLetters / letters;

@@ -265,12 +265,13 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
  let identityEvolutionFacets=0,identityEvolutionFacetsLinkedToChronology=0,ambiguousIdentityEvolutionFacets=0,reviewRequiredIdentityEvolutionFacets=0;
  const identityEvolutionReviewIds:string[]=[];
  if(characterEvolution){
-  const groupIds=new Set<string>();
+  const groupIds=new Set<string>(),allMemberScopedIds=new Set<string>();
   for(const group of characterEvolution.groups){
    if(!group||typeof group.continuityGroupId!=="string"||!group.continuityGroupId.trim()||groupIds.has(group.continuityGroupId)||!Array.isArray(group.documents))throw new RangeError("Grupo de evolución de identidad ausente o duplicado.");
    groupIds.add(group.continuityGroupId);
    const memberIds=group.memberScopedCharacterIds??[];
    if(!Array.isArray(memberIds)||memberIds.some((id:string)=>typeof id!=="string"||!id.trim()||id!==id.trim())||new Set(memberIds).size!==memberIds.length)throw new RangeError("El scopedCharacterId aparece duplicado, vacío o no canónico dentro del grupo de identidad.");
+   for(const scopedId of memberIds){if(allMemberScopedIds.has(scopedId))throw new RangeError("Un scopedCharacterId aparece duplicado entre grupos de evolución de identidad.");allMemberScopedIds.add(scopedId);}
    const documentIds=new Set<string>(),facetKeys=new Set<string>();
    let groupFacetCount=0,groupAmbiguousCount=0,groupReviewCount=0;
    let previousDocumentOrder=-1;

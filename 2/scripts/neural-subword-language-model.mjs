@@ -261,9 +261,13 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
           const index = tokenIndex - contextLength + offset;
           return index < 0 ? BOS : document.tokenIds[index];
         });
+        const targetTokenBytes = document.tokenByteLengths[tokenIndex];
+        const windowBytes = byteEnd - byteStart;
         bucket.push({
           context, target: document.tokenIds[tokenIndex], locale, source,
-          targetUtf8Bytes: byteEnd - byteStart, samplingUnit,
+          targetUtf8Bytes: windowBytes,
+          lossWeight: windowBytes / targetTokenBytes,
+          samplingUnit,
           documentId: document.documentId ?? document.sourceRecordId ?? locale,
           byteWindowStart: byteStart, byteWindowEnd: byteEnd
         });
@@ -558,20 +562,22 @@ function trainStep(model, sample, learningRate) {
   return loss;
 }
 function score(model, samples) {
-  let loss = 0, correct = 0, unknownTargets = 0, targetUtf8Bytes = 0;
+  let loss = 0, effectiveSamples = 0, correctWeight = 0, unknownTargets = 0, targetUtf8Bytes = 0;
   for (const sample of samples) {
     const probabilities = forward(model, sample.context).probabilities;
     let best = 0;
     for (let i = 1; i < probabilities.length; i += 1) if (probabilities[i] > probabilities[best]) best = i;
-    if (best === sample.target) correct += 1;
+    const weight = sample.lossWeight ?? 1;
+    if (best === sample.target) correctWeight += weight;
     if (sample.target === 1) unknownTargets += 1;
-    loss -= Math.log(Math.max(1e-12, probabilities[sample.target]));
+    loss -= Math.log(Math.max(1e-12, probabilities[sample.target])) * weight;
+    effectiveSamples += weight;
     targetUtf8Bytes += sample.targetUtf8Bytes ?? 0;
   }
-  const crossEntropy = samples.length ? loss / samples.length : 0;
+  const crossEntropy = effectiveSamples > 0 ? loss / effectiveSamples : 0;
   return {
-    samples: samples.length, crossEntropy, perplexity: Math.exp(Math.min(20, crossEntropy)),
-    nextTokenAccuracy: samples.length ? correct / samples.length : 0, unknownTargets,
+    samples: samples.length, effectiveSamples, crossEntropy, perplexity: Math.exp(Math.min(20, crossEntropy)),
+    nextTokenAccuracy: effectiveSamples > 0 ? correctWeight / effectiveSamples : 0, unknownTargets,
     targetUtf8Bytes,
     bitsPerByte: targetUtf8Bytes > 0 ? loss / Math.LN2 / targetUtf8Bytes : null,
     ...summarizeSamplePositionIdentity(samples)
@@ -1321,20 +1327,22 @@ export function evaluateNeuralSubwordTransformer(tokenizer, model, documents, op
   assert(model?.format === "data30-neural-subword-transformer" && model.tokenizerVersion === tokenizer.version,
     "Transformer o versión de tokenizador incompatible.");
   const samples = samplesForDocuments(tokenizer, model, documents, options);
-  let loss = 0, correct = 0, unknownTargets = 0, targetUtf8Bytes = 0;
+  let loss = 0, effectiveSamples = 0, correctWeight = 0, unknownTargets = 0, targetUtf8Bytes = 0;
   for (const sample of samples) {
     const probabilities = transformerForward(model, sample.context).probabilities;
     let best = 0;
     for (let i = 1; i < probabilities.length; i += 1) if (probabilities[i] > probabilities[best]) best = i;
-    if (best === sample.target) correct += 1;
+    const weight = sample.lossWeight ?? 1;
+    if (best === sample.target) correctWeight += weight;
     if (sample.target === 1) unknownTargets += 1;
-    loss -= Math.log(Math.max(1e-12, probabilities[sample.target]));
+    loss -= Math.log(Math.max(1e-12, probabilities[sample.target])) * weight;
+    effectiveSamples += weight;
     targetUtf8Bytes += sample.targetUtf8Bytes ?? 0;
   }
-  const crossEntropy = samples.length ? loss / samples.length : 0;
+  const crossEntropy = effectiveSamples > 0 ? loss / effectiveSamples : 0;
   return {
-    samples: samples.length, crossEntropy, perplexity: Math.exp(Math.min(20, crossEntropy)),
-    nextTokenAccuracy: samples.length ? correct / samples.length : 0, unknownTargets,
+    samples: samples.length, effectiveSamples, crossEntropy, perplexity: Math.exp(Math.min(20, crossEntropy)),
+    nextTokenAccuracy: effectiveSamples > 0 ? correctWeight / effectiveSamples : 0, unknownTargets,
     targetUtf8Bytes,
     bitsPerByte: targetUtf8Bytes > 0 ? loss / Math.LN2 / targetUtf8Bytes : null,
     ...summarizeSamplePositionIdentity(samples)

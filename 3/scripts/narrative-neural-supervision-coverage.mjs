@@ -18,10 +18,6 @@ export function summarizeNarrativeWeakSupervisionCoverage({ training, calibratio
     }
   }
   const tasks = [...new Set([...training, ...calibration, ...evaluation].map(row => row.task))].sort();
-  const positivePairs = rows => new Set(rows
-    .filter(row => row.label === "signal-present")
-    .map(row => row.task + "/" + row.language + "/" + row.variant));
-  const trainPairs = positivePairs(training);
   const byTask = Object.create(null);
   for (const task of tasks) {
     const rowsForTask = rows => rows.filter(row => row.task === task);

@@ -286,6 +286,8 @@ test("validates reviewed event graph snapshots before adapting deduplicated retr
   assert.throws(() => createNarrativeEvidenceAnchorsFromObjectEventGraphs([input, input], "story-project"), /más de una proyección/u);
   assert.equal(anchors[0].source, "event-mention");
   assert.equal(anchors[0].status, "supported");
+  assert.equal(Object.isFrozen(anchors[0].events), true);
+  assert.equal(Object.isFrozen(anchors[0].events[0]), true);
   const result = retrieveNarrativeEvidence(base, "q-location", { topK: 5, anchors });
   const candidate = result.candidates.find(item => item.documentId === "chapter-a" && item.text.includes(evidenceA));
   assert.ok(candidate);

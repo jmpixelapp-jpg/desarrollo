@@ -77,3 +77,7 @@ El baseline usa otra configuración y otro fingerprint de evaluación; no se com
 - Comparar ambos modelos usando el mismo test split y métricas idénticas.
 
 Hasta completar esos pasos, este cambio es un experimento motivado por telemetría, no una mejora de calidad demostrada.
+
+## Corrección de propagación del perfil — 18-12-2026
+
+La revisión posterior al commit detectó que el valor estaba declarado en `RATE_FIELDS` y leído, pero no se copiaba al objeto `profile` antes de calcular el fingerprint. Eso dejaba el campo fuera del perfil efectivo, hacía que el entrenador recibiera `undefined` y provocaba que el validador del informe esperara un campo que el productor no emitía. Se corrigió la construcción del perfil para incluir `transformerGradientClipNorm` antes del hash. Se amplió la prueba para comprobar el valor predeterminado, la longitud del fingerprint y que declarar explícitamente el mismo valor no cambia la identidad efectiva. La CI del nuevo commit debe confirmar toda la integración.

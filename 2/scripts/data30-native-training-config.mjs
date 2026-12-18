@@ -202,7 +202,8 @@ export function resolveData30NativeTrainingConfig(environment = process.env, ove
     dataSelection: Object.freeze({ ...dataSelection }),
     optimizer: Object.freeze({ ...optimizer }),
     mlpLearningRate: rates.mlpLearningRate,
-    transformerLearningRate: rates.transformerLearningRate
+    transformerLearningRate: rates.transformerLearningRate,
+    transformerGradientClipNorm: rates.transformerGradientClipNorm
   });
   const profileFingerprint = createHash("sha256")
     .update(JSON.stringify(profile), "utf8")

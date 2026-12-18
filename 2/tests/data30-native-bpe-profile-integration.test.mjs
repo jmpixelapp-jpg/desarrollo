@@ -59,7 +59,12 @@ test("native external per-locale quota has a safe default and rejects values abo
 });
 
 test("native Transformer clipping has a measured default and a bounded override", () => {
-  assert.equal(resolveData30NativeTrainingConfig({}, {}).transformerGradientClipNorm, 15);
+  const defaults = resolveData30NativeTrainingConfig({}, {});
+  assert.equal(defaults.transformerGradientClipNorm, 15);
+  assert.equal(defaults.profileFingerprint.length, 64);
+  assert.equal(resolveData30NativeTrainingConfig({
+    DATA30_NATIVE_TRANSFORMER_GRADIENT_CLIP_NORM: "15"
+  }, {}).profileFingerprint, defaults.profileFingerprint);
   assert.equal(resolveData30NativeTrainingConfig({
     DATA30_NATIVE_TRANSFORMER_GRADIENT_CLIP_NORM: "12.5"
   }, {}).transformerGradientClipNorm, 12.5);

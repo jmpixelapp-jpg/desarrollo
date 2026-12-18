@@ -180,3 +180,20 @@ test("rechaza ciclos temporales no simples aunque sus aristas cierren",()=>{
   knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,crossDocumentTemporalAudit
  }),/ruta cerrada de eventos válida/u);
 });
+
+
+test("rechaza ciclos temporales duplicados aunque cada ruta individual sea válida",()=>{
+ const relations=[
+  {relationId:"duplicate-cycle-a",fromEventId:"e1",toEventId:"e2",fromDocumentId:"d1",toDocumentId:"d2",relation:"before",status:"candidate",normalizedBeforeEdge:true,
+   evidence:{projectId:"p",documentId:"d1",revision:1,start:0,end:5,excerpt:"event"}},
+  {relationId:"duplicate-cycle-b",fromEventId:"e2",toEventId:"e1",fromDocumentId:"d2",toDocumentId:"d1",relation:"before",status:"candidate",normalizedBeforeEdge:true,
+   evidence:{projectId:"p",documentId:"d2",revision:1,start:0,end:5,excerpt:"event"}}
+ ];
+ const cycle={eventIds:["e1","e2","e1"],relationIds:["duplicate-cycle-a","duplicate-cycle-b"]};
+ const crossDocumentTemporalAudit={version:"0.1.0",projectId:"p",relations,cycles:[cycle,cycle],
+  counts:{annotations:2,crossDocumentRelations:2,ambiguous:0,precedenceCycles:2},limitations:[]};
+ assert.throws(()=>buildNarrativeProjectContinuitySynthesis({
+  chronology:{...chronology,eventIndex:[...chronology.eventIndex,{eventId:"e2",documentId:"d2"}]},
+  knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,crossDocumentTemporalAudit
+ }),/repite un ciclo/u);
+});

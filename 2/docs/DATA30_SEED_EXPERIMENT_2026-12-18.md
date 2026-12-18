@@ -246,3 +246,16 @@ Cambios:
 - `0a546954941326ebb53e81c1afd78de2ae971f56`: screening y recibo por idioma.
 - `c177c5a88de6a149025b9ec84b1fa72b4375c705`: pruebas del screening.
 - `3e8cd28974448e63dd2aa084147f31d895eb71e0`: publicación del recibo en el informe nativo.
+## Corrección del límite externo por variante en el perfil nativo — 18/12/2026
+
+La ejecución nativa [50386398268](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50386398268) completó la adquisición de Wikisource y la preparación del export oficial Tatoeba CC0, pero no llegó a iniciar los optimizadores. Falló al validar `perExternalLocaleSampleLimit`: el modelo heredaba `perLocaleSampleLimit=1600`, mientras que el contrato del motor limita esa cuota externa a 1.000. No hubo entrenamiento multifuente ni checkpoint generado en esa ejecución.
+
+Corrección:
+- Se añadió `DATA30_NATIVE_PER_EXTERNAL_LOCALE_SAMPLE_LIMIT` al perfil nativo, con valor predeterminado 256 y validación de 1 a 1.000. El valor forma parte de la huella reproducible del perfil.
+- El workflow de 48.000 muestras fija explícitamente la cuota externa en 512 por locale, separada del límite general de 1.600.
+- Se amplió la prueba de integración del perfil para verificar que la cuota externa se resuelve y queda incluida en el fingerprint.
+- El workflow nativo ahora también se activa cuando cambia su prueba de intake Wikisource.
+
+Commits de la corrección: `6bce5fe599dea6ff348768c6023b2cf24e0be177`, `195e20821b3db050a7fdfd9fec6315f1a4d0723c`, `8da2609e8eee91761685d61c45dae86fa5e83465`.
+
+El entrenamiento posterior debe demostrar en el recibo que MLP y Transformer consumieron muestras de cada fuente. La adquisición por sí sola no cuenta como entrenamiento.

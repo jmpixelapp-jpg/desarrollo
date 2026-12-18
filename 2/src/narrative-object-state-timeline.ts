@@ -315,3 +315,95 @@ export function buildNarrativeObjectStateTimelines(input: {
     limitation: "reviewed-explicit-object-events-only-no-character-or-causal-inference"
   });
 }
+
+export interface NarrativeObjectStateQuery {
+  readonly objectId: string;
+  readonly timelineId: string;
+  readonly requireCertainFields?: readonly NarrativeObjectStateField[];
+  readonly includeEvents?: boolean;
+}
+
+export interface NarrativeObjectStateQueryResult {
+  readonly projectId: string;
+  readonly objectId: string;
+  readonly timelineId: string;
+  readonly state: NarrativeObjectStateSnapshot;
+  readonly certainty: "certain" | "uncertain";
+  readonly uncertainRequiredFields: readonly NarrativeObjectStateField[];
+  readonly satisfiesCertaintyRequirement: boolean;
+  readonly events: readonly NarrativeObjectStateEventResult[];
+  readonly limitation: "reviewed-explicit-object-events-only-no-character-or-causal-inference";
+}
+
+/**
+ * Reads one explicitly reconstructed object timeline. Uncertainty is returned
+ * as data and is never converted into a guessed state or silently filtered out.
+ */
+export function queryNarrativeObjectState(
+  result: NarrativeObjectStateTimelineResult,
+  query: NarrativeObjectStateQuery
+): NarrativeObjectStateQueryResult | null {
+  if (!result || typeof result !== "object" ||
+      result.contractVersion !== NARRATIVE_OBJECT_STATE_TIMELINE_CONTRACT_VERSION ||
+      !Array.isArray(result.timelines) ||
+      result.timelines.length > MAX_NARRATIVE_OBJECT_STATE_EVENTS) {
+    throw new TypeError("Se requiere un resultado válido de estado narrativo.");
+  }
+  if (typeof result.projectId !== "string" || !result.projectId.trim() ||
+      result.projectId.length > 256) {
+    throw new TypeError("El resultado no conserva un projectId válido.");
+  }
+  if (!query || typeof query !== "object") throw new TypeError("query es obligatorio.");
+  const objectId = boundedObjectStateId(query.objectId, "objectId");
+  const timelineId = boundedObjectStateId(query.timelineId, "timelineId");
+  if (query.includeEvents !== undefined && typeof query.includeEvents !== "boolean") {
+    throw new TypeError("includeEvents debe ser booleano.");
+  }
+  const required = query.requireCertainFields ?? [];
+  const allowedFields: readonly NarrativeObjectStateField[] = ["existence", "condition", "holder", "location"];
+  if (!Array.isArray(required) || required.length > allowedFields.length ||
+      required.some(field => !allowedFields.includes(field)) ||
+      new Set(required).size !== required.length) {
+    throw new TypeError("requireCertainFields contiene campos duplicados o no admitidos.");
+  }
+  const timeline = result.timelines.find(item =>
+    item.objectId === objectId && item.timelineId === timelineId);
+  if (!timeline) return null;
+  if (!timeline.finalState || !Array.isArray(timeline.finalState.uncertainFields) ||
+      timeline.finalState.uncertainFields.some(field => !allowedFields.includes(field))) {
+    throw new TypeError("La timeline contiene un estado final inválido.");
+  }
+  if (!Array.isArray(timeline.events) || timeline.events.length > MAX_NARRATIVE_OBJECT_STATE_EVENTS) {
+    throw new TypeError("La timeline contiene eventos inválidos.");
+  }
+  for (const event of timeline.events) {
+    if (!event || typeof event !== "object" ||
+        event.timelineId !== timelineId ||
+        !Number.isSafeInteger(event.chronologyOrder) || event.chronologyOrder < 0 ||
+        !["applied", "ambiguous", "conflict"].includes(event.status)) {
+      throw new TypeError("La timeline contiene un evento inconsistente.");
+    }
+  }
+  const uncertainRequiredFields = Object.freeze(
+    required.filter(field => timeline.finalState.uncertainFields.includes(field))
+  );
+  const certainty = timeline.finalState.uncertainFields.length === 0 ? "certain" : "uncertain";
+  return Object.freeze({
+    projectId: result.projectId,
+    objectId,
+    timelineId,
+    state: timeline.finalState,
+    certainty,
+    uncertainRequiredFields,
+    satisfiesCertaintyRequirement: uncertainRequiredFields.length === 0,
+    events: query.includeEvents === false ? Object.freeze([]) : timeline.events,
+    limitation: "reviewed-explicit-object-events-only-no-character-or-causal-inference"
+  });
+}
+
+function boundedObjectStateId(value: unknown, label: string): string {
+  if (typeof value !== "string" || !value.trim() || value !== value.trim() || value.length > 256) {
+    throw new TypeError(label + " debe ser un identificador no vacío de hasta 256 unidades.");
+  }
+  return value;
+}

@@ -49,7 +49,15 @@ type NarrativeNeuralExample={readonly id:string;readonly text:string;readonly la
 const RULE="ordered-paragraph-idf-anchor-with-split-matched-distractor-v8";
 const STOP=new Set(["a","al","de","del","el","la","las","los","un","una","unos","unas","y","o","en","por","para","con","sin","que","se","su","sus","the","a","an","and","or","of","to","in","on","at","is","was","were","be","as","it","he","she","they","his","her","their","this","that","by"]);
 function tokens(text:string,locale:string):string[]{
-  const normalized=text.normalize("NFKC").toLocaleLowerCase("und");
+  const normalizedBase=text.normalize("NFKC");
+  let normalized:string;
+  try{
+    // Case folding must follow the exact BCP-47 variant: Turkish/Azeri
+    // dotted and dotless I are not interchangeable lexical anchors.
+    normalized=normalizedBase.toLocaleLowerCase(locale);
+  }catch{
+    normalized=normalizedBase.toLocaleLowerCase("und");
+  }
   try{
     return Array.from(new Intl.Segmenter(locale,{granularity:"word"}).segment(normalized))
       .filter(part=>part.isWordLike).map(part=>part.segment).filter(token=>Array.from(token).length>1&&!STOP.has(token));

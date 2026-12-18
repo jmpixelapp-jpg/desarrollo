@@ -17,6 +17,7 @@
 - Commit `f4ae53bd155a41ac73ff66f6abc18f12d7c7b436`: añade prueba de validación del parámetro.
 - Commit `9fb31923cd59be74d85e30511ae3b14420e4aecc`: configura el experimento de CI con `DATA30_TRAINING_SEED=20261218`.
 - Commit `a94b1a663a10159cd45573c02153b650ec6b6d8f`: adapta las aserciones para comprobar la semilla registrada y el aislamiento de checkpoints por semilla.
+- Commit `acc50835465e69e8cec336ca4684c28e47d2f11c`: hace que la prueba del valor por defecto no dependa de la variable de entorno configurada por CI.
 
 ## Hipótesis experimental
 
@@ -26,7 +27,8 @@ El baseline repetía pesos idénticos entre runs porque usaba semillas fijas. Un
 
 - [Run 50379630687 — push del cambio de entrenador](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50379630687): en ejecución en la última consulta; corresponde al fallback histórico `30121501`, útil como control de que el nuevo mecanismo conserva el comportamiento previo.
 - [Run 50379659145 — experimento de semilla 20261218](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50379659145): en cola en la última consulta; usa la configuración de semilla del workflow.
-- [Run 50379933000 — verificación del PR](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50379933000): en cola en la última consulta; el commit de cabecera incluye las aserciones de prueba actualizadas.
+- [Run 50379933000 — verificación del PR](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50379933000): cancelado al llegar un commit más reciente al PR.
+- [Run 50380154352 — verificación del PR](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50380154352): en cola en la última consulta; incluye el ajuste de prueba de valor por defecto.
 
 En el momento de registrar esta nota, ninguna de estas ejecuciones había publicado métricas finales del nuevo experimento. No se declara entrenamiento terminado ni mejora de capacidad en esta nota.
 

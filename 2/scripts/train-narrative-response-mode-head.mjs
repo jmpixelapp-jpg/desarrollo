@@ -87,10 +87,18 @@ export function predictNarrativeResponseMode(model,{question,contextDocuments}={
  for(const [name,length] of Object.entries(lengths))invariant((Array.isArray(model[name])||(ArrayBuffer.isView(model[name])&&!(model[name] instanceof DataView)))&&model[name].length===length&&Array.from(model[name]).every(Number.isFinite),"pesos inválidos: "+name);
  invariant(typeof question==="string"&&Array.isArray(contextDocuments)&&contextDocuments.length>0&&
   contextDocuments.every(item=>item&&typeof item.text==="string"),"se requiere una pregunta y todos los documentos de contexto.");
+ if(Object.hasOwn(model,"temperature"))invariant(Number.isFinite(model.temperature)&&model.temperature>0,
+  "la temperatura serializada debe ser positiva y finita.");
+ if(Object.hasOwn(model,"answerThreshold")&&model.answerThreshold!==null)
+  invariant(Number.isFinite(model.answerThreshold)&&model.answerThreshold>=0&&model.answerThreshold<=1,
+   "el umbral answer serializado debe estar entre 0 y 1.");
+ if(Object.hasOwn(model,"answerThresholdMinimumPrecision"))
+  invariant(Number.isFinite(model.answerThresholdMinimumPrecision)&&model.answerThresholdMinimumPrecision>0&&
+   model.answerThresholdMinimumPrecision<=1,"la precisión mínima serializada debe estar entre 0 y 1.");
  const features=extractNarrativeResponseFeatures(narrativeText({question,documents:contextDocuments}));
- const temperature=Number.isFinite(model.temperature)&&model.temperature>0?model.temperature:1;
+ const temperature=Object.hasOwn(model,"temperature")?model.temperature:1;
  const output=forward(features,{embed:model.embed,w1:model.w1,b1:model.b1,w2:model.w2,b2:model.b2},temperature).probabilities;
- const threshold=Number.isFinite(model.answerThreshold)?model.answerThreshold:null;
+ const threshold=model.answerThreshold??null;
  const best=predictClass(output,threshold);
  return {targetKind:NARRATIVE_RESPONSE_KINDS[best],probabilities:Object.fromEntries(NARRATIVE_RESPONSE_KINDS.map((label,index)=>[label,output[index]])),
   decisionPolicy:threshold===null?"uncalibrated-argmax":"calibration-answer-recall-at-precision-floor"};

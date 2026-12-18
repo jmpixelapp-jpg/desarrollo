@@ -865,10 +865,36 @@ export function trainNarrativeAnswerGenerator(records, options = {}) {
     const variantWeight = languageWeightByCode[row.language] / variantCount;
     return variantWeight / trainCountsByLanguageVariant[row.language][row.variantTag];
   });
+  const observedTrainingVariants = [...new Set(encoded.train.map(row => row.variantTag))].sort();
+  const missingTrainingLanguages = DOCUMENT_LANGUAGE_CODES.filter(
+    language => !Object.hasOwn(trainCountsByLanguage, language)
+  );
+  const examplesByTrainingLanguage = Object.fromEntries(DOCUMENT_LANGUAGE_CODES.map(language => [
+    language, trainCountsByLanguage[language] ?? 0
+  ]));
+  const examplesByTrainingVariant = Object.fromEntries(expectedVariants.map(variant => [
+    variant, encoded.train.filter(row => row.variantTag === variant).length
+  ]));
+  const missingTrainingVariants = expectedVariants.filter(
+    variant => !Object.hasOwn(examplesByTrainingVariant, variant) || examplesByTrainingVariant[variant] === 0
+  );
+  const trainingCoverage = Object.freeze({
+    targetLanguageCount: DOCUMENT_LANGUAGE_CODES.length,
+    observedLanguageCount: observedTrainingLanguages.length,
+    languageCoverage: observedTrainingLanguages.length / DOCUMENT_LANGUAGE_CODES.length,
+    missingLanguages: Object.freeze(missingTrainingLanguages),
+    examplesByLanguage: Object.freeze(examplesByTrainingLanguage),
+    targetVariantCount: expectedVariants.length,
+    observedVariantCount: observedTrainingVariants.length,
+    variantCoverage: observedTrainingVariants.length / expectedVariants.length,
+    missingVariants: Object.freeze(missingTrainingVariants),
+    examplesByVariant: Object.freeze(examplesByTrainingVariant)
+  });
   const trainingBalance = Object.freeze({
     policy: "equal-nominal-sample-weight-per-observed-base-language-then-variant",
     observedLanguageCount: observedTrainingLanguages.length,
     exampleCount: encoded.train.length,
+    coverage: trainingCoverage,
     byLanguage: Object.freeze(Object.fromEntries(observedTrainingLanguages.map(language => {
       const variants = [...trainVariantsByLanguage[language]].sort();
       const byVariant = Object.freeze(Object.fromEntries(variants.map(variant => {
@@ -887,7 +913,7 @@ export function trainNarrativeAnswerGenerator(records, options = {}) {
         byVariant
       })];
     }))),
-    limitation: "Languages and variants absent from train receive no examples or weight; this does not imply 30-language or 97-variant training coverage."
+    limitation: "Coverage and balancing are measured only on eligible train examples; languages and variants absent from train receive no examples or weight."
   });
   const model = initializeModel(vocabulary, modelConfiguration);
   const untrainedBaselineModel = cloneModel(model);

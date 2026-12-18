@@ -124,6 +124,21 @@ test("rejects synthetic data, non-independent annotators, duplicate documents an
       { ...base.annotations[1], annotatorId: "reviewer-a" }
     ]
   }]), /personas distintas/u);
+  assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+    ...base, annotations: [
+      { ...base.annotations[0], evidence: { start: 0, end: 8, quote: "invented" } },
+      base.annotations[1]
+    ]
+  }]), /fragmento literal y verificable/u);
+  assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+    ...base,
+    annotations: annotationPair("class-a", "class-b"),
+    adjudication: {
+      adjudicatorId: "reviewer-c", adjudicatorType: "human",
+      decision: "class-a", rationale: "Invalid source quote.",
+      evidence: { start: 0, end: 8, quote: "invented" }
+    }
+  }]), /fragmento literal y verificable/u);
   assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [base, base]), /duplicado/u);
   assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
     ...base,

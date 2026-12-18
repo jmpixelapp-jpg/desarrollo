@@ -152,3 +152,12 @@ Se añade `buildNarrativeWorldState`, que integra la memoria de personajes DATA-
 El constructor valida que todos los personajes existan en la memoria de la misma historia, que las evidencias coincidan exactamente con la revisión y offsets del documento, que los identificadores sean únicos y que las referencias causales apunten a eventos existentes. El grafo causal se valida mediante ordenación topológica y se rechazan ciclos. La cronología se ordena por `sequenceIndex`, no por suposición lingüística.
 
 Límite: esto es infraestructura para anotaciones estructuradas, no extracción automática de relaciones, orden temporal ni causalidad por el motor. Los índices de secuencia y enlaces causales deben venir de supervisión fiable; el constructor no los infiere. Las pruebas sintéticas cubren orden, procedencia, participantes inválidos, referencias ausentes y ciclos. No se incorporan corpus ni entrenamiento nuevo.
+
+ 
+## DATA-223 — auditoría de contradicciones explícitas entre relaciones
+
+El estado narrativo añade una auditoría de pares de relaciones que comparten sujeto, objeto y predicado normalizado, pero declaran polaridades explícitas opuestas (`positive` / `negative`). Cada coincidencia conserva los dos identificadores y los dos spans documentales exactos. La normalización del predicado aplica NFKC, minúsculas Unicode y compactación de espacios. Las relaciones sin polaridad no generan contradicciones; polaridades no admitidas se rechazan.
+
+La salida usa el estado `candidate-contradiction-not-semantic-proof`: dos anotaciones opuestas son un conflicto que requiere revisión, no una demostración de contradicción semántica. No compara paráfrasis, no infiere negación desde el texto y no descubre contradicciones implícitas. Para evitar expansión combinatoria, el lote falla explícitamente si supera 100000 pares, en lugar de truncar silenciosamente resultados. La ordenación topológica del grafo causal también sustituye el desplazamiento repetido de la cola por un cursor lineal.
+
+Pruebas añadidas: polaridades opuestas con normalización de espacios, exclusión de relaciones con polaridad ausente, rechazo de polaridad inválida y límite de pares. No hay nuevo corpus ni entrenamiento neuronal en este cambio.

@@ -209,8 +209,9 @@ function summarizeGroups(rows,model,key,temperature=1,answerThreshold=null){
  return Object.fromEntries([...groups].sort(([a],[b])=>a.localeCompare(b)).map(([name,items])=>
   [name,scoreWithAnswerThreshold(items,model,temperature,answerThreshold)]));
 }
-export function trainNarrativeResponseModeHead(records,{epochs=12,learningRate=0.035,seed=30121701,patience=3}={}){
- invariant(Number.isSafeInteger(epochs)&&epochs>=1&&epochs<=40&&Number.isFinite(learningRate)&&learningRate>0&&learningRate<=0.2&&Number.isSafeInteger(patience)&&patience>=1&&patience<=10,"configuración de entrenamiento fuera de rango.");
+export function trainNarrativeResponseModeHead(records,{epochs=12,learningRate=0.035,seed=30121701,patience=3,minimumAnswerPrecision=0.8}={}){
+ invariant(Number.isSafeInteger(epochs)&&epochs>=1&&epochs<=40&&Number.isFinite(learningRate)&&learningRate>0&&learningRate<=0.2&&Number.isSafeInteger(patience)&&patience>=1&&patience<=10&&
+  Number.isFinite(minimumAnswerPrecision)&&minimumAnswerPrecision>0&&minimumAnswerPrecision<=1,"configuración de entrenamiento o precisión mínima fuera de rango.");
  const audit=validateNarrativeSupervisionDataset(records);
  invariant(audit.recordsBySplit.train>0&&audit.recordsBySplit.calibration>0&&audit.recordsBySplit.test>0,"se requieren historias independientes en train, calibration y test.");
  const normalized=records.map(record=>record);
@@ -231,7 +232,7 @@ export function trainNarrativeResponseModeHead(records,{epochs=12,learningRate=0
  }
  invariant(best!==null,"no se obtuvo un modelo seleccionado por calibración.");
  const temperatureFit=fitNarrativeResponseTemperature(calibration,best);
- const answerThreshold=fitNarrativeAnswerThreshold(calibration,best,{temperature:temperatureFit.temperature});
+ const answerThreshold=fitNarrativeAnswerThreshold(calibration,best,{temperature:temperatureFit.temperature,minimumPrecision:minimumAnswerPrecision});
  const calibratedModel={...best,temperature:temperatureFit.temperature,
   answerThreshold:answerThreshold.threshold,answerThresholdMinimumPrecision:answerThreshold.minimumPrecision};
  const rawCalibration=score(calibration,best),calibratedCalibration=score(calibration,best,temperatureFit.temperature);
@@ -239,8 +240,8 @@ export function trainNarrativeResponseModeHead(records,{epochs=12,learningRate=0
  const rawTest=score(test,best),temperatureTest=score(test,best,temperatureFit.temperature);
  const heldout=scoreWithAnswerThreshold(test,best,temperatureFit.temperature,answerThreshold.threshold);
  const majorityClass=counts.indexOf(Math.max(...counts)),majorityBaseline=scoreConstant(test,majorityClass);
- return {schemaVersion:"data30-narrative-response-mode-head/1.2.0",architecture:"hashed-unicode-character-ngram-embedding-mlp",scope:"response-mode-classification-only",labels:[...NARRATIVE_RESPONSE_KINDS],
-  configuration:{vocabularySize:VOCAB_SIZE,embeddingSize:EMBEDDING_DIM,hiddenSize:HIDDEN_DIM,featureLimit:FEATURE_LIMIT,epochsRequested:epochs,epochsCompleted:completed,bestEpoch,learningRate,seed,patience},
+ return {schemaVersion:"data30-narrative-response-mode-head/1.3.0",architecture:"hashed-unicode-character-ngram-embedding-mlp",scope:"response-mode-classification-only",labels:[...NARRATIVE_RESPONSE_KINDS],
+  configuration:{vocabularySize:VOCAB_SIZE,embeddingSize:EMBEDDING_DIM,hiddenSize:HIDDEN_DIM,featureLimit:FEATURE_LIMIT,epochsRequested:epochs,epochsCompleted:completed,bestEpoch,learningRate,seed,patience,minimumAnswerPrecision},
   splitAudit:{stories:audit.storyCount,records:audit.recordCount,questions:audit.questionCount,recordsBySplit:audit.recordsBySplit,examples:{train:train.length,calibration:calibration.length,test:test.length}},
   trainingClassCounts:Object.fromEntries(NARRATIVE_RESPONSE_KINDS.map((label,i)=>[label,counts[i]])),
   calibrationHistory:history,temperatureCalibration:{fitSplit:"calibration",temperature:temperatureFit.temperature,raw:rawCalibration,calibrated:calibratedCalibration},
@@ -248,11 +249,14 @@ export function trainNarrativeResponseModeHead(records,{epochs=12,learningRate=0
    threshold:answerThreshold.threshold,minimumPrecision:answerThreshold.minimumPrecision,
    calibrationOperatingPoint:answerThreshold,calibrationPolicyMetrics:policyCalibration},
   calibration:policyCalibration,test:heldout,testTemperatureOnly:temperatureTest,testRaw:rawTest,testMajorityBaseline:majorityBaseline,
+  calibrationByLanguage:summarizeGroups(calibration,best,"language",temperatureFit.temperature,answerThreshold.threshold),
+  calibrationByVariant:summarizeGroups(calibration,best,"variantTag",temperatureFit.temperature,answerThreshold.threshold),
   testByLanguage:summarizeGroups(test,best,"language",temperatureFit.temperature,answerThreshold.threshold),
   testByVariant:summarizeGroups(test,best,"variantTag",temperatureFit.temperature,answerThreshold.threshold),
   limitations:["This head predicts only answer/abstain/contradiction/continuation mode; it does not generate answer text.","Character n-gram features are a small supervised baseline, not proof of narrative understanding or long-range reasoning.","Test metrics are meaningful only when records are independently human-reviewed and story-disjoint.",
    "A single scalar temperature is fitted on calibration cross-entropy; it does not improve class ranking or establish semantic understanding.",
-   "The answer threshold maximizes calibration answer recall subject to a precision floor; the floor is a policy choice and may be infeasible on small or imbalanced calibration sets."],
+   "The answer threshold maximizes calibration answer recall subject to a precision floor; the floor is a policy choice and may be infeasible on small or imbalanced calibration sets.",
+   "The global threshold can have uneven precision across languages and variants; calibration and test group reports expose this, but no group-specific threshold is inferred from sparse samples."],
   model:{...calibratedModel,labels:[...NARRATIVE_RESPONSE_KINDS]}};
 }
 async function ensurePrivateDirectory(requested,projectRoot){
@@ -264,15 +268,16 @@ async function ensurePrivateDirectory(requested,projectRoot){
  return actual;
 }
 async function atomicJson(path,value){const temp=path+".tmp-"+process.pid;try{await writeFile(temp,JSON.stringify(value,null,2)+"\n",{encoding:"utf8",mode:0o600,flag:"wx"});await rename(temp,path);}catch(error){await rm(temp,{force:true});throw error;}}
-function parseArgs(argv){const out={};for(let i=0;i<argv.length;i++){const key=argv[i];if(key==="--help"||key==="-h"){out.help=true;continue;}if(!["--records","--output"].includes(key))throw new Error("argumento no reconocido: "+key);if(!argv[i+1]||argv[i+1].startsWith("--"))throw new Error("falta el valor de "+key);out[key.slice(2)]=argv[++i];}return out;}
+function parseArgs(argv){const out={};for(let i=0;i<argv.length;i++){const key=argv[i];if(key==="--help"||key==="-h"){out.help=true;continue;}if(!["--records","--output","--minimum-answer-precision"].includes(key))throw new Error("argumento no reconocido: "+key);if(!argv[i+1]||argv[i+1].startsWith("--"))throw new Error("falta el valor de "+key);out[key.slice(2).replaceAll("-","")]=argv[++i];}return out;}
 async function main(){
- const args=parseArgs(process.argv.slice(2));if(args.help){process.stdout.write("Uso: npm run train:narrative-response-head -- --records reviewed-narrative.jsonl [--output ~/.data30-narrative-response-head]\n");return;}
+ const args=parseArgs(process.argv.slice(2));if(args.help){process.stdout.write("Uso: npm run train:narrative-response-head -- --records reviewed-narrative.jsonl [--output ~/.data30-narrative-response-head] [--minimum-answer-precision 0.80]\n");return;}
  invariant(args.records,"se requiere --records con registros narrativos revisados.");
  const raw=await readFile(resolve(args.records),"utf8"),lines=raw.split(/\r?\n/u);if(lines.at(-1)==="")lines.pop();
  invariant(lines.length>0&&lines.every(line=>line.trim()),"JSONL vacío o con líneas en blanco.");
  const records=lines.map((line,index)=>{try{return JSON.parse(line);}catch{throw new SyntaxError("JSON inválido en línea "+(index+1));}});
  const projectRoot=resolve(dirname(fileURLToPath(import.meta.url)),".."),output=await ensurePrivateDirectory(args.output??process.env.DATA30_NARRATIVE_HEAD_DIR??DEFAULT_OUTPUT,projectRoot);
- const result=trainNarrativeResponseModeHead(records),model=result.model;delete result.model;
+ const minimumAnswerPrecision=args.minimumanswerprecision===undefined?0.8:Number(args.minimumanswerprecision);
+ const result=trainNarrativeResponseModeHead(records,{minimumAnswerPrecision}),model=result.model;delete result.model;
  const modelText=JSON.stringify(model),modelSha256=sha256(modelText);
  await atomicJson(join(output,"narrative-response-mode-head.json"),model);
  await atomicJson(join(output,"report.json"),{...result,modelArtifact:{file:"narrative-response-mode-head.json",sha256:modelSha256,bytes:Buffer.byteLength(modelText,"utf8")}});

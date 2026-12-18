@@ -90,8 +90,10 @@ export function predictNarrativeResponseMode(model,{question,contextDocuments}={
  const features=extractNarrativeResponseFeatures(narrativeText({question,documents:contextDocuments}));
  const temperature=Number.isFinite(model.temperature)&&model.temperature>0?model.temperature:1;
  const output=forward(features,{embed:model.embed,w1:model.w1,b1:model.b1,w2:model.w2,b2:model.b2},temperature).probabilities;
- let best=0;for(let i=1;i<4;i++)if(output[i]>output[best])best=i;
- return {targetKind:NARRATIVE_RESPONSE_KINDS[best],probabilities:Object.fromEntries(NARRATIVE_RESPONSE_KINDS.map((label,index)=>[label,output[index]]))};
+ const threshold=Number.isFinite(model.answerThreshold)?model.answerThreshold:null;
+ const best=predictClass(output,threshold);
+ return {targetKind:NARRATIVE_RESPONSE_KINDS[best],probabilities:Object.fromEntries(NARRATIVE_RESPONSE_KINDS.map((label,index)=>[label,output[index]])),
+  decisionPolicy:threshold===null?"uncalibrated-argmax":"calibration-answer-recall-at-precision-floor"};
 }
 function trainOne(features,target,model,rate,weight){
  const f=forward(features,model),delta=Float32Array.from(f.probabilities);for(let c=0;c<4;c++)delta[c]*=weight;delta[target]-=weight;
@@ -127,17 +129,17 @@ export function fitNarrativeResponseTemperature(rows,model,{minimum=0.25,maximum
  return Object.freeze(best);
 }
 /** Choose the highest-recall answer threshold whose calibration precision meets the floor. */
-export function fitNarrativeAnswerThreshold(rows,model,{minimumPrecision=0.8}={}){
+export function fitNarrativeAnswerThreshold(rows,model,{minimumPrecision=0.8,temperature=1}={}){
  invariant(Array.isArray(rows)&&rows.length>0,"se requieren ejemplos de calibration.");
- invariant(Number.isFinite(minimumPrecision)&&minimumPrecision>0&&minimumPrecision<=1,
-  "minimumPrecision debe estar entre 0 y 1.");
- const candidates=[...new Set([0,...rows.map(row=>forward(row.features,model).probabilities[0]),1])]
+ invariant(Number.isFinite(minimumPrecision)&&minimumPrecision>0&&minimumPrecision<=1&&
+  Number.isFinite(temperature)&&temperature>0,"minimumPrecision o temperature inválidos.");
+ const candidates=[...new Set([0,...rows.map(row=>forward(row.features,model,temperature).probabilities[0]),1])]
   .sort((a,b)=>a-b);
  let best=null;
  for(const threshold of candidates){
   let truePositive=0,falsePositive=0,falseNegative=0;
   for(const row of rows){
-   const answer=forward(row.features,model).probabilities[0]>=threshold;
+   const answer=forward(row.features,model,temperature).probabilities[0]>=threshold;
    if(answer&&row.target===0)truePositive++;
    else if(answer)falsePositive++;
    else if(row.target===0)falseNegative++;
@@ -228,7 +230,7 @@ export function trainNarrativeResponseModeHead(records,{epochs=12,learningRate=0
  }
  invariant(best!==null,"no se obtuvo un modelo seleccionado por calibración.");
  const temperatureFit=fitNarrativeResponseTemperature(calibration,best);
- const answerThreshold=fitNarrativeAnswerThreshold(calibration,best);
+ const answerThreshold=fitNarrativeAnswerThreshold(calibration,best,{temperature:temperatureFit.temperature});
  const calibratedModel={...best,temperature:temperatureFit.temperature,
   answerThreshold:answerThreshold.threshold,answerThresholdMinimumPrecision:answerThreshold.minimumPrecision};
  const rawCalibration=score(calibration,best),calibratedCalibration=score(calibration,best,temperatureFit.temperature);

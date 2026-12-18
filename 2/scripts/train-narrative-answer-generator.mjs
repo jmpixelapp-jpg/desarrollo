@@ -845,6 +845,7 @@ export function trainNarrativeAnswerGenerator(records, options = {}) {
   };
   const trainCountsByLanguageVariant = Object.create(null);
   const trainCountsByLanguage = Object.create(null);
+  const trainCountsByVariant = Object.create(null);
   const trainVariantsByLanguage = Object.create(null);
   for (const row of encoded.train) {
     const language = row.language;
@@ -852,6 +853,7 @@ export function trainNarrativeAnswerGenerator(records, options = {}) {
     trainCountsByLanguage[language] = (trainCountsByLanguage[language] ?? 0) + 1;
     trainVariantsByLanguage[language] ??= new Set();
     trainVariantsByLanguage[language].add(variant);
+    trainCountsByVariant[variant] = (trainCountsByVariant[variant] ?? 0) + 1;
     trainCountsByLanguageVariant[language] ??= Object.create(null);
     trainCountsByLanguageVariant[language][variant] =
       (trainCountsByLanguageVariant[language][variant] ?? 0) + 1;
@@ -865,7 +867,7 @@ export function trainNarrativeAnswerGenerator(records, options = {}) {
     const variantWeight = languageWeightByCode[row.language] / variantCount;
     return variantWeight / trainCountsByLanguageVariant[row.language][row.variantTag];
   });
-  const observedTrainingVariants = [...new Set(encoded.train.map(row => row.variantTag))].sort();
+  const observedTrainingVariants = Object.keys(trainCountsByVariant).sort();
   const missingTrainingLanguages = DOCUMENT_LANGUAGE_CODES.filter(
     language => !Object.hasOwn(trainCountsByLanguage, language)
   );
@@ -873,7 +875,7 @@ export function trainNarrativeAnswerGenerator(records, options = {}) {
     language, trainCountsByLanguage[language] ?? 0
   ]));
   const examplesByTrainingVariant = Object.fromEntries(expectedVariants.map(variant => [
-    variant, encoded.train.filter(row => row.variantTag === variant).length
+    variant, trainCountsByVariant[variant] ?? 0
   ]));
   const missingTrainingVariants = expectedVariants.filter(
     variant => !Object.hasOwn(examplesByTrainingVariant, variant) || examplesByTrainingVariant[variant] === 0

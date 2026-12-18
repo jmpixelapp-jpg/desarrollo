@@ -61,11 +61,11 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(result.report.test.labelQuality,"synthetic-fixture");
   assert.equal(result.report.goldEvaluation,false);
   assert.equal(result.report.productionEligible,false);
-  assert.equal(result.report.classificationHeads,"invalidated-requires-retraining");
-  assert.equal(result.encoder.exportArtifact().headCompatibility,"requires-retraining");
-  assert.equal(result.encoder.classificationHeadsCompatible,false);
-  assert.throws(()=>result.encoder.predict("memory","Mara recuerda la llave.",0),
-    /Las cabezas de clasificación quedaron invalidadas/u);
+  assert.equal(result.report.classificationHeads,"preserved-compatible");
+  assert.equal(result.encoder.exportArtifact().headCompatibility,"compatible");
+  assert.equal(result.encoder.classificationHeadsCompatible,true);
+  assert.ok(result.encoder.predict("memory","Mara recuerda la llave.",0).alternatives.length>0,
+    "Al conservar el baseline, sus ocho cabezas deben seguir disponibles.");
   assert.equal(result.report.trainingQueries,8);
   assert.equal(result.report.calibrationQueries,1);
   assert.equal(result.report.testQueries,1);
@@ -295,8 +295,9 @@ test("weak-label retrieval jointly trains the encoder but never reports gold or 
   assert.equal(result.retrieval.exportArtifact().training.labelQuality,"weak-label");
   assert.equal(result.report.test.labelQuality,"weak-label");
   assert.equal(result.report.test.goldEvaluation,false);
-  assert.equal(result.report.classificationHeads,"invalidated-requires-retraining");
-  assert.equal(result.encoder.exportArtifact().headCompatibility,"requires-retraining");
+  assert.equal(result.report.classificationHeads,"preserved-compatible");
+  assert.equal(result.encoder.exportArtifact().headCompatibility,"compatible");
+  assert.equal(result.encoder.classificationHeadsCompatible,true);
   assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
   assert.ok(Number.isFinite(result.report.pairedTestDelta.negativeLogLikelihood));
 });

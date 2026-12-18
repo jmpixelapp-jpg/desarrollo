@@ -325,3 +325,28 @@ test("samples the full document span when the candidate cap is smaller than the 
   assert.ok(result.candidates.some(candidate => candidate.text.includes(target)),
     "the final chapter sentence must remain eligible after deterministic downsampling");
 });
+
+
+test("uses the middle sentence when a long document has a one-candidate budget", () => {
+  const longRecord = structuredClone(base);
+  const sentences = [
+    "Primera oración sin relación con la consulta.",
+    "La lluvia cubrió el valle durante horas.",
+    "Mara escondió la llave bajo el puente.",
+    "Los vecinos regresaron al pueblo al anochecer.",
+    "Última oración sin relación con la consulta."
+  ];
+  const text = sentences.join(" ");
+  longRecord.documents = [{ documentId: "single-slot-story", revision: 1, text }];
+  longRecord.questions[0] = {
+    ...longRecord.questions[0],
+    question: "¿Qué ocurrió en el centro de la historia?",
+    evidence: []
+  };
+  const result = retrieveNarrativeEvidence(longRecord, "q-location", {
+    topK: 1, maxCandidatesPerDocument: 1
+  });
+  assert.equal(result.candidateCount, 1);
+  assert.equal(result.candidates[0].text, sentences[2]);
+  assert.equal(text.slice(result.candidates[0].start, result.candidates[0].end), sentences[2]);
+});

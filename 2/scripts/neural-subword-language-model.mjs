@@ -1093,7 +1093,7 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
   const encodedDocuments = resolveEncodedDocuments(tokenizer, trainingDocuments, options.encodedDocuments);
   const sampleSelection = makeSamples(encodedDocuments, config.contextLength,
     config.perDocumentLimit, config.maxSamples, config.perLocaleSampleLimit, config.perLanguageSampleLimit,
-    config.balanceSourceFamilies);
+    config.balanceSourceFamilies, config.perExternalLocaleSampleLimit);
   const samples = sampleSelection.samples;
   assert(samples.length >= 100, "Muestras insuficientes para el Transformer.");
   const trainingFingerprint = createSubwordTrainingFingerprint(

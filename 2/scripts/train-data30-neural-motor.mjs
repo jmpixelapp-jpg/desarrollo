@@ -414,7 +414,7 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
   // tokens. A 4,096 budget leaves room for all observed characters plus 512 BPE
   // merges; keep checkpoints versioned so the 1,536-vocabulary weights cannot resume.
   tokenizer:{maxVocabulary:4096,maxMergeOperations:512,minPairFrequency:2,...(trainingOptions.tokenizer??{})},
-  mlp:{embeddingSize,hiddenSize,contextLength,epochs,learningRate:0.025,maxSamples,
+  mlp:{embeddingSize,hiddenSize,contextLength,epochs,learningRate:0.025,gradientClipNorm:5,maxSamples,
    perDocumentLimit,perLocaleSampleLimit,perExternalLocaleSampleLimit:externalPerLocaleSampleLimit,
    perLanguageSampleLimit,seed:trainingSeed,
    balanceSourceFamilies:admittedExternalTraining.length>0,...(trainingOptions.mlp??{})},
@@ -454,7 +454,7 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
  const transformer=trainNeuralSubwordTransformer(tokenizer,train,{...opts.transformer,encodedDocuments:encodedTrainingDocuments,
   checkpointId:transformerEpochCheckpointId,resumeCheckpoint:store.load(transformerEpochCheckpointId),
   onEpochCheckpoint:checkpoint=>store.save(transformerEpochCheckpointId,checkpoint)});
- invariant(transformer.training.gradientClipNorm===(opts.transformer.gradientClipNorm??1)&&
+ invariant(mlp.training.gradientClipNorm===(opts.mlp.gradientClipNorm??5)&&\n  mlp.training.gradientNormByEpoch.length===mlp.training.completedEpochs&&\n  mlp.training.clippedStepsByEpoch.length===mlp.training.completedEpochs&&\n  mlp.training.gradientNormByEpoch.every(item=>item===null||\n   (Number.isFinite(item.mean)&&Number.isFinite(item.maximum)&&item.maximum>=item.mean))&&\n  mlp.training.clippedStepsByEpoch.every(count=>count===null||\n   (Number.isSafeInteger(count)&&count>=0&&count<=mlp.training.samples)),\n  "MLP gradient-clipping telemetry is incomplete or invalid.");\n invariant(transformer.training.gradientClipNorm===(opts.transformer.gradientClipNorm??1)&&
   transformer.training.gradientNormByEpoch.length===transformer.training.completedEpochs&&
   transformer.training.clippedStepsByEpoch.length===transformer.training.completedEpochs&&
   transformer.training.gradientNormByEpoch.every(item=>item===null||

@@ -118,8 +118,8 @@ function queryScoreFeatures(scores:readonly number[],featureVersion:"max-second-
   return [best,second,best-second,mean,Math.sqrt(variance),Math.log1p(scores.length)];
 }
 function queryAnswerabilityProbability(head:NarrativeNeuralQueryAnswerabilityHead|undefined,scores:readonly number[]):number{
-  const features=queryScoreFeatures(scores);
   if(!head)return Math.max(...scores);
+  const features=queryScoreFeatures(scores,head.featureVersion);
   const logit=head.weights.reduce((sum,weight,index)=>
     sum+weight*(features[index]!-head.means[index]!)/head.scales[index]!,head.bias);
   return 1/(1+Math.exp(-Math.max(-40,Math.min(40,logit))));
@@ -129,8 +129,10 @@ function trainQueryAnswerabilityHead(rows:readonly QueryAnswerabilityRow[]):Narr
   // Small synthetic fixtures may contain one query class only. Keep legacy
   // max-score behavior there; real DATA-77 has both classes and trains the head.
   if(rows.length<2||positives===0||negatives===0)return undefined;
-  const features=rows.map(row=>queryScoreFeatures(row.scores));
-  const means=Array.from({length:4},(_,index)=>features.reduce((sum,row)=>sum+row[index]!,0)/features.length);
+  const featureVersion="max-second-margin-mean-dispersion-count-v2" as const;
+  const features=rows.map(row=>queryScoreFeatures(row.scores,featureVersion));
+  const featureCount=features[0]!.length;
+  const means=Array.from({length:featureCount},(_,index)=>features.reduce((sum,row)=>sum+row[index]!,0)/features.length);
   const scales=Array.from({length:featureCount},(_,index)=>{
     const variance=features.reduce((sum,row)=>sum+(row[index]!-means[index]!)**2,0)/features.length;
     return Math.sqrt(variance)||1;
@@ -147,7 +149,7 @@ function trainQueryAnswerabilityHead(rows:readonly QueryAnswerabilityRow[]):Narr
       biasGradient+=delta;
       for(let feature=0;feature<featureCount;feature++)gradient[feature]=gradient[feature]!+delta*standardized[index]![feature]!;
     }
-    for(let feature=0;feature<4;feature++)
+    for(let feature=0;feature<featureCount;feature++)
       weights[feature]=weights[feature]!-learningRate*(gradient[feature]!/rows.length+l2*weights[feature]!);
     bias-=learningRate*biasGradient/rows.length;
   }

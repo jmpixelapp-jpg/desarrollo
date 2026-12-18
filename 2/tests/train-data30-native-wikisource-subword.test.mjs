@@ -56,7 +56,7 @@ test("native training profile resolves conservative defaults and a stable finger
   assert.deepEqual(first.model, {
     embeddingSize: 8, hiddenSize: 16, contextLength: 4, epochs: 2,
     maxSamples: 2400, perDocumentLimit: 20, perLocaleSampleLimit: 48,
-    perLanguageSampleLimit: 120
+    perExternalLocaleSampleLimit: 256, perLanguageSampleLimit: 120
   });
   assert.equal(first.mlpLearningRate, 0.025);
   assert.equal(first.transformerLearningRate, 0.015);

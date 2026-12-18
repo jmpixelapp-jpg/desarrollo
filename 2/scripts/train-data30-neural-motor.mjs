@@ -194,7 +194,8 @@ export async function loadData30TatoebaCc0TrainingDocuments({datasetVersion}={})
  const lines=preparedBytes.toString("utf8").split(/\r?\n/u).filter(Boolean);
  const documents=lines.map((line,index)=>{try{const item=JSON.parse(line);return {...item,variant:item.languageTag,split:"train"};}
   catch{throw new SyntaxError("Tatoeba prepared JSONL invalid on line "+(index+1)+".");}});
- return {documents:validateData30TatoebaCc0TrainingDocuments(documents,receipt),receipt};
+ // Keep the receipt-bound source schema intact until the shared external-feed gate validates and maps it.
+ return {documents,receipt};
 }
 
 function coverage(docs){return {baseLanguages:new Set(docs.map(x=>x.baseLanguage??x.language)).size,variantTags:new Set(docs.map(x=>x.variantTag??x.variant)).size};}

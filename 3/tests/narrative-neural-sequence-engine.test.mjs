@@ -741,3 +741,11 @@ test("clips the complete BPTT gradient by one global norm and reports unclipped 
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,gradientClipNorm:1001
   }),/gradientClipNorm/u);
 });
+
+test("tokenizes recurrent narrative input with locale-specific Turkish casing",()=>{
+  const tokens=sampleNarrativeSequenceTokens("Işık ışık İpek ipek",8,"tr-TR");
+  assert.deepEqual(tokens,["ışık","ışık","ipek","ipek"]);
+  const defaultTokens=sampleNarrativeSequenceTokens("Işık ışık İpek ipek",8,"und");
+  assert.notDeepEqual(tokens,defaultTokens,
+    "La codificación turca debe conservar las distinciones de I/İ/ı/i.");
+});

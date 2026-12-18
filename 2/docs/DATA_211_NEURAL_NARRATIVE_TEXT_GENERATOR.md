@@ -13,7 +13,7 @@ DATA-207 añadió una cabeza neuronal que clasifica el modo de respuesta (`answe
 Archivo: `scripts/train-narrative-answer-generator.mjs`
 
 - Codificador de contexto y pregunta separado, basado en bolsas de n-gramas de caracteres Unicode hasheadas. Cada documento conserva su propio segmento y un bucket de posición; la pregunta usa otro espacio de características.
-- Presupuesto acotado y muestreo determinista distribuido por documento, conservando ventanas de principio, zonas intermedias y final cuando la longitud lo permite. Los documentos no se reemplazan por los spans gold: el consumidor recibe los capítulos completos y pregunta.
+- Presupuesto acotado y muestreo determinista distribuido por documento, conservando ventanas de principio, zonas intermedias y final cuando la longitud lo permite. Todos los documentos se consideran para construir las características; los textos muy extensos se reducen a ventanas distribuidas, no se conservan token por token dentro del decodificador. Los documentos no se reemplazan por los spans gold.
 - Decodificador autorregresivo de caracteres con estado recurrente tanh. La representación del contexto y de la pregunta condiciona cada paso de generación.
 - Entrenamiento teacher-forced por carácter, entropía cruzada, SGD, clipping global de gradiente y semilla reproducible.
 - Vocabulario de salida construido exclusivamente con caracteres de respuestas train. Los caracteres no vistos en train se registran como UNK durante calibration/test.

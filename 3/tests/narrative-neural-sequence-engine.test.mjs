@@ -1052,7 +1052,8 @@ test("calibration and test inference replay stateful models as ordered streaming
   assert.equal(actual.correct,expectedCorrect,
     "La evaluación stateful debe coincidir con inferencia streaming real, no reconstruir prefijos reiniciando el estado.");
   const calibration=examples.map(item=>({...item,id:"cal-"+item.id,
-    provenance:{...item.provenance,split:"calibration",purpose:"calibration"}}));
+    provenance:{...item.provenance,origin:"project-original",rightsVerified:true,
+      licenseId:"project-created-internal",split:"calibration",purpose:"calibration"}}));
   const calibrated=model.calibrateDecisionThresholds(calibration);
   assert.equal(calibrated.evaluate(calibration,"calibration").examples,calibration.length);
 });

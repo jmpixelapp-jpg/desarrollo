@@ -41,7 +41,7 @@ const MAX_MODEL_WEIGHT = 1_000_000;
 function validateSequenceArtifact(artifact, label) {
   const fail = () => { throw new TypeError(label + " neuronal incompleto o incompatible."); };
   if (!artifact || artifact.format !== "comprension30-sequence-neural-model" ||
-      typeof artifact.version !== "string" || !artifact.version ||
+      artifact.version !== "0.7.0" ||
       artifact.architecture !== "locale-segmented-unicode-token-elman-rnn-bptt-multitask-v2" ||
       !Number.isSafeInteger(artifact.tokenSize) || artifact.tokenSize < 16 || artifact.tokenSize > 256 ||
       !Number.isSafeInteger(artifact.hiddenSize) || artifact.hiddenSize < 8 || artifact.hiddenSize > 256 ||

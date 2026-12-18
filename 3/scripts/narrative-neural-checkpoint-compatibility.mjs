@@ -12,7 +12,7 @@ export function fingerprintNarrativeNeuralTrainingExamples(trainingExamples) {
     throw new TypeError("La huella de procedencia requiere ejemplos de entrenamiento.");
   }
   const canonicalRows = trainingExamples.map(stableSerialize).sort();
-  return createHash("sha256").update(canonicalRows.join("\\n"), "utf8").digest("hex");
+  return createHash("sha256").update(canonicalRows.join("\n"), "utf8").digest("hex");
 }
 
 /** Work IDs use the same FNV-1a 32-bit hash as the sequence engine. */

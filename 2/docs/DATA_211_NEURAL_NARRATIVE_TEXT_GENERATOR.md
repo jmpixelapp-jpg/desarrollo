@@ -89,6 +89,17 @@ El contrato admite dos estados distintos: `human-verified`, que requiere identif
 
 La actualización del generador calcula, en cada conjunto de entrenamiento, un peso por ejemplo inversamente proporcional al número de ejemplos de su idioma base observado. Así, cada idioma que sí está presente recibe el mismo peso nominal agregado de muestras, aunque sus cantidades de ejemplos sean distintas. El clipping de gradiente por ejemplo puede cambiar la magnitud efectiva de cada actualización. La suma de pesos permanece igual al número de ejemplos, manteniendo la escala media de actualización.
 
-El reporte incluye trainingBalance.policy, el número de idiomas observados y, por idioma, cantidad de ejemplos, peso por ejemplo y peso nominal total. El balance se calcula solo con train; no consulta calibration ni test, y no modifica sus métricas.
+El reporte incluye trainingBalance.policy, el número de idiomas observados y, por idioma y variante observada, cantidad de ejemplos, peso por ejemplo y peso nominal total. El balance jerárquico se calcula solo con train; no consulta calibration ni test, y no modifica sus métricas.
+
+El clipping por ejemplo usa un umbral proporcional al peso nominal de esa muestra. Como los gradientes ya están ponderados, escalar también el umbral conserva el mismo factor de clipping que tendría el gradiente sin ponderar. Así se evita que un umbral fijo posterior a la ponderación aplaste los pesos altos y deshaga parcialmente el balance. La norma absoluta del gradiente actualizado puede crecer con el peso, mientras que la norma equivalente sin ponderar sigue limitada por el umbral configurado.
 
 **Límite explícito:** un idioma ausente de train no recibe ejemplos ni peso. El mecanismo no crea datos, no sustituye la revisión humana y no permite afirmar cobertura de 30 idiomas o 97 variantes. Tampoco equilibra automáticamente tags regionales dentro de cada idioma. La validación del comportamiento se realiza con un fixture sintético deliberadamente desbalanceado; esa prueba verifica la aritmética del muestreo ponderado, no una mejora de calidad lingüística.
+
+
+## Equilibrado jerárquico de variantes y clipping ponderado
+
+La política anterior igualaba el peso nominal por idioma base, pero no distribuía ese peso entre variantes cuando un idioma tenía varios tags presentes. Ahora el presupuesto de cada idioma se reparte por igual entre sus variantes observadas y, después, entre los ejemplos de cada variante. La prueba incorpora español de España y de México con cantidades iguales y verifica que cada tag recibe la misma cuota; los idiomas chino y árabe conservan la misma cuota total por idioma.
+
+También se corrigió la interacción entre ponderación y clipping. Antes se escalaba el gradiente por el peso y luego se aplicaba un límite fijo, que podía saturar los ejemplos con mayor peso y reducir la diferencia que el balance intentaba introducir. El umbral se escala ahora por el mismo peso, preservando el factor de clipping relativo del gradiente no ponderado. Las pruebas comprueban el cálculo del umbral y el balance jerárquico.
+
+**Límite:** solo se equilibran idiomas y variantes que tienen ejemplos en train. Los tags ausentes siguen sin datos, y los fixtures sintéticos prueban el mecanismo, no la calidad lingüística ni la cobertura de 30 idiomas / 97 variantes.

@@ -45,3 +45,12 @@ test("blocks external package configuration before any corpus or package file is
   assert.match(COMPREHENSION30_EXTERNAL_NARRATIVE_TRAINING_BLOCK_MESSAGE,/bloquea paquetes de corpus externos/u);
   assert.throws(() => assertComprehension30NoExternalNarrativePackage({COMPRENSION30_EXTERNAL_PACKAGE:"/must-not-read.jsonl"}),/bloquea paquetes de corpus externos/u);
 });
+
+
+test("blocks Callas explicitly while its license remains unverified", async () => {
+  const { assertComprehension30NoExternalNarrativePackage } = await import("../scripts/narrative-neural-training-policy.mjs");
+  assert.throws(
+    () => assertComprehension30NoExternalNarrativePackage({COMPRENSION30_EXTERNAL_PACKAGE:"Callas"}),
+    /bloquea Callas y cualquier paquete de corpus externo/u
+  );
+});

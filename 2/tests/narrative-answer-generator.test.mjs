@@ -220,12 +220,12 @@ test("reports sentence-level literal evidence coverage without upgrading partial
   assert.match(normalized.evidence[0].excerptSha256, /^[a-f0-9]{64}$/u);
   assert.match(normalized.evidence[0].documentSha256, /^[a-f0-9]{64}$/u);
   const sameSnapshot = verifyNarrativeAnswerEvidence("café", [
-    { documentId: "unicode", revision: 99, text: "😀 cafe\\u0301 junto al río" }
+    { documentId: "unicode", revision: 99, text: "😀 cafe\u0301 junto al río" }
   ]);
   assert.equal(normalized.answerSha256, sameSnapshot.answerSha256);
   assert.equal(normalized.evidence[0].documentSha256, sameSnapshot.evidence[0].documentSha256);
   const changedSnapshot = verifyNarrativeAnswerEvidence("café", [
-    { documentId: "unicode", revision: 3, text: "😀 cafe\\u0301 junto al río y otra frase" }
+    { documentId: "unicode", revision: 3, text: "😀 cafe\u0301 junto al río y otra frase" }
   ]);
   assert.notEqual(normalized.evidence[0].documentSha256, changedSnapshot.evidence[0].documentSha256);
 });

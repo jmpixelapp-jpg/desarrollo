@@ -35,6 +35,43 @@ function sha256(value) {
   return createHash("sha256").update(value).digest("hex");
 }
 
+const SEQUENCE_TASKS = ["character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"];
+const MAX_MODEL_WEIGHT = 1_000_000;
+
+function validateSequenceArtifact(artifact, label) {
+  const fail = () => { throw new TypeError(label + " neuronal incompleto o incompatible."); };
+  if (!artifact || artifact.format !== "comprension30-sequence-neural-model" ||
+      typeof artifact.version !== "string" || !artifact.version ||
+      artifact.architecture !== "locale-segmented-unicode-token-elman-rnn-bptt-multitask-v2" ||
+      !Number.isSafeInteger(artifact.tokenSize) || artifact.tokenSize < 16 || artifact.tokenSize > 256 ||
+      !Number.isSafeInteger(artifact.hiddenSize) || artifact.hiddenSize < 8 || artifact.hiddenSize > 256 ||
+      !Number.isSafeInteger(artifact.maxTokens) || artifact.maxTokens < 8 || artifact.maxTokens > 256 ||
+      !Number.isSafeInteger(artifact.seed) ||
+      !Array.isArray(artifact.trainingWorkHashes) ||
+      !artifact.trainingWorkHashes.every(value => typeof value === "string" && /^[0-9a-f]{8}$/u.test(value))) fail();
+  const h = artifact.hiddenSize, t = artifact.tokenSize;
+  const bounded = value => Number.isFinite(value) && Math.abs(value) <= MAX_MODEL_WEIGHT;
+  const matrix = (value, rows, columns) => Array.isArray(value) && value.length === rows &&
+    value.every(row => Array.isArray(row) && row.length === columns && row.every(bounded));
+  if (!matrix(artifact.inputWeights, h, t) || !matrix(artifact.recurrentWeights, h, h) ||
+      !Array.isArray(artifact.recurrentBias) || artifact.recurrentBias.length !== h ||
+      !artifact.recurrentBias.every(bounded) ||
+      (artifact.lexicalEmbeddingBuckets !== undefined &&
+        !matrix(artifact.lexicalEmbeddingBuckets, 256, t))) fail();
+  const heads = artifact.heads;
+  if (!heads || typeof heads !== "object" ||
+      JSON.stringify(Object.keys(heads).sort()) !== JSON.stringify([...SEQUENCE_TASKS].sort())) fail();
+  for (const task of SEQUENCE_TASKS) {
+    const head = heads[task];
+    if (!head || !Array.isArray(head.labels) || head.labels.length < 2 ||
+        !head.labels.every((value, index, values) => typeof value === "string" && value.length > 0 &&
+          value.trim() === value && (index === 0 || values[index - 1] < value)) ||
+        !matrix(head.weights, head.labels.length, h) ||
+        !Array.isArray(head.bias) || head.bias.length !== head.labels.length ||
+        !head.bias.every(bounded)) fail();
+  }
+}
+
 function validateBundle(bundle) {
   if (!bundle || typeof bundle !== "object" || bundle.schemaVersion !== BUNDLE_SCHEMA ||
       !bundle.model || bundle.model.format !== "comprension30-sequence-neural-model" ||
@@ -42,9 +79,9 @@ function validateBundle(bundle) {
       !bundle.metadata || typeof bundle.metadata !== "object") {
     throw new TypeError("El paquete de checkpoint COMPRENSIÓN-30 tiene un esquema o modelo incompatible.");
   }
-  if (bundle.memoryEncoder !== null && bundle.memoryEncoder !== undefined &&
-      bundle.memoryEncoder.format !== "comprension30-sequence-neural-model") {
-    throw new TypeError("El encoder de memoria del checkpoint es incompatible.");
+  validateSequenceArtifact(bundle.model, "El modelo principal");
+  if (bundle.memoryEncoder !== null && bundle.memoryEncoder !== undefined) {
+    validateSequenceArtifact(bundle.memoryEncoder, "El encoder de memoria");
   }
   if (bundle.memoryRetriever !== null && bundle.memoryRetriever !== undefined &&
       bundle.memoryRetriever.format !== "comprension30-joint-narrative-memory") {

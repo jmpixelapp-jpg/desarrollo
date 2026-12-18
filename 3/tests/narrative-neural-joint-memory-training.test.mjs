@@ -66,6 +66,10 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(result.report.testQueries,1);
   assert.equal(result.report.calibrationThresholdFit,true);
   assert.equal(result.report.calibrationMetricsAreInSample,true);
+  assert.equal(result.report.minimumAnswerableRecall,0.5);
+  assert.equal(result.report.thresholdPolicy,"calibration-only-max-balanced-accuracy-with-minimum-answerable-recall-0.5");
+  assert.ok(result.report.calibration.answerableRecall>=0.5,
+    "La calibración no debe elevar la abstención a costa de perder más de la mitad de las consultas respondibles.");
   assert.equal(result.report.calibration.queries,1);
   assert.ok(Number.isFinite(result.report.calibration.balancedAccuracy));
   assert.ok(Number.isFinite(result.report.baselineCalibration.balancedAccuracy));

@@ -525,7 +525,7 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
  if(eventInterpretationReviewIds.length)reviewQueue.push(Object.freeze({kind:"event-interpretation-review",referenceIds:Object.freeze([...new Set(eventInterpretationReviewIds)].sort())}));
  if(crossDocumentTemporalReviewIds.length)reviewQueue.push(Object.freeze({kind:"cross-document-temporal-review",referenceIds:Object.freeze([...new Set(crossDocumentTemporalReviewIds)].sort())}));
  if(crossDocumentEventTraceReviewIds.length)reviewQueue.push(Object.freeze({kind:"cross-document-event-trace-review",referenceIds:Object.freeze([...new Set(crossDocumentEventTraceReviewIds)].sort())}));
- const memoryOriginTemporalReviewIds:string[]=[];
+ const memoryOriginTemporalReviewIds:string[]=[],memoryOriginsWithTemporalInversionIds:string[]=[];
  if(eventEpistemicBridge){
   for(const observation of eventEpistemicBridge.observations){
    if(observation.domain!=="memory"||!observation.sourceEventChainEventId)continue;
@@ -595,7 +595,7 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
   eventMemoryOriginsWithoutNarrativeEvent:eventEpistemicBridge?.counts.memoryOriginsWithoutNarrativeEvent??0,
   eventEpistemicComparisons:eventEpistemicBridge?.comparisons.length??0,
   eventEpistemicUnmatchedEntries:eventEpistemicBridge?.unmatchedEntryIds.length??0,
-  memoryOriginsWithTemporalInversion:memoryOriginTemporalReviewIds.length
+  memoryOriginsWithTemporalInversion:new Set(memoryOriginsWithTemporalInversionIds).size
  });
  return Object.freeze({version:NARRATIVE_PROJECT_CONTINUITY_SYNTHESIS_VERSION,projectId,chronology,knowledgeChronology,characterStateChronology,epistemicCoherence,...(causalChronology?{causalChronology}:{}),...(referenceCoherence?{referenceCoherence}:{}),...(eventConsequences?{eventConsequences}:{}),...(characterEvolution?{characterEvolution}:{}),...(referenceChainContext?{referenceChainContext}:{}),...(eventInterpretation?{eventInterpretation}:{}),...(crossDocumentTemporalAudit?{crossDocumentTemporalAudit}:{}),...(crossDocumentEventTrace?{crossDocumentEventTrace}:{}),...(eventEpistemicBridge?{eventEpistemicBridge}:{}),counts,reviewQueue:Object.freeze(reviewQueue),
  limitations:Object.freeze(["Este informe reúne auditorías existentes; no ejecuta una nueva interpretación del manuscrito.","Las referencias entre dominios deben existir previamente y conservar sus IDs; el agregador no deduce vínculos por proximidad, nombres o cronología editorial.","Los ciclos, entradas sin evento y señales epistemológicas se presentan como cola de revisión, no como errores narrativos confirmados.","Una relación temporal no demuestra causalidad ni explica un cambio de personaje.","Las señales epistemológicas describen estados de anotación comparados, no comprensión semántica ni estados mentales demostrados.","La ausencia de una faceta o evento en un informe no prueba su ausencia en la historia.",

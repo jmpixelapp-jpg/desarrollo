@@ -101,39 +101,10 @@ jobs:
       - name: Build and run the complete COMPRENSIÓN-30 test suite
         working-directory: 3
         run: npm test
-      - name: Require private repository for neural checkpoint artifacts
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          visibility="$(gh api "repos/$GITHUB_REPOSITORY" --jq '.private')"
-          if [ "$visibility" != "true" ]; then
-            echo "::error::COMPRENSIÓN-30 checkpoints cannot be uploaded as GitHub Actions artifacts from a public repository."
-            echo "Make the repository private or configure a dedicated private object-storage backend before enabling neural training."
-            exit 1
-          fi
-          echo "Repository visibility verified as private; checkpoint artifact publication is permitted."
-      
-      - name: Validate mandatory checkpoint encryption key before weight updates
-        shell: bash
-        env:
-          COMPRENSION30_CHECKPOINT_KEY: ${{ secrets.COMPRENSION30_CHECKPOINT_KEY }}
-        run: |
-          set -euo pipefail
-          node --input-type=module <<'NODE'
-          const raw = process.env.COMPRENSION30_CHECKPOINT_KEY?.trim() ?? "";
-          if (!raw) {
-            throw new Error("Missing repository secret COMPRENSION30_CHECKPOINT_KEY; training is blocked before tests and weight updates.");
-          }
-          const key = /^[a-f0-9]{64}$/iu.test(raw) ? Buffer.from(raw, "hex") : Buffer.from(raw, "base64");
-          if (key.length !== 32) {
-            throw new Error("COMPRENSION30_CHECKPOINT_KEY must decode to exactly 32 bytes (64 hex characters or Base64).");
-          }
-          console.log("Checkpoint key format validated; secret value is not printed.");
-          NODE
-
-      - name: Restore previous encrypted neural checkpoint
+      # A public repository may run a disposable experiment, but must never
+      # receive a checkpoint key or publish any model weights. Persistence is
+      # enabled only when BOTH the repository is private and a valid key exists.
+      - name: Configure private checkpoint persistence and restore prior weights
         id: restore-checkpoint
         shell: bash
         env:
@@ -141,12 +112,28 @@ jobs:
           COMPRENSION30_CHECKPOINT_KEY: ${{ secrets.COMPRENSION30_CHECKPOINT_KEY }}
         run: |
           set -euo pipefail
-          if [ -z "${COMPRENSION30_CHECKPOINT_KEY:-}" ]; then
-            echo "Checkpoint persistence is mandatory: configure repository secret COMPRENSION30_CHECKPOINT_KEY (32 random bytes, hex or Base64)."
-            echo "Training is stopped before weight updates so an unpersisted model is never presented as a resumable version."
-            exit 1
+          echo "enabled=false" >> "$GITHUB_OUTPUT"
+          visibility="$(gh api "repos/$GITHUB_REPOSITORY" --jq '.private')"
+          if [ "$visibility" != "true" ]; then
+            echo "mode=ephemeral-public-repository" >> "$GITHUB_OUTPUT"
+            echo "Repository is public: training may run ephemerally, but no checkpoint key or model weights will be exposed."
+            exit 0
           fi
+          if [ -z "${COMPRENSION30_CHECKPOINT_KEY:-}" ]; then
+            echo "mode=ephemeral-no-checkpoint-key" >> "$GITHUB_OUTPUT"
+            echo "Private repository has no checkpoint key: training may run ephemerally; no resumable version will be claimed."
+            exit 0
+          fi
+          node --input-type=module <<'NODE'
+          const raw = process.env.COMPRENSION30_CHECKPOINT_KEY.trim();
+          const key = /^[a-f0-9]{64}$/iu.test(raw) ? Buffer.from(raw, "hex") : Buffer.from(raw, "base64");
+          if (key.length !== 32) {
+            throw new Error("COMPRENSION30_CHECKPOINT_KEY must decode to exactly 32 bytes (64 hex characters or Base64).");
+          }
+          console.log("Private checkpoint key format validated; secret value is not printed.");
+          NODE
           echo "enabled=true" >> "$GITHUB_OUTPUT"
+          echo "mode=private-encrypted-persistence" >> "$GITHUB_OUTPUT"
           store="$RUNNER_TEMP/comprension30-private/checkpoint-store"
           mkdir -p "$store"
           chmod 700 "$RUNNER_TEMP/comprension30-private" "$store"
@@ -173,12 +160,12 @@ jobs:
         env:
           COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-private
           COMPRENSION30_CHECKPOINT_DIR: ${{ runner.temp }}/comprension30-private/checkpoint-store
-          COMPRENSION30_CHECKPOINT_KEY: ${{ secrets.COMPRENSION30_CHECKPOINT_KEY }}
+          COMPRENSION30_CHECKPOINT_KEY: ${{ steps.restore-checkpoint.outputs.enabled == 'true' && secrets.COMPRENSION30_CHECKPOINT_KEY || '' }}
         run: node 3/scripts/train-narrative-neural-multitask.mjs
       - name: Verify training provenance and publish only aggregate metrics
         shell: bash
         env:
-          COMPRENSION30_CHECKPOINT_KEY: ${{ secrets.COMPRENSION30_CHECKPOINT_KEY }}
+          COMPRENSION30_CHECKPOINT_KEY: ${{ steps.restore-checkpoint.outputs.enabled == 'true' && secrets.COMPRENSION30_CHECKPOINT_KEY || '' }}
         run: |
           node --input-type=module - "$RUNNER_TEMP/comprension30-private/comprension30-neural-training-report.json" <<'NODE' >> "$GITHUB_STEP_SUMMARY"
           import { readFileSync } from "node:fs";

@@ -148,3 +148,27 @@ test("validates high-degree event adjacency without quadratic membership scans",
  assert.equal(report.observations.find(item=>item.eventId==="e1").temporalEdges.length,count);
  assert.equal(report.observations.find(item=>item.eventId==="e2").temporalEdges.length,count);
 });
+
+test("rejects edge metadata that contradicts endpoint documents",()=>{
+ const edge={edgeId:"t1",fromEventId:"e1",toEventId:"e2",relation:"before",status:"candidate",
+  evidence:evidence("d1",10,"temporal"),sourceDocumentId:"d1",targetDocumentId:"d2",crossDocument:true};
+ const base={...chains,nodes:[
+  {...ev("e1","d1"),outgoingTemporalEdgeIds:["t1"]},
+  {...ev("e2","d2",5),incomingTemporalEdgeIds:["t1"]}
+ ],temporalEdges:[edge]};
+ assert.throws(()=>run(evolution,trajectories,{...base,temporalEdges:[{...edge,crossDocument:false}]}),
+  /Metadatos, evidencia o estado/u);
+ assert.throws(()=>run(evolution,trajectories,{...base,temporalEdges:[{...edge,targetDocumentId:"d1"}]}),
+  /Metadatos, evidencia o estado/u);
+ assert.throws(()=>run(evolution,trajectories,{...base,temporalEdges:[{...edge,evidence:evidence("foreign",10,"temporal")}]}),
+  /Metadatos, evidencia o estado/u);
+});
+test("keeps correlation outside causal bridge edges",()=>{
+ const edge={edgeId:"c1",fromEventId:"e1",toEventId:"e2",relation:"correlates-with",status:"candidate",
+  evidence:evidence("d1",10,"correlation"),sourceDocumentId:"d1",targetDocumentId:"d2",crossDocument:true};
+ const c={...chains,nodes:[
+  {...ev("e1","d1"),outgoingCausalEdgeIds:["c1"]},
+  {...ev("e2","d2",5),incomingCausalEdgeIds:["c1"]}
+ ],causalEdges:[edge]};
+ assert.throws(()=>run(evolution,trajectories,c),/Relación causal no admitida/u);
+});

@@ -638,3 +638,38 @@ test("class-balances query abstention using training labels only",()=>{
   assert.ok(Math.abs(head.training.negativeClassWeight-(2/3))<1e-12);
   assert.equal(head.training.supervision,"train-only");
 });
+
+test("v3 abstention head uses deterministic lexical evidence at inference",()=>{
+  const head={
+    featureVersion:"neural-and-lexical-evidence-v3",
+    means:new Array(10).fill(0),
+    scales:new Array(10).fill(1),
+    weights:[0,0,0,0,0,0,4,0,0,0],
+    bias:0,
+    training:{examples:8,epochs:10,learningRate:0.08,l2:0.02,loss:0.4,supervision:"train-only"}
+  };
+  const retriever=new NarrativeNeuralJointMemoryRetriever({
+    format:"comprension30-joint-narrative-memory",
+    encoderModelVersion:"lexical-v3-fixture",
+    weights:[0.2,-0.1,0.3],
+    bias:0.05,
+    noAnswerThreshold:0.5,
+    queryAnswerability:head,
+    training:{labelQuality:"synthetic-fixture",queries:8,supervision:"train-only"}
+  });
+  const query="Mara recuerda la llave de bronce";
+  const supported=retriever.scoreQuery([0.4,0.3],query,[
+    "Mara guarda la llave de bronce en el cajón.",
+    "Luis camina junto al río."
+  ]);
+  const reordered=retriever.scoreQuery([0.4,0.3],query,[
+    "Luis camina junto al río.",
+    "Mara guarda la llave de bronce en el cajón."
+  ]);
+  const unsupported=retriever.scoreQuery([0.4,0.3],query,[
+    "Luis camina junto al río.",
+    "El tren cruza el puente."
+  ]);
+  assert.ok(supported>unsupported,"La cobertura léxica debe aportar evidencia explícita a la cabeza v3.");
+  assert.equal(supported,reordered,"El resumen de cobertura debe ser invariante al orden de candidatos.");
+});

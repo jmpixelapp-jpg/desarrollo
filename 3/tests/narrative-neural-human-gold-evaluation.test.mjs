@@ -136,6 +136,12 @@ test("measures all eight tasks within one complete narrative and stabilizes revi
   const report = evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, records);
   assert.equal(report.acceptedRecords, 9);
   assert.equal(report.engineMetrics.examples, 9);
+  assert.equal(report.documentMetrics.documents,1);
+  assert.equal(report.documentMetrics.completeDocuments,1);
+  assert.equal(report.documentMetrics.completeDocumentMacroAccuracy,report.engineMetrics.accuracy);
+  assert.equal(report.documentMetrics.documentMacroAccuracy,report.engineMetrics.accuracy);
+  assert.equal(report.documentMetrics.byTask.event.documents,1);
+  assert.equal(report.documentMetrics.byTask.event.macroAccuracy,report.engineMetrics.byTask.event.accuracy);
   assert.equal(report.agreementByTask.event.observedAgreement, 1);
   assert.equal(report.narrativeCoverage.documents, 1);
   assert.equal(report.narrativeCoverage.completeDocuments, 1);

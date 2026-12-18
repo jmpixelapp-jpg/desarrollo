@@ -95,6 +95,27 @@ test("paired neural comparison reports overall and 30/97 per-locale deltas",()=>
   assert.equal(result.byVariant.improved,97);
   assert.equal(result.byVariant.regressed,0);
 });
+test("paired comparator accepts project-original train-only supplements as owned training data", () => {
+  const baseline = report(5.4);
+  const candidate = report(5.1);
+  baseline.status = "experimental-trained-owned-original-corpus-plus-project-original-supplements";
+  candidate.status = "experimental-trained-owned-original-corpus-plus-project-original-supplements";
+  const result = compareData30NeuralRuns(baseline, candidate);
+  assert.equal(result.sameHeldOutDocuments, true);
+  assert.equal(result.overall.direction, "improved");
+});
+
+test("paired comparator validates external consumption when project-original supplements are also present", () => {
+  const baseline = nativeSubwordReport(5.4, 5.7);
+  const candidate = nativeSubwordReport(5.1, 5.2);
+  candidate.status =
+    "experimental-trained-owned-original-corpus-plus-project-original-supplements-and-approved-external-train-only";
+  const result = compareData30NeuralRuns(baseline, candidate);
+  assert.equal(result.sameHeldOutDocuments, true);
+  assert.equal(result.trainingComparison.candidateExternalTrainingDocuments, 512);
+  assert.deepEqual(result.trainingComparison.candidateExternalSources, ["ai4bharat-indiccorp-v2-5k"]);
+});
+
 test("paired neural comparison requires the same effective native training-profile fingerprint", () => {
   const baseline = report(5.4);
   const candidate = report(5.1);

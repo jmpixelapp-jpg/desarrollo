@@ -237,9 +237,14 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
   assert(samplingUnit === "token-position-v1" || samplingUnit === "utf8-byte-window-v1",
     "Política de muestreo de evaluación desconocida.");
   const byLocale = new Map();
+  let documentOrdinal = 0;
   for (const document of encoded) {
-    if (!document.tokenIds.length) continue;
+    if (!document.tokenIds.length) { documentOrdinal += 1; continue; }
     const locale = document.language + "/" + document.variant;
+    // Stable fallback identity prevents same-locale documents from collapsing
+    // into one fingerprint when upstream sources omit document IDs.
+    const documentIdentity = document.documentId ?? document.sourceRecordId ?? locale + "#" + documentOrdinal;
+    documentOrdinal += 1;
     if (!byLocale.has(locale)) byLocale.set(locale, new Map());
     const sources = byLocale.get(locale);
     const source = document.sourceId ?? "unspecified";
@@ -263,12 +268,17 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
         });
         const targetTokenBytes = document.tokenByteLengths[tokenIndex];
         const windowBytes = byteEnd - byteStart;
+        assert(Number.isSafeInteger(targetTokenBytes) && targetTokenBytes > 0 &&
+          Number.isSafeInteger(windowBytes) && windowBytes > 0,
+        "La ventana UTF-8 debe apuntar a un token objetivo con bytes positivos.");
+        // Extrapolate the sampled token NLL across the fixed byte window. The
+        // same window coordinates remain comparable across tokenizer versions.
+        const lossWeight = windowBytes / targetTokenBytes;
+        assert(Number.isFinite(lossWeight) && lossWeight > 0, "Peso de pérdida UTF-8 inválido.");
         bucket.push({
           context, target: document.tokenIds[tokenIndex], locale, source,
-          targetUtf8Bytes: windowBytes,
-          lossWeight: windowBytes / targetTokenBytes,
-          samplingUnit,
-          documentId: document.documentId ?? document.sourceRecordId ?? locale,
+          targetUtf8Bytes: windowBytes, lossWeight, samplingUnit,
+          documentId: documentIdentity,
           byteWindowStart: byteStart, byteWindowEnd: byteEnd
         });
       }

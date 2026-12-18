@@ -3,7 +3,7 @@
 **Fecha:** 18 de diciembre de 2026  
 **Rama:** `codex/data30-long-doc-balanced-retrieval-20261218`  
 **Ámbito:** `2/`  
-**Estado:** tres entrenamientos reales completados; el experimento de clipping 12.5 mejoró el Transformer y quedó validado en test independiente.
+**Estado:** tres entrenamientos reales completados; el experimento de clipping 12.5 mejoró el Transformer en test independiente; el nuevo límite de muestras externas por locale está en validación.
 
 ## 1. Corrección BPE validada por entrenamiento real
 
@@ -119,7 +119,7 @@ El run 16 sigue admitiendo 4.096 documentos IndicCorp, pero los optimizadores so
 
 La siguiente hipótesis aislada será introducir un presupuesto separado y explícito para locales con fuente externa CC0, manteniendo el límite actual para locales de escritura propia. No se inferirán variantes regionales; los registros IndicCorp permanecen etiquetados solo como idioma base. Se medirá el número real de muestras externas consumidas por cada optimizador y se comprobará que las 30 lenguas/97 variantes del corpus propio conservan su cobertura.
 
-## 7. Estado de pruebas de Área 2
+## 9. Estado de pruebas de Área 2
 
 La ejecución [50346589339](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50346589339) terminó con fallo en la suite de Área 2: 1.808 aprobadas y 6 fallidas (de 1.814). Los seis fallos detectados:
 1. Propagación de negación/polaridad a candidatos de relaciones.
@@ -131,7 +131,7 @@ La ejecución [50346589339](https://github.com/jmpixelapp-jpg/desarrollo/actions
 
 Las 19 pruebas de integración Área 2→3 de esa ejecución pasaron. Los seis fallos de la suite siguen abiertos; no deben ocultarse por el éxito del entrenamiento.
 
-## 9. Próxima tanda
+## 10. Próxima tanda
 
 1. Completar el experimento con clipping 12.5 y comparar la fracción de pasos recortados, normas, pérdida por época y métricas held-out.
 2. Repetir el mismo protocolo con una evaluación byte-span fija para hacer más justa la comparación entre tokenizadores distintos.

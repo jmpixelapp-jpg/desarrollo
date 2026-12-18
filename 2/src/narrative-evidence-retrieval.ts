@@ -162,35 +162,41 @@ function sentenceCandidates(record: NarrativeSupervisionRecord, question: Narrat
   for (const document of record.documents) {
     const documentAnchors = anchors.filter(anchor =>
       anchor.documentId === document.documentId && anchor.revision === document.revision);
+    const sentenceCount = Array.from(segmenter.segment(document.text))
+      .reduce((count, part) => count + (part.segment.trim() ? 1 : 0), 0);
+    // A per-document cap must not silently discard the tail of a long story.
+    // Count first, then select evenly spaced indices in a second pass. This
+    // bounds retained sentence objects by maxCandidatesPerDocument even when
+    // the source document is much larger than the configured limit.
+    // Selection depends only on source position, never gold evidence or answers.
+    const selectedIndexes = new Set<number>();
+    if (sentenceCount <= maxCandidatesPerDocument) {
+      for (let index = 0; index < sentenceCount; index += 1) selectedIndexes.add(index);
+    } else if (maxCandidatesPerDocument === 1) {
+      selectedIndexes.add(Math.floor((sentenceCount - 1) / 2));
+    } else {
+      for (let index = 0; index < maxCandidatesPerDocument; index += 1) {
+        selectedIndexes.add(Math.floor(index * (sentenceCount - 1) / (maxCandidatesPerDocument - 1)));
+      }
+    }
     const sentences: {
       documentId: string; revision: number; start: number; end: number; text: string;
       baseScore: number; matchedAnchors: NarrativeEvidenceAnchor[];
     }[] = [];
+    let sentenceIndex = 0;
     for (const part of segmenter.segment(document.text)) {
       const text = part.segment.trim();
       if (!text) continue;
-      const leading = part.segment.length - part.segment.trimStart().length;
-      const start = part.index + leading;
-      const end = start + text.length;
-      sentences.push({
-        documentId: document.documentId, revision: document.revision, start, end, text,
-        baseScore: scoreCandidate(queryTokens, queryBigrams, text), matchedAnchors: []
-      });
-    }
-    // A per-document cap must not silently discard the tail of a long story.
-    // Keep a deterministic, evenly spaced sample across the complete document.
-    // This uses only source text positions, never gold evidence or expected answers.
-    if (sentences.length > maxCandidatesPerDocument) {
-      const allSentences = sentences;
-      sentences.length = 0;
-      if (maxCandidatesPerDocument === 1) {
-        sentences.push(allSentences[Math.floor((allSentences.length - 1) / 2)]!);
-      } else {
-        for (let index = 0; index < maxCandidatesPerDocument; index += 1) {
-          const selectedIndex = Math.floor(index * (allSentences.length - 1) / (maxCandidatesPerDocument - 1));
-          sentences.push(allSentences[selectedIndex]!);
-        }
+      if (selectedIndexes.has(sentenceIndex)) {
+        const leading = part.segment.length - part.segment.trimStart().length;
+        const start = part.index + leading;
+        const end = start + text.length;
+        sentences.push({
+          documentId: document.documentId, revision: document.revision, start, end, text,
+          baseScore: scoreCandidate(queryTokens, queryBigrams, text), matchedAnchors: []
+        });
       }
+      sentenceIndex += 1;
     }
     // Sentence intervals are ordered and non-overlapping. Binary search each
     // anchor's first possible sentence, then visit only actual overlaps.

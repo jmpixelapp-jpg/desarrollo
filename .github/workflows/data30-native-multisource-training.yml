@@ -24,14 +24,14 @@ permissions:
   contents: read
 
 concurrency:
-  group: data30-native-multisource-${{ github.ref_name }}
+  group: data30-native-multisource-v2-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
   train:
     name: Acquire and train native DATA-30 multi-source BPE models
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
     env:
       DATA30_NATIVE_EXPERIMENT_ID: "wikisource-tatoeba-indic-mot-48k-v2"
       DATA30_ENABLE_MOT_V111_TRAINING: "1"

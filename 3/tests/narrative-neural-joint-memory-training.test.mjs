@@ -497,6 +497,31 @@ test("joint memory training rejects cross-work distractors whose source split di
   }),/pertenecer a su partición/u);
 });
 
+test("memory retrieval warm-start reproduces the pretrained memory-head posterior before BPTT",()=>{
+  const encoder=baseEncoder();
+  const pairs=[
+    {text:"Mara guarda la llave de bronce en el cajón cerrado. [QUERY] ¿Dónde guarda Mara la llave?",language:"es",variant:"es-ES",answer:true},
+    {text:"Luis camina por el sendero junto al río. [QUERY] ¿Dónde guarda Mara la llave?",language:"es",variant:"es-ES",answer:false},
+    {text:"Mara recuerda la promesa junto a la ventana. [QUERY] ¿Qué recuerda Mara?",language:"es",variant:"es-ES",answer:true},
+    {text:"El tren cruza el puente durante la tormenta. [QUERY] ¿Qué recuerda Mara?",language:"es",variant:"es-ES",answer:false}
+  ];
+  const probabilities=pairs.map(pair=>{
+    const state=encoder.advanceMemory(pair.text,pair.language,pair.variant);
+    return encoder.predictFromMemoryState("memory",state,0).alternatives
+      .find(item=>item.label==="signal-present").probability;
+  });
+  const expectedInitialLoss=pairs.reduce((sum,pair,index)=>sum-
+    (pair.answer?Math.log(Math.max(probabilities[index],1e-12)):
+      Math.log(Math.max(1-probabilities[index],1e-12))),0)/pairs.length;
+  const trained=encoder.trainMemoryPairAdapter(pairs,{
+    epochs:1,seed:301219,encoderLearningRate:0.000001,retrievalLearningRate:0.000001,
+    gradientClipNorm:5,bpttTokens:256
+  });
+  assert.equal(trained.report.retrievalHeadInitialization,"pretrained-memory-head-corrected-log-odds-v1");
+  assert.ok(Math.abs(trained.report.initialLoss-expectedInitialLoss)<1e-10,
+    "Before any gradient update, the warm-started retrieval head must exactly reproduce the base memory posterior.");
+});
+
 test("memory pair training applies a bounded positive-class weight and rejects invalid values",()=>{
   const pairs=[
     {text:"Mara remembers the brass key.",language:"es",variant:"es-ES",answer:true},

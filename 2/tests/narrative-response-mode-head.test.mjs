@@ -95,7 +95,10 @@ test("fits probability temperature on calibration rows and preserves normalized 
  assert.ok(result.temperatureCalibration.temperature>=0.25&&result.temperatureCalibration.temperature<=4);
  assert.ok(Number.isFinite(result.temperatureCalibration.calibrated.crossEntropy));
  assert.ok(Number.isFinite(result.test.crossEntropy));
- assert.equal(result.schemaVersion,"data30-narrative-response-mode-head/1.2.0");
+ assert.equal(result.schemaVersion,"data30-narrative-response-mode-head/1.3.0");
+ assert.equal(result.configuration.minimumAnswerPrecision,0.8);
+ assert.equal(result.calibrationByLanguage.es.examples,4);
+ assert.equal(result.calibrationByVariant["es-ES"].examples,4);
  assert.equal(result.answerDecisionCalibration.fitSplit,"calibration");
  assert.equal(result.answerDecisionCalibration.selection,"maximum-answer-recall-subject-to-minimum-answer-precision");
  assert.equal(result.answerDecisionCalibration.minimumPrecision,0.8);
@@ -128,6 +131,15 @@ test("answer threshold chooses maximum calibration recall under a precision floo
  assert.equal(selected.minimumPrecision,0.5);
  assert.throws(()=>fitNarrativeAnswerThreshold([],result.model),/calibration/u);
  assert.throws(()=>fitNarrativeAnswerThreshold(rows,result.model,{minimumPrecision:0}),/minimumPrecision/u);
+});
+test("allows an explicit precision floor and rejects unsafe values",()=>{
+ const records=dataset();
+ const relaxed=trainNarrativeResponseModeHead(records,{epochs:5,patience:2,minimumAnswerPrecision:0.5});
+ assert.equal(relaxed.configuration.minimumAnswerPrecision,0.5);
+ assert.equal(relaxed.answerDecisionCalibration.minimumPrecision,0.5);
+ assert.equal(relaxed.answerDecisionCalibration.fitSplit,"calibration");
+ assert.throws(()=>trainNarrativeResponseModeHead(records,{minimumAnswerPrecision:0}),/precisión mínima/u);
+ assert.throws(()=>trainNarrativeResponseModeHead(records,{minimumAnswerPrecision:1.1}),/precisión mínima/u);
 });
 test("rejects invalid calibration temperature search parameters",()=>{
  assert.throws(()=>fitNarrativeResponseTemperature([],{},{}),/calibration/u);

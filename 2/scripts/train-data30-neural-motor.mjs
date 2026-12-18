@@ -355,7 +355,10 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
  // the configured values as lower-bound inputs for this controlled experiment.
  const embeddingSize=Math.max(32,configuredEmbeddingSize);
  const hiddenSize=Math.max(64,configuredHiddenSize);
- const contextLength=positiveIntegerOption("DATA30_CONTEXT_LENGTH",4,{min:2,max:64});
+ const configuredContextLength=positiveIntegerOption("DATA30_CONTEXT_LENGTH",4,{min:2,max:64});
+ // Controlled long-context experiment: double the CI context from 8 to 16 BPE tokens.
+ // Keep the configured value as a lower bound input and version checkpoint IDs by context.
+ const contextLength=Math.max(16,configuredContextLength);
  const opts={
   // Run 65 showed 2,651 distinct training codepoints but only 765 character
   // tokens. A 4,096 budget leaves room for all observed characters plus 512 BPE
@@ -393,8 +396,8 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
   test:summarizeNeuralSubwordEncodingCoverage(tokenizer,testDocs,encodedTestDocuments)
  };
  const store=createNeuralTrainingCheckpointStore(out.path);
- const mlpEpochCheckpointId="data30-subword-mlp-epochs-vocab4096-e32-h64";
- const transformerEpochCheckpointId="data30-subword-transformer-epochs-vocab4096-e32-h64";
+ const mlpEpochCheckpointId="data30-subword-mlp-epochs-vocab4096-e32-h64-c16";
+ const transformerEpochCheckpointId="data30-subword-transformer-epochs-vocab4096-e32-h64-c16";
  const mlp=trainNeuralSubwordLanguageModel(tokenizer,train,{...opts.mlp,encodedDocuments:encodedTrainingDocuments,
   checkpointId:mlpEpochCheckpointId,resumeCheckpoint:store.load(mlpEpochCheckpointId),
   onEpochCheckpoint:checkpoint=>store.save(mlpEpochCheckpointId,checkpoint)});

@@ -389,6 +389,8 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
     !Number.isSafeInteger(observation.evidence.start)||!Number.isSafeInteger(observation.evidence.end)||
     observation.evidence.start<0||observation.evidence.end<=observation.evidence.start||
     typeof observation.evidence.excerpt!=="string"||observation.evidence.excerpt.length!==observation.evidence.end-observation.evidence.start||
+    (observation.domain!=="memory"&&(observation.sourceEventId!==undefined||observation.sourceEventEntryId!==undefined||observation.sourceEventDomain!==undefined||observation.sourceEventChainEventId!==undefined))||
+    ((observation.sourceEventEntryId!==undefined||observation.sourceEventDomain!==undefined)&&observation.sourceEventId===undefined)||
     (observation.sourceEventId!==undefined&&(typeof observation.sourceEventId!=="string"||!observation.sourceEventId.trim()||
       !["linked-supported","linked-ambiguous","external-unresolved"].includes(observation.sourceEventResolution as string)))||
     (observation.sourceEventEntryId!==undefined&&(typeof observation.sourceEventEntryId!=="string"||!observation.sourceEventEntryId.trim()||

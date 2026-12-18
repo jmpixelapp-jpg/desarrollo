@@ -45,7 +45,7 @@ test("routes facets through an indexed set of eligible continuity groups", () =>
   facets:[{kind:"knowledge-observation",itemIds:["item-"+index],characterIds:[group.groupId],classification:"known",status:"supported",evidence:evidence("d1",1)}]
  }));
  const result = buildNarrativeCrossDocumentCharacterEvolution({
-  work:{version:"0.1.0",projectId:"p",documents:[{documentId:"d1",revision:1},{documentId:"d2",revision:1}],characters:groups.flatMap(group=>group.memberScopedCharacterIds.map(scopedCharacterId=>{const match=/^(.+)@(\\d+)::(.+)$/.exec(scopedCharacterId);return {scopedCharacterId,documentId:match?.[1],revision:Number(match?.[2]),sourceCharacterId:match?.[3]};}))},
+  work:{version:"0.1.0",projectId:"p",documents:[{documentId:"d1",revision:1},{documentId:"d2",revision:1}],characters:groups.flatMap(group=>group.memberScopedCharacterIds.map(scopedCharacterId=>{const match=/^(.+)@(\d+)::(.+)$/.exec(scopedCharacterId);return {scopedCharacterId,documentId:match?.[1],revision:Number(match?.[2]),sourceCharacterId:match?.[3]};}))},
   continuity:{version:"0.1.0",projectId:"p",groups},
   eventState:{version:"0.1.0",projectId:"p",events},
   documentOrders:[{documentId:"d1",revision:1,documentOrder:0},{documentId:"d2",revision:1,documentOrder:1}]

@@ -155,10 +155,12 @@ function validateAnchors(
   });
 }
 function sentenceCandidates(record: NarrativeSupervisionRecord, question: NarrativeSupervisionQuestion,
-  maxCandidatesPerDocument: number, anchors: readonly NarrativeEvidenceAnchor[], anchorBoost: number): NarrativeEvidenceCandidate[] {
+  maxCandidatesPerDocument: number, topK: number, anchors: readonly NarrativeEvidenceAnchor[], anchorBoost: number):
+  { readonly candidates: readonly NarrativeEvidenceCandidate[]; readonly candidateCount: number } {
   const queryTokens = tokens(question.question);
   const queryBigrams = characterBigrams(question.question);
-  const candidates: NarrativeEvidenceCandidate[] = [];
+  let candidates: NarrativeEvidenceCandidate[] = [];
+  let candidateCount = 0;
   // Index anchors once: filtering the complete anchor list for every document
   // made multi-document stories pay O(documentCount * anchorCount) just to
   // partition evidence. The composite key keeps revisions isolated.
@@ -224,6 +226,7 @@ function sentenceCandidates(record: NarrativeSupervisionRecord, question: Narrat
         if (anchor.start < sentence.end && sentence.start < anchor.end) sentence.matchedAnchors.push(anchor);
       }
     }
+    const documentCandidates: NarrativeEvidenceCandidate[] = [];
     for (const sentence of sentences) {
       // Confidence is preserved: a supported anchor may guide ranking more than
       // a candidate, and an ambiguous anchor contributes only a weak hint.
@@ -233,7 +236,7 @@ function sentenceCandidates(record: NarrativeSupervisionRecord, question: Narrat
         return sum + anchorBoost * confidence;
       }, 0);
       const boost = Math.min(0.25, confidenceWeightedBoost);
-      candidates.push({
+      documentCandidates.push({
         documentId: sentence.documentId, revision: sentence.revision,
         start: sentence.start, end: sentence.end, text: sentence.text,
         score: sentence.baseScore + boost, rank: 0,
@@ -243,9 +246,16 @@ function sentenceCandidates(record: NarrativeSupervisionRecord, question: Narrat
         })))
       });
     }
+    candidateCount += documentCandidates.length;
+    // Only a document's top K can contribute to the global top K. Merge that
+    // bounded slice into the global shortlist instead of retaining every
+    // sentence from every document in a potentially 500-document story.
+    candidates = [...candidates, ...documentCandidates]
+      .sort((a, b) => b.score - a.score ||
+        a.documentId.localeCompare(b.documentId) || a.start - b.start)
+      .slice(0, topK);
   }
-  return candidates.sort((a, b) => b.score - a.score ||
-    a.documentId.localeCompare(b.documentId) || a.start - b.start);
+  return Object.freeze({ candidates: Object.freeze(candidates), candidateCount });
 }
 function overlaps(candidate: NarrativeEvidenceCandidate, evidence: NarrativeSupervisionEvidence): boolean {
   return candidate.documentId === evidence.documentId && candidate.revision === evidence.revision &&
@@ -293,10 +303,10 @@ export function retrieveNarrativeEvidence(
   if (!Number.isSafeInteger(maxCandidatesPerDocument) || maxCandidatesPerDocument < 1 || maxCandidatesPerDocument > 100_000) {
     throw new RangeError("maxCandidatesPerDocument debe estar entre 1 y 100000.");
   }
-  const ranked = sentenceCandidates(record, question, maxCandidatesPerDocument, anchors, anchorBoost);
-  const candidates = ranked.slice(0, topK).map((candidate, index) => Object.freeze({ ...candidate, rank: index + 1 }));
+  const ranked = sentenceCandidates(record, question, maxCandidatesPerDocument, topK, anchors, anchorBoost);
+  const candidates = ranked.candidates.map((candidate, index) => Object.freeze({ ...candidate, rank: index + 1 }));
   return Object.freeze({
-    storyId: record.storyId, questionId, candidateCount: ranked.length,
+    storyId: record.storyId, questionId, candidateCount: ranked.candidateCount,
     candidates: Object.freeze(candidates),
     limitation: "lexical-baseline-not-semantic-understanding"
   });

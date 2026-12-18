@@ -46,14 +46,30 @@ export function buildNarrativeCrossDocumentCharacterEvolution(input:{
   order.set(item.documentId,item.documentOrder);
  }
  if(order.size!==docs.size||new Set(order.values()).size!==order.size) throw new RangeError("Se requiere un orden editorial único para cada documento.");
+ if(!Array.isArray(continuity.groups)||!Array.isArray(work.characters)) throw new TypeError("La continuidad y el contexto de personajes deben contener colecciones válidas.");
+ const sourceCharacterIds=new Set(work.characters.map(character=>character.scopedCharacterId));
+ if(sourceCharacterIds.size!==work.characters.length||work.characters.some(character=>!character||typeof character.scopedCharacterId!=="string"||!character.scopedCharacterId.trim()||character.scopedCharacterId!==character.scopedCharacterId.trim()||!docs.has(character.documentId)||docs.get(character.documentId)!.revision!==character.revision))
+  throw new RangeError("El inventario de personajes contiene IDs duplicados o no coincide con las revisiones documentales.");
  const groups=new Map(continuity.groups.map(g=>[g.groupId,g]));
  if(groups.size!==continuity.groups.length) throw new RangeError("groupId duplicado.");
  const scopedToGroup=new Map<string,string>();
- for(const group of continuity.groups) for(const scoped of group.memberScopedCharacterIds){
-  if(scopedToGroup.has(scoped)) throw new RangeError("Un personaje pertenece a más de un grupo de continuidad.");
-  scopedToGroup.set(scoped,group.groupId);
+ for(const group of continuity.groups){
+  if(!group||typeof group.groupId!=="string"||!group.groupId.trim()||group.groupId!==group.groupId.trim()||
+    !Array.isArray(group.memberScopedCharacterIds)||!group.memberScopedCharacterIds.length||
+    !["reviewed-continuity","identity-conflict","unlinked"].includes(group.status)||
+    new Set(group.memberScopedCharacterIds).size!==group.memberScopedCharacterIds.length||
+    group.memberScopedCharacterIds.some((id:string)=>typeof id!=="string"||!id.trim()||id!==id.trim()||!sourceCharacterIds.has(id))||
+    (group.status==="reviewed-continuity"&&group.memberScopedCharacterIds.length<2)||
+    (group.status==="unlinked"&&group.memberScopedCharacterIds.length!==1))
+   throw new RangeError("El grupo de continuidad contiene miembros ausentes, estado inválido o cardinalidad incompatible.");
+  for(const scoped of group.memberScopedCharacterIds){
+   if(scopedToGroup.has(scoped)) throw new RangeError("Un personaje pertenece a más de un grupo de continuidad.");
+   scopedToGroup.set(scoped,group.groupId);
+  }
  }
- const eligible=[...groups.values()].filter(g=>g.status==="reviewed-continuity"&&g.memberScopedCharacterIds.length>1);
+ if(scopedToGroup.size!==sourceCharacterIds.size||[...sourceCharacterIds].some(id=>!scopedToGroup.has(id)))
+  throw new RangeError("Los grupos de continuidad no particionan exactamente el inventario de personajes.");
+ const eligible=[...groups.values()].filter(g=>g.status==="reviewed-continuity");
  const eligibleGroupIds=new Set(eligible.map(g=>g.groupId));
  const byGroup=new Map<string,Map<string,CrossDocumentCharacterFacet[]>>();
  const seenEvents=new Set<string>(); let unmatchedFacets=0;

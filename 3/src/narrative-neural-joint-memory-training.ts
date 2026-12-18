@@ -163,7 +163,8 @@ function trainQueryAnswerabilityHead(rows:readonly QueryAnswerabilityRow[]):Narr
   let loss=0;
   for(let index=0;index<rows.length;index++){
     const probability=sigmoid(weights.reduce((sum,weight,feature)=>sum+weight*standardized[index]![feature]!,bias));
-    loss-=rows[index]!.answer?Math.log(Math.max(probability,1e-12)):Math.log(Math.max(1-probability,1e-12));
+    const answer=rows[index]!.answer,weight=answer?positiveClassWeight:negativeClassWeight;
+    loss-=weight*(answer?Math.log(Math.max(probability,1e-12)):Math.log(Math.max(1-probability,1e-12)));
   }
   return Object.freeze({featureVersion,means:Object.freeze(means),scales:Object.freeze(scales),
     weights:Object.freeze(weights),bias,training:Object.freeze({examples:rows.length,epochs,learningRate,l2,

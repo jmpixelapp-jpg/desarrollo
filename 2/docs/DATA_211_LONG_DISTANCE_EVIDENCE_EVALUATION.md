@@ -116,3 +116,12 @@ La prueba cubre un valor configurable, el rechazo de valores fuera de rango y la
 ## DATA-218 — validación estricta de metadatos del checkpoint
 
 El adaptador de inferencia ahora distingue un modelo antiguo que no contiene metadatos de calibración (temperatura 1, sin umbral, comportamiento compatible) de un modelo nuevo cuyos metadatos sí están presentes pero son inválidos. Rechaza temperatura no positiva/no finita, umbral `answer` fuera de [0, 1] y precisión mínima serializada fuera de (0, 1]. Esto evita que un checkpoint corrupto o editado silenciosamente fuerce respuestas o altere la política de decisión. Se añadieron regresiones para los tres campos. La validación estructural de pesos ya existente permanece.
+
+ 
+## DATA-219 — barrido lineal-logarítmico del umbral calibrado
+
+El ajuste del umbral de respuesta evaluaba cada umbral recorriendo de nuevo todas las filas de calibración y ejecutando otra vez el pase neuronal. Con N ejemplos, la búsqueda podía requerir O(N²) inferencias. DATA-219 calcula una sola probabilidad por ejemplo, ordena las puntuaciones una vez y barre los umbrales únicos de mayor a menor, incorporando cada fila una sola vez. El coste pasa a O(N log N) por la ordenación y O(N) por el barrido, con memoria O(N).
+
+Las puntuaciones empatadas se incorporan juntas mediante la misma condición probability >= threshold; se conserva la política de desempate (máximo recall, luego precisión y finalmente umbral más alto), el suelo de precisión y el comportamiento cuando ningún umbral cumple. La prueba nueva comprueba consistencia de contadores, recall, precisión y empates repetidos. El cambio no modifica datos, etiquetas, pesos ni el conjunto de test: solo optimiza el ajuste sobre calibration.
+
+La reducción de complejidad se deriva del algoritmo; no se presenta como benchmark de latencia medido. La ejecución de CI para el nuevo commit sigue siendo necesaria.

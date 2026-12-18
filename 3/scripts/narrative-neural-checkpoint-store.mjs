@@ -99,6 +99,26 @@ export async function savePrivateNeuralCheckpoint(directory, bundle, secret, rep
   validateBundle(bundle);
   const key = keyBytes(secret);
   const targetDirectory = await privateStoreDirectory(directory, repositoryRoot);
+  // Never silently prune backups encrypted with a previous key. Key rotation
+  // requires an explicit decrypt-and-reencrypt migration with the old key.
+  const existingCheckpointFiles = (await readdir(targetDirectory))
+    .filter(file => /^checkpoint-[A-Za-z0-9-]+\\.enc$/u.test(file));
+  for (const file of existingCheckpointFiles) {
+    try {
+      const filePath = resolve(targetDirectory, file);
+      const metadata = await lstat(filePath);
+      if (metadata.isSymbolicLink() || !metadata.isFile() ||
+          metadata.size < 64 || metadata.size > 256 * 1024 * 1024) continue;
+      const storedEnvelope = JSON.parse(await readFile(filePath, "utf8"));
+      if (storedEnvelope?.format === ENVELOPE_FORMAT &&
+          typeof storedEnvelope.keyId === "string" &&
+          storedEnvelope.keyId !== keyIdentifier(key)) {
+        throw new Error("Se detectaron checkpoints cifrados con otra clave. Se conserva el historial; la rotación exige migración explícita con la clave anterior.");
+      }
+    } catch (error) {
+      if (error instanceof Error && error.message.includes("rotación exige migración")) throw error;
+    }
+  }
   const plaintext = Buffer.from(JSON.stringify(bundle), "utf8");
   const iv = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", key, iv);

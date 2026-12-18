@@ -1,5 +1,5 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
-import { chmod, lstat, mkdir, readFile, readdir, rename, realpath, stat, writeFile } from "node:fs/promises";
+import { chmod, lstat, readFile, readdir, rename, realpath, unlink, writeFile } from "node:fs/promises";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import { preparePrivateNarrativeArtifactDirectory } from "./narrative-neural-private-storage.mjs";
 
@@ -117,12 +117,14 @@ export async function savePrivateNeuralCheckpoint(directory, bundle, secret, rep
   await atomicWrite(targetDirectory, filename, JSON.stringify(envelope) + "\n");
 
   let previous = [];
+  let manifestWasValid = false;
   try {
     const manifest = JSON.parse(await readFile(resolve(targetDirectory, MANIFEST_NAME), "utf8"));
     if (manifest?.schemaVersion === BUNDLE_SCHEMA && Array.isArray(manifest.checkpoints)) {
       previous = manifest.checkpoints.filter(item =>
         item && typeof item.file === "string" && /^checkpoint-[A-Za-z0-9-]+\.enc$/u.test(item.file) &&
         item.file !== filename);
+      manifestWasValid = true;
     }
   } catch { /* A damaged index never overwrites or deletes existing checkpoint files. */ }
   const entry = {
@@ -134,6 +136,14 @@ export async function savePrivateNeuralCheckpoint(directory, bundle, secret, rep
   await atomicWrite(targetDirectory, MANIFEST_NAME, JSON.stringify({
     format: "comprension30-checkpoint-index", schemaVersion: BUNDLE_SCHEMA, checkpoints
   }, null, 2) + "\n");
+  // Prune only after the new index is durable. If the old index was damaged,
+  // retain every old file until a later successful save can safely reconcile it.
+  if (manifestWasValid) {
+    const retained = new Set(checkpoints.map(item => item.file));
+    const obsolete = (await readdir(targetDirectory))
+      .filter(file => /^checkpoint-[A-Za-z0-9-]+\.enc$/u.test(file) && !retained.has(file));
+    await Promise.all(obsolete.map(file => unlink(resolve(targetDirectory, file)).catch(() => {})));
+  }
   await chmod(targetDirectory, 0o700);
   return Object.freeze({ version, filename, keyId: envelope.keyId, sha256: envelope.sha256,
     retainedVersions: checkpoints.length });

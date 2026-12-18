@@ -87,3 +87,17 @@ test("returns null when no previous checkpoint exists", async t => {
   const { root, store } = await fixture(t);
   assert.equal(await loadLatestPrivateNeuralCheckpoint(store, KEY, root), null);
 });
+
+
+test("retains only the five newest indexed checkpoint versions",async t=>{
+  const {root,store}=await fixture(t);
+  for(let index=0;index<7;index+=1){
+    await savePrivateNeuralCheckpoint(store,bundle("0.7."+index),KEY,root);
+  }
+  const manifest=JSON.parse(await readFile(join(store,"latest.json"),"utf8"));
+  const encrypted=(await readdir(store)).filter(file=>file.endsWith(".enc"));
+  assert.equal(manifest.checkpoints.length,5);
+  assert.equal(encrypted.length,5);
+  const latest=await loadLatestPrivateNeuralCheckpoint(store,KEY,root);
+  assert.equal(latest.bundle.model.version,"0.7.6");
+});

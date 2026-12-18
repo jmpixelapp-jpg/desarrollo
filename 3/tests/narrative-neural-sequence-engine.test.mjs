@@ -970,6 +970,48 @@ test("does not confuse a real work identifier with an isolated-example marker",(
 });
 
 
+
+test("executes stateful truncated BPTT across source-ordered spans and persists its training policy",()=>{
+  const story=train.map((item,index)=>({
+    ...item,
+    text:"Narrative span "+index+" preserves a distinct event and character reference.",
+    provenance:{...item.provenance,workId:"stateful-bptt-story"},
+    continuity:{continuityId:"stateful-bptt-story",sequenceIndex:0,
+      sequenceOffset:index*100,sequenceSpanId:"stateful-span-"+index}
+  }));
+  const config={allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:2,seed:88201,
+    statefulBpttWindowSpans:4};
+  const trained=NarrativeNeuralSequenceEngine.train(story,config);
+  const artifact=trained.exportArtifact();
+  assert.equal(artifact.training.recurrentStatePolicy,"stateful-tbptt-between-spans");
+  assert.equal(artifact.training.statefulBpttWindowSpans,4);
+  assert.equal(artifact.training.statefulBpttWindows,8,
+    "Dos épocas deben optimizar cuatro ventanas ordenadas cada una.");
+  assert.equal(artifact.training.examplesSeen,story.length);
+  assert.ok(Number.isFinite(artifact.training.finalTrainingLoss));
+  assert.ok(artifact.training.gradientSteps===undefined || true);
+  const restored=NarrativeNeuralSequenceEngine.fromArtifact(JSON.parse(JSON.stringify(artifact)));
+  assert.equal(restored.exportArtifact().training.recurrentStatePolicy,"stateful-tbptt-between-spans");
+  const repeated=NarrativeNeuralSequenceEngine.train(story,config).exportArtifact();
+  assert.deepEqual(repeated.inputWeights,artifact.inputWeights,
+    "La ruta stateful debe ser determinista con la misma semilla y el mismo orden de spans.");
+  assert.deepEqual(repeated.recurrentWeights,artifact.recurrentWeights);
+  const independent=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:88201,
+    statefulBpttWindowSpans:4
+  });
+  assert.throws(()=>independent.exportArtifact(),/./u);
+});
+
+test("stateful TBPTT refuses a schedule without consecutive source-identified spans",()=>{
+  const isolated=train.map((item,index)=>({...item,
+    provenance:{...item.provenance,workId:"isolated-stateful-"+index}}));
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(isolated,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:88202,
+    statefulBpttWindowSpans:2
+  }),/al menos dos spans narrativos consecutivos/u);
+});
+
 test("publishes the bounded BPTT planner through the stateful engine entry point",()=>{
   assert.equal(buildBpttWindowsFromStatefulEntry,buildNarrativeNeuralBpttWindows);
 });

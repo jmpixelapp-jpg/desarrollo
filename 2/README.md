@@ -345,3 +345,8 @@ La exclusión de duplicados entre el corpus propio y los candidatos externos aho
 `src/narrative-object-state-timeline.ts` reconstruye de forma determinista los cambios de existencia, condición, poseedor y ubicación de objetos a partir de eventos revisados en snapshots de varios capítulos. La prueba focalizada se ejecuta con `npm run test:narrative-object-state-timeline`; la suite general también descubre el archivo automáticamente. Los eventos ambiguos, los empates de orden y las transiciones incompatibles se exponen como incertidumbre/conflicto, sin modificar silenciosamente el estado. Esta capacidad no extrae eventos desde prosa ni implica comprensión causal o resolución de identidad de personajes.
 
 La memoria de objetos incluye `uncertainFields`: conserva el último valor confirmado, pero señala explícitamente cuándo un evento ambiguo o contradictorio impide tratarlo como estado actual. La incertidumbre puede resolverse con evidencia posterior explícita.
+
+
+### Memoria de acciones por personaje
+
+`src/narrative-character-action-timeline.ts` reúne entre capítulos las asociaciones acción-objeto aceptadas por revisión humana. Requiere orden cronológico global explícito por arista y marca los empates como ambiguos. Ejecución focalizada: `npm run test:narrative-character-action-timeline`. No infiere alias, relaciones interpersonales ni causalidad.

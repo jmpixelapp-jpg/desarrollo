@@ -835,6 +835,12 @@ export function verifyNarrativeAnswerEvidence(answer, contextDocuments) {
   "se necesitan documentos de contexto válidos para verificar evidencia.");
   const normalizedAnswer = answer.normalize("NFC").trim();
   const normalizedDocuments = contextDocuments.map(document => document.text.normalize("NFC"));
+  // Hash normalized snapshots once per document so evidence can be checked
+  // against an immutable content identity without returning source text.
+  const documentSha256 = normalizedDocuments.map(text =>
+    createHash("sha256").update(text, "utf8").digest("hex")
+  );
+  const sha256 = value => createHash("sha256").update(value, "utf8").digest("hex");
   const locate = query => {
     const matches = [];
     for (let documentIndex = 0; documentIndex < normalizedDocuments.length; documentIndex += 1) {
@@ -863,6 +869,8 @@ export function verifyNarrativeAnswerEvidence(answer, contextDocuments) {
         endCodepoint: startCodepoint + Array.from(query).length,
         occurrenceCount,
         excerpt: query,
+        excerptSha256: sha256(query),
+        documentSha256: documentSha256[documentIndex],
         offsetUnit: "unicode-codepoints-in-NFC-normalized-document"
       }));
     }
@@ -892,6 +900,7 @@ export function verifyNarrativeAnswerEvidence(answer, contextDocuments) {
   return Object.freeze({
     status: evidence.length > 0 ? "exact-match-found" : "no-exact-match",
     exactMatch: evidence.length > 0,
+    answerSha256: sha256(normalizedAnswer),
     evidence: Object.freeze(evidence),
     segmentCoverage: answerSegments.length > 0 ? matchedSegmentCount / answerSegments.length : 0,
     matchedSegmentCount,

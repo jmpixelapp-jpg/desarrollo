@@ -107,7 +107,6 @@ function makeInsufficient(index, split) {
 
 function dataset() {
   const records = [];
-  let id = 0;
   for (const split of ["train", "calibration", "test"]) {
     const splitBase = split === "train" ? 0 : split === "calibration" ? 100 : 200;
     let splitOffset = 0;

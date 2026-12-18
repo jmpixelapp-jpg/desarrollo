@@ -44,7 +44,10 @@ export function buildNarrativeCharacterMemory(recordValue:unknown, mentionValues
    throw new TypeError("Tipo o estado de resolución inválido: "+mentionId);
   if(raw.resolution==="ambiguous"&&raw.characterId!==null) throw new TypeError("Una mención ambigua no puede fijar characterId: "+mentionId);
   if(raw.resolution!=="ambiguous") requireText(raw.characterId,"characterId");
-  if(raw.kind==="pronoun"&&raw.antecedentMentionId===null) throw new TypeError("Un pronombre debe declarar su antecedente propuesto: "+mentionId);
+  // An unresolved ambiguous pronoun must remain unlinked; only supported or
+  // candidate pronouns need an explicit proposed antecedent.
+  if(raw.kind==="pronoun"&&raw.resolution!=="ambiguous"&&raw.antecedentMentionId===null)
+   throw new TypeError("Un pronombre resuelto debe declarar su antecedente propuesto: "+mentionId);
   if(raw.antecedentMentionId!==null) requireText(raw.antecedentMentionId,"antecedentMentionId");
   const mention=Object.freeze({...raw}); mentionById.set(mentionId,mention); ordered.push({mention,documentOrder:location.order});
  }

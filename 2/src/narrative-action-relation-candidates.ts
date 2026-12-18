@@ -172,7 +172,7 @@ export function discoverNarrativeActionRelationCandidates(input: {
         actionEvidence: Object.freeze({ ...actionEvidence }),
         objectEvidence: Object.freeze({ ...objectEvidence }),
         contextFlags: Object.freeze([...objectCandidate.contextFlags]),
-        contextEvidence: Object.freeze(objectCandidate.contextEvidence.map(item => Object.freeze({ ...item }))),
+        contextEvidence: Object.freeze(objectCandidate.contextEvidence.map((item: { readonly kind: NarrativeObjectContextMarkerKind; readonly phrase: string; readonly start: number; readonly end: number; readonly excerpt: string }) => Object.freeze({ ...item }))),
         localPolarityHint: objectCandidate.localPolarityHint,
         limitations: Object.freeze([
           "El sujeto procede de una propuesta de sujeto compartido anclada en una mención explícita; no se resuelve la sintaxis completa.",

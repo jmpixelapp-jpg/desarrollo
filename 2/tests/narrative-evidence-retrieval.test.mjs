@@ -374,6 +374,11 @@ test("keeps only a global top-K shortlist across many documents while counting a
     revision: index === 0 ? 1 : index + 1,
     text: chapterA
   }));
+  // The retrieval fixture removes chapter-b, so retain only evidence that
+  // still belongs to a document/revision in the modified story.
+  manyDocuments.questions[0].evidence = base.questions[0].evidence.filter(item =>
+    item.documentId === "chapter-a"
+  );
   const result = retrieveNarrativeEvidence(manyDocuments, "q-location", {
     topK: 2, maxCandidatesPerDocument: 3
   });

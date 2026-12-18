@@ -45,7 +45,7 @@ test("verifies complete source coverage only with a contiguous full-text span ma
     documentId: "gold-manifest-doc",
     example: {
       ...base,
-      continuity: { continuityId: "gold-manifest-doc", sequenceIndex: 0, sequenceOffset: 0, sequenceSpanId: "span-0" }
+      continuity: { continuityId: base.provenance.workId, sequenceIndex: 0, sequenceOffset: 0, sequenceSpanId: "span-0" }
     },
     annotations: annotationPair("class-a", "class-a")
   };
@@ -77,7 +77,7 @@ test("rejects source-span manifests with gaps, overlaps or truncated source text
     documentId: "gold-manifest-invalid-doc",
     example: {
       ...base,
-      continuity: { continuityId: "gold-manifest-invalid-doc", sequenceIndex: 0, sequenceOffset: 0, sequenceSpanId: "span-0" }
+      continuity: { continuityId: base.provenance.workId, sequenceIndex: 0, sequenceOffset: 0, sequenceSpanId: "span-0" }
     },
     annotations: annotationPair("class-a", "class-a")
   };

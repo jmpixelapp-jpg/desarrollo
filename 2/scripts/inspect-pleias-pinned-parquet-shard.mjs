@@ -174,7 +174,10 @@ function summarizeMetadata(metadata, schema) {
         const path = Array.isArray(meta.path_in_schema) ? meta.path_in_schema : [];
         if (path[0] !== name) continue;
         chunkCount += 1;
-        if (meta.statistics || meta.statistics?.min_value || meta.statistics?.min) statsCount += 1;
+        const statistics = meta.statistics ?? meta.statistics_data ?? null;
+        if (statistics && typeof statistics === "object" && Object.keys(statistics).length > 0) {
+          statsCount += 1;
+        }
         const compressedSize = safeMetadataByteCount(meta.total_compressed_size);
         const uncompressedSize = safeMetadataByteCount(meta.total_uncompressed_size);
         if (compressedSize !== null) compressedBytes += compressedSize;

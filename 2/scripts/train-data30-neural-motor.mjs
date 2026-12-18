@@ -352,7 +352,10 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
  const hiddenSize=positiveIntegerOption("DATA30_HIDDEN_SIZE",16,{min:8,max:64});
  const contextLength=positiveIntegerOption("DATA30_CONTEXT_LENGTH",4,{min:2,max:64});
  const opts={
-  tokenizer:{maxVocabulary:1536,maxMergeOperations:512,minPairFrequency:2,...(trainingOptions.tokenizer??{})},
+  // Run 65 showed 2,651 distinct training codepoints but only 765 character
+  // tokens. A 4,096 budget leaves room for all observed characters plus 512 BPE
+  // merges; keep checkpoints versioned so the 1,536-vocabulary weights cannot resume.
+  tokenizer:{maxVocabulary:4096,maxMergeOperations:512,minPairFrequency:2,...(trainingOptions.tokenizer??{})},
   mlp:{embeddingSize,hiddenSize,contextLength,epochs,learningRate:0.025,maxSamples,
    perDocumentLimit,perLocaleSampleLimit,perExternalLocaleSampleLimit:externalPerLocaleSampleLimit,
    perLanguageSampleLimit,seed:30121501,
@@ -385,8 +388,8 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
   test:summarizeNeuralSubwordEncodingCoverage(tokenizer,testDocs,encodedTestDocuments)
  };
  const store=createNeuralTrainingCheckpointStore(out.path);
- const mlpEpochCheckpointId="data30-subword-mlp-epochs";
- const transformerEpochCheckpointId="data30-subword-transformer-epochs";
+ const mlpEpochCheckpointId="data30-subword-mlp-epochs-vocab4096";
+ const transformerEpochCheckpointId="data30-subword-transformer-epochs-vocab4096";
  const mlp=trainNeuralSubwordLanguageModel(tokenizer,train,{...opts.mlp,encodedDocuments:encodedTrainingDocuments,
   checkpointId:mlpEpochCheckpointId,resumeCheckpoint:store.load(mlpEpochCheckpointId),
   onEpochCheckpoint:checkpoint=>store.save(mlpEpochCheckpointId,checkpoint)});

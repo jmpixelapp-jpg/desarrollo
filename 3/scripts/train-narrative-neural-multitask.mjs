@@ -403,10 +403,8 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
   baselineCalibration:memoryTraining.report.baselineCalibration,
   candidateCalibration:memoryTraining.report.candidateCalibration,
   calibration:memoryTraining.report.calibration,
-  baselineTest:memoryTraining.report.baselineTest,
-  candidateTest:memoryTraining.report.candidateTest,
   test:memoryTraining.report.test,
-  pairedTestDelta:memoryTraining.report.pairedTestDelta
+  testEvaluationProtocol:memoryTraining.report.testEvaluationProtocol
 }):Object.freeze({
   ...memoryDataset.report,status:"not-applicable-insufficient-positive-train-memory-queries",runtimeArtifactCompatibility:false,
   trainingPositiveQueries:memoryTrainingPositiveQueries,

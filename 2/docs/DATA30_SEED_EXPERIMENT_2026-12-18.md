@@ -198,3 +198,15 @@ Corrección:
 - Commit `c29eaf06a59c4dbfdabbb0dc78680819179423d9`: añade pruebas para ambos estados, verificando que los suplementos propios no se confundan con fuentes externas y que el consumo externo siga reconciliándose.
 
 No se marca el test suite como verde hasta que una ejecución sobre estos commits termine satisfactoriamente. Las ejecuciones PR antiguas siguen correspondiendo a commits anteriores y no validan estas correcciones.
+
+
+## Repetición reproducible del entrenamiento con Tatoeba — run 144
+
+Run [50382704040](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50382704040) terminó con éxito y publicó el artefacto `data30-neural-run-144` (11.580.320 bytes; SHA-256 `1a745fbff3847f8e42457630803636a12fe26f6f5e1f279eaa76128c9d5de674`). Su configuración efectiva coincide con run 142: semilla 20261218, 8 épocas, 12.000 muestras, mismo tokenizer y misma huella del test.
+
+Comparé directamente ambos `report.json`:
+- MLP y Transformer tienen idénticos contadores de muestras por fuente, pérdidas por época, métricas de validación y test, métricas de los 30 idiomas y métricas de las 97 variantes.
+- Los tokenizers serializados son idénticos y la huella del test independiente coincide.
+- Ambos modelos consumen 3.176 muestras Tatoeba y 600 IndicCorpV2 en el optimizador.
+
+Esto confirma reproducibilidad exacta del experimento Tatoeba bajo la misma configuración y entradas. Los ZIP tienen hashes distintos porque los informes/checkpoints contienen metadatos de ejecución; los pesos, tokenizer y métricas comparadas coinciden. La repetición no demuestra mejora adicional ni comprensión narrativa.

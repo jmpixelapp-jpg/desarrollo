@@ -222,3 +222,30 @@ test("candidate and ambiguous anchors remain traceable but never boost retrieval
     assert.equal(target.matchedAnchors[0].status, status);
   }
 });
+
+
+test("groups traceable anchors by document and revision without cross-chapter leakage", () => {
+  const firstExcerpt = "bajo una piedra azul";
+  const secondExcerpt = "donde Mara la había ocultado";
+  const firstStart = chapterA.indexOf(firstExcerpt);
+  const secondStart = chapterB.indexOf(secondExcerpt);
+  const result = retrieveNarrativeEvidence(base, "q-location", {
+    topK: 5,
+    anchors: [
+      { documentId: "chapter-a", revision: 1, start: firstStart,
+        end: firstStart + firstExcerpt.length, excerpt: firstExcerpt,
+        source: "entity-mention", status: "supported" },
+      { documentId: "chapter-b", revision: 2, start: secondStart,
+        end: secondStart + secondExcerpt.length, excerpt: secondExcerpt,
+        source: "pronoun-antecedent", status: "candidate" }
+    ]
+  });
+  const first = result.candidates.find(item => item.documentId === "chapter-a" && item.matchedAnchors.length);
+  const second = result.candidates.find(item => item.documentId === "chapter-b" && item.matchedAnchors.length);
+  assert.equal(first?.supportedAnchorCount, 1);
+  assert.equal(first?.unconfirmedAnchorCount, 0);
+  assert.equal(second?.supportedAnchorCount, 0);
+  assert.equal(second?.unconfirmedAnchorCount, 1);
+  assert.equal(first?.matchedAnchors[0].source, "entity-mention");
+  assert.equal(second?.matchedAnchors[0].source, "pronoun-antecedent");
+});

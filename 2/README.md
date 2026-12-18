@@ -338,3 +338,8 @@ La exclusión de duplicados entre el corpus propio y los candidatos externos aho
 ## Calidad de fuentes narrativas
 
 - [DATA-205 — validación estricta del CSV StorySparkQA](docs/DATA_205_STORYSPARKQA_STRICT_CSV_VALIDATION.md): rechaza comillas malformadas y conserva campos multilínea/CRLF; no promueve anotaciones pendientes a gold.
+
+
+## DATA-210 — pregunta protegida en narrativas largas
+
+El extractor experimental del modo de respuesta ahora reserva hasta el 25 % de sus características para la pregunta cuando el contexto usa el marcador `␞QUESTION␞`, evitando que capítulos largos y repetitivos absorban todo el presupuesto top-k. Incluye prueba de regresión con contextos largos distintos y pregunta compartida. Véase [DATA-209 / DATA-210](docs/DATA_209_POSITION_AWARE_NARRATIVE_FEATURES.md). Es una mejora de representación, no evidencia de comprensión narrativa ni de entrenamiento neuronal validado.

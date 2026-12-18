@@ -317,6 +317,14 @@ test("integrates memory-to-event provenance and unresolved epistemic entries int
  inconsistentBridge.observations[1].sourceEventResolution="linked-supported";
  inconsistentBridge.counts.ambiguousMemoryOrigins=0;
  assert.throws(()=>buildNarrativeProjectContinuitySynthesis({chronology,knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,eventEpistemicBridge:inconsistentBridge}),/resolución de origen no coincide/u);
+ const falselyExternalBridge=structuredClone(eventEpistemicBridge);
+ falselyExternalBridge.observations[1].sourceEventResolution="external-unresolved";
+ delete falselyExternalBridge.observations[1].sourceEventChainEventId;
+ falselyExternalBridge.counts.ambiguousMemoryOrigins=0;
+ falselyExternalBridge.counts.unresolvedMemoryOrigins=1;
+ falselyExternalBridge.counts.memoryOriginsLinkedToNarrativeEvent=0;
+ falselyExternalBridge.counts.memoryOriginsWithoutNarrativeEvent=1;
+ assert.throws(()=>buildNarrativeProjectContinuitySynthesis({chronology,knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,eventEpistemicBridge:falselyExternalBridge}),/referencia marcada externa tiene una entrada de origen local/u);
  const forgedComparisonBridge=structuredClone(eventEpistemicBridge);
  forgedComparisonBridge.observations.push({...forgedComparisonBridge.observations[0],entryId:"knowledge:second",eventKind:"questioned"});
  forgedComparisonBridge.counts.knowledgeEntries=3;

@@ -77,3 +77,13 @@ test("still accepts prior knowledge within the exact same scoped identity when c
  });
  assert.equal(report.findings[0].status,"source-prior-acquisition-observed");
 });
+
+
+test("does not treat an ambiguous future source acquisition as a confirmed later acquisition",()=>{
+ const uncertainFuture={...sourceEvent,eventId:"future-uncertain",chronologyOrder:3,status:"ambiguous",evidence:evidence(b,"Ana recibe la clave.")};
+ const report=run([transfer,uncertainFuture]);
+ assert.equal(report.findings[0].status,"ambiguous-source-acquisition");
+ assert.equal(report.findings[0].sourceAcquisitionEventId,"future-uncertain");
+ assert.equal(report.counts.ambiguous,1);
+ assert.equal(report.counts.missingPriorAcquisitions,0);
+});

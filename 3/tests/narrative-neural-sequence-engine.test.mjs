@@ -302,6 +302,7 @@ test("binds recurrent memory to one explicit story and blocks cross-story contin
   const continued=model.advanceMemory("Mara leyó la carta.","es","es-ES",first,"work-mara");
   assert.equal(continued.memoryScopeId,"work-mara");
   assert.equal(continued.chaptersSeen,2);
+  assert.throws(()=>model.createInitialMemoryState("es","es-ES"),/Identidad de obra inválida/u);
   assert.throws(()=>model.createInitialMemoryState("es","es-ES","  work-mara"),/Identidad de obra inválida/u);
   assert.throws(()=>model.createInitialMemoryState("es","es-ES","work\u0000mara"),/Identidad de obra inválida/u);
   assert.throws(()=>model.predictFromMemoryState("memory",{...continued,memoryScopeId:undefined}),

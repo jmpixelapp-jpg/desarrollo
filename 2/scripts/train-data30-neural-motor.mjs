@@ -19,8 +19,6 @@ import { encodeNeuralSubwordDocuments,encodeNeuralSubwordTrainingDocuments,train
  summarizeNeuralSubwordEncodingCoverage
 } from "./neural-subword-language-model.mjs";
 import { createNeuralTrainingCheckpointStore } from "./neural-training-checkpoint-store.mjs";
-import { prepareOriginalMicrostorySupplement30 } from "./prepare-original-microstory-supplement-30.mjs";
-import { prepareOriginalOralHistorySupplement97 } from "./prepare-original-oral-history-supplement-97.mjs";
 import {
  INDICCORP_V2_COMMIT, INDICCORP_V2_LANGUAGES, INDICCORP_V2_LICENSE, INDICCORP_V2_TREE_SHA,
  INDICCORP_V2_SOURCE_ID, prepareIndicCorpV2TrainingCorpus
@@ -223,9 +221,7 @@ const ORIGINAL_SUPPLEMENT_SOURCES=[
 ];
 export async function loadData30OriginalSupplementTrainingDocuments({root=DEFAULT_PROJECT_ROOT,targetCatalog,baseDocuments}={}){
  const targets=targetCatalog??await loadArea2SourceCorpusTargetCatalog(),owned=baseDocuments??await loadData30OriginalDocuments({root,targetCatalog:targets});
- const [a,b]=await Promise.all([prepareOriginalMicrostorySupplement30({writeReport:false}),prepareOriginalOralHistorySupplement97({writeReport:false})]);
- invariant(a.languageCount===30&&a.variantCount===97&&a.documentCount===97&&a.completeDocuments===97&&a.partialDocuments===0&&a.uniqueTextCount===97,"DATA-95 preflight failed.");
- invariant(b.languageCount===30&&b.targetTagCount===97&&b.documentCount===97&&b.completeDocuments===97&&b.partialDocuments===0&&b.uniqueTexts===97,"DATA-105 preflight failed.");
+ // DATA-95 and DATA-105 are validated directly below at the optimizer boundary. Avoid importing their optional observer build into the standalone trainer.
  const allowed=new Map(targets.targets.map(x=>[x.languageTag,x.baseLanguage])),ownedHashes=new Set(owned.map(x=>x.baseLanguage+"|"+sha256(x.text.normalize("NFC"))));
  const ids=new Set(),sourceIds=new Set(),hashes=new Set(),out=[];
  for(const spec of ORIGINAL_SUPPLEMENT_SOURCES){

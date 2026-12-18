@@ -512,3 +512,19 @@ test("uses all available context capacity when sampling a long document", () => 
     assert.equal(used, budget);
   }
 });
+
+
+test("reserves context features from all four narrative regions before frequency fill", () => {
+  const body = Array.from({ length: 2000 }, (_, index) =>
+    ["a", "b", "c", "d"][Math.floor(index / 500)]).join("");
+  const extracted = extractNarrativeTextGeneratorFeatures(
+    "¿Qué cambió en la historia?",
+    [{ text: body }],
+    { maxContextCodepoints: 256, maxContextFeatures: 8 }
+  );
+  const covered = new Set(extracted.context.flatMap(feature => feature.positionBuckets));
+  assert.deepEqual([...covered].sort(), [0, 1, 2, 3]);
+  assert.equal(extracted.context.length, 8);
+  assert.ok(extracted.context.every(feature =>
+    Array.isArray(feature.positionBuckets) && feature.positionBuckets.length > 0));
+});

@@ -219,3 +219,33 @@ test("fails closed instead of treating an unsafe-only checkpoint directory as a 
     /No existe un checkpoint recuperable/iu
   );
 });
+
+
+test("cleans failed atomic manifest writes and keeps the previous encrypted checkpoint recoverable", async t => {
+  const { root, store } = await fixture(t);
+  await savePrivateNeuralCheckpoint(store, bundle("0.7.0"), KEY, root);
+  const before = JSON.parse(await readFile(join(store, "latest.json"), "utf8"));
+  const previousFile = before.checkpoints[0].file;
+
+  // Force the manifest rename to fail after the new encrypted checkpoint is
+  // durably written: a directory occupies the manifest target path.
+  await rm(join(store, "latest.json"));
+  await mkdir(join(store, "latest.json"));
+  await assert.rejects(
+    savePrivateNeuralCheckpoint(store, bundle("0.7.1"), KEY, root),
+    /EISDIR|EPERM|EEXIST|directory/iu
+  );
+  assert.ok((await readdir(store)).includes(previousFile),
+    "A failed index replacement must not remove the previous encrypted checkpoint.");
+  assert.equal((await readdir(store)).some(file => file.endsWith(".tmp")), false,
+    "A failed atomic write must remove its temporary file.");
+
+  // The complete new checkpoint is an orphan because the manifest could not
+  // be replaced. Corrupt it and prove recovery still falls back to the old one.
+  const orphan = (await readdir(store)).find(file => file.endsWith(".enc") && file !== previousFile);
+  assert.ok(orphan);
+  await writeFile(join(store, orphan), "corrupt-orphan", { mode: 0o600 });
+  await chmod(join(store, orphan), 0o600);
+  const restored = await loadLatestPrivateNeuralCheckpoint(store, KEY, root);
+  assert.equal(restored.bundle.model.version, "0.7.0");
+});

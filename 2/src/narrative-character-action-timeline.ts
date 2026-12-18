@@ -51,7 +51,7 @@ export interface NarrativeCharacterActionTimelinesResult {
 type GraphInput = Parameters<typeof aggregateNarrativeActionRelationGraphProjections>[0];
 
 function boundedId(value: unknown, label: string): string {
-  if (typeof value !== "string" || !value.trim() || value.length > 256) {
+  if (typeof value !== "string" || !value.trim() || value !== value.trim() || value.length > 256) {
     throw new TypeError(label + " debe ser un identificador no vacío de hasta 256 unidades.");
   }
   return value;

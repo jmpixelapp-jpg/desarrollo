@@ -97,3 +97,8 @@ El adaptador recibe cada snapshot, la proyección y sus metadatos de revisión, 
 ### Validación integral obligatoria del grafo
 
 La API del adaptador ya no acepta grafos sueltos: cada entrada contiene `snapshot`, `projection`, `reviewId`, `reviewerId` y `reviewedAt`. Se ejecuta `validateNarrativeObjectEventGraphProjection` internamente, que verifica la coincidencia de proyecto/documento/revisión, evidencia exacta UTF-16, identidad de nodos/aristas, consistencia de relaciones, contadores y que todos los eventos estén confirmados sin ambigüedades, advertencias ni omisiones. El proyecto esperado es un argumento obligatorio. No se permiten dos proyecciones para el mismo documento/revisión en una llamada. Esto garantiza coherencia de los metadatos declarados, no autenticidad criptográfica del revisor.
+
+
+### Conservación de cronología en los candidatos recuperados
+
+Las anclas derivadas de eventos conservan una lista `events` con `eventId`, `timelineId`, `chronologyOrder`, `eventKind`, `reviewId`, `reviewerId` y `reviewedAt`. Si varios eventos comparten el mismo span, se mantiene una sola ancla para el ranking, pero se conservan todos los eventos asociados ordenados por línea temporal, orden cronológico e ID. `matchedAnchors` expone esa lista al consumidor, permitiendo reconstruir qué eventos respaldan el fragmento sin multiplicar el impulso de ranking. Esto conserva orden declarado en los datos revisados; no infiere por sí solo causalidad ni orden global entre capítulos.

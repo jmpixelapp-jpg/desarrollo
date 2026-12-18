@@ -46,6 +46,25 @@ Aún no hay métricas finales de los runs 118/119, por lo que no se declara mejo
 - El timeout del job se amplía a 90 minutos para permitir la adquisición y el entrenamiento en la misma ejecución. Si la fuente no está disponible, la licencia, el host, el tamaño o la integridad no pasan las comprobaciones, la ejecución falla de forma cerrada; no se relaja la política.
 - Este cambio es una ampliación del experimento, no evidencia todavía de mejora. La siguiente ejecución debe informar documentos CC0 realmente admitidos por idioma, idiomas sin aportación, muestras externas seleccionadas por el entrenador, y métricas de validación/test frente al baseline. No se afirmará cobertura ni mejora a partir de la mera descarga.
 
+## Resultado del experimento de semilla alternativa — run 119
+
+Run [50379659145](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50379659145) terminó correctamente con semilla 20261218. Es un control de inicialización: todavía no incluye Tatoeba (su informe confirma que solo se utilizó IndicCorpV2, 4.096 documentos train-only en bn/hi/ta/ur). Se entrenaron ambos modelos durante 8 épocas y se evaluaron 30 idiomas y 97 variantes.
+
+Comparación contra run 115, con las mismas particiones, 12.000 muestras de optimizador y 4.216 ventanas de test:
+
+| Modelo | Validación BPC run 115 → 119 | Test BPC run 115 → 119 | Test accuracy run 115 → 119 |
+|---|---:|---:|---:|
+| MLP | 3,498317 → 3,466186 (mejora 0,92%) | 3,563819 → 3,535554 (mejora 0,79%) | 3,7121% → 4,4158% |
+| Transformer | 3,428955 → 3,376186 (mejora 1,54%) | 3,453669 → 3,452851 (mejora 0,024%) | 4,1253% → 4,5210% |
+
+Interpretación:
+- La inicialización alternativa mejora las métricas agregadas de validación de ambos modelos; el Transformer obtiene la mayor reducción de BPC de validación.
+- En el test independiente, la mejora del Transformer en BPC es mínima (0,000818 bits/byte), mientras su exactitud de siguiente token sube aproximadamente 0,40 puntos porcentuales. El MLP muestra una mejora mayor, pero no sustituye al Transformer como arquitectura de referencia.
+- La diferencia entre seeds no demuestra por sí sola una mejora generalizable ni comprensión narrativa. Se conserva el checkpoint de referencia: el informe marca `replaced: false` en ambos modelos.
+- No usar test para escoger checkpoints. La validación señala run119 como candidato de seed para un experimento controlado; antes de promoverlo se requiere repetición/confirmación con datos ampliados y análisis por idioma/variante.
+
+Artifact de run119: `data30-neural-run-119` (11.324.804 bytes; SHA-256 del ZIP `fefdf8ab38a8d136c56ab413261bd4cf4b58ebe3b786c3958915a13f25fa8b51`). Sus métricas no deben confundirse con las del futuro run que incorpora Tatoeba.
+
 ## Criterio de aceptación
 
 Comparar contra el run 115 usando la misma huella del test `e318cf666166c966d03054e72811ed149aae5057261e7e50b39bd95072b7be54`. Revisar BPC, perplexity, precisión de siguiente token y resultados por los 30 idiomas y 97 variantes. Aceptar el checkpoint alternativo solo si mejora validation y no causa regresiones graves en test o grupos débiles. La prueba smoke de generación no es una evaluación narrativa.

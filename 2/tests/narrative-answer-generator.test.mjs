@@ -184,7 +184,7 @@ test("reports sentence-level literal evidence coverage without upgrading partial
   const distributed = verifyNarrativeAnswerEvidence(
     "La llave estaba bajo el puente.",
     [
-      { documentId: "chapter-a", revision: 1, text: "La llave estaba bajo el puente y Mara se marchó." },
+      { documentId: "chapter-a", revision: 1, text: "La llave estaba bajo el puente. Mara se marchó." },
       { documentId: "chapter-b", revision: 2, text: "La llave estaba bajo el puente. La encontraron al alba." },
       { documentId: "chapter-c", revision: 1, text: "Un puente cruzaba el río." }
     ]

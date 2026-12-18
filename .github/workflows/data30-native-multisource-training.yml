@@ -38,8 +38,6 @@ jobs:
       DATA30_NATIVE_TOKENIZER_MAX_VOCABULARY: "4096"
       DATA30_NATIVE_TOKENIZER_MAX_MERGE_OPERATIONS: "256"
       DATA30_NATIVE_TOKENIZER_DOCUMENTS_PER_LANGUAGE: "192"
-      DATA30_WIKISOURCE_PRIVATE_ROOT: ${{ runner.temp }}/data30-native-private
-      DATA30_NATIVE_ARTIFACT_DIRECTORY: ${{ runner.temp }}/data30-native-artifacts
     steps:
       - name: Checkout DATA-30 branch
         uses: actions/checkout@v4
@@ -62,6 +60,9 @@ jobs:
             2/tests/external-training-corpus.test.mjs
 
       - name: Acquire exact pinned Wikisource, fresh Tatoeba CC0 and IndicCorpV2; train MLP and Transformer
+        env:
+          DATA30_WIKISOURCE_PRIVATE_ROOT: ${{ runner.temp }}/data30-native-private
+          DATA30_NATIVE_ARTIFACT_DIRECTORY: ${{ runner.temp }}/data30-native-artifacts
         run: |
           set -o pipefail
           node 2/scripts/train-wikisource-native-multisource.mjs --require-wikisource --full-budget \
@@ -69,6 +70,8 @@ jobs:
 
       - name: Validate real source consumption and independent 30/97 evaluation
         if: ${{ success() }}
+        env:
+          DATA30_NATIVE_ARTIFACT_DIRECTORY: ${{ runner.temp }}/data30-native-artifacts
         run: |
           node --input-type=module <<'NODE'
           import { readFile } from "node:fs/promises";

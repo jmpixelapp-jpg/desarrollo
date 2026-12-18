@@ -203,8 +203,11 @@ jobs:
                 candidate.priorContextSamplingStrategy !== "recent-tail-v1" ||
                 !Number.isFinite(candidate.calibrationScore?.macroTaskPositiveF2) ||
                 !Number.isFinite(candidate.calibrationScore?.macroTaskBalancedAccuracy) ||
-                !Number.isFinite(candidate.test?.memory?.positiveRecall)) ||
-              report.trainingProfileEvaluationByCandidate.filter(candidate => candidate.selectedByCalibration).length !== 1 ||
+                candidate.test !== undefined ||
+                candidate.testByTaskLanguageVariant !== undefined ||
+                candidate.testByLanguageVariant !== undefined) ||
+              report.trainingProfileEvaluationByCandidate.filter(candidate => candidate.selectedByCalibration).length !==
+                (report.checkpointSelection?.status === "previous-checkpoint-retained" ? 0 : 1) ||
               ["character","memory","event","dialogue","reference","temporal","causal","coherence"].some(task =>
                 report.classLossWeighting?.exponentByTask?.[task] !==
                   (expectedRarePositiveTasks.includes(task)

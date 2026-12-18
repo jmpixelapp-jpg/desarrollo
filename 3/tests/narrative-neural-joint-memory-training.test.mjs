@@ -36,10 +36,10 @@ function record(index,split){
     fragments:[
       {fragmentId:"fact-key-"+index,text:"Mara guarda la llave de bronce en el cajón cerrado.",
         sequenceIndex:0,candidate:true,evidenceId:"evidence-key-"+index,answer:true,
-        sourceOrigin:"synthetic-test",sourceId:"joint-memory-software-fixture"},
+        sourceWorkId:workId,sourceSplit:split,sourceOrigin:"synthetic-test",sourceId:"joint-memory-software-fixture"},
       {fragmentId:"fact-road-"+index,text:"Luis camina por el sendero junto al río.",
         sequenceIndex:1,candidate:true,evidenceId:"evidence-road-"+index,answer:false,
-        sourceOrigin:"synthetic-test",sourceId:"joint-memory-software-fixture"}
+        sourceWorkId:workId,sourceSplit:split,sourceOrigin:"synthetic-test",sourceId:"joint-memory-software-fixture"}
     ],
     query:{text:"¿Dónde guarda Mara la llave de bronce?",sequenceIndex:2}
   };
@@ -194,10 +194,10 @@ function weakRecord(index,split){
     fragments:[
       {fragmentId:"weak-fact-key-"+split+"-"+index,text:"Mara guarda la llave de bronce en el cajón cerrado.",
         sequenceIndex:0,candidate:true,evidenceId:"weak-evidence-key-"+split+"-"+index,answer:true,
-        sourceOrigin:"project-original",sourceId:"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"},
+        sourceWorkId:workId,sourceSplit:split,sourceOrigin:"project-original",sourceId:"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"},
       {fragmentId:"weak-fact-road-"+split+"-"+index,text:"Luis camina por el sendero junto al río.",
         sequenceIndex:1,candidate:true,evidenceId:"weak-evidence-road-"+split+"-"+index,answer:false,
-        sourceOrigin:"project-original",sourceId:"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"}
+        sourceWorkId:workId,sourceSplit:split,sourceOrigin:"project-original",sourceId:"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"}
     ],
     query:{text:"Mara recuerda la llave de bronce.",sequenceIndex:2}
   };
@@ -254,10 +254,10 @@ function projectWeakRecord(index,split){
     fragments:[
       {fragmentId:"project-weak-fact-key-"+split+"-"+index,text:"Mara guarda la llave de bronce en el cajón cerrado.",
         sequenceIndex:0,candidate:true,evidenceId:"project-weak-evidence-key-"+split+"-"+index,answer:true,
-        sourceOrigin:"project-original",sourceId:"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"},
+        sourceWorkId:workId,sourceSplit:split,sourceOrigin:"project-original",sourceId:"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"},
       {fragmentId:"project-weak-fact-road-"+split+"-"+index,text:"Luis camina por el sendero junto al río.",
         sequenceIndex:1,candidate:true,evidenceId:"project-weak-evidence-road-"+split+"-"+index,answer:false,
-        sourceOrigin:"project-original",sourceId:"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"}
+        sourceWorkId:workId,sourceSplit:split,sourceOrigin:"project-original",sourceId:"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"}
     ],
     query:{text:"Mara recuerda la llave de bronce.",sequenceIndex:2}
   };
@@ -363,6 +363,8 @@ test("joint memory training rejects cross-work fragments with missing or foreign
   ];
   const missing=makeRecords();
   Object.assign(missing[0].fragments[1],{sourceWorkId:"unregistered-work",sourceSplit:"train"});
+  delete missing[0].fragments[1].sourceWorkId;
+  delete missing[0].fragments[1].sourceSplit;
   delete missing[0].fragments[1].sourceOrigin;
   delete missing[0].fragments[1].sourceId;
   assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),missing,{

@@ -96,3 +96,10 @@ Los gradientes por ejemplo ya incorporan su peso nominal. Por eso el umbral de c
 La regresión usa un train sintético deliberadamente desbalanceado: añade español de México con el doble de ejemplos que español de España y verifica que ambas variantes reciben el mismo peso nominal total. Chino y árabe permiten comprobar que la cuota total por idioma también se conserva. Otra prueba verifica la proporcionalidad del umbral de clipping.
 
 **Límite de evidencia:** estas pruebas verifican la aritmética del balance y la política de clipping, no una mejora de calidad ni aprendizaje lingüístico. Los fixtures son sintéticos; se necesita supervisión humana revisada y evaluación independiente para medir el efecto real.
+
+
+## Cobertura efectiva del conjunto de entrenamiento
+
+El bloque `trainingBalance.coverage` informa por separado el universo objetivo y lo realmente presente en ejemplos elegibles de `train`: 30 idiomas base, tags regionales del catálogo esperado (hasta 97), proporciones de cobertura, listas explícitas de faltantes y recuentos por idioma/tag. No usa ejemplos de `calibration` ni de `test`. En la CLI, el catálogo esperado procede del catálogo de objetivos de Área 2; las pruebas pueden inyectar un catálogo reducido para comprobar huecos controlados.
+
+Esta telemetría evita que el balance nominal dé una falsa impresión de cobertura: igualar pesos entre tres idiomas observados no significa entrenar los otros 27, y la cuota entre variantes solo existe para tags con ejemplos. Los tags ausentes permanecen enumerados con cero ejemplos y no se generan datos artificiales para cubrirlos.

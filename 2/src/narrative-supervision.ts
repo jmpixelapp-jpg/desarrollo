@@ -373,6 +373,7 @@ export function createNarrativeSupervisionTrainingFeed(
   ) as Record<NarrativeSupervisionTask, number>;
 
   for (const record of trainingRecords) {
+    if (record.review.status !== "human-verified") continue;
     for (const question of record.questions) {
       const target = question.answerability === "insufficient"
         ? Object.freeze({ kind: "abstain" as const, text: "[INSUFFICIENT_INFORMATION]" })

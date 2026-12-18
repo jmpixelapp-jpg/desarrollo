@@ -132,3 +132,19 @@ test("rejects orphaned and duplicate temporal or causal adjacency references",()
  ]};
  assert.throws(()=>run(evolution,trajectories,duplicate),/edgeId temporal ausente o duplicado/u);
 });
+
+test("validates high-degree event adjacency without quadratic membership scans",()=>{
+ const count=1500;
+ const temporalEdges=Array.from({length:count},(_,index)=>({
+  edgeId:"temporal-"+index,fromEventId:"e1",toEventId:"e2",relation:"before",
+  status:"candidate",evidence:evidence("d1",100+index,"edge-"+index),
+  sourceDocumentId:"d1",targetDocumentId:"d2",crossDocument:true
+ }));
+ const c={...chains,nodes:[
+  {...ev("e1","d1"),outgoingTemporalEdgeIds:temporalEdges.map(edge=>edge.edgeId)},
+  {...ev("e2","d2",5),incomingTemporalEdgeIds:temporalEdges.map(edge=>edge.edgeId)}
+ ],temporalEdges};
+ const report=run(evolution,trajectories,c);
+ assert.equal(report.observations.find(item=>item.eventId==="e1").temporalEdges.length,count);
+ assert.equal(report.observations.find(item=>item.eventId==="e2").temporalEdges.length,count);
+});

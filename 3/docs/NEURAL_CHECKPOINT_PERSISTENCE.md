@@ -193,3 +193,8 @@ El evaluador gold exige que cada ejemplo proceda de material `project-original`,
 
 La adjudicación por una tercera persona puede corregir a ambos anotadores y elegir cualquier clase válida de la ontología de la cabeza neuronal; no se restringe a las dos etiquetas en disputa. Una clase inexistente en la cabeza continúa siendo rechazada.
 
+
+
+### Evidencia textual obligatoria en anotaciones gold — 2026-12-18
+
+Cada anotación humana y cada adjudicación debe incluir offsets UTF-16 `start/end` y una cita literal `quote`. El evaluador comprueba que el fragmento coincide exactamente con el texto fuente del ejemplo antes de aceptar la etiqueta. Esto hace trazable la evidencia usada y detecta citas alteradas, desplazadas o inventadas. La coincidencia literal no demuestra por sí sola que la interpretación semántica sea correcta: esa valoración sigue siendo responsabilidad de los anotadores humanos y debe auditarse.

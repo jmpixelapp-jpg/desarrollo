@@ -143,3 +143,12 @@ Se incorpora `buildNarrativeCharacterMemory`, que agrupa menciones por un `chara
 Este componente no resuelve correferencias automáticamente ni decide que dos menciones sean la misma persona. No inventa identidad: consume hipótesis externas, valida su integridad y mantiene separadas las menciones ambiguas. La salida declara explícitamente `annotated-identity-ledger-not-automatic-coreference`. Las pruebas cubren continuidad entre dos capítulos, candidatos, pronombres, ambigüedad, offsets/revisiones obsoletos, IDs duplicados y enlaces contradictorios.
 
 La memoria se reconstruye desde el registro y las menciones suministradas; todavía no es persistencia entre sesiones ni memoria aprendida por la red neuronal. No se ha ejecutado entrenamiento ni se afirma comprensión narrativa demostrada.
+
+ 
+## DATA-222 — estado narrativo, relaciones y grafo causal
+
+Se añade `buildNarrativeWorldState`, que integra la memoria de personajes DATA-221 con anotaciones explícitas de relaciones y acontecimientos. Las relaciones conservan sujeto, predicado, objeto, estado de confianza y span de evidencia. Los acontecimientos conservan participantes, índice de secuencia, documento/revisión, span fuente y eventos causales propuestos.
+
+El constructor valida que todos los personajes existan en la memoria de la misma historia, que las evidencias coincidan exactamente con la revisión y offsets del documento, que los identificadores sean únicos y que las referencias causales apunten a eventos existentes. El grafo causal se valida mediante ordenación topológica y se rechazan ciclos. La cronología se ordena por `sequenceIndex`, no por suposición lingüística.
+
+Límite: esto es infraestructura para anotaciones estructuradas, no extracción automática de relaciones, orden temporal ni causalidad por el motor. Los índices de secuencia y enlaces causales deben venir de supervisión fiable; el constructor no los infiere. Las pruebas sintéticas cubren orden, procedencia, participantes inválidos, referencias ausentes y ciclos. No se incorporan corpus ni entrenamiento nuevo.

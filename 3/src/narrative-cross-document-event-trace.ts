@@ -59,8 +59,8 @@ function validEvidence(e:TextEvidence,projectId:string):boolean {
  return !!e&&e.projectId===projectId&&canonicalId(e.documentId)&&Number.isSafeInteger(e.revision)&&e.revision>=0&&Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&typeof e.excerpt==="string"&&e.excerpt.length===e.end-e.start&&!(e.excerpt.length>0&&e.excerpt.charCodeAt(0)>=0xdc00&&e.excerpt.charCodeAt(0)<=0xdfff)&&!(e.excerpt.length>0&&e.excerpt.charCodeAt(e.excerpt.length-1)>=0xd800&&e.excerpt.charCodeAt(e.excerpt.length-1)<=0xdbff);
 }
 function contextFor(entityId:string,eventIndex:ReadonlyMap<string,readonly StorylineEventNode[]>,impactIndex:ReadonlyMap<string,readonly StorylineCharacterImpact[]>):NarrativeCrossDocumentEntityEventContext {
- const matchingEvents=eventIndex.get(entityId)??[];
- const matchingImpacts=impactIndex.get(entityId)??[];
+ const matchingEvents=[...(eventIndex.get(entityId)??[])].sort((a,b)=>a.eventId.localeCompare(b.eventId));
+ const matchingImpacts=[...(impactIndex.get(entityId)??[])].sort((a,b)=>a.impactId.localeCompare(b.impactId));
  return Object.freeze({entityId,eventIds:Object.freeze([...new Set([...matchingEvents.map(e=>e.eventId),...matchingImpacts.map(i=>i.eventId)])].sort()),
   cooccurringEventIds:Object.freeze([...new Set(matchingEvents.map(e=>e.eventId))].sort()),
   impactEventIds:Object.freeze([...new Set(matchingImpacts.map(i=>i.eventId))].sort()),
@@ -141,11 +141,12 @@ export function traceNarrativeReferenceRelationsAcrossEvents(input:{
  const cycleTraces:NarrativeCrossDocumentCycleEventTrace[]=cycles.cycles.map((cycle:NarrativeReferenceChainCycleAuditReport["cycles"][number],index:number)=>{
   if(!cycle||!canonicalList(cycle.entityIds)||!canonicalList(cycle.claimIds))throw new TypeError("Ciclo de referencias mal formado.");
   const contexts=cycle.entityIds.map((id:string)=>getContext(id));
-  const eventIdsForCycle=[...new Set(contexts.flatMap((c:NarrativeCrossDocumentEntityEventContext)=>c.eventIds))].sort();
-  const cycleEvents=eventIdsForCycle.map(id=>eventById.get(id)!);
+  const cycleEventIds=[...new Set(contexts.flatMap((c:NarrativeCrossDocumentEntityEventContext)=>c.eventIds))];
+  const cycleEvents=cycleEventIds.map(id=>eventById.get(id)!);
   cycleEvents.sort((a,b)=>a.index-b.index);
+  const orderedEventIds=cycleEvents.map(({event})=>event.eventId);
   const evidence=cycleEvents.map(({event})=>Object.freeze({...event.evidence}));
-  return Object.freeze({traceId:"cross-event:cycle:"+index+":"+cycle.entityIds.join("::"),entityIds:Object.freeze([...cycle.entityIds]),claimIds:Object.freeze([...cycle.claimIds]),eventIds:Object.freeze(eventIdsForCycle),evidence:Object.freeze(evidence),interpretation:eventIdsForCycle.length?"structural-cycle-with-event-context-review-required" as const:"structural-cycle-without-event-context" as const});
+  return Object.freeze({traceId:"cross-event:cycle:"+index+":"+cycle.entityIds.join("::"),entityIds:Object.freeze([...cycle.entityIds]),claimIds:Object.freeze([...cycle.claimIds]),eventIds:Object.freeze(orderedEventIds),evidence:Object.freeze(evidence),interpretation:orderedEventIds.length?"structural-cycle-with-event-context-review-required" as const:"structural-cycle-without-event-context" as const});
  });
  const allEventIds=new Set([...relationTraces.flatMap(t=>[...t.leftContext.eventIds,...t.rightContext.eventIds]),...cycleTraces.flatMap(t=>t.eventIds)]);
  const allClaims=new Set([...relationTraces.flatMap(t=>t.claimIds),...cycleTraces.flatMap(t=>t.claimIds)]);

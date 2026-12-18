@@ -51,3 +51,66 @@ test("indexes unmatched checkpoint evidence for large knowledge histories",()=>{
  assert.equal(report.counts.eventComparisons,0);
  assert.equal(report.unmatchedEntryIds.length,count);
 });
+
+test("links memory observations to exact event evidence and preserves source-event resolution",()=>{
+ const memoryEntry={...entry("m1","ana","d1"),domain:"memory",itemId:"memory-1",eventKind:"recalled",epistemicOrOriginKind:"told-by-other",sourceEventId:"origin-event",sourceEventResolution:"linked-ambiguous"};
+ const e={...evolution,tracks:[...evolution.tracks,{trackId:"memory-track",continuityGroupId:"ana",domain:"memory",itemId:"memory-1",timelineId:"main",entries:[memoryEntry]}]};
+ const r=run(e,trajectories,chains);
+ const memory=r.observations.find(o=>o.domain==="memory");
+ assert.equal(memory.eventId,"e1");
+ assert.equal(memory.sourceEventId,"origin-event");
+ assert.equal(memory.sourceEventResolution,"linked-ambiguous");
+ assert.equal(r.counts.memoryEntries,1);
+ assert.equal(r.counts.matchedMemoryObservations,1);
+ assert.equal(r.counts.ambiguousMemoryOrigins,1);
+ assert.equal(r.counts.knowledgeEntries,2);
+});
+test("keeps external unresolved memory origins distinct from linked events",()=>{
+ const memoryEntry={...entry("m1","ana","d1"),domain:"memory",itemId:"memory-1",sourceEventId:"external",sourceEventResolution:"external-unresolved"};
+ const e={...evolution,tracks:[...evolution.tracks,{trackId:"memory-track",continuityGroupId:"ana",domain:"memory",itemId:"memory-1",timelineId:"main",entries:[memoryEntry]}]};
+ const r=run(e,trajectories,chains);
+ assert.equal(r.observations.find(o=>o.domain==="memory").sourceEventResolution,"external-unresolved");
+ assert.equal(r.counts.unresolvedMemoryOrigins,1);
+});
+
+test("resolves a memory source-event reference to its exact event-chain node without promoting ambiguity",()=>{
+ const origin={...entry("knowledge:origin","ana","d1",0,"ambiguous"),entryId:"knowledge:origin"};
+ const recall={...entry("memory:recall","ana","d2",5),domain:"memory",itemId:"memory-1",eventKind:"recalled",sourceEventId:"origin",sourceEventResolution:"linked-ambiguous"};
+ const e={...evolution,tracks:[
+  evolution.tracks[0],
+  {trackId:"origin-track",continuityGroupId:"ana",domain:"knowledge",itemId:"secret",timelineId:"main",entries:[origin]},
+  {trackId:"memory-track",continuityGroupId:"ana",domain:"memory",itemId:"memory-1",timelineId:"main",entries:[recall]}
+ ]};
+ const r=run(e,trajectories,chains);
+ const observation=r.observations.find(o=>o.domain==="memory");
+ assert.equal(observation.sourceEventChainEventId,"e1");
+ assert.equal(observation.sourceEventEntryId,"knowledge:origin");
+ assert.equal(observation.sourceEventDomain,"knowledge");
+ assert.equal(observation.sourceEventResolution,"linked-ambiguous");
+ assert.equal(r.counts.memoryOriginsWithSourceEvent,1);
+ assert.equal(r.counts.memoryOriginsLinkedToNarrativeEvent,1);
+ assert.equal(r.counts.memoryOriginsWithoutNarrativeEvent,0);
+});
+test("reports memory source-event references whose origin has no exact event-chain evidence",()=>{
+ const recall={...entry("memory:recall","ana","d2",5),domain:"memory",itemId:"memory-1",sourceEventId:"origin",sourceEventResolution:"linked-supported"};
+ const e={...evolution,tracks:[...evolution.tracks,{trackId:"memory-track",continuityGroupId:"ana",domain:"memory",itemId:"memory-1",timelineId:"main",entries:[recall]}]};
+ const r=run(e,trajectories,chains);
+ assert.equal(r.counts.memoryOriginsWithSourceEvent,1);
+ assert.equal(r.counts.memoryOriginsLinkedToNarrativeEvent,0);
+ assert.equal(r.counts.memoryOriginsWithoutNarrativeEvent,1);
+});
+
+test("counts a linked source event even when the memory observation itself has no event node",()=>{
+ const origin={...entry("knowledge:origin","ana","d1"),entryId:"knowledge:origin"};
+ const recall={...entry("memory:recall","ana","unmatched-memory-document"),domain:"memory",itemId:"memory-1",sourceEventId:"origin",sourceEventResolution:"linked-supported"};
+ const e={...evolution,tracks:[
+  evolution.tracks[0],
+  {trackId:"origin-track",continuityGroupId:"ana",domain:"knowledge",itemId:"secret",timelineId:"main",entries:[origin]},
+  {trackId:"memory-track",continuityGroupId:"ana",domain:"memory",itemId:"memory-1",timelineId:"main",entries:[recall]}
+ ]};
+ const r=run(e,trajectories,chains);
+ assert.equal(r.counts.memoryOriginsWithSourceEvent,1);
+ assert.equal(r.counts.memoryOriginsLinkedToNarrativeEvent,1);
+ assert.equal(r.counts.memoryOriginsWithoutNarrativeEvent,0);
+ assert.deepEqual(r.unmatchedEntryIds,["memory:recall"]);
+});

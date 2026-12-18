@@ -39,6 +39,8 @@ export interface NarrativeKnowledgeEvolutionEntry {
   readonly sourceRelation?: "transmitted" | "corroborated" | "contradicted" | "unknown";
   readonly sourceChain?: readonly string[];
   readonly sourceEventId?: string;
+  /** Distingue un origen enlazado de una referencia externa aún no resuelta. */
+  readonly sourceEventResolution?: "linked-supported" | "linked-ambiguous" | "external-unresolved";
   readonly evidence: TextEvidence;
   readonly sourceStatus: "supported" | "ambiguous";
   readonly sequenceStatus: "ordered" | "order-tie";
@@ -56,7 +58,7 @@ export interface NarrativeCharacterKnowledgeEvolutionReport {
   readonly version: typeof NARRATIVE_CHARACTER_KNOWLEDGE_EVOLUTION_VERSION;
   readonly projectId: string;
   readonly tracks: readonly NarrativeKnowledgeEvolutionTrack[];
-  readonly counts: Readonly<{tracks:number; entries:number; knowledgeEntries:number; memoryEntries:number; ambiguousEntries:number; tiedEntries:number; characters:number}>;
+  readonly counts: Readonly<{tracks:number; entries:number; knowledgeEntries:number; memoryEntries:number; ambiguousEntries:number; tiedEntries:number; characters:number; sourceEventLinks:number; linkedSourceEvents:number; ambiguousSourceEvents:number; unresolvedSourceEvents:number}>;
   readonly limitations: readonly string[];
 }
 
@@ -170,10 +172,12 @@ export function buildNarrativeCharacterKnowledgeEvolution(input:{
       if(sourceId===undefined||sourceChain[0]!==sourceId) throw new RangeError("sourceChain debe comenzar en la fuente inmediata declarada en sourceId.");
     }
     if(sourceEventId!==undefined) requireId(sourceEventId,"sourceEventId");
+    const sourceEvent=sourceEventId===undefined?undefined:sourceEventsById.get(sourceEventId);
+    const sourceEventResolution=sourceEventId===undefined?undefined:sourceEvent===undefined?"external-unresolved":sourceEvent.status==="ambiguous"?"linked-ambiguous":"linked-supported";
     entries.push(Object.freeze({entryId:domain+":"+event.eventId,domain,continuityGroupId:groupId,sourceCharacterId:event.characterId,
       scopedCharacterId,itemId,timelineId:event.timelineId,documentId:s.documentId,revision:s.revision,
       documentOrder:orderByDocument.get(s.documentId)!,chronologyOrder:event.chronologyOrder,eventKind:kind,
-      epistemicOrOriginKind:epistemic,...(useMode!==undefined?{useMode}:{}),...(sourceId!==undefined?{sourceId}:{}),...(sourceRelation!==undefined?{sourceRelation}:{}),...(sourceChain?{sourceChain:Object.freeze([...sourceChain])}:{}),...(sourceEventId!==undefined?{sourceEventId}:{}),evidence:Object.freeze({...e}),sourceStatus:event.status,sequenceStatus:"ordered"}));
+      epistemicOrOriginKind:epistemic,...(useMode!==undefined?{useMode}:{}),...(sourceId!==undefined?{sourceId}:{}),...(sourceRelation!==undefined?{sourceRelation}:{}),...(sourceChain?{sourceChain:Object.freeze([...sourceChain])}:{}),...(sourceEventId!==undefined?{sourceEventId,sourceEventResolution:sourceEventResolution!}:{}),evidence:Object.freeze({...e}),sourceStatus:event.status,sequenceStatus:"ordered"}));
   };
   const sourceEventsById=new Map<string,CharacterKnowledgeEventInput|CharacterMemoryEventInput>();
   for(const event of [...input.knowledgeEvents,...input.memoryEvents]){
@@ -212,7 +216,10 @@ export function buildNarrativeCharacterKnowledgeEvolution(input:{
   return Object.freeze({version:NARRATIVE_CHARACTER_KNOWLEDGE_EVOLUTION_VERSION,projectId,tracks:Object.freeze(tracks),
     counts:Object.freeze({tracks:tracks.length,entries:all.length,knowledgeEntries:all.filter(e=>e.domain==="knowledge").length,memoryEntries:all.filter(e=>e.domain==="memory").length,
       ambiguousEntries:all.filter(e=>e.sourceStatus==="ambiguous").length,tiedEntries:all.filter(e=>e.sequenceStatus==="order-tie").length,
-      characters:new Set(all.map(e=>e.continuityGroupId)).size}),
+      characters:new Set(all.map(e=>e.continuityGroupId)).size,sourceEventLinks:all.filter(e=>e.sourceEventId!==undefined).length,
+      linkedSourceEvents:all.filter(e=>e.sourceEventResolution==="linked-supported").length,
+      ambiguousSourceEvents:all.filter(e=>e.sourceEventResolution==="linked-ambiguous").length,
+      unresolvedSourceEvents:all.filter(e=>e.sourceEventResolution==="external-unresolved").length}),
     limitations:Object.freeze(["Solo se integran eventos de conocimiento y memoria anotados explícitamente; no se extraen estados mentales del texto.",
       "Los bindings de personaje se aceptan únicamente cuando coinciden con grupos de continuidad ya revisados; los grupos con conflicto de identidad no admiten binding obligatorio.",
       "El orden entre documentos procede de documentOrders y el orden interno de chronologyOrder; ambos son datos editoriales, no inferencias del módulo.",

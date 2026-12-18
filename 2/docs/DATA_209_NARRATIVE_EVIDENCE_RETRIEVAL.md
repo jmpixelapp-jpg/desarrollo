@@ -141,3 +141,7 @@ La asignación de timeline también exige identificadores canónicos sin espacio
 La función `queryNarrativeCharacterActions(result, query)` permite recuperar asociaciones revisadas por referencia estable de personaje, y filtrar opcionalmente por timeline, objeto y tipos de evento. Excluye por defecto las entradas con orden cronológico ambiguo; informa cuántas excluyó. El llamante puede incluirlas explícitamente. `limit` acota las entradas devueltas y la respuesta diferencia coincidencias de elementos omitidos por límite. La consulta no resuelve identidad ni alias, ni infiere causas o hechos no presentes en las aristas aceptadas.
 
 La consulta valida también la versión de contrato, la identidad estable de cada timeline y la correspondencia entre las entradas y su personaje/línea temporal contenedora; rechaza resultados manipulados o incoherentes antes de devolver coincidencias.
+
+### Consulta de estado de objetos con incertidumbre explícita
+
+Se incorpora `queryNarrativeObjectState(result, query)` para recuperar una única línea temporal por `objectId + timelineId`. Devuelve el estado final, la certeza global, los campos inciertos y los eventos revisados. Puede exigir certeza para campos concretos sin ocultar el estado ni convertir incertidumbre en un valor supuesto. Permite omitir los eventos cuando solo se necesita el snapshot. Rechaza versiones de contrato, estados y eventos inconsistentes; devuelve `null` si la combinación objeto/línea temporal no existe. La consulta no infiere identidad de personajes ni causalidad.

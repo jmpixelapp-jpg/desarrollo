@@ -201,7 +201,47 @@ export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument
         }
       }
     }
-    if (!bestPlan || !bestDocument) throw new Error("No se pudo completar la estratificación de calibración.");
+    if (!bestPlan || !bestDocument) {
+      // Some exact-locale groups contain only documents carrying one-off weak
+      // signals across several tasks. If every remaining candidate would erase
+      // at least one locale cell, relax only that local reservation (never the
+      // global five-positive task floor) and choose the least damaging work.
+      let leastLoss = Number.MAX_SAFE_INTEGER;
+      for (const plan of plans) {
+        if (plan.remaining <= 0) continue;
+        for (const document of plan.candidates) {
+          if (selected.has(document.documentId) || typeof document.text !== "string") continue;
+          const text = document.text;
+          const globalStarvation = TASKS.some(task => hasSignal(task, text) &&
+            (totalPositive[task] < 7 || totalPositive[task] - selectedPositive[task] - 1 < 5));
+          if (globalStarvation) continue;
+          let localeLoss = 0;
+          let score = 0;
+          for (const task of TASKS) {
+            if (!hasSignal(task, text)) continue;
+            const key = localeCellKey(task, document);
+            const localeTotal = totalPositiveByLocaleCell.get(key) ?? 0;
+            const localeSelected = selectedPositiveByLocaleCell.get(key) ?? 0;
+            if (localeTotal - localeSelected - 1 < 1) localeLoss += 1;
+            const target = targetPositive[task];
+            if (target > selectedPositive[task]) {
+              score += (target - selectedPositive[task]) / target / Math.sqrt(totalPositive[task]);
+            }
+          }
+          const tie = stableSplitRank(plan.key + ":calibration-locale-relaxation:" + document.sourceId);
+          if (localeLoss < leastLoss ||
+              (localeLoss === leastLoss && (score > bestScore + 1e-12 ||
+                (Math.abs(score - bestScore) <= 1e-12 && tie < bestTie)))) {
+            bestPlan = plan;
+            bestDocument = document;
+            leastLoss = localeLoss;
+            bestScore = score;
+            bestTie = tie;
+          }
+        }
+      }
+      if (!bestPlan || !bestDocument) throw new Error("No se pudo completar la estratificación de calibración sin consumir el mínimo global de positivos.");
+    }
     selected.add(bestDocument.documentId);
     assigned.set(bestDocument.documentId, "validation");
     bestPlan.remaining -= 1;

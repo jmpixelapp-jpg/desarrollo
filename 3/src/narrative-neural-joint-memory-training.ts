@@ -315,28 +315,28 @@ export function trainNarrativeNeuralJointMemory(
   };
   const scoreWithBaseEncoder=(record:NarrativeNeuralJointMemoryRecord,fragment:NarrativeNeuralMemoryFragment):number=>
     positiveProbability(baseEncoder,pairText(fragment.text,record.query.text),record.language,record.variant);
-  const finalTrainingQueryRows:QueryAnswerabilityRow[]=training.map(record=>({
-    scores:record.fragments.map(fragment=>scoreWithUpdatedEncoder(record,fragment)),
-    answer:record.fragments.some(fragment=>fragment.answer)
+  const finalTrainingQueryRows:QueryAnswerabilityRow[]=training.map((record:NarrativeNeuralJointMemoryRecord)=>({
+    scores:record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>scoreWithUpdatedEncoder(record,fragment)),
+    answer:record.fragments.some((fragment:NarrativeNeuralMemoryFragment)=>fragment.answer)
   }));
-  const baselineTrainingQueryRows:QueryAnswerabilityRow[]=training.map(record=>({
-    scores:record.fragments.map(fragment=>scoreWithBaseEncoder(record,fragment)),
-    answer:record.fragments.some(fragment=>fragment.answer)
+  const baselineTrainingQueryRows:QueryAnswerabilityRow[]=training.map((record:NarrativeNeuralJointMemoryRecord)=>({
+    scores:record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>scoreWithBaseEncoder(record,fragment)),
+    answer:record.fragments.some((fragment:NarrativeNeuralMemoryFragment)=>fragment.answer)
   }));
   // Train a separate query-level head on train-only score distributions. It
   // learns from best score, runner-up, margin and mean instead of treating the
   // single best candidate score as a sufficient abstention statistic.
   const finalQueryAnswerability=trainQueryAnswerabilityHead(finalTrainingQueryRows);
   const baselineQueryAnswerability=trainQueryAnswerabilityHead(baselineTrainingQueryRows);
-  const calibrationQueryRows=calibration.map(record=>{
-    const scores=record.fragments.map(fragment=>scoreWithUpdatedEncoder(record,fragment));
+  const calibrationQueryRows=calibration.map((record:NarrativeNeuralJointMemoryRecord)=>{
+    const scores=record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>scoreWithUpdatedEncoder(record,fragment));
     return {probability:queryAnswerabilityProbability(finalQueryAnswerability,scores),
-      answer:record.fragments.some(fragment=>fragment.answer)};
+      answer:record.fragments.some((fragment:NarrativeNeuralMemoryFragment)=>fragment.answer)};
   });
-  const baselineCalibrationQueryRows=calibration.map(record=>{
-    const scores=record.fragments.map(fragment=>scoreWithBaseEncoder(record,fragment));
+  const baselineCalibrationQueryRows=calibration.map((record:NarrativeNeuralJointMemoryRecord)=>{
+    const scores=record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>scoreWithBaseEncoder(record,fragment));
     return {probability:queryAnswerabilityProbability(baselineQueryAnswerability,scores),
-      answer:record.fragments.some(fragment=>fragment.answer)};
+      answer:record.fragments.some((fragment:NarrativeNeuralMemoryFragment)=>fragment.answer)};
   });
   // Thresholds are calibrated only on query-level calibration rows; test is untouched.
   const finalNoAnswerThreshold=selectCalibrationThreshold(calibrationQueryRows);

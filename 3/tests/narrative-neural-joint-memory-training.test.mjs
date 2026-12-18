@@ -80,6 +80,8 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(result.report.encoderUpdate.sequences,8);
   assert.ok(result.report.encoderUpdate.supervisedStates>=16);
   assert.equal(result.report.encoderUpdate.bpttTokens,256);
+  assert.ok(result.report.encoderUpdate.lexicalEmbeddingUpdatedBuckets>0,
+    "La adaptación neuronal de recuperación debe actualizar embeddings léxicos.");
   assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
   assert.equal(result.retrieval.exportArtifact().encoderModelVersion,result.encoder.encoderModelVersion);
   const retrieved=result.retrieval.retrieve(result.encoder,"¿Dónde guarda Mara la llave de bronce?",[

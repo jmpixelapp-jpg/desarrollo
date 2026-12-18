@@ -450,6 +450,7 @@ export function trainNarrativeNeuralJointMemory(
     humanAdjudicatedTrainingQueries:training.filter(x=>x.annotation.status!=="weak-label"&&x.annotation.status!=="synthetic-fixture").length,
     initialRetrievalTrainingLoss:trained.report.initialLoss,finalRetrievalTrainingLoss:trained.report.finalLoss,
     encoderUpdate:Object.freeze({sequences:training.length,supervisedStates:pairs.length,bpttTokens:trained.report.bpttTokens,
+      lexicalEmbeddingUpdatedBuckets:trained.report.lexicalEmbeddingUpdatedBuckets,
       gradientClippedSteps:trained.report.gradientClippedSteps,meanGradientNorm:trained.report.meanGradientNorm,
       maximumGradientNorm:trained.report.maximumGradientNorm}),
     baselineNoAnswerThreshold,finalNoAnswerThreshold,selectedNoAnswerThreshold:selectedThreshold,

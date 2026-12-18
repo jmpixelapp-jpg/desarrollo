@@ -215,7 +215,7 @@ export function validateNarrativeSupervisionRecord(value: unknown): NarrativeSup
         status: "synthetic-test" as const,
         fixtureId: requireText(value.review.fixtureId, "review.fixtureId", 512)
       })
-      : (() => { throw new TypeError("review.status debe ser human-verified o synthetic-test; las etiquetas no verificadas no se admiten."); })();
+      : (() => { throw new TypeError("review.status debe ser human-verified (revisión humana verificada) o synthetic-test; las etiquetas no verificadas no se admiten."); })();
   return Object.freeze({
     contractVersion: NARRATIVE_SUPERVISION_CONTRACT_VERSION, storyId,
     language: language as DocumentLanguageCode, variantTag, split, source,

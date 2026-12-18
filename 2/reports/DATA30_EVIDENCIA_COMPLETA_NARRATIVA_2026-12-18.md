@@ -137,3 +137,13 @@ La prueba cubre un fragmento español, un fragmento chino con offsets Unicode, m
 El verificador mantiene la coincidencia exacta de la respuesta completa como condición separada y ahora calcula cobertura literal por segmentos de puntuación/párrafo. Devuelve segmentos coincidentes, segmentos sin coincidencia, recuentos y fracción de cobertura. La regresión comprueba una respuesta de dos frases con solo una presente: cobertura 0,5, pero estado global `no-exact-match`. También verifica cobertura completa en chino.
 
 La segmentación es una heurística de puntuación, no un analizador de oraciones universal. La cobertura mide trazabilidad literal y no demuestra implicación semántica, relevancia ni causalidad.
+
+
+
+## Incremento — frecuencia y distribución documental de evidencia
+
+El verificador conserva un localizador por documento y ahora cuenta todas las apariciones literales de cada segmento dentro de ese documento mediante `occurrenceCount`. Añade además `evidenceDocumentCount`, `contextDocumentCount` y `evidenceDocumentCoverage`, calculados a partir de los documentos que contienen al menos un segmento coincidente. La métrica permite distinguir evidencia concentrada en un capítulo de evidencia textual distribuida entre capítulos.
+
+La regresión incluye una frase localizada en dos documentos, un tercer documento sin coincidencia y un término repetido tres veces. Se cuentan también coincidencias solapadas; el desplazamiento publicado sigue siendo el de la primera aparición por documento y usa puntos de código sobre texto NFC.
+
+**Límite:** frecuencia y distribución documental no equivalen a relevancia, implicación, causalidad ni corrección narrativa. No se ha incorporado un corpus nuevo ni se ha ejecutado entrenamiento nuevo con este cambio.

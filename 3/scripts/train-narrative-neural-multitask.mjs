@@ -316,9 +316,12 @@ const trainingProfileEvaluationByCandidate=candidateTestMetrics.map(candidate=>(
     [key,{examples:metric.examples,accuracy:metric.accuracy}]))
 }));
 const contextSamplingAblationTestByCandidate=trainingProfileEvaluationByCandidate.map(candidate=>({
+  name:candidate.name,
+  selectedByCalibration:candidate.selectedByCalibration,
   priorContextSamplingStrategy:candidate.priorContextSamplingStrategy,
   trainingSampling:candidate.trainingSampling,
   optimizer:candidate.optimizer,
+  test:candidate.test,
   testByTaskLanguageVariant:candidate.testByTaskLanguageVariant,
   testByLanguageVariant:candidate.testByLanguageVariant
 }));

@@ -57,7 +57,10 @@ const training=examples.filter(x=>x.provenance.split==="train");
 const calibration=examples.filter(x=>x.provenance.split==="calibration");
 const evaluation=examples.filter(x=>x.provenance.split==="test");
 const tasks=["character","memory","event","dialogue","reference","temporal","causal","coherence"];
-// Rare positive tasks (memory/event/causal/coherence) have sparse source support.\n// Keep augmentation strictly within train works, but retain up to four spatially\n// distributed local-evidence windows per positive paragraph to expose more contexts.\nconst weakEvidenceAugmentation=augmentTrainingExamplesWithWeakEvidenceWindows(training,{windowChars:120,stride:60,maxWindowsPerExample:4,signalDetector:hasNarrativeWeakSignal});
+// Rare positive tasks (memory/event/causal/coherence) have sparse source support.
+// Keep augmentation strictly within train works, but retain up to four spatially
+// distributed local-evidence windows per positive paragraph to expose more contexts.
+const weakEvidenceAugmentation=augmentTrainingExamplesWithWeakEvidenceWindows(training,{windowChars:120,stride:60,maxWindowsPerExample:4,signalDetector:hasNarrativeWeakSignal});
 const trainingForModel=weakEvidenceAugmentation.examples;
 const sumCounts = counts => Object.values(counts).reduce((sum,count)=>sum+count,0);
 if (trainingForModel.length !== training.length + weakEvidenceAugmentation.addedExamples) {

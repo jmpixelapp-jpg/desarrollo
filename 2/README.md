@@ -338,3 +338,8 @@ La exclusión de duplicados entre el corpus propio y los candidatos externos aho
 ## Calidad de fuentes narrativas
 
 - [DATA-205 — validación estricta del CSV StorySparkQA](docs/DATA_205_STORYSPARKQA_STRICT_CSV_VALIDATION.md): rechaza comillas malformadas y conserva campos multilínea/CRLF; no promueve anotaciones pendientes a gold.
+
+
+### Memoria narrativa de objetos entre capítulos
+
+`src/narrative-object-state-timeline.ts` reconstruye de forma determinista los cambios de existencia, condición, poseedor y ubicación de objetos a partir de eventos revisados en snapshots de varios capítulos. La prueba focalizada se ejecuta con `npm run test:narrative-object-state-timeline`; la suite general también descubre el archivo automáticamente. Los eventos ambiguos, los empates de orden y las transiciones incompatibles se exponen como incertidumbre/conflicto, sin modificar silenciosamente el estado. Esta capacidad no extrae eventos desde prosa ni implica comprensión causal o resolución de identidad de personajes.

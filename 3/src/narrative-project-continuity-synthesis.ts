@@ -193,15 +193,23 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
    if(trace.evidence.some(e=>!e||e.projectId!==projectId))throw new RangeError("Evidencia de ciclo interdocumental de otro proyecto.");
   }
   for(const trace of crossDocumentEventTrace.temporalTraces){
-   if(!trace||typeof trace.relationId!=="string"||!trace.relationId.trim()||!eventIds.has(trace.fromEventId)||!eventIds.has(trace.toEventId)||
-      trace.fromEventId===trace.toEventId||!["candidate","ambiguous"].includes(trace.status)||!trace.evidence||trace.evidence.projectId!==projectId)
+   if(!trace||typeof trace.relationId!=="string"||!trace.relationId.trim()||
+      typeof trace.fromEventId!=="string"||typeof trace.toEventId!=="string"||
+      trace.fromEventId===trace.toEventId||!["candidate","ambiguous"].includes(trace.status)||
+      !trace.evidence||trace.evidence.projectId!==projectId)
     throw new RangeError("Traza temporal interdocumental inválida.");
+   if(!eventIds.has(trace.fromEventId)||!eventIds.has(trace.toEventId))
+    throw new RangeError("La traza temporal interdocumental referencia eventos ausentes en la cronología.");
    addTrace(trace.relationId);
   }
   for(const trace of crossDocumentEventTrace.causalTraces){
-   if(!trace||typeof trace.linkId!=="string"||!trace.linkId.trim()||!eventIds.has(trace.causeEventId)||!eventIds.has(trace.effectEventId)||
-      trace.causeEventId===trace.effectEventId||!["supported","ambiguous"].includes(trace.status)||!trace.evidence||trace.evidence.projectId!==projectId)
+   if(!trace||typeof trace.linkId!=="string"||!trace.linkId.trim()||
+      typeof trace.causeEventId!=="string"||typeof trace.effectEventId!=="string"||
+      trace.causeEventId===trace.effectEventId||!["supported","ambiguous"].includes(trace.status)||
+      !trace.evidence||trace.evidence.projectId!==projectId)
     throw new RangeError("Traza causal interdocumental inválida.");
+   if(!eventIds.has(trace.causeEventId)||!eventIds.has(trace.effectEventId))
+    throw new RangeError("La traza causal interdocumental referencia eventos ausentes en la cronología.");
    addTrace(trace.linkId);
   }
   if(traceCounts.uniqueEvents!==new Set([...crossDocumentEventTrace.relationTraces.flatMap(t=>[...t.leftContext.eventIds,...t.rightContext.eventIds]),...crossDocumentEventTrace.cycleTraces.flatMap(t=>t.eventIds)]).size||

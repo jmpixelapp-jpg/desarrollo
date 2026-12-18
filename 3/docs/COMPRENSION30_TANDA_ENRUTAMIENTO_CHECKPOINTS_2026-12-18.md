@@ -80,3 +80,17 @@ Cambios:
 - Se añadieron regresiones para procedencia ausente, distractor de origen externo, distractor interno con procedencia explícita y colisión de identificadores de obra entre colecciones.
 
 Límite: estas validaciones aseguran integridad y aislamiento de los registros suministrados. No demuestran que la etiqueta débil identifique la evidencia semánticamente correcta, ni convierten los datos en gold. No se ejecutó entrenamiento neuronal en esta tanda.
+
+## Cuarta corrección: identidad de origen completa y obligatoria por candidato
+
+La revisión del contrato reveló que, aunque `sourceOrigin` y `sourceId` ya eran obligatorios, `sourceWorkId` y `sourceSplit` seguían siendo opcionales y se completaban implícitamente con los valores de la consulta. Ese fallback ocultaba metadatos ausentes y podía atribuir al fragmento una obra/partición que el productor no había declarado.
+
+Cambios:
+
+- Los cuatro campos de identidad del fragmento son ahora obligatorios: `sourceOrigin`, `sourceId`, `sourceWorkId` y `sourceSplit`.
+- La partición del fragmento debe coincidir explícitamente con la partición de la consulta.
+- Se elimina la inferencia silenciosa de obra y partición a partir de la consulta.
+- Las fixtures de entrenamiento sintético y de supervisión débil declaran los cuatro campos; los distractores cross-work declaran su propia obra.
+- La regresión de metadatos incompletos elimina expresamente los cuatro campos y comprueba que el contrato los rechaza.
+
+Esto cierra un hueco de trazabilidad del conjunto de entrenamiento; no valida semánticamente que un distractor sea irrelevante ni que una etiqueta débil sea correcta. La suite CI de esta revisión debe completarse antes de considerar validada la tanda.

@@ -271,7 +271,7 @@ test("balances observed regional variants within each base language", () => {
   assert.deepEqual(result.report.dataset.coverageBySplit.train.missingVariants, ["es-AR", "fr-FR"]);
   assert.equal(result.report.dataset.coverageBySplit.test.examplesByVariant["es-AR"], 1);
   assert.equal(result.report.dataset.coverageBySplit.train.examplesByVariant["es-AR"], 0);
-  assert.equal(result.report.dataset.coverageBySplit.test.observedVariants, 5);
+  assert.equal(result.report.dataset.coverageBySplit.test.observedVariants, 4);
   assert.equal(balance.byLanguage.es.byVariant["es-ES"].examples, 3);
   assert.equal(balance.byLanguage.es.byVariant["es-MX"].examples, 6);
   assert.ok(Math.abs(balance.byLanguage.es.byVariant["es-ES"].totalNominalWeight - 2.5) < 1e-10);

@@ -821,4 +821,27 @@ test("UTF-8 byte-window evaluation scores the same document byte coordinates acr
     metrics.targetUtf8Bytes > 0 &&
     /^[a-f0-9]{64}$/u.test(metrics.byteWindowPositionFingerprint)
   ));
+
+  // A tokenizer with a different merge budget must still be evaluated on
+  // identical document/byte coordinates, not on tokenizer-relative offsets.
+  const alternateTokenizer = trainMultilingualSubwordTokenizer(train, {
+    maxVocabulary: 256, maxMergeOperations: 8, minPairFrequency: 2
+  });
+  const alternateModel = trainNeuralSubwordLanguageModel(
+    alternateTokenizer, train, trainingOptions
+  );
+  const alternateMetrics = evaluateNeuralSubwordLanguageModel(
+    alternateTokenizer, alternateModel, heldOut, options
+  );
+  const baselineMetrics = evaluateNeuralSubwordLanguageModel(
+    tokenizer, mlp, heldOut, options
+  );
+  assert.notEqual(alternateTokenizer.version, tokenizer.version);
+  assert.equal(alternateMetrics.samples, baselineMetrics.samples);
+  assert.equal(alternateMetrics.targetUtf8Bytes, baselineMetrics.targetUtf8Bytes);
+  assert.equal(
+    alternateMetrics.byteWindowPositionFingerprint,
+    baselineMetrics.byteWindowPositionFingerprint,
+    "different tokenizers must score exactly the same held-out UTF-8 windows"
+  );
 });

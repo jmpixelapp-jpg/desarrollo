@@ -384,3 +384,13 @@ test("DATA-30 standalone motor has no Area 3 imports or external-text bridge",as
  assert.equal(source.includes("../../3/"),false);assert.equal(source.includes("COMPRENSION30_EXTERNAL_PACKAGE"),false);
  assert.equal(source.includes("COMPRENSIÓN-30"),false);
 });
+test("DATA-30 CI keeps the expanded context and balanced sample budget explicit",async()=>{
+ const workflow=await readFile(resolve(ROOT,".github/workflows/data30-neural-training.yml"),"utf8");
+ assert.match(workflow,/DATA30_TRAINING_EPOCHS: "8"/u);
+ assert.match(workflow,/DATA30_MAX_TRAINING_SAMPLES: "12000"/u);
+ assert.match(workflow,/DATA30_PER_DOCUMENT_LIMIT: "48"/u);
+ assert.match(workflow,/DATA30_PER_LOCALE_SAMPLE_LIMIT: "96"/u);
+ assert.match(workflow,/DATA30_PER_LANGUAGE_SAMPLE_LIMIT: "400"/u);
+ assert.match(workflow,/DATA30_CONTEXT_LENGTH: "8"/u,
+  "the trainer must explicitly raise this configured 8-token floor to the controlled 16-token experiment");
+});

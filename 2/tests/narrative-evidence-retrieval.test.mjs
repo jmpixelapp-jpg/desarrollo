@@ -244,3 +244,53 @@ test("includes zero-count language, variant and task rows in narrative coverage"
   assert.equal(report.byTask["cross-document"].questionCount, 1);
   assert.equal(report.byTask.causality.questionCount, 0);
 });
+
+
+test("does not count partial span retrieval as a completely supported narrative answer", () => {
+  const partial = structuredClone(base);
+  partial.storyId = "retrieval-story-partial-evidence";
+  const sentences = [
+    "Mara encontró la llave al amanecer.",
+    "Mara encontró la llave de repuesto junto a la puerta.",
+    "Mara encontró la llave antigua dentro de una caja.",
+    "Mara encontró la llave pequeña detrás del libro.",
+    "Mara encontró la llave metálica cerca del río.",
+    "Mara encontró la llave oxidada bajo la escalera.",
+    "Mara encontró la llave brillante al lado del faro.",
+    "Leo encontró la señal al anochecer."
+  ];
+  const longText = sentences.join(" ");
+  partial.documents = [
+    { documentId: "one-long-chapter", revision: 1, text: longText }
+  ];
+  const first = "Mara encontró la llave al amanecer";
+  const last = "Leo encontró la señal al anochecer";
+  partial.questions[0] = {
+    ...partial.questions[0],
+    id: "q-two-events-partially-retrieved",
+    task: "event-order",
+    question: "¿Qué encontró Mara al amanecer y qué encontró Leo al anochecer?",
+    expectedAnswer: "Mara encontró la llave al amanecer; Leo encontró la señal al anochecer.",
+    evidence: [
+      {
+        documentId: "one-long-chapter", revision: 1,
+        start: longText.indexOf(first), end: longText.indexOf(first) + first.length,
+        excerpt: first, interpretation: "explicit"
+      },
+      {
+        documentId: "one-long-chapter", revision: 1,
+        start: longText.indexOf(last), end: longText.indexOf(last) + last.length,
+        excerpt: last, interpretation: "explicit"
+      }
+    ],
+    rationale: "La respuesta combina dos acontecimientos alejados en la misma narración."
+  };
+
+  const report = evaluateNarrativeEvidenceRetrieval([partial], { topK: 5 });
+  assert.equal(report.questionCount, 1);
+  assert.equal(report.recallAt5, 0.5);
+  assert.equal(report.completeEvidenceQuestionRecallAt5, 0);
+  assert.equal(report.byDocumentDistance["long-range-within-document"].questionCount, 1);
+  assert.equal(report.byDocumentDistance["long-range-within-document"].recallAt5, 0.5);
+  assert.equal(report.byDocumentDistance["long-range-within-document"].completeEvidenceQuestionRecallAt5, 0);
+});

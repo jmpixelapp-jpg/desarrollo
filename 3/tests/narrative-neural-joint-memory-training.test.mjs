@@ -4,7 +4,8 @@ import {
   NarrativeNeuralSequenceEngine,
   NARRATIVE_NEURAL_SEQUENCE_TASKS
 } from "../dist/narrative-neural-stateful-sequence-engine.js";
-import { trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory, NarrativeNeuralJointMemoryRetriever } from "../dist/narrative-neural-stateful-sequence-engine.js";
+import { trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory, NarrativeNeuralJointMemoryRetriever, selectNarrativeNeuralMemoryThreshold, summarizeNarrativeNeuralMemoryThresholdFrontier } from "../dist/narrative-neural-stateful-sequence-engine.js";
+import { summarizeMemoryBudgetLanguageCoverage } from "../scripts/narrative-neural-memory-budget-sample.mjs";
 
 function baseEncoder(){
   const examples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap((task,taskIndex)=>
@@ -101,6 +102,7 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(result.report.goldEvaluation,false);
   assert.equal(result.report.productionEligible,false);
   assert.equal(result.report.classificationHeads,"invalidated-requires-retraining");
+  assert.equal(result.report.retrievalHeadInitialization,"pretrained-memory-head-corrected-log-odds-v1");
   assert.equal(result.encoder.exportArtifact().headCompatibility,"requires-retraining");
   assert.equal(result.encoder.classificationHeadsCompatible,false);
   assert.throws(()=>result.encoder.predict("memory","Mara recuerda la llave.",0),
@@ -109,7 +111,8 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(result.report.calibrationQueries,1);
   assert.equal(result.report.testQueries,1);
   assert.equal(result.report.calibrationThresholdFit,true);
-  assert.equal(result.report.calibrationThresholdObjective,"query-level-balanced-accuracy-positive-recall-tiebreak-v1");
+  assert.equal(result.report.calibrationThresholdObjective,"maximum-no-answer-recall-subject-to-wilson-lower-answerable-recall-v2");
+  assert.equal(result.report.thresholdCalibration.objective,"maximum-no-answer-recall-subject-to-wilson-lower-answerable-recall-v2");
   assert.equal(result.report.calibrationMetricsAreInSample,true);
   assert.equal(result.report.calibration.queries,1);
   assert.ok(Number.isFinite(result.report.calibration.balancedAccuracy));
@@ -119,6 +122,14 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(result.report.encoderUpdate.bpttTokens,256);
   assert.ok(Number.isSafeInteger(result.report.encoderUpdate.estimatedMultiplyAccumulateOperations));
   assert.ok(result.report.encoderUpdate.estimatedMultiplyAccumulateOperations>0);
+  assert.ok(Number.isFinite(result.report.encoderUpdate.meanGradientNorm));
+  assert.ok(result.report.encoderUpdate.meanGradientNorm>0);
+  assert.ok(Number.isFinite(result.report.encoderUpdate.maximumGradientNorm));
+  assert.ok(result.report.encoderUpdate.maximumGradientNorm>0);
+  assert.ok(Number.isFinite(result.report.initialRetrievalTrainingLoss));
+  assert.ok(Number.isFinite(result.report.finalRetrievalTrainingLoss));
+  assert.ok(result.report.finalRetrievalTrainingLoss<result.report.initialRetrievalTrainingLoss,
+    "El fixture sintético debe demostrar una reducción efectiva de la pérdida de recuperación.");
   assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
   assert.equal(result.retrieval.exportArtifact().encoderModelVersion,result.encoder.encoderModelVersion);
   const retrieved=result.retrieval.retrieve(result.encoder,"¿Dónde guarda Mara la llave de bronce?",[
@@ -129,7 +140,9 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.ok(retrieved.ranked.every(item=>Number.isFinite(item.score)&&item.score>=0&&item.score<=1));
   assert.equal(retrieved.ranked[0].id,"key");
   assert.equal(retrieved.abstained,!retrieved.answerable);
-  const loaded=loadNarrativeNeuralJointMemory(result.encoder.exportArtifact(),result.retrieval.exportArtifact());
+  const serializedEncoderArtifact=JSON.parse(JSON.stringify(result.encoder.exportArtifact()));
+  const serializedRetrievalArtifact=JSON.parse(JSON.stringify(result.retrieval.exportArtifact()));
+  const loaded=loadNarrativeNeuralJointMemory(serializedEncoderArtifact,serializedRetrievalArtifact);
   assert.equal(loaded.encoder.encoderModelVersion,result.encoder.encoderModelVersion);
   assert.equal(loaded.encoder.classificationHeadsCompatible,false);
   assert.equal(loaded.retrieval.exportArtifact().encoderModelVersion,result.encoder.encoderModelVersion);
@@ -138,6 +151,13 @@ test("joint retrieval training sends train-only fact/query gradients through rec
     {id:"road",text:"Luis camina por el sendero junto al río."}
   ],"es","es-ES");
   assert.equal(loadedPrediction.ranked[0].id,"key");
+  assert.deepEqual(loadedPrediction.ranked.map(item=>({id:item.id,score:item.score})),
+    retrieved.ranked.map(item=>({id:item.id,score:item.score})),
+    "La recarga debe preservar exactamente el ranking y las puntuaciones del runtime exportado.");
+  assert.equal(loadedPrediction.answerable,retrieved.answerable);
+  assert.equal(loadedPrediction.abstained,retrieved.abstained);
+  assert.equal(loadedPrediction.selectedId,retrieved.selectedId);
+  assert.equal(loadedPrediction.noAnswerThreshold,retrieved.noAnswerThreshold);
   assert.throws(()=>loadNarrativeNeuralJointMemory(result.encoder.exportArtifact(),{
     ...result.retrieval.exportArtifact(),encoderModelVersion:"mismatched-memory-encoder"
   }),/versiones neuronales distintas/u);
@@ -478,6 +498,31 @@ test("joint memory training rejects cross-work distractors whose source split di
   }),/pertenecer a su partición/u);
 });
 
+test("memory retrieval warm-start reproduces the pretrained memory-head posterior before BPTT",()=>{
+  const encoder=baseEncoder();
+  const pairs=[
+    {text:"Mara guarda la llave de bronce en el cajón cerrado. [QUERY] ¿Dónde guarda Mara la llave?",language:"es",variant:"es-ES",answer:true},
+    {text:"Luis camina por el sendero junto al río. [QUERY] ¿Dónde guarda Mara la llave?",language:"es",variant:"es-ES",answer:false},
+    {text:"Mara recuerda la promesa junto a la ventana. [QUERY] ¿Qué recuerda Mara?",language:"es",variant:"es-ES",answer:true},
+    {text:"El tren cruza el puente durante la tormenta. [QUERY] ¿Qué recuerda Mara?",language:"es",variant:"es-ES",answer:false}
+  ];
+  const probabilities=pairs.map(pair=>{
+    const state=encoder.advanceMemory(pair.text,pair.language,pair.variant);
+    return encoder.predictFromMemoryState("memory",state,0).alternatives
+      .find(item=>item.label==="signal-present").probability;
+  });
+  const expectedInitialLoss=pairs.reduce((sum,pair,index)=>sum-
+    (pair.answer?Math.log(Math.max(probabilities[index],1e-12)):
+      Math.log(Math.max(1-probabilities[index],1e-12))),0)/pairs.length;
+  const trained=encoder.trainMemoryPairAdapter(pairs,{
+    epochs:1,seed:301219,encoderLearningRate:0.000001,retrievalLearningRate:0.000001,
+    gradientClipNorm:5,bpttTokens:256
+  });
+  assert.equal(trained.report.retrievalHeadInitialization,"pretrained-memory-head-corrected-log-odds-v1");
+  assert.ok(Math.abs(trained.report.initialLoss-expectedInitialLoss)<1e-10,
+    "Before any gradient update, the warm-started retrieval head must exactly reproduce the base memory posterior.");
+});
+
 test("memory pair training applies a bounded positive-class weight and rejects invalid values",()=>{
   const pairs=[
     {text:"Mara remembers the brass key.",language:"es",variant:"es-ES",answer:true},
@@ -567,4 +612,81 @@ test("joint memory chronology accepts earlier sentences in the same source parag
   future[0].fragments[0].sequenceOffset=100;
   assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),future,options),
     /índice y el offset de origen/u);
+});
+
+test("memory budget language coverage accepts 29 answerable languages when combined sample covers all 30",()=>{
+  const languages=Array.from({length:30},(_,index)=>"lang-"+String(index).padStart(2,"0"));
+  const answerableRecords=Array.from({length:120},(_,index)=>({
+    language:languages[index%29]
+  }));
+  const unanswerableRecords=languages.slice(0,29).map(language=>({language}));
+  const selectedRecords=[...answerableRecords,...unanswerableRecords,{language:languages[29]}];
+  const coverage=summarizeMemoryBudgetLanguageCoverage({
+    answerableRecords,unanswerableRecords,selectedRecords,
+    expectedBaseLanguages:languages,expectedAnswerableQueries:120
+  });
+  assert.equal(coverage.selectedLanguageCount,30);
+  assert.equal(coverage.answerableLanguageCount,29);
+  assert.equal(coverage.canonicalLanguageSet,true);
+  assert.equal(coverage.answerableCoverage,true);
+  assert.deepEqual(coverage.selectedBaseLanguages,languages);
+});
+
+test("memory abstention calibration reports the maximum no-answer recall under its evidence floor",()=>{
+  const rows=[
+    {probability:0.2,answer:true},
+    {probability:0.3,answer:true},
+    {probability:0.05,answer:false},
+    {probability:0.1,answer:false}
+  ];
+  const frontier=summarizeNarrativeNeuralMemoryThresholdFrontier(rows,0.5);
+  assert.equal(frontier.status,"compared");
+  assert.equal(frontier.minimumAnswerableRecall,0.5);
+  assert.equal(frontier.confidenceAdjusted,false,"Los fixtures con menos de 20 positivos conservan el criterio empírico.");
+  assert.ok(frontier.feasibleThresholdCount>0);
+  assert.equal(frontier.maximumNoAnswerRecallAtAnswerableFloor,1);
+  assert.ok(frontier.thresholdForMaximumNoAnswerRecall<=0.2);
+  assert.ok(frontier.answerableRecallAtMaximumNoAnswerRecall>=0.5);
+  assert.equal(frontier.maximumBalancedAccuracyAtAnswerableFloor,1);
+  assert.equal(frontier.thresholdForMaximumBalancedAccuracyAtAnswerableFloor,0.2);
+  assert.equal(frontier.answerableRecallAtMaximumBalancedAccuracy,1);
+  assert.equal(frontier.noAnswerRecallAtMaximumBalancedAccuracy,1);
+  const insufficient=summarizeNarrativeNeuralMemoryThresholdFrontier([
+    {probability:0.2,answer:true},{probability:0.1,answer:true}
+  ],0.5);
+  assert.equal(insufficient.status,"insufficient-class-support");
+  assert.equal(insufficient.maximumNoAnswerRecallAtAnswerableFloor,null);
+  assert.equal(insufficient.maximumBalancedAccuracyAtAnswerableFloor,null);
+  assert.equal(insufficient.thresholdForMaximumBalancedAccuracyAtAnswerableFloor,null);
+});
+
+test("memory abstention calibration enforces a minimum answerable-recall floor",()=>{
+  const rows=[
+    {probability:0.2,answer:true},
+    {probability:0.3,answer:true},
+    {probability:0.05,answer:false},
+    {probability:0.1,answer:false}
+  ];
+  const threshold=selectNarrativeNeuralMemoryThreshold(rows,0.5);
+  const answerableRecall=rows.filter(row=>row.answer&&row.probability>=threshold).length/2;
+  const noAnswerRecall=rows.filter(row=>!row.answer&&row.probability<threshold).length/2;
+  assert.ok(threshold<=0.3,"the selected threshold must retain at least half of answerable evidence");
+  assert.ok(answerableRecall>=0.5);
+  assert.equal(noAnswerRecall,1);
+  assert.throws(()=>selectNarrativeNeuralMemoryThreshold(rows,1.01),/recall mínimo de evidencia/u);
+});
+
+test("memory abstention calibration uses a Wilson lower bound when positive support is sufficient",()=>{
+  const rows=[
+    ...Array.from({length:11},()=>({probability:0.8,answer:true})),
+    ...Array.from({length:9},()=>({probability:0.2,answer:true})),
+    ...Array.from({length:20},()=>({probability:0.1,answer:false}))
+  ];
+  const frontier=summarizeNarrativeNeuralMemoryThresholdFrontier(rows,0.5);
+  assert.equal(frontier.confidenceAdjusted,true);
+  assert.ok(frontier.answerableRecallLowerBoundAtMaximumNoAnswerRecall>=0.5);
+  assert.equal(frontier.answerableRecallAtMaximumNoAnswerRecall,1,
+    "No debe aceptar 55% de recall observado si su límite inferior de confianza no alcanza el suelo.");
+  assert.equal(frontier.maximumNoAnswerRecallAtAnswerableFloor,1);
+  assert.equal(selectNarrativeNeuralMemoryThreshold(rows,0.5),0.2);
 });

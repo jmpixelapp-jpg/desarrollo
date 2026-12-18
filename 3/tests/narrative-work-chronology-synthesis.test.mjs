@@ -37,3 +37,13 @@ test("orders chronology relations and event indexes by Unicode ordinal IDs",()=>
  assert.deepEqual(report.edges.map(x=>x.relationId),["Z","a","ä"]);
  assert.deepEqual(report.eventIndex.map(x=>x.documentId),["Z","a","ä"]);
 });
+
+test("rejects malformed temporal relation IDs, labels and statuses at the synthesis boundary",()=>{
+ assert.throws(()=>buildNarrativeWorkChronologySynthesis({work:{...work,temporalEdges:[{...work.temporalEdges[0],relationId:" "}]},crossDocument:cross([])}),/relationId/u);
+ assert.throws(()=>buildNarrativeWorkChronologySynthesis({work:{...work,temporalEdges:[{...work.temporalEdges[0],relation:"invented"}]},crossDocument:cross([])}),/contrato admitido/u);
+ assert.throws(()=>buildNarrativeWorkChronologySynthesis({work:{...work,temporalEdges:[{...work.temporalEdges[0],status:"confirmed"}]},crossDocument:cross([])}),/contrato admitido/u);
+});
+test("rejects temporal evidence with invalid offsets or excerpt length before publishing chronology",()=>{
+ assert.throws(()=>buildNarrativeWorkChronologySynthesis({work:{...work,temporalEdges:[{...work.temporalEdges[0],evidence:{...work.temporalEdges[0].evidence,start:2,end:1}}]},crossDocument:cross([])}),/intervalo documental válido/u);
+ assert.throws(()=>buildNarrativeWorkChronologySynthesis({work:{...work,temporalEdges:[{...work.temporalEdges[0],evidence:{...work.temporalEdges[0].evidence,excerpt:"wrong"}}]},crossDocument:cross([])}),/intervalo documental válido/u);
+});

@@ -9,6 +9,14 @@ import type { NarrativeCrossDocumentCharacterEvolutionReport } from "./narrative
 import type { NarrativeReferenceChainContextReport } from "./narrative-reference-chain-context.js";
 
 function compareOrdinal(left:string,right:string):number{return left<right?-1:left>right?1:0;}
+function validateConsequenceEvidence(evidence:unknown,projectId:string,documentId:string,label:string):asserts evidence is {projectId:string;documentId:string;revision:number;start:number;end:number;excerpt:string}{
+ if(!evidence||typeof evidence!=="object")throw new TypeError(label+" requiere evidencia documental.");
+ const value=evidence as Record<string,unknown>;
+ if(value.projectId!==projectId||value.documentId!==documentId||!Number.isSafeInteger(value.revision)||(value.revision as number)<0||
+  !Number.isSafeInteger(value.start)||!Number.isSafeInteger(value.end)||(value.start as number)<0||(value.end as number)<=(value.start as number)||
+  typeof value.excerpt!=="string"||value.excerpt.length!==(value.end as number)-(value.start as number))
+  throw new RangeError(label+" no conserva evidencia válida del proyecto, documento y revisión.");
+}
 export const NARRATIVE_PROJECT_CONTINUITY_SYNTHESIS_VERSION="0.1.0" as const;
 export interface NarrativeProjectContinuitySynthesisReport {
  readonly version:typeof NARRATIVE_PROJECT_CONTINUITY_SYNTHESIS_VERSION;
@@ -63,11 +71,43 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
   (characterEvolution&&(characterEvolution.version!=="0.1.0"||characterEvolution.projectId!==projectId||!Array.isArray(characterEvolution.groups)))||
   (referenceChainContext&&(referenceChainContext.version!=="0.1.0"||referenceChainContext.projectId!==projectId||!Array.isArray(referenceChainContext.items))))
   throw new RangeError("Los informes no pertenecen al mismo proyecto o el puente causal no es compatible.");
- const eventDocuments=new Map(chronology.eventIndex.map(e=>[e.eventId,e.documentId]));
+ const eventDocuments=new Map<string,string>();
+ const indexedIncoming=new Map<string,string[]>(),indexedOutgoing=new Map<string,string[]>();
+ for(const event of chronology.eventIndex){
+  if(!event||typeof event.eventId!=="string"||!event.eventId.trim()||typeof event.documentId!=="string"||!event.documentId.trim()||
+   !Array.isArray(event.incomingRelationIds)||!Array.isArray(event.outgoingRelationIds)||
+   !event.incomingRelationIds.every((id:string)=>typeof id==="string"&&id.trim())||!event.outgoingRelationIds.every((id:string)=>typeof id==="string"&&id.trim())||
+   new Set(event.incomingRelationIds).size!==event.incomingRelationIds.length||new Set(event.outgoingRelationIds).size!==event.outgoingRelationIds.length)
+   throw new TypeError("La entrada del índice cronológico contiene IDs o listas de relaciones inválidas.");
+  if(eventDocuments.has(event.eventId))throw new RangeError("El índice cronológico contiene eventos duplicados.");
+  eventDocuments.set(event.eventId,event.documentId);indexedIncoming.set(event.eventId,[...event.incomingRelationIds]);indexedOutgoing.set(event.eventId,[...event.outgoingRelationIds]);
+ }
  const eventIds=new Set(eventDocuments.keys());
- if(eventIds.size!==chronology.eventIndex.length)throw new RangeError("El índice cronológico contiene eventos duplicados.");
- const relationIds=new Set(chronology.edges.map(e=>e.relationId));
- if(relationIds.size!==chronology.edges.length)throw new RangeError("La cronología contiene relaciones duplicadas.");
+ const relationIds=new Set<string>(),actualIncoming=new Map<string,string[]>(),actualOutgoing=new Map<string,string[]>(),edgeById=new Map<string,typeof chronology.edges[number]>();
+ for(const edge of chronology.edges){
+  if(!edge||typeof edge.relationId!=="string"||!edge.relationId.trim()||relationIds.has(edge.relationId))throw new RangeError("La cronología contiene relationId ausente o duplicado (relaciones duplicadas).");
+  if(!eventIds.has(edge.fromEventId)||!eventIds.has(edge.toEventId))throw new RangeError("Una relación temporal apunta a un evento ausente.");
+  if(eventDocuments.get(edge.fromEventId)!==edge.fromDocumentId||eventDocuments.get(edge.toEventId)!==edge.toDocumentId)throw new RangeError("Los documentos de una relación temporal no coinciden con el índice de eventos.");
+  if(!["before","after","during","contains","overlaps","starts","finishes","equals"].includes(edge.relation)||!["candidate","ambiguous"].includes(edge.status)||!["within-document","cross-document"].includes(edge.scope))throw new RangeError("La cronología contiene una relación, estado o ámbito no admitido.");
+  if((edge.scope==="within-document")!==(edge.fromDocumentId===edge.toDocumentId))throw new RangeError("El ámbito de una relación temporal no coincide con sus documentos extremos.");
+  const evidence=edge.evidence;
+  if(!evidence||evidence.projectId!==projectId||typeof evidence.documentId!=="string"||!evidence.documentId.trim()||!Number.isSafeInteger(evidence.revision)||evidence.revision<1||!Number.isSafeInteger(evidence.start)||!Number.isSafeInteger(evidence.end)||evidence.start<0||evidence.end<=evidence.start||typeof evidence.excerpt!=="string"||evidence.excerpt.length!==evidence.end-evidence.start)throw new RangeError("La evidencia de una relación temporal es inválida o pertenece a otro proyecto.");
+  relationIds.add(edge.relationId);edgeById.set(edge.relationId,edge);
+  actualOutgoing.set(edge.fromEventId,[...(actualOutgoing.get(edge.fromEventId)??[]),edge.relationId]);
+  actualIncoming.set(edge.toEventId,[...(actualIncoming.get(edge.toEventId)??[]),edge.relationId]);
+ }
+ for(const eventId of eventIds){
+  const actualIn=[...(actualIncoming.get(eventId)??[])].sort(),actualOut=[...(actualOutgoing.get(eventId)??[])].sort();
+  if(JSON.stringify(actualIn)!==JSON.stringify([...(indexedIncoming.get(eventId)??[])].sort())||JSON.stringify(actualOut)!==JSON.stringify([...(indexedOutgoing.get(eventId)??[])].sort()))throw new RangeError("Las listas de relaciones del índice cronológico no coinciden con el conjunto de aristas.");
+ }
+ for(const cycle of chronology.precedenceCycles){
+  if(!cycle||!Array.isArray(cycle.eventIds)||!Array.isArray(cycle.relationIds)||cycle.eventIds.length<2||cycle.relationIds.length!==cycle.eventIds.length-1||cycle.eventIds[0]!==cycle.eventIds.at(-1)||!cycle.eventIds.every((id:string)=>eventIds.has(id))||!cycle.relationIds.every((id:string)=>relationIds.has(id))||new Set(cycle.relationIds).size!==cycle.relationIds.length)throw new RangeError("La cronología contiene metadatos de ciclo de precedencia inválidos.");
+  for(let i=0;i<cycle.relationIds.length;i++){
+   const edge=edgeById.get(cycle.relationIds[i]!);
+   const from=edge?.relation==="after"?edge.toEventId:edge?.fromEventId,to=edge?.relation==="after"?edge.fromEventId:edge?.toEventId;
+   if(!edge||!["before","after"].includes(edge.relation)||from!==cycle.eventIds[i]||to!==cycle.eventIds[i+1])throw new RangeError("Una relación del ciclo no coincide con su trayectoria de precedencia.");
+  }
+ }
  const knowledgeEntryIds=new Set<string>();
  for(const link of knowledgeChronology.links){
   if(knowledgeEntryIds.has(link.entryId))throw new RangeError("Una entrada de conocimiento aparece vinculada más de una vez.");
@@ -162,11 +202,14 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
  if(eventConsequences){
   const consequenceEventIds=new Set<string>();
   for(const event of eventConsequences.events){
-   if(!event||typeof event.eventId!=="string"||!event.evidence||!Array.isArray(event.characterImpacts)||!eventIds.has(event.eventId)||eventDocuments.get(event.eventId)!==event.evidence.documentId)throw new RangeError("El contexto de consecuencias apunta a un evento o documento ausente en la cronología.");
+   if(!event||typeof event.eventId!=="string"||!Array.isArray(event.characterImpacts)||!eventIds.has(event.eventId)||eventDocuments.get(event.eventId)!==event.evidence?.documentId)throw new RangeError("El contexto de consecuencias apunta a un evento o documento ausente en la cronología.");
    if(consequenceEventIds.has(event.eventId))throw new RangeError("El puente de consecuencias repite eventId.");
+   validateConsequenceEvidence(event.evidence,projectId,eventDocuments.get(event.eventId)!,"La evidencia del acontecimiento con consecuencias");
    consequenceEventIds.add(event.eventId);
    for(const impact of event.characterImpacts){
     if(!impact||typeof impact.impactId!=="string"||!impact.impactId.trim()||consequenceImpactIds.has(impact.impactId)||(impact.status!=="supported"&&impact.status!=="ambiguous"))throw new RangeError("El puente de consecuencias contiene impactId ausente, duplicado o estado inválido.");
+    validateConsequenceEvidence(impact.evidence,projectId,event.evidence.documentId,"La evidencia del impacto de personaje");
+    if(impact.evidence.revision!==event.evidence.revision)throw new RangeError("La evidencia del impacto y del acontecimiento pertenece a revisiones distintas.");
     consequenceImpactIds.add(impact.impactId);consequenceReviewIds.push(impact.impactId);
    }
   }

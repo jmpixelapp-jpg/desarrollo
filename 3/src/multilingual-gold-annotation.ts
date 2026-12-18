@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { MultilingualCorpusRecordEvidence } from "./multilingual-corpus-readiness.js";
 import type { InterpretationGoldAnnotation } from "./multilingual-interpretation-evaluation.js";
 import { getMultilingualLocaleReviewProfile } from "./multilingual-locale-review-catalog.js";
@@ -25,6 +26,8 @@ export type MultilingualGoldTask = typeof MULTILINGUAL_GOLD_TASKS[number];
 export interface MultilingualGoldAnnotation {
   readonly annotationId: string;
   readonly recordId: string;
+  readonly snapshotReference: string;
+  readonly canonicalTextSha256: string;
   readonly reviewUnitId: string;
   readonly language: string;
   readonly variantTag: string;
@@ -41,6 +44,8 @@ export interface MultilingualGoldAdjudication {
   readonly adjudicationId: string;
   readonly reviewUnitId: string;
   readonly recordId: string;
+  readonly snapshotReference: string;
+  readonly canonicalTextSha256: string;
   readonly language: string;
   readonly variantTag: string;
   readonly task: MultilingualGoldTask;
@@ -74,6 +79,19 @@ function nonEmpty(value: unknown): value is string {
     value === value.trim() && !/[\u0000-\u001f\u007f]/u.test(value);
 }
 
+function sha256Utf8(text: string): string {
+  return createHash("sha256").update(text, "utf8").digest("hex");
+}
+
+function utf8ByteLength(text: string): number {
+  let length = 0;
+  for (const character of text) {
+    const codePoint = character.codePointAt(0)!;
+    length += codePoint <= 0x7f ? 1 : codePoint <= 0x7ff ? 2 : codePoint <= 0xffff ? 3 : 4;
+  }
+  return length;
+}
+
 function isUtf16Boundary(text: string, offset: number): boolean {
   if (offset <= 0 || offset >= text.length) return true;
   const before = text.charCodeAt(offset - 1);
@@ -104,6 +122,16 @@ export function validateMultilingualGoldAnnotation(
   if (!nonEmpty(value.annotationId)) errors.push("annotation-id-invalid");
   if (!nonEmpty(value.reviewUnitId)) errors.push("annotation-review-unit-invalid");
   if (value.recordId !== corpusRecord.recordId) errors.push("annotation-record-mismatch");
+  if (!nonEmpty(value.snapshotReference)) errors.push("annotation-snapshot-reference-missing");
+  else if (value.snapshotReference !== corpusRecord.snapshotReference) errors.push("annotation-snapshot-reference-mismatch");
+  if (!/^[a-f0-9]{64}$/u.test(value.canonicalTextSha256 ?? "")) errors.push("annotation-canonical-sha256-invalid");
+  else if (value.canonicalTextSha256 !== corpusRecord.canonicalTextSha256) errors.push("annotation-canonical-sha256-mismatch");
+  if (typeof value.canonicalTextSha256 === "string" && /^[a-f0-9]{64}$/u.test(value.canonicalTextSha256) &&
+      value.canonicalTextSha256 !== sha256Utf8(canonicalText)) errors.push("annotation-canonical-text-digest-mismatch");
+  if (Number.isSafeInteger(corpusRecord.canonicalTextLengthUtf16) &&
+      canonicalText.length !== corpusRecord.canonicalTextLengthUtf16) errors.push("annotation-canonical-text-utf16-length-mismatch");
+  if (Number.isSafeInteger(corpusRecord.canonicalTextUtf8ByteLength) &&
+      utf8ByteLength(canonicalText) !== corpusRecord.canonicalTextUtf8ByteLength) errors.push("annotation-canonical-text-byte-length-mismatch");
   if (value.language !== corpusRecord.language) errors.push("annotation-language-mismatch");
   if (value.variantTag !== corpusRecord.variantTag) errors.push("annotation-variant-mismatch");
   const localeProfile = typeof value.variantTag === "string"
@@ -150,6 +178,7 @@ export function validateMultilingualGoldAdjudication(
     ["adjudicationId", "adjudication-id-invalid"],
     ["reviewUnitId", "adjudication-review-unit-invalid"],
     ["recordId", "adjudication-record-invalid"],
+    ["snapshotReference", "adjudication-snapshot-reference-missing"],
     ["language", "adjudication-language-invalid"],
     ["variantTag", "adjudication-variant-invalid"],
     ["label", "adjudication-label-missing"],
@@ -158,6 +187,14 @@ export function validateMultilingualGoldAdjudication(
     ["guidelineVersion", "adjudication-guideline-version-missing"]
   ] as const) {
     if (!nonEmpty(value[field])) errors.push(code);
+  }
+  if (!/^[a-f0-9]{64}$/u.test(value.canonicalTextSha256 ?? "")) errors.push("adjudication-canonical-sha256-invalid");
+  else if (typeof canonicalText === "string" && value.canonicalTextSha256 !== sha256Utf8(canonicalText)) errors.push("adjudication-canonical-text-digest-mismatch");
+  if (corpusRecord && typeof corpusRecord === "object" && typeof canonicalText === "string") {
+    if (Number.isSafeInteger(corpusRecord.canonicalTextLengthUtf16) &&
+        canonicalText.length !== corpusRecord.canonicalTextLengthUtf16) errors.push("adjudication-canonical-text-utf16-length-mismatch");
+    if (Number.isSafeInteger(corpusRecord.canonicalTextUtf8ByteLength) &&
+        utf8ByteLength(canonicalText) !== corpusRecord.canonicalTextUtf8ByteLength) errors.push("adjudication-canonical-text-byte-length-mismatch");
   }
   if (!MULTILINGUAL_GOLD_TASKS.includes(value.task as MultilingualGoldTask)) errors.push("adjudication-task-unsupported");
   const localeProfile = typeof value.variantTag === "string"
@@ -192,6 +229,8 @@ export function validateMultilingualGoldAdjudication(
   }
   if (corpusRecord && typeof corpusRecord === "object" && !Array.isArray(corpusRecord)) {
     if (value.recordId !== corpusRecord.recordId) errors.push("adjudication-record-mismatch");
+    if (value.snapshotReference !== corpusRecord.snapshotReference) errors.push("adjudication-snapshot-reference-mismatch");
+    if (value.canonicalTextSha256 !== corpusRecord.canonicalTextSha256) errors.push("adjudication-canonical-sha256-mismatch");
     if (value.language !== corpusRecord.language) errors.push("adjudication-language-mismatch");
     if (value.variantTag !== corpusRecord.variantTag) errors.push("adjudication-variant-mismatch");
   }
@@ -209,10 +248,16 @@ export function validateMultilingualGoldAdjudication(
   let selected: MultilingualGoldAnnotation[] = [];
   if (Array.isArray(annotations) && Array.isArray(value.sourceAnnotationIds)) {
     // Reject ambiguous source rows before indexing: Map would silently keep the last duplicate.
-    if (new Set(annotations.map(annotation => annotation.annotationId)).size !== annotations.length) {
-      errors.push("source-annotation-ids-not-unique");
+    const byId = new Map<string, MultilingualGoldAnnotation>();
+    let duplicateSourceId = false;
+    for (const annotation of annotations) {
+      if (!annotation || typeof annotation !== "object" || Array.isArray(annotation)) continue;
+      const annotationId = (annotation as Partial<MultilingualGoldAnnotation>).annotationId;
+      if (typeof annotationId !== "string") continue;
+      if (byId.has(annotationId)) duplicateSourceId = true;
+      else byId.set(annotationId, annotation);
     }
-    const byId = new Map(annotations.map(annotation => [annotation.annotationId, annotation]));
+    if (duplicateSourceId) errors.push("source-annotation-ids-not-unique");
     selected = value.sourceAnnotationIds.map(id => byId.get(id)).filter((item): item is MultilingualGoldAnnotation => item !== undefined);
     if (selected.length !== value.sourceAnnotationIds.length) errors.push("adjudication-source-annotation-not-found");
     const reviewerIds = new Set<string>();
@@ -221,11 +266,16 @@ export function validateMultilingualGoldAdjudication(
       if (!validation.valid) errors.push("adjudication-source-annotation-invalid");
       if (annotation.reviewUnitId !== value.reviewUnitId ||
           annotation.recordId !== value.recordId ||
+          annotation.snapshotReference !== value.snapshotReference ||
+          annotation.canonicalTextSha256 !== value.canonicalTextSha256 ||
           annotation.language !== value.language ||
           annotation.variantTag !== value.variantTag ||
           annotation.task !== value.task) errors.push("adjudication-source-scope-mismatch");
       if (annotation.spanStartUtf16 !== value.spanStartUtf16 ||
           annotation.spanEndUtf16 !== value.spanEndUtf16) errors.push("adjudication-source-span-mismatch");
+      if (annotation.guidelineVersion !== value.guidelineVersion) {
+        errors.push("adjudication-source-guideline-version-mismatch");
+      }
       reviewerIds.add(annotation.annotatorReference);
     }
     if (reviewerIds.size < 2) errors.push("adjudication-requires-two-independent-annotators");

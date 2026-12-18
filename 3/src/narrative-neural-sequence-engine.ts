@@ -205,6 +205,7 @@ export interface NarrativeNeuralMemoryPairTrainingResult {
   readonly engine:NarrativeNeuralSequenceEngine;
   readonly retrievalHead:Readonly<{weights:readonly number[];bias:number}>;
   readonly report:Readonly<{initialLoss:number;finalLoss:number;supervisedStates:number;bpttTokens:number;positiveClassWeight:number;
+    retrievalHeadInitialization:"pretrained-memory-head-corrected-log-odds-v1"|"random-fallback-nonbinary-memory-head-v1";
     lossMetric:"unweighted-binary-cross-entropy-diagnostic";gradientClippedSteps:number;meanGradientNorm:number;
     maximumGradientNorm:number;truncatedSequences:number;queryTokensAvailable:number;queryTokensRetained:number;queryTokenCoverage:number;
     estimatedMultiplyAccumulateOperations:number}>;
@@ -609,8 +610,33 @@ export class NarrativeNeuralSequenceEngine {
       "Configuración de adaptación de memoria inválida.");
     const artifact=this.#artifact,hiddenSize=artifact.hiddenSize,tokenSize=artifact.tokenSize;
     const random=rng(seed);
-    const retrievalWeights=Array.from({length:hiddenSize},()=>((random()*2)-1)*0.04);
-    let retrievalBias=0;
+    // Warm-start from the pretrained binary memory classifier whenever its
+    // labels and class priors match the production contract. Its corrected
+    // log-odds exactly reproduce the base posterior before BPTT. Generic
+    // synthetic fixtures with arbitrary labels retain the deterministic
+    // random initialization path rather than being rejected.
+    const memoryHead=artifact.heads.memory;
+    const positiveIndex=memoryHead?.labels.indexOf("signal-present")??-1;
+    const negativeIndex=memoryHead?.labels.indexOf("signal-absent")??-1;
+    const memoryPositivePriorWeight=artifact.training.classLossWeights["memory:signal-present"];
+    const memoryNegativePriorWeight=artifact.training.classLossWeights["memory:signal-absent"];
+    let retrievalWeights:number[];
+    let retrievalBias:number;
+    let retrievalHeadInitialization:NarrativeNeuralMemoryPairTrainingResult["report"]["retrievalHeadInitialization"];
+    if(memoryHead&&memoryHead.labels.length===2&&positiveIndex>=0&&negativeIndex>=0&&
+      memoryHead.weights[positiveIndex]?.length===hiddenSize&&memoryHead.weights[negativeIndex]?.length===hiddenSize&&
+      typeof memoryPositivePriorWeight==="number"&&Number.isFinite(memoryPositivePriorWeight)&&memoryPositivePriorWeight>0&&
+      typeof memoryNegativePriorWeight==="number"&&Number.isFinite(memoryNegativePriorWeight)&&memoryNegativePriorWeight>0){
+      retrievalWeights=memoryHead.weights[positiveIndex]!.map((weight,index)=>
+        weight-memoryHead.weights[negativeIndex]![index]!);
+      retrievalBias=memoryHead.bias[positiveIndex]!-memoryHead.bias[negativeIndex]!-
+        Math.log(memoryPositivePriorWeight)+Math.log(memoryNegativePriorWeight);
+      retrievalHeadInitialization="pretrained-memory-head-corrected-log-odds-v1";
+    }else{
+      retrievalWeights=Array.from({length:hiddenSize},()=>((random()*2)-1)*0.04);
+      retrievalBias=0;
+      retrievalHeadInitialization="random-fallback-nonbinary-memory-head-v1";
+    }
     let inputWeights=artifact.inputWeights.map(row=>[...row]);
     let recurrentWeights=artifact.recurrentWeights.map(row=>[...row]);
     let recurrentBias=[...artifact.recurrentBias];
@@ -726,6 +752,7 @@ export class NarrativeNeuralSequenceEngine {
     const updated=new NarrativeNeuralSequenceEngine({...artifact,inputWeights,recurrentWeights,recurrentBias,headCompatibility:"requires-retraining"});
     return Object.freeze({engine:updated,retrievalHead:Object.freeze({weights:Object.freeze([...retrievalWeights]),bias:retrievalBias}),
       report:Object.freeze({initialLoss,finalLoss:lossOnCurrent(),supervisedStates:examples.length,bpttTokens,positiveClassWeight,
+        retrievalHeadInitialization,
         lossMetric:"unweighted-binary-cross-entropy-diagnostic",
         gradientClippedSteps:clipped,meanGradientNorm:steps?normSum/steps:0,maximumGradientNorm:maxNorm,truncatedSequences,
         estimatedMultiplyAccumulateOperations,

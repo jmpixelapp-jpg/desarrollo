@@ -168,3 +168,10 @@ Una respuesta de dos frases con solo una frase presente puede obtener cobertura 
 Cada segmento conserva un localizador por documento coincidente e informa `occurrenceCount`, que cuenta todas las apariciones literales (incluidas las solapadas) dentro del texto NFC de ese documento. La respuesta también expone `evidenceDocumentCount`, `contextDocumentCount` y `evidenceDocumentCoverage`: proporción de documentos de contexto donde aparece al menos un segmento de la respuesta. Esto permite observar si el soporte léxico está concentrado en un capítulo o distribuido entre varios, sin multiplicar innecesariamente los fragmentos devueltos.
 
 **Límite:** la distribución documental y la frecuencia son propiedades de coincidencia textual. No miden si los documentos son pertinentes, si la frase responde a la pregunta ni si la relación entre capítulos es causal o semánticamente válida. La búsqueda cuenta coincidencias literales NFC; no reconoce paráfrasis.
+
+
+## Regresiones de offsets Unicode y coincidencias solapadas
+
+Las pruebas de evidencia ahora incluyen coincidencias solapadas (por ejemplo, `ana` dentro de `banana`), texto con un carácter suplementario antes de la evidencia y texto descompuesto en Unicode que debe coincidir tras normalización NFC. Los offsets se verifican en puntos de código del documento NFC: un emoji inicial ocupa un punto de código, aunque utilice dos unidades UTF-16; la secuencia acentuada descompuesta se compara como su forma NFC.
+
+Estas pruebas fijan el contrato de offsets normalizados y el recuento de apariciones, sin afirmar que las formas ortográficas equivalentes o paráfrasis se reconozcan más allá de NFC.

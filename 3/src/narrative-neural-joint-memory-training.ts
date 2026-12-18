@@ -425,7 +425,7 @@ export function trainNarrativeNeuralJointMemory(
     let correct=0,answerableTotal=0,answerableFound=0,noAnswerTotal=0,noAnswerCorrect=0;
     let answerableTop1Correct=0,reciprocalRankSum=0,fragmentLoss=0,fragmentCount=0;
     for(const record of queryRecords){
-      const ranked:Array<{id:string;probability:number;answer:boolean}>=record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>{
+      const ranked:Array<{id:string;text:string;probability:number;answer:boolean}>=record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>{
         const text=pairText(fragment.text,record.query.text);
         let probability:number;
         if(final){
@@ -442,7 +442,7 @@ export function trainNarrativeNeuralJointMemory(
         return {id:fragment.fragmentId,text:fragment.text,probability,answer:fragment.answer};
       }).sort((a:{id:string;probability:number;answer:boolean},b:{id:string;probability:number;answer:boolean})=>
         b.probability-a.probability||(a.id<b.id?-1:a.id>b.id?1:0));
-      const gold=ranked.find((item:{id:string;probability:number;answer:boolean})=>item.answer);
+      const gold=ranked.find((item:{id:string;text:string;probability:number;answer:boolean})=>item.answer);
       const answerabilityProbability=queryAnswerabilityProbability(
         final?finalQueryAnswerability:baselineQueryAnswerability,ranked.map(item=>item.probability),record.query.text,
         ranked.map(item=>item.text));

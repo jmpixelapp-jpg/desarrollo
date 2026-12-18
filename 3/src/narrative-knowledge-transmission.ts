@@ -22,6 +22,9 @@ export interface KnowledgeTransmissionFinding {
  readonly knowledgeId:string; readonly timelineId:string;
  readonly recipientScopedCharacterId:string; readonly sourceScopedCharacterId?:string;
  readonly transferEventId:string; readonly sourceAcquisitionEventId?:string;
+ /** Procedencia declarada en la anotación de transferencia; no autentica la cadena. */
+ readonly sourceId:string; readonly sourceRelation?:"transmitted"|"corroborated"|"contradicted"|"unknown";
+ readonly sourceChain?:readonly string[]; readonly useMode?:string;
  readonly transferEvidence:TextEvidence; readonly sourceEvidence?:TextEvidence;
  readonly documentOrder:number; readonly chronologyOrder:number;
 }
@@ -65,7 +68,16 @@ export function auditNarrativeKnowledgeTransmissions(input:{
  for(const b of input.characterBindings){id(b.scopedCharacterId,"scopedCharacterId");id(b.continuityGroupId,"continuityGroupId");const g=groups.get(b.continuityGroupId);if(!characters.has(b.scopedCharacterId)||!g||!g.memberScopedCharacterIds.includes(b.scopedCharacterId)||charGroup.has(b.scopedCharacterId))throw new RangeError("Binding de personaje inválido o duplicado.");charGroup.set(b.scopedCharacterId,b.continuityGroupId);}
  const sourceMap=new Map<string,string>();
  for(const b of input.sourceBindings){id(b.documentId,"sourceBinding.documentId");id(b.sourceId,"sourceId");id(b.scopedCharacterId,"source scopedCharacterId");const s=snapshots.get(b.documentId),c=characters.get(b.scopedCharacterId);if(!s||s.revision!==b.revision||!c||c.documentId!==b.documentId||c.revision!==b.revision||c.sourceCharacterId!==b.sourceId)throw new RangeError("El binding de emisor no coincide con el inventario documental.");const k=JSON.stringify([b.documentId,b.revision,b.sourceId]);if(sourceMap.has(k))throw new RangeError("Binding de emisor duplicado.");sourceMap.set(k,b.scopedCharacterId);}
- const normalized=input.events.map((e,i)=>{id(e.eventId,"eventId");id(e.characterId,"characterId");id(e.knowledgeId,"knowledgeId");id(e.timelineId,"timelineId");if(!Number.isSafeInteger(e.chronologyOrder)||e.chronologyOrder<0||!["supported","ambiguous"].includes(e.status))throw new TypeError("Evento de conocimiento inválido.");const s=snapshots.get(e.evidence?.documentId);if(!s||!evidenceOK(e.evidence,s))throw new RangeError("Evidencia no coincide con snapshot.");const scoped=s.documentId+"@"+s.revision+"::"+e.characterId;if(!characters.has(scoped)||!charGroup.has(scoped))throw new RangeError("Personaje del evento sin binding de continuidad.");if(e.sourceId!==undefined)id(e.sourceId,"sourceId");return {event:e,scoped,documentId:s.documentId,revision:s.revision,documentOrder:orders.get(s.documentId)!};});
+ const normalized=input.events.map((e,i)=>{id(e.eventId,"eventId");id(e.characterId,"characterId");id(e.knowledgeId,"knowledgeId");id(e.timelineId,"timelineId");if(!Number.isSafeInteger(e.chronologyOrder)||e.chronologyOrder<0||!["supported","ambiguous"].includes(e.status))throw new TypeError("Evento de conocimiento inválido.");const s=snapshots.get(e.evidence?.documentId);if(!s||!evidenceOK(e.evidence,s))throw new RangeError("Evidencia no coincide con snapshot.");const scoped=s.documentId+"@"+s.revision+"::"+e.characterId;if(!characters.has(scoped)||!charGroup.has(scoped))throw new RangeError("Personaje del evento sin binding de continuidad.");if(e.sourceId!==undefined)id(e.sourceId,"sourceId");
+  if(e.sourceRelation!==undefined&&!("transmitted|corroborated|contradicted|unknown".split("|").includes(e.sourceRelation)))throw new TypeError("sourceRelation no admitida.");
+  if(e.sourceRelation!==undefined&&e.sourceId===undefined)throw new TypeError("sourceId es obligatorio cuando se declara sourceRelation.");
+  if(e.sourceChain!==undefined){
+   if(e.sourceRelation!==undefined&&e.sourceRelation!=="transmitted")throw new RangeError("sourceChain solo puede acompañar a una relación transmitted.");
+   if(!Array.isArray(e.sourceChain)||e.sourceChain.length<2||e.sourceChain.length>32)throw new RangeError("sourceChain debe contener entre 2 y 32 fuentes.");
+   const chain=new Set<string>();for(const source of e.sourceChain){id(source,"sourceChain[]");if(chain.has(source))throw new RangeError("sourceChain no puede contener ciclos ni fuentes duplicadas.");chain.add(source);}
+   if(e.sourceId!==e.sourceChain[0])throw new RangeError("sourceId debe coincidir con la primera fuente de sourceChain.");
+  }
+  return {event:e,scoped,documentId:s.documentId,revision:s.revision,documentOrder:orders.get(s.documentId)!};});
  const eventIds=new Set<string>();for(const x of normalized){if(eventIds.has(x.event.eventId))throw new RangeError("eventId duplicado.");eventIds.add(x.event.eventId);}
  const acquisitionsByKnowledge=new Map<string,typeof normalized>();
  for(const item of normalized){
@@ -82,7 +94,9 @@ export function auditNarrativeKnowledgeTransmissions(input:{
  const findings:KnowledgeTransmissionFinding[]=[];
  for(const transfer of normalized.filter(x=>x.event.eventKind==="acquired"&&x.event.sourceId!==undefined)){
   const e=transfer.event,sourceScoped=sourceMap.get(JSON.stringify([transfer.documentId,transfer.revision,e.sourceId]));
-  const base={knowledgeId:e.knowledgeId,timelineId:e.timelineId,recipientScopedCharacterId:transfer.scoped,...(sourceScoped!==undefined?{sourceScopedCharacterId:sourceScoped}:{}),transferEventId:e.eventId,transferEvidence:Object.freeze({...e.evidence}),documentOrder:transfer.documentOrder,chronologyOrder:e.chronologyOrder};
+  const base={knowledgeId:e.knowledgeId,timelineId:e.timelineId,recipientScopedCharacterId:transfer.scoped,...(sourceScoped!==undefined?{sourceScopedCharacterId:sourceScoped}:{}),transferEventId:e.eventId,sourceId:e.sourceId!,...(e.sourceRelation!==undefined?{sourceRelation:e.sourceRelation}:{}),
+   ...(e.sourceChain!==undefined?{sourceChain:Object.freeze([...e.sourceChain])}:{}),...(e.useMode!==undefined?{useMode:e.useMode}:{}),
+   transferEvidence:Object.freeze({...e.evidence}),documentOrder:transfer.documentOrder,chronologyOrder:e.chronologyOrder};
   let status:KnowledgeTransmissionStatus,prior:typeof normalized[number]|undefined;
   if(e.status==="ambiguous")status="ambiguous-transfer";
   else if(!sourceScoped||!charGroup.has(sourceScoped))status="source-identity-unresolved";
@@ -118,6 +132,8 @@ export function auditNarrativeKnowledgeTransmissions(input:{
  "La identidad del emisor requiere sourceBindings exactos por documento y revisión; no se resuelve por nombre.",
  "La adquisición previa solo se considera observada si existe otra anotación acquired con el mismo knowledgeId y timelineId, vinculada explícitamente al emisor.",
  "Compartir knowledgeId entre emisor y receptor es una decisión del proceso de anotación, no una equivalencia semántica inferida.",
+ "sourceRelation y sourceChain se conservan literalmente desde la anotación de transferencia; contradicted no demuestra falsedad y la cadena no verifica los eslabones intermedios.",
+ "useMode se conserva como etiqueta editorial; relied-on no demuestra creencia psicológica ni aceptación de verdad.",
  "No encontrar adquisición previa no demuestra que el emisor desconociera el contenido; puede faltar anotación o existir otra fuente.",
  "Los órdenes documentales y chronologyOrder son datos editoriales explícitos; los empates y eventos ambiguos no se convierten en confirmaciones.",
  "El módulo no valida la verdad del contenido, la autenticidad de las anotaciones ni la comprensión humana de ningún idioma."])});

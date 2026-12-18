@@ -121,6 +121,21 @@ test("samples the full document so late narrative evidence survives per-document
   assert.ok(result.candidates.some(candidate => candidate.end === longText.length));
 });
 
+test("adds query-relevant middle evidence to distributed samples", () => {
+  const filler = Array.from({ length: 80 }, (_, index) => "El mensajero cruzó el patio número " + index + ".").join(" ");
+  const target = "En el capítulo central, Mara escondió la llave de plata bajo el puente.";
+  const sentences = filler.split(". ").filter(Boolean);
+  sentences.splice(54, 0, target);
+  const longText = sentences.map(sentence => sentence.endsWith(".") ? sentence : sentence + ".").join(" ");
+  const record = structuredClone(base);
+  record.documents = [{ documentId: "middle-evidence-story", revision: 1, text: longText }];
+  const result = retrieveNarrativeEvidence(record, "q-location", {
+    topK: 5, maxCandidatesPerDocument: 5
+  });
+  assert.equal(result.candidateCount, 5);
+  assert.ok(result.candidates.some(candidate => candidate.text.includes("Mara escondió la llave de plata")));
+});
+
 test("uses the middle sentence when the per-document candidate budget is one", () => {
   const text = "Inicio sin pista. Mara dejó la llave bajo el puente. Final sin pista.";
   const record = structuredClone(base);

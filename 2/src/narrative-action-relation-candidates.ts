@@ -90,10 +90,10 @@ export function discoverNarrativeActionRelationCandidates(input: {
     throw new Error("Los descubrimientos de objetos o sujetos no son compatibles.");
   }
 
-  const sharedPredicates: Array<{
+  const sharedPredicatesByKey = new Map<string, Array<{
     finding: SharedSubjectDiscoveryResult["findings"][number];
     predicate: TextEvidence;
-  }> = [];
+  }>>();
   for (const finding of sharedDiscovery.findings) {
     if (!finding || typeof finding.id !== "string" || !finding.id.trim() ||
         finding.kind !== "shared-subject" ||
@@ -109,7 +109,10 @@ export function discoverNarrativeActionRelationCandidates(input: {
     validateTextEvidence(input.snapshot, finding.value.subjectEvidence);
     for (const predicate of finding.value.predicateEvidence) {
       validateTextEvidence(input.snapshot, predicate);
-      sharedPredicates.push({ finding, predicate });
+      const key = normalizeProjectLookupKey(predicate.excerpt, { language: input.snapshot.language });
+      const bucket = sharedPredicatesByKey.get(key) ?? [];
+      bucket.push({ finding, predicate });
+      sharedPredicatesByKey.set(key, bucket);
     }
   }
 
@@ -128,11 +131,12 @@ export function discoverNarrativeActionRelationCandidates(input: {
     }
     validateTextEvidence(input.snapshot, objectCandidate.evidence);
 
-    const matches = sharedPredicates.filter(({ predicate }) =>
+    const actionKey = normalizeProjectLookupKey(objectCandidate.actionPhrase, {
+      language: input.snapshot.language
+    });
+    const matches = (sharedPredicatesByKey.get(actionKey) ?? []).filter(({ predicate }) =>
       predicate.start >= objectCandidate.evidence.start &&
-      predicate.end <= objectCandidate.evidence.end &&
-      normalizeProjectLookupKey(predicate.excerpt, { language: input.snapshot.language }) ===
-        normalizeProjectLookupKey(objectCandidate.actionPhrase, { language: input.snapshot.language })
+      predicate.end <= objectCandidate.evidence.end
     );
     if (matches.length === 0) {
       unmatched += 1;

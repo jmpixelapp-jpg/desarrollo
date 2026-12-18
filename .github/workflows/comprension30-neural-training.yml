@@ -298,7 +298,9 @@ jobs:
               !Number.isFinite(report.memoryRetrieval.test?.balancedAccuracy) ||
               !Number.isFinite(report.memoryRetrieval.test?.answerableTop1Accuracy) ||
               !Number.isFinite(report.memoryRetrieval.test?.meanReciprocalRank) ||
-              !report.optimizer || report.optimizer.algorithm !== "online-sgd-global-l2-gradient-clipping-v1" ||
+              !report.optimizer || report.optimizer.algorithm !== "ordered-window-sgd-global-l2-gradient-clipping-truncated-bptt-v1" ||
+              report.recurrentStatePolicy !== "stateful-tbptt-between-spans" || report.statefulBpttWindowSpans !== 4 ||
+              report.statefulBpttWindows !== report.optimizer.trainingSteps ||
               !Number.isFinite(report.optimizer.gradientClipNorm) ||
               !Number.isFinite(report.optimizer.meanGradientNorm) ||
               !Number.isFinite(report.optimizer.maximumGradientNorm) ||

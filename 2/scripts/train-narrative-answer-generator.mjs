@@ -841,7 +841,19 @@ export function verifyNarrativeAnswerEvidence(answer, contextDocuments) {
       const normalizedDocument = normalizedDocuments[documentIndex];
       const startUtf16 = normalizedDocument.indexOf(query);
       if (startUtf16 < 0) continue;
-      const startCodepoint = Array.from(normalizedDocument.slice(0, startUtf16)).length;
+      // Keep one compact locator per document, but count every occurrence.
+      // Advancing by one UTF-16 code unit also counts overlapping matches.
+      let occurrenceCount = 0;
+      let searchFrom = 0;
+      let firstOccurrenceUtf16 = -1;
+      while (searchFrom <= normalizedDocument.length - query.length) {
+        const occurrence = normalizedDocument.indexOf(query, searchFrom);
+        if (occurrence < 0) break;
+        if (firstOccurrenceUtf16 < 0) firstOccurrenceUtf16 = occurrence;
+        occurrenceCount += 1;
+        searchFrom = occurrence + 1;
+      }
+      const startCodepoint = Array.from(normalizedDocument.slice(0, firstOccurrenceUtf16)).length;
       const document = contextDocuments[documentIndex];
       matches.push(Object.freeze({
         documentIndex,
@@ -849,6 +861,7 @@ export function verifyNarrativeAnswerEvidence(answer, contextDocuments) {
         revision: Number.isSafeInteger(document.revision) ? document.revision : null,
         startCodepoint,
         endCodepoint: startCodepoint + Array.from(query).length,
+        occurrenceCount,
         excerpt: query,
         offsetUnit: "unicode-codepoints-in-NFC-normalized-document"
       }));
@@ -872,6 +885,10 @@ export function verifyNarrativeAnswerEvidence(answer, contextDocuments) {
     });
   });
   const matchedSegmentCount = segmentEvidence.filter(item => item.evidence.length > 0).length;
+  const evidenceDocumentIndexes = new Set(segmentEvidence.flatMap(item =>
+    item.evidence.map(match => match.documentIndex)
+  ));
+  const evidenceDocumentCount = evidenceDocumentIndexes.size;
   return Object.freeze({
     status: evidence.length > 0 ? "exact-match-found" : "no-exact-match",
     exactMatch: evidence.length > 0,
@@ -879,6 +896,10 @@ export function verifyNarrativeAnswerEvidence(answer, contextDocuments) {
     segmentCoverage: answerSegments.length > 0 ? matchedSegmentCount / answerSegments.length : 0,
     matchedSegmentCount,
     segmentCount: answerSegments.length,
+    evidenceDocumentCount,
+    contextDocumentCount: contextDocuments.length,
+    evidenceDocumentCoverage: contextDocuments.length > 0
+      ? evidenceDocumentCount / contextDocuments.length : 0,
     segmentEvidence: Object.freeze(segmentEvidence),
     unmatchedSegments: Object.freeze(segmentEvidence
       .filter(item => item.evidence.length === 0)

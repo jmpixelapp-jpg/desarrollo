@@ -155,3 +155,26 @@ La regresión incluye una frase localizada en dos documentos, un tercer document
 Se añadieron casos para el recuento solapado de `ana` en `banana` (dos apariciones), un emoji suplementario previo al fragmento y un acento descompuesto que coincide con la respuesta NFC. Se verifican offsets en puntos de código, no unidades UTF-16, y se conserva la normalización NFC.
 
 **Límite:** son pruebas del contrato de localización y conteo literal normalizado, no evaluación semántica ni ampliación del corpus.
+
+
+
+## Repetibilidad del entrenamiento DATA-77 — dos ejecuciones consecutivas
+
+Se completaron con éxito dos ejecuciones DATA-77 del mismo estado de código, runs #50280183362 (HEAD `11cf648`) y #50280617835 (HEAD `609a024`). Se descargaron y compararon sus informes agregados JSON: los dos archivos contienen exactamente los mismos campos y valores. Esto confirma repetibilidad del resultado reportado bajo la configuración/semilla de estas ejecuciones; no equivale a una evaluación humana ni prueba mejora de capacidad.
+
+| Indicador | Resultado repetido |
+|---|---:|
+| Escritos originales leídos | 1.940 |
+| Documentos train / calibration / test | 457 / 187 / 1.296 |
+| Ejemplos train / calibration / test | 7.304 / 3.352 / 18.296 |
+| Ejemplos externos consumidos | 0 |
+| Cobertura nominal reportada | 30/30 idiomas; 97/97 variantes |
+| Recall positivo macro (8 tareas, etiquetas débiles) | 17,63% |
+| Macro-F1 | 50,34% |
+| Balanced accuracy macro | 51,76% |
+
+Recall positivo por tarea: character 7,35% (68 positivos); memory 0% (85); event 5,06% (158); dialogue 36,46% (373); reference 61,87% (716); temporal 7,35% (313); causal 21,74% (115); coherence 1,18% (169). La alta exactitud global de algunas tareas está dominada por la clase negativa y no debe interpretarse como detección sólida de señales positivas.
+
+En recuperación de memoria (789 consultas test), la comparación pareada baseline→actual mantiene balanced accuracy 48,40%→56,94% y recall de no-respuesta 47,87%→93,09%, pero recall de consultas respondibles cae 48,92%→20,80%; exactitud de consulta cae 45,12%→37,26% y MRR 94,93%→93,93%. La mejora de abstención no es una mejora global: debe recuperarse sensibilidad a consultas respondibles sin perder control de falsas respuestas.
+
+**Validez:** `evaluationStatus=development-diagnostic-not-final-independent-holdout`, `goldEvaluation=false`, `productionEligible=false`; la supervisión es débil, generada por reglas léxicas/estructurales versionadas. La cobertura 30/30 y 97/97 describe representación de los tags objetivo en el dataset, no paridad de calidad ni rendimiento por variante. No se consumió corpus externo. Runs #50280183362 y #50280617835 publicaron informes agregados; no se publicaron textos fuente ni checkpoints.

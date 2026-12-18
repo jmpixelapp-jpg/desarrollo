@@ -421,6 +421,15 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
    if(typeof id!=="string"||!id.trim()||id!==id.trim()||unmatchedIds.has(id)||observationIds.has(id))throw new RangeError("El puente epistémico contiene IDs de entrada sin enlace duplicados o no canónicos.");
    unmatchedIds.add(id);eventEpistemicReviewIds.push(id);
   }
+  for(const observation of eventEpistemicBridge.observations){
+   if(observation.domain!=="memory"||observation.sourceEventId===undefined)continue;
+   const sourceIds=["knowledge:"+observation.sourceEventId,"memory:"+observation.sourceEventId];
+   const localSource=sourceIds.some(id=>observationsByEntryId.has(id)||unmatchedIds.has(id));
+   if(observation.sourceEventResolution==="external-unresolved"&&localSource)
+    throw new RangeError("Una referencia marcada externa tiene una entrada de origen local en el puente.");
+   if(observation.sourceEventResolution!=="external-unresolved"&&!localSource)
+    throw new RangeError("Una referencia marcada enlazada no tiene una entrada de origen local observable ni pendiente de enlace.");
+  }
   const comparisonIds=new Set<string>();
   for(const comparison of eventEpistemicBridge.comparisons){
    if(!comparison||typeof comparison.findingId!=="string"||!comparison.findingId.trim()||

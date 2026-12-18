@@ -22,6 +22,10 @@ Se añadió una regresión que compara dos textos con vocabulario y elementos se
 - No se ejecutó entrenamiento ni evaluación neuronal con datos revisados como parte de este cambio; no se afirma mejora de rendimiento.
 - La prueba añadida es una regresión de software. Su ejecución queda pendiente de CI para esta rama.
 
+## Corrección detectada por CI
+
+La primera ejecución de CI detectó que la mezcla del hash de posición podía producir índices negativos por el operador de resto con enteros con signo de JavaScript. Eso causaba características fuera del rango del vocabulario y pesos no finitos durante la prueba de inferencia. Se corrigió normalizando la mezcla a entero sin signo antes de aplicar el módulo del tamaño de vocabulario. La regresión de características ahora exige índices enteros no negativos dentro del vocabulario. La corrección está incorporada en la rama; su nueva ejecución de CI todavía no ha sido observada.
+
 ## Siguiente experimento necesario
 
 Con un conjunto narrativo revisado, independiente por historia y con orden temporal anotado, comparar la versión anterior y esta representación con idénticas semillas, particiones, presupuesto y configuración. Informar macro-F1/balanced accuracy por tarea, idioma y variante, además de la matriz de confusión de orden temporal. La mejora solo se considerará aprendizaje demostrado si el held-out mejora frente al baseline y a la clase mayoritaria sin fuga entre historias.

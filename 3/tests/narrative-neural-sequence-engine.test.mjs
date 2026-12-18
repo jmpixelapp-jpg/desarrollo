@@ -757,5 +757,5 @@ test("rejects pre-locale recurrent checkpoints after the tokenization contract c
   const legacy=JSON.parse(JSON.stringify(model.exportArtifact()));
   legacy.version="0.7.0";
   legacy.architecture="locale-segmented-unicode-token-elman-rnn-bptt-multitask-v2";
-  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(legacy),/version|arquitectura/iu);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(legacy),/Checkpoint secuencial incompatible/u);
 });

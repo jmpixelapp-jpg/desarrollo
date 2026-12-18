@@ -87,8 +87,8 @@ El contrato admite dos estados distintos: `human-verified`, que requiere identif
 
 ## Equilibrado de gradientes por idioma base
 
-La actualización del generador calcula, en cada conjunto de entrenamiento, un peso por ejemplo inversamente proporcional al número de ejemplos de su idioma base observado. Así, cada idioma que sí está presente aporta el mismo peso agregado al gradiente, aunque sus cantidades de ejemplos sean distintas. La suma de pesos permanece igual al número de ejemplos, manteniendo la escala media de actualización.
+La actualización del generador calcula, en cada conjunto de entrenamiento, un peso por ejemplo inversamente proporcional al número de ejemplos de su idioma base observado. Así, cada idioma que sí está presente recibe el mismo peso nominal agregado de muestras, aunque sus cantidades de ejemplos sean distintas. El clipping de gradiente por ejemplo puede cambiar la magnitud efectiva de cada actualización. La suma de pesos permanece igual al número de ejemplos, manteniendo la escala media de actualización.
 
-El reporte incluye trainingBalance.policy, el número de idiomas observados y, por idioma, cantidad de ejemplos, peso por ejemplo y peso efectivo total. El balance se calcula solo con train; no consulta calibration ni test, y no modifica sus métricas.
+El reporte incluye trainingBalance.policy, el número de idiomas observados y, por idioma, cantidad de ejemplos, peso por ejemplo y peso nominal total. El balance se calcula solo con train; no consulta calibration ni test, y no modifica sus métricas.
 
 **Límite explícito:** un idioma ausente de train no recibe ejemplos ni peso. El mecanismo no crea datos, no sustituye la revisión humana y no permite afirmar cobertura de 30 idiomas o 97 variantes. Tampoco equilibra automáticamente tags regionales dentro de cada idioma. La validación del comportamiento se realiza con un fixture sintético deliberadamente desbalanceado; esa prueba verifica la aritmética del muestreo ponderado, no una mejora de calidad lingüística.

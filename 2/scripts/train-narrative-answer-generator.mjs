@@ -451,7 +451,7 @@ function trainOneExample(row, model, learningRate, gradientClipNorm, sampleWeigh
   const contextGradient = new Float32Array(hiddenSize);
   const questionGradient = new Float32Array(hiddenSize);
   const hiddenCarry = new Float32Array(hiddenSize);
-  const tokenScale = 1 / Math.max(1, trace.length);
+  const tokenScale = sampleWeight / Math.max(1, trace.length);
 
   for (let time = trace.length - 1; time >= 0; time -= 1) {
     const step = trace[time];
@@ -518,7 +518,7 @@ function trainOneExample(row, model, learningRate, gradientClipNorm, sampleWeigh
     questionRawGradient, dimension);
 
   const gradientTelemetry = updateFromGradients(model, gradients, learningRate, gradientClipNorm);
-  return { loss: totalLoss / Math.max(1, trace.length), ...gradientTelemetry };
+  return { loss: (totalLoss / Math.max(1, trace.length)) * sampleWeight, ...gradientTelemetry };
 }
 
 function teacherForcedLoss(rows, model) {
@@ -828,6 +828,28 @@ export function trainNarrativeAnswerGenerator(records, options = {}) {
     decoder: "tanh-character-rnn-with-autoregressive-teacher-forcing",
     conditioning: "separate-hashed-unicode-context-and-question-feature-bags"
   };
+  const trainLanguageCounts = Object.create(null);
+  for (const row of encoded.train) {
+    trainLanguageCounts[row.language] = (trainLanguageCounts[row.language] ?? 0) + 1;
+  }
+  const observedTrainingLanguages = Object.keys(trainLanguageCounts).sort();
+  const languageWeightByCode = Object.fromEntries(observedTrainingLanguages.map(language => [
+    language, encoded.train.length / (observedTrainingLanguages.length * trainLanguageCounts[language])
+  ]));
+  const trainSampleWeights = encoded.train.map(row => languageWeightByCode[row.language]);
+  const trainingBalance = Object.freeze({
+    policy: "equal-nominal-sample-weight-per-observed-base-language",
+    observedLanguageCount: observedTrainingLanguages.length,
+    exampleCount: encoded.train.length,
+    byLanguage: Object.freeze(Object.fromEntries(observedTrainingLanguages.map(language => [
+      language, Object.freeze({
+        examples: trainLanguageCounts[language],
+        perExampleWeight: languageWeightByCode[language],
+        totalNominalWeight: trainLanguageCounts[language] * languageWeightByCode[language]
+      })
+    ]))),
+    limitation: "Languages absent from train receive no examples or weight; this does not imply 30-language or 97-variant training coverage."
+  });
   const model = initializeModel(vocabulary, modelConfiguration);
   const untrainedBaselineModel = cloneModel(model);
   const history = [];
@@ -850,7 +872,7 @@ export function trainNarrativeAnswerGenerator(records, options = {}) {
     let trainLoss = 0;
     for (const index of order) {
       const step = trainOneExample(encoded.train[index], model,
-        learningRate / Math.sqrt(epoch + 1), gradientClipNorm);
+        learningRate / Math.sqrt(epoch + 1), gradientClipNorm, trainSampleWeights[index]);
       trainLoss += step.loss;
       if (step.clipped) gradientClippedSteps += 1;
       totalGradientSteps += 1;
@@ -930,6 +952,7 @@ export function trainNarrativeAnswerGenerator(records, options = {}) {
     status: "experimental-neural-text-generator-trained-calibrated-and-heldout-evaluated",
     architecture: NARRATIVE_TEXT_GENERATOR_ARCHITECTURE,
     trainingDataTrustLevel,
+    trainingBalance,
     dataset: {
       audit,
       examplesBySplit: {
@@ -994,7 +1017,8 @@ export function trainNarrativeAnswerGenerator(records, options = {}) {
       "Human-reviewed and synthetic-test records have distinct contract states; the trainer rejects synthetic-test records unless the explicit test-only allowSyntheticFixtures option is set, and never mixes the two states.",
       "A human-verified declaration is structurally checked but does not authenticate reviewer identity or semantic correctness.",
       "Insufficient-information examples are excluded from text generation and remain the responsibility of a separately evaluated abstention head.",
-      "Results are meaningful only with adequate independent reviewed examples per language and exact regional variant."
+      "Results are meaningful only with adequate independent reviewed examples per language and exact regional variant.",
+      "Nominal sample weights are balanced across base languages observed in train; per-example gradient clipping can still change effective gradient magnitudes, and absent languages or regional variants remain untrained and are reported as missing."
     ])
   });
   return Object.freeze({ model: bestModel, report });

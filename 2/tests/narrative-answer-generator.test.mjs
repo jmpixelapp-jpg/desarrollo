@@ -204,7 +204,7 @@ test("trains a conditional text decoder, selects on calibration and evaluates he
   assert.equal(typeof prediction.stoppedByEos, "boolean");
 });
 
-test("balances total training gradient weight across observed base languages", () => {
+test("balances nominal training sample weight across observed base languages", () => {
   const records = dataset();
   for (let index = 0; index < 3; index += 1) {
     records.push(makeRecord(400 + index, "train", "es", "es-ES",
@@ -215,14 +215,14 @@ test("balances total training gradient weight across observed base languages", (
     epochs: 1, patience: 1, seed: 30121820, maxTargetCodepoints: 64
   });
   const balance = result.report.trainingBalance;
-  assert.equal(balance.policy, "equal-total-gradient-weight-per-observed-base-language");
+  assert.equal(balance.policy, "equal-nominal-sample-weight-per-observed-base-language");
   assert.equal(balance.observedLanguageCount, 3);
   assert.equal(balance.byLanguage.es.examples, 6);
   assert.equal(balance.byLanguage.zh.examples, 3);
   assert.equal(balance.byLanguage.ar.examples, 3);
-  assert.ok(Math.abs(balance.byLanguage.es.totalEffectiveWeight - 4) < 1e-10);
-  assert.ok(Math.abs(balance.byLanguage.zh.totalEffectiveWeight - 4) < 1e-10);
-  assert.ok(Math.abs(balance.byLanguage.ar.totalEffectiveWeight - 4) < 1e-10);
+  assert.ok(Math.abs(balance.byLanguage.es.totalNominalWeight - 4) < 1e-10);
+  assert.ok(Math.abs(balance.byLanguage.zh.totalNominalWeight - 4) < 1e-10);
+  assert.ok(Math.abs(balance.byLanguage.ar.totalNominalWeight - 4) < 1e-10);
   assert.ok(balance.byLanguage.es.perExampleWeight < balance.byLanguage.zh.perExampleWeight);
   assert.ok(balance.limitation.includes("does not imply 30-language"));
 });

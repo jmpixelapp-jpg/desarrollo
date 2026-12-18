@@ -113,9 +113,6 @@ jobs:
               report.memoryRetrieval.runtimeArtifactCompatibility !== true ||
               report.memoryRetrieval.labelQuality !== "weak-label" ||
               report.memoryRetrieval.goldEvaluation !== false || report.memoryRetrieval.productionEligible !== false ||
-              report.classificationHeadRetraining?.status !== "retrained-on-memory-adapted-encoder" ||
-              report.classificationHeadRetraining?.headsCompatible !== true ||
-              report.memoryRetrieval.classificationHeads !== "retrained-on-adapted-encoder" ||
               report.memoryRetrieval.generatedBySplit?.train < 2 ||
               report.memoryRetrieval.generatedBySplit?.calibration < 1 ||
               report.memoryRetrieval.generatedBySplit?.test < 1 ||

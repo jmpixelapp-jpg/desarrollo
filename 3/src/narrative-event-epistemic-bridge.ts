@@ -8,7 +8,7 @@ export interface EventKnowledgeEdgeTrace extends NarrativeEventChainEdge { reado
 export interface EventKnowledgeObservation {
  readonly domain:"knowledge"|"memory";readonly eventId:string;readonly entryId:string;readonly continuityGroupId:string;readonly itemId:string;readonly timelineId:string;
  readonly eventKind:string;readonly epistemicOrOriginKind:string;readonly sourceStatus:"supported"|"ambiguous";
- readonly sourceEventId?:string;readonly sourceEventResolution?:"linked-supported"|"linked-ambiguous"|"external-unresolved";readonly sourceEventChainEventId?:string;
+ readonly sourceEventId?:string;readonly sourceEventEntryId?:string;readonly sourceEventDomain?:"knowledge"|"memory";readonly sourceEventResolution?:"linked-supported"|"linked-ambiguous"|"external-unresolved";readonly sourceEventChainEventId?:string;
  readonly evidence:TextEvidence;readonly incomingTemporalEdgeIds:readonly string[];readonly outgoingTemporalEdgeIds:readonly string[];
  readonly incomingCausalEdgeIds:readonly string[];readonly outgoingCausalEdgeIds:readonly string[];
  readonly temporalEdges:readonly EventKnowledgeEdgeTrace[];readonly causalEdges:readonly EventKnowledgeEdgeTrace[];
@@ -67,7 +67,7 @@ export function integrateNarrativeEventEpistemicBridge(input:{
   const n=nodes.get(eventId)!,edges=edgeIndex.get(eventId)!;matched.set(entry.entryId,eventId);
   const sourceEntry=entry.sourceEventId===undefined?undefined:entriesBySourceEventId.get(entry.sourceEventId);
   const sourceEventChainEventId=sourceEntry?byEvidence.get(evidenceKey(sourceEntry.evidence)):undefined;
-  observations.push(Object.freeze({domain:entry.domain,eventId,entryId:entry.entryId,continuityGroupId:entry.continuityGroupId,itemId:entry.itemId,timelineId:entry.timelineId,eventKind:entry.eventKind,epistemicOrOriginKind:entry.epistemicOrOriginKind,sourceStatus:entry.sourceStatus,...(entry.sourceEventId!==undefined?{sourceEventId:entry.sourceEventId,sourceEventResolution:entry.sourceEventResolution,...(sourceEventChainEventId!==undefined?{sourceEventChainEventId}:{})}:{}),evidence:Object.freeze({...entry.evidence}),incomingTemporalEdgeIds:Object.freeze([...edges.it]),outgoingTemporalEdgeIds:Object.freeze([...edges.ot]),incomingCausalEdgeIds:Object.freeze([...edges.ic]),outgoingCausalEdgeIds:Object.freeze([...edges.oc]),temporalEdges:Object.freeze([...edges.temporal]),causalEdges:Object.freeze([...edges.causal])}));
+  observations.push(Object.freeze({domain:entry.domain,eventId,entryId:entry.entryId,continuityGroupId:entry.continuityGroupId,itemId:entry.itemId,timelineId:entry.timelineId,eventKind:entry.eventKind,epistemicOrOriginKind:entry.epistemicOrOriginKind,sourceStatus:entry.sourceStatus,...(entry.sourceEventId!==undefined?{sourceEventId:entry.sourceEventId,sourceEventResolution:entry.sourceEventResolution,...(sourceEntry!==undefined?{sourceEventEntryId:sourceEntry.entryId,sourceEventDomain:sourceEntry.domain}:{}),...(sourceEventChainEventId!==undefined?{sourceEventChainEventId}:{})}:{}),evidence:Object.freeze({...entry.evidence}),incomingTemporalEdgeIds:Object.freeze([...edges.it]),outgoingTemporalEdgeIds:Object.freeze([...edges.ot]),incomingCausalEdgeIds:Object.freeze([...edges.ic]),outgoingCausalEdgeIds:Object.freeze([...edges.oc]),temporalEdges:Object.freeze([...edges.temporal]),causalEdges:Object.freeze([...edges.causal])}));
  }
  observations.sort((a,b)=>a.eventId.localeCompare(b.eventId)||a.entryId.localeCompare(b.entryId));
  const comparisons:EventEpistemicComparison[]=[];let trajectoryCheckpoints=0;

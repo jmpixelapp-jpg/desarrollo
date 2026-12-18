@@ -111,6 +111,7 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
  const eventIds=new Set(eventDocuments.keys());
  if(eventIds.size!==chronology.eventIndex.length)throw new RangeError("El índice cronológico contiene eventos duplicados.");
  const relationIds=new Set(chronology.edges.map(e=>e.relationId));
+ const temporalEdgeById=new Map(chronology.edges.map(edge=>[edge.relationId,edge]));
  if(relationIds.size!==chronology.edges.length)throw new RangeError("La cronología contiene relaciones duplicadas.");
  const crossDocumentTemporalRelationIds=new Set<string>();
  const crossDocumentTemporalEdges=new Map<string,{from:string;to:string}>();
@@ -530,7 +531,7 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
   for(const observation of eventEpistemicBridge.observations){
    if(observation.domain!=="memory"||!observation.sourceEventChainEventId)continue;
    const path=findExplicitPrecedencePath(chronology.edges,observation.eventId,observation.sourceEventChainEventId,eventIds);
-   if(path){memoryOriginsWithTemporalInversionIds.push(observation.entryId);if(path.some(id=>chronology.edges.find(edge=>edge.relationId===id)?.status==="ambiguous"))memoryOriginsWithAmbiguousTemporalInversionIds.push(observation.entryId);memoryOriginTemporalReviewIds.push(...[observation.entryId,observation.sourceEventEntryId??"",observation.sourceEventId??"",observation.sourceEventChainEventId,...path].filter(Boolean));}
+   if(path){memoryOriginsWithTemporalInversionIds.push(observation.entryId);if(path.some(id=>temporalEdgeById.get(id)?.status==="ambiguous"))memoryOriginsWithAmbiguousTemporalInversionIds.push(observation.entryId);memoryOriginTemporalReviewIds.push(...[observation.entryId,observation.sourceEventEntryId??"",observation.sourceEventId??"",observation.sourceEventChainEventId,...path].filter(Boolean));}
   }
  }
  if(memoryOriginTemporalReviewIds.length)reviewQueue.push(Object.freeze({kind:"memory-origin-temporal-review",referenceIds:Object.freeze([...new Set(memoryOriginTemporalReviewIds)].sort())}));

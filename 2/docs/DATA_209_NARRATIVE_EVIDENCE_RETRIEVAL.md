@@ -90,3 +90,5 @@ El caller debe validar primero cada proyección con `validateNarrativeObjectEven
 
 
 **Ajuste de deduplicación:** si varios nodos de evento comparten exactamente documento, revisión y span, el adaptador emite una sola ancla para evitar que una misma evidencia reciba impulsos repetidos en el ranking. La regresión cubre este caso.
+
+**Aislamiento de proyecto:** el adaptador exige `expectedProjectId` explícito y rechaza proyecciones de otro proyecto antes de crear anclas. Esto evita que identificadores de documento/revisión coincidentes permitan mezclar grafos de proyectos distintos. La regresión cubre el rechazo de proyecto ajeno.

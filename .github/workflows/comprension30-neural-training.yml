@@ -90,6 +90,24 @@ jobs:
           fi
           echo "DATA-77 project-original only; external package input is unset."
 
+      - name: Validate mandatory checkpoint encryption key before expensive tests
+        shell: bash
+        env:
+          COMPRENSION30_CHECKPOINT_KEY: ${{ secrets.COMPRENSION30_CHECKPOINT_KEY }}
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          const raw = process.env.COMPRENSION30_CHECKPOINT_KEY?.trim() ?? "";
+          if (!raw) {
+            throw new Error("Missing repository secret COMPRENSION30_CHECKPOINT_KEY; training is blocked before tests and weight updates.");
+          }
+          const key = /^[a-f0-9]{64}$/iu.test(raw) ? Buffer.from(raw, "hex") : Buffer.from(raw, "base64");
+          if (key.length !== 32) {
+            throw new Error("COMPRENSION30_CHECKPOINT_KEY must decode to exactly 32 bytes (64 hex characters or Base64).");
+          }
+          console.log("Checkpoint key format validated; secret value is not printed.");
+          NODE
+
       - name: Install TypeScript
         working-directory: 3
         run: npm install --no-audit --no-fund

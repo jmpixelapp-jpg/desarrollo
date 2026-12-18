@@ -294,7 +294,7 @@ export function summarizeData30TrainingBalance(training){
  const externalLimit=training.configuredPerExternalLocaleSampleLimit??training.configuredPerLocaleSampleLimit;
  const localeQuota=Math.min(...perLocaleBucketCounts.map(([language,count])=>
   count*training.configuredPerLocaleSampleLimit+
-  (externalLocaleCounts[language]??0)*Math.max(0,externalLimit-training.configuredPerLocaleSampleLimit)));
+  (externalLocaleCounts[language]??0)*(externalLimit-training.configuredPerLocaleSampleLimit)));
  const effectiveConfiguredQuota=Math.min(training.configuredPerLanguageSampleLimit,
   training.globalLanguageSampleBudget,localeQuota);
  return {

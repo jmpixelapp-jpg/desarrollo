@@ -154,11 +154,11 @@ const rarePositiveTasks=tasks.filter(task=>{
   return rows.length>0&&positive/rows.length<=0.15;
 });
 const rarePositiveTaskExponents=Object.fromEntries(tasks.map(task=>[
-  task,rarePositiveTasks.includes(task)?0.85:0.5
+  task,rarePositiveTasks.includes(task)?0.65:0.5
 ]));
 const candidateTrainingProfiles=[
   {name:"baseline-class-weight-exponent-0.5",priorContextSamplingStrategy:"recent-tail-v1"},
-  {name:"rare-positive-task-weighting-v1",priorContextSamplingStrategy:"recent-tail-v1",
+  {name:"rare-positive-task-weighting-0.65-v2",priorContextSamplingStrategy:"recent-tail-v1",
     classLossWeightExponentByTask:rarePositiveTaskExponents}
 ];
 const candidateEpochs=candidateTrainingProfiles.map(()=>2);
@@ -629,7 +629,7 @@ const report={
     status:"calibration-only-candidate-comparison",
     trainingPositivePrevalenceThreshold:0.15,
     baselineExponent:0.5,
-    targetedExponent:0.85,
+    targetedExponent:0.65,
     targetedTasks:rarePositiveTasks,
     selectionSplit:"calibration",
     testUsedForSelection:false,

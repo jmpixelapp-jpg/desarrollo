@@ -173,13 +173,13 @@ jobs:
               report.classLossWeighting?.overrideStatus !== "disabled-after-lower-macro-f1-and-balanced-accuracy" ||
               !taskSpecific || taskSpecific.status !== "calibration-only-candidate-comparison" ||
               taskSpecific.trainingPositivePrevalenceThreshold !== 0.15 ||
-              taskSpecific.baselineExponent !== 0.5 || taskSpecific.targetedExponent !== 0.85 ||
+              taskSpecific.baselineExponent !== 0.5 || taskSpecific.targetedExponent !== 0.65 ||
               taskSpecific.selectionSplit !== "calibration" || taskSpecific.testUsedForSelection !== false ||
               taskSpecific.targetedTasks?.join(",") !== expectedRarePositiveTasks.join(",") ||
               !Array.isArray(report.trainingProfileEvaluationByCandidate) ||
               report.trainingProfileEvaluationByCandidate.length !== 2 ||
               report.trainingProfileEvaluationByCandidate[0]?.name !== "baseline-class-weight-exponent-0.5" ||
-              report.trainingProfileEvaluationByCandidate[1]?.name !== "rare-positive-task-weighting-v1" ||
+              report.trainingProfileEvaluationByCandidate[1]?.name !== "rare-positive-task-weighting-0.65-v2" ||
               report.trainingProfileEvaluationByCandidate.filter(candidate => candidate.selectedByCalibration).length !== 1 ||
               report.trainingProfileEvaluationByCandidate.some(candidate =>
                 !Number.isFinite(candidate.calibrationScore?.macroTaskPositiveF2) ||

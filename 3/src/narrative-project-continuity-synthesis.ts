@@ -225,7 +225,7 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
    if(!trace||typeof trace.linkId!=="string"||!trace.linkId.trim()||
       typeof trace.causeEventId!=="string"||typeof trace.effectEventId!=="string"||
       trace.causeEventId===trace.effectEventId||!["supported","ambiguous"].includes(trace.status)||
-      !canonicalId(trace.relation)||!validTraceEvidence(trace.evidence))
+      typeof trace.relation!=="string"||!trace.relation.trim()||trace.relation!==trace.relation.trim()||trace.relation.length>256||!validTraceEvidence(trace.evidence))
     throw new RangeError("Traza causal interdocumental inválida.");
    if(!eventIds.has(trace.causeEventId)||!eventIds.has(trace.effectEventId))
     throw new RangeError("La traza causal interdocumental referencia eventos ausentes en la cronología.");

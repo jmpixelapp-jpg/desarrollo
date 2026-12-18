@@ -24,8 +24,12 @@ export interface NarrativeEvidenceAnchor {
  * UTF-16 span against the exact story document/revision before ranking.
  */
 export function createNarrativeEvidenceAnchorsFromObjectEventGraphs(
-  projections: readonly unknown[]
+  projections: readonly unknown[],
+  expectedProjectId: string
 ): readonly NarrativeEvidenceAnchor[] {
+  if (typeof expectedProjectId !== "string" || !expectedProjectId.trim() || expectedProjectId.length > 256) {
+    throw new TypeError("expectedProjectId debe identificar el proyecto narrativo.");
+  }
   if (!Array.isArray(projections) || projections.length > 1_000) {
     throw new RangeError("projections debe contener como máximo 1000 grafos.");
   }
@@ -36,8 +40,9 @@ export function createNarrativeEvidenceAnchorsFromObjectEventGraphs(
       throw new TypeError("Proyección de eventos inválida en índice " + projectionIndex + ".");
     }
     const graph = raw as Record<string, unknown>;
-    if (graph.contractVersion !== "1.0.0" || typeof graph.projectId !== "string" ||
-        !graph.projectId || typeof graph.documentId !== "string" || !graph.documentId ||
+    if (graph.contractVersion !== "1.0.0" || graph.projectId !== expectedProjectId ||
+        typeof graph.projectId !== "string" || !graph.projectId ||
+        typeof graph.documentId !== "string" || !graph.documentId ||
         !Number.isSafeInteger(graph.revision) || !Array.isArray(graph.nodes)) {
       throw new TypeError("La proyección no cumple el contrato de grafo narrativo revisado.");
     }

@@ -128,6 +128,22 @@ export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument
   const totalPositive = Object.fromEntries(TASKS.map(task => [
     task, pool.filter(document => typeof document.text === "string" && hasSignal(task, document.text)).length
   ])) as Record<NarrativeNeuralTask, number>;
+  // Keep at least one positive source work in training for every exact
+  // task × language × variant cell whenever the original development pool
+  // contains positive evidence there. Global task balancing alone can consume
+  // all positives from small locale groups and leave those variants unlearnable.
+  const localeCellKey = (task: NarrativeNeuralTask, document: T) =>
+    task + "/" + document.baseLanguage + "/" + document.variantTag;
+  const totalPositiveByLocaleCell = new Map<string, number>();
+  for (const document of pool) {
+    if (typeof document.text !== "string") continue;
+    for (const task of TASKS) {
+      if (!hasSignal(task, document.text)) continue;
+      const key = localeCellKey(task, document);
+      totalPositiveByLocaleCell.set(key, (totalPositiveByLocaleCell.get(key) ?? 0) + 1);
+    }
+  }
+  const selectedPositiveByLocaleCell = new Map<string, number>();
   const targetPositive = Object.fromEntries(TASKS.map(task => {
     const total = totalPositive[task];
     if (total < 7) return [task, 0]; // Keep very sparse signals in training.
@@ -160,8 +176,14 @@ export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument
           // Never move the last rare positives out of the learning partition:
           // tasks with fewer than seven positives stay train-only; supported
           // tasks retain at least five positive training works.
-          const wouldStarveTraining = TASKS.some(task => hasSignal(task, text) &&
-            (totalPositive[task] < 7 || totalPositive[task] - selectedPositive[task] - 1 < 5));
+          const wouldStarveTraining = TASKS.some(task => {
+            if (!hasSignal(task, text)) return false;
+            if (totalPositive[task] < 7 || totalPositive[task] - selectedPositive[task] - 1 < 5) return true;
+            const key = localeCellKey(task, document);
+            const localeTotal = totalPositiveByLocaleCell.get(key) ?? 0;
+            const localeSelected = selectedPositiveByLocaleCell.get(key) ?? 0;
+            return localeTotal - localeSelected - 1 < 1;
+          });
           if (wouldStarveTraining) continue;
           for (const task of TASKS) {
             const target = targetPositive[task];
@@ -184,7 +206,12 @@ export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument
     assigned.set(bestDocument.documentId, "validation");
     bestPlan.remaining -= 1;
     if (typeof bestDocument.text === "string") {
-      for (const task of TASKS) if (hasSignal(task, bestDocument.text)) selectedPositive[task] += 1;
+      for (const task of TASKS) {
+        if (!hasSignal(task, bestDocument.text)) continue;
+        selectedPositive[task] += 1;
+        const key = localeCellKey(task, bestDocument);
+        selectedPositiveByLocaleCell.set(key, (selectedPositiveByLocaleCell.get(key) ?? 0) + 1);
+      }
     }
   }
 

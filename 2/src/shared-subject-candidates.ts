@@ -410,7 +410,7 @@ export function discoverSharedSubjectCandidates(
     const firstPredicateIndex = verbs.findIndex(verb => {
       if (verb.start < anchorEndInSentence) return false;
       const gap = sentenceText.slice(anchorEndInSentence, verb.start);
-      return /^[ \\t]+$/u.test(gap) || isLeadingNegationGap(gap, input.snapshot.language);
+      return /^[ \t]+$/u.test(gap) || isLeadingNegationGap(gap, input.snapshot.language);
     });
     if (firstPredicateIndex < 0) continue;
 

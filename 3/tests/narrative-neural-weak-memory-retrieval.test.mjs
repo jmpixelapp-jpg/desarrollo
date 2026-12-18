@@ -32,7 +32,7 @@ test("weak memory generator emits one traceable lexical-anchor fact and a real d
   for(const record of result.records){
     assert.equal(record.origin,"external-corpus");
     assert.equal(record.annotation.status,"weak-label");
-    assert.equal(record.annotation.ruleId,"ordered-paragraph-idf-anchor-with-split-matched-distractor-v8");
+    assert.equal(record.annotation.ruleId,"ordered-paragraph-idf-anchor-with-expanded-hard-negative-pool-v9");
     assert.equal(record.annotation.reviewerReferences.length,0);
     assert.equal(record.answerable,true);
     assert.equal(record.fragments.filter(x=>x.candidate).length,2);
@@ -217,5 +217,43 @@ test("weak memory generator keeps multi-anchor evidence and excludes distractors
   assert.equal(record.answerable,true);
   assert.ok(record.fragments.find(fragment=>fragment.answer));
   assert.ok(record.fragments.every(fragment=>fragment.sourceWorkId!=="distractor-two-anchor-work"));
-  assert.equal(record.annotation.ruleId,"ordered-paragraph-idf-anchor-with-split-matched-distractor-v8");
+  assert.equal(record.annotation.ruleId,"ordered-paragraph-idf-anchor-with-expanded-hard-negative-pool-v9");
+});
+
+test("multi-span memory queries retain up to four candidates with exactly one weak evidence anchor",()=>{
+  const positiveWork="expanded-positive-work";
+  const negativeWork="expanded-negative-work";
+  const positiveTexts=[
+    "Mara guarda la llave de bronce en el cajón cerrado.",
+    "El barco cruza el océano durante la noche.",
+    "La tormenta cubre el valle al amanecer.",
+    "El violinista ensaya una melodía antigua.",
+    "Las montañas rodean el pueblo silencioso.",
+    "Mara recuerda la llave de bronce al regresar."
+  ];
+  const negativeTexts=[
+    "El barco cruza el océano durante la noche.",
+    "La tormenta cubre el valle al amanecer.",
+    "El violinista ensaya una melodía antigua.",
+    "Las montañas rodean el pueblo silencioso.",
+    "El jardinero poda los rosales junto al muro.",
+    "La astrónoma calcula una órbita distante."
+  ];
+  const examples=[
+    ...positiveTexts.map((text,index)=>projectExample(positiveWork,"train",index,text,index*128)),
+    ...negativeTexts.map((text,index)=>projectExample(negativeWork,"train",index,text,index*128))
+  ];
+  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples,{allowProjectOriginalWeakLabels:true});
+  const positive=result.records.find(record=>record.workId===positiveWork&&record.query.sequenceIndex===5);
+  const negative=result.records.find(record=>record.workId===negativeWork&&record.query.sequenceIndex===5);
+  assert.ok(positive);
+  assert.ok(negative);
+  assert.equal(positive.fragments.length,4);
+  assert.equal(positive.fragments.filter(fragment=>fragment.answer).length,1);
+  assert.equal(positive.fragments.find(fragment=>fragment.answer).sequenceIndex,0);
+  assert.equal(negative.fragments.length,4);
+  assert.equal(negative.fragments.filter(fragment=>fragment.answer).length,0);
+  assert.ok([...positive.fragments,...negative.fragments].every(fragment=>fragment.sourceSplit==="train"));
+  assert.equal(positive.annotation.ruleId,"ordered-paragraph-idf-anchor-with-expanded-hard-negative-pool-v9");
+  assert.equal(negative.annotation.ruleId,positive.annotation.ruleId);
 });

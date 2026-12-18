@@ -170,3 +170,18 @@ test("preserves authenticated disk backups when a valid-shaped manifest contains
   const restored = await loadLatestPrivateNeuralCheckpoint(store, KEY, root);
   assert.equal(restored.bundle.model.version, "0.7.0");
 });
+
+
+test("refuses checkpoint key rotation without deleting backups encrypted by the previous key", async t => {
+  const { root, store } = await fixture(t);
+  await savePrivateNeuralCheckpoint(store, bundle("0.7.0"), KEY, root);
+  const filesBefore = (await readdir(store)).filter(file => file.endsWith(".enc"));
+  await assert.rejects(
+    savePrivateNeuralCheckpoint(store, bundle("0.8.0"), "f".repeat(64), root),
+    /rotación exige migración explícita/iu
+  );
+  const filesAfter = (await readdir(store)).filter(file => file.endsWith(".enc"));
+  assert.deepEqual(filesAfter, filesBefore);
+  const restored = await loadLatestPrivateNeuralCheckpoint(store, KEY, root);
+  assert.equal(restored.bundle.model.version, "0.7.0");
+});

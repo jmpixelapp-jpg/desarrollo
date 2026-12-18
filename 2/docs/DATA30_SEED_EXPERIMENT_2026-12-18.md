@@ -185,3 +185,16 @@ Commits:
 - `2459a1964a78d0efa940723874a67081b723b29e`: mover las rutas `runner.temp` a los entornos de los pasos de ejecución y validación.
 
 Las dos primeras ejecuciones del workflow terminaron inmediatamente sin crear jobs; no se consideran pruebas de adquisición ni entrenamiento. Tras la corrección, la ejecución [50386398268](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50386398268) quedó en cola al 2026-12-18. No se afirma todavía que Wikisource haya sido adquirido ni que esta arquitectura haya entrenado: eso requiere el artefacto final y los contadores de consumo.
+
+
+## Corrección de comparación pareada y auditoría de tests
+
+La ejecución de integración [50384326200](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50384326200), sobre el commit anterior `f553b058`, completó 3.078 tests de Folder 2 con 2 fallos:
+1. La prueba de deduplicación IndicCorpV2/Tatoeba tenía un límite de documentos inválido para el preparador. La fixture fue corregida en commits posteriores `bc2c6f6d`, `e41c78e4` y `25ab6f11`; el estado de ese run no demuestra un fallo de la fixture corregida.
+2. La comparación pareada rechazó el informe real del entrenador principal porque su estado `...plus-project-original-supplements` no estaba en la lista de estados admitidos por `compare-data30-neural-runs.mjs`. El comparador ya admitía el corpus original simple y el externo train-only, pero no los suplementos originales del propio proyecto.
+
+Corrección:
+- Commit `a9b39671e6f74ef23134e2a5e68662c41574ade7`: el comparador admite los estados con suplementos originales, y aplica la validación estricta de fuentes externas también cuando coexisten suplementos propios y datos externos.
+- Commit `c29eaf06a59c4dbfdabbb0dc78680819179423d9`: añade pruebas para ambos estados, verificando que los suplementos propios no se confundan con fuentes externas y que el consumo externo siga reconciliándose.
+
+No se marca el test suite como verde hasta que una ejecución sobre estos commits termine satisfactoriamente. Las ejecuciones PR antiguas siguen correspondiendo a commits anteriores y no validan estas correcciones.

@@ -35,3 +35,12 @@ Con un conjunto narrativo revisado, independiente por historia y con orden tempo
 - `scripts/train-narrative-response-mode-head.mjs`
 - `tests/narrative-response-mode-head.test.mjs`
 - `docs/DATA_209_POSITION_AWARE_NARRATIVE_FEATURES.md`
+
+
+## DATA-210 — presupuesto explícito para la pregunta en contextos largos
+
+El extractor separa el segmento de contexto del segmento delimitado por `␞QUESTION␞`. Cuando existe esa marca, reserva hasta una cuarta parte de las características disponibles para la pregunta y usa un espacio hash separado para ese segmento. El contexto conserva el resto del presupuesto. Si uno de los segmentos no aporta suficientes n-gramas, las plazas libres se completan con características restantes del otro segmento. El límite total sigue siendo `maxFeatures`.
+
+La truncación continúa muestreando contexto y pregunta por separado; la pregunta deja de competir en una única bolsa de frecuencias con capítulos extensos o repetitivos. Se añadió una prueba con dos contextos largos diferentes y una pregunta idéntica, con presupuesto de ocho características, que exige conservar señal compartida de la pregunta.
+
+Este cambio mejora la asignación de características; no resuelve comprensión semántica ni demuestra una mejora de precisión. La prueba requiere ejecución en CI. No se entrenó un modelo ni se incorporaron datos nuevos.

@@ -235,3 +235,18 @@ test("rechaza conteos únicos de trazas que no coinciden con sus referencias",()
   counts:{relationTraces:0,relationTracesWithEventContext:0,cycleTraces:0,cyclesWithEventContext:0,temporalTraces:0,causalTraces:0,uniqueEvents:0,uniqueClaims:1,uniqueImpacts:0},limitations:[]};
  assert.throws(()=>buildNarrativeProjectContinuitySynthesis({chronology,knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,crossDocumentEventTrace}),/totales únicos del trazado/u);
 });
+
+
+test("valida alineación de evidencias e intersecciones de eventos en trazas de relaciones",()=>{
+ const evidence=(documentId)=>({projectId:"p",documentId,revision:1,start:0,end:5,excerpt:"event"});
+ const context=(entityId,eventId,documentId)=>({entityId,eventIds:[eventId],cooccurringEventIds:[eventId],impactEventIds:[],eventEvidence:[evidence(documentId)],impactIds:[],impactEvidence:[],sourceImpactIds:[],targetImpactIds:[]});
+ const relationTrace={traceId:"trace-context-1",entityPair:["A","B"],claimIds:["claim-1"],sourceDocumentIds:["d1","d2"],signals:[],
+  leftContext:context("A","e1","d1"),rightContext:context("B","e2","d2"),
+  sharedEventIds:[],sharedCooccurrenceEventIds:[],interpretation:"cross-document-context-linked-review-required"};
+ const crossDocumentEventTrace={version:"0.1.0",projectId:"p",relationTraces:[relationTrace],cycleTraces:[],temporalTraces:[],causalTraces:[],
+  counts:{relationTraces:1,relationTracesWithEventContext:1,cycleTraces:0,cyclesWithEventContext:0,temporalTraces:0,causalTraces:0,uniqueEvents:2,uniqueClaims:1,uniqueImpacts:0},limitations:[]};
+ const input={chronology:{...chronology,eventIndex:[...chronology.eventIndex,{eventId:"e2",documentId:"d2"}]},knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,crossDocumentEventTrace};
+ assert.equal(buildNarrativeProjectContinuitySynthesis(input).counts.crossDocumentRelationEventTraces,1);
+ assert.throws(()=>buildNarrativeProjectContinuitySynthesis({...input,crossDocumentEventTrace:{...crossDocumentEventTrace,relationTraces:[{...relationTrace,sharedEventIds:["e1"]}]}}),/intersecciones y la interpretación/u);
+ assert.throws(()=>buildNarrativeProjectContinuitySynthesis({...input,crossDocumentEventTrace:{...crossDocumentEventTrace,relationTraces:[{...relationTrace,leftContext:{...relationTrace.leftContext,eventEvidence:[evidence("d2")]}}]}}),/Evidencia del trazado interdocumental/u);
+});

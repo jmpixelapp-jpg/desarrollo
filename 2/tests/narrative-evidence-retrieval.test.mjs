@@ -268,6 +268,7 @@ test("adapts reviewed object-event graph evidence into revision-bound retrieval 
   graph.nodes.push(duplicateSpanEvent);
   const anchors = createNarrativeEvidenceAnchorsFromObjectEventGraphs([graph], "story-project");
   assert.equal(anchors.length, 1, "dos eventos que comparten el mismo span producen una sola ancla");
+  assert.throws(() => createNarrativeEvidenceAnchorsFromObjectEventGraphs([graph], "another-project"), /proyecto narrativo revisado/u);
   assert.equal(anchors[0].source, "event-mention");
   assert.equal(anchors[0].status, "supported");
   const result = retrieveNarrativeEvidence(base, "q-location", { topK: 5, anchors });

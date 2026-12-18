@@ -126,6 +126,64 @@ export function fitNarrativeResponseTemperature(rows,model,{minimum=0.25,maximum
  }
  return Object.freeze(best);
 }
+/** Choose the highest-recall answer threshold whose calibration precision meets the floor. */
+export function fitNarrativeAnswerThreshold(rows,model,{minimumPrecision=0.8}={}){
+ invariant(Array.isArray(rows)&&rows.length>0,"se requieren ejemplos de calibration.");
+ invariant(Number.isFinite(minimumPrecision)&&minimumPrecision>0&&minimumPrecision<=1,
+  "minimumPrecision debe estar entre 0 y 1.");
+ const candidates=[...new Set([0,...rows.map(row=>forward(row.features,model).probabilities[0]),1])]
+  .sort((a,b)=>a-b);
+ let best=null;
+ for(const threshold of candidates){
+  let truePositive=0,falsePositive=0,falseNegative=0;
+  for(const row of rows){
+   const answer=forward(row.features,model).probabilities[0]>=threshold;
+   if(answer&&row.target===0)truePositive++;
+   else if(answer)falsePositive++;
+   else if(row.target===0)falseNegative++;
+  }
+  const precision=truePositive/(truePositive+falsePositive||1);
+  const recall=truePositive/(truePositive+falseNegative||1);
+  if(precision+1e-12<minimumPrecision)continue;
+  const candidate={threshold,precision,recall,truePositive,falsePositive,falseNegative,
+   coverage:(truePositive+falsePositive)/rows.length,minimumPrecision};
+  if(!best||candidate.recall>best.recall+1e-12||
+   (Math.abs(candidate.recall-best.recall)<=1e-12&&candidate.precision>best.precision+1e-12)||
+   (Math.abs(candidate.recall-best.recall)<=1e-12&&Math.abs(candidate.precision-best.precision)<=1e-12&&candidate.threshold>best.threshold)){
+   best=candidate;
+  }
+ }
+ return Object.freeze(best??{threshold:null,precision:null,recall:0,truePositive:0,falsePositive:0,
+  falseNegative:rows.filter(row=>row.target===0).length,coverage:0,minimumPrecision,
+  status:"no-threshold-meets-calibration-precision-floor"});
+}
+function predictClass(probabilities,answerThreshold=null){
+ if(Number.isFinite(answerThreshold)&&probabilities[0]>=answerThreshold)return 0;
+ let best=answerThreshold===null?0:1;
+ for(let index=best+1;index<4;index++)if(probabilities[index]>probabilities[best])best=index;
+ return best;
+}
+function scoreWithAnswerThreshold(rows,model,temperature,answerThreshold){
+ const confusion=Array.from({length:4},()=>Array(4).fill(0));let correct=0,loss=0;
+ for(const row of rows){
+  const p=forward(row.features,model,temperature).probabilities;
+  const predicted=predictClass(p,answerThreshold);
+  confusion[row.target][predicted]++;if(predicted===row.target)correct++;
+  loss-=Math.log(Math.max(1e-12,p[row.target]));
+ }
+ const perClass=confusion.map((line,index)=>{
+  const tp=line[index],support=line.reduce((sum,value)=>sum+value,0);
+  const predicted=confusion.reduce((sum,row)=>sum+row[index],0);
+  const precision=tp/(predicted||1),recall=tp/(support||1);
+  return{support,predicted,precision,recall,f1:precision+recall?2*precision*recall/(precision+recall):0};
+ });
+ const active=perClass.filter(item=>item.support>0);
+ return{examples:rows.length,accuracy:correct/rows.length,
+  macroF1:active.reduce((sum,item)=>sum+item.f1,0)/active.length,
+  balancedAccuracy:active.reduce((sum,item)=>sum+item.recall,0)/active.length,
+  crossEntropy:loss/rows.length,confusion,perClass,
+  decisionPolicy:answerThreshold===null?"uncalibrated-argmax":"calibration-answer-recall-at-precision-floor"};
+}
 function recordsToRows(records,split){
  const rows=[];
  for(const record of records.filter(item=>item.split===split))for(const question of record.questions){
@@ -170,19 +228,27 @@ export function trainNarrativeResponseModeHead(records,{epochs=12,learningRate=0
  }
  invariant(best!==null,"no se obtuvo un modelo seleccionado por calibración.");
  const temperatureFit=fitNarrativeResponseTemperature(calibration,best);
- const calibratedModel={...best,temperature:temperatureFit.temperature};
+ const answerThreshold=fitNarrativeAnswerThreshold(calibration,best);
+ const calibratedModel={...best,temperature:temperatureFit.temperature,
+  answerThreshold:answerThreshold.threshold,answerThresholdMinimumPrecision:answerThreshold.minimumPrecision};
  const rawCalibration=score(calibration,best),calibratedCalibration=score(calibration,best,temperatureFit.temperature);
- const rawTest=score(test,best),heldout=score(test,best,temperatureFit.temperature);
+ const policyCalibration=scoreWithAnswerThreshold(calibration,best,temperatureFit.temperature,answerThreshold.threshold);
+ const rawTest=score(test,best),temperatureTest=score(test,best,temperatureFit.temperature);
+ const heldout=scoreWithAnswerThreshold(test,best,temperatureFit.temperature,answerThreshold.threshold);
  const majorityClass=counts.indexOf(Math.max(...counts)),majorityBaseline=scoreConstant(test,majorityClass);
- return {schemaVersion:"data30-narrative-response-mode-head/1.1.0",architecture:"hashed-unicode-character-ngram-embedding-mlp",scope:"response-mode-classification-only",labels:[...NARRATIVE_RESPONSE_KINDS],
+ return {schemaVersion:"data30-narrative-response-mode-head/1.2.0",architecture:"hashed-unicode-character-ngram-embedding-mlp",scope:"response-mode-classification-only",labels:[...NARRATIVE_RESPONSE_KINDS],
   configuration:{vocabularySize:VOCAB_SIZE,embeddingSize:EMBEDDING_DIM,hiddenSize:HIDDEN_DIM,featureLimit:FEATURE_LIMIT,epochsRequested:epochs,epochsCompleted:completed,bestEpoch,learningRate,seed,patience},
   splitAudit:{stories:audit.storyCount,records:audit.recordCount,questions:audit.questionCount,recordsBySplit:audit.recordsBySplit,examples:{train:train.length,calibration:calibration.length,test:test.length}},
   trainingClassCounts:Object.fromEntries(NARRATIVE_RESPONSE_KINDS.map((label,i)=>[label,counts[i]])),
   calibrationHistory:history,temperatureCalibration:{fitSplit:"calibration",temperature:temperatureFit.temperature,raw:rawCalibration,calibrated:calibratedCalibration},
-  calibration:calibratedCalibration,test:heldout,testRaw:rawTest,testMajorityBaseline:majorityBaseline,
+  answerDecisionCalibration:{fitSplit:"calibration",selection:"maximum-answer-recall-subject-to-minimum-answer-precision",
+   threshold:answerThreshold.threshold,minimumPrecision:answerThreshold.minimumPrecision,
+   calibrationOperatingPoint:answerThreshold,calibrationPolicyMetrics:policyCalibration},
+  calibration:policyCalibration,test:heldout,testTemperatureOnly:temperatureTest,testRaw:rawTest,testMajorityBaseline:majorityBaseline,
   testByLanguage:summarizeGroups(test,best,"language"),testByVariant:summarizeGroups(test,best,"variantTag"),
   limitations:["This head predicts only answer/abstain/contradiction/continuation mode; it does not generate answer text.","Character n-gram features are a small supervised baseline, not proof of narrative understanding or long-range reasoning.","Test metrics are meaningful only when records are independently human-reviewed and story-disjoint.",
-   "A single scalar temperature is fitted on calibration cross-entropy; it does not improve class ranking or establish semantic understanding."],
+   "A single scalar temperature is fitted on calibration cross-entropy; it does not improve class ranking or establish semantic understanding.",
+   "The answer threshold maximizes calibration answer recall subject to a precision floor; the floor is a policy choice and may be infeasible on small or imbalanced calibration sets."],
   model:{...calibratedModel,labels:[...NARRATIVE_RESPONSE_KINDS]}};
 }
 async function ensurePrivateDirectory(requested,projectRoot){

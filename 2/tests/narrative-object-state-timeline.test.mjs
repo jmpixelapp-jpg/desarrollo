@@ -1,0 +1,128 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  buildNarrativeObjectStateTimelines,
+  NARRATIVE_OBJECT_STATE_TIMELINE_CONTRACT_VERSION
+} from "../dist/index.js";
+
+function snapshot(documentId, text, revision = 1) {
+  return { projectId: "novel-a", documentId, revision, language: "es", text, sourceFormat: "txt" };
+}
+function event(source, overrides = {}) {
+  const excerpt = overrides.excerpt ?? source.text;
+  const start = source.text.indexOf(excerpt);
+  return {
+    eventId: "event-1",
+    objectId: "key-1",
+    timelineId: "main",
+    chronologyOrder: 1,
+    status: "supported",
+    eventKind: "introduced",
+    evidence: {
+      projectId: source.projectId,
+      documentId: source.documentId,
+      revision: source.revision,
+      start,
+      end: start + excerpt.length,
+      excerpt
+    },
+    ...overrides
+  };
+}
+
+test("reconstruye cambios explícitos de poseedor y ubicación entre capítulos", () => {
+  const chapter1 = snapshot("chapter-1", "Ana encuentra la llave en la cocina.");
+  const chapter2 = snapshot("chapter-2", "Ana entrega la llave a Luis.");
+  const chapter3 = snapshot("chapter-3", "Luis lleva la llave al archivo.");
+  const result = buildNarrativeObjectStateTimelines({
+    projectId: "novel-a",
+    batches: [
+      { snapshot: chapter1, events: [event(chapter1, {
+        eventId: "introduced-key", chronologyOrder: 1, holderCharacterId: "ana", locationId: "kitchen"
+      })] },
+      { snapshot: chapter2, events: [event(chapter2, {
+        eventId: "transfer-key", chronologyOrder: 2, eventKind: "transferred",
+        fromHolderCharacterId: "ana", toHolderCharacterId: "luis"
+      })] },
+      { snapshot: chapter3, events: [event(chapter3, {
+        eventId: "move-key", chronologyOrder: 3, eventKind: "moved",
+        fromLocationId: "kitchen", toLocationId: "archive"
+      })] }
+    ]
+  });
+  assert.equal(result.contractVersion, NARRATIVE_OBJECT_STATE_TIMELINE_CONTRACT_VERSION);
+  assert.equal(result.documentCount, 3);
+  assert.equal(result.eventCount, 3);
+  assert.equal(result.appliedEventCount, 3);
+  assert.equal(result.conflictingEventCount, 0);
+  const timeline = result.timelines[0];
+  assert.equal(timeline.finalState.existence, "present");
+  assert.equal(timeline.finalState.holderCharacterId, "luis");
+  assert.equal(timeline.finalState.locationId, "archive");
+  assert.deepEqual(timeline.events.map(item => item.status), ["applied", "applied", "applied"]);
+});
+
+test("no aplica eventos ambiguos ni inventa orden cuando dos eventos comparten chronologyOrder", () => {
+  const first = snapshot("chapter-1", "La llave aparece.");
+  const second = snapshot("chapter-2", "Alguien mueve la llave.");
+  const third = snapshot("chapter-3", "La llave se transfiere.");
+  const result = buildNarrativeObjectStateTimelines({
+    projectId: "novel-a",
+    batches: [
+      { snapshot: first, events: [event(first, { eventId: "introduce", chronologyOrder: 1 })] },
+      { snapshot: second, events: [event(second, {
+        eventId: "ambiguous-move", chronologyOrder: 2, status: "ambiguous",
+        eventKind: "moved", fromLocationId: "room-a", toLocationId: "room-b"
+      })] },
+      { snapshot: third, events: [event(third, {
+        eventId: "transfer-a", chronologyOrder: 3, eventKind: "transferred",
+        fromHolderCharacterId: "ana", toHolderCharacterId: "luis"
+      }), event(third, {
+        eventId: "transfer-b", chronologyOrder: 3, eventKind: "transferred",
+        fromHolderCharacterId: "luis", toHolderCharacterId: "mara",
+        evidence: event(third, { excerpt: "La llave se transfiere." }).evidence
+      })] }
+    ]
+  });
+  const timeline = result.timelines[0];
+  assert.equal(result.ambiguousEventCount, 1);
+  assert.equal(result.conflictingEventCount, 2);
+  assert.equal(timeline.events[1].status, "ambiguous");
+  assert.equal(timeline.events[2].status, "conflict");
+  assert.equal(timeline.events[2].conflicts[0], "same-chronology-order");
+  assert.equal(timeline.events[3].status, "conflict");
+  assert.equal(timeline.finalState.holderKnown, false);
+});
+
+test("señala origen de transferencia/ubicación inconsistente y no altera estado", () => {
+  const first = snapshot("chapter-1", "Ana tiene la llave.");
+  const second = snapshot("chapter-2", "Luis recibe la llave.");
+  const result = buildNarrativeObjectStateTimelines({
+    projectId: "novel-a",
+    batches: [
+      { snapshot: first, events: [event(first, {
+        eventId: "introduce", chronologyOrder: 1, holderCharacterId: "ana"
+      })] },
+      { snapshot: second, events: [event(second, {
+        eventId: "bad-transfer", chronologyOrder: 2, eventKind: "transferred",
+        fromHolderCharacterId: "mara", toHolderCharacterId: "luis"
+      })] }
+    ]
+  });
+  const timeline = result.timelines[0];
+  assert.equal(timeline.events[1].status, "conflict");
+  assert.equal(timeline.events[1].conflicts[0], "holder-origin-mismatch");
+  assert.equal(timeline.finalState.holderCharacterId, "ana");
+});
+
+test("rechaza mezcla de proyectos y snapshots duplicados", () => {
+  const source = snapshot("chapter-1", "La llave aparece.");
+  assert.throws(() => buildNarrativeObjectStateTimelines({
+    projectId: "other-project",
+    batches: [{ snapshot: source, events: [] }]
+  }), /pertenecer al proyecto/u);
+  assert.throws(() => buildNarrativeObjectStateTimelines({
+    projectId: "novel-a",
+    batches: [{ snapshot: source, events: [] }, { snapshot: source, events: [] }]
+  }), /lotes duplicados/u);
+});

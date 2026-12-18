@@ -40,3 +40,12 @@ test("public workflow publishes only aggregate reports, never model or memory we
   assert.equal(reportUpload.includes("comprension30-neural-memory-encoder.json"), false);
   assert.equal(reportUpload.includes("comprension30-neural-memory-retriever.json"), false);
 });
+
+test("the workflow provenance gate validates the trainer's stateful truncated-BPTT optimizer", () => {
+  assert.ok(workflow.includes('report.optimizer.algorithm !== "ordered-window-sgd-global-l2-gradient-clipping-truncated-bptt-v1"'));
+  assert.ok(workflow.includes('report.recurrentStatePolicy !== "stateful-tbptt-between-spans"'));
+  assert.ok(workflow.includes("report.statefulBpttWindowSpans !== 4"));
+  assert.ok(workflow.includes("report.statefulBpttWindows !== report.optimizer.trainingSteps"));
+  assert.equal(workflow.includes('report.optimizer.algorithm !== "online-sgd-global-l2-gradient-clipping-v1"'), false,
+    "The report validator must not reject the stateful TBPTT optimizer that the trainer actually runs.");
+});

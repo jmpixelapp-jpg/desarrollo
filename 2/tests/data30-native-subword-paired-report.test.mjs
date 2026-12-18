@@ -26,7 +26,8 @@ function createTrainingProfile() {
     dataSelection: { tokenizerDocumentsPerLanguage: 48, subwordTrainingDocumentCapPerLanguage: 0 },
     optimizer: { mlpSeed: 30121511, transformerSeed: 30121512, balanceSourceFamilies: true },
     mlpLearningRate: 0.025,
-    transformerLearningRate: 0.015
+    transformerLearningRate: 0.015,
+    transformerGradientClipNorm: 15
   };
   return {
     ...profile,
@@ -98,6 +99,7 @@ test("native DATA-30 BPE paired report fingerprints the complete effective train
   assert.equal(report.trainingProfile.optimizer.mlpSeed, 30121511);
   assert.equal(report.trainingProfile.mlpLearningRate, 0.025);
   assert.equal(report.trainingProfile.transformerLearningRate, 0.015);
+  assert.equal(report.trainingProfile.transformerGradientClipNorm, 15);
 });
 
 test("native DATA-30 BPE paired report rejects a training-profile fingerprint that does not match its settings", () => {
@@ -268,6 +270,26 @@ function refreshTrainingProfileFingerprint(profile) {
     .update(JSON.stringify(settings), "utf8")
     .digest("hex");
 }
+
+test("native DATA-30 BPE paired report fingerprints and bounds Transformer gradient clipping", () => {
+  for (const clipNorm of [12.5, 15, 16]) {
+    const report = createData30NativeSubwordPairedReport(fixture({
+      mutate(input) {
+        input.trainingProfile.transformerGradientClipNorm = clipNorm;
+        refreshTrainingProfileFingerprint(input.trainingProfile);
+      }
+    }));
+    assert.equal(report.trainingProfile.transformerGradientClipNorm, clipNorm);
+  }
+  for (const invalidClipNorm of [0, 100.01, "15"]) {
+    assert.throws(() => createData30NativeSubwordPairedReport(fixture({
+      mutate(input) {
+        input.trainingProfile.transformerGradientClipNorm = invalidClipNorm;
+        refreshTrainingProfileFingerprint(input.trainingProfile);
+      }
+    })), /unsupported settings or learning rates/u);
+  }
+});
 
 test("native DATA-30 BPE paired report accepts both external locale sample-limit boundaries", () => {
   for (const limit of [1, 1000]) {

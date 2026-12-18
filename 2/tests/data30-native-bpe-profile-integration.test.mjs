@@ -40,7 +40,8 @@ function resolveLegacyBpeProfile() {
       balanceSourceFamilies: true
     },
     mlpLearningRate: 0.025,
-    transformerLearningRate: 0.015
+    transformerLearningRate: 0.015,
+    transformerGradientClipNorm: 12.5
   });
 }
 
@@ -55,6 +56,19 @@ test("native external per-locale quota has a safe default and rejects values abo
   assert.throws(() => resolveData30NativeTrainingConfig({
     DATA30_NATIVE_PER_EXTERNAL_LOCALE_SAMPLE_LIMIT: "512.5"
   }, {}), /entre 1 y 1000/u);
+});
+
+test("native Transformer clipping has a measured default and a bounded override", () => {
+  assert.equal(resolveData30NativeTrainingConfig({}, {}).transformerGradientClipNorm, 15);
+  assert.equal(resolveData30NativeTrainingConfig({
+    DATA30_NATIVE_TRANSFORMER_GRADIENT_CLIP_NORM: "12.5"
+  }, {}).transformerGradientClipNorm, 12.5);
+  assert.throws(() => resolveData30NativeTrainingConfig({
+    DATA30_NATIVE_TRANSFORMER_GRADIENT_CLIP_NORM: "0"
+  }, {}), /entre 0.000001 y 100/u);
+  assert.throws(() => resolveData30NativeTrainingConfig({
+    DATA30_NATIVE_TRANSFORMER_GRADIENT_CLIP_NORM: "100.5"
+  }, {}), /entre 0.000001 y 100/u);
 });
 
 test("real external-feed BPE pipeline fingerprints its complete effective profile", () => {
@@ -87,6 +101,7 @@ test("real external-feed BPE pipeline fingerprints its complete effective profil
   });
   assert.equal(profile.mlpLearningRate, 0.025);
   assert.equal(profile.transformerLearningRate, 0.015);
+  assert.equal(profile.transformerGradientClipNorm, 12.5);
   assert.match(profile.profileFingerprint, /^[a-f0-9]{64}$/u);
 });
 
@@ -117,5 +132,7 @@ test("standalone native runner applies the same profile-controlled document-sele
     "nativeTrainingConfig.dataSelection.subwordTrainingDocumentCapPerLanguage"
   ));
   assert.ok(nativeTrainer.includes("trainingDocuments: optimizerTrainingDocuments"));
+  assert.ok(nativeTrainer.includes("gradientClipNorm: nativeTrainingConfig.transformerGradientClipNorm"));
+  assert.ok(legacyTrainer.includes("gradientClipNorm: nativeBpeTrainingConfig.transformerGradientClipNorm"));
   assert.ok(nativeTrainer.includes("trainingProfile: nativeTrainingConfig"));
 });

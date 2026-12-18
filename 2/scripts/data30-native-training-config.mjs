@@ -41,7 +41,8 @@ const DATA_SELECTION_FIELDS = Object.freeze({
 
 const RATE_FIELDS = Object.freeze({
   mlpLearningRate: { env: "DATA30_NATIVE_MLP_LEARNING_RATE", fallback: 0.025, min: 0.000001, max: 0.1 },
-  transformerLearningRate: { env: "DATA30_NATIVE_TRANSFORMER_LEARNING_RATE", fallback: 0.015, min: 0.000001, max: 0.1 }
+  transformerLearningRate: { env: "DATA30_NATIVE_TRANSFORMER_LEARNING_RATE", fallback: 0.015, min: 0.000001, max: 0.1 },
+  transformerGradientClipNorm: { env: "DATA30_NATIVE_TRANSFORMER_GRADIENT_CLIP_NORM", fallback: 15, min: 0.000001, max: 100 }
 });
 
 function readBoundedInteger(environment, key, spec) {
@@ -100,7 +101,8 @@ export function resolveData30NativeTrainingConfig(environment = process.env, ove
     throw new TypeError("trainingOptions.model contiene opciones sin huella de configuración: " + unknownModelOverrides.join(", ") + ".");
   }
   const unsupportedOverrides = Object.keys(overrides).filter(key =>
-    !["model", "tokenizer", "dataSelection", "optimizer", "mlpLearningRate", "transformerLearningRate"].includes(key));
+    !["model", "tokenizer", "dataSelection", "optimizer", "mlpLearningRate", "transformerLearningRate",
+      "transformerGradientClipNorm"].includes(key));
   if (unsupportedOverrides.length > 0) {
     throw new TypeError("Opciones DATA-30 sin huella de configuración: " + unsupportedOverrides.join(", ") + ".");
   }

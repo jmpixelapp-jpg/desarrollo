@@ -118,7 +118,7 @@ function validateTrainingProfile(profile) {
       !/^[a-z0-9][a-z0-9._-]{0,47}$/iu.test(profile.experimentId) ||
       !isObject(profile.model) || !isObject(profile.tokenizer) ||
       !isObject(profile.dataSelection) || !isObject(profile.optimizer) ||
-      Object.keys(profile).length !== 8) {
+      Object.keys(profile).length !== 9) {
     fail("training profile is missing its bounded experiment identity, model, tokenizer, data-selection or optimizer settings.");
   }
   const model = {};
@@ -166,7 +166,10 @@ function validateTrainingProfile(profile) {
       Object.keys(profile.optimizer).length !== 3 ||
       !Number.isFinite(profile.mlpLearningRate) || profile.mlpLearningRate < 0.000001 ||
       profile.mlpLearningRate > 0.1 || !Number.isFinite(profile.transformerLearningRate) ||
-      profile.transformerLearningRate < 0.000001 || profile.transformerLearningRate > 0.1) {
+      profile.transformerLearningRate < 0.000001 || profile.transformerLearningRate > 0.1 ||
+      !Number.isFinite(profile.transformerGradientClipNorm) ||
+      profile.transformerGradientClipNorm < 0.000001 ||
+      profile.transformerGradientClipNorm > 100) {
     fail("training profile contains unsupported settings or learning rates.");
   }
   // The producer fingerprints the exact JSON property order it emits.
@@ -183,7 +186,8 @@ function validateTrainingProfile(profile) {
     dataSelection,
     optimizer: { ...optimizer, balanceSourceFamilies: profile.optimizer.balanceSourceFamilies },
     mlpLearningRate: profile.mlpLearningRate,
-    transformerLearningRate: profile.transformerLearningRate
+    transformerLearningRate: profile.transformerLearningRate,
+    transformerGradientClipNorm: profile.transformerGradientClipNorm
   };
   if (profile.profileFingerprint !== fingerprint) {
     fail("training profile fingerprint does not match its effective configuration.");

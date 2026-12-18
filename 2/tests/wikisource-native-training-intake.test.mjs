@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { admitNativeWikisourceTrainingRecords } from "../scripts/wikisource-native-training-intake.mjs";
+import { admitNativeWikisourceTrainingRecords, screenWikisourceTrainingText } from "../scripts/wikisource-native-training-intake.mjs";
 import { validateRightsReview } from "../scripts/prepare-wikisource-training-corpus.mjs";
 
 const hash = value => createHash("sha256").update(value, "utf8").digest("hex");
@@ -56,8 +56,29 @@ test("admits exact pinned Wikisource rows as native train-only DATA-30 documents
   assert.equal(result.documents[0].sourceSha256, hash(text));
   assert.equal(result.metadata.admittedDocuments, 1);
   assert.deepEqual(result.metadata.textQualityStatusByAdmittedDocument, { "not-recorded": 1 });
+  assert.deepEqual(result.metadata.automatedTextScreening.byLanguage.en, { screened: 1, admitted: 1, rejected: 0 });
+  assert.equal(result.metadata.automatedTextScreening.assurance,
+    "automated-script-and-text-integrity-screen-not-human-proofreading");
   assert.equal(result.metadata.rightsReviewAssurance,
     "assistant-ai-reviewed-not-human-or-legal-certification");
+});
+
+test("automated Wikisource text screen checks Unicode integrity and language script without claiming proofreading", () => {
+  const english = screenWikisourceTrainingText(text, "en");
+  assert.equal(english.accepted, true);
+  assert.equal(english.status, "automated-screened-unproofread");
+  assert.equal(english.version, "data30-wikisource-text-screen-v1");
+  const arabicTaggedLatin = screenWikisourceTrainingText(
+    "This is Latin script text repeated many times for the automated language script screening. ".repeat(4),
+    "ar"
+  );
+  assert.equal(arabicTaggedLatin.accepted, false);
+  assert.ok(arabicTaggedLatin.reasons.includes("expected-script-ratio-below-threshold"));
+  const replacement = screenWikisourceTrainingText(
+    ("Valid transcription letters ".repeat(8)) + "\\uFFFD",
+    "en"
+  );
+  assert.ok(replacement.reasons.includes("unicode-replacement-character"));
 });
 
 test("rejects page/revision mismatches and tampered text hashes", () => {

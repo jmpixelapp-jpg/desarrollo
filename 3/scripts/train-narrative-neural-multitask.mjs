@@ -439,7 +439,7 @@ const memoryTrainingConfig=Object.freeze({
   queryUnit:"ordered-sentence-paragraph-or-dialogue-turn",
   querySegmentation:"locale-aware-sentence-only-with-verified-source-offset",
   weakSupervisionRule:"ordered-sentence-paragraph-idf-anchor-with-split-matched-distractor-v8",
-  thresholdCalibration:"maximum-no-answer-recall-subject-to-minimum-answerable-recall-v1",
+  thresholdCalibration:"maximum-no-answer-recall-subject-to-wilson-lower-answerable-recall-v2",
   minimumAnswerableRecall:0.5,
   candidatePolicy:"positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant",
   trainingSplitOnly:true,

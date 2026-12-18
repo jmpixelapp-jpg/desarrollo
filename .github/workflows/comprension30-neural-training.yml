@@ -145,10 +145,16 @@ jobs:
           node --input-type=module - "$RUNNER_TEMP/comprension30-private/comprension30-neural-training-report.json" <<'NODE' >> "$GITHUB_STEP_SUMMARY"
           import { readFileSync } from "node:fs";
           const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
-          const expectedContextStrategies = report.continuityExamplesWithPrior > 0
-            ? ["recent-tail-v1", "global-plus-recent-v2"] : ["recent-tail-v1"];
-          const expectedContextStatus = expectedContextStrategies.length > 1 ? "compared" :
-            "not-applicable-no-prior-context";
+          const heldFixedContextAfterPriorAblation =
+            report.contextSamplingAblationProtocol?.status === "held-fixed-after-run-5247-no-measurable-difference";
+          const expectedContextStrategies = heldFixedContextAfterPriorAblation
+            ? ["recent-tail-v1"]
+            : report.continuityExamplesWithPrior > 0
+              ? ["recent-tail-v1", "global-plus-recent-v2"] : ["recent-tail-v1"];
+          const expectedContextStatus = heldFixedContextAfterPriorAblation
+            ? "held-fixed-after-run-5247-no-measurable-difference"
+            : expectedContextStrategies.length > 1 ? "compared" : "not-applicable-no-prior-context";
+          const expectedContextTestCandidates = heldFixedContextAfterPriorAblation ? 0 : expectedContextStrategies.length;
           const taskSpecific = report.taskSpecificPositiveWeightingExperiment;
           const expectedRarePositiveTasks = ["character","memory","event","dialogue","reference","temporal","causal","coherence"]
             .filter(task => {
@@ -163,32 +169,35 @@ jobs:
               report.productionEligible !== false ||
               report.testMetricsReviewedForEngineeringDiagnostics !== true ||
               report.evaluationStatus !== "development-diagnostic-not-final-independent-holdout" ||
-              report.classLossWeighting?.selectionBasis !== "task-specific-rare-positive-weighting-selected-in-run-5244-and-held-fixed-for-context-ablation" ||
+              report.classLossWeighting?.selectionBasis !== "rare-positive-task-weighting-0.65-vs-0.75-calibration-only-comparison" ||
               report.classLossWeighting?.overrideStatus !== "enabled-for-rare-positive-tasks" ||
-              !taskSpecific || taskSpecific.status !== "previously-selected-profile-held-fixed-for-context-ablation" ||
+              !taskSpecific || taskSpecific.status !== "calibration-only-candidate-comparison" ||
               taskSpecific.trainingPositivePrevalenceThreshold !== 0.15 ||
-              taskSpecific.baselineExponent !== 0.5 || taskSpecific.targetedExponent !== 0.65 ||
-              taskSpecific.selectionSplit !== "previous-calibration" || taskSpecific.previousSelectionRun !== 5244 ||
-              taskSpecific.selectedByPreviousCalibration !== true || taskSpecific.testUsedForSelection !== false ||
+              taskSpecific.baselineExponent !== 0.65 || taskSpecific.targetedExponent !== 0.75 ||
+              taskSpecific.selectionSplit !== "calibration" || taskSpecific.previousSelectionRun !== 5244 ||
+              taskSpecific.previousSelectedExponent !== 0.65 || taskSpecific.testUsedForSelection !== false ||
               taskSpecific.targetedTasks?.join(",") !== expectedRarePositiveTasks.join(",") ||
               !Array.isArray(report.trainingProfileEvaluationByCandidate) ||
-              report.trainingProfileEvaluationByCandidate.length !== expectedContextStrategies.length ||
-              report.trainingProfileEvaluationByCandidate.some((candidate,index) =>
-                candidate.name !== (index === 0 ? "rare-positive-task-weighting-0.65-recent-tail-v3" :
-                  "rare-positive-task-weighting-0.65-global-plus-recent-v3") ||
-                candidate.priorContextSamplingStrategy !== expectedContextStrategies[index] ||
+              report.trainingProfileEvaluationByCandidate.length !== 2 ||
+              report.trainingProfileEvaluationByCandidate[0]?.name !== "rare-positive-task-weighting-0.65-recent-tail-v3" ||
+              report.trainingProfileEvaluationByCandidate[1]?.name !== "rare-positive-task-weighting-0.75-recent-tail-v4" ||
+              report.trainingProfileEvaluationByCandidate.some(candidate =>
+                candidate.priorContextSamplingStrategy !== "recent-tail-v1" ||
                 !Number.isFinite(candidate.calibrationScore?.macroTaskPositiveF2) ||
                 !Number.isFinite(candidate.calibrationScore?.macroTaskBalancedAccuracy) ||
                 !Number.isFinite(candidate.test?.memory?.positiveRecall)) ||
               report.trainingProfileEvaluationByCandidate.filter(candidate => candidate.selectedByCalibration).length !== 1 ||
               ["character","memory","event","dialogue","reference","temporal","causal","coherence"].some(task =>
                 report.classLossWeighting?.exponentByTask?.[task] !==
-                  (expectedRarePositiveTasks.includes(task) ? 0.65 : 0.5)) ||
-              report.classLossWeighting?.comparisonBaselineExponent !== 0.5 ||
-              report.classLossWeighting?.comparisonExperimentExponent !== 0.65 ||
-              report.classLossWeighting?.selectedTaskExponent !== 0.65 ||
-              report.classLossWeighting?.selectionSplit !== "previous-calibration" ||
-              report.classLossWeighting?.experimentDisposition !== "retained-from-run-5244-calibration-selection" ||
+                  (expectedRarePositiveTasks.includes(task)
+                    ? (report.selectedHyperparameters?.trainingProfileName === "rare-positive-task-weighting-0.75-recent-tail-v4" ? 0.75 : 0.65)
+                    : 0.5)) ||
+              report.classLossWeighting?.comparisonBaselineExponent !== 0.65 ||
+              report.classLossWeighting?.comparisonExperimentExponent !== 0.75 ||
+              report.classLossWeighting?.selectedTaskExponent !==
+                (report.selectedHyperparameters?.trainingProfileName === "rare-positive-task-weighting-0.75-recent-tail-v4" ? 0.75 : 0.65) ||
+              report.classLossWeighting?.selectionSplit !== "calibration" ||
+              report.classLossWeighting?.experimentDisposition !== "selected-by-calibration" ||
               report.classLossWeighting?.testUsedForSelection !== false ||
               report.classLossWeighting?.maxRatio !== 50 ||
               report.hyperparameterSelectionObjective !== "macro positive-class F2 and positive recall primary; macro balanced accuracy, balanced F1, macro F1, task accuracy and micro accuracy safeguards; calibration-only" ||
@@ -222,7 +231,7 @@ jobs:
               report.optimizer.gradientClippedSteps < 0 ||
               report.optimizer.gradientClippedSteps > report.optimizer.trainingSteps ||
               !Array.isArray(report.contextSamplingAblationTestByCandidate) ||
-              report.contextSamplingAblationTestByCandidate.length !== expectedContextStrategies.length ||
+              report.contextSamplingAblationTestByCandidate.length !== expectedContextTestCandidates ||
               report.contextSamplingAblationTestByCandidate.some((candidate,index) =>
                 candidate.priorContextSamplingStrategy !== expectedContextStrategies[index] ||
                 candidate.optimizer.gradientClipNorm !== 1000 ||
@@ -234,7 +243,11 @@ jobs:
                 Object.keys(candidate.testByLanguageVariant).length === 0) ||
               report.contextSamplingAblationProtocol?.status !== expectedContextStatus ||
               report.contextSamplingAblationProtocol?.parameter !== "priorContextSamplingStrategy" ||
-              report.contextSamplingAblationProtocol?.selectionSplit !== "calibration" ||
+              report.contextSamplingAblationProtocol?.selectionSplit !== (heldFixedContextAfterPriorAblation ? "previous-calibration" : "calibration") ||
+              (heldFixedContextAfterPriorAblation && (report.contextSamplingAblationProtocol?.previousAblationRun !== 5247 ||
+                report.contextSamplingAblationProtocol?.previousSelectedStrategy !== "recent-tail-v1" ||
+                report.contextSamplingAblationProtocol?.previousCalibrationScoresIdentical !== true ||
+                report.contextSamplingAblationProtocol?.currentExperimentContextHeldFixed !== true)) ||
               report.contextSamplingAblationProtocol?.testUsedForSelection !== false ||
               report.contextSamplingAblationProtocol?.sharedSeed !== 3012026 ||
               report.contextSamplingAblationProtocol?.continuityTrainingExamples !== report.continuityTrainingExamples ||
@@ -253,8 +266,7 @@ jobs:
                 "positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant" ||
               report.memoryRetrieval.crossWorkDistractorsBySplit?.calibration < 1 ||
               report.contextSamplingAblationProtocol?.candidates?.join(",") !== expectedContextStrategies.join(",") ||
-              report.contextSamplingAblationProtocol?.taskLossWeightingHeldFixed !== true ||
-              report.contextSamplingAblationProtocol?.taskLossWeightProfile !== "rare-positive-task-weighting-0.65-v2" ||
+remove stale context weights
               (process.env.COMPRENSION30_CHECKPOINT_KEY
                 ? report.checkpointPersistence?.status !== "encrypted-checkpoint-saved"
                 : report.checkpointPersistence?.weightsPersisted !== false)) {

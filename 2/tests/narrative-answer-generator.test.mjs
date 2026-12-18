@@ -362,7 +362,7 @@ test("keeps model scope and limitations explicit", () => {
   const result = trainSyntheticFixtureGenerator(dataset(), {
     epochs: 1, patience: 1, seed: 30121819, maxTargetCodepoints: 64
   });
-  assert.equal(result.model.architecture, "hashed-unicode-context-query-encoder-character-rnn-v1");
+  assert.equal(result.model.architecture, "hashed-unicode-context-query-encoder-character-rnn-v2");
   assert.ok(result.report.limitations.some(item => item.includes("not a foundation language model")));
   assert.ok(result.report.limitations.some(item => item.includes("does not emit verified evidence citations")));
   assert.ok(result.report.limitations.some(item => item.includes("Insufficient-information examples are excluded")));

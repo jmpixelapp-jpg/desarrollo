@@ -123,3 +123,14 @@ test("exige asignación global explícita y única para cada arista aceptada", (
     ]
   }), /no aceptada/u);
 });
+
+test("rechaza identificadores de timeline con espacios exteriores y órdenes negativos", () => {
+  const graph = graphInput([chapterA]);
+  const edgeId = projection(chapterA).edges[0].id;
+  assert.throws(() => buildNarrativeCharacterActionTimelines({
+    graph, assignments: [{ edgeId, timelineId: " novel-main ", chronologyOrder: 1 }]
+  }), /identificador no vacío/u);
+  assert.throws(() => buildNarrativeCharacterActionTimelines({
+    graph, assignments: [{ edgeId, timelineId: "novel-main", chronologyOrder: -1 }]
+  }), /entero seguro no negativo/u);
+});

@@ -409,8 +409,8 @@ export function trainNarrativeNeuralJointMemory(
   const candidateCalibrationMetrics=evaluateQueries(encoder,true,finalNoAnswerThreshold,calibration);
   const baselineCalibrationMetrics=evaluateQueries(baseEncoder,false,baselineNoAnswerThreshold,calibration);
   const selectionEligible=finalQueryAnswerability!==undefined&&baselineQueryAnswerability!==undefined&&
-    calibration.some(record=>record.fragments.some(fragment=>fragment.answer))&&
-    calibration.some(record=>record.fragments.every(fragment=>!fragment.answer));
+    calibration.some((record:NarrativeNeuralJointMemoryRecord)=>record.fragments.some((fragment:NarrativeNeuralMemoryFragment)=>fragment.answer))&&
+    calibration.some((record:NarrativeNeuralJointMemoryRecord)=>record.fragments.every((fragment:NarrativeNeuralMemoryFragment)=>!fragment.answer));
   const candidateAcceptedByCalibration=!selectionEligible||
     candidateCalibrationMetrics.balancedAccuracy>=baselineCalibrationMetrics.balancedAccuracy+0.005;
   const selectedEncoder=candidateAcceptedByCalibration?encoder:baseEncoder;

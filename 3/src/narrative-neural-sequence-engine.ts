@@ -519,6 +519,17 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
       throw new TypeError("Un offset de origen no puede identificar dos spans narrativos distintos.");
     }
   }
+  // A chapter must use one ordering contract. Mixing explicit source offsets
+  // with insertion-order-only spans makes prior-context reconstruction
+  // ambiguous and can silently omit earlier evidence from BPTT.
+  for (const chapters of groups.values()) {
+    for (const chunks of chapters.values()) {
+      const offsetModes = new Set([...chunks.values()].map(chunk => chunk.offset === undefined ? "implicit" : "explicit"));
+      if (offsetModes.size > 1) {
+        throw new TypeError("Un capítulo no puede mezclar spans con y sin sequenceOffset: el orden narrativo sería ambiguo.");
+      }
+    }
+  }
   const ordered = (chunks: Map<string, Chunk>): Chunk[] => [...chunks.values()].sort((a, b) =>
     a.offset !== undefined && b.offset !== undefined ? a.offset - b.offset : a.order - b.order);
   const textsById = new Map<string, string>();

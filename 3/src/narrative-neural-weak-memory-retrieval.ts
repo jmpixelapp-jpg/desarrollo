@@ -46,7 +46,8 @@ export interface NarrativeNeuralWeakMemoryRetrievalOptions {
   readonly maxQueriesPerSplit?: Partial<Record<"train"|"calibration"|"test",number>>;
 }
 type NarrativeNeuralExample={readonly id:string;readonly text:string;readonly language:string;readonly variant:string;readonly task:string;readonly label:string;readonly provenance:{readonly origin:string;readonly sourceId:string;readonly workId:string;readonly split:string;readonly rightsVerified?:boolean;readonly rightsEvidenceUrl?:string;readonly licenseId?:string;readonly sequenceOrderKnown?:boolean};readonly continuity?:{readonly continuityId:string;readonly sequenceIndex:number;readonly sequenceOffset?:number}};
-const RULE="ordered-paragraph-idf-anchor-with-split-matched-distractor-v8";
+const RULE="ordered-paragraph-idf-anchor-with-expanded-hard-negative-pool-v9";
+const MAX_FRAGMENTS_PER_QUERY=4;
 const STOP=new Set(["a","al","de","del","el","la","las","los","un","una","unos","unas","y","o","en","por","para","con","sin","que","se","su","sus","the","a","an","and","or","of","to","in","on","at","is","was","were","be","as","it","he","she","they","his","her","their","this","that","by"]);
 function tokens(text:string,locale:string):string[]{
   const normalized=text.normalize("NFKC").toLocaleLowerCase("und");
@@ -162,7 +163,12 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
           return [...queryTokens].filter(token=>candidateTokens.has(token)).length<2;
         });
         if(!distractor)continue;
-        selected=[{item:priorItem,workId:p.workId},distractor];
+        const additionalDistractors=pool.filter(candidate=>{
+          if(candidate.workId===p.workId)return false;
+          const candidateTokens=new Set(tokens(candidate.item.example.text,candidate.item.example.variant));
+          return [...queryTokens].filter(token=>candidateTokens.has(token)).length<2;
+        }).filter(candidate=>candidate.item!==distractor).slice(0,MAX_FRAGMENTS_PER_QUERY-2);
+        selected=[{item:priorItem,workId:p.workId},distractor,...additionalDistractors];
       }else{
         const priorTokenSets=prior.map(item=>new Set(tokens(item.example.text,item.example.variant)));
         const documentFrequency=new Map<string,number>();
@@ -185,10 +191,12 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
           if(!distractor)continue;
           selected=[
             {item:best.item,workId:p.workId},
-            {item:distractor.item,workId:p.workId}
+            ...scored.filter(candidate=>candidate.item!==best.item)
+              .slice(0,MAX_FRAGMENTS_PER_QUERY-1)
+              .map(candidate=>({item:candidate.item,workId:p.workId}))
           ];
         }else{
-          selected=prior.slice(0,2).map(item=>({item,workId:p.workId}));
+          selected=prior.slice(0,MAX_FRAGMENTS_PER_QUERY).map(item=>({item,workId:p.workId}));
         }
       }
       const sequence=queryItem.example.continuity!.sequenceIndex;

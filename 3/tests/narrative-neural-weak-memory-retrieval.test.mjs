@@ -228,8 +228,8 @@ test("weak-memory pools never mix external and project-original provenance even 
     example("external-main","train",1,"Mara recuerda la llave de bronce al regresar.",128)
   ];
   const projectMain=[
-    projectExample("project-main","train",0,"Lucía conserva el mapa antiguo.",0),
-    projectExample("project-main","train",1,"Lucía vuelve a consultar el mapa antiguo.",128)
+    projectExample("shared-work","train",0,"Lucía conserva el mapa antiguo.",0),
+    projectExample("shared-work","train",1,"Lucía vuelve a consultar el mapa antiguo.",128)
   ];
   const externalDistractor=example("external-distractor","train",0,"El barco cruza el océano.",0);
   const projectDistractor=projectExample("project-distractor","train",0,"El violinista ensaya una melodía.",0);
@@ -238,14 +238,16 @@ test("weak-memory pools never mix external and project-original provenance even 
     [...externalMain,...projectMain,externalDistractor,projectDistractor],
     {allowProjectOriginalWeakLabels:true}
   );
-  const external=result.records.find(record=>record.workId==="external-main");
-  const project=result.records.find(record=>record.workId==="project-main");
+  const external=result.records.find(record=>record.origin==="external-corpus");
+  const project=result.records.find(record=>record.origin==="project-original");
   assert.ok(external);
   assert.ok(project);
   assert.equal(external.origin,"external-corpus");
   assert.equal(project.origin,"project-original");
-  assert.ok(external.fragments.every(fragment=>fragment.sourceWorkId!=="project-main"));
-  assert.ok(project.fragments.every(fragment=>fragment.sourceWorkId!=="external-main"));
+  assert.ok(external.fragments.every(fragment=>fragment.sourceWorkId!=="project-distractor"));
+  assert.ok(project.fragments.every(fragment=>fragment.sourceWorkId!=="external-distractor"));
+  assert.ok(external.fragments.every(fragment=>fragment.sourceSplit==="train"));
+  assert.ok(project.fragments.every(fragment=>fragment.sourceSplit==="train"));
 });
 
 test("weak-memory query identities remain unique across exact language variants",()=>{

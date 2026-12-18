@@ -281,7 +281,11 @@ function validate(example: NarrativeNeuralExample, split: "train" | "calibration
       example.continuity.continuityId.length > 0 && example.continuity.continuityId === example.provenance.workId &&
       Number.isSafeInteger(example.continuity.sequenceIndex) && example.continuity.sequenceIndex >= 0 &&
       (example.continuity.sequenceOffset === undefined ||
-        Number.isSafeInteger(example.continuity.sequenceOffset) && example.continuity.sequenceOffset >= 0),
+        Number.isSafeInteger(example.continuity.sequenceOffset) && example.continuity.sequenceOffset >= 0) &&
+      (example.continuity.sequenceSpanId === undefined ||
+        typeof example.continuity.sequenceSpanId === "string" &&
+        example.continuity.sequenceSpanId.length > 0 &&
+        example.continuity.sequenceSpanId.trim() === example.continuity.sequenceSpanId),
       "La continuidad narrativa debe identificar la obra y un índice secuencial entero no negativo.");
   }
   if (example.provenance.origin === "external-corpus") {
@@ -505,9 +509,11 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
     if (!chapters) { chapters = new Map(); groups.set(example.continuity.continuityId, chapters); }
     let chunks = chapters.get(example.continuity.sequenceIndex);
     if (!chunks) { chunks = new Map(); chapters.set(example.continuity.sequenceIndex, chunks); }
-    const chunkKey = example.continuity.sequenceOffset === undefined
-      ? "text:" + example.text
-      : "offset:" + example.continuity.sequenceOffset;
+    const chunkKey = example.continuity.sequenceSpanId !== undefined
+      ? "span:" + example.continuity.sequenceSpanId
+      : example.continuity.sequenceOffset === undefined
+        ? "text:" + example.text
+        : "offset:" + example.continuity.sequenceOffset;
     const prior = chunks.get(chunkKey);
     if (!prior) {
       chunks.set(chunkKey, {
@@ -549,9 +555,11 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
       .sort(([a], [b]) => a - b)
       .flatMap(([, chunks]) => ordered(chunks));
     const currentChapterChunks = chapters.get(example.continuity.sequenceIndex)!;
-    const currentChunkKey = example.continuity.sequenceOffset === undefined
-      ? "text:" + example.text
-      : "offset:" + example.continuity.sequenceOffset;
+    const currentChunkKey = example.continuity.sequenceSpanId !== undefined
+      ? "span:" + example.continuity.sequenceSpanId
+      : example.continuity.sequenceOffset === undefined
+        ? "text:" + example.text
+        : "offset:" + example.continuity.sequenceOffset;
     const currentChunk = currentChunkKey === undefined ? undefined : currentChapterChunks.get(currentChunkKey);
     invariant(currentChunk, "No se pudo resolver el span actual dentro de su capítulo.");
     const currentChapterPrior = ordered(currentChapterChunks).filter(chunk =>

@@ -53,6 +53,17 @@ test("preserves question signal when long story context exceeds the feature budg
  assert.ok(first.length<=80);
 });
 
+test("reserves question features when long context competes for a small feature budget",()=>{
+ const question="\\u241eQUESTION\\u241e\\n¿Quién conservó la llave?";
+ const contextA="Mara caminó junto al río y encontró una caja. ".repeat(900);
+ const contextB="Leo esperó junto a la estación y encontró una carta. ".repeat(900);
+ const first=extractNarrativeResponseFeatures(contextA+question,{maxFeatures:8,maxCodepoints:24000});
+ const second=extractNarrativeResponseFeatures(contextB+question,{maxFeatures:8,maxCodepoints:24000});
+ const overlap=first.filter(id=>second.includes(id)).length;
+ assert.ok(overlap>=1,"la pregunta compartida debe conservar alguna señal aunque cambie el contexto largo");
+ assert.ok(first.length<=8&&second.length<=8);
+});
+
 test("trains a response-mode MLP on train stories, selects by calibration and reports held-out test",()=>{
  const result=trainNarrativeResponseModeHead(dataset(),{epochs:5,patience:2});
  assert.equal(result.scope,"response-mode-classification-only");

@@ -957,3 +957,13 @@ test("requires source identity before a narrative span enters stateful BPTT wind
   assert.throws(()=>buildNarrativeNeuralBpttWindows([ambiguous],2),/requiere sequenceSpanId/u);
   assert.throws(()=>buildNarrativeNeuralBpttWindows([train[0]],0),/tamaño de ventana/u);
 });
+
+
+test("does not confuse a real work identifier with an isolated-example marker",()=>{
+  const ambiguous={
+    ...train[0],
+    provenance:{...train[0].provenance,workId:"independent:real-work"},
+    continuity:{continuityId:"independent:real-work",sequenceIndex:0}
+  };
+  assert.throws(()=>buildNarrativeNeuralBpttWindows([ambiguous],2),/requiere sequenceSpanId/u);
+});

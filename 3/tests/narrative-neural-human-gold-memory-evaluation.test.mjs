@@ -81,6 +81,12 @@ test("evaluates candidate ranking, answerability and abstention against independ
   assert.equal(report.distinctAdjudicators,1);
   assert.equal(report.byLanguageVariant["en/en-US"].submitted,4);
   assert.equal(report.byLanguageVariant["en/en-US"].evaluated,3);
+  assert.equal(report.byLanguageVariant["en/en-US"].exactQueryAccuracy,1/3);
+  assert.equal(report.byLanguageVariant["en/en-US"].answerableRecall,1);
+  assert.equal(report.byLanguageVariant["en/en-US"].noAnswerRecall,0);
+  assert.equal(report.byLanguageVariant["en/en-US"].balancedAccuracy,0.5);
+  assert.equal(report.byLanguageVariant["en/en-US"].answerableTop1Accuracy,0.5);
+  assert.equal(report.byLanguageVariant["en/en-US"].meanReciprocalRank,2/3);
 });
 
 test("rejects synthetic, external, train-split, cross-work and out-of-order memory gold",()=>{
@@ -163,4 +169,23 @@ test("reserves no-answer exclusively for abstention decisions",()=>{
   assert.throws(()=>evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(model,head,[{
     ...base,candidates:base.candidates.map((candidate,index)=>index===0?{...candidate,id:"no-answer"}:candidate)
   }]),/fragmentos previos, únicos y de la misma obra/u);
+});
+
+
+test("reports locale-specific denominators without inventing a missing-class recall",()=>{
+ const model=engine(),head=retriever(model);
+ const answerable=record("query-locale-answerable","work-locale-answerable",["a-evidence","a-evidence"]);
+ const noAnswer=record("query-locale-no-answer","work-locale-no-answer",["no-answer","no-answer"]);
+ const report=evaluateNarrativeNeuralMemoryAgainstIndependentHumanGold(model,head,[answerable,noAnswer]);
+ const locale=report.byLanguageVariant["en/en-US"];
+ assert.equal(locale.submitted,2);
+ assert.equal(locale.evaluated,2);
+ assert.equal(locale.answerable,1);
+ assert.equal(locale.noAnswer,1);
+ assert.equal(locale.answerableRecall,1);
+ assert.equal(locale.noAnswerRecall,0);
+ assert.equal(locale.balancedAccuracy,0.5);
+ assert.equal(locale.exactQueryAccuracy,0.5);
+ assert.equal(locale.answerableTop1Accuracy,1);
+ assert.equal(locale.meanReciprocalRank,1);
 });

@@ -23,7 +23,6 @@ function resolveLegacyBpeProfile() {
       maxSamples: 48000,
       perDocumentLimit: 64,
       perLocaleSampleLimit: 1600,
-      perExternalLocaleSampleLimit: 512,
       perLanguageSampleLimit: 1600
     },
     tokenizer: {
@@ -44,6 +43,19 @@ function resolveLegacyBpeProfile() {
     transformerLearningRate: 0.015
   });
 }
+
+test("native external per-locale quota has a safe default and rejects values above the contract", () => {
+  assert.equal(resolveData30NativeTrainingConfig({}, {}).model.perExternalLocaleSampleLimit, 256);
+  assert.equal(resolveData30NativeTrainingConfig({
+    DATA30_NATIVE_PER_EXTERNAL_LOCALE_SAMPLE_LIMIT: "512"
+  }, {}).model.perExternalLocaleSampleLimit, 512);
+  assert.throws(() => resolveData30NativeTrainingConfig({
+    DATA30_NATIVE_PER_EXTERNAL_LOCALE_SAMPLE_LIMIT: "1001"
+  }, {}), /entre 1 y 1000/u);
+  assert.throws(() => resolveData30NativeTrainingConfig({
+    DATA30_NATIVE_PER_EXTERNAL_LOCALE_SAMPLE_LIMIT: "512.5"
+  }, {}), /entre 1 y 1000/u);
+});
 
 test("real external-feed BPE pipeline fingerprints its complete effective profile", () => {
   const profile = resolveLegacyBpeProfile();

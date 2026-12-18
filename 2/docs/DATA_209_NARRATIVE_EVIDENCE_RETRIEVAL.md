@@ -108,3 +108,14 @@ La validación de anclas también comprueba que cada referencia de evento conser
 El límite de eventos retenidos por una misma ancla es 5.000, alineado con el máximo de eventos admitido por una proyección de grafo. La deduplicación reduce los impulsos de ranking, no elimina eventos de la memoria recuperable.
 
 Las referencias de evento se clonan y congelan al validar anclas, incluidos los objetos y el array anidado; la salida del recuperador no conserva referencias mutables hacia metadatos de procedencia aportados por el caller.
+
+
+## DATA-30 — reconstrucción conservadora del estado de objetos entre capítulos
+
+Se incorpora `buildNarrativeObjectStateTimelines` en `src/narrative-object-state-timeline.ts`. Recibe lotes de eventos explícitos por snapshot y valida cada lote mediante `validateNarrativeObjectEventBatch`. Agrupa por `objectId + timelineId`, ordena por `chronologyOrder` y reconstruye solo los atributos respaldados por eventos revisados: existencia (desconocida/presente/perdida/destruida), condición (desconocida/dañada/reparada), poseedor y ubicación.
+
+Las transiciones explícitas admitidas son introducción/hallazgo, transferencia, movimiento, pérdida, daño, reparación y destrucción; uso y tipo desconocido no alteran el estado. Una transferencia cuyo poseedor de origen contradice el estado conocido, un movimiento desde una ubicación distinta, una introducción duplicada o un evento posterior a destrucción se registra como conflicto y no se aplica. Los eventos ambiguos tampoco cambian el estado. Dos o más eventos del mismo objeto y timeline con idéntico `chronologyOrder` se marcan como conflicto de orden y ninguno de ellos se aplica; no se desempata por nombre de archivo o ID.
+
+La salida incluye estado anterior/posterior por evento, evidencia de origen, estado final y contadores de eventos aplicados, ambiguos y conflictivos. Se imponen límites de 1.000 documentos y 100.000 eventos por reconstrucción. La API exige un `projectId` único y rechaza snapshots de otros proyectos o revisiones repetidas del mismo documento.
+
+**Alcance:** esta es una reproducción determinista de eventos de objetos explícitos y revisados; no extrae eventos desde prosa, no resuelve identidades de personajes, no infiere causas y no prueba comprensión narrativa general. Los identificadores de personaje son claves de referencia aportadas por la anotación, no entidades reconciliadas entre alias.

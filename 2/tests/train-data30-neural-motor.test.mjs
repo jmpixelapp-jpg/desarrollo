@@ -391,6 +391,8 @@ test("DATA-30 CI keeps the expanded context and balanced sample budget explicit"
  assert.match(workflow,/DATA30_PER_DOCUMENT_LIMIT: "48"/u);
  assert.match(workflow,/DATA30_PER_LOCALE_SAMPLE_LIMIT: "96"/u);
  assert.match(workflow,/DATA30_PER_LANGUAGE_SAMPLE_LIMIT: "400"/u);
+ assert.match(workflow,/data30-subword-mlp-epochs-vocab4096-e32-h64-c16\.json/u);
+ assert.match(workflow,/data30-subword-transformer-epochs-vocab4096-e32-h64-c16\.json/u);
  assert.match(workflow,/DATA30_CONTEXT_LENGTH: "8"/u,
   "the trainer must explicitly raise this configured 8-token floor to the controlled 16-token experiment");
 });

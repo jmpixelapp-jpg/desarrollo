@@ -37,3 +37,8 @@ El recuperador admite ahora `anchors` opcionales de tipo `entity-mention`, `pron
 Los estados `candidate` y `ambiguous` se conservan; el ranking no convierte un candidato pronominal en correferencia confirmada. Las anclas no son gold, no se extraen de `expectedAnswer` y no sustituyen la anotación humana. Si documento, revisión, offsets o extracto no coinciden, la entrada se rechaza.
 
 Prueba de regresión: una ancla exacta eleva el fragmento correspondiente y conserva el estado de origen; revisiones o extractos incorrectos se rechazan.
+
+
+## Corrección de denominador de Recall@k (18-12-2026)
+
+`questionCount` incluye todas las preguntas del split para informar cobertura y answerability. Sin embargo, Recall@1/3/5 debe dividirse por `questionWithEvidenceCount`, porque las preguntas sin spans anotados no son ejemplos de recuperación de evidencia. Antes de esta corrección, añadir una pregunta `insufficient-information` reducía artificialmente Recall aunque el ranking no hubiera cambiado. MRR ya utilizaba únicamente preguntas con evidencia. La regresión compara un conjunto base con el mismo conjunto más una pregunta sin evidencia y exige que Recall@k y MRR permanezcan idénticos. Esto corrige la métrica; no implica una mejora del recuperador ni comprensión semántica.

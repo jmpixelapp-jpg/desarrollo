@@ -33,7 +33,7 @@ export function extractNarrativeResponseFeatures(text,{vocabSize=VOCAB_SIZE,maxF
  invariant(typeof text==="string"&&text.length>0,"se necesita contexto narrativo y pregunta.");
  invariant(Number.isSafeInteger(vocabSize)&&vocabSize>1&&Number.isSafeInteger(maxFeatures)&&maxFeatures>0&&Number.isSafeInteger(maxCodepoints)&&maxCodepoints>=100,"parámetros de características inválidos.");
  const normalized=text.normalize("NFKC").toLocaleLowerCase("und");
- const questionMarker="\u241eQUESTION\u241e\n";
+ const questionMarker=String.fromCodePoint(0x241e)+"QUESTION"+String.fromCodePoint(0x241e)+"\n";
  const markerIndex=normalized.lastIndexOf(questionMarker);
  let context=markerIndex>=0?Array.from(normalized.slice(0,markerIndex)):Array.from(normalized);
  let question=markerIndex>=0?Array.from(normalized.slice(markerIndex+questionMarker.length)):[];

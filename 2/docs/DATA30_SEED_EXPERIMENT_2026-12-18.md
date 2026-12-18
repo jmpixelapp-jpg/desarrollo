@@ -313,3 +313,5 @@ La primera ejecución con MOT (`50391231673`) no llegó a adquirir datos: 107/10
 Al revisar el perfil que usa el entrenamiento multifuente MOT se detectó que el comparador de ejecuciones no reconocía `perExternalLocaleSampleLimit`, aunque el entrenador ya lo incluye en la huella del perfil. Esto podía rechazar un informe nativo válido o impedir comparar de forma coherente dos ejecuciones que difirieran precisamente en el límite externo por variante/locale. Se añadió el campo al esquema validado con rango entero 1–1000 y una prueba que modifica 256→512, recalcula la huella y exige que el comparador detecte que los perfiles ya no son equivalentes. No se modifican datos, entrenamiento ni criterios de calidad; se corrige la validación de comparabilidad.
 
 Commits: `7b8d7bd3a82fc218b68458901c95c72eda2e81d0` (comparador) y `eef3b640cc03fd61f9fa214593c93586c2545d09` (prueba).
+
+La prueba de límites también cubre el rechazo de una cuota externa de 1001 documentos/locale: el comparador exige un entero dentro del contrato 1–1000, igual que el perfil nativo. Commit de prueba: `bc1077f64b19b8a0b8aa8495ad098fafd9bae76d`.

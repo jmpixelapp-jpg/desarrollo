@@ -119,3 +119,178 @@ test("uses exact entity and pronoun anchors as traceable ranking hints without c
     anchors: [anchor], anchorBoost: 0.5
   }), /anchorBoost/u);
 });
+
+
+test("ranks supported analyzer anchors above candidates and ambiguous hints", () => {
+  const start = chapterA.indexOf("bajo una piedra azul");
+  const end = start + "bajo una piedra azul".length;
+  const scoreFor = status => {
+    const result = retrieveNarrativeEvidence(base, "q-location", {
+      anchors: [{
+        documentId: "chapter-a", revision: 1, start, end,
+        excerpt: "bajo una piedra azul", source: "entity-mention", status
+      }]
+    });
+    const candidate = result.candidates.find(item =>
+      item.documentId === "chapter-a" && item.text.includes("bajo una piedra azul")
+    );
+    assert.ok(candidate, "the anchored source sentence must remain retrievable");
+    assert.equal(candidate.matchedAnchors[0].status, status);
+    return candidate.score;
+  };
+
+  const supported = scoreFor("supported");
+  const candidate = scoreFor("candidate");
+  const ambiguous = scoreFor("ambiguous");
+  assert.ok(supported > candidate);
+  assert.ok(candidate > ambiguous);
+});
+
+test("reports narrative task and cross-document distance without hiding long-range failures", () => {
+  const longRange = structuredClone(base);
+  longRange.storyId = "retrieval-story-long-range";
+  longRange.documents = [
+    { documentId: "long-chapter-1", revision: 1, text: "Mara guardó el archivo dentro del faro antiguo." },
+    { documentId: "long-chapter-2", revision: 1, text: "Durante dos días, la lluvia cubrió el valle y cerró el camino." },
+    { documentId: "long-chapter-3", revision: 1, text: "Una semana después, Leo encontró el archivo donde Mara lo había escondido." }
+  ];
+  const first = longRange.documents[0].text;
+  const last = longRange.documents[2].text;
+  longRange.questions[0] = {
+    ...longRange.questions[0],
+    id: "q-long-range-location",
+    task: "cross-document",
+    question: "¿Dónde guardó Mara el archivo?",
+    expectedAnswer: "Dentro del faro antiguo.",
+    evidence: [
+      { documentId: "long-chapter-1", revision: 1,
+        start: first.indexOf("dentro del faro antiguo"),
+        end: first.indexOf("dentro del faro antiguo") + "dentro del faro antiguo".length,
+        excerpt: "dentro del faro antiguo", interpretation: "explicit" },
+      { documentId: "long-chapter-3", revision: 1,
+        start: last.indexOf("donde Mara lo había escondido"),
+        end: last.indexOf("donde Mara lo había escondido") + "donde Mara lo había escondido".length,
+        excerpt: "donde Mara lo había escondido", interpretation: "inferred" }
+    ],
+    rationale: "El capítulo final remite al lugar establecido en el primero."
+  };
+
+  const intraLongRange = structuredClone(base);
+  intraLongRange.storyId = "retrieval-story-long-range-single-document";
+  const intraText = [
+    "Mara guardó la llave dentro del faro antiguo.",
+    "Al amanecer comenzó una lluvia muy intensa sobre el valle.",
+    "Los caminos permanecieron cerrados durante varios días.",
+    "Leo revisó los mapas que habían quedado en la biblioteca.",
+    "Una vecina recordó que Mara había visitado la costa.",
+    "La comunidad organizó una búsqueda por los senderos cercanos.",
+    "Al final, Leo encontró la llave donde Mara la había escondido."
+  ].join(" ");
+  intraLongRange.documents = [
+    { documentId: "long-single-document", revision: 1, text: intraText }
+  ];
+  const firstSpan = "dentro del faro antiguo";
+  const lastSpan = "donde Mara la había escondido";
+  intraLongRange.questions[0] = {
+    ...intraLongRange.questions[0],
+    id: "q-long-range-within-one-document",
+    task: "event-order",
+    question: "¿Dónde guardó Mara la llave al principio y dónde la encontró Leo al final?",
+    expectedAnswer: "Mara guardó la llave dentro del faro al principio; Leo la encontró al final donde ella la había escondido.",
+    evidence: [
+      { documentId: "long-single-document", revision: 1,
+        start: intraText.indexOf(firstSpan), end: intraText.indexOf(firstSpan) + firstSpan.length,
+        excerpt: firstSpan, interpretation: "explicit" },
+      { documentId: "long-single-document", revision: 1,
+        start: intraText.indexOf(lastSpan), end: intraText.indexOf(lastSpan) + lastSpan.length,
+        excerpt: lastSpan, interpretation: "inferred" }
+    ],
+    rationale: "La respuesta exige relacionar el lugar establecido al inicio con el hallazgo final."
+  };
+
+  const report = evaluateNarrativeEvidenceRetrieval([base, longRange, intraLongRange]);
+  assert.equal(report.byTask["cross-document"].questionCount, 2);
+  assert.equal(report.byTask["event-order"].questionCount, 1);
+  assert.equal(report.byDocumentDistance["adjacent-documents"].questionCount, 1);
+  assert.equal(report.byDocumentDistance["long-range-documents"].questionCount, 1);
+  assert.equal(report.byDocumentDistance["long-range-within-document"].questionCount, 1);
+  assert.equal(report.crossDocumentQuestionCount, 2);
+  assert.equal(report.crossDocumentRecallAt5, 1);
+  assert.equal(report.crossDocumentCompleteEvidenceQuestionRecallAt5, 1);
+  assert.equal(report.crossDocumentMeanReciprocalRank, 1);
+  assert.equal(report.completeEvidenceQuestionRecallAt5, 1);
+  assert.equal(report.byLanguage.es.recallAt1 >= 0, true);
+  assert.equal(report.byVariant["es-ES"].questionCount, 3);
+});
+
+
+test("includes zero-count language, variant and task rows in narrative coverage", () => {
+  const report = evaluateNarrativeEvidenceRetrieval([base], {
+    expectedVariantTags: ["es-ES", "es-MX"]
+  });
+
+  assert.equal(report.targetLanguageCount, 30);
+  assert.equal(report.observedLanguageCount, 1);
+  assert.equal(report.missingLanguages.length, 29);
+  assert.equal(report.byLanguage.es.questionCount, 1);
+  assert.equal(report.byLanguage.zh.questionCount, 0);
+
+  assert.equal(report.targetVariantCount, 2);
+  assert.equal(report.observedVariantCount, 1);
+  assert.deepEqual(report.missingVariants, ["es-MX"]);
+  assert.equal(report.byVariant["es-ES"].questionCount, 1);
+  assert.equal(report.byVariant["es-MX"].questionCount, 0);
+
+  assert.equal(report.byTask["cross-document"].questionCount, 1);
+  assert.equal(report.byTask.causality.questionCount, 0);
+});
+
+
+test("does not count partial span retrieval as a completely supported narrative answer", () => {
+  const partial = structuredClone(base);
+  partial.storyId = "retrieval-story-partial-evidence";
+  const sentences = [
+    "Mara encontró la llave al amanecer, mientras Leo esperaba junto al muelle.",
+    "Mara encontró la llave de repuesto al amanecer junto a la puerta.",
+    "Mara encontró la llave antigua al amanecer dentro de una caja.",
+    "Mara encontró la llave pequeña al amanecer detrás del libro.",
+    "Mara encontró la llave metálica al amanecer cerca del río.",
+    "Mara encontró la llave oxidada al amanecer bajo la escalera.",
+    "Mara encontró la llave brillante al amanecer junto al faro.",
+    "Leo encontró la señal al anochecer."
+  ];
+  const longText = sentences.join(" ");
+  partial.documents = [
+    { documentId: "one-long-chapter", revision: 1, text: longText }
+  ];
+  const first = "Mara encontró la llave al amanecer";
+  const last = "Leo encontró la señal al anochecer";
+  partial.questions[0] = {
+    ...partial.questions[0],
+    id: "q-two-events-partially-retrieved",
+    task: "event-order",
+    question: "¿Qué encontró Mara al amanecer y qué encontró Leo al anochecer?",
+    expectedAnswer: "Mara encontró la llave al amanecer; Leo encontró la señal al anochecer.",
+    evidence: [
+      {
+        documentId: "one-long-chapter", revision: 1,
+        start: longText.indexOf(first), end: longText.indexOf(first) + first.length,
+        excerpt: first, interpretation: "explicit"
+      },
+      {
+        documentId: "one-long-chapter", revision: 1,
+        start: longText.indexOf(last), end: longText.indexOf(last) + last.length,
+        excerpt: last, interpretation: "explicit"
+      }
+    ],
+    rationale: "La respuesta combina dos acontecimientos alejados en la misma narración."
+  };
+
+  const report = evaluateNarrativeEvidenceRetrieval([partial], { topK: 5 });
+  assert.equal(report.questionCount, 1);
+  assert.equal(report.recallAt5, 0.5);
+  assert.equal(report.completeEvidenceQuestionRecallAt5, 0);
+  assert.equal(report.byDocumentDistance["long-range-within-document"].questionCount, 1);
+  assert.equal(report.byDocumentDistance["long-range-within-document"].recallAt5, 0.5);
+  assert.equal(report.byDocumentDistance["long-range-within-document"].completeEvidenceQuestionRecallAt5, 0);
+});

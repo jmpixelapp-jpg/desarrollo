@@ -1,0 +1,56 @@
+# DATA-211 — Evidencia narrativa por distancia entre capítulos y confianza de anclas
+
+Fecha: 18-12-2026
+
+## Cambio implementado en Área 2
+
+Esta ampliación profundiza el baseline de recuperación narrativa existente, sin reemplazarlo ni presentarlo como comprensión neuronal.
+
+1. **Ponderación según incertidumbre de las anclas.** Las señales `supported`, `candidate` y `ambiguous` ya no reciben el mismo impulso de ranking. El factor relativo de confianza es 1,0, 0,5 y 0,25, respectivamente; el impulso total continúa limitado por el máximo configurado. La traza conserva la fuente y el estado originales. Una ancla candidata o ambigua nunca se convierte por ranking en una correferencia confirmada.
+2. **Evaluación explícita de dependencias entre documentos.** Cada pregunta con evidencia se agrupa por la posición de sus documentos en la secuencia narrativa: `single-document`, `adjacent-documents` o `long-range-documents`. Una brecha de dos o más índices de documento identifica evidencia separada por al menos un documento intermedio.
+3. **Desglose por tarea y cobertura.** El reporte añade recall@1/3/5 y MRR por tarea, con filas explícitas de cero ejemplos para los 30 idiomas y los 97 tags canónicos del CLI.
+4. **Recuperación completa.** Además del recall medio de spans, se mide si todos los fragmentos de evidencia de una pregunta aparecen a la vez en top-1/3/5. Esto evita contar una recuperación parcial como respuesta con soporte completo.
+5. **Distancia narrativa doble.** Se distinguen dependencias locales, dependencias separadas por cinco o más oraciones dentro del mismo documento, capítulos adyacentes y capítulos separados por un documento intermedio o más.
+
+
+
+La métrica `completeEvidenceQuestionRecallAt5` es especialmente importante: vale 1 solo si **todos** los spans gold de la pregunta se recuperan en top-5; se reporta también de forma separada para las preguntas multidocumento. La distancia `long-range-within-document` se asigna cuando spans de la misma historia están separados por cinco o más posiciones de oración, aunque pertenezcan a un único archivo.
+
+## Validación incluida
+
+Las pruebas automatizadas añaden dos regresiones:
+
+- Para una misma oración, una ancla `supported` debe impulsar más que una `candidate`, y esta más que una `ambiguous`, manteniendo el estado trazable.
+- Una colección de historias fixture separa evidencia de capítulos adyacentes y evidencia con un capítulo intermedio; el evaluador debe informar ambas bandas y el desglose por tarea.
+
+Los fixtures son sintéticos y solo prueban comportamiento del software. No se contabilizan como corpus, etiquetas gold, entrenamiento ni rendimiento lingüístico.
+
+## Evaluación reproducible desde JSONL
+
+El evaluador se puede ejecutar con registros de supervisión narrativa revisados. Recibe el dataset completo para comprobar el aislamiento entre particiones, pero mide exclusivamente `test`; las otras particiones no se usan para ordenar candidatos ni calcular puntuaciones.
+
+```bash
+npm run evaluate:narrative-evidence-retrieval -- --records /ruta/narrative-reviewed.jsonl --report /ruta/evidence-metrics.json
+```
+
+El CLI carga el catálogo canónico DATA-30, fija los 97 tags esperados y genera un reporte privado sin copiar textos de historias. Incluye filas cero para los idiomas, variantes y tareas ausentes, así como listas explícitas de celdas sin evidencia evaluable. La cobertura cuenta preguntas de test con al menos un span de evidencia revisado, no documentos disponibles ni slots nominales. No confundir cero muestras con cero rendimiento.
+
+## Estado de ejecución y límites
+
+- Implementado: sí, en el ranking y el evaluador de Área 2.
+- Pruebas añadidas: sí.
+- Ejecución local en este entorno: no disponible; el entorno de trabajo no pudo resolver `github.com` para clonar el repositorio. La validación ejecutable pendiente es CI de la rama/PR.
+- Corpus humano revisado añadido: ninguno.
+- Feed supervisado nuevo: ninguno; el contrato DATA-200/201 sigue siendo la vía válida para etiquetas revisadas.
+- Entrenamiento narrativo ejecutado por este cambio: no.
+- Checkpoint generado: no.
+- Mejora neuronal o comprensión demostrada: no declarada.
+
+## Próxima integración técnica
+
+Usar estos desgloses como diagnósticos para seleccionar negativos difíciles de entrenamiento del recuperador neuronal: errores por tarea, distancia narrativa e interpretación de evidencia. La optimización solo debe consumir registros `train` revisados; `calibration` selecciona configuración y `test` permanece reservado para evaluación final. La limitación del baseline léxico se mantiene explícita hasta que un modelo entrenado supere la comparación independiente en historias no vistas.
+
+## Evidencia de CI relacionada
+
+La validación de la primera revisión del código DATA-211 se completó en el workflow [Area 2-3 narrative integration](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50314232690), incluyendo compilación, suite de pruebas de Área 2, suite de Área 3 y pruebas de integración 2→3. El commit validado fue `0cd9c382ff35b3b33dbc0a78d90327610d29ffdd`, anterior al añadido posterior del CLI y las filas de cobertura cero; esa extensión posterior requiere su propio CI. La ejecución paralela del baseline DATA-77 se documenta por separado en [el informe diagnóstico](../reports/DATA211_CI_AND_DATA77_DIAGNOSTIC_2026-12-18.md) y no debe atribuirse como mejora causada por DATA-211.
+

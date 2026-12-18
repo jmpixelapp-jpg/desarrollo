@@ -420,7 +420,9 @@ function updateFromGradients(model, gradients, learningRate, maximumNorm) {
   return { norm, clipped: norm > maximumNorm };
 }
 
-function trainOneExample(row, model, learningRate, gradientClipNorm) {
+function trainOneExample(row, model, learningRate, gradientClipNorm, sampleWeight = 1) {
+  invariant(typeof sampleWeight === "number" && Number.isFinite(sampleWeight) && sampleWeight > 0 && sampleWeight <= 100,
+    "sampleWeight debe ser un peso positivo y finito acotado.");
   const dimension = model.configuration.embeddingSize;
   const hiddenSize = model.configuration.hiddenSize;
   const context = projectCondition(row.features.context, model, model.contextProjection, model.contextBias);

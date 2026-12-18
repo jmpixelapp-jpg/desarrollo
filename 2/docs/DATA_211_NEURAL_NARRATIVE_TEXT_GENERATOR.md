@@ -84,3 +84,11 @@ Se añadió una regresión con 18 capítulos: intercambiar el capítulo 1 y el 1
 ## Separación contractual entre revisión humana y fixtures sintéticos
 
 El contrato admite dos estados distintos: `human-verified`, que requiere identificador de revisor y fecha, y `synthetic-test`, que requiere un identificador de fixture y no permite fingir un revisor. La auditoría cuenta ambos estados por separado. El feed DATA-200/201 excluye fixtures sintéticos de los ejemplos de entrenamiento. El generador rechaza por defecto cualquier registro sintético y también rechaza mezclas de registros sintéticos y humanos; únicamente las pruebas del módulo habilitan explícitamente `allowSyntheticFixtures`. La CLI de entrenamiento no ofrece ese parámetro. Esta separación evita que los tests de software se contabilicen como supervisión humana o como entrenamiento real del producto.
+
+## Equilibrado de gradientes por idioma base
+
+La actualización del generador calcula, en cada conjunto de entrenamiento, un peso por ejemplo inversamente proporcional al número de ejemplos de su idioma base observado. Así, cada idioma que sí está presente aporta el mismo peso agregado al gradiente, aunque sus cantidades de ejemplos sean distintas. La suma de pesos permanece igual al número de ejemplos, manteniendo la escala media de actualización.
+
+El reporte incluye trainingBalance.policy, el número de idiomas observados y, por idioma, cantidad de ejemplos, peso por ejemplo y peso efectivo total. El balance se calcula solo con train; no consulta calibration ni test, y no modifica sus métricas.
+
+**Límite explícito:** un idioma ausente de train no recibe ejemplos ni peso. El mecanismo no crea datos, no sustituye la revisión humana y no permite afirmar cobertura de 30 idiomas o 97 variantes. Tampoco equilibra automáticamente tags regionales dentro de cada idioma. La validación del comportamiento se realiza con un fixture sintético deliberadamente desbalanceado; esa prueba verifica la aritmética del muestreo ponderado, no una mejora de calidad lingüística.

@@ -47,3 +47,7 @@ No se añadió corpus, no se modificaron licencias ni manifiestos y no se incorp
 ## Límites
 
 La completitud se calcula contra los spans revisados suministrados por cada anotación. No certifica que la anotación contenga toda la evidencia relevante ni que una inferencia sea verdadera. Tampoco mide por sí sola equivalencia semántica, calidad de continuación o comprensión general en los 30 idiomas y 97 variantes.
+
+## Validación posterior — CI del commit 14df640
+
+Las ejecuciones [Área 2→3 #50272176914](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50272176914) y [transversal #50272177041](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50272177041) finalizaron en success. Se completaron la suite de 2/, las auditorías de corpus de calidad y QA 30/97, las suites de 3/ y las integraciones reales 2→3 y transversales. Estos resultados validan el código y los contratos en CI; no representan entrenamiento narrativo con respuestas humanas gold.

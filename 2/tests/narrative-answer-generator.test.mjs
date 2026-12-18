@@ -204,6 +204,28 @@ test("trains a conditional text decoder, selects on calibration and evaluates he
   assert.equal(typeof prediction.stoppedByEos, "boolean");
 });
 
+test("balances total training gradient weight across observed base languages", () => {
+  const records = dataset();
+  for (let index = 0; index < 3; index += 1) {
+    records.push(makeRecord(400 + index, "train", "es", "es-ES",
+      ["al norte del río", "bajo la escalera", "detrás de la torre"][index],
+      ["Al norte del río.", "Bajo la escalera.", "Detrás de la torre."][index]));
+  }
+  const result = trainSyntheticFixtureGenerator(records, {
+    epochs: 1, patience: 1, seed: 30121820, maxTargetCodepoints: 64
+  });
+  const balance = result.report.trainingBalance;
+  assert.equal(balance.policy, "equal-total-gradient-weight-per-observed-base-language");
+  assert.equal(balance.observedLanguageCount, 3);
+  assert.equal(balance.byLanguage.es.examples, 6);
+  assert.equal(balance.byLanguage.zh.examples, 3);
+  assert.equal(balance.byLanguage.ar.examples, 3);
+  assert.ok(Math.abs(balance.byLanguage.es.totalEffectiveWeight - 4) < 1e-10);
+  assert.ok(Math.abs(balance.byLanguage.zh.totalEffectiveWeight - 4) < 1e-10);
+  assert.ok(Math.abs(balance.byLanguage.ar.totalEffectiveWeight - 4) < 1e-10);
+  assert.ok(balance.byLanguage.es.perExampleWeight < balance.byLanguage.zh.perExampleWeight);
+  assert.ok(balance.limitation.includes("does not imply 30-language"));
+});
 test("test answers do not enter training, vocabulary construction or calibration selection", () => {
   const first = trainSyntheticFixtureGenerator(dataset(), {
     epochs: 3, patience: 2, seed: 30121818, maxTargetCodepoints: 64

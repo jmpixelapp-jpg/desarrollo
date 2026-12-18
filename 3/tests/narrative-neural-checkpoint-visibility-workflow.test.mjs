@@ -8,20 +8,23 @@ const workflowPath = resolve(dirname(fileURLToPath(import.meta.url)),
   "../../.github/workflows/comprension30-neural-training.yml");
 const workflow = await readFile(workflowPath, "utf8");
 
-test("COMPRENSIÓN-30 blocks checkpoint artifact publication from public repositories", () => {
-  const visibilityGuard = workflow.indexOf("Require private repository for neural checkpoint artifacts");
-  const restore = workflow.indexOf("Restore previous encrypted neural checkpoint");
+test("COMPRENSIÓN-30 permits ephemeral public training but blocks public checkpoint restore and publication", () => {
+  const privacy = workflow.indexOf("Determine repository privacy");
+  const restore = workflow.indexOf("Configure encrypted checkpoint persistence and restore prior weights");
   const training = workflow.indexOf("Train, calibrate and evaluate the original eight-head RNN on DATA-77");
   const publish = workflow.indexOf("Publish encrypted neural checkpoint");
 
-  assert.notEqual(visibilityGuard, -1, "the private-repository guard must exist");
+  assert.notEqual(privacy, -1, "repository privacy must be checked");
   assert.notEqual(restore, -1, "checkpoint restoration must remain explicit");
   assert.notEqual(training, -1, "training must remain explicit");
   assert.notEqual(publish, -1, "checkpoint publication must remain explicit");
-  assert.ok(visibilityGuard < restore, "visibility must be checked before restoring checkpoint artifacts");
-  assert.ok(visibilityGuard < training, "visibility must be checked before any neural weight updates");
-  assert.ok(visibilityGuard < publish, "visibility must be checked before checkpoint publication");
-  assert.match(workflow, /visibility="\$\(gh api "repos\/\$GITHUB_REPOSITORY" --jq '\.private'\)"/u);
-  assert.match(workflow, /if \[ "\$visibility" != "true" \]; then/u);
-  assert.match(workflow, /cannot be uploaded as GitHub Actions artifacts from a public repository/u);
+  assert.ok(privacy < restore && restore < training && training < publish);
+  const privacyStep = workflow.slice(privacy, restore);
+  assert.match(privacyStep, /private=false/u);
+  assert.doesNotMatch(privacyStep, /COMPRENSION30_CHECKPOINT_KEY/u,
+    "public jobs must not receive the checkpoint secret");
+  assert.match(workflow, /if: \$\{\{ steps\.repository-privacy\.outputs\.private == 'true' \}\}/u);
+  assert.match(workflow, /if: \$\{\{ steps\.restore-checkpoint\.outputs\.enabled == 'true' \}\}/u);
+  assert.match(workflow, /Public repository: this run is restricted to ephemeral training and aggregate reports/u);
+  assert.match(workflow, /Remove private model checkpoint and report[\s\S]*?if: \$\{\{ always\(\) \}\}/u);
 });

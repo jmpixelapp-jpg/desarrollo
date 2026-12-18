@@ -60,11 +60,18 @@ jobs:
             2/tests/external-training-corpus.test.mjs
 
       - name: Restore epoch checkpoints when rerunning this workflow
+        id: restore_checkpoints
         uses: actions/download-artifact@v4
         continue-on-error: true
         with:
           name: data30-native-multisource-${{ github.run_number }}
           path: ${{ runner.temp }}/data30-native-artifacts
+
+      - name: Restrict restored checkpoint permissions
+        if: ${{ steps.restore_checkpoints.outcome == 'success' }}
+        run: |
+          chmod 700 "$RUNNER_TEMP/data30-native-artifacts"
+          find "$RUNNER_TEMP/data30-native-artifacts" -type f -name '*.json' -exec chmod 600 {} +
 
       - name: Acquire exact pinned Wikisource, fresh Tatoeba CC0 and IndicCorpV2; train MLP and Transformer
         env:

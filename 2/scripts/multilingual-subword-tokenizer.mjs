@@ -438,7 +438,7 @@ export function decodeMultilingualSubwordTokens(tokenizer, ids) {
   const bytes = [];
   let output = "";
   const flushBytes = () => {
-    if (bytes.length) { output += new TextDecoder("utf-8", { fatal: false }).decode(new Uint8Array(bytes)); bytes.length = 0; }
+    if (bytes.length) { output += new TextDecoder("utf-8", { fatal: false, ignoreBOM: true }).decode(new Uint8Array(bytes)); bytes.length = 0; }
   };
   for (const id of ids) {
     invariant(Number.isSafeInteger(id) && id >= 0 && id < tokenizer.vocabulary.length, "ID fuera del vocabulario.");

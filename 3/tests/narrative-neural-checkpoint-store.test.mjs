@@ -320,3 +320,41 @@ test("an oversized stale manifest cannot hide a newer authenticated disk checkpo
   assert.equal(restored.bundle.model.version, "0.7.1",
     "A stale manifest must not starve a newer authenticated checkpoint on disk.");
 });
+
+test("rejects malformed persisted query-answerability heads before writing", async t => {
+  const { root, store } = await fixture(t);
+  await mkdir(store, { mode: 0o700 });
+  const encoder = {
+    format: "comprension30-sequence-neural-model",
+    version: "0.7.0",
+    architecture: "locale-segmented-unicode-token-elman-rnn-bptt-multitask-v2",
+    hiddenSize: 8
+  };
+  const retriever = {
+    format: "comprension30-joint-narrative-memory",
+    encoderModelVersion: "memory-model-v1",
+    weights: Array(8).fill(0.1),
+    bias: 0,
+    noAnswerThreshold: 0.5,
+    pairScorer: "joint-retrieval-bptt",
+    queryAnswerability: {
+      featureVersion: "max-second-margin-mean-v1",
+      means: [0, 0, 0, 0],
+      scales: [1, 1, 1, 0],
+      weights: [0, 0, 0, 0],
+      bias: 0,
+      training: {
+        examples: 10, epochs: 10, learningRate: 0.08,
+        l2: 0.02, loss: 0.5, supervision: "train-only"
+      }
+    }
+  };
+  await assert.rejects(
+    savePrivateNeuralCheckpoint(store, {
+      ...bundle(), memoryEncoder: encoder, memoryRetriever: retriever
+    }, KEY, root),
+    /dimensiones o parámetros incompatibles/u
+  );
+  assert.deepEqual(await readdir(store), [],
+    "Invalid nested memory heads must be rejected before checkpoint publication.");
+});

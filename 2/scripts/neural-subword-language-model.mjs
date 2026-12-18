@@ -227,7 +227,10 @@ export function summarizeNeuralSubwordEncodingCoverage(tokenizer, documents, sup
   };
 }
 function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLocaleLimit, perLanguageLimit,
-  balanceSourceFamilies = false, perExternalLocaleLimit = perLocaleLimit) {
+  balanceSourceFamilies = false, perExternalLocaleLimit = perLocaleLimit,
+  samplingUnit = "token-position-v1") {
+  assert(samplingUnit === "token-position-v1" || samplingUnit === "utf8-byte-window-v1",
+    "Política de muestreo de evaluación desconocida.");
   const byLocale = new Map();
   for (const document of encoded) {
     if (!document.tokenIds.length) continue;
@@ -237,6 +240,31 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
     const source = document.sourceId ?? "unspecified";
     if (!sources.has(source)) sources.set(source, []);
     const bucket = sources.get(source);
+    if (samplingUnit === "utf8-byte-window-v1") {
+      const totalBytes = document.tokenByteLengths.reduce((sum, length) => sum + length, 0);
+      const count = Math.min(perDocumentLimit, totalBytes);
+      let tokenIndex = 0, tokenStart = 0;
+      for (let i = 0; i < count; i += 1) {
+        const byteStart = Math.floor(i * totalBytes / count);
+        const byteEnd = Math.floor((i + 1) * totalBytes / count);
+        while (tokenIndex < document.tokenIds.length - 1 &&
+          byteStart >= tokenStart + document.tokenByteLengths[tokenIndex]) {
+          tokenStart += document.tokenByteLengths[tokenIndex];
+          tokenIndex += 1;
+        }
+        const context = Array.from({ length: contextLength }, (_, offset) => {
+          const index = tokenIndex - contextLength + offset;
+          return index < 0 ? BOS : document.tokenIds[index];
+        });
+        bucket.push({
+          context, target: document.tokenIds[tokenIndex], locale, source,
+          targetUtf8Bytes: byteEnd - byteStart, samplingUnit,
+          documentId: document.documentId ?? document.sourceRecordId ?? locale,
+          byteWindowStart: byteStart, byteWindowEnd: byteEnd
+        });
+      }
+      continue;
+    }
     const count = Math.min(perDocumentLimit, document.tokenIds.length + 1);
     for (let i = 0; i < count; i += 1) {
       const position = (count === 1 ? document.tokenIds.length : Math.round(i * document.tokenIds.length / (count - 1)));
@@ -246,7 +274,7 @@ function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLo
       });
       const target = position === document.tokenIds.length ? EOS : document.tokenIds[position];
       const targetUtf8Bytes = position === document.tokenIds.length ? 0 : document.tokenByteLengths[position];
-      bucket.push({ context, target, locale, source, targetUtf8Bytes });
+      bucket.push({ context, target, locale, source, targetUtf8Bytes, samplingUnit });
     }
   }
 
@@ -540,7 +568,8 @@ function score(model, samples) {
     samples: samples.length, crossEntropy, perplexity: Math.exp(Math.min(20, crossEntropy)),
     nextTokenAccuracy: samples.length ? correct / samples.length : 0, unknownTargets,
     targetUtf8Bytes,
-    bitsPerByte: targetUtf8Bytes > 0 ? loss / Math.LN2 / targetUtf8Bytes : null
+    bitsPerByte: targetUtf8Bytes > 0 ? loss / Math.LN2 / targetUtf8Bytes : null,
+    ...summarizeSamplePositionIdentity(samples)
   };
 }
 function createSubwordTrainingFingerprint(modelType, tokenizer, documents, config, checkpointId) {
@@ -629,7 +658,24 @@ function samplesForDocuments(tokenizer, model, documents, options = {}) {
   const encoded = resolveEncodedDocuments(tokenizer, documents, options.encodedDocuments);
   const maxSamples = options.maxSamples ?? 5000;
   return makeSamples(encoded, model.contextLength, options.perDocumentLimit ?? 12,
-    maxSamples, options.perLocaleSampleLimit ?? 64, options.perLanguageSampleLimit ?? maxSamples).samples;
+    maxSamples, options.perLocaleSampleLimit ?? 64, options.perLanguageSampleLimit ?? maxSamples,
+    false, options.perExternalLocaleSampleLimit ?? options.perLocaleSampleLimit ?? 64,
+    options.samplingUnit ?? "token-position-v1").samples;
+}
+function summarizeSamplePositionIdentity(samples) {
+  const byteWindows = samples.filter(sample => sample.samplingUnit === "utf8-byte-window-v1");
+  if (byteWindows.length === 0) return {
+    samplingUnit: "token-position-v1", byteWindowCount: 0, byteWindowPositionFingerprint: null
+  };
+  const identity = byteWindows.map(sample => [
+    sample.documentId, sample.locale, sample.byteWindowStart, sample.byteWindowEnd
+  ]);
+  const fingerprint = createHash("sha256").update(JSON.stringify(identity), "utf8").digest("hex");
+  return {
+    samplingUnit: "utf8-byte-window-v1",
+    byteWindowCount: byteWindows.length,
+    byteWindowPositionFingerprint: fingerprint
+  };
 }
 export function trainNeuralSubwordLanguageModel(tokenizer, trainingDocuments, options = {}) {
   assert(tokenizer?.format === "data30-multilingual-character-bpe-byte-fallback", "Tokenizador BPE DATA-30 inválido.");
@@ -1285,7 +1331,8 @@ export function evaluateNeuralSubwordTransformer(tokenizer, model, documents, op
     samples: samples.length, crossEntropy, perplexity: Math.exp(Math.min(20, crossEntropy)),
     nextTokenAccuracy: samples.length ? correct / samples.length : 0, unknownTargets,
     targetUtf8Bytes,
-    bitsPerByte: targetUtf8Bytes > 0 ? loss / Math.LN2 / targetUtf8Bytes : null
+    bitsPerByte: targetUtf8Bytes > 0 ? loss / Math.LN2 / targetUtf8Bytes : null,
+    ...summarizeSamplePositionIdentity(samples)
   };
 }
 export function evaluateNeuralSubwordTransformerGroups(tokenizer, model, documents, keyFor, options = {}) {

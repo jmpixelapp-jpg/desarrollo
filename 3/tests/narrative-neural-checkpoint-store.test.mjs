@@ -390,3 +390,13 @@ test("rejects sequence checkpoints without all eight dimensionally valid neural 
   assert.deepEqual(await readdir(store), [],
     "Structurally invalid neural weights must never be encrypted or published.");
 });
+
+test("rejects a neural artifact version that the runtime cannot restore", async t => {
+  const { root, store } = await fixture(t);
+  await assert.rejects(
+    savePrivateNeuralCheckpoint(store, { ...bundle(), model: model("0.8.0") }, KEY, root),
+    /modelo principal neuronal incompleto o incompatible/u
+  );
+  assert.deepEqual(await readdir(store), [],
+    "A checkpoint version unsupported by the current runtime must not be published.");
+});

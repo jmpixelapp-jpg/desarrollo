@@ -315,3 +315,9 @@ Al revisar el perfil que usa el entrenamiento multifuente MOT se detectó que el
 Commits: `7b8d7bd3a82fc218b68458901c95c72eda2e81d0` (comparador) y `eef3b640cc03fd61f9fa214593c93586c2545d09` (prueba).
 
 La prueba de límites también cubre el rechazo de una cuota externa de 1001 documentos/locale: el comparador exige un entero dentro del contrato 1–1000, igual que el perfil nativo. Commit de prueba: `bc1077f64b19b8a0b8aa8495ad098fafd9bae76d`.
+
+## Recuperación de las colas CI bloqueadas — 18/12/2026
+
+Se detectaron ejecuciones antiguas que seguían figurando `in_progress` sin actualizar sus pasos ni publicar logs; sus grupos de concurrencia impedían que las ejecuciones actuales arrancaran. Para no depender de que esas ejecuciones antiguas terminen, se versionaron los grupos de concurrencia sin cancelar trabajos: el workflow nativo multifuente pasó de `data30-native-multisource-v2` a `data30-native-multisource-v3`, y el entrenamiento estándar pasó a `data30-neural-training-v2`. No se cambiaron los presupuestos, los datos, los límites de calidad ni los criterios de aceptación.
+
+Nuevas ejecuciones activas en la revisión correspondiente: nativa multifuente `50394231695` (adquisición y entrenamiento en curso, job `155479922109`) y entrenamiento estándar `50394247812` (entrenamiento neuronal en curso, job `155479979576`). En la primera, las pruebas de intake/seguridad finalizaron correctamente antes de iniciar adquisición; en la segunda, el entrenador real ya está ejecutándose. Aún no hay métricas ni consumo multifuente verificados. Las ejecuciones previas bloqueadas no se cuentan como resultados. Commits de configuración: `b297635c98b07e8e1a6a237f31d74aa73b84ad00` y `30d554c3ae707a787d02d0e437a1356a540a82e9`.

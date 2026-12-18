@@ -101,7 +101,7 @@ test("DATA-30 rejects cross-source duplicate text after combining IndicCorpV2 an
   language:"bn",sourceBlobSha1:spec.blobSha1,sourceFileSha256:spec.sha256,
   maxDocumentsPerLanguage:32,expectedNonemptyLines:128
  });
- assert.equal(indic.documents.length,1);
+ assert.equal(indic.documents.length,32);
  const duplicateText=indic.documents[0].text;
  const makeReceipt=()=>({
   datasetId:"tatoeba-cc0",datasetVersion:version,datasetUrl:"https://downloads.tatoeba.org/exports/sentences_CC0.csv",

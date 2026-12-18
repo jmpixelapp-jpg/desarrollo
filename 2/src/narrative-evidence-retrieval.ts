@@ -56,7 +56,7 @@ export function createNarrativeEvidenceAnchorsFromObjectEventGraphs(
         throw new TypeError("El evento revisado no conserva identidad ni evidencia documental exacta.");
       }
       const key = JSON.stringify([graph.documentId, graph.revision, evidence.start, evidence.end]);
-      if (seen.has(key)) throw new TypeError("La proyección contiene evidencias de evento duplicadas.");
+      if (seen.has(key)) continue;
       seen.add(key);
       anchors.push(Object.freeze({
         documentId: graph.documentId as string,

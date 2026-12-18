@@ -23,6 +23,7 @@ export * from "./narrative-supervision.js";
 export * from "./narrative-evidence-retrieval.js";
 
 export * from "./narrative-object-events.js";
+export * from "./narrative-object-state-timeline.js";
 
 export * from "./narrative-object-event-mentions.js";
 

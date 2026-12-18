@@ -20,7 +20,8 @@
     "eval:litbank": "npm run build && node scripts/evaluate-litbank-sample.mjs",
     "eval:memory-human-gold": "npm run build && node scripts/evaluate-narrative-neural-human-gold.mjs",
     "eval:storysparkqa": "node ../1/scripts/external-corpus-policy-block.mjs --operation=eval:storysparkqa",
-    "eval:human-gold-queue": "npm run build && node scripts/prepare-narrative-neural-human-annotation-queue.mjs"
+    "eval:human-gold-queue": "npm run build && node scripts/prepare-narrative-neural-human-annotation-queue.mjs",
+    "eval:human-gold-narrative": "npm run build && node scripts/evaluate-narrative-neural-sequence-human-gold.mjs"
   },
   "engines": {
     "node": ">=22.13.0"

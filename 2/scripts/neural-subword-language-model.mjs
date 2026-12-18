@@ -23,17 +23,29 @@ export function measureGlobalGradientClip(gradientArrays, maximumNorm = 1) {
     "Se requieren tensores de gradiente para clipping global.");
   assert(Number.isFinite(maximumNorm) && maximumNorm > 0,
     "El umbral de clipping global debe ser positivo y finito.");
-  let normSquared = 0;
+  // Scaled sum-of-squares (LASSQ) avoids overflowing intermediate squares.
+  let scale = 0;
+  let sumSquares = 1;
   for (const values of gradientArrays) {
     assert(ArrayBuffer.isView(values) && !(values instanceof DataView),
       "Cada gradiente global debe ser un arreglo numérico tipado.");
     for (const value of values) {
-      assert(Number.isFinite(value), "El gradiente global del Transformer no es finito.");
-      normSquared += value * value;
+      assert(Number.isFinite(value), "El gradiente global contiene valores no finitos.");
+      const magnitude = Math.abs(value);
+      if (magnitude === 0) continue;
+      if (scale < magnitude) {
+        const ratio = scale / magnitude;
+        sumSquares = 1 + sumSquares * ratio * ratio;
+        scale = magnitude;
+      } else {
+        const ratio = magnitude / scale;
+        sumSquares += ratio * ratio;
+      }
     }
   }
-  const gradientNorm = Math.sqrt(normSquared);
-  assert(Number.isFinite(gradientNorm), "La norma global del gradiente del Transformer no es finita.");
+  const gradientNorm = scale === 0 ? 0 : scale * Math.sqrt(sumSquares);
+  assert(Number.isFinite(gradientNorm),
+    "La norma L2 global del gradiente excede el rango numérico finito.");
   return {
     gradientNorm,
     clipScale: Math.min(1, maximumNorm / Math.max(gradientNorm, 1e-12)),

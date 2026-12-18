@@ -32,6 +32,13 @@ test("global Transformer gradient clipping uses one finite norm and preserves re
     /gradiente global.*no es finito/u);
   assert.throws(() => measureGlobalGradientClip([new Float64Array([1])], 0),
     /umbral.*positivo y finito/u);
+  const large = measureGlobalGradientClip([new Float64Array([1e200, 1e200])], 1e100);
+  assert.ok(Number.isFinite(large.gradientNorm));
+  assert.ok(Math.abs(large.gradientNorm / 1e200 - Math.SQRT2) < 1e-12);
+  assert.ok(large.clipScale > 0 && large.clipScale < 1e-100);
+  assert.throws(() => measureGlobalGradientClip(
+    [new Float64Array([Number.MAX_VALUE, Number.MAX_VALUE])], 1
+  ), /excede el rango numérico finito/u);
 });
 
 

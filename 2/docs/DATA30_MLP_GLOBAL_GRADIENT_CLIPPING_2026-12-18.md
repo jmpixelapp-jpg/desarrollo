@@ -72,3 +72,12 @@ Los tres runs de validación del HEAD anterior `23d8e04...` seguían `pending`; 
 - Se corrigió inmediatamente en el commit `826cacfaee00fc564cb21f2e7d5c07ad2cf8a557`, limitando el cambio al bloque de validación de telemetría de `2/scripts/train-data30-neural-motor.mjs`.
 - La corrección ya está en la rama de trabajo. Las ejecuciones automáticas del commit son `50396200042` (entrenamiento multifuente) y `50396199966` (entrenamiento DATA-30); ambas estaban pendientes al documentar esta corrección.
 - Hasta que terminen las ejecuciones y se revisen los logs, no se declara que el entrenador compile, que las pruebas pasen ni que el MLP corregido haya entrenado.
+
+
+## Tanda adicional — norma global numéricamente estable
+
+- Se reemplazó la suma directa de cuadrados por suma de cuadrados escalada (LASSQ), que evita desbordar términos intermedios cuando la norma final todavía es representable.
+- Se añadió una regresión con componentes `1e200`, que exige una norma finita próxima a `sqrt(2) * 1e200`, además de comprobar el rechazo de una norma que excede el rango finito de `Number`.
+- Esta mejora es de estabilidad numérica; no demuestra por sí sola una mejora de aprendizaje. Debe validarse en CI antes de atribuirle resultados.
+- Alcance limitado a los dos archivos de código/prueba y este registro dentro de `2/`. No se modifican workflows, corpus, credenciales ni checkpoints.
+- Estado: cambio preparado para validación automática.

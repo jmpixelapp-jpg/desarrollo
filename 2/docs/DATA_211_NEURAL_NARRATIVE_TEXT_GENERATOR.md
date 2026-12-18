@@ -2,7 +2,7 @@
 
 **Fecha:** 18 de diciembre de 2026  
 **Área:** exclusivamente `2/` (DATA-30)  
-**Estado:** implementación, pruebas y corrección de identidad posicional de capítulos en PR #949; separación explícita de registros humanos y sintéticos añadida en la revisión siguiente.
+**Estado:** implementación experimental en PR #949; incluye separación de procedencia humana/sintética, balance nominal jerárquico y telemetría explícita de cobertura train-only. La validación CI del último commit permanece pendiente.
 
 ## Objetivo
 
@@ -15,7 +15,7 @@ Archivo: `scripts/train-narrative-answer-generator.mjs`
 - Codificador de contexto y pregunta separado, basado en bolsas de n-gramas de caracteres Unicode hasheadas. Cada documento conserva su propio segmento y un bucket de posición; la pregunta usa otro espacio de características.
 - Presupuesto acotado y muestreo determinista distribuido por documento, conservando ventanas de principio, zonas intermedias y final cuando la longitud lo permite. Todos los documentos se consideran para construir las características; los textos muy extensos se reducen a ventanas distribuidas, no se conservan token por token dentro del decodificador. Los documentos no se reemplazan por los spans gold.
 - Decodificador autorregresivo de caracteres con estado recurrente tanh. La representación del contexto y de la pregunta condiciona cada paso de generación.
-- Entrenamiento teacher-forced por carácter, entropía cruzada, SGD, clipping global de gradiente y semilla reproducible.
+- Entrenamiento teacher-forced por carácter, entropía cruzada, SGD, clipping por ejemplo con umbral proporcional al peso nominal y semilla reproducible.
 - Vocabulario de salida construido exclusivamente con caracteres de respuestas train. Los caracteres no vistos en train se registran como UNK durante calibration/test.
 - Checkpoint seleccionado por `calibration`: primero maximiza similitud de edición normalizada de texto generado; en empate minimiza pérdida teacher-forced. El test se utiliza una sola vez para la evaluación final del resultado seleccionado.
 

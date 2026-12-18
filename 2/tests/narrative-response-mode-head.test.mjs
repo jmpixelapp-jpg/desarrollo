@@ -31,6 +31,7 @@ test("extracts deterministic Unicode character n-gram features from complete nar
  assert.deepEqual(first,second);
  assert.ok(first.length>0);
  assert.ok(first.every(id=>Number.isSafeInteger(id)&&id>=0&&id<8192));
+ assert.ok(first.length<=80);
 });
 
 test("retains coarse event order instead of treating a narrative as an unordered n-gram bag",()=>{

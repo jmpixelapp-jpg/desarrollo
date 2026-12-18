@@ -473,3 +473,44 @@ test("continues the jointly adapted memory encoder and retrieval head from a com
   assert.equal(continued.retrieval.exportArtifact().encoderModelVersion,continued.encoder.encoderModelVersion);
   assert.ok(Number.isFinite(continued.report.finalRetrievalTrainingLoss));
 });
+
+
+test("retains the previous jointly trained memory retriever when a warm-start candidate is rejected",()=>{
+  const originalEncoder=baseEncoder();
+  const originalAdaptation=originalEncoder.trainMemoryPairAdapter([
+    {text:"Mara guarda la llave de bronce en el cajón cerrado. [QUERY] ¿Dónde guarda Mara la llave?",language:"es",variant:"es-ES",answer:true},
+    {text:"Luis camina por el sendero junto al río. [QUERY] ¿Dónde guarda Mara la llave?",language:"es",variant:"es-ES",answer:false}
+  ],{epochs:2,encoderLearningRate:0.01,retrievalLearningRate:0.01,bpttTokens:64,seed:301229});
+  const previousEncoderArtifact=originalAdaptation.engine.exportArtifact();
+  const previousRetrievalArtifact={
+    format:"comprension30-joint-narrative-memory",
+    encoderModelVersion:originalAdaptation.engine.encoderModelVersion,
+    weights:[...originalAdaptation.retrievalHead.weights],
+    bias:originalAdaptation.retrievalHead.bias,
+    noAnswerThreshold:0.5,
+    pairScorer:"joint-retrieval-bptt",
+    training:{labelQuality:"synthetic-fixture",queries:2,supervision:"train-only"}
+  };
+  const records=[
+    ...Array.from({length:8},(_,index)=>record(index,"train")),
+    record(20,"calibration"),
+    record(21,"test")
+  ];
+  const result=trainNarrativeNeuralJointMemory(baseEncoder(),records,{
+    initialEncoderArtifact:previousEncoderArtifact,
+    initialRetrievalArtifact:previousRetrievalArtifact,
+    retrieval:{epochs:2,learningRate:0.005,seed:301230,allowSyntheticTestData:true},
+    encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:256,allowSyntheticTestData:true}
+  });
+  assert.equal(result.report.candidateAcceptedByCalibration,false,
+    "La calibración de una sola clase debe rechazar la nueva adaptación.");
+  assert.equal(result.report.selectedModelSource,"previous-joint-memory-checkpoint");
+  assert.equal(result.encoder.encoderModelVersion,previousEncoderArtifact.memoryModelVersion
+    ? previousEncoderArtifact.version
+    : previousEncoderArtifact.version);
+  assert.equal(result.retrieval.exportArtifact().pairScorer,"joint-retrieval-bptt");
+  assert.deepEqual(result.retrieval.exportArtifact().weights,previousRetrievalArtifact.weights);
+  assert.equal(result.retrieval.exportArtifact().bias,previousRetrievalArtifact.bias);
+  assert.equal(result.retrieval.exportArtifact().encoderModelVersion,previousRetrievalArtifact.encoderModelVersion);
+  assert.equal(result.report.testEvaluationProtocol.selectedModelSource,"previous-joint-memory-checkpoint");
+});

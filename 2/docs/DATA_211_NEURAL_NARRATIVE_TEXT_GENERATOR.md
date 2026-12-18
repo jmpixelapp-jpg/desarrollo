@@ -1,0 +1,72 @@
+# DATA-211 — generador neuronal textual condicionado por historia completa
+
+**Fecha:** 18 de diciembre de 2026  
+**Área:** exclusivamente `2/` (DATA-30)  
+**Estado:** implementación y pruebas añadidas en PR #949; ejecución CI pendiente para este commit.
+
+## Objetivo
+
+DATA-207 añadió una cabeza neuronal que clasifica el modo de respuesta (`answer`, `abstain`, `contradiction`, `continuation`), pero no genera el texto de la respuesta. DATA-211 añade un primer decodificador neuronal textual dentro de Área 2, consumidor del contrato DATA-200/201. No modifica ni sustituye el motor BPE/Transformer standalone de DATA-30.
+
+## Arquitectura implementada
+
+Archivo: `scripts/train-narrative-answer-generator.mjs`
+
+- Codificador de contexto y pregunta separado, basado en bolsas de n-gramas de caracteres Unicode hasheadas. Cada documento conserva su propio segmento y un bucket de posición; la pregunta usa otro espacio de características.
+- Presupuesto acotado y muestreo determinista distribuido por documento, conservando ventanas de principio, zonas intermedias y final cuando la longitud lo permite. Los documentos no se reemplazan por los spans gold: el consumidor recibe los capítulos completos y pregunta.
+- Decodificador autorregresivo de caracteres con estado recurrente tanh. La representación del contexto y de la pregunta condiciona cada paso de generación.
+- Entrenamiento teacher-forced por carácter, entropía cruzada, SGD, clipping global de gradiente y semilla reproducible.
+- Vocabulario de salida construido exclusivamente con caracteres de respuestas train. Los caracteres no vistos en train se registran como UNK durante calibration/test.
+- Checkpoint seleccionado por `calibration`: primero maximiza similitud de edición normalizada de texto generado; en empate minimiza pérdida teacher-forced. El test se utiliza una sola vez para la evaluación final del resultado seleccionado.
+
+La inferencia `generateNarrativeAnswer(model, { question, contextDocuments })` recibe únicamente la pregunta y los documentos. No recibe `expectedAnswer`, rationale, evidencias gold ni etiqueta de tarea.
+
+## Política de datos
+
+El entrenador valida todo el dataset con el contrato DATA-200:
+- Solo se admite la estructura declarada `human-verified`, con revisor y fecha; el validador verifica formato, procedencia declarada y aislamiento, pero no autentica la identidad ni la corrección semántica del revisor.
+- Solo se optimizan respuestas de registros `train`.
+- `calibration` selecciona la época y `test` permanece fuera de gradientes, vocabulario y selección.
+- Preguntas `insufficient` se excluyen del decodificador textual. No se crea una frase ficticia para ellas; la abstención corresponde a DATA-207 y debe evaluarse por separado.
+- Las respuestas de tipo contradicción y continuación conservan sus textos objetivo y se reportan por tarea.
+- Se impide el truncamiento silencioso de respuestas que superen el límite de caracteres configurado.
+
+Los pesos y el reporte se guardan fuera del repositorio en un directorio privado con permisos restrictivos. El reporte no publica textos fuente ni predicciones textuales; conserva métricas agregadas por idioma, variante y tarea.
+
+## Evaluación incluida
+
+El reporte ofrece:
+- ejemplos textuales por partición, idioma, variante y tarea;
+- idiomas y variantes ausentes, sin completar celdas vacías;
+- tasa de caracteres objetivo desconocidos en cada split;
+- coincidencia exacta, similitud de edición normalizada, tasa de error de caracteres y pérdida teacher-forced;
+- comparación contra un baseline constante que emite el objetivo textual más frecuente de train;
+- época seleccionada, historial de calibración, pasos y telemetría de clipping.
+
+Comando:
+
+```bash
+npm run train:narrative-answer-generator -- --records /ruta/privada/narrative-reviewed.jsonl
+```
+
+La salida privada se puede cambiar con `--output` o `DATA30_NARRATIVE_GENERATOR_DIR`.
+
+## Archivos
+
+- `scripts/train-narrative-answer-generator.mjs`
+- `tests/narrative-answer-generator.test.mjs`
+- `package.json` — comando `train:narrative-answer-generator`
+- `README.md` — enlace a esta ficha
+
+Las pruebas usan fixtures sintéticos declarados como tales para verificar aprendizaje del decodificador, caracteres Unicode, separación de particiones, aislamiento de test, cobertura por idioma/variante y abstención. No constituyen respuestas humanas gold ni una medición lingüística del producto.
+
+## Separación de estados y límites
+
+**Implementado:** codificador condicionado, decodificador recurrente, CLI privado, reporte y pruebas.  
+**Ejecutado:** las pruebas del componente ejecutarán entrenamiento sobre fixtures sintéticos; eso no es entrenamiento con corpus narrativo humano revisado.  
+**Validado:** pendiente de la conclusión CI de este commit.  
+**Mejorado mediante evidencia:** no se declara una mejora del motor general hasta disponer de un conjunto narrativo revisado independiente, con suficientes historias por idioma/tag, y una comparación reproducible contra baseline.
+
+Este componente es deliberadamente pequeño: el codificador usa n-gramas hasheadas y no conserva una representación secuencial aprendida de todos los eventos. La similitud de edición y la coincidencia textual no prueban corrección semántica ni coherencia narrativa. La inferencia no genera citas verificadas ni demuestra que la respuesta esté sustentada. No se declara cobertura/competencia completa en 30 idiomas y 97 variantes por tener métricas vacías para los tags sin ejemplos.
+
+DATA-201 documenta que todavía no se han incorporado registros narrativos humanos revisados nuevos. Por tanto, no se declara en esta entrega un entrenamiento real de este decodificador con respuestas gold ni un checkpoint resultante de un dataset real. El próximo hito de aprendizaje requiere recibir y validar registros suficientes, ejecutar este comando en almacenamiento privado, conservar el artefacto y evaluar historias no vistas.

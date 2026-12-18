@@ -391,7 +391,12 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
     typeof observation.evidence.excerpt!=="string"||observation.evidence.excerpt.length!==observation.evidence.end-observation.evidence.start||
     (observation.sourceEventId!==undefined&&(typeof observation.sourceEventId!=="string"||!observation.sourceEventId.trim()||
       !["linked-supported","linked-ambiguous","external-unresolved"].includes(observation.sourceEventResolution as string)))||
-    (observation.sourceEventChainEventId!==undefined&&(!observation.sourceEventId||!eventIds.has(observation.sourceEventChainEventId)))){
+    (observation.sourceEventEntryId!==undefined&&(typeof observation.sourceEventEntryId!=="string"||!observation.sourceEventEntryId.trim()||
+      observation.sourceEventEntryId!==observation.sourceEventEntryId.trim()||!["knowledge","memory"].includes(observation.sourceEventDomain as string)))||
+    (observation.sourceEventResolution==="external-unresolved"&&(observation.sourceEventEntryId!==undefined||observation.sourceEventDomain!==undefined))||
+    (observation.sourceEventResolution!=="external-unresolved"&&observation.sourceEventId!==undefined&&
+      (observation.sourceEventEntryId===undefined||observation.sourceEventDomain===undefined))||
+    (observation.sourceEventChainEventId!==undefined&&(!observation.sourceEventId||!observation.sourceEventEntryId||!eventIds.has(observation.sourceEventChainEventId)))){
     throw new RangeError("La observación epistémica no coincide con el índice de eventos, proyecto o evidencia.");
    }
    observationIds.add(observation.entryId);observationsByEntryId.set(observation.entryId,observation);
@@ -406,15 +411,22 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
    if(observation.domain!=="memory"||observation.sourceEventId===undefined)continue;
    if(observation.sourceEventResolution==="external-unresolved"&&observation.sourceEventChainEventId!==undefined)
     throw new RangeError("Una referencia externa no resuelta no puede tener un nodo de evento vinculado.");
-   const sourceObservation=observationsByEntryId.get("knowledge:"+observation.sourceEventId)??observationsByEntryId.get("memory:"+observation.sourceEventId);
-   if(observation.sourceEventResolution==="external-unresolved"&&(sourceObservation!==undefined||observation.sourceEventChainEventId!==undefined))
+   const sourceObservation=observation.sourceEventEntryId===undefined?undefined:observationsByEntryId.get(observation.sourceEventEntryId);
+   if(observation.sourceEventResolution==="external-unresolved"&&
+      (observation.sourceEventEntryId!==undefined||observation.sourceEventChainEventId!==undefined))
     throw new RangeError("Una referencia externa no resuelta no puede corresponder a una observación local ni a un nodo de evento.");
-   if(sourceObservation!==undefined&&
-      ((observation.sourceEventResolution==="linked-ambiguous")!==(sourceObservation.sourceStatus==="ambiguous")))
-    throw new RangeError("La resolución de origen no coincide con el estado de la observación fuente.");
+   if(observation.sourceEventEntryId!==undefined){
+    if(sourceObservation!==undefined&&sourceObservation.domain!==observation.sourceEventDomain)
+     throw new RangeError("El dominio de la entrada fuente no coincide con la observación de origen.");
+    if(sourceObservation===undefined&&!unmatchedIds.has(observation.sourceEventEntryId))
+     throw new RangeError("La entrada fuente enlazada no está observada ni pendiente de enlace.");
+    if(sourceObservation!==undefined&&
+       ((observation.sourceEventResolution==="linked-ambiguous")!==(sourceObservation.sourceStatus==="ambiguous")))
+     throw new RangeError("La resolución de origen no coincide con el estado de la observación fuente.");
+   }
    if(observation.sourceEventChainEventId!==undefined&&
       (!sourceObservation||sourceObservation.eventId!==observation.sourceEventChainEventId))
-    throw new RangeError("El nodo de evento de origen no corresponde a la observación fuente declarada.");
+    throw new RangeError("El nodo de evento de origen no corresponde a la entrada fuente declarada.");
   }
   const unmatchedIds=new Set<string>();
   for(const id of eventEpistemicBridge.unmatchedEntryIds){
@@ -423,12 +435,11 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
   }
   for(const observation of eventEpistemicBridge.observations){
    if(observation.domain!=="memory"||observation.sourceEventId===undefined)continue;
-   const sourceIds=["knowledge:"+observation.sourceEventId,"memory:"+observation.sourceEventId];
-   const localSource=sourceIds.some(id=>observationsByEntryId.has(id)||unmatchedIds.has(id));
+   const localSource=observation.sourceEventEntryId!==undefined;
    if(observation.sourceEventResolution==="external-unresolved"&&localSource)
     throw new RangeError("Una referencia marcada externa tiene una entrada de origen local en el puente.");
    if(observation.sourceEventResolution!=="external-unresolved"&&!localSource)
-    throw new RangeError("Una referencia marcada enlazada no tiene una entrada de origen local observable ni pendiente de enlace.");
+    throw new RangeError("Una referencia marcada enlazada no declara la identidad de su entrada de origen local.");
   }
   const comparisonIds=new Set<string>();
   for(const comparison of eventEpistemicBridge.comparisons){

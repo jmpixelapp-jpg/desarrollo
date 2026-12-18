@@ -988,7 +988,6 @@ async function ensurePrivateDirectory(requested, projectRoot) {
     (requestedRelative !== ".." && !requestedRelative.startsWith(".." + sep) && !isAbsolute(requestedRelative))),
   "los pesos y reportes deben quedar fuera del repositorio.");
   await mkdir(target, { recursive: true, mode: 0o700 });
-  await chmod(target, 0o700);
   const info = await lstat(target);
   invariant(!info.isSymbolicLink() && info.isDirectory(),
     "la salida debe ser un directorio privado real y no un enlace simbólico.");
@@ -996,6 +995,7 @@ async function ensurePrivateDirectory(requested, projectRoot) {
   const rel = relative(project, actual);
   invariant(!(rel === "" || (rel !== ".." && !rel.startsWith(".." + sep) && !isAbsolute(rel))),
     "la salida real resuelve dentro del repositorio.");
+  await chmod(actual, 0o700);
   if (process.platform !== "win32") {
     invariant(((await lstat(actual)).mode & 0o077) === 0,
       "el directorio de artefactos debe tener permisos privados.");

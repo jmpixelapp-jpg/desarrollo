@@ -120,6 +120,12 @@ jobs:
               report.memoryRetrieval.trainingPairExamples < 4 ||
               report.memoryRetrieval.encoderUpdate?.supervisedStates !== report.memoryRetrieval.trainingPairExamples ||
               !Number.isFinite(report.memoryRetrieval.noAnswerThreshold) ||
+              report.memoryRetrieval.thresholdCalibrationPolicy?.objective !== "positive-f2-negative-f1" ||
+              !Number.isFinite(report.memoryRetrieval.thresholdCalibrationPolicy?.baselineCalibrationPositiveRecall) ||
+              report.memoryRetrieval.thresholdCalibrationPolicy?.maximumAllowedRecallDrop !== 0.05 ||
+              report.memoryRetrieval.thresholdCalibrationPolicy?.minimumPositiveRecall !==
+                Math.max(0, report.memoryRetrieval.thresholdCalibrationPolicy?.baselineCalibrationPositiveRecall - 0.05) ||
+              report.memoryRetrieval.thresholdCalibrationPolicy?.testUsedForSelection !== false ||
               !Number.isFinite(report.memoryRetrieval.test?.negativeLogLikelihood) ||
               !Number.isFinite(report.memoryRetrieval.test?.queryAccuracy) ||
               !Number.isFinite(report.memoryRetrieval.test?.balancedAccuracy) ||

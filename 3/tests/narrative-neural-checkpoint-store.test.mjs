@@ -256,3 +256,38 @@ test("cleans failed atomic manifest writes and keeps the previous encrypted chec
   const restored = await loadLatestPrivateNeuralCheckpoint(store, KEY, root);
   assert.equal(restored.bundle.model.version, "0.7.0");
 });
+
+
+test("rejects incomplete and dimensionally incompatible memory checkpoint pairs", async t => {
+  const { root, store } = await fixture(t);
+  const encoder = {
+    format: "comprension30-sequence-neural-model",
+    version: "0.7.0",
+    architecture: "locale-segmented-unicode-token-elman-rnn-bptt-multitask-v2",
+    hiddenSize: 8
+  };
+  const retriever = {
+    format: "comprension30-joint-narrative-memory",
+    encoderModelVersion: "memory-model-v1",
+    weights: Array(8).fill(0.1),
+    bias: 0,
+    noAnswerThreshold: 0.5,
+    pairScorer: "joint-retrieval-bptt"
+  };
+  await assert.rejects(
+    savePrivateNeuralCheckpoint(store, { ...bundle(), memoryEncoder: encoder }, KEY, root),
+    /conjuntamente/u
+  );
+  await assert.rejects(
+    savePrivateNeuralCheckpoint(store, { ...bundle(), memoryEncoder: encoder,
+      memoryRetriever: { ...retriever, weights: Array(7).fill(0.1) } }, KEY, root),
+    /dimensiones o parámetros incompatibles/u
+  );
+  await assert.rejects(
+    savePrivateNeuralCheckpoint(store, { ...bundle(), memoryEncoder: encoder,
+      memoryRetriever: { ...retriever, noAnswerThreshold: 1.5 } }, KEY, root),
+    /dimensiones o parámetros incompatibles/u
+  );
+  assert.deepEqual(await readdir(store), [],
+    "Invalid memory bundles must be rejected before any checkpoint or manifest is written.");
+});

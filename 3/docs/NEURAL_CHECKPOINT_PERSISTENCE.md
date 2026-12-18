@@ -111,3 +111,7 @@ Se corrigió una condición fail-open en la selección del adaptador BPTT de mem
 Ahora el candidato solo puede sustituir al baseline cuando la calibración contiene ambas clases y mejora la exactitud balanceada al menos 0,005. En caso contrario se conserva el codificador y el scorer baseline. El informe registra `selectionDecisionReason` para distinguir falta de cobertura de calibración de una mejora insuficiente. La partición test no participa en la decisión.
 
 La prueba de regresión usa deliberadamente una calibración de una sola clase y exige que el baseline sea retenido. Esto es una salvaguarda de selección; no demuestra que la recuperación de memoria haya mejorado en narraciones reales.
+
+### Coherencia del informe tras rollback (2026-12-18)
+
+La salida de entrenamiento distingue ahora entre el codificador candidato que sí recibió gradientes BPTT y el codificador que finalmente fue seleccionado. Si calibration no permite aceptar el candidato, el runtime devuelve el baseline y el informe declara `classificationHeads: preserved-compatible`; solo declara `invalidated-requires-retraining` cuando el candidato adaptado es realmente el seleccionado. El informe separa `candidateNoAnswerThreshold` de `finalNoAnswerThreshold`, que representa el umbral del artefacto efectivamente seleccionado. Esto evita reportar como activo un umbral o un estado de cabezas que pertenecen a un candidato descartado.

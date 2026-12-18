@@ -1,0 +1,33 @@
+# DATA-209 — representación narrativa sensible al orden de acontecimientos
+
+**Fecha:** 17-12-2026  
+**Ámbito:** exclusivamente Área 2 (DATA-30).
+
+## Problema observado
+
+El extractor de la cabeza supervisada DATA-207 convertía todos los n-gramas de caracteres en identificadores hash independientes de su posición y luego agregaba sus frecuencias. Por diseño, esa representación se comportaba como una bolsa de n-gramas: dos narraciones con los mismos fragmentos locales en distinto orden podían producir señales demasiado parecidas. Esto es una limitación directa para tareas narrativas donde el orden de los acontecimientos importa.
+
+## Cambio implementado
+
+El extractor ahora incorpora 16 buckets de posición relativa al hash de cada n-grama. Un mismo n-grama situado al principio, centro o final del contexto deja de colapsar automáticamente en la misma característica. La codificación es determinista, mantiene el vocabulario acotado y conserva la ruta existente de truncado que reserva presupuesto para la pregunta.
+
+Se añadió una regresión que compara dos textos con vocabulario y elementos semejantes, pero orden de acontecimientos distinto, y exige representaciones diferentes.
+
+## Alcance y límites
+
+- Es una mejora de representación de entrada para la clasificación experimental del modo de respuesta.
+- No convierte la cabeza MLP en un modelo secuencial, Transformer narrativo ni memoria persistente.
+- No genera respuestas textuales, no resuelve por sí sola referencias, causalidad o intenciones.
+- No añade corpus ni ejemplos gold y no modifica las particiones train/calibration/test.
+- No se ejecutó entrenamiento ni evaluación neuronal con datos revisados como parte de este cambio; no se afirma mejora de rendimiento.
+- La prueba añadida es una regresión de software. Su ejecución queda pendiente de CI para esta rama.
+
+## Siguiente experimento necesario
+
+Con un conjunto narrativo revisado, independiente por historia y con orden temporal anotado, comparar la versión anterior y esta representación con idénticas semillas, particiones, presupuesto y configuración. Informar macro-F1/balanced accuracy por tarea, idioma y variante, además de la matriz de confusión de orden temporal. La mejora solo se considerará aprendizaje demostrado si el held-out mejora frente al baseline y a la clase mayoritaria sin fuga entre historias.
+
+## Archivos
+
+- `scripts/train-narrative-response-mode-head.mjs`
+- `tests/narrative-response-mode-head.test.mjs`
+- `docs/DATA_209_POSITION_AWARE_NARRATIVE_FEATURES.md`

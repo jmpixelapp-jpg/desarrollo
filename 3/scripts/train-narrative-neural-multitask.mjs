@@ -14,7 +14,7 @@ import { calculateNarrativeNeuralTrainingMaxTokens } from "../dist/narrative-neu
 import { preparePrivateNarrativeArtifactDirectory } from "./narrative-neural-private-storage.mjs";
 import { loadLatestPrivateNeuralCheckpoint, savePrivateNeuralCheckpoint } from "./narrative-neural-checkpoint-store.mjs";
 import { assertComprehension30NoExternalNarrativePackage } from "./narrative-neural-training-policy.mjs";
-import { assessNarrativeNeuralCheckpointProvenance } from "./narrative-neural-checkpoint-compatibility.mjs";
+import { assessNarrativeNeuralCheckpointProvenance, fingerprintNarrativeNeuralTrainingExamples } from "./narrative-neural-checkpoint-compatibility.mjs";
 
 assertComprehension30NoExternalNarrativePackage();
 
@@ -720,7 +720,8 @@ if(checkpointKey){
       dataProvenance:{
         documentsRead:report.documentsRead,trainingExamples:report.trainingExamples,
         calibrationExamples:report.calibrationExamples,evaluationExamples:report.evaluationExamples,
-        externalExamples:report.externalExamples,trainingWorkHashes:model.trainingWorkHashes
+        externalExamples:report.externalExamples,trainingWorkHashes:model.trainingWorkHashes,
+        trainingFingerprint:fingerprintNarrativeNeuralTrainingExamples(training)
       },
       gitCommit:process.env.GITHUB_SHA??null,workflowRunId:process.env.GITHUB_RUN_ID??null,
       calibrationScore:report.selectedCalibrationScore,

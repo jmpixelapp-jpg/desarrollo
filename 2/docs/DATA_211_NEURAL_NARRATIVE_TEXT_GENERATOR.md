@@ -98,7 +98,7 @@ El clipping por ejemplo usa un umbral proporcional al peso nominal de esa muestr
 
 ## Equilibrado jerárquico de variantes y clipping ponderado
 
-La política anterior igualaba el peso nominal por idioma base, pero no distribuía ese peso entre variantes cuando un idioma tenía varios tags presentes. Ahora el presupuesto de cada idioma se reparte por igual entre sus variantes observadas y, después, entre los ejemplos de cada variante. La prueba incorpora español de España y de México con cantidades iguales y verifica que cada tag recibe la misma cuota; los idiomas chino y árabe conservan la misma cuota total por idioma.
+La política anterior igualaba el peso nominal por idioma base, pero no distribuía ese peso entre variantes cuando un idioma tenía varios tags presentes. Ahora el presupuesto de cada idioma se reparte por igual entre sus variantes observadas y, después, entre los ejemplos de cada variante. La prueba incorpora español de España y de México con cantidades distintas de ejemplos y verifica que cada tag recibe la misma cuota; los idiomas chino y árabe conservan la misma cuota total por idioma.
 
 También se corrigió la interacción entre ponderación y clipping. Antes se escalaba el gradiente por el peso y luego se aplicaba un límite fijo, que podía saturar los ejemplos con mayor peso y reducir la diferencia que el balance intentaba introducir. El umbral se escala ahora por el mismo peso, preservando el factor de clipping relativo del gradiente no ponderado. Las pruebas comprueban el cálculo del umbral y el balance jerárquico.
 

@@ -59,8 +59,8 @@ function validEvidence(e:TextEvidence,projectId:string):boolean {
  return !!e&&e.projectId===projectId&&canonicalId(e.documentId)&&Number.isSafeInteger(e.revision)&&e.revision>=0&&Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&typeof e.excerpt==="string"&&e.excerpt.length===e.end-e.start&&!(e.excerpt.length>0&&e.excerpt.charCodeAt(0)>=0xdc00&&e.excerpt.charCodeAt(0)<=0xdfff)&&!(e.excerpt.length>0&&e.excerpt.charCodeAt(e.excerpt.length-1)>=0xd800&&e.excerpt.charCodeAt(e.excerpt.length-1)<=0xdbff);
 }
 function contextFor(entityId:string,eventIndex:ReadonlyMap<string,readonly StorylineEventNode[]>,impactIndex:ReadonlyMap<string,readonly StorylineCharacterImpact[]>):NarrativeCrossDocumentEntityEventContext {
- const matchingEvents=eventIndex.get(entityId)??[];
- const matchingImpacts=impactIndex.get(entityId)??[];
+ const matchingEvents=[...(eventIndex.get(entityId)??[])].sort((a,b)=>a.eventId.localeCompare(b.eventId));
+ const matchingImpacts=[...(impactIndex.get(entityId)??[])].sort((a,b)=>a.impactId.localeCompare(b.impactId));
  return Object.freeze({entityId,eventIds:Object.freeze([...new Set([...matchingEvents.map(e=>e.eventId),...matchingImpacts.map(i=>i.eventId)])].sort()),
   cooccurringEventIds:Object.freeze([...new Set(matchingEvents.map(e=>e.eventId))].sort()),
   impactEventIds:Object.freeze([...new Set(matchingImpacts.map(i=>i.eventId))].sort()),
@@ -143,7 +143,7 @@ export function traceNarrativeReferenceRelationsAcrossEvents(input:{
   const contexts=cycle.entityIds.map((id:string)=>getContext(id));
   const eventIdsForCycle=[...new Set(contexts.flatMap((c:NarrativeCrossDocumentEntityEventContext)=>c.eventIds))].sort();
   const cycleEvents=eventIdsForCycle.map(id=>eventById.get(id)!);
-  cycleEvents.sort((a,b)=>a.index-b.index);
+  cycleEvents.sort((a,b)=>a.event.eventId.localeCompare(b.event.eventId));
   const evidence=cycleEvents.map(({event})=>Object.freeze({...event.evidence}));
   return Object.freeze({traceId:"cross-event:cycle:"+index+":"+cycle.entityIds.join("::"),entityIds:Object.freeze([...cycle.entityIds]),claimIds:Object.freeze([...cycle.claimIds]),eventIds:Object.freeze(eventIdsForCycle),evidence:Object.freeze(evidence),interpretation:eventIdsForCycle.length?"structural-cycle-with-event-context-review-required" as const:"structural-cycle-without-event-context" as const});
  });

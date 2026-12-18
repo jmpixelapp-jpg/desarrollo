@@ -111,3 +111,8 @@ La precisión mínima del umbral `answer` ya no queda fijada únicamente en el c
 El reporte añade `calibrationByLanguage` y `calibrationByVariant`, aplicando la misma temperatura y el mismo umbral global a cada grupo observado en calibración. Junto con `testByLanguage` y `testByVariant`, esto permite comparar el punto operativo seleccionado con el comportamiento por grupo y descubrir disparidades. No se crean umbrales específicos para grupos con muestras pequeñas: eso sobreajustaría calibraciones escasas. Los grupos ausentes no se interpretan como rendimiento cero.
 
 La prueba cubre un valor configurable, el rechazo de valores fuera de rango y la existencia de métricas por idioma/variante en calibración. Esta ampliación hace visible el riesgo de un umbral global, pero no garantiza precisión mínima en cada idioma ni variante: la restricción se optimiza en el conjunto de calibración agregado. El umbral debe rechazarse para producción si los grupos relevantes no tienen soporte suficiente o muestran errores inaceptables.
+
+
+## DATA-218 — validación estricta de metadatos del checkpoint
+
+El adaptador de inferencia ahora distingue un modelo antiguo que no contiene metadatos de calibración (temperatura 1, sin umbral, comportamiento compatible) de un modelo nuevo cuyos metadatos sí están presentes pero son inválidos. Rechaza temperatura no positiva/no finita, umbral `answer` fuera de [0, 1] y precisión mínima serializada fuera de (0, 1]. Esto evita que un checkpoint corrupto o editado silenciosamente fuerce respuestas o altere la política de decisión. Se añadieron regresiones para los tres campos. La validación estructural de pesos ya existente permanece.

@@ -408,6 +408,9 @@ export function trainNarrativeNeuralJointMemory(
   };
   const candidateCalibrationMetrics=evaluateQueries(encoder,true,finalNoAnswerThreshold,calibration);
   const baselineCalibrationMetrics=evaluateQueries(baseEncoder,false,baselineNoAnswerThreshold,calibration);
+  const selectionEligible=finalQueryAnswerability!==undefined&&baselineQueryAnswerability!==undefined&&
+    calibration.some(record=>record.fragments.some(fragment=>fragment.answer))&&
+    calibration.some(record=>record.fragments.every(fragment=>!fragment.answer));
   const candidateAcceptedByCalibration=!selectionEligible||
     candidateCalibrationMetrics.balancedAccuracy>=baselineCalibrationMetrics.balancedAccuracy+0.005;
   const selectedEncoder=candidateAcceptedByCalibration?encoder:baseEncoder;
@@ -425,6 +428,8 @@ export function trainNarrativeNeuralJointMemory(
     training:Object.freeze({labelQuality,queries:training.length,supervision:"train-only"})
   });
   const retrieval=new NarrativeNeuralJointMemoryRetriever(retrievalArtifact);
+  const loadedSelectedRuntime=loadNarrativeNeuralJointMemory(selectedEncoder.exportArtifact(),retrievalArtifact);
+  const runtimeArtifactCompatibility=loadedSelectedRuntime.encoder.encoderModelVersion===retrievalArtifact.encoderModelVersion;
   const candidateQueryMetrics=evaluateQueries(encoder,true,finalNoAnswerThreshold);
   const baselineQueryMetrics=evaluateQueries(baseEncoder,false,baselineNoAnswerThreshold);
   const selectedQueryMetrics=candidateAcceptedByCalibration?candidateQueryMetrics:baselineQueryMetrics;
@@ -439,7 +444,7 @@ export function trainNarrativeNeuralJointMemory(
     selectedEncoderClassificationHeadsCompatible:selectedEncoder.classificationHeadsCompatible,
     candidateAcceptedByCalibration,selectionEligible,selectionSplit:"calibration",testUsedForSelection:false,
     selectedModelSource:candidateAcceptedByCalibration?"joint-retrieval-bptt":"baseline-sequence-memory-classifier",
-    selectedPairScorer,runtimeArtifactCompatibility:true,
+    selectedPairScorer,runtimeArtifactCompatibility,
     trainingQueries:training.length,calibrationQueries:calibration.length,testQueries:test.length,
     weakLabelTrainingQueries:weak?training.filter(x=>x.annotation.status==="weak-label").length:0,
     humanAdjudicatedTrainingQueries:training.filter(x=>x.annotation.status!=="weak-label"&&x.annotation.status!=="synthetic-fixture").length,

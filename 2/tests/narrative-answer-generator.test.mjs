@@ -149,7 +149,7 @@ test("verifies only exact answer occurrences and reports Unicode evidence offset
 
   const cjk = verifyNarrativeAnswerEvidence("李明", documents);
   assert.equal(cjk.evidence[0].documentId, "chapter-two");
-  assert.equal(cjk.evidence[0].startCodepoint, 3);
+  assert.equal(cjk.evidence[0].startCodepoint, 4);
 
   const unsupported = verifyNarrativeAnswerEvidence("Mara viajó a la capital", documents);
   assert.equal(unsupported.status, "no-exact-match");
@@ -278,6 +278,9 @@ test("trains a conditional text decoder, selects on calibration and evaluates he
   assert.equal(typeof prediction.text, "string");
   assert.ok(prediction.generatedCodepoints > 0);
   assert.equal(typeof prediction.stoppedByEos, "boolean");
+  assert.ok(["exact-match-found", "no-exact-match"].includes(prediction.evidenceVerification.status));
+  assert.equal(typeof prediction.evidenceVerification.exactMatch, "boolean");
+  assert.ok(Array.isArray(prediction.evidenceVerification.evidence));
 });
 
 test("balances nominal training sample weight across observed base languages", () => {

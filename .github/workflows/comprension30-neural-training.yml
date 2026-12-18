@@ -334,7 +334,7 @@ jobs:
               report.memoryRetrieval.trainingConfig?.queryUnit !== "ordered-paragraph-or-dialogue-turn" ||
               report.memoryRetrieval.trainingConfig?.thresholdCalibration !== "query-level-logistic-head-balanced-accuracy-with-minimum-answerable-recall-0.5" ||
               report.memoryRetrieval.thresholdPolicy !== "calibration-only-query-level-logistic-head-max-balanced-accuracy-with-minimum-answerable-recall-0.5" ||
-              report.memoryRetrieval.queryAnswerabilityTraining?.featureVersion !== "max-second-margin-mean-v1" ||
+              report.memoryRetrieval.queryAnswerabilityTraining?.featureVersion !== "max-second-margin-mean-dispersion-count-v2" ||
               report.memoryRetrieval.queryAnswerabilityTraining?.objective !== "binary-cross-entropy-query-labels-train-only" ||
               report.memoryRetrieval.queryAnswerabilityTraining?.supervision !== "train-only" ||
               report.memoryRetrieval.minimumAnswerableRecall !== 0.5 ||

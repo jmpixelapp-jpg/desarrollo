@@ -84,3 +84,18 @@ test("rejects unlinked continuity with multiple scoped characters",()=>{
  const x=input();x.continuity={...x.continuity,groups:[{groupId:"g",memberScopedCharacterIds:["d1@1::a","d2@1::a"],status:"unlinked"}]};
  assert.throws(()=>buildNarrativeCrossDocumentCharacterEvolution(x),/cardinalidad incompatible/u);
 });
+
+test("rejects source character IDs that do not match their document-scoped canonical ID",()=>{
+ const x=input();x.work.characters[0].sourceCharacterId="different";
+ assert.throws(()=>buildNarrativeCrossDocumentCharacterEvolution(x),/IDs inválidos/u);
+});
+test("rejects malformed event-state facet kinds and duplicate item IDs",()=>{
+ const badKind=input();badKind.eventState.events[0].facets[0].kind="unreviewed-kind";
+ assert.throws(()=>buildNarrativeCrossDocumentCharacterEvolution(badKind),/Faceta de estado inválida/u);
+ const duplicateItems=input();duplicateItems.eventState.events[0].facets[0].itemIds=["same","same"];
+ assert.throws(()=>buildNarrativeCrossDocumentCharacterEvolution(duplicateItems),/Faceta de estado inválida/u);
+});
+test("rejects noncanonical event identifiers before cross-document grouping",()=>{
+ const x=input();x.eventState.events[0].eventId=" e1";
+ assert.throws(()=>buildNarrativeCrossDocumentCharacterEvolution(x),/eventId/u);
+});

@@ -22,13 +22,33 @@ export function augmentTrainingExamplesWithWeakEvidenceWindows(examples, options
   const output = [];
   const byTask = Object.create(null);
   let addedExamples = 0;
+  const skippedByReason = {
+    nonProjectOriginal: 0, nonTrainingSplit: 0, nonPositiveLabel: 0,
+    invalidText: 0, textNotLongEnough: 0, noLocalWeakSignal: 0
+  };
+  const diagnosticsByTask = Object.create(null);
   for (const example of examples) {
     output.push(example);
-    if (example.provenance?.origin !== "project-original" ||
-        example.provenance?.split !== "train" ||
-        example.label !== "signal-present" ||
-        typeof example.text !== "string" ||
-        example.text.length <= windowChars) continue;
+    if (example.provenance?.origin !== "project-original") {
+      skippedByReason.nonProjectOriginal += 1; continue;
+    }
+    if (example.provenance?.split !== "train") {
+      skippedByReason.nonTrainingSplit += 1; continue;
+    }
+    if (example.label !== "signal-present") {
+      skippedByReason.nonPositiveLabel += 1; continue;
+    }
+    if (typeof example.text !== "string") {
+      skippedByReason.invalidText += 1; continue;
+    }
+    if (example.text.length <= windowChars) {
+      skippedByReason.textNotLongEnough += 1; continue;
+    }
+    const taskStats = diagnosticsByTask[example.task] ??= {
+      eligibleLongPositiveExamples: 0, candidateWindows: 0,
+      signalMatchedWindows: 0, examplesWithoutLocalSignal: 0, addedWindows: 0
+    };
+    taskStats.eligibleLongPositiveExamples += 1;
     const text = example.text;
     const maxStart = text.length - windowChars;
     const starts = [];
@@ -50,11 +70,18 @@ export function augmentTrainingExamplesWithWeakEvidenceWindows(examples, options
       // Slicing can cut across a canonical combining sequence. Normalize
       // each derived training window to NFC before passing it to the engine.
       const windowText = text.slice(safeStart, end).normalize("NFC").trim();
-      if (seen.has(windowText) || !signalDetector(example.task, windowText)) continue;
+      if (seen.has(windowText)) continue;
       seen.add(windowText);
+      taskStats.candidateWindows += 1;
+      if (!signalDetector(example.task, windowText)) continue;
+      taskStats.signalMatchedWindows += 1;
       candidates.push(windowText);
     }
-    if (!candidates.length) continue;
+    if (!candidates.length) {
+      skippedByReason.noLocalWeakSignal += 1;
+      taskStats.examplesWithoutLocalSignal += 1;
+      continue;
+    }
     const selected = candidates.length <= maxWindowsPerExample
       ? candidates
       : Array.from({ length: maxWindowsPerExample }, (_, index) =>
@@ -71,6 +98,7 @@ export function augmentTrainingExamplesWithWeakEvidenceWindows(examples, options
       const { continuity: _continuity, ...withoutContinuity } = example;
       output.push(Object.freeze({ ...withoutContinuity, id, text: windowText }));
       addedExamples += 1;
+      taskStats.addedWindows += 1;
       byTask[example.task] = (byTask[example.task] ?? 0) + 1;
     }
   }
@@ -78,6 +106,12 @@ export function augmentTrainingExamplesWithWeakEvidenceWindows(examples, options
     examples: Object.freeze(output),
     addedExamples,
     byTask: Object.freeze({ ...byTask }),
+    diagnostics: Object.freeze({
+      skippedByReason: Object.freeze({ ...skippedByReason }),
+      byTask: Object.freeze(Object.fromEntries(Object.entries(diagnosticsByTask)
+        .map(([task, stats]) => [task, Object.freeze({ ...stats })]))),
+      interpretation: "Counts explain eligibility and local-signal coverage; they do not create labels or alter calibration/test."
+    }),
     policy: Object.freeze({
       windowChars, stride, maxWindowsPerExample,
       scope: "project-original-positive-train-only",

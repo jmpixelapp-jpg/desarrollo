@@ -32,7 +32,7 @@ test("weak memory generator emits one traceable lexical-anchor fact and a real d
   for(const record of result.records){
     assert.equal(record.origin,"external-corpus");
     assert.equal(record.annotation.status,"weak-label");
-    assert.equal(record.annotation.ruleId,"ordered-paragraph-idf-anchor-with-split-matched-distractor-v8");
+    assert.equal(record.annotation.ruleId,"ordered-paragraph-idf-anchor-with-ambiguity-aware-hard-negative-pool-v10");
     assert.equal(record.annotation.reviewerReferences.length,0);
     assert.equal(record.answerable,true);
     assert.equal(record.fragments.filter(x=>x.candidate).length,2);
@@ -44,7 +44,7 @@ test("weak memory generator emits one traceable lexical-anchor fact and a real d
   assert.equal(result.report.rawTextPublished,false);
   assert.equal(JSON.stringify(result.report).includes("Mara"),false);
 });
-test("weak memory generator marks no-answer queries and skips ambiguous lexical matches",()=>{
+test("weak memory generator retains no-answer queries and converts ambiguous lexical matches into hard negatives",()=>{
   const noAnswer=[
     example("no-answer-work","train",0,"El barco cruza el océano durante la noche.",0),
     example("no-answer-work","train",0,"La tormenta termina al amanecer.",128),
@@ -56,11 +56,14 @@ test("weak memory generator marks no-answer queries and skips ambiguous lexical 
     example("ambiguous-work","calibration",1,"Mara recuerda la llave y la caja antigua cuando regresa.",0)
   ];
   const result=buildNarrativeNeuralWeakMemoryRetrievalRecords([...noAnswer,...ambiguous]);
-  assert.equal(result.records.length,1);
-  assert.equal(result.records[0].answerable,false);
-  assert.equal(result.records[0].fragments.filter(x=>x.candidate).length,2);
-  assert.equal(result.records[0].fragments.filter(x=>x.answer===true).length,0);
+  assert.equal(result.records.length,2);
+  assert.equal(result.records.every(record=>record.answerable===false),true);
+  const ambiguousRecord=result.records.find(record=>record.workId==="ambiguous-work");
+  assert.ok(ambiguousRecord);
+  assert.equal(ambiguousRecord.fragments.filter(x=>x.candidate).length,2);
+  assert.equal(ambiguousRecord.fragments.filter(x=>x.answer===true).length,0);
   assert.equal(result.report.ambiguousQueries,1);
+  assert.equal(result.report.ambiguousQueriesIncludedAsUnanswerable,1);
 });
 test("weak memory generator refuses ordered spans without per-work rights evidence",()=>{
   const bad=example("bad-rights-work","train",0,"Mara guarda la llave de bronce.");
@@ -199,9 +202,12 @@ test("weak memory generator abstains when a two-span query shares only one lexic
     example("single-anchor-distractor","train",0,"El barco permanece junto al faro.",0)
   ];
   const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples);
-  assert.equal(result.records.length,0);
+  assert.equal(result.records.length,1);
+  assert.equal(result.records[0].answerable,false);
+  assert.equal(result.records[0].fragments[0].answer,false);
   assert.equal(result.report.ambiguousQueries,1);
-  assert.equal(result.report.generatedBySplit.train,0);
+  assert.equal(result.report.ambiguousQueriesIncludedAsUnanswerable,1);
+  assert.equal(result.report.generatedBySplit.train,1);
 });
 
 test("weak memory generator keeps multi-anchor evidence and excludes distractors with two or more anchors",()=>{
@@ -217,5 +223,43 @@ test("weak memory generator keeps multi-anchor evidence and excludes distractors
   assert.equal(record.answerable,true);
   assert.ok(record.fragments.find(fragment=>fragment.answer));
   assert.ok(record.fragments.every(fragment=>fragment.sourceWorkId!=="distractor-two-anchor-work"));
-  assert.equal(record.annotation.ruleId,"ordered-paragraph-idf-anchor-with-split-matched-distractor-v8");
+  assert.equal(record.annotation.ruleId,"ordered-paragraph-idf-anchor-with-ambiguity-aware-hard-negative-pool-v10");
+});
+
+test("multi-span memory queries retain up to four candidates with exactly one weak evidence anchor",()=>{
+  const positiveWork="expanded-positive-work";
+  const negativeWork="expanded-negative-work";
+  const positiveTexts=[
+    "Mara guarda la llave de bronce en el cajón cerrado.",
+    "El barco cruza el océano durante la noche.",
+    "La tormenta cubre el valle al amanecer.",
+    "El violinista ensaya una melodía antigua.",
+    "Las montañas rodean el pueblo silencioso.",
+    "Mara recuerda la llave de bronce al regresar."
+  ];
+  const negativeTexts=[
+    "El barco cruza el océano durante la noche.",
+    "La tormenta cubre el valle al amanecer.",
+    "El violinista ensaya una melodía antigua.",
+    "Las montañas rodean el pueblo silencioso.",
+    "El jardinero poda los rosales junto al muro.",
+    "La astrónoma calcula una órbita distante."
+  ];
+  const examples=[
+    ...positiveTexts.map((text,index)=>projectExample(positiveWork,"train",index,text,index*128)),
+    ...negativeTexts.map((text,index)=>projectExample(negativeWork,"train",index,text,index*128))
+  ];
+  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples,{allowProjectOriginalWeakLabels:true});
+  const positive=result.records.find(record=>record.workId===positiveWork&&record.query.sequenceIndex===5);
+  const negative=result.records.find(record=>record.workId===negativeWork&&record.query.sequenceIndex===5);
+  assert.ok(positive);
+  assert.ok(negative);
+  assert.equal(positive.fragments.length,4);
+  assert.equal(positive.fragments.filter(fragment=>fragment.answer).length,1);
+  assert.equal(positive.fragments.find(fragment=>fragment.answer).sequenceIndex,0);
+  assert.equal(negative.fragments.length,4);
+  assert.equal(negative.fragments.filter(fragment=>fragment.answer).length,0);
+  assert.ok([...positive.fragments,...negative.fragments].every(fragment=>fragment.sourceSplit==="train"));
+  assert.equal(positive.annotation.ruleId,"ordered-paragraph-idf-anchor-with-ambiguity-aware-hard-negative-pool-v10");
+  assert.equal(negative.annotation.ruleId,positive.annotation.ruleId);
 });

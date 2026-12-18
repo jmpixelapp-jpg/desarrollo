@@ -14,6 +14,11 @@ on:
       - "3/tests/narrative-neural-calibration-scoring.test.mjs"
       - "3/tests/narrative-neural-corpus-supervision.test.mjs"
       - "3/tests/narrative-neural-private-storage.test.mjs"
+      - "3/scripts/narrative-neural-checkpoint-store.mjs"
+      - "3/scripts/narrative-neural-checkpoint-compatibility.mjs"
+      - "3/tests/narrative-neural-checkpoint-compatibility.test.mjs"
+      - "3/tests/narrative-neural-checkpoint-store.test.mjs"
+      - "3/tests/comprension30-neural-workflow-security.test.mjs"
       - "3/tests/narrative-neural-human-gold-evaluation.test.mjs"
       - "3/tests/prepare-litbank-neural-package.test.mjs"
       - "3/tests/litbank-external-evaluation.test.mjs"
@@ -40,6 +45,20 @@ on:
       - "3/tests/prepare-narrative-neural-external-package.test.mjs"
       - "3/tests/narrative-neural-reviewed-fragments-adapter.test.mjs"
       - "3/tests/narrative-neural-area2-wikisource-adapter.test.mjs"
+      - "3/src/narrative-character-knowledge-evolution.ts"
+      - "3/src/narrative-epistemic-divergence.ts"
+      - "3/src/narrative-epistemic-trajectories.ts"
+      - "3/src/narrative-event-epistemic-bridge.ts"
+      - "3/src/narrative-global-epistemic-coherence.ts"
+      - "3/src/narrative-knowledge-transmission.ts"
+      - "3/src/narrative-temporal-relation-candidates.ts"
+      - "3/tests/narrative-character-knowledge-evolution.test.mjs"
+      - "3/tests/narrative-epistemic-divergence.test.mjs"
+      - "3/tests/narrative-epistemic-trajectories.test.mjs"
+      - "3/tests/narrative-event-epistemic-bridge.test.mjs"
+      - "3/tests/narrative-global-epistemic-coherence.test.mjs"
+      - "3/tests/narrative-knowledge-transmission.test.mjs"
+      - "3/tests/narrative-temporal-relation-candidates.test.mjs"
       - ".github/workflows/comprension30-neural-training.yml"
   pull_request:
     branches: [main]
@@ -47,6 +66,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: comprension30-neural-training
@@ -76,41 +96,198 @@ jobs:
       - name: Install TypeScript
         working-directory: 3
         run: npm install --no-audit --no-fund
+      - name: Syntax-check the real neural training entrypoint
+        working-directory: 3
+        run: node --check scripts/train-narrative-neural-multitask.mjs
       - name: Build and run the complete COMPRENSIÓN-30 test suite
         working-directory: 3
         run: npm test
+      # Never expose repository secrets to jobs executing from a public repository.
+      # Neural training is gated on private encrypted persistence; never run ephemerally.
+      - name: Determine repository privacy
+        id: repository-privacy
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          visibility="$(gh api "repos/$GITHUB_REPOSITORY" --jq '.private')"
+          if [ "$visibility" = "true" ]; then
+            echo "private=true" >> "$GITHUB_OUTPUT"
+            echo "Private repository verified."
+          else
+            echo "private=false" >> "$GITHUB_OUTPUT"
+            echo "Public repository: neural training is blocked because encrypted private checkpoint persistence is mandatory."
+            exit 1
+          fi
+
+      - name: Configure encrypted checkpoint persistence and restore prior weights
+        id: restore-checkpoint
+        if: ${{ steps.repository-privacy.outputs.private == 'true' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMPRENSION30_CHECKPOINT_KEY: ${{ secrets.COMPRENSION30_CHECKPOINT_KEY }}
+        run: |
+          set -euo pipefail
+          echo "enabled=false" >> "$GITHUB_OUTPUT"
+          if [ -z "${COMPRENSION30_CHECKPOINT_KEY:-}" ]; then
+            echo "mode=blocked-no-checkpoint-key" >> "$GITHUB_OUTPUT"
+            echo "COMPRENSION30_CHECKPOINT_KEY is required; ephemeral training is disabled."
+            exit 1
+          fi
+          node --input-type=module <<'NODE'
+          const raw = process.env.COMPRENSION30_CHECKPOINT_KEY.trim();
+          const key = /^[a-f0-9]{64}$/iu.test(raw) ? Buffer.from(raw, "hex") : Buffer.from(raw, "base64");
+          if (key.length !== 32) {
+            throw new Error("COMPRENSION30_CHECKPOINT_KEY must decode to exactly 32 bytes (64 hex characters or Base64).");
+          }
+          console.log("Private checkpoint key format validated; secret value is not printed.");
+          NODE
+          echo "enabled=true" >> "$GITHUB_OUTPUT"
+          echo "mode=private-encrypted-persistence" >> "$GITHUB_OUTPUT"
+          store="$RUNNER_TEMP/comprension30-private/checkpoint-store"
+          mkdir -p "$store"
+          chmod 700 "$RUNNER_TEMP/comprension30-private" "$store"
+          target_branch="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+          run_ids="$(gh api -X GET "repos/$GITHUB_REPOSITORY/actions/workflows/comprension30-neural-training.yml/runs" -f "branch=$target_branch" -f per_page=100 | jq -r --arg current "$GITHUB_RUN_ID" --arg target "$target_branch" '.workflow_runs[] | select((.id | tostring) != $current and .head_branch == $target and .status == "completed" and .conclusion == "success") | .id')"
+          restored=false
+          for previous_run in $run_ids; do
+            artifact_id="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$previous_run/artifacts" | jq -r '.artifacts[]? | select(.name == "comprension30-neural-checkpoint-encrypted" and .expired == false) | .id' | head -n 1)"
+            if [ -n "$artifact_id" ]; then
+              archive="$RUNNER_TEMP/comprension30-checkpoint.zip"
+              gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact_id/zip" > "$archive"
+              unzip -q "$archive" -d "$store"
+              rm -f "$archive"
+              restored=true
+              echo "Restored encrypted checkpoint artifact $artifact_id from run $previous_run."
+              break
+            fi
+          done
+          if [ "$restored" = false ]; then
+            echo "No previous encrypted checkpoint found; this run will establish the first persisted version."
+          fi
+
       - name: Train, calibrate and evaluate the original eight-head RNN on DATA-77
         env:
           COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-private
+          COMPRENSION30_CHECKPOINT_DIR: ${{ runner.temp }}/comprension30-private/checkpoint-store
+          COMPRENSION30_CHECKPOINT_KEY: ${{ steps.restore-checkpoint.outputs.enabled == 'true' && secrets.COMPRENSION30_CHECKPOINT_KEY || '' }}
         run: node 3/scripts/train-narrative-neural-multitask.mjs
       - name: Verify training provenance and publish only aggregate metrics
         shell: bash
+        env:
+          COMPRENSION30_CHECKPOINT_KEY: ${{ steps.restore-checkpoint.outputs.enabled == 'true' && secrets.COMPRENSION30_CHECKPOINT_KEY || '' }}
         run: |
           node --input-type=module - "$RUNNER_TEMP/comprension30-private/comprension30-neural-training-report.json" <<'NODE' >> "$GITHUB_STEP_SUMMARY"
           import { readFileSync } from "node:fs";
           const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
-          const expectedContextStrategies = report.contextSamplingAblationProtocol?.status === "compared"
-            ? ["recent-tail-v1", "global-plus-recent-v2"] : ["recent-tail-v1"];
-          const expectedContextStatus = expectedContextStrategies.length > 1
-            ? "compared" : report.continuityExamplesWithPrior > 0
-              ? "not-applicable-no-prior-context-truncation" : "not-applicable-no-prior-context";
-          if (report.schemaVersion !== "2.5.0" || report.documentsRead !== 1940 || report.trainingExamples <= 0 ||
+          const heldFixedContextAfterPriorAblation =
+            report.contextSamplingAblationProtocol?.status === "held-fixed-after-run-5247-no-measurable-difference";
+          const expectedContextStrategies = heldFixedContextAfterPriorAblation
+            ? ["recent-tail-v1"]
+            : report.continuityExamplesWithPrior > 0
+              ? ["recent-tail-v1", "global-plus-recent-v2"] : ["recent-tail-v1"];
+          const expectedContextStatus = heldFixedContextAfterPriorAblation
+            ? "held-fixed-after-run-5247-no-measurable-difference"
+            : expectedContextStrategies.length > 1 ? "compared" : "not-applicable-no-prior-context";
+          const expectedContextTestCandidates = heldFixedContextAfterPriorAblation ? 0 : expectedContextStrategies.length;
+          const taskSpecific = report.taskSpecificPositiveWeightingExperiment;
+          const expectedRarePositiveTasks = ["character","memory","event","dialogue","reference","temporal","causal","coherence"]
+            .filter(task => {
+              const counts = report.augmentedTrainingExamplesByTaskAndLabel ?? {};
+              const positive = counts[task + ":signal-present"] ?? 0;
+              const negative = counts[task + ":signal-absent"] ?? 0;
+              return positive + negative > 0 && positive / (positive + negative) <= 0.15;
+            });
+          if (report.schemaVersion !== "2.6.0" || report.documentsRead !== 1940 || report.trainingExamples <= 0 ||
               report.calibrationExamples <= 0 || report.evaluationExamples <= 0 ||
               report.externalExamples !== 0 || report.goldEvaluation !== false ||
               report.productionEligible !== false ||
+              report.checkpointPersistence?.status !== "encrypted-checkpoint-saved" ||
+              report.checkpointPersistence?.weightsPersisted !== true ||
+              report.checkpointPersistence?.filename === undefined ||
               report.testMetricsReviewedForEngineeringDiagnostics !== true ||
               report.evaluationStatus !== "development-diagnostic-not-final-independent-holdout" ||
-              report.classLossWeighting?.selectionBasis !== "global-baseline-exponent-0.5; per-task-overrides-reverted-after-diagnostic-regression" ||
-              report.classLossWeighting?.overrideStatus !== "disabled-after-lower-macro-f1-and-balanced-accuracy" ||
-              report.classLossWeighting?.exponentByTask?.memory !== 0.5 ||
-              report.classLossWeighting?.exponentByTask?.event !== 0.5 ||
-              report.classLossWeighting?.exponentByTask?.temporal !== 0.5 ||
-              report.classLossWeighting?.exponentByTask?.coherence !== 0.5 ||
+              report.testEvaluationProtocol?.status !== "selected-model-only-single-pass" ||
+              report.testEvaluationProtocol?.split !== "test" ||
+              report.testEvaluationProtocol?.candidateSelectionSplit !== "calibration" ||
+              report.testEvaluationProtocol?.candidateTestMetricsComputed !== false ||
+              report.testEvaluationProtocol?.testUsedForSelection !== false ||
+              report.classLossWeighting?.selectionBasis !== "rare-positive-task-weighting-0.65-vs-0.75-calibration-only-comparison" ||
+              report.classLossWeighting?.overrideStatus !== "enabled-for-rare-positive-tasks" ||
+              !taskSpecific || taskSpecific.status !== "calibration-only-candidate-comparison" ||
+              taskSpecific.trainingPositivePrevalenceThreshold !== 0.15 ||
+              taskSpecific.baselineExponent !== 0.65 || taskSpecific.targetedExponent !== 0.75 ||
+              taskSpecific.selectionSplit !== "calibration" || taskSpecific.previousSelectionRun !== 5244 ||
+              taskSpecific.previousSelectedExponent !== 0.65 || taskSpecific.testUsedForSelection !== false ||
+              taskSpecific.targetedTasks?.join(",") !== expectedRarePositiveTasks.join(",") ||
+              !Array.isArray(report.trainingProfileEvaluationByCandidate) ||
+              report.trainingProfileEvaluationByCandidate.length !== 2 ||
+              report.trainingProfileEvaluationByCandidate[0]?.name !== "rare-positive-task-weighting-0.65-recent-tail-v3" ||
+              report.trainingProfileEvaluationByCandidate[1]?.name !== "rare-positive-task-weighting-0.75-recent-tail-v4" ||
+              report.trainingProfileEvaluationByCandidate.some(candidate =>
+                candidate.priorContextSamplingStrategy !== "recent-tail-v1" ||
+                !Number.isFinite(candidate.calibrationScore?.macroTaskPositiveF2) ||
+                !Number.isFinite(candidate.calibrationScore?.macroTaskBalancedAccuracy) ||
+                candidate.test !== undefined ||
+                candidate.testByTaskLanguageVariant !== undefined ||
+                candidate.testByLanguageVariant !== undefined) ||
+              report.trainingProfileEvaluationByCandidate.filter(candidate => candidate.selectedByCalibration).length !==
+                (report.checkpointSelection?.status === "previous-checkpoint-retained" ? 0 : 1) ||
+              ["character","memory","event","dialogue","reference","temporal","causal","coherence"].some(task =>
+                report.classLossWeighting?.exponentByTask?.[task] !==
+                  (expectedRarePositiveTasks.includes(task)
+                    ? (report.selectedHyperparameters?.trainingProfileName === "rare-positive-task-weighting-0.75-recent-tail-v4" ? 0.75 : 0.65)
+                    : 0.5)) ||
+              report.classLossWeighting?.comparisonBaselineExponent !== 0.65 ||
+              report.classLossWeighting?.comparisonExperimentExponent !== 0.75 ||
+              report.classLossWeighting?.selectedTaskExponent !==
+                (report.selectedHyperparameters?.trainingProfileName === "rare-positive-task-weighting-0.75-recent-tail-v4" ? 0.75 : 0.65) ||
+              report.classLossWeighting?.selectionSplit !== "calibration" ||
+              report.classLossWeighting?.experimentDisposition !== "selected-by-calibration" ||
+              report.classLossWeighting?.testUsedForSelection !== false ||
               report.classLossWeighting?.maxRatio !== 50 ||
               report.hyperparameterSelectionObjective !== "macro positive-class F2 and positive recall primary; macro balanced accuracy, balanced F1, macro F1, task accuracy and micro accuracy safeguards; calibration-only" ||
               report.decisionThresholdCalibration?.method !== "per-task calibration-only recall-aware F2; macro-F1 and balanced accuracy safeguards; ties prefer recall" ||
               !report.memoryRetrieval || report.memoryRetrieval.status !== "joint-retrieval-to-encoder-bptt-completed" ||
               report.memoryRetrieval.runtimeArtifactCompatibility !== true ||
+              report.memoryRetrieval.selectionSplit !== "calibration" ||
+              report.memoryRetrieval.testUsedForSelection !== false ||
+              report.memoryRetrieval.testEvaluationProtocol?.status !== "selected-memory-model-only-single-pass" ||
+              report.memoryRetrieval.testEvaluationProtocol?.split !== "test" ||
+              report.memoryRetrieval.testEvaluationProtocol?.candidateSelectionSplit !== "calibration" ||
+              report.memoryRetrieval.testEvaluationProtocol?.baselineAndCandidateTestMetricsComputed !== false ||
+              report.memoryRetrieval.testEvaluationProtocol?.testUsedForSelection !== false ||
+              report.memoryRetrieval.baselineTest !== undefined ||
+              report.memoryRetrieval.candidateTest !== undefined ||
+              report.memoryRetrieval.pairedTestDelta !== undefined ||
+              typeof report.memoryRetrieval.candidateAcceptedByCalibration !== "boolean" ||
+              typeof report.memoryRetrieval.candidateBalancedAccuracyImprovement !== "boolean" ||
+              typeof report.memoryRetrieval.candidateRankingNonRegression !== "boolean" ||
+              report.memoryRetrieval.candidateBalancedAccuracyImprovement !==
+                (report.memoryRetrieval.candidateCalibration?.balancedAccuracy >=
+                  report.memoryRetrieval.baselineCalibration?.balancedAccuracy + 0.005) ||
+              report.memoryRetrieval.candidateRankingNonRegression !==
+                (report.memoryRetrieval.candidateCalibration?.answerableTop1Accuracy + 1e-12 >=
+                  report.memoryRetrieval.baselineCalibration?.answerableTop1Accuracy &&
+                 report.memoryRetrieval.candidateCalibration?.meanReciprocalRank + 1e-12 >=
+                  report.memoryRetrieval.baselineCalibration?.meanReciprocalRank) ||
+              report.memoryRetrieval.candidateAcceptedByCalibration !==
+                (report.memoryRetrieval.selectionEligible &&
+                 report.memoryRetrieval.candidateBalancedAccuracyImprovement &&
+                 report.memoryRetrieval.candidateRankingNonRegression) ||
+              !["previous-joint-memory-checkpoint","retrained-train-only-fallback","train-only-baseline"].includes(
+                report.memoryRetrieval.baselineQueryAnswerabilitySource) ||
+              typeof report.memoryRetrieval.previousQueryAnswerabilityPreserved !== "boolean" ||
+              report.memoryRetrieval.previousQueryAnswerabilityPreserved !==
+                (report.memoryRetrieval.baselineQueryAnswerabilitySource === "previous-joint-memory-checkpoint" &&
+                 report.memoryRetrieval.candidateAcceptedByCalibration === false) ||
+              (report.memoryRetrieval.warmStartedFromCheckpoint &&
+               report.memoryRetrieval.candidateAcceptedByCalibration === false &&
+               report.memoryRetrieval.selectedModelSource !== "previous-joint-memory-checkpoint") ||
+              report.memoryRetrieval.selectedEncoderModelVersion == null ||
+              !["joint-retrieval-bptt","sequence-memory-classifier"].includes(report.memoryRetrieval.selectedPairScorer) ||
               report.memoryRetrieval.labelQuality !== "weak-label" ||
               report.memoryRetrieval.goldEvaluation !== false || report.memoryRetrieval.productionEligible !== false ||
               report.memoryRetrieval.generatedBySplit?.train < 2 ||
@@ -125,7 +302,9 @@ jobs:
               !Number.isFinite(report.memoryRetrieval.test?.balancedAccuracy) ||
               !Number.isFinite(report.memoryRetrieval.test?.answerableTop1Accuracy) ||
               !Number.isFinite(report.memoryRetrieval.test?.meanReciprocalRank) ||
-              !report.optimizer || report.optimizer.algorithm !== "online-sgd-global-l2-gradient-clipping-v1" ||
+              !report.optimizer || report.optimizer.algorithm !== "ordered-window-sgd-global-l2-gradient-clipping-truncated-bptt-v1" ||
+              report.recurrentStatePolicy !== "stateful-tbptt-between-spans" || report.statefulBpttWindowSpans !== 4 ||
+              report.statefulBpttWindows !== report.optimizer.trainingSteps ||
               !Number.isFinite(report.optimizer.gradientClipNorm) ||
               !Number.isFinite(report.optimizer.meanGradientNorm) ||
               !Number.isFinite(report.optimizer.maximumGradientNorm) ||
@@ -133,7 +312,7 @@ jobs:
               report.optimizer.gradientClippedSteps < 0 ||
               report.optimizer.gradientClippedSteps > report.optimizer.trainingSteps ||
               !Array.isArray(report.contextSamplingAblationTestByCandidate) ||
-              report.contextSamplingAblationTestByCandidate.length !== expectedContextStrategies.length ||
+              report.contextSamplingAblationTestByCandidate.length !== expectedContextTestCandidates ||
               report.contextSamplingAblationTestByCandidate.some((candidate,index) =>
                 candidate.priorContextSamplingStrategy !== expectedContextStrategies[index] ||
                 candidate.optimizer.gradientClipNorm !== 1000 ||
@@ -145,7 +324,11 @@ jobs:
                 Object.keys(candidate.testByLanguageVariant).length === 0) ||
               report.contextSamplingAblationProtocol?.status !== expectedContextStatus ||
               report.contextSamplingAblationProtocol?.parameter !== "priorContextSamplingStrategy" ||
-              report.contextSamplingAblationProtocol?.selectionSplit !== "calibration" ||
+              report.contextSamplingAblationProtocol?.selectionSplit !== (heldFixedContextAfterPriorAblation ? "previous-calibration" : "calibration") ||
+              (heldFixedContextAfterPriorAblation && (report.contextSamplingAblationProtocol?.previousAblationRun !== 5247 ||
+                report.contextSamplingAblationProtocol?.previousSelectedStrategy !== "recent-tail-v1" ||
+                report.contextSamplingAblationProtocol?.previousCalibrationScoresIdentical !== true ||
+                report.contextSamplingAblationProtocol?.currentExperimentContextHeldFixed !== true)) ||
               report.contextSamplingAblationProtocol?.testUsedForSelection !== false ||
               report.contextSamplingAblationProtocol?.sharedSeed !== 3012026 ||
               report.contextSamplingAblationProtocol?.continuityTrainingExamples !== report.continuityTrainingExamples ||
@@ -153,11 +336,20 @@ jobs:
               report.contextSamplingAblationProtocol?.continuityExamplesWithPrior !== report.continuityExamplesWithPrior ||
               report.continuityUnit !== "ordered-paragraph-or-dialogue-turn-within-one-original-document" ||
               report.memoryRetrieval.trainingConfig?.queryUnit !== "ordered-paragraph-or-dialogue-turn" ||
-              report.memoryRetrieval.trainingConfig?.thresholdCalibration !== "query-level-positive-f2-negative-f1" ||
+              report.memoryRetrieval.trainingConfig?.thresholdCalibration !== "query-level-logistic-head-balanced-accuracy-with-minimum-answerable-recall-0.5" ||
+              report.memoryRetrieval.thresholdPolicy !== "calibration-only-query-level-logistic-head-max-balanced-accuracy-with-minimum-answerable-recall-0.5" ||
+              report.memoryRetrieval.queryAnswerabilityTraining?.featureVersion !== "neural-and-lexical-evidence-v3" ||
+              report.memoryRetrieval.queryAnswerabilityTraining?.objective !== "binary-cross-entropy-query-labels-train-only" ||
+              report.memoryRetrieval.queryAnswerabilityTraining?.supervision !== "train-only" ||
+              report.memoryRetrieval.minimumAnswerableRecall !== 0.5 ||
+              report.memoryRetrieval.calibration?.answerableRecall < 0.5 ||
               report.memoryRetrieval.trainingConfig?.candidatePolicy !==
                 "positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant" ||
               report.memoryRetrieval.crossWorkDistractorsBySplit?.calibration < 1 ||
-              report.contextSamplingAblationProtocol?.candidates?.join(",") !== expectedContextStrategies.join(",")) {
+              report.contextSamplingAblationProtocol?.candidates?.join(",") !== expectedContextStrategies.join(",") ||
+              (process.env.COMPRENSION30_CHECKPOINT_KEY
+                ? report.checkpointPersistence?.status !== "encrypted-checkpoint-saved"
+                : report.checkpointPersistence?.weightsPersisted !== false)) {
             throw new Error("DATA-77-only training report failed provenance, split, continuity-eligibility, or optimizer-telemetry checks.");
           }
           console.log("## COMPRENSIÓN-30 — entrenamiento propio DATA-77");
@@ -227,6 +419,15 @@ jobs:
           path: ${{ runner.temp }}/comprension30-private/comprension30-neural-training-report.json
           if-no-files-found: error
           retention-days: 14
+      - name: Publish encrypted neural checkpoint
+        if: ${{ steps.restore-checkpoint.outputs.enabled == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: comprension30-neural-checkpoint-encrypted
+          path: ${{ runner.temp }}/comprension30-private/checkpoint-store/
+          if-no-files-found: error
+          retention-days: 90
+
       - name: Remove private model checkpoint and report
         if: ${{ always() }}
         run: rm -rf -- "$RUNNER_TEMP/comprension30-private"

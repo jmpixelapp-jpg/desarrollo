@@ -22,7 +22,8 @@ function example(id, task, label, split, workId) {
 function trainedEngine() {
   const training = NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task => [
     example("train-" + task + "-a", task, "class-a", "train", "train-work-" + task + "-a"),
-    example("train-" + task + "-b", task, "class-b", "train", "train-work-" + task + "-b")
+    example("train-" + task + "-b", task, "class-b", "train", "train-work-" + task + "-b"),
+    example("train-" + task + "-c", task, "class-c", "train", "train-work-" + task + "-c")
   ]);
   return NarrativeNeuralSequenceEngine.train(training, {
     tokenSize: 16, hiddenSize: 8, maxTokens: 8, epochs: 1, seed: 731
@@ -31,10 +32,70 @@ function trainedEngine() {
 
 function annotationPair(a, b) {
   return [
-    { annotatorId: "reviewer-a", annotatorType: "human", independent: true, label: a },
-    { annotatorId: "reviewer-b", annotatorType: "human", independent: true, label: b }
+    { annotatorId: "reviewer-a", annotatorType: "human", independent: true, label: a, evidence: { start: 0, end: 31, quote: "A character remembers the event" } },
+    { annotatorId: "reviewer-b", annotatorType: "human", independent: true, label: b, evidence: { start: 0, end: 31, quote: "A character remembers the event" } }
   ];
 }
+
+test("verifies complete source coverage only with a contiguous full-text span manifest and accepted required tasks", () => {
+  const engine = trainedEngine();
+  const base = example("gold-manifest-span", "event", "class-a", "test", "gold-manifest-work");
+  const sourceText = base.text;
+  const record = {
+    documentId: "gold-manifest-doc",
+    example: {
+      ...base,
+      continuity: { continuityId: base.provenance.workId, sequenceIndex: 0, sequenceOffset: 0, sequenceSpanId: "span-0" }
+    },
+    annotations: annotationPair("class-a", "class-a")
+  };
+  const manifest = {
+    documentId: "gold-manifest-doc", language: "en", variant: "en-US",
+    sourceId: base.provenance.sourceId, workId: base.provenance.workId,
+    release: base.provenance.release, sourceText,
+    spans: [{ spanId: "span-0", start: 0, end: sourceText.length, requiredTasks: ["event"] }]
+  };
+  const verified = evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [record], [manifest]);
+  assert.equal(verified.narrativeCoverage.fullTextCoverageVerified, true);
+  assert.equal(verified.narrativeCoverage.expectedSpans, 1);
+  assert.equal(verified.narrativeCoverage.coveredSpans, 1);
+  assert.equal(verified.narrativeCoverage.spanCoverageByDocument["gold-manifest-doc"].complete, true);
+
+  const incompleteManifest = {
+    ...manifest,
+    spans: [{ ...manifest.spans[0], requiredTasks: ["event", "causal"] }]
+  };
+  const incomplete = evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [record], [incompleteManifest]);
+  assert.equal(incomplete.narrativeCoverage.fullTextCoverageVerified, false);
+  assert.deepEqual(incomplete.narrativeCoverage.spanCoverageByDocument["gold-manifest-doc"].uncoveredSpanIds, ["span-0"]);
+});
+
+test("rejects source-span manifests with gaps, overlaps or truncated source text", () => {
+  const engine = trainedEngine();
+  const base = example("gold-manifest-invalid", "event", "class-a", "test", "gold-manifest-invalid-work");
+  const record = {
+    documentId: "gold-manifest-invalid-doc",
+    example: {
+      ...base,
+      continuity: { continuityId: base.provenance.workId, sequenceIndex: 0, sequenceOffset: 0, sequenceSpanId: "span-0" }
+    },
+    annotations: annotationPair("class-a", "class-a")
+  };
+  const sourceText = base.text;
+  const manifest = {
+    documentId: "gold-manifest-invalid-doc", language: "en", variant: "en-US",
+    sourceId: base.provenance.sourceId, workId: base.provenance.workId,
+    release: base.provenance.release, sourceText,
+    spans: [
+      { spanId: "span-0", start: 0, end: 10, requiredTasks: ["event"] },
+      { spanId: "span-1", start: 11, end: sourceText.length, requiredTasks: ["event"] }
+    ]
+  };
+  assert.throws(
+    () => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [record], [manifest]),
+    /contiguos, válidos y declarar tareas requeridas/u
+  );
+});
 
 test("runs the actual engine against two independent human annotations and reports agreement", () => {
   const engine = trainedEngine();
@@ -46,6 +107,8 @@ test("runs the actual engine against two independent human annotations and repor
   const report = evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, records);
   assert.equal(report.goldEvaluation, true);
   assert.equal(report.productionEligible, false);
+  assert.equal(report.narrativeCoverage.completionDefinition, "all-eight-tasks-have-accepted-labels");
+  assert.equal(report.narrativeCoverage.fullTextCoverageVerified, false);
   assert.equal(report.submittedRecords, 1);
   assert.equal(report.acceptedRecords, 1);
   assert.equal(report.engineMetrics.examples, 1);
@@ -73,7 +136,7 @@ test("excludes unresolved disagreements and accepts a separately adjudicated dis
       annotations: annotationPair("class-a", "class-b"),
       adjudication: {
         adjudicatorId: "reviewer-c", adjudicatorType: "human",
-        decision: "class-a", rationale: "The source span explicitly states the event."
+        decision: "class-a", rationale: "The source span explicitly states the event.", evidence: { start: 0, end: 31, quote: "A character remembers the event" }
       }
     },
     {
@@ -104,13 +167,40 @@ test("rejects synthetic data, non-independent annotators, duplicate documents an
       ...base.example,
       provenance: { ...base.example.provenance, origin: "synthetic-test" }
     }
-  }]), /sintéticos/u);
+  }]), /material original del proyecto/u);
+  assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+    ...base, example: {
+      ...base.example,
+      provenance: { ...base.example.provenance, rightsVerified: false }
+    }
+  }]), /derechos verificados/u);
+  assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+    ...base, example: {
+      ...base.example,
+      provenance: { ...base.example.provenance, licenseId: "" }
+    }
+  }]), /derechos verificados/u);
   assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
     ...base, annotations: [
       base.annotations[0],
       { ...base.annotations[1], annotatorId: "reviewer-a" }
     ]
   }]), /personas distintas/u);
+  assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+    ...base, annotations: [
+      { ...base.annotations[0], evidence: { start: 0, end: 8, quote: "invented" } },
+      base.annotations[1]
+    ]
+  }]), /fragmento literal y verificable/u);
+  assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+    ...base,
+    annotations: annotationPair("class-a", "class-b"),
+    adjudication: {
+      adjudicatorId: "reviewer-c", adjudicatorType: "human",
+      decision: "class-a", rationale: "Invalid source quote.",
+      evidence: { start: 0, end: 8, quote: "invented" }
+    }
+  }]), /fragmento literal y verificable/u);
   assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [base, base]), /duplicado/u);
   assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
     ...base,
@@ -129,8 +219,8 @@ test("measures all eight tasks within one complete narrative and stabilizes revi
     documentId: "same-complete-narrative",
     example: example("gold-story-event-second-span", "event", "class-a", "test", "gold-story-work"),
     annotations: [
-      { annotatorId: "reviewer-b", annotatorType: "human", independent: true, label: "class-a" },
-      { annotatorId: "reviewer-a", annotatorType: "human", independent: true, label: "class-a" }
+      { annotatorId: "reviewer-b", annotatorType: "human", independent: true, label: "class-a", evidence: { start: 0, end: 31, quote: "A character remembers the event" } },
+      { annotatorId: "reviewer-a", annotatorType: "human", independent: true, label: "class-a", evidence: { start: 0, end: 31, quote: "A character remembers the event" } }
     ]
   });
   const report = evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, records);
@@ -142,6 +232,31 @@ test("measures all eight tasks within one complete narrative and stabilizes revi
   assert.equal(report.narrativeCoverage.incompleteDocuments, 0);
   assert.equal(report.narrativeCoverage.byDocument["same-complete-narrative"].complete, true);
   assert.deepEqual(report.narrativeCoverage.byDocument["same-complete-narrative"].missingTasks, []);
+});
+
+test("rejects source evidence that is whitespace-only or splits a UTF-16 surrogate pair", () => {
+  const engine = trainedEngine();
+  const base = {
+    documentId: "gold-evidence-boundaries",
+    example: example("gold-evidence-boundaries", "event", "class-a", "test", "gold-evidence-work"),
+    annotations: annotationPair("class-a", "class-a")
+  };
+  assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+    ...base,
+    annotations: [
+      { ...base.annotations[0], evidence: { start: 1, end: 2, quote: " " } },
+      base.annotations[1]
+    ]
+  }]), /fragmento literal y verificable/u);
+  const emojiText = "😀" + base.example.text;
+  assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+    ...base,
+    example: { ...base.example, text: emojiText },
+    annotations: [
+      { ...base.annotations[0], evidence: { start: 1, end: 2, quote: emojiText.slice(1, 2) } },
+      { ...base.annotations[1], evidence: { start: 2, end: 33, quote: emojiText.slice(2, 33) } }
+    ]
+  }]), /fragmento literal y verificable/u);
 });
 
 test("rejects mixed annotator pairs within a task before pooling Cohen kappa", () => {
@@ -156,8 +271,34 @@ test("rejects mixed annotator pairs within a task before pooling Cohen kappa", (
       documentId: "gold-rater-pair-b",
       example: example("gold-rater-pair-b", "memory", "class-a", "test", "gold-rater-work-b"),
       annotations: [
-        { annotatorId: "reviewer-c", annotatorType: "human", independent: true, label: "class-a" },
-        { annotatorId: "reviewer-d", annotatorType: "human", independent: true, label: "class-a" }
+        { annotatorId: "reviewer-c", annotatorType: "human", independent: true, label: "class-a", evidence: { start: 0, end: 31, quote: "A character remembers the event" } },
+        { annotatorId: "reviewer-d", annotatorType: "human", independent: true, label: "class-a", evidence: { start: 0, end: 31, quote: "A character remembers the event" } }
+      ]
+    }
+  ];
+  assert.throws(
+    () => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, records),
+    /mismo par de anotadores/u
+  );
+});
+
+test("does not collide reviewer-pair identities when annotator IDs contain the old delimiter", () => {
+  const engine = trainedEngine();
+  const records = [
+    {
+      documentId: "gold-reviewer-collision-a",
+      example: example("gold-reviewer-collision-a", "memory", "class-a", "test", "gold-reviewer-collision-work-a"),
+      annotations: [
+        { annotatorId: "a\\u0000b", annotatorType: "human", independent: true, label: "class-a", evidence: { start: 0, end: 31, quote: "A character remembers the event" } },
+        { annotatorId: "c", annotatorType: "human", independent: true, label: "class-a", evidence: { start: 0, end: 31, quote: "A character remembers the event" } }
+      ]
+    },
+    {
+      documentId: "gold-reviewer-collision-b",
+      example: example("gold-reviewer-collision-b", "memory", "class-a", "test", "gold-reviewer-collision-work-b"),
+      annotations: [
+        { annotatorId: "a", annotatorType: "human", independent: true, label: "class-a", evidence: { start: 0, end: 31, quote: "A character remembers the event" } },
+        { annotatorId: "b\\u0000c", annotatorType: "human", independent: true, label: "class-a", evidence: { start: 0, end: 31, quote: "A character remembers the event" } }
       ]
     }
   ];
@@ -187,8 +328,8 @@ test("calculates independent Cohen kappa per exact language variant without pool
         documentId:"gold-"+prefix+"-"+index,
         example:{...base,language,variant},
         annotations:[
-          {annotatorId:prefix+"-reviewer-a",annotatorType:"human",independent:true,label},
-          {annotatorId:prefix+"-reviewer-b",annotatorType:"human",independent:true,label}
+          {annotatorId:prefix+"-reviewer-a",annotatorType:"human",independent:true,label,evidence: { start: 0, end: 31, quote: "A character remembers the event" }},
+          {annotatorId:prefix+"-reviewer-b",annotatorType:"human",independent:true,label,evidence: { start: 0, end: 31, quote: "A character remembers the event" }}
         ]
       });
     }
@@ -250,7 +391,7 @@ test("rejects a gold record tagged with a non-target locale instead of silently 
   );
 });
 
-test("requires a third human adjudicator and forbids inventing an unannotated label", () => {
+test("requires a third human adjudicator and permits correction to another trained class", () => {
   const engine = trainedEngine();
   const base = {
     documentId: "gold-doc-adjudication",
@@ -260,13 +401,23 @@ test("requires a third human adjudicator and forbids inventing an unannotated la
   assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
     ...base, adjudication: {
       adjudicatorId: "reviewer-a", adjudicatorType: "human",
-      decision: "class-a", rationale: "Duplicate reviewer."
+      decision: "class-a", rationale: "Duplicate reviewer.", evidence: { start: 0, end: 31, quote: "A character remembers the event" }
     }
   }]), /tercera persona/u);
   assert.throws(() => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
     ...base, adjudication: {
       adjudicatorId: "reviewer-c", adjudicatorType: "human",
-      decision: "class-c", rationale: "Unsupported third label."
+      decision: "class-d", rationale: "This class is outside the trained task ontology.", evidence: { start: 0, end: 31, quote: "A character remembers the event" }
     }
-  }]), /no presente/u);
+  }]), /clase no presente/u);
+  const report = evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
+    ...base, adjudication: {
+      adjudicatorId: "reviewer-c", adjudicatorType: "human",
+      decision: "class-c", rationale: "The source evidence supports a third ontology class missed by both initial reviewers.", evidence: { start: 0, end: 31, quote: "A character remembers the event" }
+    }
+  }]);
+  assert.equal(report.acceptedRecords, 1);
+  assert.equal(report.adjudicatedDisagreements, 1);
+  assert.equal(report.unresolvedDisagreements, 0);
+  assert.equal(report.engineMetrics.examples, 1);
 });

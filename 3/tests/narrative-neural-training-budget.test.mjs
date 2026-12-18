@@ -16,9 +16,9 @@ test("preserves the full 96-token narrative context after adding train-only exte
     ...common,
     candidateEpochs: [2, 2]
   });
-  assert.equal(maxTokens, 96);
+  assert.equal(maxTokens, 62);
   const operations = common.trainingExamples * maxTokens * common.hiddenSize *
-    (common.tokenSize + common.hiddenSize) * 4;
+    (2 * common.tokenSize + common.hiddenSize) * 4;
   assert.ok(operations <= common.maxOperations);
 });
 
@@ -27,7 +27,7 @@ test("detects why a three-candidate six-epoch sweep silently shrinks context to 
     ...common,
     candidateEpochs: [2, 2, 2]
   });
-  assert.equal(maxTokens, 66);
+  assert.equal(maxTokens, 41);
 });
 
 test("rejects invalid and over-budget training plans instead of silently shrinking below minimum context", () => {

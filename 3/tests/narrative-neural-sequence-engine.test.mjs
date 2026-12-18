@@ -1,5 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { selectNarrativeNeuralRecallAwareThreshold } from "../dist/narrative-neural-sequence-engine.js";
+import { countNarrativeContinuityExamplesWithPrior, orderNarrativeNeuralTrainingSpans, buildNarrativeNeuralBpttWindows } from "../dist/narrative-neural-sequence-engine.js";
+import { buildNarrativeNeuralBpttWindows as buildBpttWindowsFromStatefulEntry } from "../dist/narrative-neural-stateful-sequence-engine.js";
 import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
 
 function example(id,task,label,split="train",workId=id){
@@ -49,6 +52,25 @@ const holdout=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
   example("test-"+task+"-b",task,"class-b","test","holdout-work-b")
 ]);
 
+test("trains, persists, resumes and uses lexical residual embeddings in recurrent inference",()=>{
+  const config={allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:2,seed:77201};
+  const trained=NarrativeNeuralSequenceEngine.train(train,config);
+  const artifact=trained.exportArtifact();
+  assert.equal(artifact.lexicalEmbeddingBuckets.length,256);
+  assert.ok(artifact.lexicalEmbeddingBuckets.some(row=>row.some(value=>Math.abs(value)>0)),
+    "BPTT debe actualizar al menos un residuo léxico.");
+  assert.ok(artifact.training.lexicalEmbeddingUpdatedBuckets>0);
+  const restored=NarrativeNeuralSequenceEngine.fromArtifact(JSON.parse(JSON.stringify(artifact)));
+  assert.equal(restored.memoryModelVersion,trained.memoryModelVersion);
+  const text="Mara encontró la llave junto al río.";
+  assert.deepEqual(restored.advanceMemory(text,"es","es-ES").hiddenState,
+    trained.advanceMemory(text,"es","es-ES").hiddenState);
+  const resumed=NarrativeNeuralSequenceEngine.train(train,{...config,initialArtifact:artifact,epochs:1,seed:77202});
+  assert.ok(resumed.exportArtifact().lexicalEmbeddingBuckets.some(row=>row.some(value=>Math.abs(value)>0)));
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact({...artifact,lexicalEmbeddingBuckets:[[1,2]]}),
+    /Tabla de embeddings léxicos inválida/u);
+});
+
 test("undoes weighted-cross-entropy class-prior bias at inference", () => {
   const probabilities=correctClassWeightedProbabilities(
     ["signal-absent","signal-present"],[0,0],"memory",
@@ -74,6 +96,14 @@ test("calibrates per-task decision thresholds from calibration only and stores t
   for(const value of Object.values(thresholds)) assert.ok(Number.isFinite(value)&&value>=0&&value<=1);
   assert.equal(model.exportArtifact().decisionThresholds,undefined);
   assert.notEqual(model.memoryModelVersion,calibrated.memoryModelVersion);
+  // A restored prior checkpoint must be eligible for the same fresh
+  // calibration protocol before it is compared with a newly trained candidate.
+  const restoredBaseline=NarrativeNeuralSequenceEngine.fromArtifact(
+    JSON.parse(JSON.stringify(model.exportArtifact()))
+  );
+  const recalibratedBaseline=restoredBaseline.calibrateDecisionThresholds(calibration);
+  assert.deepEqual(recalibratedBaseline.exportArtifact().decisionThresholds,thresholds);
+  assert.equal(recalibratedBaseline.evaluate(calibration,"calibration").examples,calibration.length);
   assert.throws(()=>model.calibrateDecisionThresholds(holdout),/calibration|Calibración|Fuga|Finalidad sintética|Partición/u);
 });
 
@@ -106,6 +136,7 @@ test("trains one original recurrent neural model with eight simultaneous task he
   assert.ok(artifact.training.tokenVectorCacheEntries>0);
   assert.ok(artifact.training.tokenVectorCacheEntries<=65536);
   assert.ok(Number.isFinite(artifact.training.finalTrainingLoss));
+  assert.equal(artifact.training.recurrentStatePolicy,"zero-per-example-with-reconstructed-prefix");
   assert.equal(artifact.training.trainingAccuracyByTask.event.examples,2);
   assert.ok(model.predict("event","La reina abrió la puerta y salió.",0).confidence>0);
 });
@@ -450,6 +481,8 @@ test("trains BPTT with ordered prior narrative fragments and isolates each work"
   const report=model.exportArtifact().training;
   assert.equal(report.continuityGroups,2);
   assert.equal(report.continuityExamples,16);
+  assert.equal(report.continuityExamplesWithPrior,14,
+    "Los dos primeros spans, uno por obra, no tienen contexto previo.");
   assert.equal(report.maximumContinuityDepth,8);
   const orderedHoldout=holdout.map((row,index)=>{
     const continuityId=index%2===0?"story-test-a":"story-test-b";
@@ -471,6 +504,32 @@ test("rejects continuity metadata that attempts to join a different source work"
 });
 
 
+test("rejects distinct narrative spans that claim the same explicit source offset",()=>{
+  const colliding=train.map((row,index)=>({...row,
+    provenance:{...row.provenance,workId:"colliding-source-offsets"},
+    continuity:{continuityId:"colliding-source-offsets",sequenceIndex:0,
+      sequenceSpanId:"source-span-"+index,sequenceOffset:index===0?0:index===1?0:index}
+  }));
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(colliding,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:301216
+  }),/Dos spans narrativos distintos no pueden compartir el mismo sequenceOffset/u);
+});
+
+test("rejects mixed explicit and implicit source offsets within one narrative chapter",()=>{
+  const ambiguous=train.map((row,index)=>({
+    ...row,
+    provenance:{...row.provenance,workId:"mixed-offset-story"},
+    continuity:{
+      continuityId:"mixed-offset-story",
+      sequenceIndex:0,
+      ...(index===0?{sequenceOffset:0}:{})
+    }
+  }));
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(ambiguous,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:301209
+  }),/no puede mezclar spans con y sin sequenceOffset/u);
+});
+
 test("groups multiple evidence spans from one chapter into the same recurrent context",()=>{
   const chapterGrouped=train.map((row,index)=>{
     const continuityId=index%2===0?"story-chapter-a":"story-chapter-b";
@@ -482,7 +541,8 @@ test("groups multiple evidence spans from one chapter into the same recurrent co
   });
   assert.equal(model.exportArtifact().training.continuityGroups,2);
   assert.equal(model.exportArtifact().training.continuityExamples,16);
-  assert.equal(model.exportArtifact().training.maximumContinuityDepth,5);
+  assert.equal(model.exportArtifact().training.maximumContinuityDepth,8,
+    "El contexto incluye los capítulos anteriores y los spans anteriores del capítulo actual.");
 });
 
 
@@ -509,11 +569,11 @@ test("unfolds same-chapter spans strictly by source offset without future-span l
 });
 
 
-test("retains repeated identical quotations at distinct offsets in narrative order",()=>{
+test("retains repeated identical quotations with distinct source span identities",()=>{
   const repeated=train.map((row,index)=>({
     ...row,text:"Mara recordó la misma promesa.",
     provenance:{...row.provenance,workId:"repeated-quote-story"},
-    continuity:{continuityId:"repeated-quote-story",sequenceIndex:0,sequenceOffset:index}
+    continuity:{continuityId:"repeated-quote-story",sequenceIndex:0,sequenceSpanId:"span-"+index}
   }));
   const model=NarrativeNeuralSequenceEngine.train(repeated,{
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:301212
@@ -740,4 +800,412 @@ test("clips the complete BPTT gradient by one global norm and reports unclipped 
   assert.throws(()=>NarrativeNeuralSequenceEngine.train(train,{
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,gradientClipNorm:1001
   }),/gradientClipNorm/u);
+});
+
+
+test("continues BPTT training from a validated previous neural checkpoint",()=>{
+  const config={allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:8844};
+  const first=NarrativeNeuralSequenceEngine.train(train,config);
+  const previous=first.exportArtifact();
+  const resumed=NarrativeNeuralSequenceEngine.train(train,{...config,initialArtifact:previous});
+  const next=resumed.exportArtifact();
+  assert.equal(next.architecture,previous.architecture);
+  assert.deepEqual(Object.keys(next.heads).sort(),Object.keys(previous.heads).sort());
+  assert.notDeepEqual(next.inputWeights,previous.inputWeights,
+    "La segunda ejecución debe actualizar los pesos existentes, no reinicializarlos.");
+  assert.notEqual(resumed.memoryModelVersion,first.memoryModelVersion);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(train,{
+    ...config,tokenSize:32,initialArtifact:previous
+  }),/dimensiones incompatibles/u);
+});
+test("counts prior context for stable spans and shared task annotations",()=>{
+  const spans=Array.from({length:4},(_,index)=>[0,1].map(taskIndex=>({
+    ...train[(index*2+taskIndex)%train.length],
+    id:"span-"+index+"-task-"+taskIndex,
+    text:"Repeated source line "+(index%2),
+    provenance:{...train[0].provenance,workId:"stable-span-count-story"},
+    continuity:{continuityId:"stable-span-count-story",sequenceIndex:0,
+      sequenceSpanId:"source-span-"+index}
+  }))).flat();
+  assert.equal(countNarrativeContinuityExamplesWithPrior(spans),6,
+    "Ambas anotaciones de cada span posterior deben ver el mismo historial anterior.");
+});
+
+test("includes earlier insertion-ordered spans from the same chapter when source offsets are absent",()=>{
+  const ordered=train.map((item,index)=>({...item,
+    text:"Fragmento narrativo único "+index+" "+item.text,
+    provenance:{...item.provenance,workId:"implicit-order-story"},
+    continuity:{continuityId:"implicit-order-story",sequenceIndex:0}
+  }));
+  const model=NarrativeNeuralSequenceEngine.train(ordered,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:442
+  });
+  const report=model.exportArtifact().training;
+  assert.equal(report.continuityExamples,ordered.length);
+  assert.equal(report.maximumContinuityDepth,ordered.length,
+    "El último span debe recibir como contexto todos los spans anteriores del capítulo.");
+  assert.ok(report.totalPriorContextTokens>0,
+    "Los spans sin offsets explícitos también deben aportar contexto narrativo previo.");
+});
+
+test("rejects one stable source span identity assigned to different text",()=>{
+  const conflicting=train.map((row,index)=>({...row,
+    provenance:{...row.provenance,workId:"conflicting-span-identity"},
+    continuity:{continuityId:"conflicting-span-identity",sequenceIndex:0,
+      sequenceSpanId:"same-source-span"}
+  }));
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(conflicting,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:301215
+  }),/identidad de span u offset de origen/u);
+});
+
+test("rejects empty or whitespace-padded source span identities",()=>{
+  for(const sequenceSpanId of [""," span-1","span-1 "]) {
+    const malformed=train.map((row,index)=>({...row,
+      provenance:{...row.provenance,workId:"invalid-span-identity"},
+      continuity:{continuityId:"invalid-span-identity",sequenceIndex:0,
+        sequenceSpanId:index===0?sequenceSpanId:"valid-span-"+index}
+    }));
+    assert.throws(()=>NarrativeNeuralSequenceEngine.train(malformed,{
+      allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:301213
+    }),/continuidad narrativa/u);
+  }
+});
+test("shares one source span across multiple task annotations without duplicating narrative depth",()=>{
+  const annotated=train.map((row,index)=>{
+    const span=Math.floor(index/2);
+    return {...row,text:"Source span "+span,
+      provenance:{...row.provenance,workId:"multihead-span-story"},
+      continuity:{continuityId:"multihead-span-story",sequenceIndex:0,
+        sequenceSpanId:"source-span-"+span}
+    };
+  });
+  const model=NarrativeNeuralSequenceEngine.train(annotated,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:301214
+  });
+  const report=model.exportArtifact().training;
+  assert.equal(report.continuityExamples,annotated.length);
+  assert.equal(report.maximumContinuityDepth,8,
+    "Dos anotaciones del mismo span no deben crear dos posiciones narrativas.");
+});
+
+
+test("orders source spans deterministically and keeps multitask annotations on one span",()=>{
+  const make=(source,index,spanId,offset,text)=>({
+    ...source,text,
+    provenance:{...source.provenance,workId:"ordered-source-work"},
+    continuity:{continuityId:"ordered-source-work",sequenceIndex:index,sequenceOffset:offset,sequenceSpanId:spanId}
+  });
+  const firstA=make(train[0],0,"span-a",10,"Mara encuentra la llave.");
+  const firstB=make(train[1],0,"span-a",10,"Mara encuentra la llave.");
+  const second=make(train[2],0,"span-b",40,"La puerta se abre.");
+  const nextChapter=make(train[3],1,"span-c",0,"Mara entra en la habitación.");
+  const plan=orderNarrativeNeuralTrainingSpans([nextChapter,second,firstB,firstA]);
+  assert.deepEqual(plan.map(span=>[span.sequenceIndex,span.sequenceOffset,span.sequenceSpanId]),
+    [[0,10,"span-a"],[0,40,"span-b"],[1,0,"span-c"]]);
+  assert.equal(plan[0].examples.length,2,"Las anotaciones multitarea del mismo span deben compartir una unidad fuente.");
+  assert.deepEqual(plan[0].examples.map(item=>item.task),
+    [...plan[0].examples].map(item=>item.task).sort((a,b)=>
+      NARRATIVE_NEURAL_SEQUENCE_TASKS.indexOf(a)-NARRATIVE_NEURAL_SEQUENCE_TASKS.indexOf(b)));
+  assert.equal(plan[0].text,"Mara encuentra la llave.");
+});
+
+test("rejects ambiguous source ordering and cross-partition continuity",()=>{
+  const make=(source,spanId,offset)=>({
+    ...source,provenance:{...source.provenance,workId:"ambiguous-work"},
+    continuity:{continuityId:"ambiguous-work",sequenceIndex:0,sequenceOffset:offset,sequenceSpanId:spanId}
+  });
+  assert.throws(()=>orderNarrativeNeuralTrainingSpans([
+    make(train[0],"span-a",5),make(train[1],"span-b",5)
+  ]),/compartir sequenceOffset/u);
+  const implicit={...make(train[0],"span-a",5),continuity:{continuityId:"ambiguous-work",sequenceIndex:0,sequenceSpanId:"span-a"}};
+  assert.throws(()=>orderNarrativeNeuralTrainingSpans([make(train[0],"span-a",5),implicit]),
+    /mezclar spans/u);
+  const testWork={...make(train[1],"span-b",10),
+    provenance:{...make(train[1],"span-b",10).provenance,split:"test",purpose:"evaluation"}};
+  assert.throws(()=>orderNarrativeNeuralTrainingSpans([make(train[0],"span-a",0),testWork]),
+    /mezclar particiones/u);
+});
+
+
+test("creates bounded TBPTT windows without crossing source works or losing chapter order",()=>{
+  const make=(source,workId,chapter,spanId,offset)=>({
+    ...source,provenance:{...source.provenance,workId},
+    continuity:{continuityId:workId,sequenceIndex:chapter,sequenceOffset:offset,sequenceSpanId:spanId}
+  });
+  const examples=[
+    make(train[0],"work-a",1,"a-3",0),
+    make(train[1],"work-a",0,"a-1",0),
+    make(train[2],"work-a",0,"a-2",20),
+    make(train[3],"work-a",1,"a-4",30),
+    make(train[4],"work-b",0,"b-1",0)
+  ];
+  const windows=buildNarrativeNeuralBpttWindows(examples,2);
+  assert.deepEqual(windows.map(window=>[window.continuityId,window.windowIndex,
+    window.spans.map(span=>span.sequenceSpanId),window.startsSequence,window.endsSequence]),[
+    ["work-a",0,["a-1","a-2"],true,false],
+    ["work-a",1,["a-3","a-4"],false,true],
+    ["work-b",0,["b-1"],true,true]
+  ]);
+  assert.ok(windows.every(window=>window.spans.length<=2));
+});
+
+test("requires source identity before a narrative span enters stateful BPTT windows",()=>{
+  const ambiguous={
+    ...train[0],
+    provenance:{...train[0].provenance,workId:"ambiguous-bptt-work"},
+    continuity:{continuityId:"ambiguous-bptt-work",sequenceIndex:0}
+  };
+  assert.throws(()=>buildNarrativeNeuralBpttWindows([ambiguous],2),/requiere sequenceSpanId/u);
+  assert.throws(()=>buildNarrativeNeuralBpttWindows([train[0]],0),/tamaño de ventana/u);
+});
+
+
+test("does not confuse a real work identifier with an isolated-example marker",()=>{
+  const ambiguous={
+    ...train[0],
+    provenance:{...train[0].provenance,workId:"independent:real-work"},
+    continuity:{continuityId:"independent:real-work",sequenceIndex:0}
+  };
+  assert.throws(()=>buildNarrativeNeuralBpttWindows([ambiguous],2),/requiere sequenceSpanId/u);
+});
+
+
+
+test("executes stateful truncated BPTT across source-ordered spans and persists its training policy",()=>{
+  const story=train.map((item,index)=>({
+    ...item,
+    text:"Narrative span "+index+" preserves a distinct event and character reference.",
+    provenance:{...item.provenance,workId:"stateful-bptt-story"},
+    continuity:{continuityId:"stateful-bptt-story",sequenceIndex:0,
+      sequenceOffset:index*100,sequenceSpanId:"stateful-span-"+index}
+  }));
+  const config={allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:2,seed:88201,
+    statefulBpttWindowSpans:4};
+  const trained=NarrativeNeuralSequenceEngine.train(story,config);
+  const artifact=trained.exportArtifact();
+  assert.equal(artifact.training.recurrentStatePolicy,"stateful-tbptt-between-spans");
+  assert.equal(artifact.training.priorContextSamplingStrategy,"source-ordered-stateful-v1");
+  assert.equal(artifact.training.languageConditioningPolicy,"once-per-continuity-sequence",
+    "Los tokens de idioma/variante deben entrar una sola vez por obra, igual que en inferencia incremental.");
+  assert.equal(artifact.training.statefulBpttWindowSpans,4);
+  assert.equal(artifact.training.statefulBpttWindows,8,
+    "Dos épocas deben optimizar cuatro ventanas ordenadas cada una.");
+  assert.equal(artifact.training.examplesSeen,story.length);
+  assert.ok(Number.isFinite(artifact.training.finalTrainingLoss));
+  const restored=NarrativeNeuralSequenceEngine.fromArtifact(JSON.parse(JSON.stringify(artifact)));
+  assert.equal(restored.exportArtifact().training.recurrentStatePolicy,"stateful-tbptt-between-spans");
+  const repeated=NarrativeNeuralSequenceEngine.train(story,config).exportArtifact();
+  assert.deepEqual(repeated.inputWeights,artifact.inputWeights,
+    "La ruta stateful debe ser determinista con la misma semilla y el mismo orden de spans.");
+  assert.deepEqual(repeated.recurrentWeights,artifact.recurrentWeights);
+});
+
+
+test("earlier source spans influence later-head updates inside one truncated-BPTT window",()=>{
+  const makeStory=firstText=>train.map(item=>{
+    const spanIndex=item.label==="class-a"?0:1;
+    return {...item,
+      text:spanIndex===0?firstText:"Río",
+      provenance:{...item.provenance,workId:"stateful-gradient-story"},
+      continuity:{continuityId:"stateful-gradient-story",sequenceIndex:0,
+        sequenceOffset:spanIndex*100,sequenceSpanId:"gradient-span-"+spanIndex}
+    };
+  });
+  const config={allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:88203,
+    statefulBpttWindowSpans:2};
+  const first=NarrativeNeuralSequenceEngine.train(makeStory("Mara"),config).exportArtifact();
+  const changed=NarrativeNeuralSequenceEngine.train(makeStory("Tormenta"),config).exportArtifact();
+  assert.equal(first.training.statefulBpttWindows,1);
+  assert.notDeepEqual(first.heads.event.weights,changed.heads.event.weights,
+    "El estado del primer span debe influir en la actualización de la cabeza supervisada en el segundo span.");
+});
+
+test("calibration and test inference replay stateful models as ordered streaming spans",()=>{
+  const story=train.map((item,index)=>({...item,text:"Training span "+index+" remembers an event and its cause.",
+    provenance:{...item.provenance,workId:"streaming-train-story"},
+    continuity:{continuityId:"streaming-train-story",sequenceIndex:0,
+      sequenceOffset:index*100,sequenceSpanId:"streaming-train-span-"+index}}));
+  const model=NarrativeNeuralSequenceEngine.train(story,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:88205,
+    statefulBpttWindowSpans:4
+  });
+  const texts=["Mara remembered the brass key beside the archive.",
+    "The next morning, she opened the cabinet because the letter explained the delay."];
+  const examples=holdout.map(item=>{
+    const sequenceIndex=item.label==="class-a"?0:1;
+    return {...item,text:texts[sequenceIndex],
+      provenance:{...item.provenance,workId:"streaming-evaluation-story"},
+      continuity:{continuityId:"streaming-evaluation-story",sequenceIndex:0,
+        sequenceOffset:sequenceIndex*100,sequenceSpanId:"streaming-eval-span-"+sequenceIndex}
+    };
+  });
+  const actual=model.evaluate(examples,"test");
+  let memoryState;
+  const expected=new Map();
+  for(let sequenceIndex=0;sequenceIndex<texts.length;sequenceIndex++){
+    const result=model.predictAllForDocument(texts[sequenceIndex],"es","es-ES",0,memoryState);
+    memoryState=result.memoryState;
+    for(const item of examples.filter(example=>example.continuity.sequenceOffset===sequenceIndex*100))
+      expected.set(item.id,result.predictions[item.task].label);
+  }
+  const expectedCorrect=examples.filter(item=>expected.get(item.id)===item.label).length;
+  assert.equal(actual.correct,expectedCorrect,
+    "La evaluación stateful debe coincidir con inferencia streaming real, no reconstruir prefijos reiniciando el estado.");
+  const calibration=examples.map(item=>({...item,id:"cal-"+item.id,
+    provenance:{...item.provenance,origin:"project-original",rightsVerified:true,
+      licenseId:"project-created-internal",split:"calibration",purpose:"calibration"}}));
+  const calibrated=model.calibrateDecisionThresholds(calibration);
+  assert.equal(calibrated.evaluate(calibration,"calibration").examples,calibration.length);
+});
+
+test("ordered narrative spans preserve chapter order when offsets are chapter-local",()=>{
+  const make=(chapter,offset,id)=>({
+    id:"cross-chapter-"+chapter+"-"+id,task:"memory",text:"Source span "+chapter+" "+id,
+    label:"signal-absent",language:"es",variant:"es-ES",
+    continuity:{continuityId:"cross-chapter-work",sequenceIndex:chapter,sequenceOffset:offset,
+      sequenceSpanId:"cross-chapter-span-"+chapter+"-"+id},
+    provenance:{...train[0].provenance,workId:"cross-chapter-work",split:"train",purpose:"training"}
+  });
+  const ordered=orderNarrativeNeuralTrainingSpans([
+    make(1,0,"b"),make(0,100,"a")
+  ]);
+  assert.deepEqual(ordered.map(span=>span.sequenceIndex),[0,1],
+    "La posición de capítulo gobierna el orden entre capítulos; los offsets sólo ordenan spans dentro del capítulo.");
+  assert.deepEqual(ordered.map(span=>span.sequenceOffset),[100,0]);
+});
+
+test("stateful TBPTT refuses a schedule without consecutive source-identified spans",()=>{
+  const isolated=train.map((item,index)=>({...item,
+    provenance:{...item.provenance,workId:"isolated-stateful-"+index}}));
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(isolated,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:88202,
+    statefulBpttWindowSpans:2
+  }),/al menos dos spans narrativos consecutivos/u);
+});
+
+
+test("stateful trainer rejects span IDs without explicit source offsets",()=>{
+  const unordered=train.map((item,index)=>({
+    ...item,
+    provenance:{...item.provenance,workId:"unordered-stateful-story"},
+    continuity:{continuityId:"unordered-stateful-story",sequenceIndex:0,
+      sequenceSpanId:"unordered-span-"+index}
+  }));
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(unordered,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:88204,
+    statefulBpttWindowSpans:4
+  }),/sequenceOffset explícito/u);
+});
+
+test("publishes the bounded BPTT planner through the stateful engine entry point",()=>{
+  assert.equal(buildBpttWindowsFromStatefulEntry,buildNarrativeNeuralBpttWindows);
+});
+
+test("calibration finds rare-positive decision boundaries below a fixed probability grid",()=>{
+  // Rare weak-positive tasks can have corrected posterior scores far below 0.01.
+  // A coarse 0.01..0.99 grid would collapse this separable fixture to all-negative.
+  const rows=[
+    {probability:0.0001,positive:false},
+    {probability:0.0002,positive:false},
+    {probability:0.0010,positive:true},
+    {probability:0.0020,positive:true}
+  ];
+  const threshold=selectNarrativeNeuralRecallAwareThreshold(rows);
+  assert.equal(threshold,0.0010);
+  const predictions=rows.map(row=>row.probability>=threshold);
+  assert.deepEqual(predictions,[false,false,true,true]);
+});
+
+test("incremental weighted threshold sweep matches exhaustive decision-boundary scoring",()=>{
+  const fixtures=[
+    [
+      {probability:0.01,positive:true,weight:2},
+      {probability:0.01,positive:false,weight:0.5},
+      {probability:0.2,positive:true,weight:1.5},
+      {probability:0.7,positive:false,weight:3},
+      {probability:0.99,positive:true,weight:0.75}
+    ],
+    Array.from({length:73},(_,index)=>({
+      probability:((index*37)%101)/100,
+      positive:index%7===0||index%11===0,
+      weight:0.25+((index*13)%9)/4
+    }))
+  ];
+  const reference=rows=>{
+    const thresholds=[...new Set([0,0.5,1,...rows.map(row=>row.probability)])].sort((a,b)=>a-b);
+    let best={threshold:0.5,score:-1,f2:-1,balanced:-1,macroF1:-1,precision:-1};
+    for(const threshold of thresholds){
+      let tp=0,fp=0,tn=0,fn=0;
+      for(const row of rows){
+        const predicted=row.probability>=threshold,weight=row.weight??1;
+        if(row.positive&&predicted)tp+=weight;
+        else if(row.positive)fn+=weight;
+        else if(predicted)fp+=weight;
+        else tn+=weight;
+      }
+      const pp=tp+fp?tp/(tp+fp):0,rp=tp+fn?tp/(tp+fn):0;
+      const pn=tn+fn?tn/(tn+fn):0,rn=tn+fp?tn/(tn+fp):0;
+      const f1p=pp+rp?2*pp*rp/(pp+rp):0,f1n=pn+rn?2*pn*rn/(pn+rn):0;
+      const f2=4*pp+rp?5*pp*rp/(4*pp+rp):0;
+      const macro=(f1p+f1n)/2,balanced=(rp+rn)/2;
+      const score=0.55*macro+0.35*balanced+0.10*f2;
+      const better=score>best.score+1e-12||
+        (Math.abs(score-best.score)<=1e-12&&macro>best.macroF1+1e-12)||
+        (Math.abs(score-best.score)<=1e-12&&Math.abs(macro-best.macroF1)<=1e-12&&balanced>best.balanced+1e-12)||
+        (Math.abs(score-best.score)<=1e-12&&Math.abs(macro-best.macroF1)<=1e-12&&Math.abs(balanced-best.balanced)<=1e-12&&f2>best.f2+1e-12)||
+        (Math.abs(score-best.score)<=1e-12&&Math.abs(macro-best.macroF1)<=1e-12&&Math.abs(balanced-best.balanced)<=1e-12&&Math.abs(f2-best.f2)<=1e-12&&pp>best.precision+1e-12)||
+        (Math.abs(score-best.score)<=1e-12&&Math.abs(macro-best.macroF1)<=1e-12&&Math.abs(balanced-best.balanced)<=1e-12&&Math.abs(f2-best.f2)<=1e-12&&Math.abs(pp-best.precision)<=1e-12&&Math.abs(threshold-0.5)<Math.abs(best.threshold-0.5));
+      if(better)best={threshold,score,f2,balanced,macroF1:macro,precision:pp};
+    }
+    return best.threshold;
+  };
+  for(const rows of fixtures)assert.equal(
+    selectNarrativeNeuralRecallAwareThreshold(rows),reference(rows)
+  );
+});
+
+test("incremental threshold sweep remains equivalent across deterministic weighted distributions",()=>{
+  let state=0x30c0ffee;
+  const random=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/0x100000000;};
+  const probabilities=[0.0001,0.001,0.01,0.05,0.1,0.25,0.5,0.75,0.9,0.99,0.9999];
+  const reference=rows=>{
+    const thresholds=[...new Set([0,0.5,1,...rows.map(row=>row.probability)])].sort((a,b)=>a-b);
+    let best={threshold:0.5,score:-1,f2:-1,balanced:-1,macroF1:-1,precision:-1};
+    for(const threshold of thresholds){
+      let tp=0,fp=0,tn=0,fn=0;
+      for(const row of rows){
+        const predicted=row.probability>=threshold,weight=row.weight??1;
+        if(row.positive&&predicted)tp+=weight;
+        else if(row.positive)fn+=weight;
+        else if(predicted)fp+=weight;
+        else tn+=weight;
+      }
+      const pp=tp+fp?tp/(tp+fp):0,rp=tp+fn?tp/(tp+fn):0;
+      const pn=tn+fn?tn/(tn+fn):0,rn=tn+fp?tn/(tn+fp):0;
+      const f1p=pp+rp?2*pp*rp/(pp+rp):0,f1n=pn+rn?2*pn*rn/(pn+rn):0;
+      const f2=4*pp+rp?5*pp*rp/(4*pp+rp):0;
+      const macro=(f1p+f1n)/2,balanced=(rp+rn)/2;
+      const score=0.55*macro+0.35*balanced+0.10*f2;
+      const better=score>best.score+1e-12||
+        (Math.abs(score-best.score)<=1e-12&&macro>best.macroF1+1e-12)||
+        (Math.abs(score-best.score)<=1e-12&&Math.abs(macro-best.macroF1)<=1e-12&&balanced>best.balanced+1e-12)||
+        (Math.abs(score-best.score)<=1e-12&&Math.abs(macro-best.macroF1)<=1e-12&&Math.abs(balanced-best.balanced)<=1e-12&&f2>best.f2+1e-12)||
+        (Math.abs(score-best.score)<=1e-12&&Math.abs(macro-best.macroF1)<=1e-12&&Math.abs(balanced-best.balanced)<=1e-12&&Math.abs(f2-best.f2)<=1e-12&&pp>best.precision+1e-12)||
+        (Math.abs(score-best.score)<=1e-12&&Math.abs(macro-best.macroF1)<=1e-12&&Math.abs(balanced-best.balanced)<=1e-12&&Math.abs(f2-best.f2)<=1e-12&&Math.abs(pp-best.precision)<=1e-12&&Math.abs(threshold-0.5)<Math.abs(best.threshold-0.5));
+      if(better)best={threshold,score,f2,balanced,macroF1:macro,precision:pp};
+    }
+    return best.threshold;
+  };
+  for(let fixture=0;fixture<96;fixture++){
+    const rows=Array.from({length:12+Math.floor(random()*89)},()=>({
+      probability:probabilities[Math.floor(random()*probabilities.length)],
+      positive:random()<0.08+random()*0.55,
+      weight:0.25+Math.floor(random()*16)/4
+    }));
+    if(!rows.some(row=>row.positive))rows[0].positive=true;
+    if(!rows.some(row=>!row.positive))rows[0].positive=false;
+    assert.equal(selectNarrativeNeuralRecallAwareThreshold(rows),reference(rows),
+      "fixture "+fixture+" must preserve the exhaustive weighted threshold choice");
+  }
 });

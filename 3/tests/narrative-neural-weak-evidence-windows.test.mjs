@@ -30,6 +30,12 @@ test("adds bounded local evidence windows only for positive project-original tra
   assert.deepEqual(result.byTask, { causal: 2 });
   assert.equal(result.policy.calibrationAndTestModified, false);
   assert.equal(result.policy.labelsRemainWeak, true);
+  assert.equal(result.diagnostics.byTask.causal.eligibleLongPositiveExamples, 1);
+  assert.ok(result.diagnostics.byTask.causal.signalMatchedWindows >= 2);
+  assert.equal(result.diagnostics.byTask.causal.addedWindows, 2);
+  assert.equal(result.diagnostics.skippedByReason.nonTrainingSplit, 2);
+  assert.equal(result.diagnostics.skippedByReason.nonProjectOriginal, 1);
+  assert.equal(result.diagnostics.skippedByReason.nonPositiveLabel, 1);
   const windows = result.examples.filter(item => item.id.startsWith("train-positive:weak-window:"));
   assert.equal(windows.length, 2);
   assert.ok(windows.every(item => item.text.length > 0 && item.text === item.text.trim() && item.text.includes("CAUSE")));
@@ -49,6 +55,9 @@ test("does not duplicate short examples or invent windows without a local weak s
   });
   assert.equal(result.addedExamples, 0);
   assert.equal(result.examples.length, inputs.length);
+  assert.equal(result.diagnostics.skippedByReason.textNotLongEnough, 1);
+  assert.equal(result.diagnostics.skippedByReason.noLocalWeakSignal, 1);
+  assert.equal(result.diagnostics.byTask.causal.examplesWithoutLocalSignal, 1);
 });
 
 test("selects deterministic windows and respects the per-example cap", () => {
@@ -90,5 +99,27 @@ test("normalizes sliced evidence windows to NFC without mutating the source narr
   const windows = result.examples.filter(item => item.id.includes(":weak-window:"));
   assert.ok(windows.length > 0);
   assert.ok(windows.every(item => item.text === item.text.normalize("NFC") && item.text === item.text.trim()));
+  assert.equal(input.text, text);
+});
+
+test("supports four deterministic spatially distributed windows without changing weak-label provenance", () => {
+  const text = Array.from({ length: 12 }, (_, index) =>
+    "CAUSE relation-" + index + ". " + "neutral ".repeat(20)
+  ).join("");
+  const input = example("four-window-positive", { text });
+  const result = augmentTrainingExamplesWithWeakEvidenceWindows([input], {
+    windowChars: 120,
+    stride: 60,
+    maxWindowsPerExample: 4,
+    signalDetector: (_task, window) => window.includes("CAUSE")
+  });
+  const windows = result.examples.filter(item => item.id.includes(":weak-window:"));
+  assert.equal(windows.length, 4);
+  assert.equal(result.addedExamples, 4);
+  assert.equal(result.diagnostics.byTask.causal.addedWindows, 4);
+  assert.ok(windows.every(item => item.label === "signal-present"));
+  assert.ok(windows.every(item => item.provenance.origin === "project-original"));
+  assert.ok(windows.every(item => item.provenance.split === "train"));
+  assert.ok(windows.every(item => item.text === item.text.normalize("NFC")));
   assert.equal(input.text, text);
 });

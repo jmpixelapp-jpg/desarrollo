@@ -93,7 +93,7 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
     invariant(typeof ex.provenance.sourceId==="string"&&ex.provenance.sourceId.trim().length>0&&
       typeof ex.provenance.workId==="string"&&ex.provenance.workId.trim().length>0,
       "La procedencia de la obra es incompleta.");
-    const key=[ex.provenance.sourceId,ex.provenance.workId,ex.provenance.split,ex.language,ex.variant].join("\u0000");
+    const key=[ex.provenance.origin,ex.provenance.sourceId,ex.provenance.workId,ex.provenance.split,ex.language,ex.variant].join("\u0000");
     let group=groups.get(key);
     if(!group){group={first:ex,items:[]};groups.set(key,group);}
     group.items.push({example:ex,inputOrder:index});
@@ -121,7 +121,7 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
     });
     prepared.push({group,ordered});
     const first=group.first,p=first.provenance;
-    const poolKey=[p.sourceId,p.split,first.language,first.variant].join("\u0000");
+    const poolKey=[p.origin,p.sourceId,p.split,first.language,first.variant].join("\u0000");
     const pool=spanPools.get(poolKey)??[];
     for(const item of ordered)pool.push({item,workId:p.workId});
     spanPools.set(poolKey,pool);
@@ -131,7 +131,7 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
   for(const preparedGroup of prepared){
     const {group,ordered}=preparedGroup;
     const first=group.first,p=first.provenance;
-    const poolKey=[p.sourceId,p.split,first.language,first.variant].join("\u0000");
+    const poolKey=[p.origin,p.sourceId,p.split,first.language,first.variant].join("\u0000");
     const pool=spanPools.get(poolKey)??[];
     for(let queryIndex=1;queryIndex<ordered.length;queryIndex++){
       const queryItem=ordered[queryIndex]!;
@@ -192,7 +192,7 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
         }
       }
       const sequence=queryItem.example.continuity!.sequenceIndex;
-      const sourceKey=p.sourceId+"-"+p.workId+"-"+p.split+"-"+sequence;
+      const sourceKey=[p.origin,p.sourceId,p.workId,p.split,first.language,first.variant,sequence]\n        .map(part=>encodeURIComponent(String(part))).join("|");
       candidates.push(Object.freeze({
         queryId:"weak-memory-query-"+sourceKey,sourceId:p.sourceId,workId:p.workId,
         language:first.language,variant:first.variant,continuityId:first.continuity!.continuityId,

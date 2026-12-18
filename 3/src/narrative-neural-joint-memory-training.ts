@@ -10,7 +10,7 @@ export interface NarrativeNeuralJointMemoryRecord {
   readonly rightsVerified?:boolean; readonly rightsEvidenceUrl?:string; readonly licenseId?:string;
   readonly annotation:{readonly status:"weak-label"|"synthetic-fixture"|"human-adjudicated";readonly ruleId?:string;readonly reviewerReferences?:readonly string[]};
   readonly fragments:readonly {readonly fragmentId:string;readonly text:string;readonly sequenceIndex:number;
-    readonly candidate:boolean;readonly evidenceId:string;readonly answer:boolean;readonly sourceWorkId?:string;readonly sourceSplit?:"train"|"calibration"|"test"}[];
+    readonly candidate:boolean;readonly evidenceId:string;readonly answer:boolean;readonly sourceWorkId?:string;readonly sourceSplit?:"train"|"calibration"|"test";readonly sourceOrigin?:"synthetic-test"|"project-original";readonly sourceId?:string}[];
   readonly query:{readonly text:string;readonly sequenceIndex:number};
 }
 type NarrativeNeuralMemoryFragment=NarrativeNeuralJointMemoryRecord["fragments"][number];
@@ -142,6 +142,7 @@ export function trainNarrativeNeuralJointMemory(
       "Las etiquetas débiles internas requieren opt-in explícito en los tres niveles.");
   }
   const workSplits=new Map<string,string>(),queryIds=new Set<string>();
+  const workIdentity=(origin:string,sourceId:string,workId:string)=>[origin,sourceId,workId].map(part=>encodeURIComponent(part)).join("|");
   for(const record of records){
     invariant(record&&typeof record==="object"&&typeof record.queryId==="string"&&record.queryId.length>0&&
       typeof record.sourceId==="string"&&record.sourceId.trim().length>0&&
@@ -155,9 +156,10 @@ export function trainNarrativeNeuralJointMemory(
     invariant(Array.isArray(allowedVariants)&&allowedVariants.includes(record.variant),
       "La consulta de memoria debe usar una pareja exacta idioma/variante del catálogo 30/97.");
     invariant(!queryIds.has(record.queryId),"ID de consulta duplicado.");queryIds.add(record.queryId);
-    const previous=workSplits.get(record.workId);
+    const identity=workIdentity(record.origin,record.sourceId,record.workId);
+    const previous=workSplits.get(identity);
     invariant(!previous||previous===record.split,"Fuga de obra train/calibration: "+record.workId);
-    workSplits.set(record.workId,record.split);
+    workSplits.set(identity,record.split);
     invariant(record.continuityId===record.workId,"La continuidad debe coincidir con la identidad de obra.");
     invariant(record.origin!==("external-corpus" as NarrativeNeuralJointMemoryRecord["origin"]),
       "El corpus externo está prohibido para entrenamiento y evaluación neuronal del Área 3.");
@@ -183,7 +185,9 @@ export function trainNarrativeNeuralJointMemory(
       Number.isSafeInteger(fragment.sequenceIndex)&&fragment.sequenceIndex>=0&&
       typeof fragment.answer==="boolean"&&fragment.candidate===true&&typeof fragment.evidenceId==="string"&&fragment.evidenceId.length>0&&
       (fragment.sourceWorkId===undefined||(typeof fragment.sourceWorkId==="string"&&fragment.sourceWorkId.length>0))&&
-      (fragment.sourceSplit===undefined||fragment.sourceSplit===record.split))&&
+      (fragment.sourceSplit===undefined||fragment.sourceSplit===record.split)&&
+      (fragment.sourceOrigin===undefined||fragment.sourceOrigin===record.origin)&&
+      (fragment.sourceId===undefined||fragment.sourceId===record.sourceId))&&
       new Set(record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>fragment.fragmentId)).size===record.fragments.length,
       "Los fragmentos de memoria deben ser únicos, tener secuencia válida y pertenecer a su partición.");
     invariant(record.fragments.filter((fragment:NarrativeNeuralMemoryFragment)=>fragment.answer).length<=1,"Una consulta no puede tener más de una respuesta positiva.");
@@ -192,9 +196,13 @@ export function trainNarrativeNeuralJointMemory(
       const sourceSplit=fragment.sourceSplit??record.split;
       invariant(sourceWorkId!==record.workId||fragment.sequenceIndex<record.query.sequenceIndex,
         "Los fragmentos de la misma obra deben ser anteriores a la consulta.");
-      const knownSourceSplit=workSplits.get(sourceWorkId);
+      const sourceOrigin=fragment.sourceOrigin??record.origin;
+      const sourceId=fragment.sourceId??record.sourceId;
+      invariant(sourceOrigin===record.origin&&sourceId===record.sourceId,
+        "Los fragmentos candidatos no pueden cruzar procedencia ni colección fuente.");
+      const knownSourceSplit=workSplits.get(workIdentity(sourceOrigin,sourceId,sourceWorkId));
       invariant(!knownSourceSplit||knownSourceSplit===sourceSplit,"Fuga de obra en fragmento candidato: "+sourceWorkId);
-      workSplits.set(sourceWorkId,sourceSplit);
+      workSplits.set(workIdentity(sourceOrigin,sourceId,sourceWorkId),sourceSplit);
       if(fragment.answer)invariant(sourceWorkId===record.workId,"La evidencia positiva debe proceder de la misma obra que la consulta.");
     }
   }

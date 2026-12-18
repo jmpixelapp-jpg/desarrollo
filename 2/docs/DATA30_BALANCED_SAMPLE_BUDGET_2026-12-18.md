@@ -120,3 +120,22 @@ El cuello de botella detectado en run 91 justificó una prueba controlada de may
 - La prueba unitaria exige la nueva configuración efectiva. Los valores explícitos de `trainingOptions` siguen teniendo precedencia para experimentos pequeños.
 
 **Hipótesis, no resultado:** esto puede aumentar el consumo real y reducir la infrautilización de las ventanas train por locale. También puede empeorar la generalización si las ventanas adicionales repiten demasiado los mismos documentos. Se aceptará únicamente si el recibo confirma mayor consumo real, conserva la huella exacta del test y no produce regresión material de BPC global ni de idiomas/variantes débiles. No se considera nueva adquisición de documentos ni prueba de comprensión narrativa. El resultado queda pendiente del workflow que se dispara con los commits de este experimento.
+
+
+## Resultado medido del experimento 128/512 — run 95
+
+La ejecución [run 95](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50365329203) terminó correctamente. El artefacto `data30-neural-run-95` conserva los seis archivos esperados y la huella de test permanece idéntica a la de run 94 (`e318cf...b7be54`).
+
+- Configuración efectiva: 8 épocas, contexto 16, 12.000 máximo global, 128 por locale, 512 por idioma y 48 por documento.
+- Consumo real: 10.416 muestras por optimizador; 9.616 del corpus original y 800 de IndicCorpV2 CC0. Se utilizaron 1.536 muestras más que en run 94.
+- MLP test BPC: 3,5391 (run 94: 3,5722). Transformer test BPC: 3,4707 (run 94: 3,6353).
+- El Transformer mejoró en 23/30 idiomas y 80/97 variantes; el MLP mejoró en 18/30 idiomas y 44/97 variantes. Los promedios no eliminan las regresiones locales.
+- La validación del Transformer fue 3,4925 BPC y la de MLP 3,5439 BPC. Los resultados son de predicción del siguiente token, no de comprensión narrativa.
+
+El recibo muestra que el límite de cuota equitativa por idioma quedó en 256 muestras: varios idiomas solo tienen dos etiquetas exactas y el límite de 128 por locale impedía alcanzar las 400 muestras por idioma. El consumo no utilizado no es falta de presupuesto global solamente; el mínimo de disponibilidad por idioma determina la cuota común.
+
+## Experimento siguiente: igualar la cuota a 400 muestras por idioma
+
+Se eleva únicamente el suelo efectivo por locale de 128 a 200; se mantiene el techo global en 12.000, el techo por idioma en 512, el límite por documento en 48, contexto 16, ocho épocas, tokenizador y arquitecturas. La hipótesis es que los idiomas con dos etiquetas exactas podrán aportar 400 muestras, permitiendo que la cuota común alcance 400 y que ambos optimizadores consuman hasta 12.000 muestras con cobertura equilibrada.
+
+La prueba unitaria ahora exige 12.000 muestras ejecutadas por modelo y cuota común de 400, además de la configuración 200/512. La aceptación requiere que el informe real confirme esos valores, conserve la huella de test y no produzca regresiones materiales en validación, idiomas o variantes. Este cambio no añade documentos ni nuevas fuentes: aumenta ventanas seleccionadas de los documentos train existentes, por lo que debe vigilarse el sobreajuste.

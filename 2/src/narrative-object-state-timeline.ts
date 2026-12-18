@@ -396,10 +396,17 @@ export function queryNarrativeObjectState(
     ...timeline.finalState,
     uncertainFields: Object.freeze([...timeline.finalState.uncertainFields])
   });
-  const uncertainRequiredFields = Object.freeze(
-    required.filter(field => state.uncertainFields.includes(field))
+  const unknownFields = allowedFields.filter(field =>
+    state.uncertainFields.includes(field) ||
+    (field === "existence" && state.existence === "unknown") ||
+    (field === "condition" && state.condition === "unknown") ||
+    (field === "holder" && !state.holderKnown) ||
+    (field === "location" && !state.locationKnown)
   );
-  const certainty = state.uncertainFields.length === 0 ? "certain" : "uncertain";
+  const uncertainRequiredFields = Object.freeze(
+    required.filter(field => unknownFields.includes(field))
+  );
+  const certainty = unknownFields.length === 0 ? "certain" : "uncertain";
   const events = query.includeEvents === false
     ? Object.freeze([])
     : Object.freeze(timeline.events.map(event => Object.freeze({ ...event })));

@@ -328,6 +328,9 @@ export function trainNarrativeNeuralJointMemory(
   invariant(!warmStartRuntime||config.initialRetrievalArtifact?.pairScorer==="joint-retrieval-bptt",
     "Solo puede continuarse un checkpoint con cabeza neuronal conjunta de recuperación.");
   const adaptationEncoder=warmStartRuntime?.encoder??baseEncoder;
+  // The comparison baseline must be the previous memory retriever when one exists,
+  // not the unrelated eight-head classifier supplied as the current base model.
+  const baselineEncoder=warmStartRuntime?.encoder??baseEncoder;
   const initialEncoderModelVersion=adaptationEncoder.encoderModelVersion;
   const trained=adaptationEncoder.trainMemoryPairAdapter(pairs,{
     epochs:retrievalConfig.epochs??8,
@@ -343,8 +346,14 @@ export function trainNarrativeNeuralJointMemory(
     const logit=trained.retrievalHead.weights.reduce((sum,weight,index)=>sum+weight*state.hiddenState[index]!,trained.retrievalHead.bias);
     return 1/(1+Math.exp(-Math.max(-40,Math.min(40,logit))));
   };
-  const scoreWithBaseEncoder=(record:NarrativeNeuralJointMemoryRecord,fragment:NarrativeNeuralMemoryFragment):number=>
-    positiveProbability(baseEncoder,pairText(fragment.text,record.query.text),record.language,record.variant);
+  const scoreWithBaseEncoder=(record:NarrativeNeuralJointMemoryRecord,fragment:NarrativeNeuralMemoryFragment):number=>{
+    const text=pairText(fragment.text,record.query.text);
+    if(warmStartRuntime){
+      const state=baselineEncoder.advanceMemory(text,record.language,record.variant);
+      return warmStartRuntime.retrieval.score(state.hiddenState);
+    }
+    return positiveProbability(baselineEncoder,text,record.language,record.variant);
+  };
   const finalTrainingQueryRows:QueryAnswerabilityRow[]=training.map((record:NarrativeNeuralJointMemoryRecord)=>({
     scores:record.fragments.map((fragment:NarrativeNeuralMemoryFragment)=>scoreWithUpdatedEncoder(record,fragment)),
     answer:record.fragments.some((fragment:NarrativeNeuralMemoryFragment)=>fragment.answer)
@@ -383,6 +392,9 @@ export function trainNarrativeNeuralJointMemory(
           const state=source.advanceMemory(text,record.language,record.variant);
           const logit=trained.retrievalHead.weights.reduce((sum,weight,index)=>sum+weight*state.hiddenState[index]!,trained.retrievalHead.bias);
           probability=1/(1+Math.exp(-Math.max(-40,Math.min(40,logit))));
+        }else if(warmStartRuntime){
+          const state=source.advanceMemory(text,record.language,record.variant);
+          probability=warmStartRuntime.retrieval.score(state.hiddenState);
         }else probability=positiveProbability(source,text,record.language,record.variant);
         const bounded=Math.max(1e-12,Math.min(1-1e-12,probability));
         fragmentLoss-=fragment.answer?Math.log(bounded):Math.log(1-bounded);
@@ -414,7 +426,7 @@ export function trainNarrativeNeuralJointMemory(
       noAnswerRecall});
   };
   const candidateCalibrationMetrics=evaluateQueries(encoder,true,finalNoAnswerThreshold,calibration);
-  const baselineCalibrationMetrics=evaluateQueries(baseEncoder,false,baselineNoAnswerThreshold,calibration);
+  const baselineCalibrationMetrics=evaluateQueries(baselineEncoder,false,baselineNoAnswerThreshold,calibration);
   const selectionEligible=finalQueryAnswerability!==undefined&&baselineQueryAnswerability!==undefined&&
     calibration.some((record:NarrativeNeuralJointMemoryRecord)=>record.fragments.some((fragment:NarrativeNeuralMemoryFragment)=>fragment.answer))&&
     calibration.some((record:NarrativeNeuralJointMemoryRecord)=>record.fragments.every((fragment:NarrativeNeuralMemoryFragment)=>!fragment.answer));
@@ -437,11 +449,14 @@ export function trainNarrativeNeuralJointMemory(
       :candidateAcceptedByCalibration
         ?"candidate-improves-balanced-accuracy-with-nonregressive-retrieval-ranking"
         :"baseline-retained-candidate-does-not-improve-balanced-accuracy-by-required-margin";
-  const selectedEncoder=candidateAcceptedByCalibration?encoder:baseEncoder;
+  const selectedEncoder=candidateAcceptedByCalibration?encoder:baselineEncoder;
   const selectedQueryAnswerability=candidateAcceptedByCalibration?finalQueryAnswerability:baselineQueryAnswerability;
   const selectedThreshold=candidateAcceptedByCalibration?finalNoAnswerThreshold:baselineNoAnswerThreshold;
-  const selectedPairScorer=candidateAcceptedByCalibration?"joint-retrieval-bptt" as const:"sequence-memory-classifier" as const;
-  const baselineScorer=sequenceMemoryClassifierScorer(baseEncoder);
+  const selectedPairScorer=candidateAcceptedByCalibration||warmStartRuntime
+    ?"joint-retrieval-bptt" as const:"sequence-memory-classifier" as const;
+  const baselineScorer=warmStartRuntime
+    ?{weights:warmStartRuntime.retrieval.exportArtifact().weights,bias:warmStartRuntime.retrieval.exportArtifact().bias}
+    :sequenceMemoryClassifierScorer(baselineEncoder);
   const selectedWeights=candidateAcceptedByCalibration?trained.retrievalHead.weights:baselineScorer.weights;
   const selectedBias=candidateAcceptedByCalibration?trained.retrievalHead.bias:baselineScorer.bias;
   const retrievalArtifact:NarrativeNeuralJointMemoryArtifact=Object.freeze({
@@ -469,7 +484,7 @@ export function trainNarrativeNeuralJointMemory(
     selectedEncoderClassificationHeadsCompatible:selectedEncoder.classificationHeadsCompatible,
     candidateAcceptedByCalibration,candidateBalancedAccuracyImprovement,candidateRankingNonRegression,
     selectionEligible,selectionDecisionReason,selectionSplit:"calibration",testUsedForSelection:false,
-    selectedModelSource:candidateAcceptedByCalibration?"joint-retrieval-bptt":"baseline-sequence-memory-classifier",
+    selectedModelSource:candidateAcceptedByCalibration?"joint-retrieval-bptt":warmStartRuntime?"previous-joint-memory-checkpoint":"baseline-sequence-memory-classifier", 
     selectedPairScorer,runtimeArtifactCompatibility,
     trainingQueries:training.length,calibrationQueries:calibration.length,testQueries:test.length,
     weakLabelTrainingQueries:weak?training.filter(x=>x.annotation.status==="weak-label").length:0,
@@ -497,7 +512,7 @@ export function trainNarrativeNeuralJointMemory(
     testEvaluationProtocol:Object.freeze({
       status:"selected-memory-model-only-single-pass",
       split:"test",
-      selectedModelSource:candidateAcceptedByCalibration?"joint-retrieval-bptt":"baseline-sequence-memory-classifier",
+      selectedModelSource:candidateAcceptedByCalibration?"joint-retrieval-bptt":warmStartRuntime?"previous-joint-memory-checkpoint":"baseline-sequence-memory-classifier",
       candidateSelectionSplit:"calibration",
       baselineAndCandidateTestMetricsComputed:false,
       testUsedForSelection:false

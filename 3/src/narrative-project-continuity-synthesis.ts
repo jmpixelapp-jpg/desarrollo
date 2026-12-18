@@ -270,7 +270,7 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
    if(!group||typeof group.continuityGroupId!=="string"||!group.continuityGroupId.trim()||groupIds.has(group.continuityGroupId)||!Array.isArray(group.documents))throw new RangeError("Grupo de evolución de identidad ausente o duplicado.");
    groupIds.add(group.continuityGroupId);
    const memberIds=group.memberScopedCharacterIds??[];
-   if(!Array.isArray(memberIds)||memberIds.some((id:string)=>typeof id!=="string"||!id.trim()||id!==id.trim())||new Set(memberIds).size!==memberIds.length)throw new RangeError("El grupo de evolución contiene scopedCharacterId ausente, no canónico o duplicado.");
+   if(!Array.isArray(memberIds)||memberIds.some((id:string)=>typeof id!=="string"||!id.trim()||id!==id.trim())||new Set(memberIds).size!==memberIds.length)throw new RangeError("El scopedCharacterId aparece duplicado, vacío o no canónico dentro del grupo de identidad.");
    const documentIds=new Set<string>(),facetKeys=new Set<string>();
    let groupFacetCount=0,groupAmbiguousCount=0,groupReviewCount=0;
    let previousDocumentOrder=-1;

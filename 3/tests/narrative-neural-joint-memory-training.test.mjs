@@ -127,6 +127,19 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.ok(Number.isFinite(result.report.pairedTestDelta.negativeLogLikelihood));
   assert.ok(Number.isFinite(result.report.baselineNoAnswerThreshold));
   assert.ok(Number.isFinite(result.report.finalNoAnswerThreshold));
+  assert.equal(result.report.thresholdCalibrationAblation.selectionSplit,"calibration");
+  assert.equal(result.report.thresholdCalibrationAblation.testUsedForSelection,false);
+  assert.equal(result.report.thresholdCalibrationAblation.diagnosticOnly,true);
+  assert.deepEqual(result.report.thresholdCalibrationAblation.candidates.map(x=>x.strategy),[
+    "positive-f2-negative-f1","balanced-accuracy","macro-f1"
+  ]);
+  for(const candidate of result.report.thresholdCalibrationAblation.candidates){
+    assert.ok(Number.isFinite(candidate.threshold));
+    for(const metric of ["balancedAccuracy","answerableRecall","noAnswerRecall"]){
+      assert.ok(Number.isFinite(candidate.calibration[metric]));
+      assert.ok(Number.isFinite(candidate.test[metric]));
+    }
+  }
   for(const metric of ["queryAccuracy","balancedAccuracy","answerableRecall","answerableTop1Accuracy","meanReciprocalRank","noAnswerRecall"]){
     assert.equal(result.report.pairedTestDelta[metric],result.report.test[metric]-result.report.baselineTest[metric],
       "El delta pareado debe coincidir con el mismo holdout y la misma métrica: "+metric);

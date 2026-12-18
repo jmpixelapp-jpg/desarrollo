@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { countNarrativeContinuityExamplesWithPrior, orderNarrativeNeuralTrainingSpans, buildNarrativeNeuralBpttWindows } from "../dist/narrative-neural-sequence-engine.js";
+import { buildNarrativeNeuralBpttWindows as buildBpttWindowsFromStatefulEntry } from "../dist/narrative-neural-stateful-sequence-engine.js";
 import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
 
 function example(id,task,label,split="train",workId=id){
@@ -966,4 +967,9 @@ test("does not confuse a real work identifier with an isolated-example marker",(
     continuity:{continuityId:"independent:real-work",sequenceIndex:0}
   };
   assert.throws(()=>buildNarrativeNeuralBpttWindows([ambiguous],2),/requiere sequenceSpanId/u);
+});
+
+
+test("publishes the bounded BPTT planner through the stateful engine entry point",()=>{
+  assert.equal(buildBpttWindowsFromStatefulEntry,buildNarrativeNeuralBpttWindows);
 });

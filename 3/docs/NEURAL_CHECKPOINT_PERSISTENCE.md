@@ -103,3 +103,11 @@ La selección del checkpoint anterior frente a un candidato nuevo debe comparar 
 El entrenador ahora recalibra las ocho cabezas del checkpoint restaurado con la misma partición `calibration` y la misma referencia de prevalencia original DATA-77 que utiliza para el candidato. Después compara las métricas calibradas con el mismo `scoreNarrativeNeuralCalibration`. Si conserva el checkpoint anterior, conserva sus pesos originales y usa la copia recalibrada para la inferencia de esa versión; el test continúa excluido de la selección. El informe registra el método, partición, umbrales, score y la métrica pre-umbral del checkpoint anterior.
 
 La prueba de regresión verifica que un artefacto restaurado puede recalibrarse con la partición permitida y que reproduce los umbrales obtenidos al calibrar el mismo baseline en memoria. Esta corrección metodológica requiere pasar la suite y una nueva ejecución del workflow antes de considerarse validada operacionalmente.
+
+## Selección conservadora del recuperador de memoria (2026-12-18)
+
+Se corrigió una condición fail-open en la selección del adaptador BPTT de memoria. Antes, si la partición de calibración no contenía simultáneamente consultas respondibles y no respondibles, `!selectionEligible` hacía que el candidato se aceptara automáticamente. Una partición de una sola clase no demuestra mejora ni permite comparar la abstención de forma equilibrada.
+
+Ahora el candidato solo puede sustituir al baseline cuando la calibración contiene ambas clases y mejora la exactitud balanceada al menos 0,005. En caso contrario se conserva el codificador y el scorer baseline. El informe registra `selectionDecisionReason` para distinguir falta de cobertura de calibración de una mejora insuficiente. La partición test no participa en la decisión.
+
+La prueba de regresión usa deliberadamente una calibración de una sola clase y exige que el baseline sea retenido. Esto es una salvaguarda de selección; no demuestra que la recuperación de memoria haya mejorado en narraciones reales.

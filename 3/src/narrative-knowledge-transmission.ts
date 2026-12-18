@@ -102,7 +102,7 @@ export function auditNarrativeKnowledgeTransmissions(input:{
    if(prior){
     status=prior.event.status==="ambiguous"?"ambiguous-source-acquisition":"source-prior-acquisition-observed";
    } else if(candidates?.[insertion]&&cmp(candidates[insertion]!,transfer)===0){status="source-and-transfer-order-tied";prior=candidates[insertion];}
-   else if(candidates?.[insertion]){status="source-acquisition-after-transfer";prior=candidates[insertion];}
+   else if(candidates?.[insertion]){prior=candidates[insertion];status=prior.event.status==="ambiguous"?"ambiguous-source-acquisition":"source-acquisition-after-transfer";}
    else status="source-prior-acquisition-not-observed";
   }
   findings.push(Object.freeze({findingId:"knowledge-transfer:"+e.eventId,status,...base,...(prior?{sourceAcquisitionEventId:prior.event.eventId,sourceEvidence:Object.freeze({...prior.event.evidence})}:{})}));

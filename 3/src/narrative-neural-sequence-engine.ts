@@ -1162,7 +1162,7 @@ export class NarrativeNeuralSequenceEngine {
         const sampled=sampleOrderedTokens(complete,Math.max(1,maxTokens-conditions.length));
         const tokens=[...conditions,...sampled];
         spanTokens.set(span,Object.freeze(tokens));
-        statefulTotalTokens+=complete.length+2+conditions.length;
+        statefulTotalTokens+=complete.length+conditions.length;
         statefulRetainedTokens+=tokens.length;
         if(sampled.length<complete.length)statefulTruncatedExamples+=span.examples.length;
       }

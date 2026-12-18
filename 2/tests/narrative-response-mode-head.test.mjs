@@ -33,6 +33,12 @@ test("extracts deterministic Unicode character n-gram features from complete nar
  assert.ok(first.every(id=>Number.isSafeInteger(id)&&id>=0&&id<8192));
 });
 
+test("retains coarse event order instead of treating a narrative as an unordered n-gram bag",()=>{
+ const first=extractNarrativeResponseFeatures("Mara entregó la llave a Leo antes del amanecer.");
+ const reordered=extractNarrativeResponseFeatures("Antes del amanecer Leo entregó la llave a Mara.");
+ assert.notDeepEqual(first,reordered,"el orden y la posición relativa de los mismos elementos deben alterar la representación");
+});
+
 test("preserves question signal when long story context exceeds the feature budget",()=>{
  const contextA="Relato largo: Mara caminó junto al río. ".repeat(1200);
  const contextB="Relato largo: Leo esperó junto a la estación. ".repeat(1200);

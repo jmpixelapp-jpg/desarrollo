@@ -133,3 +133,5 @@ Se incorpora `buildNarrativeCharacterActionTimelines` en `src/narrative-characte
 El caller debe aportar exactamente una asignación `edgeId + timelineId + chronologyOrder` por cada arista aceptada. `chronologyOrder` es un orden global explícito dentro de la línea temporal; no se deriva de nombres de capítulo, revisiones, orden de arrays ni orden de grafo. Si dos acciones del mismo personaje y timeline comparten orden, ambas quedan como `ambiguous-order`. Se agrupa por referencia estable de personaje y timeline, no por superficie textual del nombre.
 
 La salida es un historial de acciones asociadas a objetos, no un estado mental ni una biografía del personaje. No resuelve alias, no extrae nuevas acciones de prosa, no infiere relaciones interpersonales ni causalidad. Prueba focalizada: `npm run test:narrative-character-action-timeline` (pendiente de ejecución en CI).
+
+La asignación de timeline también exige identificadores canónicos sin espacios exteriores y órdenes enteros no negativos. La prueba focalizada cubre estas dos validaciones adicionales.

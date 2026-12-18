@@ -18,3 +18,25 @@ test("orders cross-document causal links independently of host locale",()=>{
  const r=buildNarrativeCausalChronologyBridge({chronology,causalLinks:{...causal,links}});
  assert.deepEqual(r.links.map(link=>link.linkId),["Z","a","ä"]);
 });
+
+test("detects transitive temporal compatibility and conflict without promoting annotation status",()=>{
+ const transitiveChronology={...chronology,edges:[
+  {relationId:"path-1",fromEventId:"a",toEventId:"b",fromDocumentId:"d1",toDocumentId:"d2",relation:"before",status:"candidate"},
+  {relationId:"path-2",fromEventId:"b",toEventId:"c",fromDocumentId:"d2",toDocumentId:"d3",relation:"before",status:"ambiguous"}
+ ]};
+ const transitiveCausal={...causal,links:[
+  {linkId:"transitive-compatible",causeEventId:"a",effectEventId:"c",relation:"causes",status:"supported",causeEventEvidence:evidence("d1"),effectEventEvidence:evidence("d3")},
+  {linkId:"transitive-conflict",causeEventId:"c",effectEventId:"a",relation:"causes",status:"ambiguous",causeEventEvidence:evidence("d3"),effectEventEvidence:evidence("d1")}
+ ]};
+ const r=buildNarrativeCausalChronologyBridge({chronology:transitiveChronology,causalLinks:transitiveCausal});
+ const compatible=r.links.find(x=>x.linkId==="transitive-compatible");
+ const conflict=r.links.find(x=>x.linkId==="transitive-conflict");
+ assert.equal(compatible.temporalDirection,"cause-before-effect");
+ assert.equal(compatible.temporalPathScope,"transitive");
+ assert.equal(compatible.assessment,"temporally-compatible-annotation");
+ assert.deepEqual(compatible.temporalStatuses,["candidate","ambiguous"]);
+ assert.equal(conflict.temporalDirection,"effect-before-cause");
+ assert.equal(conflict.temporalPathScope,"transitive");
+ assert.equal(conflict.assessment,"temporal-conflict-review");
+ assert.deepEqual(conflict.temporalStatuses,["candidate","ambiguous"]);
+});

@@ -402,11 +402,15 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
    if(observation.domain!=="memory"||observation.sourceEventId===undefined)continue;
    if(observation.sourceEventResolution==="external-unresolved"&&observation.sourceEventChainEventId!==undefined)
     throw new RangeError("Una referencia externa no resuelta no puede tener un nodo de evento vinculado.");
-   if(observation.sourceEventChainEventId!==undefined){
-    const sourceObservation=observationsByEntryId.get("knowledge:"+observation.sourceEventId)??observationsByEntryId.get("memory:"+observation.sourceEventId);
-    if(!sourceObservation||sourceObservation.eventId!==observation.sourceEventChainEventId)
-     throw new RangeError("El nodo de evento de origen no corresponde a la observación fuente declarada.");
-   }
+   const sourceObservation=observationsByEntryId.get("knowledge:"+observation.sourceEventId)??observationsByEntryId.get("memory:"+observation.sourceEventId);
+   if(observation.sourceEventResolution==="external-unresolved"&&(sourceObservation!==undefined||observation.sourceEventChainEventId!==undefined))
+    throw new RangeError("Una referencia externa no resuelta no puede corresponder a una observación local ni a un nodo de evento.");
+   if(sourceObservation!==undefined&&
+      ((observation.sourceEventResolution==="linked-ambiguous")!==(sourceObservation as {readonly sourceStatus?:"supported"|"ambiguous"}).sourceStatus==="ambiguous"))
+    throw new RangeError("La resolución de origen no coincide con el estado de la observación fuente.");
+   if(observation.sourceEventChainEventId!==undefined&&
+      (!sourceObservation||sourceObservation.eventId!==observation.sourceEventChainEventId))
+    throw new RangeError("El nodo de evento de origen no corresponde a la observación fuente declarada.");
   }
   const unmatchedIds=new Set<string>();
   for(const id of eventEpistemicBridge.unmatchedEntryIds){

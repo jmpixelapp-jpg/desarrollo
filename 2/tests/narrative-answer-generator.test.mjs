@@ -172,6 +172,16 @@ test("trains a conditional text decoder, selects on calibration and evaluates he
   assert.equal(result.report.dataset.examplesBySplit.train, 9);
   assert.equal(result.report.dataset.examplesBySplit.calibration, 9);
   assert.equal(result.report.dataset.examplesBySplit.test, 9);
+  const trainCoverage = result.report.dataset.coverageBySplit.train;
+  assert.equal(trainCoverage.targetLanguageCount, 30);
+  assert.equal(trainCoverage.observedLanguages, 3);
+  assert.equal(trainCoverage.languageCoverage, 0.1);
+  assert.equal(trainCoverage.targetVariantCount, 3);
+  assert.equal(trainCoverage.observedVariants, 3);
+  assert.equal(trainCoverage.variantCoverage, 1);
+  assert.equal(trainCoverage.examplesByTask["cross-document"], 9);
+  assert.equal(result.report.dataset.coverageBySplit.calibration.examples, 9);
+  assert.equal(result.report.dataset.coverageBySplit.test.observedLanguages, 3);
   assert.equal(result.report.dataset.skippedInsufficientBySplit.train, 1);
   assert.equal(result.report.dataset.skippedInsufficientBySplit.calibration, 1);
   assert.equal(result.report.dataset.skippedInsufficientBySplit.test, 1);
@@ -258,6 +268,10 @@ test("balances observed regional variants within each base language", () => {
   assert.deepEqual(balance.coverage.missingVariants, ["es-AR", "fr-FR"]);
   assert.equal(balance.coverage.examplesByVariant["es-AR"], 0);
   assert.equal(balance.coverage.examplesByVariant["es-MX"], 6);
+  assert.deepEqual(result.report.dataset.coverageBySplit.train.missingVariants, ["es-AR", "fr-FR"]);
+  assert.equal(result.report.dataset.coverageBySplit.test.examplesByVariant["es-AR"], 1);
+  assert.equal(result.report.dataset.coverageBySplit.train.examplesByVariant["es-AR"], 0);
+  assert.equal(result.report.dataset.coverageBySplit.test.observedVariants, 5);
   assert.equal(balance.byLanguage.es.byVariant["es-ES"].examples, 3);
   assert.equal(balance.byLanguage.es.byVariant["es-MX"].examples, 6);
   assert.ok(Math.abs(balance.byLanguage.es.byVariant["es-ES"].totalNominalWeight - 2.5) < 1e-10);

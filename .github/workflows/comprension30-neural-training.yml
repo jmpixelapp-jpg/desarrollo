@@ -139,6 +139,8 @@ jobs:
         run: node 3/scripts/train-narrative-neural-multitask.mjs
       - name: Verify training provenance and publish only aggregate metrics
         shell: bash
+        env:
+          COMPRENSION30_CHECKPOINT_KEY: ${{ secrets.COMPRENSION30_CHECKPOINT_KEY }}
         run: |
           node --input-type=module - "$RUNNER_TEMP/comprension30-private/comprension30-neural-training-report.json" <<'NODE' >> "$GITHUB_STEP_SUMMARY"
           import { readFileSync } from "node:fs";

@@ -96,7 +96,7 @@ test("DATA-30 admits only receipt-verified Tatoeba CC0 base-language sentences i
 test("DATA-30 rejects cross-source duplicate text after combining IndicCorpV2 and Tatoeba",()=>{
  const version="2026-12-16",spec=INDICCORP_V2_LANGUAGES.bn;
  const sourceText=Array.from({length:128},(_,index)=>
-  ("বাংলা ভাষার নমুনা পাঠ এবং তথ্যের বিবরণ সূচি "+index+"। ").repeat(8)).join("\\n");
+  ("বাংলা ভাষার নমুনা পাঠ এবং তথ্যের বিবরণ সূচি "+index+"। ").repeat(8)).join("\n");
  const indic=prepareIndicCorpV2LanguageRecords(sourceText,{
   language:"bn",sourceBlobSha1:spec.blobSha1,sourceFileSha256:spec.sha256,
   maxDocumentsPerLanguage:32,expectedNonemptyLines:128

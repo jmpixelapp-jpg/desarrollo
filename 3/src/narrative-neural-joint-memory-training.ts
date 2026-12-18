@@ -82,10 +82,13 @@ function nll(rows:readonly {probability:number;answer:boolean}[]):number{
     Math.log(Math.max(1-row.probability,1e-12))),0)/rows.length;
 }
 type CalibrationThresholdObjective="positive-f2-negative-f1"|"balanced-accuracy"|"macro-f1";
-function selectCalibrationThreshold(
+export function selectCalibrationThreshold(
   rows:readonly {probability:number;answer:boolean}[],
-  objective:CalibrationThresholdObjective="positive-f2-negative-f1"
+  objective:CalibrationThresholdObjective="positive-f2-negative-f1",
+  minimumPositiveRecall=0
 ):number{
+  invariant(Number.isFinite(minimumPositiveRecall)&&minimumPositiveRecall>=0&&minimumPositiveRecall<=1,
+    "El mínimo de recall positivo debe estar entre cero y uno.");
   if(rows.length===0||!rows.some(x=>x.answer)||!rows.some(x=>!x.answer))return 0.5;
   const thresholds=[...new Set([0,0.5,1,...rows.map(x=>x.probability)])].sort((a,b)=>a-b);
   let best=0.5,bestScore=-1;
@@ -100,6 +103,11 @@ function selectCalibrationThreshold(
     }
     const precision=tp+fp?tp/(tp+fp):0,recall=tp+fn?tp/(tp+fn):0;
     const negativePrecision=tn+fn?tn/(tn+fn):0,negativeRecall=tn+fp?tn/(tn+fp):0;
+    // A recall floor prevents threshold calibration from silently trading
+    // away most answerable narrative memories to improve no-answer rejection.
+    // The caller derives this floor from the unadapted encoder on the same
+    // calibration split; no test labels enter the decision.
+    if(recall+1e-12<minimumPositiveRecall)continue;
     const positiveF1=precision+recall?2*precision*recall/(precision+recall):0;
     const negativeF1=negativePrecision+negativeRecall
       ?2*negativePrecision*negativeRecall/(negativePrecision+negativeRecall):0;
@@ -254,8 +262,14 @@ export function trainNarrativeNeuralJointMemory(
   });
   // No-answer is a query-level decision: calibrate on each query's best candidate,
   // not on individual candidate pairs, otherwise two-candidate queries skew recall.
-  const finalNoAnswerThreshold=selectCalibrationThreshold(calibrationQueryRows);
   const baselineNoAnswerThreshold=selectCalibrationThreshold(baselineCalibrationQueryRows);
+  const baselineCalibrationPositiveRecall=baselineCalibrationQueryRows.filter(row=>row.answer&&
+    row.probability>=baselineNoAnswerThreshold).length/
+    baselineCalibrationQueryRows.filter(row=>row.answer).length;
+  const minimumAdaptedPositiveRecall=Math.max(0,baselineCalibrationPositiveRecall-0.05);
+  const finalNoAnswerThreshold=selectCalibrationThreshold(
+    calibrationQueryRows,"positive-f2-negative-f1",minimumAdaptedPositiveRecall
+  );
   const retrievalArtifact:NarrativeNeuralJointMemoryArtifact=Object.freeze({
     format:"comprension30-joint-narrative-memory",encoderModelVersion:encoder.encoderModelVersion,
     weights:Object.freeze([...trained.retrievalHead.weights]),bias:trained.retrievalHead.bias,
@@ -337,6 +351,14 @@ export function trainNarrativeNeuralJointMemory(
       gradientClippedSteps:trained.report.gradientClippedSteps,meanGradientNorm:trained.report.meanGradientNorm,
       maximumGradientNorm:trained.report.maximumGradientNorm}),
     baselineNoAnswerThreshold,finalNoAnswerThreshold:retrievalArtifact.noAnswerThreshold,
+    thresholdCalibrationPolicy:Object.freeze({
+      objective:"positive-f2-negative-f1",
+      minimumPositiveRecall:minimumAdaptedPositiveRecall,
+      baselineCalibrationPositiveRecall,
+      maximumAllowedRecallDrop:0.05,
+      source:"unadapted-encoder-on-same-calibration-queries",
+      testUsedForSelection:false
+    }),
     thresholdCalibrationAblation:Object.freeze({selectionSplit:"calibration",testUsedForSelection:false,
       diagnosticOnly:true,candidates:thresholdCalibrationAblation}),
     calibrationThresholdFit:true,calibrationMetricsAreInSample:true,

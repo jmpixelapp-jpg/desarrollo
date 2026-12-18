@@ -114,3 +114,61 @@ test("counts a linked source event even when the memory observation itself has n
  assert.equal(r.counts.memoryOriginsWithoutNarrativeEvent,0);
  assert.deepEqual(r.unmatchedEntryIds,["memory:recall"]);
 });
+
+test("rejects graph adjacency IDs that disagree with temporal edge endpoints",()=>{
+ const edge={edgeId:"t1",fromEventId:"e1",toEventId:"e2",relation:"before",status:"candidate",evidence:evidence("d1",10,"temporal"),sourceDocumentId:"d1",targetDocumentId:"d2",crossDocument:true};
+ const inconsistent={...chains,nodes:[
+  {...ev("e1","d1"),outgoingTemporalEdgeIds:[]},
+  {...ev("e2","d2",5),incomingTemporalEdgeIds:["t1"]}
+ ],temporalEdges:[edge]};
+ assert.throws(()=>run(evolution,trajectories,inconsistent),/adyacencia temporal declarada/u);
+});
+test("rejects orphaned and duplicate temporal or causal adjacency references",()=>{
+ const orphaned={...chains,nodes:[{...ev("e1","d1"),outgoingCausalEdgeIds:["missing"]},ev("e2","d2",5)]};
+ assert.throws(()=>run(evolution,trajectories,orphaned),/adyacencia causal declarada/u);
+ const duplicate={...chains,temporalEdges:[
+  {edgeId:"same",fromEventId:"e1",toEventId:"e2",relation:"before",status:"candidate",evidence:evidence("d1",10,"temporal"),sourceDocumentId:"d1",targetDocumentId:"d2",crossDocument:true},
+  {edgeId:"same",fromEventId:"e1",toEventId:"e2",relation:"before",status:"candidate",evidence:evidence("d1",20,"temporal2"),sourceDocumentId:"d1",targetDocumentId:"d2",crossDocument:true}
+ ]};
+ assert.throws(()=>run(evolution,trajectories,duplicate),/edgeId temporal ausente o duplicado/u);
+});
+
+test("validates high-degree event adjacency without quadratic membership scans",()=>{
+ const count=1500;
+ const temporalEdges=Array.from({length:count},(_,index)=>({
+  edgeId:"temporal-"+index,fromEventId:"e1",toEventId:"e2",relation:"before",
+  status:"candidate",evidence:evidence("d1",100+index,"edge-"+index),
+  sourceDocumentId:"d1",targetDocumentId:"d2",crossDocument:true
+ }));
+ const c={...chains,nodes:[
+  {...ev("e1","d1"),outgoingTemporalEdgeIds:temporalEdges.map(edge=>edge.edgeId)},
+  {...ev("e2","d2",5),incomingTemporalEdgeIds:temporalEdges.map(edge=>edge.edgeId)}
+ ],temporalEdges};
+ const report=run(evolution,trajectories,c);
+ assert.equal(report.observations.find(item=>item.eventId==="e1").temporalEdges.length,count);
+ assert.equal(report.observations.find(item=>item.eventId==="e2").temporalEdges.length,count);
+});
+
+test("rejects edge metadata that contradicts endpoint documents",()=>{
+ const edge={edgeId:"t1",fromEventId:"e1",toEventId:"e2",relation:"before",status:"candidate",
+  evidence:evidence("d1",10,"temporal"),sourceDocumentId:"d1",targetDocumentId:"d2",crossDocument:true};
+ const base={...chains,nodes:[
+  {...ev("e1","d1"),outgoingTemporalEdgeIds:["t1"]},
+  {...ev("e2","d2",5),incomingTemporalEdgeIds:["t1"]}
+ ],temporalEdges:[edge]};
+ assert.throws(()=>run(evolution,trajectories,{...base,temporalEdges:[{...edge,crossDocument:false}]}),
+  /Metadatos, evidencia o estado/u);
+ assert.throws(()=>run(evolution,trajectories,{...base,temporalEdges:[{...edge,targetDocumentId:"d1"}]}),
+  /Metadatos, evidencia o estado/u);
+ assert.throws(()=>run(evolution,trajectories,{...base,temporalEdges:[{...edge,evidence:evidence("foreign",10,"temporal")}]}),
+  /Metadatos, evidencia o estado/u);
+});
+test("keeps correlation outside causal bridge edges",()=>{
+ const edge={edgeId:"c1",fromEventId:"e1",toEventId:"e2",relation:"correlates-with",status:"candidate",
+  evidence:evidence("d1",10,"correlation"),sourceDocumentId:"d1",targetDocumentId:"d2",crossDocument:true};
+ const c={...chains,nodes:[
+  {...ev("e1","d1"),outgoingCausalEdgeIds:["c1"]},
+  {...ev("e2","d2",5),incomingCausalEdgeIds:["c1"]}
+ ],causalEdges:[edge]};
+ assert.throws(()=>run(evolution,trajectories,c),/Relación causal no admitida/u);
+});

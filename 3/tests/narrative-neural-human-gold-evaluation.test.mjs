@@ -136,6 +136,12 @@ test("measures all eight tasks within one complete narrative and stabilizes revi
   const report = evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, records);
   assert.equal(report.acceptedRecords, 9);
   assert.equal(report.engineMetrics.examples, 9);
+  assert.equal(report.documentMetrics.documents,1);
+  assert.equal(report.documentMetrics.completeDocuments,1);
+  assert.equal(report.documentMetrics.completeDocumentMacroAccuracy,report.engineMetrics.accuracy);
+  assert.equal(report.documentMetrics.documentMacroAccuracy,report.engineMetrics.accuracy);
+  assert.equal(report.documentMetrics.byTask.event.documents,1);
+  assert.equal(report.documentMetrics.byTask.event.macroAccuracy,report.engineMetrics.byTask.event.accuracy);
   assert.equal(report.agreementByTask.event.observedAgreement, 1);
   assert.equal(report.narrativeCoverage.documents, 1);
   assert.equal(report.narrativeCoverage.completeDocuments, 1);
@@ -269,4 +275,27 @@ test("requires a third human adjudicator and forbids inventing an unannotated la
       decision: "class-c", rationale: "Unsupported third label."
     }
   }]), /no presente/u);
+});
+
+
+test("reports equal-weight narrative accuracy separately from example-weighted accuracy",()=>{
+  const engine=trainedEngine();
+  const short=[{
+    documentId:"short-narrative",
+    example:example("short-narrative-event","event","class-a","test","short-narrative-work"),
+    annotations:annotationPair("class-a","class-a")
+  }];
+  const long=Array.from({length:4},(_,index)=>({
+    documentId:"long-narrative",
+    example:example("long-narrative-event-"+index,"event","class-b","test","long-narrative-work"),
+    annotations:annotationPair("class-b","class-b")
+  }));
+  const report=evaluateNarrativeNeuralAgainstIndependentHumanGold(engine,[...short,...long]);
+  const shortAccuracy=engine.evaluate(short.map(record=>record.example),"test").accuracy;
+  const longAccuracy=engine.evaluate(long.map(record=>record.example),"test").accuracy;
+  assert.equal(report.documentMetrics.documents,2);
+  assert.equal(report.documentMetrics.documentMacroAccuracy,(shortAccuracy+longAccuracy)/2);
+  assert.equal(report.documentMetrics.microAccuracy,report.engineMetrics.accuracy);
+  assert.equal(report.documentMetrics.completeDocumentMacroAccuracy,null);
+  assert.equal(report.documentMetrics.byTask.event.documents,2);
 });

@@ -42,6 +42,15 @@ test("allows the project-original DATA-77 training path when no external package
 
 test("blocks external package configuration before any corpus or package file is read", async () => {
   const { assertComprehension30NoExternalNarrativePackage, COMPREHENSION30_EXTERNAL_NARRATIVE_TRAINING_BLOCK_MESSAGE } = await import("../scripts/narrative-neural-training-policy.mjs");
-  assert.match(COMPREHENSION30_EXTERNAL_NARRATIVE_TRAINING_BLOCK_MESSAGE,/bloquea paquetes de corpus externos/u);
-  assert.throws(() => assertComprehension30NoExternalNarrativePackage({COMPRENSION30_EXTERNAL_PACKAGE:"/must-not-read.jsonl"}),/bloquea paquetes de corpus externos/u);
+  assert.match(COMPREHENSION30_EXTERNAL_NARRATIVE_TRAINING_BLOCK_MESSAGE,/bloquea (Callas y cualquier paquete de corpus externo|paquetes de corpus externos)/u);
+  assert.throws(() => assertComprehension30NoExternalNarrativePackage({COMPRENSION30_EXTERNAL_PACKAGE:"/must-not-read.jsonl"}),/bloquea (Callas y cualquier paquete de corpus externo|paquetes de corpus externos)/u);
+});
+
+
+test("blocks Callas explicitly while its license remains unverified", async () => {
+  const { assertComprehension30NoExternalNarrativePackage } = await import("../scripts/narrative-neural-training-policy.mjs");
+  assert.throws(
+    () => assertComprehension30NoExternalNarrativePackage({COMPRENSION30_EXTERNAL_PACKAGE:"Callas"}),
+    /bloquea Callas y cualquier paquete de corpus externo/u
+  );
 });

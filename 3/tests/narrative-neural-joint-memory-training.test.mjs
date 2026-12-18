@@ -449,3 +449,21 @@ test("joint memory work-split identity is scoped by origin and source collection
     encoder:{bpttTokens:256,allowSyntheticTestData:true}
   }));
 });
+
+test("memory threshold calibration enforces a calibration-only positive-recall floor",async()=>{
+  const {selectCalibrationThreshold}=await import("../dist/narrative-neural-joint-memory-training.js");
+  const rows=[
+    {probability:0.92,answer:true},
+    {probability:0.81,answer:true},
+    {probability:0.42,answer:true},
+    {probability:0.79,answer:false},
+    {probability:0.31,answer:false},
+    {probability:0.12,answer:false}
+  ];
+  const threshold=selectCalibrationThreshold(rows,"positive-f2-negative-f1",1);
+  assert.equal(rows.filter(row=>row.answer&&row.probability>=threshold).length,3,
+    "No debe sacrificar recall positivo por mejorar la clase no-answer.");
+  assert.ok(threshold<=0.42);
+  assert.throws(()=>selectCalibrationThreshold(rows,"positive-f2-negative-f1",1.1),
+    /entre cero y uno/u);
+});

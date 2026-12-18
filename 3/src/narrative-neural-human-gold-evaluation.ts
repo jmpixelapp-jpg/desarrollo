@@ -59,6 +59,15 @@ export interface NarrativeNeuralHumanGoldLocaleCoverage {
   }>>;
 }
 
+export interface NarrativeNeuralHumanGoldDocumentMetrics {
+  readonly documents:number;
+  readonly completeDocuments:number;
+  readonly microAccuracy:number;
+  readonly documentMacroAccuracy:number;
+  readonly completeDocumentMacroAccuracy:number|null;
+  readonly byTask:Readonly<Record<string,{readonly documents:number;readonly macroAccuracy:number}>>;
+}
+
 export interface NarrativeNeuralHumanGoldReport {
   readonly goldEvaluation: true;
   readonly productionEligible: false;
@@ -71,7 +80,10 @@ export interface NarrativeNeuralHumanGoldReport {
   readonly agreementByTaskLanguageVariant: Readonly<Record<string, HumanGoldAgreement>>;
   readonly narrativeCoverage: NarrativeNeuralHumanGoldNarrativeCoverage;
   readonly localeCoverage: NarrativeNeuralHumanGoldLocaleCoverage;
+  /** Example-weighted metrics; longer narratives contribute more records. */
   readonly engineMetrics: ReturnType<NarrativeNeuralSequenceEngine["evaluate"]>;
+  /** Equal-weight narrative metrics to expose document-length domination. */
+  readonly documentMetrics:NarrativeNeuralHumanGoldDocumentMetrics;
   readonly limitations: readonly string[];
 }
 
@@ -129,6 +141,14 @@ function agreementAcrossReviewerPairs(
   });
 }
 
+function byDocumentIsComplete(
+  documentId:string,
+  acceptedTasksByDocument:Map<string,Set<NarrativeNeuralTask>>
+):boolean{
+  const tasks=acceptedTasksByDocument.get(documentId)??new Set<NarrativeNeuralTask>();
+  return NARRATIVE_NEURAL_SEQUENCE_TASKS.every(task=>tasks.has(task));
+}
+
 /**
  * Evaluates the actual sequence engine against independently declared human
  * annotations. Weak labels, synthetic examples and unresolved disagreements
@@ -144,6 +164,7 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
 
   const trainedLabels = engine.exportArtifact().heads;
   const exampleIds = new Set<string>();
+  const documentIdByExampleId = new Map<string,string>();
   const documentIdentityById = new Map<string, string>();
   const accepted: NarrativeNeuralExample[] = [];
   const submittedTasksByDocument = new Map<string, Set<NarrativeNeuralTask>>();
@@ -215,6 +236,7 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     // records. Example identity, not document identity, is the duplicate key.
     invariant(!exampleIds.has(record.example.id), "Ejemplo gold duplicado.");
     exampleIds.add(record.example.id);
+    documentIdByExampleId.set(record.example.id,record.documentId);
 
     invariant(Array.isArray(record.annotations) && record.annotations.length === 2,
       "Cada ejemplo requiere exactamente dos anotaciones humanas independientes.");
@@ -285,6 +307,35 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
 
   invariant(accepted.length > 0, "No hay ejemplos gold aceptados: todo desacuerdo debe adjudicarse por una persona.");
   const engineMetrics = engine.evaluate(accepted, "test");
+  const acceptedByDocument=new Map<string,NarrativeNeuralExample[]>();
+  for(const example of accepted){
+    const documentId=documentIdByExampleId.get(example.id)!;
+    const group=acceptedByDocument.get(documentId)??[];
+    group.push(example);acceptedByDocument.set(documentId,group);
+  }
+  const documentAccuracies:number[]=[];
+  const completeDocumentAccuracies:number[]=[];
+  const taskDocumentAccuracies=new Map<string,number[]>();
+  for(const [documentId,documentExamples] of acceptedByDocument){
+    const metrics=engine.evaluate(documentExamples,"test");
+    documentAccuracies.push(metrics.accuracy);
+    if(byDocumentIsComplete(documentId,acceptedTasksByDocument))completeDocumentAccuracies.push(metrics.accuracy);
+    for(const [task,taskMetrics] of Object.entries(metrics.byTask)){
+      const values=taskDocumentAccuracies.get(task)??[];
+      values.push(taskMetrics.accuracy);taskDocumentAccuracies.set(task,values);
+    }
+  }
+  const documentMetrics:NarrativeNeuralHumanGoldDocumentMetrics=Object.freeze({
+    documents:documentAccuracies.length,
+    completeDocuments:completeDocumentAccuracies.length,
+    microAccuracy:engineMetrics.accuracy,
+    documentMacroAccuracy:documentAccuracies.reduce((sum,value)=>sum+value,0)/documentAccuracies.length,
+    completeDocumentMacroAccuracy:completeDocumentAccuracies.length
+      ?completeDocumentAccuracies.reduce((sum,value)=>sum+value,0)/completeDocumentAccuracies.length:null,
+    byTask:Object.freeze(Object.fromEntries([...taskDocumentAccuracies].map(([task,values])=>[
+      task,Object.freeze({documents:values.length,macroAccuracy:values.reduce((sum,value)=>sum+value,0)/values.length})
+    ])))
+  });
   const agreementByTask: Record<string, HumanGoldAgreement> = {};
   for (const [task, taskRecords] of agreementInputs) {
     const reviewerPairCount = raterPairsByTask.get(task)?.size ?? 0;
@@ -379,8 +430,11 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     narrativeCoverage,
     localeCoverage: localeCoverageReport,
     engineMetrics,
+    documentMetrics,
     limitations: Object.freeze([
       "El reporte solo acredita la evaluación del lote humano suministrado; no acredita por sí mismo la identidad real de los anotadores.",
+      "Las métricas micro y macro se calculan solo con ejemplos de consenso o adjudicados; los desacuerdos no resueltos se excluyen del rendimiento del motor y se informan por separado.",
+      "La macro por documento da el mismo peso a cada narración; la macro de narraciones completas incluye solo documentos con las ocho tareas aceptadas.",
       "La aceptación del producto requiere revisión independiente de la custodia, competencia lingüística y protocolo de anotación.",
       "No demuestra cobertura ni competencia en los 30 idiomas y 97 variantes.",
       "Las 97 parejas objetivo se informan individualmente; una pareja sin anotaciones tiene cero cobertura y no se infiere desde otra variante."

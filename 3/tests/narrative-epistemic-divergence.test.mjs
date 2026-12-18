@@ -17,3 +17,38 @@ test("usa última observación según orden editorial declarado",()=>{const newe
 test("rechaza evidencia alterada",()=>{assert.throws(()=>run([ana,{...luis,evidence:{...luis.evidence,excerpt:"falso"}}]),/snapshot/u);});
 test("rechaza personaje sin binding explícito",()=>{assert.throws(()=>run([ana,luis],{bindings:[bindings[0]]}),/binding explícito/u);});
 test("marca identidad en conflicto como no comparable",()=>{const c={...continuity,groups:[{...continuity.groups[0],status:"identity-conflict"},continuity.groups[1]]};const r=run([ana,luis],{continuity:c});assert.equal(r.findings[0].kind,"identity-conflict");});
+
+
+test("detecta procedencia declarada distinta aunque coincidan postura y clase epistemica",()=>{
+ const left={...ana,sourceId:"speaker:bea",sourceRelation:"transmitted",sourceChain:["speaker:bea","archive:one"],useMode:"mentioned"};
+ const right={...luis,eventKind:"acquired",epistemicKind:"fact",sourceId:"speaker:carlos",sourceRelation:"corroborated",useMode:"investigated"};
+ const finding=run([left,right]).findings[0];
+ assert.equal(finding.kind,"declared-provenance-differs");
+ assert.equal(finding.leftDeclaredProvenanceDiffers,true);
+ assert.equal(finding.leftSourceId,"speaker:bea");
+ assert.equal(finding.leftSourceRelation,"transmitted");
+ assert.deepEqual(finding.leftSourceChain,["speaker:bea","archive:one"]);
+ assert.ok(Object.isFrozen(finding.leftSourceChain));
+ assert.equal(finding.rightSourceRelation,"corroborated");
+ assert.equal(finding.leftUseMode,"mentioned");
+ assert.equal(finding.rightUseMode,"investigated");
+ assert.equal(finding.interpretation,"review-required");
+});
+
+test("conserva contradicción declarada sin clasificar el contenido como falso",()=>{
+ const finding=run([{...ana,sourceId:"speaker:bea",sourceRelation:"contradicted"},{...luis,eventKind:"acquired",epistemicKind:"fact"}]).findings[0];
+ assert.equal(finding.leftSourceRelation,"contradicted");
+ assert.equal(finding.leftDeclaredProvenanceDiffers,true);
+ assert.equal(finding.kind,"declared-provenance-differs");
+});
+
+test("valida cadenas de procedencia antes de compararlas",()=>{
+ assert.throws(()=>run([{...ana,sourceId:"speaker:bea",sourceRelation:"contradicted",sourceChain:["speaker:bea","archive"]},luis]),/solo puede acompañar/u);
+ assert.throws(()=>run([{...ana,sourceId:"speaker:bea",sourceChain:["speaker:bea","speaker:bea"]},luis]),/ciclos ni fuentes duplicadas/u);
+ assert.throws(()=>run([{...ana,sourceChain:["speaker:bea","archive"]},luis]),/sourceId debe coincidir/u);
+});
+
+test("incluye diferencias de procedencia en el contador independiente",()=>{
+ const r=run([{...ana,sourceId:"speaker:bea",sourceRelation:"transmitted"},{...luis,eventKind:"acquired",epistemicKind:"fact"}]);
+ assert.equal(r.counts.provenanceDifferences,1);
+});

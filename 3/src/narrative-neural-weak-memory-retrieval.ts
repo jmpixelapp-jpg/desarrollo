@@ -33,11 +33,26 @@ export interface NarrativeNeuralWeakMemoryRecord {
   readonly query: { readonly text: string; readonly sequenceIndex: number };
   readonly answerable: boolean;
 }
+export interface NarrativeNeuralWeakMemorySplitDiagnostic {
+  readonly queries:number;
+  readonly answerableQueries:number;
+  readonly unanswerableQueries:number;
+  readonly answerablePrevalence:number;
+  readonly distinctWorks:number;
+  readonly distinctLanguageVariants:number;
+  readonly meanQueryCharacters:number;
+  readonly meanCandidateFragments:number;
+  readonly workPrevalenceRange:Readonly<{minimum:number;maximum:number}>;
+  /** Descriptive only: test is never used for sampling, fitting, or threshold selection. */
+  readonly answerablePrevalenceDeltaVsTrain:number|null;
+}
 export interface NarrativeNeuralWeakMemoryRetrievalReport {
   readonly generatedBySplit: Readonly<Record<"train"|"calibration"|"test",number>>;
   readonly answerableBySplit: Readonly<Record<"train"|"calibration"|"test",number>>;
   readonly unanswerableBySplit: Readonly<Record<"train"|"calibration"|"test",number>>;
   readonly crossWorkDistractorsBySplit: Readonly<Record<"train"|"calibration"|"test",number>>;
+  readonly splitDiagnostics:Readonly<Record<"train"|"calibration"|"test",NarrativeNeuralWeakMemorySplitDiagnostic>>;
+  readonly testUsedForSelection:false;
   readonly ambiguousQueries: number;
   readonly goldEvaluation: false;
   readonly productionEligible: false;
@@ -230,10 +245,38 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
       if(record.fragments.some(fragment=>fragment.sourceWorkId!==record.workId))crossWorkDistractorsBySplit[split]+=1;
     }
   }
+  const trainPrevalence=generatedBySplit.train>0
+    ?answerableBySplit.train/generatedBySplit.train:null;
+  const splitDiagnostics=Object.fromEntries((["train","calibration","test"] as const).map(split=>{
+    const rows=records.filter(record=>record.split===split);
+    const byWork=new Map<string,{total:number;positive:number}>();
+    for(const record of rows){
+      const current=byWork.get(record.workId)??{total:0,positive:0};
+      current.total+=1;if(record.answerable)current.positive+=1;
+      byWork.set(record.workId,current);
+    }
+    const workPrevalences=[...byWork.values()].map(value=>value.positive/value.total);
+    return [split,Object.freeze({
+      queries:rows.length,answerableQueries:answerableBySplit[split],
+      unanswerableQueries:unanswerableBySplit[split],
+      answerablePrevalence:rows.length?answerableBySplit[split]/rows.length:0,
+      distinctWorks:byWork.size,
+      distinctLanguageVariants:new Set(rows.map(record=>record.language+"/"+record.variant)).size,
+      meanQueryCharacters:rows.length?rows.reduce((sum,record)=>sum+record.query.text.length,0)/rows.length:0,
+      meanCandidateFragments:rows.length?rows.reduce((sum,record)=>sum+record.fragments.length,0)/rows.length:0,
+      workPrevalenceRange:Object.freeze({
+        minimum:workPrevalences.length?Math.min(...workPrevalences):0,
+        maximum:workPrevalences.length?Math.max(...workPrevalences):0
+      }),
+      answerablePrevalenceDeltaVsTrain:split==="train"||trainPrevalence===null||rows.length===0
+        ?null:answerableBySplit[split]/rows.length-trainPrevalence
+    })];
+  })) as Record<Split,NarrativeNeuralWeakMemorySplitDiagnostic>;
   return Object.freeze({records:Object.freeze(records),report:Object.freeze({
     generatedBySplit:Object.freeze(generatedBySplit),answerableBySplit:Object.freeze(answerableBySplit),
     unanswerableBySplit:Object.freeze(unanswerableBySplit),
-    crossWorkDistractorsBySplit:Object.freeze(crossWorkDistractorsBySplit),ambiguousQueries,
+    crossWorkDistractorsBySplit:Object.freeze(crossWorkDistractorsBySplit),
+    splitDiagnostics:Object.freeze(splitDiagnostics),testUsedForSelection:false as const,ambiguousQueries,
     goldEvaluation:false as const,productionEligible:false as const,rawTextPublished:false as const
   })});
 }

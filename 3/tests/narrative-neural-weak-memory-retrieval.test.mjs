@@ -269,3 +269,35 @@ test("weak-memory query identities remain unique across exact language variants"
   assert.equal(new Set(result.records.map(record=>record.queryId)).size,4);
   assert.deepEqual(new Set(result.records.map(record=>record.variant)),new Set(["es-ES","es-MX"]));
 });
+
+
+test("memory report exposes per-split prevalence and work concentration without leaking text or using test for selection",()=>{
+  const examples=[];
+  for(let index=0;index<3;index++){
+    const workId="diagnostic-positive-"+index;
+    examples.push(
+      projectExample(workId,"train",0,"Mara guarda la llave de bronce en el cajón cerrado.",0),
+      projectExample(workId,"train",1,"Mara recuerda la llave de bronce al volver a casa.",128)
+    );
+  }
+  examples.push(projectExample("diagnostic-train-distractor","train",0,
+    "El satélite observa galaxias lejanas durante la misión.",0));
+  const negativeWork="diagnostic-negative";
+  examples.push(
+    projectExample(negativeWork,"test",0,"El barco cruza el océano durante la noche.",0),
+    projectExample(negativeWork,"test",1,"El violinista ensaya una melodía nueva.",128),
+    projectExample("diagnostic-test-distractor","test",0,"La montaña conserva nieve durante el invierno.",0)
+  );
+  const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples,{allowProjectOriginalWeakLabels:true});
+  const train=result.report.splitDiagnostics.train;
+  const test=result.report.splitDiagnostics.test;
+  assert.equal(train.queries,3);
+  assert.equal(train.answerablePrevalence,1);
+  assert.equal(train.distinctWorks,3);
+  assert.equal(test.queries,1);
+  assert.equal(test.answerablePrevalence,0);
+  assert.equal(test.answerablePrevalenceDeltaVsTrain,-1);
+  assert.equal(test.workPrevalenceRange.minimum,0);
+  assert.equal(result.report.testUsedForSelection,false);
+  assert.equal(JSON.stringify(result.report).includes("Mara"),false);
+});

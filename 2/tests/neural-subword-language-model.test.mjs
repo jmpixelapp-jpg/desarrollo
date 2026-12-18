@@ -825,7 +825,7 @@ test("UTF-8 byte-window evaluation scores the same document byte coordinates acr
   // A tokenizer with a different merge budget must still be evaluated on
   // identical document/byte coordinates, not on tokenizer-relative offsets.
   const alternateTokenizer = trainMultilingualSubwordTokenizer(train, {
-    maxVocabulary: 256, maxMergeOperations: 8, minPairFrequency: 2
+    maxVocabulary: 384, maxMergeOperations: 8, minPairFrequency: 2
   });
   const alternateModel = trainNeuralSubwordLanguageModel(
     alternateTokenizer, train, trainingOptions
@@ -836,7 +836,8 @@ test("UTF-8 byte-window evaluation scores the same document byte coordinates acr
   const baselineMetrics = evaluateNeuralSubwordLanguageModel(
     tokenizer, mlp, heldOut, options
   );
-  assert.notEqual(alternateTokenizer.version, tokenizer.version);
+  assert.notDeepEqual(alternateTokenizer.vocabulary, tokenizer.vocabulary,
+    "the fixture must exercise two genuinely different vocabularies");
   assert.equal(alternateMetrics.samples, baselineMetrics.samples);
   assert.equal(alternateMetrics.targetUtf8Bytes, baselineMetrics.targetUtf8Bytes);
   assert.equal(

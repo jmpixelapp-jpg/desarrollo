@@ -306,18 +306,31 @@ test("MOT release gate requires exact v1.11 publication and registry asset pins"
   }, wrongPin), /mapeo de idioma\/tamaño/u);
 });
 
-test("MOT stage diagnostics attach only a pinned asset and an allowlisted audit stage", async () => {
-  await assert.rejects(withMotAuditStage("ben_voabangla.tgz", "tar-listing", async () => {
-    const error = new Error("archive rejected");
-    error.code = "TAR_INVALID";
-    throw error;
-  }), error => {
-    assert.equal(error.motAsset, "ben_voabangla.tgz");
-    assert.equal(error.motStage, "tar-listing");
-    assert.equal(error.code, "TAR_INVALID");
-    return true;
-  });
-  assert.equal(await withMotAuditStage("ben_voabangla.tgz", "download", async () => 42), 42);
+test("MOT stage diagnostics emit safe progress events and attach only pinned failure context", async () => {
+  const originalWrite = process.stderr.write;
+  const emitted = [];
+  process.stderr.write = chunk => { emitted.push(String(chunk)); return true; };
+  try {
+    await assert.rejects(withMotAuditStage("ben_voabangla.tgz", "tar-listing", async () => {
+      const error = new Error("private article text must not be logged");
+      error.code = "TAR_INVALID";
+      throw error;
+    }), error => {
+      assert.equal(error.motAsset, "ben_voabangla.tgz");
+      assert.equal(error.motStage, "tar-listing");
+      assert.equal(error.code, "TAR_INVALID");
+      return true;
+    });
+    assert.equal(await withMotAuditStage("ben_voabangla.tgz", "download", async () => 42), 42);
+    const events = emitted.map(line => JSON.parse(line));
+    assert.deepEqual(events.map(item => item.event), [
+      "mot-stage-started", "mot-stage-failed", "mot-stage-started", "mot-stage-completed"
+    ]);
+    assert.ok(events.every(item => item.sourceId === "multilingual-open-text-mot"));
+    assert.ok(events.every(item => !JSON.stringify(item).includes("private article text")));
+  } finally {
+    process.stderr.write = originalWrite;
+  }
   await assert.rejects(withMotAuditStage("unknown.tgz", "download", async () => 42), /diagnóstico MOT inválido/u);
   await assert.rejects(withMotAuditStage("ben_voabangla.tgz", "not-a-stage", async () => 42), /diagnóstico MOT inválido/u);
 });

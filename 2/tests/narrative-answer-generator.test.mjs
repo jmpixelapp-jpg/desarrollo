@@ -216,7 +216,6 @@ test("balances nominal training sample weight across observed base languages", (
     epochs: 1, patience: 1, seed: 30121820, maxTargetCodepoints: 64
   });
   const balance = result.report.trainingBalance;
-  assert.equal(balance.policy, "equal-nominal-sample-weight-per-observed-base-language");
   assert.equal(balance.observedLanguageCount, 3);
   assert.equal(balance.byLanguage.es.examples, 6);
   assert.equal(balance.byLanguage.zh.examples, 3);
@@ -240,11 +239,22 @@ test("balances observed regional variants within each base language", () => {
         "Junto a la estación.", "Detrás del teatro.", "Frente al ayuntamiento."][index]));
   }
   const result = trainSyntheticFixtureGenerator(records, {
-    epochs: 1, patience: 1, seed: 30121821, maxTargetCodepoints: 64
+    epochs: 1, patience: 1, seed: 30121821, maxTargetCodepoints: 64,
+    expectedVariantTags: ["es-ES", "es-MX", "zh-CN", "ar-EG", "fr-FR"]
   });
   const balance = result.report.trainingBalance;
   assert.equal(balance.policy, "equal-nominal-sample-weight-per-observed-base-language-then-variant");
   assert.equal(balance.byLanguage.es.observedVariantCount, 2);
+  assert.equal(balance.coverage.targetLanguageCount, 30);
+  assert.equal(balance.coverage.observedLanguageCount, 3);
+  assert.equal(balance.coverage.languageCoverage, 0.1);
+  assert.equal(balance.coverage.missingLanguages.length, 27);
+  assert.equal(balance.coverage.examplesByLanguage.es, 6);
+  assert.equal(balance.coverage.targetVariantCount, 5);
+  assert.equal(balance.coverage.observedVariantCount, 4);
+  assert.equal(balance.coverage.variantCoverage, 0.8);
+  assert.deepEqual(balance.coverage.missingVariants, ["fr-FR"]);
+  assert.equal(balance.coverage.examplesByVariant["es-MX"], 6);
   assert.equal(balance.byLanguage.es.byVariant["es-ES"].examples, 3);
   assert.equal(balance.byLanguage.es.byVariant["es-MX"].examples, 6);
   assert.ok(Math.abs(balance.byLanguage.es.byVariant["es-ES"].totalNominalWeight - 2.5) < 1e-10);

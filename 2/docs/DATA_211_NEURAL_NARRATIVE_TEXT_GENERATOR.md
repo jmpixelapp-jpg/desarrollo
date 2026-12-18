@@ -121,3 +121,6 @@ El informe `report:neural-training-gaps` mantiene la matriz completa, pero ahora
 Los déficits se agregan por celdas tarea/etiqueta. Por tanto, los slots faltantes no representan un recuento de documentos únicos: un mismo trabajo puede contribuir a más de una tarea. El informe no promueve ni mueve registros entre particiones y sigue excluyendo texto, IDs, URLs y hashes de sus salidas agregadas.
 
 La prueba de regresión verifica que un déficit de `train` altera el ranking de adquisición sin alterar la prioridad retenida, y que calibración/prueba permanecen desglosadas.
+
+
+La salida compacta de CLI presenta además los diez primeros locales de cada ranking: adquisición train y evaluación retenida. Para el segundo incluye los déficits de calibración y test por separado. El JSON completo conserva los 97 locales y todas las celdas de soporte.

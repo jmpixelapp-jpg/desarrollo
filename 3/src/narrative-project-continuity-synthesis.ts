@@ -370,6 +370,7 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
    throw new RangeError("Los conteos del puente de memoria, conocimiento y eventos no coinciden con sus observaciones.");
   }
   const observationIds=new Set<string>(),knowledgeObservationIds=new Set<string>();
+  const observationsByEntryId=new Map<string,any>();
   for(const observation of eventEpistemicBridge.observations){
    if(!observation||typeof observation.entryId!=="string"||!observation.entryId.trim()||observation.entryId!==observation.entryId.trim()||
     observationIds.has(observation.entryId)||!["knowledge","memory"].includes(observation.domain)||
@@ -389,13 +390,23 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
     (observation.sourceEventChainEventId!==undefined&&(!observation.sourceEventId||!eventIds.has(observation.sourceEventChainEventId)))){
     throw new RangeError("La observación epistémica no coincide con el índice de eventos, proyecto o evidencia.");
    }
-   observationIds.add(observation.entryId);
+   observationIds.add(observation.entryId);observationsByEntryId.set(observation.entryId,observation);
    if(observation.domain==="knowledge"){eventKnowledgeObservations++;knowledgeObservationIds.add(observation.entryId);}
    else eventMemoryObservations++;
    if(observation.domain==="knowledge"&&observation.sourceStatus==="ambiguous")eventEpistemicReviewIds.push(observation.entryId);
    if(observation.domain==="memory"&&observation.sourceEventId!==undefined&&
       (observation.sourceEventResolution!=="linked-supported"||observation.sourceEventChainEventId===undefined))
     eventEpistemicReviewIds.push(observation.entryId+"::"+observation.sourceEventId);
+  }
+  for(const observation of eventEpistemicBridge.observations){
+   if(observation.domain!=="memory"||observation.sourceEventId===undefined)continue;
+   if(observation.sourceEventResolution==="external-unresolved"&&observation.sourceEventChainEventId!==undefined)
+    throw new RangeError("Una referencia externa no resuelta no puede tener un nodo de evento vinculado.");
+   if(observation.sourceEventChainEventId!==undefined){
+    const sourceObservation=observationsByEntryId.get("knowledge:"+observation.sourceEventId)??observationsByEntryId.get("memory:"+observation.sourceEventId);
+    if(!sourceObservation||sourceObservation.eventId!==observation.sourceEventChainEventId)
+     throw new RangeError("El nodo de evento de origen no corresponde a la observación fuente declarada.");
+   }
   }
   const unmatchedIds=new Set<string>();
   for(const id of eventEpistemicBridge.unmatchedEntryIds){

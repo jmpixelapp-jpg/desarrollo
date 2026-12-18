@@ -4320,3 +4320,5 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 
 
 - 2026-12-18 — recuperación narrativa de documentos largos: corregido el límite prefix-only que descartaba toda oración posterior a `maxCandidatesPerDocument`. El recuperador ahora cuenta oraciones y selecciona posiciones deterministas distribuidas por el documento completo (incluye principio y final; con presupuesto 1 toma el centro), manteniendo offsets y anclas trazables. Añadidas regresiones para evidencia al final de una historia larga y presupuesto unitario. Pendiente compilación/CI; no se ejecutó entrenamiento ni se declara mejora semántica. El muestreo uniforme puede omitir evidencia intermedia y debe compararse en test real antes de aumentar su presupuesto por defecto.
+
+- Comprobación aislada del algoritmo de muestreo ejecutada con Node v22.16.0: fixture de 81 oraciones con presupuesto 5 seleccionó índices 0/20/40/60/80 e incluyó el acontecimiento final; presupuesto 1 seleccionó la oración central. Es un smoke test del algoritmo equivalente, no ejecución de la suite del repositorio ni validación CI.

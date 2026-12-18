@@ -84,6 +84,7 @@ export function createNarrativeHumanGoldAnnotationQueue(documents, options = {})
 
   const records = [];
   const manifests = [];
+  const assignmentPlan = [];
   for (const document of selected) {
     const documentId = document.documentId;
     const spanId = documentId + ":full-document";
@@ -101,8 +102,21 @@ export function createNarrativeHumanGoldAnnotationQueue(documents, options = {})
       })])
     }));
     for (const task of NARRATIVE_GOLD_TASKS) {
+      const reviewerAssignmentKey = JSON.stringify([document.baseLanguage, document.variantTag, task]);
+      if (!assignmentPlan.some(item => item.key === reviewerAssignmentKey)) {
+        assignmentPlan.push(Object.freeze({
+          key: reviewerAssignmentKey,
+          language: document.baseLanguage,
+          variant: document.variantTag,
+          task,
+          reviewerSlots: Object.freeze(["reviewer-1", "reviewer-2"]),
+          independentSubmissionsRequired: true
+        }));
+      }
       records.push(Object.freeze({
         documentId,
+        reviewerAssignmentKey,
+        requiredReviewerSlots: Object.freeze(["reviewer-1", "reviewer-2"]),
         example: Object.freeze({
           id: documentId + ":" + task + ":human-gold",
           task,
@@ -150,6 +164,7 @@ export function createNarrativeHumanGoldAnnotationQueue(documents, options = {})
       representedLanguageVariantPairs: localePairs.length,
       documentsByLanguageVariant: Object.freeze(countsByLocale)
     }),
+    reviewerAssignmentPlan: Object.freeze(assignmentPlan),
     blinding: Object.freeze({
       weakLabelsIncluded: false,
       modelPredictionsIncluded: false,

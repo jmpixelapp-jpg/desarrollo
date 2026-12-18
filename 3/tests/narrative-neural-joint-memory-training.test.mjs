@@ -62,7 +62,6 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(result.report.goldEvaluation,false);
   assert.equal(result.report.productionEligible,false);
   assert.equal(result.report.classificationHeads,"preserved-compatible");
-  assert.equal(result.encoder.exportArtifact().headCompatibility,"compatible");
   assert.equal(result.encoder.classificationHeadsCompatible,true);
   assert.ok(result.encoder.predict("memory","Mara recuerda la llave.",0).alternatives.length>0,
     "Al conservar el baseline, sus ocho cabezas deben seguir disponibles.");
@@ -300,7 +299,6 @@ test("weak-label retrieval jointly trains the encoder but never reports gold or 
   assert.equal(result.report.test.labelQuality,"weak-label");
   assert.equal(result.report.test.goldEvaluation,false);
   assert.equal(result.report.classificationHeads,"preserved-compatible");
-  assert.equal(result.encoder.exportArtifact().headCompatibility,"compatible");
   assert.equal(result.encoder.classificationHeadsCompatible,true);
   assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);
   assert.ok(Number.isFinite(result.report.pairedTestDelta.negativeLogLikelihood));

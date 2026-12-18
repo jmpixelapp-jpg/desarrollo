@@ -112,3 +112,12 @@ Se sustituyó el reparto puramente proporcional del presupuesto de puntos de có
 Se añadieron regresiones para presupuestos de 500 puntos de código entre documentos de 1.000/100 (resultado 400/100) y 600 entre 1.000/100/100 (resultado 400/100/100), además del rechazo de presupuestos incapaces de reservar un punto de código por documento.
 
 **Alcance y validación:** cambio de extracción de rasgos y contrato, no de corpus ni de particiones. Debe pasar la CI del HEAD nuevo. No se afirma mejora de generación hasta comparar métricas de test con un entrenamiento real de la misma supervisión.
+
+
+## Diagnóstico de la ejecución DATA-77 observada en CI — run 50276844720
+
+Se descargó y examinó el artefacto agregado de la ejecución DATA-77 del HEAD `e59d876` (anterior al cambio v2 del generador de Área 2). El informe registra 1.940 escritos originales del proyecto, 457 documentos train, 187 calibration y 1.296 test; 7.304 ejemplos train, 3.352 calibration y 18.296 test; ocho tareas y cero ejemplos externos. El reporte registra cobertura nominal de 30/30 idiomas y 97/97 variantes en ese conjunto, pero la evaluación está etiquetada como diagnóstico de desarrollo, no como holdout final independiente, y usa etiquetas débiles, no gold humano.
+
+En las ocho tareas, el promedio macro de recall positivo fue 17,63%, la macro-F1 fue 50,34% y la balanced accuracy macro fue 51,76%. El recall positivo fue especialmente bajo en memoria (0%), coherencia (1,18%), evento (5,06%), carácter (7,35%) y temporal (7,35%). En recuperación de memoria, el cambio conjunto elevó la balanced accuracy de test de 48,40% a 56,94% y el recall de no-respuesta de 47,87% a 93,09%, pero redujo el recall de consultas respondibles de 48,92% a 20,80% y la exactitud de consulta de 45,12% a 37,26%. Por tanto, no se interpreta como mejora global: hay un trade-off de abstención que debe corregirse.
+
+Este informe aporta un punto de partida verificable para priorizar supervisión positiva y calibración de consultas respondibles. No prueba comprensión narrativa semántica, no sustituye evaluación humana y no mide el nuevo generador v2 de Área 2. El entrenamiento DATA-77 usa escritos originales del proyecto, sin corpus externo en esa ejecución.

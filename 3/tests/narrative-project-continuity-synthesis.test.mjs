@@ -276,3 +276,11 @@ test("rejects inconsistent cross-document character evolution aggregate counts",
  const characterEvolution={version:"0.1.0",projectId:"p",groups:[{continuityGroupId:"g",memberScopedCharacterIds:["d1@1::c1","d2@1::c2"],documentCount:2,documents:[{documentId:"d1",revision:1,documentOrder:0,facets:[]}],facetCount:0,ambiguousFacetCount:0,reviewRequiredFacetCount:0}]};
  assert.throws(()=>buildNarrativeProjectContinuitySynthesis({chronology,knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,characterEvolution}),/documentCount/u);
 });
+
+test("rejects a scoped character assigned to two continuity groups without reference-chain input",()=>{
+ const characterEvolution={version:"0.1.0",projectId:"p",groups:[
+  {continuityGroupId:"g1",memberScopedCharacterIds:["d1@1::c1"],documents:[]},
+  {continuityGroupId:"g2",memberScopedCharacterIds:["d1@1::c1"],documents:[]}
+ ]};
+ assert.throws(()=>buildNarrativeProjectContinuitySynthesis({chronology,knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,characterEvolution}),/duplicado entre grupos/u);
+});

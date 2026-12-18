@@ -183,3 +183,86 @@ export function buildNarrativeCharacterActionTimelines(input: {
     limitation: "reviewed-person-object-associations-only-explicit-global-chronology-no-relationship-or-causal-inference"
   });
 }
+
+export interface NarrativeCharacterActionQuery {
+  readonly characterReferenceId: string;
+  readonly timelineId?: string;
+  readonly objectReferenceId?: string;
+  readonly eventKinds?: readonly NarrativeActionRelationGraphEdge["eventKind"][];
+  readonly includeAmbiguousOrder?: boolean;
+  readonly limit?: number;
+}
+
+export interface NarrativeCharacterActionQueryResult {
+  readonly projectId: string;
+  readonly matchedCount: number;
+  readonly returnedCount: number;
+  readonly omittedByLimit: number;
+  readonly excludedAmbiguousOrderCount: number;
+  readonly entries: readonly NarrativeCharacterActionTimelineEntry[];
+  readonly limitation: "reviewed-explicit-action-object-associations-only-no-identity-resolution-no-causal-inference";
+}
+
+/**
+ * Retrieves only reviewed action/object associations for one stable character
+ * reference. Ambiguous chronology is excluded by default and counted separately.
+ */
+export function queryNarrativeCharacterActions(
+  result: NarrativeCharacterActionTimelinesResult,
+  query: NarrativeCharacterActionQuery
+): NarrativeCharacterActionQueryResult {
+  if (!result || typeof result !== "object" || !Array.isArray(result.timelines)) {
+    throw new TypeError("Se requiere un resultado válido de memoria de acciones.");
+  }
+  if (!query || typeof query !== "object") throw new TypeError("query es obligatorio.");
+  const characterReferenceId = boundedId(query.characterReferenceId, "characterReferenceId");
+  const timelineId = query.timelineId === undefined ? undefined : boundedId(query.timelineId, "timelineId");
+  const objectReferenceId = query.objectReferenceId === undefined
+    ? undefined
+    : boundedId(query.objectReferenceId, "objectReferenceId");
+  const limit = query.limit ?? 100;
+  if (!Number.isSafeInteger(limit) || limit < 1 || limit > MAX_NARRATIVE_CHARACTER_ACTION_TIMELINE_ASSIGNMENTS) {
+    throw new RangeError("limit debe estar entre 1 y 5000.");
+  }
+  if (query.includeAmbiguousOrder !== undefined && typeof query.includeAmbiguousOrder !== "boolean") {
+    throw new TypeError("includeAmbiguousOrder debe ser booleano.");
+  }
+  const eventKinds = query.eventKinds ?? [];
+  if (!Array.isArray(eventKinds) || eventKinds.length > 20 ||
+      eventKinds.some(kind => typeof kind !== "string" ||
+        !(["introduced", "used", "moved", "transferred", "lost", "found", "damaged", "repaired", "destroyed", "unknown"] as readonly string[]).includes(kind)) ||
+      new Set(eventKinds).size !== eventKinds.length) {
+    throw new TypeError("eventKinds contiene tipos duplicados o no admitidos.");
+  }
+
+  const matches: NarrativeCharacterActionTimelineEntry[] = [];
+  let excludedAmbiguousOrderCount = 0;
+  for (const timeline of result.timelines) {
+    if (timeline.characterReferenceId !== characterReferenceId ||
+        (timelineId !== undefined && timeline.timelineId !== timelineId)) continue;
+    for (const entry of timeline.entries) {
+      if (objectReferenceId !== undefined && entry.objectReferenceId !== objectReferenceId) continue;
+      if (eventKinds.length > 0 && !eventKinds.includes(entry.eventKind)) continue;
+      if (entry.chronologyStatus === "ambiguous-order" && query.includeAmbiguousOrder !== true) {
+        excludedAmbiguousOrderCount += 1;
+        continue;
+      }
+      matches.push(entry);
+    }
+  }
+  matches.sort((left, right) =>
+    left.timelineId.localeCompare(right.timelineId) ||
+    left.chronologyOrder - right.chronologyOrder ||
+    left.documentId.localeCompare(right.documentId) ||
+    left.edgeId.localeCompare(right.edgeId));
+  const entries = Object.freeze(matches.slice(0, limit));
+  return Object.freeze({
+    projectId: result.projectId,
+    matchedCount: matches.length,
+    returnedCount: entries.length,
+    omittedByLimit: Math.max(0, matches.length - entries.length),
+    excludedAmbiguousOrderCount,
+    entries,
+    limitation: "reviewed-explicit-action-object-associations-only-no-identity-resolution-no-causal-inference"
+  });
+}

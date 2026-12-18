@@ -78,6 +78,9 @@ test("CLI loads the canonical 30/97 catalogue, reports absent cells and writes a
     assert.equal(report.byVariant["es-ES"].questionCount, 1);
     assert.equal(report.byTask["event-participant"].questionCount, 1);
     assert.equal(report.byTask["story-continuation"].questionCount, 0);
+    assert.equal(summary.completeEvidenceQuestionRecallAt5, 1);
+    assert.equal(summary.crossDocumentCompleteEvidenceQuestionRecallAt5, 0);
+    assert.equal(report.byDocumentDistance["long-range-within-document"].questionCount, 0);
 
     if (process.platform !== "win32") {
       const mode = (await stat(reportPath)).mode & 0o777;

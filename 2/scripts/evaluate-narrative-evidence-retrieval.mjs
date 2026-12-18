@@ -89,6 +89,8 @@ async function main() {
     evidenceSpans: report.evidenceCount,
     crossDocumentQuestions: report.crossDocumentQuestionCount,
     crossDocumentRecallAt5: report.crossDocumentRecallAt5,
+    completeEvidenceQuestionRecallAt5: report.completeEvidenceQuestionRecallAt5,
+    crossDocumentCompleteEvidenceQuestionRecallAt5: report.crossDocumentCompleteEvidenceQuestionRecallAt5,
     targetLanguages: report.targetLanguageCount,
     observedLanguages: report.observedLanguageCount,
     missingLanguages: report.missingLanguages,

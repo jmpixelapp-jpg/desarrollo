@@ -1025,6 +1025,20 @@ test("stateful TBPTT refuses a schedule without consecutive source-identified sp
   }),/al menos dos spans narrativos consecutivos/u);
 });
 
+
+test("stateful trainer rejects span IDs without explicit source offsets",()=>{
+  const unordered=train.map((item,index)=>({
+    ...item,
+    provenance:{...item.provenance,workId:"unordered-stateful-story"},
+    continuity:{continuityId:"unordered-stateful-story",sequenceIndex:0,
+      sequenceSpanId:"unordered-span-"+index}
+  }));
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(unordered,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:88204,
+    statefulBpttWindowSpans:4
+  }),/sequenceOffset explícito/u);
+});
+
 test("publishes the bounded BPTT planner through the stateful engine entry point",()=>{
   assert.equal(buildBpttWindowsFromStatefulEntry,buildNarrativeNeuralBpttWindows);
 });

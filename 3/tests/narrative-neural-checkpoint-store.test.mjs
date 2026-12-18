@@ -31,14 +31,17 @@ const model = (revision = "0.7.0", version = "0.7.0") => ({
   training: { languages: ["en"], variants: ["narrative"], languageVariants: ["en/narrative"] },
   marker: "PRIVATE-NEURAL-WEIGHTS-MUST-NOT-APPEAR-IN-PLAINTEXT"
 });
-const bundle = (revision = "0.7.0") => ({
-  schemaVersion: "1.0.0",
-  model: model(revision),
-  memoryEncoder: null,
-  memoryRetriever: null,
-  metadata: { calibrationScore: { macroTaskBalancedF1: 0.5 }, sourceDataset: "DATA-77",
-    modelSha256: fingerprintNarrativeNeuralModelArtifact(model()) }
-});
+const bundle = (revision = "0.7.0") => {
+  const artifact = model(revision);
+  return {
+    schemaVersion: "1.0.0",
+    model: artifact,
+    memoryEncoder: null,
+    memoryRetriever: null,
+    metadata: { calibrationScore: { macroTaskBalancedF1: 0.5 }, sourceDataset: "DATA-77",
+      modelSha256: fingerprintNarrativeNeuralModelArtifact(artifact) }
+  };
+};
 
 async function fixture(t) {
   const root = await mkdtemp(join(tmpdir(), "comprension30-checkpoint-repo-"));
@@ -406,6 +409,7 @@ test("rejects a neural artifact version that the runtime cannot restore", async 
 
 test("refuses to persist model weights when the SHA-256 identity is missing or stale", async t => {
   const { root, store } = await fixture(t);
+  await mkdir(store, { recursive: true, mode: 0o700 });
   const missing = bundle();
   delete missing.metadata.modelSha256;
   await assert.rejects(savePrivateNeuralCheckpoint(store, missing, KEY, root), /huella SHA-256/u);

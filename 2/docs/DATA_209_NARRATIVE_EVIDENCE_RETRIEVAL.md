@@ -119,3 +119,5 @@ Las transiciones explícitas admitidas son introducción/hallazgo, transferencia
 La salida incluye estado anterior/posterior por evento, evidencia de origen, estado final y contadores de eventos aplicados, ambiguos y conflictivos. Se imponen límites de 1.000 documentos y 100.000 eventos por reconstrucción. La API exige un `projectId` único y rechaza snapshots de otros proyectos o revisiones repetidas del mismo documento.
 
 **Alcance:** esta es una reproducción determinista de eventos de objetos explícitos y revisados; no extrae eventos desde prosa, no resuelve identidades de personajes, no infiere causas y no prueba comprensión narrativa general. Los identificadores de personaje son claves de referencia aportadas por la anotación, no entidades reconciliadas entre alias.
+
+La regresión adicional confirma que un objeto marcado como destruido no puede volver a estado presente por un evento posterior de hallazgo: el evento posterior queda como conflicto y el estado destruido se conserva.

@@ -42,3 +42,8 @@ Prueba de regresión: una ancla exacta eleva el fragmento correspondiente y cons
 ## Corrección de denominador de Recall@k (18-12-2026)
 
 `questionCount` incluye todas las preguntas del split para informar cobertura y answerability. Sin embargo, Recall@1/3/5 debe dividirse por `questionWithEvidenceCount`, porque las preguntas sin spans anotados no son ejemplos de recuperación de evidencia. Antes de esta corrección, añadir una pregunta `insufficient-information` reducía artificialmente Recall aunque el ranking no hubiera cambiado. MRR ya utilizaba únicamente preguntas con evidencia. La regresión compara un conjunto base con el mismo conjunto más una pregunta sin evidencia y exige que Recall@k y MRR permanezcan idénticos. Esto corrige la métrica; no implica una mejora del recuperador ni comprensión semántica.
+
+
+## Muestreo distribuido en documentos largos (18-12-2026)
+
+El límite `maxCandidatesPerDocument` ya no conserva únicamente el prefijo. El recuperador cuenta las oraciones no vacías y selecciona posiciones deterministas distribuidas uniformemente desde el inicio hasta el final; con presupuesto uno selecciona la oración central. Se hace una pasada de conteo y otra de extracción, con memoria auxiliar acotada por el presupuesto de candidatos y sin alterar offsets UTF-16. Esto permite que evidencia tardía participe en el ranking, aunque el muestreo puede omitir oraciones intermedias: sigue siendo un baseline léxico y no garantiza recuperar toda evidencia. Se añadieron regresiones para evidencia al final y presupuesto de un candidato.

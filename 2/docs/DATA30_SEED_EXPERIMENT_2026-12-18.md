@@ -229,3 +229,20 @@ La restauración de checkpoints también normaliza permisos POSIX antes de abrir
 ## Corrección de la prueba de deduplicación entre fuentes — 18/12/2026
 
 La ejecución de integración [50386850170](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50386850170) completó las 3.078 pruebas de Folder 2 con un único fallo en la prueba de unión IndicCorpV2 + Tatoeba. La aserción esperaba dos documentos en el conjunto combinado, aunque el fixture IndicCorpV2 prepara 32 documentos únicos y Tatoeba aporta un documento distinto: el resultado correcto es 33. El rechazo del registro Tatoeba duplicado sí se produjo como se esperaba. Se corrige la aserción para verificar el total derivado `indic.documents.length + 1` y el desglose exacto por fuente, evitando un número fijo que ocultaría cambios futuros en el fixture. No se modifica el filtro de deduplicación ni el corpus de entrenamiento.
+## Control automatizado de integridad textual Wikisource — 18/12/2026
+
+Se añadió `data30-wikisource-text-screen-v1` en el intake nativo. Cada documento que supera los filtros de derechos, pin de página/revisión, licencia, hash y política declarada de calidad pasa además por un screening determinista antes de entrar al conjunto train-only:
+
+- mínimo de 60 letras Unicode;
+- rechazo de caracteres de reemplazo Unicode (U+FFFD);
+- rechazo de caracteres de control no permitidos;
+- para idiomas con escritura distintiva, comprobación de que al menos el 30% de las letras pertenece a la escritura esperada: chino Han, japonés Han/kana, coreano Hangul, cirílico para ruso/ucraniano, árabe para árabe/urdu/persa, devanagari para hindi, bengalí, griego, hebreo, tailandés y tamil.
+
+El recibo informa documentos examinados, admitidos y rechazados por idioma, y motivos de rechazo. El workflow expone ese recibo en su resumen. La prueba cubre texto latino válido, texto latino etiquetado como árabe y presencia de U+FFFD.
+
+**Límite explícito:** esto es un filtro automatizado de integridad y compatibilidad de escritura; no demuestra que una transcripción esté corregida, que el idioma sea correcto entre lenguas que comparten escritura, ni que exista revisión humana. Se conserva la etiqueta de calidad original `not-recorded` y el recibo usa `automated-screened-unproofread`; no se convierte en “proofread” ni en certificación lingüística. Los estados marcados explícitamente como `unproofread-transcription` siguen excluidos por defecto.
+
+Cambios:
+- `0a546954941326ebb53e81c1afd78de2ae971f56`: screening y recibo por idioma.
+- `c177c5a88de6a149025b9ec84b1fa72b4375c705`: pruebas del screening.
+- `3e8cd28974448e63dd2aa084147f31d895eb71e0`: publicación del recibo en el informe nativo.

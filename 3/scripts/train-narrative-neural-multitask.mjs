@@ -512,6 +512,14 @@ const calibrationPositiveSupportReadyByTask=Object.fromEntries(tasks.map(task=>[
 const report={
   schemaVersion:"2.6.0",model:model.architecture,modelVersion:model.version,
   modelFingerprint:engine.memoryModelVersion,checkpointSelection,
+  testEvaluationProtocol:{
+    status:"selected-model-only-single-pass",
+    split:"test",
+    evaluatedModelVersion:engine.exportArtifact().version,
+    candidateSelectionSplit:"calibration",
+    candidateTestMetricsComputed:false,
+    testUsedForSelection:false
+  },
   sourceDataset:externalExamples.length?"DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
   sourceRelease:externalExamples.length?"DATA-77-1940 + external-manifest-pinned":"DATA-77-1940",
   externalExamples:externalExamples.length,

@@ -7,6 +7,7 @@ import {
   loadLatestPrivateNeuralCheckpoint,
   savePrivateNeuralCheckpoint
 } from "../scripts/narrative-neural-checkpoint-store.mjs";
+import { fingerprintNarrativeNeuralModelArtifact } from "../scripts/narrative-neural-checkpoint-compatibility.mjs";
 
 const KEY = "0123456789abcdef".repeat(4);
 const model = (revision = "0.7.0", version = "0.7.0") => ({
@@ -35,7 +36,8 @@ const bundle = (revision = "0.7.0") => ({
   model: model(revision),
   memoryEncoder: null,
   memoryRetriever: null,
-  metadata: { calibrationScore: { macroTaskBalancedF1: 0.5 }, sourceDataset: "DATA-77" }
+  metadata: { calibrationScore: { macroTaskBalancedF1: 0.5 }, sourceDataset: "DATA-77",
+    modelSha256: fingerprintNarrativeNeuralModelArtifact(model()) }
 });
 
 async function fixture(t) {
@@ -399,4 +401,17 @@ test("rejects a neural artifact version that the runtime cannot restore", async 
   );
   assert.deepEqual(await readdir(store), [],
     "A checkpoint version unsupported by the current runtime must not be published.");
+});
+
+
+test("refuses to persist model weights when the SHA-256 identity is missing or stale", async t => {
+  const { root, store } = await fixture(t);
+  const missing = bundle();
+  delete missing.metadata.modelSha256;
+  await assert.rejects(savePrivateNeuralCheckpoint(store, missing, KEY, root), /huella SHA-256/u);
+  const stale = bundle();
+  stale.model.recurrentBias[0] = 0.25;
+  await assert.rejects(savePrivateNeuralCheckpoint(store, stale, KEY, root), /huella SHA-256/u);
+  assert.equal((await readdir(store)).length, 0,
+    "No encrypted checkpoint should be committed for an artifact with an invalid identity.");
 });

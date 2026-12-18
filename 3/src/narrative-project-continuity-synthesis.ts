@@ -359,7 +359,7 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
       bridgeCounts.eventComparisons,bridgeCounts.ambiguousObservations,bridgeCounts.ambiguousMemoryOrigins,
       bridgeCounts.unresolvedMemoryOrigins,bridgeCounts.memoryOriginsWithSourceEvent,
       bridgeCounts.memoryOriginsLinkedToNarrativeEvent,bridgeCounts.memoryOriginsWithoutNarrativeEvent].every(n=>Number.isSafeInteger(n)&&n>=0)||
-    bridgeCounts.events!==eventIds.size||
+    bridgeCounts.events>eventIds.size||bridgeCounts.events<new Set(eventEpistemicBridge.observations.map(o=>o.eventId)).size||
     bridgeCounts.matchedObservations!==eventEpistemicBridge.observations.filter(o=>o.domain==="knowledge").length||
     bridgeCounts.matchedMemoryObservations!==eventEpistemicBridge.observations.filter(o=>o.domain==="memory").length||
     bridgeCounts.matchedObservations>bridgeCounts.knowledgeEntries||bridgeCounts.matchedMemoryObservations>bridgeCounts.memoryEntries||

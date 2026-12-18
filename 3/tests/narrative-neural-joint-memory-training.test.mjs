@@ -489,6 +489,14 @@ test("retains the previous jointly trained memory retriever when a warm-start ca
     bias:originalAdaptation.retrievalHead.bias,
     noAnswerThreshold:0.5,
     pairScorer:"joint-retrieval-bptt",
+    queryAnswerability:{
+      featureVersion:"max-second-margin-mean-v1",
+      means:[0.31,0.22,0.09,0.18],
+      scales:[0.12,0.11,0.08,0.1],
+      weights:[0.4,-0.2,0.7,0.1],
+      bias:-0.15,
+      training:{examples:8,epochs:3,learningRate:0.01,l2:0.001,loss:0.42,supervision:"train-only"}
+    },
     training:{labelQuality:"synthetic-fixture",queries:2,supervision:"train-only"}
   };
   const records=[
@@ -510,5 +518,9 @@ test("retains the previous jointly trained memory retriever when a warm-start ca
   assert.deepEqual(result.retrieval.exportArtifact().weights,previousRetrievalArtifact.weights);
   assert.equal(result.retrieval.exportArtifact().bias,previousRetrievalArtifact.bias);
   assert.equal(result.retrieval.exportArtifact().encoderModelVersion,previousRetrievalArtifact.encoderModelVersion);
+  assert.deepEqual(result.retrieval.exportArtifact().queryAnswerability,previousRetrievalArtifact.queryAnswerability,
+    "El rollback debe conservar también la cabeza de abstención aprendida en el checkpoint.");
+  assert.equal(result.report.baselineQueryAnswerabilitySource,"previous-joint-memory-checkpoint");
+  assert.equal(result.report.previousQueryAnswerabilityPreserved,true);
   assert.equal(result.report.testEvaluationProtocol.selectedModelSource,"previous-joint-memory-checkpoint");
 });

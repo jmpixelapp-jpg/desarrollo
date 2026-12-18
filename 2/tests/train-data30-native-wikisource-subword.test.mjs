@@ -957,6 +957,8 @@ test("native BPE applies document-selection limits from the fingerprinted profil
   assert.ok(optimizerSelectionPosition > optimizerBudgetPosition);
   assert.match(runner, /trainingDocuments: optimizerTrainingDocuments/u);
   assert.match(runner, /trainingProfile: nativeTrainingConfig/u);
+  assert.match(runner, /transformerGradientClipNorm: nativeTrainingConfig\.transformerGradientClipNorm/u,
+    "the top-level run receipt must expose the effective Transformer clipping threshold");
 });
 
 test("native wrapper resolves explicit MOT/full high-budget profiles before fingerprinting and public acquisition", () => {

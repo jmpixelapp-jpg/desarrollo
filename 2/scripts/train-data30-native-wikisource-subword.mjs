@@ -1258,6 +1258,7 @@ export async function runData30NativeWikisourceTraining({ outputDirectory, train
       ...common,
       mlpLearningRate: nativeTrainingConfig.mlpLearningRate,
       transformerLearningRate: nativeTrainingConfig.transformerLearningRate,
+      transformerGradientClipNorm: nativeTrainingConfig.transformerGradientClipNorm,
       experimentId: nativeTrainingConfig.experimentId,
       tokenizer: nativeTrainingConfig.tokenizer,
       optimizer: nativeTrainingConfig.optimizer,

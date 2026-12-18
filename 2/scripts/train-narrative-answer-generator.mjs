@@ -163,7 +163,7 @@ export function extractNarrativeTextGeneratorFeatures(question, contextDocuments
   positiveInteger(maxContextFeatures, "maxContextFeatures", 8, 4_096);
   positiveInteger(maxQuestionFeatures, "maxQuestionFeatures", 4, 1_024);
   const contextSegments = contextDocuments.map((document, index) => ({
-    namespace: "document-" + (index % 16),
+    namespace: "document-" + index,
     text: document.text
   }));
   return Object.freeze({

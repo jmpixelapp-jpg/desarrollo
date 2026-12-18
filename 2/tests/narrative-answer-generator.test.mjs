@@ -144,6 +144,19 @@ test("extracts deterministic context and question feature bags from multilingual
   assert.notDeepEqual(first.context, changedContext.context);
 });
 
+test("keeps document positions distinct beyond sixteen chapters and encodes their order", () => {
+  const documents = Array.from({ length: 18 }, (_, index) => ({
+    documentId: "chapter-" + index,
+    revision: 1,
+    text: "Capítulo " + index + " contiene el marcador narrativo único " + String.fromCharCode(0x4e00 + index) + "."
+  }));
+  const original = extractNarrativeTextGeneratorFeatures("¿Qué sucede en la historia?", documents);
+  const swappedDocuments = [...documents];
+  [swappedDocuments[0], swappedDocuments[16]] = [swappedDocuments[16], swappedDocuments[0]];
+  const swapped = extractNarrativeTextGeneratorFeatures("¿Qué sucede en la historia?", swappedDocuments);
+  assert.notDeepEqual(original.context, swapped.context);
+});
+
 test("trains a conditional text decoder, selects on calibration and evaluates held-out generations", () => {
   const records = dataset();
   const result = trainNarrativeAnswerGenerator(records, {

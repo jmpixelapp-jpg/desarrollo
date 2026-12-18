@@ -2,7 +2,7 @@
 
 **Fecha:** 18 de diciembre de 2026  
 **Área:** exclusivamente `2/` (DATA-30)  
-**Estado:** implementación y pruebas añadidas en PR #949; ejecución CI pendiente para este commit.
+**Estado:** implementación y pruebas añadidas en PR #949; corrección de identidad posicional de capítulos añadida en la revisión siguiente.
 
 ## Objetivo
 
@@ -70,3 +70,10 @@ Las pruebas usan fixtures sintéticos declarados como tales para verificar apren
 Este componente es deliberadamente pequeño: el codificador usa n-gramas hasheadas y no conserva una representación secuencial aprendida de todos los eventos. La similitud de edición y la coincidencia textual no prueban corrección semántica ni coherencia narrativa. La inferencia no genera citas verificadas ni demuestra que la respuesta esté sustentada. No se declara cobertura/competencia completa en 30 idiomas y 97 variantes por tener métricas vacías para los tags sin ejemplos.
 
 DATA-201 documenta que todavía no se han incorporado registros narrativos humanos revisados nuevos. Por tanto, no se declara en esta entrega un entrenamiento real de este decodificador con respuestas gold ni un checkpoint resultante de un dataset real. El próximo hito de aprendizaje requiere recibir y validar registros suficientes, ejecutar este comando en almacenamiento privado, conservar el artefacto y evaluar historias no vistas.
+
+
+## Corrección de identidad de capítulos en historias largas
+
+La primera versión asignaba a cada documento el namespace `document-(índice módulo 16)`. En historias con más de 16 documentos, esa operación reutilizaba identidades posicionales y podía hacer que capítulos separados compartieran el mismo espacio de características. Se sustituyó por el índice completo del documento (`document-0`, `document-1`, etc.), manteniendo determinismo y el orden recibido.
+
+Se añadió una regresión con 18 capítulos: intercambiar el capítulo 1 y el 17 debe cambiar la representación del contexto. Esto verifica que las posiciones no colisionan al superar el antiguo límite de 16. La corrección conserva el límite de ventanas y no convierte el codificador en un Transformer ni prueba comprensión semántica; únicamente elimina una colisión estructural de entrada.

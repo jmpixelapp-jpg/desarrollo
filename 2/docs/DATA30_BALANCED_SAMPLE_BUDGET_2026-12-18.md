@@ -94,3 +94,17 @@ Una ejecución de integración previa registró una comparación pareada inváli
 ## Validación posterior
 
 Los workflows del commit `f07b3d8e2407ddbca62487ed377cad150f7c9173` siguen en curso: entrenamiento [run 50363372841](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50363372841), integración narrativa [run 50363372801](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50363372801) e integración entre áreas [run 50363373156](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50363373156). No se declara validado el commit hasta que finalicen.
+
+
+## Diagnóstico del presupuesto no utilizado: cuello de botella de corpus
+
+El recibo del run 91 muestra que ambos optimizadores seleccionaron 8.880 muestras y dejaron 3.120 del máximo global configurado sin usar. No es evidencia de un límite de optimizador: la suma de muestras elegibles disponibles por idioma también es exactamente 8.880. Con el límite de 96 por locale, los idiomas que solo tienen dos locales de proyecto aportan 192 muestras; los de tres locales aportan 288; alemán y francés aportan 384. En total, 21 idiomas quedan por debajo del techo de 400 por idioma: `cs`, `da`, `de`, `el`, `fa`, `fr`, `he`, `id`, `it`, `ja`, `ko`, `nl`, `pl`, `pt`, `ro`, `ru`, `sv`, `th`, `tr`, `uk` y `vi`.
+
+La selección agotó el conjunto elegible disponible en las particiones de entrenamiento, pero eso no significa que el corpus sea suficiente: el límite actual es la cantidad de documentos y ventanas por locale. El corpus original tiene 12 documentos train por cada una de las 97 etiquetas, y los datos externos efectivamente consumidos en run 91 solo amplían cuatro idiomas (bengalí, hindi, tamil y urdu). Por tanto, aumentar otra vez el máximo global sin incorporar más texto no resolverá el cuello de botella.
+
+Hay dos fuentes aprobadas que deben convertirse en consumo neural real, no quedarse en registros de catálogo:
+
+- Tatoeba CC0: el registro de adquisición anterior acredita 86.954 oraciones y 20 idiomas, pero run 91 no las consumió (`DATA30_INCLUDE_TATOEBA_CC0=false`). Diez idiomas no estaban presentes en esa captura, por lo que no resuelve por sí sola la cobertura 30/97 ni la comprensión literaria de documentos largos.
+- Mozilla Common Voice v27: el catálogo acredita 30 idiomas y 33 etiquetas publicadas con texto CC0 de frases, pero las 33 colecciones siguen marcadas `imported:false` y `downloaded:false`; no se deben contar como datos incorporados. Es útil como suplemento de superficie lingüística, no como corpus narrativo.
+
+Próxima prioridad técnica: ampliar el texto train de las 21 lenguas con menos de 400 muestras, obtener datos de lectura larga con derechos verificados para comprensión narrativa, y después repetir el mismo test fijo con recibos por fuente/idioma/variante. No elevar cuotas ni inventar variantes para simular cobertura.

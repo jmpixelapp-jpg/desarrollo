@@ -96,3 +96,13 @@ Los tres runs de validación del HEAD anterior `23d8e04...` seguían `pending`; 
 - El factor ahora conserva la razón `umbral / norma` para toda norma no nula y usa escala `1` cuando la norma es exactamente cero.
 - Se añadieron regresiones para norma `5e-13` con umbral `1e-13` (escala esperada `0.2`) y gradiente nulo.
 - Pendiente de validación CI junto con las correcciones de la tanda anterior.
+
+
+## Corrección del contrato del perfil nativo — 18-12-2026
+
+- Una ejecución de integración del commit anterior registró cuatro fallos idénticos en las pruebas nativas Tatoeba/Wikisource/MOT: el informe pareado rechazaba el perfil de entrenamiento por contener un parámetro de modelo no reconocido.
+- La causa fue una omisión en `NATIVE_PROFILE_MODEL_RANGES`: el productor `resolveData30NativeTrainingConfig` ya incluía `perExternalLocaleSampleLimit` dentro de `model`, pero el validador del informe no lo permitía.
+- Se añadió el rango explícito `[1, 1000]`, coherente con el límite del productor, y una regresión que verifica que el valor se conserva en el perfil validado y fingerprinted.
+- Esta corrección no relaja la validación: el campo sigue siendo entero acotado y queda incluido en la huella exacta del perfil. No cambia datos, particiones, licencias, ni hiperparámetros efectivos del entrenamiento.
+- Evidencia previa: en la ejecución de integración del SHA `2d7cd3a...`, cuatro pruebas fallaron con `training profile contains unsupported model settings`; 1.823 pruebas pasaron y 4 fallaron en esa suite. La ejecución no corresponde al HEAD actual y no se presenta como validación de esta corrección.
+- La corrección queda pendiente de la nueva CI; no se afirma aún que las pruebas nativas hayan pasado ni que exista un resultado de entrenamiento nuevo.

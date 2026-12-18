@@ -163,3 +163,12 @@ Estas métricas describen el contexto textual que se reconstruye para cada ejemp
 Se incorpora `orderNarrativeNeuralTrainingSpans` como una capa preparatoria verificable. Agrupa las anotaciones multitarea que comparten un mismo span fuente, ordena capítulos por `sequenceIndex` y spans por `sequenceOffset` (o por orden de inserción cuando el capítulo no tiene offsets), y conserva separadas las muestras que carecen de metadatos de continuidad. Rechaza identidades de span incompatibles, offsets duplicados, contratos de orden mezclados y obras que intentan mezclar particiones o finalidades.
 
 Este planificador no ejecuta forward recurrente, no transporta estados ocultos, no calcula gradientes entre spans y no modifica pesos. Es infraestructura de ordenación y validación, no BPTT stateful. La siguiente etapa debe integrar este plan en un bucle de entrenamiento con ventanas de gradiente entre fragmentos, pesos fijos durante cada ventana y clipping global antes de actualizar; hasta que esa etapa y sus pruebas pasen, el informe de entrenamiento debe seguir declarando `zero-per-example-with-reconstructed-prefix`.
+
+
+### Ventanas de truncamiento para BPTT stateful — 2026-12-18
+
+Se añade `buildNarrativeNeuralBpttWindows` sobre el planificador de spans. Agrupa una obra completa en ventanas consecutivas de tamaño máximo configurable, conserva el orden entre capítulos, y nunca mezcla obras. Cada ventana expone `startsSequence`, `endsSequence` e índice local; una implementación de entrenamiento podrá transportar el estado oculto entre ventanas y detener allí el gradiente.
+
+Para impedir que la memoria recurrente se construya sobre fragmentos ambiguos, este planificador exige `sequenceSpanId` o `sequenceOffset` verificable en cada span con continuidad. Los ejemplos sin continuidad quedan aislados individualmente. Se prueban el límite de tamaño, la continuidad entre ventanas, el reinicio entre obras y el rechazo de identidades ambiguas.
+
+**Límite funcional:** estas ventanas son todavía un plan de ejecución, no un bucle neuronal. No realizan forward recurrente, no transportan el estado oculto ni acumulan/propagan gradientes entre fragmentos. El entrenamiento actual mantiene la política `zero-per-example-with-reconstructed-prefix` hasta que la integración BPTT completa pase pruebas numéricas de gradiente y equivalencia de inferencia.

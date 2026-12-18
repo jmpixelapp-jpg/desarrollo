@@ -82,6 +82,13 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
  const crossDocumentTemporalEdges=new Map<string,{from:string;to:string}>();
  const crossDocumentTemporalReviewIds:string[]=[];
  if(crossDocumentTemporalAudit){
+  if(!crossDocumentTemporalAudit.counts||
+     crossDocumentTemporalAudit.counts.annotations!==crossDocumentTemporalAudit.relations.length||
+     crossDocumentTemporalAudit.counts.crossDocumentRelations!==crossDocumentTemporalAudit.relations.length||
+     crossDocumentTemporalAudit.counts.ambiguous!==crossDocumentTemporalAudit.relations.filter(r=>r.status==="ambiguous").length||
+     crossDocumentTemporalAudit.counts.precedenceCycles!==crossDocumentTemporalAudit.cycles.length){
+   throw new RangeError("Los conteos del informe temporal interdocumental no coinciden con sus anotaciones y ciclos.");
+  }
   for(const relation of crossDocumentTemporalAudit.relations){
    if(!relation||typeof relation.relationId!=="string"||!relation.relationId.trim()||
       crossDocumentTemporalRelationIds.has(relation.relationId)||!eventIds.has(relation.fromEventId)||
@@ -113,6 +120,8 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
    if(!cycle||!Array.isArray(cycle.eventIds)||!Array.isArray(cycle.relationIds)||
       cycle.eventIds.length<2||cycle.eventIds.length!==cycle.relationIds.length+1||
       cycle.eventIds[0]!==cycle.eventIds[cycle.eventIds.length-1]||
+      new Set(cycle.eventIds.slice(0,-1)).size!==cycle.eventIds.length-1||
+      new Set(cycle.relationIds).size!==cycle.relationIds.length||
       cycle.eventIds.some(id=>!eventIds.has(id))){
     throw new RangeError("El ciclo temporal interdocumental no contiene una ruta cerrada de eventos válida.");
    }

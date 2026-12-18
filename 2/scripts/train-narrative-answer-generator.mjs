@@ -679,20 +679,32 @@ function majorityTargetBaseline(trainRows, testRows) {
 }
 
 function summarizeCoverage(rows, expectedVariants) {
-  const languages = new Set(rows.map(row => row.language));
-  const variants = new Set(rows.map(row => row.variantTag));
+  const countsByLanguage = Object.create(null);
+  const countsByVariant = Object.create(null);
+  const countsByTask = Object.create(null);
+  for (const row of rows) {
+    countsByLanguage[row.language] = (countsByLanguage[row.language] ?? 0) + 1;
+    countsByVariant[row.variantTag] = (countsByVariant[row.variantTag] ?? 0) + 1;
+    countsByTask[row.task] = (countsByTask[row.task] ?? 0) + 1;
+  }
+  const observedLanguages = Object.keys(countsByLanguage);
+  const observedVariants = Object.keys(countsByVariant);
   return {
     examples: rows.length,
-    observedLanguages: languages.size,
-    missingLanguages: DOCUMENT_LANGUAGE_CODES.filter(language => !languages.has(language)),
-    observedVariants: variants.size,
-    missingVariants: expectedVariants.filter(variant => !variants.has(variant)),
+    targetLanguageCount: DOCUMENT_LANGUAGE_CODES.length,
+    observedLanguages: observedLanguages.length,
+    languageCoverage: observedLanguages.length / DOCUMENT_LANGUAGE_CODES.length,
+    missingLanguages: DOCUMENT_LANGUAGE_CODES.filter(language => !Object.hasOwn(countsByLanguage, language)),
+    observedVariants: observedVariants.length,
+    targetVariantCount: expectedVariants.length,
+    variantCoverage: observedVariants.length / expectedVariants.length,
+    missingVariants: expectedVariants.filter(variant => !Object.hasOwn(countsByVariant, variant)),
     examplesByLanguage: Object.fromEntries(DOCUMENT_LANGUAGE_CODES.map(language =>
-      [language, rows.filter(row => row.language === language).length])),
+      [language, countsByLanguage[language] ?? 0])),
     examplesByVariant: Object.fromEntries(expectedVariants.map(variant =>
-      [variant, rows.filter(row => row.variantTag === variant).length])),
+      [variant, countsByVariant[variant] ?? 0])),
     examplesByTask: Object.fromEntries(NARRATIVE_SUPERVISION_TASKS.map(task =>
-      [task, rows.filter(row => row.task === task).length]))
+      [task, countsByTask[task] ?? 0]))
   };
 }
 
@@ -1085,7 +1097,7 @@ export function trainNarrativeAnswerGenerator(records, options = {}) {
       "A human-verified declaration is structurally checked but does not authenticate reviewer identity or semantic correctness.",
       "Insufficient-information examples are excluded from text generation and remain the responsibility of a separately evaluated abstention head.",
       "Results are meaningful only with adequate independent reviewed examples per language and exact regional variant.",
-      "Nominal sample weights are balanced across base languages observed in train; per-example gradient clipping can still change effective gradient magnitudes, and absent languages or regional variants remain untrained and are reported as missing."
+      "Nominal sample weights are balanced across observed base languages and their observed variants; weighted per-example clipping preserves the unweighted clipping factor, while absent languages or variants remain untrained and are reported as missing."
     ])
   });
   return Object.freeze({ model: bestModel, report });
@@ -1203,6 +1215,14 @@ async function main() {
     status: result.report.status,
     examples: result.report.dataset.examplesBySplit,
     bestEpoch: result.report.configuration.bestEpoch,
+    trainingCoverage: {
+      languages: result.report.trainingBalance.coverage.observedLanguageCount + "/" +
+        result.report.trainingBalance.coverage.targetLanguageCount,
+      variants: result.report.trainingBalance.coverage.observedVariantCount + "/" +
+        result.report.trainingBalance.coverage.targetVariantCount,
+      missingLanguages: result.report.trainingBalance.coverage.missingLanguages,
+      missingVariants: result.report.trainingBalance.coverage.missingVariants
+    },
     test: result.report.test,
     evaluatedLanguages: Object.keys(result.report.testByLanguage).filter(
       language => result.report.testByLanguage[language].examples > 0

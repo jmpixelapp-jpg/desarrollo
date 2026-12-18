@@ -46,6 +46,7 @@ const NATIVE_PROFILE_MODEL_RANGES = Object.freeze({
   maxSamples: [100, 250000],
   perDocumentLimit: [1, 100000],
   perLocaleSampleLimit: [1, 100000],
+  perExternalLocaleSampleLimit: [1, 1000],
   perLanguageSampleLimit: [1, 100000]
 });
 const NATIVE_PROFILE_TOKENIZER_RANGES = Object.freeze({

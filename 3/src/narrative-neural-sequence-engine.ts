@@ -622,9 +622,9 @@ export interface NarrativeNeuralOrderedSpan {
 }
 
 /**
- * Build a deterministic source-order schedule for future stateful sequence training.
- * This is deliberately only a scheduler: it does not carry recurrent state or claim BPTT.
- * Examples without continuity metadata remain isolated instead of being guessed into a story.
+ * Build the deterministic source-order schedule consumed by stateful TBPTT training
+ * and streaming evaluation. Examples without continuity metadata remain isolated
+ * instead of being guessed into a story.
  */
 export function orderNarrativeNeuralTrainingSpans(
   examples: readonly NarrativeNeuralExample[]

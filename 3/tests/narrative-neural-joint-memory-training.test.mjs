@@ -111,7 +111,7 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(result.report.calibrationQueries,1);
   assert.equal(result.report.testQueries,1);
   assert.equal(result.report.calibrationThresholdFit,true);
-  assert.equal(result.report.calibrationThresholdObjective,"maximum-no-answer-recall-subject-to-minimum-answerable-recall-v1");
+  assert.equal(result.report.calibrationThresholdObjective,"maximum-no-answer-recall-subject-to-wilson-lower-answerable-recall-v2");
   assert.equal(result.report.thresholdCalibration.objective,"maximum-no-answer-recall-subject-to-minimum-answerable-recall-v1");
   assert.equal(result.report.calibrationMetricsAreInSample,true);
   assert.equal(result.report.calibration.queries,1);
@@ -642,6 +642,7 @@ test("memory abstention calibration reports the maximum no-answer recall under i
   const frontier=summarizeNarrativeNeuralMemoryThresholdFrontier(rows,0.5);
   assert.equal(frontier.status,"compared");
   assert.equal(frontier.minimumAnswerableRecall,0.5);
+  assert.equal(frontier.confidenceAdjusted,false,"Los fixtures con menos de 20 positivos conservan el criterio empírico.");
   assert.ok(frontier.feasibleThresholdCount>0);
   assert.equal(frontier.maximumNoAnswerRecallAtAnswerableFloor,1);
   assert.ok(frontier.thresholdForMaximumNoAnswerRecall<=0.2);
@@ -673,4 +674,19 @@ test("memory abstention calibration enforces a minimum answerable-recall floor",
   assert.ok(answerableRecall>=0.5);
   assert.equal(noAnswerRecall,1);
   assert.throws(()=>selectNarrativeNeuralMemoryThreshold(rows,1.01),/recall mínimo de evidencia/u);
+});
+
+test("memory abstention calibration uses a Wilson lower bound when positive support is sufficient",()=>{
+  const rows=[
+    ...Array.from({length:11},()=>({probability:0.8,answer:true})),
+    ...Array.from({length:9},()=>({probability:0.2,answer:true})),
+    ...Array.from({length:20},()=>({probability:0.1,answer:false}))
+  ];
+  const frontier=summarizeNarrativeNeuralMemoryThresholdFrontier(rows,0.5);
+  assert.equal(frontier.confidenceAdjusted,true);
+  assert.ok(frontier.answerableRecallLowerBoundAtMaximumNoAnswerRecall>=0.5);
+  assert.equal(frontier.answerableRecallAtMaximumNoAnswerRecall,1,
+    "No debe aceptar 55% de recall observado si su límite inferior de confianza no alcanza el suelo.");
+  assert.equal(frontier.maximumNoAnswerRecallAtAnswerableFloor,1);
+  assert.equal(selectNarrativeNeuralMemoryThreshold(rows,0.5),0.2);
 });

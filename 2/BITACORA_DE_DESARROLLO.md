@@ -4314,3 +4314,6 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 
 
 - Evaluador narrativo: añadió `questionWithoutEvidenceCount`, `answerabilityCounts` y `byTask`. `questionCount` ahora refleja todas las preguntas del split, mientras Recall@k/MRR usan explícitamente solo preguntas con evidencia. Test añadido con pregunta insuficiente sin spans: se cuenta en cobertura/answerability sin contaminar recall de localización.
+
+
+- Corrección DATA-30 del evaluador narrativo: Recall@1/3/5 usaba `questionCount` (todas las preguntas) como denominador, aunque las preguntas sin spans gold se excluían del ranking. Ahora usa `questionWithEvidenceCount`, alineado con MRR y con la definición de recuperación. Regresión añadida: incorporar una pregunta `insufficient-information` no debe alterar Recall/MRR del conjunto respondible. Código, test, DATA_209 y bitácora actualizados; pendiente CI de esta rama, sin entrenamiento nuevo ni mejora de capacidad declarada.

@@ -49,7 +49,7 @@ test("encrypted checkpoint restore and upload require the private persistence ga
   assert.ok(workflow.includes("if: ${{ always() }}"));
 });
 
-test("public workflow publishes only aggregate reports, never model or memory weight files", () => {
+test("the private workflow publishes only aggregate reports alongside encrypted checkpoint artifacts, never plaintext weights", () => {
   const reportUpload = workflow.slice(workflow.indexOf("name: Publish aggregate report only"));
   assert.ok(reportUpload.includes("path: ${{ runner.temp }}/comprension30-private/comprension30-neural-training-report.json"));
   assert.equal(reportUpload.includes("comprension30-neural-model.json"), false);

@@ -45,6 +45,11 @@ test("global Transformer gradient clipping uses one finite norm and preserves re
   );
   assert.equal(duplicatedParameterGradient.gradientNorm, Math.sqrt(50),
     "the same derivative applied to two independent parameter tensors counts twice");
+  const tiny = measureGlobalGradientClip([new Float64Array([3e-13, 4e-13])], 1e-13);
+  assert.equal(tiny.gradientNorm, 5e-13);
+  assert.ok(Math.abs(tiny.clipScale - 0.2) < 1e-12,
+    "small but nonzero gradients must use the exact clipping ratio");
+  assert.equal(measureGlobalGradientClip([new Float64Array([0, 0])], 1e-20).clipScale, 1);
 });
 
 

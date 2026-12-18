@@ -48,7 +48,7 @@ export function measureGlobalGradientClip(gradientArrays, maximumNorm = 1) {
     "La norma L2 global del gradiente excede el rango numérico finito.");
   return {
     gradientNorm,
-    clipScale: Math.min(1, maximumNorm / Math.max(gradientNorm, 1e-12)),
+    clipScale: gradientNorm === 0 ? 1 : Math.min(1, maximumNorm / gradientNorm),
     clipped: gradientNorm > maximumNorm
   };
 }

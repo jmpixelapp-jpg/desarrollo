@@ -89,3 +89,10 @@ Los tres runs de validación del HEAD anterior `23d8e04...` seguían `pending`; 
 - Se añadió una prueba que exige norma `sqrt(50)` cuando el gradiente `[3,4]` se aplica a dos bloques independientes.
 - Es una corrección del umbral efectivo de clipping del Transformer; no debe confundirse con una mejora de loss ni de calidad hasta que el entrenamiento y la evaluación comparativa terminen.
 - Estado: pendiente de CI.
+
+## Ajuste adicional — clipping para gradientes pequeños
+
+- Se eliminó el piso artificial `1e-12` del denominador del factor de clipping. Ese piso alteraba la razón exacta cuando la norma y el umbral eran positivos y menores que `1e-12`.
+- El factor ahora conserva la razón `umbral / norma` para toda norma no nula y usa escala `1` cuando la norma es exactamente cero.
+- Se añadieron regresiones para norma `5e-13` con umbral `1e-13` (escala esperada `0.2`) y gradiente nulo.
+- Pendiente de validación CI junto con las correcciones de la tanda anterior.

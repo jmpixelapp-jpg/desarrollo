@@ -290,7 +290,9 @@ export async function loadLatestPrivateNeuralCheckpoint(directory, secret, repos
   const diskCheckpointFiles = (await readdir(targetDirectory))
     .filter(file => /^checkpoint-[A-Za-z0-9-]+\.enc$/u.test(file));
   const checkpointFilesExist = candidates.length > 0 || diskCheckpointFiles.length > 0;
-  candidates = await listSafeCheckpointFiles(targetDirectory, [...candidates, ...diskCheckpointFiles]);
+  // Only manifest entries receive priority. Disk discovery is already handled
+  // by listSafeCheckpointFiles in deterministic newest-first filename order.
+  candidates = await listSafeCheckpointFiles(targetDirectory, candidates);
   const failures = [];
   for (const filename of candidates) {
     try {

@@ -54,3 +54,12 @@ Usar estos desgloses como diagnósticos para seleccionar negativos difíciles de
 
 La validación de la primera revisión del código DATA-211 se completó en el workflow [Area 2-3 narrative integration](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50314232690), incluyendo compilación, suite de pruebas de Área 2, suite de Área 3 y pruebas de integración 2→3. El commit validado fue `0cd9c382ff35b3b33dbc0a78d90327610d29ffdd`, anterior al añadido posterior del CLI y las filas de cobertura cero; esa extensión posterior requiere su propio CI. La ejecución paralela del baseline DATA-77 se documenta por separado en [el informe diagnóstico](../reports/DATA211_CI_AND_DATA77_DIAGNOSTIC_2026-12-18.md) y no debe atribuirse como mejora causada por DATA-211.
 
+
+
+## Corrección DATA-212 — límite de candidatos sin sesgo al inicio
+
+La primera implementación detenía la segmentación al alcanzar `maxCandidatesPerDocument`. En documentos que superaban ese límite, el recuperador solo podía considerar el prefijo y podía perder evidencia situada en capítulos o párrafos finales.
+
+DATA-212 sustituye ese corte por un muestreo determinista y uniformemente espaciado sobre el documento completo cuando se supera el límite. Se conservan el primer y el último segmento (si el límite permite al menos dos), sin consultar spans gold, respuestas esperadas ni particiones de evaluación para elegir posiciones. Para un límite de un único candidato se selecciona el segmento central. El límite de memoria/candidatos por documento se mantiene.
+
+Se añadió una regresión que fuerza un límite de dos candidatos en una historia de cuatro oraciones y exige que la oración final siga siendo elegible. Esta prueba demuestra cobertura posicional del muestreo, no comprensión semántica ni mejora medida en corpus real. El cambio requiere CI propio en esta rama antes de considerarse validado.

@@ -44,3 +44,8 @@ El extractor separa el segmento de contexto del segmento delimitado por `␞QUES
 La truncación continúa muestreando contexto y pregunta por separado; la pregunta deja de competir en una única bolsa de frecuencias con capítulos extensos o repetitivos. Se añadió una prueba con dos contextos largos diferentes y una pregunta idéntica, con presupuesto de ocho características, que exige conservar señal compartida de la pregunta.
 
 Este cambio mejora la asignación de características; no resuelve comprensión semántica ni demuestra una mejora de precisión. La prueba requiere ejecución en CI. No se entrenó un modelo ni se incorporaron datos nuevos.
+
+
+## Corrección DATA-210 tras CI (2026-12-18)
+
+La primera ejecución de la suite de Área 2 detectó que el marcador de pregunta del extractor estaba representado como texto escapado literal, en vez del separador Unicode real usado por el productor narrativo. La regresión de presupuesto pequeño repetía el mismo escape incorrecto y por eso no ejercitaba la ruta de reserva de características. Se corrigieron ambos lados: el extractor reconoce ahora el separador real `␞QUESTION␞\n`, y la prueba usa ese mismo delimitador. La suite completa de Área 2 debe volver a ejecutarse antes de considerar validada la corrección.

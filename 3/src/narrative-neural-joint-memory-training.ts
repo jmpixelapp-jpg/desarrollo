@@ -85,7 +85,13 @@ function nll(rows:readonly {probability:number;answer:boolean}[]):number{
     Math.log(Math.max(1-row.probability,1e-12))),0)/rows.length;
 }
 function selectCalibrationThreshold(rows:readonly {probability:number;answer:boolean}[]):number{
-  if(rows.length===0||!rows.some(x=>x.answer)||!rows.some(x=>!x.answer))return 0.5;
+  if(rows.length===0)return 0.5;
+  const positives=rows.filter(x=>x.answer);
+  const negatives=rows.filter(x=>!x.answer);
+  // With a single calibration class, use the only evidence available rather
+  // than an arbitrary 0.5 threshold that can suppress every observed positive.
+  if(positives.length===0)return 1;
+  if(negatives.length===0)return Math.min(...positives.map(x=>x.probability));
   const thresholds=[...new Set([0,0.5,1,...rows.map(x=>x.probability)])].sort((a,b)=>a-b);
   let best=0.5,bestBalanced=-1,bestAnswerableRecall=-1,bestNoAnswerRecall=-1;
   for(const threshold of thresholds){

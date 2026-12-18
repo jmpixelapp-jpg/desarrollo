@@ -195,7 +195,22 @@ async function main() {
   process.stdout.write(JSON.stringify({
     status: report.status, expectedCells: report.support.expectedCells,
     completeCells: report.support.completeCells, incompleteCells: report.support.incompleteCells,
-    completionRate: report.support.completionRate, output: resolve(args.output),
+    completionRate: report.support.completionRate,
+    topTrainAcquisitionLocales: report.trainAcquisitionPriority.slice(0, 10).map(item => ({
+      exactLocale: item.exactLocale,
+      incompleteCells: item.incompleteCells,
+      missingExamples: item.missingExamples,
+      missingIndependentWorks: item.missingIndependentWorks
+    })),
+    topHeldOutEvaluationLocales: report.heldOutEvaluationPriority.slice(0, 10).map(item => ({
+      exactLocale: item.exactLocale,
+      incompleteCells: item.incompleteCells,
+      missingExamples: item.missingExamples,
+      missingIndependentWorks: item.missingIndependentWorks,
+      calibration: item.bySplit.calibration,
+      test: item.bySplit.test
+    })),
+    output: resolve(args.output),
     sourceTextIncluded: false
   }, null, 2) + "\n");
 }

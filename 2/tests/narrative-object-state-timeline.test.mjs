@@ -280,3 +280,28 @@ test("rechaza eventos de timeline manipulados antes de devolver la memoria", () 
     objectId: "key-1", timelineId: "main"
   }), /evento inconsistente/u);
 });
+
+test("rechaza snapshots before/after incoherentes dentro de eventos recuperados", () => {
+  const source = snapshot("chapter-1", "La llave aparece.");
+  const result = buildNarrativeObjectStateTimelines({
+    projectId: "novel-a",
+    batches: [{ snapshot: source, events: [event(source)] }]
+  });
+  const corrupted = {
+    ...result,
+    timelines: [{
+      ...result.timelines[0],
+      events: [{
+        ...result.timelines[0].events[0],
+        after: {
+          ...result.timelines[0].events[0].after,
+          holderKnown: true,
+          holderCharacterId: null
+        }
+      }]
+    }]
+  };
+  assert.throws(() => queryNarrativeObjectState(corrupted, {
+    objectId: "key-1", timelineId: "main"
+  }), /estado posterior del evento inválido/u);
+});

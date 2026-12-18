@@ -585,6 +585,13 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
   });
 }
 
+/** Counts supervised examples whose current source span has earlier narrative evidence. */
+export function countNarrativeContinuityExamplesWithPrior(examples: readonly NarrativeNeuralExample[]): number {
+  const contexts = buildContinuityContexts(examples);
+  return examples.filter(example => example.continuity !== undefined &&
+    (contexts.priorTextsById.get(example.id) ?? "").length > 0).length;
+}
+
 export class NarrativeNeuralSequenceEngine {
   readonly #artifact: NarrativeNeuralSequenceArtifact;
   readonly #memoryModelVersion: string;

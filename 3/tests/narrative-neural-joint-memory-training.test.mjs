@@ -576,3 +576,44 @@ test("validates and defensively freezes persisted query-answerability parameters
     ...artifact,queryAnswerability:{...saved.queryAnswerability,training:{...saved.queryAnswerability.training,supervision:"test-and-train"}}
   }),/Artefacto de recuperación neuronal inválido/u);
 });
+
+test("validates v2 query-answerability dimensions without breaking v1 artifacts",()=>{
+  const base={
+    format:"comprension30-joint-narrative-memory",
+    encoderModelVersion:"query-head-v2-fixture",
+    weights:[0.2,-0.1,0.3],
+    bias:0.05,
+    noAnswerThreshold:0.5,
+    pairScorer:"joint-retrieval-bptt",
+    training:{labelQuality:"synthetic-fixture",queries:8,supervision:"train-only"}
+  };
+  const training={examples:8,epochs:3,learningRate:0.01,l2:0.001,loss:0.42,supervision:"train-only"};
+  const v2={
+    featureVersion:"max-second-margin-mean-dispersion-count-v2",
+    means:[0.31,0.22,0.09,0.18,0.04,1.1],
+    scales:[0.12,0.11,0.08,0.1,0.03,0.2],
+    weights:[0.4,-0.2,0.7,0.1,-0.3,0.2],
+    bias:-0.15,
+    training
+  };
+  const loaded=new NarrativeNeuralJointMemoryRetriever({...base,queryAnswerability:v2});
+  assert.equal(loaded.exportArtifact().queryAnswerability.weights.length,6);
+  assert.ok(loaded.scoreQuery([0.8,0.4,0.2])>=0&&loaded.scoreQuery([0.8,0.4,0.2])<=1);
+  for(const field of ["means","scales","weights"]){
+    const invalid={...v2,[field]:v2[field].slice(0,4)};
+    assert.throws(()=>new NarrativeNeuralJointMemoryRetriever({...base,queryAnswerability:invalid}),
+      /Artefacto de recuperación neuronal inválido/u);
+  }
+  const legacy={
+    featureVersion:"max-second-margin-mean-v1",
+    means:[0.31,0.22,0.09,0.18],
+    scales:[0.12,0.11,0.08,0.1],
+    weights:[0.4,-0.2,0.7,0.1],
+    bias:-0.15,
+    training
+  };
+  const legacyLoaded=new NarrativeNeuralJointMemoryRetriever({...base,queryAnswerability:legacy});
+  assert.equal(legacyLoaded.exportArtifact().queryAnswerability.featureVersion,"max-second-margin-mean-v1");
+  assert.equal(legacyLoaded.exportArtifact().queryAnswerability.weights.length,4);
+  assert.ok(legacyLoaded.scoreQuery([0.8,0.4,0.2])>=0&&legacyLoaded.scoreQuery([0.8,0.4,0.2])<=1);
+});

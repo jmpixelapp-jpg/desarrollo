@@ -718,6 +718,56 @@ export function orderNarrativeNeuralTrainingSpans(
   return Object.freeze([...ordered, ...independent]);
 }
 
+export interface NarrativeNeuralBpttWindow {
+  /** One source work (or one isolated example); windows never cross this boundary. */
+  readonly continuityId: string;
+  /** Zero-based truncated-BPTT window within the source work. */
+  readonly windowIndex: number;
+  readonly spans: readonly NarrativeNeuralOrderedSpan[];
+  /** True only for the first window of a source work. */
+  readonly startsSequence: boolean;
+  /** True only for the final window of a source work. */
+  readonly endsSequence: boolean;
+}
+
+/**
+ * Partition ordered source spans into bounded, non-overlapping TBPTT windows.
+ * A stateful trainer must carry the detached hidden state between windows,
+ * while stopping gradients at each boundary. This function only builds and
+ * validates the schedule; it does not execute a recurrent network or BPTT.
+ */
+export function buildNarrativeNeuralBpttWindows(
+  examples: readonly NarrativeNeuralExample[],
+  maxSpansPerWindow: number
+): readonly NarrativeNeuralBpttWindow[] {
+  invariant(Number.isSafeInteger(maxSpansPerWindow) && maxSpansPerWindow >= 1 &&
+    maxSpansPerWindow <= 1024, "El tamaño de ventana BPTT debe estar entre 1 y 1024 spans.");
+  const spans = orderNarrativeNeuralTrainingSpans(examples);
+  const sequences = new Map<string, NarrativeNeuralOrderedSpan[]>();
+  for (const span of spans) {
+    invariant(span.continuityId.startsWith("independent:") ||
+      span.sequenceSpanId !== undefined || span.sequenceOffset !== undefined,
+      "BPTT stateful requiere sequenceSpanId o sequenceOffset verificable para cada span narrativo.");
+    const sequence = sequences.get(span.continuityId) ?? [];
+    sequence.push(span);
+    sequences.set(span.continuityId, sequence);
+  }
+  const windows: NarrativeNeuralBpttWindow[] = [];
+  for (const [continuityId, sequence] of sequences) {
+    const count = Math.ceil(sequence.length / maxSpansPerWindow);
+    for (let windowIndex = 0; windowIndex < count; windowIndex += 1) {
+      const start = windowIndex * maxSpansPerWindow;
+      windows.push(Object.freeze({
+        continuityId, windowIndex,
+        spans: Object.freeze(sequence.slice(start, start + maxSpansPerWindow)),
+        startsSequence: windowIndex === 0,
+        endsSequence: windowIndex === count - 1
+      }));
+    }
+  }
+  return Object.freeze(windows);
+}
+
 /** Counts supervised examples whose current source span has earlier narrative evidence. */
 export function countNarrativeContinuityExamplesWithPrior(examples: readonly NarrativeNeuralExample[]): number {
   const contexts = buildContinuityContexts(examples);

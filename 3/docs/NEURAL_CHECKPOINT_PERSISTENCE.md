@@ -1,0 +1,41 @@
+# Persistencia neuronal privada de COMPRENSIÓN-30
+
+## Diseño
+
+El modelo secuencial de ocho cabezas se guarda como un paquete cifrado con AES-256-GCM. El paquete incluye el artefacto de clasificación, los artefactos de memoria/recuperación disponibles y metadatos de versión, huella del modelo, configuración, procedencia del conjunto, commit y puntuación de calibración. El índice conserva hasta cinco versiones para permitir fallback cuando una versión nueva está dañada.
+
+La clave nunca se almacena en el repositorio ni en los artefactos. El repositorio es público: GitHub Actions publica únicamente el sobre cifrado, nunca los pesos en claro. El nombre, el hash, la huella y otros metadatos mínimos del sobre sí son visibles públicamente. Sin la clave de 256 bits, el contenido cifrado no se puede descifrar.
+
+## Activación
+
+1. Generar una clave aleatoria de 32 bytes, por ejemplo con `openssl rand -hex 32`.
+2. Guardarla en GitHub como secreto de repositorio `COMPRENSION30_CHECKPOINT_KEY`.
+3. No escribirla en archivos, commits, logs, variables públicas ni mensajes de CI.
+4. Ejecutar el workflow `comprension30-neural-training.yml`.
+
+Sin ese secreto, el workflow sigue ejecutando entrenamiento y evaluación, pero no restaura ni persiste pesos. El informe lo declara expresamente.
+
+## Ciclo de cada ejecución
+
+1. Buscar entre las últimas 100 ejecuciones exitosas el artefacto cifrado anterior no expirado.
+2. Descargar únicamente el archivo cifrado.
+3. Verificar su clave, hash SHA-256, autenticidad GCM, formato y compatibilidad de arquitectura.
+4. Continuar el entrenamiento de las ocho cabezas desde los pesos previos si dimensiones y etiquetas coinciden.
+5. Calibrar y comparar el candidato con el checkpoint anterior usando exclusivamente calibration.
+6. Retener el checkpoint previo si el candidato empeora el objetivo de calibración.
+7. Cifrar y publicar la nueva versión; mantener las versiones anteriores para fallback.
+8. Eliminar el directorio temporal con pesos en claro al finalizar.
+
+La partición test no participa en la selección ni en la decisión de rollback.
+
+## Límites actuales
+
+- Los artefactos de GitHub Actions tienen una retención máxima configurada de 90 días en este workflow; no constituyen almacenamiento permanente. Una ejecución posterior restaura la versión cifrada más reciente que siga disponible.
+- El runner de GitHub es efímero. La persistencia entre ejecuciones depende de que el secreto esté configurado y de que el artefacto cifrado no haya expirado.
+- La adaptación del recuperador de memoria se vuelve a entrenar desde el encoder de clasificación en cada ciclo; los artefactos de memoria sí se incluyen en el paquete cifrado, pero esta primera integración de warm-start continúa específicamente el modelo de clasificación de ocho cabezas.
+- Los pesos no son elegibles para producción por el hecho de persistir. La supervisión DATA-77 continúa siendo débil y la evaluación gold independiente sigue siendo falsa.
+- Si la clave cambia o se pierde, los checkpoints anteriores no se pueden recuperar. No se debe rotar la clave sin descifrar y volver a cifrar las versiones conservadas.
+
+## Verificación
+
+La suite incorpora pruebas de cifrado/descifrado, rechazo de claves incorrectas, detección de manipulación, fallback a una versión anterior, aislamiento del repositorio y continuación de BPTT desde un artefacto anterior.

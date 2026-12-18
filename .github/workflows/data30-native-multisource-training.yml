@@ -1,0 +1,178 @@
+name: DATA-30 native multilingual multi-source neural training
+
+on:
+  push:
+    branches:
+      - main
+      - "codex/**"
+    paths:
+      - ".github/workflows/data30-native-multisource-training.yml"
+      - "2/scripts/**"
+      - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
+      - "2/data/external-training-sources/registry.json"
+      - "2/data/original-written-corpus-30/**"
+      - "2/data/original-written-*/**"
+      - "2/package.json"
+      - "2/package-lock.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data30-native-multisource-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  train:
+    name: Acquire and train native DATA-30 multi-source BPE models
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      DATA30_NATIVE_EXPERIMENT_ID: "wikisource-tatoeba-indic-48k-v1"
+      DATA30_NATIVE_MAX_SAMPLES: "48000"
+      DATA30_NATIVE_EPOCHS: "3"
+      DATA30_NATIVE_PER_DOCUMENT_LIMIT: "64"
+      DATA30_NATIVE_PER_LOCALE_SAMPLE_LIMIT: "1600"
+      DATA30_NATIVE_PER_LANGUAGE_SAMPLE_LIMIT: "1600"
+      DATA30_NATIVE_TOKENIZER_MAX_VOCABULARY: "4096"
+      DATA30_NATIVE_TOKENIZER_MAX_MERGE_OPERATIONS: "256"
+      DATA30_NATIVE_TOKENIZER_DOCUMENTS_PER_LANGUAGE: "192"
+      DATA30_WIKISOURCE_PRIVATE_ROOT: ${{ runner.temp }}/data30-native-private
+      DATA30_NATIVE_ARTIFACT_DIRECTORY: ${{ runner.temp }}/data30-native-artifacts
+    steps:
+      - name: Checkout DATA-30 branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.13"
+
+      - name: Install Folder 2 dependencies
+        run: npm install --prefix 2 --no-audit --no-fund
+
+      - name: Verify native intake and training safeguards
+        run: |
+          node --test \
+            2/tests/wikisource-native-training-intake.test.mjs \
+            2/tests/train-data30-native-wikisource-subword.test.mjs \
+            2/tests/data30-native-training-config.test.mjs \
+            2/tests/external-training-source-policy.test.mjs \
+            2/tests/external-training-corpus.test.mjs
+
+      - name: Acquire exact pinned Wikisource, fresh Tatoeba CC0 and IndicCorpV2; train MLP and Transformer
+        run: |
+          set -o pipefail
+          node 2/scripts/train-wikisource-native-multisource.mjs --require-wikisource --full-budget \
+            | tee "$RUNNER_TEMP/data30-native-multisource-console.json"
+
+      - name: Validate real source consumption and independent 30/97 evaluation
+        if: ${{ success() }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile } from "node:fs/promises";
+          const path = process.env.DATA30_NATIVE_ARTIFACT_DIRECTORY + "/report.json";
+          const report = JSON.parse(await readFile(path, "utf8"));
+          const requiredSources = [
+            "wikimedia-wikisource",
+            "tatoeba-cc0",
+            "ai4bharat-indiccorp-v2-5k"
+          ];
+          const used = new Set(report.trainingPolicy?.externalSourcesUsed ?? []);
+          for (const source of requiredSources) {
+            if (!used.has(source)) throw new Error("Required source was not admitted: " + source);
+          }
+          if (report.externalTrainingData?.split !== "train-only" ||
+              report.externalTrainingData?.evaluationUse !== false ||
+              report.heldOutEvaluation?.source !== "project-owned-test-split-only" ||
+              report.heldOutEvaluation?.externalExamplesUsed !== 0) {
+            throw new Error("External text crossed the train-only boundary.");
+          }
+          const models = report.optimizerConsumption ?? {};
+          for (const [name, model] of Object.entries({
+            mlp: models.mlp,
+            transformer: models.transformer
+          })) {
+            if (!model || !Number.isSafeInteger(model.samples) || model.samples <= 0) {
+              throw new Error(name + " has no real optimizer samples.");
+            }
+            const sourceTotal = Object.values(model.samplesBySource ?? {})
+              .reduce((sum, count) => sum + count, 0);
+            if (sourceTotal !== model.samples) {
+              throw new Error(name + " source counters do not reconcile with optimizer samples.");
+            }
+            for (const source of requiredSources) {
+              if (!(model.samplesBySource?.[source] > 0)) {
+                throw new Error(name + " did not consume " + source + " samples.");
+              }
+            }
+            const selected = model.selectedSamplesByLanguage ?? {};
+            if (Object.keys(selected).length !== 30 ||
+                Object.values(selected).some(count => !Number.isSafeInteger(count) || count <= 0)) {
+              throw new Error(name + " did not consume training samples across all 30 languages.");
+            }
+          }
+          const heldOut = report.heldOutEvaluation;
+          for (const [name, byLanguage, byVariant] of [
+            ["MLP", heldOut?.mlpByLanguage, heldOut?.mlpByVariant],
+            ["Transformer", heldOut?.transformerByLanguage, heldOut?.transformerByVariant]
+          ]) {
+            if (Object.keys(byLanguage ?? {}).length !== 30 ||
+                Object.keys(byVariant ?? {}).length !== 97) {
+              throw new Error(name + " held-out evaluation does not cover 30 languages and 97 variants.");
+            }
+          }
+          if (report.humanGold !== false || report.comprehensionProven !== false ||
+              report.productionEligible !== false) {
+            throw new Error("Experimental status flags must remain conservative.");
+          }
+          const summary = {
+            status: report.nativeRunStatus,
+            experimentId: report.training?.experimentId,
+            profileFingerprint: report.training?.profileFingerprint,
+            training: report.training,
+            externalTrainingDocuments: report.externalTrainingData.documents,
+            sources: requiredSources.map(source => ({
+              source,
+              documents: report.externalTrainingData.sources.find(item => item.sourceId === source)?.documents ?? null,
+              mlpOptimizerSamples: models.mlp.samplesBySource[source],
+              transformerOptimizerSamples: models.transformer.samplesBySource[source]
+            })),
+            optimizerSamples: {
+              mlp: models.mlp.samples,
+              transformer: models.transformer.samples
+            },
+            evaluatedLanguages: 30,
+            evaluatedVariants: 97,
+            heldOut: {
+              mlpBitsPerByte: heldOut.mlp.bitsPerByte,
+              transformerBitsPerByte: heldOut.transformer.bitsPerByte,
+              mlpPerplexity: heldOut.mlp.perplexity,
+              transformerPerplexity: heldOut.transformer.perplexity
+            },
+            humanGold: false,
+            comprehensionProven: false,
+            productionEligible: false
+          };
+          console.log(JSON.stringify(summary, null, 2));
+          await import("node:fs/promises").then(({ appendFile }) =>
+            appendFile(process.env.GITHUB_STEP_SUMMARY,
+              "# DATA-30 native multi-source training\n\n" + JSON.stringify(summary, null, 2) + "\n"));
+          NODE
+
+      - name: Upload model checkpoints and aggregate report only
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: data30-native-multisource-${{ github.run_number }}
+          path: ${{ runner.temp }}/data30-native-artifacts/
+          if-no-files-found: ignore
+          retention-days: 14
+          compression-level: 6
+
+      - name: Remove private source text and temporary workspaces
+        if: ${{ always() }}
+        run: |
+          rm -rf "$RUNNER_TEMP/data30-native-private"
+          rm -rf "$RUNNER_TEMP/data30-native-artifacts"

@@ -5,6 +5,7 @@
 - Se expuso `sampleNarrativeContextWindows` como función determinista de inspección y se añadieron pruebas con presupuestos 4, 64, 255, 256 y 511: cobertura de ambos extremos, ausencia de solapamiento y uso exacto del presupuesto.
 - Cambios solo en `2/`: generador, tests, DATA_209 y bitácora.
 - Límite: mejora la cobertura posicional del contexto, no demuestra comprensión de relaciones entre fragmentos. No se ejecutó la suite del repositorio, entrenamiento ni evaluación en historias no vistas. Los artefactos anteriores requieren reentrenamiento para medir el efecto.
+- Smoke test aislado ejecutado con Node v22.16.0: presupuestos 4, 64, 255, 256 y 511 consumieron exactamente sus puntos de código; las ventanas cubrieron ambos extremos del documento, no se solaparon y respetaron el máximo. Este smoke test valida la lógica de ventanas, no la suite del proyecto ni el encoder compilado.
 
 ## 2026-12-18 — DATA-30: índice de anclas narrativas por capítulo y revisión
 

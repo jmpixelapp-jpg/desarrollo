@@ -56,6 +56,7 @@ export interface NarrativeEvidenceRetrievalMetrics {
   readonly meanReciprocalRank: number;
   readonly byLanguage: Readonly<Record<string, { readonly questionCount: number; readonly recallAt5: number; readonly meanReciprocalRank: number }>>;
   readonly byVariant: Readonly<Record<string, { readonly questionCount: number; readonly recallAt5: number; readonly meanReciprocalRank: number }>>;
+  readonly byTask: Readonly<Record<string, { readonly questionCount: number; readonly recallAt5: number; readonly meanReciprocalRank: number }>>;
   readonly byInterpretation: Readonly<Record<"explicit" | "inferred", { readonly evidenceCount: number; readonly recallAt5: number }>>;
   readonly limitation: "lexical-baseline-not-semantic-understanding";
 }

@@ -55,6 +55,7 @@ export function buildNeuralTrainingGapReport(manifest, catalog, options = {}) {
   const exactLocaleStats = new Map();
   const taskStats = new Map();
   const splitStats = new Map();
+  const localeSplitStats = new Map();
   let expectedCells = 0, completeCells = 0;
   for (const [language, variants] of Object.entries(catalog.languageVariants)) {
     for (const variant of variants) {
@@ -89,6 +90,7 @@ export function buildNeuralTrainingGapReport(manifest, catalog, options = {}) {
             update(exactLocaleStats, language + "|" + variant);
             update(taskStats, task);
             update(splitStats, split);
+            update(localeSplitStats, language + "|" + variant + "|" + split);
             if (!complete) gaps.push({ ...row, priorityScore: deficit });
           }
         }
@@ -100,6 +102,10 @@ export function buildNeuralTrainingGapReport(manifest, catalog, options = {}) {
     a.variant.localeCompare(b.variant) || a.task.localeCompare(b.task) || a.label.localeCompare(b.label));
 
   const summarize = map => Object.fromEntries([...map].sort((a, b) => a[0].localeCompare(b[0])));
+  const prioritySort = (a, b) => b.incompleteCells - a.incompleteCells ||
+    b.missingIndependentWorks - a.missingIndependentWorks ||
+    b.missingExamples - a.missingExamples ||
+    a.exactLocale.localeCompare(b.exactLocale);
   const localeAcquisitionPriority = [...exactLocaleStats]
     .map(([exactLocale, stats]) => ({
       exactLocale,
@@ -108,10 +114,42 @@ export function buildNeuralTrainingGapReport(manifest, catalog, options = {}) {
       ...stats,
       incompleteCells: stats.expectedCells - stats.completeCells
     }))
-    .sort((a, b) => b.incompleteCells - a.incompleteCells ||
-      b.missingIndependentWorks - a.missingIndependentWorks ||
-      b.missingExamples - a.missingExamples ||
-      a.exactLocale.localeCompare(b.exactLocale));
+    .sort(prioritySort);
+  const localeSplitRows = [...localeSplitStats].map(([key, stats]) => {
+    const [language, variant, split] = key.split("|");
+    return {
+      exactLocale: language + "|" + variant, language, variant, split,
+      ...stats, incompleteCells: stats.expectedCells - stats.completeCells
+    };
+  });
+  const rankLocalesForSplits = splits => {
+    const selected = localeSplitRows.filter(row => splits.includes(row.split));
+    const grouped = new Map();
+    for (const row of selected) {
+      const current = grouped.get(row.exactLocale) ?? {
+        exactLocale: row.exactLocale, language: row.language, variant: row.variant,
+        expectedCells: 0, completeCells: 0, missingExamples: 0,
+        missingIndependentWorks: 0, bySplit: {}
+      };
+      current.expectedCells += row.expectedCells;
+      current.completeCells += row.completeCells;
+      current.missingExamples += row.missingExamples;
+      current.missingIndependentWorks += row.missingIndependentWorks;
+      current.bySplit[row.split] = {
+        expectedCells: row.expectedCells,
+        completeCells: row.completeCells,
+        incompleteCells: row.incompleteCells,
+        missingExamples: row.missingExamples,
+        missingIndependentWorks: row.missingIndependentWorks
+      };
+      grouped.set(row.exactLocale, current);
+    }
+    return [...grouped.values()].map(row => ({
+      ...row, incompleteCells: row.expectedCells - row.completeCells
+    })).sort(prioritySort);
+  };
+  const trainAcquisitionPriority = rankLocalesForSplits(["train"]);
+  const heldOutEvaluationPriority = rankLocalesForSplits(["calibration", "test"]);
   return {
     schemaVersion: "data30-neural-training-gap-report/1.0.0",
     status: gaps.length ? "coverage-gaps-found" : "minimum-support-met-for-all-target-cells",
@@ -122,6 +160,13 @@ export function buildNeuralTrainingGapReport(manifest, catalog, options = {}) {
     byLanguage: summarize(languageStats),
     byExactLocale: summarize(exactLocaleStats),
     localeAcquisitionPriority,
+    trainAcquisitionPriority,
+    heldOutEvaluationPriority,
+    prioritySemantics: {
+      trainAcquisitionPriority: "train-only support deficits; use for selecting new training works, never calibration/test.",
+      heldOutEvaluationPriority: "calibration and test support deficits; acquire independent works and preserve their held-out split, never move them into train.",
+      aggregation: "missing example and independent-work slots are summed across task/label cells; they are support-slot deficits, not unique document counts."
+    },
     byTask: summarize(taskStats),
     bySplit: summarize(splitStats),
     interpretation: "Coverage support is an acquisition/training sufficiency diagnostic, not a language-competence or human-gold claim.",

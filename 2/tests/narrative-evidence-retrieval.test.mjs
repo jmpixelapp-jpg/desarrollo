@@ -266,7 +266,7 @@ test("adapts reviewed object-event graph evidence into revision-bound retrieval 
   const duplicateSpanEvent = structuredClone(graph.nodes[0]);
   duplicateSpanEvent.eventId = "another-event-same-span";
   graph.nodes.push(duplicateSpanEvent);
-  const anchors = createNarrativeEvidenceAnchorsFromObjectEventGraphs([graph]);
+  const anchors = createNarrativeEvidenceAnchorsFromObjectEventGraphs([graph], "story-project");
   assert.equal(anchors.length, 1, "dos eventos que comparten el mismo span producen una sola ancla");
   assert.equal(anchors[0].source, "event-mention");
   assert.equal(anchors[0].status, "supported");
@@ -278,10 +278,10 @@ test("adapts reviewed object-event graph evidence into revision-bound retrieval 
 
   const stale = structuredClone(graph);
   stale.nodes[0].evidence.revision = 2;
-  assert.throws(() => createNarrativeEvidenceAnchorsFromObjectEventGraphs([stale]), /evidencia documental exacta/u);
+  assert.throws(() => createNarrativeEvidenceAnchorsFromObjectEventGraphs([stale], "story-project"), /evidencia documental exacta/u);
   const wrongExcerpt = structuredClone(graph);
   wrongExcerpt.nodes[0].evidence.excerpt = "texto que no existe";
   assert.throws(() => retrieveNarrativeEvidence(base, "q-location", {
-    topK: 5, anchors: createNarrativeEvidenceAnchorsFromObjectEventGraphs([wrongExcerpt])
+    topK: 5, anchors: createNarrativeEvidenceAnchorsFromObjectEventGraphs([wrongExcerpt], "story-project")
   }), /rango\/extracto/u);
 });

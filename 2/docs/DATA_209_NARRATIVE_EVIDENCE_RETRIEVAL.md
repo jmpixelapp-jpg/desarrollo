@@ -106,3 +106,5 @@ Las anclas derivadas de eventos conservan una lista `events` con `eventId`, `tim
 La validación de anclas también comprueba que cada referencia de evento conserve un `eventId` único por span, timeline no vacío, `chronologyOrder` entero, tipo de evento admitido y metadatos de revisión ISO 8601 con zona horaria. Así, los metadatos no se degradan silenciosamente al serializar/recibir las anclas.
 
 El límite de eventos retenidos por una misma ancla es 5.000, alineado con el máximo de eventos admitido por una proyección de grafo. La deduplicación reduce los impulsos de ranking, no elimina eventos de la memoria recuperable.
+
+Las referencias de evento se clonan y congelan al validar anclas, incluidos los objetos y el array anidado; la salida del recuperador no conserva referencias mutables hacia metadatos de procedencia aportados por el caller.

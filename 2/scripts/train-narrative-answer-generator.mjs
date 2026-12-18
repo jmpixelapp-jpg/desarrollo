@@ -814,7 +814,49 @@ export function generateNarrativeAnswer(modelValue, input, options = {}) {
   );
   const maximumTokens = options.maxTokens ?? model.configuration.maxTargetCodepoints;
   positiveInteger(maximumTokens, "maxTokens", 1, 2_048);
-  return Object.freeze(greedyGenerateFeatures(features, model, maximumTokens));
+  const generated = greedyGenerateFeatures(features, model, maximumTokens);
+  const evidenceVerification = verifyNarrativeAnswerEvidence(generated.text, input.contextDocuments);
+  return Object.freeze({ ...generated, evidenceVerification });
+}
+
+/**
+ * Checks whether the complete generated answer occurs verbatim in any supplied
+ * context document. Offsets refer to NFC-normalized document text and count
+ * Unicode code points. A miss is explicitly unsupported, never silently cited.
+ *
+ * This is lexical traceability only: an exact match does not prove entailment,
+ * causal validity, or that the quoted sentence answers the question.
+ */
+export function verifyNarrativeAnswerEvidence(answer, contextDocuments) {
+  invariant(typeof answer === "string" && answer.trim().length > 0,
+    "la respuesta que se verificará debe ser texto no vacío.");
+  invariant(Array.isArray(contextDocuments) && contextDocuments.length > 0 &&
+    contextDocuments.every(item => item && typeof item.text === "string"),
+  "se necesitan documentos de contexto válidos para verificar evidencia.");
+  const normalizedAnswer = answer.normalize("NFC").trim();
+  const evidence = [];
+  for (let documentIndex = 0; documentIndex < contextDocuments.length; documentIndex += 1) {
+    const document = contextDocuments[documentIndex];
+    const normalizedDocument = document.text.normalize("NFC");
+    const startUtf16 = normalizedDocument.indexOf(normalizedAnswer);
+    if (startUtf16 < 0) continue;
+    const startCodepoint = Array.from(normalizedDocument.slice(0, startUtf16)).length;
+    evidence.push(Object.freeze({
+      documentIndex,
+      documentId: typeof document.documentId === "string" ? document.documentId : null,
+      revision: Number.isSafeInteger(document.revision) ? document.revision : null,
+      startCodepoint,
+      endCodepoint: startCodepoint + Array.from(normalizedAnswer).length,
+      excerpt: normalizedAnswer,
+      offsetUnit: "unicode-codepoints-in-NFC-normalized-document"
+    }));
+  }
+  return Object.freeze({
+    status: evidence.length > 0 ? "exact-match-found" : "no-exact-match",
+    exactMatch: evidence.length > 0,
+    evidence: Object.freeze(evidence),
+    limitation: "Exact lexical occurrence is traceability, not proof of semantic entailment, causal validity, or answer correctness."
+  });
 }
 
 /**

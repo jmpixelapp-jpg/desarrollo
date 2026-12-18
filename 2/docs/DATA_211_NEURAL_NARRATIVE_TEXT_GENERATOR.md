@@ -143,3 +143,12 @@ El informe de extracción identifica la política `equal-document-floor-then-pro
 ## Compatibilidad de artefactos
 
 El cambio de asignación de contexto cambia la representación de entrada y eleva la arquitectura del generador de `hashed-unicode-context-query-encoder-character-rnn-v1` a `...-v2`. Los artefactos entrenados con v1 no deben presentarse como si hubieran sido entrenados con el nuevo presupuesto de capítulos; hay que volver a entrenarlos antes de comparar o desplegar inferencia con v2. La versión de arquitectura forma parte del artefacto para hacer visible esta diferencia.
+
+
+## Trazabilidad léxica de la respuesta generada
+
+La inferencia ahora adjunta el campo evidenceVerification a cada salida. El verificador busca la respuesta completa, normalizada a NFC, como subcadena literal de cada documento de contexto y devuelve los documentos coincidentes, revisión, fragmento y offsets en puntos de código Unicode sobre el texto NFC. Si no encuentra la respuesta completa, devuelve no-exact-match y una lista de evidencia vacía: no inventa citas ni presenta coincidencias parciales como respaldo.
+
+Esta comprobación es deliberadamente conservadora. Una coincidencia literal mejora la trazabilidad de origen, pero **no demuestra** que el fragmento implique la respuesta, que la relación causal sea correcta ni que la respuesta conteste la pregunta. Una paráfrasis correcta puede quedar sin coincidencia; una frase citada literalmente puede ser irrelevante. La salida debe interpretarse como señal de soporte léxico, no como verificación semántica.
+
+Las regresiones cubren coincidencia en español, offsets Unicode en un documento chino, revisión/procedencia del documento y rechazo explícito de respuestas sin coincidencia. La inferencia sigue sin aceptar respuestas gold, spans de supervisión ni racionales.

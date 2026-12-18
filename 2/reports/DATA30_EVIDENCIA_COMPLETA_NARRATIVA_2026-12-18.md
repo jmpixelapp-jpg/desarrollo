@@ -121,3 +121,12 @@ Se descargó y examinó el artefacto agregado de la ejecución DATA-77 del HEAD 
 En las ocho tareas, el promedio macro de recall positivo fue 17,63%, la macro-F1 fue 50,34% y la balanced accuracy macro fue 51,76%. El recall positivo fue especialmente bajo en memoria (0%), coherencia (1,18%), evento (5,06%), carácter (7,35%) y temporal (7,35%). En recuperación de memoria, el cambio conjunto elevó la balanced accuracy de test de 48,40% a 56,94% y el recall de no-respuesta de 47,87% a 93,09%, pero redujo el recall de consultas respondibles de 48,92% a 20,80% y la exactitud de consulta de 45,12% a 37,26%. Por tanto, no se interpreta como mejora global: hay un trade-off de abstención que debe corregirse.
 
 Este informe aporta un punto de partida verificable para priorizar supervisión positiva y calibración de consultas respondibles. No prueba comprensión narrativa semántica, no sustituye evaluación humana y no mide el nuevo generador v2 de Área 2. El entrenamiento DATA-77 usa escritos originales del proyecto, sin corpus externo en esa ejecución.
+
+
+## Incremento — trazabilidad léxica de la respuesta generada
+
+Se añadió a la inferencia del generador narrativo el campo evidenceVerification. El verificador busca la respuesta completa en forma literal sobre el texto NFC de cada documento y devuelve coincidencias con índice documental, ID/revisión disponibles, fragmento y offsets en puntos de código Unicode. Si no existe coincidencia exacta, el estado es no-exact-match y la lista queda vacía; no se fabrican citas ni se elevan coincidencias parciales a evidencia.
+
+La prueba cubre un fragmento español, un fragmento chino con offsets Unicode, metadatos de documento y una respuesta no presente. Esto permite distinguir una salida con procedencia textual rastreable de otra sin coincidencia textual.
+
+**Límite fundamental:** la coincidencia literal no demuestra implicación semántica, causalidad ni corrección de la respuesta; las paráfrasis pueden no coincidir y una cita literal puede ser irrelevante. No se afirma comprensión narrativa ni mejora de calidad por este cambio. La validación semántica requiere anotaciones humanas independientes y métricas de precisión de evidencia.

@@ -4,6 +4,7 @@ import {
   allocateNarrativeContextDocumentBudgets,
   extractNarrativeTextGeneratorFeatures,
   generateNarrativeAnswer,
+  verifyNarrativeAnswerEvidence,
   getNarrativeSampleGradientClipNorm,
   trainNarrativeAnswerGenerator
 } from "../scripts/train-narrative-answer-generator.mjs";
@@ -128,6 +129,35 @@ function dataset() {
   }
   return records;
 }
+
+test("verifies only exact answer occurrences and reports Unicode evidence offsets", () => {
+  const documents = [
+    { documentId: "chapter-one", revision: 3, text: "Mara dejó la llave bajo el puente." },
+    { documentId: "chapter-two", revision: 4, text: "第二天，李明找到了钥匙。" }
+  ];
+  const spanish = verifyNarrativeAnswerEvidence("bajo el puente", documents);
+  assert.equal(spanish.status, "exact-match-found");
+  assert.equal(spanish.exactMatch, true);
+  assert.equal(spanish.evidence[0].documentIndex, 0);
+  assert.equal(spanish.evidence[0].documentId, "chapter-one");
+  assert.equal(spanish.evidence[0].revision, 3);
+  assert.equal(spanish.evidence[0].startCodepoint, Array.from("Mara dejó la llave ").length);
+  assert.equal(spanish.evidence[0].endCodepoint,
+    spanish.evidence[0].startCodepoint + Array.from("bajo el puente").length);
+  assert.equal(spanish.evidence[0].offsetUnit,
+    "unicode-codepoints-in-NFC-normalized-document");
+
+  const cjk = verifyNarrativeAnswerEvidence("李明", documents);
+  assert.equal(cjk.evidence[0].documentId, "chapter-two");
+  assert.equal(cjk.evidence[0].startCodepoint, 3);
+
+  const unsupported = verifyNarrativeAnswerEvidence("Mara viajó a la capital", documents);
+  assert.equal(unsupported.status, "no-exact-match");
+  assert.equal(unsupported.exactMatch, false);
+  assert.deepEqual(unsupported.evidence, []);
+  assert.ok(unsupported.limitation.includes("not proof"));
+  assert.throws(() => verifyNarrativeAnswerEvidence("", documents), /texto no vacío/u);
+});
 
 test("extracts deterministic context and question feature bags from multilingual Unicode", () => {
   const documents = [

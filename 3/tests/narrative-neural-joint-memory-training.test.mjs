@@ -383,6 +383,18 @@ test("joint memory training rejects cross-work fragments with missing or foreign
   }),/fragmentos candidatos no pueden cruzar procedencia/u);
 });
 
+test("joint memory training rejects candidate provenance from a different split",()=>{
+  const records=[
+    ...Array.from({length:8},(_,index)=>record(index,"train")),
+    record(8,"calibration"),record(9,"test")
+  ];
+  records[0].fragments[1].sourceSplit="calibration";
+  assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),records,{
+    retrieval:{epochs:2,allowSyntheticTestData:true},
+    encoder:{bpttTokens:256,allowSyntheticTestData:true}
+  }),/pertenecer a su partición/u);
+});
+
 test("joint memory work-split identity is scoped by origin and source collection",()=>{
   const records=[
     ...Array.from({length:8},(_,index)=>record(index,"train")),

@@ -369,32 +369,28 @@ export function queryNarrativeObjectState(
   const timeline = result.timelines.find(item =>
     item.objectId === objectId && item.timelineId === timelineId);
   if (!timeline) return null;
-  if (!timeline.finalState || !Array.isArray(timeline.finalState.uncertainFields) ||
-      timeline.finalState.uncertainFields.length > allowedFields.length ||
-      timeline.finalState.uncertainFields.some(field => !allowedFields.includes(field)) ||
-      new Set(timeline.finalState.uncertainFields).size !== timeline.finalState.uncertainFields.length ||
-      !["unknown", "present", "lost", "destroyed"].includes(timeline.finalState.existence) ||
-      !["unknown", "damaged", "repaired"].includes(timeline.finalState.condition) ||
-      typeof timeline.finalState.holderKnown !== "boolean" ||
-      typeof timeline.finalState.locationKnown !== "boolean" ||
-      (timeline.finalState.holderKnown
-        ? typeof timeline.finalState.holderCharacterId !== "string" || !timeline.finalState.holderCharacterId
-        : timeline.finalState.holderCharacterId !== null) ||
-      (timeline.finalState.locationKnown
-        ? typeof timeline.finalState.locationId !== "string" || !timeline.finalState.locationId
-        : timeline.finalState.locationId !== null)) {
-    throw new TypeError("La timeline contiene un estado final inválido.");
-  }
+  validateNarrativeObjectStateSnapshot(timeline.finalState, "estado final");
   if (!Array.isArray(timeline.events) || timeline.events.length > MAX_NARRATIVE_OBJECT_STATE_EVENTS) {
     throw new TypeError("La timeline contiene eventos inválidos.");
   }
+  const seenEventIds = new Set<string>();
   for (const event of timeline.events) {
     if (!event || typeof event !== "object" ||
         event.timelineId !== timelineId ||
         !Number.isSafeInteger(event.chronologyOrder) || event.chronologyOrder < 0 ||
-        !["applied", "ambiguous", "conflict"].includes(event.status)) {
+        !["applied", "ambiguous", "conflict"].includes(event.status) ||
+        !["introduced", "found", "transferred", "moved", "lost", "damaged", "repaired", "destroyed", "used", "unknown"].includes(event.eventKind) ||
+        !Array.isArray(event.conflicts)) {
       throw new TypeError("La timeline contiene un evento inconsistente.");
     }
+    boundedObjectStateId(event.eventId, "event.eventId");
+    boundedObjectStateId(event.documentId, "event.documentId");
+    if (!Number.isSafeInteger(event.revision) || event.revision < 0 || seenEventIds.has(event.eventId)) {
+      throw new TypeError("La timeline contiene una revisión o ID de evento inconsistente.");
+    }
+    seenEventIds.add(event.eventId);
+    validateNarrativeObjectStateSnapshot(event.before, "estado anterior del evento");
+    validateNarrativeObjectStateSnapshot(event.after, "estado posterior del evento");
   }
   const state = Object.freeze({
     ...timeline.finalState,
@@ -425,4 +421,27 @@ function boundedObjectStateId(value: unknown, label: string): string {
     throw new TypeError(label + " debe ser un identificador no vacío de hasta 256 unidades.");
   }
   return value;
+}
+
+function validateNarrativeObjectStateSnapshot(
+  value: NarrativeObjectStateSnapshot,
+  label: string
+): void {
+  const allowedFields: readonly NarrativeObjectStateField[] = ["existence", "condition", "holder", "location"];
+  if (!value || typeof value !== "object" || !Array.isArray(value.uncertainFields) ||
+      value.uncertainFields.length > allowedFields.length ||
+      value.uncertainFields.some(field => !allowedFields.includes(field)) ||
+      new Set(value.uncertainFields).size !== value.uncertainFields.length ||
+      !["unknown", "present", "lost", "destroyed"].includes(value.existence) ||
+      !["unknown", "damaged", "repaired"].includes(value.condition) ||
+      typeof value.holderKnown !== "boolean" ||
+      typeof value.locationKnown !== "boolean" ||
+      (value.holderKnown
+        ? typeof value.holderCharacterId !== "string" || !value.holderCharacterId
+        : value.holderCharacterId !== null) ||
+      (value.locationKnown
+        ? typeof value.locationId !== "string" || !value.locationId
+        : value.locationId !== null)) {
+    throw new TypeError("La timeline contiene " + label + " inválido.");
+  }
 }

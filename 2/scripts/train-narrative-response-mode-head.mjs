@@ -204,9 +204,10 @@ function scoreConstant(rows,classIndex){
   macroF1:active.length?active.reduce((sum,item)=>sum+item.f1,0)/active.length:null,
   balancedAccuracy:active.length?active.reduce((sum,item)=>sum+item.recall,0)/active.length:null,confusion,perClass};
 }
-function summarizeGroups(rows,model,key){
+function summarizeGroups(rows,model,key,temperature=1,answerThreshold=null){
  const groups=new Map();for(const row of rows){const value=row[key];if(!groups.has(value))groups.set(value,[]);groups.get(value).push(row);}
- return Object.fromEntries([...groups].sort(([a],[b])=>a.localeCompare(b)).map(([name,items])=>[name,score(items,model)]));
+ return Object.fromEntries([...groups].sort(([a],[b])=>a.localeCompare(b)).map(([name,items])=>
+  [name,scoreWithAnswerThreshold(items,model,temperature,answerThreshold)]));
 }
 export function trainNarrativeResponseModeHead(records,{epochs=12,learningRate=0.035,seed=30121701,patience=3}={}){
  invariant(Number.isSafeInteger(epochs)&&epochs>=1&&epochs<=40&&Number.isFinite(learningRate)&&learningRate>0&&learningRate<=0.2&&Number.isSafeInteger(patience)&&patience>=1&&patience<=10,"configuración de entrenamiento fuera de rango.");
@@ -247,7 +248,8 @@ export function trainNarrativeResponseModeHead(records,{epochs=12,learningRate=0
    threshold:answerThreshold.threshold,minimumPrecision:answerThreshold.minimumPrecision,
    calibrationOperatingPoint:answerThreshold,calibrationPolicyMetrics:policyCalibration},
   calibration:policyCalibration,test:heldout,testTemperatureOnly:temperatureTest,testRaw:rawTest,testMajorityBaseline:majorityBaseline,
-  testByLanguage:summarizeGroups(test,best,"language"),testByVariant:summarizeGroups(test,best,"variantTag"),
+  testByLanguage:summarizeGroups(test,best,"language",temperatureFit.temperature,answerThreshold.threshold),
+  testByVariant:summarizeGroups(test,best,"variantTag",temperatureFit.temperature,answerThreshold.threshold),
   limitations:["This head predicts only answer/abstain/contradiction/continuation mode; it does not generate answer text.","Character n-gram features are a small supervised baseline, not proof of narrative understanding or long-range reasoning.","Test metrics are meaningful only when records are independently human-reviewed and story-disjoint.",
    "A single scalar temperature is fitted on calibration cross-entropy; it does not improve class ranking or establish semantic understanding.",
    "The answer threshold maximizes calibration answer recall subject to a precision floor; the floor is a policy choice and may be infeasible on small or imbalanced calibration sets."],

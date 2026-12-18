@@ -103,3 +103,12 @@ Los faltantes de ejemplos y de obras independientes se suman por celdas tarea/et
 ## Corrección de regresiones de CI — 2026-12-18
 
 La ejecución de CI del HEAD `fa02cc866f65a8aca274dbefa4860b30c5a74bae` completó compilación independiente de `2/`, auditoría de unión de corpus externo, auditoría de intake y calidad, compilación de `3/`, suite de `3/` e integración real `2→3`; sin embargo, la suite de `2/` terminó con 2 fallos entre 3.078 pruebas. La primera regresión esperaba una frase de limitación anterior; el informe ahora expresa de forma explícita que el balance observado no implica cobertura de 30 idiomas ni 97 variantes. La segunda esperaba seis ejemplos españoles en el fixture regional, aunque el fixture contiene tres ejemplos `es-ES` y seis `es-MX` (nueve en total). Se corrigieron las expectativas y la documentación, sin cambiar la ponderación, el dataset, ni las particiones. La repetición de CI debe confirmar esta corrección; no se anticipa su resultado.
+
+
+## Incremento — presupuesto de contexto equilibrado entre documentos
+
+Se sustituyó el reparto puramente proporcional del presupuesto de puntos de código por una asignación con cuota inicial igual por documento y redistribución proporcional de la capacidad restante. La finalidad es evitar que capítulos cortos con pistas narrativas queden casi excluidos cuando se combinan con documentos mucho más extensos. El extractor ahora expone la política, el presupuesto asignado, la cantidad de documentos y el número de documentos truncados, sin publicar el texto fuente ni identificadores de documentos.
+
+Se añadieron regresiones para presupuestos de 500 puntos de código entre documentos de 1.000/100 (resultado 400/100) y 600 entre 1.000/100/100 (resultado 400/100/100), además del rechazo de presupuestos incapaces de reservar un punto de código por documento.
+
+**Alcance y validación:** cambio de extracción de rasgos y contrato, no de corpus ni de particiones. Debe pasar la CI del HEAD nuevo. No se afirma mejora de generación hasta comparar métricas de test con un entrenamiento real de la misma supervisión.

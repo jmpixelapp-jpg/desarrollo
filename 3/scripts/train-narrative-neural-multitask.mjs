@@ -354,12 +354,25 @@ const memoryTrainingConfig=Object.freeze({
   trainingSplitOnly:true,
   calibrationUsedOnlyForThreshold:true,testUsedForGradientUpdates:false
 });
+let memoryWarmStart=null;
+if(previousCheckpoint?.bundle.memoryEncoder&&previousCheckpoint?.bundle.memoryRetriever){
+  try{
+    const priorMemoryRuntime=loadNarrativeNeuralJointMemory(previousCheckpoint.bundle.memoryEncoder,previousCheckpoint.bundle.memoryRetriever);
+    if(previousCheckpoint.bundle.memoryRetriever.pairScorer==="joint-retrieval-bptt"&&!priorMemoryRuntime.encoder.classificationHeadsCompatible){
+      memoryWarmStart={encoderArtifact:previousCheckpoint.bundle.memoryEncoder,retrievalArtifact:previousCheckpoint.bundle.memoryRetriever};
+    }
+  }catch(error){
+    console.error("COMPRENSIÓN-30: checkpoint de memoria no compatible; se conserva el baseline de memoria. "+
+      (error instanceof Error?error.message:String(error)));
+  }
+}
 let memoryTraining=null;
 if(memoryTrainRecords.length>=2&&memoryTrainingPositiveQueries>0&&
    memoryDataset.records.some(record=>record.split==="calibration")&&
    memoryDataset.records.some(record=>record.split==="test")){
   memoryTraining=trainNarrativeNeuralJointMemory(engine,memoryDataset.records,{
     allowWeakLabels:true,
+    ...(memoryWarmStart?{initialEncoderArtifact:memoryWarmStart.encoderArtifact,initialRetrievalArtifact:memoryWarmStart.retrievalArtifact}:{}),
     retrieval:{epochs:memoryTrainingConfig.epochs,learningRate:memoryTrainingConfig.retrievalLearningRate,seed:memoryTrainingConfig.seed,allowWeakLabels:true},
     encoder:{learningRate:memoryTrainingConfig.encoderLearningRate,gradientClipNorm:memoryTrainingConfig.gradientClipNorm,
       bpttTokens:memoryTrainingConfig.bpttTokens,allowWeakLabels:true}
@@ -388,6 +401,8 @@ const memoryTrainingReport=memoryTraining?Object.freeze({
   testQueries:memoryTraining.report.testQueries,
   initialEncoderModelVersion:memoryTraining.report.initialEncoderModelVersion,
   updatedEncoderModelVersion:memoryTraining.report.updatedEncoderModelVersion,
+  warmStartedFromCheckpoint:memoryTraining.report.warmStartedFromCheckpoint,
+  initialRetrievalHeadUsed:memoryTraining.report.initialRetrievalHeadUsed,
   selectedEncoderModelVersion:memoryTraining.report.selectedEncoderModelVersion,
   selectedEncoderClassificationHeadsCompatible:memoryTraining.report.selectedEncoderClassificationHeadsCompatible,
   candidateAcceptedByCalibration:memoryTraining.report.candidateAcceptedByCalibration,

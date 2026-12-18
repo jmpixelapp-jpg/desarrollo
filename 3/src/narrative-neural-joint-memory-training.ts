@@ -19,6 +19,9 @@ export interface NarrativeNeuralJointMemoryRecord {
 type NarrativeNeuralMemoryFragment=NarrativeNeuralJointMemoryRecord["fragments"][number];
 export interface NarrativeNeuralJointMemoryConfig {
   readonly allowWeakLabels?:boolean;
+  /** Previous jointly adapted memory encoder and matching retrieval head from a verified private checkpoint. */
+  readonly initialEncoderArtifact?:NarrativeNeuralMemoryEncoderArtifact;
+  readonly initialRetrievalArtifact?:NarrativeNeuralJointMemoryArtifact;
   readonly retrieval?:{readonly epochs?:number;readonly learningRate?:number;readonly seed?:number;
     readonly allowSyntheticTestData?:boolean;readonly allowWeakLabels?:boolean};
   readonly encoder?:{readonly learningRate?:number;readonly gradientClipNorm?:number;readonly bpttTokens?:number;
@@ -317,13 +320,22 @@ export function trainNarrativeNeuralJointMemory(
     pairs.push({text:pairText(fragment.text,record.query.text),language:record.language,variant:record.variant,answer:fragment.answer});
   }
   invariant(pairs.some(x=>x.answer)&&pairs.some(x=>!x.answer),"El entrenamiento necesita evidencia positiva y distractores negativos.");
-  const initialEncoderModelVersion=baseEncoder.encoderModelVersion;
-  const trained=baseEncoder.trainMemoryPairAdapter(pairs,{
+  invariant((config.initialEncoderArtifact===undefined)===(config.initialRetrievalArtifact===undefined),
+    "La continuación de memoria requiere conjuntamente el codificador y la cabeza de recuperación del checkpoint.");
+  const warmStartRuntime=config.initialEncoderArtifact&&config.initialRetrievalArtifact
+    ? loadNarrativeNeuralJointMemory(config.initialEncoderArtifact,config.initialRetrievalArtifact)
+    : undefined;
+  invariant(!warmStartRuntime||config.initialRetrievalArtifact?.pairScorer==="joint-retrieval-bptt",
+    "Solo puede continuarse un checkpoint con cabeza neuronal conjunta de recuperación.");
+  const adaptationEncoder=warmStartRuntime?.encoder??baseEncoder;
+  const initialEncoderModelVersion=adaptationEncoder.encoderModelVersion;
+  const trained=adaptationEncoder.trainMemoryPairAdapter(pairs,{
     epochs:retrievalConfig.epochs??8,
     encoderLearningRate:encoderConfig.learningRate??0.001,
     retrievalLearningRate:retrievalConfig.learningRate??0.005,
     gradientClipNorm:encoderConfig.gradientClipNorm??5,seed:retrievalConfig.seed??301214,
-    bpttTokens:encoderConfig.bpttTokens??256
+    bpttTokens:encoderConfig.bpttTokens??256,
+    ...(config.initialRetrievalArtifact?{initialRetrievalHead:{weights:config.initialRetrievalArtifact.weights,bias:config.initialRetrievalArtifact.bias}}:{})
   });
   const encoder=trained.engine;
   const scoreWithUpdatedEncoder=(record:NarrativeNeuralJointMemoryRecord,fragment:NarrativeNeuralMemoryFragment):number=>{
@@ -447,6 +459,8 @@ export function trainNarrativeNeuralJointMemory(
     status:"joint-retrieval-to-encoder-bptt-completed",goldEvaluation:false,productionEligible:false,
     labelQuality,
     initialEncoderModelVersion,updatedEncoderModelVersion:encoder.encoderModelVersion,
+    warmStartedFromCheckpoint:warmStartRuntime!==undefined,
+    initialRetrievalHeadUsed:trained.report.initialRetrievalHeadUsed,
     selectedEncoderModelVersion:selectedEncoder.encoderModelVersion,
     classificationHeads:selectedEncoder.classificationHeadsCompatible?"preserved-compatible":"invalidated-requires-retraining",
     selectedEncoderClassificationHeadsCompatible:selectedEncoder.classificationHeadsCompatible,

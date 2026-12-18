@@ -436,3 +436,28 @@ test("joint memory training rejects future fragments, duplicate candidates and u
     encoder:{bpttTokens:256,allowSyntheticTestData:true}
   }),/pareja exacta idioma\/variante/u);
 });
+
+
+test("continues the jointly adapted memory encoder and retrieval head from a compatible checkpoint",()=>{
+  const baseline=baseEncoder();
+  const priorAdaptation=baseline.trainMemoryPairAdapter([
+    {text:"Mara conserva la llave de bronce en el cajón. [QUERY] ¿Dónde está la llave?",language:"es",variant:"es-ES",answer:true},
+    {text:"Luis camina por el sendero junto al río. [QUERY] ¿Dónde está la llave?",language:"es",variant:"es-ES",answer:false}
+  ],{epochs:2,encoderLearningRate:0.001,retrievalLearningRate:0.005,bpttTokens:64,seed:301222});
+  const priorEncoder=priorAdaptation.engine.exportArtifact();
+  const priorRetriever={format:"comprension30-joint-narrative-memory",encoderModelVersion:priorAdaptation.engine.encoderModelVersion,
+    weights:priorAdaptation.retrievalHead.weights,bias:priorAdaptation.retrievalHead.bias,noAnswerThreshold:0.5,
+    pairScorer:"joint-retrieval-bptt",training:{labelQuality:"synthetic-fixture",queries:2,supervision:"train-only"}};
+  const records=[...Array.from({length:4},(_,i)=>record(i,"train")),
+    ...Array.from({length:4},(_,i)=>unanswerableRecord(i+4,"train")),
+    record(20,"calibration"),unanswerableRecord(21,"calibration"),record(22,"test"),unanswerableRecord(23,"test")];
+  const continued=trainNarrativeNeuralJointMemory(baseline,records,{initialEncoderArtifact:priorEncoder,initialRetrievalArtifact:priorRetriever,
+    retrieval:{epochs:2,learningRate:0.005,seed:301223,allowSyntheticTestData:true},
+    encoder:{learningRate:0.001,gradientClipNorm:5,bpttTokens:64,allowSyntheticTestData:true}});
+  assert.equal(continued.report.warmStartedFromCheckpoint,true);
+  assert.equal(continued.report.initialRetrievalHeadUsed,true);
+  assert.equal(continued.report.initialEncoderModelVersion,priorAdaptation.engine.encoderModelVersion);
+  assert.notEqual(continued.report.updatedEncoderModelVersion,priorAdaptation.engine.encoderModelVersion);
+  assert.equal(continued.retrieval.exportArtifact().encoderModelVersion,continued.encoder.encoderModelVersion);
+  assert.ok(Number.isFinite(continued.report.finalRetrievalTrainingLoss));
+});

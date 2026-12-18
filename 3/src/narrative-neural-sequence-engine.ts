@@ -210,11 +210,13 @@ export interface NarrativeNeuralMemoryPairTrainingConfig {
   readonly epochs?:number; readonly learningRate?:number; readonly encoderLearningRate?:number;
   readonly retrievalLearningRate?:number; readonly gradientClipNorm?:number; readonly seed?:number;
   readonly bpttTokens?:number;
+  /** Optional authenticated retrieval head from a compatible private checkpoint. */
+  readonly initialRetrievalHead?:Readonly<{weights:readonly number[];bias:number}>;
 }
 export interface NarrativeNeuralMemoryPairTrainingResult {
   readonly engine:NarrativeNeuralSequenceEngine;
   readonly retrievalHead:Readonly<{weights:readonly number[];bias:number}>;
-  readonly report:Readonly<{initialLoss:number;finalLoss:number;supervisedStates:number;bpttTokens:number;gradientClippedSteps:number;meanGradientNorm:number;maximumGradientNorm:number;truncatedSequences:number;queryTokensAvailable:number;queryTokensRetained:number;queryTokenCoverage:number;lexicalEmbeddingUpdatedBuckets:number}>;
+  readonly report:Readonly<{initialLoss:number;finalLoss:number;supervisedStates:number;bpttTokens:number;gradientClippedSteps:number;meanGradientNorm:number;maximumGradientNorm:number;truncatedSequences:number;queryTokensAvailable:number;queryTokensRetained:number;queryTokenCoverage:number;lexicalEmbeddingUpdatedBuckets:number;initialRetrievalHeadUsed:boolean}>;
 }
 export interface NarrativeNeuralSequenceMemoryState {
   readonly modelVersion: string;
@@ -828,9 +830,16 @@ export class NarrativeNeuralSequenceEngine {
       Number.isSafeInteger(bpttTokens)&&bpttTokens>=16&&bpttTokens<=256,
       "Configuración de adaptación de memoria inválida.");
     const artifact=this.#artifact,hiddenSize=artifact.hiddenSize,tokenSize=artifact.tokenSize;
+    const initialRetrievalHead=config.initialRetrievalHead;
+    invariant(initialRetrievalHead===undefined||(
+      Array.isArray(initialRetrievalHead.weights)&&initialRetrievalHead.weights.length===hiddenSize&&
+      initialRetrievalHead.weights.every(Number.isFinite)&&Number.isFinite(initialRetrievalHead.bias)),
+      "La cabeza de recuperación inicial no es compatible con el codificador neuronal.");
     const random=rng(seed);
-    const retrievalWeights=Array.from({length:hiddenSize},()=>((random()*2)-1)*0.04);
-    let retrievalBias=0;
+    const retrievalWeights=initialRetrievalHead
+      ? [...initialRetrievalHead.weights]
+      : Array.from({length:hiddenSize},()=>((random()*2)-1)*0.04);
+    let retrievalBias=initialRetrievalHead?.bias??0;
     let inputWeights=artifact.inputWeights.map(row=>[...row]);
     let recurrentWeights=artifact.recurrentWeights.map(row=>[...row]);
     let recurrentBias=[...artifact.recurrentBias];
@@ -953,6 +962,7 @@ export class NarrativeNeuralSequenceEngine {
       report:Object.freeze({initialLoss,finalLoss:lossOnCurrent(),supervisedStates:examples.length,bpttTokens,
         gradientClippedSteps:clipped,meanGradientNorm:steps?normSum/steps:0,maximumGradientNorm:maxNorm,truncatedSequences,
         lexicalEmbeddingUpdatedBuckets:updatedLexicalBuckets.size,
+        initialRetrievalHeadUsed:initialRetrievalHead!==undefined,
         queryTokensAvailable:sequences.reduce((sum,sequence)=>sum+sequence.queryTokensAvailable,0),
         queryTokensRetained:sequences.reduce((sum,sequence)=>sum+sequence.queryTokensRetained,0),
         queryTokenCoverage:(()=>{const available=sequences.reduce((sum,sequence)=>sum+sequence.queryTokensAvailable,0);

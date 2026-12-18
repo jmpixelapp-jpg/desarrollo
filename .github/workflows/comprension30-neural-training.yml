@@ -105,9 +105,9 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "${COMPRENSION30_CHECKPOINT_KEY:-}" ]; then
-            echo "enabled=false" >> "$GITHUB_OUTPUT"
-            echo "Checkpoint persistence disabled: configure the repository secret COMPRENSION30_CHECKPOINT_KEY (32 random bytes, hex or Base64)."
-            exit 0
+            echo "Checkpoint persistence is mandatory: configure repository secret COMPRENSION30_CHECKPOINT_KEY (32 random bytes, hex or Base64)."
+            echo "Training is stopped before weight updates so an unpersisted model is never presented as a resumable version."
+            exit 1
           fi
           echo "enabled=true" >> "$GITHUB_OUTPUT"
           store="$RUNNER_TEMP/comprension30-private/checkpoint-store"

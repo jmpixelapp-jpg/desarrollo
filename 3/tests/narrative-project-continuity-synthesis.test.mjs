@@ -106,3 +106,49 @@ test("rejects event interpretation dossiers with missing event or stale evidence
   eventInterpretation:{...base,dossiers:[{...base.dossiers[0],evidence:{...base.dossiers[0].evidence,revision:2}}]}
  }),/evidencia\/estado inválido/u);
 });
+
+
+test("integra relaciones temporales interdocumentales como revisión sin promover candidatos a hechos",()=>{
+ const crossDocumentTemporalAudit={version:"0.1.0",projectId:"p",relations:[
+  {relationId:"cross-time-1",fromEventId:"e1",toEventId:"e2",fromDocumentId:"d1",toDocumentId:"d2",relation:"before",status:"candidate",normalizedBeforeEdge:true,
+   evidence:{projectId:"p",documentId:"d1",revision:1,start:0,end:5,excerpt:"event"}}
+ ],cycles:[],counts:{annotations:1,crossDocumentRelations:1,ambiguous:0,precedenceCycles:0},limitations:[]};
+ const r=buildNarrativeProjectContinuitySynthesis({
+  chronology:{...chronology,eventIndex:[...chronology.eventIndex,{eventId:"e2",documentId:"d2"}]},
+  knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,crossDocumentTemporalAudit
+ });
+ assert.equal(r.counts.crossDocumentTemporalAnnotations,1);
+ assert.equal(r.counts.ambiguousCrossDocumentTemporalAnnotations,0);
+ assert.equal(r.counts.crossDocumentTemporalCycles,0);
+ assert.equal(r.crossDocumentTemporalAudit,crossDocumentTemporalAudit);
+ assert.ok(r.reviewQueue.some(x=>x.kind==="cross-document-temporal-review"&&x.referenceIds[0]==="cross-time-1"));
+});
+
+test("valida que los ciclos interdocumentales cierren con las aristas before/after exactas",()=>{
+ const crossDocumentTemporalAudit={version:"0.1.0",projectId:"p",relations:[
+  {relationId:"cross-time-a",fromEventId:"e1",toEventId:"e2",fromDocumentId:"d1",toDocumentId:"d2",relation:"before",status:"candidate",normalizedBeforeEdge:true,
+   evidence:{projectId:"p",documentId:"d1",revision:1,start:0,end:5,excerpt:"event"}},
+  {relationId:"cross-time-b",fromEventId:"e2",toEventId:"e1",fromDocumentId:"d2",toDocumentId:"d1",relation:"before",status:"ambiguous",normalizedBeforeEdge:true,
+   evidence:{projectId:"p",documentId:"d2",revision:1,start:0,end:5,excerpt:"event"}}
+ ],cycles:[{eventIds:["e1","e2","e1"],relationIds:["cross-time-a","cross-time-b"]}],
+ counts:{annotations:2,crossDocumentRelations:2,ambiguous:1,precedenceCycles:1},limitations:[]};
+ const r=buildNarrativeProjectContinuitySynthesis({
+  chronology:{...chronology,eventIndex:[...chronology.eventIndex,{eventId:"e2",documentId:"d2"}]},
+  knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,crossDocumentTemporalAudit
+ });
+ assert.equal(r.counts.crossDocumentTemporalCycles,1);
+ assert.equal(r.counts.ambiguousCrossDocumentTemporalAnnotations,1);
+ assert.ok(r.reviewQueue.some(x=>x.kind==="cross-document-temporal-review"&&x.referenceIds.join(",")==="cross-time-a,cross-time-b"));
+});
+
+test("rechaza ciclos interdocumentales que no corresponden a las aristas auditadas",()=>{
+ const crossDocumentTemporalAudit={version:"0.1.0",projectId:"p",relations:[
+  {relationId:"cross-time-1",fromEventId:"e1",toEventId:"e2",fromDocumentId:"d1",toDocumentId:"d2",relation:"before",status:"candidate",normalizedBeforeEdge:true,
+   evidence:{projectId:"p",documentId:"d1",revision:1,start:0,end:5,excerpt:"event"}}
+ ],cycles:[{eventIds:["e1","e2","e1"],relationIds:["cross-time-1","cross-time-1"]}],
+ counts:{annotations:1,crossDocumentRelations:1,ambiguous:0,precedenceCycles:1},limitations:[]};
+ assert.throws(()=>buildNarrativeProjectContinuitySynthesis({
+  chronology:{...chronology,eventIndex:[...chronology.eventIndex,{eventId:"e2",documentId:"d2"}]},
+  knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,crossDocumentTemporalAudit
+ }),/ciclo temporal interdocumental no coincide/u);
+});

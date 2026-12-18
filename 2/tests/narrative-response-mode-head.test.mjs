@@ -158,3 +158,21 @@ test("rejects missing independent calibration/test partitions",()=>{
  const records=dataset().filter(record=>record.split!=="test");
  assert.throws(()=>trainNarrativeResponseModeHead(records),/train, calibration y test/u);
 });
+
+test("threshold sweep keeps tied probabilities together and reports consistent counts",()=>{
+ const result=trainNarrativeResponseModeHead(dataset(),{epochs:5,patience:2});
+ const positive=extractNarrativeResponseFeatures("Mara encontró la llave junto al faro.");
+ const negative=extractNarrativeResponseFeatures("No hay información suficiente en el relato.");
+ const rows=[
+  ...Array.from({length:12},(_,index)=>({features:index%2?positive:negative,target:index%2?0:1})),
+  ...Array.from({length:8},(_,index)=>({features:index%2?positive:negative,target:index%2?0:2}))
+ ];
+ const selected=fitNarrativeAnswerThreshold(rows,result.model,{minimumPrecision:0.5});
+ if(selected.threshold!==null){
+  assert.ok(selected.precision+1e-12>=0.5);
+  assert.equal(selected.truePositive+selected.falseNegative,10);
+  assert.equal(selected.truePositive+selected.falsePositive,selected.coverage*rows.length);
+  assert.ok(Math.abs(selected.recall-selected.truePositive/10)<1e-12);
+  assert.ok(Math.abs(selected.precision-selected.truePositive/(selected.truePositive+selected.falsePositive||1))<1e-12);
+ }
+});

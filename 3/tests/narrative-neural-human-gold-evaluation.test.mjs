@@ -281,7 +281,7 @@ test("requires a third human adjudicator and permits correction to another train
       adjudicatorId: "reviewer-c", adjudicatorType: "human",
       decision: "class-d", rationale: "This class is outside the trained task ontology."
     }
-  }]), /clase que no existe/u);
+  }]), /clase no presente/u);
   const report = evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [{
     ...base, adjudication: {
       adjudicatorId: "reviewer-c", adjudicatorType: "human",

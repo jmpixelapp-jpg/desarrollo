@@ -985,6 +985,8 @@ test("executes stateful truncated BPTT across source-ordered spans and persists 
   const artifact=trained.exportArtifact();
   assert.equal(artifact.training.recurrentStatePolicy,"stateful-tbptt-between-spans");
   assert.equal(artifact.training.priorContextSamplingStrategy,"source-ordered-stateful-v1");
+  assert.equal(artifact.training.languageConditioningPolicy,"once-per-continuity-sequence",
+    "Los tokens de idioma/variante deben entrar una sola vez por obra, igual que en inferencia incremental.");
   assert.equal(artifact.training.statefulBpttWindowSpans,4);
   assert.equal(artifact.training.statefulBpttWindows,8,
     "Dos épocas deben optimizar cuatro ventanas ordenadas cada una.");

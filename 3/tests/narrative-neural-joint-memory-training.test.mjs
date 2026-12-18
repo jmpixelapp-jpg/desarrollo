@@ -83,6 +83,7 @@ test("joint retrieval training sends train-only fact/query gradients through rec
     {id:"road",text:"Luis camina por el sendero junto al río."}
   ],"es","es-ES");
   assert.equal(retrieved.ranked.length,2);
+  assert.ok(Number.isFinite(retrieved.answerabilityProbability)&&retrieved.answerabilityProbability>=0&&retrieved.answerabilityProbability<=1);
   assert.ok(retrieved.ranked.every(item=>Number.isFinite(item.score)&&item.score>=0&&item.score<=1));
   assert.equal(retrieved.ranked[0].id,"key");
   assert.equal(retrieved.abstained,!retrieved.answerable);
@@ -284,6 +285,13 @@ test("project-original weak retrieval updates the recurrent encoder only with ex
   const retrievalArtifact=result.retrieval.exportArtifact();
   assert.ok(Number.isFinite(retrievalArtifact.noAnswerThreshold));
   assert.ok(retrievalArtifact.noAnswerThreshold>=0&&retrievalArtifact.noAnswerThreshold<=1);
+  if(retrievalArtifact.queryAnswerability){
+    assert.equal(retrievalArtifact.queryAnswerability.featureVersion,"max-second-margin-mean-v1");
+    assert.equal(retrievalArtifact.queryAnswerability.training.supervision,"train-only");
+    assert.equal(retrievalArtifact.queryAnswerability.training.examples,8);
+    assert.ok(retrievalArtifact.queryAnswerability.training.loss>=0);
+    assert.ok(retrievalArtifact.queryAnswerability.weights.every(Number.isFinite));
+  }
   assert.equal(result.report.finalNoAnswerThreshold,retrievalArtifact.noAnswerThreshold);
   assert.ok(Number.isFinite(result.report.baselineNoAnswerThreshold));
   assert.notEqual(result.report.initialEncoderModelVersion,result.report.updatedEncoderModelVersion);

@@ -133,8 +133,8 @@ test("DATA-30 reports byte-fallback burden by base language and exact variant", 
   assert.equal(report.overall.documents, 4);
   assert.equal(report.byLanguage.en.documents, 2);
   assert.equal(report.byVariant["en-US"].documents, 1);
+  assert.equal(report.byLanguageVariant["en/en"].documents, 1);
   assert.equal(report.byLanguageVariant["en/en-US"].documents, 1);
-  assert.equal(report.byLanguageVariant["en/en-GB"].documents, 1);
   assert.equal(report.byLanguageVariant["zh/zh"].byteFallbackBytes, 0);
   assert.equal(
     Object.values(report.byLanguageVariant).reduce((sum, item) => sum + item.documents, 0),

@@ -41,3 +41,8 @@ La partición test no participa en la selección ni en la decisión de rollback.
 ## Verificación
 
 La suite incorpora pruebas de cifrado/descifrado, rechazo de claves incorrectas, detección de manipulación, fallback a una versión anterior, aislamiento del repositorio y continuación de BPTT desde un artefacto anterior.
+
+
+## Experimento de ponderación de clases — 2026-12-18
+
+El informe DATA-77 de la ejecución #5210 mostró recall positivo extremadamente bajo en varias cabezas pese a la exactitud global elevada. La configuración de entrenamiento usaba exponente global 0.5, mientras que el motor declara 0.85 como valor global predeterminado. El PR prueba 0.85 de forma global, mantiene desactivados los overrides por tarea que habían reducido F1 balanceado y exactitud balanceada, y conserva la selección de contexto exclusivamente en calibration. El test se usa después solo para evaluación diagnóstica; no selecciona el exponente. La comparación se hará contra el informe #5210 con los mismos datos y particiones. Ninguna métrica de etiquetas débiles se considera gold humano.

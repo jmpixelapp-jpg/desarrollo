@@ -144,10 +144,9 @@ const continuityExamplesWithPrior=trainingForModel.filter(example=>{
   });
 }).length;
 const contextSamplingExperimentEligible=continuityExamplesWithPrior>0;
-// DATA-77 evaluation revealed severe positive-class recall failures in several heads.
-// Compare the existing 0.5 baseline with one task-specific 0.85 candidate, boosting only
-// tasks whose TRAIN split positive prevalence is <=15%. No calibration/test labels enter
-// gradient updates or the task selection rule. The prior-context ablation is deferred this cycle.
+// Hold the calibration-selected 0.65 rare-positive weighting fixed and isolate
+// prior-context sampling. Candidates share data, seed, architecture, epochs,
+// token budget and loss weights; only the history sampler changes.
 const rarePositiveTasks=tasks.filter(task=>{
   const rows=trainingForModel.filter(example=>example.task===task);
   const positive=rows.filter(example=>example.label==="signal-present").length;
@@ -157,9 +156,13 @@ const rarePositiveTaskExponents=Object.fromEntries(tasks.map(task=>[
   task,rarePositiveTasks.includes(task)?0.65:0.5
 ]));
 const candidateTrainingProfiles=[
-  {name:"baseline-class-weight-exponent-0.5",priorContextSamplingStrategy:"recent-tail-v1"},
-  {name:"rare-positive-task-weighting-0.65-v2",priorContextSamplingStrategy:"recent-tail-v1",
-    classLossWeightExponentByTask:rarePositiveTaskExponents}
+  {name:"rare-positive-task-weighting-0.65-recent-tail-v3",priorContextSamplingStrategy:"recent-tail-v1",
+    classLossWeightExponentByTask:rarePositiveTaskExponents},
+  ...(contextSamplingExperimentEligible?[{
+    name:"rare-positive-task-weighting-0.65-global-plus-recent-v3",
+    priorContextSamplingStrategy:"global-plus-recent-v2",
+    classLossWeightExponentByTask:rarePositiveTaskExponents
+  }]:[])
 ];
 const candidateEpochs=candidateTrainingProfiles.map(()=>2);
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
@@ -220,8 +223,7 @@ for(const config of configs){
   if(!selected||compareNarrativeNeuralCalibrationScores(calibrationScore,selected.calibrationScore)>0){
     selected={engine:calibratedCandidate,metrics,preThresholdMetrics,calibrationScore,config};
   }
-  // Both candidates use identical context sampling and training budgets;
-  // only the train-derived task-specific class-loss exponents differ.
+  // Candidates differ only in prior-context sampling; task weights are held fixed.
 }
 if(!selected)throw new Error("No se pudo seleccionar un RNN mediante la partición validation.");
 const candidateCalibrationScore=selected.calibrationScore;
@@ -282,6 +284,13 @@ const discriminationByTask = evaluation => Object.fromEntries(tasks.map(task => 
 }));
 const calibrationDiscriminationByTask=discriminationByTask(thresholdFitCalibrationMetrics);
 const evaluationDiscriminationByTask=discriminationByTask(metrics);
+const contextSamplingAblationTestByCandidate=trainingProfileEvaluationByCandidate.map(candidate=>({
+  priorContextSamplingStrategy:candidate.priorContextSamplingStrategy,
+  trainingSampling:candidate.trainingSampling,
+  optimizer:candidate.optimizer,
+  testByTaskLanguageVariant:candidate.testByTaskLanguageVariant,
+  testByLanguageVariant:candidate.testByLanguageVariant
+}));
 const trainingProfileEvaluationByCandidate=candidateTestMetrics.map(candidate=>({
   name:candidate.config.trainingProfileName,
   selectedByCalibration:candidate.engine===engine,
@@ -550,7 +559,7 @@ const report={
   evaluationDocuments:new Set(evaluation.map(x=>x.provenance.workId)).size,
   trainingExamples:trainingForModel.length,trainingExamplesOriginal:training.length,weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,modelConsumedTrainingExamples:model.training.examplesSeen,augmentedLabelExampleCount,weakEvidenceWindowsByTask:weakEvidenceAugmentation.byTask,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
   calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
-  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(2*selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(2*24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateCount:candidates.length,candidateEpochs:candidates.map(candidate=>candidate.config.epochs),candidateTrainingProfiles:candidates.map(candidate=>candidate.config.trainingProfileName),contextSamplingAblation:"deferred-this-cycle-to-prioritize-rare-positive-task-weighting",windowPolicy:"preserve-current-paragraph-where-possible-and-reserve-up-to-one-third-of-content-window-for-prior-context"},
+  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(2*selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(2*24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateCount:candidates.length,candidateEpochs:candidates.map(candidate=>candidate.config.epochs),candidateTrainingProfiles:candidates.map(candidate=>candidate.config.trainingProfileName),contextSamplingAblation:contextSamplingExperimentEligible?"calibration-only-recent-tail-vs-global-plus-recent":"not-applicable-no-prior-context",windowPolicy:"preserve-current-paragraph-where-possible-and-reserve-up-to-one-third-of-content-window-for-prior-context"},
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,
   positiveClassSupportByTask,positiveClassSupportByTaskLanguageVariant,calibrationPositiveSupportReadyByTask,calibrationMinimumPositiveSupport:5,
   calibrationDiscriminationByTask,evaluationDiscriminationByTask,
@@ -566,11 +575,12 @@ const report={
   },
   selectedHyperparameters:selected.config,
   hyperparameterSelectionObjective:"macro positive-class F2 and positive recall primary; macro balanced accuracy, balanced F1, macro F1, task accuracy and micro accuracy safeguards; calibration-only",
-  classLossWeighting:{selectionBasis:"global-baseline-exponent-0.5-retained-after-0.85-calibration-safeguard-regression",
-    comparisonBaselineExponent:0.5,comparisonExperimentExponent:0.85,selectedExponent:0.5,
-    selectionSplit:"calibration",testUsedForSelection:false,
-    experimentDisposition:"rejected-on-calibration-safeguard-regression",
-    overrideStatus:"disabled-after-lower-macro-f1-and-balanced-accuracy",exponent:model.training.classLossWeightExponent,
+  classLossWeighting:{selectionBasis:"task-specific-rare-positive-weighting-selected-in-run-5244-and-held-fixed-for-context-ablation",
+    comparisonBaselineExponent:0.5,comparisonExperimentExponent:0.65,
+    globalFallbackExponent:model.training.classLossWeightExponent,selectedTaskExponent:0.65,
+    selectionSplit:"previous-calibration",testUsedForSelection:false,
+    experimentDisposition:"retained-from-run-5244-calibration-selection",
+    overrideStatus:"enabled-for-rare-positive-tasks",exponent:model.training.classLossWeightExponent,
     exponentByTask:model.training.classLossWeightExponentByTask,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
   selectedCalibrationScore:selected.calibrationScore,
   hyperparameterCandidates:candidates.map(x=>({config:x.config,calibrationAccuracyWeakLabels:x.metrics.accuracy,
@@ -612,31 +622,24 @@ const report={
   continuityUnit:"ordered-paragraph-or-dialogue-turn-within-one-original-document",
   memoryRetrieval:memoryTrainingReport,
   contextSamplingAblationProtocol:{
-    status:"deferred-prioritizing-task-specific-positive-weighting",
+    status:contextSamplingExperimentEligible?"compared":"not-applicable-no-prior-context",
     parameter:"priorContextSamplingStrategy",
-    candidates:[],
-    sharedSeed:3012026,
-    selectionSplit:"calibration",
-    testUsedForSelection:false,
-    continuityTrainingExamples,
-    continuityGroups,
-    continuityExamplesWithPrior,
-    trainingExamples:trainingForModel.length,
-    calibrationExamples:calibrationSupported.length,
+    candidates:contextSamplingExperimentEligible?["recent-tail-v1","global-plus-recent-v2"]:["recent-tail-v1"],
+    sharedSeed:3012026,selectionSplit:"calibration",testUsedForSelection:false,
+    taskLossWeightingHeldFixed:true,taskLossWeightProfile:"rare-positive-task-weighting-0.65-v2",
+    continuityTrainingExamples,continuityGroups,continuityExamplesWithPrior,
+    trainingExamples:trainingForModel.length,calibrationExamples:calibrationSupported.length,
     testExamples:evaluationSupported.length
   },
   taskSpecificPositiveWeightingExperiment:{
-    status:"calibration-only-candidate-comparison",
-    trainingPositivePrevalenceThreshold:0.15,
-    baselineExponent:0.5,
-    targetedExponent:0.65,
-    targetedTasks:rarePositiveTasks,
-    selectionSplit:"calibration",
-    testUsedForSelection:false,
-    acceptanceObjective:"existing-macro-positive-F2-and-balanced-accuracy-safeguards"
+    status:"previously-selected-profile-held-fixed-for-context-ablation",
+    trainingPositivePrevalenceThreshold:0.15,baselineExponent:0.5,targetedExponent:0.65,
+    targetedTasks:rarePositiveTasks,selectionSplit:"previous-calibration",previousSelectionRun:5244,
+    selectedByPreviousCalibration:true,testUsedForSelection:false,
+    acceptanceObjective:"held-fixed-confound-control-while-selecting-context-sampling-by-current-calibration"
   },
   trainingProfileEvaluationByCandidate,
-  contextSamplingAblationTestByCandidate:[],
+  contextSamplingAblationTestByCandidate,
   sequence:{maxTokens:model.maxTokens,sampling:"uniform-ordered-document-wide",samplingVersion:"uniform-stride-v1",
     priorContextSamplingStrategy:model.training.priorContextSamplingStrategy,
     sampledTrainingExamples:model.training.sampledExamples,

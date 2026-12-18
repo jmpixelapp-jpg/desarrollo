@@ -6,8 +6,8 @@ import {
 } from "../dist/narrative-neural-stateful-sequence-engine.js";
 import { trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory, NarrativeNeuralJointMemoryRetriever } from "../dist/narrative-neural-stateful-sequence-engine.js";
 
-function baseEncoder(){
-  const examples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap((task,taskIndex)=>
+function baseTrainingExamples(){
+  return NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap((task,taskIndex)=>
     ["signal-absent","signal-present"].map((label,labelIndex)=>{
       const sequenceIndex=taskIndex*2+labelIndex;
       return {
@@ -21,8 +21,10 @@ function baseEncoder(){
         continuity:{continuityId:"joint-memory-base-work",sequenceIndex,sequenceOffset:sequenceIndex*96}
       };
     }));
-  return NarrativeNeuralSequenceEngine.train(examples,{
-    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,bpttTokens:32,
+}
+function baseEncoder(){
+  return NarrativeNeuralSequenceEngine.train(baseTrainingExamples(),{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,
     epochs:1,learningRate:0.01,seed:301214,gradientClipNorm:100
   });
 }
@@ -44,6 +46,25 @@ function record(index,split){
     query:{text:"¿Dónde guarda Mara la llave de bronce?",sequenceIndex:2}
   };
 }
+test("retrieval artifact remains compatible after classification heads are retrained",()=>{
+  const result=trainNarrativeNeuralJointMemory(baseEncoder(),[
+    ...Array.from({length:8},(_,index)=>record(index,"train")),
+    record(8,"calibration"),record(9,"test")
+  ],{
+    allowWeakLabels:false,
+    retrieval:{epochs:1,allowSyntheticTestData:true,seed:301215},
+    encoder:{allowSyntheticTestData:true,learningRate:0.001,bpttTokens:32}
+  });
+  const retrained=result.encoder.retrainClassificationHeads(baseTrainingExamples(),{
+    allowSyntheticTestData:true,epochs:1,learningRate:0.01,seed:301216
+  });
+  assert.equal(retrained.classificationHeadsCompatible,true);
+  assert.equal(retrained.encoderModelVersion,result.retrieval.exportArtifact().encoderModelVersion);
+  const loaded=loadNarrativeNeuralJointMemory(retrained.exportArtifact(),result.retrieval.exportArtifact());
+  assert.equal(loaded.encoder.classificationHeadsCompatible,true);
+  assert.equal(loaded.retrieval.exportArtifact().encoderModelVersion,loaded.encoder.encoderModelVersion);
+});
+
 test("joint retrieval training sends train-only fact/query gradients through recurrent BPTT and re-encodes",()=>{
   const records=[
     ...Array.from({length:8},(_,index)=>record(index,"train")),

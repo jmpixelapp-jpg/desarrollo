@@ -1,3 +1,11 @@
+## 2026-12-18 — DATA-30: índice de anclas narrativas por capítulo y revisión
+
+- El recuperador agrupaba las anclas recorriendo y filtrando la lista completa una vez por documento. Se sustituyó ese patrón por un índice construido en una pasada y consultado mediante clave compuesta `documentId + revision`.
+- La revisión se conserva en la clave para evitar mezclar señales de distintas versiones del mismo documento. El cálculo de solapamiento de offsets y el ranking de candidatos permanecen sin cambios.
+- Se añadió una regresión con anclas de entidad y antecedente pronominal en dos capítulos distintos; verifica que el tipo y los contadores de anclas soportadas/no confirmadas permanezcan en el capítulo correcto.
+- Actualizada la documentación DATA_209. Cambios solo en `2/`.
+- Alcance: optimización algorítmica del índice de anclas; no hay benchmark de corpus real, ejecución de la suite, entrenamiento nuevo ni evidencia de mejora de Recall/MRR. No demuestra comprensión semántica. La validación CI del HEAD resultante queda pendiente.
+
 ## 2026-12-17 — DATA-30: caché BPE trazable, adquisición CC0 y codificación incremental
 
 - El runner nativo comparte una única codificación de la partición de entrenamiento entre MLP y Transformer, y una codificación del test propio entre evaluaciones globales y agrupadas. La reducción de ocho recorridos estructurales a dos se documenta como ahorro de trabajo repetido, no como porcentaje de aceleración medido.

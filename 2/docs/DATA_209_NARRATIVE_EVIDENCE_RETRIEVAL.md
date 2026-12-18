@@ -139,3 +139,5 @@ La asignación de timeline también exige identificadores canónicos sin espacio
 ### Consulta de memoria de acciones por personaje
 
 La función `queryNarrativeCharacterActions(result, query)` permite recuperar asociaciones revisadas por referencia estable de personaje, y filtrar opcionalmente por timeline, objeto y tipos de evento. Excluye por defecto las entradas con orden cronológico ambiguo; informa cuántas excluyó. El llamante puede incluirlas explícitamente. `limit` acota las entradas devueltas y la respuesta diferencia coincidencias de elementos omitidos por límite. La consulta no resuelve identidad ni alias, ni infiere causas o hechos no presentes en las aristas aceptadas.
+
+La consulta valida también la versión de contrato, la identidad estable de cada timeline y la correspondencia entre las entradas y su personaje/línea temporal contenedora; rechaza resultados manipulados o incoherentes antes de devolver coincidencias.

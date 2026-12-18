@@ -19,7 +19,7 @@ test("public repositories may train ephemerally but never enable checkpoint pers
 
 test("encrypted checkpoint restore and upload require the private persistence gate", () => {
   assert.match(workflow, /id: restore-checkpoint/u);
-  assert.match(workflow, /if: \$\{\{ steps\.restore-checkpoint\.outputs\.enabled == 'true' \}\}[\s\S]*?name: comprension30-neural-checkpoint-encrypted/u);
+  assert.match(workflow, /- name: Publish encrypted neural checkpoint\n        if: \$\{\{ steps\.restore-checkpoint\.outputs\.enabled == 'true' \}\}[\s\S]*?name: comprension30-neural-checkpoint-encrypted/u);
   assert.match(workflow, /name: comprension30-data77-neural-training-report[\s\S]*?path: \$\{\{ runner\.temp \/comprension30-private\/comprension30-neural-training-report\.json \}\}/u);
   assert.match(workflow, /name: Remove private model checkpoint and report[\s\S]*?if: \$\{\{ always\(\) \}\}[\s\S]*?rm -rf -- "\$RUNNER_TEMP\/comprension30-private"/u);
 });

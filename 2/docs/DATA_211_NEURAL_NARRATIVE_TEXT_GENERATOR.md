@@ -138,3 +138,8 @@ Cuando el texto total supera el límite de contexto, la extracción de rasgos ya
 El informe de extracción identifica la política `equal-document-floor-then-proportional-unused-capacity`, el presupuesto asignado y cuántos documentos fueron truncados. La prueba de regresión usa un capítulo de 1.000 puntos de código y otro de 100 con un máximo de 500: asigna 400 y 100, respectivamente; con tres documentos (1.000, 100, 100) y máximo 600, asigna 400, 100 y 100.
 
 **Límite:** esto mejora la cobertura estructural de capítulos bajo una ventana acotada; no identifica por sí solo los capítulos con evidencia correcta ni demuestra mejor comprensión. La validación de calidad requiere respuestas revisadas y comparación en test independiente.
+
+
+## Compatibilidad de artefactos
+
+El cambio de asignación de contexto cambia la representación de entrada y eleva la arquitectura del generador de `hashed-unicode-context-query-encoder-character-rnn-v1` a `...-v2`. Los artefactos entrenados con v1 no deben presentarse como si hubieran sido entrenados con el nuevo presupuesto de capítulos; hay que volver a entrenarlos antes de comparar o desplegar inferencia con v2. La versión de arquitectura forma parte del artefacto para hacer visible esta diferencia.

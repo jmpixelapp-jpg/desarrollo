@@ -10,22 +10,36 @@ const workflow = await readFile(workflowPath, "utf8");
 const trainerPath = resolve(dirname(fileURLToPath(import.meta.url)), "../scripts/train-narrative-neural-multitask.mjs");
 const trainer = await readFile(trainerPath, "utf8");
 
-test("public repositories may train ephemerally without exposing checkpoint secrets", () => {
+test("public repositories are blocked before training because private encrypted persistence is mandatory", () => {
   const privacyStart = workflow.indexOf("name: Determine repository privacy");
   const privacyEnd = workflow.indexOf("name: Configure encrypted checkpoint persistence", privacyStart);
   assert.ok(privacyStart >= 0 && privacyEnd > privacyStart);
   const privacyStep = workflow.slice(privacyStart, privacyEnd);
   assert.ok(privacyStep.includes('echo "private=false"'));
   assert.equal(privacyStep.includes("COMPRENSION30_CHECKPOINT_KEY"), false,
-    "A public-repository job must not receive the checkpoint secret.");
+    "A public-repository job must never receive the checkpoint secret.");
+  assert.ok(privacyStep.includes("exit 1"),
+    "A public repository must stop before the training step.");
+  assert.equal(privacyStep.includes("ephemeral training"), false);
   assert.ok(workflow.includes("if: ${{ steps.repository-privacy.outputs.private == 'true' }}"));
-  assert.ok(workflow.includes('if [ -z "${COMPRENSION30_CHECKPOINT_KEY:-}" ]; then'));
-  assert.ok(workflow.includes('echo "mode=ephemeral-no-checkpoint-key"'));
+  const keyStep = workflow.slice(privacyEnd, workflow.indexOf("name: Train, calibrate", privacyEnd));
+  assert.ok(keyStep.includes('if [ -z "${COMPRENSION30_CHECKPOINT_KEY:-}" ]; then'));
+  assert.ok(keyStep.includes("mode=blocked-no-checkpoint-key"));
+  assert.ok(keyStep.includes("exit 1"),
+    "A missing encryption key must stop training rather than silently run ephemerally.");
   const gatedKey = "COMPRENSION30_CHECKPOINT_KEY: ${{ steps.restore-checkpoint.outputs.enabled == 'true' && secrets.COMPRENSION30_CHECKPOINT_KEY || '' }}";
   assert.equal(workflow.split(gatedKey).length - 1, 2,
     "The trainer and report verifier receive the key only after private persistence is enabled.");
 });
 
+test("the standalone trainer rejects missing encryption and private artifact directories before reading DATA-77", () => {
+  const keyGuard = trainer.indexOf("La persistencia cifrada es obligatoria");
+  const privateDirectoryGuard = trainer.indexOf("Se requieren directorios privados");
+  const corpusRead = trainer.indexOf("const shards=");
+  assert.ok(keyGuard >= 0 && privateDirectoryGuard >= 0 && corpusRead > 0);
+  assert.ok(keyGuard < corpusRead);
+  assert.ok(privateDirectoryGuard < corpusRead);
+});
 test("encrypted checkpoint restore and upload require the private persistence gate", () => {
   assert.ok(workflow.includes("id: restore-checkpoint"));
   assert.ok(workflow.includes("if: ${{ steps.repository-privacy.outputs.private == 'true' }}"));

@@ -103,7 +103,7 @@ jobs:
         working-directory: 3
         run: npm test
       # Never expose repository secrets to jobs executing from a public repository.
-      # Public runs may train ephemerally; only a private repository can restore/save weights.
+# Neural training is gated on private encrypted persistence; never run ephemerally.
       - name: Determine repository privacy
         id: repository-privacy
         shell: bash
@@ -117,7 +117,8 @@ jobs:
             echo "Private repository verified."
           else
             echo "private=false" >> "$GITHUB_OUTPUT"
-            echo "Public repository: this run is restricted to ephemeral training and aggregate reports."
+            echo "Public repository: neural training is blocked because encrypted private checkpoint persistence is mandatory."
+            exit 1
           fi
 
       - name: Configure encrypted checkpoint persistence and restore prior weights
@@ -131,9 +132,9 @@ jobs:
           set -euo pipefail
           echo "enabled=false" >> "$GITHUB_OUTPUT"
           if [ -z "${COMPRENSION30_CHECKPOINT_KEY:-}" ]; then
-            echo "mode=ephemeral-no-checkpoint-key" >> "$GITHUB_OUTPUT"
-            echo "Private repository has no checkpoint key: training may run ephemerally; no resumable version will be claimed."
-            exit 0
+            echo "mode=blocked-no-checkpoint-key" >> "$GITHUB_OUTPUT"
+            echo "COMPRENSION30_CHECKPOINT_KEY is required; ephemeral training is disabled."
+            exit 1
           fi
           node --input-type=module <<'NODE'
           const raw = process.env.COMPRENSION30_CHECKPOINT_KEY.trim();

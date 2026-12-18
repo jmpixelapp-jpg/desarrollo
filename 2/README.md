@@ -36,6 +36,7 @@
 - [DATA-204 — ventana neuronal ampliada para contexto narrativo](docs/DATA_204_EXTENDED_NARRATIVE_CONTEXT.md)
 - [DATA-206 — identidad no ambigua de ejemplos narrativos](docs/DATA_206_COLLISION_SAFE_NARRATIVE_IDENTITIES.md)
 - [DATA-207 — cabeza neuronal supervisada de modo de respuesta narrativa](docs/DATA_207_NARRATIVE_RESPONSE_MODE_NEURAL_HEAD.md)
+- [DATA-211 — generador neuronal textual condicionado por historia completa, balance jerárquico por idioma/variante y clipping ponderado](docs/DATA_211_NEURAL_NARRATIVE_TEXT_GENERATOR.md)
 - [DATA-208 — conservación de la pregunta en entradas narrativas largas](docs/DATA_208_QUESTION_PRESERVATION_LONG_NARRATIVES.md)
 - [DATA-183 — inspección Parquet y adquisición por rangos acotados de PleIAs](docs/DATA_183_PLEIAS_COMMON_CORPUS_SOURCE_SPECIFIC_INTAKE.md)
 - [DATA-57: cinco géneros base y cuatro regionales](docs/DATA_57_FOUR_GENRES_ALL_97_TAGS.md)
@@ -337,3 +338,19 @@ La exclusión de duplicados entre el corpus propio y los candidatos externos aho
 ## Calidad de fuentes narrativas
 
 - [DATA-205 — validación estricta del CSV StorySparkQA](docs/DATA_205_STORYSPARKQA_STRICT_CSV_VALIDATION.md): rechaza comillas malformadas y conserva campos multilínea/CRLF; no promueve anotaciones pendientes a gold.
+
+
+### Memoria narrativa de objetos entre capítulos
+
+`src/narrative-object-state-timeline.ts` reconstruye de forma determinista los cambios de existencia, condición, poseedor y ubicación de objetos a partir de eventos revisados en snapshots de varios capítulos. La prueba focalizada se ejecuta con `npm run test:narrative-object-state-timeline`; la suite general también descubre el archivo automáticamente. Los eventos ambiguos, los empates de orden y las transiciones incompatibles se exponen como incertidumbre/conflicto, sin modificar silenciosamente el estado. Esta capacidad no extrae eventos desde prosa ni implica comprensión causal o resolución de identidad de personajes.
+
+La memoria de objetos incluye `uncertainFields`: conserva el último valor confirmado, pero señala explícitamente cuándo un evento ambiguo o contradictorio impide tratarlo como estado actual. La incertidumbre puede resolverse con evidencia posterior explícita.
+
+
+### Memoria de acciones por personaje
+
+`src/narrative-character-action-timeline.ts` reúne entre capítulos las asociaciones acción-objeto aceptadas por revisión humana. Requiere orden cronológico global explícito por arista y marca los empates como ambiguos. Ejecución focalizada: `npm run test:narrative-character-action-timeline`. No infiere alias, relaciones interpersonales ni causalidad.
+
+La memoria de acciones también se puede consultar con `queryNarrativeCharacterActions`, filtrando por personaje, timeline, objeto o tipo de evento. Las acciones con cronología ambigua se excluyen por defecto y se contabilizan; pueden incluirse de forma explícita.
+
+La memoria de objetos puede consultarse con `queryNarrativeObjectState`, que devuelve el estado confirmado y señala explícitamente los campos inciertos. Puede exigirse certeza sobre atributos concretos sin ocultar la incertidumbre.

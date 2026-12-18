@@ -1,3 +1,36 @@
+## 2026-12-18 — DATA-30: reserva de rasgos entre capítulos
+
+- Se amplió la selección estratificada: además de alternar las cuatro regiones de cada documento, reserva primero al menos un rasgo por documento de contexto cuando el límite de rasgos lo permite.
+- Los grupos de selección ahora son documento × región narrativa; los rasgos publican `documentIndexes` y `positionBuckets` para auditar cobertura por capítulo y posición.
+- Se añadió una regresión con dos capítulos largos, presupuestos limitados y ocho rasgos; exige representación de ambos documentos.
+- Actualizados el generador, su test, DATA_209 y esta bitácora. Cambios exclusivamente en `2/`.
+- Validación honesta: el test está añadido, pero no ejecutado; suite, build, benchmark, CI y entrenamiento no están confirmados. No se declara memoria narrativa ni comprensión de acontecimientos: la bolsa de rasgos sigue perdiendo el orden fino y las relaciones semánticas.
+ 
+## 2026-12-18 — DATA-30: selección de rasgos equilibrada por posición narrativa
+
+- Se detectó que, aunque el muestreo conserva ventanas de principio a fin, el corte global de los 512 rasgos por frecuencia podía favorecer patrones repetidos y excluir rasgos raros de apertura o desenlace.
+- `buildFeatureBag` ahora agrupa conteos por cuatro regiones posicionales, reserva rasgos mediante selección round-robin entre regiones y completa la capacidad restante por frecuencia global.
+- Cada rasgo expone `positionBuckets` para auditar de qué regiones procede; `id` y `weight` permanecen compatibles con la capa de embeddings existente.
+- Se añadió regresión con documento de cuatro regiones, presupuesto 256 y ocho rasgos; exige cobertura de las cuatro regiones. Actualizados generador, tests, DATA_209 y bitácora. Cambios exclusivamente en `2/`.
+- Validación: no se ejecutó la suite del repositorio, build, benchmark ni entrenamiento. La prueba nueva está añadida pero aún no ejecutada. No se atribuye mejora de comprensión ni de calidad de generación; el cambio solo protege diversidad posicional de rasgos.
+ 
+## 2026-12-18 — DATA-30: cobertura de principio a fin con presupuestos pequeños de contexto
+
+- Se detectó que `sampleWindows` calculaba el número de ventanas como `floor(maximum / 256)`. Para presupuestos de 256–511 puntos de código asignados a un documento, esto producía una sola ventana central y podía excluir el inicio y el desenlace.
+- Se cambió la selección a hasta cuatro ventanas distribuidas por todo el documento. El presupuesto se reparte entre las ventanas sin solapamiento y se aprovecha por completo, incluso con presupuestos pequeños.
+- Se expuso `sampleNarrativeContextWindows` como función determinista de inspección y se añadieron pruebas con presupuestos 4, 64, 255, 256 y 511: cobertura de ambos extremos, ausencia de solapamiento y uso exacto del presupuesto.
+- Cambios solo en `2/`: generador, tests, DATA_209 y bitácora.
+- Límite: mejora la cobertura posicional del contexto, no demuestra comprensión de relaciones entre fragmentos. No se ejecutó la suite del repositorio, entrenamiento ni evaluación en historias no vistas. Los artefactos anteriores requieren reentrenamiento para medir el efecto.
+- Smoke test aislado ejecutado con Node v22.16.0: presupuestos 4, 64, 255, 256 y 511 consumieron exactamente sus puntos de código; las ventanas cubrieron ambos extremos del documento, no se solaparon y respetaron el máximo. Este smoke test valida la lógica de ventanas, no la suite del proyecto ni el encoder compilado.
+
+## 2026-12-18 — DATA-30: índice de anclas narrativas por capítulo y revisión
+
+- El recuperador agrupaba las anclas recorriendo y filtrando la lista completa una vez por documento. Se sustituyó ese patrón por un índice construido en una pasada y consultado mediante clave compuesta `documentId + revision`.
+- La revisión se conserva en la clave para evitar mezclar señales de distintas versiones del mismo documento. El cálculo de solapamiento de offsets y el ranking de candidatos permanecen sin cambios.
+- Se añadió una regresión con anclas de entidad y antecedente pronominal en dos capítulos distintos; verifica que el tipo y los contadores de anclas soportadas/no confirmadas permanezcan en el capítulo correcto.
+- Actualizada la documentación DATA_209. Cambios solo en `2/`.
+- Alcance: optimización algorítmica del índice de anclas; no hay benchmark de corpus real, ejecución de la suite, entrenamiento nuevo ni evidencia de mejora de Recall/MRR. No demuestra comprensión semántica. La validación CI del HEAD resultante queda pendiente.
+
 ## 2026-12-17 — DATA-30: caché BPE trazable, adquisición CC0 y codificación incremental
 
 - El runner nativo comparte una única codificación de la partición de entrenamiento entre MLP y Transformer, y una codificación del test propio entre evaluaciones globales y agrupadas. La reducción de ocho recorridos estructurales a dos se documenta como ahorro de trabajo repetido, no como porcentaje de aceleración medido.
@@ -4251,3 +4284,120 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - En HEAD b092acb, el run 50042108712 había pasado builds, unión externa y auditorías de intake/calidad; la suite de Área 2 aún estaba en ejecución. La regresión añadida para licencias mixtas de Wikisource queda pendiente de este run.
 - Tatoeba CC0 fresco: run 50041224064 aprobó política/importación y descarga/preparación train-only. Wikisource seguía en adquisición; entrenamiento con datos externos, verificación de muestras del optimizador y checkpoints no estaban todavía acreditados.
 - Smoke DATA-77 run 50041224051 estaba entrenando candidatos; no había aún evaluación publicada. El código posterior añade recibos pareados BPE de MLP/Transformer y normalización de fuentes; esto es infraestructura verificable, no evidencia de aprendizaje hasta completar una ejecución y publicar su informe.
+
+
+## 2026-12-18 — trazabilidad de evidencia de respuestas narrativas
+
+**Cambio:** el generador de respuestas narrativas de DATA-30 adjunta una verificación léxica de la respuesta completa contra los documentos suministrados. Las coincidencias devuelven documento, revisión, fragmento y offsets en puntos de código Unicode sobre el texto normalizado NFC. La ausencia de coincidencia queda explícita como `no-exact-match`, con evidencia vacía.
+
+**Pruebas añadidas:** coincidencia española; offset Unicode de texto chino; metadatos de documento; respuesta ausente; contrato del campo de verificación en inferencia.
+
+**Archivos de implementación:** `2/scripts/train-narrative-answer-generator.mjs`; `2/tests/narrative-answer-generator.test.mjs`.
+
+**Documentación:** `2/docs/DATA_211_NEURAL_NARRATIVE_TEXT_GENERATOR.md` y `2/reports/DATA30_EVIDENCIA_COMPLETA_NARRATIVA_2026-12-18.md`.
+
+**Validación pendiente:** para HEAD `47b22e138ae1c706c8d40e238b1ed8e1380fdc58`, GitHub Actions creó los workflows de integración narrativa `50279104103`, integración entre áreas `50279104191` y DATA-77 `50279104093`; al registrar esta entrada aún estaban pendientes. No se declara aprobada la suite ni la integración hasta obtener sus conclusiones.
+
+**Límite:** coincidencia literal = trazabilidad textual, no prueba de implicación semántica, causalidad o corrección. No se añadieron textos externos ni se afirma mejora de comprensión.
+
+
+## 2026-12-18 — cobertura literal parcial sin inflar soporte completo
+
+**Cambio:** el verificador narrativo conserva `exactMatch` como comprobación estricta de la respuesta completa y añade cobertura por segmentos de puntuación/párrafo: `segmentCoverage`, recuentos, evidencia por segmento y segmentos no encontrados. Una coincidencia parcial nunca cambia el estado global a respuesta completamente respaldada.
+
+**Pruebas:** respuesta española de dos frases con una sola frase presente (cobertura 0,5, estado global no exacto); respuesta china con segmento completo; metadatos y offsets Unicode.
+
+**Límite:** segmentación por puntuación heurística; cobertura literal no demuestra implicación, relevancia ni causalidad. No se afirma comprensión ni mejora de calidad sin evaluación semántica independiente.
+
+
+
+## 2026-12-18 — cobertura y frecuencia de evidencia entre capítulos
+
+- El verificador léxico mantiene un localizador por documento coincidente y añade `occurrenceCount` para contar todas las apariciones exactas del segmento en el texto NFC, incluidas las solapadas. El offset conservado corresponde a la primera aparición del documento.
+- Se agregan `evidenceDocumentCount`, `contextDocumentCount` y `evidenceDocumentCoverage`, calculados sobre los documentos que contienen al menos un segmento de la respuesta. La métrica describe distribución textual entre capítulos, no calidad semántica.
+- Regresiones: una frase presente en dos capítulos y ausente en un tercero (cobertura documental 2/3), además de una palabra repetida tres veces en un documento.
+- Archivos: `2/scripts/train-narrative-answer-generator.mjs`, `2/tests/narrative-answer-generator.test.mjs`, documentación DATA-211 e informe de evidencia narrativa.
+- No se incorporó corpus externo ni se ejecutó entrenamiento en esta tanda. No se afirma comprensión narrativa: relevancia, implicación y causalidad siguen requiriendo evaluación independiente.
+- Validación CI del nuevo HEAD pendiente; el workflow transversal del HEAD anterior aún estaba en ejecución al iniciar esta tanda.
+
+
+- Regresión complementaria de trazabilidad narrativa: cuenta dos apariciones solapadas de `ana` en `banana`; verifica que un emoji suplementario anterior al fragmento cuenta como un punto de código y que `cafe\u0301` coincide con `café` después de NFC. Esto protege offsets y frecuencias sin convertir coincidencia literal en evidencia semántica.
+
+
+- Diagnóstico CI #50280183540 del HEAD `11cf648`: compilaciones de `2/` y `3/`, auditoría de unión externa, preparación privada de intake, auditoría de disponibilidad/calidad y auditoría del corpus original pasaron; la suite de `2/` encontró un único fallo en la nueva prueba de distribución documental. El fixture esperaba dos coincidencias exactas de una frase con punto final, pero el primer documento contenía la frase seguida de una conjunción sin ese punto. El verificador se comportó correctamente: coincidencia literal estricta. Se corrigió el fixture para que ambos documentos contengan la misma frase exacta, sin relajar el verificador. La suite de `3/` y la integración 2→3 seguían en curso en ese momento. La repetición sobre HEAD posterior debe confirmar el arreglo.
+
+
+
+## 2026-12-18 — repetición DATA-77 y diagnóstico de memoria
+
+- DATA-77 run #50280183362 (HEAD `11cf648`) y run #50280617835 (HEAD `609a024`) terminaron SUCCESS. Se descargaron ambos artefactos de informe agregado y se comparó su JSON completo: todos los campos y valores son idénticos. Es evidencia de repetibilidad de los informes bajo la misma configuración/semilla, no de aprendizaje adicional ni de comprensión humana.
+- Ambos informan 1.940 escritos originales; 457/187/1.296 documentos train/calibration/test; 7.304/3.352/18.296 ejemplos; 0 ejemplos externos; cobertura nominal 30/30 idiomas y 97/97 variantes.
+- Métricas débiles de test repetidas: recall positivo macro 17,63%, macro-F1 50,34%, balanced accuracy macro 51,76%. Recall positivo por tarea: character 7,35%; memory 0%; event 5,06%; dialogue 36,46%; reference 61,87%; temporal 7,35%; causal 21,74%; coherence 1,18%.
+- Memoria, 789 consultas test: balanced accuracy 48,40%→56,94% y no-answer recall 47,87%→93,09%, a costa de answerable recall 48,92%→20,80%, query accuracy 45,12%→37,26% y MRR 94,93%→93,93%. Es un trade-off de abstención, no una mejora global.
+- Ambos informes siguen marcados `development-diagnostic-not-final-independent-holdout`, `goldEvaluation=false`, `productionEligible=false`; no son evaluación gold humana. No consumieron corpus externo ni publicaron texto fuente/checkpoints.
+
+
+- Se añadieron huellas SHA-256 sobre UTF-8/NFC para respuesta (`answerSha256`), fragmento (`excerptSha256`) y documento completo (`documentSha256`). El hash documental se calcula una vez por documento por llamada. Tests comprueban formato, estabilidad con revisión distinta y cambio ante modificación de contenido. Los hashes detectan identidad/cambio de snapshot, pero no autentican origen ni demuestran respaldo semántico.
+
+
+- Tercera ejecución DATA-77 #50281153449 (HEAD `bd24a0d`) finalizó SUCCESS: build + suite COMPRENSIÓN-30, entrenamiento de ocho cabezas, verificación de procedencia, publicación solo de métricas agregadas y eliminación del checkpoint privado pasaron. El JSON del artefacto se comparó byte a byte con los JSON de #50280183362 y #50280617835: mismo SHA-256 `e1dbb282b7526635b25803ce43dc05989b38d931802e71b43a7a92fff9d4afa4`. Tres ejecuciones reproducibles; no mejora de calidad. Las métricas siguen débiles y no gold; el HEAD posterior con fingerprints de evidencia necesita CI propio.
+
+
+- Recuperación narrativa: el ranking solo recibe `anchorBoost` de anclas `supported`. Los estados `candidate` y `ambiguous` permanecen visibles y trazables, pero no modifican scores. Nuevos contadores `supportedAnchorCount` / `unconfirmedAnchorCount` y tests que comparan resultados con/sin anclas. Es un endurecimiento contra sesgo de hipótesis, no una mejora de recall declarada.
+
+
+- Evaluador narrativo: añadió `questionWithoutEvidenceCount`, `answerabilityCounts` y `byTask`. `questionCount` ahora refleja todas las preguntas del split, mientras Recall@k/MRR usan explícitamente solo preguntas con evidencia. Test añadido con pregunta insuficiente sin spans: se cuenta en cobertura/answerability sin contaminar recall de localización.
+
+
+- Corrección DATA-30 del evaluador narrativo: Recall@1/3/5 usaba `questionCount` (todas las preguntas) como denominador, aunque las preguntas sin spans gold se excluían del ranking. Ahora usa `questionWithEvidenceCount`, alineado con MRR y con la definición de recuperación. Regresión añadida: incorporar una pregunta `insufficient-information` no debe alterar Recall/MRR del conjunto respondible. Código, test, DATA_209 y bitácora actualizados; pendiente CI de esta rama, sin entrenamiento nuevo ni mejora de capacidad declarada.
+
+
+- 2026-12-18 — recuperación narrativa de documentos largos: corregido el límite prefix-only que descartaba toda oración posterior a `maxCandidatesPerDocument`. El recuperador ahora cuenta oraciones y selecciona posiciones deterministas distribuidas por el documento completo (incluye principio y final; con presupuesto 1 toma el centro), manteniendo offsets y anclas trazables. Añadidas regresiones para evidencia al final de una historia larga y presupuesto unitario. Pendiente compilación/CI; no se ejecutó entrenamiento ni se declara mejora semántica. El muestreo uniforme puede omitir evidencia intermedia y debe compararse en test real antes de aumentar su presupuesto por defecto.
+
+- Comprobación aislada del algoritmo de muestreo ejecutada con Node v22.16.0: fixture de 81 oraciones con presupuesto 5 seleccionó índices 0/20/40/60/80 e incluyó el acontecimiento final; presupuesto 1 seleccionó la oración central. Es un smoke test del algoritmo equivalente, no ejecución de la suite del repositorio ni validación CI.
+
+
+- 2026-12-18 — muestreo híbrido de evidencia narrativa: el límite por documento combina posiciones distribuidas por toda la historia con candidatos de mayor puntuación léxica respecto de la pregunta. La selección léxica usa un min-heap acotado al presupuesto restante; no consulta respuestas esperadas ni almacena todas las oraciones. Añadida regresión para evidencia relevante en zona central de documento extenso. Se conserva el caso de presupuesto unitario y el de evidencia final. Esto mejora cobertura potencial de recuperación léxica, no demuestra comprensión ni garantiza encontrar paráfrasis. CI y suite completa pendientes.
+
+- Smoke test aislado del muestreo híbrido con Node v22.16.0: historia de 81 oraciones, presupuesto 5; la selección mantuvo extremos y añadió la oración central con `Mara escondió la llave de plata` por su puntuación léxica (0,76 frente a 0,01 de las frases de relleno). Se comprobó el min-heap acotado y el límite de cinco candidatos. No equivale a ejecutar el módulo TypeScript compilado ni la suite del repositorio; CI sigue pendiente.
+
+
+- 2026-12-18 — puente entre memoria de eventos y recuperación narrativa: nuevo `createNarrativeEvidenceAnchorsFromObjectEventGraphs` adapta evidencia de nodos de evento de grafos revisados a anclas `event-mention`, conservando proyecto/documento/revisión/offsets/extracto. El recuperador vuelve a validar el span contra el texto exacto antes del ranking y mantiene el impulso solo para anclas `supported`. Añadida regresión para conversión, trazabilidad y rechazo de revisión/extracto inconsistentes. El adaptador ahora recibe snapshot/proyección/metadatos y ejecuta internamente `validateNarrativeObjectEventGraphProjection`; además rechaza proyecto ajeno y proyecciones duplicadas por documento/revisión. La validación no autentica criptográficamente al revisor. Test sintético añadido, no ejecutado; build/typecheck/suite/CI/benchmark y evaluación con corpus revisado pendientes. No se afirma mejora de recuperación ni comprensión semántica.
+
+- Refinamiento del puente de eventos: cuando varios nodos comparten exactamente el mismo span documental, se deduplica la ancla por documento/revisión/rango para evitar impulsos repetidos sobre la misma evidencia. Test añadido; pendiente ejecución.
+
+- Endurecimiento del puente: `createNarrativeEvidenceAnchorsFromObjectEventGraphs` requiere `expectedProjectId` y rechaza grafos de otro proyecto; evita mezclar eventos cuando IDs de documento/revisión coinciden entre proyectos. Test de aislamiento añadido; pendiente ejecución.
+
+- Corrección de integridad del adaptador: se eliminó la confianza implícita en el caller. Cada entrada incluye snapshot, grafo y metadatos de revisión; el adaptador ejecuta `validateNarrativeObjectEventGraphProjection` antes de extraer spans, que verifica evidencia exacta, relaciones, contadores y eventos confirmados sin ambigüedades/omisiones. Rechaza múltiples proyecciones del mismo documento/revisión. Prueba reescrita para construir un grafo real mediante el proyector oficial; pendiente ejecución.
+
+- 2026-12-18 — conservación de cronología en recuperación: cada ancla de evento incluye `eventId`, `timelineId`, `chronologyOrder`, tipo y procedencia de revisión. Si varios eventos comparten span, se conserva una sola ancla para evitar boost duplicado, pero su lista `events` retiene todos los eventos ordenados; `matchedAnchors` devuelve esa estructura al consumidor. Test verifica ambos eventos y su orden declarado. Esto no infiere causalidad ni cronología global entre capítulos. Test pendiente de ejecución.
+
+- Refuerzo de entrada: `validateAnchors` valida cada referencia de evento (IDs únicos, timeline, orden entero, tipo permitido y timestamp ISO 8601 con zona). Tests negativos añadidos para orden fraccionario y procedencia temporal inválida; pendientes de ejecución.
+
+- Ajuste de capacidad: el máximo de referencias de evento por ancla se alinea a 5.000, igual al límite de eventos de una proyección. La deduplicación de span mantiene todos los eventos sin duplicar el impulso de ranking.
+
+- Inmutabilidad de procedencia: al validar anclas, se clonan y congelan las referencias de evento y su array anidado; test comprueba que la salida no expone metadatos mutables del caller.
+
+- 2026-12-18 — reconstrucción de estado de objetos entre capítulos: nuevo `buildNarrativeObjectStateTimelines` valida lotes contra sus snapshots y reproduce eventos explícitos por objeto/línea temporal. Conserva existencia, condición, poseedor y ubicación solo cuando los eventos revisados lo respaldan; detecta transferencias/movimientos cuyo origen contradice el estado conocido, introducciones duplicadas, eventos posteriores a destrucción y empates de orden. Los ambiguos y conflictos no modifican el estado. Añadidos tests de transferencia y movimiento entre tres capítulos, eventos ambiguos/empatados, contradicción de poseedor, aislamiento de proyecto y documentos repetidos. No extrae eventos de prosa ni infiere causalidad/identidad. Tests aún no ejecutados; typecheck/build/suite/CI pendientes.
+
+- Regresión adicional del replay: un evento `found` posterior a `destroyed` se marca como conflicto y no restaura el objeto a presente; el estado destruido permanece. Test añadido.
+
+- Corrección guiada por CI: la primera ejecución de integración detectó `TS7006` en los callbacks que clonan referencias de evento dentro de `validateAnchors`. Se tiparon explícitamente como `NarrativeEvidenceEventReference` ambos callbacks anidados; nueva ejecución de typecheck/build pendiente.
+
+- Memoria de objetos: se añade `uncertainFields` para distinguir el último valor confirmado de un atributo cuyo estado pudo cambiar por un evento ambiguo o conflictivo. Transferencias/movimientos contradictorios invalidan certeza de poseedor/ubicación; empates marcan los atributos afectados. Eventos posteriores explícitos pueden resolver campos inciertos. Tests cubren ambigüedad seguida de confirmación y contradicción de poseedor. CI/typecheck aún debe validar esta tanda.
+
+- Nueva memoria de acciones por personaje: `buildNarrativeCharacterActionTimelines` consume el grafo agregado de asociaciones acción-objeto revisadas, exige una asignación explícita de timeline y orden global por arista aceptada, agrupa por referencia estable de personaje y marca empates como `ambiguous-order`. Conserva evidencia y procedencia por capítulo/revisión. No infiere cronología, alias, relaciones interpersonales ni causalidad. Añadidos tres tests y comando focalizado; typecheck/build/tests/CI pendientes.
+
+- Endurecimiento de la memoria de acciones por personaje: `timelineId`/`edgeId` rechazan espacios exteriores y `chronologyOrder` negativo; test adicional.
+
+- Se añade `queryNarrativeCharacterActions`: consulta memoria por referencia estable de personaje, filtros opcionales por timeline/objeto/tipo de evento, exclusión predeterminada de cronología ambigua con contador explícito y límite de salida. Se incorporan dos tests de consulta/filtros; suite focalizada ahora tiene seis escenarios. Pendiente typecheck/build/ejecución CI.
+
+- Endurecimiento de consulta de memoria: se verifica versión del contrato, identificadores de timeline y consistencia de cada entrada con su personaje/línea temporal; se rechazan resultados manipulados. Test adicional de integridad; la suite focalizada queda con siete escenarios. Ejecución real de typecheck/tests/CI aún pendiente.
+
+- Nueva API `queryNarrativeObjectState`: recupera estado final de un objeto por timeline, expone incertidumbre global y por campos, permite exigir certeza selectiva y omitir eventos; valida el contrato y la coherencia de snapshots/eventos. Se añaden cuatro tests de consulta, incertidumbre, ausencia de timeline e integridad. Pendiente ejecutar build y suite.
+
+- Endurecimiento de `queryNarrativeCharacterActions`: ahora aplica el límite global de 5000 entradas y valida tipos de evento/revisiones en toda la memoria, incluso en timelines que no coinciden con el filtro consultado. Se añade test de corrupción fuera del filtro y de límite global; la suite focalizada de acciones queda con ocho escenarios.
+
+- Endurecimiento adicional de `queryNarrativeObjectState`: comprueba IDs únicos de eventos, revisiones, tipos de evento y coherencia de snapshots `before/after`, rechazando combinaciones imposibles entre flags y referencias de poseedor/ubicación. Test adicional de transición manipulada; la suite de estado de objetos queda con doce escenarios.
+
+- Corrección semántica de certeza en `queryNarrativeObjectState`: un atributo `unknown` o sin poseedor/ubicación conocidos ya no cuenta como cierto por el mero hecho de no tener contradicción. Los requisitos selectivos se satisfacen solo con valores conocidos y no inciertos. Se ajusta la regresión para distinguir certeza global de certeza de un campo solicitado.

@@ -24,6 +24,14 @@ const base = {
   review: { status: "human-verified", reviewerId: "reviewer-01", reviewedAt: "2026-12-17T12:00:00Z" }
 };
 
+test("accepts explicitly synthetic fixtures without representing them as human-reviewed", () => {
+  const fixture = structuredClone(base);
+  fixture.review = { status: "synthetic-test", fixtureId: "narrative-supervision-unit-fixture-v1" };
+  const validated = validateNarrativeSupervisionRecord(fixture);
+  assert.equal(validated.review.status, "synthetic-test");
+  assert.equal(validateNarrativeSupervisionDataset([fixture]).recordsByReviewStatus["synthetic-test"], 1);
+});
+
 test("accepts multi-document questions with exact, revision-bound evidence", () => {
   const record = validateNarrativeSupervisionRecord(base);
   assert.equal(record.questions[0].evidence.length, 2);
@@ -170,8 +178,20 @@ test("builds full-context training examples and excludes calibration and test re
         excerpt: "donde Ravi lo había dejado", interpretation: "explicit" }
     ] };
 
-  const feed = createNarrativeSupervisionTrainingFeed([training, calibration, evaluation]);
+  const synthetic = structuredClone(training);
+  synthetic.storyId = "synthetic-training-fixture";
+  synthetic.documents = synthetic.documents.map(document => ({
+    ...document, documentId: "synthetic-" + document.documentId,
+    text: document.text + " Fixture sintetizado."
+  }));
+  synthetic.questions = synthetic.questions.map(question => ({
+    ...question,
+    evidence: question.evidence.map(item => ({ ...item, documentId: "synthetic-" + item.documentId }))
+  }));
+  synthetic.review = { status: "synthetic-test", fixtureId: "feed-fixture-v1" };
+  const feed = createNarrativeSupervisionTrainingFeed([training, calibration, evaluation, synthetic]);
   assert.equal(feed.trainRecordCount, 1);
+  assert.equal(feed.excludedSyntheticRecordCount, 1);
   assert.equal(feed.excludedCalibrationRecordCount, 1);
   assert.equal(feed.excludedTestRecordCount, 1);
   assert.equal(feed.exampleCount, 1);
@@ -288,10 +308,52 @@ test("scores held-out answerability, strict text, citation support and generatio
   assert.equal(report.metrics.citations, 2);
   assert.equal(report.metrics.supportedCitations, 2);
   assert.equal(report.metrics.citationSupportRate, 1);
+  assert.equal(report.metrics.evidenceSpanCount, 4);
+  assert.equal(report.metrics.evidenceSpansCited, 2);
+  assert.equal(report.metrics.evidenceSpanRecall, 0.5);
+  assert.equal(report.metrics.evidenceBearingQuestions, 2);
+  assert.equal(report.metrics.completeEvidenceQuestions, 0);
+  assert.equal(report.metrics.completeEvidenceRate, 0);
+  assert.equal(report.metrics.crossDocumentEvidenceQuestions, 2);
+  assert.equal(report.metrics.completeCrossDocumentEvidenceQuestions, 0);
+  assert.equal(report.metrics.crossDocumentEvidenceCompleteness, 0);
+  assert.equal(report.byLanguage.es.evidenceSpanRecall, 0.5);
+  assert.equal(report.byVariant["es-ES"].completeEvidenceRate, 0);
+  assert.equal(report.byTask["cross-document"].crossDocumentEvidenceCompleteness, 0);
   assert.equal(report.byLanguage.es.examples, 3);
   assert.equal(report.byVariant["es-ES"].examples, 3);
   assert.equal(report.byTask["story-continuation"].strictTextMatchAccuracy, 0);
   assert.ok(report.limitations.some(item => item.includes("semantic equivalence")));
+});
+
+test("requires all reviewed evidence spans to claim complete cross-document support", () => {
+  const heldOut = structuredClone(base);
+  heldOut.split = "test";
+  const completePrediction = {
+    storyId: heldOut.storyId,
+    questionId: heldOut.questions[0].id,
+    targetKind: "answer",
+    text: heldOut.questions[0].expectedAnswer,
+    citations: heldOut.questions[0].evidence.map(item => ({ ...item }))
+  };
+  const complete = evaluateNarrativeSupervisionPredictions([heldOut], [completePrediction]);
+  assert.equal(complete.metrics.evidenceSpanCount, 2);
+  assert.equal(complete.metrics.evidenceSpansCited, 2);
+  assert.equal(complete.metrics.evidenceSpanRecall, 1);
+  assert.equal(complete.metrics.evidenceBearingQuestions, 1);
+  assert.equal(complete.metrics.completeEvidenceQuestions, 1);
+  assert.equal(complete.metrics.completeEvidenceRate, 1);
+  assert.equal(complete.metrics.crossDocumentEvidenceQuestions, 1);
+  assert.equal(complete.metrics.completeCrossDocumentEvidenceQuestions, 1);
+  assert.equal(complete.metrics.crossDocumentEvidenceCompleteness, 1);
+  assert.equal(complete.byLanguage.es.completeEvidenceRate, 1);
+  assert.equal(complete.byVariant["es-ES"].crossDocumentEvidenceCompleteness, 1);
+
+  const partialPrediction = { ...completePrediction, citations: [completePrediction.citations[0]] };
+  const partial = evaluateNarrativeSupervisionPredictions([heldOut], [partialPrediction]);
+  assert.equal(partial.metrics.evidenceSpanRecall, 0.5);
+  assert.equal(partial.metrics.completeEvidenceRate, 0);
+  assert.equal(partial.metrics.crossDocumentEvidenceCompleteness, 0);
 });
 
 test("held-out evaluator rejects non-test records, missing predictions and duplicate predictions", () => {

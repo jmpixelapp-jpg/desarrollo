@@ -23,6 +23,7 @@ export * from "./narrative-supervision.js";
 export * from "./narrative-evidence-retrieval.js";
 
 export * from "./narrative-object-events.js";
+export * from "./narrative-object-state-timeline.js";
 
 export * from "./narrative-object-event-mentions.js";
 
@@ -30,6 +31,7 @@ export * from "./narrative-action-relation-candidates.js";
 export * from "./runtime-consumer-audit.js";
 export * from "./narrative-action-relation-review.js";
 export * from "./narrative-action-relation-graph.js";
+export * from "./narrative-character-action-timeline.js";
 export * from "./narrative-action-relation-graph-history.js";
 export * from "./narrative-action-relation-graph-history-store.js";
 

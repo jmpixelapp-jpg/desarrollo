@@ -48,7 +48,9 @@ export interface NarrativeSupervisionRecord {
   readonly source: { readonly kind: "original" | "external"; readonly sourceId: string; readonly licenseId: string; };
   readonly documents: readonly NarrativeSupervisionDocument[];
   readonly questions: readonly NarrativeSupervisionQuestion[];
-  readonly review: { readonly status: "human-verified"; readonly reviewerId: string; readonly reviewedAt: string; };
+  readonly review:
+    | { readonly status: "human-verified"; readonly reviewerId: string; readonly reviewedAt: string; }
+    | { readonly status: "synthetic-test"; readonly fixtureId: string; };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -201,14 +203,19 @@ export function validateNarrativeSupervisionRecord(value: unknown): NarrativeSup
       expectedAnswer, evidence: Object.freeze(evidence), rationale });
   });
 
-  if (!isRecord(value.review) || value.review.status !== "human-verified") {
-    throw new TypeError("La supervisión debe declarar revisión humana verificada.");
-  }
-  const review = Object.freeze({
-    status: "human-verified" as const,
-    reviewerId: requireText(value.review.reviewerId, "review.reviewerId", 512),
-    reviewedAt: requireReviewDate(value.review.reviewedAt)
-  });
+  if (!isRecord(value.review)) throw new TypeError("review debe declarar una procedencia de supervisión válida.");
+  const review = value.review.status === "human-verified"
+    ? Object.freeze({
+      status: "human-verified" as const,
+      reviewerId: requireText(value.review.reviewerId, "review.reviewerId", 512),
+      reviewedAt: requireReviewDate(value.review.reviewedAt)
+    })
+    : value.review.status === "synthetic-test"
+      ? Object.freeze({
+        status: "synthetic-test" as const,
+        fixtureId: requireText(value.review.fixtureId, "review.fixtureId", 512)
+      })
+      : (() => { throw new TypeError("review.status debe ser human-verified (revisión humana verificada) o synthetic-test; las etiquetas no verificadas no se admiten."); })();
   return Object.freeze({
     contractVersion: NARRATIVE_SUPERVISION_CONTRACT_VERSION, storyId,
     language: language as DocumentLanguageCode, variantTag, split, source,
@@ -223,6 +230,7 @@ export interface NarrativeSupervisionDatasetAudit {
   readonly documentCount: number;
   readonly questionCount: number;
   readonly recordsBySplit: Readonly<Record<NarrativeSupervisionSplit, number>>;
+  readonly recordsByReviewStatus: Readonly<Record<"human-verified" | "synthetic-test", number>>;
 }
 
 /**
@@ -237,6 +245,7 @@ export function validateNarrativeSupervisionDataset(values: readonly unknown[]):
   const recordsBySplit: Record<NarrativeSupervisionSplit, number> = {
     train: 0, calibration: 0, test: 0
   };
+  const recordsByReviewStatus = { "human-verified": 0, "synthetic-test": 0 };
   let documentCount = 0;
   let questionCount = 0;
 
@@ -247,6 +256,7 @@ export function validateNarrativeSupervisionDataset(values: readonly unknown[]):
     }
     stories.add(record.storyId);
     recordsBySplit[record.split] += 1;
+    recordsByReviewStatus[record.review.status] += 1;
     questionCount += record.questions.length;
 
     for (const document of record.documents) {
@@ -271,7 +281,8 @@ export function validateNarrativeSupervisionDataset(values: readonly unknown[]):
     storyCount: stories.size,
     documentCount,
     questionCount,
-    recordsBySplit: Object.freeze({ ...recordsBySplit })
+    recordsBySplit: Object.freeze({ ...recordsBySplit }),
+    recordsByReviewStatus: Object.freeze({ ...recordsByReviewStatus })
   });
 }
 
@@ -303,6 +314,7 @@ export interface NarrativeSupervisionTrainingFeed {
   readonly schemaVersion: "1.0.0";
   readonly datasetAudit: NarrativeSupervisionDatasetAudit;
   readonly trainRecordCount: number;
+  readonly excludedSyntheticRecordCount: number;
   readonly excludedCalibrationRecordCount: number;
   readonly excludedTestRecordCount: number;
   readonly exampleCount: number;
@@ -347,7 +359,8 @@ export function createNarrativeSupervisionTrainingFeed(
       throw new TypeError("La variante del feed no pertenece al catálogo esperado: " + record.variantTag);
     }
   }
-  const trainingRecords = records.filter(record => record.split === "train");
+  const trainingRecords = records.filter(record => record.split === "train" && record.review.status === "human-verified");
+  const excludedSyntheticRecordCount = records.filter(record => record.split === "train" && record.review.status === "synthetic-test").length;
   const calibrationRecords = records.filter(record => record.split === "calibration");
   const testRecords = records.filter(record => record.split === "test");
   const examples: NarrativeSupervisionTrainingExample[] = [];
@@ -360,6 +373,7 @@ export function createNarrativeSupervisionTrainingFeed(
   ) as Record<NarrativeSupervisionTask, number>;
 
   for (const record of trainingRecords) {
+    if (record.review.status !== "human-verified") continue;
     for (const question of record.questions) {
       const target = question.answerability === "insufficient"
         ? Object.freeze({ kind: "abstain" as const, text: "[INSUFFICIENT_INFORMATION]" })
@@ -406,6 +420,7 @@ export function createNarrativeSupervisionTrainingFeed(
     schemaVersion: "1.0.0",
     datasetAudit,
     trainRecordCount: trainingRecords.length,
+    excludedSyntheticRecordCount,
     excludedCalibrationRecordCount: calibrationRecords.length,
     excludedTestRecordCount: testRecords.length,
     exampleCount: examples.length,
@@ -464,6 +479,16 @@ export interface NarrativeSupervisionEvaluationGroup {
   readonly citations: number;
   readonly supportedCitations: number;
   readonly citationSupportRate: number | null;
+  /** Counts only required, reviewed evidence spans cited with exact source offsets. */
+  readonly evidenceSpanCount: number;
+  readonly evidenceSpansCited: number;
+  readonly evidenceSpanRecall: number | null;
+  readonly evidenceBearingQuestions: number;
+  readonly completeEvidenceQuestions: number;
+  readonly completeEvidenceRate: number | null;
+  readonly crossDocumentEvidenceQuestions: number;
+  readonly completeCrossDocumentEvidenceQuestions: number;
+  readonly crossDocumentEvidenceCompleteness: number | null;
 }
 export interface NarrativeSupervisionEvaluationReport {
   readonly schemaVersion: "1.0.0";
@@ -499,6 +524,12 @@ interface MutableNarrativeEvaluationGroup {
   predictionsWithCitations: number;
   citations: number;
   supportedCitations: number;
+  evidenceSpanCount: number;
+  evidenceSpansCited: number;
+  evidenceBearingQuestions: number;
+  completeEvidenceQuestions: number;
+  crossDocumentEvidenceQuestions: number;
+  completeCrossDocumentEvidenceQuestions: number;
 }
 function createMutableNarrativeEvaluationGroup(): MutableNarrativeEvaluationGroup {
   const targetKindConfusion = Object.fromEntries(NARRATIVE_TARGET_KINDS.map(gold =>
@@ -507,7 +538,10 @@ function createMutableNarrativeEvaluationGroup(): MutableNarrativeEvaluationGrou
   return {
     examples: 0, targetKindCorrect: 0, targetKindConfusion,
     exactTextCompared: 0, exactTextMatches: 0,
-    predictionsWithCitations: 0, citations: 0, supportedCitations: 0
+    predictionsWithCitations: 0, citations: 0, supportedCitations: 0,
+    evidenceSpanCount: 0, evidenceSpansCited: 0,
+    evidenceBearingQuestions: 0, completeEvidenceQuestions: 0,
+    crossDocumentEvidenceQuestions: 0, completeCrossDocumentEvidenceQuestions: 0
   };
 }
 function freezeNarrativeEvaluationGroup(group: MutableNarrativeEvaluationGroup): NarrativeSupervisionEvaluationGroup {
@@ -548,7 +582,19 @@ function freezeNarrativeEvaluationGroup(group: MutableNarrativeEvaluationGroup):
     citations: group.citations,
     supportedCitations: group.supportedCitations,
     citationSupportRate: group.citations
-      ? group.supportedCitations / group.citations : null
+      ? group.supportedCitations / group.citations : null,
+    evidenceSpanCount: group.evidenceSpanCount,
+    evidenceSpansCited: group.evidenceSpansCited,
+    evidenceSpanRecall: group.evidenceSpanCount
+      ? group.evidenceSpansCited / group.evidenceSpanCount : null,
+    evidenceBearingQuestions: group.evidenceBearingQuestions,
+    completeEvidenceQuestions: group.completeEvidenceQuestions,
+    completeEvidenceRate: group.evidenceBearingQuestions
+      ? group.completeEvidenceQuestions / group.evidenceBearingQuestions : null,
+    crossDocumentEvidenceQuestions: group.crossDocumentEvidenceQuestions,
+    completeCrossDocumentEvidenceQuestions: group.completeCrossDocumentEvidenceQuestions,
+    crossDocumentEvidenceCompleteness: group.crossDocumentEvidenceQuestions
+      ? group.completeCrossDocumentEvidenceQuestions / group.crossDocumentEvidenceQuestions : null
   });
 }
 function normalizeNarrativeAnswer(value: string): string {
@@ -653,6 +699,7 @@ export function evaluateNarrativeSupervisionPredictions(
     const storyDocuments = documentsByStory.get(storyId)!;
     const goldEvidence = item.question.evidence;
     const citationKeys = new Set<string>();
+    const citedEvidenceKeys = new Set<string>();
     let supportedCitations = 0;
     for (let citationIndex = 0; citationIndex < rawCitations.length; citationIndex += 1) {
       const rawCitation = rawCitations[citationIndex];
@@ -676,8 +723,17 @@ export function evaluateNarrativeSupervisionPredictions(
           evidence.revision === revision && evidence.start === start && evidence.end === end &&
           evidence.excerpt === excerpt)) {
         supportedCitations += 1;
+        citedEvidenceKeys.add(citationKey);
       }
     }
+
+    const evidenceSpansCited = goldEvidence.filter(evidence =>
+      citedEvidenceKeys.has(evidence.documentId + ":" + evidence.revision + ":" +
+        evidence.start + ":" + evidence.end)
+    ).length;
+    const hasRequiredEvidence = goldEvidence.length > 0;
+    const completeEvidence = hasRequiredEvidence && evidenceSpansCited === goldEvidence.length;
+    const needsCrossDocumentEvidence = new Set(goldEvidence.map(evidence => evidence.documentId)).size > 1;
 
     const gold = expectedNarrativeTarget(item.question);
     const targetKindCorrect = targetKind === gold.kind;
@@ -711,6 +767,21 @@ export function evaluateNarrativeSupervisionPredictions(
       group.citations += rawCitations.length;
       group.supportedCitations += supportedCitations;
     }
+    // A complete answer must cite every reviewed span required by its gold
+    // annotation. Multi-document cases are tracked separately to expose
+    // answers that cite only the nearest chapter while ignoring distant facts.
+    for (const group of [metrics, localeGroup, variantGroup, taskGroup]) {
+      group.evidenceSpanCount += goldEvidence.length;
+      group.evidenceSpansCited += evidenceSpansCited;
+      if (hasRequiredEvidence) {
+        group.evidenceBearingQuestions += 1;
+        if (completeEvidence) group.completeEvidenceQuestions += 1;
+      }
+      if (needsCrossDocumentEvidence) {
+        group.crossDocumentEvidenceQuestions += 1;
+        if (completeEvidence) group.completeCrossDocumentEvidenceQuestions += 1;
+      }
+    }
     byLanguage.set(item.record.language, localeGroup);
     byVariant.set(item.record.variantTag, variantGroup);
   }
@@ -743,6 +814,8 @@ export function evaluateNarrativeSupervisionPredictions(
     limitations: Object.freeze([
       "Normalized exact text match is a strict string metric, not semantic equivalence.",
       "Exact citation support measures matching reviewed spans, not the truth of an inference.",
+      "Evidence completeness measures coverage of supplied reviewed spans only; it cannot prove that those spans exhaust all relevant evidence or that an interpretation is true.",
+      "Cross-document evidence completeness requires every reviewed span across every cited source document to be present.",
       "Story continuation needs separate human or adjudicated coherence scoring; exact-match alone is not a quality judgment.",
       "One held-out story collection is not sufficient to claim generalization across all 30 languages and 97 variants."
     ])

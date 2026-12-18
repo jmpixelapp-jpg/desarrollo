@@ -49,6 +49,25 @@ const holdout=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
   example("test-"+task+"-b",task,"class-b","test","holdout-work-b")
 ]);
 
+test("trains, persists, resumes and uses lexical residual embeddings in recurrent inference",()=>{
+  const config={allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:2,seed:77201};
+  const trained=NarrativeNeuralSequenceEngine.train(train,config);
+  const artifact=trained.exportArtifact();
+  assert.equal(artifact.lexicalEmbeddingBuckets.length,256);
+  assert.ok(artifact.lexicalEmbeddingBuckets.some(row=>row.some(value=>Math.abs(value)>0)),
+    "BPTT debe actualizar al menos un residuo léxico.");
+  assert.ok(artifact.training.lexicalEmbeddingUpdatedBuckets>0);
+  const restored=NarrativeNeuralSequenceEngine.fromArtifact(JSON.parse(JSON.stringify(artifact)));
+  assert.equal(restored.memoryModelVersion,trained.memoryModelVersion);
+  const text="Mara encontró la llave junto al río.";
+  assert.deepEqual(restored.advanceMemory(text,"es","es-ES").hiddenState,
+    trained.advanceMemory(text,"es","es-ES").hiddenState);
+  const resumed=NarrativeNeuralSequenceEngine.train(train,{...config,initialArtifact:artifact,epochs:1,seed:77202});
+  assert.ok(resumed.exportArtifact().lexicalEmbeddingBuckets.some(row=>row.some(value=>Math.abs(value)>0)));
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact({...artifact,lexicalEmbeddingBuckets:[[1,2]]}),
+    /Tabla de embeddings léxicos inválida/u);
+});
+
 test("undoes weighted-cross-entropy class-prior bias at inference", () => {
   const probabilities=correctClassWeightedProbabilities(
     ["signal-absent","signal-present"],[0,0],"memory",

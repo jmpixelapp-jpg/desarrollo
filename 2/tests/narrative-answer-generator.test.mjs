@@ -165,6 +165,18 @@ test("reserves a fair minimum context budget for short chapters before redistrib
   const threeBudgets = allocateNarrativeContextDocumentBudgets(threeDocuments, 600);
   assert.deepEqual(threeBudgets, [400, 100, 100]);
   assert.equal(threeBudgets.reduce((sum, value) => sum + value, 0), 600);
+
+  const extracted = extractNarrativeTextGeneratorFeatures(
+    "¿Qué dato aparece en el segundo capítulo?",
+    documents,
+    { maxContextCodepoints: 500 }
+  );
+  assert.deepEqual(extracted.contextDocumentBudgeting.budgets, [400, 100]);
+  assert.equal(extracted.contextDocumentBudgeting.allocatedCodepoints, 500);
+  assert.equal(extracted.contextDocumentBudgeting.documentsTruncated, 1);
+  assert.equal(extracted.contextDocumentBudgeting.policy,
+    "equal-document-floor-then-proportional-unused-capacity");
+
   assert.throws(() => allocateNarrativeContextDocumentBudgets(
     Array.from({ length: 3 }, () => ({ text: "x" })), 2
   ), /al menos un punto de código a cada documento/u);

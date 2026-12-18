@@ -927,7 +927,7 @@ export function trainNarrativeAnswerGenerator(records, options = {}) {
         byVariant
       })];
     }))),
-    limitation: "Coverage and balancing are measured only on eligible train examples; languages and variants absent from train receive no examples or weight."
+    limitation: "Coverage and balancing are measured only on eligible train examples; languages and variants absent from train receive no examples or weight. Observed train balance does not imply 30-language or 97-variant coverage."
   });
   const model = initializeModel(vocabulary, modelConfiguration);
   const untrainedBaselineModel = cloneModel(model);

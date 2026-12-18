@@ -25,13 +25,14 @@ El baseline repetía pesos idénticos entre runs porque usaba semillas fijas. Un
 
 ## Ejecuciones observadas
 
-- [Run 50379630687 — push del cambio de entrenador](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50379630687): en ejecución en la última consulta; corresponde al fallback histórico `30121501`, útil como control de que el nuevo mecanismo conserva el comportamiento previo.
-- [Run 50379659145 — experimento de semilla 20261218](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50379659145): en cola en la última consulta; usa la configuración de semilla del workflow.
-- [Run 50379933000 — verificación del PR](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50379933000): cancelado al llegar un commit más reciente al PR.
-- [Run 50380154352 — verificación del PR](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50380154352): cancelado al entrar el siguiente commit de prueba.
-- [Run 50380191038 — verificación del PR](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50380191038): en cola en la última consulta; incluye el ajuste de prueba de valor por defecto.
+- [Run 50378894287 — run 117](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50378894287): completado con éxito, pero ejecutó el commit anterior a la incorporación de semillas configurables. Se descargaron sus artefactos y se compararon con run 115.
+- Run 117 produjo los mismos hashes SHA-256 que run 115 en los cinco artefactos de modelo/tokenizer/checkpoints: `data30-subword-mlp.json`, `data30-subword-mlp-epochs.json`, `data30-subword-transformer.json`, `data30-subword-transformer-epochs.json` y `data30-tokenizer.json`. El `report.json` difiere por metadatos de ejecución. Esto confirma reproducibilidad determinista del baseline, no una mejora del modelo.
+- En run 117, el Transformer obtuvo test BPC `3.4536688819`, perplexity `194.7304654` y next-token accuracy `0.0412531`; el MLP obtuvo test BPC `3.5638190062`, perplexity `230.3840015` y next-token accuracy `0.0371213`. Se evaluaron 30 idiomas y 97 etiquetas de variante en ambos modelos. La cobertura de evaluación no equivale a calidad uniforme ni a competencia demostrada.
+- [Run 50379630687 — run 118](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50379630687): entrenamiento en curso en la última consulta; usa el fallback histórico `30121501` y sirve como control del código con semillas configurables.
+- [Run 50379659145 — run 119](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50379659145): en cola en la última consulta; está configurado con `DATA30_TRAINING_SEED=20261218`.
+- Las verificaciones PR más antiguas fueron canceladas al actualizarse la rama; no se usan como evidencia de entrenamiento.
 
-En el momento de registrar esta nota, ninguna de estas ejecuciones había publicado métricas finales del nuevo experimento. No se declara entrenamiento terminado ni mejora de capacidad en esta nota.
+Aún no hay métricas finales de los runs 118/119, por lo que no se declara mejora por la nueva semilla. El baseline de run 115 permanece como referencia y no se sustituye.
 
 ## Criterio de aceptación
 
@@ -39,4 +40,4 @@ Comparar contra el run 115 usando la misma huella del test `e318cf666166c966d030
 
 ## Próximo paso
 
-Esperar la finalización de los jobs activos, inspeccionar logs y artefactos, comparar hashes de pesos y métricas con run 115, y conservar el mejor checkpoint. Si la nueva semilla no mejora, no sustituir el baseline; probar otra hipótesis técnica en una tanda independiente.
+Esperar los runs 118/119, inspeccionar sus informes y artefactos, comparar métricas globales y por idioma/variante contra run 115 y conservar el mejor checkpoint. Si la nueva semilla no mejora, no sustituir el baseline; probar otra hipótesis técnica en una tanda independiente.

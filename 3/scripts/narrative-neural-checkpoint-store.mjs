@@ -118,18 +118,12 @@ async function privateStoreDirectory(directory, repositoryRoot) {
   return canonical;
 }
 
-async function listSafeCheckpointFiles(directory, preferred = []) {
+async function listSafeCheckpointFiles(directory) {
   const names = (await readdir(directory))
     .filter(file => /^checkpoint-[A-Za-z0-9-]+\.enc$/u.test(file));
-  const available = new Set(names);
-  // The manifest is an untrusted hint, not an authority over scan order.
-  // Bound its priority so an oversized/stale index cannot starve newer disk
-  // checkpoints from the bounded recovery scan.
-  const preferredExisting = preferred.filter(file => available.has(file)).slice(0, MAX_RETAINED_CHECKPOINTS);
-  const ordered = [...new Set([
-    ...preferredExisting,
-    ...names.sort().reverse()
-  ])];
+  // Filenames are generated from sortable UTC timestamps. Never let an
+  // untrusted manifest reorder recovery or starve a newer on-disk checkpoint.
+  const ordered = names.sort().reverse();
   const safe = [];
   for (const file of ordered) {
     try {
@@ -223,7 +217,7 @@ export async function savePrivateNeuralCheckpoint(directory, bundle, secret, rep
   // let listSafeCheckpointFiles apply its deterministic newest-first filename
   // ordering instead of trusting filesystem readdir order.
   const existingFiles = [...new Set(indexedFiles)].filter(file => file !== filename);
-  const scannedFiles = new Set((await listSafeCheckpointFiles(targetDirectory, existingFiles))
+  const scannedFiles = new Set((await listSafeCheckpointFiles(targetDirectory))
     .filter(file => file !== filename));
   for (const file of scannedFiles) {
     try {
@@ -292,7 +286,7 @@ export async function loadLatestPrivateNeuralCheckpoint(directory, secret, repos
   const checkpointFilesExist = candidates.length > 0 || diskCheckpointFiles.length > 0;
   // Only manifest entries receive priority. Disk discovery is already handled
   // by listSafeCheckpointFiles in deterministic newest-first filename order.
-  candidates = await listSafeCheckpointFiles(targetDirectory, candidates);
+  candidates = await listSafeCheckpointFiles(targetDirectory);
   const failures = [];
   for (const filename of candidates) {
     try {

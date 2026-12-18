@@ -59,3 +59,12 @@ El generador ahora calcula pesos de muestra inversamente proporcionales al núme
 Se añadió una regresión con un train sintético intencionalmente desbalanceado (6 ejemplos en español y 3 en chino y árabe): comprueba que los tres idiomas reciben el mismo peso nominal agregado. El fixture solo valida la aritmética; no mide calidad ni aprendizaje lingüístico. El clipping por ejemplo puede cambiar las magnitudes efectivas del gradiente.
 
 **Validación de este incremento:** pendiente de CI sobre el commit más reciente; no se declara aprobado hasta completar compilación, suite de 2/ e integraciones.
+
+
+## Incremento siguiente — balance jerárquico de variantes y clipping
+
+La ponderación de train se amplió: primero asigna el mismo peso nominal a cada idioma base observado; después reparte la cuota de cada idioma por igual entre sus variantes observadas y entre los ejemplos de cada tag. La prueba añade un segundo tag español (es-MX) y verifica cuotas iguales entre es-ES y es-MX, sin consultar calibration ni test.
+
+Se corrigió además el clipping: el umbral por ejemplo escala con el mismo peso aplicado al gradiente. Un límite fijo después de ponderar podía saturar los ejemplos con más peso y neutralizar parcialmente el balance. La prueba valida la proporcionalidad del umbral; esto no sustituye una comparación experimental con respuestas humanas revisadas.
+
+**Validación de este incremento:** pendiente de CI del commit nuevo. No se declara una mejora de calidad narrativa ni cobertura 30/97.

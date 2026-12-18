@@ -145,6 +145,20 @@ test("paired neural comparison includes the external locale quota in the effecti
     /native training profiles differ/u);
 });
 
+test("paired neural comparison rejects an external locale quota above the trainer contract", () => {
+  const baseline = report(5.4);
+  const candidate = report(5.1);
+  baseline.trainingProfile = nativeTrainingProfile();
+  candidate.trainingProfile = nativeTrainingProfile();
+  candidate.trainingProfile.model.perExternalLocaleSampleLimit = 1001;
+  const profile = { ...candidate.trainingProfile };
+  delete profile.profileFingerprint;
+  candidate.trainingProfile.profileFingerprint = createHash("sha256")
+    .update(JSON.stringify(profile), "utf8").digest("hex");
+  assert.throws(() => compareData30NeuralRuns(baseline, candidate),
+    /invalid native training-profile model setting: perExternalLocaleSampleLimit/u);
+});
+
 test("paired neural comparison rejects a different tokenizer document-selection budget", () => {
   const baseline = report(5.4);
   const candidate = report(5.1);

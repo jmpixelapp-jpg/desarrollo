@@ -297,7 +297,7 @@ test("integrates memory-to-event provenance and unresolved epistemic entries int
   },{
    domain:"memory",eventId:"e1",entryId:"memory-entry",continuityGroupId:"g",itemId:"memory-1",timelineId:"t",
    eventKind:"recalled",epistemicOrOriginKind:"told-by-other",sourceStatus:"supported",
-   sourceEventId:"origin",sourceEventResolution:"linked-ambiguous",sourceEventChainEventId:"e1",
+   sourceEventId:"origin",sourceEventEntryId:"knowledge:origin",sourceEventDomain:"knowledge",sourceEventResolution:"linked-ambiguous",sourceEventChainEventId:"e1",
    evidence:{projectId:"p",documentId:"d1",revision:1,start:0,end:4,excerpt:"text"},
    incomingTemporalEdgeIds:[],outgoingTemporalEdgeIds:[],incomingCausalEdgeIds:[],outgoingCausalEdgeIds:[],
    temporalEdges:[],causalEdges:[]
@@ -324,7 +324,7 @@ test("integrates memory-to-event provenance and unresolved epistemic entries int
  falselyExternalBridge.counts.unresolvedMemoryOrigins=1;
  falselyExternalBridge.counts.memoryOriginsLinkedToNarrativeEvent=0;
  falselyExternalBridge.counts.memoryOriginsWithoutNarrativeEvent=1;
- assert.throws(()=>buildNarrativeProjectContinuitySynthesis({chronology,knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,eventEpistemicBridge:falselyExternalBridge}),/referencia marcada externa tiene una entrada de origen local/u);
+ assert.throws(()=>buildNarrativeProjectContinuitySynthesis({chronology,knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,eventEpistemicBridge:falselyExternalBridge}),/referencia externa no resuelta no puede corresponder/u);
  const forgedComparisonBridge=structuredClone(eventEpistemicBridge);
  forgedComparisonBridge.observations.push({...forgedComparisonBridge.observations[0],entryId:"knowledge:second",eventKind:"questioned"});
  forgedComparisonBridge.counts.knowledgeEntries=3;

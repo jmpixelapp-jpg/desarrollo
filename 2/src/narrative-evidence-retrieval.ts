@@ -244,7 +244,7 @@ function validateAnchors(
     seen.add(key);
     return Object.freeze({
       ...anchor,
-      ...(anchor.events ? { events: Object.freeze(anchor.events.map(event => Object.freeze({ ...event }))) } : {})
+      ...(anchor.events ? { events: Object.freeze(anchor.events.map((event: NarrativeEvidenceEventReference) => Object.freeze({ ...event }))) } : {})
     });
   });
 }
@@ -375,7 +375,7 @@ function sentenceCandidates(record: NarrativeSupervisionRecord, question: Narrat
         matchedAnchors: Object.freeze(sentence.matchedAnchors.map(anchor => Object.freeze({
           source: anchor.source, status: anchor.status, start: anchor.start,
           end: anchor.end, excerpt: anchor.excerpt,
-          ...(anchor.events ? { events: Object.freeze(anchor.events.map(event => Object.freeze({ ...event }))) } : {})
+          ...(anchor.events ? { events: Object.freeze(anchor.events.map((event: NarrativeEvidenceEventReference) => Object.freeze({ ...event }))) } : {})
         })))
       });
     }

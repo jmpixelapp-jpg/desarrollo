@@ -1035,10 +1035,10 @@ export class NarrativeNeuralSequenceEngine {
     return this.#artifact.training.languageVariants.includes(language+"/"+variant);
   }
 
-  createInitialMemoryState(language:string,variant:string,memoryScopeId?:string):NarrativeNeuralSequenceMemoryState{
+  createInitialMemoryState(language:string,variant:string,memoryScopeId:string):NarrativeNeuralSequenceMemoryState{
     invariant(this.supportsLanguageVariant(language,variant),"El modelo no cubre el par idioma/variante solicitado.");
-    invariant(memoryScopeId===undefined||isCanonicalMemoryScopeId(memoryScopeId),"Identidad de obra inválida.");
-    return Object.freeze({modelVersion:this.#memoryModelVersion,language,variant,memoryScopeId:memoryScopeId??null,
+    invariant(isCanonicalMemoryScopeId(memoryScopeId),"Identidad de obra inválida.");
+    return Object.freeze({modelVersion:this.#memoryModelVersion,language,variant,memoryScopeId,
       hiddenState:Object.freeze(new Array<number>(this.#artifact.hiddenSize).fill(0)),processedChunks:0,chaptersSeen:0});
   }
 

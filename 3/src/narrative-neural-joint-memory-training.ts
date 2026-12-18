@@ -66,7 +66,9 @@ export class NarrativeNeuralJointMemoryRetriever {
         Number.isSafeInteger(queryHead.training.examples)&&queryHead.training.examples>=2&&
         Number.isSafeInteger(queryHead.training.epochs)&&queryHead.training.epochs>=1&&
         Number.isFinite(queryHead.training.learningRate)&&queryHead.training.learningRate>0&&
-        Number.isFinite(queryHead.training.l2)&&queryHead.training.l2>=0&&Number.isFinite(queryHead.training.loss)&&\n         (queryHead.training.positiveClassWeight===undefined||Number.isFinite(queryHead.training.positiveClassWeight)&&queryHead.training.positiveClassWeight>0)&&\n         (queryHead.training.negativeClassWeight===undefined||Number.isFinite(queryHead.training.negativeClassWeight)&&queryHead.training.negativeClassWeight>0))),
+        Number.isFinite(queryHead.training.l2)&&queryHead.training.l2>=0&&Number.isFinite(queryHead.training.loss)&&
+         (queryHead.training.positiveClassWeight===undefined||Number.isFinite(queryHead.training.positiveClassWeight)&&queryHead.training.positiveClassWeight>0)&&
+         (queryHead.training.negativeClassWeight===undefined||Number.isFinite(queryHead.training.negativeClassWeight)&&queryHead.training.negativeClassWeight>0))),
       "Artefacto de recuperación neuronal inválido.");
     this.#artifact=Object.freeze({...artifact,weights:Object.freeze([...artifact.weights]),
       ...(queryHead?{queryAnswerability:Object.freeze({...queryHead,means:Object.freeze([...queryHead.means]),
@@ -138,14 +140,19 @@ function trainQueryAnswerabilityHead(rows:readonly QueryAnswerabilityRow[]):Narr
     return Math.sqrt(variance)||1;
   });
   const standardized=features.map(row=>row.map((value,index)=>(value-means[index]!)/scales[index]!));
-  // Equalize class contribution on train only: the current project split is\n  // answerability-skewed, while the held-out test split has a different prior.\n  // Balanced weights target class-conditional separation, not the train prior.\n  const positiveClassWeight=rows.length/(2*positives),negativeClassWeight=rows.length/(2*negatives);\n  let weights=new Array<number>(featureCount).fill(0),bias=0;
+  // Equalize class contribution on train only: the current project split is
+  // answerability-skewed, while the held-out test split has a different prior.
+  // Balanced weights target class-conditional separation, not the train prior.
+  const positiveClassWeight=rows.length/(2*positives),negativeClassWeight=rows.length/(2*negatives);
+  let weights=new Array<number>(featureCount).fill(0),bias=0;
   const epochs=500,learningRate=0.08,l2=0.02;
   const sigmoid=(value:number)=>1/(1+Math.exp(-Math.max(-40,Math.min(40,value))));
   for(let epoch=0;epoch<epochs;epoch++){
     const gradient=new Array<number>(featureCount).fill(0);let biasGradient=0;
     for(let index=0;index<rows.length;index++){
       const logit=weights.reduce((sum,weight,feature)=>sum+weight*standardized[index]![feature]!,bias);
-      const answer=rows[index]!.answer;\n      const delta=(sigmoid(logit)-(answer?1:0))*(answer?positiveClassWeight:negativeClassWeight);
+      const answer=rows[index]!.answer;
+      const delta=(sigmoid(logit)-(answer?1:0))*(answer?positiveClassWeight:negativeClassWeight);
       biasGradient+=delta;
       for(let feature=0;feature<featureCount;feature++)gradient[feature]=gradient[feature]!+delta*standardized[index]![feature]!;
     }

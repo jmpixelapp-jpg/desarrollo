@@ -37,6 +37,7 @@
 - [DATA-206 — identidad no ambigua de ejemplos narrativos](docs/DATA_206_COLLISION_SAFE_NARRATIVE_IDENTITIES.md)
 - [DATA-207 — cabeza neuronal supervisada de modo de respuesta narrativa](docs/DATA_207_NARRATIVE_RESPONSE_MODE_NEURAL_HEAD.md)
 - [DATA-208 — conservación de la pregunta en entradas narrativas largas](docs/DATA_208_QUESTION_PRESERVATION_LONG_NARRATIVES.md)
+- [DATA-211 — ponderación de anclas por confianza y evaluación de memoria narrativa a larga distancia](docs/DATA_211_LONG_DISTANCE_EVIDENCE_EVALUATION.md)
 - [DATA-183 — inspección Parquet y adquisición por rangos acotados de PleIAs](docs/DATA_183_PLEIAS_COMMON_CORPUS_SOURCE_SPECIFIC_INTAKE.md)
 - [DATA-57: cinco géneros base y cuatro regionales](docs/DATA_57_FOUR_GENRES_ALL_97_TAGS.md)
 - [DATA-58: narración extendida en 30 idiomas](docs/DATA_58_LONG_FORM_WRITINGS_30_LANGUAGES.md)

@@ -119,3 +119,69 @@ test("uses exact entity and pronoun anchors as traceable ranking hints without c
     anchors: [anchor], anchorBoost: 0.5
   }), /anchorBoost/u);
 });
+
+
+test("ranks supported analyzer anchors above candidates and ambiguous hints", () => {
+  const start = chapterA.indexOf("bajo una piedra azul");
+  const end = start + "bajo una piedra azul".length;
+  const scoreFor = status => {
+    const result = retrieveNarrativeEvidence(base, "q-location", {
+      anchors: [{
+        documentId: "chapter-a", revision: 1, start, end,
+        excerpt: "bajo una piedra azul", source: "entity-mention", status
+      }]
+    });
+    const candidate = result.candidates.find(item =>
+      item.documentId === "chapter-a" && item.text.includes("bajo una piedra azul")
+    );
+    assert.ok(candidate, "the anchored source sentence must remain retrievable");
+    assert.equal(candidate.matchedAnchors[0].status, status);
+    return candidate.score;
+  };
+
+  const supported = scoreFor("supported");
+  const candidate = scoreFor("candidate");
+  const ambiguous = scoreFor("ambiguous");
+  assert.ok(supported > candidate);
+  assert.ok(candidate > ambiguous);
+});
+
+test("reports narrative task and cross-document distance without hiding long-range failures", () => {
+  const longRange = structuredClone(base);
+  longRange.storyId = "retrieval-story-long-range";
+  longRange.documents = [
+    { documentId: "long-chapter-1", revision: 1, text: "Mara guardó el archivo dentro del faro antiguo." },
+    { documentId: "long-chapter-2", revision: 1, text: "Durante dos días, la lluvia cubrió el valle y cerró el camino." },
+    { documentId: "long-chapter-3", revision: 1, text: "Una semana después, Leo encontró el archivo donde Mara lo había escondido." }
+  ];
+  const first = longRange.documents[0].text;
+  const last = longRange.documents[2].text;
+  longRange.questions[0] = {
+    ...longRange.questions[0],
+    id: "q-long-range-location",
+    task: "cross-document",
+    question: "¿Dónde guardó Mara el archivo?",
+    expectedAnswer: "Dentro del faro antiguo.",
+    evidence: [
+      { documentId: "long-chapter-1", revision: 1,
+        start: first.indexOf("dentro del faro antiguo"),
+        end: first.indexOf("dentro del faro antiguo") + "dentro del faro antiguo".length,
+        excerpt: "dentro del faro antiguo", interpretation: "explicit" },
+      { documentId: "long-chapter-3", revision: 1,
+        start: last.indexOf("donde Mara lo había escondido"),
+        end: last.indexOf("donde Mara lo había escondido") + "donde Mara lo había escondido".length,
+        excerpt: "donde Mara lo había escondido", interpretation: "inferred" }
+    ],
+    rationale: "El capítulo final remite al lugar establecido en el primero."
+  };
+
+  const report = evaluateNarrativeEvidenceRetrieval([base, longRange]);
+  assert.equal(report.byTask["cross-document"].questionCount, 2);
+  assert.equal(report.byDocumentDistance["adjacent-documents"].questionCount, 1);
+  assert.equal(report.byDocumentDistance["long-range-documents"].questionCount, 1);
+  assert.equal(report.crossDocumentQuestionCount, 2);
+  assert.equal(report.crossDocumentRecallAt5, 1);
+  assert.equal(report.crossDocumentMeanReciprocalRank, 1);
+  assert.equal(report.byLanguage.es.recallAt1 >= 0, true);
+  assert.equal(report.byVariant["es-ES"].questionCount, 2);
+});

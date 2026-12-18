@@ -40,6 +40,19 @@ export interface NarrativeEvidenceRetrievalResult {
   readonly candidates: readonly NarrativeEvidenceCandidate[];
   readonly limitation: "lexical-baseline-not-semantic-understanding";
 }
+export type NarrativeEvidenceDistanceBand =
+  | "single-document"
+  | "adjacent-documents"
+  | "long-range-documents";
+
+export interface NarrativeEvidenceRetrievalGroupMetrics {
+  readonly questionCount: number;
+  readonly recallAt1: number;
+  readonly recallAt3: number;
+  readonly recallAt5: number;
+  readonly meanReciprocalRank: number;
+}
+
 export interface NarrativeEvidenceRetrievalMetrics {
   readonly split: NarrativeSupervisionSplit;
   readonly questionCount: number;
@@ -49,8 +62,13 @@ export interface NarrativeEvidenceRetrievalMetrics {
   readonly recallAt3: number;
   readonly recallAt5: number;
   readonly meanReciprocalRank: number;
-  readonly byLanguage: Readonly<Record<string, { readonly questionCount: number; readonly recallAt5: number; readonly meanReciprocalRank: number }>>;
-  readonly byVariant: Readonly<Record<string, { readonly questionCount: number; readonly recallAt5: number; readonly meanReciprocalRank: number }>>;
+  readonly crossDocumentQuestionCount: number;
+  readonly crossDocumentRecallAt5: number;
+  readonly crossDocumentMeanReciprocalRank: number;
+  readonly byLanguage: Readonly<Record<string, NarrativeEvidenceRetrievalGroupMetrics>>;
+  readonly byVariant: Readonly<Record<string, NarrativeEvidenceRetrievalGroupMetrics>>;
+  readonly byTask: Readonly<Record<string, NarrativeEvidenceRetrievalGroupMetrics>>;
+  readonly byDocumentDistance: Readonly<Record<NarrativeEvidenceDistanceBand, NarrativeEvidenceRetrievalGroupMetrics>>;
   readonly byInterpretation: Readonly<Record<"explicit" | "inferred", { readonly evidenceCount: number; readonly recallAt5: number }>>;
   readonly limitation: "lexical-baseline-not-semantic-understanding";
 }
@@ -160,7 +178,14 @@ function sentenceCandidates(record: NarrativeSupervisionRecord, question: Narrat
       }
     }
     for (const sentence of sentences) {
-      const boost = Math.min(0.25, sentence.matchedAnchors.length * anchorBoost);
+      // Confidence is preserved: a supported anchor may guide ranking more than
+      // a candidate, and an ambiguous anchor contributes only a weak hint.
+      const confidenceWeightedBoost = sentence.matchedAnchors.reduce((sum, anchor) => {
+        const confidence = anchor.status === "supported" ? 1 :
+          anchor.status === "candidate" ? 0.5 : 0.25;
+        return sum + anchorBoost * confidence;
+      }, 0);
+      const boost = Math.min(0.25, confidenceWeightedBoost);
       candidates.push({
         documentId: sentence.documentId, revision: sentence.revision,
         start: sentence.start, end: sentence.end, text: sentence.text,
@@ -213,16 +238,23 @@ export function retrieveNarrativeEvidence(
 interface QuestionScore {
   readonly language: string;
   readonly variant: string;
-  readonly evidence: readonly NarrativeSupervisionEvidence[];
+  readonly task: string;
+  readonly distanceBand: NarrativeEvidenceDistanceBand;
   readonly reciprocalRank: number;
-  readonly recallAt: (k: number) => number;
+  readonly recallAt1: number;
+  readonly recallAt3: number;
+  readonly recallAt5: number;
 }
-function summarize(items: readonly QuestionScore[]) {
+function summarize(items: readonly QuestionScore[]): NarrativeEvidenceRetrievalGroupMetrics {
   const count = items.length;
+  const mean = (select: (item: QuestionScore) => number) =>
+    count ? items.reduce((sum, item) => sum + select(item), 0) / count : 0;
   return Object.freeze({
     questionCount: count,
-    recallAt5: count ? items.reduce((sum, item) => sum + item.recallAt(5), 0) / count : 0,
-    meanReciprocalRank: count ? items.reduce((sum, item) => sum + item.reciprocalRank, 0) / count : 0
+    recallAt1: mean(item => item.recallAt1),
+    recallAt3: mean(item => item.recallAt3),
+    recallAt5: mean(item => item.recallAt5),
+    meanReciprocalRank: mean(item => item.reciprocalRank)
   });
 }
 
@@ -241,7 +273,9 @@ export function evaluateNarrativeEvidenceRetrieval(
   const interpretationTotals = { explicit: 0, inferred: 0 };
   const interpretationHits = { explicit: 0, inferred: 0 };
   let evidenceCount = 0;
+
   for (const record of records) {
+    const documentOrder = new Map(record.documents.map((document, index) => [document.documentId, index]));
     for (const question of record.questions) {
       if (question.evidence.length === 0) continue;
       const result = retrieveNarrativeEvidence(record, question.id, { topK });
@@ -257,39 +291,79 @@ export function evaluateNarrativeEvidenceRetrieval(
       for (const candidate of result.candidates) {
         if (evidence.some(item => overlaps(candidate, item))) { firstRank = candidate.rank; break; }
       }
-      const recallAt5 = hitsAt(5);
       for (const item of evidence) {
         if (result.candidates.slice(0, 5).some(candidate => overlaps(candidate, item))) {
           interpretationHits[item.interpretation] += 1;
         }
       }
+
+      // Distance is measured in the canonical document order of this story.
+      // One document means local evidence; adjacent indexes are cross-chapter;
+      // a gap of two or more indexes is a long-range dependency.
+      const evidenceDocumentIndexes = [...new Set(
+        evidence.map(item => documentOrder.get(item.documentId)!)
+      )].sort((a, b) => a - b);
+      const documentGap = evidenceDocumentIndexes.length > 1
+        ? evidenceDocumentIndexes.at(-1)! - evidenceDocumentIndexes[0]!
+        : 0;
+      const distanceBand: NarrativeEvidenceDistanceBand = evidenceDocumentIndexes.length < 2
+        ? "single-document"
+        : documentGap === 1 ? "adjacent-documents" : "long-range-documents";
+
       scores.push({
-        language: record.language, variant: record.variantTag, evidence,
+        language: record.language,
+        variant: record.variantTag,
+        task: question.task,
+        distanceBand,
         reciprocalRank: firstRank ? 1 / firstRank : 0,
-        recallAt: (k: number) => k === 1
-          ? evidence.filter(item => result.candidates.slice(0, 1).some(candidate => overlaps(candidate, item))).length / evidence.length
-          : k === 3
-            ? evidence.filter(item => result.candidates.slice(0, 3).some(candidate => overlaps(candidate, item))).length / evidence.length
-            : recallAt5
+        recallAt1: hitsAt(1),
+        recallAt3: hitsAt(3),
+        recallAt5: hitsAt(5)
       });
     }
   }
-  const byLanguage: Record<string, ReturnType<typeof summarize>> = Object.create(null);
-  const byVariant: Record<string, ReturnType<typeof summarize>> = Object.create(null);
-  for (const language of new Set(scores.map(item => item.language))) byLanguage[language] = summarize(scores.filter(item => item.language === language));
-  for (const variant of new Set(scores.map(item => item.variant))) byVariant[variant] = summarize(scores.filter(item => item.variant === variant));
+
+  const groupBy = (key: "language" | "variant" | "task") => {
+    const result: Record<string, NarrativeEvidenceRetrievalGroupMetrics> = Object.create(null);
+    for (const value of new Set(scores.map(item => item[key]))) {
+      result[value] = summarize(scores.filter(item => item[key] === value));
+    }
+    return Object.freeze(result);
+  };
+  const byDocumentDistance = Object.freeze({
+    "single-document": summarize(scores.filter(item => item.distanceBand === "single-document")),
+    "adjacent-documents": summarize(scores.filter(item => item.distanceBand === "adjacent-documents")),
+    "long-range-documents": summarize(scores.filter(item => item.distanceBand === "long-range-documents"))
+  });
+  const crossDocument = summarize(scores.filter(item => item.distanceBand !== "single-document"));
   const questionCount = scores.length;
-  const recall = (k: number) => questionCount ? scores.reduce((sum, item) => sum + item.recallAt(k), 0) / questionCount : 0;
+  const overall = summarize(scores);
+
   return Object.freeze({
-    split, questionCount, questionWithEvidenceCount: questionCount, evidenceCount,
-    recallAt1: recall(1), recallAt3: recall(3), recallAt5: recall(5),
-    meanReciprocalRank: questionCount ? scores.reduce((sum, item) => sum + item.reciprocalRank, 0) / questionCount : 0,
-    byLanguage: Object.freeze(byLanguage), byVariant: Object.freeze(byVariant),
+    split,
+    questionCount,
+    questionWithEvidenceCount: questionCount,
+    evidenceCount,
+    recallAt1: overall.recallAt1,
+    recallAt3: overall.recallAt3,
+    recallAt5: overall.recallAt5,
+    meanReciprocalRank: overall.meanReciprocalRank,
+    crossDocumentQuestionCount: crossDocument.questionCount,
+    crossDocumentRecallAt5: crossDocument.recallAt5,
+    crossDocumentMeanReciprocalRank: crossDocument.meanReciprocalRank,
+    byLanguage: groupBy("language"),
+    byVariant: groupBy("variant"),
+    byTask: groupBy("task"),
+    byDocumentDistance,
     byInterpretation: Object.freeze({
-      explicit: Object.freeze({ evidenceCount: interpretationTotals.explicit,
-        recallAt5: interpretationTotals.explicit ? interpretationHits.explicit / interpretationTotals.explicit : 0 }),
-      inferred: Object.freeze({ evidenceCount: interpretationTotals.inferred,
-        recallAt5: interpretationTotals.inferred ? interpretationHits.inferred / interpretationTotals.inferred : 0 })
+      explicit: Object.freeze({
+        evidenceCount: interpretationTotals.explicit,
+        recallAt5: interpretationTotals.explicit ? interpretationHits.explicit / interpretationTotals.explicit : 0
+      }),
+      inferred: Object.freeze({
+        evidenceCount: interpretationTotals.inferred,
+        recallAt5: interpretationTotals.inferred ? interpretationHits.inferred / interpretationTotals.inferred : 0
+      })
     }),
     limitation: "lexical-baseline-not-semantic-understanding"
   });

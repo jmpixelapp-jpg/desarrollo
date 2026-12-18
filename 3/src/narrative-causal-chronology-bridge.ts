@@ -10,7 +10,8 @@ export interface NarrativeCausalChronologyLink {
  readonly causalStatus:"supported"|"ambiguous";
  readonly temporalRelationIds:readonly string[];
  readonly temporalDirection:"cause-before-effect"|"effect-before-cause"|"both-directions"|"no-direct-order";
- readonly temporalStatuses:readonly ("candidate"|"ambiguous")[];\n readonly temporalPathScope:"direct"|"transitive"|"mixed"|"none";
+ readonly temporalStatuses:readonly ("candidate"|"ambiguous")[];
+ readonly temporalPathScope:"direct"|"transitive"|"mixed"|"none";
  readonly assessment:"temporally-compatible-annotation"|"temporal-conflict-review"|"temporal-order-unresolved"|"correlation-not-causation";
 }
 export interface NarrativeCausalChronologyBridgeReport {
@@ -42,7 +43,7 @@ export function buildNarrativeCausalChronologyBridge(input:{
   if(edge.relation!=="before"&&edge.relation!=="after")continue;
   const from=edge.relation==="before"?edge.fromEventId:edge.toEventId;
   const to=edge.relation==="before"?edge.toEventId:edge.fromEventId;
-  const key=from+"\\u0000"+to;
+  const key=from+"\u0000"+to;
   direct.set(key,[...(direct.get(key)??[]),edge.relationId]);
   outgoing.set(from,[...(outgoing.get(from)??[]),{to,id:edge.relationId}]);
  }

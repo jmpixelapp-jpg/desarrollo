@@ -10,6 +10,7 @@ import type { NarrativeReferenceChainContextReport } from "./narrative-reference
 import type { NarrativeEventInterpretationSynthesisReport } from "./narrative-event-interpretation-synthesis.js";
 import type { CrossDocumentTemporalAuditReport } from "./narrative-cross-document-temporal-audit.js";
 import type { NarrativeCrossDocumentEventTraceReport } from "./narrative-cross-document-event-trace.js";
+import type { NarrativeEventEpistemicBridgeReport } from "./narrative-event-epistemic-bridge.js";
 
 function compareOrdinal(left:string,right:string):number{return left<right?-1:left>right?1:0;}
 export const NARRATIVE_PROJECT_CONTINUITY_SYNTHESIS_VERSION="0.1.0" as const;
@@ -28,6 +29,7 @@ export interface NarrativeProjectContinuitySynthesisReport {
  readonly eventInterpretation?:NarrativeEventInterpretationSynthesisReport;
  readonly crossDocumentTemporalAudit?:CrossDocumentTemporalAuditReport;
  readonly crossDocumentEventTrace?:NarrativeCrossDocumentEventTraceReport;
+ readonly eventEpistemicBridge?:NarrativeEventEpistemicBridgeReport;
  readonly counts:Readonly<{
   events:number;temporalRelations:number;precedenceCycles:number;
   knowledgeEntries:number;knowledgeEntriesLinkedToEvents:number;knowledgeEntriesWithoutEvent:number;
@@ -42,8 +44,9 @@ export interface NarrativeProjectContinuitySynthesisReport {
   eventInterpretationDossiers:number;eventsWithIntegratedInterpretation:number;eventInterpretationReviewSignals:number;eventsRequiringInterpretationReview:number;
   crossDocumentTemporalAnnotations:number;ambiguousCrossDocumentTemporalAnnotations:number;crossDocumentTemporalCycles:number;
   crossDocumentRelationEventTraces:number;crossDocumentCycleEventTraces:number;crossDocumentTemporalEventTraces:number;crossDocumentCausalEventTraces:number;
+  eventKnowledgeObservations:number;eventMemoryObservations:number;eventMemoryOriginsLinkedToNarrativeEvent:number;eventMemoryOriginsWithoutNarrativeEvent:number;eventEpistemicComparisons:number;eventEpistemicUnmatchedEntries:number;
  }>;
- readonly reviewQueue:readonly Readonly<{kind:"precedence-cycle"|"unlinked-knowledge-entry"|"unlinked-character-state-event"|"epistemic-review"|"epistemic-not-comparable"|"causal-temporal-conflict"|"global-reference-review"|"character-consequence-review"|"character-identity-evolution-review"|"reference-chain-identity-review"|"event-interpretation-review"|"cross-document-temporal-review"|"cross-document-event-trace-review";referenceIds:readonly string[]}>[];
+ readonly reviewQueue:readonly Readonly<{kind:"precedence-cycle"|"unlinked-knowledge-entry"|"unlinked-character-state-event"|"epistemic-review"|"epistemic-not-comparable"|"causal-temporal-conflict"|"global-reference-review"|"character-consequence-review"|"character-identity-evolution-review"|"reference-chain-identity-review"|"event-interpretation-review"|"cross-document-temporal-review"|"cross-document-event-trace-review"|"event-epistemic-review";referenceIds:readonly string[]}>[];
  readonly limitations:readonly string[];
 }
 /** Consolidates already-audited project reports; it never invents cross-domain links. */
@@ -60,8 +63,9 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
  readonly eventInterpretation?:NarrativeEventInterpretationSynthesisReport;
  readonly crossDocumentTemporalAudit?:CrossDocumentTemporalAuditReport;
  readonly crossDocumentEventTrace?:NarrativeCrossDocumentEventTraceReport;
+ readonly eventEpistemicBridge?:NarrativeEventEpistemicBridgeReport;
 }):NarrativeProjectContinuitySynthesisReport {
- const {chronology,knowledgeChronology,characterStateChronology,epistemicCoherence,causalChronology,referenceCoherence,eventConsequences,characterEvolution,referenceChainContext,eventInterpretation,crossDocumentTemporalAudit,crossDocumentEventTrace}=input??{};
+ const {chronology,knowledgeChronology,characterStateChronology,epistemicCoherence,causalChronology,referenceCoherence,eventConsequences,characterEvolution,referenceChainContext,eventInterpretation,crossDocumentTemporalAudit,crossDocumentEventTrace,eventEpistemicBridge}=input??{};
  if(!chronology||chronology.version!=="0.1.0"||!Array.isArray(chronology.eventIndex)||!Array.isArray(chronology.edges)||!Array.isArray(chronology.precedenceCycles)||
  !knowledgeChronology||knowledgeChronology.version!=="0.1.0"||!Array.isArray(knowledgeChronology.links)||!Array.isArray(knowledgeChronology.unlinkedEntryIds)||
  !characterStateChronology||characterStateChronology.version!=="0.1.0"||!Array.isArray(characterStateChronology.tracks)||!Array.isArray(characterStateChronology.unmatchedEventIds)||
@@ -76,7 +80,8 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
   (referenceChainContext&&(referenceChainContext.version!=="0.1.0"||referenceChainContext.projectId!==projectId||!Array.isArray(referenceChainContext.items)))||
   (eventInterpretation&&(eventInterpretation.version!=="0.1.0"||eventInterpretation.projectId!==projectId||!Array.isArray(eventInterpretation.dossiers)))||
   (crossDocumentTemporalAudit&&(crossDocumentTemporalAudit.version!=="0.1.0"||crossDocumentTemporalAudit.projectId!==projectId||!Array.isArray(crossDocumentTemporalAudit.relations)||!Array.isArray(crossDocumentTemporalAudit.cycles)))||
-  (crossDocumentEventTrace&&(crossDocumentEventTrace.version!=="0.1.0"||crossDocumentEventTrace.projectId!==projectId||!Array.isArray(crossDocumentEventTrace.relationTraces)||!Array.isArray(crossDocumentEventTrace.cycleTraces)||!Array.isArray(crossDocumentEventTrace.temporalTraces)||!Array.isArray(crossDocumentEventTrace.causalTraces))))
+  (crossDocumentEventTrace&&(crossDocumentEventTrace.version!=="0.1.0"||crossDocumentEventTrace.projectId!==projectId||!Array.isArray(crossDocumentEventTrace.relationTraces)||!Array.isArray(crossDocumentEventTrace.cycleTraces)||!Array.isArray(crossDocumentEventTrace.temporalTraces)||!Array.isArray(crossDocumentEventTrace.causalTraces)))||
+  (eventEpistemicBridge&&(eventEpistemicBridge.version!=="0.2.0"||eventEpistemicBridge.projectId!==projectId||!Array.isArray(eventEpistemicBridge.observations)||!Array.isArray(eventEpistemicBridge.comparisons)||!Array.isArray(eventEpistemicBridge.unmatchedEntryIds))))
   throw new RangeError("Los informes no pertenecen al mismo proyecto o el puente causal no es compatible.");
  const eventDocuments=new Map(chronology.eventIndex.map(e=>[e.eventId,e.documentId]));
  const eventIds=new Set(eventDocuments.keys());

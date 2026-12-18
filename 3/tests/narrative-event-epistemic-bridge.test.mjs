@@ -84,6 +84,8 @@ test("resolves a memory source-event reference to its exact event-chain node wit
  const r=run(e,trajectories,chains);
  const observation=r.observations.find(o=>o.domain==="memory");
  assert.equal(observation.sourceEventChainEventId,"e1");
+ assert.equal(observation.sourceEventEntryId,"knowledge:origin");
+ assert.equal(observation.sourceEventDomain,"knowledge");
  assert.equal(observation.sourceEventResolution,"linked-ambiguous");
  assert.equal(r.counts.memoryOriginsWithSourceEvent,1);
  assert.equal(r.counts.memoryOriginsLinkedToNarrativeEvent,1);

@@ -156,9 +156,10 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
   }
   const traceIds=new Set<string>();
   const tracedClaims=new Set<string>(),tracedImpacts=new Set<string>();
-  const addTrace=(id:string)=>{if(typeof id!=="string"||!id.trim()||traceIds.has(id))throw new RangeError("El trazado interdocumental contiene IDs vacíos o duplicados.");traceIds.add(id);crossDocumentEventTraceReviewIds.push(id);};
+  const addTrace=(id:string)=>{if(typeof id!=="string"||!id.trim()||id!==id.trim()||id.length>256||traceIds.has(id))throw new RangeError("El trazado interdocumental contiene IDs no canónicos o duplicados.");traceIds.add(id);crossDocumentEventTraceReviewIds.push(id);};
   const validateTraceEvents=(ids:readonly string[])=>{if(!Array.isArray(ids)||new Set(ids).size!==ids.length||ids.some(id=>!eventIds.has(id)))throw new RangeError("El trazado interdocumental referencia eventos ausentes o duplicados.");};
-  const validateCanonicalList=(ids:readonly string[])=>{if(!Array.isArray(ids)||ids.some(id=>typeof id!=="string"||!id.trim())||new Set(ids).size!==ids.length)throw new RangeError("El trazado interdocumental contiene referencias vacías o duplicadas.");};
+  const validateCanonicalList=(ids:readonly string[])=>{if(!Array.isArray(ids)||ids.some(id=>typeof id!=="string"||!id.trim()||id!==id.trim()||id.length>256)||new Set(ids).size!==ids.length)throw new RangeError("El trazado interdocumental contiene referencias no canónicas o duplicadas.");};
+  const validTraceEvidence=(e:any)=>!!e&&e.projectId===projectId&&typeof e.documentId==="string"&&e.documentId.length>0&&e.documentId.trim()===e.documentId&&e.documentId.length<=256&&Number.isSafeInteger(e.revision)&&e.revision>=0&&Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&typeof e.excerpt==="string"&&e.excerpt.length===e.end-e.start;
   for(const trace of crossDocumentEventTrace.relationTraces){
    if(!trace||!Array.isArray(trace.entityPair)||trace.entityPair.length!==2||trace.entityPair.some(id=>typeof id!=="string"||!id.trim())||
       !Array.isArray(trace.claimIds)||!Array.isArray(trace.sourceDocumentIds)||!Array.isArray(trace.signals)||
@@ -185,7 +186,6 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
        context.targetImpactIds.some(id=>!context.impactIds.includes(id)))
      throw new RangeError("Los índices de eventos e impactos del contexto no están alineados.");
     for(const id of context.impactIds)tracedImpacts.add(id);
-    const validTraceEvidence=(e:any)=>!!e&&e.projectId===projectId&&typeof e.documentId==="string"&&e.documentId.trim()===e.documentId&&Number.isSafeInteger(e.revision)&&e.revision>=0&&Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&typeof e.excerpt==="string"&&e.excerpt.length===e.end-e.start;
     if(context.eventEvidence.some((e,i)=>!validTraceEvidence(e)||eventDocuments.get(context.cooccurringEventIds[i])!==e.documentId)||
        context.impactEvidence.some(e=>!validTraceEvidence(e)))throw new RangeError("Evidencia del trazado interdocumental fuera del proyecto o desalineada con sus eventos.");
    }
@@ -215,7 +215,7 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
    if(!trace||typeof trace.relationId!=="string"||!trace.relationId.trim()||
       typeof trace.fromEventId!=="string"||typeof trace.toEventId!=="string"||
       trace.fromEventId===trace.toEventId||!["candidate","ambiguous"].includes(trace.status)||
-      !trace.evidence||trace.evidence.projectId!==projectId)
+      !canonicalId(trace.relation)||!validTraceEvidence(trace.evidence))
     throw new RangeError("Traza temporal interdocumental inválida.");
    if(!eventIds.has(trace.fromEventId)||!eventIds.has(trace.toEventId))
     throw new RangeError("La traza temporal interdocumental referencia eventos ausentes en la cronología.");
@@ -225,7 +225,7 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
    if(!trace||typeof trace.linkId!=="string"||!trace.linkId.trim()||
       typeof trace.causeEventId!=="string"||typeof trace.effectEventId!=="string"||
       trace.causeEventId===trace.effectEventId||!["supported","ambiguous"].includes(trace.status)||
-      !trace.evidence||trace.evidence.projectId!==projectId)
+      !canonicalId(trace.relation)||!validTraceEvidence(trace.evidence))
     throw new RangeError("Traza causal interdocumental inválida.");
    if(!eventIds.has(trace.causeEventId)||!eventIds.has(trace.effectEventId))
     throw new RangeError("La traza causal interdocumental referencia eventos ausentes en la cronología.");

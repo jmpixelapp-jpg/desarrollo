@@ -28,7 +28,8 @@ El baseline repetía pesos idénticos entre runs porque usaba semillas fijas. Un
 - [Run 50379630687 — push del cambio de entrenador](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50379630687): en ejecución en la última consulta; corresponde al fallback histórico `30121501`, útil como control de que el nuevo mecanismo conserva el comportamiento previo.
 - [Run 50379659145 — experimento de semilla 20261218](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50379659145): en cola en la última consulta; usa la configuración de semilla del workflow.
 - [Run 50379933000 — verificación del PR](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50379933000): cancelado al llegar un commit más reciente al PR.
-- [Run 50380154352 — verificación del PR](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50380154352): en cola en la última consulta; incluye el ajuste de prueba de valor por defecto.
+- [Run 50380154352 — verificación del PR](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50380154352): cancelado al entrar el siguiente commit de prueba.
+- [Run 50380191038 — verificación del PR](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50380191038): en cola en la última consulta; incluye el ajuste de prueba de valor por defecto.
 
 En el momento de registrar esta nota, ninguna de estas ejecuciones había publicado métricas finales del nuevo experimento. No se declara entrenamiento terminado ni mejora de capacidad en esta nota.
 

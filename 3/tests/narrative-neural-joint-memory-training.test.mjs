@@ -524,3 +524,51 @@ test("retains the previous jointly trained memory retriever when a warm-start ca
   assert.equal(result.report.previousQueryAnswerabilityPreserved,true);
   assert.equal(result.report.testEvaluationProtocol.selectedModelSource,"previous-joint-memory-checkpoint");
 });
+
+
+test("validates and defensively freezes persisted query-answerability parameters",()=>{
+  const queryAnswerability={
+    featureVersion:"max-second-margin-mean-v1",
+    means:[0.31,0.22,0.09,0.18],
+    scales:[0.12,0.11,0.08,0.1],
+    weights:[0.4,-0.2,0.7,0.1],
+    bias:-0.15,
+    training:{examples:8,epochs:3,learningRate:0.01,l2:0.001,loss:0.42,supervision:"train-only"}
+  };
+  const artifact={
+    format:"comprension30-joint-narrative-memory",
+    encoderModelVersion:"memory-fixture-v1",
+    weights:[0.2,-0.1,0.3],
+    bias:0.05,
+    noAnswerThreshold:0.5,
+    pairScorer:"joint-retrieval-bptt",
+    queryAnswerability,
+    training:{labelQuality:"synthetic-fixture",queries:8,supervision:"train-only"}
+  };
+  const retriever=new NarrativeNeuralJointMemoryRetriever(artifact);
+  queryAnswerability.means[0]=999;
+  queryAnswerability.scales[0]=0;
+  queryAnswerability.weights[0]=999;
+  queryAnswerability.training.examples=0;
+  const saved=retriever.exportArtifact();
+  assert.equal(saved.queryAnswerability.means[0],0.31);
+  assert.equal(saved.queryAnswerability.scales[0],0.12);
+  assert.equal(saved.queryAnswerability.weights[0],0.4);
+  assert.equal(saved.queryAnswerability.training.examples,8);
+  assert.ok(Object.isFrozen(saved.queryAnswerability));
+  assert.ok(Object.isFrozen(saved.queryAnswerability.means));
+  assert.ok(Object.isFrozen(saved.queryAnswerability.scales));
+  assert.ok(Object.isFrozen(saved.queryAnswerability.weights));
+  assert.throws(()=>new NarrativeNeuralJointMemoryRetriever({
+    ...artifact,queryAnswerability:{...saved.queryAnswerability,scales:[0,0.11,0.08,0.1]}
+  }),/Artefacto de recuperación neuronal inválido/u);
+  assert.throws(()=>new NarrativeNeuralJointMemoryRetriever({
+    ...artifact,queryAnswerability:{...saved.queryAnswerability,weights:[0.4,Number.NaN,0.7,0.1]}
+  }),/Artefacto de recuperación neuronal inválido/u);
+  assert.throws(()=>new NarrativeNeuralJointMemoryRetriever({
+    ...artifact,queryAnswerability:{...saved.queryAnswerability,featureVersion:"unknown-features"}
+  }),/Artefacto de recuperación neuronal inválido/u);
+  assert.throws(()=>new NarrativeNeuralJointMemoryRetriever({
+    ...artifact,queryAnswerability:{...saved.queryAnswerability,training:{...saved.queryAnswerability.training,supervision:"test-and-train"}}
+  }),/Artefacto de recuperación neuronal inválido/u);
+});

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createNarrativeEvidenceAnchorsFromObjectEventGraphs, evaluateNarrativeEvidenceRetrieval, retrieveNarrativeEvidence } from "../dist/index.js";
+import { createNarrativeEvidenceAnchorsFromObjectEventGraphs, evaluateNarrativeEvidenceRetrieval, projectReviewedNarrativeObjectEventsToGraph, retrieveNarrativeEvidence } from "../dist/index.js";
 
 const chapterA = "Mara caminó hasta el faro al caer la tarde. Allí escondió la llave bajo una piedra azul. El viento apagó la última lámpara.";
 const chapterB = "Al amanecer, Leo buscó la llave donde Mara la había ocultado. Después regresó al pueblo.";
@@ -251,24 +251,38 @@ test("groups traceable anchors by document and revision without cross-chapter le
 });
 
 
-test("adapts reviewed object-event graph evidence into revision-bound retrieval anchors", () => {
-  const start = chapterA.indexOf(evidenceA);
-  const graph = {
-    contractVersion: "1.0.0", projectId: "story-project", documentId: "chapter-a", revision: 1,
-    nodes: [{
-      kind: "object-event", projectId: "story-project", documentId: "chapter-a", revision: 1,
-      eventId: "event-key-hidden", evidence: {
-        projectId: "story-project", documentId: "chapter-a", revision: 1,
-        start, end: start + evidenceA.length, excerpt: evidenceA
-      }
-    }]
+test("validates reviewed event graph snapshots before adapting deduplicated retrieval anchors", () => {
+  const snapshot = {
+    projectId: "story-project", documentId: "chapter-a", revision: 1,
+    language: "es", sourceFormat: "txt", text: chapterA
   };
-  const duplicateSpanEvent = structuredClone(graph.nodes[0]);
-  duplicateSpanEvent.eventId = "another-event-same-span";
-  graph.nodes.push(duplicateSpanEvent);
-  const anchors = createNarrativeEvidenceAnchorsFromObjectEventGraphs([graph], "story-project");
+  const start = chapterA.indexOf(evidenceA);
+  const eventEvidence = {
+    projectId: snapshot.projectId, documentId: snapshot.documentId, revision: snapshot.revision,
+    start, end: start + evidenceA.length, excerpt: evidenceA
+  };
+  const event = {
+    eventId: "event-key-hidden", objectId: "key-1", timelineId: "main", chronologyOrder: 1,
+    status: "supported", eventKind: "found", evidence: eventEvidence
+  };
+  const secondEvent = { ...event, eventId: "event-key-used", chronologyOrder: 2, eventKind: "used" };
+  const review = {
+    batch: {
+      contractVersion: "0.1.0", projectId: snapshot.projectId, documentId: snapshot.documentId,
+      revision: snapshot.revision, events: [event, secondEvent], supportedCount: 2, ambiguousCount: 0
+    },
+    confirmedCount: 2, rejectedCount: 0, pendingCount: 0,
+    rejectedCandidateIds: [], pendingCandidateIds: [], discoveryStatus: "complete",
+    discoveryWarnings: [], discoveryOmissions: []
+  };
+  const metadata = {
+    reviewId: "review-event-1", reviewerId: "reviewer-1", reviewedAt: "2026-12-18T10:00:00Z"
+  };
+  const projection = projectReviewedNarrativeObjectEventsToGraph({ snapshot, ...metadata, review });
+  const input = { snapshot, projection, ...metadata };
+  const anchors = createNarrativeEvidenceAnchorsFromObjectEventGraphs([input], "story-project");
   assert.equal(anchors.length, 1, "dos eventos que comparten el mismo span producen una sola ancla");
-  assert.throws(() => createNarrativeEvidenceAnchorsFromObjectEventGraphs([graph], "another-project"), /proyecto narrativo revisado/u);
+  assert.throws(() => createNarrativeEvidenceAnchorsFromObjectEventGraphs([input], "another-project"), /otro proyecto/u);
   assert.equal(anchors[0].source, "event-mention");
   assert.equal(anchors[0].status, "supported");
   const result = retrieveNarrativeEvidence(base, "q-location", { topK: 5, anchors });
@@ -277,12 +291,10 @@ test("adapts reviewed object-event graph evidence into revision-bound retrieval 
   assert.equal(candidate.supportedAnchorCount, 1);
   assert.equal(candidate.matchedAnchors[0].excerpt, evidenceA);
 
-  const stale = structuredClone(graph);
-  stale.nodes[0].evidence.revision = 2;
-  assert.throws(() => createNarrativeEvidenceAnchorsFromObjectEventGraphs([stale], "story-project"), /evidencia documental exacta/u);
-  const wrongExcerpt = structuredClone(graph);
-  wrongExcerpt.nodes[0].evidence.excerpt = "texto que no existe";
-  assert.throws(() => retrieveNarrativeEvidence(base, "q-location", {
-    topK: 5, anchors: createNarrativeEvidenceAnchorsFromObjectEventGraphs([wrongExcerpt], "story-project")
-  }), /rango\/extracto/u);
+  const stale = structuredClone(input);
+  stale.projection.revision = 2;
+  assert.throws(() => createNarrativeEvidenceAnchorsFromObjectEventGraphs([stale], "story-project"), /no coincide/u);
+  const wrongExcerpt = structuredClone(input);
+  wrongExcerpt.projection.nodes.find(node => node.kind === "object-event").evidence.excerpt = "texto que no existe";
+  assert.throws(() => createNarrativeEvidenceAnchorsFromObjectEventGraphs([wrongExcerpt], "story-project"), /evidencia|fragmento/u);
 });

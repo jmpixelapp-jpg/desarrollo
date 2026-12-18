@@ -39,6 +39,12 @@ test("global Transformer gradient clipping uses one finite norm and preserves re
   assert.throws(() => measureGlobalGradientClip(
     [new Float64Array([Number.MAX_VALUE, Number.MAX_VALUE])], 1
   ), /excede el rango numérico finito/u);
+  const sharedGradient = new Float64Array([3, 4]);
+  const duplicatedParameterGradient = measureGlobalGradientClip(
+    [sharedGradient, sharedGradient], 5
+  );
+  assert.equal(duplicatedParameterGradient.gradientNorm, Math.sqrt(50),
+    "the same derivative applied to two independent parameter tensors counts twice");
 });
 
 

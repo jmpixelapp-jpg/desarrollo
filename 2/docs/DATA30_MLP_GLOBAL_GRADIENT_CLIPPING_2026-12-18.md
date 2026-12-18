@@ -81,3 +81,11 @@ Los tres runs de validación del HEAD anterior `23d8e04...` seguían `pending`; 
 - Esta mejora es de estabilidad numérica; no demuestra por sí sola una mejora de aprendizaje. Debe validarse en CI antes de atribuirle resultados.
 - Alcance limitado a los dos archivos de código/prueba y este registro dentro de `2/`. No se modifican workflows, corpus, credenciales ni checkpoints.
 - Estado: cambio preparado para validación automática.
+
+## Tanda de auditoría — contabilización de embeddings posicionales
+
+- La revisión del paso de entrenamiento Transformer encontró que `dX` actualiza dos bloques de parámetros independientes: embeddings de tokens y embeddings posicionales. La norma global contabilizaba el gradiente una sola vez.
+- Se corrigió el cálculo para contar dos contribuciones de norma (sin duplicar ni modificar el buffer), de modo que el clipping refleje todos los parámetros que reciben esa derivada.
+- Se añadió una prueba que exige norma `sqrt(50)` cuando el gradiente `[3,4]` se aplica a dos bloques independientes.
+- Es una corrección del umbral efectivo de clipping del Transformer; no debe confundirse con una mejora de loss ni de calidad hasta que el entrenamiento y la evaluación comparativa terminen.
+- Estado: pendiente de CI.

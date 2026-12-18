@@ -1169,7 +1169,10 @@ function transformerTrainStep(model, sample, learningRate) {
   }
   // Clip the complete Transformer gradient. A single outlier in one script
   // must not destabilize embeddings, attention and feed-forward weights.
-  const gradientArrays = [dX, dOutputWeights, dLogits, dFeedForwardOut,
+  // dX is applied independently to both token and position embeddings.
+  // Count it twice in the global norm because these are two parameter tensors
+  // receiving the same gradient, not one shared parameter block.
+  const gradientArrays = [dX, dX, dOutputWeights, dLogits, dFeedForwardOut,
     dFeedForwardOutBias, dFeedForwardIn, dFeedForwardBias,
     dQueryWeights, dKeyWeights, dValueWeights];
   const clipping = measureGlobalGradientClip(

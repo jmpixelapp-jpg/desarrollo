@@ -370,6 +370,7 @@ test("detects an explicitly reversed multi-chapter memory origin without promoti
  const input={chronology:threeChapterChronology,knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,eventEpistemicBridge};
  const inverted=buildNarrativeProjectContinuitySynthesis(input);
  assert.equal(inverted.counts.memoryOriginsWithTemporalInversion,1);
+ assert.equal(inverted.counts.memoryOriginsWithAmbiguousTemporalInversion,1);
  assert.ok(inverted.reviewQueue.some(x=>x.kind==="memory-origin-temporal-review"&&
   ["memory-entry","e3","r1","r2"].every(id=>x.referenceIds.includes(id))));
  const consistent=buildNarrativeProjectContinuitySynthesis({...input,chronology:{
@@ -380,6 +381,10 @@ test("detects an explicitly reversed multi-chapter memory origin without promoti
   ]
  }});
  assert.equal(consistent.counts.memoryOriginsWithTemporalInversion,0);
+ assert.equal(consistent.counts.memoryOriginsWithAmbiguousTemporalInversion,0);
+ const candidateOnly=buildNarrativeProjectContinuitySynthesis({...input,chronology:{...threeChapterChronology,edges:threeChapterChronology.edges.map(edge=>({...edge,status:"candidate"}))}});
+ assert.equal(candidateOnly.counts.memoryOriginsWithTemporalInversion,1);
+ assert.equal(candidateOnly.counts.memoryOriginsWithAmbiguousTemporalInversion,0);
  assert.ok(!consistent.reviewQueue.some(x=>x.kind==="memory-origin-temporal-review"));
 });
 test("rejects event-epistemic observations whose event evidence belongs to another document",()=>{

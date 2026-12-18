@@ -368,8 +368,8 @@ export function trainNarrativeNeuralJointMemory(
     answer:record.fragments.some((fragment:NarrativeNeuralMemoryFragment)=>fragment.answer)
   }));
   // Train a separate query-level head on train-only score distributions. It
-  // learns from best score, runner-up, margin and mean instead of treating the
-  // single best candidate score as a sufficient abstention statistic.
+  // learns from best score, runner-up, margin, mean, score dispersion and
+  // candidate count instead of treating the best score as sufficient evidence.
   const finalQueryAnswerability=trainQueryAnswerabilityHead(finalTrainingQueryRows);
   // When comparing against a prior checkpoint, preserve its learned query-level
   // abstention head. Re-fitting this head would silently replace part of the

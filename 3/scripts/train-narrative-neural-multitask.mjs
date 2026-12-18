@@ -308,6 +308,12 @@ if(memoryEncoderArtifact&&memoryRetrievalArtifact){
   const loadedMemoryRuntime=loadNarrativeNeuralJointMemory(memoryEncoderArtifact,memoryRetrievalArtifact);
   memoryRuntimeArtifactCompatible=loadedMemoryRuntime.encoder.encoderModelVersion===memoryRetrievalArtifact.encoderModelVersion;
 }
+if(memoryTraining&&(!memoryRuntimeArtifactCompatible||
+  classificationHeadRetraining.status!=="retrained-on-memory-adapted-encoder"||
+  !engine.classificationHeadsCompatible||
+  engine.encoderModelVersion!==memoryRetrievalArtifact.encoderModelVersion)){
+  throw new Error("El checkpoint final debe conservar las ocho cabezas reentrenadas sobre el codificador adaptado y compartir su identidad con el recuperador.");
+}
 const memoryTrainingReport=memoryTraining?Object.freeze({
   runtimeArtifactCompatibility:memoryRuntimeArtifactCompatible,
   ...memoryDataset.report,

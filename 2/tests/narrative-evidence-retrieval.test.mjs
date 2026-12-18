@@ -51,6 +51,27 @@ test("reports held-out Recall@k, MRR and explicit/inferred evidence separately",
   assert.equal(report.byInterpretation.inferred.evidenceCount, 1);
   assert.equal(report.byLanguage.es.questionCount, 1);
   assert.equal(report.byVariant["es-ES"].questionCount, 1);
+  assert.equal(report.byTask["cross-document"].questionCount, 1);
+  assert.equal(report.questionWithoutEvidenceCount, 0);
+  assert.deepEqual(report.answerabilityCounts, { answerable: 1, insufficient: 0, contradictory: 0 });
+});
+
+test("counts insufficient questions without contaminating evidence-retrieval recall", () => {
+  const withInsufficient = structuredClone(base);
+  withInsufficient.questions.push({
+    id: "q-unanswered", task: "insufficient-information",
+    question: "¿Qué color tenía el carruaje?", answerability: "insufficient",
+    expectedAnswer: null, evidence: [],
+    rationale: "Ningún documento menciona un carruaje."
+  });
+  const report = evaluateNarrativeEvidenceRetrieval([withInsufficient]);
+  assert.equal(report.questionCount, 2);
+  assert.equal(report.questionWithEvidenceCount, 1);
+  assert.equal(report.questionWithoutEvidenceCount, 1);
+  assert.deepEqual(report.answerabilityCounts, { answerable: 1, insufficient: 1, contradictory: 0 });
+  assert.equal(report.byTask["cross-document"].questionCount, 1);
+  assert.equal(report.byTask["insufficient-information"], undefined);
+  assert.equal(report.evidenceCount, 2);
 });
 
 test("rejects unknown questions, invalid limits and malformed datasets", () => {

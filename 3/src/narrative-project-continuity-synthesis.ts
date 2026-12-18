@@ -13,11 +13,11 @@ import type { NarrativeCrossDocumentEventTraceReport } from "./narrative-cross-d
 import type { NarrativeEventEpistemicBridgeReport } from "./narrative-event-epistemic-bridge.js";
 
 function compareOrdinal(left:string,right:string):number{return left<right?-1:left>right?1:0;}
-function findExplicitPrecedencePath(edges:readonly {readonly relationId:string;readonly fromEventId?:string;readonly toEventId?:string;readonly relation?:string}[],fromEventId:string,toEventId:string):string[]|undefined{
+function findExplicitPrecedencePath(edges:readonly {readonly relationId:string;readonly fromEventId?:string;readonly toEventId?:string;readonly relation?:string}[],fromEventId:string,toEventId:string,eventIds:ReadonlySet<string>):string[]|undefined{
  if(fromEventId===toEventId)return undefined;
  const outgoing=new Map<string,{to:string;relationId:string}[]>();
  for(const edge of edges){
-  if(typeof edge.fromEventId!=="string"||typeof edge.toEventId!=="string")continue;
+  if(typeof edge.fromEventId!=="string"||typeof edge.toEventId!=="string"||!eventIds.has(edge.fromEventId)||!eventIds.has(edge.toEventId))continue;
   if(edge.relation!=="before"&&edge.relation!=="after")continue;
   const from=edge.relation==="before"?edge.fromEventId:edge.toEventId;
   const to=edge.relation==="before"?edge.toEventId:edge.fromEventId;
@@ -529,7 +529,7 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
  if(eventEpistemicBridge){
   for(const observation of eventEpistemicBridge.observations){
    if(observation.domain!=="memory"||!observation.sourceEventChainEventId)continue;
-   const path=findExplicitPrecedencePath(chronology.edges,observation.eventId,observation.sourceEventChainEventId);
+   const path=findExplicitPrecedencePath(chronology.edges,observation.eventId,observation.sourceEventChainEventId,eventIds);
    if(path){memoryOriginsWithTemporalInversionIds.push(observation.entryId);memoryOriginTemporalReviewIds.push(...[observation.entryId,observation.sourceEventEntryId??"",observation.sourceEventId??"",observation.sourceEventChainEventId,...path].filter(Boolean));}
   }
  }

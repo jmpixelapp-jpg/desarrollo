@@ -153,6 +153,10 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.match(r.evaluationIdentity.testSplitFingerprint,/^[a-f0-9]{64}$/u);
   assert.equal(r.trainingConfiguration.contextLength,16,
    "the default DATA-30 motor experiment must train with the expanded 16-token context");
+  assert.equal(r.trainingConfiguration.maxSamples,12000);
+  assert.equal(r.trainingConfiguration.perDocumentLimit,48);
+  assert.equal(r.trainingConfiguration.perLocaleSampleLimit,96);
+  assert.equal(r.trainingConfiguration.perLanguageSampleLimit,400);
   assert.equal(r.evaluationIdentity.method,"sha256 of sorted held-out document IDs, exact locale tags and normalized text hashes");
   assert.equal(r.evaluationIdentity.testDocuments,r.targetCoverage.test.documents);
   assert.equal(r.sourceData.humanAuthored,false);assert.equal(r.sourceData.thirdPartyContentUsed,false);
@@ -226,7 +230,8 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.equal(r.generationSmoke.outputCount,30);assert.equal(r.generationSmoke.generatedTextPublished,false);
   const names=await readdir(output);for(const name of ["data30-tokenizer.json","data30-subword-mlp.json","data30-subword-transformer.json",
    "data30-subword-mlp-epochs-vocab4096-e32-h64-c16.json",
-   "data30-subword-transformer-epochs-vocab4096-e32-h64-c16.json","report.json"])
+   "data30-subword-transformer-epochs-vocab4096-e32-h64-c16.json",
+   "data30-subword-mlp-epochs.json","data30-subword-transformer-epochs.json","report.json"])
    assert.ok(names.includes(name),name+" must persist in the private artifact directory.");
   const info=await stat(join(output,"report.json"));if(process.platform!=="win32")assert.equal(info.mode&0o077,0);
   assert.equal(JSON.parse(await readFile(join(output,"report.json"),"utf8")).runId,r.runId);
@@ -383,16 +388,4 @@ test("DATA-30 standalone motor has no Area 3 imports or external-text bridge",as
  const source=await readFile(new URL("../scripts/train-data30-neural-motor.mjs",import.meta.url),"utf8");
  assert.equal(source.includes("../../3/"),false);assert.equal(source.includes("COMPRENSION30_EXTERNAL_PACKAGE"),false);
  assert.equal(source.includes("COMPRENSIÓN-30"),false);
-});
-test("DATA-30 CI keeps the expanded context and balanced sample budget explicit",async()=>{
- const workflow=await readFile(resolve(ROOT,".github/workflows/data30-neural-training.yml"),"utf8");
- assert.match(workflow,/DATA30_TRAINING_EPOCHS: "8"/u);
- assert.match(workflow,/DATA30_MAX_TRAINING_SAMPLES: "12000"/u);
- assert.match(workflow,/DATA30_PER_DOCUMENT_LIMIT: "48"/u);
- assert.match(workflow,/DATA30_PER_LOCALE_SAMPLE_LIMIT: "96"/u);
- assert.match(workflow,/DATA30_PER_LANGUAGE_SAMPLE_LIMIT: "400"/u);
- assert.match(workflow,/data30-subword-mlp-epochs-vocab4096-e32-h64-c16\.json/u);
- assert.match(workflow,/data30-subword-transformer-epochs-vocab4096-e32-h64-c16\.json/u);
- assert.match(workflow,/DATA30_CONTEXT_LENGTH: "8"/u,
-  "the trainer must explicitly raise this configured 8-token floor to the controlled 16-token experiment");
 });

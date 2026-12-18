@@ -156,3 +156,10 @@ El informe de entrenamiento distingue tres magnitudes que no deben confundirse:
 - `maximumContinuityDepth` y `meanContinuityDepth`: profundidad de spans narrativos únicos, no número de anotaciones multitarea ni longitud de memoria recurrente persistente.
 
 Estas métricas describen el contexto textual que se reconstruye para cada ejemplo. No significan que el estado oculto sobreviva entre ejemplos: la política actual sigue siendo `zero-per-example-with-reconstructed-prefix`, con BPTT limitado a la ventana tokenizada de cada ejemplo. No deben interpretarse como entrenamiento stateful a través de una obra completa.
+
+
+### Planificador determinista de spans para el siguiente régimen secuencial — 2026-12-18
+
+Se incorpora `orderNarrativeNeuralTrainingSpans` como una capa preparatoria verificable. Agrupa las anotaciones multitarea que comparten un mismo span fuente, ordena capítulos por `sequenceIndex` y spans por `sequenceOffset` (o por orden de inserción cuando el capítulo no tiene offsets), y conserva separadas las muestras que carecen de metadatos de continuidad. Rechaza identidades de span incompatibles, offsets duplicados, contratos de orden mezclados y obras que intentan mezclar particiones o finalidades.
+
+Este planificador no ejecuta forward recurrente, no transporta estados ocultos, no calcula gradientes entre spans y no modifica pesos. Es infraestructura de ordenación y validación, no BPTT stateful. La siguiente etapa debe integrar este plan en un bucle de entrenamiento con ventanas de gradiente entre fragmentos, pesos fijos durante cada ventana y clipping global antes de actualizar; hasta que esa etapa y sus pruebas pasen, el informe de entrenamiento debe seguir declarando `zero-per-example-with-reconstructed-prefix`.

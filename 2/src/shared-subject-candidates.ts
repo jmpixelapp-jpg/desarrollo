@@ -236,7 +236,8 @@ function findTrailingCoordinator(
   return { text: match[1], start, end: start + match[1].length };
 }
 
-function isLeadingNegationGap(gap: string, language: SupportedLanguage): boolean {
+function isLeadingNegationGap(gap: string, language: SupportedLanguage | "und"): boolean {
+  if (language === "und") return false;
   const markers = LEADING_NEGATION_MARKERS[language];
   const expression = new RegExp(
     "^[ \\t]+(?:" + markers.map(escapeRegExp).join("|") + ")[ \\t]+$",

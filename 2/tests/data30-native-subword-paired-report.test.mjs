@@ -221,9 +221,24 @@ test("native DATA-30 BPE paired report rejects normalized train/test text leakag
   assert.throws(() => createData30NativeSubwordPairedReport(fixture({
     mutate(input) {
       input.heldOutDocuments[0].text = "Café — texto retenido";
+      input.trainingDocuments[0].language = input.heldOutDocuments[0].language;
+      input.trainingDocuments[0].variant = input.heldOutDocuments[0].variant;
       input.trainingDocuments[0].text = "Cafe\u0301 — texto retenido";
     }
   })), /content-disjoint from the held-out test split/u);
+});
+
+test("native DATA-30 BPE paired report permits identical normalized text across different base languages", () => {
+  const report = createData30NativeSubwordPairedReport(fixture({
+    mutate(input) {
+      input.trainingDocuments[1].language = "fr";
+      input.trainingDocuments[1].variant = "fr";
+      input.trainingDocuments[1].text = input.trainingDocuments[0].text;
+      input.heldOutDocuments[1].text = input.heldOutDocuments[0].text;
+    }
+  }));
+  assert.equal(report.training.documents, 2);
+  assert.equal(report.evaluationIdentity.testDocuments, 97);
 });
 
 test("native DATA-30 BPE paired report rejects duplicate normalized documents in its training feed", () => {
@@ -242,6 +257,8 @@ test("native DATA-30 BPE paired report rejects NFKC, case and whitespace-equival
   assert.throws(() => createData30NativeSubwordPairedReport(fixture({
     mutate(input) {
       input.heldOutDocuments[0].text = "ＡＢＣ   Café\r\n  texto retenido";
+      input.trainingDocuments[0].language = input.heldOutDocuments[0].language;
+      input.trainingDocuments[0].variant = input.heldOutDocuments[0].variant;
       input.trainingDocuments[0].text = "abc café texto retenido";
     }
   })), /after NFKC, case and whitespace normalization/u);
@@ -250,6 +267,7 @@ test("native DATA-30 BPE paired report rejects NFKC, case and whitespace-equival
 test("native DATA-30 BPE paired report rejects duplicate normalized text inside held-out evaluation", () => {
   assert.throws(() => createData30NativeSubwordPairedReport(fixture({
     mutate(input) {
+      input.heldOutDocuments[1].language = input.heldOutDocuments[0].language;
       input.heldOutDocuments[1].text = input.heldOutDocuments[0].text.normalize("NFKC").toUpperCase();
     }
   })), /held-out split must not contain duplicate normalized document text/u);

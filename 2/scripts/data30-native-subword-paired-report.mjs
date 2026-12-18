@@ -62,7 +62,7 @@ function createEvaluationIdentity(documents) {
     }
     if (seen.has(row.documentId)) fail("held-out document IDs must be unique.");
     seen.add(row.documentId);
-    const comparisonTextSha256 = hashComparisonText(row.text);
+    const comparisonTextSha256 = row.language + "|" + hashComparisonText(row.text);
     if (comparisonTextSha256 === hashComparisonText("")) {
       fail("held-out documents must contain non-whitespace comparison text.");
     }
@@ -267,7 +267,7 @@ export function createData30NativeSubwordPairedReport({
     fail("the exact BPE training feed must contain training documents.");
   }
   const heldOutDocumentIds = new Set(heldOutDocuments.map(row => row.documentId));
-  const heldOutTextHashes = new Set(heldOutDocuments.map(row => hashComparisonText(row.text)));
+  const heldOutTextHashes = new Set(heldOutDocuments.map(row => row.language + "|" + hashComparisonText(row.text)));
   const documentIds = new Set();
   const trainingTextHashes = new Set();
   const documentsBySource = new Map();
@@ -285,7 +285,7 @@ export function createData30NativeSubwordPairedReport({
       fail("BPE training document IDs must be disjoint from the held-out test split.");
     }
     documentIds.add(row.documentId);
-    const textHash = hashComparisonText(row.text);
+    const textHash = row.language + "|" + hashComparisonText(row.text);
     if (textHash === hashComparisonText("")) {
       fail("BPE training documents must contain non-whitespace comparison text.");
     }

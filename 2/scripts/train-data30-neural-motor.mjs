@@ -348,8 +348,13 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
  const externalPerLocaleSampleLimit=positiveIntegerOption("DATA30_EXTERNAL_PER_LOCALE_SAMPLE_LIMIT",
   admittedExternalTraining.length>0?256:perLocaleSampleLimit,{min:1,max:1000});
  const transformerGradientClipNorm=resolveData30TransformerGradientClipNorm();
- const embeddingSize=positiveIntegerOption("DATA30_EMBEDDING_SIZE",8,{min:4,max:32});
- const hiddenSize=positiveIntegerOption("DATA30_HIDDEN_SIZE",16,{min:8,max:64});
+ const configuredEmbeddingSize=positiveIntegerOption("DATA30_EMBEDDING_SIZE",8,{min:4,max:32});
+ const configuredHiddenSize=positiveIntegerOption("DATA30_HIDDEN_SIZE",16,{min:8,max:64});
+ // The 4,096-vocabulary experiment exposes 2,651 direct character IDs.
+ // Give the larger output space more representational capacity while retaining
+ // the configured values as lower-bound inputs for this controlled experiment.
+ const embeddingSize=Math.max(32,configuredEmbeddingSize);
+ const hiddenSize=Math.max(64,configuredHiddenSize);
  const contextLength=positiveIntegerOption("DATA30_CONTEXT_LENGTH",4,{min:2,max:64});
  const opts={
   // Run 65 showed 2,651 distinct training codepoints but only 765 character
@@ -388,8 +393,8 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
   test:summarizeNeuralSubwordEncodingCoverage(tokenizer,testDocs,encodedTestDocuments)
  };
  const store=createNeuralTrainingCheckpointStore(out.path);
- const mlpEpochCheckpointId="data30-subword-mlp-epochs-vocab4096";
- const transformerEpochCheckpointId="data30-subword-transformer-epochs-vocab4096";
+ const mlpEpochCheckpointId="data30-subword-mlp-epochs-vocab4096-e32-h64";
+ const transformerEpochCheckpointId="data30-subword-transformer-epochs-vocab4096-e32-h64";
  const mlp=trainNeuralSubwordLanguageModel(tokenizer,train,{...opts.mlp,encodedDocuments:encodedTrainingDocuments,
   checkpointId:mlpEpochCheckpointId,resumeCheckpoint:store.load(mlpEpochCheckpointId),
   onEpochCheckpoint:checkpoint=>store.save(mlpEpochCheckpointId,checkpoint)});

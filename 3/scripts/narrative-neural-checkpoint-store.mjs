@@ -123,7 +123,7 @@ export async function savePrivateNeuralCheckpoint(directory, bundle, secret, rep
   // entries exist or that omitted backups may safely be deleted.
   const previous = [];
   const existingFiles = (await readdir(targetDirectory))
-    .filter(file => /^checkpoint-[A-Za-z0-9-]+\\.enc$/u.test(file) && file !== filename)
+    .filter(file => /^checkpoint-[A-Za-z0-9-]+\.enc$/u.test(file) && file !== filename)
     .sort().reverse();
   for (const file of existingFiles.slice(0, MAX_CHECKPOINT_SCAN)) {
     try {

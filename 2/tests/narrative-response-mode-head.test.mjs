@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { extractNarrativeResponseFeatures, fitNarrativeResponseTemperature, predictNarrativeResponseMode, trainNarrativeResponseModeHead } from "../scripts/train-narrative-response-mode-head.mjs";
+import { extractNarrativeResponseFeatures, fitNarrativeAnswerThreshold, fitNarrativeResponseTemperature, predictNarrativeResponseMode, trainNarrativeResponseModeHead } from "../scripts/train-narrative-response-mode-head.mjs";
 
 function makeRecord(index,split,kind){
  const first="Relato "+index+": Mara escondió el mapa "+(index%2?"junto al faro":"bajo el puente")+" antes del amanecer.";
@@ -85,11 +85,18 @@ test("fits probability temperature on calibration rows and preserves normalized 
  const changedResult=trainNarrativeResponseModeHead(changedTest,{epochs:5,patience:2});
  assert.equal(result.temperatureCalibration.temperature,changedResult.temperatureCalibration.temperature,
   "cambiar etiquetas test no puede alterar la temperatura ajustada con calibration");
+ assert.equal(result.answerDecisionCalibration.threshold,changedResult.answerDecisionCalibration.threshold,
+  "cambiar etiquetas test no puede alterar el umbral de respuesta ajustado con calibration");
  assert.equal(result.temperatureCalibration.fitSplit,"calibration");
  assert.ok(result.temperatureCalibration.temperature>=0.25&&result.temperatureCalibration.temperature<=4);
  assert.ok(Number.isFinite(result.temperatureCalibration.calibrated.crossEntropy));
  assert.ok(Number.isFinite(result.test.crossEntropy));
- assert.equal(result.schemaVersion,"data30-narrative-response-mode-head/1.1.0");
+ assert.equal(result.schemaVersion,"data30-narrative-response-mode-head/1.2.0");
+ assert.equal(result.answerDecisionCalibration.fitSplit,"calibration");
+ assert.equal(result.answerDecisionCalibration.selection,"maximum-answer-recall-subject-to-minimum-answer-precision");
+ assert.equal(result.answerDecisionCalibration.minimumPrecision,0.8);
+ assert.ok(result.answerDecisionCalibration.threshold===null||
+  (result.answerDecisionCalibration.threshold>=0&&result.answerDecisionCalibration.threshold<=1));
  const modelWithoutTemperature={...result.model};delete modelWithoutTemperature.temperature;
  const defaultPrediction=predictNarrativeResponseMode(modelWithoutTemperature,{
   question:"¿Dónde estaba el mapa?",contextDocuments:[{documentId:"infer-1",revision:1,text:"Mara dejó el mapa junto al faro."}]
@@ -100,6 +107,23 @@ test("fits probability temperature on calibration rows and preserves normalized 
  assert.ok(Math.abs(Object.values(calibrated.probabilities).reduce((sum,value)=>sum+value,0)-1)<1e-9);
  assert.ok(kinds.includes(defaultPrediction.targetKind));
  assert.ok(kinds.includes(calibrated.targetKind));
+ assert.ok(["uncalibrated-argmax","calibration-answer-recall-at-precision-floor"].includes(calibrated.decisionPolicy));
+ assert.equal(calibrated.decisionPolicy,result.model.answerThreshold===null?
+  "uncalibrated-argmax":"calibration-answer-recall-at-precision-floor");
+});
+test("answer threshold chooses maximum calibration recall under a precision floor",()=>{
+ const result=trainNarrativeResponseModeHead(dataset(),{epochs:5,patience:2});
+ const rows=[
+  {features:extractNarrativeResponseFeatures("Mara escondió el mapa bajo el puente."),target:0},
+  {features:extractNarrativeResponseFeatures("No hay datos suficientes para responder."),target:1},
+  {features:extractNarrativeResponseFeatures("La historia se contradice."),target:2},
+  {features:extractNarrativeResponseFeatures("Continúa la historia."),target:3}
+ ];
+ const selected=fitNarrativeAnswerThreshold(rows,result.model,{minimumPrecision:0.5});
+ assert.ok(selected.threshold===null||selected.threshold>=0&&selected.threshold<=1);
+ assert.equal(selected.minimumPrecision,0.5);
+ assert.throws(()=>fitNarrativeAnswerThreshold([],result.model),/calibration/u);
+ assert.throws(()=>fitNarrativeAnswerThreshold(rows,result.model,{minimumPrecision:0}),/minimumPrecision/u);
 });
 test("rejects invalid calibration temperature search parameters",()=>{
  assert.throws(()=>fitNarrativeResponseTemperature([],{},{}),/calibration/u);

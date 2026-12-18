@@ -250,7 +250,9 @@ export async function savePrivateNeuralCheckpoint(directory, bundle, secret, rep
     sha256: sha256(ciphertext)
   };
   const timestamp = new Date().toISOString().replace(/[:.]/gu, "-");
-  const version = timestamp + "-" + randomBytes(4).toString("hex");
+  // Keep filenames lexicographically ordered even when several checkpoints are saved
+  // within the same millisecond; random suffixes alone can select an older backup.
+  const version = timestamp + "-" + process.hrtime.bigint().toString(36) + "-" + randomBytes(2).toString("hex");
   const filename = "checkpoint-" + version + ".enc";
   await atomicWrite(targetDirectory, filename, JSON.stringify(envelope) + "\n");
 

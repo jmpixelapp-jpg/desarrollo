@@ -32,7 +32,7 @@ const reviewerPacketPaths = [];
 for (const reviewerSlot of ["reviewer-1", "reviewer-2"]) {
   const packet = createNarrativeHumanGoldReviewerPacket(queue, reviewerSlot);
   const packetPath = join(outputDir, `comprension30-human-gold-${reviewerSlot}.json`);
-  await writeFile(packetPath, JSON.stringify(packet, null, 2) + "\\n", {mode:0o600});
+  await writeFile(packetPath, JSON.stringify(packet, null, 2) + "\n", {mode:0o600});
   await chmod(packetPath, 0o600);
   reviewerPacketPaths.push(packetPath);
 }

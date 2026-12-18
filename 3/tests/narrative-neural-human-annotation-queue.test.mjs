@@ -20,6 +20,9 @@ test("builds a blinded full-text queue with all eight tasks and exact source man
   assert.equal(queue.sourcePartition, "test");
   assert.equal(queue.records.length, 24);
   assert.equal(queue.manifests.length, 3);
+  assert.equal(queue.reviewerAssignmentPlan.length, 16);
+  assert.deepEqual(queue.reviewerAssignmentPlan[0].reviewerSlots, ["reviewer-1", "reviewer-2"]);
+  assert.equal(queue.reviewerAssignmentPlan[0].independentSubmissionsRequired, true);
   assert.equal(queue.sampling.representedLanguageVariantPairs, 2);
   assert.equal(queue.blinding.weakLabelsIncluded, false);
   assert.equal(queue.blinding.modelPredictionsIncluded, false);
@@ -27,6 +30,8 @@ test("builds a blinded full-text queue with all eight tasks and exact source man
     assert.ok(NARRATIVE_GOLD_TASKS.includes(record.example.task));
     assert.equal("label" in record.example, false);
     assert.equal(record.annotations.length, 0);
+    assert.ok(queue.reviewerAssignmentPlan.some(item => item.key === record.reviewerAssignmentKey));
+    assert.deepEqual(record.requiredReviewerSlots, ["reviewer-1", "reviewer-2"]);
     assert.equal(record.example.text, queue.manifests.find(x => x.documentId === record.documentId).sourceText);
     assert.equal(record.example.provenance.split, "test");
     assert.equal(record.example.continuity.sequenceSpanId, record.documentId + ":full-document");
@@ -46,6 +51,8 @@ test("samples deterministically and caps each exact locale independently", () =>
   const second = createNarrativeHumanGoldAnnotationQueue([...docs].reverse(), {maxDocumentsPerLocale:2});
   assert.deepEqual(first.records.map(x => x.documentId), second.records.map(x => x.documentId));
   assert.equal(first.manifests.length, 4);
+  assert.equal(first.reviewerAssignmentPlan.length, 16);
+  assert.deepEqual(first.reviewerAssignmentPlan, second.reviewerAssignmentPlan);
   assert.deepEqual(first.sampling.documentsByLanguageVariant, {"en/en":2,"es/es-MX":2});
 });
 

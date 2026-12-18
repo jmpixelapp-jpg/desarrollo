@@ -64,6 +64,23 @@ test("carries the shared state into the next chapter without resetting narrative
     engine.advanceMemory("Al amanecer Mara vuelve a la casa y habla con Luis.","es","es-ES").hiddenState);
 });
 
+test("document adapter requires and preserves one stable story identity",()=>{
+  const engine=model();
+  const first=classifyNarrativeDocumentWithSequenceEngine({
+    snapshot:snapshot("chapter-a","Mara conserva la carta."),
+    variant:"es-ES",engine,memoryScopeId:"series-mara",threshold:0
+  });
+  assert.equal(first.memoryState.memoryScopeId,"series-mara");
+  assert.throws(()=>classifyNarrativeDocumentWithSequenceEngine({
+    snapshot:snapshot("chapter-b","Mara lee la carta.",1),
+    variant:"es-ES",engine,previousState:first.memoryState,memoryScopeId:"series-leo",threshold:0
+  }),/identidad de obra no coincide/u);
+  assert.throws(()=>classifyNarrativeDocumentWithSequenceEngine({
+    snapshot:snapshot("chapter-b","Mara lee la carta.",1),
+    variant:"es-ES",engine,previousState:first.memoryState,threshold:0
+  }),/identidad estable de obra es obligatoria/u);
+});
+
 test("requires an explicit exact variant and abstains for an untrained pair",()=>{
   const engine=model();
   assert.throws(()=>classifyNarrativeDocumentWithSequenceEngine({

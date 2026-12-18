@@ -27,7 +27,7 @@ export interface NarrativeEvidenceAnchor {
   readonly excerpt: string;
   readonly source: "entity-mention" | "pronoun-antecedent" | "event-mention";
   readonly status: "supported" | "candidate" | "ambiguous";
-  readonly event?: NarrativeEvidenceEventReference;
+  readonly events?: readonly NarrativeEvidenceEventReference[];
 }
 
 /**
@@ -51,8 +51,7 @@ export function createNarrativeEvidenceAnchorsFromObjectEventGraphs(
   if (!Array.isArray(inputs) || inputs.length > 1_000) {
     throw new RangeError("inputs debe contener como máximo 1000 proyecciones.");
   }
-  const anchors: NarrativeEvidenceAnchor[] = [];
-  const seenSpans = new Set<string>();
+  const anchorsBySpan = new Map<string, { readonly anchor: Omit<NarrativeEvidenceAnchor, "events">; readonly events: NarrativeEvidenceEventReference[] }>();
   const seenDocuments = new Set<string>();
   for (const [inputIndex, input] of inputs.entries()) {
     if (!input || typeof input !== "object" || !input.snapshot || typeof input.snapshot !== "object") {
@@ -77,29 +76,37 @@ export function createNarrativeEvidenceAnchorsFromObjectEventGraphs(
       if (event.kind !== "object-event") continue;
       const evidence = event.evidence;
       const spanKey = JSON.stringify([graph.projectId, graph.documentId, graph.revision, evidence.start, evidence.end]);
-      if (seenSpans.has(spanKey)) continue;
-      seenSpans.add(spanKey);
-      anchors.push(Object.freeze({
-        documentId: graph.documentId,
-        revision: graph.revision,
-        start: evidence.start,
-        end: evidence.end,
-        excerpt: evidence.excerpt,
-        source: "event-mention",
-        status: "supported",
-        event: Object.freeze({
-          eventId: event.eventId,
-          timelineId: event.timelineId,
-          chronologyOrder: event.chronologyOrder,
-          eventKind: event.eventKind,
-          reviewId: event.reviewId,
-          reviewerId: event.reviewerId,
-          reviewedAt: event.reviewedAt
-        })
-      }));
-      if (anchors.length > 20_000) throw new RangeError("La adaptación supera 20000 anclas.");
+      const eventReference: NarrativeEvidenceEventReference = Object.freeze({
+        eventId: event.eventId,
+        timelineId: event.timelineId,
+        chronologyOrder: event.chronologyOrder,
+        eventKind: event.eventKind,
+        reviewId: event.reviewId,
+        reviewerId: event.reviewerId,
+        reviewedAt: event.reviewedAt
+      });
+      const existing = anchorsBySpan.get(spanKey);
+      if (existing) {
+        if (!existing.events.some(item => item.eventId === eventReference.eventId)) existing.events.push(eventReference);
+        continue;
+      }
+      anchorsBySpan.set(spanKey, {
+        anchor: Object.freeze({
+          documentId: graph.documentId, revision: graph.revision,
+          start: evidence.start, end: evidence.end, excerpt: evidence.excerpt,
+          source: "event-mention", status: "supported"
+        }),
+        events: [eventReference]
+      });
+      if (anchorsBySpan.size > 20_000) throw new RangeError("La adaptación supera 20000 anclas.");
     }
   }
+  const anchors = [...anchorsBySpan.values()].map(({ anchor, events }) => Object.freeze({
+    ...anchor,
+    events: Object.freeze([...events].sort((left, right) =>
+      left.timelineId.localeCompare(right.timelineId) || left.chronologyOrder - right.chronologyOrder ||
+      left.eventId.localeCompare(right.eventId)))
+  }));
   return Object.freeze(anchors.sort((left, right) =>
     left.documentId.localeCompare(right.documentId) || left.revision - right.revision ||
     left.start - right.start || left.end - right.end));
@@ -115,7 +122,7 @@ export interface NarrativeEvidenceCandidate {
   readonly rank: number;
   readonly supportedAnchorCount: number;
   readonly unconfirmedAnchorCount: number;
-  readonly matchedAnchors: readonly Pick<NarrativeEvidenceAnchor, "source" | "status" | "start" | "end" | "excerpt" | "event">[];
+  readonly matchedAnchors: readonly Pick<NarrativeEvidenceAnchor, "source" | "status" | "start" | "end" | "excerpt" | "events">[];
 }
 export interface NarrativeEvidenceRetrievalOptions {
   readonly topK?: number;
@@ -209,18 +216,25 @@ function validateAnchors(
         typeof anchor.excerpt !== "string" || document.text.slice(anchor.start, anchor.end) !== anchor.excerpt) {
       throw new TypeError("Anchor sin documento/revisión/rango/extracto exactos en la posición " + index + ".");
     }
-    if (anchor.event !== undefined) {
-      const event = anchor.event;
-      if (anchor.source !== "event-mention" || !event || typeof event !== "object" ||
-          typeof event.eventId !== "string" || !event.eventId.trim() || event.eventId.length > 256 ||
-          typeof event.timelineId !== "string" || !event.timelineId.trim() || event.timelineId.length > 256 ||
-          !Number.isSafeInteger(event.chronologyOrder) ||
-          !["introduced", "used", "moved", "transferred", "lost", "found", "damaged", "repaired", "destroyed", "unknown"].includes(event.eventKind) ||
-          typeof event.reviewId !== "string" || !event.reviewId.trim() || event.reviewId.length > 256 ||
-          typeof event.reviewerId !== "string" || !event.reviewerId.trim() || event.reviewerId.length > 256 ||
-          typeof event.reviewedAt !== "string" || !/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?(?:Z|[+-]\\d{2}:\\d{2})$/u.test(event.reviewedAt) ||
-          !Number.isFinite(Date.parse(event.reviewedAt))) {
-        throw new TypeError("La referencia de evento no conserva cronología ni procedencia válida.");
+    if (anchor.events !== undefined) {
+      if (anchor.source !== "event-mention" || !Array.isArray(anchor.events) || anchor.events.length < 1 || anchor.events.length > 100) {
+        throw new TypeError("Las referencias de evento deben acompañar una ancla event-mention y respetar el límite.");
+      }
+      const eventIds = new Set<string>();
+      for (const event of anchor.events) {
+        if (!event || typeof event !== "object" ||
+            typeof event.eventId !== "string" || !event.eventId.trim() || event.eventId.length > 256 ||
+            eventIds.has(event.eventId) ||
+            typeof event.timelineId !== "string" || !event.timelineId.trim() || event.timelineId.length > 256 ||
+            !Number.isSafeInteger(event.chronologyOrder) ||
+            !["introduced", "used", "moved", "transferred", "lost", "found", "damaged", "repaired", "destroyed", "unknown"].includes(event.eventKind) ||
+            typeof event.reviewId !== "string" || !event.reviewId.trim() || event.reviewId.length > 256 ||
+            typeof event.reviewerId !== "string" || !event.reviewerId.trim() || event.reviewerId.length > 256 ||
+            typeof event.reviewedAt !== "string" || !/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?(?:Z|[+-]\\d{2}:\\d{2})$/u.test(event.reviewedAt) ||
+            !Number.isFinite(Date.parse(event.reviewedAt))) {
+          throw new TypeError("La referencia de evento no conserva cronología ni procedencia válida.");
+        }
+        eventIds.add(event.eventId);
       }
     }
     const key = JSON.stringify([anchor.documentId, anchor.revision, anchor.start, anchor.end, anchor.source]);
@@ -356,7 +370,7 @@ function sentenceCandidates(record: NarrativeSupervisionRecord, question: Narrat
         matchedAnchors: Object.freeze(sentence.matchedAnchors.map(anchor => Object.freeze({
           source: anchor.source, status: anchor.status, start: anchor.start,
           end: anchor.end, excerpt: anchor.excerpt,
-          ...(anchor.event ? { event: Object.freeze({ ...anchor.event }) } : {})
+          ...(anchor.events ? { events: Object.freeze(anchor.events.map(event => Object.freeze({ ...event }))) } : {})
         })))
       });
     }

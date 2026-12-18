@@ -94,3 +94,24 @@ Cambios:
 - La regresión de metadatos incompletos elimina expresamente los cuatro campos y comprueba que el contrato los rechaza.
 
 Esto cierra un hueco de trazabilidad del conjunto de entrenamiento; no valida semánticamente que un distractor sea irrelevante ni que una etiqueta débil sea correcta. La suite CI de esta revisión debe completarse antes de considerar validada la tanda.
+
+## Quinta tanda: cierre del ciclo entre adaptación de memoria y ocho cabezas narrativas
+
+La ejecución DATA-77 completó el entrenamiento, calibración, evaluación y verificación de procedencia con 1.940 escritos originales, 7.304 ejemplos de entrenamiento, 3.352 de calibración, 18.296 de evaluación y cero ejemplos externos. La evaluación siguió siendo diagnóstica y basada en etiquetas débiles, no gold humano ni holdout independiente final.
+
+El diagnóstico no permite afirmar comprensión narrativa: la exactitud global de 81,30 % está dominada por clases negativas. En test, el recall positivo fue 0 % para memoria, 1,18 % para coherencia, 7,35 % para temporalidad, 5,06 % para eventos y 21,74 % para causalidad. La referencia fue la tarea más fuerte (recall positivo 61,87 %); el diálogo obtuvo 36,46 %. Ninguna tarea fue validada por anotación humana independiente y el artefacto siguió marcado no apto para producción.
+
+La evaluación también detectó una ruptura de ciclo de vida: la adaptación de recuperación modificaba los pesos recurrentes después de entrenar las ocho cabezas, declarando correctamente `classificationHeads: invalidated-requires-retraining`. Sin embargo, el pipeline seguía publicando las métricas previas a la adaptación y el checkpoint de clasificación anterior. Eso no demostraba que las ocho cabezas fueran compatibles con el codificador finalmente adaptado.
+
+Correcciones implementadas:
+
+- La identidad `encoderModelVersion` ahora depende de la arquitectura y pesos recurrentes, no de los pesos de clasificación ni de los umbrales de decisión. Así, recalibrar o reentrenar cabezas no invalida estados recurrentes ni artefactos de recuperación cuando el codificador no cambia.
+- Se añadió `retrainClassificationHeads`: congela el codificador adaptado por BPTT, reconstruye los ocho clasificadores sobre sus estados recurrentes, conserva el conjunto exacto de obras de entrenamiento, exige cobertura binaria por tarea y aplica clipping global a los gradientes de las cabezas.
+- El pipeline DATA-77 ahora reentrena las ocho cabezas después de la adaptación de memoria, recalibra umbrales sólo con calibration y vuelve a evaluar en test.
+- El artefacto de recuperación se valida contra la identidad del codificador, independientemente de si el checkpoint también contiene cabezas compatibles.
+- CI exige el estado `retrained-on-memory-adapted-encoder` y compatibilidad de las cabezas antes de aceptar el informe.
+- Se añadieron regresiones para verificar que el reentrenamiento restaura predicción en las ocho tareas sin cambiar la identidad del codificador, y que el artefacto de recuperación sigue siendo cargable.
+
+Esta corrección cierra la incompatibilidad estructural, no garantiza mejora de las métricas. El nuevo ciclo completo debe demostrar sus resultados tras el reentrenamiento. La validación de esta quinta tanda está en curso; no se declara aún aprobada.
+
+No se habilita producción: los datos siguen teniendo etiquetas débiles, sin gold humano independiente. Tampoco se incorporan corpus externos ni se modifica DATA-30/RUNTIME-30.

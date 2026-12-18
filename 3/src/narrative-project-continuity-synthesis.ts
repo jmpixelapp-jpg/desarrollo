@@ -359,10 +359,13 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
       bridgeCounts.eventComparisons,bridgeCounts.ambiguousObservations,bridgeCounts.ambiguousMemoryOrigins,
       bridgeCounts.unresolvedMemoryOrigins,bridgeCounts.memoryOriginsWithSourceEvent,
       bridgeCounts.memoryOriginsLinkedToNarrativeEvent,bridgeCounts.memoryOriginsWithoutNarrativeEvent].every(n=>Number.isSafeInteger(n)&&n>=0)||
+    bridgeCounts.events!==eventIds.size||
     bridgeCounts.matchedObservations!==eventEpistemicBridge.observations.filter(o=>o.domain==="knowledge").length||
     bridgeCounts.matchedMemoryObservations!==eventEpistemicBridge.observations.filter(o=>o.domain==="memory").length||
+    bridgeCounts.matchedObservations>bridgeCounts.knowledgeEntries||bridgeCounts.matchedMemoryObservations>bridgeCounts.memoryEntries||
+    bridgeCounts.knowledgeEntries+bridgeCounts.memoryEntries!==bridgeCounts.matchedObservations+bridgeCounts.matchedMemoryObservations+bridgeCounts.unmatchedEntries||
     bridgeCounts.unmatchedEntries!==eventEpistemicBridge.unmatchedEntryIds.length||
-    bridgeCounts.eventComparisons!==eventEpistemicBridge.comparisons.length||
+    bridgeCounts.eventComparisons!==eventEpistemicBridge.comparisons.length||bridgeCounts.eventComparisons>bridgeCounts.trajectoryCheckpoints||
     bridgeCounts.ambiguousObservations!==eventEpistemicBridge.observations.filter(o=>o.domain==="knowledge"&&o.sourceStatus==="ambiguous").length||
     bridgeCounts.memoryOriginsLinkedToNarrativeEvent>bridgeCounts.memoryOriginsWithSourceEvent||
     bridgeCounts.memoryOriginsWithoutNarrativeEvent>bridgeCounts.memoryOriginsWithSourceEvent||
@@ -370,6 +373,7 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
    throw new RangeError("Los conteos del puente de memoria, conocimiento y eventos no coinciden con sus observaciones.");
   }
   const observationIds=new Set<string>(),knowledgeObservationIds=new Set<string>();
+  const knowledgeObservationsByEntryId=new Map<string,{readonly eventId:string;readonly itemId:string;readonly timelineId:string;readonly eventKind:string;readonly epistemicOrOriginKind:string}>();
   const observationsByEntryId=new Map<string,{readonly eventId:string;readonly sourceStatus:"supported"|"ambiguous"}>();
   for(const observation of eventEpistemicBridge.observations){
    if(!observation||typeof observation.entryId!=="string"||!observation.entryId.trim()||observation.entryId!==observation.entryId.trim()||
@@ -391,7 +395,7 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
     throw new RangeError("La observación epistémica no coincide con el índice de eventos, proyecto o evidencia.");
    }
    observationIds.add(observation.entryId);observationsByEntryId.set(observation.entryId,observation);
-   if(observation.domain==="knowledge"){eventKnowledgeObservations++;knowledgeObservationIds.add(observation.entryId);}
+   if(observation.domain==="knowledge"){eventKnowledgeObservations++;knowledgeObservationIds.add(observation.entryId);knowledgeObservationsByEntryId.set(observation.entryId,observation);}
    else eventMemoryObservations++;
    if(observation.domain==="knowledge"&&observation.sourceStatus==="ambiguous")eventEpistemicReviewIds.push(observation.entryId);
    if(observation.domain==="memory"&&observation.sourceEventId!==undefined&&
@@ -424,8 +428,15 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
     typeof comparison.timelineId!=="string"||!comparison.timelineId.trim()||
     !eventIds.has(comparison.leftEventId)||!eventIds.has(comparison.rightEventId)||
     !knowledgeObservationIds.has(comparison.leftEntryId)||!knowledgeObservationIds.has(comparison.rightEntryId)||
-    typeof comparison.sameAnnotationState!=="boolean"||typeof comparison.comparable!=="boolean")
+    typeof comparison.sameAnnotationState!=="boolean"||typeof comparison.comparable!=="boolean"||
+    typeof comparison.status!=="string"||!["annotation-states-remain-different","annotation-states-converge","annotation-states-diverge","insufficient-comparable-history","ambiguous-or-tied-history","identity-conflict"].includes(comparison.status))
     throw new RangeError("La comparación epistémica referencia entradas u observaciones no integradas.");
+   const left=knowledgeObservationsByEntryId.get(comparison.leftEntryId)!,right=knowledgeObservationsByEntryId.get(comparison.rightEntryId)!;
+   if(left.eventId!==comparison.leftEventId||right.eventId!==comparison.rightEventId||
+      left.itemId!==comparison.knowledgeId||right.itemId!==comparison.knowledgeId||
+      left.timelineId!==comparison.timelineId||right.timelineId!==comparison.timelineId||
+      comparison.sameAnnotationState!==(left.eventKind===right.eventKind&&left.epistemicOrOriginKind===right.epistemicOrOriginKind))
+    throw new RangeError("La comparación epistémica no coincide con los eventos y estados de sus observaciones.");
    const id=comparison.findingId+"::"+comparison.leftEntryId+"::"+comparison.rightEntryId;
    if(comparisonIds.has(id))throw new RangeError("El puente epistémico repite una comparación.");
    comparisonIds.add(id);

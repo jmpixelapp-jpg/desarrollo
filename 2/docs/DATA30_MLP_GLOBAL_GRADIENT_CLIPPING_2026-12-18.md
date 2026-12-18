@@ -64,3 +64,11 @@ No corpus text, private intake data, credentials, or API keys were added to publ
 En la inspección posterior, los tres runs de entrenamiento más antiguos seguían `in_progress`, pero pertenecen a SHA anteriores al cambio MLP: `30d554c3...`, `b297635c...` y `97f3a69d...`. Sus pasos de adquisición/instalación habían terminado, mientras que el paso de entrenamiento permanecía activo. GitHub no entregó los logs de esos jobs (respuesta 404 del almacén de logs), por lo que no se puede confirmar su avance interno ni atribuirles resultados al nuevo código.
 
 Los tres runs de validación del HEAD anterior `23d8e04...` seguían `pending`; la nueva confirmación `aa162a714...` vuelve a requerir CI sobre el código actualizado. No se considera ejecutada ni aprobada esta tanda hasta revisar el nuevo run, sus logs y sus artefactos.
+
+
+## Corrección de sintaxis del gate de telemetría — 18-12-2026
+
+- Durante la revisión posterior se detectó que el bloque de invariantes MLP se había insertado con secuencias literales `\\n` en lugar de saltos de línea. Esto podía invalidar la sintaxis del entrenador.
+- Se corrigió inmediatamente en el commit `826cacfaee00fc564cb21f2e7d5c07ad2cf8a557`, limitando el cambio al bloque de validación de telemetría de `2/scripts/train-data30-neural-motor.mjs`.
+- La corrección ya está en la rama de trabajo. Las ejecuciones automáticas del commit son `50396200042` (entrenamiento multifuente) y `50396199966` (entrenamiento DATA-30); ambas estaban pendientes al documentar esta corrección.
+- Hasta que terminen las ejecuciones y se revisen los logs, no se declara que el entrenador compile, que las pruebas pasen ni que el MLP corregido haya entrenado.

@@ -103,7 +103,7 @@ jobs:
         working-directory: 3
         run: npm test
       # Never expose repository secrets to jobs executing from a public repository.
-# Neural training is gated on private encrypted persistence; never run ephemerally.
+      # Neural training is gated on private encrypted persistence; never run ephemerally.
       - name: Determine repository privacy
         id: repository-privacy
         shell: bash

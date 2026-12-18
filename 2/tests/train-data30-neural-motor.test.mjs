@@ -7,7 +7,7 @@ import { join,resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { compareData30NeuralRuns } from "../scripts/compare-data30-neural-runs.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "../scripts/source-corpus-target-catalog.mjs";
-import { loadData30OriginalDocuments,loadData30OriginalSupplementTrainingDocuments,rebalanceData30OriginalWritingSplits,resolveData30TransformerGradientClipNorm,runData30NeuralTraining,summarizeData30TrainingBalance,validateData30ExternalTrainingDocuments,validateData30TatoebaCc0TrainingDocuments,validateData30TatoebaDatasetVersion } from "../scripts/train-data30-neural-motor.mjs";
+import { loadData30OriginalDocuments,loadData30OriginalSupplementTrainingDocuments,rebalanceData30OriginalWritingSplits,resolveData30TransformerGradientClipNorm,resolveData30TrainingSeed,runData30NeuralTraining,summarizeData30TrainingBalance,validateData30ExternalTrainingDocuments,validateData30TatoebaCc0TrainingDocuments,validateData30TatoebaDatasetVersion } from "../scripts/train-data30-neural-motor.mjs";
 import { INDICCORP_V2_LANGUAGES,prepareIndicCorpV2LanguageRecords } from "../scripts/prepare-indiccorp-v2-training-corpus.mjs";
 const ROOT=resolve(fileURLToPath(new URL("../../",import.meta.url)));
 test("DATA-30 resolves a bounded numeric Transformer gradient clipping threshold",()=>{
@@ -16,6 +16,13 @@ test("DATA-30 resolves a bounded numeric Transformer gradient clipping threshold
  assert.throws(()=>resolveData30TransformerGradientClipNorm("0"),/greater than 0/u);
  assert.throws(()=>resolveData30TransformerGradientClipNorm("101"),/at most 100/u);
  assert.throws(()=>resolveData30TransformerGradientClipNorm("NaN"),/finite number/u);
+});
+test("DATA-30 resolves a bounded reproducible training seed and preserves legacy defaults",()=>{
+ assert.equal(resolveData30TrainingSeed(undefined),30121501);
+ assert.equal(resolveData30TrainingSeed("20261218"),20261218);
+ assert.throws(()=>resolveData30TrainingSeed("0"),/integer from 1/u);
+ assert.throws(()=>resolveData30TrainingSeed("4294967294"),/integer from 1/u);
+ assert.throws(()=>resolveData30TrainingSeed("not-a-seed"),/integer from 1/u);
 });
 test("DATA-30 validates Tatoeba acquisition dates as real ISO calendar dates",()=>{
  assert.equal(validateData30TatoebaDatasetVersion("2026-12-16"),"2026-12-16");

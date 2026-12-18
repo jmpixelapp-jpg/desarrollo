@@ -2,7 +2,7 @@ name: Area 2-3 narrative integration
 
 on:
   push:
-    branches: [main]
+    branches: [main, codex/data30-long-doc-balanced-retrieval-20261218]
     paths:
       - "2/**"
       - "3/**"

@@ -8,12 +8,16 @@ const workflowPath = resolve(dirname(fileURLToPath(import.meta.url)),
   "../../.github/workflows/comprension30-neural-training.yml");
 const workflow = await readFile(workflowPath, "utf8");
 
-test("public repositories may train ephemerally but never enable checkpoint persistence", () => {
-  assert.match(workflow, /echo "enabled=false" >> "\$GITHUB_OUTPUT"/u);
-  assert.match(workflow, /if \[ "\$visibility" != "true" \]; then[\s\S]*?mode=ephemeral-public-repository[\s\S]*?exit 0/u);
-  assert.match(workflow, /if \[ -z "\$\{COMPRENSION30_CHECKPOINT_KEY:-\}" \]; then[\s\S]*?mode=ephemeral-no-checkpoint-key[\s\S]*?exit 0/u);
-  assert.match(workflow, /COMPRENSION30_CHECKPOINT_KEY: \$\{\{ steps\.restore-checkpoint\.outputs\.enabled == 'true' && secrets\.COMPRENSION30_CHECKPOINT_KEY \|\| '' \}\}/gu);
-  assert.equal((workflow.match(/COMPRENSION30_CHECKPOINT_KEY: \$\{\{ steps\.restore-checkpoint\.outputs\.enabled == 'true'/gu) ?? []).length, 2,
+test("public repositories may train ephemerally without exposing checkpoint secrets", () => {
+  const privacyStart = workflow.indexOf("name: Determine repository privacy");
+  const privacyEnd = workflow.indexOf("name: Configure encrypted checkpoint persistence", privacyStart);
+  const privacyStep = workflow.slice(privacyStart, privacyEnd);
+  assert.match(privacyStep, /private=false/u);
+  assert.doesNotMatch(privacyStep, /COMPRENSION30_CHECKPOINT_KEY/u);
+  assert.match(workflow, /if: \\$\\{\\{ steps\\.repository-privacy\\.outputs\\.private == 'true' \\}\\}/u);
+  assert.match(workflow, /if \[ -z "\\$\\{COMPRENSION30_CHECKPOINT_KEY:-\\}" \]; then[\\s\\S]*?mode=ephemeral-no-checkpoint-key[\\s\\S]*?exit 0/u);
+  assert.match(workflow, /COMPRENSION30_CHECKPOINT_KEY: \\$\\{\\{ steps\\.restore-checkpoint\\.outputs\\.enabled == 'true' && secrets\\.COMPRENSION30_CHECKPOINT_KEY \\|\\| '' \\}\\}/gu);
+  assert.equal((workflow.match(/COMPRENSION30_CHECKPOINT_KEY: \\$\\{\\{ steps\\.restore-checkpoint\\.outputs\\.enabled == 'true'/gu) ?? []).length, 2,
     "The trainer and report verifier must receive the key only after private persistence is enabled.");
 });
 

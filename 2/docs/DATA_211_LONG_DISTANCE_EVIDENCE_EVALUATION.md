@@ -90,3 +90,12 @@ El clasificador neuronal experimental de modo narrativo producía probabilidades
 El reporte conserva métricas de calibración antes/después y métricas finales de test con la temperatura ajustada. La prueba modifica las etiquetas de `test` y comprueba que la temperatura seleccionada no cambia, protegiendo el aislamiento del conjunto final. La temperatura no cambia el orden de clases ni el argmax: calibra la confianza, no corrige por sí sola los errores de clasificación ni aumenta el recall positivo. La métrica por idioma/variante sigue siendo una medida del baseline, no evidencia de comprensión narrativa.
 
 No se ha ejecutado el entrenamiento sobre un corpus nuevo ni se han publicado pesos/checkpoints; los artefactos de entrenamiento continúan guardándose fuera del repositorio. La validación CI del nuevo HEAD queda pendiente.
+
+
+## DATA-216 — umbral selectivo de respuesta calibrado
+
+La temperatura de DATA-215 calibra la escala de probabilidades, pero no cambia el argmax: por tanto, no corrige por sí sola el sesgo de abstención. DATA-216 añade una política binaria para la clase `answer`: en la partición `calibration` busca el umbral que maximiza el recall de respuestas sujeto a una precisión mínima configurable (por defecto 0,80). La búsqueda usa las probabilidades ya ajustadas por la temperatura y nunca consulta `test`.
+
+En inferencia, si `P(answer)` supera el umbral se emite `answer`; si no, la decisión se toma entre `abstain`, `contradiction` y `continuation`. Si ningún umbral alcanza la precisión mínima, se guarda `null` y se conserva el argmax original. El reporte distingue métricas con argmax, temperatura y política selectiva; registra split, umbral, precisión, recall, falsos positivos y cobertura del punto operativo.
+
+La prueba modifica etiquetas del conjunto `test` y exige que no cambien ni la temperatura ni el umbral. La precisión mínima es una decisión de riesgo, no una garantía universal: con calibración pequeña o desbalanceada puede no existir un punto operativo viable. Debe revisarse la precisión/recall observada en test, por idioma y variante, antes de usar la política. Esta mejora solo cambia la selección del modo de respuesta; no genera el contenido de la respuesta ni demuestra comprensión narrativa.

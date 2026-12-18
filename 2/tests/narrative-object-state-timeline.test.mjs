@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   buildNarrativeObjectStateTimelines,
+  queryNarrativeObjectState,
   NARRATIVE_OBJECT_STATE_TIMELINE_CONTRACT_VERSION
 } from "../dist/index.js";
 
@@ -198,4 +199,84 @@ test("una contradicción de transferencia invalida la certeza del poseedor sin b
   const finalState = result.timelines[0].finalState;
   assert.equal(finalState.holderCharacterId, "ana");
   assert.deepEqual(finalState.uncertainFields, ["holder"]);
+});
+
+test("consulta el estado de un objeto y expone explícitamente los campos inciertos", () => {
+  const first = snapshot("chapter-1", "Ana tiene la llave.");
+  const second = snapshot("chapter-2", "Quizá Ana entrega la llave a Luis.");
+  const result = buildNarrativeObjectStateTimelines({
+    projectId: "novel-a",
+    batches: [
+      { snapshot: first, events: [event(first, {
+        eventId: "initial-holder", chronologyOrder: 1, holderCharacterId: "ana"
+      })] },
+      { snapshot: second, events: [event(second, {
+        eventId: "uncertain-transfer", chronologyOrder: 2, status: "ambiguous",
+        eventKind: "transferred", fromHolderCharacterId: "ana", toHolderCharacterId: "luis"
+      })] }
+    ]
+  });
+  const query = queryNarrativeObjectState(result, {
+    objectId: "key-1", timelineId: "main", requireCertainFields: ["existence", "holder"]
+  });
+  assert.equal(query.certainty, "uncertain");
+  assert.deepEqual(query.uncertainRequiredFields, ["holder"]);
+  assert.equal(query.satisfiesCertaintyRequirement, false);
+  assert.equal(query.state.holderCharacterId, "ana");
+  assert.equal(query.events.length, 2);
+});
+
+test("permite recuperar solo el estado sin eventos y devuelve null si no existe la timeline", () => {
+  const source = snapshot("chapter-1", "La llave aparece.");
+  const result = buildNarrativeObjectStateTimelines({
+    projectId: "novel-a",
+    batches: [{ snapshot: source, events: [event(source)] }]
+  });
+  const query = queryNarrativeObjectState(result, {
+    objectId: "key-1", timelineId: "main", includeEvents: false
+  });
+  assert.equal(query.certainty, "certain");
+  assert.deepEqual(query.events, []);
+  assert.equal(query.satisfiesCertaintyRequirement, true);
+  assert.equal(queryNarrativeObjectState(result, {
+    objectId: "unknown-object", timelineId: "main"
+  }), null);
+});
+
+test("valida campos requeridos, identificadores y versión de contrato", () => {
+  const source = snapshot("chapter-1", "La llave aparece.");
+  const result = buildNarrativeObjectStateTimelines({
+    projectId: "novel-a",
+    batches: [{ snapshot: source, events: [event(source)] }]
+  });
+  assert.throws(() => queryNarrativeObjectState(result, {
+    objectId: "key-1", timelineId: "main", requireCertainFields: ["holder", "holder"]
+  }), /requireCertainFields/u);
+  assert.throws(() => queryNarrativeObjectState(result, {
+    objectId: " key-1 ", timelineId: "main"
+  }), /identificador no vacío/u);
+  assert.throws(() => queryNarrativeObjectState({
+    ...result, contractVersion: "9.9.9"
+  }, { objectId: "key-1", timelineId: "main" }), /resultado válido/u);
+});
+
+test("rechaza eventos de timeline manipulados antes de devolver la memoria", () => {
+  const source = snapshot("chapter-1", "La llave aparece.");
+  const result = buildNarrativeObjectStateTimelines({
+    projectId: "novel-a",
+    batches: [{ snapshot: source, events: [event(source)] }]
+  });
+  const corrupted = {
+    ...result,
+    timelines: [{
+      ...result.timelines[0],
+      events: [{
+        ...result.timelines[0].events[0],
+        chronologyOrder: -1
+      }]
+    }]
+  };
+  assert.throws(() => queryNarrativeObjectState(corrupted, {
+    objectId: "key-1", timelineId: "main"
+  }), /evento inconsistente/u);
 });

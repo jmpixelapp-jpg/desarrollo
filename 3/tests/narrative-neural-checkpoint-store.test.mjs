@@ -269,7 +269,7 @@ test("rejects incomplete and dimensionally incompatible memory checkpoint pairs"
   };
   const retriever = {
     format: "comprension30-joint-narrative-memory",
-    encoderModelVersion: "memory-model-v1",
+    encoderModelVersion: "0.7.0@memory-model-v1",
     weights: Array(8).fill(0.1),
     bias: 0,
     noAnswerThreshold: 0.5,
@@ -278,6 +278,11 @@ test("rejects incomplete and dimensionally incompatible memory checkpoint pairs"
   await assert.rejects(
     savePrivateNeuralCheckpoint(store, { ...bundle(), memoryEncoder: encoder }, KEY, root),
     /conjuntamente/u
+  );
+  await assert.rejects(
+    savePrivateNeuralCheckpoint(store, { ...bundle(), memoryEncoder: encoder,
+      memoryRetriever: { ...retriever, encoderModelVersion: "0.6.0@stale" } }, KEY, root),
+    /dimensiones o parámetros incompatibles/u
   );
   await assert.rejects(
     savePrivateNeuralCheckpoint(store, { ...bundle(), memoryEncoder: encoder,
@@ -332,7 +337,7 @@ test("rejects malformed persisted query-answerability heads before writing", asy
   };
   const retriever = {
     format: "comprension30-joint-narrative-memory",
-    encoderModelVersion: "memory-model-v1",
+    encoderModelVersion: "0.7.0@memory-model-v1",
     weights: Array(8).fill(0.1),
     bias: 0,
     noAnswerThreshold: 0.5,

@@ -180,3 +180,17 @@ El entrenamiento real de la misma rama también se repitió correctamente en [ru
 4. Ampliar fuentes externas autorizadas más allá de los cuatro idiomas IndicCorp; no inferir variantes regionales y no introducir datos sin procedencia/licencia.
 5. Ejecutar evaluaciones narrativas independientes de continuidad de personajes, referencias, temporalidad, causalidad, contradicciones e inferencias justificadas.
 6. Mantener el run 16 como mejor checkpoint por validation hasta que otro experimento lo supere; conservar run 30 como candidato de mayor consumo externo.
+
+## 11. Evaluación por ventanas UTF-8 y diagnóstico exacto de variantes
+
+Se incorporó una política de evaluación `utf8-byte-window-v1` para validación y test del MLP y del Transformer. Los documentos retenidos se dividen en ventanas deterministas sobre coordenadas UTF-8; los resultados incluyen el número de ventanas y una huella SHA-256 de (documento, idioma/variante, inicio y fin de ventana). La misma identidad de ventanas permite comprobar que dos tokenizadores se evalúan sobre las mismas regiones del documento, aunque produzcan secuencias de tokens distintas.
+
+**Límite de interpretación:** esta es una estimación de pérdida por byte basada en ventanas fijas, no una evaluación exhaustiva de cada posición de token del corpus. No debe describirse como bits/byte exactos de todos los tokens de test. Para comparaciones válidas, deben coincidir las huellas de ventanas, el conjunto de documentos y la configuración de evaluación.
+
+La cobertura del tokenizador ahora se informa por separado para entrenamiento, validación y test, con fallback de bytes por idioma y variante. Se añadió además `byLanguageVariant`, que agrupa cada combinación exacta `idioma/variante` en vez de mezclar variantes del mismo idioma o variantes homónimas de idiomas distintos. La prueba automatizada comprueba que estos grupos particionan todos los documentos codificados y conserva la comprobación de fallback UTF-8 en caracteres no vistos.
+
+Commits:
+- [41c0810 — cobertura por pareja exacta idioma/variante](https://github.com/jmpixelapp-jpg/desarrollo/commit/41c0810466f517b85a0d63bd084276331b79ab66).
+- [a7ffbcf — prueba de partición por locale exacto](https://github.com/jmpixelapp-jpg/desarrollo/commit/a7ffbcfe667834627739ac0392724fc78d66e2f3).
+
+La CI de estos cambios se disparó automáticamente en GitHub Actions. A fecha de esta actualización, las ejecuciones asociadas al HEAD nuevo están pendientes; no se declara todavía que la nueva prueba haya pasado ni que el entrenamiento de ese HEAD haya terminado. Las ejecuciones duplicadas push/PR del mismo SHA se mantienen diferenciadas por su evento. No se modificaron los datos de test ni se añadió texto de corpus a los artefactos.

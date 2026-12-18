@@ -11,7 +11,7 @@ export function fingerprintNarrativeNeuralTrainingExamples(trainingExamples) {
   if (!Array.isArray(trainingExamples) || trainingExamples.length === 0) {
     throw new TypeError("La huella de procedencia requiere ejemplos de entrenamiento.");
   }
-  const canonicalRows = trainingExamples.map(stableSerialize).sort();
+  const canonicalRows = trainingExamples.map(stableSerialize);
   return createHash("sha256").update(canonicalRows.join("\n"), "utf8").digest("hex");
 }
 

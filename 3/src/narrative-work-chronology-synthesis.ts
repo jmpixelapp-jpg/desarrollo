@@ -59,12 +59,24 @@ export function buildNarrativeWorkChronologySynthesis(input: {
   if (documents.size !== work.documents.length || events.size !== work.events.length) throw new RangeError("El contexto de obra contiene IDs documentales o de evento duplicados.");
   const edges: NarrativeWorkChronologyEdge[] = []; const relationIds = new Set<string>();
   const add = (edge: NarrativeWorkChronologyEdge) => {
+    if (typeof edge.relationId !== "string" || !edge.relationId.trim() || edge.relationId !== edge.relationId.trim()) throw new TypeError("relationId debe ser un identificador canónico no vacío.");
     if (relationIds.has(edge.relationId)) throw new RangeError("relationId duplicado al consolidar cronología.");
-    relationIds.add(edge.relationId);
+    if (typeof edge.fromEventId !== "string" || !edge.fromEventId.trim() || typeof edge.toEventId !== "string" || !edge.toEventId.trim()) throw new TypeError("Los extremos de una relación temporal requieren IDs de evento no vacíos.");
     if (!events.has(edge.fromEventId) || !events.has(edge.toEventId)) throw new RangeError("La cronología referencia un evento ausente del contexto de obra.");
     if (!documents.has(edge.fromDocumentId) || !documents.has(edge.toDocumentId)) throw new RangeError("La cronología referencia un documento ausente.");
     if (events.get(edge.fromEventId)!.evidence.documentId !== edge.fromDocumentId || events.get(edge.toEventId)!.evidence.documentId !== edge.toDocumentId) throw new RangeError("Los extremos de la relación no coinciden con sus documentos.");
-    if (edge.evidence.projectId !== work.projectId || !documents.has(edge.evidence.documentId) || documents.get(edge.evidence.documentId)!.revision !== edge.evidence.revision) throw new RangeError("La evidencia no coincide con el inventario vigente de la obra.");
+    if (!(["before", "after", "during", "contains", "overlaps", "starts", "finishes", "equals"] as const).includes(edge.relation as never) ||
+        (edge.status !== "candidate" && edge.status !== "ambiguous") ||
+        (edge.scope !== "within-document" && edge.scope !== "cross-document")) throw new TypeError("La relación temporal, su estado o su ámbito no pertenece al contrato admitido.");
+    const evidence = edge.evidence;
+    const evidenceDocument = evidence && documents.get(evidence.documentId);
+    if (!evidence || evidence.projectId !== work.projectId || !evidenceDocument || evidenceDocument.revision !== evidence.revision ||
+        !Number.isSafeInteger(evidence.revision) || evidence.revision < 0 ||
+        !Number.isSafeInteger(evidence.start) || !Number.isSafeInteger(evidence.end) || evidence.start < 0 ||
+        evidence.end <= evidence.start || typeof evidence.excerpt !== "string" || evidence.excerpt.length !== evidence.end - evidence.start) {
+      throw new RangeError("La evidencia no coincide con el inventario vigente ni conserva un intervalo documental válido.");
+    }
+    relationIds.add(edge.relationId);
     edges.push(Object.freeze(edge));
   };
   for (const edge of work.temporalEdges) {

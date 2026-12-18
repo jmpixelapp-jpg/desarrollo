@@ -8,6 +8,7 @@ import type { NarrativeEventConsequenceBridgeReport } from "./narrative-event-co
 import type { NarrativeCrossDocumentCharacterEvolutionReport } from "./narrative-cross-document-character-evolution.js";
 import type { NarrativeReferenceChainContextReport } from "./narrative-reference-chain-context.js";
 import type { NarrativeEventInterpretationSynthesisReport } from "./narrative-event-interpretation-synthesis.js";
+import type { CrossDocumentTemporalAuditReport } from "./narrative-cross-document-temporal-audit.js";
 
 function compareOrdinal(left:string,right:string):number{return left<right?-1:left>right?1:0;}
 export const NARRATIVE_PROJECT_CONTINUITY_SYNTHESIS_VERSION="0.1.0" as const;
@@ -24,6 +25,7 @@ export interface NarrativeProjectContinuitySynthesisReport {
  readonly characterEvolution?:NarrativeCrossDocumentCharacterEvolutionReport;
  readonly referenceChainContext?:NarrativeReferenceChainContextReport;
  readonly eventInterpretation?:NarrativeEventInterpretationSynthesisReport;
+ readonly crossDocumentTemporalAudit?:CrossDocumentTemporalAuditReport;
  readonly counts:Readonly<{
   events:number;temporalRelations:number;precedenceCycles:number;
   knowledgeEntries:number;knowledgeEntriesLinkedToEvents:number;knowledgeEntriesWithoutEvent:number;
@@ -36,8 +38,9 @@ export interface NarrativeProjectContinuitySynthesisReport {
   identityEvolutionGroups:number;identityEvolutionFacets:number;identityEvolutionFacetsLinkedToChronology:number;ambiguousIdentityEvolutionFacets:number;reviewRequiredIdentityEvolutionFacets:number;
   referenceChainContexts:number;linkedIndirectClaims:number;referenceClaimsMatchedToIdentityGroups:number;referenceClaimsWithIdentityConflict:number;referenceClaimsWithoutIdentityGroup:number;
   eventInterpretationDossiers:number;eventsWithIntegratedInterpretation:number;eventInterpretationReviewSignals:number;eventsRequiringInterpretationReview:number;
+  crossDocumentTemporalAnnotations:number;ambiguousCrossDocumentTemporalAnnotations:number;crossDocumentTemporalCycles:number;
  }>;
- readonly reviewQueue:readonly Readonly<{kind:"precedence-cycle"|"unlinked-knowledge-entry"|"unlinked-character-state-event"|"epistemic-review"|"epistemic-not-comparable"|"causal-temporal-conflict"|"global-reference-review"|"character-consequence-review"|"character-identity-evolution-review"|"reference-chain-identity-review"|"event-interpretation-review";referenceIds:readonly string[]}>[];
+ readonly reviewQueue:readonly Readonly<{kind:"precedence-cycle"|"unlinked-knowledge-entry"|"unlinked-character-state-event"|"epistemic-review"|"epistemic-not-comparable"|"causal-temporal-conflict"|"global-reference-review"|"character-consequence-review"|"character-identity-evolution-review"|"reference-chain-identity-review"|"event-interpretation-review"|"cross-document-temporal-review";referenceIds:readonly string[]}>[];
  readonly limitations:readonly string[];
 }
 /** Consolidates already-audited project reports; it never invents cross-domain links. */
@@ -52,8 +55,9 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
  readonly characterEvolution?:NarrativeCrossDocumentCharacterEvolutionReport;
  readonly referenceChainContext?:NarrativeReferenceChainContextReport;
  readonly eventInterpretation?:NarrativeEventInterpretationSynthesisReport;
+ readonly crossDocumentTemporalAudit?:CrossDocumentTemporalAuditReport;
 }):NarrativeProjectContinuitySynthesisReport {
- const {chronology,knowledgeChronology,characterStateChronology,epistemicCoherence,causalChronology,referenceCoherence,eventConsequences,characterEvolution,referenceChainContext,eventInterpretation}=input??{};
+ const {chronology,knowledgeChronology,characterStateChronology,epistemicCoherence,causalChronology,referenceCoherence,eventConsequences,characterEvolution,referenceChainContext,eventInterpretation,crossDocumentTemporalAudit}=input??{};
  if(!chronology||chronology.version!=="0.1.0"||!Array.isArray(chronology.eventIndex)||!Array.isArray(chronology.edges)||!Array.isArray(chronology.precedenceCycles)||
  !knowledgeChronology||knowledgeChronology.version!=="0.1.0"||!Array.isArray(knowledgeChronology.links)||!Array.isArray(knowledgeChronology.unlinkedEntryIds)||
  !characterStateChronology||characterStateChronology.version!=="0.1.0"||!Array.isArray(characterStateChronology.tracks)||!Array.isArray(characterStateChronology.unmatchedEventIds)||
@@ -66,13 +70,60 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
   (eventConsequences&&(eventConsequences.version!=="0.2.0"||eventConsequences.projectId!==projectId||!Array.isArray(eventConsequences.events)))||
   (characterEvolution&&(characterEvolution.version!=="0.1.0"||characterEvolution.projectId!==projectId||!Array.isArray(characterEvolution.groups)))||
   (referenceChainContext&&(referenceChainContext.version!=="0.1.0"||referenceChainContext.projectId!==projectId||!Array.isArray(referenceChainContext.items)))||
-  (eventInterpretation&&(eventInterpretation.version!=="0.1.0"||eventInterpretation.projectId!==projectId||!Array.isArray(eventInterpretation.dossiers))))
+  (eventInterpretation&&(eventInterpretation.version!=="0.1.0"||eventInterpretation.projectId!==projectId||!Array.isArray(eventInterpretation.dossiers)))||
+  (crossDocumentTemporalAudit&&(crossDocumentTemporalAudit.version!=="0.1.0"||crossDocumentTemporalAudit.projectId!==projectId||!Array.isArray(crossDocumentTemporalAudit.relations)||!Array.isArray(crossDocumentTemporalAudit.cycles))))
   throw new RangeError("Los informes no pertenecen al mismo proyecto o el puente causal no es compatible.");
  const eventDocuments=new Map(chronology.eventIndex.map(e=>[e.eventId,e.documentId]));
  const eventIds=new Set(eventDocuments.keys());
  if(eventIds.size!==chronology.eventIndex.length)throw new RangeError("El índice cronológico contiene eventos duplicados.");
  const relationIds=new Set(chronology.edges.map(e=>e.relationId));
  if(relationIds.size!==chronology.edges.length)throw new RangeError("La cronología contiene relaciones duplicadas.");
+ const crossDocumentTemporalRelationIds=new Set<string>();
+ const crossDocumentTemporalEdges=new Map<string,{from:string;to:string}>();
+ const crossDocumentTemporalReviewIds:string[]=[];
+ if(crossDocumentTemporalAudit){
+  for(const relation of crossDocumentTemporalAudit.relations){
+   if(!relation||typeof relation.relationId!=="string"||!relation.relationId.trim()||
+      crossDocumentTemporalRelationIds.has(relation.relationId)||!eventIds.has(relation.fromEventId)||
+      !eventIds.has(relation.toEventId)||relation.fromEventId===relation.toEventId||
+      eventDocuments.get(relation.fromEventId)!==relation.fromDocumentId||
+      eventDocuments.get(relation.toEventId)!==relation.toDocumentId||
+      relation.fromDocumentId===relation.toDocumentId||
+      !relation.evidence||relation.evidence.projectId!==projectId||
+      ![relation.fromDocumentId,relation.toDocumentId].includes(relation.evidence.documentId)||
+      !Number.isSafeInteger(relation.evidence.revision)||relation.evidence.revision<0||
+      !Number.isSafeInteger(relation.evidence.start)||!Number.isSafeInteger(relation.evidence.end)||
+      relation.evidence.start<0||relation.evidence.end<=relation.evidence.start||
+      typeof relation.evidence.excerpt!=="string"||
+      relation.evidence.excerpt.length!==relation.evidence.end-relation.evidence.start||
+      !["before","after","during","contains","overlaps","starts","finishes","equals"].includes(relation.relation)||
+      !["candidate","ambiguous"].includes(relation.status)||
+      relation.normalizedBeforeEdge!==(relation.relation==="before"||relation.relation==="after")){
+    throw new RangeError("La anotación temporal interdocumental no coincide con los eventos, documentos o evidencia declarados.");
+   }
+   crossDocumentTemporalRelationIds.add(relation.relationId);
+   if(relation.normalizedBeforeEdge){
+    const from=relation.relation==="before"?relation.fromEventId:relation.toEventId;
+    const to=relation.relation==="before"?relation.toEventId:relation.fromEventId;
+    crossDocumentTemporalEdges.set(relation.relationId,{from,to});
+   }
+   crossDocumentTemporalReviewIds.push(relation.relationId);
+  }
+  for(const cycle of crossDocumentTemporalAudit.cycles){
+   if(!cycle||!Array.isArray(cycle.eventIds)||!Array.isArray(cycle.relationIds)||
+      cycle.eventIds.length<2||cycle.eventIds.length!==cycle.relationIds.length+1||
+      cycle.eventIds[0]!==cycle.eventIds[cycle.eventIds.length-1]||
+      cycle.eventIds.some(id=>!eventIds.has(id))){
+    throw new RangeError("El ciclo temporal interdocumental no contiene una ruta cerrada de eventos válida.");
+   }
+   for(let i=0;i<cycle.relationIds.length;i++){
+    const edge=crossDocumentTemporalEdges.get(cycle.relationIds[i]);
+    if(!edge||edge.from!==cycle.eventIds[i]||edge.to!==cycle.eventIds[i+1]){
+     throw new RangeError("El ciclo temporal interdocumental no coincide con las aristas before/after auditadas.");
+    }
+   }
+  }
+ }
  const knowledgeEntryIds=new Set<string>();
  for(const link of knowledgeChronology.links){
   if(knowledgeEntryIds.has(link.entryId))throw new RangeError("Una entrada de conocimiento aparece vinculada más de una vez.");
@@ -204,6 +255,7 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
  if(consequenceReviewIds.length)reviewQueue.push(Object.freeze({kind:"character-consequence-review",referenceIds:Object.freeze(consequenceReviewIds.sort())}));
  if(referenceChainReviewIds.length)reviewQueue.push(Object.freeze({kind:"reference-chain-identity-review",referenceIds:Object.freeze([...new Set(referenceChainReviewIds)].sort())}));
  if(eventInterpretationReviewIds.length)reviewQueue.push(Object.freeze({kind:"event-interpretation-review",referenceIds:Object.freeze([...new Set(eventInterpretationReviewIds)].sort())}));
+ if(crossDocumentTemporalReviewIds.length)reviewQueue.push(Object.freeze({kind:"cross-document-temporal-review",referenceIds:Object.freeze([...new Set(crossDocumentTemporalReviewIds)].sort())}));
  if(referenceCoherence){
   const signalIds=new Set<string>();
   for(const signal of referenceCoherence.referenceSignals){
@@ -251,9 +303,13 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
   referenceChainContexts,linkedIndirectClaims,referenceClaimsMatchedToIdentityGroups,referenceClaimsWithIdentityConflict,referenceClaimsWithoutIdentityGroup,
   eventInterpretationDossiers:eventInterpretation?.dossiers.length??0,eventsWithIntegratedInterpretation,
   eventInterpretationReviewSignals:eventInterpretationReviewIds.length,
-  eventsRequiringInterpretationReview:eventInterpretation?eventInterpretation.dossiers.filter(d=>d.reviewSignals.length>0).length:0
+  eventsRequiringInterpretationReview:eventInterpretation?eventInterpretation.dossiers.filter(d=>d.reviewSignals.length>0).length:0,
+  crossDocumentTemporalAnnotations:crossDocumentTemporalAudit?.relations.length??0,
+  ambiguousCrossDocumentTemporalAnnotations:crossDocumentTemporalAudit?.relations.filter(r=>r.status==="ambiguous").length??0,
+  crossDocumentTemporalCycles:crossDocumentTemporalAudit?.cycles.length??0
  });
- return Object.freeze({version:NARRATIVE_PROJECT_CONTINUITY_SYNTHESIS_VERSION,projectId,chronology,knowledgeChronology,characterStateChronology,epistemicCoherence,...(causalChronology?{causalChronology}:{}),...(referenceCoherence?{referenceCoherence}:{}),...(eventConsequences?{eventConsequences}:{}),...(characterEvolution?{characterEvolution}:{}),...(referenceChainContext?{referenceChainContext}:{}),...(eventInterpretation?{eventInterpretation}:{}),counts,reviewQueue:Object.freeze(reviewQueue),
+ return Object.freeze({version:NARRATIVE_PROJECT_CONTINUITY_SYNTHESIS_VERSION,projectId,chronology,knowledgeChronology,characterStateChronology,epistemicCoherence,...(causalChronology?{causalChronology}:{}),...(referenceCoherence?{referenceCoherence}:{}),...(eventConsequences?{eventConsequences}:{}),...(characterEvolution?{characterEvolution}:{}),...(referenceChainContext?{referenceChainContext}:{}),...(eventInterpretation?{eventInterpretation}:{}),...(crossDocumentTemporalAudit?{crossDocumentTemporalAudit}:{}),counts,reviewQueue:Object.freeze(reviewQueue),
  limitations:Object.freeze(["Este informe reúne auditorías existentes; no ejecuta una nueva interpretación del manuscrito.","Las referencias entre dominios deben existir previamente y conservar sus IDs; el agregador no deduce vínculos por proximidad, nombres o cronología editorial.","Los ciclos, entradas sin evento y señales epistemológicas se presentan como cola de revisión, no como errores narrativos confirmados.","Una relación temporal no demuestra causalidad ni explica un cambio de personaje.","Las señales epistemológicas describen estados de anotación comparados, no comprensión semántica ni estados mentales demostrados.","La ausencia de una faceta o evento en un informe no prueba su ausencia en la historia.","Los impactos de personajes se conservan como anotaciones auditadas pendientes de revisión; su integración no demuestra por sí sola atribución semántica ni causalidad.","La evolución interdocumental solo se integra cuando grupo, timeline, eventId, tipo de faceta, IDs y documento/revisión coinciden con el puente cronológico de estados.","Las referencias indirectas solo se contrastan con grupos de identidad mediante scopedCharacterId exacto; entityId no se interpreta como identidad de personaje y resolutionStatus permanece not-confirmed.",
- ...(eventInterpretation?["La interpretación por acontecimiento integra dossiers previamente auditados y conserva sus señales de revisión; el agregador no convierte anotaciones ambiguas en hechos ni genera inferencias nuevas."]:[])] )});
+ ...(eventInterpretation?["La interpretación por acontecimiento integra dossiers previamente auditados y conserva sus señales de revisión; el agregador no convierte anotaciones ambiguas en hechos ni genera inferencias nuevas."]:[]),
+ ...(crossDocumentTemporalAudit?["Las relaciones temporales interdocumentales permanecen candidate/ambiguous y se envían a revisión; los ciclos solo se aceptan si sus aristas before/after cierran exactamente la ruta declarada."]:[])] )});
 }

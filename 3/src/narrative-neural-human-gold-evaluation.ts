@@ -272,8 +272,9 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
       "La adjudicación debe identificar a una tercera persona y justificar la decisión.");
     invariant(modelLabels.includes(decision.decision),
       "La adjudicación selecciona una clase no presente en la cabeza entrenada.");
-    invariant(decision.decision === left.label || decision.decision === right.label,
-      "La adjudicación debe seleccionar una de las etiquetas anotadas; no puede inventar una clase.");
+    // A qualified third reviewer may correct both annotators. The decision
+    // must belong to the trained task ontology, but need not repeat either
+    // disputed label; otherwise systematic shared annotator errors are locked in.
     accepted.push(Object.freeze({ ...record.example, label: decision.decision }));
     locale.acceptedRecords += 1;
     locale.acceptedTasks.add(record.example.task);

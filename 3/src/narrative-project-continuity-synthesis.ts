@@ -60,7 +60,7 @@ export interface NarrativeProjectContinuitySynthesisReport {
   characterStateFacets:number;characterStateFacetsLinkedToEvents:number;characterStateFacetsWithoutEvent:number;
   epistemicSignals:number;epistemicSignalsRequiringReview:number;epistemicSignalsNotComparable:number;
   temporalRelationsTouchingKnowledgeOrState:number;
-  crossDocumentCausalLinks:number;causalTemporalConflicts:number;causalTemporalOrdersUnresolved:number;
+  crossDocumentCausalLinks:number;causalTemporalConflicts:number;causalTemporalOrdersUnresolved:number;causalTemporalTransitiveChecks:number;
   globalReferenceSignals:number;globalReferenceClaims:number;
   eventsWithConsequenceContext:number;characterImpacts:number;ambiguousCharacterImpacts:number;
   identityEvolutionGroups:number;identityEvolutionFacets:number;identityEvolutionFacetsLinkedToChronology:number;ambiguousIdentityEvolutionFacets:number;reviewRequiredIdentityEvolutionFacets:number;
@@ -574,6 +574,7 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
   crossDocumentCausalLinks:causalChronology?.links.length??0,
   causalTemporalConflicts:causalChronology?.counts.temporalConflicts??0,
   causalTemporalOrdersUnresolved:causalChronology?.counts.unresolvedTemporalOrder??0,
+  causalTemporalTransitiveChecks:causalChronology?.links.filter(link=>link.temporalPathScope==="transitive"||link.temporalPathScope==="mixed").length??0,
   globalReferenceSignals:referenceCoherence?.referenceSignals.length??0,
   globalReferenceClaims:referenceCoherence?.counts.uniqueClaims??0,
   eventsWithConsequenceContext:eventConsequences?.events.filter(x=>x.characterImpacts.length>0).length??0,

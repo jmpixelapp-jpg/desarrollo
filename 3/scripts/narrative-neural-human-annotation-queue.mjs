@@ -162,7 +162,8 @@ export function createNarrativeHumanGoldAnnotationQueue(documents, options = {})
       }),
       tasks: TASK_GUIDE,
       requirements: Object.freeze([
-        "Dos personas distintas anotan cada registro de forma independiente.",
+        "Dos personas distintas y competentes en el idioma/variante exacto anotan cada registro de forma independiente.",
+        "Mantener el mismo par de revisores dentro de cada tarea y pareja exacta idioma/variante para que el acuerdo sea interpretable.",
         "Cada anotación cita un fragmento literal del texto y sus offsets UTF-16 [start,end).",
         "Si los dos labels discrepan, una tercera persona adjudica y documenta rationale y evidencia.",
         "No inferir hechos ausentes del texto ni usar conocimiento externo.",

@@ -50,3 +50,17 @@ No corpus text, private intake data, credentials, or API keys were added to publ
 3. Compare MLP validation and independent test bits-per-byte, perplexity, and next-token accuracy against the prior baseline and Transformer candidate.
 4. Inspect the 30 language and 97 variant breakdowns for regressions, especially low-resource locales.
 5. Keep or revert the global clipping threshold based on those measurements; do not promote a candidate on training loss alone.
+
+
+## Tanda adicional — validación obligatoria de telemetría MLP
+
+- Commit de endurecimiento del entrenador: `aa162a714a225f3d0ff3d96a232f06e33e0afacf`.
+- Se hizo explícito el umbral MLP `gradientClipNorm: 5` en la configuración principal.
+- Antes de evaluar o publicar el informe, el entrenador ahora exige que el modelo MLP conserve el umbral esperado y que existan métricas por época: norma media/máxima finitas y recuentos de pasos recortados dentro del número de muestras. Esto evita aceptar un informe de entrenamiento si falta la telemetría que permite auditar el nuevo optimizador.
+- No se cambió ningún archivo fuera de `2/`; no se modificaron workflows ni se fusionó el PR.
+
+### Estado de ejecución observado
+
+En la inspección posterior, los tres runs de entrenamiento más antiguos seguían `in_progress`, pero pertenecen a SHA anteriores al cambio MLP: `30d554c3...`, `b297635c...` y `97f3a69d...`. Sus pasos de adquisición/instalación habían terminado, mientras que el paso de entrenamiento permanecía activo. GitHub no entregó los logs de esos jobs (respuesta 404 del almacén de logs), por lo que no se puede confirmar su avance interno ni atribuirles resultados al nuevo código.
+
+Los tres runs de validación del HEAD anterior `23d8e04...` seguían `pending`; la nueva confirmación `aa162a714...` vuelve a requerir CI sobre el código actualizado. No se considera ejecutada ni aprobada esta tanda hasta revisar el nuevo run, sus logs y sus artefactos.

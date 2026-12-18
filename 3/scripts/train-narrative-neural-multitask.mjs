@@ -344,10 +344,12 @@ if(memoryEncoderArtifact&&memoryRetrievalArtifact){
   memoryRuntimeArtifactCompatible=loadedMemoryRuntime.encoder.encoderModelVersion===memoryRetrievalArtifact.encoderModelVersion;
 }
 const classifierEncoderCompatibility=!memoryTraining?"not-applicable":
-  engine.encoderModelVersion===memoryRetrievalArtifact?.encoderModelVersion
-    ?"shared-adapted-encoder"
-    :engine.encoderModelVersion===memoryTraining.report.initialEncoderModelVersion
-      ?"baseline-classifier-retained-memory-encoder-isolated":"mismatch";
+  classificationHeadRetraining.status==="retrained-on-memory-adapted-encoder"&&
+    engine.encoderModelVersion===memoryRetrievalArtifact?.encoderModelVersion
+      ?"shared-adapted-encoder"
+      :classificationHeadRetraining.status==="baseline-retained-after-calibration-regression"&&
+        engine.encoderModelVersion===memoryTraining.report.initialEncoderModelVersion
+          ?"baseline-classifier-retained-memory-encoder-isolated":"mismatch";
 if(memoryTraining&&(!memoryRuntimeArtifactCompatible||!engine.classificationHeadsCompatible||
   classifierEncoderCompatibility==="mismatch")){
   throw new Error("Los checkpoints de clasificación y memoria deben conservar identidades neuronales compatibles y procedencia validada.");

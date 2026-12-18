@@ -552,11 +552,11 @@ test("unfolds same-chapter spans strictly by source offset without future-span l
 });
 
 
-test("retains repeated identical quotations at distinct offsets in narrative order",()=>{
+test("retains repeated identical quotations with distinct source span identities",()=>{
   const repeated=train.map((row,index)=>({
     ...row,text:"Mara recordó la misma promesa.",
     provenance:{...row.provenance,workId:"repeated-quote-story"},
-    continuity:{continuityId:"repeated-quote-story",sequenceIndex:0,sequenceOffset:index}
+    continuity:{continuityId:"repeated-quote-story",sequenceIndex:0,sequenceSpanId:"span-"+index}
   }));
   const model=NarrativeNeuralSequenceEngine.train(repeated,{
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:301212
@@ -816,4 +816,17 @@ test("includes earlier insertion-ordered spans from the same chapter when source
     "El último span debe recibir como contexto todos los spans anteriores del capítulo.");
   assert.ok(report.totalPriorContextTokens>0,
     "Los spans sin offsets explícitos también deben aportar contexto narrativo previo.");
+});
+
+test("rejects empty or whitespace-padded source span identities",()=>{
+  for(const sequenceSpanId of [""," span-1","span-1 "]) {
+    const malformed=train.map((row,index)=>({...row,
+      provenance:{...row.provenance,workId:"invalid-span-identity"},
+      continuity:{continuityId:"invalid-span-identity",sequenceIndex:0,
+        sequenceSpanId:index===0?sequenceSpanId:"valid-span-"+index}
+    }));
+    assert.throws(()=>NarrativeNeuralSequenceEngine.train(malformed,{
+      allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:301213
+    }),/continuidad narrativa/u);
+  }
 });

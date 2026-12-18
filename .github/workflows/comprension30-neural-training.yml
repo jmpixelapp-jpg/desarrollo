@@ -235,6 +235,14 @@ jobs:
               report.memoryRetrieval.runtimeArtifactCompatibility !== true ||
               report.memoryRetrieval.selectionSplit !== "calibration" ||
               report.memoryRetrieval.testUsedForSelection !== false ||
+              report.memoryRetrieval.testEvaluationProtocol?.status !== "selected-memory-model-only-single-pass" ||
+              report.memoryRetrieval.testEvaluationProtocol?.split !== "test" ||
+              report.memoryRetrieval.testEvaluationProtocol?.candidateSelectionSplit !== "calibration" ||
+              report.memoryRetrieval.testEvaluationProtocol?.baselineAndCandidateTestMetricsComputed !== false ||
+              report.memoryRetrieval.testEvaluationProtocol?.testUsedForSelection !== false ||
+              report.memoryRetrieval.baselineTest !== undefined ||
+              report.memoryRetrieval.candidateTest !== undefined ||
+              report.memoryRetrieval.pairedTestDelta !== undefined ||
               typeof report.memoryRetrieval.candidateAcceptedByCalibration !== "boolean" ||
               report.memoryRetrieval.selectedEncoderModelVersion == null ||
               !["joint-retrieval-bptt","sequence-memory-classifier"].includes(report.memoryRetrieval.selectedPairScorer) ||

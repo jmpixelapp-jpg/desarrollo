@@ -261,3 +261,33 @@ test("native DATA-30 BPE paired report rejects whitespace-only train and held-ou
     mutate(input) { input.heldOutDocuments[0].text = "  \t "; }
   })), /non-whitespace comparison text/u);
 });
+
+function refreshTrainingProfileFingerprint(profile) {
+  const { profileFingerprint: _previousFingerprint, ...settings } = profile;
+  profile.profileFingerprint = createHash("sha256")
+    .update(JSON.stringify(settings), "utf8")
+    .digest("hex");
+}
+
+test("native DATA-30 BPE paired report accepts both external locale sample-limit boundaries", () => {
+  for (const limit of [1, 1000]) {
+    const report = createData30NativeSubwordPairedReport(fixture({
+      mutate(input) {
+        input.trainingProfile.model.perExternalLocaleSampleLimit = limit;
+        refreshTrainingProfileFingerprint(input.trainingProfile);
+      }
+    }));
+    assert.equal(report.trainingProfile.model.perExternalLocaleSampleLimit, limit);
+  }
+});
+
+test("native DATA-30 BPE paired report rejects out-of-range and non-integer external locale sample limits", () => {
+  for (const invalidLimit of [0, 1001, 1.5, "256"]) {
+    assert.throws(() => createData30NativeSubwordPairedReport(fixture({
+      mutate(input) {
+        input.trainingProfile.model.perExternalLocaleSampleLimit = invalidLimit;
+        refreshTrainingProfileFingerprint(input.trainingProfile);
+      }
+    })), /invalid model setting: perExternalLocaleSampleLimit/u);
+  }
+});

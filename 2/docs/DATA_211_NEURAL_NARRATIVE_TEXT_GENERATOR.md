@@ -175,3 +175,12 @@ Cada segmento conserva un localizador por documento coincidente e informa `occur
 Las pruebas de evidencia ahora incluyen coincidencias solapadas (por ejemplo, `ana` dentro de `banana`), texto con un carácter suplementario antes de la evidencia y texto descompuesto en Unicode que debe coincidir tras normalización NFC. Los offsets se verifican en puntos de código del documento NFC: un emoji inicial ocupa un punto de código, aunque utilice dos unidades UTF-16; la secuencia acentuada descompuesta se compara como su forma NFC.
 
 Estas pruebas fijan el contrato de offsets normalizados y el recuento de apariciones, sin afirmar que las formas ortográficas equivalentes o paráfrasis se reconozcan más allá de NFC.
+
+
+## Huellas SHA-256 de respuesta y documentos de evidencia
+
+El verificador calcula `answerSha256` sobre la respuesta normalizada NFC y, para cada localizador, `excerptSha256` sobre el segmento literal y `documentSha256` sobre el documento completo normalizado NFC. Los hashes usan SHA-256 sobre UTF-8, se calculan sin incluir el texto completo en los metadatos de evidencia y permiten comprobar si el snapshot documental cambió entre auditorías. El hash de documento se calcula una sola vez por documento y llamada al verificador.
+
+Las pruebas verifican formato hexadecimal de 64 caracteres, estabilidad ante cambios de número de revisión cuando el texto es idéntico y cambio de hash al modificar el contenido. La revisión sigue siendo metadato independiente del hash.
+
+**Límite:** un hash identifica bytes normalizados; no autentica autoría, licencia, identidad del revisor ni veracidad del texto. Tampoco demuestra que el fragmento respalde semánticamente la respuesta. Para reconstruir el snapshot se necesita conservar el documento original y su procedencia fuera del hash.

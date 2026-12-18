@@ -102,6 +102,7 @@ test("joint retrieval training sends train-only fact/query gradients through rec
   assert.equal(result.report.goldEvaluation,false);
   assert.equal(result.report.productionEligible,false);
   assert.equal(result.report.classificationHeads,"invalidated-requires-retraining");
+  assert.equal(result.report.retrievalHeadInitialization,"pretrained-memory-head-corrected-log-odds-v1");
   assert.equal(result.encoder.exportArtifact().headCompatibility,"requires-retraining");
   assert.equal(result.encoder.classificationHeadsCompatible,false);
   assert.throws(()=>result.encoder.predict("memory","Mara recuerda la llave.",0),

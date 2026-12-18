@@ -15,6 +15,8 @@ on:
       - "3/tests/narrative-neural-corpus-supervision.test.mjs"
       - "3/tests/narrative-neural-private-storage.test.mjs"
       - "3/scripts/narrative-neural-checkpoint-store.mjs"
+      - "3/scripts/narrative-neural-checkpoint-compatibility.mjs"
+      - "3/tests/narrative-neural-checkpoint-compatibility.test.mjs"
       - "3/tests/narrative-neural-checkpoint-store.test.mjs"
       - "3/tests/narrative-neural-human-gold-evaluation.test.mjs"
       - "3/tests/prepare-litbank-neural-package.test.mjs"
@@ -134,7 +136,8 @@ jobs:
           store="$RUNNER_TEMP/comprension30-private/checkpoint-store"
           mkdir -p "$store"
           chmod 700 "$RUNNER_TEMP/comprension30-private" "$store"
-          run_ids="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/comprension30-neural-training.yml/runs?per_page=100" | jq -r --arg current "$GITHUB_RUN_ID" '.workflow_runs[] | select((.id | tostring) != $current and .status == "completed" and .conclusion == "success") | .id')"
+          target_branch="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+          run_ids="$(gh api -X GET "repos/$GITHUB_REPOSITORY/actions/workflows/comprension30-neural-training.yml/runs" -f "branch=$target_branch" -f per_page=100 | jq -r --arg current "$GITHUB_RUN_ID" --arg target "$target_branch" '.workflow_runs[] | select((.id | tostring) != $current and .head_branch == $target and .status == "completed" and .conclusion == "success") | .id')"
           restored=false
           for previous_run in $run_ids; do
             artifact_id="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$previous_run/artifacts" | jq -r '.artifacts[]? | select(.name == "comprension30-neural-checkpoint-encrypted" and .expired == false) | .id' | head -n 1)"

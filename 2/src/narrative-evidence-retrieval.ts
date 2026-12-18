@@ -275,7 +275,7 @@ export function evaluateNarrativeEvidenceRetrieval(
   let evidenceCount = 0;
 
   for (const record of records) {
-    const documentOrder = new Map(record.documents.map((document, index) => [document.documentId, index]));
+    const documentOrder = new Map<string, number>(record.documents.map((document, index) => [document.documentId, index] as const));
     for (const question of record.questions) {
       if (question.evidence.length === 0) continue;
       const result = retrieveNarrativeEvidence(record, question.id, { topK });

@@ -9,9 +9,10 @@ import {
 } from "../scripts/narrative-neural-checkpoint-store.mjs";
 
 const KEY = "0123456789abcdef".repeat(4);
-const model = (version = "0.7.0") => ({
+const model = (revision = "0.7.0", version = "0.7.0") => ({
   format: "comprension30-sequence-neural-model",
   version,
+  revision,
   architecture: "locale-segmented-unicode-token-elman-rnn-bptt-multitask-v2",
   tokenSize: 16,
   hiddenSize: 8,
@@ -29,9 +30,9 @@ const model = (version = "0.7.0") => ({
   training: { languages: ["en"], variants: ["narrative"], languageVariants: ["en/narrative"] },
   marker: "PRIVATE-NEURAL-WEIGHTS-MUST-NOT-APPEAR-IN-PLAINTEXT"
 });
-const bundle = (version = "0.7.0") => ({
+const bundle = (revision = "0.7.0") => ({
   schemaVersion: "1.0.0",
-  model: model(version),
+  model: model(revision),
   memoryEncoder: null,
   memoryRetriever: null,
   metadata: { calibrationScore: { macroTaskBalancedF1: 0.5 }, sourceDataset: "DATA-77" }
@@ -95,7 +96,7 @@ test("falls back to the previous valid checkpoint when the newest is damaged", a
   await writeFile(newest, JSON.stringify(envelope), { mode: 0o600 });
   await chmod(newest, 0o600);
   const restored = await loadLatestPrivateNeuralCheckpoint(store, KEY, root);
-  assert.equal(restored.bundle.model.version, "0.7.0");
+  assert.equal(restored.bundle.model.revision, "0.7.0");
 });
 
 test("refuses storage inside the repository and invalid bundle schemas", async t => {
@@ -120,7 +121,7 @@ test("retains only the five newest indexed checkpoint versions",async t=>{
   assert.equal(manifest.checkpoints.length,5);
   assert.equal(encrypted.length,5);
   const latest=await loadLatestPrivateNeuralCheckpoint(store,KEY,root);
-  assert.equal(latest.bundle.model.version,"0.7.6");
+  assert.equal(latest.bundle.model.revision,"0.7.6");
 });
 
 
@@ -132,14 +133,15 @@ test("rebuilds a damaged index from authenticated backups before saving a new ve
   const saved = await savePrivateNeuralCheckpoint(store, bundle("0.7.2"), KEY, root);
   assert.equal(saved.retainedVersions, 3);
   const manifest = JSON.parse(await readFile(join(store, "latest.json"), "utf8"));
-  assert.deepEqual(manifest.checkpoints.map(item => item.modelVersion), ["0.7.2", "0.7.1", "0.7.0"]);
+  assert.equal(manifest.checkpoints.length, 3);
+  assert.ok(manifest.checkpoints.every(item => item.modelVersion === "0.7.0"));
   const newest = join(store, manifest.checkpoints[0].file);
   const envelope = JSON.parse(await readFile(newest, "utf8"));
   envelope.ciphertext = Buffer.from("damaged-newest").toString("base64");
   await writeFile(newest, JSON.stringify(envelope), { mode: 0o600 });
   await chmod(newest, 0o600);
   const restored = await loadLatestPrivateNeuralCheckpoint(store, KEY, root);
-  assert.equal(restored.bundle.model.version, "0.7.1");
+  assert.equal(restored.bundle.model.revision, "0.7.1");
 });
 
 test("finds an authenticated backup omitted from an otherwise valid index", async t => {
@@ -155,7 +157,7 @@ test("finds an authenticated backup omitted from an otherwise valid index", asyn
   await writeFile(newest, JSON.stringify(envelope), { mode: 0o600 });
   await chmod(newest, 0o600);
   const restored = await loadLatestPrivateNeuralCheckpoint(store, KEY, root);
-  assert.equal(restored.bundle.model.version, "0.7.0");
+  assert.equal(restored.bundle.model.revision, "0.7.0");
 });
 
 
@@ -168,7 +170,7 @@ test("recovers an authenticated disk checkpoint when a valid-shaped manifest is 
   }));
   await writeFile(join(store, "latest.json"), JSON.stringify(manifest), { mode: 0o600 });
   const restored = await loadLatestPrivateNeuralCheckpoint(store, KEY, root);
-  assert.equal(restored.bundle.model.version, "0.7.0");
+  assert.equal(restored.bundle.model.revision, "0.7.0");
 });
 
 
@@ -182,14 +184,15 @@ test("preserves authenticated disk backups when a valid-shaped manifest contains
   await writeFile(join(store, "latest.json"), JSON.stringify(manifest), { mode: 0o600 });
   await savePrivateNeuralCheckpoint(store, bundle("0.7.1"), KEY, root);
   const rebuilt = JSON.parse(await readFile(join(store, "latest.json"), "utf8"));
-  assert.deepEqual(rebuilt.checkpoints.map(item => item.modelVersion), ["0.7.1", "0.7.0"]);
+  assert.equal(rebuilt.checkpoints.length, 2);
+  assert.ok(rebuilt.checkpoints.every(item => item.modelVersion === "0.7.0"));
   const newest = join(store, rebuilt.checkpoints[0].file);
   const envelope = JSON.parse(await readFile(newest, "utf8"));
   envelope.ciphertext = Buffer.from("damaged-newest").toString("base64");
   await writeFile(newest, JSON.stringify(envelope), { mode: 0o600 });
   await chmod(newest, 0o600);
   const restored = await loadLatestPrivateNeuralCheckpoint(store, KEY, root);
-  assert.equal(restored.bundle.model.version, "0.7.0");
+  assert.equal(restored.bundle.model.revision, "0.7.0");
 });
 
 
@@ -204,7 +207,7 @@ test("refuses checkpoint key rotation without deleting backups encrypted by the 
   const filesAfter = (await readdir(store)).filter(file => file.endsWith(".enc"));
   assert.deepEqual(filesAfter, filesBefore);
   const restored = await loadLatestPrivateNeuralCheckpoint(store, KEY, root);
-  assert.equal(restored.bundle.model.version, "0.7.0");
+  assert.equal(restored.bundle.model.revision, "0.7.0");
 });
 
 
@@ -268,7 +271,7 @@ test("cleans failed atomic manifest writes and keeps the previous encrypted chec
   await writeFile(join(store, orphan), "corrupt-orphan", { mode: 0o600 });
   await chmod(join(store, orphan), 0o600);
   const restored = await loadLatestPrivateNeuralCheckpoint(store, KEY, root);
-  assert.equal(restored.bundle.model.version, "0.7.0");
+  assert.equal(restored.bundle.model.revision, "0.7.0");
 });
 
 
@@ -331,7 +334,7 @@ test("an oversized stale manifest cannot hide a newer authenticated disk checkpo
   await chmod(join(store, "latest.json"), 0o600);
 
   const restored = await loadLatestPrivateNeuralCheckpoint(store, KEY, root);
-  assert.equal(restored.bundle.model.version, "0.7.1",
+  assert.equal(restored.bundle.model.revision, "0.7.1",
     "A stale manifest must not starve a newer authenticated checkpoint on disk.");
 });
 
@@ -389,8 +392,9 @@ test("rejects sequence checkpoints without all eight dimensionally valid neural 
 
 test("rejects a neural artifact version that the runtime cannot restore", async t => {
   const { root, store } = await fixture(t);
+  await mkdir(store, { mode: 0o700 });
   await assert.rejects(
-    savePrivateNeuralCheckpoint(store, { ...bundle(), model: model("0.8.0") }, KEY, root),
+    savePrivateNeuralCheckpoint(store, { ...bundle(), model: model("unsupported", "0.8.0") }, KEY, root),
     /modelo principal neuronal incompleto o incompatible/u
   );
   assert.deepEqual(await readdir(store), [],

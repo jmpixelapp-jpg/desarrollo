@@ -56,7 +56,7 @@ test("admits exact pinned Wikisource rows as native train-only DATA-30 documents
   assert.equal(result.documents[0].sourceSha256, hash(text));
   assert.equal(result.metadata.admittedDocuments, 1);
   assert.deepEqual(result.metadata.textQualityStatusByAdmittedDocument, { "not-recorded": 1 });
-  assert.deepEqual(result.metadata.automatedTextScreening.byLanguage.en, { screened: 1, admitted: 1, rejected: 0 });
+  assert.deepEqual(result.metadata.automatedTextScreening.byLanguage.en, { screened: 1, passedScreen: 1, admitted: 1, rejected: 0 });
   assert.equal(result.metadata.automatedTextScreening.assurance,
     "automated-script-and-text-integrity-screen-not-human-proofreading");
   assert.equal(result.metadata.rightsReviewAssurance,
@@ -130,6 +130,8 @@ test("deduplicates identical text while retaining a truthful admitted count", ()
   assert.equal(result.metadata.preparedDocuments, 2);
   assert.equal(result.metadata.admittedDocuments, 1);
   assert.equal(result.metadata.duplicateTextRejected, 1);
+  assert.deepEqual(result.metadata.automatedTextScreening.byLanguage.en,
+    { screened: 2, passedScreen: 2, admitted: 1, rejected: 0 });
 });
 
 test("excludes explicitly unproofread transcriptions by default and records the exclusion", () => {

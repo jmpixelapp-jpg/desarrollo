@@ -36,6 +36,15 @@ El baseline repetía pesos idénticos entre runs porque usaba semillas fijas. Un
 
 Aún no hay métricas finales de los runs 118/119, por lo que no se declara mejora por la nueva semilla. El baseline de run 115 permanece como referencia y no se sustituye.
 
+## Ampliación de adquisición para la siguiente tanda
+
+- Commit `ed0aae15070a2f3dcf1bee59a68db436d1049459`: el workflow incorpora la descarga del export oficial **Tatoeba CC0-only** en cada ejecución, usando la fecha UTC real de adquisición como versión. No se usa el export general CC-BY.
+- Commit `6dec961e6dadd3bc318f2969337f5e06c0de7b68`: la etapa de entrenamiento recibe exactamente la misma raíz privada temporal que la etapa de adquisición, evitando que el entrenador busque los JSONL preparados en otra ubicación.
+- La importación conserva solo texto CC0 con idioma identificable, normalización y procedencia por sentencia. El archivo crudo y el JSONL preparado quedan en el workspace temporal privado del runner; no se suben como artefactos. El entrenador vuelve a validar recibo, SHA-256, versión y metadatos en el límite del optimizador.
+- Tatoeba entra exclusivamente al conjunto de entrenamiento; no modifica el corpus original del proyecto ni las particiones de validación/test. Los tags regionales no se infieren: los registros externos se asignan solo al idioma base.
+- El timeout del job se amplía a 90 minutos para permitir la adquisición y el entrenamiento en la misma ejecución. Si la fuente no está disponible, la licencia, el host, el tamaño o la integridad no pasan las comprobaciones, la ejecución falla de forma cerrada; no se relaja la política.
+- Este cambio es una ampliación del experimento, no evidencia todavía de mejora. La siguiente ejecución debe informar documentos CC0 realmente admitidos por idioma, idiomas sin aportación, muestras externas seleccionadas por el entrenador, y métricas de validación/test frente al baseline. No se afirmará cobertura ni mejora a partir de la mera descarga.
+
 ## Criterio de aceptación
 
 Comparar contra el run 115 usando la misma huella del test `e318cf666166c966d03054e72811ed149aae5057261e7e50b39bd95072b7be54`. Revisar BPC, perplexity, precisión de siguiente token y resultados por los 30 idiomas y 97 variantes. Aceptar el checkpoint alternativo solo si mejora validation y no causa regresiones graves en test o grupos débiles. La prueba smoke de generación no es una evaluación narrativa.

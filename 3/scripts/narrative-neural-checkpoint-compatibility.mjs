@@ -1,8 +1,21 @@
-/**
- * Check whether a private checkpoint was trained on the exact authorized DATA-77
- * training identity before allowing it to initialize a new optimization run.
- * Work IDs use the same FNV-1a 32-bit hash as the sequence engine.
- */
+import { createHash } from "node:crypto";
+
+/** Canonical serialization makes the provenance digest independent of object key order. */
+function stableSerialize(value) {
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (Array.isArray(value)) return "[" + value.map(stableSerialize).join(",") + "]";
+  return "{" + Object.keys(value).sort().map(key => JSON.stringify(key) + ":" + stableSerialize(value[key])).join(",") + "}";
+}
+
+export function fingerprintNarrativeNeuralTrainingExamples(trainingExamples) {
+  if (!Array.isArray(trainingExamples) || trainingExamples.length === 0) {
+    throw new TypeError("La huella de procedencia requiere ejemplos de entrenamiento.");
+  }
+  const canonicalRows = trainingExamples.map(stableSerialize).sort();
+  return createHash("sha256").update(canonicalRows.join("\\n"), "utf8").digest("hex");
+}
+
+/** Work IDs use the same FNV-1a 32-bit hash as the sequence engine. */
 function workHash(workId) {
   let hash = 2166136261;
   for (let index = 0; index < workId.length; index += 1) {
@@ -58,5 +71,7 @@ export function assessNarrativeNeuralCheckpointProvenance({
   if (metadata.sourceDataset !== sourceDataset) reasons.push("source-dataset-mismatch");
   if (metadata.sourceRelease !== sourceRelease) reasons.push("source-release-mismatch");
   if (metadata.dataProvenance?.externalExamples !== 0) reasons.push("checkpoint-contains-unapproved-external-examples");
+  const expectedFingerprint = fingerprintNarrativeNeuralTrainingExamples(trainingExamples);
+  if (metadata.dataProvenance?.trainingFingerprint !== expectedFingerprint) reasons.push("training-content-fingerprint-mismatch");
   return Object.freeze({ compatible: reasons.length === 0, reasons: Object.freeze(reasons) });
 }

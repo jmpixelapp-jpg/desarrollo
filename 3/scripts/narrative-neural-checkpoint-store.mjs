@@ -1,0 +1,178 @@
+import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
+import { chmod, lstat, mkdir, readFile, readdir, rename, realpath, stat, writeFile } from "node:fs/promises";
+import { isAbsolute, relative, resolve, sep } from "node:path";
+import { preparePrivateNarrativeArtifactDirectory } from "./narrative-neural-private-storage.mjs";
+
+const ENVELOPE_FORMAT = "comprension30-encrypted-neural-checkpoint";
+const BUNDLE_SCHEMA = "1.0.0";
+const MANIFEST_NAME = "latest.json";
+const MAX_RETAINED_CHECKPOINTS = 5;
+
+function isInside(parent, candidate) {
+  const rel = relative(parent, candidate);
+  return rel === "" || (rel !== ".." && !rel.startsWith(".." + sep) && !isAbsolute(rel));
+}
+
+function keyBytes(value) {
+  if (typeof value !== "string" || !value.trim()) {
+    throw new TypeError("COMPRENSION30_CHECKPOINT_KEY es obligatorio para persistir pesos neuronales.");
+  }
+  const raw = value.trim();
+  let key;
+  if (/^[a-f0-9]{64}$/iu.test(raw)) key = Buffer.from(raw, "hex");
+  else key = Buffer.from(raw, "base64");
+  if (key.length !== 32) throw new TypeError("La clave del checkpoint debe contener exactamente 32 bytes (hexadecimal de 64 caracteres o Base64).");
+  return key;
+}
+
+function keyIdentifier(key) {
+  return createHash("sha256").update(key).digest("hex").slice(0, 16);
+}
+
+function sha256(value) {
+  return createHash("sha256").update(value).digest("hex");
+}
+
+function validateBundle(bundle) {
+  if (!bundle || typeof bundle !== "object" || bundle.schemaVersion !== BUNDLE_SCHEMA ||
+      !bundle.model || bundle.model.format !== "comprension30-sequence-neural-model" ||
+      typeof bundle.model.version !== "string" || typeof bundle.model.architecture !== "string" ||
+      !bundle.metadata || typeof bundle.metadata !== "object") {
+    throw new TypeError("El paquete de checkpoint COMPRENSIÓN-30 tiene un esquema o modelo incompatible.");
+  }
+  if (bundle.memoryEncoder !== null && bundle.memoryEncoder !== undefined &&
+      bundle.memoryEncoder.format !== "comprension30-sequence-neural-model") {
+    throw new TypeError("El encoder de memoria del checkpoint es incompatible.");
+  }
+  if (bundle.memoryRetriever !== null && bundle.memoryRetriever !== undefined &&
+      bundle.memoryRetriever.format !== "comprension30-joint-narrative-memory") {
+    throw new TypeError("El recuperador de memoria del checkpoint es incompatible.");
+  }
+}
+
+async function atomicWrite(directory, filename, data) {
+  const temporary = resolve(directory, "." + filename + "." + randomBytes(8).toString("hex") + ".tmp");
+  const target = resolve(directory, filename);
+  await writeFile(temporary, data, { flag: "wx", mode: 0o600 });
+  await chmod(temporary, 0o600);
+  await rename(temporary, target);
+  await chmod(target, 0o600);
+}
+
+async function privateStoreDirectory(directory, repositoryRoot) {
+  if (typeof directory !== "string" || !directory.trim()) {
+    throw new TypeError("La ruta de persistencia de checkpoints no es válida.");
+  }
+  const root = await realpath(resolve(repositoryRoot));
+  const canonical = await preparePrivateNarrativeArtifactDirectory(directory, root);
+  const metadata = await lstat(canonical);
+  if (metadata.isSymbolicLink() || !metadata.isDirectory() || isInside(root, canonical)) {
+    throw new TypeError("El almacenamiento neuronal debe ser un directorio privado real fuera del repositorio.");
+  }
+  if (process.platform !== "win32" && (metadata.mode & 0o077) !== 0) {
+    throw new TypeError("El almacenamiento neuronal debe conservar permisos 0700.");
+  }
+  return canonical;
+}
+
+function decodeEnvelope(envelope, key) {
+  if (!envelope || envelope.format !== ENVELOPE_FORMAT || envelope.schemaVersion !== BUNDLE_SCHEMA ||
+      envelope.algorithm !== "aes-256-gcm" || envelope.keyId !== keyIdentifier(key) ||
+      typeof envelope.iv !== "string" || typeof envelope.tag !== "string" ||
+      typeof envelope.ciphertext !== "string" || typeof envelope.sha256 !== "string") {
+    throw new TypeError("Sobre de checkpoint inválido o incompatible con la clave disponible.");
+  }
+  const ciphertext = Buffer.from(envelope.ciphertext, "base64");
+  if (sha256(ciphertext) !== envelope.sha256) throw new Error("La suma SHA-256 del checkpoint no coincide.");
+  const decipher = createDecipheriv("aes-256-gcm", key, Buffer.from(envelope.iv, "base64"));
+  decipher.setAuthTag(Buffer.from(envelope.tag, "base64"));
+  const plaintext = Buffer.concat([decipher.update(ciphertext), decipher.final()]);
+  const bundle = JSON.parse(plaintext.toString("utf8"));
+  validateBundle(bundle);
+  return bundle;
+}
+
+/** Save an authenticated, encrypted model bundle without placing plaintext weights in Git. */
+export async function savePrivateNeuralCheckpoint(directory, bundle, secret, repositoryRoot) {
+  validateBundle(bundle);
+  const key = keyBytes(secret);
+  const targetDirectory = await privateStoreDirectory(directory, repositoryRoot);
+  const plaintext = Buffer.from(JSON.stringify(bundle), "utf8");
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", key, iv);
+  const ciphertext = Buffer.concat([cipher.update(plaintext), cipher.final()]);
+  const envelope = {
+    format: ENVELOPE_FORMAT,
+    schemaVersion: BUNDLE_SCHEMA,
+    algorithm: "aes-256-gcm",
+    keyId: keyIdentifier(key),
+    iv: iv.toString("base64"),
+    tag: cipher.getAuthTag().toString("base64"),
+    ciphertext: ciphertext.toString("base64"),
+    sha256: sha256(ciphertext)
+  };
+  const timestamp = new Date().toISOString().replace(/[:.]/gu, "-");
+  const version = timestamp + "-" + randomBytes(4).toString("hex");
+  const filename = "checkpoint-" + version + ".enc";
+  await atomicWrite(targetDirectory, filename, JSON.stringify(envelope) + "\n");
+
+  let previous = [];
+  try {
+    const manifest = JSON.parse(await readFile(resolve(targetDirectory, MANIFEST_NAME), "utf8"));
+    if (manifest?.schemaVersion === BUNDLE_SCHEMA && Array.isArray(manifest.checkpoints)) {
+      previous = manifest.checkpoints.filter(item =>
+        item && typeof item.file === "string" && /^checkpoint-[A-Za-z0-9-]+\.enc$/u.test(item.file) &&
+        item.file !== filename);
+    }
+  } catch { /* A damaged index never overwrites or deletes existing checkpoint files. */ }
+  const entry = {
+    version, file: filename, createdAt: new Date().toISOString(),
+    modelVersion: bundle.model.version, architecture: bundle.model.architecture,
+    keyId: envelope.keyId, sha256: envelope.sha256
+  };
+  const checkpoints = [entry, ...previous].slice(0, MAX_RETAINED_CHECKPOINTS);
+  await atomicWrite(targetDirectory, MANIFEST_NAME, JSON.stringify({
+    format: "comprension30-checkpoint-index", schemaVersion: BUNDLE_SCHEMA, checkpoints
+  }, null, 2) + "\n");
+  await chmod(targetDirectory, 0o700);
+  return Object.freeze({ version, filename, keyId: envelope.keyId, sha256: envelope.sha256,
+    retainedVersions: checkpoints.length });
+}
+
+/** Load the newest decryptable checkpoint; corruption/incompatibility falls back to an older version. */
+export async function loadLatestPrivateNeuralCheckpoint(directory, secret, repositoryRoot) {
+  const key = keyBytes(secret);
+  const targetDirectory = await privateStoreDirectory(directory, repositoryRoot);
+  let candidates = [];
+  try {
+    const manifest = JSON.parse(await readFile(resolve(targetDirectory, MANIFEST_NAME), "utf8"));
+    if (manifest?.schemaVersion === BUNDLE_SCHEMA && Array.isArray(manifest.checkpoints)) {
+      candidates = manifest.checkpoints.map(item => item?.file)
+        .filter(file => typeof file === "string" && /^checkpoint-[A-Za-z0-9-]+\.enc$/u.test(file));
+    }
+  } catch { /* Fall back to a bounded scan of encrypted files. */ }
+  if (!candidates.length) {
+    candidates = (await readdir(targetDirectory))
+      .filter(file => /^checkpoint-[A-Za-z0-9-]+\.enc$/u.test(file)).sort().reverse();
+  }
+  const failures = [];
+  for (const filename of [...new Set(candidates)].slice(0, MAX_RETAINED_CHECKPOINTS)) {
+    try {
+      const filePath = resolve(targetDirectory, filename);
+      const metadata = await lstat(filePath);
+      if (metadata.isSymbolicLink() || !metadata.isFile() || metadata.size < 64 || metadata.size > 256 * 1024 * 1024) {
+        throw new TypeError("Archivo de checkpoint inseguro o fuera de tamaño.");
+      }
+      if (process.platform !== "win32" && (metadata.mode & 0o077) !== 0) {
+        throw new TypeError("El checkpoint no conserva permisos privados 0600.");
+      }
+      const envelope = JSON.parse(await readFile(filePath, "utf8"));
+      const bundle = decodeEnvelope(envelope, key);
+      return Object.freeze({ bundle, filename, keyId: envelope.keyId, sha256: envelope.sha256 });
+    } catch (error) {
+      failures.push(filename + ": " + (error instanceof Error ? error.message : String(error)));
+    }
+  }
+  if (candidates.length) throw new Error("No existe un checkpoint recuperable; se rechazaron las versiones encontradas: " + failures.join(" | "));
+  return null;
+}

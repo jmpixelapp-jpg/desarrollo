@@ -806,8 +806,10 @@ export class NarrativeNeuralSequenceEngine {
     const random=rng(seed);
     const initialEngine=config.initialArtifact
       ? NarrativeNeuralSequenceEngine.fromArtifact(config.initialArtifact) : undefined;
-    const initial=initialEngine?.#artifact;
+    const initial=initialEngine ? initialEngine.#artifact : undefined;
     if(initial){
+      invariant(initial.headCompatibility!=="requires-retraining",
+        "El checkpoint previo tiene cabezas invalidadas y no puede utilizarse para continuar la clasificación.");
       invariant(initial.tokenSize===tokenSize&&initial.hiddenSize===hiddenSize&&initial.maxTokens===maxTokens,
         "El checkpoint previo tiene dimensiones incompatibles con la configuración de continuación.");
       invariant(JSON.stringify(Object.keys(initial.heads).sort())===JSON.stringify([...labels.keys()].sort()),

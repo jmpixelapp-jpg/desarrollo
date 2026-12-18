@@ -111,6 +111,10 @@ test("two-span works use a same-split cross-work distractor without leaking posi
   assert.ok(answerable.fragments.some(fragment=>fragment.sourceWorkId!==answerable.workId));
   assert.ok(answerable.fragments.every(fragment=>fragment.sourceSplit==="train"));
   assert.ok(unanswerable.fragments.every(fragment=>fragment.sourceSplit==="train"));
+  for(const record of result.records){
+    assert.ok(record.fragments.every(fragment=>fragment.sourceOrigin===record.origin));
+    assert.ok(record.fragments.every(fragment=>fragment.sourceId===record.sourceId));
+  }
   assert.equal(result.report.crossWorkDistractorsBySplit.train,2);
 });
 test("project-original weak retrieval is opt-in, work-separated, rights-scoped and never gold",()=>{

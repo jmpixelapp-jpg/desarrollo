@@ -176,7 +176,21 @@ function sentenceCandidates(record: NarrativeSupervisionRecord, question: Narrat
         documentId: document.documentId, revision: document.revision, start, end, text,
         baseScore: scoreCandidate(queryTokens, queryBigrams, text), matchedAnchors: []
       });
-      if (sentences.length >= maxCandidatesPerDocument) break;
+    }
+    // A per-document cap must not silently discard the tail of a long story.
+    // Keep a deterministic, evenly spaced sample across the complete document.
+    // This uses only source text positions, never gold evidence or expected answers.
+    if (sentences.length > maxCandidatesPerDocument) {
+      const allSentences = sentences;
+      sentences.length = 0;
+      if (maxCandidatesPerDocument === 1) {
+        sentences.push(allSentences[Math.floor((allSentences.length - 1) / 2)]!);
+      } else {
+        for (let index = 0; index < maxCandidatesPerDocument; index += 1) {
+          const selectedIndex = Math.floor(index * (allSentences.length - 1) / (maxCandidatesPerDocument - 1));
+          sentences.push(allSentences[selectedIndex]!);
+        }
+      }
     }
     // Sentence intervals are ordered and non-overlapping. Binary search each
     // anchor's first possible sentence, then visit only actual overlaps.

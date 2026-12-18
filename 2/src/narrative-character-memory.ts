@@ -48,12 +48,22 @@ export function buildNarrativeCharacterMemory(recordValue:unknown, mentionValues
   if(raw.antecedentMentionId!==null) requireText(raw.antecedentMentionId,"antecedentMentionId");
   const mention=Object.freeze({...raw}); mentionById.set(mentionId,mention); ordered.push({mention,documentOrder:location.order});
  }
+ // Canonicalize independently of caller array order: document order then source offsets.
+ ordered.sort((left,right)=>left.documentOrder-right.documentOrder||
+  left.mention.start-right.mention.start||left.mention.end-right.mention.end||
+  left.mention.mentionId.localeCompare(right.mention.mentionId));
  const position=new Map(ordered.map((item,index)=>[item.mention.mentionId,index]));
  for(const {mention} of ordered) {
   if(mention.antecedentMentionId===null) continue;
   const antecedent=mentionById.get(mention.antecedentMentionId), current=position.get(mention.mentionId)!;
   const prior=position.get(mention.antecedentMentionId);
-  if(!antecedent||prior===undefined||prior>=current) throw new TypeError("El antecedente debe existir y preceder a la mención: "+mention.mentionId);
+  const antecedentLocation=antecedent?documents.get(antecedent.documentId):undefined;
+  const currentLocation=documents.get(mention.documentId);
+  const precedes=antecedent&&antecedentLocation&&currentLocation&&
+   (antecedentLocation.order<currentLocation.order||
+    (antecedent.documentId===mention.documentId&&antecedent.start<mention.start));
+  if(!antecedent||prior===undefined||prior>=current||!precedes)
+   throw new TypeError("El antecedente debe existir y preceder a la mención: "+mention.mentionId);
   if(mention.characterId!==null&&antecedent.characterId!==null&&mention.characterId!==antecedent.characterId)
    throw new TypeError("El antecedente propuesto pertenece a otro characterId: "+mention.mentionId);
  }

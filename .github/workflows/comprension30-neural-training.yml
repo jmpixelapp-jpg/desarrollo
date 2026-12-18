@@ -101,6 +101,20 @@ jobs:
       - name: Build and run the complete COMPRENSIÓN-30 test suite
         working-directory: 3
         run: npm test
+      - name: Require private repository for neural checkpoint artifacts
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          visibility="$(gh api "repos/$GITHUB_REPOSITORY" --jq '.private')"
+          if [ "$visibility" != "true" ]; then
+            echo "::error::COMPRENSIÓN-30 checkpoints cannot be uploaded as GitHub Actions artifacts from a public repository."
+            echo "Make the repository private or configure a dedicated private object-storage backend before enabling neural training."
+            exit 1
+          fi
+          echo "Repository visibility verified as private; checkpoint artifact publication is permitted."
+      
       - name: Validate mandatory checkpoint encryption key before weight updates
         shell: bash
         env:

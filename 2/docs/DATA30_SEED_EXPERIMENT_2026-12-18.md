@@ -259,3 +259,23 @@ Corrección:
 Commits de la corrección: `6bce5fe599dea6ff348768c6023b2cf24e0be177`, `195e20821b3db050a7fdfd9fec6315f1a4d0723c`, `8da2609e8eee91761685d61c45dae86fa5e83465`.
 
 El entrenamiento posterior debe demostrar en el recibo que MLP y Transformer consumieron muestras de cada fuente. La adquisición por sí sola no cuenta como entrenamiento.
+## Entrenamiento ampliado 24.000 muestras — run 162 — 18/12/2026
+
+El workflow principal terminó correctamente: [run 50386065608](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50386065608), artefacto `data30-neural-run-162` (11.573.067 bytes). Se descargó e inspeccionó `report.json`. Configuración: 8 épocas, 24.000 muestras por arquitectura, 800 por idioma para cada arquitectura, 400 por locale de proyecto, cuota externa 512 por locale, vocabulario BPE 3.621, 512 merges, embedding 32, hidden 64, contexto 16, clipping Transformer 12,5; semillas MLP 20261218 y Transformer 20261219.
+
+**Comparación controlada con run 144:** misma huella de partición de test `e318cf666166c966d03054e72811ed149aae5057261e7e50b39bd95072b7be54`, mismos 582 documentos de test, 30 idiomas, 97 etiquetas exactas de variante y 4.216 ventanas de evaluación. Se comparan métricas sobre el mismo conjunto retenido:
+
+| Arquitectura | BPC run 144 | BPC run 162 | Cambio BPC | Exactitud run 144 | Exactitud run 162 |
+|---|---:|---:|---:|---:|---:|
+| MLP | 3,542591 | 3,457254 | -2,41% | 3,9339% | 4,6791% |
+| Transformer | 3,443561 | 3,238126 | -5,97% | 3,5551% | 6,1511% |
+
+Perplejidad Transformer bajó de 199,6564 a 145,5639. BPC de validación: MLP 3,446908; Transformer 3,223425. Ambos completaron 8/8 épocas. La pérdida por época descendió en las dos arquitecturas.
+
+**Consumo real del optimizador (idéntico para MLP y Transformer):** 24.000 muestras cada uno; `tatoeba-cc0`: 5.976; `ai4bharat-indiccorp-v2-5k`: 1.200; corpus original DATA-30: 8.928; suplemento DATA-105: 3.973; suplemento DATA-95: 3.923. Total de las dos fuentes externas: 7.176 (29,9%); fuentes originales del proyecto: 16.824 (70,1%). El informe concilia muestras por idioma y por fuente en los 30 idiomas.
+
+**Cobertura y límites:** particiones train/validation/test conservan 30 idiomas y 97 etiquetas de variante; test continúa siendo 582 documentos y 4.216 ventanas. Los datos externos siguen siendo auxiliares train-only, licencia CC0-1.0, no se publican textos crudos, `humanGold=false` y `productionEligible=false`. Esta evaluación mide predicción de siguiente token en ventanas UTF-8; no prueba comprensión narrativa, razonamiento, traducción ni dominio de 97 dialectos.
+
+**Debilidades que siguen abiertas en run 162:** en Transformer los BPC más altos siguen en checo (4,886), turco (4,819), polaco (4,552), sueco (4,376), indonesio (4,351), rumano (4,299), portugués (4,294) e italiano (4,193). Variantes más débiles incluyen `tr-TR` (5,110), `cs` (4,910), `cs-CZ` (4,863), `zh-CN` (4,752), `zh-Hans-CN` (4,730), `sv-FI` (4,701), `pl-PL` (4,641) e `id-ID` (4,634). La exactitud sigue siendo baja en algunas celdas; se debe priorizar adquisición y evaluación dirigida, no declarar cobertura competente solo porque hay etiquetas.
+
+Artefacto: `data30-neural-run-162`; SHA-256 del ZIP se conserva en el entorno de análisis de esta ejecución. No se promueve automáticamente ningún checkpoint: run 162 es mejor en BPC y exactitud global sobre el test fijo, pero deben revisarse métricas por idioma/variante y los resultados del entrenamiento nativo Wikisource antes de decidir retención.

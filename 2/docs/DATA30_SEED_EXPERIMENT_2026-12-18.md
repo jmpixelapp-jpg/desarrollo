@@ -210,3 +210,15 @@ Comparé directamente ambos `report.json`:
 - Ambos modelos consumen 3.176 muestras Tatoeba y 600 IndicCorpV2 en el optimizador.
 
 Esto confirma reproducibilidad exacta del experimento Tatoeba bajo la misma configuración y entradas. Los ZIP tienen hashes distintos porque los informes/checkpoints contienen metadatos de ejecución; los pesos, tokenizer y métricas comparadas coinciden. La repetición no demuestra mejora adicional ni comprensión narrativa.
+
+
+### Recuperación real de checkpoints del entrenamiento nativo
+
+Commit `812db4f5fcf4523e5a1efb8fdf2b712a52d259bf`:
+- Antes de entrenar, el workflow intenta restaurar el artefacto de checkpoints de un intento anterior del mismo `run_id`; si es el primer intento y no existe artefacto, continúa desde cero.
+- El entrenador ya guarda un checkpoint atómico por época para MLP y Transformer en el directorio privado de artefactos.
+- El paso final sube esos checkpoints incluso si el entrenamiento falla después de guardar una época; `overwrite: true` permite reemplazar el artefacto al volver a ejecutar el mismo workflow.
+- La restauración usa el mismo nombre de artefacto y el mismo identificador de ejecución; no descarga ni mezcla checkpoints de otros experimentos. Si la huella de datos/configuración cambia, el propio entrenador debe rechazar la reanudación incompatible.
+- Se mantiene la retención de 14 días y el corpus fuente sigue fuera del artefacto.
+
+Esto permite recuperar épocas completadas al volver a ejecutar un mismo workflow fallido; no equivale a una persistencia automática entre ejecuciones nuevas con distinto `run_id`.

@@ -188,7 +188,7 @@ Las pruebas verifican formato hexadecimal de 64 caracteres, estabilidad ante cam
 
 ## Política conservadora de anclas en recuperación narrativa
 
-El recuperador distingue hallazgos `supported`, `candidate` y `ambiguous`. Solo las anclas con estado `supported` aportan `anchorBoost) al score de una oración. Los hallazgos candidatos o ambiguos siguen incluidos en `matchedAnchors` para trazabilidad, pero no pueden elevar la posición de una oración ni reforzarse a sí mismos en el ranking.
+El recuperador distingue hallazgos `supported`, `candidate` y `ambiguous`. Solo las anclas con estado `supported` aportan `anchorBoost` al score de una oración. Los hallazgos candidatos o ambiguos siguen incluidos en `matchedAnchors` para trazabilidad, pero no pueden elevar la posición de una oración ni reforzarse a sí mismos en el ranking.
 
 Cada candidato expone `supportedAnchorCount` y `unconfirmedAnchorCount`, para que los consumidores puedan distinguir evidencia estructural respaldada de hallazgos aún no confirmados. La etiqueta `supported` sigue siendo una afirmación del analizador productor y no equivale a gold humano ni a prueba de correferencia o semántica.
 

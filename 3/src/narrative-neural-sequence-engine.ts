@@ -1686,6 +1686,19 @@ export class NarrativeNeuralSequenceEngine {
       modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,abstained:selected.probability<threshold});
   }
 
+  #buildOrderedMemoryStates(examples:readonly NarrativeNeuralExample[]):Map<string,NarrativeNeuralSequenceMemoryState>{
+    const statesByContinuity=new Map<string,NarrativeNeuralSequenceMemoryState>();
+    const statesByExample=new Map<string,NarrativeNeuralSequenceMemoryState>();
+    for(const span of buildNarrativeNeuralOrderedSpans(examples)){
+      const first=span.examples[0]!;
+      const previous=span.independent?undefined:statesByContinuity.get(span.continuityId);
+      const state=this.advanceMemory(span.text,first.language,first.variant,previous);
+      if(!span.independent)statesByContinuity.set(span.continuityId,state);
+      for(const example of span.examples)statesByExample.set(example.id,state);
+    }
+    return statesByExample;
+  }
+
   predictWithMemory(task:NarrativeNeuralTask,text:string,language:string,variant:string,
     previousState?:NarrativeNeuralSequenceMemoryState,threshold=0.55):Readonly<{prediction:NarrativeNeuralSequencePrediction;memoryState:NarrativeNeuralSequenceMemoryState}>{
     const memoryState=this.advanceMemory(text,language,variant,previousState);
@@ -1785,6 +1798,8 @@ export class NarrativeNeuralSequenceEngine {
     }
     const ids = new Set<string>();
     const context = buildContinuityContexts(examples);
+    const orderedStates=this.#artifact.training.recurrentStatePolicy==="stateful-tbptt-between-spans"
+      ?this.#buildOrderedMemoryStates(examples):undefined;
     const scores = new Map<NarrativeNeuralTask, Array<{ probability: number; positive: boolean; weight?: number }>>();
     for (const example of examples) {
       validate(example, "calibration");
@@ -1800,7 +1815,9 @@ export class NarrativeNeuralSequenceEngine {
       const positiveIndex = head.labels.indexOf("signal-present") >= 0 ? head.labels.indexOf("signal-present") : 1;
       const positiveLabel = head.labels[positiveIndex]!;
       const memoryText = context.textsById.get(example.id) ?? example.text;
-      const state = this.advanceMemory(memoryText, example.language, example.variant);
+      const state = orderedStates?.get(example.id) ??
+        (orderedStates?undefined:this.advanceMemory(memoryText, example.language, example.variant));
+      invariant(state,"No se pudo construir el estado recurrente ordenado para calibración.");
       const probabilities = correctClassWeightedProbabilities(head.labels,head.weights.map((row, index) =>
         row.reduce((sum, weight, hiddenIndex) => sum + weight * state.hiddenState[hiddenIndex]!, head.bias[index]!)),
         example.task,this.#artifact.training.classLossWeights);
@@ -1852,6 +1869,8 @@ export class NarrativeNeuralSequenceEngine {
     const trainWorks=new Set(this.#artifact.trainingWorkHashes),ids=new Set<string>();
     for (const ex of examples) validate(ex, split === "calibration" ? "calibration" : "evaluation");
     const continuityContext=buildContinuityContexts(examples);
+    const orderedStates=this.#artifact.training.recurrentStatePolicy==="stateful-tbptt-between-spans"
+      ?this.#buildOrderedMemoryStates(examples):undefined;
     const byTask:Record<string,Metrics>={},byLanguage:Record<string,Metrics>={},byVariant:Record<string,Metrics>={},byLanguageVariant:Record<string,Metrics>={},byTaskLanguageVariant:Record<string,Metrics>={};
     const taskConfusions=new Map<string,Map<string,Map<string,number>>>();
     const taskLanguageVariantConfusions=new Map<string,Map<string,Map<string,number>>>();
@@ -1866,7 +1885,9 @@ export class NarrativeNeuralSequenceEngine {
       invariant(!trainWorks.has(workHash(ex.provenance.workId)),"Fuga train/"+split+" por obra: "+ex.provenance.workId);
       invariant(!ids.has(ex.id),"ID holdout duplicado: "+ex.id);ids.add(ex.id);
       const memoryText=continuityContext.textsById.get(ex.id) ?? ex.text;
-      const memoryState=this.advanceMemory(memoryText,ex.language,ex.variant);
+      const memoryState=orderedStates?.get(ex.id) ??
+        (orderedStates?undefined:this.advanceMemory(memoryText,ex.language,ex.variant));
+      invariant(memoryState,"No se pudo construir el estado recurrente ordenado para evaluación.");
       const predicted=this.predictFromMemoryState(ex.task,memoryState,0).label;
       const matched=predicted===ex.label;if(matched)correct+=1;
       add(byTask,ex.task,matched);add(byLanguage,ex.language,matched);add(byVariant,ex.variant,matched);

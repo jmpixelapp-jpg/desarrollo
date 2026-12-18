@@ -49,3 +49,8 @@ Este cambio mejora la asignación de características; no resuelve comprensión 
 ## Corrección DATA-210 tras CI (2026-12-18)
 
 La primera ejecución de la suite de Área 2 detectó que el marcador de pregunta del extractor estaba representado como texto escapado literal, en vez del separador Unicode real usado por el productor narrativo. La regresión de presupuesto pequeño repetía el mismo escape incorrecto y por eso no ejercitaba la ruta de reserva de características. Se corrigieron ambos lados: el extractor reconoce ahora el separador real `␞QUESTION␞\n`, y la prueba usa ese mismo delimitador. La suite completa de Área 2 debe volver a ejecutarse antes de considerar validada la corrección.
+
+
+## Robustez del separador Unicode DATA-210 (2026-12-18)
+
+La segunda ejecución de CI siguió fallando únicamente en la regresión de reserva de pregunta. Para eliminar ambigüedades de escape entre el productor, el extractor y los fixtures, el delimitador ahora se construye explícitamente con `String.fromCodePoint(0x241e)` en el extractor y en la prueba de presupuesto pequeño. La prueba sigue comprobando que dos contextos largos distintos con una pregunta idéntica conserven al menos una característica compartida. Esta modificación debe validarse con la nueva ejecución completa de CI.

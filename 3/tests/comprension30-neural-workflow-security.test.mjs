@@ -7,6 +7,8 @@ import { dirname, resolve } from "node:path";
 const workflowPath = resolve(dirname(fileURLToPath(import.meta.url)),
   "../../.github/workflows/comprension30-neural-training.yml");
 const workflow = await readFile(workflowPath, "utf8");
+const trainerPath = resolve(dirname(fileURLToPath(import.meta.url)), "../scripts/train-narrative-neural-multitask.mjs");
+const trainer = await readFile(trainerPath, "utf8");
 
 test("public repositories may train ephemerally without exposing checkpoint secrets", () => {
   const privacyStart = workflow.indexOf("name: Determine repository privacy");
@@ -48,4 +50,17 @@ test("the workflow provenance gate validates the trainer's stateful truncated-BP
   assert.ok(workflow.includes("report.statefulBpttWindows !== report.optimizer.trainingSteps"));
   assert.equal(workflow.includes('report.optimizer.algorithm !== "online-sgd-global-l2-gradient-clipping-v1"'), false,
     "The report validator must not reject the stateful TBPTT optimizer that the trainer actually runs.");
+});
+
+test("the aggregate report preserves the memory-selection evidence required by provenance validation", () => {
+  for (const field of [
+    "baselineQueryAnswerabilitySource",
+    "previousQueryAnswerabilityPreserved",
+    "candidateBalancedAccuracyImprovement",
+    "candidateRankingNonRegression",
+    "selectionDecisionReason"
+  ]) {
+    assert.ok(trainer.includes(field + ":memoryTraining.report." + field),
+      "The trainer report projection must retain " + field + ".");
+  }
 });

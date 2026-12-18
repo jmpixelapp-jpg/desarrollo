@@ -1,3 +1,5 @@
+import type { DocumentSnapshot } from "./contracts.js";
+import { validateNarrativeObjectEventGraphProjection } from "./narrative-object-event-graph.js";
 import {
   validateNarrativeSupervisionRecord,
   validateNarrativeSupervisionDataset,
@@ -18,56 +20,59 @@ export interface NarrativeEvidenceAnchor {
 }
 
 /**
- * Adapts event nodes from previously validated, human-reviewed object-event
- * graph projections into retrieval anchors. The graph projection contains
- * accepted events only; the downstream record validator still checks every
- * UTF-16 span against the exact story document/revision before ranking.
+ * Converts fully validated, human-reviewed event graph projections into
+ * retrieval anchors. Every graph is checked against its exact snapshot and
+ * review provenance here; callers cannot bypass graph validation.
  */
 export function createNarrativeEvidenceAnchorsFromObjectEventGraphs(
-  projections: readonly unknown[],
+  inputs: readonly {
+    readonly snapshot: DocumentSnapshot;
+    readonly projection: unknown;
+    readonly reviewId: string;
+    readonly reviewerId: string;
+    readonly reviewedAt: string;
+  }[],
   expectedProjectId: string
 ): readonly NarrativeEvidenceAnchor[] {
   if (typeof expectedProjectId !== "string" || !expectedProjectId.trim() || expectedProjectId.length > 256) {
     throw new TypeError("expectedProjectId debe identificar el proyecto narrativo.");
   }
-  if (!Array.isArray(projections) || projections.length > 1_000) {
-    throw new RangeError("projections debe contener como máximo 1000 grafos.");
+  if (!Array.isArray(inputs) || inputs.length > 1_000) {
+    throw new RangeError("inputs debe contener como máximo 1000 proyecciones.");
   }
   const anchors: NarrativeEvidenceAnchor[] = [];
-  const seen = new Set<string>();
-  for (const [projectionIndex, raw] of projections.entries()) {
-    if (!raw || typeof raw !== "object") {
-      throw new TypeError("Proyección de eventos inválida en índice " + projectionIndex + ".");
+  const seenSpans = new Set<string>();
+  const seenDocuments = new Set<string>();
+  for (const [inputIndex, input] of inputs.entries()) {
+    if (!input || typeof input !== "object" || !input.snapshot || typeof input.snapshot !== "object") {
+      throw new TypeError("Entrada de grafo/snapshot inválida en índice " + inputIndex + ".");
     }
-    const graph = raw as Record<string, unknown>;
-    if (graph.contractVersion !== "1.0.0" || graph.projectId !== expectedProjectId ||
-        typeof graph.projectId !== "string" || !graph.projectId ||
-        typeof graph.documentId !== "string" || !graph.documentId ||
-        !Number.isSafeInteger(graph.revision) || !Array.isArray(graph.nodes)) {
-      throw new TypeError("La proyección no cumple el contrato de grafo narrativo revisado.");
+    if (input.snapshot.projectId !== expectedProjectId) {
+      throw new Error("El snapshot pertenece a otro proyecto narrativo.");
     }
-    for (const node of graph.nodes) {
-      if (!node || typeof node !== "object") throw new TypeError("Nodo de grafo inválido.");
-      const event = node as Record<string, unknown>;
+    const graph = validateNarrativeObjectEventGraphProjection({
+      snapshot: input.snapshot,
+      projection: input.projection,
+      reviewId: input.reviewId,
+      reviewerId: input.reviewerId,
+      reviewedAt: input.reviewedAt
+    });
+    const documentKey = JSON.stringify([graph.documentId, graph.revision]);
+    if (seenDocuments.has(documentKey)) {
+      throw new Error("La entrada contiene más de una proyección para el mismo documento y revisión.");
+    }
+    seenDocuments.add(documentKey);
+    for (const event of graph.nodes) {
       if (event.kind !== "object-event") continue;
-      const evidence = event.evidence as Record<string, unknown> | null;
-      if (event.projectId !== graph.projectId || event.documentId !== graph.documentId ||
-          event.revision !== graph.revision || typeof event.eventId !== "string" || !event.eventId ||
-          !evidence || evidence.projectId !== graph.projectId ||
-          evidence.documentId !== graph.documentId || evidence.revision !== graph.revision ||
-          !Number.isSafeInteger(evidence.start) || !Number.isSafeInteger(evidence.end) ||
-          (evidence.start as number) < 0 || (evidence.end as number) <= (evidence.start as number) ||
-          typeof evidence.excerpt !== "string" || !evidence.excerpt) {
-        throw new TypeError("El evento revisado no conserva identidad ni evidencia documental exacta.");
-      }
-      const key = JSON.stringify([graph.documentId, graph.revision, evidence.start, evidence.end]);
-      if (seen.has(key)) continue;
-      seen.add(key);
+      const evidence = event.evidence;
+      const spanKey = JSON.stringify([graph.projectId, graph.documentId, graph.revision, evidence.start, evidence.end]);
+      if (seenSpans.has(spanKey)) continue;
+      seenSpans.add(spanKey);
       anchors.push(Object.freeze({
-        documentId: graph.documentId as string,
-        revision: graph.revision as number,
-        start: evidence.start as number,
-        end: evidence.end as number,
+        documentId: graph.documentId,
+        revision: graph.revision,
+        start: evidence.start,
+        end: evidence.end,
         excerpt: evidence.excerpt,
         source: "event-mention",
         status: "supported"

@@ -1,7 +1,7 @@
 import { readFile, readdir, mkdir, writeFile, chmod } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS, NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/narrative-neural-sequence-engine.js";
+import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS, NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/narrative-neural-sequence-engine.js";
 import { scoreNarrativeNeuralCalibration, compareNarrativeNeuralCalibrationScores } from "../dist/narrative-neural-calibration-scoring.js";
 import { diagnoseNarrativeNeuralTask } from "../dist/narrative-neural-task-diagnostics.js";
 import { annotateArea2OriginalWriting, rebalanceArea2OriginalWritingSplits } from "../dist/narrative-neural-corpus-supervision.js";
@@ -144,9 +144,8 @@ const continuityExamplesWithPrior=trainingForModel.filter(example=>{
   });
 }).length;
 const contextSamplingExperimentEligible=continuityExamplesWithPrior>0;
-// DATA-77 run #5210 showed severe positive-class recall collapse under exponent
-// 0.5. Run a controlled global 0.85 experiment (the engine's declared default);
-// retain per-task overrides as disabled and select context sampling on calibration only.
+// The global 0.85 experiment raised positive recall but reduced calibration
+// balanced-accuracy/F1 safeguards. Retain the 0.5 baseline; test metrics remain diagnostic only.
 const candidateContextSamplingProfiles=contextSamplingExperimentEligible
   ? [
       {name:"recent-tail-v1",priorContextSamplingStrategy:"recent-tail-v1"},
@@ -166,7 +165,7 @@ const safeMaxTokens=calculateNarrativeNeuralTrainingMaxTokens({
 });
 const configs=candidateContextSamplingProfiles.map((profile,index)=>({
   tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:0.025,
-  seed:3012026,gradientClipNorm:1000,classLossWeightExponent:NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT,
+  seed:3012026,gradientClipNorm:1000,classLossWeightExponent:0.5,
   priorContextSamplingStrategy:profile.priorContextSamplingStrategy,
   ...(profile.classLossWeightExponentByTask
     ? {classLossWeightExponentByTask:profile.classLossWeightExponentByTask} : {})
@@ -538,9 +537,10 @@ const report={
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,
   hyperparameterSelectionObjective:"macro positive-class F2 and positive recall primary; macro balanced accuracy, balanced F1, macro F1, task accuracy and micro accuracy safeguards; calibration-only",
-  classLossWeighting:{selectionBasis:"global-exponent-0.85-experiment-after-low-positive-recall-at-0.5; per-task-overrides-remain-disabled",
-    comparisonBaselineExponent:0.5,experimentExponent:NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT,
+  classLossWeighting:{selectionBasis:"global-baseline-exponent-0.5-retained-after-0.85-calibration-safeguard-regression",
+    comparisonBaselineExponent:0.5,comparisonExperimentExponent:0.85,selectedExponent:0.5,
     selectionSplit:"calibration",testUsedForSelection:false,
+    experimentDisposition:"rejected-on-calibration-safeguard-regression",
     overrideStatus:"disabled-after-lower-macro-f1-and-balanced-accuracy",exponent:model.training.classLossWeightExponent,
     exponentByTask:model.training.classLossWeightExponentByTask,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
   selectedCalibrationScore:selected.calibrationScore,

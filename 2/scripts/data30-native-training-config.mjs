@@ -8,6 +8,7 @@ const MODEL_FIELDS = Object.freeze({
   maxSamples: { env: "DATA30_NATIVE_MAX_SAMPLES", fallback: 2400, min: 100, max: 250000 },
   perDocumentLimit: { env: "DATA30_NATIVE_PER_DOCUMENT_LIMIT", fallback: 20, min: 1, max: 100000 },
   perLocaleSampleLimit: { env: "DATA30_NATIVE_PER_LOCALE_SAMPLE_LIMIT", fallback: 48, min: 1, max: 100000 },
+  perExternalLocaleSampleLimit: { env: "DATA30_NATIVE_PER_EXTERNAL_LOCALE_SAMPLE_LIMIT", fallback: 256, min: 1, max: 1000 },
   perLanguageSampleLimit: { env: "DATA30_NATIVE_PER_LANGUAGE_SAMPLE_LIMIT", fallback: 120, min: 1, max: 100000 }
 });
 

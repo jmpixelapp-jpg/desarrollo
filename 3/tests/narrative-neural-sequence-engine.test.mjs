@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { countNarrativeContinuityExamplesWithPrior } from "../dist/narrative-neural-sequence-engine.js";
 import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
 
 function example(id,task,label,split="train",workId=id){
@@ -801,6 +802,19 @@ test("continues BPTT training from a validated previous neural checkpoint",()=>{
     ...config,tokenSize:32,initialArtifact:previous
   }),/dimensiones incompatibles/u);
 });
+test("counts prior context for stable spans and shared task annotations",()=>{
+  const spans=Array.from({length:4},(_,index)=>[0,1].map(taskIndex=>({
+    ...train[(index*2+taskIndex)%train.length],
+    id:"span-"+index+"-task-"+taskIndex,
+    text:"Repeated source line "+(index%2),
+    provenance:{...train[0].provenance,workId:"stable-span-count-story"},
+    continuity:{continuityId:"stable-span-count-story",sequenceIndex:0,
+      sequenceSpanId:"source-span-"+index}
+  }))).flat();
+  assert.equal(countNarrativeContinuityExamplesWithPrior(spans),6,
+    "Ambas anotaciones de cada span posterior deben ver el mismo historial anterior.");
+});
+
 test("includes earlier insertion-ordered spans from the same chapter when source offsets are absent",()=>{
   const ordered=train.map((item,index)=>({...item,
     text:"Fragmento narrativo único "+index+" "+item.text,

@@ -47,3 +47,8 @@ Prueba de regresión: una ancla exacta eleva el fragmento correspondiente y cons
 ## Muestreo distribuido en documentos largos (18-12-2026)
 
 El límite `maxCandidatesPerDocument` ya no conserva únicamente el prefijo. El recuperador cuenta las oraciones no vacías y selecciona posiciones deterministas distribuidas uniformemente desde el inicio hasta el final; con presupuesto uno selecciona la oración central. Se hace una pasada de conteo y otra de extracción, con memoria auxiliar acotada por el presupuesto de candidatos y sin alterar offsets UTF-16. Esto permite que evidencia tardía participe en el ranking, aunque el muestreo puede omitir oraciones intermedias: sigue siendo un baseline léxico y no garantiza recuperar toda evidencia. Se añadieron regresiones para evidencia al final y presupuesto de un candidato.
+
+
+## Muestreo híbrido: cobertura documental + relevancia de consulta (18-12-2026)
+
+El presupuesto por documento se divide de forma determinista: aproximadamente la mitad (mínimo uno) se reserva a posiciones distribuidas desde el principio hasta el final; el resto se asigna a las oraciones con mayor puntuación léxica respecto de la pregunta. Los mejores candidatos léxicos se mantienen mediante un min-heap acotado, sin almacenar todas las oraciones ni consultar la respuesta esperada. Los empates favorecen posiciones anteriores. Con presupuesto uno se conserva la selección central de cobertura. Así se reduce el riesgo de perder evidencia central relevante sin abandonar cobertura global. La selección sigue siendo léxica, puede omitir paráfrasis y no demuestra comprensión semántica. Se añadió una regresión con evidencia relevante en la zona central de una historia extensa.

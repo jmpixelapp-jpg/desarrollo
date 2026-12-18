@@ -134,3 +134,47 @@ test("rechaza identificadores de timeline con espacios exteriores y órdenes neg
     graph, assignments: [{ edgeId, timelineId: "novel-main", chronologyOrder: -1 }]
   }), /entero seguro no negativo/u);
 });
+
+test("consulta el historial por personaje y objeto y excluye cronología ambigua por defecto", () => {
+  const graph = graphInput([chapterA, chapterB]);
+  const ids = [projection(chapterA).edges[0].id, projection(chapterB).edges[0].id];
+  const memory = buildNarrativeCharacterActionTimelines({
+    graph,
+    assignments: ids.map(edgeId => ({ edgeId, timelineId: "novel-main", chronologyOrder: 10 }))
+  });
+  const safe = queryNarrativeCharacterActions(memory, {
+    characterReferenceId: "ana",
+    objectReferenceId: "door"
+  });
+  assert.equal(safe.matchedCount, 0);
+  assert.equal(safe.excludedAmbiguousOrderCount, 2);
+  const inclusive = queryNarrativeCharacterActions(memory, {
+    characterReferenceId: "ana",
+    timelineId: "novel-main",
+    objectReferenceId: "door",
+    includeAmbiguousOrder: true,
+    limit: 1
+  });
+  assert.equal(inclusive.matchedCount, 2);
+  assert.equal(inclusive.returnedCount, 1);
+  assert.equal(inclusive.omittedByLimit, 1);
+  assert.equal(inclusive.entries[0].chronologyStatus, "ambiguous-order");
+});
+
+test("valida filtros de consulta y limita resultados", () => {
+  const graph = graphInput([chapterA]);
+  const edgeId = projection(chapterA).edges[0].id;
+  const memory = buildNarrativeCharacterActionTimelines({
+    graph,
+    assignments: [{ edgeId, timelineId: "novel-main", chronologyOrder: 1 }]
+  });
+  assert.throws(() => queryNarrativeCharacterActions(memory, {
+    characterReferenceId: "ana", eventKinds: ["not-a-kind"]
+  }), /eventKinds/u);
+  assert.throws(() => queryNarrativeCharacterActions(memory, {
+    characterReferenceId: "ana", limit: 0
+  }), /limit/u);
+  assert.throws(() => queryNarrativeCharacterActions(memory, {
+    characterReferenceId: " ana "
+  }), /identificador no vacío/u);
+});

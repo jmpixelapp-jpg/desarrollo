@@ -190,6 +190,7 @@ export function summarizeNeuralSubwordEncodingCoverage(tokenizer, documents, sup
   const overall = createTotals();
   const languages = new Map();
   const variants = new Map();
+  const languageVariants = new Map();
   const encoder = new TextEncoder();
   const add = (totals, document, encodedDocument) => {
     const fallbackTokens = encodedDocument.tokenIds.reduce((count, id) =>
@@ -210,8 +211,11 @@ export function summarizeNeuralSubwordEncodingCoverage(tokenizer, documents, sup
     add(overall, document, encodedDocument);
     if (!languages.has(document.language)) languages.set(document.language, createTotals());
     if (!variants.has(document.variant)) variants.set(document.variant, createTotals());
+    const languageVariant = document.language + "/" + document.variant;
+    if (!languageVariants.has(languageVariant)) languageVariants.set(languageVariant, createTotals());
     add(languages.get(document.language), document, encodedDocument);
     add(variants.get(document.variant), document, encodedDocument);
+    add(languageVariants.get(languageVariant), document, encodedDocument);
   }
   const finish = totals => ({
     ...totals,
@@ -223,7 +227,8 @@ export function summarizeNeuralSubwordEncodingCoverage(tokenizer, documents, sup
   return {
     overall: finish(overall),
     byLanguage: sorted(languages),
-    byVariant: sorted(variants)
+    byVariant: sorted(variants),
+    byLanguageVariant: sorted(languageVariants)
   };
 }
 function makeSamples(encoded, contextLength, perDocumentLimit, maxSamples, perLocaleLimit, perLanguageLimit,

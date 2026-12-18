@@ -15,7 +15,8 @@ import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catal
 import { trainMultilingualSubwordTokenizer } from "./multilingual-subword-tokenizer.mjs";
 import { encodeNeuralSubwordDocuments,encodeNeuralSubwordTrainingDocuments,trainNeuralSubwordLanguageModel,evaluateNeuralSubwordLanguageModel,evaluateNeuralSubwordLanguageModelGroups,
  serializeNeuralSubwordLanguageModel,trainNeuralSubwordTransformer,evaluateNeuralSubwordTransformer,
- evaluateNeuralSubwordTransformerGroups,generateNeuralSubwordTransformerText,serializeNeuralSubwordTransformer
+ evaluateNeuralSubwordTransformerGroups,generateNeuralSubwordTransformerText,serializeNeuralSubwordTransformer,
+ summarizeNeuralSubwordEncodingCoverage
 } from "./neural-subword-language-model.mjs";
 import { createNeuralTrainingCheckpointStore } from "./neural-training-checkpoint-store.mjs";
 import {
@@ -378,6 +379,11 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
   validation:tokenCount(encodedValidationDocuments),
   test:tokenCount(encodedTestDocuments)
  };
+ const tokenizerCoverage={
+  train:summarizeNeuralSubwordEncodingCoverage(tokenizer,train,encodedTrainingDocuments),
+  validation:summarizeNeuralSubwordEncodingCoverage(tokenizer,validation,encodedValidationDocuments),
+  test:summarizeNeuralSubwordEncodingCoverage(tokenizer,testDocs,encodedTestDocuments)
+ };
  const store=createNeuralTrainingCheckpointStore(out.path);
  const mlpEpochCheckpointId="data30-subword-mlp-epochs";
  const transformerEpochCheckpointId="data30-subword-transformer-epochs";
@@ -487,6 +493,7 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
    mlp:summarizeOptimizerConsumption(mlp,[...new Set(targets.targets.map(x=>x.baseLanguage))].sort(),targets.targets.map(x=>x.baseLanguage+"/"+x.languageTag).sort()),
    transformer:summarizeOptimizerConsumption(transformer,[...new Set(targets.targets.map(x=>x.baseLanguage))].sort(),targets.targets.map(x=>x.baseLanguage+"/"+x.languageTag).sort())
   },
+  tokenizerCoverage,
   models:{
    subwordMlp:{format:mlp.format,version:mlp.version,architecture:mlp.architecture,training:mlp.training,validation:summarizeMetric(mlpVal),test:summarizeMetric(mlpTest),
     testByLanguage:Object.fromEntries(Object.entries(mlpByLang).map(([k,v])=>[k,summarizeMetric(v)])),

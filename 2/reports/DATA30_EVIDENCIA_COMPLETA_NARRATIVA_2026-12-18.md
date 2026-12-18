@@ -63,7 +63,7 @@ Se añadió una regresión con un train sintético intencionalmente desbalancead
 
 ## Incremento siguiente — balance jerárquico de variantes y clipping
 
-La ponderación de train se amplió: primero asigna el mismo peso nominal a cada idioma base observado; después reparte la cuota de cada idioma por igual entre sus variantes observadas y entre los ejemplos de cada tag. La prueba añade un segundo tag español (es-MX) y verifica cuotas iguales entre es-ES y es-MX, sin consultar calibration ni test.
+La ponderación de train se amplió: primero asigna el mismo peso nominal a cada idioma base observado; después reparte la cuota de cada idioma por igual entre sus variantes observadas y entre los ejemplos de cada tag. La prueba añade un segundo tag español (es-MX) con el doble de ejemplos que es-ES y verifica cuotas nominales iguales entre ambas variantes, sin consultar calibration ni test.
 
 Se corrigió además el clipping: el umbral por ejemplo escala con el mismo peso aplicado al gradiente. Un límite fijo después de ponderar podía saturar los ejemplos con más peso y neutralizar parcialmente el balance. La prueba valida la proporcionalidad del umbral; esto no sustituye una comparación experimental con respuestas humanas revisadas.
 

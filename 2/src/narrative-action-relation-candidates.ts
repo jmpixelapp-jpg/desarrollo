@@ -4,7 +4,8 @@ import { normalizeProjectLookupKey } from "./project-unicode-view.js";
 import {
   NARRATIVE_OBJECT_EVENT_MENTION_EXTRACTOR_VERSION,
   MAX_OBJECT_EVENT_MENTION_CANDIDATES,
-  type NarrativeObjectEventMentionDiscovery
+  type NarrativeObjectEventMentionDiscovery,
+  type NarrativeObjectContextMarkerKind
 } from "./narrative-object-event-mentions.js";
 import {
   MAX_SHARED_SUBJECT_CANDIDATES,
@@ -41,6 +42,9 @@ export interface NarrativeActionRelationCandidate {
   readonly agentEvidence: TextEvidence;
   readonly actionEvidence: TextEvidence;
   readonly objectEvidence: TextEvidence;
+  readonly contextFlags: readonly NarrativeObjectContextMarkerKind[];
+  readonly contextEvidence: NarrativeObjectEventMentionDiscovery["candidates"][number]["contextEvidence"];
+  readonly localPolarityHint: NarrativeObjectEventMentionDiscovery["candidates"][number]["localPolarityHint"];
   readonly limitations: readonly string[];
 }
 
@@ -163,6 +167,9 @@ export function discoverNarrativeActionRelationCandidates(input: {
         agentEvidence: Object.freeze({ ...agentEvidence }),
         actionEvidence: Object.freeze({ ...actionEvidence }),
         objectEvidence: Object.freeze({ ...objectEvidence }),
+        contextFlags: Object.freeze([...objectCandidate.contextFlags]),
+        contextEvidence: Object.freeze(objectCandidate.contextEvidence.map(item => Object.freeze({ ...item }))),
+        localPolarityHint: objectCandidate.localPolarityHint,
         limitations: Object.freeze([
           "El sujeto procede de una propuesta de sujeto compartido anclada en una mención explícita; no se resuelve la sintaxis completa.",
           "La coincidencia exacta del predicado vincula evidencias, pero no demuestra que el objeto sea argumento directo o indirecto de la acción.",

@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   assessNarrativeNeuralCheckpointProvenance,
+  fingerprintNarrativeNeuralModelArtifact,
   fingerprintNarrativeNeuralTrainingExamples
 } from "../scripts/narrative-neural-checkpoint-compatibility.mjs";
 
@@ -29,6 +30,10 @@ function validBundle() {
     metadata: {
       sourceDataset: "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
       sourceRelease: "DATA-77-1940",
+      modelSha256: fingerprintNarrativeNeuralModelArtifact({
+        trainingWorkHashes: ["work-a", "work-b"].map(workHash).sort(),
+        training: { languages: ["en", "es"], variants: ["dialogue", "narrative"], languageVariants: ["en/dialogue", "es/narrative"] }
+      }),
       dataProvenance: { externalExamples: 0, trainingFingerprint: fingerprintNarrativeNeuralTrainingExamples(examples) }
     }
   };
@@ -67,4 +72,12 @@ test("fingerprint is invariant to object key order", () => {
 });
 test("fingerprint preserves source sequence order for recurrent training", () => {
   assert.notEqual(fingerprintNarrativeNeuralTrainingExamples([{ id: "first" }, { id: "second" }]), fingerprintNarrativeNeuralTrainingExamples([{ id: "second" }, { id: "first" }]));
+});
+
+test("rejects model weights that do not match the stored SHA-256 identity", () => {
+  const bundle = validBundle();
+  bundle.model.trainingWorkHashes = [workHash("work-a")];
+  const result = assessNarrativeNeuralCheckpointProvenance(args(bundle));
+  assert.ok(result.reasons.includes("training-work-hashes-mismatch"));
+  assert.ok(result.reasons.includes("model-content-fingerprint-mismatch"));
 });

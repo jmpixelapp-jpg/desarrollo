@@ -141,19 +141,23 @@ export function fitNarrativeAnswerThreshold(rows,model,{minimumPrecision=0.8,tem
  invariant(Array.isArray(rows)&&rows.length>0,"se requieren ejemplos de calibration.");
  invariant(Number.isFinite(minimumPrecision)&&minimumPrecision>0&&minimumPrecision<=1&&
   Number.isFinite(temperature)&&temperature>0,"minimumPrecision o temperature inválidos.");
- const candidates=[...new Set([0,...rows.map(row=>forward(row.features,model,temperature).probabilities[0]),1])]
-  .sort((a,b)=>a-b);
- let best=null;
- for(const threshold of candidates){
-  let truePositive=0,falsePositive=0,falseNegative=0;
-  for(const row of rows){
-   const answer=forward(row.features,model,temperature).probabilities[0]>=threshold;
-   if(answer&&row.target===0)truePositive++;
-   else if(answer)falsePositive++;
-   else if(row.target===0)falseNegative++;
+ // Compute each calibration probability once, then sweep unique thresholds
+ // from high to low. The previous nested scan recomputed the neural forward
+ // pass for every row/threshold pair (quadratic in calibration size).
+ const scored=rows.map(row=>({probability:forward(row.features,model,temperature).probabilities[0],
+  positive:row.target===0}));
+ const positives=scored.reduce((sum,row)=>sum+(row.positive?1:0),0);
+ scored.sort((a,b)=>b.probability-a.probability);
+ const thresholds=[...new Set([1,...scored.map(row=>row.probability),0])].sort((a,b)=>b-a);
+ let cursor=0,truePositive=0,falsePositive=0,best=null;
+ for(const threshold of thresholds){
+  while(cursor<scored.length&&scored[cursor].probability>=threshold){
+   if(scored[cursor].positive)truePositive++;else falsePositive++;
+   cursor++;
   }
+  const falseNegative=positives-truePositive;
   const precision=truePositive/(truePositive+falsePositive||1);
-  const recall=truePositive/(truePositive+falseNegative||1);
+  const recall=truePositive/(positives||1);
   if(precision+1e-12<minimumPrecision)continue;
   const candidate={threshold,precision,recall,truePositive,falsePositive,falseNegative,
    coverage:(truePositive+falsePositive)/rows.length,minimumPrecision};

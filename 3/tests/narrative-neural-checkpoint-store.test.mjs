@@ -136,3 +136,16 @@ test("finds an authenticated backup omitted from an otherwise valid index", asyn
   const restored = await loadLatestPrivateNeuralCheckpoint(store, KEY, root);
   assert.equal(restored.bundle.model.version, "0.7.0");
 });
+
+
+test("recovers an authenticated disk checkpoint when a valid-shaped manifest is filled with stale entries", async t => {
+  const { root, store } = await fixture(t);
+  await savePrivateNeuralCheckpoint(store, bundle("0.7.0"), KEY, root);
+  const manifest = JSON.parse(await readFile(join(store, "latest.json"), "utf8"));
+  manifest.checkpoints = Array.from({ length: 5 }, (_, index) => ({
+    file: "checkpoint-zz-stale-" + index + ".enc"
+  }));
+  await writeFile(join(store, "latest.json"), JSON.stringify(manifest), { mode: 0o600 });
+  const restored = await loadLatestPrivateNeuralCheckpoint(store, KEY, root);
+  assert.equal(restored.bundle.model.version, "0.7.0");
+});

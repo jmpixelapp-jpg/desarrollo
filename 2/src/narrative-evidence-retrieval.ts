@@ -242,7 +242,10 @@ function validateAnchors(
     const key = JSON.stringify([anchor.documentId, anchor.revision, anchor.start, anchor.end, anchor.source]);
     if (seen.has(key)) throw new TypeError("anchors contiene un duplicado.");
     seen.add(key);
-    return Object.freeze({ ...anchor });
+    return Object.freeze({
+      ...anchor,
+      ...(anchor.events ? { events: Object.freeze(anchor.events.map(event => Object.freeze({ ...event }))) } : {})
+    });
   });
 }
 function sentenceCandidates(record: NarrativeSupervisionRecord, question: NarrativeSupervisionQuestion,

@@ -58,7 +58,7 @@ export interface NarrativeCharacterKnowledgeEvolutionReport {
   readonly version: typeof NARRATIVE_CHARACTER_KNOWLEDGE_EVOLUTION_VERSION;
   readonly projectId: string;
   readonly tracks: readonly NarrativeKnowledgeEvolutionTrack[];
-  readonly counts: Readonly<{tracks:number; entries:number; knowledgeEntries:number; memoryEntries:number; ambiguousEntries:number; tiedEntries:number; characters:number}>;
+  readonly counts: Readonly<{tracks:number; entries:number; knowledgeEntries:number; memoryEntries:number; ambiguousEntries:number; tiedEntries:number; characters:number; sourceEventLinks:number; linkedSourceEvents:number; ambiguousSourceEvents:number; unresolvedSourceEvents:number}>;
   readonly limitations: readonly string[];
 }
 
@@ -216,7 +216,10 @@ export function buildNarrativeCharacterKnowledgeEvolution(input:{
   return Object.freeze({version:NARRATIVE_CHARACTER_KNOWLEDGE_EVOLUTION_VERSION,projectId,tracks:Object.freeze(tracks),
     counts:Object.freeze({tracks:tracks.length,entries:all.length,knowledgeEntries:all.filter(e=>e.domain==="knowledge").length,memoryEntries:all.filter(e=>e.domain==="memory").length,
       ambiguousEntries:all.filter(e=>e.sourceStatus==="ambiguous").length,tiedEntries:all.filter(e=>e.sequenceStatus==="order-tie").length,
-      characters:new Set(all.map(e=>e.continuityGroupId)).size}),
+      characters:new Set(all.map(e=>e.continuityGroupId)).size,sourceEventLinks:all.filter(e=>e.sourceEventId!==undefined).length,
+      linkedSourceEvents:all.filter(e=>e.sourceEventResolution==="linked-supported").length,
+      ambiguousSourceEvents:all.filter(e=>e.sourceEventResolution==="linked-ambiguous").length,
+      unresolvedSourceEvents:all.filter(e=>e.sourceEventResolution==="external-unresolved").length}),
     limitations:Object.freeze(["Solo se integran eventos de conocimiento y memoria anotados explícitamente; no se extraen estados mentales del texto.",
       "Los bindings de personaje se aceptan únicamente cuando coinciden con grupos de continuidad ya revisados; los grupos con conflicto de identidad no admiten binding obligatorio.",
       "El orden entre documentos procede de documentOrders y el orden interno de chronologyOrder; ambos son datos editoriales, no inferencias del módulo.",

@@ -4251,3 +4251,18 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - En HEAD b092acb, el run 50042108712 había pasado builds, unión externa y auditorías de intake/calidad; la suite de Área 2 aún estaba en ejecución. La regresión añadida para licencias mixtas de Wikisource queda pendiente de este run.
 - Tatoeba CC0 fresco: run 50041224064 aprobó política/importación y descarga/preparación train-only. Wikisource seguía en adquisición; entrenamiento con datos externos, verificación de muestras del optimizador y checkpoints no estaban todavía acreditados.
 - Smoke DATA-77 run 50041224051 estaba entrenando candidatos; no había aún evaluación publicada. El código posterior añade recibos pareados BPE de MLP/Transformer y normalización de fuentes; esto es infraestructura verificable, no evidencia de aprendizaje hasta completar una ejecución y publicar su informe.
+
+
+## 2026-12-18 — trazabilidad de evidencia de respuestas narrativas
+
+**Cambio:** el generador de respuestas narrativas de DATA-30 adjunta una verificación léxica de la respuesta completa contra los documentos suministrados. Las coincidencias devuelven documento, revisión, fragmento y offsets en puntos de código Unicode sobre el texto normalizado NFC. La ausencia de coincidencia queda explícita como `no-exact-match`, con evidencia vacía.
+
+**Pruebas añadidas:** coincidencia española; offset Unicode de texto chino; metadatos de documento; respuesta ausente; contrato del campo de verificación en inferencia.
+
+**Archivos de implementación:** `2/scripts/train-narrative-answer-generator.mjs`; `2/tests/narrative-answer-generator.test.mjs`.
+
+**Documentación:** `2/docs/DATA_211_NEURAL_NARRATIVE_TEXT_GENERATOR.md` y `2/reports/DATA30_EVIDENCIA_COMPLETA_NARRATIVA_2026-12-18.md`.
+
+**Validación pendiente:** para HEAD `47b22e138ae1c706c8d40e238b1ed8e1380fdc58`, GitHub Actions creó los workflows de integración narrativa `50279104103`, integración entre áreas `50279104191` y DATA-77 `50279104093`; al registrar esta entrada aún estaban pendientes. No se declara aprobada la suite ni la integración hasta obtener sus conclusiones.
+
+**Límite:** coincidencia literal = trazabilidad textual, no prueba de implicación semántica, causalidad o corrección. No se añadieron textos externos ni se afirma mejora de comprensión.

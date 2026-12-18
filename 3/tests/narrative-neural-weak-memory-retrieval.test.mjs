@@ -283,7 +283,8 @@ test("memory report exposes per-split prevalence and work concentration without 
   const negativeWork="diagnostic-negative";
   examples.push(
     projectExample(negativeWork,"test",0,"El barco cruza el océano durante la noche.",0),
-    projectExample(negativeWork,"test",1,"El violinista ensaya una melodía nueva.",128)
+    projectExample(negativeWork,"test",1,"El violinista ensaya una melodía nueva.",128),
+    projectExample("diagnostic-test-distractor","test",0,"La montaña conserva nieve durante el invierno.",0)
   );
   const result=buildNarrativeNeuralWeakMemoryRetrievalRecords(examples,{allowProjectOriginalWeakLabels:true});
   const train=result.report.splitDiagnostics.train;

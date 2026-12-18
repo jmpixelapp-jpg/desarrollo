@@ -101,3 +101,25 @@ test("normalizes sliced evidence windows to NFC without mutating the source narr
   assert.ok(windows.every(item => item.text === item.text.normalize("NFC") && item.text === item.text.trim()));
   assert.equal(input.text, text);
 });
+
+test("supports four deterministic spatially distributed windows without changing weak-label provenance", () => {
+  const text = Array.from({ length: 12 }, (_, index) =>
+    "CAUSE relation-" + index + ". " + "neutral ".repeat(20)
+  ).join("");
+  const input = example("four-window-positive", { text });
+  const result = augmentTrainingExamplesWithWeakEvidenceWindows([input], {
+    windowChars: 120,
+    stride: 60,
+    maxWindowsPerExample: 4,
+    signalDetector: (_task, window) => window.includes("CAUSE")
+  });
+  const windows = result.examples.filter(item => item.id.includes(":weak-window:"));
+  assert.equal(windows.length, 4);
+  assert.equal(result.addedExamples, 4);
+  assert.equal(result.diagnostics.byTask.causal.addedWindows, 4);
+  assert.ok(windows.every(item => item.label === "signal-present"));
+  assert.ok(windows.every(item => item.provenance.origin === "project-original"));
+  assert.ok(windows.every(item => item.provenance.split === "train"));
+  assert.ok(windows.every(item => item.text === item.text.normalize("NFC")));
+  assert.equal(input.text, text);
+});

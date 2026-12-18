@@ -254,7 +254,7 @@ test("weak-memory query identities remain unique across exact language variants"
     const a0=example("same-work-a","train",0,"Mara guarda la llave de bronce.",0);
     const a1=example("same-work-a","train",1,"Mara recuerda la llave de bronce.",128);
     const b0=example("same-work-b","train",0,"El barco cruza el océano.",0);
-    const b1=example("same-work-b","train",1,"El barco vuelve al puerto.",128);
+    const b1=example("same-work-b","train",1,"El barco recuerda el océano durante la noche.",128);
     for(const item of [a0,a1,b0,b1])item.variant=variant;
     examples.push(a0,a1,b0,b1);
   }

@@ -185,3 +185,25 @@ test("reports narrative task and cross-document distance without hiding long-ran
   assert.equal(report.byLanguage.es.recallAt1 >= 0, true);
   assert.equal(report.byVariant["es-ES"].questionCount, 2);
 });
+
+
+test("includes zero-count language, variant and task rows in narrative coverage", () => {
+  const report = evaluateNarrativeEvidenceRetrieval([base], {
+    expectedVariantTags: ["es-ES", "es-MX"]
+  });
+
+  assert.equal(report.targetLanguageCount, 30);
+  assert.equal(report.observedLanguageCount, 1);
+  assert.equal(report.missingLanguages.length, 29);
+  assert.equal(report.byLanguage.es.questionCount, 1);
+  assert.equal(report.byLanguage.zh.questionCount, 0);
+
+  assert.equal(report.targetVariantCount, 2);
+  assert.equal(report.observedVariantCount, 1);
+  assert.deepEqual(report.missingVariants, ["es-MX"]);
+  assert.equal(report.byVariant["es-ES"].questionCount, 1);
+  assert.equal(report.byVariant["es-MX"].questionCount, 0);
+
+  assert.equal(report.byTask["cross-document"].questionCount, 1);
+  assert.equal(report.byTask.causality.questionCount, 0);
+});

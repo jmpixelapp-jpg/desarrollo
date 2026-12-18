@@ -1,4 +1,6 @@
+import { DOCUMENT_LANGUAGE_CODES } from "./contracts.js";
 import {
+  NARRATIVE_SUPERVISION_TASKS,
   validateNarrativeSupervisionRecord,
   validateNarrativeSupervisionDataset,
   type NarrativeSupervisionRecord,
@@ -55,6 +57,12 @@ export interface NarrativeEvidenceRetrievalGroupMetrics {
 
 export interface NarrativeEvidenceRetrievalMetrics {
   readonly split: NarrativeSupervisionSplit;
+  readonly targetLanguageCount: number;
+  readonly observedLanguageCount: number;
+  readonly missingLanguages: readonly string[];
+  readonly targetVariantCount: number;
+  readonly observedVariantCount: number;
+  readonly missingVariants: readonly string[];
   readonly questionCount: number;
   readonly questionWithEvidenceCount: number;
   readonly evidenceCount: number;
@@ -261,7 +269,11 @@ function summarize(items: readonly QuestionScore[]): NarrativeEvidenceRetrievalG
 /** Evaluates only the selected split; no expected answer text enters retrieval or ranking. */
 export function evaluateNarrativeEvidenceRetrieval(
   values: readonly unknown[],
-  options: { readonly split?: NarrativeSupervisionSplit; readonly topK?: number } = {}
+  options: {
+    readonly split?: NarrativeSupervisionSplit;
+    readonly topK?: number;
+    readonly expectedVariantTags?: readonly string[];
+  } = {}
 ): NarrativeEvidenceRetrievalMetrics {
   validateNarrativeSupervisionDataset(values);
   const split = options.split ?? "test";
@@ -269,6 +281,21 @@ export function evaluateNarrativeEvidenceRetrieval(
   const topK = options.topK ?? 5;
   if (!Number.isSafeInteger(topK) || topK < 5 || topK > 100) throw new RangeError("topK debe estar entre 5 y 100 para informar Recall@5.");
   const records = values.map(validateNarrativeSupervisionRecord).filter(record => record.split === split);
+  const expectedVariantTags = options.expectedVariantTags === undefined
+    ? [...new Set(records.map(record => record.variantTag))].sort((a, b) => a.localeCompare(b))
+    : [...options.expectedVariantTags];
+  if ((options.expectedVariantTags !== undefined && expectedVariantTags.length === 0) ||
+      expectedVariantTags.length > 97 ||
+      expectedVariantTags.some(tag => typeof tag !== "string" || tag.length === 0 || tag.trim() !== tag || tag.length > 128) ||
+      new Set(expectedVariantTags.map(tag => tag.toLowerCase())).size !== expectedVariantTags.length) {
+    throw new TypeError("expectedVariantTags debe contener etiquetas únicas y válidas.");
+  }
+  const expectedVariantSet = new Set(expectedVariantTags);
+  for (const record of records) {
+    if (!expectedVariantSet.has(record.variantTag)) {
+      throw new TypeError("La variante de evaluación no pertenece al catálogo esperado: " + record.variantTag);
+    }
+  }
   const scores: QuestionScore[] = [];
   const interpretationTotals = { explicit: 0, inferred: 0 };
   const interpretationHits = { explicit: 0, inferred: 0 };
@@ -323,10 +350,17 @@ export function evaluateNarrativeEvidenceRetrieval(
     }
   }
 
-  const groupBy = (key: "language" | "variant" | "task") => {
+  const groupBy = (
+    key: "language" | "variant" | "task",
+    expectedValues: readonly string[]
+  ) => {
     const result: Record<string, NarrativeEvidenceRetrievalGroupMetrics> = Object.create(null);
-    for (const value of new Set(scores.map(item => item[key]))) {
+    const observed = new Set(scores.map(item => item[key]));
+    for (const value of expectedValues) {
       result[value] = summarize(scores.filter(item => item[key] === value));
+    }
+    for (const value of observed) {
+      if (!(value in result)) result[value] = summarize(scores.filter(item => item[key] === value));
     }
     return Object.freeze(result);
   };
@@ -338,9 +372,17 @@ export function evaluateNarrativeEvidenceRetrieval(
   const crossDocument = summarize(scores.filter(item => item.distanceBand !== "single-document"));
   const questionCount = scores.length;
   const overall = summarize(scores);
+  const observedLanguages = new Set(scores.map(item => item.language));
+  const observedVariants = new Set(scores.map(item => item.variant));
 
   return Object.freeze({
     split,
+    targetLanguageCount: DOCUMENT_LANGUAGE_CODES.length,
+    observedLanguageCount: observedLanguages.size,
+    missingLanguages: Object.freeze(DOCUMENT_LANGUAGE_CODES.filter(language => !observedLanguages.has(language))),
+    targetVariantCount: expectedVariantTags.length,
+    observedVariantCount: observedVariants.size,
+    missingVariants: Object.freeze(expectedVariantTags.filter(variant => !observedVariants.has(variant))),
     questionCount,
     questionWithEvidenceCount: questionCount,
     evidenceCount,
@@ -351,9 +393,9 @@ export function evaluateNarrativeEvidenceRetrieval(
     crossDocumentQuestionCount: crossDocument.questionCount,
     crossDocumentRecallAt5: crossDocument.recallAt5,
     crossDocumentMeanReciprocalRank: crossDocument.meanReciprocalRank,
-    byLanguage: groupBy("language"),
-    byVariant: groupBy("variant"),
-    byTask: groupBy("task"),
+    byLanguage: groupBy("language", DOCUMENT_LANGUAGE_CODES),
+    byVariant: groupBy("variant", expectedVariantTags),
+    byTask: groupBy("task", NARRATIVE_SUPERVISION_TASKS),
     byDocumentDistance,
     byInterpretation: Object.freeze({
       explicit: Object.freeze({

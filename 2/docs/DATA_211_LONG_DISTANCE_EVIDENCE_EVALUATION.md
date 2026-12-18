@@ -20,6 +20,16 @@ Las pruebas automatizadas añaden dos regresiones:
 
 Los fixtures son sintéticos y solo prueban comportamiento del software. No se contabilizan como corpus, etiquetas gold, entrenamiento ni rendimiento lingüístico.
 
+## Evaluación reproducible desde JSONL
+
+El evaluador se puede ejecutar con registros de supervisión narrativa revisados. Recibe el dataset completo para comprobar el aislamiento entre particiones, pero mide exclusivamente `test`; las otras particiones no se usan para ordenar candidatos ni calcular puntuaciones.
+
+```bash
+npm run evaluate:narrative-evidence-retrieval -- --records /ruta/narrative-reviewed.jsonl --report /ruta/evidence-metrics.json
+```
+
+El CLI carga el catálogo canónico DATA-30, fija los 97 tags esperados y genera un reporte privado sin copiar textos de historias. Incluye filas cero para los idiomas, variantes y tareas ausentes, así como listas explícitas de celdas sin evidencia evaluable. La cobertura cuenta preguntas de test con al menos un span de evidencia revisado, no documentos disponibles ni slots nominales. No confundir cero muestras con cero rendimiento.
+
 ## Estado de ejecución y límites
 
 - Implementado: sí, en el ranking y el evaluador de Área 2.

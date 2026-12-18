@@ -224,6 +224,7 @@ let checkpointSelection={
   status:initialModelArtifact?"warm-start-candidate-selected":"fresh-training",
   checkpointLoadStatus,checkpointCompatibility,
   previousModelVersion:initialModelArtifact?.version??null,
+  selectedModelVersion:initialModelArtifact?.version??null,
   candidateCalibrationScore
 };
 if(initialModelArtifact){
@@ -235,9 +236,11 @@ if(initialModelArtifact){
     selected={...selected,engine:previousEngine,metrics:previousMetrics,preThresholdMetrics:previousMetrics,
       calibrationScore:previousScore};
     checkpointSelection={...checkpointSelection,status:"previous-checkpoint-retained",
+      selectedModelVersion:initialModelArtifact.version,
       decision:"new-candidate-regressed-on-calibration"};
   }else{
-    checkpointSelection={...checkpointSelection,decision:"new-candidate-not-worse-on-calibration"};
+    checkpointSelection={...checkpointSelection,selectedModelVersion:selected.engine.exportArtifact().version,
+      decision:"new-candidate-not-worse-on-calibration"};
   }
 }
 const preThresholdCalibrationMetrics=selected.preThresholdMetrics;
@@ -249,7 +252,7 @@ const candidateTestMetrics=candidates.map(candidate=>({
 }));
 const selectedCandidate=candidateTestMetrics.find(candidate=>candidate.engine===engine);
 if(!selectedCandidate)throw new Error("El candidato seleccionado no tiene evaluación test.");
-const metrics=selectedCandidate.testMetrics;
+const metrics=selectedCandidate?.testMetrics??engine.evaluate(evaluationSupported,"test");
 for(const task of tasks)if(!metrics.byTask[task]||metrics.byTask[task].examples===0)throw new Error("Evaluación vacía para "+task);
 if(Object.keys(metrics.byLanguage).length!==30||Object.keys(metrics.byVariant).length!==trainingVariants.size)throw new Error("El test puntuado no cubre exactamente los pares idioma/variante entrenados.");
 const unsupportedEvaluationPairs=[...new Set(evaluationUnsupported.map(x=>x.language+"/"+x.variant))].sort();
@@ -632,6 +635,7 @@ if(checkpointKey){
       modelVersion:model.version,architecture:model.architecture,
       sourceDataset:report.sourceDataset,sourceRelease:report.sourceRelease,
       calibrationScore:report.selectedCalibrationScore,
+      selectedHyperparameters:report.selectedHyperparameters,
       trainingExamples:report.trainingExamples,createdAt:new Date().toISOString(),
       memoryRetrievalStatus:memoryTrainingReport.status
     }

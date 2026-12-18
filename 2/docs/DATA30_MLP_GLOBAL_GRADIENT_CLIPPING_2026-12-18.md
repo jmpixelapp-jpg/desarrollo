@@ -106,3 +106,7 @@ Los tres runs de validación del HEAD anterior `23d8e04...` seguían `pending`; 
 - Esta corrección no relaja la validación: el campo sigue siendo entero acotado y queda incluido en la huella exacta del perfil. No cambia datos, particiones, licencias, ni hiperparámetros efectivos del entrenamiento.
 - Evidencia previa: en la ejecución de integración del SHA `2d7cd3a...`, cuatro pruebas fallaron con `training profile contains unsupported model settings`; 1.823 pruebas pasaron y 4 fallaron en esa suite. La ejecución no corresponde al HEAD actual y no se presenta como validación de esta corrección.
 - La corrección queda pendiente de la nueva CI; no se afirma aún que las pruebas nativas hayan pasado ni que exista un resultado de entrenamiento nuevo.
+
+## Corrección de aserción de CI — 18-12-2026
+
+La ejecución de integración del commit anterior detectó una prueba que esperaba el texto «no es finito», mientras que el validador emite «contiene valores no finitos». El comportamiento de rechazo de gradientes NaN ya era correcto; el fallo estaba en la expresión regular de la prueba. Se alineó la aserción con el mensaje real. En la misma ejecución aparecieron cuatro fallos de perfil nativo por el campo `perExternalLocaleSampleLimit`; el contrato productor/validador y sus pruebas de límites ya se corrigieron en commits posteriores. La nueva suite debe confirmar ambas correcciones; no se consideran aprobadas hasta CI.

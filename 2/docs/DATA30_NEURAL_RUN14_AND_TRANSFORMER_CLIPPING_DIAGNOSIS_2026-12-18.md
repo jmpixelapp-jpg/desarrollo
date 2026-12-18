@@ -118,6 +118,7 @@ Esta mejora queda aceptada como avance medido del Transformer bajo este corpus y
 El nuevo límite separado para locales con fuente licenciada quedó validado en dos entrenamientos reales:
 - [Run 50349811898 — run 29](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50349811898), artefacto [data30-neural-run-29](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50349811898/artifacts/17250673172).
 - [Run 50350936317 — run 30](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50350936317), artefacto [data30-neural-run-30](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50350936317/artifacts/17251421358).
+- [Run 50352297827 — run 40](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50352297827), artefacto [data30-neural-run-40](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50352297827/artifacts/17251657060).
 
 Run 27 detectó que el MLP recibía el nuevo límite, pero el Transformer seguía llamando al muestreador con el límite antiguo. Se corrigió esa segunda llamada en [fdae0cb](https://github.com/jmpixelapp-jpg/desarrollo/commit/fdae0cb1dacd1179b4d1bd4e57e2632ca2a091a6). Se completó además el recibo de configuración del Transformer en [2466a32](https://github.com/jmpixelapp-jpg/desarrollo/commit/2466a32f545be9f0fa73d1d00bdc0cc2b0ff41e8).
 
@@ -151,20 +152,25 @@ Por el criterio de selección basado en validation, el run 16 sigue siendo el ch
 
 El cambio de distribución produce resultados mixtos por idioma: mejoran 16/30 idiomas y 53/97 variantes en MLP; 17/30 idiomas y 51/97 variantes en Transformer, medido en bits/byte de test frente al run 16. Chino, coreano, japonés, vietnamita y checo siguen entre los puntos débiles. El aumento de IndicCorp no resuelve las carencias de CJK.
 
-Run 29 y run 30 reproducen las mismas matrices de pesos y el mismo tokenizador; el segundo corrige la trazabilidad del límite externo en los metadatos. Los artefactos no incluyen texto del corpus y su retención es de 14 días.
+Run 29, run 30 y run 40 reproducen las mismas matrices de pesos y el mismo tokenizador; los dos últimos corrigen/validan la trazabilidad del límite externo en los metadatos. La comparación SHA-256 confirmó igualdad de los payloads de MLP, Transformer y tokenizador entre runs 30 y 40. Los artefactos no incluyen texto del corpus y su retención es de 14 días.
 
-## 9. Estado de validación narrativa y de Área 2
+## 9. Validación narrativa y de integración — resultado aprobado
 
-La suite anterior [run 50348849534](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50348849534) reportó siete fallos: seis defectos narrativos ya localizados y un test nuevo que detectó que el límite externo no se aplicaba al Transformer. Este último quedó corregido en `fdae0cb`; su recibo se corrigió en `2466a32`.
+El primer pase de correcciones redujo siete fallos a uno (1.815/1.816). El último fallo correspondía a un antecedente candidato válido en una mención ambigua; se corrigió sin convertir la ambigüedad en identidad resuelta:
+- [1c212d9 — conservar antecedente candidato para pronombres ambiguos](https://github.com/jmpixelapp-jpg/desarrollo/commit/1c212d98555617a225e99f3859f87661ad8bd51d).
 
-Se modificaron los siguientes comportamientos dentro de `2/`:
-1. Detectar predicados precedidos por negación explícita (español, portugués e inglés) sin perder el sujeto compartido.
-2. Mantener pronombres ambiguos sin asignarles personaje ni antecedente.
-3. Aceptar espacios variables en predicados y normalizarlos al comparar relaciones.
-4. Priorizar el diagnóstico de ciclos causales antes de comprobar el orden temporal.
-5. Mantener las evidencias de test vinculadas a documentos y revisiones que siguen presentes en el fixture.
+La ejecución [50352297795](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50352297795) terminó correctamente:
+- Type-check y build independientes de Área 2: correctos.
+- Auditoría de unión de corpus externo para 30 idiomas base: correcta.
+- Type-check y build independientes de Área 3: correctos.
+- Suite de Área 2: **1.816/1.816 aprobadas; 0 fallidas**.
+- Suite de Área 3: **3.078/3.078 aprobadas; 0 fallidas**.
+- Integración real Área 2→3: **19/19 aprobadas; 0 fallidas**.
+- Auditoría de corpus original y QA multilingüe: completadas correctamente.
 
-El build y type-check independientes de Área 2 y Área 3 pasaron en [run 50351393853](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50351393853). Al registrar esta nota, la suite completa de Área 2 seguía en ejecución; no se declara aprobada hasta obtener el resultado final. La integración Área 2→3 también permanece pendiente de su validación final.
+Los fallos anteriores quedaron corregidos: negación antes del predicado, pronombres ambiguos, normalización de predicados, orden de diagnóstico de ciclos causales y evidencia de fixtures vinculada a documentos existentes. No se declara que esto demuestre comprensión narrativa general; acredita los contratos y validadores automatizados cubiertos por estas pruebas.
+
+El entrenamiento real de la misma rama también se repitió correctamente en [run 50352297827](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50352297827), con artefacto run 40 y cobertura 30/30 idiomas, 97/97 variantes.
 
 ## 10. Próxima tanda
 

@@ -420,6 +420,16 @@ function updateFromGradients(model, gradients, learningRate, maximumNorm) {
   return { norm, clipped: norm > maximumNorm };
 }
 
+export function getNarrativeSampleGradientClipNorm(gradientClipNorm, sampleWeight) {
+  invariant(typeof gradientClipNorm === "number" && Number.isFinite(gradientClipNorm) &&
+    gradientClipNorm > 0 && gradientClipNorm <= 100,
+  "gradientClipNorm debe ser positivo y finito.");
+  invariant(typeof sampleWeight === "number" && Number.isFinite(sampleWeight) &&
+    sampleWeight > 0 && sampleWeight <= 100_000,
+  "sampleWeight debe ser un peso positivo y finito acotado.");
+  return gradientClipNorm * sampleWeight;
+}
+
 function trainOneExample(row, model, learningRate, gradientClipNorm, sampleWeight = 1) {
   invariant(typeof sampleWeight === "number" && Number.isFinite(sampleWeight) && sampleWeight > 0 && sampleWeight <= 100_000,
     "sampleWeight debe ser un peso positivo y finito acotado.");
@@ -517,7 +527,12 @@ function trainOneExample(row, model, learningRate, gradientClipNorm, sampleWeigh
   accumulateFeatureGradient(gradients.featureEmbedding, row.features.question,
     questionRawGradient, dimension);
 
-  const gradientTelemetry = updateFromGradients(model, gradients, learningRate, gradientClipNorm);
+  // Scale the clipping threshold with the sample weight. Since the gradients
+  // already include sampleWeight, this preserves the same clipping factor as
+  // clipping the unweighted gradient, instead of erasing large weights at a
+  // fixed post-scaling threshold.
+  const weightedClipNorm = getNarrativeSampleGradientClipNorm(gradientClipNorm, sampleWeight);
+  const gradientTelemetry = updateFromGradients(model, gradients, learningRate, weightedClipNorm);
   return { loss: (totalLoss / Math.max(1, trace.length)) * sampleWeight, ...gradientTelemetry };
 }
 
@@ -828,27 +843,51 @@ export function trainNarrativeAnswerGenerator(records, options = {}) {
     decoder: "tanh-character-rnn-with-autoregressive-teacher-forcing",
     conditioning: "separate-hashed-unicode-context-and-question-feature-bags"
   };
-  const trainLanguageCounts = Object.create(null);
+  const trainCountsByLanguageVariant = Object.create(null);
+  const trainCountsByLanguage = Object.create(null);
+  const trainVariantsByLanguage = Object.create(null);
   for (const row of encoded.train) {
-    trainLanguageCounts[row.language] = (trainLanguageCounts[row.language] ?? 0) + 1;
+    const language = row.language;
+    const variant = row.variantTag;
+    trainCountsByLanguage[language] = (trainCountsByLanguage[language] ?? 0) + 1;
+    trainVariantsByLanguage[language] ??= new Set();
+    trainVariantsByLanguage[language].add(variant);
+    trainCountsByLanguageVariant[language] ??= Object.create(null);
+    trainCountsByLanguageVariant[language][variant] =
+      (trainCountsByLanguageVariant[language][variant] ?? 0) + 1;
   }
-  const observedTrainingLanguages = Object.keys(trainLanguageCounts).sort();
+  const observedTrainingLanguages = Object.keys(trainCountsByLanguage).sort();
   const languageWeightByCode = Object.fromEntries(observedTrainingLanguages.map(language => [
-    language, encoded.train.length / (observedTrainingLanguages.length * trainLanguageCounts[language])
+    language, encoded.train.length / observedTrainingLanguages.length
   ]));
-  const trainSampleWeights = encoded.train.map(row => languageWeightByCode[row.language]);
+  const trainSampleWeights = encoded.train.map(row => {
+    const variantCount = trainVariantsByLanguage[row.language].size;
+    const variantWeight = languageWeightByCode[row.language] / variantCount;
+    return variantWeight / trainCountsByLanguageVariant[row.language][row.variantTag];
+  });
   const trainingBalance = Object.freeze({
-    policy: "equal-nominal-sample-weight-per-observed-base-language",
+    policy: "equal-nominal-sample-weight-per-observed-base-language-then-variant",
     observedLanguageCount: observedTrainingLanguages.length,
     exampleCount: encoded.train.length,
-    byLanguage: Object.freeze(Object.fromEntries(observedTrainingLanguages.map(language => [
-      language, Object.freeze({
-        examples: trainLanguageCounts[language],
-        perExampleWeight: languageWeightByCode[language],
-        totalNominalWeight: trainLanguageCounts[language] * languageWeightByCode[language]
-      })
-    ]))),
-    limitation: "Languages absent from train receive no examples or weight; this does not imply 30-language or 97-variant training coverage."
+    byLanguage: Object.freeze(Object.fromEntries(observedTrainingLanguages.map(language => {
+      const variants = [...trainVariantsByLanguage[language]].sort();
+      const byVariant = Object.freeze(Object.fromEntries(variants.map(variant => {
+        const examples = trainCountsByLanguageVariant[language][variant];
+        const perExampleWeight = languageWeightByCode[language] / (variants.length * examples);
+        return [variant, Object.freeze({
+          examples,
+          perExampleWeight,
+          totalNominalWeight: examples * perExampleWeight
+        })];
+      })));
+      return [language, Object.freeze({
+        examples: trainCountsByLanguage[language],
+        observedVariantCount: variants.length,
+        totalNominalWeight: languageWeightByCode[language],
+        byVariant
+      })];
+    }))),
+    limitation: "Languages and variants absent from train receive no examples or weight; this does not imply 30-language or 97-variant training coverage."
   });
   const model = initializeModel(vocabulary, modelConfiguration);
   const untrainedBaselineModel = cloneModel(model);

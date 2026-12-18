@@ -104,6 +104,20 @@ test("preserves source provenance at each epistemic comparison checkpoint",()=>{
  assert.equal(checkpoint.rightSourceId,"archive:one");
  assert.equal(checkpoint.rightSourceRelation,"corroborated");
  assert.equal(checkpoint.sameAnnotationState,true);
+ assert.equal(checkpoint.sameDeclaredProvenance,false);
+});
+
+test("recognizes identical declared provenance without merging it with annotation equality",()=>{
+ const shared={...entry("a1","ana","d1","acquired","rumor"),sourceId:"archive:one",sourceRelation:"corroborated",sourceChain:["archive:one","registry:two"]};
+ const result=run([shared,{...shared,entryId:"l1",continuityGroupId:"luis",sourceCharacterId:"luis",scopedCharacterId:"d1@1::luis"}]);
+ const checkpoint=result.findings[0].checkpoints[0];
+ assert.equal(checkpoint.sameDeclaredProvenance,true);
+ assert.equal(checkpoint.sameAnnotationState,true);
+});
+
+test("rejects source chains whose first source differs from sourceId",()=>{
+ const malformed={...entry("a1","ana","d1","acquired"),sourceId:"archive:one",sourceChain:["speaker:bea","archive:one"]};
+ assert.throws(()=>run([malformed,entry("l1","luis","d1","acquired")]),/procedencia de la anotación/u);
 });
 
 test("rejects malformed provenance instead of silently dropping it",()=>{

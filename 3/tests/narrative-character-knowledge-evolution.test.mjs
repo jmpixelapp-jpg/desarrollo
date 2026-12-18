@@ -153,3 +153,18 @@ test("counts distinct scoped characters rather than continuity groups",()=>{
  ],knowledgeEvents:[],memoryEvents});
  assert.equal(result.counts.characters,2);
 });
+
+
+test("rejects linked source events from a different narrative timeline",()=>{
+ for(const sourceStatus of ["supported","ambiguous"]){
+  const knowledgeEvents=[{eventId:"origin",characterId:"ana",knowledgeId:"key",timelineId:"alternate",chronologyOrder:1,status:sourceStatus,eventKind:"acquired",epistemicKind:"fact",evidence:ev(snapshot,"Ana descubre la clave.")}];
+  const memoryEvents=[{eventId:"recall",characterId:"ana",memoryId:"signal",sourceEventId:"origin",timelineId:"main",chronologyOrder:2,status:"supported",eventKind:"recalled",originKind:"personal-experience",useMode:"relied-on",evidence:ev(snapshot,"Ana recuerda la señal.")}];
+  assert.throws(()=>build({knowledgeEvents,memoryEvents}),/misma línea temporal/u);
+ }
+});
+
+test("keeps external source event IDs unresolved rather than assigning a timeline",()=>{
+ const memoryEvents=[{eventId:"recall",characterId:"ana",memoryId:"signal",sourceEventId:"external-event",timelineId:"main",chronologyOrder:2,status:"supported",eventKind:"recalled",originKind:"personal-experience",useMode:"relied-on",evidence:ev(snapshot,"Ana recuerda la señal.")}];
+ const result=build({knowledgeEvents:[],memoryEvents});
+ assert.equal(result.tracks.find(t=>t.domain==="memory").entries[0].sourceEventResolution,"external-unresolved");
+});

@@ -87,3 +87,37 @@ test("does not treat an ambiguous future source acquisition as a confirmed later
  assert.equal(report.counts.ambiguous,1);
  assert.equal(report.counts.missingPriorAcquisitions,0);
 });
+
+
+test("conserva la procedencia indirecta declarada sin autenticar sus eslabones",()=>{
+ const chain=["luis","marta","origen"];
+ const declared={...transfer,sourceRelation:"transmitted",sourceChain:chain,useMode:"mentioned"};
+ const report=run([sourceEvent,declared]);
+ assert.deepEqual(report.findings[0].sourceChain,chain);
+ assert.notEqual(report.findings[0].sourceChain,chain);
+ assert.equal(report.findings[0].sourceId,"luis");
+ assert.equal(report.findings[0].sourceRelation,"transmitted");
+ assert.equal(report.findings[0].useMode,"mentioned");
+ assert.ok(Object.isFrozen(report.findings[0].sourceChain));
+});
+
+test("conserva contradicción declarada sin convertirla en falsedad",()=>{
+ const declared={...transfer,sourceRelation:"contradicted"};
+ const finding=run([sourceEvent,declared]).findings[0];
+ assert.equal(finding.sourceRelation,"contradicted");
+ assert.equal(finding.status,"source-prior-acquisition-observed");
+});
+
+test("conserva corroboración y relación unknown",()=>{
+ for(const relation of ["corroborated","unknown"]){
+  const finding=run([sourceEvent,{...transfer,sourceRelation:relation}]).findings[0];
+  assert.equal(finding.sourceRelation,relation);
+ }
+});
+
+test("rechaza cadenas de transmisión malformadas",()=>{
+ assert.throws(()=>run([sourceEvent,{...transfer,sourceChain:["marta","origen"]}]),/sourceId debe coincidir/u);
+ assert.throws(()=>run([sourceEvent,{...transfer,sourceRelation:"contradicted",sourceChain:["luis","origen"]}]),/solo puede acompañar/u);
+ assert.throws(()=>run([sourceEvent,{...transfer,sourceChain:["luis","luis"]}]),/ciclos ni fuentes duplicadas/u);
+ assert.throws(()=>run([sourceEvent,{...transfer,sourceRelation:"transmitted"}]),/sourceChain|/u);
+});

@@ -222,3 +222,6 @@ Commit `812db4f5fcf4523e5a1efb8fdf2b712a52d259bf`:
 - Se mantiene la retención de 14 días y el corpus fuente sigue fuera del artefacto.
 
 Esto permite recuperar épocas completadas al volver a ejecutar un mismo workflow fallido; no equivale a una persistencia automática entre ejecuciones nuevas con distinto `run_id`.
+
+
+La restauración de checkpoints también normaliza permisos POSIX antes de abrir el almacén: directorio `0700`, archivos JSON `0600`. Esto es necesario porque el empaquetado de artefactos puede normalizar los permisos; sin este paso, el almacén privado rechazaría los checkpoints restaurados. Commit `d36bd665b1134aecd9d311c1dba46b8bfd1b91b1`.

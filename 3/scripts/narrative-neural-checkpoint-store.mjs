@@ -135,7 +135,7 @@ export async function savePrivateNeuralCheckpoint(directory, bundle, secret, rep
       const storedEnvelope = JSON.parse(await readFile(filePath, "utf8"));
       const storedBundle = decodeEnvelope(storedEnvelope, key);
       previous.push({
-        version: file.slice("checkpoint-".length,-" .enc".length),
+        version: file.slice("checkpoint-".length, -".enc".length),
         file,
         createdAt: metadata.mtime.toISOString(),
         modelVersion: storedBundle.model.version,

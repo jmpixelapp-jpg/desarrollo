@@ -4325,3 +4325,5 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 
 
 - 2026-12-18 — muestreo híbrido de evidencia narrativa: el límite por documento combina posiciones distribuidas por toda la historia con candidatos de mayor puntuación léxica respecto de la pregunta. La selección léxica usa un min-heap acotado al presupuesto restante; no consulta respuestas esperadas ni almacena todas las oraciones. Añadida regresión para evidencia relevante en zona central de documento extenso. Se conserva el caso de presupuesto unitario y el de evidencia final. Esto mejora cobertura potencial de recuperación léxica, no demuestra comprensión ni garantiza encontrar paráfrasis. CI y suite completa pendientes.
+
+- Smoke test aislado del muestreo híbrido con Node v22.16.0: historia de 81 oraciones, presupuesto 5; la selección mantuvo extremos y añadió la oración central con `Mara escondió la llave de plata` por su puntuación léxica (0,76 frente a 0,01 de las frases de relleno). Se comprobó el min-heap acotado y el límite de cinco candidatos. No equivale a ejecutar el módulo TypeScript compilado ni la suite del repositorio; CI sigue pendiente.

@@ -56,9 +56,16 @@ async function atomicWrite(directory, filename, data) {
   const temporary = resolve(directory, "." + filename + "." + randomBytes(8).toString("hex") + ".tmp");
   const target = resolve(directory, filename);
   await writeFile(temporary, data, { flag: "wx", mode: 0o600 });
-  await chmod(temporary, 0o600);
-  await rename(temporary, target);
-  await chmod(target, 0o600);
+  try {
+    await chmod(temporary, 0o600);
+    await rename(temporary, target);
+    await chmod(target, 0o600);
+  } catch (error) {
+    // A failed manifest replacement must not leave ambiguous temporary files.
+    // The prior target remains untouched when rename itself fails.
+    await unlink(temporary).catch(() => {});
+    throw error;
+  }
 }
 
 async function privateStoreDirectory(directory, repositoryRoot) {

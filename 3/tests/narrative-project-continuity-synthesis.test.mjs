@@ -227,7 +227,7 @@ test("rechaza trazas interdocumentales cuyos eventos no existen en la cronologí
  const crossDocumentEventTrace={version:"0.1.0",projectId:"p",relationTraces:[],cycleTraces:[],
   temporalTraces:[{relationId:"trace-time-missing",fromEventId:"e1",toEventId:"missing",relation:"before",status:"candidate",evidence:{projectId:"p",documentId:"d1",revision:1,start:0,end:5,excerpt:"event"}}],
   causalTraces:[],counts:{relationTraces:0,relationTracesWithEventContext:0,cycleTraces:0,cyclesWithEventContext:0,temporalTraces:1,causalTraces:0,uniqueEvents:0,uniqueClaims:0,uniqueImpacts:0},limitations:[]};
- assert.throws(()=>buildNarrativeProjectContinuitySynthesis({chronology,knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,crossDocumentEventTrace}),/eventos ausentes/u);
+ assert.throws(()=>buildNarrativeProjectContinuitySynthesis({chronology,knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,crossDocumentEventTrace}),/eventos ausentes en la cronología/u);
 });
 
 test("rechaza conteos únicos de trazas que no coinciden con sus referencias",()=>{

@@ -10,6 +10,8 @@ import {
   type NarrativeSupervisionSplit
 } from "./narrative-supervision.js";
 
+export const MAX_NARRATIVE_EVIDENCE_EVENTS_PER_ANCHOR = 5_000;
+
 export interface NarrativeEvidenceEventReference {
   readonly eventId: string;
   readonly timelineId: string;
@@ -217,7 +219,7 @@ function validateAnchors(
       throw new TypeError("Anchor sin documento/revisión/rango/extracto exactos en la posición " + index + ".");
     }
     if (anchor.events !== undefined) {
-      if (anchor.source !== "event-mention" || !Array.isArray(anchor.events) || anchor.events.length < 1 || anchor.events.length > 100) {
+      if (anchor.source !== "event-mention" || !Array.isArray(anchor.events) || anchor.events.length < 1 || anchor.events.length > MAX_NARRATIVE_EVIDENCE_EVENTS_PER_ANCHOR) {
         throw new TypeError("Las referencias de evento deben acompañar una ancla event-mention y respetar el límite.");
       }
       const eventIds = new Set<string>();

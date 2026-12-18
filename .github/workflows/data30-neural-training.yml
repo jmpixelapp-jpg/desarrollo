@@ -48,13 +48,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: 2/package-lock.json
 
       - name: Install Folder 2 dependencies
         run: npm install --prefix 2 --no-audit --no-fund
 
       - name: Run the real DATA-30 trainer
+        id: train
         run: |
           set -o pipefail
           npm run train:data30-neural-motor --prefix 2 | tee "$RUNNER_TEMP/data30-training-console.json"
@@ -102,7 +101,7 @@ jobs:
           NODE
 
       - name: Upload model checkpoints and metrics (no corpus text)
-        if: ${{ always() && hashFiles(format('{0}/report.json', runner.temp + '/data30-neural-artifacts')) != '' }}
+        if: ${{ always() && steps.train.outcome == 'success' }}
         uses: actions/upload-artifact@v4
         with:
           name: data30-neural-run-${{ github.run_number }}

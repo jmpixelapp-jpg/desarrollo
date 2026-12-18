@@ -36,7 +36,8 @@ export interface NarrativeNeuralWeakMemoryRetrievalReport {
   readonly answerableBySplit: Readonly<Record<"train"|"calibration"|"test",number>>;
   readonly unanswerableBySplit: Readonly<Record<"train"|"calibration"|"test",number>>;
   readonly crossWorkDistractorsBySplit: Readonly<Record<"train"|"calibration"|"test",number>>;
-  readonly ambiguousQueries: number;\n  readonly ambiguousQueriesIncludedAsUnanswerable: number;
+  readonly ambiguousQueries: number;
+  readonly ambiguousQueriesIncludedAsUnanswerable: number;
   readonly goldEvaluation: false;
   readonly productionEligible: false;
   readonly rawTextPublished: false;
@@ -154,7 +155,8 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
         const overlapCount=[...queryTokens].filter(token=>priorTokens.has(token)).length;
         // A single shared word (often a character name or generic noun) is
         // not sufficient evidence that a prior paragraph answers a query.
-        // Ambiguous one-anchor pairs are omitted rather than mislabeled.
+        // Ambiguous one-anchor pairs become abstention negatives with the
+        // prior span retained as a hard candidate.
         if(overlapCount===1){ambiguousQueries+=1;ambiguousQueriesIncludedAsUnanswerable+=1;}
         answerable=overlapCount>=2;
         const distractor=pool.find(candidate=>{
@@ -181,10 +183,9 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
         }).sort((a,b)=>b.score-a.score);
         const best=scored[0]!,runnerUp=scored[1]!;
         const hasAnchor=best.score>0;
-        if(hasAnchor&&best.overlapCount<2){ambiguousQueries+=1;continue;}
         const uniqueAnchor=hasAnchor&&best.overlapCount>=2&&(!runnerUp||runnerUp.score===0||
           (best.score>=runnerUp.score*1.25&&best.score-runnerUp.score>=0.5));
-        if(hasAnchor&&!uniqueAnchor){ambiguousQueries+=1;continue;}
+        if(hasAnchor&&!uniqueAnchor){ambiguousQueries+=1;ambiguousQueriesIncludedAsUnanswerable+=1;}
         answerable=uniqueAnchor;
         if(answerable){
           const distractor=scored.find(candidate=>candidate.item!==best.item);

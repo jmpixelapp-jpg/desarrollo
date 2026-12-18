@@ -366,3 +366,22 @@ test("uses the middle sentence when a long document has a one-candidate budget",
   assert.equal(result.candidates[0].text, sentences[2]);
   assert.equal(text.slice(result.candidates[0].start, result.candidates[0].end), sentences[2]);
 });
+
+test("keeps only a global top-K shortlist across many documents while counting all candidates", () => {
+  const manyDocuments = structuredClone(base);
+  manyDocuments.documents = Array.from({ length: 12 }, (_, index) => ({
+    documentId: index === 0 ? "chapter-a" : "chapter-" + index,
+    revision: index === 0 ? 1 : index + 1,
+    text: chapterA
+  }));
+  const result = retrieveNarrativeEvidence(manyDocuments, "q-location", {
+    topK: 2, maxCandidatesPerDocument: 3
+  });
+  assert.equal(result.candidateCount, 36);
+  assert.equal(result.candidates.length, 2);
+  assert.deepEqual(result.candidates.map(candidate => candidate.rank), [1, 2]);
+  assert.ok(result.candidates.every(candidate => manyDocuments.documents.some(document =>
+    document.documentId === candidate.documentId && document.revision === candidate.revision &&
+    document.text.slice(candidate.start, candidate.end) === candidate.text
+  )));
+});

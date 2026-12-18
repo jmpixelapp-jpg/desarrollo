@@ -59,3 +59,10 @@ El presupuesto por documento se divide de forma determinista: aproximadamente la
 Las anclas validadas se agrupan una sola vez por la clave compuesta `documentId + revision` antes de recorrer los capítulos. Cada documento consulta únicamente su grupo, en lugar de volver a filtrar la lista completa de anclas. La revisión forma parte de la clave para impedir que señales de una versión se mezclen con otra. La asociación con oraciones sigue verificando solapamientos de offsets y conserva el comportamiento de ranking. Una regresión coloca anclas de entidad y de antecedente pronominal en capítulos distintos y comprueba que sus contadores y tipos no se filtren entre documentos.
 
 Esta optimización reduce el trabajo repetido de indexación de O(documentos × anclas) a O(anclas + documentos) para construir y consultar los grupos, aparte del coste real de asociar intervalos con las oraciones seleccionadas. No se presenta como mejora de calidad de recuperación ni comprensión narrativa; falta medir rendimiento con corpus representativos.
+
+
+## Corrección de ventanas de contexto con presupuestos pequeños (18-12-2026)
+
+El extractor de contexto del generador dividía el presupuesto en hasta cuatro ventanas, pero calculaba su número con `floor(maximum / 256)`. Con presupuestos de 256 a 511 puntos de código se generaba una sola ventana central, por lo que el principio y el final del documento podían desaparecer del contexto. Ahora utiliza hasta cuatro ventanas distribuidas de principio a fin incluso con presupuestos pequeños, reparte entre ellas todo el presupuesto disponible y mantiene ventanas no solapadas. Se añadió una función de inspección y pruebas con presupuestos 4, 64, 255, 256 y 511 para comprobar cobertura de ambos extremos y uso exacto del presupuesto.
+
+La corrección mejora la cobertura posicional del texto entregado al encoder; no garantiza que el modelo entienda las relaciones entre los fragmentos ni que recuerde el orden causal. No se ha medido aún su efecto en generación o métricas de test, y requiere reentrenamiento de los artefactos afectados para evaluar el cambio de entrada.

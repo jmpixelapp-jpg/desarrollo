@@ -581,7 +581,7 @@ const report={
   classLossWeighting:{selectionBasis:"rare-positive-task-weighting-0.65-vs-0.75-calibration-only-comparison",
     comparisonBaselineExponent:0.65,comparisonExperimentExponent:0.75,
     globalFallbackExponent:model.training.classLossWeightExponent,
-    selectedTaskExponent:selected.config.classLossWeightExponentByTask?.[rarePositiveTasks[0]]??0.5,
+    selectedTaskExponent:model.training.classLossWeightExponentByTask?.[rarePositiveTasks[0]]??model.training.classLossWeightExponent,
     selectionSplit:"calibration",testUsedForSelection:false,
     experimentDisposition:"selected-by-calibration",
     overrideStatus:"enabled-for-rare-positive-tasks",exponent:model.training.classLossWeightExponent,

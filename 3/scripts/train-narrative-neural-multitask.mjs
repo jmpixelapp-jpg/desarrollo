@@ -19,6 +19,10 @@ import { assessNarrativeNeuralCheckpointProvenance, fingerprintNarrativeNeuralMo
 
 assertComprehension30NoExternalNarrativePackage();
 
+const checkpointKey=process.env.COMPRENSION30_CHECKPOINT_KEY;
+const checkpointDir=process.env.COMPRENSION30_CHECKPOINT_DIR;
+if(typeof checkpointKey!=="string"||!checkpointKey.trim())throw new Error("La persistencia cifrada es obligatoria: falta COMPRENSION30_CHECKPOINT_KEY; se cancela el entrenamiento para evitar pesos efímeros.");
+if(!process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR||!checkpointDir)throw new Error("Se requieren directorios privados de artefactos y checkpoint antes del entrenamiento.");
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"../..");
 const corpusDir=join(root,"2/data/original-written-corpus-30");
 const artifactDir=join(root,"3/artifacts");
@@ -39,10 +43,6 @@ const outputDir=externalExamples.length || process.env.COMPRENSION30_PRIVATE_ART
   ? await preparePrivateNarrativeArtifactDirectory(process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR,root)
   : artifactDir;
 const privateArtifacts=outputDir!==artifactDir;
-const checkpointKey=process.env.COMPRENSION30_CHECKPOINT_KEY;
-const checkpointDir=process.env.COMPRENSION30_CHECKPOINT_DIR;
-if(typeof checkpointKey!=="string"||!checkpointKey.trim())throw new Error("La persistencia cifrada es obligatoria: falta COMPRENSION30_CHECKPOINT_KEY; se cancela el entrenamiento para evitar pesos efímeros.");
-if(!process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR||!checkpointDir)throw new Error("Se requieren directorios privados de artefactos y checkpoint antes del entrenamiento.");
 let previousCheckpoint=null;
 let checkpointLoadStatus=checkpointKey?"no-previous-checkpoint":"disabled-no-encryption-key";
 if(checkpointKey){

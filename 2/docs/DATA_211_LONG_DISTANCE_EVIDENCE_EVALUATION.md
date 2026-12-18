@@ -177,3 +177,10 @@ La salida de `discoverNarrativeActionRelationCandidates` ya no descarta los marc
 El módulo de revisión valida que cada marcador coincida con el texto fuente, que los offsets sean válidos, que los flags correspondan a los marcadores y que la pista de polaridad sea coherente. Los lotes antiguos sin metadatos contextuales siguen siendo aceptables como artefactos previos; si un artefacto nuevo incluye estos metadatos, exige el conjunto completo. La revisión no cambia la polaridad ni eleva el candidato ambiguo a confirmado.
 
 Pruebas añadidas para propagación desde extracción de evento a relación y conservación/validación al pasar por revisión. No se amplía la cobertura de marcadores ni se demuestra alcance sintáctico.
+
+
+## DATA-226 — índice de predicados para vinculación de relaciones
+
+La vinculación entre propuestas objeto–acción y predicados de sujeto compartido deja de recorrer la lista completa de predicados para cada candidato. Durante la validación se construye un índice por clave Unicode de búsqueda del predicado; cada acción calcula su clave una vez y consulta únicamente el grupo equivalente, conservando después la condición de span exacto dentro de la evidencia de objeto. Se mantienen todos los hallazgos coincidentes, su orden de entrada y los controles de truncamiento existentes.
+
+La complejidad de búsqueda pasa de comparar cada candidato de objeto con todos los predicados a construir el índice una vez y revisar solo el bucket de la misma clave, más las coincidencias encontradas. Esto es una mejora algorítmica, no un benchmark medido. Una regresión comprueba que no se pierdan coincidencias múltiples y que los spans sigan siendo exactos. El módulo continúa siendo un vinculador de propuestas léxicas; no añade parsing sintáctico, resolución de roles ni comprensión narrativa automática.

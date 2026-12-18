@@ -606,6 +606,8 @@ export interface NarrativeNeuralOrderedSpan {
   readonly sequenceIndex: number;
   readonly sequenceOffset?: number;
   readonly sequenceSpanId?: string;
+  /** True when the source example has no continuity metadata and must stay isolated. */
+  readonly independent: boolean;
   readonly text: string;
   readonly examples: readonly NarrativeNeuralExample[];
 }
@@ -646,7 +648,7 @@ export function orderNarrativeNeuralTrainingSpans(
     workPurposes.set(workId, example.provenance.purpose);
     if (example.continuity === undefined) {
       independent.push(Object.freeze({
-        continuityId: "independent:" + example.id, sequenceIndex: 0, text: example.text,
+        continuityId: "independent:" + example.id, sequenceIndex: 0, independent: true, text: example.text,
         examples: Object.freeze([example])
       }));
       continue;
@@ -711,7 +713,7 @@ export function orderNarrativeNeuralTrainingSpans(
         continuityId: span.continuityId, sequenceIndex: span.sequenceIndex,
         ...(span.offset === undefined ? {} : { sequenceOffset: span.offset }),
         ...(span.spanId === undefined ? {} : { sequenceSpanId: span.spanId }),
-        text: span.text, examples: Object.freeze([...span.examples])
+        independent: false, text: span.text, examples: Object.freeze([...span.examples])
       }));
     }
   }
@@ -745,8 +747,7 @@ export function buildNarrativeNeuralBpttWindows(
   const spans = orderNarrativeNeuralTrainingSpans(examples);
   const sequences = new Map<string, NarrativeNeuralOrderedSpan[]>();
   for (const span of spans) {
-    invariant(span.continuityId.startsWith("independent:") ||
-      span.sequenceSpanId !== undefined || span.sequenceOffset !== undefined,
+    invariant(span.independent || span.sequenceSpanId !== undefined || span.sequenceOffset !== undefined,
       "BPTT stateful requiere sequenceSpanId o sequenceOffset verificable para cada span narrativo.");
     const sequence = sequences.get(span.continuityId) ?? [];
     sequence.push(span);

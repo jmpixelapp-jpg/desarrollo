@@ -24,6 +24,8 @@ export interface NarrativeEvidenceCandidate {
   readonly text: string;
   readonly score: number;
   readonly rank: number;
+  readonly supportedAnchorCount: number;
+  readonly unconfirmedAnchorCount: number;
   readonly matchedAnchors: readonly Pick<NarrativeEvidenceAnchor, "source" | "status" | "start" | "end" | "excerpt">[];
 }
 export interface NarrativeEvidenceRetrievalOptions {
@@ -160,11 +162,17 @@ function sentenceCandidates(record: NarrativeSupervisionRecord, question: Narrat
       }
     }
     for (const sentence of sentences) {
-      const boost = Math.min(0.25, sentence.matchedAnchors.length * anchorBoost);
+      // Only explicitly supported anchors may influence ranking. Candidate and
+      // ambiguous findings remain visible for inspection but cannot reinforce
+      // themselves by moving a sentence upward in the result list.
+      const supportedAnchorCount = sentence.matchedAnchors.filter(anchor => anchor.status === "supported").length;
+      const unconfirmedAnchorCount = sentence.matchedAnchors.length - supportedAnchorCount;
+      const boost = Math.min(0.25, supportedAnchorCount * anchorBoost);
       candidates.push({
         documentId: sentence.documentId, revision: sentence.revision,
         start: sentence.start, end: sentence.end, text: sentence.text,
         score: sentence.baseScore + boost, rank: 0,
+        supportedAnchorCount, unconfirmedAnchorCount,
         matchedAnchors: Object.freeze(sentence.matchedAnchors.map(anchor => Object.freeze({
           source: anchor.source, status: anchor.status, start: anchor.start,
           end: anchor.end, excerpt: anchor.excerpt

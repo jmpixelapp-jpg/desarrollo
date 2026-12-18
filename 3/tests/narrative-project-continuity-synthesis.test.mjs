@@ -313,6 +313,10 @@ test("integrates memory-to-event provenance and unresolved epistemic entries int
  assert.equal(r.counts.eventEpistemicUnmatchedEntries,1);
  assert.ok(r.reviewQueue.some(x=>x.kind==="event-epistemic-review"&&x.referenceIds.includes("memory-entry::origin")&&x.referenceIds.includes("missing-entry")));
  assert.equal(r.eventEpistemicBridge,eventEpistemicBridge);
+ const inconsistentBridge=structuredClone(eventEpistemicBridge);
+ inconsistentBridge.observations[1].sourceEventResolution="linked-supported";
+ inconsistentBridge.counts.ambiguousMemoryOrigins=0;
+ assert.throws(()=>buildNarrativeProjectContinuitySynthesis({chronology,knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,eventEpistemicBridge:inconsistentBridge}),/resolución de origen no coincide/u);
 });
 test("rejects event-epistemic observations whose event evidence belongs to another document",()=>{
  const eventEpistemicBridge={version:"0.2.0",projectId:"p",observations:[{

@@ -102,6 +102,7 @@ test("counts a linked source event even when the memory observation itself has n
  const origin={...entry("knowledge:origin","ana","d1"),entryId:"knowledge:origin"};
  const recall={...entry("memory:recall","ana","unmatched-memory-document"),domain:"memory",itemId:"memory-1",sourceEventId:"origin",sourceEventResolution:"linked-supported"};
  const e={...evolution,tracks:[
+  evolution.tracks[0],
   {trackId:"origin-track",continuityGroupId:"ana",domain:"knowledge",itemId:"secret",timelineId:"main",entries:[origin]},
   {trackId:"memory-track",continuityGroupId:"ana",domain:"memory",itemId:"memory-1",timelineId:"main",entries:[recall]}
  ]};

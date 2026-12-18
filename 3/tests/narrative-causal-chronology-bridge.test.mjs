@@ -22,7 +22,7 @@ test("orders cross-document causal links independently of host locale",()=>{
 test("detects transitive temporal compatibility and conflict without promoting annotation status",()=>{
  const transitiveChronology={...chronology,edges:[
   {relationId:"path-1",fromEventId:"a",toEventId:"b",fromDocumentId:"d1",toDocumentId:"d2",relation:"before",status:"candidate"},
-  {relationId:"path-2",fromEventId:"b",toEventId:"c",fromDocumentId:"d2",toDocumentId:"d3",relation:"before",status:"ambiguous"}
+  {relationId:"path-2",fromEventId:"c",toEventId:"b",fromDocumentId:"d3",toDocumentId:"d2",relation:"after",status:"ambiguous"}
  ]};
  const transitiveCausal={...causal,links:[
   {linkId:"transitive-compatible",causeEventId:"a",effectEventId:"c",relation:"causes",status:"supported",causeEventEvidence:evidence("d1"),effectEventEvidence:evidence("d3")},

@@ -50,6 +50,25 @@ function validateBundle(bundle) {
       bundle.memoryRetriever.format !== "comprension30-joint-narrative-memory") {
     throw new TypeError("El recuperador de memoria del checkpoint es incompatible.");
   }
+  const hasMemoryEncoder = bundle.memoryEncoder !== null && bundle.memoryEncoder !== undefined;
+  const hasMemoryRetriever = bundle.memoryRetriever !== null && bundle.memoryRetriever !== undefined;
+  if (hasMemoryEncoder !== hasMemoryRetriever) {
+    throw new TypeError("El checkpoint debe conservar conjuntamente el encoder y el recuperador de memoria.");
+  }
+  if (hasMemoryEncoder) {
+    const encoder = bundle.memoryEncoder;
+    const retriever = bundle.memoryRetriever;
+    if (!Number.isSafeInteger(encoder.hiddenSize) || encoder.hiddenSize < 8 ||
+        !Array.isArray(retriever.weights) || retriever.weights.length !== encoder.hiddenSize ||
+        !retriever.weights.every(Number.isFinite) || !Number.isFinite(retriever.bias) ||
+        !Number.isFinite(retriever.noAnswerThreshold) ||
+        retriever.noAnswerThreshold < 0 || retriever.noAnswerThreshold > 1 ||
+        typeof retriever.encoderModelVersion !== "string" || !retriever.encoderModelVersion ||
+        (retriever.pairScorer !== undefined &&
+          !["joint-retrieval-bptt", "sequence-memory-classifier"].includes(retriever.pairScorer))) {
+      throw new TypeError("El encoder y el recuperador de memoria tienen dimensiones o parámetros incompatibles.");
+    }
+  }
 }
 
 async function atomicWrite(directory, filename, data) {

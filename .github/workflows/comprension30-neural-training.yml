@@ -93,6 +93,9 @@ jobs:
       - name: Install TypeScript
         working-directory: 3
         run: npm install --no-audit --no-fund
+      - name: Syntax-check the real neural training entrypoint
+        working-directory: 3
+        run: node --check scripts/train-narrative-neural-multitask.mjs
       - name: Build and run the complete COMPRENSIÓN-30 test suite
         working-directory: 3
         run: npm test

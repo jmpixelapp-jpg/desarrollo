@@ -70,7 +70,7 @@ function sampleWindows(codepoints, maximum) {
   if (codepoints.length <= maximum) {
     return [{ start: 0, values: codepoints }];
   }
-  const windowCount = Math.min(4, Math.max(1, Math.floor(maximum / 512)));
+  const windowCount = Math.min(4, Math.max(1, Math.floor(maximum / 256)));
   const windowLength = Math.max(1, Math.floor(maximum / windowCount));
   const windows = [];
   for (let index = 0; index < windowCount; index += 1) {
@@ -584,7 +584,7 @@ function editDistance(leftValue, rightValue) {
   return previous[right.length];
 }
 
-function summarizePredictions(rows, predictions, model) {
+function summarizePredictions(rows, predictions, model, includeTeacherForcedLoss = false) {
   const count = rows.length;
   if (!count) return Object.freeze({
     examples: 0, exactMatchAccuracy: null, normalizedEditSimilarity: null,
@@ -609,13 +609,13 @@ function summarizePredictions(rows, predictions, model) {
     normalizedEditSimilarity: Math.max(0, 1 - distanceTotal / maximumLength),
     characterErrorRate: targetCharacters ? distanceTotal / targetCharacters : null,
     meanGeneratedCodepoints: generatedCharacters / count,
-    teacherForcedLoss: teacherForcedLoss(rows, model)
+    teacherForcedLoss: includeTeacherForcedLoss ? teacherForcedLoss(rows, model) : null
   });
 }
 
 function evaluateRows(rows, model, maximumTokens) {
   const predictions = rows.map(row => greedyGenerateFeatures(row.features, model, maximumTokens));
-  return { predictions, metrics: summarizePredictions(rows, predictions, model) };
+  return { predictions, metrics: summarizePredictions(rows, predictions, model, true) };
 }
 
 function groupMetrics(rows, predictions, model, key, expectedKeys) {
@@ -629,7 +629,7 @@ function groupMetrics(rows, predictions, model, key, expectedKeys) {
     .map(([name, values]) => {
       const selectedRows = values.map(item => item.row);
       const selectedPredictions = values.map(item => item.prediction);
-      return [name, summarizePredictions(selectedRows, selectedPredictions, model)];
+      return [name, summarizePredictions(selectedRows, selectedPredictions, model, false)];
     })));
 }
 
@@ -673,7 +673,9 @@ function summarizeCoverage(rows, expectedVariants) {
     examplesByLanguage: Object.fromEntries(DOCUMENT_LANGUAGE_CODES.map(language =>
       [language, rows.filter(row => row.language === language).length])),
     examplesByVariant: Object.fromEntries(expectedVariants.map(variant =>
-      [variant, rows.filter(row => row.variantTag === variant).length]))
+      [variant, rows.filter(row => row.variantTag === variant).length])),
+    examplesByTask: Object.fromEntries(NARRATIVE_SUPERVISION_TASKS.map(task =>
+      [task, rows.filter(row => row.task === task).length]))
   };
 }
 
@@ -844,7 +846,7 @@ export function trainNarrativeAnswerGenerator(records, options = {}) {
     const calibrationPredictions = evaluateRows(
       encoded.calibration, model, maxTargetCodepoints
     );
-    const calibrationLoss = teacherForcedLoss(encoded.calibration, model);
+    const calibrationLoss = calibrationPredictions.metrics.teacherForcedLoss;
     const similarity = calibrationPredictions.metrics.normalizedEditSimilarity ?? 0;
     const improved = similarity > bestSimilarity ||
       (similarity === bestSimilarity && calibrationLoss < bestCalibrationLoss);

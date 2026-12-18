@@ -150,3 +150,17 @@ Los grupos con mayor BPC del Transformer siguen siendo checo (5,187), turco (5,0
 Ambos modelos completaron 8 épocas. La pérdida de entrenamiento descendió en cada época, pero eso no demuestra generalización. La exactitud de siguiente token y BPC no son comprensión narrativa; la generación smoke de 30 idiomas solo verifica que la ruta de inferencia emite texto, no su corrección lingüística.
 
 **Decisión**: conservar el checkpoint de referencia y no declarar el modelo listo para producción. Run 142 acredita por primera vez la incorporación efectiva de Tatoeba CC0 al optimizador, pero el aporte está limitado por el presupuesto de 400 muestras por idioma y la baja disponibilidad de textos externos para 10 idiomas objetivo. Próxima tanda: ampliar el presupuesto equilibrado de muestras por idioma, y luego evaluar por idioma/variante con la misma huella de test; no usar test para seleccionar hiperparámetros.
+
+
+## Siguiente experimento: duplicar el presupuesto equilibrado por idioma
+
+Commit `16fffa81b1116ac84fd0b68f109f097ca159159e` modifica únicamente los límites de muestreo del workflow de entrenamiento:
+- muestras máximas: 12.000 → 24.000;
+- presupuesto global por idioma: de 400 a 800 muestras potenciales (24.000 / 30);
+- límite por idioma: 512 → 1.024;
+- límite por locale: 200 → 400;
+- límite por locale externo: 256 → 512.
+
+Se mantienen las 8 épocas, semillas, tokenizer, arquitectura, dimensiones, longitud de contexto, particiones y política de balance entre familias de fuentes. Así el experimento aísla principalmente el aumento del presupuesto de ejemplos, sin cambiar a la vez la arquitectura. La expectativa es que ambos modelos puedan consumir hasta 800 muestras por idioma si los documentos y los buckets de origen ofrecen suficiente material; el informe debe confirmar el número efectivo y cualquier idioma limitado por corpus. No se da por hecho que el presupuesto completo se alcance.
+
+Criterio: verificar que MLP y Transformer seleccionen más de 12.000 muestras, que las sumas por fuente e idioma concuerden, que se mantenga el equilibrio entre los 30 idiomas, y comparar BPC de validación y test con la misma huella de evaluación. Se conserva el checkpoint anterior hasta demostrar mejora sin regresiones importantes por idioma/variante. La ampliación no resuelve por sí sola la falta de fuentes externas para algunos idiomas ni prueba comprensión narrativa.

@@ -8,7 +8,7 @@ const workflowPath = resolve(dirname(fileURLToPath(import.meta.url)),
   "../../.github/workflows/comprension30-neural-training.yml");
 const workflow = await readFile(workflowPath, "utf8");
 
-test("COMPRENSIÓN-30 permits ephemeral public training but blocks public checkpoint restore and publication", () => {
+test("COMPRENSIÓN-30 blocks public or keyless training until private encrypted checkpoint persistence is available", () => {
   const privacy = workflow.indexOf("Determine repository privacy");
   const restore = workflow.indexOf("Configure encrypted checkpoint persistence and restore prior weights");
   const training = workflow.indexOf("Train, calibrate and evaluate the original eight-head RNN on DATA-77");
@@ -23,8 +23,15 @@ test("COMPRENSIÓN-30 permits ephemeral public training but blocks public checkp
   assert.match(privacyStep, /private=false/u);
   assert.doesNotMatch(privacyStep, /COMPRENSION30_CHECKPOINT_KEY/u,
     "public jobs must not receive the checkpoint secret");
-  assert.match(workflow, /if: \$\{\{ steps\.repository-privacy\.outputs\.private == 'true' \}\}/u);
-  assert.match(workflow, /if: \$\{\{ steps\.restore-checkpoint\.outputs\.enabled == 'true' \}\}/u);
-  assert.match(workflow, /Public repository: this run is restricted to ephemeral training and aggregate reports/u);
-  assert.match(workflow, /Remove private model checkpoint and report[\s\S]*?if: \$\{\{ always\(\) \}\}/u);
+  assert.match(privacyStep, /Public repository: neural training is blocked/u);
+  assert.match(privacyStep, /exit 1/u,
+    "public repositories must fail before reaching model training");
+  const keyStep = workflow.slice(restore, training);
+  assert.match(keyStep, /mode=blocked-no-checkpoint-key/u);
+  assert.match(keyStep, /COMPRENSION30_CHECKPOINT_KEY is required/u);
+  assert.match(keyStep, /exit 1/u,
+    "missing encryption keys must fail closed instead of training ephemerally");
+  assert.match(workflow, /if: \\$\\{\\{ steps\\.repository-privacy\\.outputs\\.private == 'true' \\}\\}/u);
+  assert.match(workflow, /if: \\$\\{\\{ steps\\.restore-checkpoint\\.outputs\\.enabled == 'true' \\}\\}/u);
+  assert.match(workflow, /Remove private model checkpoint and report[\\s\\S]*?if: \\$\\{\\{ always\\(\\) \\}\\}/u);
 });

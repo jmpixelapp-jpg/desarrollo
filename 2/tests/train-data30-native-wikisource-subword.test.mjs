@@ -24,6 +24,9 @@ test("native multisource CI explicitly enables MOT and fails closed unless all n
   for (const language of MOT_TEST_LANGUAGES) {
     assert.ok(nativeWorkflow.includes('languageSourceCounts[language + "|multilingual-open-text-mot"] > 0'));
   }
+  for (const language of ["id", "ro", "tr"]) {
+    assert.ok(nativeWorkflow.includes('languageSourceCounts[language + "|wikimedia-wikisource"] > 0'));
+  }
   assert.match(nativeWorkflow, /2\/tests\/audit-mot-v1-11-public-corpus\.test\.mjs/u);
 });
 

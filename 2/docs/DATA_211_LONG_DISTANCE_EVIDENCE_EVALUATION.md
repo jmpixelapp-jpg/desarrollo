@@ -161,3 +161,11 @@ El estado narrativo añade una auditoría de pares de relaciones que comparten s
 La salida usa el estado `candidate-contradiction-not-semantic-proof`: dos anotaciones opuestas son un conflicto que requiere revisión, no una demostración de contradicción semántica. No compara paráfrasis, no infiere negación desde el texto y no descubre contradicciones implícitas. Para evitar expansión combinatoria, el lote falla explícitamente si supera 100000 pares, en lugar de truncar silenciosamente resultados. La ordenación topológica del grafo causal también sustituye el desplazamiento repetido de la cola por un cursor lineal.
 
 Pruebas añadidas: polaridades opuestas con normalización de espacios, exclusión de relaciones con polaridad ausente, rechazo de polaridad inválida y límite de pares. No hay nuevo corpus ni entrenamiento neuronal en este cambio.
+
+## DATA-224 — evidencia de marcadores contextuales y pista local de polaridad
+
+El extractor de menciones de eventos ahora conserva, para cada marcador contextual configurado que aparece antes de la acción dentro de la ventana/cláusula local existente, el tipo, la frase configurada, los offsets UTF-16 y el extracto exacto. Añade `localPolarityHint`: `negated` cuando hay un marcador de negación; `uncertain` cuando hay otros marcadores contextuales; y `unmarked` cuando no aparece ninguno.
+
+Esta etiqueta es deliberadamente una pista local, no una decisión sobre el alcance sintáctico de la negación. Por ejemplo, `no` puede afectar otra proposición o formar parte de una estructura más compleja. Los candidatos con cualquier marcador contextual siguen siendo ambiguos y no pueden promoverse automáticamente a eventos confirmados. El límite de marcadores configurados queda validado en 2000 entradas.
+
+Pruebas añadidas para offsets exactos del marcador, distinción negación/modalidad, ausencia de marcadores anteriores y rechazo de lotes que exceden el límite. El mecanismo sigue dependiendo de marcadores proporcionados por configuración; no hay cobertura lingüística automática acreditada para los 30 idiomas ni análisis neuronal del alcance.

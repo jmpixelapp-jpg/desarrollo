@@ -48,7 +48,7 @@ export interface NarrativeNeuralExample {
   readonly language: string;
   readonly variant: string;
   /** Ordered chapter/span identity for cross-document recurrent training. */
-  readonly continuity?: { readonly continuityId: string; readonly sequenceIndex: number; readonly sequenceOffset?: number };
+  readonly continuity?: { readonly continuityId: string; readonly sequenceIndex: number; readonly sequenceOffset?: number; /** Stable identity for a source span; distinguishes repeated identical text. */ readonly sequenceSpanId?: string };
   readonly provenance: NarrativeNeuralProvenance;
 }
 

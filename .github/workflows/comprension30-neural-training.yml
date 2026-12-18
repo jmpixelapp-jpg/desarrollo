@@ -126,6 +126,17 @@ jobs:
               report.memoryRetrieval.thresholdCalibrationPolicy?.minimumPositiveRecall !==
                 Math.max(0, report.memoryRetrieval.thresholdCalibrationPolicy?.baselineCalibrationPositiveRecall - 0.05) ||
               report.memoryRetrieval.thresholdCalibrationPolicy?.testUsedForSelection !== false ||
+              report.memoryRetrieval.testUsedForSelection !== false ||
+              !["train","calibration","test"].every(split => {
+                const diagnostic = report.memoryRetrieval.splitDiagnostics?.[split];
+                return diagnostic && Number.isSafeInteger(diagnostic.queries) &&
+                  diagnostic.queries === report.memoryRetrieval.generatedBySplit[split] &&
+                  Number.isFinite(diagnostic.answerablePrevalence) &&
+                  diagnostic.answerablePrevalence >= 0 && diagnostic.answerablePrevalence <= 1 &&
+                  Number.isSafeInteger(diagnostic.distinctWorks) &&
+                  Number.isFinite(diagnostic.workPrevalenceRange?.minimum) &&
+                  Number.isFinite(diagnostic.workPrevalenceRange?.maximum);
+              }) ||
               !Number.isFinite(report.memoryRetrieval.test?.negativeLogLikelihood) ||
               !Number.isFinite(report.memoryRetrieval.test?.queryAccuracy) ||
               !Number.isFinite(report.memoryRetrieval.test?.balancedAccuracy) ||

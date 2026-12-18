@@ -94,7 +94,8 @@
     "prepare:narrative-supervision-feed": "npm run build && node scripts/prepare-narrative-supervision-feed.mjs",
     "evaluate:narrative-supervision": "npm run build && node scripts/evaluate-narrative-supervision.mjs",
     "train:narrative-response-head": "npm run build && node scripts/train-narrative-response-mode-head.mjs",
-    "test:narrative-evidence-retrieval": "npm run build && node --test tests/narrative-evidence-retrieval.test.mjs"
+    "test:narrative-evidence-retrieval": "npm run build && node --test tests/narrative-evidence-retrieval.test.mjs",
+    "train:narrative-answer-generator": "npm run build && node scripts/train-narrative-answer-generator.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { countNarrativeContinuityExamplesWithPrior, orderNarrativeNeuralTrainingSpans } from "../dist/narrative-neural-sequence-engine.js";
+import { countNarrativeContinuityExamplesWithPrior, orderNarrativeNeuralTrainingSpans, buildNarrativeNeuralBpttWindows } from "../dist/narrative-neural-sequence-engine.js";
 import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
 
 function example(id,task,label,split="train",workId=id){
@@ -923,4 +923,37 @@ test("rejects ambiguous source ordering and cross-partition continuity",()=>{
     provenance:{...make(train[1],"span-b",10).provenance,split:"test",purpose:"evaluation"}};
   assert.throws(()=>orderNarrativeNeuralTrainingSpans([make(train[0],"span-a",0),testWork]),
     /mezclar particiones/u);
+});
+
+
+test("creates bounded TBPTT windows without crossing source works or losing chapter order",()=>{
+  const make=(source,workId,chapter,spanId,offset)=>({
+    ...source,provenance:{...source.provenance,workId},
+    continuity:{continuityId:workId,sequenceIndex:chapter,sequenceOffset:offset,sequenceSpanId:spanId}
+  });
+  const examples=[
+    make(train[0],"work-a",1,"a-3",0),
+    make(train[1],"work-a",0,"a-1",0),
+    make(train[2],"work-a",0,"a-2",20),
+    make(train[3],"work-a",1,"a-4",30),
+    make(train[4],"work-b",0,"b-1",0)
+  ];
+  const windows=buildNarrativeNeuralBpttWindows(examples,2);
+  assert.deepEqual(windows.map(window=>[window.continuityId,window.windowIndex,
+    window.spans.map(span=>span.sequenceSpanId),window.startsSequence,window.endsSequence]),[
+    ["work-a",0,["a-1","a-2"],true,false],
+    ["work-a",1,["a-3","a-4"],false,true],
+    ["work-b",0,["b-1"],true,true]
+  ]);
+  assert.ok(windows.every(window=>window.spans.length<=2));
+});
+
+test("requires source identity before a narrative span enters stateful BPTT windows",()=>{
+  const ambiguous={
+    ...train[0],
+    provenance:{...train[0].provenance,workId:"ambiguous-bptt-work"},
+    continuity:{continuityId:"ambiguous-bptt-work",sequenceIndex:0}
+  };
+  assert.throws(()=>buildNarrativeNeuralBpttWindows([ambiguous],2),/requiere sequenceSpanId/u);
+  assert.throws(()=>buildNarrativeNeuralBpttWindows([train[0]],0),/tamaño de ventana/u);
 });

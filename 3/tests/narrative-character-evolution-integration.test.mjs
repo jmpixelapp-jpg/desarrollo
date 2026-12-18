@@ -19,6 +19,10 @@ function fixture() {
       { groupId: "conflict", memberScopedCharacterIds: ["d1@1::b", "d2@1::b"], status: "identity-conflict" }
     ]
   };
+  work.characters = continuity.groups.flatMap(group => group.memberScopedCharacterIds.map(scopedCharacterId => {
+    const match = /^(.+)@(\d+)::(.+)$/.exec(scopedCharacterId);
+    return { scopedCharacterId, documentId: match?.[1], revision: Number(match?.[2]), sourceCharacterId: match?.[3] };
+  }));
   const eventState = {
     version: "0.1.0", projectId: "p",
     events: [
@@ -99,6 +103,10 @@ test("aggregates document coverage across multiple eligible continuity groups", 
     memberScopedCharacterIds: ["d1@1::c", "d2@1::c"],
     status: "reviewed-continuity"
   });
+  input.work.characters.push(
+    { scopedCharacterId: "d1@1::c", documentId: "d1", revision: 1, sourceCharacterId: "c" },
+    { scopedCharacterId: "d2@1::c", documentId: "d2", revision: 1, sourceCharacterId: "c" }
+  );
   input.eventState.events.push({
     eventId: "e4",
     evidence: evidence("d1", 1, "c"),

@@ -43,7 +43,7 @@ export function buildNarrativeCausalChronologyBridge(input:{
   if(edge.relation!=="before"&&edge.relation!=="after")continue;
   const from=edge.relation==="before"?edge.fromEventId:edge.toEventId;
   const to=edge.relation==="before"?edge.toEventId:edge.fromEventId;
-  const key=from+"\u0000"+to;
+  const key=JSON.stringify([from,to]);
   direct.set(key,[...(direct.get(key)??[]),edge.relationId]);
   outgoing.set(from,[...(outgoing.get(from)??[]),{to,id:edge.relationId}]);
  }
@@ -72,7 +72,7 @@ export function buildNarrativeCausalChronologyBridge(input:{
    if(causeDoc===undefined||effectDoc===undefined)throw new RangeError("Vínculo causal apunta a evento ausente de cronología.");
    if(causeDoc!==link.causeEventEvidence.documentId||effectDoc!==link.effectEventEvidence.documentId)throw new RangeError("Los documentos causales no coinciden con el índice cronológico.");
    if(causeDoc===effectDoc)throw new RangeError("El puente interdocumental recibió un vínculo intradocumental.");
-   const forwardKey=link.causeEventId+"\\u0000"+link.effectEventId,reverseKey=link.effectEventId+"\\u0000"+link.causeEventId;
+   const forwardKey=JSON.stringify([link.causeEventId,link.effectEventId]),reverseKey=JSON.stringify([link.effectEventId,link.causeEventId]);
    const forwardDirect=direct.get(forwardKey)??[],reverseDirect=direct.get(reverseKey)??[];
    const forwardPath=forwardDirect.length?[...forwardDirect]:precedencePath(link.causeEventId,link.effectEventId)??[];
    const reversePath=reverseDirect.length?[...reverseDirect]:precedencePath(link.effectEventId,link.causeEventId)??[];

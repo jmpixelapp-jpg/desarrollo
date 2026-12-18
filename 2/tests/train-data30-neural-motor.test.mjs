@@ -165,7 +165,7 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.equal(r.tokenizationReuse.rawTextPersisted,false);
   assert.deepEqual(r.trainingConfiguration,{epochs:3,maxSamples:2400,perDocumentLimit:20,
    perLocaleSampleLimit:32,externalPerLocaleSampleLimit:32,perLanguageSampleLimit:120,
-   balanceSourceFamilies:false,embeddingSize:8,hiddenSize:16,contextLength:4,
+   balanceSourceFamilies:false,embeddingSize:32,hiddenSize:64,contextLength:4,
    transformerGradientClipNorm:12.5,
    configurationSource:"environment-overrides-with-bounded-validation; explicit trainingOptions take precedence"});
   for(const [name,balance] of Object.entries(r.trainingBalance)){
@@ -222,7 +222,10 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.equal(Object.keys(r.models.subwordTransformer.testByLanguage).length,30);
   assert.equal(Object.keys(r.models.subwordTransformer.testByVariant).length,97);
   assert.equal(r.generationSmoke.outputCount,30);assert.equal(r.generationSmoke.generatedTextPublished,false);
-  const names=await readdir(output);for(const name of ["data30-tokenizer.json","data30-subword-mlp.json","data30-subword-transformer.json","data30-subword-mlp-epochs.json","data30-subword-transformer-epochs.json","report.json"])assert.ok(names.includes(name),name+" must persist in the private artifact directory.");
+  const names=await readdir(output);for(const name of ["data30-tokenizer.json","data30-subword-mlp.json","data30-subword-transformer.json",
+   "data30-subword-mlp-epochs-vocab4096-e32-h64.json",
+   "data30-subword-transformer-epochs-vocab4096-e32-h64.json","report.json"])
+   assert.ok(names.includes(name),name+" must persist in the private artifact directory.");
   const info=await stat(join(output,"report.json"));if(process.platform!=="win32")assert.equal(info.mode&0o077,0);
   assert.equal(JSON.parse(await readFile(join(output,"report.json"),"utf8")).runId,r.runId);
   // A second process invocation against the same private directory must load

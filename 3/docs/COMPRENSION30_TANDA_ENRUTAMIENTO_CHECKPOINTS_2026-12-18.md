@@ -44,3 +44,24 @@ Las fixtures sintéticas se etiquetan exclusivamente como `synthetic-test` y se 
 ## Siguiente trabajo técnico
 
 Continuar con la auditoría de recuperación narrativa y su separación entre evidencia positiva, evidencia contradictoria y ausencia de evidencia. Cualquier ampliación debe preservar particiones por obra, calibración separada, procedencia y abstención conservadora.
+
+## Segunda corrección: aislamiento de identidad y procedencia en memoria débil
+
+La auditoría posterior encontró dos riesgos de contaminación en el generador de consultas de memoria:
+
+1. La agrupación por obra no incluía el origen. Si dos registros compartían identificadores de fuente/obra pero diferían en procedencia, podían terminar en un mismo grupo.
+2. El pool de distractores estaba segmentado por fuente, partición, idioma y variante, pero no por origen. Un distractor de procedencia externa podía entrar en una consulta interna o viceversa.
+3. Los identificadores de consulta no incluían idioma ni variante; la misma obra/secuencia en dos variantes podía producir IDs idénticos.
+
+Corrección aplicada en `narrative-neural-weak-memory-retrieval.ts`:
+
+- La clave de agrupación incorpora `origin`.
+- Los pools de distractores incorporan `origin`, por lo que solo comparten distractores registros de la misma procedencia, fuente, partición y pareja lingüística exacta.
+- Los IDs de consulta, evidencia y fragmento incorporan origen, fuente, obra, partición, idioma, variante y secuencia con componentes codificados para evitar colisiones por delimitadores.
+
+Pruebas nuevas:
+
+- Colisión deliberada de identificadores entre fuente externa e interna: se comprueba que ninguna recuperación mezcla obras de distinto origen.
+- Una misma obra y secuencia representadas en `es-ES` y `es-MX`: se comprueba que los IDs generados son únicos.
+
+Estas pruebas validan aislamiento de datos, no comprensión semántica. Las etiquetas siguen siendo débiles y el generador continúa marcado como no-gold y no apto para producción.

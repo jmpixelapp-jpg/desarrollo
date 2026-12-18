@@ -38,9 +38,11 @@ export function calculateNarrativeNeuralTrainingMaxTokens(
   if (!positiveInteger(totalEpochs)) {
     throw new RangeError("Épocas acumuladas fuera del rango seguro.");
   }
+  // BPTT updates recurrent/input weights plus the sparse lexical residual table.
+  // The latter adds another hiddenSize × tokenSize multiply-accumulate per token.
   const operationsPerToken =
     input.trainingExamples * input.hiddenSize *
-    (input.tokenSize + input.hiddenSize) * totalEpochs;
+    (2 * input.tokenSize + input.hiddenSize) * totalEpochs;
   if (!Number.isSafeInteger(operationsPerToken) || operationsPerToken <= 0) {
     throw new RangeError("El coste por token excede el rango entero seguro.");
   }

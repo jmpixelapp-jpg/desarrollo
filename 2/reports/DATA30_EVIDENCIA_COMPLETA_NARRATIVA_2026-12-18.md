@@ -194,3 +194,10 @@ Esto permite detectar cambios de snapshot sin copiar los textos al reporte de ev
 La ejecución #50281153449, sobre HEAD `bd24a0d`, también terminó SUCCESS: build y suite completa de COMPRENSIÓN-30, entrenamiento de ocho cabezas, verificación de procedencia, publicación de métricas agregadas y eliminación del checkpoint privado completados. Se descargó su artefacto de informe y se comparó el JSON descomprimido con los artefactos de #50280183362 y #50280617835: los tres bytes JSON tienen el mismo SHA-256 `e1dbb282b7526635b25803ce43dc05989b38d931802e71b43a7a92fff9d4afa4`. Por tanto, el resultado de DATA-77 es reproducible en tres ejecuciones. El digest del ZIP no se usa para esta comparación porque incluye metadatos del archivo comprimido.
 
 La repetición confirma reproducibilidad, no progreso de calidad: se mantienen las métricas y limitaciones descritas arriba (etiquetas débiles, cero datos externos, sin evaluación gold humana y no elegible para producción). Esta ejecución no valida los cambios posteriores de trazabilidad SHA-256 del generador narrativo, que requieren CI en el HEAD nuevo.
+
+
+## Recuperación narrativa: anclas no confirmadas fuera del impulso de ranking
+
+Se endureció la política de recuperación: solo anclas `supported` suman al score. Las anclas `candidate` y `ambiguous` se conservan como metadatos trazables, pero no alteran la puntuación. Los candidatos informan `supportedAnchorCount` y `unconfirmedAnchorCount`. Pruebas de regresión comparan scores con y sin cada tipo de ancla y confirman que los dos estados no confirmados no cambian el ranking, mientras que `supported` sí aplica el impulso configurado.
+
+Esto es una mejora de seguridad/calibración del recuperador, no una mejora demostrada de recall o comprensión. La calidad de la etiqueta `supported` depende del analizador que la produce y no es automáticamente gold humano.

@@ -60,6 +60,8 @@ test("trains a response-mode MLP on train stories, selects by calibration and re
  assert.equal(result.configuration.bestEpoch>=1,true);
  assert.equal(result.testByLanguage.es.examples,4);
  assert.equal(result.testByVariant["es-ES"].examples,4);
+ assert.equal(result.testByVariant["es-ES"].decisionPolicy,"calibration-answer-recall-at-precision-floor");
+ assert.equal(result.testByLanguage.es.decisionPolicy,"calibration-answer-recall-at-precision-floor");
  assert.equal(result.model.labels.length,4);
  assert.ok(result.limitations.some(item=>item.includes("does not generate answer text")));
  const prediction=predictNarrativeResponseMode(result.model,{question:"¿Dónde estaba el mapa?",contextDocuments:[{documentId:"infer-1",revision:1,text:"Mara dejó el mapa junto al faro."}]});

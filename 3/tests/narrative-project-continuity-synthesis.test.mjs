@@ -10,7 +10,7 @@ test("rejects reports from different projects",()=>{assert.throws(()=>buildNarra
 test("rejects dangling event and temporal relation references",()=>{assert.throws(()=>buildNarrativeProjectContinuitySynthesis({chronology,knowledgeChronology:{...knowledge,links:[{...knowledge.links[0],sourceEventId:"missing"}]},characterStateChronology:states,epistemicCoherence:epistemic}),/evento ausente/u);assert.throws(()=>buildNarrativeProjectContinuitySynthesis({chronology,knowledgeChronology:{...knowledge,links:[{...knowledge.links[0],relationIds:["missing"]}]},characterStateChronology:states,epistemicCoherence:epistemic}),/relación temporal ausente/u);});
 test("rejects duplicate event and relation identifiers",()=>{assert.throws(()=>buildNarrativeProjectContinuitySynthesis({chronology:{...chronology,eventIndex:[...chronology.eventIndex,...chronology.eventIndex]},knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic}),/eventos duplicados/u);assert.throws(()=>buildNarrativeProjectContinuitySynthesis({chronology:{...chronology,edges:[...chronology.edges,...chronology.edges]},knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic}),/relaciones duplicadas/u);});
 
-test("integrates cross-document causal chronology conflicts into review queue",()=>{const causalChronology={version:"0.1.0",projectId:"p",links:[{linkId:"cause-1",causeEventId:"e1",effectEventId:"e2",causeDocumentId:"d1",effectDocumentId:"d2",temporalRelationIds:["r1"],assessment:"temporal-conflict-review"}],counts:{temporalConflicts:1,unresolvedTemporalOrder:0},limitations:[]};const r=buildNarrativeProjectContinuitySynthesis({chronology:{...chronology,eventIndex:[...chronology.eventIndex,{eventId:"e2",documentId:"d2"}]},knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,causalChronology});assert.equal(r.counts.crossDocumentCausalLinks,1);assert.equal(r.counts.causalTemporalConflicts,1);assert.ok(r.reviewQueue.some(x=>x.kind==="causal-temporal-conflict"&&x.referenceIds[0]==="cause-1"));});
+test("integrates cross-document causal chronology conflicts into review queue",()=>{const causalChronology={version:"0.1.0",projectId:"p",links:[{linkId:"cause-1",causeEventId:"e1",effectEventId:"e2",causeDocumentId:"d1",effectDocumentId:"d2",temporalRelationIds:["r1"],temporalPathScope:"transitive",assessment:"temporal-conflict-review"}],counts:{temporalConflicts:1,unresolvedTemporalOrder:0},limitations:[]};const r=buildNarrativeProjectContinuitySynthesis({chronology:{...chronology,eventIndex:[...chronology.eventIndex,{eventId:"e2",documentId:"d2"}]},knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,causalChronology});assert.equal(r.counts.crossDocumentCausalLinks,1);assert.equal(r.counts.causalTemporalConflicts,1);assert.equal(r.counts.causalTemporalTransitiveChecks,1);assert.ok(r.reviewQueue.some(x=>x.kind==="causal-temporal-conflict"&&x.referenceIds[0]==="cause-1"));});
 
 test("integrates global reference signals as a human review queue",()=>{const referenceCoherence={version:"0.1.0",projectId:"p",referenceSignals:[{signalId:"ref-cycle-1",interpretation:"review-required-not-proven-contradiction",claimIds:["c1"]}],counts:{uniqueClaims:1},limitations:[]};const r=buildNarrativeProjectContinuitySynthesis({chronology,knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,referenceCoherence});assert.equal(r.counts.globalReferenceSignals,1);assert.equal(r.counts.globalReferenceClaims,1);assert.ok(r.reviewQueue.some(x=>x.kind==="global-reference-review"&&x.referenceIds[0]==="ref-cycle-1"));});
 test("rejects global reference signals from another project",()=>{const referenceCoherence={version:"0.1.0",projectId:"q",referenceSignals:[],counts:{uniqueClaims:0},limitations:[]};assert.throws(()=>buildNarrativeProjectContinuitySynthesis({chronology,knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,referenceCoherence}),/mismo proyecto/u);});
@@ -336,6 +336,56 @@ test("integrates memory-to-event provenance and unresolved epistemic entries int
   leftEventId:"e1",rightEventId:"e1",leftEntryId:"knowledge:origin",rightEntryId:"knowledge:second",
   sameAnnotationState:true,comparable:true}];
  assert.throws(()=>buildNarrativeProjectContinuitySynthesis({chronology,knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,eventEpistemicBridge:forgedComparisonBridge}),/comparación epistémica no coincide/u);
+});
+test("detects an explicitly reversed multi-chapter memory origin without promoting it to a semantic contradiction",()=>{
+ const eventEpistemicBridge={
+  version:"0.2.0",projectId:"p",
+  observations:[{
+   domain:"knowledge",eventId:"e3",entryId:"knowledge:origin",continuityGroupId:"g",itemId:"knowledge-1",timelineId:"t",
+   eventKind:"acquired",epistemicOrOriginKind:"fact",sourceStatus:"supported",
+   evidence:{projectId:"p",documentId:"d3",revision:1,start:0,end:4,excerpt:"text"},
+   incomingTemporalEdgeIds:["r2"],outgoingTemporalEdgeIds:[],incomingCausalEdgeIds:[],outgoingCausalEdgeIds:[],
+   temporalEdges:[],causalEdges:[]
+  },{
+   domain:"memory",eventId:"e1",entryId:"memory-entry",continuityGroupId:"g",itemId:"memory-1",timelineId:"t",
+   eventKind:"recalled",epistemicOrOriginKind:"remembered",sourceStatus:"supported",
+   sourceEventId:"origin",sourceEventEntryId:"knowledge:origin",sourceEventDomain:"knowledge",sourceEventResolution:"linked-supported",sourceEventChainEventId:"e3",
+   evidence:{projectId:"p",documentId:"d1",revision:1,start:0,end:4,excerpt:"text"},
+   incomingTemporalEdgeIds:[],outgoingTemporalEdgeIds:["r1"],incomingCausalEdgeIds:[],outgoingCausalEdgeIds:[],
+   temporalEdges:[],causalEdges:[]
+  }],
+  comparisons:[],unmatchedEntryIds:[],
+  counts:{events:3,knowledgeEntries:1,memoryEntries:1,matchedObservations:1,matchedMemoryObservations:1,
+   unmatchedEntries:0,trajectoryCheckpoints:0,eventComparisons:0,ambiguousObservations:0,ambiguousMemoryOrigins:0,
+   unresolvedMemoryOrigins:0,memoryOriginsWithSourceEvent:1,memoryOriginsLinkedToNarrativeEvent:1,memoryOriginsWithoutNarrativeEvent:0}
+ };
+ const threeChapterChronology={
+  ...chronology,
+  eventIndex:[{eventId:"e1",documentId:"d1"},{eventId:"e2",documentId:"d2"},{eventId:"e3",documentId:"d3"}],
+  edges:[
+   {relationId:"r1",fromEventId:"e1",toEventId:"e2",relation:"before",status:"candidate"},
+   {relationId:"r2",fromEventId:"e2",toEventId:"e3",relation:"before",status:"ambiguous"}
+  ]
+ };
+ const input={chronology:threeChapterChronology,knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,eventEpistemicBridge};
+ const inverted=buildNarrativeProjectContinuitySynthesis(input);
+ assert.equal(inverted.counts.memoryOriginsWithTemporalInversion,1);
+ assert.equal(inverted.counts.memoryOriginsWithAmbiguousTemporalInversion,1);
+ assert.ok(inverted.reviewQueue.some(x=>x.kind==="memory-origin-temporal-review"&&
+  ["memory-entry","e3","r1","r2"].every(id=>x.referenceIds.includes(id))));
+ const consistent=buildNarrativeProjectContinuitySynthesis({...input,chronology:{
+  ...threeChapterChronology,
+  edges:[
+   {relationId:"r1",fromEventId:"e3",toEventId:"e2",relation:"before",status:"candidate"},
+   {relationId:"r2",fromEventId:"e2",toEventId:"e1",relation:"before",status:"candidate"}
+  ]
+ }});
+ assert.equal(consistent.counts.memoryOriginsWithTemporalInversion,0);
+ assert.equal(consistent.counts.memoryOriginsWithAmbiguousTemporalInversion,0);
+ const candidateOnly=buildNarrativeProjectContinuitySynthesis({...input,chronology:{...threeChapterChronology,edges:threeChapterChronology.edges.map(edge=>({...edge,status:"candidate"}))}});
+ assert.equal(candidateOnly.counts.memoryOriginsWithTemporalInversion,1);
+ assert.equal(candidateOnly.counts.memoryOriginsWithAmbiguousTemporalInversion,0);
+ assert.ok(!consistent.reviewQueue.some(x=>x.kind==="memory-origin-temporal-review"));
 });
 test("rejects event-epistemic observations whose event evidence belongs to another document",()=>{
  const eventEpistemicBridge={version:"0.2.0",projectId:"p",observations:[{

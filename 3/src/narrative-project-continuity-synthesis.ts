@@ -13,6 +13,30 @@ import type { NarrativeCrossDocumentEventTraceReport } from "./narrative-cross-d
 import type { NarrativeEventEpistemicBridgeReport } from "./narrative-event-epistemic-bridge.js";
 
 function compareOrdinal(left:string,right:string):number{return left<right?-1:left>right?1:0;}
+function findExplicitPrecedencePath(edges:readonly {readonly relationId:string;readonly fromEventId?:string;readonly toEventId?:string;readonly relation?:string}[],fromEventId:string,toEventId:string,eventIds:ReadonlySet<string>):string[]|undefined{
+ if(fromEventId===toEventId)return undefined;
+ const outgoing=new Map<string,{to:string;relationId:string}[]>();
+ for(const edge of edges){
+  if(typeof edge.fromEventId!=="string"||typeof edge.toEventId!=="string"||!eventIds.has(edge.fromEventId)||!eventIds.has(edge.toEventId))continue;
+  if(edge.relation!=="before"&&edge.relation!=="after")continue;
+  const from=edge.relation==="before"?edge.fromEventId:edge.toEventId;
+  const to=edge.relation==="before"?edge.toEventId:edge.fromEventId;
+  const list=outgoing.get(from)??[];list.push({to,relationId:edge.relationId});outgoing.set(from,list);
+ }
+ for(const list of outgoing.values())list.sort((a,b)=>compareOrdinal(a.relationId,b.relationId)||compareOrdinal(a.to,b.to));
+ const queue:[string,string[]][]=[[fromEventId,[]]],visited=new Set([fromEventId]);
+ for(let cursor=0;cursor<queue.length;cursor++){
+  const [current,path]=queue[cursor]!;
+  for(const edge of outgoing.get(current)??[]){
+   if(visited.has(edge.to))continue;
+   const next=[...path,edge.relationId];
+   if(edge.to===toEventId)return next;
+   visited.add(edge.to);queue.push([edge.to,next]);
+  }
+ }
+ return undefined;
+}
+
 export const NARRATIVE_PROJECT_CONTINUITY_SYNTHESIS_VERSION="0.1.0" as const;
 export interface NarrativeProjectContinuitySynthesisReport {
  readonly version:typeof NARRATIVE_PROJECT_CONTINUITY_SYNTHESIS_VERSION;
@@ -36,7 +60,7 @@ export interface NarrativeProjectContinuitySynthesisReport {
   characterStateFacets:number;characterStateFacetsLinkedToEvents:number;characterStateFacetsWithoutEvent:number;
   epistemicSignals:number;epistemicSignalsRequiringReview:number;epistemicSignalsNotComparable:number;
   temporalRelationsTouchingKnowledgeOrState:number;
-  crossDocumentCausalLinks:number;causalTemporalConflicts:number;causalTemporalOrdersUnresolved:number;
+  crossDocumentCausalLinks:number;causalTemporalConflicts:number;causalTemporalOrdersUnresolved:number;causalTemporalTransitiveChecks:number;
   globalReferenceSignals:number;globalReferenceClaims:number;
   eventsWithConsequenceContext:number;characterImpacts:number;ambiguousCharacterImpacts:number;
   identityEvolutionGroups:number;identityEvolutionFacets:number;identityEvolutionFacetsLinkedToChronology:number;ambiguousIdentityEvolutionFacets:number;reviewRequiredIdentityEvolutionFacets:number;
@@ -44,9 +68,9 @@ export interface NarrativeProjectContinuitySynthesisReport {
   eventInterpretationDossiers:number;eventsWithIntegratedInterpretation:number;eventInterpretationReviewSignals:number;eventsRequiringInterpretationReview:number;
   crossDocumentTemporalAnnotations:number;ambiguousCrossDocumentTemporalAnnotations:number;crossDocumentTemporalCycles:number;
   crossDocumentRelationEventTraces:number;crossDocumentCycleEventTraces:number;crossDocumentTemporalEventTraces:number;crossDocumentCausalEventTraces:number;
-  eventKnowledgeObservations:number;eventMemoryObservations:number;eventMemoryOriginsLinkedToNarrativeEvent:number;eventMemoryOriginsWithoutNarrativeEvent:number;eventEpistemicComparisons:number;eventEpistemicUnmatchedEntries:number;
+  eventKnowledgeObservations:number;eventMemoryObservations:number;eventMemoryOriginsLinkedToNarrativeEvent:number;eventMemoryOriginsWithoutNarrativeEvent:number;eventEpistemicComparisons:number;eventEpistemicUnmatchedEntries:number;memoryOriginsWithTemporalInversion:number;memoryOriginsWithAmbiguousTemporalInversion:number;
  }>;
- readonly reviewQueue:readonly Readonly<{kind:"precedence-cycle"|"unlinked-knowledge-entry"|"unlinked-character-state-event"|"epistemic-review"|"epistemic-not-comparable"|"causal-temporal-conflict"|"global-reference-review"|"character-consequence-review"|"character-identity-evolution-review"|"reference-chain-identity-review"|"event-interpretation-review"|"cross-document-temporal-review"|"cross-document-event-trace-review"|"event-epistemic-review";referenceIds:readonly string[]}>[];
+ readonly reviewQueue:readonly Readonly<{kind:"precedence-cycle"|"unlinked-knowledge-entry"|"unlinked-character-state-event"|"epistemic-review"|"epistemic-not-comparable"|"causal-temporal-conflict"|"global-reference-review"|"character-consequence-review"|"character-identity-evolution-review"|"reference-chain-identity-review"|"event-interpretation-review"|"cross-document-temporal-review"|"cross-document-event-trace-review"|"event-epistemic-review"|"memory-origin-temporal-review";referenceIds:readonly string[]}>[];
  readonly limitations:readonly string[];
 }
 /** Consolidates already-audited project reports; it never invents cross-domain links. */
@@ -87,6 +111,7 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
  const eventIds=new Set(eventDocuments.keys());
  if(eventIds.size!==chronology.eventIndex.length)throw new RangeError("El índice cronológico contiene eventos duplicados.");
  const relationIds=new Set(chronology.edges.map(e=>e.relationId));
+ const temporalEdgeById=new Map(chronology.edges.map(edge=>[edge.relationId,edge]));
  if(relationIds.size!==chronology.edges.length)throw new RangeError("La cronología contiene relaciones duplicadas.");
  const crossDocumentTemporalRelationIds=new Set<string>();
  const crossDocumentTemporalEdges=new Map<string,{from:string;to:string}>();
@@ -501,6 +526,15 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
  if(eventInterpretationReviewIds.length)reviewQueue.push(Object.freeze({kind:"event-interpretation-review",referenceIds:Object.freeze([...new Set(eventInterpretationReviewIds)].sort())}));
  if(crossDocumentTemporalReviewIds.length)reviewQueue.push(Object.freeze({kind:"cross-document-temporal-review",referenceIds:Object.freeze([...new Set(crossDocumentTemporalReviewIds)].sort())}));
  if(crossDocumentEventTraceReviewIds.length)reviewQueue.push(Object.freeze({kind:"cross-document-event-trace-review",referenceIds:Object.freeze([...new Set(crossDocumentEventTraceReviewIds)].sort())}));
+ const memoryOriginTemporalReviewIds:string[]=[],memoryOriginsWithTemporalInversionIds:string[]=[],memoryOriginsWithAmbiguousTemporalInversionIds:string[]=[];
+ if(eventEpistemicBridge){
+  for(const observation of eventEpistemicBridge.observations){
+   if(observation.domain!=="memory"||!observation.sourceEventChainEventId)continue;
+   const path=findExplicitPrecedencePath(chronology.edges,observation.eventId,observation.sourceEventChainEventId,eventIds);
+   if(path){memoryOriginsWithTemporalInversionIds.push(observation.entryId);if(path.some(id=>temporalEdgeById.get(id)?.status==="ambiguous"))memoryOriginsWithAmbiguousTemporalInversionIds.push(observation.entryId);memoryOriginTemporalReviewIds.push(...[observation.entryId,observation.sourceEventEntryId??"",observation.sourceEventId??"",observation.sourceEventChainEventId,...path].filter(Boolean));}
+  }
+ }
+ if(memoryOriginTemporalReviewIds.length)reviewQueue.push(Object.freeze({kind:"memory-origin-temporal-review",referenceIds:Object.freeze([...new Set(memoryOriginTemporalReviewIds)].sort())}));
  if(eventEpistemicReviewIds.length)reviewQueue.push(Object.freeze({kind:"event-epistemic-review",referenceIds:Object.freeze(eventEpistemicReviewIds)}));
  if(referenceCoherence){
   const signalIds=new Set<string>();
@@ -540,6 +574,7 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
   crossDocumentCausalLinks:causalChronology?.links.length??0,
   causalTemporalConflicts:causalChronology?.counts.temporalConflicts??0,
   causalTemporalOrdersUnresolved:causalChronology?.counts.unresolvedTemporalOrder??0,
+  causalTemporalTransitiveChecks:causalChronology?.links.filter(link=>link.temporalPathScope==="transitive"||link.temporalPathScope==="mixed").length??0,
   globalReferenceSignals:referenceCoherence?.referenceSignals.length??0,
   globalReferenceClaims:referenceCoherence?.counts.uniqueClaims??0,
   eventsWithConsequenceContext:eventConsequences?.events.filter(x=>x.characterImpacts.length>0).length??0,
@@ -561,10 +596,13 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
   eventMemoryOriginsLinkedToNarrativeEvent:eventEpistemicBridge?.counts.memoryOriginsLinkedToNarrativeEvent??0,
   eventMemoryOriginsWithoutNarrativeEvent:eventEpistemicBridge?.counts.memoryOriginsWithoutNarrativeEvent??0,
   eventEpistemicComparisons:eventEpistemicBridge?.comparisons.length??0,
-  eventEpistemicUnmatchedEntries:eventEpistemicBridge?.unmatchedEntryIds.length??0
+  eventEpistemicUnmatchedEntries:eventEpistemicBridge?.unmatchedEntryIds.length??0,
+  memoryOriginsWithTemporalInversion:new Set(memoryOriginsWithTemporalInversionIds).size,
+  memoryOriginsWithAmbiguousTemporalInversion:new Set(memoryOriginsWithAmbiguousTemporalInversionIds).size
  });
  return Object.freeze({version:NARRATIVE_PROJECT_CONTINUITY_SYNTHESIS_VERSION,projectId,chronology,knowledgeChronology,characterStateChronology,epistemicCoherence,...(causalChronology?{causalChronology}:{}),...(referenceCoherence?{referenceCoherence}:{}),...(eventConsequences?{eventConsequences}:{}),...(characterEvolution?{characterEvolution}:{}),...(referenceChainContext?{referenceChainContext}:{}),...(eventInterpretation?{eventInterpretation}:{}),...(crossDocumentTemporalAudit?{crossDocumentTemporalAudit}:{}),...(crossDocumentEventTrace?{crossDocumentEventTrace}:{}),...(eventEpistemicBridge?{eventEpistemicBridge}:{}),counts,reviewQueue:Object.freeze(reviewQueue),
- limitations:Object.freeze(["Este informe reúne auditorías existentes; no ejecuta una nueva interpretación del manuscrito.","Las referencias entre dominios deben existir previamente y conservar sus IDs; el agregador no deduce vínculos por proximidad, nombres o cronología editorial.","Los ciclos, entradas sin evento y señales epistemológicas se presentan como cola de revisión, no como errores narrativos confirmados.","Una relación temporal no demuestra causalidad ni explica un cambio de personaje.","Las señales epistemológicas describen estados de anotación comparados, no comprensión semántica ni estados mentales demostrados.","La ausencia de una faceta o evento en un informe no prueba su ausencia en la historia.","Los impactos de personajes se conservan como anotaciones auditadas pendientes de revisión; su integración no demuestra por sí sola atribución semántica ni causalidad.","La evolución interdocumental solo se integra cuando grupo, timeline, eventId, tipo de faceta, IDs y documento/revisión coinciden con el puente cronológico de estados.","Las referencias indirectas solo se contrastan con grupos de identidad mediante scopedCharacterId exacto; entityId no se interpreta como identidad de personaje y resolutionStatus permanece not-confirmed.",
+ limitations:Object.freeze(["Este informe reúne auditorías existentes; no ejecuta una nueva interpretación del manuscrito.","Las referencias entre dominios deben existir previamente y conservar sus IDs; el agregador no deduce vínculos por proximidad, nombres o cronología editorial.","Los ciclos, entradas sin evento y señales epistemológicas se presentan como cola de revisión, no como errores narrativos confirmados.","Una relación temporal no demuestra causalidad ni explica un cambio de personaje.","Las señales epistemológicas describen estados de anotación comparados, no comprensión semántica ni estados mentales demostrados.","La ausencia de una faceta o evento en un informe no prueba su ausencia en la historia.",
+ ...(eventEpistemicBridge?["Si un camino temporal explícito before/after sitúa el evento de memoria antes de su evento de origen declarado, se envía a revisión; no se declara contradicción semántica ni se corrige automáticamente.","memoryOriginsWithAmbiguousTemporalInversion cuenta por separado los casos cuyo camino de inversión contiene al menos una relación temporal marcada ambiguous; candidate no equivale a hecho confirmado."]:[]),"Los impactos de personajes se conservan como anotaciones auditadas pendientes de revisión; su integración no demuestra por sí sola atribución semántica ni causalidad.","La evolución interdocumental solo se integra cuando grupo, timeline, eventId, tipo de faceta, IDs y documento/revisión coinciden con el puente cronológico de estados.","Las referencias indirectas solo se contrastan con grupos de identidad mediante scopedCharacterId exacto; entityId no se interpreta como identidad de personaje y resolutionStatus permanece not-confirmed.",
  ...(eventInterpretation?["La interpretación por acontecimiento integra dossiers previamente auditados y conserva sus señales de revisión; el agregador no convierte anotaciones ambiguas en hechos ni genera inferencias nuevas."]:[]),
  ...(crossDocumentTemporalAudit?["Las relaciones temporales interdocumentales permanecen candidate/ambiguous y se envían a revisión; los ciclos solo se aceptan si sus aristas before/after cierran exactamente la ruta declarada."]:[]),
  ...(crossDocumentEventTrace?["Los trazados interdocumentales conectan IDs de eventos, impactos y relaciones ya anotados; el agregador no confirma identidad, papel narrativo ni causalidad a partir de coaparición."]:[]),

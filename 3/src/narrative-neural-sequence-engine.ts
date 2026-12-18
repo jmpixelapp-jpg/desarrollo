@@ -155,7 +155,7 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly trainingAccuracy: number;
   readonly trainingAccuracyByTask: Readonly<Record<string, { readonly examples: number; readonly correct: number; readonly accuracy: number }>>;
   readonly taskCounts: Readonly<Record<string, number>>;
-  /** Per-task square-root inverse-frequency weights, normalized to mean 1. */
+  /** Per-task inverse-frequency weights using the recorded exponent, normalized to mean 1. */
   readonly taskLossWeights: Readonly<Record<string, number>>;
   /** Per-class inverse-frequency weights, capped at 50:1 and normalized to mean 1 within each task. */
   readonly classLossWeights: Readonly<Record<string, number>>;
@@ -981,7 +981,7 @@ export class NarrativeNeuralSequenceEngine {
         "Cuando los ejemplos incluyen continuidad por obra e índice, BPTT incorpora los fragmentos anteriores disponibles; sin esos metadatos, cada ejemplo se procesa de forma independiente.",
         "Las etiquetas débiles no equivalen a anotación narrativa gold ni a comprensión humana.",
         "El preprocesamiento reutiliza vectores hash Unicode idénticos mediante una caché acotada a 65.536 tokens; los contadores de aciertos y entradas permiten verificar la reutilización sin alterar los valores del modelo.",
-        "La pérdida y los gradientes usan ponderación inversa a la frecuencia por tarea y por clase (raíz cuadrada, normalizada a media 1) para reducir el dominio de tareas y clases sobrerrepresentadas.",
+        "La pérdida usa ponderación por tarea con raíz cuadrada de frecuencia y ponderación por clase con exponente "+classLossWeightExponent+"; ambas se normalizan a media 1 para reducir el dominio de tareas y clases sobrerrepresentadas.",
         "Cada paso aplica clipping por norma L2 global al gradiente conjunto de las ocho cabezas y del RNN; el informe registra frecuencia y magnitud previa al clipping.",
         "La cobertura real corresponde solo a idiomas y variantes presentes en los ejemplos."
       ]

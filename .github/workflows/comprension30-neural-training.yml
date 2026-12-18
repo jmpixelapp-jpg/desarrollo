@@ -162,6 +162,10 @@ jobs:
               report.classLossWeighting?.exponentByTask?.event !== 0.85 ||
               report.classLossWeighting?.exponentByTask?.temporal !== 0.85 ||
               report.classLossWeighting?.exponentByTask?.coherence !== 0.85 ||
+              report.classLossWeighting?.comparisonBaselineExponent !== 0.5 ||
+              report.classLossWeighting?.experimentExponent !== 0.85 ||
+              report.classLossWeighting?.selectionSplit !== "calibration" ||
+              report.classLossWeighting?.testUsedForSelection !== false ||
               report.classLossWeighting?.maxRatio !== 50 ||
               report.hyperparameterSelectionObjective !== "macro positive-class F2 and positive recall primary; macro balanced accuracy, balanced F1, macro F1, task accuracy and micro accuracy safeguards; calibration-only" ||
               report.decisionThresholdCalibration?.method !== "per-task calibration-only recall-aware F2; macro-F1 and balanced accuracy safeguards; ties prefer recall" ||

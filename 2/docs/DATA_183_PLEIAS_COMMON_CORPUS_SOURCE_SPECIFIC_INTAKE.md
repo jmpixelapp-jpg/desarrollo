@@ -82,3 +82,11 @@ El comando `acquire:pleias-common-corpus` permanece experimental y no debe ejecu
 5. Si no hay un recorrido pequeño y seguro, dejar PleIAs en estado bloqueado y priorizar otra fuente con mejor endpoint de acceso.
 
 El workflow actual inspecciona el árbol completo y el pie de un shard mediante rangos HTTP acotados: no descarga el shard completo ni documentos, y no constituye adquisición real. DATA-183 no reactiva el importador común heredado, Common Voice ni Tatoeba.
+
+## 9. Corrección de telemetría de estadísticas Parquet — 18-12-2026
+
+La revisión del inspector detectó que `chunksWithStatistics` contaba cualquier objeto `meta.statistics` como estadística disponible. Un objeto vacío (`{}`), que puede representar ausencia efectiva de min/max u otros valores, se contabilizaba incorrectamente como si tuviera estadísticas útiles.
+
+Se corrigió `inspect-pleias-pinned-parquet-shard.mjs` para contar únicamente objetos de estadísticas no vacíos, con compatibilidad para `statistics` y `statistics_data`. La prueba de regresión ahora contrasta una columna con `min_value` real frente a otra con objeto vacío.
+
+Esta corrección afecta exclusivamente a la exactitud del informe de metadatos; no descarga datos, no altera los filtros de licencia, no cambia el corpus DATA-30 ni implica adquisición o entrenamiento. La validación automatizada de este nuevo commit está pendiente.

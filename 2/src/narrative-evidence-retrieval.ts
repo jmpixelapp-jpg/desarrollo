@@ -16,6 +16,65 @@ export interface NarrativeEvidenceAnchor {
   readonly source: "entity-mention" | "pronoun-antecedent" | "event-mention";
   readonly status: "supported" | "candidate" | "ambiguous";
 }
+
+/**
+ * Adapts event nodes from previously validated, human-reviewed object-event
+ * graph projections into retrieval anchors. The graph projection contains
+ * accepted events only; the downstream record validator still checks every
+ * UTF-16 span against the exact story document/revision before ranking.
+ */
+export function createNarrativeEvidenceAnchorsFromObjectEventGraphs(
+  projections: readonly unknown[]
+): readonly NarrativeEvidenceAnchor[] {
+  if (!Array.isArray(projections) || projections.length > 1_000) {
+    throw new RangeError("projections debe contener como máximo 1000 grafos.");
+  }
+  const anchors: NarrativeEvidenceAnchor[] = [];
+  const seen = new Set<string>();
+  for (const [projectionIndex, raw] of projections.entries()) {
+    if (!raw || typeof raw !== "object") {
+      throw new TypeError("Proyección de eventos inválida en índice " + projectionIndex + ".");
+    }
+    const graph = raw as Record<string, unknown>;
+    if (graph.contractVersion !== "1.0.0" || typeof graph.projectId !== "string" ||
+        !graph.projectId || typeof graph.documentId !== "string" || !graph.documentId ||
+        !Number.isSafeInteger(graph.revision) || !Array.isArray(graph.nodes)) {
+      throw new TypeError("La proyección no cumple el contrato de grafo narrativo revisado.");
+    }
+    for (const node of graph.nodes) {
+      if (!node || typeof node !== "object") throw new TypeError("Nodo de grafo inválido.");
+      const event = node as Record<string, unknown>;
+      if (event.kind !== "object-event") continue;
+      const evidence = event.evidence as Record<string, unknown> | null;
+      if (event.projectId !== graph.projectId || event.documentId !== graph.documentId ||
+          event.revision !== graph.revision || typeof event.eventId !== "string" || !event.eventId ||
+          !evidence || evidence.projectId !== graph.projectId ||
+          evidence.documentId !== graph.documentId || evidence.revision !== graph.revision ||
+          !Number.isSafeInteger(evidence.start) || !Number.isSafeInteger(evidence.end) ||
+          (evidence.start as number) < 0 || (evidence.end as number) <= (evidence.start as number) ||
+          typeof evidence.excerpt !== "string" || !evidence.excerpt) {
+        throw new TypeError("El evento revisado no conserva identidad ni evidencia documental exacta.");
+      }
+      const key = JSON.stringify([graph.documentId, graph.revision, evidence.start, evidence.end]);
+      if (seen.has(key)) throw new TypeError("La proyección contiene evidencias de evento duplicadas.");
+      seen.add(key);
+      anchors.push(Object.freeze({
+        documentId: graph.documentId as string,
+        revision: graph.revision as number,
+        start: evidence.start as number,
+        end: evidence.end as number,
+        excerpt: evidence.excerpt,
+        source: "event-mention",
+        status: "supported"
+      }));
+      if (anchors.length > 20_000) throw new RangeError("La adaptación supera 20000 anclas.");
+    }
+  }
+  return Object.freeze(anchors.sort((left, right) =>
+    left.documentId.localeCompare(right.documentId) || left.revision - right.revision ||
+    left.start - right.start || left.end - right.end));
+}
+
 export interface NarrativeEvidenceCandidate {
   readonly documentId: string;
   readonly revision: number;

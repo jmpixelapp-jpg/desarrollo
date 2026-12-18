@@ -696,6 +696,8 @@ console.log(JSON.stringify({
   externalExamples:externalExamples.length,selectedHyperparameters:report.selectedHyperparameters,
   trainingLoss:report.trainingLoss,trainingAccuracyWeakLabels:report.trainingAccuracyWeakLabels,
   trainingAccuracyByTaskWeakLabels:report.trainingAccuracyByTaskWeakLabels,
+  lexicalEmbeddingTraining:report.lexicalEmbeddingTraining,
+  trainingComputeBudget:report.trainingComputeBudget,
   calibrationAccuracyWeakLabels:report.calibrationAccuracyWeakLabels,
   calibrationByTaskWeakLabels:report.calibrationByTaskWeakLabels,
   evaluationAccuracyWeakLabels:report.evaluationAccuracyWeakLabels,

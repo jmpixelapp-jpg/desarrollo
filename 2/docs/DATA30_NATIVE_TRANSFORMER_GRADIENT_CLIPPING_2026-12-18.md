@@ -81,3 +81,10 @@ Hasta completar esos pasos, este cambio es un experimento motivado por telemetr�
 ## Corrección de propagación del perfil — 18-12-2026
 
 La revisión posterior al commit detectó que el valor estaba declarado en `RATE_FIELDS` y leído, pero no se copiaba al objeto `profile` antes de calcular el fingerprint. Eso dejaba el campo fuera del perfil efectivo, hacía que el entrenador recibiera `undefined` y provocaba que el validador del informe esperara un campo que el productor no emitía. Se corrigió la construcción del perfil para incluir `transformerGradientClipNorm` antes del hash. Se amplió la prueba para comprobar el valor predeterminado, la longitud del fingerprint y que declarar explícitamente el mismo valor no cambia la identidad efectiva. La CI del nuevo commit debe confirmar toda la integración.
+
+
+## Recibo de ejecución — 18-12-2026
+
+El commit `dd4e590d4de8d899cf09dcd8baafabd6629055a6` añade el umbral efectivo `transformerGradientClipNorm` al bloque superior `training` de `report.json`, además del perfil fingerprinted. La prueba de integración comprueba que el productor exponga el mismo valor del perfil en el recibo principal. Esto facilita auditar la configuración usada sin reconstruirla desde campos internos.
+
+La ejecución de Actions disparada por ese commit (`50403018608`) permanece pendiente porque el grupo de concurrencia de adquisición multifuente sigue ocupado por una ejecución anterior (`50399103389`), cuyo paso de adquisición/entrenamiento no ha publicado artefactos ni registros descargables. Por tanto, esta ampliación del recibo está implementada pero aún no validada por CI ni por un nuevo entrenamiento. No cancelar la ejecución previa ni alterar los workflows para eludir la cola.

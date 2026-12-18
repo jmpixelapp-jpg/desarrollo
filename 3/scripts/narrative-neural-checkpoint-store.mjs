@@ -142,10 +142,22 @@ export async function savePrivateNeuralCheckpoint(directory, bundle, secret, rep
   // A syntactically valid manifest is only an index, never proof that its
   // entries exist or that omitted backups may safely be deleted.
   const previous = [];
-  const existingFiles = (await readdir(targetDirectory))
+  // Prefer entries from the prior index, then inspect disk orphans. Bound the
+  // work, but never delete files outside the set actually inspected.
+  let indexedFiles = [];
+  try {
+    const priorIndex = JSON.parse(await readFile(resolve(targetDirectory, MANIFEST_NAME), "utf8"));
+    if (priorIndex?.schemaVersion === BUNDLE_SCHEMA && Array.isArray(priorIndex.checkpoints)) {
+      indexedFiles = priorIndex.checkpoints.map(item => item?.file)
+        .filter(file => typeof file === "string" && /^checkpoint-[A-Za-z0-9-]+\.enc$/u.test(file));
+    }
+  } catch { /* Reconstruct from the bounded on-disk scan. */ }
+  const diskFiles = (await readdir(targetDirectory))
     .filter(file => /^checkpoint-[A-Za-z0-9-]+\.enc$/u.test(file) && file !== filename)
     .sort().reverse();
-  for (const file of existingFiles.slice(0, MAX_CHECKPOINT_SCAN)) {
+  const existingFiles = [...new Set([...indexedFiles, ...diskFiles])].filter(file => file !== filename);
+  const scannedFiles = new Set(existingFiles.slice(0, MAX_CHECKPOINT_SCAN));
+  for (const file of scannedFiles) {
     try {
       const filePath = resolve(targetDirectory, file);
       const metadata = await lstat(filePath);
@@ -180,7 +192,7 @@ export async function savePrivateNeuralCheckpoint(directory, bundle, secret, rep
   {
     const retained = new Set(checkpoints.map(item => item.file));
     const obsolete = (await readdir(targetDirectory))
-      .filter(file => /^checkpoint-[A-Za-z0-9-]+\.enc$/u.test(file) && !retained.has(file));
+      .filter(file => scannedFiles.has(file) && !retained.has(file));
     await Promise.all(obsolete.map(file => unlink(resolve(targetDirectory, file)).catch(() => {})));
   }
   await chmod(targetDirectory, 0o700);

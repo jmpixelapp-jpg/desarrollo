@@ -741,3 +741,20 @@ test("clips the complete BPTT gradient by one global norm and reports unclipped 
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,gradientClipNorm:1001
   }),/gradientClipNorm/u);
 });
+
+
+test("continues BPTT training from a validated previous neural checkpoint",()=>{
+  const config={allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:8844};
+  const first=NarrativeNeuralSequenceEngine.train(train,config);
+  const previous=first.exportArtifact();
+  const resumed=NarrativeNeuralSequenceEngine.train(train,{...config,initialArtifact:previous});
+  const next=resumed.exportArtifact();
+  assert.equal(next.architecture,previous.architecture);
+  assert.deepEqual(Object.keys(next.heads).sort(),Object.keys(previous.heads).sort());
+  assert.notDeepEqual(next.inputWeights,previous.inputWeights,
+    "La segunda ejecución debe actualizar los pesos existentes, no reinicializarlos.");
+  assert.notEqual(resumed.memoryModelVersion,first.memoryModelVersion);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(train,{
+    ...config,tokenSize:32,initialArtifact:previous
+  }),/dimensiones incompatibles/u);
+});

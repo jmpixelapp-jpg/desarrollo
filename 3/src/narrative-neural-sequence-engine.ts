@@ -125,6 +125,8 @@ export interface NarrativeNeuralSequenceConfig {
   /** Controls whether prior narrative evidence is sampled only from the tail or across the full history plus tail. */
   readonly priorContextSamplingStrategy?: NarrativeNeuralPriorContextSamplingStrategy;
   readonly allowSyntheticTestData?: boolean;
+  /** Optional validated checkpoint used to continue SGD from existing neural weights. */
+  readonly initialArtifact?: NarrativeNeuralSequenceArtifact;
 }
 interface SequenceHead {
   readonly labels: string[];
@@ -802,13 +804,40 @@ export class NarrativeNeuralSequenceEngine {
       }
     }
     const random=rng(seed);
-    const inputWeights=Array.from({length:hiddenSize},()=>Array.from({length:tokenSize},()=> (random()*2-1)*0.08));
-    const recurrentWeights=Array.from({length:hiddenSize},()=>Array.from({length:hiddenSize},()=> (random()*2-1)*0.025));
-    const recurrentBias=new Array<number>(hiddenSize).fill(0);
+    const initialEngine=config.initialArtifact
+      ? NarrativeNeuralSequenceEngine.fromArtifact(config.initialArtifact) : undefined;
+    const initial=initialEngine ? initialEngine.#artifact : undefined;
+    if(initial){
+      invariant(initial.headCompatibility!=="requires-retraining",
+        "El checkpoint previo tiene cabezas invalidadas y no puede utilizarse para continuar la clasificación.");
+      invariant(initial.tokenSize===tokenSize&&initial.hiddenSize===hiddenSize&&initial.maxTokens===maxTokens,
+        "El checkpoint previo tiene dimensiones incompatibles con la configuración de continuación.");
+      invariant(JSON.stringify(Object.keys(initial.heads).sort())===JSON.stringify([...labels.keys()].sort()),
+        "El checkpoint previo no contiene exactamente las ocho cabezas del conjunto actual.");
+      for(const [task,set] of labels){
+        invariant(JSON.stringify(initial.heads[task]!.labels)===JSON.stringify([...set].sort()),
+          "Las clases de la cabeza "+task+" cambiaron; no se puede continuar desde ese checkpoint.");
+      }
+      // Consume the same deterministic initialization draws so epoch shuffling
+      // remains reproducible under the same seed for fresh and resumed runs.
+      const initializationDraws=hiddenSize*tokenSize+hiddenSize*hiddenSize+
+        [...labels.values()].reduce((sum,set)=>sum+set.size*hiddenSize,0);
+      for(let index=0;index<initializationDraws;index+=1)random();
+    }
+    const inputWeights=initial
+      ? initial.inputWeights.map(row=>[...row])
+      : Array.from({length:hiddenSize},()=>Array.from({length:tokenSize},()=> (random()*2-1)*0.08));
+    const recurrentWeights=initial
+      ? initial.recurrentWeights.map(row=>[...row])
+      : Array.from({length:hiddenSize},()=>Array.from({length:hiddenSize},()=> (random()*2-1)*0.025));
+    const recurrentBias=initial?[...initial.recurrentBias]:new Array<number>(hiddenSize).fill(0);
     const heads:Record<string,SequenceHead>={};
     for (const [task,set] of labels) {
       const sorted=[...set].sort();
-      heads[task]={labels:sorted,weights:sorted.map(()=>Array.from({length:hiddenSize},()=> (random()*2-1)*0.04)),bias:new Array<number>(sorted.length).fill(0)};
+      const previous=initial?.heads[task];
+      heads[task]=previous
+        ? {labels:[...previous.labels],weights:previous.weights.map(row=>[...row]),bias:[...previous.bias]}
+        : {labels:sorted,weights:sorted.map(()=>Array.from({length:hiddenSize},()=> (random()*2-1)*0.04)),bias:new Array<number>(sorted.length).fill(0)};
     }
     // Reuse token vectors across examples. Repeated words and locale markers
     // are common in multilingual batches; caching avoids rebuilding the same

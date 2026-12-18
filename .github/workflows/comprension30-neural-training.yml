@@ -14,6 +14,8 @@ on:
       - "3/tests/narrative-neural-calibration-scoring.test.mjs"
       - "3/tests/narrative-neural-corpus-supervision.test.mjs"
       - "3/tests/narrative-neural-private-storage.test.mjs"
+      - "3/scripts/narrative-neural-checkpoint-store.mjs"
+      - "3/tests/narrative-neural-checkpoint-store.test.mjs"
       - "3/tests/narrative-neural-human-gold-evaluation.test.mjs"
       - "3/tests/prepare-litbank-neural-package.test.mjs"
       - "3/tests/litbank-external-evaluation.test.mjs"
@@ -61,6 +63,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: comprension30-neural-training
@@ -93,12 +96,51 @@ jobs:
       - name: Build and run the complete COMPRENSIÓN-30 test suite
         working-directory: 3
         run: npm test
+      - name: Restore previous encrypted neural checkpoint
+        id: restore-checkpoint
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMPRENSION30_CHECKPOINT_KEY: ${{ secrets.COMPRENSION30_CHECKPOINT_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${COMPRENSION30_CHECKPOINT_KEY:-}" ]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "Checkpoint persistence disabled: configure the repository secret COMPRENSION30_CHECKPOINT_KEY (32 random bytes, hex or Base64)."
+            exit 0
+          fi
+          echo "enabled=true" >> "$GITHUB_OUTPUT"
+          store="$RUNNER_TEMP/comprension30-private/checkpoint-store"
+          mkdir -p "$store"
+          chmod 700 "$RUNNER_TEMP/comprension30-private" "$store"
+          run_ids="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/comprension30-neural-training.yml/runs?per_page=100" | jq -r --arg current "$GITHUB_RUN_ID" '.workflow_runs[] | select((.id | tostring) != $current and .status == "completed" and .conclusion == "success") | .id')"
+          restored=false
+          for previous_run in $run_ids; do
+            artifact_id="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$previous_run/artifacts" | jq -r '.artifacts[]? | select(.name == "comprension30-neural-checkpoint-encrypted" and .expired == false) | .id' | head -n 1)"
+            if [ -n "$artifact_id" ]; then
+              archive="$RUNNER_TEMP/comprension30-checkpoint.zip"
+              gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact_id/zip" > "$archive"
+              unzip -q "$archive" -d "$store"
+              rm -f "$archive"
+              restored=true
+              echo "Restored encrypted checkpoint artifact $artifact_id from run $previous_run."
+              break
+            fi
+          done
+          if [ "$restored" = false ]; then
+            echo "No previous encrypted checkpoint found; this run will establish the first persisted version."
+          fi
+
       - name: Train, calibrate and evaluate the original eight-head RNN on DATA-77
         env:
           COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-private
+          COMPRENSION30_CHECKPOINT_DIR: ${{ runner.temp }}/comprension30-private/checkpoint-store
+          COMPRENSION30_CHECKPOINT_KEY: ${{ secrets.COMPRENSION30_CHECKPOINT_KEY }}
         run: node 3/scripts/train-narrative-neural-multitask.mjs
       - name: Verify training provenance and publish only aggregate metrics
         shell: bash
+        env:
+          COMPRENSION30_CHECKPOINT_KEY: ${{ secrets.COMPRENSION30_CHECKPOINT_KEY }}
         run: |
           node --input-type=module - "$RUNNER_TEMP/comprension30-private/comprension30-neural-training-report.json" <<'NODE' >> "$GITHUB_STEP_SUMMARY"
           import { readFileSync } from "node:fs";
@@ -108,7 +150,7 @@ jobs:
           const expectedContextStatus = expectedContextStrategies.length > 1
             ? "compared" : report.continuityExamplesWithPrior > 0
               ? "not-applicable-no-prior-context-truncation" : "not-applicable-no-prior-context";
-          if (report.schemaVersion !== "2.5.0" || report.documentsRead !== 1940 || report.trainingExamples <= 0 ||
+          if (report.schemaVersion !== "2.6.0" || report.documentsRead !== 1940 || report.trainingExamples <= 0 ||
               report.calibrationExamples <= 0 || report.evaluationExamples <= 0 ||
               report.externalExamples !== 0 || report.goldEvaluation !== false ||
               report.productionEligible !== false ||
@@ -171,7 +213,10 @@ jobs:
               report.memoryRetrieval.trainingConfig?.candidatePolicy !==
                 "positive-same-work-prior;negative-same-work-or-cross-work-matched-split-language-variant" ||
               report.memoryRetrieval.crossWorkDistractorsBySplit?.calibration < 1 ||
-              report.contextSamplingAblationProtocol?.candidates?.join(",") !== expectedContextStrategies.join(",")) {
+              report.contextSamplingAblationProtocol?.candidates?.join(",") !== expectedContextStrategies.join(",") ||
+              (process.env.COMPRENSION30_CHECKPOINT_KEY
+                ? report.checkpointPersistence?.status !== "encrypted-checkpoint-saved"
+                : report.checkpointPersistence?.weightsPersisted !== false)) {
             throw new Error("DATA-77-only training report failed provenance, split, continuity-eligibility, or optimizer-telemetry checks.");
           }
           console.log("## COMPRENSIÓN-30 — entrenamiento propio DATA-77");
@@ -241,6 +286,15 @@ jobs:
           path: ${{ runner.temp }}/comprension30-private/comprension30-neural-training-report.json
           if-no-files-found: error
           retention-days: 14
+      - name: Publish encrypted neural checkpoint
+        if: ${{ steps.restore-checkpoint.outputs.enabled == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: comprension30-neural-checkpoint-encrypted
+          path: ${{ runner.temp }}/comprension30-private/checkpoint-store/
+          if-no-files-found: error
+          retention-days: 90
+
       - name: Remove private model checkpoint and report
         if: ${{ always() }}
         run: rm -rf -- "$RUNNER_TEMP/comprension30-private"

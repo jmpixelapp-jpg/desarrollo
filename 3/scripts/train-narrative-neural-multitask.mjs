@@ -12,6 +12,7 @@ import { buildNarrativeNeuralWeakMemoryRetrievalRecords } from "../dist/narrativ
 import { trainNarrativeNeuralJointMemory, loadNarrativeNeuralJointMemory } from "../dist/narrative-neural-stateful-sequence-engine.js";
 import { calculateNarrativeNeuralTrainingMaxTokens } from "../dist/narrative-neural-training-budget.js";
 import { preparePrivateNarrativeArtifactDirectory } from "./narrative-neural-private-storage.mjs";
+import { loadLatestPrivateNeuralCheckpoint, savePrivateNeuralCheckpoint } from "./narrative-neural-checkpoint-store.mjs";
 import { assertComprehension30NoExternalNarrativePackage } from "./narrative-neural-training-policy.mjs";
 
 assertComprehension30NoExternalNarrativePackage();
@@ -36,6 +37,22 @@ const outputDir=externalExamples.length || process.env.COMPRENSION30_PRIVATE_ART
   ? await preparePrivateNarrativeArtifactDirectory(process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR,root)
   : artifactDir;
 const privateArtifacts=outputDir!==artifactDir;
+const checkpointKey=process.env.COMPRENSION30_CHECKPOINT_KEY;
+const checkpointDir=checkpointKey ? process.env.COMPRENSION30_CHECKPOINT_DIR : null;
+if(checkpointKey && !checkpointDir)throw new Error("COMPRENSION30_CHECKPOINT_DIR es obligatorio cuando se habilita la persistencia neuronal.");
+let previousCheckpoint=null;
+let checkpointLoadStatus=checkpointKey?"no-previous-checkpoint":"disabled-no-encryption-key";
+if(checkpointKey){
+  try{
+    previousCheckpoint=await loadLatestPrivateNeuralCheckpoint(checkpointDir,checkpointKey,root);
+    if(previousCheckpoint)checkpointLoadStatus="encrypted-checkpoint-loaded";
+  }catch(error){
+    const message=error instanceof Error?error.message:String(error);
+    if(/clave disponible|clave del checkpoint/iu.test(message))throw error;
+    checkpointLoadStatus="corrupt-checkpoint-rejected";
+    console.error("COMPRENSIÓN-30: se rechazó el checkpoint dañado; se entrenará desde cero. "+message);
+  }
+}
 const examples=[...projectExamples,...externalExamples];
 if(new Set(examples.map(x=>x.id)).size!==examples.length)throw new Error("IDs duplicados entre DATA-77 y paquete externo.");
 const training=examples.filter(x=>x.provenance.split==="train");
@@ -154,9 +171,35 @@ const configs=candidateContextSamplingProfiles.map((profile,index)=>({
   ...(profile.classLossWeightExponentByTask
     ? {classLossWeightExponentByTask:profile.classLossWeightExponentByTask} : {})
 }));
+let initialModelArtifact;
+let checkpointCompatibility="not-applicable";
+if(previousCheckpoint){
+  try{
+    NarrativeNeuralSequenceEngine.fromArtifact(previousCheckpoint.bundle.model);
+    const prior=previousCheckpoint.bundle.model;
+    const expectedLabels=Object.fromEntries(tasks.map(task=>[task,
+      [...new Set(trainingForModel.filter(example=>example.task===task).map(example=>example.label))].sort()
+    ]));
+    const compatibleDimensions=prior.tokenSize===24&&prior.hiddenSize===16&&prior.maxTokens===safeMaxTokens;
+    const compatibleHeads=tasks.every(task=>
+      JSON.stringify(prior.heads?.[task]?.labels??[])===JSON.stringify(expectedLabels[task]));
+    if(compatibleDimensions&&compatibleHeads){
+      initialModelArtifact=prior;
+      checkpointCompatibility="compatible-warm-start";
+    }else{
+      checkpointCompatibility="incompatible-checkpoint-rejected";
+    }
+  }catch(error){
+    checkpointCompatibility="invalid-checkpoint-rejected";
+    console.error("COMPRENSIÓN-30: checkpoint incompatible; se entrenará desde cero. "+
+      (error instanceof Error?error.message:String(error)));
+  }
+}
 const candidates=[];let selected;
 for(const config of configs){
-  const candidate=NarrativeNeuralSequenceEngine.train(trainingForModel,config);
+  const candidate=NarrativeNeuralSequenceEngine.train(trainingForModel,{
+    ...config,...(initialModelArtifact?{initialArtifact:initialModelArtifact}:{})
+  });
   const preThresholdMetrics=candidate.evaluate(calibrationSupported,"calibration");
   const calibratedCandidate=candidate.calibrateDecisionThresholds(
     calibrationSupported,
@@ -176,6 +219,30 @@ for(const config of configs){
       trainingSampling.sampledPriorContextExamples===0) break;
 }
 if(!selected)throw new Error("No se pudo seleccionar un RNN mediante la partición validation.");
+const candidateCalibrationScore=selected.calibrationScore;
+let checkpointSelection={
+  status:initialModelArtifact?"warm-start-candidate-selected":"fresh-training",
+  checkpointLoadStatus,checkpointCompatibility,
+  previousModelVersion:initialModelArtifact?.version??null,
+  selectedModelVersion:initialModelArtifact?.version??null,
+  candidateCalibrationScore
+};
+if(initialModelArtifact){
+  const previousEngine=NarrativeNeuralSequenceEngine.fromArtifact(initialModelArtifact);
+  const previousMetrics=previousEngine.evaluate(calibrationSupported,"calibration");
+  const previousScore=scoreNarrativeNeuralCalibration(previousMetrics);
+  checkpointSelection={...checkpointSelection,previousCalibrationScore:previousScore};
+  if(compareNarrativeNeuralCalibrationScores(previousScore,candidateCalibrationScore)>0){
+    selected={...selected,engine:previousEngine,metrics:previousMetrics,preThresholdMetrics:previousMetrics,
+      calibrationScore:previousScore};
+    checkpointSelection={...checkpointSelection,status:"previous-checkpoint-retained",
+      selectedModelVersion:initialModelArtifact.version,
+      decision:"new-candidate-regressed-on-calibration"};
+  }else{
+    checkpointSelection={...checkpointSelection,selectedModelVersion:selected.engine.exportArtifact().version,
+      decision:"new-candidate-not-worse-on-calibration"};
+  }
+}
 const preThresholdCalibrationMetrics=selected.preThresholdMetrics;
 const engine=selected.engine;
 const thresholdFitCalibrationMetrics=selected.metrics;
@@ -185,7 +252,7 @@ const candidateTestMetrics=candidates.map(candidate=>({
 }));
 const selectedCandidate=candidateTestMetrics.find(candidate=>candidate.engine===engine);
 if(!selectedCandidate)throw new Error("El candidato seleccionado no tiene evaluación test.");
-const metrics=selectedCandidate.testMetrics;
+const metrics=selectedCandidate?.testMetrics??engine.evaluate(evaluationSupported,"test");
 for(const task of tasks)if(!metrics.byTask[task]||metrics.byTask[task].examples===0)throw new Error("Evaluación vacía para "+task);
 if(Object.keys(metrics.byLanguage).length!==30||Object.keys(metrics.byVariant).length!==trainingVariants.size)throw new Error("El test puntuado no cubre exactamente los pares idioma/variante entrenados.");
 const unsupportedEvaluationPairs=[...new Set(evaluationUnsupported.map(x=>x.language+"/"+x.variant))].sort();
@@ -409,7 +476,8 @@ const calibrationPositiveSupportReadyByTask=Object.fromEntries(tasks.map(task=>[
   task,calibrationSupported.filter(example=>example.task===task&&example.label==="signal-present").length>=5
 ]));
 const report={
-  schemaVersion:"2.5.0",model:model.architecture,modelVersion:model.version,
+  schemaVersion:"2.6.0",model:model.architecture,modelVersion:model.version,
+  modelFingerprint:engine.memoryModelVersion,checkpointSelection,
   sourceDataset:externalExamples.length?"DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
   sourceRelease:externalExamples.length?"DATA-77-1940 + external-manifest-pinned":"DATA-77-1940",
   externalExamples:externalExamples.length,
@@ -557,6 +625,32 @@ const report={
     "Las métricas miden concordancia con etiquetas disponibles, no comprensión narrativa humana ni preparación para producción."
   ]
 };
+if(checkpointKey){
+  const savedCheckpoint=await savePrivateNeuralCheckpoint(checkpointDir,{
+    schemaVersion:"1.0.0",
+    model,
+    memoryEncoder:memoryEncoderArtifact,
+    memoryRetriever:memoryRetrievalArtifact,
+    metadata:{
+      modelVersion:model.version,modelFingerprint:engine.memoryModelVersion,architecture:model.architecture,
+      sourceDataset:report.sourceDataset,sourceRelease:report.sourceRelease,
+      dataProvenance:{
+        documentsRead:report.documentsRead,trainingExamples:report.trainingExamples,
+        calibrationExamples:report.calibrationExamples,evaluationExamples:report.evaluationExamples,
+        externalExamples:report.externalExamples,trainingWorkHashes:model.trainingWorkHashes
+      },
+      gitCommit:process.env.GITHUB_SHA??null,workflowRunId:process.env.GITHUB_RUN_ID??null,
+      calibrationScore:report.selectedCalibrationScore,
+      selectedHyperparameters:report.selectedHyperparameters,
+      checkpointSelection:report.checkpointSelection,
+      trainingExamples:report.trainingExamples,createdAt:new Date().toISOString(),
+      memoryRetrievalStatus:memoryTrainingReport.status
+    }
+  },checkpointKey,root);
+  report.checkpointPersistence={status:"encrypted-checkpoint-saved",...savedCheckpoint};
+}else{
+  report.checkpointPersistence={status:"disabled-no-encryption-key",weightsPersisted:false};
+}
 await mkdir(outputDir,{recursive:true,mode:privateArtifacts?0o700:0o755});
 const modelPath=join(outputDir,"comprension30-neural-model.json");
 const reportPath=join(outputDir,"comprension30-neural-training-report.json");

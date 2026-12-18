@@ -1,4 +1,5 @@
 import type { DocumentSnapshot } from "./contracts.js";
+import type { NarrativeObjectEventKind } from "./narrative-object-events.js";
 import { validateNarrativeObjectEventGraphProjection } from "./narrative-object-event-graph.js";
 import {
   validateNarrativeSupervisionRecord,
@@ -9,6 +10,15 @@ import {
   type NarrativeSupervisionSplit
 } from "./narrative-supervision.js";
 
+export interface NarrativeEvidenceEventReference {
+  readonly eventId: string;
+  readonly timelineId: string;
+  readonly chronologyOrder: number;
+  readonly eventKind: NarrativeObjectEventKind;
+  readonly reviewId: string;
+  readonly reviewerId: string;
+  readonly reviewedAt: string;
+}
 export interface NarrativeEvidenceAnchor {
   readonly documentId: string;
   readonly revision: number;
@@ -17,6 +27,7 @@ export interface NarrativeEvidenceAnchor {
   readonly excerpt: string;
   readonly source: "entity-mention" | "pronoun-antecedent" | "event-mention";
   readonly status: "supported" | "candidate" | "ambiguous";
+  readonly event?: NarrativeEvidenceEventReference;
 }
 
 /**
@@ -75,7 +86,16 @@ export function createNarrativeEvidenceAnchorsFromObjectEventGraphs(
         end: evidence.end,
         excerpt: evidence.excerpt,
         source: "event-mention",
-        status: "supported"
+        status: "supported",
+        event: Object.freeze({
+          eventId: event.eventId,
+          timelineId: event.timelineId,
+          chronologyOrder: event.chronologyOrder,
+          eventKind: event.eventKind,
+          reviewId: event.reviewId,
+          reviewerId: event.reviewerId,
+          reviewedAt: event.reviewedAt
+        })
       }));
       if (anchors.length > 20_000) throw new RangeError("La adaptación supera 20000 anclas.");
     }
@@ -95,7 +115,7 @@ export interface NarrativeEvidenceCandidate {
   readonly rank: number;
   readonly supportedAnchorCount: number;
   readonly unconfirmedAnchorCount: number;
-  readonly matchedAnchors: readonly Pick<NarrativeEvidenceAnchor, "source" | "status" | "start" | "end" | "excerpt">[];
+  readonly matchedAnchors: readonly Pick<NarrativeEvidenceAnchor, "source" | "status" | "start" | "end" | "excerpt" | "event">[];
 }
 export interface NarrativeEvidenceRetrievalOptions {
   readonly topK?: number;
@@ -188,6 +208,20 @@ function validateAnchors(
         anchor.start < 0 || anchor.end <= anchor.start || anchor.end > document.text.length ||
         typeof anchor.excerpt !== "string" || document.text.slice(anchor.start, anchor.end) !== anchor.excerpt) {
       throw new TypeError("Anchor sin documento/revisión/rango/extracto exactos en la posición " + index + ".");
+    }
+    if (anchor.event !== undefined) {
+      const event = anchor.event;
+      if (anchor.source !== "event-mention" || !event || typeof event !== "object" ||
+          typeof event.eventId !== "string" || !event.eventId.trim() || event.eventId.length > 256 ||
+          typeof event.timelineId !== "string" || !event.timelineId.trim() || event.timelineId.length > 256 ||
+          !Number.isSafeInteger(event.chronologyOrder) ||
+          !["introduced", "used", "moved", "transferred", "lost", "found", "damaged", "repaired", "destroyed", "unknown"].includes(event.eventKind) ||
+          typeof event.reviewId !== "string" || !event.reviewId.trim() || event.reviewId.length > 256 ||
+          typeof event.reviewerId !== "string" || !event.reviewerId.trim() || event.reviewerId.length > 256 ||
+          typeof event.reviewedAt !== "string" || !/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?(?:Z|[+-]\\d{2}:\\d{2})$/u.test(event.reviewedAt) ||
+          !Number.isFinite(Date.parse(event.reviewedAt))) {
+        throw new TypeError("La referencia de evento no conserva cronología ni procedencia válida.");
+      }
     }
     const key = JSON.stringify([anchor.documentId, anchor.revision, anchor.start, anchor.end, anchor.source]);
     if (seen.has(key)) throw new TypeError("anchors contiene un duplicado.");
@@ -321,7 +355,8 @@ function sentenceCandidates(record: NarrativeSupervisionRecord, question: Narrat
         supportedAnchorCount, unconfirmedAnchorCount,
         matchedAnchors: Object.freeze(sentence.matchedAnchors.map(anchor => Object.freeze({
           source: anchor.source, status: anchor.status, start: anchor.start,
-          end: anchor.end, excerpt: anchor.excerpt
+          end: anchor.end, excerpt: anchor.excerpt,
+          ...(anchor.event ? { event: Object.freeze({ ...anchor.event }) } : {})
         })))
       });
     }

@@ -700,6 +700,9 @@ export function orderNarrativeNeuralTrainingSpans(
   const ordered: NarrativeNeuralOrderedSpan[] = [];
   const orderedChapters = [...chapters.values()].sort((a, b) =>
     a.continuityId < b.continuityId ? -1 : a.continuityId > b.continuityId ? 1 : a.sequenceIndex - b.sequenceIndex);
+  // Source offsets are absolute positions in the original work, not chapter-local
+  // counters. Validate monotonicity across chapter boundaries as well as within them.
+  const lastSourceOffsetByContinuity=new Map<string,number>();
   for (const chapter of orderedChapters) {
     const spans = [...chapter.spans.values()];
     if (chapter.offsetMode === "explicit") {
@@ -712,6 +715,14 @@ export function orderNarrativeNeuralTrainingSpans(
     }
     spans.sort((a, b) => chapter.offsetMode === "explicit"
       ? a.offset! - b.offset! : a.order - b.order);
+    if(chapter.offsetMode==="explicit"){
+      const priorOffset=lastSourceOffsetByContinuity.get(chapter.continuityId);
+      for(const span of spans){
+        invariant(span.offset!==undefined&&(priorOffset===undefined||span.offset>priorOffset),
+          "Los sequenceOffset deben avanzar estrictamente a través de todos los capítulos de una misma obra.");
+        lastSourceOffsetByContinuity.set(chapter.continuityId,span.offset);
+      }
+    }
     for (const span of spans) {
       span.examples.sort((a, b) => {
         const ai = NARRATIVE_NEURAL_SEQUENCE_TASKS.indexOf(a.task);

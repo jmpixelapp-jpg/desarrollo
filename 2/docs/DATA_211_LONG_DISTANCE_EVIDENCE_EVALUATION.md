@@ -99,3 +99,6 @@ La temperatura de DATA-215 calibra la escala de probabilidades, pero no cambia e
 En inferencia, si `P(answer)` supera el umbral se emite `answer`; si no, la decisión se toma entre `abstain`, `contradiction` y `continuation`. Si ningún umbral alcanza la precisión mínima, se guarda `null` y se conserva el argmax original. El reporte distingue métricas con argmax, temperatura y política selectiva; registra split, umbral, precisión, recall, falsos positivos y cobertura del punto operativo.
 
 La prueba modifica etiquetas del conjunto `test` y exige que no cambien ni la temperatura ni el umbral. La precisión mínima es una decisión de riesgo, no una garantía universal: con calibración pequeña o desbalanceada puede no existir un punto operativo viable. Debe revisarse la precisión/recall observada en test, por idioma y variante, antes de usar la política. Esta mejora solo cambia la selección del modo de respuesta; no genera el contenido de la respuesta ni demuestra comprensión narrativa.
+
+
+Los desgloses `testByLanguage` y `testByVariant` aplican la misma temperatura y el mismo umbral seleccionados en `calibration`; no mezclan resultados de argmax sin calibrar con el resultado de la política operativa. Cada grupo conserva matriz de confusión y métricas por clase, para hacer visible si el punto operativo global perjudica una lengua o variante concreta.

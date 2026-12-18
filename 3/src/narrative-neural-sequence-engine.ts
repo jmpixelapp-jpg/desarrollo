@@ -1341,16 +1341,27 @@ export class NarrativeNeuralSequenceEngine {
 }
 
 /** Selects the best source-specific checkpoint for an exact document language/variant. */
+/**
+ * Production routing is fail-closed: only checkpoints trained exclusively on
+ * project-original material may serve a document. Historical external, mixed,
+ * and synthetic checkpoints are never preferred merely because they are larger.
+ */
 export function selectNarrativeNeuralSequenceEngineForDocument(
   engines: readonly NarrativeNeuralSequenceEngine[], language: string, variant: string | undefined
 ): NarrativeNeuralSequenceEngine | undefined {
   if (!Array.isArray(engines) || !variant) return undefined;
-  const eligible=engines.filter(engine=>engine.supportsLanguageVariant(language,variant));
-  if(eligible.length===0)return undefined;
-  const external=eligible.filter(engine=>(engine.exportArtifact().training.provenanceCounts["external-corpus"]??0)>0);
-  const project=eligible.filter(engine=>(engine.exportArtifact().training.provenanceCounts["project-original"]??0)>0);
-  const candidates=external.length?external:project.length?project:eligible;
-  return [...candidates].sort((a,b)=>b.exportArtifact().training.examplesSeen-a.exportArtifact().training.examplesSeen)[0];
+  const candidates = engines.filter(engine => {
+    if (!(engine instanceof NarrativeNeuralSequenceEngine) ||
+        !engine.supportsLanguageVariant(language, variant)) return false;
+    const counts = engine.exportArtifact().training.provenanceCounts;
+    return (counts["project-original"] ?? 0) > 0 &&
+      (counts["external-corpus"] ?? 0) === 0 &&
+      (counts["synthetic-test"] ?? 0) === 0;
+  });
+  return [...candidates].sort((a, b) =>
+    b.exportArtifact().training.examplesSeen - a.exportArtifact().training.examplesSeen ||
+    (a.encoderModelVersion < b.encoderModelVersion ? -1 : a.encoderModelVersion > b.encoderModelVersion ? 1 : 0)
+  )[0];
 }
 function thisForward(vectors:readonly number[][],input:number[][],recurrent:number[][],bias:number[],hiddenSize:number,initialState?:readonly number[]):number[]{
   let state=initialState?Array.from(initialState):new Array<number>(hiddenSize).fill(0);

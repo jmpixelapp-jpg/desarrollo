@@ -2,7 +2,7 @@ import { readFile, writeFile, chmod } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { rebalanceArea2OriginalWritingSplits } from "../dist/narrative-neural-corpus-supervision.js";
-import { createNarrativeHumanGoldAnnotationQueue } from "./narrative-neural-human-annotation-queue.mjs";
+import { createNarrativeHumanGoldAnnotationQueue, createNarrativeHumanGoldReviewerPacket } from "./narrative-neural-human-annotation-queue.mjs";
 import { preparePrivateNarrativeArtifactDirectory } from "./narrative-neural-private-storage.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -35,6 +35,9 @@ console.log(JSON.stringify({
   selectedDocuments: queue.sampling.selectedDocuments,
   representedLanguageVariantPairs: queue.sampling.representedLanguageVariantPairs,
   records: queue.records.length,
+  reviewerAssignmentGroups: queue.reviewerAssignmentPlan.length,
+  independentReviewerPackets: reviewerPacketPaths.length,
+  reviewerPacketPaths,
   weakLabelsIncluded: queue.blinding.weakLabelsIncluded,
   modelPredictionsIncluded: queue.blinding.modelPredictionsIncluded,
   outputPermissions: "0600",

@@ -167,7 +167,7 @@ export function buildNarrativeNeuralWeakMemoryRetrievalRecords(
           if(candidate.workId===p.workId)return false;
           const candidateTokens=new Set(tokens(candidate.item.example.text,candidate.item.example.variant));
           return [...queryTokens].filter(token=>candidateTokens.has(token)).length<2;
-        }).filter(candidate=>candidate.item!==distractor).slice(0,MAX_FRAGMENTS_PER_QUERY-2);
+        }).filter(candidate=>candidate!==distractor).slice(0,MAX_FRAGMENTS_PER_QUERY-2);
         selected=[{item:priorItem,workId:p.workId},distractor,...additionalDistractors];
       }else{
         const priorTokenSets=prior.map(item=>new Set(tokens(item.example.text,item.example.variant)));

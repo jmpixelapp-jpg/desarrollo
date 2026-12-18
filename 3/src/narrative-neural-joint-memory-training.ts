@@ -10,7 +10,7 @@ export interface NarrativeNeuralJointMemoryRecord {
   readonly rightsVerified?:boolean; readonly rightsEvidenceUrl?:string; readonly licenseId?:string;
   readonly annotation:{readonly status:"weak-label"|"synthetic-fixture"|"human-adjudicated";readonly ruleId?:string;readonly reviewerReferences?:readonly string[]};
   readonly fragments:readonly {readonly fragmentId:string;readonly text:string;readonly sequenceIndex:number;
-    readonly candidate:boolean;readonly evidenceId:string;readonly answer:boolean;readonly sourceWorkId?:string;readonly sourceSplit?:"train"|"calibration"|"test";readonly sourceOrigin?:"synthetic-test"|"project-original";readonly sourceId?:string}[];
+    readonly candidate:boolean;readonly evidenceId:string;readonly answer:boolean;readonly sourceWorkId?:string;readonly sourceSplit?:"train"|"calibration"|"test";readonly sourceOrigin?:"synthetic-test"|"project-original"|"external-corpus";readonly sourceId?:string}[];
   readonly query:{readonly text:string;readonly sequenceIndex:number};
 }
 type NarrativeNeuralMemoryFragment=NarrativeNeuralJointMemoryRecord["fragments"][number];
@@ -196,6 +196,10 @@ export function trainNarrativeNeuralJointMemory(
       const sourceSplit=fragment.sourceSplit??record.split;
       invariant(sourceWorkId!==record.workId||fragment.sequenceIndex<record.query.sequenceIndex,
         "Los fragmentos de la misma obra deben ser anteriores a la consulta.");
+      if(sourceWorkId!==record.workId){
+        invariant(fragment.sourceOrigin!==undefined&&fragment.sourceId!==undefined,
+          "Los distractores de otra obra requieren procedencia explícita de origen y colección.");
+      }
       const sourceOrigin=fragment.sourceOrigin??record.origin;
       const sourceId=fragment.sourceId??record.sourceId;
       invariant(sourceOrigin===record.origin&&sourceId===record.sourceId,

@@ -54,3 +54,8 @@ La primera ejecución de la suite de Área 2 detectó que el marcador de pregunt
 ## Robustez del separador Unicode DATA-210 (2026-12-18)
 
 La segunda ejecución de CI siguió fallando únicamente en la regresión de reserva de pregunta. Para eliminar ambigüedades de escape entre el productor, el extractor y los fixtures, el delimitador ahora se construye explícitamente con `String.fromCodePoint(0x241e)` en el extractor y en la prueba de presupuesto pequeño. La prueba sigue comprobando que dos contextos largos distintos con una pregunta idéntica conserven al menos una característica compartida. Esta modificación debe validarse con la nueva ejecución completa de CI.
+
+
+## Causa raíz de la regresión DATA-210 (2026-12-18)
+
+La causa no era solo el escape del literal: el extractor normalizaba todo el texto con NFKC antes de buscar el marcador `␞QUESTION␞`, pero buscaba una constante sin normalizar. El carácter U+241E tiene normalización de compatibilidad, por lo que el delimitador del texto podía transformarse y dejar de coincidir. El marcador de búsqueda ahora recibe la misma normalización NFKC que el texto antes de `lastIndexOf`. Así, el productor y el extractor comparten la representación normalizada del separador. La prueba de contexto largo permanece como regresión obligatoria; la nueva CI debe confirmar el arreglo.

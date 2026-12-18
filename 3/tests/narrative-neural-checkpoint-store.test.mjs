@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { chmod, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { chmod, copyFile, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import {
@@ -291,4 +291,32 @@ test("rejects incomplete and dimensionally incompatible memory checkpoint pairs"
   );
   assert.deepEqual(await readdir(store), [],
     "Invalid memory bundles must be rejected before any checkpoint or manifest is written.");
+});
+
+test("an oversized stale manifest cannot hide a newer authenticated disk checkpoint", async t => {
+  const { root, store } = await fixture(t);
+  await savePrivateNeuralCheckpoint(store, bundle("0.7.0"), KEY, root);
+  const firstManifest = JSON.parse(await readFile(join(store, "latest.json"), "utf8"));
+  const oldCheckpoint = join(store, firstManifest.checkpoints[0].file);
+  await savePrivateNeuralCheckpoint(store, bundle("0.7.1"), KEY, root);
+
+  // Simulate a valid-shaped but stale index with more entries than the
+  // bounded scan can inspect. Every indexed file is a valid old checkpoint.
+  const staleFiles = [];
+  for (let index = 0; index < 100; index += 1) {
+    const filename = "checkpoint-2025-01-01T00-00-" +
+      String(index).padStart(2, "0") + "-000Z-" + String(index).padStart(4, "0") + ".enc";
+    await copyFile(oldCheckpoint, join(store, filename));
+    staleFiles.push(filename);
+  }
+  await writeFile(join(store, "latest.json"), JSON.stringify({
+    format: "comprension30-checkpoint-index",
+    schemaVersion: "1.0.0",
+    checkpoints: staleFiles.map(file => ({ file }))
+  }), { mode: 0o600 });
+  await chmod(join(store, "latest.json"), 0o600);
+
+  const restored = await loadLatestPrivateNeuralCheckpoint(store, KEY, root);
+  assert.equal(restored.bundle.model.version, "0.7.1",
+    "A stale manifest must not starve a newer authenticated checkpoint on disk.");
 });

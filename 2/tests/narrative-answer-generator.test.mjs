@@ -166,6 +166,10 @@ test("trains a conditional text decoder, selects on calibration and evaluates he
   assert.equal(result.report.testByVariant["ar-EG"].examples, 3);
   assert.equal(result.report.testByTask["cross-document"].examples, 9);
   assert.equal(result.report.testMajorityTargetBaseline.baseline, "most-frequent-train-target");
+  assert.equal(result.report.testUntrainedInitializationBaseline.examples, 9);
+  assert.equal(result.report.testImprovementOverInitialization.interpretation,
+    "paired-heldout-diagnostic-only; never used for calibration or selection");
+  assert.equal(typeof result.report.testImprovementOverInitialization.normalizedEditSimilarityDelta, "number");
   assert.equal(result.report.testByLanguage.en.examples, 0);
   assert.ok(result.report.test.exactMatchAccuracy >= 0 && result.report.test.exactMatchAccuracy <= 1);
   assert.ok(result.report.test.normalizedEditSimilarity >= 0 && result.report.test.normalizedEditSimilarity <= 1);

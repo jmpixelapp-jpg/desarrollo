@@ -35,9 +35,11 @@ function record(index,split){
     annotation:{status:"synthetic-fixture",queryEvidenceId:"query-evidence-"+index,reviewerReferences:[]},
     fragments:[
       {fragmentId:"fact-key-"+index,text:"Mara guarda la llave de bronce en el cajón cerrado.",
-        sequenceIndex:0,candidate:true,evidenceId:"evidence-key-"+index,answer:true},
+        sequenceIndex:0,candidate:true,evidenceId:"evidence-key-"+index,answer:true,
+        sourceOrigin:"synthetic-test",sourceId:"joint-memory-software-fixture"},
       {fragmentId:"fact-road-"+index,text:"Luis camina por el sendero junto al río.",
-        sequenceIndex:1,candidate:true,evidenceId:"evidence-road-"+index,answer:false}
+        sequenceIndex:1,candidate:true,evidenceId:"evidence-road-"+index,answer:false,
+        sourceOrigin:"synthetic-test",sourceId:"joint-memory-software-fixture"}
     ],
     query:{text:"¿Dónde guarda Mara la llave de bronce?",sequenceIndex:2}
   };
@@ -191,9 +193,11 @@ function weakRecord(index,split){
       queryEvidenceId:"weak-query-evidence-"+split+"-"+index,reviewerReferences:[]},
     fragments:[
       {fragmentId:"weak-fact-key-"+split+"-"+index,text:"Mara guarda la llave de bronce en el cajón cerrado.",
-        sequenceIndex:0,candidate:true,evidenceId:"weak-evidence-key-"+split+"-"+index,answer:true},
+        sequenceIndex:0,candidate:true,evidenceId:"weak-evidence-key-"+split+"-"+index,answer:true,
+        sourceOrigin:"project-original",sourceId:"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"},
       {fragmentId:"weak-fact-road-"+split+"-"+index,text:"Luis camina por el sendero junto al río.",
-        sequenceIndex:1,candidate:true,evidenceId:"weak-evidence-road-"+split+"-"+index,answer:false}
+        sequenceIndex:1,candidate:true,evidenceId:"weak-evidence-road-"+split+"-"+index,answer:false,
+        sourceOrigin:"project-original",sourceId:"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"}
     ],
     query:{text:"Mara recuerda la llave de bronce.",sequenceIndex:2}
   };
@@ -249,9 +253,11 @@ function projectWeakRecord(index,split){
       queryEvidenceId:"project-weak-query-evidence-"+split+"-"+index,reviewerReferences:[]},
     fragments:[
       {fragmentId:"project-weak-fact-key-"+split+"-"+index,text:"Mara guarda la llave de bronce en el cajón cerrado.",
-        sequenceIndex:0,candidate:true,evidenceId:"project-weak-evidence-key-"+split+"-"+index,answer:true},
+        sequenceIndex:0,candidate:true,evidenceId:"project-weak-evidence-key-"+split+"-"+index,answer:true,
+        sourceOrigin:"project-original",sourceId:"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"},
       {fragmentId:"project-weak-fact-road-"+split+"-"+index,text:"Luis camina por el sendero junto al río.",
-        sequenceIndex:1,candidate:true,evidenceId:"project-weak-evidence-road-"+split+"-"+index,answer:false}
+        sequenceIndex:1,candidate:true,evidenceId:"project-weak-evidence-road-"+split+"-"+index,answer:false,
+        sourceOrigin:"project-original",sourceId:"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"}
     ],
     query:{text:"Mara recuerda la llave de bronce.",sequenceIndex:2}
   };

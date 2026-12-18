@@ -341,7 +341,11 @@ test("uses the middle sentence when a long document has a one-candidate budget",
   longRecord.questions[0] = {
     ...longRecord.questions[0],
     question: "¿Qué ocurrió en el centro de la historia?",
-    evidence: []
+    evidence: [{
+      documentId: "single-slot-story", revision: 1,
+      start: text.indexOf(sentences[2]), end: text.indexOf(sentences[2]) + sentences[2].length,
+      excerpt: sentences[2], interpretation: "explicit"
+    }]
   };
   const result = retrieveNarrativeEvidence(longRecord, "q-location", {
     topK: 1, maxCandidatesPerDocument: 1

@@ -31,6 +31,13 @@ test("extracts deterministic Unicode character n-gram features from complete nar
  assert.deepEqual(first,second);
  assert.ok(first.length>0);
  assert.ok(first.every(id=>Number.isSafeInteger(id)&&id>=0&&id<8192));
+ assert.ok(first.length<=80);
+});
+
+test("retains coarse event order instead of treating a narrative as an unordered n-gram bag",()=>{
+ const first=extractNarrativeResponseFeatures("Mara entregó la llave a Leo antes del amanecer.");
+ const reordered=extractNarrativeResponseFeatures("Antes del amanecer Leo entregó la llave a Mara.");
+ assert.notDeepEqual(first,reordered,"el orden y la posición relativa de los mismos elementos deben alterar la representación");
 });
 
 test("preserves question signal when long story context exceeds the feature budget",()=>{
@@ -44,6 +51,17 @@ test("preserves question signal when long story context exceeds the feature budg
  assert.notDeepEqual(first,second,"la pregunta debe influir en las características aunque el relato sea largo");
  assert.notDeepEqual(first,changedContext,"el contexto narrativo también debe seguir representado");
  assert.ok(first.length<=80);
+});
+
+test("reserves question features when long context competes for a small feature budget",()=>{
+ const question=String.fromCodePoint(0x241e)+"QUESTION"+String.fromCodePoint(0x241e)+"\n¿Quién conservó la llave?";
+ const contextA="Mara caminó junto al río y encontró una caja. ".repeat(900);
+ const contextB="Leo esperó junto a la estación y encontró una carta. ".repeat(900);
+ const first=extractNarrativeResponseFeatures(contextA+question,{maxFeatures:8,maxCodepoints:24000});
+ const second=extractNarrativeResponseFeatures(contextB+question,{maxFeatures:8,maxCodepoints:24000});
+ const overlap=first.filter(id=>second.includes(id)).length;
+ assert.ok(overlap>=1,"la pregunta compartida debe conservar alguna señal aunque cambie el contexto largo");
+ assert.ok(first.length<=8&&second.length<=8);
 });
 
 test("trains a response-mode MLP on train stories, selects by calibration and reports held-out test",()=>{

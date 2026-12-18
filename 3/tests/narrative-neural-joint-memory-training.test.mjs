@@ -366,7 +366,7 @@ test("joint memory training rejects cross-work fragments with missing or foreign
   assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),missing,{
     retrieval:{epochs:2,allowSyntheticTestData:true},
     encoder:{bpttTokens:256,allowSyntheticTestData:true}
-  }),/procedencia explícita de origen y colección/u);
+  }),/fragmentos de memoria deben ser únicos/u);
 
   const foreign=makeRecords();
   Object.assign(foreign[0].fragments[1],{

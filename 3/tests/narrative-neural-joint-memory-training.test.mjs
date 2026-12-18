@@ -363,6 +363,8 @@ test("joint memory training rejects cross-work fragments with missing or foreign
   ];
   const missing=makeRecords();
   Object.assign(missing[0].fragments[1],{sourceWorkId:"unregistered-work",sourceSplit:"train"});
+  delete missing[0].fragments[1].sourceOrigin;
+  delete missing[0].fragments[1].sourceId;
   assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),missing,{
     retrieval:{epochs:2,allowSyntheticTestData:true},
     encoder:{bpttTokens:256,allowSyntheticTestData:true}
@@ -389,6 +391,7 @@ test("joint memory work-split identity is scoped by origin and source collection
   records[1].workId="shared-work-id";
   records[1].continuityId="shared-work-id";
   records[1].sourceId="independent-internal-fixture-source";
+  for(const fragment of records[1].fragments)fragment.sourceId=records[1].sourceId;
   assert.doesNotThrow(()=>trainNarrativeNeuralJointMemory(baseEncoder(),records,{
     retrieval:{epochs:2,allowSyntheticTestData:true},
     encoder:{bpttTokens:256,allowSyntheticTestData:true}

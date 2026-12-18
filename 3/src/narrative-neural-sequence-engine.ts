@@ -1347,7 +1347,7 @@ export class NarrativeNeuralSequenceEngine {
         limitations:[
           "Elman-RNN entrenado con BPTT truncado real entre spans fuente ordenados; el estado oculto se transporta dentro de cada obra y se detiene el gradiente en cada frontera de ventana.",
           "El estado se reinicia al cambiar de obra; las obras sin continuidad verificable se procesan como ejemplos aislados.",
-          "Cada ventana actualiza pesos y transporta el estado calculado al siguiente tramo como estado detenido; no se propaga gradiente a través de la frontera ni se recalcula retrospectivamente el estado previo tras la actualización."
+          "Cada ventana actualiza pesos y transporta el estado calculado al siguiente tramo como estado detenido; no se propaga gradiente a través de la frontera ni se recalcula retrospectivamente el estado previo tras la actualización.",
           "Cada span se representa con su texto actual y marcadores de idioma/variante; no se concatena ni vuelve a duplicar el prefijo textual.",
           "Los spans que exceden maxTokens se muestrean uniformemente; hechos omitidos pueden contener evidencia relevante.",
           "Las etiquetas débiles no equivalen a anotación narrativa gold ni a comprensión humana.",

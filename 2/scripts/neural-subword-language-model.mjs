@@ -1139,6 +1139,8 @@ export function trainNeuralSubwordTransformer(tokenizer, trainingDocuments, opti
       globalLanguageSampleBudget: sampleSelection.globalLanguageBudget,
       perLocaleSampleQuotasByLanguage: sampleSelection.perLocaleSampleQuotasByLanguage,
       configuredPerLocaleSampleLimit: sampleSelection.configuredPerLocaleSampleLimit,
+      configuredPerExternalLocaleSampleLimit: sampleSelection.configuredPerExternalLocaleSampleLimit,
+      licensedExternalLocaleCountByLanguage: sampleSelection.licensedExternalLocaleCountByLanguage,
       configuredPerLanguageSampleLimit: sampleSelection.configuredPerLanguageLimit,
       configuredPerDocumentSampleLimit: sampleSelection.configuredPerDocumentLimit,
       sourceFamilyBalancingEnabled: sampleSelection.balanceSourceFamilies,

@@ -180,3 +180,8 @@ Cada checkpoint nuevo registra una huella SHA-256 canónica del artefacto neuron
 ### Estado operacional verificado — 2026-12-18
 
 La ejecución #5402 aprobó sintaxis y 3.130 pruebas, pero falló deliberadamente al validar el secreto ausente `COMPRENSION30_CHECKPOINT_KEY`. Por tanto, no restauró checkpoint, no ejecutó entrenamiento, no calibró ni evaluó y no publicó pesos. La ejecución #5403 vuelve a validar los cambios de huella; su resultado debe leerse desde GitHub Actions antes de declarar la suite aprobada. No hay checkpoint DATA-77 persistido confirmado en este estado.
+
+
+### Verificación del fingerprint del modelo — ejecución #5407 (2026-12-18)
+
+La primera integración de la huella SHA-256 obligatoria en el almacén hizo fallar 10 fixtures (#5405): nueve reutilizaban una huella calculada para la revisión 0.7.0 aunque guardaban revisiones distintas; el test nuevo de rechazo tampoco creaba previamente su directorio temporal. Se corrigió el constructor de fixtures para calcular la huella sobre el mismo artefacto que se persiste y se inicializó el directorio de prueba. La ejecución #5407 confirmó **3.132/3.132 pruebas aprobadas, 0 fallos** y syntax-check aprobado. Después se detuvo en la validación del secreto ausente `COMPRENSION30_CHECKPOINT_KEY`; restauración y entrenamiento fueron omitidos. No se generó ni persistió un checkpoint nuevo.

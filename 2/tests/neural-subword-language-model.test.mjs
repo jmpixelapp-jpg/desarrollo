@@ -772,9 +772,9 @@ test("trains both native subword architectures with a 16-token narrative context
 test("UTF-8 byte-window evaluation scores the same document byte coordinates across locales", () => {
   const train = [
     { language: "zh", variant: "zh", split: "train", documentId: "train-zh",
-      text: "春天的故事继续发展，人物沿着河岸寻找失踪的朋友。".repeat(3) },
+      text: "春天的故事继续发展，人物沿着河岸寻找失踪的朋友。".repeat(100) },
     { language: "ja", variant: "ja", split: "train", documentId: "train-ja",
-      text: "春の物語は続き、登場人物は川岸で友人を探しています。".repeat(3) }
+      text: "春の物語は続き、登場人物は川岸で友人を探しています。".repeat(100) }
   ];
   const heldOut = [
     { language: "zh", variant: "zh", split: "test", documentId: "heldout-zh",
@@ -787,8 +787,8 @@ test("UTF-8 byte-window evaluation scores the same document byte coordinates acr
   });
   const trainingOptions = {
     embeddingSize: 4, hiddenSize: 8, contextLength: 2, epochs: 1,
-    learningRate: 0.01, maxSamples: 64, perDocumentLimit: 4,
-    perLocaleSampleLimit: 32, perLanguageSampleLimit: 32, seed: 30121818
+    learningRate: 0.01, maxSamples: 512, perDocumentLimit: 128,
+    perLocaleSampleLimit: 256, perLanguageSampleLimit: 256, seed: 30121818
   };
   const mlp = trainNeuralSubwordLanguageModel(tokenizer, train, trainingOptions);
   const transformer = trainNeuralSubwordTransformer(tokenizer, train, trainingOptions);

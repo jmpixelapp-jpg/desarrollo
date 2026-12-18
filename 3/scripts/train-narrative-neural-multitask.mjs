@@ -14,6 +14,7 @@ import { calculateNarrativeNeuralTrainingMaxTokens } from "../dist/narrative-neu
 import { preparePrivateNarrativeArtifactDirectory } from "./narrative-neural-private-storage.mjs";
 import { loadLatestPrivateNeuralCheckpoint, savePrivateNeuralCheckpoint } from "./narrative-neural-checkpoint-store.mjs";
 import { assertComprehension30NoExternalNarrativePackage } from "./narrative-neural-training-policy.mjs";
+import { assessNarrativeNeuralCheckpointProvenance } from "./narrative-neural-checkpoint-compatibility.mjs";
 
 assertComprehension30NoExternalNarrativePackage();
 
@@ -173,21 +174,31 @@ const configs=candidateTrainingProfiles.map((profile,index)=>({
 }));
 let initialModelArtifact;
 let checkpointCompatibility="not-applicable";
+let checkpointCompatibilityDetails=null;
 if(previousCheckpoint){
   try{
     NarrativeNeuralSequenceEngine.fromArtifact(previousCheckpoint.bundle.model);
     const prior=previousCheckpoint.bundle.model;
-    const expectedLabels=Object.fromEntries(tasks.map(task=>[task,
-      [...new Set(trainingForModel.filter(example=>example.task===task).map(example=>example.label))].sort()
+    const expectedLabels=Object.fromEntries(tasks.map(task=>[
+      task,[...new Set(trainingForModel.filter(example=>example.task===task).map(example=>example.label))].sort()
     ]));
     const compatibleDimensions=prior.tokenSize===24&&prior.hiddenSize===16&&prior.maxTokens===safeMaxTokens;
     const compatibleHeads=tasks.every(task=>
       JSON.stringify(prior.heads?.[task]?.labels??[])===JSON.stringify(expectedLabels[task]));
-    if(compatibleDimensions&&compatibleHeads){
+    const provenance=assessNarrativeNeuralCheckpointProvenance({
+      bundle:previousCheckpoint.bundle,
+      trainingExamples:training,
+      sourceDataset:"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
+      sourceRelease:"DATA-77-1940"
+    });
+    checkpointCompatibilityDetails=provenance.reasons;
+    if(compatibleDimensions&&compatibleHeads&&provenance.compatible){
       initialModelArtifact=prior;
       checkpointCompatibility="compatible-warm-start";
     }else{
-      checkpointCompatibility="incompatible-checkpoint-rejected";
+      checkpointCompatibility=provenance.compatible
+        ?"incompatible-checkpoint-rejected"
+        :"incompatible-data-provenance-rejected";
     }
   }catch(error){
     checkpointCompatibility="invalid-checkpoint-rejected";
@@ -218,6 +229,7 @@ const candidateCalibrationScore=selected.calibrationScore;
 let checkpointSelection={
   status:initialModelArtifact?"warm-start-candidate-selected":"fresh-training",
   checkpointLoadStatus,checkpointCompatibility,
+  checkpointCompatibilityReasons:checkpointCompatibilityDetails??[],
   previousModelVersion:initialModelArtifact?.version??null,
   selectedModelVersion:initialModelArtifact?.version??null,
   candidateCalibrationScore

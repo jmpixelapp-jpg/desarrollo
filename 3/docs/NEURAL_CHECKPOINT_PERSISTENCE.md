@@ -127,3 +127,8 @@ La reconstrucción de continuidad ahora rechaza un capítulo que mezcle spans co
 ### Reconstrucción de contexto en capítulos sin offsets — 2026-12-18
 
 La reconstrucción de continuidad ahora incluye también los spans anteriores del mismo capítulo cuando todos sus fragmentos carecen de `sequenceOffset`. En ese caso utiliza el orden de inserción como contrato heredado y conserva la validación que rechaza mezclar offsets explícitos e implícitos dentro de un capítulo. La prueba de regresión comprueba que la profundidad de contexto del último span incluye todos los fragmentos anteriores. Este cambio corrige la disponibilidad de contexto para BPTT; no demuestra por sí mismo que el modelo haya aprendido relaciones narrativas ni sustituye offsets de origen verificables.
+
+
+### Identidad estable de spans repetidos — 2026-12-18
+
+La metadata de continuidad admite ahora `sequenceSpanId`, una identidad estable de origen que permite distinguir apariciones diferentes de un mismo texto cuando no hay offsets de origen. La agrupación prioriza esa identidad; los ejemplos de distintas cabezas que apuntan al mismo span pueden compartirla, mientras que dos apariciones repetidas deben recibir IDs distintos. Si no existe ID ni offset, se conserva el comportamiento heredado de agrupación por texto, por lo que la distinción de repeticiones no puede recuperarse retroactivamente. El campo no genera posiciones ni evidencia: debe proceder de la segmentación autorizada de la fuente.

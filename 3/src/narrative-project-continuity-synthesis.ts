@@ -155,9 +155,9 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
    throw new RangeError("Los conteos del trazado interdocumental no coinciden con sus trazas.");
   }
   const traceIds=new Set<string>();
-  const tracedEvents=new Set<string>(),tracedClaims=new Set<string>(),tracedImpacts=new Set<string>();
+  const tracedClaims=new Set<string>(),tracedImpacts=new Set<string>();
   const addTrace=(id:string)=>{if(typeof id!=="string"||!id.trim()||traceIds.has(id))throw new RangeError("El trazado interdocumental contiene IDs vacíos o duplicados.");traceIds.add(id);crossDocumentEventTraceReviewIds.push(id);};
-  const validateTraceEvents=(ids:readonly string[])=>{if(!Array.isArray(ids)||new Set(ids).size!==ids.length||ids.some(id=>!eventIds.has(id)))throw new RangeError("El trazado interdocumental referencia eventos ausentes o duplicados.");for(const id of ids)tracedEvents.add(id);};
+  const validateTraceEvents=(ids:readonly string[])=>{if(!Array.isArray(ids)||new Set(ids).size!==ids.length||ids.some(id=>!eventIds.has(id)))throw new RangeError("El trazado interdocumental referencia eventos ausentes o duplicados.");};
   const validateCanonicalList=(ids:readonly string[])=>{if(!Array.isArray(ids)||ids.some(id=>typeof id!=="string"||!id.trim())||new Set(ids).size!==ids.length)throw new RangeError("El trazado interdocumental contiene referencias vacías o duplicadas.");};
   for(const trace of crossDocumentEventTrace.relationTraces){
    if(!trace||!Array.isArray(trace.entityPair)||trace.entityPair.length!==2||trace.entityPair.some(id=>typeof id!=="string"||!id.trim())||
@@ -196,13 +196,13 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
    if(!trace||typeof trace.relationId!=="string"||!trace.relationId.trim()||!eventIds.has(trace.fromEventId)||!eventIds.has(trace.toEventId)||
       trace.fromEventId===trace.toEventId||!["candidate","ambiguous"].includes(trace.status)||!trace.evidence||trace.evidence.projectId!==projectId)
     throw new RangeError("Traza temporal interdocumental inválida.");
-   addTrace(trace.relationId);tracedEvents.add(trace.fromEventId);tracedEvents.add(trace.toEventId);
+   addTrace(trace.relationId);
   }
   for(const trace of crossDocumentEventTrace.causalTraces){
    if(!trace||typeof trace.linkId!=="string"||!trace.linkId.trim()||!eventIds.has(trace.causeEventId)||!eventIds.has(trace.effectEventId)||
       trace.causeEventId===trace.effectEventId||!["supported","ambiguous"].includes(trace.status)||!trace.evidence||trace.evidence.projectId!==projectId)
     throw new RangeError("Traza causal interdocumental inválida.");
-   addTrace(trace.linkId);tracedEvents.add(trace.causeEventId);tracedEvents.add(trace.effectEventId);
+   addTrace(trace.linkId);
   }
   if(traceCounts.uniqueEvents!==new Set([...crossDocumentEventTrace.relationTraces.flatMap(t=>[...t.leftContext.eventIds,...t.rightContext.eventIds]),...crossDocumentEventTrace.cycleTraces.flatMap(t=>t.eventIds)]).size||
      traceCounts.uniqueClaims!==tracedClaims.size||traceCounts.uniqueImpacts<tracedImpacts.size)

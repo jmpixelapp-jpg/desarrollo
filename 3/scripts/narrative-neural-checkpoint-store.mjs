@@ -58,8 +58,9 @@ async function atomicWrite(directory, filename, data) {
   await writeFile(temporary, data, { flag: "wx", mode: 0o600 });
   try {
     await chmod(temporary, 0o600);
+    // rename preserves the already-restricted mode. Do not perform a fallible
+    // post-rename chmod: that could report failure after replacing a valid index.
     await rename(temporary, target);
-    await chmod(target, 0o600);
   } catch (error) {
     // A failed manifest replacement must not leave ambiguous temporary files.
     // The prior target remains untouched when rename itself fails.

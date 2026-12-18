@@ -499,8 +499,7 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Límite explícito: el entrenamiento con corpus propio está verificado; el entrenamiento BPE con snapshots públicos frescos, la mejora pareada y la comprensión/fluidez general siguen pendientes de evidencia.
 
 
-## CALLAS — bloqueo de licencia vigente (2026-12-18)
+## Exclusión de fuentes externas no verificables
 
-- CALLAS permanece bloqueado: la licencia sigue pendiente y no hay evidencia compatible registrada para adquisición o entrenamiento.
-- No contabilizarlo como fuente aprobada/adquirida ni como corpus incorporado o entrenado. No inventar URL, release o condiciones de licencia.
-- La ficha source-specific está en [registro externo](data/external-training-sources/registry.json). Continuar adquisición y desarrollo con fuentes alternativas verificables.
+- Las fuentes sin identidad, procedencia, recurso exacto y autorización verificables quedan fuera del registro operativo.
+- No se adquieren, procesan ni contabilizan como corpus o cobertura; el desarrollo continúa con fuentes alternativas auditables.

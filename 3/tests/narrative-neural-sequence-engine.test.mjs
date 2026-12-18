@@ -830,3 +830,20 @@ test("rejects empty or whitespace-padded source span identities",()=>{
     }),/continuidad narrativa/u);
   }
 });
+test("shares one source span across multiple task annotations without duplicating narrative depth",()=>{
+  const annotated=train.map((row,index)=>{
+    const span=Math.floor(index/2);
+    return {...row,text:"Source span "+span,
+      provenance:{...row.provenance,workId:"multihead-span-story"},
+      continuity:{continuityId:"multihead-span-story",sequenceIndex:0,
+        sequenceSpanId:"source-span-"+span}
+    };
+  });
+  const model=NarrativeNeuralSequenceEngine.train(annotated,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:301214
+  });
+  const report=model.exportArtifact().training;
+  assert.equal(report.continuityExamples,annotated.length);
+  assert.equal(report.maximumContinuityDepth,8,
+    "Dos anotaciones del mismo span no deben crear dos posiciones narrativas.");
+});

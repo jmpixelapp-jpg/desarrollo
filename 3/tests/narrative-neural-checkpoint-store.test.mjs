@@ -13,6 +13,20 @@ const model = (version = "0.7.0") => ({
   format: "comprension30-sequence-neural-model",
   version,
   architecture: "locale-segmented-unicode-token-elman-rnn-bptt-multitask-v2",
+  tokenSize: 16,
+  hiddenSize: 8,
+  maxTokens: 8,
+  seed: 301214,
+  trainingWorkHashes: ["1234abcd"],
+  inputWeights: Array.from({ length: 8 }, () => Array(16).fill(0)),
+  recurrentWeights: Array.from({ length: 8 }, () => Array(8).fill(0)),
+  recurrentBias: Array(8).fill(0),
+  heads: Object.fromEntries(["character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"].map(task => [task, {
+    labels: ["signal-absent", "signal-present"],
+    weights: Array.from({ length: 2 }, () => Array(8).fill(0)),
+    bias: [0, 0]
+  }])),
+  training: { languages: ["en"], variants: ["narrative"], languageVariants: ["en/narrative"] },
   marker: "PRIVATE-NEURAL-WEIGHTS-MUST-NOT-APPEAR-IN-PLAINTEXT"
 });
 const bundle = (version = "0.7.0") => ({
@@ -261,12 +275,7 @@ test("cleans failed atomic manifest writes and keeps the previous encrypted chec
 test("rejects incomplete and dimensionally incompatible memory checkpoint pairs", async t => {
   const { root, store } = await fixture(t);
   await mkdir(store, { mode: 0o700 });
-  const encoder = {
-    format: "comprension30-sequence-neural-model",
-    version: "0.7.0",
-    architecture: "locale-segmented-unicode-token-elman-rnn-bptt-multitask-v2",
-    hiddenSize: 8
-  };
+  const encoder = model("0.7.0");
   const retriever = {
     format: "comprension30-joint-narrative-memory",
     encoderModelVersion: "0.7.0@memory-model-v1",
@@ -362,4 +371,22 @@ test("rejects malformed persisted query-answerability heads before writing", asy
   );
   assert.deepEqual(await readdir(store), [],
     "Invalid nested memory heads must be rejected before checkpoint publication.");
+});
+
+test("rejects sequence checkpoints without all eight dimensionally valid neural heads", async t => {
+  const { root, store } = await fixture(t);
+  const invalid = model();
+  invalid.heads = { character: invalid.heads.character };
+  await assert.rejects(
+    savePrivateNeuralCheckpoint(store, { ...bundle(), model: invalid }, KEY, root),
+    /modelo principal neuronal incompleto o incompatible/u
+  );
+  const wrongMatrix = model();
+  wrongMatrix.inputWeights = Array.from({ length: 8 }, () => Array(15).fill(0));
+  await assert.rejects(
+    savePrivateNeuralCheckpoint(store, { ...bundle(), model: wrongMatrix }, KEY, root),
+    /modelo principal neuronal incompleto o incompatible/u
+  );
+  assert.deepEqual(await readdir(store), [],
+    "Structurally invalid neural weights must never be encrypted or published.");
 });

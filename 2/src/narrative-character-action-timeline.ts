@@ -1,0 +1,185 @@
+import {
+  aggregateNarrativeActionRelationGraphProjections,
+  type NarrativeActionRelationGraph,
+  type NarrativeActionRelationGraphEdge
+} from "./narrative-action-relation-graph.js";
+
+export const NARRATIVE_CHARACTER_ACTION_TIMELINE_CONTRACT_VERSION = "0.1.0";
+export const MAX_NARRATIVE_CHARACTER_ACTION_TIMELINE_ASSIGNMENTS = 5_000;
+
+export interface NarrativeCharacterActionTimelineAssignment {
+  readonly edgeId: string;
+  readonly timelineId: string;
+  readonly chronologyOrder: number;
+}
+
+export interface NarrativeCharacterActionTimelineEntry {
+  readonly edgeId: string;
+  readonly characterReferenceId: string;
+  readonly objectReferenceId: string;
+  readonly actionPhrase: string;
+  readonly eventKind: NarrativeActionRelationGraphEdge["eventKind"];
+  readonly timelineId: string;
+  readonly chronologyOrder: number;
+  readonly chronologyStatus: "ordered" | "ambiguous-order";
+  readonly documentId: string;
+  readonly revision: number;
+  readonly reviewId: string;
+  readonly reviewerId: string;
+  readonly reviewedAt: string;
+  readonly evidence: NarrativeActionRelationGraphEdge["evidence"];
+  readonly limitations: readonly string[];
+}
+
+export interface NarrativeCharacterActionTimeline {
+  readonly characterReferenceId: string;
+  readonly timelineId: string;
+  readonly entries: readonly NarrativeCharacterActionTimelineEntry[];
+}
+
+export interface NarrativeCharacterActionTimelinesResult {
+  readonly contractVersion: typeof NARRATIVE_CHARACTER_ACTION_TIMELINE_CONTRACT_VERSION;
+  readonly projectId: string;
+  readonly documentCount: number;
+  readonly acceptedActionCount: number;
+  readonly characterCount: number;
+  readonly ambiguousOrderCount: number;
+  readonly timelines: readonly NarrativeCharacterActionTimeline[];
+  readonly limitation: "reviewed-person-object-associations-only-explicit-global-chronology-no-relationship-or-causal-inference";
+}
+
+type GraphInput = Parameters<typeof aggregateNarrativeActionRelationGraphProjections>[0];
+
+function boundedId(value: unknown, label: string): string {
+  if (typeof value !== "string" || !value.trim() || value.length > 256) {
+    throw new TypeError(label + " debe ser un identificador no vacío de hasta 256 unidades.");
+  }
+  return value;
+}
+
+function indexGraphReferences(graph: NarrativeActionRelationGraph) {
+  const nodes = new Map(graph.nodes.map(node => [node.id, node]));
+  const edgeActors = new Map<string, { characterReferenceId: string; objectReferenceId: string }>();
+  for (const edge of graph.edges) {
+    const person = nodes.get(edge.personReferenceNodeId);
+    const object = nodes.get(edge.objectReferenceNodeId);
+    if (!person || person.kind !== "person-reference" ||
+        !object || object.kind !== "object-reference" ||
+        person.projectId !== graph.projectId || object.projectId !== graph.projectId) {
+      throw new Error("La arista aceptada no conserva referencias de personaje y objeto válidas.");
+    }
+    edgeActors.set(edge.id, {
+      characterReferenceId: person.referenceId,
+      objectReferenceId: object.referenceId
+    });
+  }
+  return edgeActors;
+}
+
+/**
+ * Builds cross-document character action histories from the validated,
+ * human-reviewed action/object graph. Chronology is never inferred from file
+ * names, revisions, or graph order: callers provide a global order per edge.
+ */
+export function buildNarrativeCharacterActionTimelines(input: {
+  readonly graph: GraphInput;
+  readonly assignments: readonly NarrativeCharacterActionTimelineAssignment[];
+}): NarrativeCharacterActionTimelinesResult {
+  if (!input || typeof input !== "object" || !input.graph) {
+    throw new TypeError("graph y asignaciones de cronología son obligatorios.");
+  }
+  const graph = aggregateNarrativeActionRelationGraphProjections(input.graph);
+  if (!Array.isArray(input.assignments) ||
+      input.assignments.length > MAX_NARRATIVE_CHARACTER_ACTION_TIMELINE_ASSIGNMENTS) {
+    throw new RangeError("assignments supera el límite de 5000 relaciones.");
+  }
+  if (input.assignments.length !== graph.edges.length) {
+    throw new Error("Debe existir exactamente una asignación cronológica por cada relación aceptada.");
+  }
+
+  const edgeById = new Map(graph.edges.map(edge => [edge.id, edge]));
+  const actorByEdge = indexGraphReferences(graph);
+  const assignmentByEdge = new Map<string, NarrativeCharacterActionTimelineAssignment>();
+  for (const assignment of input.assignments) {
+    if (!assignment || typeof assignment !== "object") {
+      throw new TypeError("La asignación cronológica no es válida.");
+    }
+    const edgeId = boundedId(assignment.edgeId, "edgeId");
+    const timelineId = boundedId(assignment.timelineId, "timelineId");
+    if (!edgeById.has(edgeId)) throw new Error("La asignación refiere una arista no aceptada o inexistente.");
+    if (assignmentByEdge.has(edgeId)) throw new Error("Una arista no puede recibir dos asignaciones cronológicas.");
+    if (!Number.isSafeInteger(assignment.chronologyOrder) || assignment.chronologyOrder < 0) {
+      throw new TypeError("chronologyOrder debe ser un entero seguro no negativo.");
+    }
+    assignmentByEdge.set(edgeId, Object.freeze({ edgeId, timelineId, chronologyOrder: assignment.chronologyOrder }));
+  }
+
+  const grouped = new Map<string, NarrativeCharacterActionTimelineEntry[]>();
+  for (const edge of graph.edges) {
+    const assignment = assignmentByEdge.get(edge.id);
+    const actor = actorByEdge.get(edge.id);
+    if (!assignment || !actor) throw new Error("Falta la asignación o la referencia de personaje de una arista.");
+    const key = JSON.stringify([actor.characterReferenceId, assignment.timelineId]);
+    const group = grouped.get(key);
+    const entry: NarrativeCharacterActionTimelineEntry = {
+      edgeId: edge.id,
+      characterReferenceId: actor.characterReferenceId,
+      objectReferenceId: actor.objectReferenceId,
+      actionPhrase: edge.actionPhrase,
+      eventKind: edge.eventKind,
+      timelineId: assignment.timelineId,
+      chronologyOrder: assignment.chronologyOrder,
+      chronologyStatus: "ordered",
+      documentId: edge.documentId,
+      revision: edge.revision,
+      reviewId: edge.reviewId,
+      reviewerId: edge.reviewerId,
+      reviewedAt: edge.reviewedAt,
+      evidence: edge.evidence,
+      limitations: edge.limitations
+    };
+    if (group) group.push(entry);
+    else grouped.set(key, [entry]);
+  }
+
+  const timelines: NarrativeCharacterActionTimeline[] = [];
+  let ambiguousOrderCount = 0;
+  for (const [key, entries] of grouped) {
+    const [characterReferenceId, timelineId] = JSON.parse(key) as [string, string];
+    const orderCounts = new Map<number, number>();
+    for (const entry of entries) {
+      orderCounts.set(entry.chronologyOrder, (orderCounts.get(entry.chronologyOrder) ?? 0) + 1);
+    }
+    const ordered = entries.map(entry => {
+      const tied = (orderCounts.get(entry.chronologyOrder) ?? 0) > 1;
+      if (tied) ambiguousOrderCount += 1;
+      return Object.freeze({
+        ...entry,
+        chronologyStatus: tied ? "ambiguous-order" as const : "ordered" as const
+      });
+    }).sort((left, right) =>
+      left.chronologyOrder - right.chronologyOrder ||
+      left.documentId.localeCompare(right.documentId) ||
+      left.edgeId.localeCompare(right.edgeId));
+    timelines.push(Object.freeze({
+      characterReferenceId,
+      timelineId,
+      entries: Object.freeze(ordered)
+    }));
+  }
+
+  timelines.sort((left, right) =>
+    left.characterReferenceId.localeCompare(right.characterReferenceId) ||
+    left.timelineId.localeCompare(right.timelineId));
+
+  return Object.freeze({
+    contractVersion: NARRATIVE_CHARACTER_ACTION_TIMELINE_CONTRACT_VERSION,
+    projectId: graph.projectId,
+    documentCount: graph.documents.length,
+    acceptedActionCount: graph.edges.length,
+    characterCount: new Set(timelines.map(item => item.characterReferenceId)).size,
+    ambiguousOrderCount,
+    timelines: Object.freeze(timelines),
+    limitation: "reviewed-person-object-associations-only-explicit-global-chronology-no-relationship-or-causal-inference"
+  });
+}

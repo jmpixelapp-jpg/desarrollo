@@ -244,6 +244,20 @@ jobs:
               report.memoryRetrieval.candidateTest !== undefined ||
               report.memoryRetrieval.pairedTestDelta !== undefined ||
               typeof report.memoryRetrieval.candidateAcceptedByCalibration !== "boolean" ||
+              typeof report.memoryRetrieval.candidateBalancedAccuracyImprovement !== "boolean" ||
+              typeof report.memoryRetrieval.candidateRankingNonRegression !== "boolean" ||
+              report.memoryRetrieval.candidateBalancedAccuracyImprovement !==
+                (report.memoryRetrieval.candidateCalibration?.balancedAccuracy >=
+                  report.memoryRetrieval.baselineCalibration?.balancedAccuracy + 0.005) ||
+              report.memoryRetrieval.candidateRankingNonRegression !==
+                (report.memoryRetrieval.candidateCalibration?.answerableTop1Accuracy + 1e-12 >=
+                  report.memoryRetrieval.baselineCalibration?.answerableTop1Accuracy &&
+                 report.memoryRetrieval.candidateCalibration?.meanReciprocalRank + 1e-12 >=
+                  report.memoryRetrieval.baselineCalibration?.meanReciprocalRank) ||
+              report.memoryRetrieval.candidateAcceptedByCalibration !==
+                (report.memoryRetrieval.selectionEligible &&
+                 report.memoryRetrieval.candidateBalancedAccuracyImprovement &&
+                 report.memoryRetrieval.candidateRankingNonRegression) ||
               report.memoryRetrieval.selectedEncoderModelVersion == null ||
               !["joint-retrieval-bptt","sequence-memory-classifier"].includes(report.memoryRetrieval.selectedPairScorer) ||
               report.memoryRetrieval.labelQuality !== "weak-label" ||

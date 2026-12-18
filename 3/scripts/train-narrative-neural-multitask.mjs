@@ -748,7 +748,7 @@ if(checkpointKey){
       memoryRetrievalStatus:memoryTrainingReport.status
     }
   },checkpointKey,root);
-  report.checkpointPersistence={status:"encrypted-checkpoint-saved",...savedCheckpoint};
+  report.checkpointPersistence={status:"encrypted-checkpoint-saved",weightsPersisted:true,...savedCheckpoint};
 }else{
   report.checkpointPersistence={status:"disabled-no-encryption-key",weightsPersisted:false};
 }
@@ -756,7 +756,7 @@ await mkdir(outputDir,{recursive:true,mode:privateArtifacts?0o700:0o755});
 const modelPath=join(outputDir,"comprension30-neural-model.json");
 const reportPath=join(outputDir,"comprension30-neural-training-report.json");
 await writeFile(modelPath,JSON.stringify(model,null,2)+"\n",{mode:privateArtifacts?0o600:0o644});
-await writeFile(reportPath,JSON.stringify(report,null,2)+"\n",{mode:externalExamples.length?0o600:0o644});
+await writeFile(reportPath,JSON.stringify(report,null,2)+"\n",{mode:privateArtifacts?0o600:0o644});
 if(memoryEncoderArtifact&&memoryRetrievalArtifact){
   const memoryEncoderPath=join(outputDir,"comprension30-neural-memory-encoder.json");
   const memoryRetrievalPath=join(outputDir,"comprension30-neural-memory-retriever.json");

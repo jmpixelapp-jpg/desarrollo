@@ -138,20 +138,67 @@ function sentenceCandidates(record: NarrativeSupervisionRecord, question: Narrat
       documentId: string; revision: number; start: number; end: number; text: string;
       baseScore: number; matchedAnchors: NarrativeEvidenceAnchor[];
     }[] = [];
-    // Count first, then select evenly spaced sentence positions across the
-    // entire document. A prefix-only cap silently discarded late plot events.
+    // Reserve part of the budget for document-wide coverage and use the
+    // remainder for the strongest lexical matches to the question. Both sets
+    // are selected with bounded auxiliary memory; no gold answer is consulted.
     let totalSentenceCount = 0;
     for (const part of segmenter.segment(document.text)) {
       if (part.segment.trim()) totalSentenceCount += 1;
     }
     const selectedCount = Math.min(totalSentenceCount, maxCandidatesPerDocument);
+    const coverageCount = selectedCount === 1 ? 1 : Math.max(1, Math.floor(selectedCount / 2));
+    const lexicalCount = selectedCount - coverageCount;
     const selectedIndices = new Set<number>();
-    if (selectedCount === 1) {
+    if (coverageCount === 1) {
       selectedIndices.add(Math.floor((totalSentenceCount - 1) / 2));
-    } else if (selectedCount > 1) {
-      for (let slot = 0; slot < selectedCount; slot += 1) {
-        selectedIndices.add(Math.floor(slot * (totalSentenceCount - 1) / (selectedCount - 1)));
+    } else if (coverageCount > 1) {
+      for (let slot = 0; slot < coverageCount; slot += 1) {
+        selectedIndices.add(Math.floor(slot * (totalSentenceCount - 1) / (coverageCount - 1)));
       }
+    }
+    // A bounded min-heap retains the best lexical candidates not already
+    // selected for coverage. Ties prefer earlier sentence positions.
+    const heap: { index: number; score: number }[] = [];
+    const isBetter = (left: { index: number; score: number }, right: { index: number; score: number }) =>
+      left.score > right.score || (left.score === right.score && left.index < right.index);
+    const siftUp = (index: number) => {
+      while (index > 0) {
+        const parent = Math.floor((index - 1) / 2);
+        if (!isBetter(heap[parent]!, heap[index]!)) break;
+        [heap[parent], heap[index]] = [heap[index]!, heap[parent]!];
+        index = parent;
+      }
+    };
+    const siftDown = (index: number) => {
+      while (true) {
+        const left = index * 2 + 1;
+        const right = left + 1;
+        let worst = index;
+        if (left < heap.length && isBetter(heap[worst]!, heap[left]!)) worst = left;
+        if (right < heap.length && isBetter(heap[worst]!, heap[right]!)) worst = right;
+        if (worst === index) break;
+        [heap[index], heap[worst]] = [heap[worst]!, heap[index]!];
+        index = worst;
+      }
+    };
+    if (lexicalCount > 0) {
+      let index = 0;
+      for (const part of segmenter.segment(document.text)) {
+        const text = part.segment.trim();
+        if (!text) continue;
+        if (!selectedIndices.has(index)) {
+          const item = { index, score: scoreCandidate(queryTokens, queryBigrams, text) };
+          if (heap.length < lexicalCount) {
+            heap.push(item);
+            siftUp(heap.length - 1);
+          } else if (isBetter(item, heap[0]!)) {
+            heap[0] = item;
+            siftDown(0);
+          }
+        }
+        index += 1;
+      }
+      for (const item of heap) selectedIndices.add(item.index);
     }
     let sentenceIndex = 0;
     for (const part of segmenter.segment(document.text)) {

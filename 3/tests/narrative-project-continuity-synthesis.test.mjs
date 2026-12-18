@@ -250,3 +250,17 @@ test("valida alineación de evidencias e intersecciones de eventos en trazas de 
  assert.throws(()=>buildNarrativeProjectContinuitySynthesis({...input,crossDocumentEventTrace:{...crossDocumentEventTrace,relationTraces:[{...relationTrace,sharedEventIds:["e1"]}]}}),/intersecciones y la interpretación/u);
  assert.throws(()=>buildNarrativeProjectContinuitySynthesis({...input,crossDocumentEventTrace:{...crossDocumentEventTrace,relationTraces:[{...relationTrace,leftContext:{...relationTrace.leftContext,eventEvidence:[evidence("d2")]}}]}}),/Evidencia del trazado interdocumental/u);
 });
+
+
+test("valida orden y procedencia documental de evidencias en ciclos de referencias",()=>{
+ const crossDocumentEventTrace={version:"0.1.0",projectId:"p",relationTraces:[],
+  cycleTraces:[{traceId:"trace-cycle-1",entityIds:["A","B"],claimIds:["claim-cycle"],eventIds:["e1","e2"],evidence:[
+   {projectId:"p",documentId:"d1",revision:1,start:0,end:5,excerpt:"event"},
+   {projectId:"p",documentId:"d2",revision:1,start:0,end:5,excerpt:"event"}],
+   interpretation:"structural-cycle-with-event-context-review-required"}],
+  temporalTraces:[],causalTraces:[],
+  counts:{relationTraces:0,relationTracesWithEventContext:0,cycleTraces:1,cyclesWithEventContext:1,temporalTraces:0,causalTraces:0,uniqueEvents:2,uniqueClaims:1,uniqueImpacts:0},limitations:[]};
+ const input={chronology:{...chronology,eventIndex:[...chronology.eventIndex,{eventId:"e2",documentId:"d2"}]},knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,crossDocumentEventTrace};
+ assert.equal(buildNarrativeProjectContinuitySynthesis(input).counts.crossDocumentCycleEventTraces,1);
+ assert.throws(()=>buildNarrativeProjectContinuitySynthesis({...input,crossDocumentEventTrace:{...crossDocumentEventTrace,cycleTraces:[{...crossDocumentEventTrace.cycleTraces[0],evidence:[...crossDocumentEventTrace.cycleTraces[0].evidence].reverse()}]}}),/evidencia o interpretación del ciclo/u);
+});

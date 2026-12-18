@@ -290,8 +290,11 @@ export function summarizeData30TrainingBalance(training){
   "training source-family bucket counts must cover exactly the 30 base languages.");
  const values=entries.map(([,count])=>count),minimum=Math.min(...values),maximum=Math.max(...values);
  const perLocaleBucketCounts=training.sourceFamilyBalancingEnabled===true?familyBucketEntries:localeEntries;
- const localeQuota=Math.min(...perLocaleBucketCounts.map(([,count])=>
-  count*training.configuredPerLocaleSampleLimit));
+ const externalLocaleCounts=training.licensedExternalLocaleCountByLanguage??{};
+ const externalLimit=training.configuredPerExternalLocaleSampleLimit??training.configuredPerLocaleSampleLimit;
+ const localeQuota=Math.min(...perLocaleBucketCounts.map(([language,count])=>
+  count*training.configuredPerLocaleSampleLimit+
+  (externalLocaleCounts[language]??0)*Math.max(0,externalLimit-training.configuredPerLocaleSampleLimit)));
  const effectiveConfiguredQuota=Math.min(training.configuredPerLanguageSampleLimit,
   training.globalLanguageSampleBudget,localeQuota);
  return {
@@ -302,6 +305,7 @@ export function summarizeData30TrainingBalance(training){
   availableSamplesByLanguage:Object.fromEntries(entries),
   localeCountByLanguage:Object.fromEntries(localeEntries),
   sourceFamilyBucketCountByLanguage:Object.fromEntries(familyBucketEntries),
+  licensedExternalLocaleCountByLanguage:Object.fromEntries(Object.entries(externalLocaleCounts).sort(([a],[b])=>a.localeCompare(b))),
   sourceFamilyBalancingEnabled:training.sourceFamilyBalancingEnabled===true,
   effectiveConfiguredQuotaPerLanguage:effectiveConfiguredQuota,
   minimumAvailableSamplesPerLanguage:minimum,
@@ -310,6 +314,7 @@ export function summarizeData30TrainingBalance(training){
   languagesAtMaximumAvailability:entries.filter(([,count])=>count===maximum).map(([language])=>language),
   quotaLimitedByCorpus:minimum<effectiveConfiguredQuota,
   configuredPerLocaleSampleLimit:training.configuredPerLocaleSampleLimit,
+  configuredPerExternalLocaleSampleLimit:externalLimit,
   configuredPerLanguageSampleLimit:training.configuredPerLanguageSampleLimit,
   configuredPerDocumentSampleLimit:training.configuredPerDocumentSampleLimit
  };
@@ -338,6 +343,8 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
  const perDocumentLimit=positiveIntegerOption("DATA30_PER_DOCUMENT_LIMIT",20,{min:1,max:1000});
  const perLocaleSampleLimit=positiveIntegerOption("DATA30_PER_LOCALE_SAMPLE_LIMIT",32,{min:1,max:1000});
  const perLanguageSampleLimit=positiveIntegerOption("DATA30_PER_LANGUAGE_SAMPLE_LIMIT",120,{min:1,max:10000});
+ const externalPerLocaleSampleLimit=positiveIntegerOption("DATA30_EXTERNAL_PER_LOCALE_SAMPLE_LIMIT",
+  admittedExternalTraining.length>0?256:perLocaleSampleLimit,{min:1,max:1000});
  const transformerGradientClipNorm=resolveData30TransformerGradientClipNorm();
  const embeddingSize=positiveIntegerOption("DATA30_EMBEDDING_SIZE",8,{min:4,max:32});
  const hiddenSize=positiveIntegerOption("DATA30_HIDDEN_SIZE",16,{min:8,max:64});
@@ -345,11 +352,13 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
  const opts={
   tokenizer:{maxVocabulary:1536,maxMergeOperations:512,minPairFrequency:2,...(trainingOptions.tokenizer??{})},
   mlp:{embeddingSize,hiddenSize,contextLength,epochs,learningRate:0.025,maxSamples,
-   perDocumentLimit,perLocaleSampleLimit,perLanguageSampleLimit,seed:30121501,
+   perDocumentLimit,perLocaleSampleLimit,perExternalLocaleSampleLimit:externalPerLocaleSampleLimit,
+   perLanguageSampleLimit,seed:30121501,
    balanceSourceFamilies:admittedExternalTraining.length>0,...(trainingOptions.mlp??{})},
   transformer:{embeddingSize,hiddenSize,contextLength,epochs,learningRate:0.015,
    gradientClipNorm:transformerGradientClipNorm,maxSamples,
-   perDocumentLimit,perLocaleSampleLimit,perLanguageSampleLimit,seed:30121502,
+   perDocumentLimit,perLocaleSampleLimit,perExternalLocaleSampleLimit:externalPerLocaleSampleLimit,
+   perLanguageSampleLimit,seed:30121502,
    balanceSourceFamilies:admittedExternalTraining.length>0,...(trainingOptions.transformer??{})},
   evaluation:{maxSamples:6000,perDocumentLimit:8,perLocaleSampleLimit:64,perLanguageSampleLimit:300,...(trainingOptions.evaluation??{})}
  };
@@ -458,6 +467,7 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
    eachSplitTokenizedOnce:true,groupEvaluationReusedTestTokens:true,rawTextPersisted:false},
   trainingConfiguration:{epochs:opts.transformer.epochs,maxSamples:opts.transformer.maxSamples,
    perDocumentLimit:opts.transformer.perDocumentLimit,perLocaleSampleLimit:opts.transformer.perLocaleSampleLimit,
+   externalPerLocaleSampleLimit:opts.transformer.perExternalLocaleSampleLimit,
    perLanguageSampleLimit:opts.transformer.perLanguageSampleLimit,
    balanceSourceFamilies:opts.transformer.balanceSourceFamilies,embeddingSize:opts.transformer.embeddingSize,
    hiddenSize:opts.transformer.hiddenSize,contextLength:opts.transformer.contextLength,

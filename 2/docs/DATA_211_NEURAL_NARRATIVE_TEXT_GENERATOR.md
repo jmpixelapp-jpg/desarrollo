@@ -112,3 +112,12 @@ La cobertura de `dataset.coverageBySplit` ahora expone denominadores y proporcio
 Las regresiones comprueban que una variante incluida exclusivamente en `test` aparece en la cobertura de test, permanece con cero ejemplos en train y no reduce artificialmente la lista de faltantes del entrenamiento. La cobertura de calibración y test es descriptiva: no interviene en pesos, vocabulario ni gradientes.
 
 **Alcance:** esta mejora hace explícita y menos costosa la telemetría; no añade textos, no cambia los datos entrenados y no demuestra calidad lingüística ni comprensión narrativa.
+
+
+## Prioridades separadas: adquisición de train y evaluación retenida
+
+El informe `report:neural-training-gaps` mantiene la matriz completa, pero ahora publica dos rankings independientes por locale exacto: `trainAcquisitionPriority` para faltantes de entrenamiento y `heldOutEvaluationPriority` para faltantes de calibración/prueba. El primero solo lee celdas `train`; el segundo solo agrega `calibration` y `test`. Cada entrada conserva el detalle por split, los huecos de ejemplos y los slots de obras independientes requeridas.
+
+Los déficits se agregan por celdas tarea/etiqueta. Por tanto, los slots faltantes no representan un recuento de documentos únicos: un mismo trabajo puede contribuir a más de una tarea. El informe no promueve ni mueve registros entre particiones y sigue excluyendo texto, IDs, URLs y hashes de sus salidas agregadas.
+
+La prueba de regresión verifica que un déficit de `train` altera el ranking de adquisición sin alterar la prioridad retenida, y que calibración/prueba permanecen desglosadas.

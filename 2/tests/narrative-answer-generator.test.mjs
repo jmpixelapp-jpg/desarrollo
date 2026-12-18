@@ -159,6 +159,29 @@ test("verifies only exact answer occurrences and reports Unicode evidence offset
   assert.throws(() => verifyNarrativeAnswerEvidence("", documents), /texto no vacío/u);
 });
 
+test("reports sentence-level literal evidence coverage without upgrading partial matches to full support", () => {
+  const documents = [
+    { documentId: "chapter-one", revision: 8, text: "Mara dejó la llave bajo el puente." },
+    { documentId: "chapter-two", revision: 9, text: "第二天，李明找到了钥匙。" }
+  ];
+  const partial = verifyNarrativeAnswerEvidence(
+    "Mara dejó la llave bajo el puente. Mara viajó a la capital.",
+    documents
+  );
+  assert.equal(partial.status, "no-exact-match");
+  assert.equal(partial.exactMatch, false);
+  assert.equal(partial.segmentCount, 2);
+  assert.equal(partial.matchedSegmentCount, 1);
+  assert.equal(partial.segmentCoverage, 0.5);
+  assert.equal(partial.segmentEvidence[0].status, "exact-segment-match");
+  assert.equal(partial.segmentEvidence[0].evidence[0].documentId, "chapter-one");
+  assert.deepEqual(partial.unmatchedSegments, ["Mara viajó a la capital."]);
+
+  const completeCjk = verifyNarrativeAnswerEvidence("李明找到了钥匙。", documents);
+  assert.equal(completeCjk.segmentCoverage, 1);
+  assert.equal(completeCjk.segmentEvidence[0].evidence[0].documentId, "chapter-two");
+});
+
 test("extracts deterministic context and question feature bags from multilingual Unicode", () => {
   const documents = [
     { documentId: "chapter-one", revision: 1, text: "Mara dejó la llave bajo el puente." },

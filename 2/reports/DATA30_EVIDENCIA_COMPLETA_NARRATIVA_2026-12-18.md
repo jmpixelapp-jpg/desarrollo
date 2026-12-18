@@ -130,3 +130,10 @@ Se añadió a la inferencia del generador narrativo el campo evidenceVerificatio
 La prueba cubre un fragmento español, un fragmento chino con offsets Unicode, metadatos de documento y una respuesta no presente. Esto permite distinguir una salida con procedencia textual rastreable de otra sin coincidencia textual.
 
 **Límite fundamental:** la coincidencia literal no demuestra implicación semántica, causalidad ni corrección de la respuesta; las paráfrasis pueden no coincidir y una cita literal puede ser irrelevante. No se afirma comprensión narrativa ni mejora de calidad por este cambio. La validación semántica requiere anotaciones humanas independientes y métricas de precisión de evidencia.
+
+
+## Incremento — cobertura literal por segmentos de respuesta
+
+El verificador mantiene la coincidencia exacta de la respuesta completa como condición separada y ahora calcula cobertura literal por segmentos de puntuación/párrafo. Devuelve segmentos coincidentes, segmentos sin coincidencia, recuentos y fracción de cobertura. La regresión comprueba una respuesta de dos frases con solo una presente: cobertura 0,5, pero estado global `no-exact-match`. También verifica cobertura completa en chino.
+
+La segmentación es una heurística de puntuación, no un analizador de oraciones universal. La cobertura mide trazabilidad literal y no demuestra implicación semántica, relevancia ni causalidad.

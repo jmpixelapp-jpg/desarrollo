@@ -152,3 +152,12 @@ La inferencia ahora adjunta el campo evidenceVerification a cada salida. El veri
 Esta comprobación es deliberadamente conservadora. Una coincidencia literal mejora la trazabilidad de origen, pero **no demuestra** que el fragmento implique la respuesta, que la relación causal sea correcta ni que la respuesta conteste la pregunta. Una paráfrasis correcta puede quedar sin coincidencia; una frase citada literalmente puede ser irrelevante. La salida debe interpretarse como señal de soporte léxico, no como verificación semántica.
 
 Las regresiones cubren coincidencia en español, offsets Unicode en un documento chino, revisión/procedencia del documento y rechazo explícito de respuestas sin coincidencia. La inferencia sigue sin aceptar respuestas gold, spans de supervisión ni racionales.
+
+
+## Cobertura literal por segmentos de respuesta
+
+El verificador conserva el indicador estricto `exactMatch` para la respuesta completa y añade `segmentCoverage`, `matchedSegmentCount`, `segmentCount`, `segmentEvidence` y `unmatchedSegments`. Los segmentos se separan únicamente por puntuación explícita seguida de espacio, puntuación de cierre CJK o saltos de párrafo. Cada segmento se busca literalmente, normalizado a NFC, en los documentos de contexto y sus offsets siguen expresándose en puntos de código Unicode.
+
+Una respuesta de dos frases con solo una frase presente puede obtener cobertura 0,5, pero continúa con `exactMatch: false` y `status: no-exact-match`. Así se evita que el respaldo parcial se convierta en respaldo total. La segmentación es heurística de puntuación y no una segmentación lingüística completa.
+
+**Límite:** ni una coincidencia completa ni una cobertura alta demuestran implicación, relevancia para la pregunta o causalidad. Los valores son métricas de trazabilidad léxica; no sustituyen evaluación semántica independiente.

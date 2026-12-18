@@ -834,28 +834,56 @@ export function verifyNarrativeAnswerEvidence(answer, contextDocuments) {
     contextDocuments.every(item => item && typeof item.text === "string"),
   "se necesitan documentos de contexto válidos para verificar evidencia.");
   const normalizedAnswer = answer.normalize("NFC").trim();
-  const evidence = [];
-  for (let documentIndex = 0; documentIndex < contextDocuments.length; documentIndex += 1) {
-    const document = contextDocuments[documentIndex];
-    const normalizedDocument = document.text.normalize("NFC");
-    const startUtf16 = normalizedDocument.indexOf(normalizedAnswer);
-    if (startUtf16 < 0) continue;
-    const startCodepoint = Array.from(normalizedDocument.slice(0, startUtf16)).length;
-    evidence.push(Object.freeze({
-      documentIndex,
-      documentId: typeof document.documentId === "string" ? document.documentId : null,
-      revision: Number.isSafeInteger(document.revision) ? document.revision : null,
-      startCodepoint,
-      endCodepoint: startCodepoint + Array.from(normalizedAnswer).length,
-      excerpt: normalizedAnswer,
-      offsetUnit: "unicode-codepoints-in-NFC-normalized-document"
-    }));
-  }
+  const normalizedDocuments = contextDocuments.map(document => document.text.normalize("NFC"));
+  const locate = query => {
+    const matches = [];
+    for (let documentIndex = 0; documentIndex < normalizedDocuments.length; documentIndex += 1) {
+      const normalizedDocument = normalizedDocuments[documentIndex];
+      const startUtf16 = normalizedDocument.indexOf(query);
+      if (startUtf16 < 0) continue;
+      const startCodepoint = Array.from(normalizedDocument.slice(0, startUtf16)).length;
+      const document = contextDocuments[documentIndex];
+      matches.push(Object.freeze({
+        documentIndex,
+        documentId: typeof document.documentId === "string" ? document.documentId : null,
+        revision: Number.isSafeInteger(document.revision) ? document.revision : null,
+        startCodepoint,
+        endCodepoint: startCodepoint + Array.from(query).length,
+        excerpt: query,
+        offsetUnit: "unicode-codepoints-in-NFC-normalized-document"
+      }));
+    }
+    return matches;
+  };
+  const evidence = locate(normalizedAnswer);
+  // Split only at explicit sentence punctuation followed by whitespace, at CJK
+  // sentence punctuation, or at paragraph boundaries. No semantic segmentation
+  // is implied; each segment is still checked as a literal NFC substring.
+  const answerSegments = normalizedAnswer
+    .split(/(?<=[.!?؟])\s+|(?<=[。！？])|[\r\n]+/u)
+    .map(segment => segment.trim())
+    .filter(Boolean);
+  const segmentEvidence = answerSegments.map(segment => {
+    const matches = locate(segment);
+    return Object.freeze({
+      text: segment,
+      status: matches.length > 0 ? "exact-segment-match" : "no-exact-segment-match",
+      evidence: Object.freeze(matches)
+    });
+  });
+  const matchedSegmentCount = segmentEvidence.filter(item => item.evidence.length > 0).length;
   return Object.freeze({
     status: evidence.length > 0 ? "exact-match-found" : "no-exact-match",
     exactMatch: evidence.length > 0,
     evidence: Object.freeze(evidence),
-    limitation: "Exact lexical occurrence is traceability, not proof of semantic entailment, causal validity, or answer correctness."
+    segmentCoverage: answerSegments.length > 0 ? matchedSegmentCount / answerSegments.length : 0,
+    matchedSegmentCount,
+    segmentCount: answerSegments.length,
+    segmentEvidence: Object.freeze(segmentEvidence),
+    unmatchedSegments: Object.freeze(segmentEvidence
+      .filter(item => item.evidence.length === 0)
+      .map(item => item.text)),
+    limitation: "Exact lexical occurrence and sentence-segment coverage are traceability signals, not proof of semantic entailment, causal validity, or answer correctness."
   });
 }
 

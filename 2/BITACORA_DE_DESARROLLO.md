@@ -4266,3 +4266,12 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 **Validación pendiente:** para HEAD `47b22e138ae1c706c8d40e238b1ed8e1380fdc58`, GitHub Actions creó los workflows de integración narrativa `50279104103`, integración entre áreas `50279104191` y DATA-77 `50279104093`; al registrar esta entrada aún estaban pendientes. No se declara aprobada la suite ni la integración hasta obtener sus conclusiones.
 
 **Límite:** coincidencia literal = trazabilidad textual, no prueba de implicación semántica, causalidad o corrección. No se añadieron textos externos ni se afirma mejora de comprensión.
+
+
+## 2026-12-18 — cobertura literal parcial sin inflar soporte completo
+
+**Cambio:** el verificador narrativo conserva `exactMatch` como comprobación estricta de la respuesta completa y añade cobertura por segmentos de puntuación/párrafo: `segmentCoverage`, recuentos, evidencia por segmento y segmentos no encontrados. Una coincidencia parcial nunca cambia el estado global a respuesta completamente respaldada.
+
+**Pruebas:** respuesta española de dos frases con una sola frase presente (cobertura 0,5, estado global no exacto); respuesta china con segmento completo; metadatos y offsets Unicode.
+
+**Límite:** segmentación por puntuación heurística; cobertura literal no demuestra implicación, relevancia ni causalidad. No se afirma comprensión ni mejora de calidad sin evaluación semántica independiente.

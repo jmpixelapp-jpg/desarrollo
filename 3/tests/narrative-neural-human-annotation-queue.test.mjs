@@ -89,7 +89,7 @@ test("the blinded queue is directly consumable by the independent gold evaluator
   const engine = NarrativeNeuralSequenceEngine.train(training, {
     tokenSize:16, hiddenSize:8, maxTokens:8, epochs:1, seed:907
   });
-  const quote = source.text.slice(0, 5);
+  const quote = source.text.slice(0, 4);
   const records = queue.records.map(record => ({
     ...record,
     annotations: [

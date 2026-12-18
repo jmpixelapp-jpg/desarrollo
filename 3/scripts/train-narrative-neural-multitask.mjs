@@ -14,7 +14,7 @@ import { calculateNarrativeNeuralTrainingMaxTokens } from "../dist/narrative-neu
 import { preparePrivateNarrativeArtifactDirectory } from "./narrative-neural-private-storage.mjs";
 import { loadLatestPrivateNeuralCheckpoint, savePrivateNeuralCheckpoint } from "./narrative-neural-checkpoint-store.mjs";
 import { assertComprehension30NoExternalNarrativePackage } from "./narrative-neural-training-policy.mjs";
-import { assessNarrativeNeuralCheckpointProvenance, fingerprintNarrativeNeuralTrainingExamples } from "./narrative-neural-checkpoint-compatibility.mjs";
+import { assessNarrativeNeuralCheckpointProvenance, fingerprintNarrativeNeuralModelArtifact, fingerprintNarrativeNeuralTrainingExamples } from "./narrative-neural-checkpoint-compatibility.mjs";
 
 assertComprehension30NoExternalNarrativePackage();
 
@@ -715,7 +715,8 @@ if(checkpointKey){
     memoryEncoder:memoryEncoderArtifact,
     memoryRetriever:memoryRetrievalArtifact,
     metadata:{
-      modelVersion:model.version,modelFingerprint:engine.memoryModelVersion,architecture:model.architecture,
+      modelVersion:model.version,modelFingerprint:engine.memoryModelVersion,
+      modelSha256:fingerprintNarrativeNeuralModelArtifact(model),architecture:model.architecture,
       sourceDataset:report.sourceDataset,sourceRelease:report.sourceRelease,
       dataProvenance:{
         documentsRead:report.documentsRead,trainingExamples:report.trainingExamples,

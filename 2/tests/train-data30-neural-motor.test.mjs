@@ -7,7 +7,7 @@ import { join,resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { compareData30NeuralRuns } from "../scripts/compare-data30-neural-runs.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "../scripts/source-corpus-target-catalog.mjs";
-import { loadData30OriginalDocuments,rebalanceData30OriginalWritingSplits,resolveData30TransformerGradientClipNorm,runData30NeuralTraining,summarizeData30TrainingBalance,validateData30ExternalTrainingDocuments,validateData30TatoebaCc0TrainingDocuments,validateData30TatoebaDatasetVersion } from "../scripts/train-data30-neural-motor.mjs";
+import { loadData30OriginalDocuments,loadData30OriginalSupplementTrainingDocuments,rebalanceData30OriginalWritingSplits,resolveData30TransformerGradientClipNorm,runData30NeuralTraining,summarizeData30TrainingBalance,validateData30ExternalTrainingDocuments,validateData30TatoebaCc0TrainingDocuments,validateData30TatoebaDatasetVersion } from "../scripts/train-data30-neural-motor.mjs";
 import { INDICCORP_V2_LANGUAGES,prepareIndicCorpV2LanguageRecords } from "../scripts/prepare-indiccorp-v2-training-corpus.mjs";
 const ROOT=resolve(fileURLToPath(new URL("../../",import.meta.url)));
 test("DATA-30 resolves a bounded numeric Transformer gradient clipping threshold",()=>{
@@ -141,6 +141,12 @@ test("training balance receipt flags a real corpus bottleneck but not a configur
 });
 test("DATA-30 standalone neural motor trains the owned original corpus across all 30 languages and 97 variants",async()=>{
  const targets=await loadArea2SourceCorpusTargetCatalog(),documents=await loadData30OriginalDocuments({root:ROOT,targetCatalog:targets});
+ const supplements=await loadData30OriginalSupplementTrainingDocuments({root:ROOT,targetCatalog:targets,baseDocuments:documents});
+ assert.equal(supplements.length,194);
+ assert.equal(supplements.filter(x=>x.sourceId==="AREA2-DATA95-ORIGINAL-MICROSTORY-SUPPLEMENT").length,97);
+ assert.equal(supplements.filter(x=>x.sourceId==="AREA2-DATA105-ORIGINAL-ORAL-HISTORY-SUPPLEMENT-30-97").length,97);
+ assert.equal(new Set(supplements.map(x=>x.language)).size,30);assert.equal(new Set(supplements.map(x=>x.variant)).size,97);
+ assert.ok(supplements.every(x=>x.split==="train"&&x.sourceLicense==="project-original-no-third-party"));
  const split=rebalanceData30OriginalWritingSplits(documents,targets);
  for(const name of ["train","validation","test"]){const rows=split.filter(x=>x.split===name);
   assert.equal(new Set(rows.map(x=>x.baseLanguage)).size,30);assert.equal(new Set(rows.map(x=>x.variantTag)).size,97);}
@@ -148,8 +154,15 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
  const externalOutput=await mkdtemp(join(tmpdir(),"data30-neural-motor-test-external-"));
  const candidateOutput=await mkdtemp(join(tmpdir(),"data30-neural-motor-test-candidate-"));
  const contextOutput=await mkdtemp(join(tmpdir(),"data30-neural-motor-test-context-"));
- try{const result=await runData30NeuralTraining({root:ROOT,documents,targetCatalog:targets,outputDirectory:output}),r=result.report;
-  assert.equal(r.status,"experimental-trained-owned-original-corpus-only");assert.equal(r.sourceData.documentCount,1940);
+ try{const result=await runData30NeuralTraining({root:ROOT,documents,targetCatalog:targets,supplementalTrainingDocuments:supplements,outputDirectory:output}),r=result.report;
+  assert.equal(r.status,"experimental-trained-owned-original-corpus-plus-project-original-supplements");assert.equal(r.sourceData.documentCount,1940);
+  assert.equal(r.projectOriginalSupplementData.documents,194);
+  assert.equal(r.trainingPolicy.projectOriginalSupplementDocumentsBySource["AREA2-DATA95-ORIGINAL-MICROSTORY-SUPPLEMENT"],97);
+  assert.equal(r.trainingPolicy.projectOriginalSupplementDocumentsBySource["AREA2-DATA105-ORIGINAL-ORAL-HISTORY-SUPPLEMENT-30-97"],97);
+  assert.ok(r.optimizerConsumption.mlp.samplesBySource["AREA2-DATA95-ORIGINAL-MICROSTORY-SUPPLEMENT"]>0);
+  assert.ok(r.optimizerConsumption.mlp.samplesBySource["AREA2-DATA105-ORIGINAL-ORAL-HISTORY-SUPPLEMENT-30-97"]>0);
+  assert.ok(r.optimizerConsumption.transformer.samplesBySource["AREA2-DATA95-ORIGINAL-MICROSTORY-SUPPLEMENT"]>0);
+  assert.ok(r.optimizerConsumption.transformer.samplesBySource["AREA2-DATA105-ORIGINAL-ORAL-HISTORY-SUPPLEMENT-30-97"]>0);
   assert.match(r.evaluationIdentity.testSplitFingerprint,/^[a-f0-9]{64}$/u);
   assert.equal(r.trainingConfiguration.contextLength,16,
    "the default DATA-30 motor experiment must train with the expanded 16-token context");

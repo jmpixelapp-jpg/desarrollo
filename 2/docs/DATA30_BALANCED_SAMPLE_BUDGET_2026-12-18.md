@@ -185,3 +185,12 @@ Esta ejecución sigue midiendo predicción del siguiente token; no acredita comp
 ## Siguiente experimento controlado
 
 Con el umbral 12,5 restaurado, no se debe cambiar simultáneamente tokenizer, particiones, datos, contexto ni arquitectura. La siguiente hipótesis debe evaluarse como una modificación independiente del optimizador Transformer, con el mismo conjunto de test y el mismo presupuesto. Se aceptará solo si mejora BPC de validación y test sin degradación material de idiomas/variantes débiles; se conservará siempre el checkpoint de referencia. No se elevarán afirmaciones de comprensión a partir de métricas de siguiente token.
+
+
+## Integración DATA-95 + DATA-105 (18-12-2026)
+
+Se conectan 194 narrativas originales asistidas por IA: 97 microhistorias DATA-95 y 97 relatos DATA-105, en 30 idiomas y 97 tags regionales. El cargador reejecuta los preparadores y valida completitud, procedencia, estructura, NFC, identidad, cobertura exacta y deduplicación.
+
+Los documentos se incorporan exclusivamente al conjunto de entrenamiento. El corpus principal continúa con 1.940 documentos; validación y prueba no se modifican. El informe separa las dos fuentes y exige recibos positivos de consumo por MLP y Transformer para contar esta integración como entrenamiento real.
+
+No son datos gold ni humanos certificados. Su uso amplía la exposición a narrativas, pero no demuestra comprensión narrativa. BPC, perplejidad y precisión siguen midiendo predicción del siguiente token.

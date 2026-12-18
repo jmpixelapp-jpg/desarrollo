@@ -19,6 +19,8 @@ import { encodeNeuralSubwordDocuments,encodeNeuralSubwordTrainingDocuments,train
  summarizeNeuralSubwordEncodingCoverage
 } from "./neural-subword-language-model.mjs";
 import { createNeuralTrainingCheckpointStore } from "./neural-training-checkpoint-store.mjs";
+import { prepareOriginalMicrostorySupplement30 } from "./prepare-original-microstory-supplement-30.mjs";
+import { prepareOriginalOralHistorySupplement97 } from "./prepare-original-oral-history-supplement-97.mjs";
 import {
  INDICCORP_V2_COMMIT, INDICCORP_V2_LANGUAGES, INDICCORP_V2_LICENSE, INDICCORP_V2_TREE_SHA,
  INDICCORP_V2_SOURCE_ID, prepareIndicCorpV2TrainingCorpus
@@ -214,6 +216,34 @@ export async function loadData30OriginalDocuments({root=DEFAULT_PROJECT_ROOT,tar
  for(const t of targets.targets)invariant(docs.some(x=>x.variantTag===t.languageTag),"original project corpus is missing exact target tag "+t.languageTag+".");
  return docs;
 }
+
+const ORIGINAL_SUPPLEMENT_SOURCES=[
+ {datasetId:"AREA2-DATA95-ORIGINAL-MICROSTORY-SUPPLEMENT",path:"2/data/original-written-microstory-supplement-30/written-microstory-supplement-30-data95.jsonl",genre:"original-community-microstory-1",paragraphs:2,min:80},
+ {datasetId:"AREA2-DATA105-ORIGINAL-ORAL-HISTORY-SUPPLEMENT-30-97",path:"2/data/original-written-oral-history-supplement-30/written-oral-history-supplement-data105.jsonl",genre:"original-oral-history-105",paragraphs:3,min:150}
+];
+export async function loadData30OriginalSupplementTrainingDocuments({root=DEFAULT_PROJECT_ROOT,targetCatalog,baseDocuments}={}){
+ const targets=targetCatalog??await loadArea2SourceCorpusTargetCatalog(),owned=baseDocuments??await loadData30OriginalDocuments({root,targetCatalog:targets});
+ const [a,b]=await Promise.all([prepareOriginalMicrostorySupplement30({writeReport:false}),prepareOriginalOralHistorySupplement97({writeReport:false})]);
+ invariant(a.languageCount===30&&a.variantCount===97&&a.documentCount===97&&a.completeDocuments===97&&a.partialDocuments===0&&a.uniqueTextCount===97,"DATA-95 preflight failed.");
+ invariant(b.languageCount===30&&b.targetTagCount===97&&b.documentCount===97&&b.completeDocuments===97&&b.partialDocuments===0&&b.uniqueTexts===97,"DATA-105 preflight failed.");
+ const allowed=new Map(targets.targets.map(x=>[x.languageTag,x.baseLanguage])),ownedHashes=new Set(owned.map(x=>x.baseLanguage+"|"+sha256(x.text.normalize("NFC"))));
+ const ids=new Set(),sourceIds=new Set(),hashes=new Set(),out=[];
+ for(const spec of ORIGINAL_SUPPLEMENT_SOURCES){
+  const records=parseJsonl(await readFile(resolve(root,spec.path),"utf8"),spec.datasetId),tags=new Set();invariant(records.length===97,spec.datasetId+" count invalid.");
+  for(const [i,r] of records.entries()){
+   const where=spec.datasetId+" record "+(i+1);
+   invariant(r?.schemaVersion==="1.0.0"&&r.datasetId===spec.datasetId&&r.family==="literary-corpus"&&r.genre===spec.genre&&r.partition==="development",where+" metadata invalid.");
+   invariant(allowed.get(r.variantTag)===r.baseLanguage&&!tags.has(r.variantTag),where+" locale invalid.");tags.add(r.variantTag);
+   invariant(typeof r.documentId==="string"&&!ids.has(r.documentId)&&typeof r.sourceId==="string"&&!sourceIds.has(r.sourceId),where+" identity invalid.");ids.add(r.documentId);sourceIds.add(r.sourceId);
+   invariant(r.authorshipClass===AUTHORSHIP_CLASS&&r.creatorReference==="assistant:openai-gpt-6"&&r.origin==="project-created"&&r.humanAuthored===false&&r.thirdPartyContentUsed===false&&r.translationSource===null&&r.sharedSeedReference===null&&r.goldStatus==="not-gold"&&r.productIntakeEligible===false,where+" provenance invalid.");
+   invariant(typeof r.text==="string"&&r.text===r.text.normalize("NFC").trim()&&Array.from(r.text).length>=spec.min&&r.text.split(/\r?\n\s*\r?\n/u).filter(x=>x.trim()).length===spec.paragraphs,where+" structure invalid.");
+   const h=sha256(r.text),key=r.baseLanguage+"|"+h;invariant(!ownedHashes.has(key)&&!hashes.has(key),where+" duplicate.");hashes.add(key);
+   out.push({text:r.text,language:r.baseLanguage,variant:r.variantTag,split:"train",documentId:r.documentId,sourceId:r.datasetId,sourceVersion:"1.0.0",sourceLicense:"project-original-no-third-party",provenanceId:r.sourceId});
+  }
+  invariant(tags.size===97&&targets.targets.every(x=>tags.has(x.languageTag)),spec.datasetId+" coverage incomplete.");
+ }
+ invariant(out.length===194&&new Set(out.map(x=>x.language)).size===30,"supplement count/coverage invalid.");return out;
+}
 export function rebalanceData30OriginalWritingSplits(documents,targetCatalog){
  invariant(Array.isArray(documents)&&documents.length>0,"documents must be a non-empty array.");
  const tags=targetCatalog.targets.map(x=>x.languageTag),tagToBase=new Map(targetCatalog.targets.map(x=>[x.languageTag,x.baseLanguage]));
@@ -328,18 +358,27 @@ async function privateOutput(requested,root){const path=resolve(requested);
  const actual=await realpath(path);invariant(!within(resolve(root),actual),"neural artifacts must stay outside the repository.");
  if(process.platform!=="win32")invariant(((await lstat(actual)).mode&0o077)===0,"neural artifact directory must be private.");
  return {path:actual,autoCreated:false};}
-export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documents,targetCatalog,outputDirectory,trainingOptions={},externalTrainingDocuments=[],tatoebaReceipt=null}={}){
+export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documents,targetCatalog,outputDirectory,trainingOptions={},externalTrainingDocuments=[],supplementalTrainingDocuments=[],tatoebaReceipt=null}={}){
  const targets=targetCatalog??await loadArea2SourceCorpusTargetCatalog(),source=documents??await loadData30OriginalDocuments({root,targetCatalog:targets});
  const split=rebalanceData30OriginalWritingSplits(source,targets),trainRows=split.filter(x=>x.split==="train"),
   validationRows=split.filter(x=>x.split==="validation"),testRows=split.filter(x=>x.split==="test");
  const mapDoc=d=>({text:d.text.normalize("NFC"),language:d.baseLanguage,variant:d.variantTag,split:d.split,
   documentId:d.documentId,sourceId:DATASET_ID,sourceVersion:"1.0.0",sourceLicense:"project-original-no-third-party",provenanceId:d.sourceId});
  const train=trainRows.map(mapDoc),validation=validationRows.map(mapDoc),testDocs=testRows.map(mapDoc);
+ const supplements=Array.isArray(supplementalTrainingDocuments)?supplementalTrainingDocuments:[];
+ const supplementIds=new Set(),supplementSources=new Set(),supplementHashes=new Set(),ownedHashes=new Set(source.map(x=>x.baseLanguage+"|"+sha256(x.text.normalize("NFC"))));
+ const allowedSupplementTags=new Map(targets.targets.map(x=>[x.languageTag,x.baseLanguage]));
+ for(const [i,item] of supplements.entries()){
+  invariant(item&&typeof item.text==="string"&&item.text.length>0&&item.text===item.text.normalize("NFC"),"supplement "+(i+1)+" text invalid.");
+  invariant(item.split==="train"&&typeof item.documentId==="string"&&!supplementIds.has(item.documentId)&&typeof item.sourceId==="string"&&item.sourceId.startsWith("AREA2-DATA")&&typeof item.provenanceId==="string"&&item.sourceVersion==="1.0.0"&&item.sourceLicense==="project-original-no-third-party","supplement "+(i+1)+" metadata invalid.");
+  invariant(allowedSupplementTags.get(item.variant)===item.language,"supplement "+(i+1)+" locale invalid.");
+  const hash=item.language+"|"+sha256(item.text);invariant(!ownedHashes.has(hash)&&!supplementHashes.has(hash),"supplement "+(i+1)+" duplicate.");supplementIds.add(item.documentId);supplementSources.add(item.sourceId);supplementHashes.add(hash);
+ }
  const validatedExternalTraining=validateData30ExternalTrainingDocuments(externalTrainingDocuments,{tatoebaReceipt});
  const ownedTextHashes=new Set(source.map(item=>item.baseLanguage+"|"+sha256(item.text.normalize("NFC"))));
  const duplicateExternalAgainstOwned=validatedExternalTraining.filter(item=>ownedTextHashes.has(item.language+"|"+sha256(item.text.normalize("NFC")))).length;
  const admittedExternalTraining=validatedExternalTraining.filter(item=>!ownedTextHashes.has(item.language+"|"+sha256(item.text.normalize("NFC"))));
- train.push(...admittedExternalTraining);
+ train.push(...supplements,...admittedExternalTraining);
  const out=await privateOutput(outputDirectory??process.env.DATA30_NEURAL_ARTIFACT_DIR??join(homedir(),".data30-neural-artifacts"),root);
  const epochs=positiveIntegerOption("DATA30_TRAINING_EPOCHS",3,{min:1,max:12});
  const configuredMaxSamples=positiveIntegerOption("DATA30_MAX_TRAINING_SAMPLES",2400,{min:100,max:100000});
@@ -457,12 +496,11 @@ export async function runData30NeuralTraining({root=DEFAULT_PROJECT_ROOT,documen
  const externalBySource=Object.fromEntries(externalSourceIds.map(sourceId=>[sourceId,admittedExternalTraining.filter(item=>item.sourceId===sourceId).length]));
  const report={schemaVersion:"1.0.0",runId:"DATA30-OWNED-CORPUS-NEURAL-MOTOR-BASELINE",createdAt:new Date().toISOString(),
   evaluationIdentity:{testSplitFingerprint,method:"sha256 of sorted held-out document IDs, exact locale tags and normalized text hashes",testDocuments:testDocs.length},
-  status:admittedExternalTraining.length
-   ?"experimental-trained-owned-original-corpus-plus-approved-external-train-only"
-   :"experimental-trained-owned-original-corpus-only",
+  status:supplements.length?(admittedExternalTraining.length?"experimental-trained-owned-original-corpus-plus-project-original-supplements-and-approved-external-train-only":"experimental-trained-owned-original-corpus-plus-project-original-supplements"):(admittedExternalTraining.length?"experimental-trained-owned-original-corpus-plus-approved-external-train-only":"experimental-trained-owned-original-corpus-only"),
   architectureScope:"DATA-30 standalone; no Area 3 runtime or Area 3 text bridge",
+  projectOriginalSupplementData:{documents:supplements.length,sourceIds:[...supplementSources].sort(),documentsByLanguage:Object.fromEntries([...new Set(supplements.map(x=>x.language))].sort().map(lang=>[lang,supplements.filter(x=>x.language===lang).length])),documentsByVariant:Object.fromEntries([...new Set(supplements.map(x=>x.variant))].sort().map(tag=>[tag,supplements.filter(x=>x.variant===tag).length])),split:"train-only",evaluationUse:false,authorshipClass:AUTHORSHIP_CLASS,humanAuthored:false,thirdPartyContentUsed:false,goldStatus:"not-gold"},
   sourceData:{datasetId:DATASET_ID,documentCount:source.length,authorshipClass:AUTHORSHIP_CLASS,humanAuthored:false,thirdPartyContentUsed:false,translationSourceCount:0,goldStatus:"not-gold"},
-  trainingPolicy:{trainingSources:[DATASET_ID,...externalSourceIds],
+  trainingPolicy:{trainingSources:[DATASET_ID,...[...supplementSources].sort(),...externalSourceIds],projectOriginalSupplementDocuments:supplements.length,projectOriginalSupplementDocumentsBySource:Object.fromEntries([...supplementSources].sort().map(id=>[id,supplements.filter(x=>x.sourceId===id).length])),projectOriginalSupplementSplit:"train-only",projectOriginalSupplementEvaluationUse:false,
    externalSourcesUsed:externalSourceIds,externalTrainingDocuments:admittedExternalTraining.length,
    externalTrainingDocumentsByLanguage:externalByLanguage,externalTrainingDocumentsBySource:externalBySource,
    externalTrainingLicense:admittedExternalTraining.length?"CC0-1.0":null,
@@ -550,8 +588,10 @@ async function main(){
   const loaded=await loadData30TatoebaCc0TrainingDocuments({datasetVersion:version});
   external.push(...loaded.documents);tatoebaReceipt=loaded.receipt;
  }
- const result=await runData30NeuralTraining({externalTrainingDocuments:external,tatoebaReceipt}),r=result.report;
- process.stdout.write(JSON.stringify({status:r.status,sourceDocuments:r.sourceData.documentCount,
+ const ownedDocuments=await loadData30OriginalDocuments();
+ const supplementalTrainingDocuments=await loadData30OriginalSupplementTrainingDocuments({baseDocuments:ownedDocuments});
+ const result=await runData30NeuralTraining({documents:ownedDocuments,supplementalTrainingDocuments,externalTrainingDocuments:external,tatoebaReceipt}),r=result.report;
+ process.stdout.write(JSON.stringify({status:r.status,sourceDocuments:r.sourceData.documentCount,projectOriginalSupplementDocuments:r.projectOriginalSupplementData.documents,projectOriginalSupplementDocumentsBySource:r.trainingPolicy.projectOriginalSupplementDocumentsBySource,
   trainDocuments:r.targetCoverage.train.documents,validationDocuments:r.targetCoverage.validation.documents,testDocuments:r.targetCoverage.test.documents,
   trainingSamples:{subwordMlp:r.models.subwordMlp.training.samples,subwordTransformer:r.models.subwordTransformer.training.samples},
   trainingSources:r.trainingPolicy.trainingSources,

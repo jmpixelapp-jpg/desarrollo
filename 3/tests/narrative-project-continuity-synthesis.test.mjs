@@ -284,3 +284,36 @@ test("rejects a scoped character assigned to two continuity groups without refer
  ]};
  assert.throws(()=>buildNarrativeProjectContinuitySynthesis({chronology,knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,characterEvolution}),/duplicado entre grupos/u);
 });
+
+test("integrates memory-to-event provenance and unresolved epistemic entries into project review",()=>{
+ const eventEpistemicBridge={
+  version:"0.2.0",projectId:"p",
+  observations:[{
+   domain:"memory",eventId:"e1",entryId:"memory-entry",continuityGroupId:"g",itemId:"memory-1",timelineId:"t",
+   eventKind:"recalled",epistemicOrOriginKind:"told-by-other",sourceStatus:"supported",
+   sourceEventId:"origin",sourceEventResolution:"linked-ambiguous",sourceEventChainEventId:"e1",
+   evidence:{projectId:"p",documentId:"d1",revision:1,start:0,end:4,excerpt:"text"},
+   incomingTemporalEdgeIds:[],outgoingTemporalEdgeIds:[],incomingCausalEdgeIds:[],outgoingCausalEdgeIds:[],
+   temporalEdges:[],causalEdges:[]
+  }],
+  comparisons:[],unmatchedEntryIds:["missing-entry"],
+  counts:{events:1,knowledgeEntries:0,memoryEntries:1,matchedObservations:0,matchedMemoryObservations:1,
+   unmatchedEntries:1,trajectoryCheckpoints:0,eventComparisons:0,ambiguousObservations:0,ambiguousMemoryOrigins:1,
+   unresolvedMemoryOrigins:0,memoryOriginsWithSourceEvent:1,memoryOriginsLinkedToNarrativeEvent:1,memoryOriginsWithoutNarrativeEvent:0}
+ };
+ const r=buildNarrativeProjectContinuitySynthesis({chronology,knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,eventEpistemicBridge});
+ assert.equal(r.counts.eventMemoryObservations,1);
+ assert.equal(r.counts.eventMemoryOriginsLinkedToNarrativeEvent,1);
+ assert.equal(r.counts.eventEpistemicUnmatchedEntries,1);
+ assert.ok(r.reviewQueue.some(x=>x.kind==="event-epistemic-review"&&x.referenceIds.includes("memory-entry::origin")&&x.referenceIds.includes("missing-entry")));
+ assert.equal(r.eventEpistemicBridge,eventEpistemicBridge);
+});
+test("rejects event-epistemic observations whose event evidence belongs to another document",()=>{
+ const eventEpistemicBridge={version:"0.2.0",projectId:"p",observations:[{
+  domain:"knowledge",eventId:"e1",entryId:"k1",continuityGroupId:"g",itemId:"k",timelineId:"t",
+  eventKind:"acquired",epistemicOrOriginKind:"fact",sourceStatus:"supported",
+  evidence:{projectId:"p",documentId:"other",revision:1,start:0,end:4,excerpt:"text"},
+  incomingTemporalEdgeIds:[],outgoingTemporalEdgeIds:[],incomingCausalEdgeIds:[],outgoingCausalEdgeIds:[],temporalEdges:[],causalEdges:[]
+ }],comparisons:[],unmatchedEntryIds:[],counts:{events:1,knowledgeEntries:1,memoryEntries:0,matchedObservations:1,matchedMemoryObservations:0,unmatchedEntries:0,trajectoryCheckpoints:0,eventComparisons:0,ambiguousObservations:0,ambiguousMemoryOrigins:0,unresolvedMemoryOrigins:0,memoryOriginsWithSourceEvent:0,memoryOriginsLinkedToNarrativeEvent:0,memoryOriginsWithoutNarrativeEvent:0}};
+ assert.throws(()=>buildNarrativeProjectContinuitySynthesis({chronology,knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,eventEpistemicBridge}),/índice de eventos, proyecto o evidencia/u);
+});

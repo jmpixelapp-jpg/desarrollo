@@ -839,8 +839,10 @@ export class NarrativeNeuralSequenceEngine {
       languageVariants:Object.freeze([...pairs].sort()),provenanceCounts:Object.freeze(examples.reduce((counts,example)=>{
         counts[example.provenance.origin]=(counts[example.provenance.origin]??0)+1;return counts;
       },{"external-corpus":0,"project-original":0,"synthetic-test":0} as Record<string,number>))});
-    return new NarrativeNeuralSequenceEngine({...artifact,heads:Object.freeze(heads),training,
-      decisionThresholds:undefined,headCompatibility:"compatible"});
+    const {decisionThresholds:discardedThresholds,...baseArtifact}=artifact;
+    void discardedThresholds;
+    return new NarrativeNeuralSequenceEngine({...baseArtifact,heads:Object.freeze(heads),training,
+      headCompatibility:"compatible"});
   }
 
   static train(examples: readonly NarrativeNeuralExample[], config: NarrativeNeuralSequenceConfig = {}): NarrativeNeuralSequenceEngine {

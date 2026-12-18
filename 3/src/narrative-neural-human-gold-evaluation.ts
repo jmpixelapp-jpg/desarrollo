@@ -164,6 +164,7 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
 
   const trainedLabels = engine.exportArtifact().heads;
   const exampleIds = new Set<string>();
+  const documentIdByExampleId = new Map<string,string>();
   const documentIdentityById = new Map<string, string>();
   const accepted: NarrativeNeuralExample[] = [];
   const submittedTasksByDocument = new Map<string, Set<NarrativeNeuralTask>>();
@@ -235,6 +236,7 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     // records. Example identity, not document identity, is the duplicate key.
     invariant(!exampleIds.has(record.example.id), "Ejemplo gold duplicado.");
     exampleIds.add(record.example.id);
+    documentIdByExampleId.set(record.example.id,record.documentId);
 
     invariant(Array.isArray(record.annotations) && record.annotations.length === 2,
       "Cada ejemplo requiere exactamente dos anotaciones humanas independientes.");
@@ -307,7 +309,7 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
   const engineMetrics = engine.evaluate(accepted, "test");
   const acceptedByDocument=new Map<string,NarrativeNeuralExample[]>();
   for(const example of accepted){
-    const documentId=records.find(record=>record.example.id===example.id)!.documentId;
+    const documentId=documentIdByExampleId.get(example.id)!;
     const group=acceptedByDocument.get(documentId)??[];
     group.push(example);acceptedByDocument.set(documentId,group);
   }

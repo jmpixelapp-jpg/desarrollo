@@ -78,3 +78,10 @@ test("the aggregate report preserves the memory-selection evidence required by p
       "The trainer report projection must retain " + field + ".");
   }
 });
+
+test("training provenance requires a saved encrypted checkpoint and private report permissions", () => {
+  assert.ok(trainer.includes('status:"encrypted-checkpoint-saved",weightsPersisted:true'));
+  assert.ok(workflow.includes('report.checkpointPersistence?.status !== "encrypted-checkpoint-saved"'));
+  assert.ok(workflow.includes("report.checkpointPersistence?.weightsPersisted !== true"));
+  assert.ok(trainer.includes('writeFile(reportPath,JSON.stringify(report,null,2)+"\\n",{mode:privateArtifacts?0o600:0o644})'));
+});

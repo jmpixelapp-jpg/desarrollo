@@ -100,6 +100,38 @@ test("keeps evidence ranking bounded for long documents and preserves Unicode of
   assert.ok(result.candidates.every(candidate => longText.slice(candidate.start, candidate.end) === candidate.text));
 });
 
+test("samples the full document so late narrative evidence survives per-document caps", () => {
+  const filler = Array.from({ length: 80 }, (_, index) => "El mensajero cruzó el patio número " + index + ".").join(" ");
+  const ending = "Al final Mara escondió la llave de plata bajo el puente antiguo.";
+  const longText = filler + " " + ending;
+  const record = structuredClone(base);
+  record.documents = [{ documentId: "long-full-story", revision: 4, text: longText }];
+  const phrase = "Mara escondió la llave de plata";
+  const start = longText.indexOf(phrase);
+  record.questions[0].evidence = [{
+    documentId: "long-full-story", revision: 4, start, end: start + phrase.length,
+    excerpt: phrase, interpretation: "explicit"
+  }];
+  const result = retrieveNarrativeEvidence(record, "q-location", {
+    topK: 5, maxCandidatesPerDocument: 5
+  });
+  assert.equal(result.candidateCount, 5);
+  assert.ok(result.candidates.some(candidate => candidate.text.includes(phrase)));
+  assert.ok(result.candidates.some(candidate => candidate.start === 0));
+  assert.ok(result.candidates.some(candidate => candidate.end === longText.length));
+});
+
+test("uses the middle sentence when the per-document candidate budget is one", () => {
+  const text = "Inicio sin pista. Mara dejó la llave bajo el puente. Final sin pista.";
+  const record = structuredClone(base);
+  record.documents = [{ documentId: "three-part-story", revision: 1, text }];
+  const result = retrieveNarrativeEvidence(record, "q-location", {
+    topK: 1, maxCandidatesPerDocument: 1
+  });
+  assert.equal(result.candidateCount, 1);
+  assert.match(result.candidates[0].text, /dejó la llave/u);
+});
+
 test("retrieves Chinese evidence using Unicode character-level query tokens", () => {
   const text = "玛拉把钥匙藏在桥下。第二天，李明找到了钥匙。";
   const phrase = "桥下";

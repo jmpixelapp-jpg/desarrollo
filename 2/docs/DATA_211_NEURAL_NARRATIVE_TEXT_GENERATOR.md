@@ -184,3 +184,12 @@ El verificador calcula `answerSha256` sobre la respuesta normalizada NFC y, para
 Las pruebas verifican formato hexadecimal de 64 caracteres, estabilidad ante cambios de número de revisión cuando el texto es idéntico y cambio de hash al modificar el contenido. La revisión sigue siendo metadato independiente del hash.
 
 **Límite:** un hash identifica bytes normalizados; no autentica autoría, licencia, identidad del revisor ni veracidad del texto. Tampoco demuestra que el fragmento respalde semánticamente la respuesta. Para reconstruir el snapshot se necesita conservar el documento original y su procedencia fuera del hash.
+
+
+## Política conservadora de anclas en recuperación narrativa
+
+El recuperador distingue hallazgos `supported`, `candidate` y `ambiguous`. Solo las anclas con estado `supported` aportan `anchorBoost) al score de una oración. Los hallazgos candidatos o ambiguos siguen incluidos en `matchedAnchors` para trazabilidad, pero no pueden elevar la posición de una oración ni reforzarse a sí mismos en el ranking.
+
+Cada candidato expone `supportedAnchorCount` y `unconfirmedAnchorCount`, para que los consumidores puedan distinguir evidencia estructural respaldada de hallazgos aún no confirmados. La etiqueta `supported` sigue siendo una afirmación del analizador productor y no equivale a gold humano ni a prueba de correferencia o semántica.
+
+La regresión compara las puntuaciones sin anclas con las puntuaciones al adjuntar por separado un ancla `candidate` y una `ambiguous`: deben permanecer idénticas. También verifica que una ancla `supported` sí aporta el impulso configurado. Esta política reduce la posibilidad de que una hipótesis estructural débil sesgue la recuperación; no mejora por sí sola la calidad lingüística del analizador que produce las anclas.

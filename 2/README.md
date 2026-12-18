@@ -337,3 +337,10 @@ La exclusión de duplicados entre el corpus propio y los candidatos externos aho
 ## Calidad de fuentes narrativas
 
 - [DATA-205 — validación estricta del CSV StorySparkQA](docs/DATA_205_STORYSPARKQA_STRICT_CSV_VALIDATION.md): rechaza comillas malformadas y conserva campos multilínea/CRLF; no promueve anotaciones pendientes a gold.
+
+
+## Criterio de exclusión de fuentes externas no verificables
+
+- Las fuentes sin identidad, procedencia, recurso exacto y autorización verificables se excluyen del registro operativo y de los procesos de adquisición y entrenamiento.
+- No se reservan adaptadores ni se contabilizan como corpus, cobertura o avance fuentes que no superen esos requisitos.
+- DATA-30 continúa con fuentes alternativas cuya procedencia, contenido y condiciones de uso puedan auditarse.

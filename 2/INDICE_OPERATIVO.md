@@ -497,3 +497,9 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 
 - [Verificación de main, CI y recibo de entrenamiento neuronal propio](reports/DATA30_VERIFICACION_MAIN_2026-12-16.md): HEAD `1401e8e`, dos workflows CI `success`, suite de Área 2 con 3.078 pruebas aprobadas y entrenamiento del motor propio con 1.940 escritos, 1.920 muestras por optimizador y evaluación técnica 30/30 idiomas + 97/97 variantes.
 - Límite explícito: el entrenamiento con corpus propio está verificado; el entrenamiento BPE con snapshots públicos frescos, la mejora pareada y la comprensión/fluidez general siguen pendientes de evidencia.
+
+
+## Exclusión de fuentes externas no verificables
+
+- Las fuentes sin identidad, procedencia, recurso exacto y autorización verificables quedan fuera del registro operativo.
+- No se adquieren, procesan ni contabilizan como corpus o cobertura; el desarrollo continúa con fuentes alternativas auditables.

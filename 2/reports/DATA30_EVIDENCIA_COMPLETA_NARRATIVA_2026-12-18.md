@@ -68,3 +68,12 @@ La ponderación de train se amplió: primero asigna el mismo peso nominal a cada
 Se corrigió además el clipping: el umbral por ejemplo escala con el mismo peso aplicado al gradiente. Un límite fijo después de ponderar podía saturar los ejemplos con más peso y neutralizar parcialmente el balance. La prueba valida la proporcionalidad del umbral; esto no sustituye una comparación experimental con respuestas humanas revisadas.
 
 **Validación de este incremento:** pendiente de CI del commit nuevo. No se declara una mejora de calidad narrativa ni cobertura 30/97.
+
+
+## Incremento siguiente — visibilidad explícita de huecos en train
+
+Se amplió `trainingBalance.coverage` para informar los 30 idiomas objetivo, los tags del catálogo esperado (la CLI carga el catálogo de Área 2, con hasta 97 variantes), cobertura porcentual, listas de idiomas/variantes ausentes y recuentos por código. Todo se calcula únicamente con ejemplos elegibles de `train`; no consulta etiquetas de `calibration` ni `test`. Los tags ausentes se muestran con cero ejemplos, sin fabricar datos.
+
+Se corrigió además una aserción obsoleta que todavía esperaba el identificador de la política anterior. La prueba de variantes usa ahora un catálogo esperado de cinco tags, cuatro presentes y uno ausente, y comprueba que el informe refleja 3/30 idiomas y 4/5 variantes (fixture sintético de software, no cobertura real del corpus).
+
+**Validación de este incremento:** pendiente de CI del commit más reciente. No se declara mejora de calidad narrativa ni cobertura real del modelo.

@@ -211,9 +211,13 @@ export function queryNarrativeCharacterActions(
   result: NarrativeCharacterActionTimelinesResult,
   query: NarrativeCharacterActionQuery
 ): NarrativeCharacterActionQueryResult {
-  if (!result || typeof result !== "object" || !Array.isArray(result.timelines)) {
+  if (!result || typeof result !== "object" ||
+      result.contractVersion !== NARRATIVE_CHARACTER_ACTION_TIMELINE_CONTRACT_VERSION ||
+      !Array.isArray(result.timelines) ||
+      result.timelines.length > MAX_NARRATIVE_CHARACTER_ACTION_TIMELINE_ASSIGNMENTS) {
     throw new TypeError("Se requiere un resultado válido de memoria de acciones.");
   }
+  boundedId(result.projectId, "result.projectId");
   if (!query || typeof query !== "object") throw new TypeError("query es obligatorio.");
   const characterReferenceId = boundedId(query.characterReferenceId, "characterReferenceId");
   const timelineId = query.timelineId === undefined ? undefined : boundedId(query.timelineId, "timelineId");
@@ -237,10 +241,28 @@ export function queryNarrativeCharacterActions(
 
   const matches: NarrativeCharacterActionTimelineEntry[] = [];
   let excludedAmbiguousOrderCount = 0;
+  let inspectedEntries = 0;
   for (const timeline of result.timelines) {
-    if (timeline.characterReferenceId !== characterReferenceId ||
-        (timelineId !== undefined && timeline.timelineId !== timelineId)) continue;
+    if (!timeline || typeof timeline !== "object") throw new TypeError("La memoria contiene una timeline inválida.");
+    const currentCharacterId = boundedId(timeline.characterReferenceId, "timeline.characterReferenceId");
+    const currentTimelineId = boundedId(timeline.timelineId, "timeline.timelineId");
+    if (!Array.isArray(timeline.entries)) throw new TypeError("timeline.entries debe ser un array.");
+    if (currentCharacterId !== characterReferenceId ||
+        (timelineId !== undefined && currentTimelineId !== timelineId)) continue;
     for (const entry of timeline.entries) {
+      inspectedEntries += 1;
+      if (inspectedEntries > MAX_NARRATIVE_CHARACTER_ACTION_TIMELINE_ASSIGNMENTS) {
+        throw new RangeError("La consulta supera el límite de 5000 entradas.");
+      }
+      if (!entry || typeof entry !== "object" ||
+          entry.characterReferenceId !== currentCharacterId ||
+          entry.timelineId !== currentTimelineId ||
+          !Number.isSafeInteger(entry.chronologyOrder) || entry.chronologyOrder < 0 ||
+          (entry.chronologyStatus !== "ordered" && entry.chronologyStatus !== "ambiguous-order")) {
+        throw new TypeError("La memoria contiene una entrada de acción inconsistente.");
+      }
+      boundedId(entry.edgeId, "entry.edgeId");
+      boundedId(entry.objectReferenceId, "entry.objectReferenceId");
       if (objectReferenceId !== undefined && entry.objectReferenceId !== objectReferenceId) continue;
       if (eventKinds.length > 0 && !eventKinds.includes(entry.eventKind)) continue;
       if (entry.chronologyStatus === "ambiguous-order" && query.includeAmbiguousOrder !== true) {

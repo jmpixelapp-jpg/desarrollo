@@ -194,9 +194,9 @@ test("reports narrative task and cross-document distance without hiding long-ran
   intraLongRange.questions[0] = {
     ...intraLongRange.questions[0],
     id: "q-long-range-within-one-document",
-    task: "cross-document",
-    question: "¿Dónde guardó Mara la llave y dónde la encontró Leo?",
-    expectedAnswer: "Dentro del faro antiguo; Leo la encontró donde Mara la había escondido.",
+    task: "event-order",
+    question: "¿Dónde guardó Mara la llave al principio y dónde la encontró Leo al final?",
+    expectedAnswer: "Mara guardó la llave dentro del faro al principio; Leo la encontró al final donde ella la había escondido.",
     evidence: [
       { documentId: "long-single-document", revision: 1,
         start: intraText.indexOf(firstSpan), end: intraText.indexOf(firstSpan) + firstSpan.length,
@@ -209,7 +209,8 @@ test("reports narrative task and cross-document distance without hiding long-ran
   };
 
   const report = evaluateNarrativeEvidenceRetrieval([base, longRange, intraLongRange]);
-  assert.equal(report.byTask["cross-document"].questionCount, 3);
+  assert.equal(report.byTask["cross-document"].questionCount, 2);
+  assert.equal(report.byTask["event-order"].questionCount, 1);
   assert.equal(report.byDocumentDistance["adjacent-documents"].questionCount, 1);
   assert.equal(report.byDocumentDistance["long-range-documents"].questionCount, 1);
   assert.equal(report.byDocumentDistance["long-range-within-document"].questionCount, 1);

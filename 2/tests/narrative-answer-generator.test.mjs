@@ -528,3 +528,20 @@ test("reserves context features from all four narrative regions before frequency
   assert.ok(extracted.context.every(feature =>
     Array.isArray(feature.positionBuckets) && feature.positionBuckets.length > 0));
 });
+
+
+test("reserves narrative feature capacity for every context document", () => {
+  const first = "a".repeat(1800) + "inicio del primer capítulo";
+  const second = "z".repeat(1800) + "la carta secreta aparece al final";
+  const extracted = extractNarrativeTextGeneratorFeatures(
+    "¿Dónde aparece la carta?",
+    [{ text: first }, { text: second }],
+    { maxContextCodepoints: 512, maxContextFeatures: 8 }
+  );
+  const representedDocuments = new Set(
+    extracted.context.flatMap(feature => feature.documentIndexes)
+  );
+  assert.deepEqual([...representedDocuments].sort(), [0, 1]);
+  assert.ok(extracted.context.every(feature =>
+    Array.isArray(feature.documentIndexes) && feature.documentIndexes.length > 0));
+});

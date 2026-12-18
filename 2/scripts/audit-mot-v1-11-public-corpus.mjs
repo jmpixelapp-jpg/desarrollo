@@ -158,7 +158,7 @@ function emitMotProgress(event, details = {}) {
     sourceId: SOURCE_ID,
     event: "mot-" + event,
     ...details
-  }) + "\\n");
+  }) + "\n");
 }
 
 export async function withMotAuditStage(asset, stage, operation) {

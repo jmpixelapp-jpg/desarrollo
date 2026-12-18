@@ -334,6 +334,8 @@ test("joint memory training rejects future fragments, duplicate candidates and u
   const crossWorkDistractor=makeRecords();
   crossWorkDistractor[0].fragments[1].sourceWorkId="independent-distractor-work";
   crossWorkDistractor[0].fragments[1].sourceSplit="train";
+  crossWorkDistractor[0].fragments[1].sourceOrigin="synthetic-test";
+  crossWorkDistractor[0].fragments[1].sourceId=crossWorkDistractor[0].sourceId;
   crossWorkDistractor[0].fragments[1].sequenceIndex=99;
   assert.doesNotThrow(()=>trainNarrativeNeuralJointMemory(baseEncoder(),crossWorkDistractor,{
     retrieval:{epochs:2,allowSyntheticTestData:true},
@@ -346,4 +348,43 @@ test("joint memory training rejects future fragments, duplicate candidates and u
     retrieval:{epochs:2,allowSyntheticTestData:true},
     encoder:{bpttTokens:256,allowSyntheticTestData:true}
   }),/pareja exacta idioma\/variante/u);
+});
+
+test("joint memory training rejects cross-work fragments with missing or foreign provenance",()=>{
+  const makeRecords=()=>[
+    ...Array.from({length:8},(_,index)=>record(index,"train")),
+    record(8,"calibration"),record(9,"test")
+  ];
+  const missing=makeRecords();
+  Object.assign(missing[0].fragments[1],{sourceWorkId:"unregistered-work",sourceSplit:"train"});
+  assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),missing,{
+    retrieval:{epochs:2,allowSyntheticTestData:true},
+    encoder:{bpttTokens:256,allowSyntheticTestData:true}
+  }),/procedencia explícita de origen y colección/u);
+
+  const foreign=makeRecords();
+  Object.assign(foreign[0].fragments[1],{
+    sourceWorkId:"external-work",sourceSplit:"train",
+    sourceOrigin:"external-corpus",sourceId:"external-source"
+  });
+  assert.throws(()=>trainNarrativeNeuralJointMemory(baseEncoder(),foreign,{
+    retrieval:{epochs:2,allowSyntheticTestData:true},
+    encoder:{bpttTokens:256,allowSyntheticTestData:true}
+  }),/fragmentos candidatos no pueden cruzar procedencia/u);
+});
+
+test("joint memory work-split identity is scoped by origin and source collection",()=>{
+  const records=[
+    ...Array.from({length:8},(_,index)=>record(index,"train")),
+    record(8,"calibration"),record(9,"test")
+  ];
+  records[0].workId="shared-work-id";
+  records[0].continuityId="shared-work-id";
+  records[1].workId="shared-work-id";
+  records[1].continuityId="shared-work-id";
+  records[1].sourceId="independent-internal-fixture-source";
+  assert.doesNotThrow(()=>trainNarrativeNeuralJointMemory(baseEncoder(),records,{
+    retrieval:{epochs:2,allowSyntheticTestData:true},
+    encoder:{bpttTokens:256,allowSyntheticTestData:true}
+  }));
 });

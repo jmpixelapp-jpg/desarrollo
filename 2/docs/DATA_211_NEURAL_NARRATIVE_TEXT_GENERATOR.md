@@ -40,7 +40,7 @@ El reporte ofrece:
 - idiomas y variantes ausentes, sin completar celdas vacías;
 - tasa de caracteres objetivo desconocidos en cada split;
 - coincidencia exacta, similitud de edición normalizada, tasa de error de caracteres y pérdida teacher-forced;
-- comparación contra un baseline constante que emite el objetivo textual más frecuente de train;
+- comparación contra una inicialización aleatoria no entrenada sobre el mismo test retenido (solo diagnóstico pareado, nunca selección), y contra un baseline constante que emite el objetivo textual más frecuente de train;
 - época seleccionada, historial de calibración, pasos y telemetría de clipping.
 
 Comando:

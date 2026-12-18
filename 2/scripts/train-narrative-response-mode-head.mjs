@@ -56,8 +56,12 @@ export function extractNarrativeResponseFeatures(text,{vocabSize=VOCAB_SIZE,maxF
   }
  }
  const frequencies=new Map();
+ // Keep coarse narrative order: identical n-grams at different relative
+ // positions map to different buckets instead of collapsing into a bag of words.
  for(let n=2;n<=5;n++)for(let i=0;i+n<=chars.length;i++){
-  const gram=chars.slice(i,i+n).join("");const id=fnv1a(gram)%vocabSize;
+  const gram=chars.slice(i,i+n).join("");
+  const positionBucket=Math.min(15,Math.floor((i/Math.max(1,chars.length-n))*16));
+  const id=(fnv1a(gram)+Math.imul(positionBucket+1,0x9e3779b1))%vocabSize;
   frequencies.set(id,(frequencies.get(id)??0)+1);
  }
  return [...frequencies.entries()].sort((a,b)=>b[1]-a[1]||a[0]-b[0]).slice(0,maxFeatures).map(([id])=>id);

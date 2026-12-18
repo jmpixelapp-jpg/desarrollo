@@ -75,10 +75,22 @@ test("automated Wikisource text screen checks Unicode integrity and language scr
   assert.equal(arabicTaggedLatin.accepted, false);
   assert.ok(arabicTaggedLatin.reasons.includes("expected-script-ratio-below-threshold"));
   const replacement = screenWikisourceTrainingText(
-    ("Valid transcription letters ".repeat(8)) + "\\uFFFD",
+    ("Valid transcription letters ".repeat(8)) + "\uFFFD",
     "en"
   );
   assert.ok(replacement.reasons.includes("unicode-replacement-character"));
+  const scriptSamples = {
+    zh: "汉字中文文章内容", ja: "日本語の文章とかな", ko: "한국어 문장과 내용",
+    ru: "Русский текст и предложения", uk: "Український текст і речення",
+    ar: "النص العربي والجمل", ur: "اردو متن اور جملے", fa: "متن فارسی و جمله‌ها",
+    hi: "हिन्दी भाषा और वाक्य", bn: "বাংলা ভাষা ও বাক্য", el: "Ελληνικό κείμενο και προτάσεις",
+    he: "טקסט עברי ומשפטים", th: "ข้อความภาษาไทยและประโยค", ta: "தமிழ் உரையும் வாக்கியங்களும்"
+  };
+  for (const [language, sample] of Object.entries(scriptSamples)) {
+    const screened = screenWikisourceTrainingText((sample + " ").repeat(20), language);
+    assert.equal(screened.accepted, true, language);
+    assert.ok(screened.expectedScriptRatio >= 0.30, language);
+  }
 });
 
 test("rejects page/revision mismatches and tampered text hashes", () => {

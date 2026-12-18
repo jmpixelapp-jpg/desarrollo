@@ -165,9 +165,9 @@ test("learns and persists a separate train-only query-level answerability head",
   assert.equal(artifact.queryAnswerability.training.examples,8);
   assert.equal(artifact.queryAnswerability.training.supervision,"train-only");
   assert.ok(Number.isFinite(artifact.queryAnswerability.training.loss));
+  const loaded=loadNarrativeNeuralJointMemory(result.encoder.exportArtifact(),artifact);
   assert.throws(()=>loaded.retrieval.scoreQuery([0.8,0.4,0.2]),/requiere consulta y texto/u,
     "La cabeza v3 no debe degradar silenciosamente a características solo neuronales.");
-  const loaded=loadNarrativeNeuralJointMemory(result.encoder.exportArtifact(),artifact);
   const prediction=loaded.retrieval.retrieve(loaded.encoder,"¿Dónde guarda Mara la llave?",[
     {id:"evidence",text:"Mara guarda la llave de bronce en el cajón cerrado."},
     {id:"distractor",text:"Luis camina por el sendero junto al río."}

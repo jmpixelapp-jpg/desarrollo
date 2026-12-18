@@ -235,9 +235,14 @@ test("permite recuperar solo el estado sin eventos y devuelve null si no existe 
   const query = queryNarrativeObjectState(result, {
     objectId: "key-1", timelineId: "main", includeEvents: false
   });
-  assert.equal(query.certainty, "certain");
+  assert.equal(query.certainty, "uncertain");
   assert.deepEqual(query.events, []);
   assert.equal(query.satisfiesCertaintyRequirement, true);
+  const holderQuery = queryNarrativeObjectState(result, {
+    objectId: "key-1", timelineId: "main", requireCertainFields: ["holder"]
+  });
+  assert.deepEqual(holderQuery.uncertainRequiredFields, ["holder"]);
+  assert.equal(holderQuery.satisfiesCertaintyRequirement, false);
   assert.equal(queryNarrativeObjectState(result, {
     objectId: "unknown-object", timelineId: "main"
   }), null);

@@ -522,7 +522,7 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
         order: chunks.size
       });
     } else if (prior.text !== example.text || prior.offset !== example.continuity.sequenceOffset) {
-      throw new TypeError("Un offset de origen no puede identificar dos spans narrativos distintos.");
+      throw new TypeError("Una identidad de span u offset de origen no puede identificar dos spans narrativos distintos.");
     }
   }
   // A chapter must use one ordering contract. Mixing explicit source offsets

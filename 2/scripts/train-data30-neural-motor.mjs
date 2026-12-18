@@ -36,12 +36,13 @@ function positiveIntegerOption(name,fallback,{min=1,max=100000}={}){
  return value;
 }
 /**
- * Resolve the Transformer global gradient-clipping threshold. The previous
- * full run clipped every optimizer step (5,820/5,820); this bounded default
- * is an experiment to reduce excessive clipping, not an assumed improvement.
+ * Resolve the Transformer global gradient-clipping threshold. Run 99 used
+ * 12.5 and clipped 1,588/12,000 sample updates, with mean gradient norm
+ * rising from 5.61 to 8.66 across epochs. The 25.0 default is a controlled
+ * candidate to reduce late-epoch clipping; it is not assumed to improve.
  */
 export function resolveData30TransformerGradientClipNorm(raw=process.env.DATA30_TRANSFORMER_GRADIENT_CLIP_NORM) {
- if(raw===undefined||raw==="")return 12.5;
+ if(raw===undefined||raw==="")return 25;
  const value=Number(raw);
  invariant(Number.isFinite(value)&&value>0&&value<=100,
   "DATA30_TRANSFORMER_GRADIENT_CLIP_NORM must be a finite number greater than 0 and at most 100.");

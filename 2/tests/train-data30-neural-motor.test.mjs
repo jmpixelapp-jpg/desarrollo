@@ -11,7 +11,7 @@ import { loadData30OriginalDocuments,rebalanceData30OriginalWritingSplits,resolv
 import { INDICCORP_V2_LANGUAGES,prepareIndicCorpV2LanguageRecords } from "../scripts/prepare-indiccorp-v2-training-corpus.mjs";
 const ROOT=resolve(fileURLToPath(new URL("../../",import.meta.url)));
 test("DATA-30 resolves a bounded numeric Transformer gradient clipping threshold",()=>{
- assert.equal(resolveData30TransformerGradientClipNorm(undefined),12.5);
+ assert.equal(resolveData30TransformerGradientClipNorm(undefined),25);
  assert.equal(resolveData30TransformerGradientClipNorm("8.75"),8.75);
  assert.throws(()=>resolveData30TransformerGradientClipNorm("0"),/greater than 0/u);
  assert.throws(()=>resolveData30TransformerGradientClipNorm("101"),/at most 100/u);
@@ -176,7 +176,7 @@ test("DATA-30 standalone neural motor trains the owned original corpus across al
   assert.deepEqual(r.trainingConfiguration,{epochs:3,maxSamples:12000,perDocumentLimit:48,
    perLocaleSampleLimit:200,externalPerLocaleSampleLimit:200,perLanguageSampleLimit:512,
    balanceSourceFamilies:false,embeddingSize:32,hiddenSize:64,contextLength:16,
-   transformerGradientClipNorm:12.5,
+   transformerGradientClipNorm:25,
    configurationSource:"environment-overrides-with-bounded-validation; explicit trainingOptions take precedence"});
   for(const [name,balance] of Object.entries(r.trainingBalance)){
    assert.equal(balance.baseLanguageCount,30,name+" must expose all base languages");

@@ -139,3 +139,30 @@ El recibo muestra que el límite de cuota equitativa por idioma quedó en 256 mu
 Se eleva únicamente el suelo efectivo por locale de 128 a 200; se mantiene el techo global en 12.000, el techo por idioma en 512, el límite por documento en 48, contexto 16, ocho épocas, tokenizador y arquitecturas. La hipótesis es que los idiomas con dos etiquetas exactas podrán aportar 400 muestras, permitiendo que la cuota común alcance 400 y que ambos optimizadores consuman hasta 12.000 muestras con cobertura equilibrada.
 
 La prueba unitaria ahora exige 12.000 muestras ejecutadas por modelo y cuota común de 400, además de la configuración 200/512. La aceptación requiere que el informe real confirme esos valores, conserve la huella de test y no produzca regresiones materiales en validación, idiomas o variantes. Este cambio no añade documentos ni nuevas fuentes: aumenta ventanas seleccionadas de los documentos train existentes, por lo que debe vigilarse el sobreajuste.
+
+
+## Resultado medido del experimento 200/512 — runs 99 y 100
+
+Los entrenamientos [run 99](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50367675255) y [run 100](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/50367690642) terminaron correctamente y publicaron seis archivos de artefactos cada uno. Ambos artefactos contienen resultados idénticos; run 100 es la repetición CI del mismo HEAD, no una segunda mejora independiente.
+
+- Configuración: ocho épocas, contexto 16, máximo 12.000, 200 por locale, 512 por idioma, 48 por documento.
+- Consumo real por optimizador: 12.000 muestras; 11.200 del corpus original y 800 de IndicCorpV2 CC0.
+- Reparto: 400 muestras por cada uno de los 30 idiomas; el recibo concilia 97 variantes exactas.
+- Huella del test idéntica a run 95: `e318cf666166c966d03054e72811ed149aae5057261e7e50b39bd95072b7be54`, 582 documentos y 4.216 ventanas de evaluación.
+
+| Modelo | Run 95 validación BPC | Run 99 validación BPC | Run 95 test BPC | Run 99 test BPC |
+|---|---:|---:|---:|---:|
+| MLP | 3,5439 | 3,4564 | 3,5391 | 3,4294 |
+| Transformer | 3,4925 | 3,5037 | 3,4707 | 3,4749 |
+
+El MLP mejoró en 27/30 idiomas y 75/97 variantes respecto de run 95; retrocedió en 3 idiomas y 22 variantes. El Transformer mejoró en 14/30 idiomas y 41/97 variantes; retrocedió en 16 idiomas y 56 variantes. Sus mayores regresiones por idioma incluyen danés, español, bengalí, rumano e italiano. Por tanto, el aumento de muestras no se acepta como mejora general del Transformer.
+
+### Diagnóstico del clipping del Transformer
+
+Run 99 utilizó el umbral global 12,5. El entrenador registró 1.588 actualizaciones recortadas durante las ocho épocas. El número por época fue `[1, 28, 46, 162, 351, 325, 312, 363]`; la norma media del gradiente subió de 5,61 a 8,66. Esto muestra que el recorte se concentra al final del entrenamiento y justifica una prueba controlada del umbral, no demuestra que el clipping sea la única causa de las regresiones.
+
+### Experimento siguiente: umbral de clipping 25,0
+
+Se cambia solo el valor predeterminado de `DATA30_TRANSFORMER_GRADIENT_CLIP_NORM` de 12,5 a 25,0. Se conservan muestras, particiones, semilla, tokenizer, contexto, arquitectura, épocas y conjunto de evaluación. Los valores de entorno explícitos siguen prevaleciendo. Las pruebas verifican el nuevo valor predeterminado y que el valor explícito siga siendo configurable.
+
+**Criterio de decisión:** comparar la nueva ejecución con run 99 usando la misma huella de test; comprobar validation/test BPC, pérdida por época, recuento de clipping, 30 idiomas y 97 variantes. Rechazar el candidato si aumenta la regresión de generalización, aunque mejore la pérdida train. Este experimento no demuestra comprensión narrativa ni añade corpus.

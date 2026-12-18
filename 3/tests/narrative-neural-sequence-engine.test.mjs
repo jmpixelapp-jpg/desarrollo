@@ -93,6 +93,14 @@ test("calibrates per-task decision thresholds from calibration only and stores t
   for(const value of Object.values(thresholds)) assert.ok(Number.isFinite(value)&&value>=0&&value<=1);
   assert.equal(model.exportArtifact().decisionThresholds,undefined);
   assert.notEqual(model.memoryModelVersion,calibrated.memoryModelVersion);
+  // A restored prior checkpoint must be eligible for the same fresh
+  // calibration protocol before it is compared with a newly trained candidate.
+  const restoredBaseline=NarrativeNeuralSequenceEngine.fromArtifact(
+    JSON.parse(JSON.stringify(model.exportArtifact()))
+  );
+  const recalibratedBaseline=restoredBaseline.calibrateDecisionThresholds(calibration);
+  assert.deepEqual(recalibratedBaseline.exportArtifact().decisionThresholds,thresholds);
+  assert.equal(recalibratedBaseline.evaluate(calibration,"calibration").examples,calibration.length);
   assert.throws(()=>model.calibrateDecisionThresholds(holdout),/calibration|Calibración|Fuga|Finalidad sintética|Partición/u);
 });
 

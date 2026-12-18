@@ -114,3 +114,21 @@ test("counts a linked source event even when the memory observation itself has n
  assert.equal(r.counts.memoryOriginsWithoutNarrativeEvent,0);
  assert.deepEqual(r.unmatchedEntryIds,["memory:recall"]);
 });
+
+test("rejects graph adjacency IDs that disagree with temporal edge endpoints",()=>{
+ const edge={edgeId:"t1",fromEventId:"e1",toEventId:"e2",relation:"before",status:"candidate",evidence:evidence("d1",10,"temporal"),sourceDocumentId:"d1",targetDocumentId:"d2",crossDocument:true};
+ const inconsistent={...chains,nodes:[
+  {...ev("e1","d1"),outgoingTemporalEdgeIds:[]},
+  {...ev("e2","d2",5),incomingTemporalEdgeIds:["t1"]}
+ ],temporalEdges:[edge]};
+ assert.throws(()=>run(evolution,trajectories,inconsistent),/adyacencia temporal declarada/u);
+});
+test("rejects orphaned and duplicate temporal or causal adjacency references",()=>{
+ const orphaned={...chains,nodes:[{...ev("e1","d1"),outgoingCausalEdgeIds:["missing"]},ev("e2","d2",5)]};
+ assert.throws(()=>run(evolution,trajectories,orphaned),/adyacencia causal declarada/u);
+ const duplicate={...chains,temporalEdges:[
+  {edgeId:"same",fromEventId:"e1",toEventId:"e2",relation:"before",status:"candidate",evidence:evidence("d1",10,"temporal"),sourceDocumentId:"d1",targetDocumentId:"d2",crossDocument:true},
+  {edgeId:"same",fromEventId:"e1",toEventId:"e2",relation:"before",status:"candidate",evidence:evidence("d1",20,"temporal2"),sourceDocumentId:"d1",targetDocumentId:"d2",crossDocument:true}
+ ]};
+ assert.throws(()=>run(evolution,trajectories,duplicate),/edgeId temporal ausente o duplicado/u);
+});
